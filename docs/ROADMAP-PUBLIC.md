@@ -115,6 +115,9 @@ frames now. The 25 ms stays the measure for building (`ROADMAP.md`, "The budget"
 **To settle with the owner when it is built:**
 
 - What a stronger machine gets first: more strokes, or 60 frames (R). They spend the same spare time. Proposed: strokes, since beauty goes first.
+- R as "60 where it holds", offered on 2026-12-19 in place of a sign that tells the user whether 60 would do: it cannot be known without trying (a frame timed at 30 read 50 a second where frames back to back made 118), it differs by
+  world (that day on the owner's laptop, on mains: world 838147 8.5 ms a frame, world 12 with its mist 24.3) and it turns when the charger is pulled (838147 on battery: 29.6 ms). So R stays the user's wish, remembered; at 60 the page
+  counts the frames that really come, goes back to 30 for that world if too many are late over some seconds, and tries again in the next world. It never tries 60 unasked. The counter (M) shows which one it got.
 - A screen with more pixels than the picture has now (2.1 million, `PIXELS` in `paint.js`): finer pixels first, or more strokes. To be looked at side by side.
 - Whether the owner's own laptop goes above 1 by itself in a light world (open land has 17 to 20 ms free). That time is also what steps 55 and 56 are to spend.
 

@@ -97,7 +97,7 @@ function steer(){eye.push[0]=eye.push[1]=eye.push[2]=eye.turn[0]=eye.turn[1]=0;f
 /* what Space will do next, said in the panel of the keys */
 let held=false;const hold=()=>{if(held!==eye.pause){held=eye.pause;$('hold').textContent=held?'Let the eye drift again':'Hold the eye still'}};
 const letAll=()=>{down.clear();steer()};
-const KEYS={n:()=>another(),l:()=>list('who'),g:()=>list('grows'),h:()=>list('keys'),escape:()=>{if(isOpen())list()},r:()=>{setFps(fps>30?30:60);awake()},o:()=>{setOnward(!onward);awake()},' ':()=>{eye.pause=!eye.pause;space()},f:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}};
+const KEYS={n:()=>another(),l:()=>list('who'),g:()=>list('grows'),h:()=>list('keys'),escape:()=>{if(isOpen())list()},r:()=>{setFps(fps>30?30:60);awake()},o:()=>{setOnward(!onward);awake()},' ':()=>{eye.pause=!eye.pause;space()},m:()=>{setMeter(!meter);awake()},f:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}};
 addEventListener('keydown',e=>{if(e.key==='Tab')awake();if(e.ctrlKey||e.altKey||e.metaKey){letAll();return}
  if(STEER[e.code]){down.add(e.code);steer();e.preventDefault();return}
  const k=e.key.length>1||/[ a-z]/i.test(e.key)?e.key.toLowerCase():e.code.slice(3).toLowerCase();if(KEYS[k]&&!e.repeat)KEYS[k]();if(k===' ')e.preventDefault()});
@@ -122,7 +122,13 @@ addEventListener('resize',paint.resize);
 const FPSKEY='paintedworld.fps',fpsOf=v=>Math.min(120,Math.max(10,+v||30)),askFps=new URLSearchParams(location.search).get('fps');
 let fps=fpsOf(askFps||(()=>{try{return localStorage.getItem(FPSKEY)}catch(e){return null}})()),STEP=1000/fps,acc=0,prev=0;
 function setFps(v,keep=true){fps=fpsOf(v);STEP=1000/fps;acc=0;said();$('pace').textContent=fps+' frames a second';if(keep)try{localStorage.setItem(FPSKEY,String(fps))}catch(e){}}
+/* THE COUNTER (M): the frames really painted in the last second, as a game shows them: 30 (or 60) when the machine keeps up, fewer when it does not. It says
+   nothing of what the machine could do beyond that: that is the bench's (tools/bench.html). A measure of it here, each frame timed with the card waited for,
+   was tried on 2026-12-19 and read 50 where frames back to back made 118. It changes once a second, so that it does not flicker. Not remembered. */
+let meter=false,mN=0,mAt=0;
+function setMeter(on){meter=on;mN=0;mAt=0;$('meter').textContent='';$('meter').classList.toggle('on',on);$('measure').textContent=on?'Hide the frames a second':'Show the frames a second'}
 function frame(ms){requestAnimationFrame(frame);if(!prev)prev=ms;const el=Math.min(ms-prev,250);prev=ms;acc+=el;if(acc<STEP-1)return;const dt=Math.min(acc,100)/1000;acc=acc>STEP*3?0:acc-STEP;
+ if(meter){if(!mAt)mAt=ms;else if(++mN&&ms-mAt>=1000){$('meter').textContent=Math.round(mN*1000/(ms-mAt))+' fps';mN=0;mAt=ms}}
  step(dt)}
 function step(dt){now+=dt;
  /* another world: the canvas goes bare, the new world is laid on it */

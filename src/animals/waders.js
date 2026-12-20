@@ -6,7 +6,7 @@
 // that leg's turn comes to step. To feed, the bird leans and its neck reaches down until the bill is in the water or on the ground.
 // The paint follows the masses of the bird: a body, the folded wings on it, the neck in two parts, a head and a bill; what only shows from
 // near by comes on top of that, the larger the bird stands on the picture.
-import {TAU,SEA,lerp,smooth,mul,mix3} from '../world/world.js';
+import {TAU,SEA,lerp,smooth,times as mul,mix3} from '../world/world.js';
 import {put,lie} from '../paint/brush.js';
 import {H,lit,SUNH,cam,WIND} from '../paint/paint.js';
 

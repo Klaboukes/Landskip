@@ -3,7 +3,7 @@
 // that leans with the wind, reeds along the water, flowers in fields) in herbs.js; what grows under water (corals, sea fans, sponges, kelp, sea grass) in
 // seabed.js. What is left here paints the boulders and the far forms.
 import * as THREE from 'three';
-import {RS,RG,AH,HALF,TAU,SEA,lerp,smooth,mix3,mul,mkRng,woodAt,fieldAt,fbm} from '../world/world.js';
+import {REGION as RS,REGIONS as RG,AREA_HALF as AH,HALF,TAU,SEA,lerp,smooth,mix3,times as mul,mkRng,woodAt,fieldAt,fbm} from '../world/world.js';
 import {NF,layer,put,lie,more,strokeMesh,strokeMat} from '../paint/brush.js';
 import {tree} from './trees.js';
 import {plant} from './shrubs.js';

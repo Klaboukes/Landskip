@@ -1,6 +1,6 @@
 // What the eye can see from where: whether the land, a tree, a kelp, a coral or the grass stands between it and a thing. Nothing here moves or paints. main.js asks it
 // when the eye looks closer at a herd, visit.js when it looks for a place to look from. The world is only read, never changed.
-import {groundAt,SEA,TAU,RS,RG,AH,clamp,lerp} from '../world/world.js';
+import {groundAt,SEA,TAU,REGION as RS,REGIONS as RG,AREA_HALF as AH,clamp,lerp} from '../world/world.js';
 import {cam} from '../paint/paint.js';
 import {grassAt} from '../plants/flora.js';
 import {crownFoot} from '../plants/trees.js';

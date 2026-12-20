@@ -12,7 +12,7 @@
 // BY ITSELF   now and then the eye looks closer with nobody asking (OWN, fancy): it picks a kind that is near, finds a place for it in the same way, and goes there, but only a little way from its loop,
 //             as calmly as the loop itself (CALM in eye.js), and only where every animal in the picture stands clear. Not to birds in the air or to whales.
 // What is needed for it is reckoned a few milliseconds a frame (the generators).
-import {groundAt,SEA,TAU,clamp,lerp,smooth,way,WY} from '../world/world.js';
+import {groundAt,SEA,TAU,clamp,lerp,smooth,way,WAY_AT as WY} from '../world/world.js';
 import {cam,camera,SUNH,SHL,UNDER,SURF,T0,shadeAt} from '../paint/paint.js';
 import {U} from '../paint/brush.js';
 import {eye,take,FAST,FASTSEA,WAIT,HOLD,lowest,CALM} from './eye.js';

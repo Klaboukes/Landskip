@@ -6,7 +6,7 @@
 // crown as a few masses of leaf on them, each with its dark heart, its shaded and its sunlit side, all lit as one body by where the sun is.
 // Bare in winter, the limbs and the twigs at their ends are the tree. Every point sways by its height in the tree, so what joins moves
 // together. flora.js lends the brush (each stroke gets a rank there: the trunk first, what is hidden in a crown last).
-import {TAU,lerp,mul,mix3,clamp} from '../world/world.js';
+import {TAU,lerp,times as mul,mix3,clamp} from '../world/world.js';
 import {W,lit,shady,SUN,SUNH,add,norm} from '../paint/paint.js';
 import {leafage} from '../paint/brush.js';
 

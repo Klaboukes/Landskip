@@ -4,7 +4,7 @@
 // in tiles near the eye). It takes over from the soft turf of herbs.js, which stands for it from some 15 units on, and is gone at 30: each mark has a rank of its own
 // between NEARBY and 1, so it thickens as the eye comes down and nothing comes on at once.
 // Its tones lie close together and its touches are broad: thin blades in strong contrasts made the picture flicker as it slid by from low down.
-import {TAU,lerp,smooth,clamp,mix3,mul,vn} from '../world/world.js';
+import {TAU,lerp,smooth,clamp,mix3,times as mul,valueNoise as vn} from '../world/world.js';
 import {W,lit,SUNH,GLINT} from '../paint/paint.js';
 import {habit} from './herbs.js';
 

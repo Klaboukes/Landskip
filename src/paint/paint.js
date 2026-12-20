@@ -10,7 +10,7 @@
 //
 // Painting uses Math.random or its own seeded generators, and never changes the world it paints.
 import * as THREE from 'three';
-import {WS,HN,RG,RS,NR,HALF,AH,TAU,SEA,clamp,lerp,smooth,mix3,mul,mkRng,vn,fbm,groundAt,woodAt,fieldAt,LAYOUTS} from '../world/world.js';
+import {MAP as WS,GRID as HN,REGIONS as RG,REGION as RS,REGION_COUNT as NR,HALF,AREA_HALF as AH,TAU,SEA,clamp,lerp,smooth,mix3,times as mul,mkRng,valueNoise as vn,fbm,groundAt,woodAt,fieldAt,LAYOUTS} from '../world/world.js';
 import {NF,layer,put,lie,more,U,commonGLSL,strokeMesh,strokeMat,plainMat,weather,FINE,fine} from './brush.js';
 import {paintPeaks} from './peaks.js';
 

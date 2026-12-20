@@ -4,7 +4,7 @@
 // dome, arching canes, an open thorny spray, a cushion that hugs the ground, a broom's rods). Painted with the hand of trees.js: masses
 // of leaf, each with its dark heart, its shaded and its sunlit side, lit as one body by where the sun is. What grows under
 // water in these forms (corals, anemones, the sea palm) is in seabed.js.
-import {TAU,lerp,mul,mix3,clamp} from '../world/world.js';
+import {TAU,lerp,times as mul,mix3,clamp} from '../world/world.js';
 import {W,lit,shady,SUN,SUNH,add,norm} from '../paint/paint.js';
 import {hand,needles,S,wood,twigs,snowOn,lump,lighter} from './trees.js';
 

@@ -1,7 +1,7 @@
 // The mountains that stand far off round a land that is gentle itself (W.peaks in world.js): the Alps behind a pasture or a river in
 // the foothills. Nobody comes there, so they are no part of the ground: they are strokes alone, laid down the slopes of a height of their
 // own from the furthest to the nearest, behind everything else. The eye moves so little against how far off they are that the order holds.
-import {mkRng,vn,clamp,lerp,smooth,mix3,mul,TAU,SEA} from '../world/world.js';
+import {mkRng,valueNoise as vn,clamp,lerp,smooth,mix3,times as mul,TAU,SEA} from '../world/world.js';
 import {put,more} from './brush.js';
 import {lit,SUN,SUNAZ,SUNEL,LIGHT,CANOPY} from './paint.js';
 const NEAR=950,FAR=3500,SNOW=[.92,.92,.97];

@@ -14,7 +14,7 @@
 // Wings and tail are flat: their strokes lie in their plane, tilted a little toward the eye (as a ray's in gliders.js), so that from the
 // side a wing is a thin bent line and from below its whole outline. The upper side and the underside of a wing have colours of their own,
 // and which shows goes by which faces the eye.
-import {TAU,lerp,smooth,mul,mix3} from '../world/world.js';
+import {TAU,lerp,smooth,times as mul,mix3} from '../world/world.js';
 import {put,lie} from '../paint/brush.js';
 import {H,lit,cam,WIND} from '../paint/paint.js';
 import {flightPace} from '../world/nature.js';

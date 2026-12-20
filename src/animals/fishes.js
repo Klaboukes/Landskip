@@ -11,7 +11,7 @@
 // A fish is painted as masses that lie in its own planes: its side in the plane of its back and belly, so that seen from above it is a
 // narrow back and head-on a thin upright lens; its back from above; its depth across head-on. Its marks (bands, stripes, spots, the tips
 // of its fins) are in nature.js.
-import {TAU,lerp,smooth,mul,mix3,WY,way,wideOf,weave} from '../world/world.js';
+import {TAU,lerp,smooth,times as mul,mix3,WAY_AT as WY,way,wideOf,weave} from '../world/world.js';
 import {put,lie} from '../paint/brush.js';
 import {H,lit,cam,SURF,GLINT} from '../paint/paint.js';
 

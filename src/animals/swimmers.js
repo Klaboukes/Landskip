@@ -6,7 +6,7 @@
 // so that a bird that floats low, one that tips up to feed and one that dives all meet the water in one line.
 // It steers like a boat: it turns only as it travels, never on the spot. Where it has paddled the water keeps a soft wake for a while; where
 // it dives, or comes up, or tips up, rings go out.
-import {TAU,SEA,lerp,smooth,mul,mix3} from '../world/world.js';
+import {TAU,SEA,lerp,smooth,times as mul,mix3} from '../world/world.js';
 import {put,lie} from '../paint/brush.js';
 import {lit,SUNH,cam,LIGHT,WIND} from '../paint/paint.js';
 

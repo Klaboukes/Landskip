@@ -155,7 +155,7 @@ function touch(p,u,r,col,col2,droop,rk=1){
    its shade, then touches of the lit leaf over the side the sun is on, a broken one or two elsewhere, and the sun on its top. The lit touches lie
    toward the sun, so that they show from where the sun is seen to fall on it and are behind the mass from the other side */
 function lump(c,rc,ry,ne,alb,sv,B,bloom,silver){const r=Math.min(rc*.66,ry*1.05),sun=ne[0]*SUN[0]+ne[1]*SUN[1]+ne[2]*SUN[2];
- if(B.core){const dk=mix3(lit(shady(alb),norm([ne[0]*.4-SUNH[0]*.6,.25,ne[2]*.4-SUNH[2]*.6]),sv*.5,c[1],.95),lit(alb,ne,sv,c[1],.9),.4+.45*clamp(sun,0,1));const a=R()*TAU,tl=q(.1,.45)*Math.min(1,ry/rc)**2,tx=Math.cos(a)*tl*rc,tz=Math.sin(a)*tl*rc;S(.5,[c[0]-tx,c[1]-ry*1.05,c[2]-tz],[c[0]+ne[0]*rc*.08,c[1]-ry*.05,c[2]+ne[2]*rc*.08],[c[0]+tx,c[1]+ry*.95,c[2]+tz],rc*2.05,dk,vary(mul(dk,1.12),.14),lfy(2,rc*2.05),.3,.25)}
+ if(B.core){const dk=mix3(lit(alb,norm([ne[0]*.4-SUNH[0]*.6,.25,ne[2]*.4-SUNH[2]*.6]),sv*.5,c[1],.95),lit(alb,ne,sv,c[1],.9),.4+.45*clamp(sun,0,1));const a=R()*TAU,tl=q(.1,.45)*Math.min(1,ry/rc)**2,tx=Math.cos(a)*tl*rc,tz=Math.sin(a)*tl*rc;S(.5,[c[0]-tx,c[1]-ry*1.05,c[2]-tz],[c[0]+ne[0]*rc*.08,c[1]-ry*.05,c[2]+ne[2]*rc*.08],[c[0]+tx,c[1]+ry*.95,c[2]+tz],rc*2.05,dk,vary(mul(dk,1.12),.14),lfy(2,rc*2.05),.3,.25)}
  const nf=B.fine===undefined?3:B.fine;
  for(let i=0;i<B.dabs+nf;i++){const fine=i>=B.dabs,u=norm([ne[0]*1.1+q(-.9,.9)+SUNH[0]*.25,ne[1]*.6+q(-.75,.85),ne[2]*1.1+q(-.9,.9)+SUNH[2]*.25]);
   const k=fine?q(.8,1.05):q(.4,.85),p=[c[0]+u[0]*rc*k,c[1]+u[1]*ry*k,c[2]+u[2]*rc*k],n=norm([u[0]*.35+ne[0]*.8,u[1]*.35+ne[1]*.8+.12,u[2]*.35+ne[2]*.8]),low=n[1]<-.25;

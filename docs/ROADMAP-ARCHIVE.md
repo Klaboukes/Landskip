@@ -2477,3 +2477,20 @@ window, one run each, old and new in turn): the mangrove 29 9.9 ms before and 11
 phone's finer brush (`FINE`) builds and paints; no errors in the console. Not measured: the eye (its loop was not touched), a night, a crown against the sky through the long lens. "Done when" asks for the owner's eye: the five pairs were
 put side by side for them (`compare/index.html`, not in the repo). To look for, in motion: whether the broken rims of far crowns shimmer as the eye passes; whether a closed wood seems thinner; the weak rows this step added to
 `ROADMAP-WEAKEST.md`.
+
+**2026-12-20, the owner, of world 12 through the long lens: "these trees in the distance don't look good".** Taken up again the same day. Three things stood in that picture, and what was done:
+
+- **Trees past the edge of the map** were the far form (`farForm` in `flora.js`): two round dabs on a stem, and for a spruce two flat pointed marks. Small on the picture they passed; through the lens a wood of them stood as
+  mushrooms and crystals. A tree there is now painted by its own painter, and keeps the first half of what a far tree keeps: its stem, its body, the masses of its crown (`keepFar`, `FARK`). A shrub there, and everything under
+  water, keeps the far form.
+- **A veil round a spruce.** Between flecks and the whole mark (5 to 12 pixels to a fleck) a mark was some of each, the one seen through the other: the body of a spruce stood for a long way as its flecks in a pale cone. Now the
+  flecks run together from the middle of the mark outward and those outside the whole mark's rim go (`g` in `leafy`, `brush.js`). And the rim of a whole mark is broken by some pixels, not by a share of its width (`wholeRim`): a
+  large one was eaten half away in streaks.
+- **Grey under an orange crown.** `shady` greyed the heart of every mass of a crown: under a leaf in autumn colour that was a grey underside. It is kept for what is dark by itself, the body of a spruce and the heart of a
+  bush, and is a quarter of the way to grey, no lighter than the leaf.
+
+Measured: `tools/checks.mjs` all well. The scan, 80 views each in world 12, the mangrove 29 and the valley 125: nothing below zero, nothing over 4 (3.70). The black light, world 13, 80 views: 0. Flicker on the same view of world 13,
+moved / turned / still: 41779 / 23398 / 260 (39499 / 21853 / 318 as first built, 48800 / 28594 / 1143 before the step; counted before the far trees were cut to half). Speed in Firefox, the step as first built and this in turn, with
+another picture of the world running in the owner's own Firefox, so every figure is too high and only a pair says anything: world 12 21.1 ms and 20.7, then 20.3 and 17.9; the mangrove 29 18.2 and 14.3 (a second pair, 110 and 110,
+fell in a moment when the machine was busy); the palm shore 168 11.6 and 11.0. No slower in any pair. **Not measured: a frame's time on a quiet machine**, so the figures in `ROADMAP.md` are still those of the step as first built;
+far trees and shrubs in full, tried first, gave world 12 24.9 ms in a run without its pair and were cut back; what the cut won was not measured apart. Nor a night, the phone's finer brush after this change, or the wood in motion. No errors in the console.

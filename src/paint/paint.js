@@ -129,9 +129,10 @@ function lightOn(nx,ny,nz,vis,y){let d=Math.max((nx*SUN[0]+ny*SUN[1]+nz*SUN[2]+.
  if(y<SEA){const att=Math.exp(-(SEA-y)*.05),a=.45+.55*att;d=(d*.4+.3)*att;LV[0]=SUNC[0]*d*.55+AMB[0]*.5*a;LV[1]=SUNC[1]*d*1.05+AMB[1]*a;LV[2]=SUNC[2]*d*1.5+AMB[2]*.95*a}
  else for(let i=0;i<3;i++)LV[i]=SUNC[i]*d+AMB[i]*up+BNC[i]}
 export function lit(alb,n,vis,y,k=1){lightOn(n[0],n[1],n[2],vis,y);return[alb[0]*LV[0]*k,alb[1]*LV[1]*k,alb[2]*LV[2]*k]}
-/* leaf for the shaded side of a mass: a third of the way to grey, so that its dark takes the colour of the light that reaches it, the sky's, and is not only the leaf's own green made
-   black: a painter's shadow is warm under a warm sky and blue under a blue one (step 58: the dark of a spruce or a shrub stood on the picture as a cut-out) */
-export const shady=(alb,k=.34)=>{const l=(alb[0]*.3+alb[1]*.5+alb[2]*.2)*1.3;return[alb[0]+(l-alb[0])*k,alb[1]+(l-alb[1])*k,alb[2]+(l-alb[2])*k]};
+/* leaf for the shaded side of a dark mass (the body of a spruce, the heart of a shrub): a quarter of the way to grey, no lighter, so that its dark takes the colour of the light that reaches it,
+   the sky's, and is not only the leaf's own green made black: a painter's shadow is warm under a warm sky and blue under a blue one (step 58: such a dark stood on the picture as a cut-out).
+   Not for a crown's own masses: the shade of an orange tree is orange */
+export const shady=(alb,k=.25)=>{const l=alb[0]*.3+alb[1]*.5+alb[2]*.2;return[alb[0]+(l-alb[0])*k,alb[1]+(l-alb[1])*k,alb[2]+(l-alb[2])*k]};
 
 /* =====================================================================
    THE LAND

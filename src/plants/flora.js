@@ -48,6 +48,10 @@ function ranks(from,small){const a=TL.a,n=TL.n-from,s=[];if(n<1)return;
    further out than 1.36 times W.ring, nor can it be steered: RM in eye.js) the strokes that it would never be seen to keep are not kept in memory either */
 function prune(from,x,z){const far=Math.hypot(x-W.mid[0],z-W.mid[1])-W.ring*1.36;if(far<RANKD.x)return;const a=TL.a,k=keepAt(far)+.03;let j=from;
  for(let i=from;i<TL.n;i++)if(a[i*NF+28]<=k){if(i>j)a.copyWithin(j*NF,i*NF,i*NF+NF);j++}TL.n=j}
+/* a tree on land past the edge of the map is never nearer than some 160 units, and most are far further: of what a tree keeps at that distance (the ranks up to RANKD.z: KF strokes) it keeps the
+   first FARK, its stem, its body and the masses of its crown. There are thousands of them, and each stroke of theirs is drawn in every frame that looks their way */
+const FARK=.5;
+function keepFar(from){const a=TL.a,k=RANKD.z*FARK;let j=from;for(let i=from;i<TL.n;i++)if(a[i*NF+28]<=k){if(i>j)a.copyWithin(j*NF,i*NF,i*NF+NF);j++}TL.n=j}
 /* a region's strokes in order of rank, so that it can draw only the first of them; the ranks, sorted, go with the mesh */
 function byRank(L){const n=L.n,a=L.a;L.max=Math.max(1,n);const o=new Uint32Array(n).map((_,i)=>i),b=new Float32Array(L.max*NF),rk=new Float32Array(n);
  o.sort((x,y)=>a[x*NF+28]-a[y*NF+28]);for(let k=0;k<n;k++){b.set(a.subarray(o[k]*NF,o[k]*NF+NF),k*NF);rk[k]=b[k*NF+28]}L.a=b;return rk}
@@ -102,7 +106,9 @@ hooks.plants=function*(r,early){if(SHOW&&SHOW.W!==W)SHOW=null;const P=SHOW||W,li
   PB=Math.max(early?T0+4+pr()*4.5:0,NOW+LATE+pr()*1.5);
   const sv=sunVis(p.x,p.y+h*.7,p.z),den=d.solo?0:smooth(B.woodAt,B.woodAt+.16,woodAt(W,p.x,p.z))*Math.min(1,B.cover);
   /* a far form is two or three strokes already: it keeps them all (rank 0) */
-  const from=TL.n;RK=1;if(Math.max(Math.abs(p.x),Math.abs(p.z))>HALF+70){RK=0;farForm(p.x,p.y,p.z,W.under?Math.min(h,SURF-.7-p.y):h,f,sv)}else{if(W.under)rooted(brush,dice,p.x,p.y,p.z,h,f,sv);else if(!tree(brush,dice,p.x,p.y,p.z,h,f,sv,den))plant(brush,dice,p.x,p.y,p.z,h,f,sv,den);RK=1;if(!W.under)crowded(from,p.y,h,den,d.small);ranks(from,W.under?d.form!=='kelp':d.small);if(W.under)prune(from,p.x,p.z)}
+  /* past the edge of the map, where the eye never comes: under water, and of a shrub, a far form of two or three strokes, which keeps them all (rank 0). A tree on land is the tree itself, of which
+     only the first of what a far tree keeps is kept (keepFar): through the long lens a far form of two round dabs on a stem stood large, as a mushroom, and a spruce's as a crystal (the owner, 2026-12-20) */
+  const from=TL.n,past=Math.max(Math.abs(p.x),Math.abs(p.z))>HALF+70;RK=1;if(past&&(W.under||d.small)){RK=0;farForm(p.x,p.y,p.z,W.under?Math.min(h,SURF-.7-p.y):h,f,sv)}else{if(W.under)rooted(brush,dice,p.x,p.y,p.z,h,f,sv);else if(!tree(brush,dice,p.x,p.y,p.z,h,f,sv,den))plant(brush,dice,p.x,p.y,p.z,h,f,sv,den);RK=1;if(!W.under)crowded(from,p.y,h,den,d.small);ranks(from,W.under?d.form!=='kelp':d.small);if(W.under)prune(from,p.x,p.z);else if(past)keepFar(from)}
   const wide=wideOf(d,h);
   /* under water the sun stands high and its light is spread: a coral has its shade about its foot */
   if(W.under&&d.form!=='kelp')castShade(p.x,p.z,h*d.w*.75+.1,h*d.w*1.3+.1,.62);

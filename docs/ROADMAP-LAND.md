@@ -1,19 +1,6 @@
 # Roadmap: the land, its skies and its animals
 
-Steps 33, 34 and 55 to 58: the picture itself. Their status and their order are in the table of `ROADMAP.md`; what a frame may cost is under "The budget" there.
-
-## 58. One hand in the whole picture
-
-Found on 2026-12-18, when the owner asked how the picture stands beside others like it (Van Go, "What the Rain Saw"; blendi's oil paint would not run in the pane). The sky and the light were the best of the three: long strokes one can follow, and one light over
-everything. What stood on the land fell short of that sky, so the picture was in two styles: a loose painted backdrop with crisp things before it. Thin evidence: one still of world 12 (a river in the foothills at dusk) after 20 s, no animal in view, nothing seen
-in motion. So the step begins by looking again, in five worlds or more and in motion, and strikes what does not hold.
-
-- **Trees and shrubs** read as dark shapes with a hard edge, set on the painting: the spruces (`spire` in `trees.js`) and the small dark shrubs (the "dark lumps" of `ROADMAP-WEAKEST.md`, `shrubs.js`). Their edge should break into strokes as a cloud's does,
-  and their dark should come from the world's light. By `/kind`.
-- **The ground's strokes** are all of about one size and one direction (`brush.js`), where the sky's vary and sweep.
-- **Nothing for the eye to settle on**: a wide empty foreground, with the small shrubs spread evenly over it. Clumps and bare ground between them, and a place to begin that has something in it (step 18 chose the place; a change there changes what a seed gives).
-
-Done when: on five worlds side by side, old and new, the owner finds that trees, shrubs and ground are by the same hand as the sky; nothing pops; the heaviest world stays under 25 ms.
+Steps 33, 34 and 55 to 57: the picture itself (58 is built: `ROADMAP-ARCHIVE.md`). Their status and their order are in the table of `ROADMAP.md`; what a frame may cost is under "The budget" there.
 
 ## 33. The weakest skies
 

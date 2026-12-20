@@ -346,7 +346,8 @@ export function cushion(ps,lv,seed,d,x,z,hh,col,al,sv,at,rc,rs,stone){PS=ps;LV=l
  /* on the mound: a place u along and v across (-1 to 1), and how high it stands there */
  const on=(u,v,k=1)=>[x+dx*u*R-dz*v*R*.8,y1+hh*k*Math.sqrt(Math.max(.05,1-u*u*.8-v*v*.8)),z+dz*u*R+dx*v*R*.8],rnd=()=>{const a=T()*TAU,r=Math.sqrt(T())*.95;return[Math.cos(a)*r,Math.sin(a)*r]};
  if(!lv){
-  {const l=rows?.8:R*.95,c=L(col,up,q(.88,1.12));S(0,[x-dx*l,y+hh*.45,z-dz*l],[x,y+hh*.75,z],[x+dx*l,y+hh*.45,z+dz*l],hh*1.5+.25,c,light(c),3,.4,0,.04,.2,.3,0,FARIN)}
+  /* from far off one soft touch: in the colour of its flowers, or, where what it bears is berries, of its leaf (a crowberry's was the black of its berries: a dark oval on the meadow, which showed once the tufts stood in patches, step 58) */
+  {const l=rows?.8:R*.95,c=L(B.fl==='berries'?own:col,up,q(.88,1.12));S(0,[x-dx*l,y+hh*.45,z-dz*l],[x,y+hh*.75,z],[x+dx*l,y+hh*.45,z+dz*l],hh*1.5+.25,c,light(c),3,.4,0,.04,.2,.3,0,FARIN)}
   if(st){/* the stone it sits on: its dark side, and its top in the light */const g=L(stone,[-SUNH[0]*.15,.7,-SUNH[2]*.15],.66),g2=L(stone,[SUNH[0]*.3,.9,SUNH[2]*.3]),r=R*.95,t=.12+hh*.6;
    S(.1,[x,y-.05,z],[x,y+t*.5,z],[x,y+t,z],r*2,g,mul(g,1.2),3,.1,0,0,0);S(.4,[x-dx*r*.6,y+t*.7,z-dz*r*.6],[x+SUNH[0]*.04,y+t*.95,z+SUNH[2]*.04],[x+dx*r*.6,y+t*.7,z+dz*r*.6],t*.55,g2,light(g2),0,.35,0,0,0)}
   if(B.body==='runner'){for(let i=0;i<4;i++){const a=a0+i*1.6+q(-.3,.3),l=R*q(.9,1.5),c=tone([Math.cos(a)*.3,.8,Math.sin(a)*.3],q(.85,1.15)),e=[x+Math.cos(a)*l,0,z+Math.sin(a)*l];e[1]=at(e[0],e[2])+hh*.35;S(.15+.14*i,[x,y+hh*.3,z],[(x+e[0])/2-Math.sin(a)*l*.15,y+hh*.6,(z+e[2])/2+Math.cos(a)*l*.15],e,.06+hh*.5,c,light(c),0,.55,0,0,.2,0,.4)}}

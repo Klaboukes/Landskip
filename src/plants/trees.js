@@ -7,7 +7,7 @@
 // Bare in winter, the limbs and the twigs at their ends are the tree. Every point sways by its height in the tree, so what joins moves
 // together. flora.js lends the brush (each stroke gets a rank there: the trunk first, what is hidden in a crown last).
 import {TAU,lerp,mul,mix3,clamp} from '../world/world.js';
-import {W,lit,SUN,SUNH,add,norm} from '../paint/paint.js';
+import {W,lit,shady,SUN,SUNH,add,norm} from '../paint/paint.js';
 import {leafage} from '../paint/brush.js';
 
 /* THE FRAMES. In shares of the tree's height h; the crown's half-width is h times the kind's own w (nature.js) times cw.
@@ -255,7 +255,7 @@ function spire(x,y,z,h,f,sv,den,B){const d=f.def,leaf=one(f.leaf),top=[x+q(-.015
  /* how wide the tree is at t of its crown's height */
  const pf=t=>B.dome?(t<.22?.72+.28*t/.22:Math.sqrt(Math.max(0,1-((t-.22)/.82)**2))):B.blunt+(1-B.blunt)*Math.pow(1-t,B.pw);
  /* the body: one dark stroke, broad at the foot and pointed at the top (a dome's is widest above its foot); its rim is broken, as needles are */
- {const dk=lit(leaf,[-SUNH[0]*.5,.25,-SUNH[2]*.5],sv*(.55-.2*den),y+h*.5,.8),w=r0*(B.airy?1:B.dome?1.75:1.6);
+ {const dk=lit(shady(leaf),[-SUNH[0]*.5,.25,-SUNH[2]*.5],sv*(.55-.2*den),y+h*.5,.8),w=r0*(B.airy?1:B.dome?1.75:1.6);
   S(0,[x,y+h*(B.foot-(B.dome?.06:0)),z],[x,y+h*(.5+B.foot*.4),z],[top[0],y+h*(B.dome?1:1.02),top[2]],w,B.airy?lit(d.trunk,[0,.3,0],sv,y+h*.5):dk,vary(mul(dk,1.2),.15),B.airy?1:lf(B.dome?2:1,w*.5),B.airy?.7:.3,.15)}
  for(let k=0;k<n;k++){const t=k/(n-1),yy=y+h*lerp(B.foot+.04,.93,t),r=r0*pf(t)*q(.88,1.1),m=B.tuft?5:t<.5?4:3,shd=sv*(1-.45*den*(1-t));
   /* low boughs hang most; toward the top they stand more and more upward */

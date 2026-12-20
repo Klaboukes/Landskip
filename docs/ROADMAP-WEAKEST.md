@@ -41,12 +41,16 @@ A row of "Weakest, to rework" belongs to the step that its file does: `beasts.js
 | Humpback | Step 29 gave it ragged flukes and a blow of thin streaks; its body from the side is a dark lump still (not touched) | 15, 29 | `whales.js` |
 | Sperm whale, head-on | Step 29 gave the box a flat face, a crown and an underside: head-on a barrel with a flat top | 15, 29 | `whales.js` |
 | Broadleaf crowns, near by | Reworked in step 30 (leaves and gaps, for the owner to judge). Against the sky from close by, more of the picture changes as the eye moves than before; a limb in an ash's crown is a pale sabre | 30 | `trees.js`, `brush.js` (`leafy`) |
-| Spruce, fir, Japanese conifers | Told apart since step 30, but a bough that points at the eye is still a leaf-shaped mark on the dark body, and a Japanese cedar's tufts are coarse plates | 30 | `trees.js` (`spire`) |
+| Spruce, fir, Japanese conifers | Told apart since step 30, but a bough that points at the eye is still a leaf-shaped mark on the dark body, and a Japanese cedar's tufts are coarse plates. Since step 58 its dark takes the sky's colour and far off its body is a mark with bristles; near by it is as it was | 30, 58 | `trees.js` (`spire`) |
 | Birch, gewa in the dry season, mangrove apple | In flecks of leaf since step 30 (a birch hangs in sprays, the mangrove apple is no smooth disc); looked at on one sheet only, for the owner to judge | 30 | `trees.js` |
 | Bamboo | A thin clump more than a grove (the culms are a greyer green since step 30) | 22 | `shrubs.js` |
 | Fan palm, doum palm | A leaf is five fingers near by | 22 | `shrubs.js` |
 | Cypress | Smooth | 22 | `shrubs.js` |
-| Juniper, mountain pine | Dark lumps | 22 | `shrubs.js` |
+| Juniper, mountain pine | Dark lumps still, less black since step 58 (`shady`). Past the edge of the map a shrub is still the far form of two dabs (`farForm`): small there, but a row of them on a far slope is a row of like dots through the long lens | 22, 58 | `shrubs.js`, `flora.js` |
+| Crowns near the eye | Step 58 changed a crown from some 35 m on. Nearer it is as it was: smooth masses with flecks at the rim only, and a pine's clouds of needles are dark plates (world 13) | 58 | `trees.js`, `brush.js` |
+| Crowns far off | New in step 58: a few bristled marks each. To look at in motion: whether their broken rims shimmer, whether a far tree with two tones reads as shards (the savanna 23), whether the mangrove seems thinner. Through the long lens (10 degrees) a bough of a spruce that is a whole mark is a clean lozenge with its bristles across it, as a feather; and the last crowns of a wood past the edge of the map are one or two pale round dabs each (world 12) | 58 | `brush.js` (`wholeRim`), `flora.js` (`keepFar`) |
+| Shrubs on a bright meadow, from high up | In thickets since step 58, but a thicket seen from above at noon is still dark dots on the green (the palm shore 168) | 58 | `shrubs.js`, `world.js` (`clump`) |
+| The ground close to the eye | The short grass of `sward.js` lies as pale lozenges on the swept ground (world 12, from 18 m up) | 58 | `sward.js` |
 | Sagebrush, dome shrubs | The heart is lighter and round at the foot since step 30; near by a sagebrush is still a few grey chips | 30 | `shrubs.js` |
 | Moss campion, purple saxifrage | A loose patch of pink, no tight dome; the stone under it is a grey disc | 17 | `herbs.js` |
 | Lavender | Its foot is a row of grey lumps, like stones | 17 | `herbs.js` |

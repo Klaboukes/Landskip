@@ -326,26 +326,41 @@ in vec2 vF;
 #endif
 /* leafage: a mark whose paint is broken into flecks, as a loaded brush dabbed on end leaves them. Close together in the middle of the mark, loose toward its rim, where what is behind shows between
    them: the leaves at the edge of a mass, and the sky holes in it. lf: the fraction of its shape, a hundredth of how many flecks lie across its width. Far off, where a fleck is smaller than a pixel,
-   the mark is whole, a little narrower and soft at its rim (uLeaf: between which sizes of a fleck, in pixels; how sharp a fleck's edge is; how much coarser the noise is looked at, so that a fleck has
+   the mark is whole, a mark of the brush with its bristles (flecks, below; until step 58 a soft one without them) (uLeaf: between which sizes of a fleck, in pixels; how sharp a fleck's edge is; how much coarser the noise is looked at, so that a fleck has
    no parts of a pixel or two): so a far crown is a mass, a near one leaves, and nothing changes at one step between them. A fleck has no body that catches the light: its rim would be a line of one pixel.
    Every value is held: on a sliver of a triangle U and v may lie far outside the stroke, and then d is far below 0 and the rim's share is all that is left */
 /* n: the grain. Such a mark takes its two looks at the noise as wide as its flecks and half as wide (LEAFQ), in place of the bristles and the broad unevenness, so a fleck costs no more than a bristle;
    d: how far inside the mark, from its sides (U runs to pf, its width here) and from its two ends, in half-widths */
 #define LEAFQ(U,v,asp,lf) (vec2((U)*.62,(v)*(asp))*((lf)*12.5))
-float leafy(float n,float U,float pf,float v,float asp,float lf){float d=min(pf-abs(U),min(v,1.-v)*asp*2.);
- /* a fleck of a few pixels would come and go as the eye moves: as its flecks come under uLeaf.y pixels the mark goes over into a whole one with a soft rim, which it is at uLeaf.x */
- return mix(smoothstep(.1,.32,d),smoothstep(-uLeaf.z,uLeaf.z,n-mix(.86,.37,smoothstep(0.,.45,d))),smoothstep(uLeaf.x,uLeaf.y,vPx/(lf*100.)));}
+float leafy(float n,float U,float pf,float v,float asp,float g){float d=min(pf-abs(U),min(v,1.-v)*asp*2.);
+ return smoothstep(-uLeaf.z,uLeaf.z,n-mix(.86,.37-.95*g,smoothstep(0.,.45,d)));}
+/* how far a mark of leafage is flecks (1): as its flecks come under uLeaf.y pixels (a fleck of a few pixels would come and go as the eye moves) it goes over into one whole mark of the brush, which it
+   is at uLeaf.x (0): with bristles, a rim that they break, paint that runs out and body that catches the light, as a stroke of the sky has. A far crown is then a few such marks, by the same hand.
+   Between the two the flecks run together from the middle of the mark outward (g in leafy: how far), and those outside the whole mark's rim go. Never the one mark seen through the other: the
+   body of a spruce stood for a long way as its flecks in a veil (the owner, 2026-12-20) */
+float flecks(float lf){return lf>.004?smoothstep(uLeaf.x,uLeaf.y,vPx/(lf*100.)):1.;}
+/* the bristles and the broad unevenness of such a whole mark. Looked up at a level reckoned from its width on the picture, not from the slope of the coordinates: this stands inside an if */
+vec4 wholeB(float u,float v,float asp,vec2 so){return textureLod(tNoise,vec2(u*.31,v*asp*.035)+so,max(0.,log2(158.7/max(vPx,1.))));}
+vec4 wholeW(float u,float v,float asp,vec2 so){return textureLod(tNoise,vec2(u*.1,v*asp*.1)+so.yx,max(0.,log2(51.2/max(vPx,1.))));}
+/* its rim: where such a mark is small on the picture, a dab of a crown far off, its rim is broken further than a large mark's, or it would be a clean lozenge; and its two ends are broken as its sides are,
+   where a leaf-shaped mark would come to a point (e: how far inside from its sides, of its width here; the ends count in half-widths). Broken by some pixels, not by a share of its width: a large one
+   (the body of a spruce through the long lens) was eaten half away in streaks and stood as a veil */
+float wholeRim(float e,float v,float asp,vec4 nb,vec4 nw){float k=clamp(24./max(vPx,1.),.35,1.);return smoothstep(0.,.3+.12*k,min(e,min(v,1.-v)*asp*1.4)+((nw.g-.5)*.9+(nb.r-.5)*.45)*k);}
+/* what the brush leaves of a mark that covers a here: a flat one is round where it is set down, and toward the end only the fuller bristles still mark */
+float laid(float a,float u,float v,float asp,float shape,float dry,vec4 nb,vec4 nw){float ds=v*asp*2.,de=(1.-v)*asp*2.,load=1.-dry*(.2+.8*smoothstep(.1,1.,v));
+ if(shape<.5){a*=smoothstep(1.03,.8,length(vec2(u,1.-min(ds,1.)))+(nw.b-.5)*.24);load-=smoothstep(1.8,0.,de)*.55;}
+#ifdef LENS
+ load=mix(-.3,load,vLens);   /* before the lens the brush runs dry: the mark comes apart into bristles, and is never a veil that one sees through */
+#endif
+ return a*smoothstep(nb.g-.09,nb.g+.09,load+.12);}
 #ifdef FINE
 /* how thick the paint lies at (u, v) of this stroke: the same sum as a, fr and h in main below; change one and the other must follow */
-float bodyAt(float u,float v,vec2 so){float asp=vP.x,shape=vQ.x,e=1.-abs(u),a,lf=shape<2.5?fract(shape):0.;vec4 nb=texture(tNoise,(lf>.004?LEAFQ(u*vPf,v,asp,lf):vec2(u*.31,v*asp*.035))+so,lf>.004?uLeaf.w:0.),nw=texture(tNoise,(lf>.004?LEAFQ(u*vPf,v,asp,lf)*2.1+.37:vec2(u*.1,v*asp*.1))+so.yx,lf>.004?uLeaf.w:0.);
+float bodyAt(float u,float v,vec2 so){float asp=vP.x,shape=vQ.x,e=1.-abs(u),a,lf=shape<2.5?fract(shape):0.;vec4 nb,nw;
+ /* a mark of leafage has body only as far as it is a whole mark: that of its bristles */
+ if(lf>.004){nb=wholeB(u,v,asp,so);nw=wholeW(u,v,asp,so);}else{nb=texture(tNoise,vec2(u*.31,v*asp*.035)+so);nw=texture(tNoise,vec2(u*.1,v*asp*.1)+so.yx);}
  if(shape>3.5){a=clamp(1.-u*u,0.,1.)*clamp(sin(3.14159*v),0.,1.);a*=a*(.5+nw.r);}
  else if(shape>2.5)a=smoothstep(1.,.7,length(vec2(u,v*2.-1.))+(nw.r-.5)*.34+(nb.r-.5)*.1);
- else{a=lf>.004?leafy(nb.a*.62+nw.r*.38,u*vPf,vPf,v,asp,lf):smoothstep(0.,.3,e+(nw.g-.5)*.36+(nb.r-.5)*.22);float ds=v*asp*2.,de=(1.-v)*asp*2.,load=1.-vQ.y*(.2+.8*smoothstep(.1,1.,v));
-  if(shape<.5){a*=smoothstep(1.03,.8,length(vec2(u,1.-min(ds,1.)))+(nw.b-.5)*.24);load-=smoothstep(1.8,0.,de)*.55;}
-#ifdef LENS
-  load=mix(-.3,load,vLens);
-#endif
-  a*=smoothstep(nb.g-.09,nb.g+.09,load+.12);}
+ else a=laid(lf>.004?wholeRim(e,v,asp,nb,nw):smoothstep(0.,.3,e+(nw.g-.5)*.36+(nb.r-.5)*.22),u,v,asp,shape,vQ.y,nb,nw);
 #ifdef LENS
  if(shape>2.5)a*=vLens;
 #endif
@@ -372,30 +387,23 @@ void main(){
  float lf=shape<2.5?fract(shape):0.,U=clamp(vUV.x,-8.,8.);
  vec4 nb=texture(tNoise,(lf>.004?LEAFQ(U,v,asp,lf):vec2(u*.31,v*asp*.035))+so,lf>.004?uLeaf.w:0.);       /* bristles: fine across the stroke, drawn out along it; in leafage the grain of its flecks */
  vec4 nw=texture(tNoise,(lf>.004?LEAFQ(U,v,asp,lf)*2.1+.37:vec2(u*.1,v*asp*.1))+so.yx,lf>.004?uLeaf.w:0.);        /* broad unevenness; in leafage a finer grain */
- float a,e=1.-abs(u);
+ float a,e=1.-abs(u),fl=flecks(lf);
  /* clamped: on a sliver of a triangle seen edge-on, u and v at a sample can lie far outside the stroke */
  if(shape>3.5){a=clamp(1.-u*u,0.,1.)*clamp(sin(3.14159*v),0.,1.);a*=a*(.5+nw.r);}
  else if(shape>2.5){a=smoothstep(1.,.7,length(vec2(u,v*2.-1.))+(nw.r-.5)*.34+(nb.r-.5)*.1);}
- else{
-  a=lf>.004?leafy(nb.a*.62+nw.r*.38,U,vPf,v,asp,lf):smoothstep(0.,.3,e+(nw.g-.5)*.36+(nb.r-.5)*.22);
-  float ds=v*asp*2.,de=(1.-v)*asp*2.;
-  if(shape<.5)a*=smoothstep(1.03,.8,length(vec2(u,1.-min(ds,1.)))+(nw.b-.5)*.24);
-  /* the brush runs out of paint: toward the end only the fuller bristles still mark */
-  float load=1.-dry*(.2+.8*smoothstep(.1,1.,v));
-  if(shape<.5)load-=smoothstep(1.8,0.,de)*.55;
-#ifdef LENS
-  load=mix(-.3,load,vLens);   /* before the lens the brush runs dry: the mark comes apart into bristles, and is never a veil that one sees through */
-#endif
-  a*=smoothstep(nb.g-.09,nb.g+.09,load+.12);}
+ else a=laid(lf>.004?leafy(nb.a*.62+nw.r*.38,U,vPf,v,asp,1.-fl):smoothstep(0.,.3,e+(nw.g-.5)*.36+(nb.r-.5)*.22),u,v,asp,shape,dry,nb,nw);
 #ifdef LENS
  if(shape>2.5)a*=vLens;
 #endif
  /* the stroke being drawn: paint only behind the moving tip */
  float fr=smoothstep(.025,-.025,v+(nb.b-.5)*.07-front);
  vec3 col=mix(vC1,vC2,smoothstep(.34,.66,nw.a))*(.9+.2*nb.r);
- if(vQ.w>.5)col=mix(vOld*(.9+.2*nb.r),col,fr);else a*=fr;
  /* body of the paint, lit from the upper left like a picture on a wall */
  float h=a*(.4+.6*nb.r)+.3*a*smoothstep(.5,.15,e);
+ /* leafage far off: the whole mark, and between the two some of each */
+ if(fl<1.){vec4 b2=wholeB(u,v,asp,so),w2=wholeW(u,v,asp,so);float a2=laid(wholeRim(e,v,asp,b2,w2),u,v,asp,shape,dry,b2,w2);
+  a=mix(a2,a*mix(a2,1.,fl),smoothstep(0.,.35,fl));col=mix(mix(vC1,vC2,smoothstep(.34,.66,w2.a))*(.9+.2*b2.r),col,fl);h=a2*(.4+.6*b2.r)+.3*a2*smoothstep(.5,.15,e);}
+ if(vQ.w>.5)col=mix(vOld*(.9+.2*nb.r),col,fr);else{a*=fr;h*=fr;}
  /* a small mark has no body to speak of: without this, far strokes turn to hair. Small is what it measures on the
     picture, across or along: ground seen at a flat angle is a few pixels high however near it lies, and body on
     that is a comb of light and dark rows that crawls when the eye moves */
@@ -407,7 +415,7 @@ void main(){
 #else
  float slope=dot(vec2(dFdx(h),dFdy(h)),vec2(.6,-.8));
 #endif
- float rel=clamp(slope*uRelief,-.3,.34)*smoothstep(5.,22.,px);if(lf>.004)rel=0.;
+ float rel=clamp(slope*uRelief,-.3,.34)*smoothstep(5.,22.,px);if(lf>.004)rel*=1.-fl;   /* a fleck has no body: its rim would be a line of one pixel */
  col*=1.+rel;col+=wet*smoothstep(.1,.3,rel)*.22*(col+uGlint);
 #ifdef FORM
  /* a body, not a cut-out: lighter where the mark turns up to the light, darker underneath */

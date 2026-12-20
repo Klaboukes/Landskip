@@ -5,7 +5,7 @@
 // of leaf, each with its dark heart, its shaded and its sunlit side, lit as one body by where the sun is. What grows under
 // water in these forms (corals, anemones, the sea palm) is in seabed.js.
 import {TAU,lerp,mul,mix3,clamp} from '../world/world.js';
-import {W,lit,SUN,SUNH,add,norm} from '../paint/paint.js';
+import {W,lit,shady,SUN,SUNH,add,norm} from '../paint/paint.js';
 import {hand,needles,S,wood,twigs,snowOn,lump,lighter} from './trees.js';
 
 let R=Math.random;
@@ -270,7 +270,7 @@ function bush(x,y,z,h,f,sv,den,B){const d=f.def,leaf=one(f.leaf),bloom=one(f.blo
  const lf=leaf&&vary(leaf,.14),lb={core:0,dabs:B.dabs,lights:B.lights,droop:B.droop,fine:B.fine};
  /* what stands in the dark between the low masses, so that no light shows through at the foot */
  if(leaf&&B.core&&!B.rods&&!op&&!B.lift&&!B.stilts){/* not as dark as it was (.55 of the light, .88 of the tone: the shaded side of a sagebrush or a mountain pine stood black), and round at its foot, not cut square */
-  const dk=lit(lf,[-SUNH[0]*.4,.2,-SUNH[2]*.4],sh*.72,yb+hh*.3,.96);S(.5,[x,yb+hh*.8,z],[x,yb+hh*.3,z],[x,yb-hh*.25,z],R0*1.3,dk,mul(dk,1.1),2,.1,.15)}
+  const dk=lit(shady(lf),[-SUNH[0]*.4,.2,-SUNH[2]*.4],sh*.72,yb+hh*.3,.96);S(.5,[x,yb+hh*.8,z],[x,yb+hh*.3,z],[x,yb-hh*.25,z],R0*1.3,dk,mul(dk,1.1),2,.1,.15)}
  if(B.needle)needles(1);
  if(!B.rods)for(const l of L){const shd=sh*(.75+.25*l.s);
   if(bare){twigs(1,l.c,l.rc*1.1,d.trunk,sv,4);if(bloom)lump(l.c,l.rc*.8,l.ry*.8,l.ne,bloom,shd,{core:0,dabs:3,lights:0,droop:0,fine:0},null,false)}

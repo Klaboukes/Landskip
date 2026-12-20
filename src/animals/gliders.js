@@ -122,19 +122,19 @@ function startGlide(group, animal, build, size, show) {
   animal.v = animal.v1 = show === 1 ? 0 : cruise;
   animal.k = animal.k1 = 0;
   animal.vy = 0;
-  animal.cl = animal.r * 3;
+  animal.cycle = animal.r * 3;
   animal.am = animal.am1 = 1;
   animal.fo = animal.fo1 = 0;
   animal.st = 0;
   animal.t = random() * 20;
   animal.bt = random() * 8;
   animal.beat = 1;
-  animal.lk = 0;
-  animal.pt = 0;
+  animal.lookTimer = 0;
+  animal.pitch = 0;
   animal.ro = 0;
-  animal.gz = animal.gz1 = 0;
-  animal.tx = animal.x;
-  animal.tz = animal.z;
+  animal.grazes = animal.gz1 = 0;
+  animal.targetX = animal.x;
+  animal.targetZ = animal.z;
   animal.i = group.list.indexOf(animal);
   if (!show) pickTarget(group, animal, build, size, 0);
 }
@@ -153,7 +153,11 @@ function pickTarget(group, animal, build, size, away) {
     if (distance < entry.rad * 0.3 || !open(x, z, size)) continue;
     let clear = true;
     for (const other of group.list)
-      if (other !== animal && other.tx !== undefined && Math.hypot(other.tx - x, other.tz - z) < size * 3) {
+      if (
+        other !== animal &&
+        other.targetX !== undefined &&
+        Math.hypot(other.targetX - x, other.targetZ - z) < size * 3
+      ) {
         clear = false;
         break;
       }
@@ -166,11 +170,11 @@ function pickTarget(group, animal, build, size, away) {
     }
   }
   if (best) {
-    animal.tx = best[0];
-    animal.tz = best[1];
+    animal.targetX = best[0];
+    animal.targetZ = best[1];
   } else {
-    animal.tx = entry.cx;
-    animal.tz = entry.cz;
+    animal.targetX = entry.cx;
+    animal.targetZ = entry.cz;
   }
   animal.st = 0;
   animal.t = 0;
@@ -200,8 +204,8 @@ export function glide(group, animal, def, dt, time, show) {
   animal.t -= dt;
   if (show) want = show === 1 ? 0 : cruise;
   else if (animal.st === 0) {
-    const toX = animal.tx - animal.x,
-      toZ = animal.tz - animal.z,
+    const toX = animal.targetX - animal.x,
+      toZ = animal.targetZ - animal.z,
       distance = Math.hypot(toX, toZ);
     let turnNeeded = Math.atan2(toZ, toX) - animal.h;
     turnNeeded = Math.atan2(Math.sin(turnNeeded), Math.cos(turnNeeded));
@@ -214,8 +218,8 @@ export function glide(group, animal, def, dt, time, show) {
       curveTarget = clamp(turnNeeded * 1.6, -1, 1) * maxCurve;
       want = cruise * (0.6 + 0.4 * smooth(-0.3, 0.9, Math.cos(turnNeeded)));
       /* it looks ahead: the floor that rises to the surface, or the end of the world, and it turns away */
-      if ((animal.lk -= dt) <= 0) {
-        animal.lk = 0.5;
+      if ((animal.lookTimer -= dt) <= 0) {
+        animal.lookTimer = 0.5;
         const lookAhead = 2.4 / maxCurve + animal.v * 3;
         if (!open(animal.x + Math.cos(animal.h) * lookAhead, animal.z + Math.sin(animal.h) * lookAhead, size))
           pickTarget(group, animal, build, size, 1);
@@ -256,7 +260,7 @@ export function glide(group, animal, def, dt, time, show) {
   animal.x += cosHeading * step;
   animal.z += sinHeading * step;
   /* the clock of the beat runs with the water covered; in the line-up as if it swam */
-  animal.cl += ((show === 1 ? cruise : Math.max(animal.v, cruise * 0.25)) * dt) / (build.stride * size);
+  animal.cycle += ((show === 1 ? cruise : Math.max(animal.v, cruise * 0.25)) * dt) / (build.stride * size);
   /* how high: over the floor here and ahead, by its group's height; one that rests lies on the floor */
   let heightTarget;
   if (show) heightTarget = animal.y0;
@@ -270,14 +274,14 @@ export function glide(group, animal, def, dt, time, show) {
       floor + entry.alt + animal.i * 1.6 + Math.sin(time * 0.05 + animal.ph) * 1.5, SURF - 1.5 - size * 0.15
     );
   }
-  if (animal.y === null) animal.y = animal.yt = heightTarget;
-  else if (animal.yt === undefined) animal.yt = animal.y;
+  if (animal.y === null) animal.y = animal.targetY = heightTarget;
+  else if (animal.targetY === undefined) animal.targetY = animal.y;
   /* the height it makes for moves on softly, and no faster than .3 m/s, so that where it changes at once (it comes down
      to rest) the pull of the spring does not */
   const stepTime = Math.min(dt, 0.1),
     springFreq = 0.4;
-  animal.yt += clamp((heightTarget - animal.yt) * 0.4, -0.3, 0.3) * stepTime;
-  animal.vy += (springFreq * springFreq * (animal.yt - animal.y) - 2 * springFreq * animal.vy) * stepTime;
+  animal.targetY += clamp((heightTarget - animal.targetY) * 0.4, -0.3, 0.3) * stepTime;
+  animal.vy += (springFreq * springFreq * (animal.targetY - animal.y) - 2 * springFreq * animal.vy) * stepTime;
   animal.y += animal.vy * stepTime;
   /* it leans into its turn, and points its nose where it climbs or sinks */
   const rollTarget = clamp(animal.k * animal.v * animal.v * (build.type === 'ray' ? 3 : 1.2), -0.45, 0.45),
@@ -285,11 +289,11 @@ export function glide(group, animal, def, dt, time, show) {
   animal.ro += (rollTarget - animal.ro) * leanRate;
   const pitchTarget =
     clamp(Math.atan2(animal.vy, Math.max(animal.v, 0.15)) * 0.8, -0.45, 0.45) * smooth(0.05, 0.35, animal.v / cruise);
-  animal.pt += (pitchTarget - animal.pt) * leanRate;
+  animal.pitch += (pitchTarget - animal.pitch) * leanRate;
   /* a green turtle that rests grazes */
   const grazeTarget = animal.st === 1 && animal.v < 0.05 && build.genus === 'Chelonia' ? 1 : 0;
   animal.gz1 += (grazeTarget - animal.gz1) * Math.min(1, dt * 0.5);
-  animal.gz += (animal.gz1 - animal.gz) * Math.min(1, dt * 0.5);
+  animal.grazes += (animal.gz1 - animal.grazes) * Math.min(1, dt * 0.5);
 }
 
 /* WHAT A JELLYFISH DOES. Its bell closes in the first third of a beat and opens in the rest; while it closes it pushes
@@ -573,12 +577,12 @@ export function glider(layer, op, birthTime, animal, def, time) {
   strokes = layer;
   opacity = op;
   birth = birthTime;
-  strokeSeed = animal.sd;
+  strokeSeed = animal.seed;
   strokeIndex = 0;
   originX = animal.x;
   originY = animal.y;
   originZ = animal.z;
-  basis(animal.h, animal.pt, animal.ro);
+  basis(animal.h, animal.pitch, animal.ro);
   const dist = lookAt(animal.x, animal.y, animal.z, size);
   setShown(bodyLength(build, size), dist);
   if (build.type === 'turtle') turtle(animal, def, build, size, time);
@@ -654,7 +658,7 @@ function turtle(animal, def, build, size, time) {
   /* THE FRONT FLIPPERS: both row at once. angle goes round once a beat, slowly through the stroke down and back, faster
      up and forward; the outer half follows the inner a little later. Sailing, or at rest, they are laid back along the
      shell */
-  const phase = animal.cl % 1,
+  const phase = animal.cycle % 1,
     angle = TAU * phase + 0.25 * (Math.cos(TAU * phase) - 1),
     amount = animal.am,
     folded = animal.fo;
@@ -744,7 +748,7 @@ function turtle(animal, def, build, size, time) {
   }
   /* THE HEAD on its neck, lowered when it grazes and nodding as it bites */
   {
-    const graze = animal.gz,
+    const graze = animal.grazes,
       nod = graze * Math.max(0, Math.sin(time * 0.9 + animal.ph)) * 0.15,
       neckAt = build.nf * size,
       headLength = build.hl * size,
@@ -861,7 +865,7 @@ function turtle(animal, def, build, size, time) {
 function ray(animal, def, build, size, time) {
   const discLength = build.dl * size,
     halfSpan = size * 0.5,
-    angle = TAU * (animal.cl % 1),
+    angle = TAU * (animal.cycle % 1),
     amount = animal.am,
     upToEye = setNormal(0, 1, 0),
     aheadToEye = setNormal(1, 0, 0),
@@ -1079,7 +1083,7 @@ export function jelly(layer, op, birthTime, animal, def, time) {
   strokes = layer;
   opacity = op;
   birth = birthTime;
-  strokeSeed = animal.sd;
+  strokeSeed = animal.seed;
   strokeIndex = 0;
   const dist = lookAt(animal.x, animal.y, animal.z, size);
   setShown(size * (1 + Math.min(build.tl, 1.5) * 0.4), dist);

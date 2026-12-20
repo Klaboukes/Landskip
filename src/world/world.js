@@ -462,7 +462,7 @@ function plant(W, R) {
   const flora = W.flora,
     kinds = flora.length;
   if (!kinds) return;
-  const place = (x, z, kind, size) => plants.push({x, z, y: groundAt(W, x, z), sp: kind, s: size, r: R()});
+  const place = (x, z, kind, size) => plants.push({x, z, y: groundAt(W, x, z), species: kind, s: size, r: R()});
   for (let pass = 0; pass < 2; pass++) {
     const small = pass === 1,
       cell = small ? 4.2 : 6.2,
@@ -833,7 +833,7 @@ function animals(W, R) {
   const apart = (x, z, hunts) => {
     let nearest = 1e9;
     for (const group of groups)
-      if (!group.air && group.sp.def.form === 'quad' && !!group.sp.def.hunt !== hunts)
+      if (!group.air && group.species.def.form === 'quad' && !!group.species.def.hunt !== hunts)
         nearest = Math.min(nearest, Math.hypot(group.x - x, group.z - z));
     return nearest;
   };
@@ -863,7 +863,7 @@ function animals(W, R) {
         Math.hypot(hAt(W, x + 1.2, z) - hAt(W, x - 1.2, z), hAt(W, x, z + 1.2) - hAt(W, x, z - 1.2)) < 0.05 &&
         !browseAt(W, x, z, 6) &&
         !groups.some(
-          group => !group.air && group.sp.def.hab === 'shallows' && Math.hypot(group.x - x, group.z - z) < 25
+          group => !group.air && group.species.def.hab === 'shallows' && Math.hypot(group.x - x, group.z - z) < 25
         )
       );
     return true;
@@ -890,7 +890,7 @@ function animals(W, R) {
           Math.abs(x) > lim ||
           Math.abs(z) > lim ||
           fromLoop(x, z) > near[3] ||
-          groups.some(group => !group.air && group.sp === near[4] && Math.hypot(group.x - x, group.z - z) < 25)
+          groups.some(group => !group.air && group.species === near[4] && Math.hypot(group.x - x, group.z - z) < 25)
         )
           continue;
       } else if (tries < 260) {
@@ -1013,7 +1013,7 @@ function animals(W, R) {
           }
         }
         groups.push({
-          sp: kind, n, air: true, cx, cz, rad: radius, ph: phase,
+          species: kind, n, air: true, cx, cz, rad: radius, ph: phase,
           alt: def.alt ? lerp(def.alt[0], def.alt[1], R()) : lerp(18, 40, R()), dir: R() < 0.5 ? 1 : -1, r: R()
         });
         placed++;
@@ -1069,7 +1069,9 @@ function animals(W, R) {
         const clash = (x, z) =>
           groups.some(
             group =>
-              !group.air && group.sp === kind && Math.hypot(group.x - x, group.z - z) < group.rad + radius * 1.25 + 3
+              !group.air &&
+              group.species === kind &&
+              Math.hypot(group.x - x, group.z - z) < group.rad + radius * 1.25 + 3
           );
         if (clash(place[0], place[1])) {
           let moved = null;
@@ -1100,7 +1102,7 @@ function animals(W, R) {
         }
       }
       groups.push({
-        sp: kind, n, x: place[0], z: place[1],
+        species: kind, n, x: place[0], z: place[1],
         rad: def.form === 'whale' ? 40 : Math.max(5, Math.sqrt(n) * lerp(3.4, 5.5, R()) * (def.spread || 1)), r: R()
       });
       placed++;
@@ -1114,7 +1116,7 @@ function animals(W, R) {
       const kind = {key, def: FAUNA[key]};
       W.fauna.push(kind);
       groups.push({
-        sp: kind, n: 0, air: true, cast: true, cx: scene.x, cz: scene.z, rad: 120, ph: 0, alt: 50, dir: 1, r: 0.5
+        species: kind, n: 0, air: true, cast: true, cx: scene.x, cz: scene.z, rad: 120, ph: 0, alt: 50, dir: 1, r: 0.5
       });
     }
   if (!W.under) onLand(W, groups, find, apart);
@@ -1154,7 +1156,7 @@ function roost(W) {
   }
   const distance = lerp(165, 188, sceneDice()),
     firstBearing = sceneDice() * TAU,
-    trees = W.plants.filter(plant => W.flora[plant.sp].def.h[1] >= 4),
+    trees = W.plants.filter(plant => W.flora[plant.species].def.h[1] >= 4),
     wood = (x, z) =>
       groundAt(W, x, z) > SEA + 0.9 ? smooth(region.woodAt - 0.05, region.woodAt + 0.08, woodAt(W, x, z)) : 0;
   let eyeBearing = firstBearing,
@@ -1234,14 +1236,14 @@ function onLand(W, G, find, apart) {
     }
     return sum / 7;
   };
-  for (const group of G) if (!group.air) many[group.sp.key] = (many[group.sp.key] || 0) + 1;
+  for (const group of G) if (!group.air) many[group.species.key] = (many[group.species.key] || 0) + 1;
   for (const group of G) {
-    const def = group.sp.def,
+    const def = group.species.def,
       onFoot = ashore(def),
       roll = landDice();
     if (!onFoot) continue;
     if (def.form === 'swim') {
-      if (roll > (def.size < 1 ? 0.6 : many[group.sp.key] > 1 ? 0.45 : 0.25)) continue;
+      if (roll > (def.size < 1 ? 0.6 : many[group.species.key] > 1 ? 0.45 : 0.25)) continue;
       const radius = Math.max(4, Math.sqrt(group.n) * 3);
       for (let tries = 0; tries < 24; tries++) {
         const found = find('meadow', null, radius, landDice, [group.x, group.z, 75, 1e9, null]);
@@ -1254,7 +1256,7 @@ function onLand(W, G, find, apart) {
           apart(found[0], found[1], true) < 15
         )
           continue;
-        group.sp = {key: group.sp.key, def: onFoot};
+        group.species = {key: group.species.key, def: onFoot};
         group.x = found[0];
         group.z = found[1];
         group.rad = radius;
@@ -1317,7 +1319,8 @@ function onLand(W, G, find, apart) {
           Math.abs(stop[1]) > MAP * 0.44 ||
           G.some(
             other =>
-              !other.air && Math.hypot(other.x - stop[0], other.z - stop[1]) < (other.sp.def.hunt ? 60 : other.rad + 12)
+              !other.air &&
+              Math.hypot(other.x - stop[0], other.z - stop[1]) < (other.species.def.hunt ? 60 : other.rad + 12)
           )
         )
           continue;
@@ -1491,7 +1494,7 @@ function holdsAt(W, [x, z, y, lookX, lookZ, lookY], sizes) {
       if (ahead < 1 || ahead > reach) continue;
       const aside = dz * aheadX - dx * aheadZ;
       if (Math.abs(aside) > ahead * 1.1 + 6) continue;
-      const sizes3 = sizes[plant.sp],
+      const sizes3 = sizes[plant.species],
         height = plant.s > 0.5 ? lerp(sizes3[0], sizes3[1], Math.min(1, (plant.s - 0.5) * 1.6)) : sizes3[0],
         above = plant.y + height * 0.5 - y,
         deep = ahead * cosPitch + above * sinPitch;
@@ -1577,14 +1580,14 @@ function holdsAt(W, [x, z, y, lookX, lookZ, lookY], sizes) {
 /* how well a group shows there, 0 to 1: by how large one of it stands on the picture (less than half at some 10 px of
    768, in full from 35), or, of a crowd, the crowd */
 const shows = (group, seen) => {
-  const def = group.sp.def,
+  const def = group.species.def,
     large = seen * (def.size || def.span || 1) * clamp(Math.sqrt(group.n) / 2.5, 1, 6);
   return 0.4 * smooth(0.0085, 0.014, large) + 0.6 * smooth(0.014, 0.045, large);
 };
 /* the way a flock on the wing (path in fliers.js, at the pace its kind flies; birds that wheel: the place they wheel
    about) or a school goes: where it is some seconds after the world opens */
 const there = (group, seconds) => {
-  const def = group.sp.def;
+  const def = group.species.def;
   if (def.form === 'school') {
     way(group, weave(group, def, group.n), group.ph + (group.dir * seconds * (def.speed || 1.5)) / group.rad);
     return [WAY_AT[0], WAY_AT[1]];
@@ -1604,7 +1607,7 @@ function begin(W) {
     still = [],
     moving = [];
   for (const group of W.groups) {
-    const def = group.sp.def;
+    const def = group.species.def;
     (group.air && !def.hover && (def.form === 'school' || def.form === 'flock') ? moving : still).push(group);
   }
   const height = (group, x, z) => {
@@ -1613,10 +1616,10 @@ function begin(W) {
         ? Math.min(ground + group.alt, W.surf - 2)
         : group.air
           ? Math.max(ground, SEA) * 0.75 + group.alt
-          : Math.max(ground, SEA) + group.sp.def.size * 0.5;
+          : Math.max(ground, SEA) + group.species.def.size * 0.5;
     },
     unseen = (group, held, x, z) => {
-      const count = group.sp.def.hover ? 1 : COUNT[group.sp.def.form] || 1;
+      const count = group.species.def.hover ? 1 : COUNT[group.species.def.form] || 1;
       return 1 - count * 0.85 * shows(group, held.sees(x, height(group, x, z), z));
     };
   for (let i = 0; i < STOPS; i++) {
@@ -1645,7 +1648,7 @@ function begin(W) {
       )
         continue;
       for (const plant of W.plantsIn[r]) {
-        const plantSize = sizes[plant.sp];
+        const plantSize = sizes[plant.species];
         if (plantSize[1] < 5) continue;
         const t = clamp(((plant.x - here.x) * vx + (plant.z - here.z) * vz) / length2, 0, 1),
           px = plant.x - here.x - vx * t,
@@ -1698,7 +1701,7 @@ function begin(W) {
   const firstView = stops[(Math.round(W.eye.start * STOPS) + 1) % STOPS];
   let largest = 0;
   for (const group of W.groups) {
-    const def = group.sp.def,
+    const def = group.species.def,
       place = moving.includes(group)
         ? there(group, 10)
         : [group.air ? group.cx : group.x, group.air ? group.cz : group.z],
@@ -1728,7 +1731,7 @@ function dips(W, view) {
     groundOrSea = (x, z) => Math.max(groundAt(W, x, z), SEA),
     tall = [];
   for (const plant of W.plants) {
-    const plantSize = sizes[plant.sp],
+    const plantSize = sizes[plant.species],
       height = plant.s > 0.5 ? lerp(plantSize[0], plantSize[1], Math.min(1, (plant.s - 0.5) * 1.6)) : plantSize[0];
     if (height > 2) tall.push([plant.x, plant.z, height * plantSize[2] * 0.5 + 5, plant.y + height + 3]);
   }
@@ -1779,7 +1782,8 @@ function dips(W, view) {
     let none = 1;
     for (const group of W.groups) {
       if (group.air) continue;
-      none *= 1 - shows(group, held.sees(group.x, groundOrSea(group.x, group.z) + group.sp.def.size * 0.5, group.z));
+      none *=
+        1 - shows(group, held.sees(group.x, groundOrSea(group.x, group.z) + group.species.def.size * 0.5, group.z));
     }
     views.push({
       open: heights[i] - groundOrSea(x, z) < DIP.most && held.wall < 0.4,
@@ -1866,7 +1870,7 @@ function first(W, largest, sizes) {
   };
   for (let at = 0; at < W.groups.length; at++) {
     const group = W.groups[at],
-      def = group.sp.def,
+      def = group.species.def,
       form = def.form;
     if (group.air || (form !== 'quad' && form !== 'wader' && form !== 'swim')) continue;
     const size = def.size,
@@ -1899,7 +1903,7 @@ function first(W, largest, sizes) {
           )
             continue;
           for (const plant of W.plantsIn[r]) {
-            const plantSize = sizes[plant.sp],
+            const plantSize = sizes[plant.species],
               height =
                 plant.s > 0.5 ? lerp(plantSize[0], plantSize[1], Math.min(1, (plant.s - 0.5) * 1.6)) : plantSize[0];
             if (plant.y + height > y - 1.5 && Math.hypot(plant.x - x, plant.z - z) < height * plantSize[2] * 0.6 + 3) {

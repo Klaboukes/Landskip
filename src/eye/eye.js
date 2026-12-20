@@ -153,7 +153,7 @@ export function enter(world, kelpStand, treePost) {
   scanTimer = 0;
   detour = freshDetour();
   for (const plant of W.plants) {
-    const def = W.flora[plant.sp].def,
+    const def = W.flora[plant.species].def,
       height = lerp(def.h[0], def.h[1], plant.s > 0.5 ? Math.min(1, (plant.s - 0.5) * 1.6) : 0) * 1.1,
       kelp = W.under && height > 4 ? standOf(def) : null;
     if (kelp)

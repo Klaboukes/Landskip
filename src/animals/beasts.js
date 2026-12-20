@@ -590,19 +590,19 @@ function home(animal, size, build, lengthShare, leg) {
 }
 function stand(animal, def, size, build) {
   const feet = (animal.ft = new Float32Array(36));
-  animal.cl = random() * 8;
+  animal.cycle = random() * 8;
   animal.v = animal.v1 = 0;
   animal.w = 0;
-  animal.lk = 0;
+  animal.lookTimer = 0;
   animal.cr = 0;
   animal.g1 = animal.g;
-  animal.pt = 0;
+  animal.pitch = 0;
   animal.gy = animal.gp = animal.gal = 0;
-  animal.si = animal.si1 = 0;
+  animal.sitShare = animal.si1 = 0;
   animal.b = animal.b1 = 0;
   animal.bu = 1;
   animal.tw = null;
-  animal.pn = 0;
+  animal.pounceClock = 0;
   animal.hy = 0;
   if (animal.up === undefined) animal.up = 0;
   const order = build.ord || WALK_ORDER;
@@ -610,7 +610,7 @@ function stand(animal, def, size, build) {
   let sumY = 0;
   for (let i = 0; i < 4; i++) {
     const offset = i * 9,
-      jitter = (hash(animal.sd, i + 70) - 0.5) * 0.2 * size;
+      jitter = (hash(animal.seed, i + 70) - 0.5) * 0.2 * size;
     home(animal, size, build, def.len, i);
     homeX += Math.cos(animal.h) * jitter;
     homeZ += Math.sin(animal.h) * jitter;
@@ -618,7 +618,7 @@ function stand(animal, def, size, build) {
     feet[offset + 1] = homeZ;
     feet[offset + 2] = footGround(homeX, homeZ);
     feet[offset + 6] = 1;
-    feet[offset + 7] = Math.floor(animal.cl - order[i]);
+    feet[offset + 7] = Math.floor(animal.cycle - order[i]);
     sumY += feet[offset + 2];
   }
   animal.by = animal.y = sumY / 4;
@@ -670,7 +670,7 @@ function step(animal, def, size, build, dt, walkPace, walkStride) {
     home(animal, size, build, def.len, i);
     let swing = feet[offset + 6];
     if (swing >= 1) {
-      const due = Math.floor(animal.cl - (gallop > 0 ? lerp(order[i], GALLOP_ORDER[i], gallop) : order[i]));
+      const due = Math.floor(animal.cycle - (gallop > 0 ? lerp(order[i], GALLOP_ORDER[i], gallop) : order[i]));
       /* its turn has come, or the body has gone too far from it */
       if (due > feet[offset + 7] || Math.hypot(feet[offset] - homeX, feet[offset + 1] - homeZ) > 0.6 * size) {
         feet[offset + 7] = Math.max(due, feet[offset + 7]);
@@ -701,14 +701,14 @@ function step(animal, def, size, build, dt, walkPace, walkStride) {
   const follow = Math.min(1, dt * (3 + 2 * Math.max(0, animal.v - 2)));
   animal.by += (sumY / 4 - animal.by) * follow;
   animal.y = animal.by;
-  animal.pt += (sumPitch / 2 / ((build.hf[1] - build.hf[0]) * size) - animal.pt) * follow;
+  animal.pitch += (sumPitch / 2 / ((build.hf[1] - build.hf[0]) * size) - animal.pitch) * follow;
   /* one that hops: its rump comes up as the hind feet are carried forward under it */
   if (build.hop) {
-    const rock = Math.sin(animal.cl * TAU);
+    const rock = Math.sin(animal.cycle * TAU);
     animal.gp = -build.hop * walkShare * rock;
     animal.gy = size * build.hop * 0.3 * walkShare * rock * rock;
   } else if (gallop > 0 || animal.gy) {
-    const phase = animal.cl * TAU;
+    const phase = animal.cycle * TAU;
     animal.gy = size * 0.05 * gallop * Math.sin(phase - 0.65 * TAU);
     animal.gp = 0.065 * gallop * Math.cos(phase - 0.05 * TAU);
   }
@@ -734,17 +734,18 @@ export function travel(animal, def, dt, targetX, targetZ, want, accel, carryHigh
   const distance = animal.v * dt;
   animal.x += Math.cos(animal.h) * distance;
   animal.z += Math.sin(animal.h) * distance;
-  animal.cl += (distance + Math.abs(animal.w) * dt * 0.3 * def.len * size) / strideOf(animal.v, walkPace, walkStride);
+  animal.cycle +=
+    (distance + Math.abs(animal.w) * dt * 0.3 * def.len * size) / strideOf(animal.v, walkPace, walkStride);
   const headEase = Math.min(1, dt * 3.2);
   animal.g1 += (0 - animal.g1) * headEase;
   animal.g += (animal.g1 - animal.g) * headEase;
   animal.hu = (animal.hu || 0) + ((carryHigh || 0) - (animal.hu || 0)) * Math.min(1, dt * 1.6);
   animal.st = 1;
   animal.walk += (1 - animal.walk) * Math.min(1, dt * 1.2);
-  if (animal.si > 0) {
+  if (animal.sitShare > 0) {
     const ease = Math.min(1, dt * 3);
     animal.si1 -= animal.si1 * ease;
-    animal.si += (animal.si1 - animal.si) * ease;
+    animal.sitShare += (animal.si1 - animal.sitShare) * ease;
   }
   step(animal, def, size, build, dt, walkPace, walkStride);
 }
@@ -757,7 +758,7 @@ export function tallNow(animal, def) {
   const build = def._b;
   if (!build) return 1;
   const onAllFours = Math.max(build.top(0.2), build.top(-0.47)),
-    sitShare = animal.si || 0;
+    sitShare = animal.sitShare || 0;
   if (sitShare <= 0 || !build.sit) return onAllFours;
   const sitAngle = build.sita * sitShare,
     hind = build.hind,
@@ -782,15 +783,15 @@ export function amble(group, animal, def, dt, fits, food) {
   let want = 0;
   animal.t -= dt;
   if (animal.st) {
-    const toTargetX = animal.tx - animal.x,
-      toTargetZ = animal.tz - animal.z,
+    const toTargetX = animal.targetX - animal.x,
+      toTargetZ = animal.targetZ - animal.z,
       targetDist = Math.hypot(toTargetX, toTargetZ);
     if (targetDist < 0.3 * size || animal.t < -90) {
       animal.hy = 0;
       if (animal.st === 1 && animal.tw) {
         /* at its shrub or tree: it eats there, its head at the leaves */
         animal.up = 0;
-        animal.gz = 0;
+        animal.grazes = 0;
         animal.cr = 0;
         animal.t = 12 + random() * 22;
         animal.st = 0;
@@ -798,12 +799,13 @@ export function amble(group, animal, def, dt, fits, food) {
       } else if (animal.st === 1) {
         /* one that sits up does so at some of its rests, a grazer at fewer; the others it grazes at, three in four */
         animal.up = build.sit && !snow && random() < build.sit * (def.nograze ? 1 : 0.45) ? 1 : 0;
-        animal.gz = def.nograze || animal.up || (def.eats === 'browse' && def.size > 1.6) ? 0 : random() < 0.75 ? 1 : 0;
-        animal.cr = animal.gz ? 1 + ((random() * 5) | 0) : 0;
-        animal.t = animal.gz ? 2 + random() * 6 : 6 + random() * 30;
+        animal.grazes =
+          def.nograze || animal.up || (def.eats === 'browse' && def.size > 1.6) ? 0 : random() < 0.75 ? 1 : 0;
+        animal.cr = animal.grazes ? 1 + ((random() * 5) | 0) : 0;
+        animal.t = animal.grazes ? 2 + random() * 6 : 6 + random() * 30;
       } else {
         animal.t = animal.cr > 0 ? 3 + random() * 8 : 5 + random() * 20;
-        if (snow) animal.gz = 1;
+        if (snow) animal.grazes = 1;
       }
       animal.st = 0;
       if (snow) wait(animal, food);
@@ -817,8 +819,8 @@ export function amble(group, animal, def, dt, fits, food) {
         smooth(0.25, 0.9, Math.cos(turnNeeded)) *
         Math.min(1, 0.2 + targetDist / (1.5 * size));
       /* it looks ahead now and then, and stops in good time where it may not go */
-      if ((animal.lk -= dt) <= 0) {
-        animal.lk = 0.4;
+      if ((animal.lookTimer -= dt) <= 0) {
+        animal.lookTimer = 0.4;
         const lookAhead = animal.v * 1.8 + 0.3 * size;
         if (!fits(def, animal.x + Math.cos(animal.h) * lookAhead, animal.z + Math.sin(animal.h) * lookAhead)) {
           animal.st = 0;
@@ -831,7 +833,7 @@ export function amble(group, animal, def, dt, fits, food) {
   } else if (animal.t <= 0) {
     /* one that sits up comes down on its four feet before it moves on; in snow it lifts its head first, so that its
        mouth never leaves the patch while it is down */
-    if (animal.si > 0.03) {
+    if (animal.sitShare > 0.03) {
       animal.up = 0;
       animal.t = 0.2;
     } else if (animal.b > 0.12) {
@@ -841,7 +843,7 @@ export function amble(group, animal, def, dt, fits, food) {
     else if (snow && (animal.fd || animal.pat || animal.g > 0.2)) {
       if (!animal.fd) {
         food.done(animal);
-        animal.gz = 0;
+        animal.grazes = 0;
       }
       animal.t = 0.3;
     } else {
@@ -853,7 +855,7 @@ export function amble(group, animal, def, dt, fits, food) {
         random() < 0.4 &&
         fits(def, animal.x + Math.cos(animal.h) * 3.2 * size, animal.z + Math.sin(animal.h) * 3.2 * size)
       ) {
-        animal.pn = 1e-4;
+        animal.pounceClock = 1e-4;
         animal.t = 9;
       } /* a fox has heard something (pounce) */
       else if (twig(group, animal, def, size, build, fits));
@@ -864,8 +866,8 @@ export function amble(group, animal, def, dt, fits, food) {
           x = animal.x + Math.cos(angle) * dist,
           z = animal.z + Math.sin(angle) * dist;
         if (fits(def, x, z)) {
-          animal.tx = x;
-          animal.tz = z;
+          animal.targetX = x;
+          animal.targetZ = z;
           animal.st = 2;
           animal.t = 0;
         }
@@ -887,14 +889,14 @@ export function amble(group, animal, def, dt, fits, food) {
               if (
                 other !== animal &&
                 (Math.hypot(other.x - x, other.z - z) < spacing ||
-                  (other.st && Math.hypot(other.tx - x, other.tz - z) < spacing))
+                  (other.st && Math.hypot(other.targetX - x, other.targetZ - z) < spacing))
               ) {
                 free = false;
                 break;
               }
           if (free) {
-            animal.tx = x;
-            animal.tz = z;
+            animal.targetX = x;
+            animal.targetZ = z;
             animal.st = 1;
             animal.t = 0;
             break;
@@ -903,7 +905,7 @@ export function amble(group, animal, def, dt, fits, food) {
       }
     }
   }
-  if (animal.pn > 0 && pounce(animal, size, dt)) return;
+  if (animal.pounceClock > 0 && pounce(animal, size, dt)) return;
   if (!animal.st) animal.w -= animal.w * Math.min(1, dt * 2.5);
   animal.h += animal.w * dt;
   animal.v1 += (want - animal.v1) * Math.min(1, dt * 2);
@@ -911,13 +913,14 @@ export function amble(group, animal, def, dt, fits, food) {
   const distance = animal.v * dt;
   animal.x += Math.cos(animal.h) * distance;
   animal.z += Math.sin(animal.h) * distance;
-  animal.cl += (distance + Math.abs(animal.w) * dt * 0.3 * def.len * size) / strideOf(animal.v, walkPace, walkStride);
+  animal.cycle +=
+    (distance + Math.abs(animal.w) * dt * 0.3 * def.len * size) / strideOf(animal.v, walkPace, walkStride);
   if (animal.hu) animal.hu = Math.max(0, animal.hu - dt * 0.6);
   animal.walk += ((animal.st === 1 ? 1 : 0) - animal.walk) * Math.min(1, dt * 1.2);
   if (build.sit) {
     const k = Math.min(1, dt * build.sitv);
     animal.si1 += ((animal.up && !animal.st && animal.v < 0.03 * size ? 1 : 0) - animal.si1) * k;
-    animal.si += (animal.si1 - animal.si) * k;
+    animal.sitShare += (animal.si1 - animal.sitShare) * k;
   }
   /* in snow it looks for its food once it has come to a stand, where its mouth will be */
   if (animal.fd && animal.st === 0 && animal.v < 0.03 * size && Math.abs(animal.w) < 0.03) {
@@ -926,15 +929,15 @@ export function amble(group, animal, def, dt, fits, food) {
   }
   /* the head goes down to graze; in snow only where it stands still at a patch that is open */
   /* a hunter near by (group.wary): the head comes up, not all at the same moment, and stays up; a few go on grazing */
-  const wary = group.wary > animal.sd * 3 && animal.r < 0.85,
+  const wary = group.wary > animal.seed * 3 && animal.r < 0.85,
     down =
       !wary &&
       animal.st !== 1 &&
-      animal.gz &&
+      animal.grazes &&
       !def.nograze &&
       (!snow || (animal.st === 0 && (!animal.snw || (animal.pat && animal.pat.o >= 0.7))));
   const headEase = Math.min(1, dt * 3.2);
-  animal.g1 += ((down ? 1 : animal.pn > 0 ? listen(animal) : 0) - animal.g1) * headEase;
+  animal.g1 += ((down ? 1 : animal.pounceClock > 0 ? listen(animal) : 0) - animal.g1) * headEase;
   animal.g += (animal.g1 - animal.g) * headEase;
   {
     const branchEase = Math.min(1, dt * 1.8);
@@ -945,7 +948,7 @@ export function amble(group, animal, def, dt, fits, food) {
   if (snow) {
     const dig = animal.st === 0 && animal.pat && !animal.pat.bare && animal.pat.o < 0.7;
     if (dig && !animal.pw) {
-      const leg = animal.sd < 0.5 ? 1 : 3,
+      const leg = animal.seed < 0.5 ? 1 : 3,
         offset = leg * 9;
       if (animal.ft[offset + 6] >= 1) {
         animal.pl = leg;
@@ -1027,19 +1030,19 @@ function twig(group, animal, def, size, build, fits) {
       if (
         other !== animal &&
         (Math.hypot(other.x - x, other.z - z) < def.len * size * 1.2 ||
-          (other.st && Math.hypot(other.tx - x, other.tz - z) < def.len * size * 1.2))
+          (other.st && Math.hypot(other.targetX - x, other.targetZ - z) < def.len * size * 1.2))
       ) {
         free = false;
         break;
       }
     if (!free) continue;
-    animal.tx = x;
-    animal.tz = z;
+    animal.targetX = x;
+    animal.targetZ = z;
     animal.st = 1;
     animal.t = 0;
     animal.tw = animal.lt = item;
     animal.bu = mouthHeight / size;
-    animal.gz = 0;
+    animal.grazes = 0;
     return true;
   }
   return false;
@@ -1050,17 +1053,18 @@ function twig(group, animal, def, size, build, fits) {
 const HEAR_TIME = 4,
   LEAP_TIME = 0.62,
   NOSE_TIME = 2.6,
-  isPouncing = animal => animal.pn > 0;
-const listen = animal => (animal.pn < HEAR_TIME ? 0.45 : animal.pn < HEAR_TIME + LEAP_TIME * 0.4 ? 0.2 : 1);
+  isPouncing = animal => animal.pounceClock > 0;
+const listen = animal =>
+  animal.pounceClock < HEAR_TIME ? 0.45 : animal.pounceClock < HEAR_TIME + LEAP_TIME * 0.4 ? 0.2 : 1;
 function pounce(animal, size, dt) {
-  const was = animal.pn;
-  animal.pn += dt;
+  const was = animal.pounceClock;
+  animal.pounceClock += dt;
   animal.t = 2;
-  if (animal.pn < HEAR_TIME) {
+  if (animal.pounceClock < HEAR_TIME) {
     animal.st = 0;
     return false;
   }
-  const leap = (animal.pn - HEAR_TIME) / LEAP_TIME,
+  const leap = (animal.pounceClock - HEAR_TIME) / LEAP_TIME,
     leapBefore = Math.max(0, (was - HEAR_TIME) / LEAP_TIME),
     feet = animal.ft,
     cosHeading = Math.cos(animal.h),
@@ -1088,7 +1092,7 @@ function pounce(animal, size, dt) {
     if (share >= 1) animal.gy = animal.gp = 0;
     return true;
   }
-  if (animal.pn > HEAR_TIME + LEAP_TIME + NOSE_TIME) animal.pn = 0;
+  if (animal.pounceClock > HEAR_TIME + LEAP_TIME + NOSE_TIME) animal.pounceClock = 0;
   return false;
 }
 
@@ -1115,7 +1119,7 @@ function wait(animal, food) {
 export function feed(group, animal, def, size, food) {
   food.done(animal);
   animal.snw = 0;
-  if (!animal.gz || def.nograze || animal.tw) return;
+  if (!animal.grazes || def.nograze || animal.tw) return;
   const reach = mouth(def, size),
     mouthX = animal.x + Math.cos(animal.h) * reach,
     mouthZ = animal.z + Math.sin(animal.h) * reach;
@@ -1125,7 +1129,7 @@ export function feed(group, animal, def, size, food) {
     ? null
     : food.at(group, animal, mouthX, mouthZ) || (def.bare ? null : food.dig(group, mouthX, mouthZ, size));
   if (!patch) {
-    animal.gz = 0;
+    animal.grazes = 0;
     animal.cr = 0;
     return;
   }
@@ -1231,7 +1235,7 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
   strokes = layer;
   opacity = baseOpacity;
   birth = born;
-  strokeSeed = animal.sd;
+  strokeSeed = animal.seed;
   aheadX = Math.cos(animal.h);
   aheadZ = Math.sin(animal.h);
   originX = animal.x;
@@ -1300,11 +1304,11 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
     farCapeColour = shade(capeAlbedo, farShade),
     darkColour = shade(times(headAlbedo, 0.32), nearShade),
     paleColour = def.pale ? shade(def.coat2, nearShade) : null;
-  pitch = animal.pt + (animal.gp || 0) + (animal.hu || 0) * (build.swt || 0.1);
+  pitch = animal.pitch + (animal.gp || 0) + (animal.hu || 0) * (build.swt || 0.1);
   const gallop = animal.gal || 0; /* one that swims lies in the water with its forehand high */
   /* THE LEGS: fold each from its root on the body to where its foot is */
   const feet = animal.ft,
-    sitShare = build.sit ? animal.si || 0 : 0,
+    sitShare = build.sit ? animal.sitShare || 0 : 0,
     isSitting = sitShare > 0.002 ? 1 : 0;
   if (isSitting) {
     const sitAngle = build.sita * sitShare;
@@ -1402,8 +1406,8 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
      high (headRaise: one that swims) */
   const headRaise = animal.hu || 0,
     nod =
-      Math.sin(animal.cl * 2 * TAU + 1) * 0.03 * Math.min(1, (animal.v * 3) / size) * (1 - gallop) -
-      Math.cos(animal.cl * TAU - 0.05 * TAU) * 0.09 * gallop * (1 - headRaise),
+      Math.sin(animal.cycle * 2 * TAU + 1) * 0.03 * Math.min(1, (animal.v * 3) / size) * (1 - gallop) -
+      Math.cos(animal.cycle * TAU - 0.05 * TAU) * 0.09 * gallop * (1 - headRaise),
     sitTurn = isSitting ? build.sita * sitShare : 0,
     browse = animal.b || 0,
     browsing =
@@ -2058,7 +2062,7 @@ const HEAD = {
     animal, def, build, shade, nearShade, side, headColour1, headColour2, headAlbedo, bodyDetail, midDetail, fineDetail
   ) {
     const blackColour = shade(BLACK, nearShade),
-      earRaise = clamp(0.75 - animal.g * 0.6 - animal.walk * 0.3 + (animal.si || 0) * 0.7, 0, 1),
+      earRaise = clamp(0.75 - animal.g * 0.6 - animal.walk * 0.3 + (animal.sitShare || 0) * 0.7, 0, 1),
       earLength = (0.42 * (def.ear || 2.3)) / build.hdd,
       earColour = shade(times(headAlbedo, 0.8), nearShade);
     strokeIndex = 200;
@@ -2281,7 +2285,7 @@ function gnuCoat(animal, def, build, size, bodyLength, bodyDepth, midDetail, fin
     bottomLine = build.bot,
     maneColour = shade(def.mane || [0.035, 0.032, 0.03], nearShade),
     beardColour = shade(def.beard || times(headParts.headA, 0.7), nearShade),
-    seed = animal.sd;
+    seed = animal.seed;
   const witherAlong = 0.24 * bodyLength,
     witherUp = (topLine(0.24) - 0.03) * size,
     maneMidAlong = (witherAlong + pollAlong) * 0.5,
@@ -2358,7 +2362,7 @@ function zebraCoat(
   } = headParts,
     topLine = build.top,
     bottomLine = build.bot,
-    seed = animal.sd,
+    seed = animal.seed,
     headRaise = animal.hu || 0,
     dry = 1 - headRaise,
     stripeColour = shade(def.coat2, nearShade),
@@ -2598,7 +2602,7 @@ function lynxCoat(
     bottomLine = build.bot,
     fleckColour = shade(def.fleck || times(def.coat, 0.4), nearShade),
     blackColour = shade(BLACK, nearShade),
-    seed = animal.sd,
+    seed = animal.seed,
     tailRootAlong = -0.47 * bodyLength,
     tailRootUp = (build.croup - 0.07) * size,
     tailSwing = Math.sin(time * 1.3 + animal.ph) * size * 0.04;
@@ -2663,7 +2667,7 @@ function hareCoat(animal, def, build, size, bodyLength, midDetail, nearShade, sh
    rhesus macaque's hangs, a Japanese macaque has a stub. One that sits has it on the ground behind it */
 function apeCoat(animal, def, build, size, bodyLength, bodyDepth, time, midDetail, nearShade, shade, bodyColour1) {
   const isBaboon = build.kind === 'baboon',
-    sitShare = animal.si || 0,
+    sitShare = animal.sitShare || 0,
     tailSwing = Math.sin(time * 1.1 + animal.ph) * size * 0.03 * (1 - sitShare),
     tailLength = def.tail === 0 ? 0.14 : isBaboon ? 1 : 0.62,
     groundUp = animal.by - originY + 0.03 * size;
@@ -2712,7 +2716,7 @@ function apeCoat(animal, def, build, size, bodyLength, bodyDepth, time, midDetai
 /* a short bushy tail (a marmot's, a raccoon dog's), dark at its end; under one that sits upright it lies on the ground
  */
 function bushTail(animal, def, build, size, bodyLength, bodyDepth, time, midDetail, nearShade, shade, bodyColour1) {
-  const sitShare = build.sit ? animal.si || 0 : 0,
+  const sitShare = build.sit ? animal.sitShare || 0 : 0,
     tailSwing = Math.sin(time * 1.2 + animal.ph) * size * 0.03 * (1 - sitShare),
     isTanuki = build.kind === 'tanuki',
     tailLength = (isTanuki ? 0.62 : 0.75) * size,
@@ -2771,7 +2775,7 @@ function muskoxCoat(
 ) {
   const topLine = build.top,
     bottomLine = build.bot,
-    seed = animal.sd,
+    seed = animal.seed,
     saddleColour = shade(def.saddle || times(def.coat2, 2.4), nearShade),
     hairColour = shade(times(def.coat, 0.8), nearShade),
     flankSide = side * build.lat * size * 1.15;
@@ -2783,7 +2787,7 @@ function muskoxCoat(
   );
   for (let i = 0; i < 11; i++) {
     const along = lerp(-0.45, 0.43, i / 10) + (hash(seed, i) - 0.5) * 0.03,
-      sway = Math.sin(animal.cl * TAU * 2 + i * 1.3) * 0.012 * size * Math.min(1, (animal.v * 2) / size),
+      sway = Math.sin(animal.cycle * TAU * 2 + i * 1.3) * 0.012 * size * Math.min(1, (animal.v * 2) / size),
       hairTop = lerp(bottomLine(along), topLine(along), 0.55) * size,
       hairBottom = (0.11 + 0.09 * hash(seed, i + 9)) * size;
     stroke(
@@ -3019,7 +3023,7 @@ function extras(
   /* THE MARKS of the coat, in its second pigment: stripes, spots, or the patches of a giraffe, each animal its own */
   if (def.mark) {
     const markColour = shade(def.coat2, nearShade),
-      seed = animal.sd,
+      seed = animal.seed,
       neckBaseAlong = headParts.nbF * size,
       neckBaseUp = headParts.nbU * size,
       neckDx = headMidAlong - neckBaseAlong,

@@ -1,5 +1,5 @@
 // Sheets of the line-up, for looking at how kinds are painted (the kind skill, sections 2 and 6). For the pane's console, in a world where nothing hides them
-// (PW.another(7,{biome:'tundra',layout:'plain',season:'summer'}), level ground found with PW.paint.H):
+// (PW.another(7,{biome:'tundra',layout:'plain',season:'summer'}), level ground found with PW.paint.heightAt):
 //   const S=await import('/tools/sheet.js');
 //   await S.sheet('cats-before',['lynx','bobcat','cheetah'],x,z)       one row for each kind: from the side and from before at 250 px, and both at 60 px with a three-quarter view at 120
 //   await S.strip('hare-walk','brownhare',x,z,{n:8,v:.6})              one kind walking on, n frames across one stride, from the side
@@ -38,10 +38,10 @@ async function send(c,name){const blob=await new Promise(r=>c.toBlob(r,'image/jp
 const one=(k,x,z,o)=>{const q={...o,...((o.kinds||{})[k]||{})},d0=PW.census.kinds[k],wet=d0&&sea(d0)&&PW.W.under,
   a=PW.census.parade([k],x,z,{h:q.h||0,graze:q.graze,sit:q.sit,male:q.male,walk:q.walk,v:q.v,wet:q.wet,up:wet&&q.alt===undefined?12:q.alt,s:wet&&!q.big&&!q.s?Math.min(1,2/(d0.size||d0.span)):q.s,leap:q.leap})[0];
  /* a bird on the water takes its first stroke before it can be told what to do: to feed, or (walk) to paddle straight on */
- if(a.g!==undefined&&(q.feed||q.walk)){PW.run(.1,15);if(a.tr!==undefined){if(q.feed){a.fm=q.feed;a.kk=0;a.gt=0}else{a.st=1;a.t=0;a.tx=a.x+Math.cos(a.h)*1e4;a.tz=a.z+Math.sin(a.h)*1e4}}}
+ if(a.g!==undefined&&(q.feed||q.walk)){PW.run(.1,15);if(a.tr!==undefined){if(q.feed){a.feedMode=q.feed;a.feedTimer=0;a.gt=0}else{a.st=1;a.t=0;a.targetX=a.x+Math.cos(a.h)*1e4;a.targetZ=a.z+Math.sin(a.h)*1e4}}}
  PW.run(q.walk?4:(q.sec||1.5),15);
  /* a bird in the air is taken with its wings level, in the middle of the stroke down (beat: where in the beat, 0 the top), or its outline changes from picture to picture */
- if(a.cl!==undefined&&a.am!==undefined&&!q.walk){const want=q.beat===undefined?.3:q.beat;for(let i=0;i<400;i++){const p=a.cl-Math.floor(a.cl);if(Math.abs(p-want)<.03)break;PW.run(1/240,240)}}
+ if(a.cycle!==undefined&&a.am!==undefined&&!q.walk){const want=q.beat===undefined?.3:q.beat;for(let i=0;i<400;i++){const p=a.cycle-Math.floor(a.cycle);if(Math.abs(p-want)<.03)break;PW.run(1/240,240)}}
  return a};
 /* under water the water between the eye and the animal is made clear while a sheet is taken: through it a fish 60 px long would be a shade of blue */
 const clear=o=>{const U=PW.paint.debug.U,h=U.uHaze.value;if(PW.W.under)U.uHaze.value=o.haze||.0005;return()=>{U.uHaze.value=h}};
@@ -109,7 +109,7 @@ export async function world(seed,o){const is=()=>PW.W&&PW.W.seed===seed&&Object.
    1: .8), d ([near, middle, far]), eh (how high the eye is over the ground: 7, a shrub 2.2), sec (how long it is painted on before it is taken: 9), w and rh (a near picture's size), kinds
    (o.kinds[key]: options for that kind alone). In a world with snow (PW.another(7,{biome:'boreal',layout:'plain',season:'winter'})) it lies on them */
 const crownOf=(T,d)=>{const f=T.crownFoot(d);return f?(f[0]+1)/2:d.small?.5:d.form==='palm'||d.form==='bamboo'?.72:.55};
-function eyeOn(P,ty,dist,sgn,eh,fov){const sun=PW.paint.SUNH,H=PW.paint.H,ey=Math.max(H(P.x,P.z)+eh,0)+0,dy=ty-ey,hd=Math.sqrt(Math.max(dist*dist-dy*dy,dist*dist*.2)),x=P.x+sun[0]*hd*sgn,z=P.z+sun[2]*hd*sgn,y=Math.max(ey,H(x,z)+1.2);
+function eyeOn(P,ty,dist,sgn,eh,fov){const sun=PW.paint.SUNH,H=PW.paint.heightAt,ey=Math.max(H(P.x,P.z)+eh,0)+0,dy=ty-ey,hd=Math.sqrt(Math.max(dist*dist-dy*dy,dist*dist*.2)),x=P.x+sun[0]*hd*sgn,z=P.z+sun[2]*hd*sgn,y=Math.max(ey,H(x,z)+1.2);
  PW.look(x,y,z,Math.atan2(P.x-x,-(P.z-z)),Math.atan2(ty-y,hd),fov||50)}
 /* the middle of the picture, as large as it stands on a screen scr high, mag times enlarged, into a cell of w by h */
 function crop(g,X,Y,w,h,scr,mag=1){PW.paint.render(PW.now,0);const c=cv(),kk=scr/c.height*mag,sw=w/kk,sh=h/kk;g.drawImage(c,(c.width-sw)/2,(c.height-sh)/2,sw,sh,X,Y,w,h);g.strokeStyle='#000';g.strokeRect(X,Y,w,h)}
@@ -118,7 +118,7 @@ const own=f=>import(new URL(f,location.href).href).catch(()=>import(new URL(f.sp
 export async function plants(name,keys,x,z,o={}){const F=await own('src/world/nature.js'),T=await own('src/plants/trees.js'),scr=o.scr||768,W1=o.w||640,W3=230,W4=190,RH=o.rh||480,c=document.createElement('canvas');
  c.width=W1*2+W3+W4;c.height=RH*keys.length;const g=c.getContext('2d');g.fillStyle='#222';g.fillRect(0,0,c.width,c.height);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
  keys.forEach((k,i)=>{const d=F.FLORA[k];if(!d)return;const q={...o,...((o.kinds||{})[k]||{})},Y=i*RH,se=q.season||PW.W.season,s=q.s===undefined?.8:q.s,D=q.d||(d.small?[5,20,45]:[15,60,120]),eh=q.eh||(d.small?2.2:7);
-  const P=PW.lineup([k],x,z,{season:se,s})[0],h=d.h[0]+(d.h[1]-d.h[0])*s,gy=PW.paint.H(P.x,P.z),cy=gy+h*crownOf(T,d),my=gy+h*.5,h2=RH/2;
+  const P=PW.lineup([k],x,z,{season:se,s})[0],h=d.h[0]+(d.h[1]-d.h[0])*s,gy=PW.paint.heightAt(P.x,P.z),cy=gy+h*crownOf(T,d),my=gy+h*.5,h2=RH/2;
   /* painted on from where the first picture is taken, so that the ground near the eye stands too */
   eyeOn(P,cy,D[0],1,eh);PW.run(q.sec||9,12);
   eyeOn(P,cy,D[0],1,eh);PW.run(.4,10);crop(g,0,Y,W1,RH,scr);eyeOn(P,cy,D[0],-1,eh);PW.run(.4,10);crop(g,W1,Y,W1,RH,scr);
@@ -130,7 +130,7 @@ export async function plants(name,keys,x,z,o={}){const F=await own('src/world/na
 /* plants side by side in one picture (keys of FLORA: the conifers to tell apart), from o.dist (60) metres through the eye's own lens, as large as on a screen o.scr (1080) high and o.mag (1.5) times
    enlarged: from the sunny side, and under it against the light. The row runs across the light; o.gap between two (else by their crowns), o.n of each */
 export async function stand(name,keys,x,z,o={}){const F=await own('src/world/nature.js'),scr=o.scr||1080,mag=o.mag||1.5,dist=o.dist||60,sun=PW.paint.SUNH,a=Math.atan2(sun[0],-sun[2]),se=o.season||PW.W.season;
- const L=PW.lineup(keys,x,z,{season:se,s:o.s,a,gap:o.gap,n:o.n}),mx=(L[0].x+L[L.length-1].x)/2,mz=(L[0].z+L[L.length-1].z)/2,P={x:mx,z:mz},gy=PW.paint.H(mx,mz),hm=Math.max(...L.map(l=>l.h[1])),eh=o.eh||7;
+ const L=PW.lineup(keys,x,z,{season:se,s:o.s,a,gap:o.gap,n:o.n}),mx=(L[0].x+L[L.length-1].x)/2,mz=(L[0].z+L[L.length-1].z)/2,P={x:mx,z:mz},gy=PW.paint.heightAt(mx,mz),hm=Math.max(...L.map(l=>l.h[1])),eh=o.eh||7;
  const span=Math.hypot(L[L.length-1].x-L[0].x,L[L.length-1].z-L[0].z)+hm*.9,ppu=scr/(2*TAN(50)*dist)*mag,CW=Math.round(span*ppu),CH=Math.round((hm*1.25)*ppu),c=document.createElement('canvas');c.width=CW;c.height=CH*2;
  const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';eyeOn(P,gy+hm*.5,dist,1,eh);PW.run(o.sec||10,12);
  [1,-1].forEach((sg,r)=>{eyeOn(P,gy+hm*.5,dist,sg,eh);PW.run(.4,10);crop(g,0,r*CH,CW,CH,scr,mag);

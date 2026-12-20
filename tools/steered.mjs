@@ -4,7 +4,7 @@
 // needed (hard). back: the way back to the loop: seconds, speed, acceleration.
 const PW=globalThis.PW,E=PW.eye,c=PW.cam,V=PW.visit;let dice=3;Math.random=()=>{dice=dice*16807%2147483647;return dice/2147483647};
 const KEYS=['KeyW','KeyA','KeyS','KeyD','KeyE','KeyQ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'],key=(on,k)=>fire(on?'keydown':'keyup',{code:k,key:'x'}),up=()=>KEYS.forEach(k=>key(0,k)),R=Math.random;
-const clearOf=()=>c.y-(PW.W.under?PW.paint.H(c.x,c.z):Math.max(PW.paint.H(c.x,c.z),0));
+const clearOf=()=>c.y-(PW.W.under?PW.paint.heightAt(c.x,c.z):Math.max(PW.paint.heightAt(c.x,c.z),0));
 function go(sec,fps,each){const m={v:0,a:0,min:1e9};let p,v,t=0;for(;t<sec;t+=1/fps){if(each&&each(t))break;PW.drift(1/fps,fps);const n=[c.x,c.y,c.z];
   if(p){const w=n.map((q,i)=>(q-p[i])*fps);m.v=Math.max(m.v,Math.hypot(...w));if(v){const a=Math.hypot(...w.map((q,i)=>(q-v[i])*fps));if(a>m.a){m.a=a;m.at=+t.toFixed(1)}}v=w}p=n;m.min=Math.min(m.min,clearOf())}m.t=t;return m}
 const f=m=>`v ${m.v.toFixed(1)} a ${m.a.toFixed(1)} least ${m.min.toFixed(2)}`;

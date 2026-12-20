@@ -169,7 +169,7 @@ hooks.world = world => {
   const R = mkRng(world.seed * 31 + 5);
   swarmWorld(world); /* a spectacle's cloud (swarm.js) */
   for (const entry of world.groups) {
-    const def = entry.sp.def,
+    const def = entry.species.def,
       group = {d: def, g: entry, list: [], x: entry.x, z: entry.z, rad: entry.rad, t: 60 + R() * 120, y: null, pat: []};
     /* a herd that grazes keeps to the grass (world.js, grownAt): it walks and moves on only where it grows. Not one
        that the world could put nowhere else, or it would stand still */
@@ -179,9 +179,9 @@ hooks.world = world => {
         : fits;
     for (let i = 0; i < entry.n; i++) {
       const animal = {
-        s: entry.n > 4 && R() < 0.18 ? 0.64 : lerp(0.88, 1.12, R()), sd: R(), r: R(), r2: R(), male: R() < 0.4,
-        h: R() * TAU, t: R() * 20, st: 0, gz: R() < 0.7 ? 1 : 0, g: 0, walk: 0, ph: R() * TAU, x: 0, z: 0, y: 0, tx: 0,
-        tz: 0, sc: null, sn: UP_NORMAL, sx: 1e9, sz: 0, sv: 1
+        s: entry.n > 4 && R() < 0.18 ? 0.64 : lerp(0.88, 1.12, R()), seed: R(), r: R(), r2: R(), male: R() < 0.4,
+        h: R() * TAU, t: R() * 20, st: 0, grazes: R() < 0.7 ? 1 : 0, g: 0, walk: 0, ph: R() * TAU, x: 0, z: 0, y: 0,
+        targetX: 0, targetZ: 0, sc: null, sn: UP_NORMAL, sx: 1e9, sz: 0, sv: 1
       };
       if (!entry.air) {
         let placed = false;
@@ -197,7 +197,7 @@ hooks.world = world => {
           animal.z = entry.z + (R() - 0.5) * 3;
         }
         animal.y = heightAt(animal.x, animal.z);
-        animal.g = def.nograze ? 0 : animal.gz;
+        animal.g = def.nograze ? 0 : animal.grazes;
       }
       group.list.push(animal);
     }
@@ -209,8 +209,19 @@ hooks.world = world => {
       const groundDef = ashore(def);
       group.down = {
         d: groundDef,
-        g: {sp: {key: entry.sp.key, def: groundDef}, air: false, x: entry.cx, z: entry.cz, rad: 8, n: entry.n},
-        of: group, list: [], x: entry.cx, z: entry.cz, rad: 8, t: 1e9, y: null, op: 0, pat: [], fit: fits
+        g: {
+          species: {key: entry.species.key, def: groundDef}, air: false, x: entry.cx, z: entry.cz, rad: 8, n: entry.n
+        },
+        of: group,
+        list: [],
+        x: entry.cx,
+        z: entry.cz,
+        rad: 8,
+        t: 1e9,
+        y: null,
+        op: 0,
+        pat: [],
+        fit: fits
       };
       allGroups.push(group.down);
     }
@@ -226,13 +237,13 @@ hooks.world = world => {
          (waders.js) */
       if (def.form === 'wader' && def.hab !== 'shallows') {
         bare(group, R, startTime + 4.5);
-        for (const animal of group.list) animal.gz = 0;
+        for (const animal of group.list) animal.grazes = 0;
         continue;
       }
       if (def.form !== 'quad' || def.nograze) continue;
       if (def.bare) bare(group, R, startTime + 4.5);
       for (const animal of group.list) {
-        if (!animal.gz) continue;
+        if (!animal.grazes) continue;
         const size = def.size * animal.s;
         /* a muskox that grazes stands on such ground from the first */
         if (def.bare) {
@@ -251,7 +262,7 @@ hooks.world = world => {
           }
         }
         feed(group, animal, def, size, FOOD);
-        animal.g = animal.gz;
+        animal.g = animal.grazes;
       }
       /* what is there from the first is painted on after the land */
       for (const spot of group.pat) spot.from = Math.max(spot.from, startTime + 4.5);
@@ -265,7 +276,7 @@ function twigs(world, group) {
     topReach = reachTop(group.d, group.d.size * 1.1);
   for (const plant of world.plants) {
     if (Math.abs(plant.x - group.x) > reach + 55 || Math.abs(plant.z - group.z) > reach + 55) continue;
-    const def = world.flora[plant.sp].def;
+    const def = world.flora[plant.species].def;
     if (def.form === 'cactus' || (world.season === 'winter' && 0)) continue;
     const height = lerp(def.h[0], def.h[1], plant.s > 0.5 ? Math.min(1, (plant.s - 0.5) * 1.6) : 0),
       crown = def.small ? null : crownFoot(def),
@@ -516,7 +527,7 @@ function shadow(animal, bodyLength, size) {
   const index = put(
     shadowLayer, startX, animal.y + 0.14, startZ, midX, Math.max(heightAt(midX, midZ), SEA) + 0.16, midZ, endX,
     Math.max(heightAt(endX, endZ), SEA) + 0.14, endZ, bodyLength * 0.8, animal.sc, animal.sc, 4, birth, 0.3,
-    0.62 * opacity, animal.sd
+    0.62 * opacity, animal.seed
   );
   lie(shadowLayer, index, animal.sn);
 }
@@ -697,7 +708,7 @@ export function mote(strokes, strokeOpacity, animal, def, size, screenSize) {
     ground = heightAt(x, z),
     swimming = animal.fl !== undefined && ground < animal.fl,
     y = swimming ? animal.fl : ground,
-    seed = animal.sd;
+    seed = animal.seed;
   const colours =
     def._mc ||
     (def._mc = {
@@ -723,7 +734,7 @@ export function mote(strokes, strokeOpacity, animal, def, size, screenSize) {
     (seed + 0.0731) % 1
   );
   if (!swimming && screenSize > 0.006) {
-    const swing = Math.sin((animal.cl || 0) * TAU) * 0.2 * length * Math.min(1, (animal.v || 0) / 1.4),
+    const swing = Math.sin((animal.cycle || 0) * TAU) * 0.2 * length * Math.min(1, (animal.v || 0) / 1.4),
       legColour = tone(colours.l, 0.9),
       leg = (along, sign, step) =>
         put(
@@ -802,10 +813,10 @@ function landed(group, def, time) {
       z = 0,
       radius = 0;
     down.list = group.list.map((animal, i) => ({
-      s: animal.s, sd: animal.sd, r: animal.r, r2: animal.r2, male: animal.male, h: animal.h, ph: animal.ph,
+      s: animal.s, seed: animal.seed, r: animal.r, r2: animal.r2, male: animal.male, h: animal.h, ph: animal.ph,
       x: animal.x, z: animal.z, y: heightAt(animal.x, animal.z), t: 2 + animal.r * 6, st: 0,
-      gz: animal.r2 < 0.8 ? 1 : 0, g: 0, walk: 0, tx: 0, tz: 0, sc: null, sn: UP_NORMAL, sx: 1e9, sz: 0, sv: 1,
-      fl: animal
+      grazes: animal.r2 < 0.8 ? 1 : 0, g: 0, walk: 0, targetX: 0, targetZ: 0, sc: null, sn: UP_NORMAL, sx: 1e9, sz: 0,
+      sv: 1, fl: animal
     }));
     for (const animal of down.list) {
       x += animal.x;
@@ -827,10 +838,10 @@ function landed(group, def, time) {
       for (const animal of down.list) {
         animal.st = 1;
         animal.t = 0;
-        animal.gz = 0;
+        animal.grazes = 0;
         animal.cr = 0;
-        animal.tx = animal.x + Math.cos(bearing) * 30;
-        animal.tz = animal.z + Math.sin(bearing) * 30;
+        animal.targetX = animal.x + Math.cos(bearing) * 30;
+        animal.targetZ = animal.z + Math.sin(bearing) * 30;
       }
     }
     return (down.op = smooth(0, FADE, sinceLanding));
@@ -1288,7 +1299,7 @@ census.parade = (keys, x, z, options = {}) => {
         cz = z;
       for (let i = 0; i < n; i++)
         list.push({
-          s: options.s || 1, sd: hashAt(i, 1), r: n > 1 ? hashAt(i, 2) : 0.5, r2: n > 1 ? hashAt(i, 3) : 0.5,
+          s: options.s || 1, seed: hashAt(i, 1), r: n > 1 ? hashAt(i, 2) : 0.5, r2: n > 1 ? hashAt(i, 3) : 0.5,
           male: i % 2 === 0, ph: hashAt(i, 4) * TAU, x: cx, y: 0, z: cz, h: options.h || 0
         });
       allGroups.push({
@@ -1319,7 +1330,7 @@ census.parade = (keys, x, z, options = {}) => {
         up = options.up !== undefined ? options.up : isGlider ? 1.5 + def.span * 0.6 : 1 + def.size * 4;
       x += half;
       const animal = {
-        s: options.s || 1, sd: 0.37, r: 0.5, r2: 0.5, male: true, h: options.h || 0, ph: 1, x, z,
+        s: options.s || 1, seed: 0.37, r: 0.5, r2: 0.5, male: true, h: options.h || 0, ph: 1, x, z,
         y: heightAt(x, z) + up, t: 0, st: 0
       };
       animal.y0 = animal.y;
@@ -1345,7 +1356,7 @@ census.parade = (keys, x, z, options = {}) => {
         up = options.up !== undefined ? options.up : 1.5 + def.size * 0.6;
       x += half;
       const animal = {
-        s: options.s || 1, sd: 0.37, r: 0.5, r2: 0.5, male: options.male !== false, h: options.h || 0, ph: 1, x, z,
+        s: options.s || 1, seed: 0.37, r: 0.5, r2: 0.5, male: options.male !== false, h: options.h || 0, ph: 1, x, z,
         y: heightAt(x, z) + up, t: 0, st: 0
       };
       animal.y0 = animal.y;
@@ -1384,7 +1395,7 @@ census.parade = (keys, x, z, options = {}) => {
           }
         }
       const animal = {
-        s: 1, sd: hashOf(out.length), r: 0.5, r2: 0.5, male: options.male !== false, h: options.h || 0, ph: 1, x,
+        s: 1, seed: hashOf(out.length), r: 0.5, r2: 0.5, male: options.male !== false, h: options.h || 0, ph: 1, x,
         z: placeZ
       };
       const group = {
@@ -1442,21 +1453,22 @@ census.parade = (keys, x, z, options = {}) => {
         }
     }
     const animal = {
-      s: options.s || 1, sd: 0.37, r: 0.5, r2: 0.5, male: options.male !== false, h: options.h || 0,
-      t: options.live ? 1 : 1e9, st: 0, gz: options.graze ? 1 : 0, g: options.graze ? 1 : 0, up: options.sit ? 1 : 0,
-      walk: 0, ph: 1, x, z: placeZ, y: heightAt(x, placeZ), tx: 0, tz: 0, sc: null, sn: UP_NORMAL, sx: 1e9, sz: 0, sv: 1
+      s: options.s || 1, seed: 0.37, r: 0.5, r2: 0.5, male: options.male !== false, h: options.h || 0,
+      t: options.live ? 1 : 1e9, st: 0, grazes: options.graze ? 1 : 0, g: options.graze ? 1 : 0,
+      up: options.sit ? 1 : 0, walk: 0, ph: 1, x, z: placeZ, y: heightAt(x, placeZ), targetX: 0, targetZ: 0, sc: null,
+      sn: UP_NORMAL, sx: 1e9, sz: 0, sv: 1
     };
     if (isWader || isSwimmer) animal.g = 0;
     if (options.walk) {
       animal.st = 1;
       animal.t = 0;
-      animal.tx = x + Math.cos(animal.h) * 1e4;
-      animal.tz = placeZ + Math.sin(animal.h) * 1e4;
+      animal.targetX = x + Math.cos(animal.h) * 1e4;
+      animal.targetZ = placeZ + Math.sin(animal.h) * 1e4;
     }
     allGroups.push({
       d: def,
       g: {
-        x, z: placeZ, rad: 1, air: false, sp: {def: def}, v: def.form === 'quad' && options.walk ? options.v : 0,
+        x, z: placeZ, rad: 1, air: false, species: {def: def}, v: def.form === 'quad' && options.walk ? options.v : 0,
         h: animal.h
       },
       list: [animal],

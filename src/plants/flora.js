@@ -328,7 +328,7 @@ function shades(cx, cz, r) {
   const bands = [];
   for (const plant of W.plants) {
     if (Math.abs(plant.x - cx) > r + 48 || Math.abs(plant.z - cz) > r + 48) continue;
-    const def = W.flora[plant.sp].def,
+    const def = W.flora[plant.species].def,
       height = highOf(plant, def, mkRng(plant.r * 1e9)()),
       length = longOf(def, height),
       width = Math.max(wideOf(def, height), 0.5);
@@ -422,7 +422,7 @@ hooks.plants = function* (region, early) {
     strokes = layerAt(placed.x, placed.z);
     shadowStrokes = shadowLayer;
     random = mkRng(placed.r * 1e9);
-    const species = source.flora[placed.sp],
+    const species = source.flora[placed.species],
       def = species.def,
       height = highOf(placed, def, random());
     birth = Math.max(early ? startTime + 4 + random() * 4.5 : 0, NOW + LATE + random() * 1.5);
@@ -555,7 +555,7 @@ export function lineup(keys, x = 0, z = 0, options = {}) {
           plantX = x + cosA * along - sinA * across,
           plantZ = z + sinA * along + cosA * across,
           plant = {
-            x: plantX, z: plantZ, y: heightAt(plantX, plantZ), sp: index, s: height,
+            x: plantX, z: plantZ, y: heightAt(plantX, plantZ), species: index, s: height,
             r: ((index * 7.13 + j * 3.1) * 0.618) % 1
           };
         lineupPlants.plantsIn[

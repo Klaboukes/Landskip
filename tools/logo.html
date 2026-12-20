@@ -11,7 +11,7 @@
 <body>
 <script type="module">
 import * as THREE from 'three';
-import {NF,layer,put,lie,U,commonGLSL,strokeMesh,strokeMat} from '../src/paint/brush.js';
+import {STROKE_SIZE,layer,put,lie,uniforms,commonGLSL,strokeMesh,strokeMat} from '../src/paint/brush.js';
 /* on a canvas of 100 x 100, y up: start, middle, end, width, pigment one and two, shape (brush.js), dryness, seed.
    The sun is one stroke that goes round: middle of the sun, how far out the brush goes, from and to which angle, width, pigments, seed. Its bristles run round with it, so that
    its paint has a body of its own and does not look like the glow under it; its yellow is deep enough for the light on that body to show */
@@ -23,7 +23,7 @@ const SUN=[59,44.5,10,-.6,3.75,20.6,'#f9d688','#ffebb0',.55];
 const SIZE=1024,hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),L=layer(STROKES.length+1);
 const flat=([x0,y0,xm,ym,x1,y1,w,c1,c2,shape,dry,seed])=>put(L,x0,y0,0,xm,ym,0,x1,y1,0,w,hex(c1),hex(c2),shape,0,dry,1,seed);
 for(const s of STROKES.slice(0,2))flat(s);
-{const[x,y,r,from,to,w,c1,c2,seed]=SUN;put(L,x,y,0,x,y,0,x,y,0,w,hex(c1),hex(c2),0,0,0,1,seed);lie(L,(L.n-1)*NF,[r,from,to])}
+{const[x,y,r,from,to,w,c1,c2,seed]=SUN;put(L,x,y,0,x,y,0,x,y,0,w,hex(c1),hex(c2),0,0,0,1,seed);lie(L,(L.n-1)*STROKE_SIZE,[r,from,to])}
 flat(STROKES[2]);
 /* the brush's own paint (its fragment shader), but laid flat: no eye, no air, no light of a world */
 const mat=strokeMat(commonGLSL(1000,2),['WORLD'],{blend:true,depthTest:false});
@@ -37,7 +37,7 @@ void main(){vec2 A=a0.xy,C=a1.xy,B=a2.xy;float w=a0.w,t=position.x,s=1.-t;vec2 p
  vP=vec4(len/w,a1.w,2.,0.);vQ=vec4(a3.w,a4.w,a5.w,0.);}`;
 const R=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
 R.outputColorSpace=THREE.LinearSRGBColorSpace;R.setClearColor(0,0);R.setSize(SIZE,SIZE);document.body.append(R.domElement);
-U.uRes.value.set(SIZE,SIZE);U.uRelief.value=8;U.uMirror.value=1;
+uniforms.uRes.value.set(SIZE,SIZE);uniforms.uRelief.value=8;uniforms.uMirror.value=1;
 const scene=new THREE.Scene();scene.add(strokeMesh(L,mat,48));R.render(scene,new THREE.Camera());
 </script>
 </body>

@@ -36,7 +36,7 @@ export function clear(x, y, z, zoom, eyeX = cam.x, eyeY = cam.y, eyeZ = cam.z, p
       toPlantZ = plant.z - eyeZ,
       t = (toPlantX * dx + toPlantZ * dz) / distanceSquared;
     if (t < 0.02 || t > 0.97) continue;
-    const def = W.flora[plant.sp].def,
+    const def = W.flora[plant.species].def,
       kelp = W.under && stand(def),
       rayHeight = lerp(eyeY, y, t),
       radius = kelp
@@ -89,11 +89,11 @@ export function through(footX, footZ, footY, eyeX, eyeY, eyeZ) {
    its height up, by its form) only its trunk stands; a low palm's fronds rise from the ground; a kelp: its blades */
 const CROWN_START = {round: 0.3, birch: 0.4, pine: 0.5, baobab: 0.55, umbrella: 0.75, palm: 0.6};
 export const tall = plant => {
-  const def = W.flora[plant.sp].def;
+  const def = W.flora[plant.species].def;
   return lerp(def.h[0], def.h[1], plant.s > 0.5 ? Math.min(1, (plant.s - 0.5) * 1.6) : 0);
 };
 export function post(plant) {
-  const def = W.flora[plant.sp].def,
+  const def = W.flora[plant.species].def,
     kelp = W.under && stand(def);
   if (kelp) {
     const height = Math.min(tall(plant), W.surf - plant.y);
@@ -117,7 +117,8 @@ export function hidden(herd, eyeX, eyeY, eyeZ, plants = W.plants) {
   /* heightNow: each animal as high as it is in the posture it has now (tallNow in beasts.js) */
   let heightNow = standingHeight;
   for (const plant of plants)
-    if (Math.hypot(plant.x - herd.x, plant.z - herd.z) <= herd.r + 14 && W.flora[plant.sp]) posts.push(post(plant));
+    if (Math.hypot(plant.x - herd.x, plant.z - herd.z) <= herd.r + 14 && W.flora[plant.species])
+      posts.push(post(plant));
   const swims = herd.G.d.form === 'swim',
     blockedAt = (footX, footZ, footY) => {
       if (!W.under && !swims && through(footX, footZ, footY + heightNow * 0.4, eyeX, eyeY, eyeZ) < 0.55) return true;
@@ -147,9 +148,9 @@ export function hidden(herd, eyeX, eyeY, eyeZ, plants = W.plants) {
     heightNow = standingHeight * tallNow(animal, herd.G.d);
     if (blockedAt(animal.x, animal.z, swims ? SEA : Math.max(animal.y, SEA)))
       return true; /* one that wades or swims: from the water up */
-    if (animal.st > 0 && animal.tx !== undefined) {
-      const goalDx = animal.tx - animal.x,
-        goalDz = animal.tz - animal.z,
+    if (animal.st > 0 && animal.targetX !== undefined) {
+      const goalDx = animal.targetX - animal.x,
+        goalDz = animal.targetZ - animal.z,
         goalDistance = Math.hypot(goalDx, goalDz),
         reach = Math.min(1, (herd.size * 4) / (goalDistance || 1)),
         x = animal.x + goalDx * reach,

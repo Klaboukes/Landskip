@@ -346,7 +346,8 @@ export function swim(group, animal, def, dt, time, fresh) {
   animal.k = curvature / Math.max(curveScale, 0.2);
   animal.v = ((speed * group.pace * pathSpeed) / group.vm) * curveScale;
   const rise =
-    (animal.sd - 0.5) * Math.min(group.wid * 1.2, 4) + Math.sin(clock * 0.06 + animal.ph * 3) * Math.min(size * 0.6, 1);
+    (animal.seed - 0.5) * Math.min(group.wid * 1.2, 4) +
+    Math.sin(clock * 0.06 + animal.ph * 3) * Math.min(size * 0.6, 1);
   let targetY = group.y + rise;
   /* low over the floor: clear of it here and a little ahead; the height it makes for moves no faster than .3 m/s */
   if (entry.alt < 8) {
@@ -363,30 +364,30 @@ export function swim(group, animal, def, dt, time, fresh) {
   }
   targetY = Math.min(targetY, SURF - 1.2 - size * 0.3);
   if (fresh) {
-    animal.y = animal.yt = targetY;
+    animal.y = animal.targetY = targetY;
     animal.vy = 0;
     if (animal.am === undefined) {
-      animal.cl = animal.r * 3;
+      animal.cycle = animal.r * 3;
       animal.am = 1;
-      animal.pt = 0;
+      animal.pitch = 0;
     }
   }
   const omega = 1.1,
     step = Math.min(dt, 0.1);
-  animal.yt += clamp((targetY - animal.yt) * 0.6, -0.3, 0.3) * step;
-  animal.vy += (omega * omega * (animal.yt - animal.y) - 2 * omega * animal.vy) * step;
+  animal.targetY += clamp((targetY - animal.targetY) * 0.6, -0.3, 0.3) * step;
+  animal.vy += (omega * omega * (animal.targetY - animal.y) - 2 * omega * animal.vy) * step;
   animal.y += animal.vy * step;
   gait(animal, build, size, animal.v, speed, dt);
 }
 /* the clock of the beat runs with the water covered, and the fins go on slowly when it hangs; it points its nose where
    it climbs or sinks */
 function gait(animal, build, size, speed, cruise, dt) {
-  animal.cl += (Math.max(speed, cruise * build.idle) * dt) / (build.stride * size);
+  animal.cycle += (Math.max(speed, cruise * build.idle) * dt) / (build.stride * size);
   const targetAmount = 0.45 + 0.55 * clamp(speed / cruise, 0, 1),
     ease = Math.min(1, dt * 0.8);
   animal.am += (targetAmount - animal.am) * ease;
   const pitch = clamp(Math.atan2(animal.vy || 0, Math.max(speed, 0.05)) * 0.7, -0.4, 0.4);
-  animal.pt += (pitch - animal.pt) * ease;
+  animal.pitch += (pitch - animal.pitch) * ease;
 }
 /* A FISH THAT HOVERS: it swims to a place in its group's patch, best one ahead of it and into the water that goes by,
    hangs a while and goes on. Speed and turn are eased in two stages, it turns no sharper than a circle of three times
@@ -407,16 +408,16 @@ function hover(group, animal, def, build, size, dt, time, fresh) {
     animal.go = 1;
     animal.go1 = 1;
     animal.gt = random() * 8;
-    animal.cl = animal.r * 3;
+    animal.cycle = animal.r * 3;
     animal.am = 0.6;
-    animal.pt = 0;
-    animal.dy = (animal.sd - 0.5) * entry.alt * 0.8;
+    animal.pitch = 0;
+    animal.dy = (animal.seed - 0.5) * entry.alt * 0.8;
     animal.y = null;
     pick(group, animal, size);
   }
   animal.t += dt;
-  const toX = animal.tx - animal.x,
-    toZ = animal.tz - animal.z,
+  const toX = animal.targetX - animal.x,
+    toZ = animal.targetZ - animal.z,
     distance = Math.hypot(toX, toZ);
   let turn = Math.atan2(toZ, toX) - animal.h;
   turn = Math.atan2(Math.sin(turn), Math.cos(turn));
@@ -447,14 +448,14 @@ function hover(group, animal, def, build, size, dt, time, fresh) {
   }
   targetY = Math.min(targetY, SURF - 1.2 - size * 0.3);
   if (animal.y === null || animal.y === undefined) {
-    animal.y = animal.yt = targetY;
+    animal.y = animal.targetY = targetY;
     animal.vy = 0;
   }
   const step = Math.min(dt, 0.1),
     climbLimit = 0.25 * cruise + 0.01,
     omega = 0.8;
-  animal.yt += clamp((targetY - animal.yt) * 0.5, -climbLimit, climbLimit) * step;
-  animal.vy += (omega * omega * (animal.yt - animal.y) - 2 * omega * animal.vy) * step;
+  animal.targetY += clamp((targetY - animal.targetY) * 0.5, -climbLimit, climbLimit) * step;
+  animal.vy += (omega * omega * (animal.targetY - animal.y) - 2 * omega * animal.vy) * step;
   animal.y += animal.vy * step;
   gait(animal, build, size, animal.v, cruise, dt);
 }
@@ -479,11 +480,11 @@ function pick(group, animal, size) {
     }
   }
   if (best) {
-    animal.tx = best[0];
-    animal.tz = best[1];
+    animal.targetX = best[0];
+    animal.targetZ = best[1];
   } else {
-    animal.tx = entry.cx;
-    animal.tz = entry.cz;
+    animal.targetX = entry.cx;
+    animal.targetZ = entry.cz;
   }
   animal.t = 0;
   animal.dy = (random() - 0.5) * entry.alt * 0.8;
@@ -494,9 +495,9 @@ function show(group, animal, def, build, size, dt) {
   if (animal.v === undefined) {
     animal.v = cruise;
     animal.k = 0;
-    animal.cl = 0;
+    animal.cycle = 0;
     animal.am = 1;
-    animal.pt = 0;
+    animal.pitch = 0;
     animal.vy = 0;
   }
   if (group.show === 2) {
@@ -665,7 +666,7 @@ export function fish(layer, opacity, birth, animal, def, time, quality = 1) {
   strokes = layer;
   strokeOpacity = opacity;
   strokeBirth = birth;
-  strokeSeed = animal.sd;
+  strokeSeed = animal.seed;
   strokeIndex = 0;
   originX = animal.x;
   originY = animal.y;
@@ -673,10 +674,10 @@ export function fish(layer, opacity, birth, animal, def, time, quality = 1) {
   currentBuild = build;
   fishSize = size;
   fishDepth = depth;
-  beatPhase = TAU * animal.cl;
+  beatPhase = TAU * animal.cycle;
   beatAmount = animal.am;
   bendCurl = clamp((animal.k || 0) * 1.3, -0.5 / size, 0.5 / size);
-  basis(animal.h, animal.pt || 0);
+  basis(animal.h, animal.pitch || 0);
   const vx = cam.x - animal.x,
     vy = cam.y - animal.y,
     vz = cam.z - animal.z,

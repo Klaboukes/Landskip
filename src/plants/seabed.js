@@ -1664,8 +1664,8 @@ const LOW_FORMS = {
   Patiria: {how: star, r: 1.5, w: 1.1, web: 1, skin: 1, few: 0.5},
   Corynactis: {how: polyps, n: 18, r: 0.036, tent: 6, tip: [0.96, 0.9, 0.92]},
   Parazoanthus: {how: polyps, n: 17, r: 0.036, tent: 7, stalk: 1}, Calliarthron: {how: joints},
-  'Strongylocentrotus purpuratus': {how: urchin, sp: 0.5, n: 26}, Mesocentrotus: {how: urchin, sp: 1, n: 26},
-  Centrostephanus: {how: urchin, sp: 1.9, n: 24, thin: 1}
+  'Strongylocentrotus purpuratus': {how: urchin, species: 0.5, n: 26}, Mesocentrotus: {how: urchin, species: 1, n: 26},
+  Centrostephanus: {how: urchin, species: 1.9, n: 24, thin: 1}
 };
 const lows = new Map();
 /* one at (x, z), height high, on ground that faces normal; groundAt: the height of the ground; baseColour its
@@ -2147,7 +2147,7 @@ function joints(x, y, z, height, baseColour, normal, build, groundAt) {
 }
 /* AN URCHIN: a dark ball and its spines, sp long (of the ball) */
 function urchin(x, y, z, height, baseColour, normal, build) {
-  const radius = (height / (1 + build.sp * 0.75)) * 0.62,
+  const radius = (height / (1 + build.species * 0.75)) * 0.62,
     centre = [x, y + radius * 0.9, z],
     count = level ? build.n : build.thin ? 13 : 12;
   if (!level) {
@@ -2159,7 +2159,7 @@ function urchin(x, y, z, height, baseColour, normal, build) {
       ringRadius = Math.sqrt(Math.max(0, 1 - u * u)),
       angle = i * 2.4 + (level ? 1.2 : 0) + between(-0.15, 0.15),
       direction = norm([Math.cos(angle) * ringRadius, u + 0.08, Math.sin(angle) * ringRadius]),
-      length = radius * (1 + build.sp * 1.5 * between(0.85, 1.12)),
+      length = radius * (1 + build.species * 1.5 * between(0.85, 1.12)),
       tip = offset(centre, direction, length),
       foot = offset(centre, direction, radius * 0.7),
       colour = shade(

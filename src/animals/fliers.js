@@ -386,7 +386,7 @@ function place(group, def, build, animal, i, t, out) {
       angleBase = animal.ph + (direction * t * speed) / circle,
       angle = angleBase + windShare * Math.sin(angleBase - WIND.az + (direction * Math.PI) / 2);
     out[0] = entry.cx + (animal.r2 - 0.5) * 50 + Math.sin(t * 0.008 + animal.ph) * 15 + Math.cos(angle) * circle;
-    out[2] = entry.cz + (animal.sd - 0.5) * 50 + Math.cos(t * 0.011 + animal.ph) * 15 + Math.sin(angle) * circle;
+    out[2] = entry.cz + (animal.seed - 0.5) * 50 + Math.cos(t * 0.011 + animal.ph) * 15 + Math.sin(angle) * circle;
     out[1] = group.y + i * 5 + Math.sin(t * 0.07 + animal.ph) * 4;
     return;
   }
@@ -436,7 +436,7 @@ function place(group, def, build, animal, i, t, out) {
   } else if (count > 1) {
     lag = (animal.r - 0.5) * count * size * 0.9 + Math.sin(t * 0.07 + animal.ph) * size * 1.5;
     lateral = (animal.r2 - 0.5) * Math.sqrt(count) * size * 3 + Math.sin(t * 0.21 + animal.ph) * size;
-    rise = (animal.sd - 0.5) * Math.sqrt(count) * size * 1.2 + Math.sin(t * 0.3 + animal.ph * 3) * size * 0.6;
+    rise = (animal.seed - 0.5) * Math.sqrt(count) * size * 1.2 + Math.sin(t * 0.3 + animal.ph * 3) * size * 0.6;
   }
   /* the line-up holding still (parade): the leader where it was put, the others in their places behind it */
   if (group.show === 1) {
@@ -543,14 +543,14 @@ export function fly(group, def, time) {
       animal.w = 0;
     }
     animal.v = flatSpeed;
-    animal.pt = clamp(Math.atan2(vy, Math.max(flatSpeed, 1)), -0.3, 0.3);
+    animal.pitch = clamp(Math.atan2(vy, Math.max(flatSpeed, 1)), -0.3, 0.3);
     /* it banks into its turn as much as the turn needs, and a turkey vulture or a bateleur rocks as it sails */
     animal.ro =
       clamp(Math.atan((flatSpeed * animal.w) / 9.8), -0.6, 0.6) +
       build.rock * (Math.sin(time * 0.5 + animal.ph * 3) + 0.5 * Math.sin(time * 1.3 + animal.ph * 5));
     /* the beat. In a line each bird beats and glides when the one before it did */
     const beatTime = build.form === 'line' ? time - (i * 1.3 * def.span) / Math.max(group.v, 1) : time;
-    animal.cl = beatTime * build.hz + animal.ph;
+    animal.cycle = beatTime * build.hz + animal.ph;
     animal.am =
       build.mode === 'row' || build.gl <= 0
         ? 1
@@ -560,8 +560,8 @@ export function fly(group, def, time) {
     /* down on held wings, and at the last it stands up on its tail and beats against its own fall */
     if (coming && untilStand < DOWN) {
       animal.am *= 1 - 0.9 * smooth(DOWN, DOWN - 3, untilStand) * smooth(2.2, 4, untilStand);
-      animal.pt += 0.55 * smooth(3.4, 1.2, untilStand) * smooth(-0.1, 0.6, untilStand);
-    } else if (coming && sinceOff < CLIMB) animal.pt += 0.2 * smooth(0, 1, sinceOff) * smooth(6, 2, sinceOff);
+      animal.pitch += 0.55 * smooth(3.4, 1.2, untilStand) * smooth(-0.1, 0.6, untilStand);
+    } else if (coming && sinceOff < CLIMB) animal.pitch += 0.2 * smooth(0, 1, sinceOff) * smooth(6, 2, sinceOff);
   }
 }
 
@@ -793,12 +793,12 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
   flatStrokes = flatLayer;
   strokeOpacity = opacity;
   strokeBirth = birth;
-  strokeSeed = animal.sd;
+  strokeSeed = animal.seed;
   strokeIndex = 0;
   originX = animal.x;
   originY = animal.y;
   originZ = animal.z;
-  basis(animal.h, animal.pt || 0, animal.ro || 0);
+  basis(animal.h, animal.pitch || 0, animal.ro || 0);
   const vx = cam.x - animal.x,
     vy = cam.y - animal.y,
     vz = cam.z - animal.z,
@@ -876,7 +876,7 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
   strokes = flatStrokes;
   for (let k = 0; k < 2; k++) {
     const wingSign = k ? side : -side;
-    const armLength = wing(build, size, wingSign, animal.cl, animal.am, damp);
+    const armLength = wing(build, size, wingSign, animal.cycle, animal.am, damp);
     const broadBody = build.c0 * size,
       broadWrist = build.c1 * size,
       broadTip = build.c2 * size;

@@ -329,10 +329,10 @@ function home(animal, size, build, i) {
 let groupHidden = true;
 function stand(animal, def, size, build) {
   const feet = (animal.ft = new Float32Array(18));
-  animal.cl = random() * 4;
+  animal.cycle = random() * 4;
   animal.v = animal.v1 = 0;
   animal.w = 0;
-  animal.lk = 0;
+  animal.lookTimer = 0;
   animal.cr = 0;
   animal.al = 1;
   animal.al1 = 1;
@@ -345,16 +345,16 @@ function stand(animal, def, size, build) {
   animal.one = 0;
   let sumY = 0;
   /* of a flock of flamingos some are asleep already */
-  if (build.kind === 'flamingo' && groupHidden && hash(animal.sd, 77) < 0.4) {
-    animal.gz = 0;
-    animal.al = animal.al1 = animal.alr = 0;
+  if (build.kind === 'flamingo' && groupHidden && hash(animal.seed, 77) < 0.4) {
+    animal.grazes = 0;
+    animal.al = animal.al1 = animal.alertShown = 0;
     animal.one = animal.ol = animal.ol1 = 1;
-    animal.t = 15 + 60 * hash(animal.sd, 78);
+    animal.t = 15 + 60 * hash(animal.seed, 78);
   }
-  const spread = (hash(animal.sd, 70) - 0.5) * 0.36 * (build.tib + build.tar) * size;
+  const spread = (hash(animal.seed, 70) - 0.5) * 0.36 * (build.tib + build.tar) * size;
   for (let i = 0; i < 2; i++) {
     const offset = i * 9,
-      shift = (i ? spread : -spread) + (hash(animal.sd, i + 71) - 0.5) * 0.3 * build.lat * size;
+      shift = (i ? spread : -spread) + (hash(animal.seed, i + 71) - 0.5) * 0.3 * build.lat * size;
     home(animal, size, build, i);
     homeX += Math.cos(animal.h) * shift;
     homeZ += Math.sin(animal.h) * shift;
@@ -362,7 +362,7 @@ function stand(animal, def, size, build) {
     feet[offset + 1] = homeZ;
     feet[offset + 2] = heightAt(homeX, homeZ);
     feet[offset + 6] = 1;
-    feet[offset + 7] = Math.floor(animal.cl - PHASE_OFFSET[i]);
+    feet[offset + 7] = Math.floor(animal.cycle - PHASE_OFFSET[i]);
     sumY += feet[offset + 2];
   }
   animal.by = animal.y = sumY / 2;
@@ -382,7 +382,7 @@ function step(animal, size, build, dt, cruise, stride) {
     home(animal, size, build, i);
     let swing = feet[offset + 6];
     if (swing >= 1) {
-      const due = Math.floor(animal.cl - PHASE_OFFSET[i]);
+      const due = Math.floor(animal.cycle - PHASE_OFFSET[i]);
       /* its turn has come, or the body has gone too far from it; never both feet off the ground at once */
       if (
         (due > feet[offset + 7] || Math.hypot(feet[offset] - homeX, feet[offset + 1] - homeZ) > 0.5 * stride) &&
@@ -433,18 +433,18 @@ export function wade(group, animal, def, dt, fits, food, time) {
   let wantSpeed = 0;
   animal.t -= dt;
   if (animal.st) {
-    const toX = animal.tx - animal.x,
-      toZ = animal.tz - animal.z,
+    const toX = animal.targetX - animal.x,
+      toZ = animal.targetZ - animal.z,
       distance = Math.hypot(toX, toZ);
     if (distance < 0.15 * size || animal.t < -60) {
       if (animal.st === 1) {
-        animal.gz = def.nograze ? 0 : random() < 0.8 ? 1 : 0;
-        animal.cr = animal.gz ? 1 + ((random() * 5) | 0) : 0;
-        animal.t = animal.gz ? 3 + random() * 8 : 8 + random() * 30;
-        animal.al = animal.gz || random() < 0.6 ? 1 : 0;
+        animal.grazes = def.nograze ? 0 : random() < 0.8 ? 1 : 0;
+        animal.cr = animal.grazes ? 1 + ((random() * 5) | 0) : 0;
+        animal.t = animal.grazes ? 3 + random() * 8 : 8 + random() * 30;
+        animal.al = animal.grazes || random() < 0.6 ? 1 : 0;
         /* a flamingo that has fed enough sleeps where it stands, on one leg */
         if (build.kind === 'flamingo' && random() < 0.35) {
-          animal.gz = 0;
+          animal.grazes = 0;
           animal.cr = 0;
           animal.al = 0;
           animal.one = 1;
@@ -462,8 +462,8 @@ export function wade(group, animal, def, dt, fits, food, time) {
         (animal.st === 2 ? (build.mode === 'run' ? 1.2 : 0.5) : 1) *
         smooth(0.25, 0.9, Math.cos(turnNeeded)) *
         Math.min(1, 0.2 + distance / (1.2 * size));
-      if ((animal.lk -= dt) <= 0) {
-        animal.lk = 0.4;
+      if ((animal.lookTimer -= dt) <= 0) {
+        animal.lookTimer = 0.4;
         const lookAhead = animal.v * 1.8 + 0.3 * size;
         if (!fits(def, animal.x + Math.cos(animal.h) * lookAhead, animal.z + Math.sin(animal.h) * lookAhead)) {
           animal.st = 0;
@@ -476,7 +476,7 @@ export function wade(group, animal, def, dt, fits, food, time) {
   } else if (animal.t <= 0) {
     /* in snow it lifts its head before it moves on, so that its bill never leaves the bare ground while it is down */
     if (snow && animal.g > 0.15) {
-      animal.gz = 0;
+      animal.grazes = 0;
       animal.t = 0.3;
     } else if (animal.ol > 0.03) {
       animal.one = 0;
@@ -502,8 +502,8 @@ export function wade(group, animal, def, dt, fits, food, time) {
         )
           clear = false;
         if (clear) {
-          animal.tx = x;
-          animal.tz = z;
+          animal.targetX = x;
+          animal.targetZ = z;
           animal.st = 2;
           animal.t = 0;
         }
@@ -523,14 +523,14 @@ export function wade(group, animal, def, dt, fits, food, time) {
               if (
                 other !== animal &&
                 (Math.hypot(other.x - x, other.z - z) < keep ||
-                  (other.st && Math.hypot(other.tx - x, other.tz - z) < keep))
+                  (other.st && Math.hypot(other.targetX - x, other.targetZ - z) < keep))
               ) {
                 clear = false;
                 break;
               }
           if (clear) {
-            animal.tx = x;
-            animal.tz = z;
+            animal.targetX = x;
+            animal.targetZ = z;
             animal.st = 1;
             animal.t = 0;
             break;
@@ -544,7 +544,7 @@ export function wade(group, animal, def, dt, fits, food, time) {
      asleep on one leg, nor one that holds still to be looked at */
   if (!animal.st) {
     let windTurn = 0;
-    if (!animal.gz && !animal.one && animal.ol < 0.03 && WIND.k > 0.4 && !WIND.under && !group.show) {
+    if (!animal.grazes && !animal.one && animal.ol < 0.03 && WIND.k > 0.4 && !WIND.under && !group.show) {
       const turnToWind = Math.atan2(Math.sin(WIND.az + Math.PI - animal.h), Math.cos(WIND.az + Math.PI - animal.h));
       windTurn = clamp(turnToWind * 0.5, -0.3, 0.3) * Math.min(build.turn, 1) * smooth(0.1, 0.3, Math.abs(turnToWind));
     }
@@ -556,7 +556,7 @@ export function wade(group, animal, def, dt, fits, food, time) {
   const moved = animal.v * dt;
   animal.x += Math.cos(animal.h) * moved;
   animal.z += Math.sin(animal.h) * moved;
-  animal.cl +=
+  animal.cycle +=
     (moved + Math.abs(animal.w) * dt * 0.25 * size) / (stride * (0.55 + 0.45 * Math.min(1, animal.v / cruise)));
   animal.walk += ((animal.st === 1 ? 1 : 0) - animal.walk) * Math.min(1, dt * 1.2);
   /* in snow it looks at the ground under its bill once it has come to a stand: it feeds only at bare ground that is
@@ -565,7 +565,7 @@ export function wade(group, animal, def, dt, fits, food, time) {
     animal.fd = 0;
     food.done(animal);
     animal.snw = 0;
-    if (animal.gz) {
+    if (animal.grazes) {
       const billX = animal.x + Math.cos(animal.h) * build.mr * size,
         billZ = animal.z + Math.sin(animal.h) * build.mr * size;
       if (food.snow(billX, billZ) >= 0.3) {
@@ -575,7 +575,7 @@ export function wade(group, animal, def, dt, fits, food, time) {
           food.use(animal, patch);
           animal.cr = Math.min(animal.cr, 2);
         } else {
-          animal.gz = 0;
+          animal.grazes = 0;
           animal.cr = 0;
         }
       }
@@ -583,7 +583,7 @@ export function wade(group, animal, def, dt, fits, food, time) {
   }
   /* how far the head is down: by the way its kind feeds */
   const feeding =
-    animal.gz &&
+    animal.grazes &&
     !def.nograze &&
     animal.st !== 1 &&
     (!snow || (animal.st === 0 && !animal.fd && (!animal.snw || (animal.pat && animal.pat.o >= 0.7))));
@@ -620,13 +620,13 @@ export function wade(group, animal, def, dt, fits, food, time) {
   }
   const alertRate = Math.min(1, dt * 0.6);
   animal.al1 += ((animal.al || animal.st || feeding ? 1 : 0) - animal.al1) * alertRate;
-  animal.alr =
-    (animal.alr === undefined ? 1 : animal.alr) +
-    (animal.al1 - (animal.alr === undefined ? 1 : animal.alr)) * alertRate;
+  animal.alertShown =
+    (animal.alertShown === undefined ? 1 : animal.alertShown) +
+    (animal.al1 - (animal.alertShown === undefined ? 1 : animal.alertShown)) * alertRate;
   step(animal, size, build, dt, cruise, stride);
   /* the pose: the head keeps still in the air while the body walks on, for the first four tenths of a step, and is then
      thrust forward to where it belongs (bob); where the bill comes down: the water, or the ground */
-  const stepPhase = (animal.cl * 2) % 1,
+  const stepPhase = (animal.cycle * 2) % 1,
     push = clamp((stepPhase - 0.4) / 0.6, 0, 1),
     bob =
       (build.bob *
@@ -642,7 +642,7 @@ export function wade(group, animal, def, dt, fits, food, time) {
     (heightAt(animal.mx, animal.mz) < SEA ? 0.012 * size : 0);
   animal.tu += (billGap / size - animal.tu) * Math.min(1, dt * 2);
   animal.go = smooth(0.15, 0.8, animal.v / cruise);
-  solve(animal.ps, build, 1, animal.g, animal.alr, animal.tu, bob, 1, animal.go, animal.ol);
+  solve(animal.ps, build, 1, animal.g, animal.alertShown, animal.tu, bob, 1, animal.go, animal.ol);
   const billAlong = animal.ps[14] * size;
   animal.mx = animal.x + Math.cos(animal.h) * billAlong;
   animal.mz = animal.z + Math.sin(animal.h) * billAlong;
@@ -706,7 +706,7 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
   strokes = layer;
   baseOpacity = opacity;
   birth = birthSecond;
-  strokeSeed = animal.sd;
+  strokeSeed = animal.seed;
   aheadX = Math.cos(animal.h);
   aheadZ = Math.sin(animal.h);
   originX = animal.x;
@@ -803,8 +803,8 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
       footDx = feet[offset] - animal.x,
       footDz = feet[offset + 1] - animal.z,
       swing = feet[offset + 6],
-      lifted = swing < 1 ? Math.sin(PI * swing) : i === (animal.sd < 0.5 ? 0 : 1) ? oneLeg : 0,
-      tucked = swing < 1 ? 0 : oneLeg * (i === (animal.sd < 0.5 ? 0 : 1) ? 1 : 0),
+      lifted = swing < 1 ? Math.sin(PI * swing) : i === (animal.seed < 0.5 ? 0 : 1) ? oneLeg : 0,
+      tucked = swing < 1 ? 0 : oneLeg * (i === (animal.seed < 0.5 ? 0 : 1) ? 1 : 0),
       footAlong = lerp(footDx * aheadX + footDz * aheadZ, kneeAlong + 0.02 * unit, tucked),
       footUp = lerp(
         feet[offset + 2] - animal.by + build.lift * unit * lifted * (1 - tucked), kneeUp - 0.15 * unit, tucked
@@ -990,7 +990,7 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
     strokeIndex = 60;
     for (let k = 0; k < 9; k++) {
       const row = k % 3,
-        x = 0.24 - ((k / 3) | 0) * 0.24 - row * 0.07 + (hash(animal.sd, 80 + k) - 0.5) * 0.05,
+        x = 0.24 - ((k / 3) | 0) * 0.24 - row * 0.07 + (hash(animal.seed, 80 + k) - 0.5) * 0.05,
         height = ratio * (0.3 - row * 0.14),
         colour = k % 2 && spangleColour !== null ? spangleColour : fleckColour !== null ? fleckColour : spangleColour;
       stroke(
@@ -1005,7 +1005,7 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
     strokeIndex = 70;
     for (let k = 0; k < 6; k++) {
       const t = (k + 0.5) / 6,
-        x = lerp(0.4, 0.2, t) + (hash(animal.sd, 90 + k) - 0.5) * 0.04,
+        x = lerp(0.4, 0.2, t) + (hash(animal.seed, 90 + k) - 0.5) * 0.04,
         height = ratio * lerp(0.28, -0.34, t),
         streakSide = side * halfWidth * (k % 2 ? 0.5 : 0.22);
       stroke(
@@ -1245,7 +1245,7 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
     strokeIndex = 28;
     for (let k = 0; k < 5; k++) {
       const angle = headAngle + PI - 0.4 + k * 0.24,
-        quillLength = headLength * (1.25 + 0.35 * hash(animal.sd, 50 + k)),
+        quillLength = headLength * (1.25 + 0.35 * hash(animal.seed, 50 + k)),
         rootAlong = headAlongAt(-0.05, 0.2 - k * 0.06),
         rootUp = headUpAt(-0.05, 0.2 - k * 0.06),
         quillSide = headSide + (k - 2) * headDepth * 0.1;

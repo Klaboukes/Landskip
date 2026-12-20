@@ -324,15 +324,15 @@ export function breaths(group, animal, secs) {
   while (keys[keys.length - 1].x < animal.X + secs * build.v * 1.2) bout(group, build, depth, length, false);
   let t = 0,
     x = animal.X,
-    y = keys[animal.kp - 1] ? keys[animal.kp - 1].y : keys[animal.kp].y;
-  for (let i = animal.kp; i < keys.length && t < secs; i++) {
+    y = keys[animal.keyIndex - 1] ? keys[animal.keyIndex - 1].y : keys[animal.keyIndex].y;
+  for (let i = animal.keyIndex; i < keys.length && t < secs; i++) {
     const key = keys[i];
     if (leapsAt(animal, key)) {
       const x0 = keys[i - 1] ? keys[i - 1].x : x;
       for (let j = 0; j < 8; j++)
         t +=
           (key.x - x) / 8 / lerp(build.v, key.vx, leapPace(key, (lerp(x, key.x, (j + 0.5) / 8) - x0) / (key.x - x0)));
-    } else t += Math.hypot(key.x - x, i > animal.kp ? keyY(animal, key) - y : 0) / build.v;
+    } else t += Math.hypot(key.x - x, i > animal.keyIndex ? keyY(animal, key) - y : 0) / build.v;
     x = key.x;
     y = keyY(animal, key);
     if (y > -depth * 0.5) {
@@ -345,9 +345,9 @@ export function breaths(group, animal, secs) {
 /* the height of the way at X for this animal: from its keys (kp: the stretch it is in) */
 function yAt(group, animal, along) {
   const keys = group.keys;
-  while (animal.kp < keys.length - 1 && keys[animal.kp].x <= along) animal.kp++;
-  const nextKey = keys[animal.kp],
-    prevKey = keys[animal.kp - 1] || nextKey;
+  while (animal.keyIndex < keys.length - 1 && keys[animal.keyIndex].x <= along) animal.keyIndex++;
+  const nextKey = keys[animal.keyIndex],
+    prevKey = keys[animal.keyIndex - 1] || nextKey;
   if (nextKey === prevKey || along >= nextKey.x) return keyY(animal, nextKey);
   const t = clamp((along - prevKey.x) / (nextKey.x - prevKey.x), 0, 1);
   return lerp(keyY(animal, prevKey), keyY(animal, nextKey), profile(t, nextKey.q0, nextKey.q1, nextKey.pa));
@@ -370,7 +370,7 @@ function yAny(group, animal, along) {
   return lerp(keyY(animal, prevKey), keyY(animal, nextKey), profile(t, nextKey.q0, nextKey.q1, nextKey.pa));
 }
 /* does this animal leap at this key; and how much of the pace of a leap it has, t of the way along the stretch to it */
-const leapsAt = (animal, key) => key.lid !== undefined && hash(animal.sd * 97.1 + key.lid * 13.7) < animal.lp;
+const leapsAt = (animal, key) => key.lid !== undefined && hash(animal.seed * 97.1 + key.lid * 13.7) < animal.lp;
 const leapPace = (key, t) => (key.t === 3 ? smooth(0, 1, t) : key.t === 5 ? 1 - smooth(0, 1, t) : 1);
 const keyY = (animal, key) => (key.lid !== undefined && !leapsAt(animal, key) ? key.yr : key.y);
 
@@ -398,12 +398,12 @@ export function surface(group, def, time, dt) {
       animal.off = group.show ? 0 : i * gap * (0.8 + 0.4 * random()) + (length < 5 ? random() * 6 : 0);
       animal.lat = group.show ? 0 : i ? (random() - 0.5) * (length >= 5 ? length * 0.9 : 7) : 0;
       animal.lp = group.leap ? 1 : build.leap;
-      animal.kp = 1;
+      animal.keyIndex = 1;
       animal.dX = length / 600;
-      animal.tn = 0;
+      animal.trailCount = 0;
       animal.tx0 = 0;
       animal.ty = new Float32Array(1600);
-      animal.tA = new Float64Array(1600);
+      animal.trackLength = new Float64Array(1600);
       animal.P = new Float32Array(3 * SEGMENTS + 3);
       animal.F = new Float32Array(3 * SEGMENTS + 3);
       animal.U = new Float32Array(3 * SEGMENTS + 3);
@@ -424,7 +424,8 @@ export function surface(group, def, time, dt) {
   for (const animal of group.list) mean += (animal.X + animal.off) / group.list.length;
   if (!group.hold)
     for (const animal of group.list) {
-      const slope = animal.tn > 1 ? (animal.ty[animal.tn - 1] - animal.ty[animal.tn - 2]) / animal.dX : 0,
+      const slope =
+          animal.trailCount > 1 ? (animal.ty[animal.trailCount - 1] - animal.ty[animal.trailCount - 2]) / animal.dX : 0,
         want =
           build.v * (build.leap > 0 && !group.show ? 1 - clamp((animal.X + animal.off - mean) * 0.06, -0.3, 0.3) : 1),
         rate = Math.min(1, Math.min(dt, 0.1) * 0.7);
@@ -434,11 +435,11 @@ export function surface(group, def, time, dt) {
       animal.v1 += (want - animal.v1) * rate;
       animal.vv += (animal.v1 - animal.vv) * rate;
       let v = animal.vv / Math.sqrt(1 + slope * slope);
-      const nextKey = group.keys[animal.kp],
-        prevKey = group.keys[animal.kp - 1];
+      const nextKey = group.keys[animal.keyIndex],
+        prevKey = group.keys[animal.keyIndex - 1];
       if (prevKey && leapsAt(animal, nextKey) && animal.xm !== undefined) {
         /* it is the middle of the body that flies as a thing thrown, not the snout */
-        const j = clamp(Math.floor((animal.xm - animal.tx0) / animal.dX), 0, animal.tn - 2),
+        const j = clamp(Math.floor((animal.xm - animal.tx0) / animal.dX), 0, animal.trailCount - 2),
           middleSlope = (animal.ty[j + 1] - animal.ty[j]) / animal.dX;
         v = lerp(
           v, nextKey.vx * Math.sqrt((1 + middleSlope * middleSlope) / (1 + slope * slope)),
@@ -458,11 +459,11 @@ export function surface(group, def, time, dt) {
   while (group.keys[group.keys.length - 1].x < lead) bout(group, build, build.deep * length, length, !!group.show);
   if (
     group.keys.length > 60 &&
-    group.list.every(a => a.kp > 45)
+    group.list.every(a => a.keyIndex > 45)
   ) /* a leap is five keys close together: enough of them stay for the tail, and for the dives behind it */
   {
     group.keys.splice(0, 30);
-    for (const animal of group.list) animal.kp -= 30;
+    for (const animal of group.list) animal.keyIndex -= 30;
     group.dv = group.dv.filter(x => x > rearX - length * 20);
   }
   for (const animal of group.list) follow(group, animal, def, build, length, time);
@@ -471,49 +472,51 @@ function follow(group, animal, def, build, length, time) {
   const along = animal.X,
     step = animal.dX,
     route = group.rt;
-  if (animal.tn === 0) {
+  if (animal.trailCount === 0) {
     animal.tx0 = along - 1.3 * length;
-    animal.kp = 1;
+    animal.keyIndex = 1;
     animal.ty[0] = yAt(group, animal, animal.tx0);
-    animal.tA[0] = 0;
-    animal.tn = 1;
+    animal.trackLength[0] = 0;
+    animal.trailCount = 1;
   }
-  while (animal.tx0 + (animal.tn - 1) * step < along + step) {
-    if (animal.tn >= 1600) {
+  while (animal.tx0 + (animal.trailCount - 1) * step < along + step) {
+    if (animal.trailCount >= 1600) {
       animal.ty.copyWithin(0, 800);
-      animal.tA.copyWithin(0, 800);
+      animal.trackLength.copyWithin(0, 800);
       animal.tx0 += 800 * step;
-      animal.tn -= 800;
+      animal.trailCount -= 800;
     }
-    const cell = animal.tn,
+    const cell = animal.trailCount,
       y = yAt(group, animal, animal.tx0 + cell * step);
     animal.ty[cell] = y;
-    animal.tA[cell] = animal.tA[cell - 1] + Math.hypot(step, y - animal.ty[cell - 1]);
-    animal.tn++;
+    animal.trackLength[cell] = animal.trackLength[cell - 1] + Math.hypot(step, y - animal.ty[cell - 1]);
+    animal.trailCount++;
   }
   const points = animal.P,
     forwards = animal.F,
     ups = animal.U,
     rights = animal.R,
     headIndex = (along - animal.tx0) / step,
-    headCell = Math.min(Math.floor(headIndex), animal.tn - 2),
+    headCell = Math.min(Math.floor(headIndex), animal.trailCount - 2),
     headFrac = headIndex - headCell,
-    headLength = lerp(animal.tA[headCell], animal.tA[headCell + 1], headFrac);
+    headLength = lerp(animal.trackLength[headCell], animal.trackLength[headCell + 1], headFrac);
   let j = headCell,
     top = -9;
   for (let i = 0; i <= SEGMENTS; i++) {
     const lengthAt = headLength - (i / SEGMENTS) * length;
-    if (animal.tA[j] > lengthAt) {
+    if (animal.trackLength[j] > lengthAt) {
       let lo = 0,
         hi = j;
       while (hi - lo > 1) {
         const m = (lo + hi) >> 1;
-        if (animal.tA[m] > lengthAt) hi = m;
+        if (animal.trackLength[m] > lengthAt) hi = m;
         else lo = m;
       }
       j = lo;
     }
-    const frac = clamp((lengthAt - animal.tA[j]) / (animal.tA[j + 1] - animal.tA[j] || 1), 0, 1),
+    const frac = clamp(
+      (lengthAt - animal.trackLength[j]) / (animal.trackLength[j + 1] - animal.trackLength[j] || 1), 0, 1
+    ),
       alongAt = animal.tx0 + (j + frac) * step,
       y = yAny(group, animal, alongAt);
     if (group.show === 1) route.x0 = 0;
@@ -559,7 +562,7 @@ function follow(group, animal, def, build, length, time) {
   if (build.spin && animal.lp > 0) {
     const keys = group.keys;
     let turn = 0;
-    for (let k = Math.max(1, animal.kp - 3); k < keys.length && keys[k - 1].x < animal.xm + length; k++) {
+    for (let k = Math.max(1, animal.keyIndex - 3); k < keys.length && keys[k - 1].x < animal.xm + length; k++) {
       const key = keys[k];
       if (key.t === 1 && leapsAt(animal, key)) turn += TAU * smooth(key.x - key.pw, key.x + key.pw, animal.xm);
     }
@@ -596,7 +599,7 @@ function follow(group, animal, def, build, length, time) {
   if (animal.ysn > SEA && snoutY <= SEA && forwards[1] < -0.25 && top > SEA + build.deep * length * 0.7) {
     animal.spl.push({
       t: time, x: points[0], z: points[2], fx: forwards[0], fz: forwards[2],
-      k: Math.sqrt(length / 2.8) * (0.85 + 0.3 * hash(animal.sd * 53.1 + time))
+      k: Math.sqrt(length / 2.8) * (0.85 + 0.3 * hash(animal.seed * 53.1 + time))
     });
     if (animal.spl.length > 2) animal.spl.shift();
   }
@@ -675,7 +678,7 @@ export function underSpine(animal, def) {
   }
   const cosHeading = Math.cos(animal.h),
     sinHeading = Math.sin(animal.h),
-    pitch = animal.pt || 0,
+    pitch = animal.pitch || 0,
     cosPitch = Math.cos(pitch),
     sinPitch = Math.sin(pitch),
     forwardX = cosHeading * cosPitch,
@@ -686,7 +689,7 @@ export function underSpine(animal, def) {
     upZ = -sinHeading * sinPitch,
     rightX = -sinHeading,
     rightZ = cosHeading,
-    phase = TAU * animal.cl,
+    phase = TAU * animal.cycle,
     amount = animal.am,
     curl = clamp((animal.k || 0) * 1.3, -0.5 / size, 0.5 / size);
   for (let i = 0; i <= SEGMENTS; i++) {
@@ -814,7 +817,7 @@ export function cetacean(layer, op, birthTime, animal, def, time) {
   strokes = layer;
   opacity = op;
   birth = birthTime;
-  strokeSeed = animal.sd;
+  strokeSeed = animal.seed;
   strokeIndex = 0;
   paintedAnimal = animal;
   bodyLength = size;
@@ -1480,7 +1483,7 @@ export function blows(blowLayer, op, birthTime, animal, def, time, wind) {
       plumeHeight = blowHeight * (0.25 + 0.75 * grown) + age * 0.1,
       rx = -blow.fz,
       rz = blow.fx,
-      sd = (animal.sd * 7.3 + b * 0.37) % 1;
+      sd = (animal.seed * 7.3 + b * 0.37) % 1;
     let id = 0;
     const spray = (x0, y0, z0, x1, y1, z1, x2, y2, z2, w, strength) =>
       put(
@@ -1584,7 +1587,7 @@ export function water(waterLayer, op, birthTime, animal, def, time, hor, pod) {
     if (strength <= 0.004) return;
     const index = put(
       waterLayer, x0, SEA + 0.015, z0, x1, SEA + 0.015, z1, x2, SEA + 0.015, z2, w, colour, colour, 4, birthTime, 0.3,
-      op * strength, (animal.sd + id++ * 0.0613) % 1
+      op * strength, (animal.seed + id++ * 0.0613) % 1
     );
     lie(waterLayer, index, UP_NORMAL);
   };
@@ -1637,7 +1640,7 @@ export function splash(blowLayer, waterLayer, op, birthTime, animal, def, time, 
     if (age <= 0 || age > 2.2) continue;
     const scale = landing.k,
       scaleRoot = Math.sqrt(scale),
-      sd = (animal.sd * 5.1 + landing.t * 0.137) % 1,
+      sd = (animal.seed * 5.1 + landing.t * 0.137) % 1,
       forwardLength = Math.hypot(landing.fx, landing.fz) || 1,
       fx = landing.fx / forwardLength,
       fz = landing.fz / forwardLength,
@@ -1785,7 +1788,7 @@ export function shade(waterLayer, op, birthTime, animal, def, time) {
     const index = put(
       waterLayer, seenPoints[0], SEA + 0.012, seenPoints[1], seenPoints[3], SEA + 0.012, seenPoints[4], seenPoints[6],
       SEA + 0.012, seenPoints[7], w, mix3(waterColour, tinted, 0.3 + 0.7 * t), mix3(waterColour, tinted, 0.2 + 0.7 * t),
-      4, birthTime, 0.3, op * show, (animal.sd + 0.47 + id * 0.0613) % 1
+      4, birthTime, 0.3, op * show, (animal.seed + 0.47 + id * 0.0613) % 1
     );
     lie(waterLayer, index, UP_NORMAL);
   };

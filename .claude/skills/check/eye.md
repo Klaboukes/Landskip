@@ -4,7 +4,7 @@ The drifting eye is measured, not judged by eye. One whole loop takes 780 second
 
 ```js
 PW.free();PW.eye.pause=false;const p=[];
-for(let i=0;i<7800;i++){PW.drift(.1,10);const c=PW.cam;p.push([c.x,c.y,c.z,c.yaw,c.pitch,c.y-Math.max(PW.paint.H(c.x,c.z),0)])}
+for(let i=0;i<7800;i++){PW.drift(.1,10);const c=PW.cam;p.push([c.x,c.y,c.z,c.yaw,c.pitch,c.y-Math.max(PW.paint.heightAt(c.x,c.z),0)])}
 ```
 
 From `p`: speed and acceleration from first and second differences, the turn from yaw and pitch. Measure more than one shape of world: an island, one whose land goes on past the map (a wetland has the most water's edges), a valley, one under water. What it measured on 2026-12-14 over ten shapes, the worst of each, and the most it may be:
@@ -40,7 +40,7 @@ herd that walked off pulled the head after it at 4.4 °/s). On 2026-12-17 over 8
 the pan 1.2, the lens 0.16; 2 to 7 looks in 900 seconds. Runs differ a little from one to the next (the head's own dice): take a few. After a change to how fast a kind goes, also
 `tools/paces.mjs` (the `kind` skill) and `tools/visits.mjs` below: a bird that flies faster leaves the eye fewer places to wait for it.
 
-**Since 2026-12-17 (step 26) the eye leaves its loop for its own looks** (`wander` in `main.js`; `fancy`, `OWN` and the tests `tight`, `legs`, `veiled` in `visit.js`; `CALM` in `eye.js`). A look is a visit with `PW.visit.own` set: `PW.near.on` is 1 from the moment it leaves until the lens opens,
+**Since 2026-12-17 (step 26) the eye leaves its loop for its own looks** (`wander` in `main.js`; `fancy`, `OWN` and the tests `tightLens`, `legsSeen`, `hiddenByCrowns` in `visit.js`; `CALM` in `eye.js`). A look is a visit with `PW.visit.own` set: `PW.near.on` is 1 from the moment it leaves until the lens opens,
 `PW.near.G` the group, `PW.near.why` why it ended (time; hid: the animal went behind something; mates: one of its herd did, and the lens could not keep it out; fast: it walked off faster than the head follows; late: 90 seconds without the
 lens in; off), `PW.eye.zoom` the lens, `PW.eye.calm` true until it is all the way back. `PW.near.off=true` keeps it on its loop, as before; so does `OWN.roam = 0`. The limits are the loop's own (the tables above), there and back.
 `tools/closer.mjs` lists each look (when, the kind, how long, the lens, how far from where it left the loop, why it ended) and gives the fewest looks and kinds in any 400 seconds; `roam=90` or `every=40,80` after the seeds tries a value of
@@ -126,7 +126,7 @@ click (it goes there and is held there) and in the look (it stays as long as it 
 in 168, 29, 8 and 14 at the pixels of a 1920x1080 screen a frame cost 9.2, 10.2, 8.0 and 6.6 ms drifting and 3.1 to 14.1 with the lens in (the dearest: ferns
 and a flock of pelicans in 168; the limit is 25), and the page kept 30.0 frames a second, the longest time between two 42 to 49 ms, the same drifting and sent. (The title of a window is cut off after some 250 letters: two worlds at a time.)
 
-Since 2026-12-18 the kinds that mass (sardines, mackerel, fusiliers, anthias, chromis, blacksmith) swim in schools of 500 to 2500, and an underwater world holds 4500 fish on the average (9000 at the most: `MOSTSEA`; 800 to 1700 before). Two things pay for it: a fish in a
+Since 2026-12-18 the kinds that mass (sardines, mackerel, fusiliers, anthias, chromis, blacksmith) swim in schools of 500 to 2500, and an underwater world holds 4500 fish on the average (9000 at the most: `MOST_UNDER_WATER`; 800 to 1700 before). Two things pay for it: a fish in a
 school of more than 500 gets its masses and fins only once few enough fit in the picture (`crowded` in `fishes.js`: a dozen strokes each for a whole school in view gave 44 ms a frame in the pane), and a school whose fish are under a pixel long is neither moved nor painted (`FAINT` in `fauna.js`: in
 a reef the eye sees 327 units, the whole map). After a change to how many fish there are or to either rule: `tools/bench.html?seeds=75,58&visit=1&mp=2.07&names=fusilier,sardine,blacksmith` (`names`: the eye is sent to those, a part of a name will do). On 2026-12-18 the reef 75
 (9087 fish) 13.3 ms drifting and 9.9 beside its fusiliers, the kelp 58 11.8, 4.9 beside the sardines and 8.1 at the blacksmiths, the kelp 40 8.3 and 9.9; all kept 30.0 / 33 / 33 / 42.

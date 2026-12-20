@@ -101,7 +101,8 @@ const WIDE = 17,
   THICK = 9,
   DARK = 0.42;
 const HAWK = {
-  d: FAUNA.peregrine, a: {x: 0, y: 1e4, z: 0, h: 0, pt: 0, ro: 0, cl: 0, am: 1, sd: 0.37, s: 1, ph: 1, v: 0, w: 0}, k: 0
+  d: FAUNA.peregrine,
+  a: {x: 0, y: 1e4, z: 0, h: 0, pitch: 0, ro: 0, cycle: 0, am: 1, seed: 0.37, s: 1, ph: 1, v: 0, w: 0}, k: 0
 };
 /* how far the cloud has drawn in over the bed, at a second of its round; how long the cloud is at a time: it stretches
    and gathers slowly */
@@ -449,10 +450,10 @@ export function swarmStep(t, opacity) {
   animal.z = hawkNow[2];
   animal.h = Math.atan2(vz, vx);
   animal.v = Math.hypot(vx, vy, vz);
-  animal.pt = Math.max(-1.1, Math.min(0.8, Math.atan2(vy, vh)));
+  animal.pitch = Math.max(-1.1, Math.min(0.8, Math.atan2(vy, vh)));
   animal.w = (vx * az - vz * ax) / (vh * vh);
   animal.ro = Math.max(-0.9, Math.min(0.9, Math.atan((vh * animal.w) / 9.8)));
-  animal.cl = t * flyFrame(HAWK.d).hz + animal.ph;
+  animal.cycle = t * flyFrame(HAWK.d).hz + animal.ph;
   animal.am = 1 - 0.92 * nearDive; /* in its dive the wings are held */
   HAWK.k = nearDive * nearDive;
   UNIFORMS.uSwF.value.set(animal.x, animal.y, animal.z, HAWK.k);

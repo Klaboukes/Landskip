@@ -32,5 +32,5 @@ for(const s of seeds){PW.another(s);PW.run(1.2,10);PW.live(at,10);const W=PW.W,U
     if(shown({x:ax,y:ay,z:az,h:S,w:S},c.x,c.y,c.z,posts,true)>=.6)v++}if(v*2<m)continue}
   if(px>best){best=px;who=d.name}}
  const ok=[plants>=3,best>0,U?sky+water<=2/3:water<=.4,U||sky<=.5],all=ok.every(v=>v);if(all)met++;else fails.push(s);
- console.log((all?' ':'!')+' world',String(s).padStart(4),(W.biome+' '+W.layout).padEnd(22),(ok[0]?' ':'!')+'plants',String(plants).padStart(3),(ok[1]?' ':'!')+'group',best?who+' at '+best.toFixed(0)+' px':'none',(ok[2]?' ':'!')+(U?'open water '+((sky+water)*100).toFixed(0)+'%':'water '+(water*100).toFixed(0)+'%'),U?'':(ok[3]?' ':'!')+'sky '+(sky*100).toFixed(0)+'%',W.eye.first?'| begins off its loop, at '+W.groups[W.eye.first.g].sp.def.name:'')}
+ console.log((all?' ':'!')+' world',String(s).padStart(4),(W.biome+' '+W.layout).padEnd(22),(ok[0]?' ':'!')+'plants',String(plants).padStart(3),(ok[1]?' ':'!')+'group',best?who+' at '+best.toFixed(0)+' px':'none',(ok[2]?' ':'!')+(U?'open water '+((sky+water)*100).toFixed(0)+'%':'water '+(water*100).toFixed(0)+'%'),U?'':(ok[3]?' ':'!')+'sky '+(sky*100).toFixed(0)+'%',W.eye.first?'| begins off its loop, at '+W.groups[W.eye.first.g].species.def.name:'')}
 console.log(met,'of',seeds.length,'meet all of it; not:',fails.join(', ')||'none');process.exit(0);

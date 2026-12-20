@@ -219,15 +219,15 @@ function start(animal, build, size) {
   animal.t = random() * 8;
   animal.g = animal.g1 = 0;
   animal.gt = 0;
-  animal.al = animal.al1 = animal.alr = 1;
+  animal.al = animal.al1 = animal.alertShown = 1;
   animal.dv = animal.dv1 = 0;
   animal.dvt = 0;
-  animal.pm = animal.fm = null;
-  animal.cl = random();
-  animal.kk = 0;
-  animal.lk = 0;
+  animal.pm = animal.feedMode = null;
+  animal.cycle = random();
+  animal.feedTimer = 0;
+  animal.lookTimer = 0;
   animal.tr = new Float32Array(TRAIL_LENGTH * 3);
-  animal.tn = 0;
+  animal.trailCount = 0;
   animal.ti = 0;
   animal.tt = 0;
   animal.rg = [];
@@ -250,8 +250,8 @@ export function paddle(group, animal, def, dt, fits, time) {
     if (animal.rg.length > 3) animal.rg.shift();
   };
   if (animal.st === 1) {
-    const toX = animal.tx - animal.x,
-      toZ = animal.tz - animal.z,
+    const toX = animal.targetX - animal.x,
+      toZ = animal.targetZ - animal.z,
       distance = Math.hypot(toX, toZ);
     let turnNeeded = Math.atan2(toZ, toX) - animal.h;
     turnNeeded = Math.atan2(Math.sin(turnNeeded), Math.cos(turnNeeded));
@@ -267,8 +267,8 @@ export function paddle(group, animal, def, dt, fits, time) {
       wantSpeed =
         cruise * Math.min(1, 0.3 + distance / (2 * size)) * (0.55 + 0.45 * smooth(-0.3, 0.9, Math.cos(turnNeeded)));
       /* it looks ahead: water that is too shallow, or land, and it turns away to other water */
-      if ((animal.lk -= dt) <= 0) {
-        animal.lk = 0.4;
+      if ((animal.lookTimer -= dt) <= 0) {
+        animal.lookTimer = 0.4;
         const lookAhead = 2.4 / maxCurve + animal.v * 2;
         if (!fits(def, animal.x + Math.cos(animal.h) * lookAhead, animal.z + Math.sin(animal.h) * lookAhead)) {
           if (!pick(group, animal, def, build, size, fits, 1)) arrive(animal, def, build);
@@ -277,13 +277,13 @@ export function paddle(group, animal, def, dt, fits, time) {
     }
   } else if (animal.st === 0) {
     /* feeding: the way of its kind. The pose changes from one way to another only once the head is up */
-    if (animal.pm !== animal.fm && animal.g < 0.02 && animal.dv < 0.02) animal.pm = animal.fm;
-    const mode = animal.pm === animal.fm ? animal.fm : null;
-    animal.kk -= dt;
+    if (animal.pm !== animal.feedMode && animal.g < 0.02 && animal.dv < 0.02) animal.pm = animal.feedMode;
+    const mode = animal.pm === animal.feedMode ? animal.feedMode : null;
+    animal.feedTimer -= dt;
     if (mode === 'upend') {
-      if (animal.kk <= 0) {
+      if (animal.feedTimer <= 0) {
         animal.gt = animal.gt ? 0 : 1;
-        animal.kk = animal.gt ? 3 + random() * 4 : 2 + random() * 4;
+        animal.feedTimer = animal.gt ? 3 + random() * 4 : 2 + random() * 4;
         addRing(
           animal.x + Math.cos(animal.h) * bodyLength * 0.4, animal.z + Math.sin(animal.h) * bodyLength * 0.4,
           build.bw * size
@@ -295,9 +295,9 @@ export function paddle(group, animal, def, dt, fits, time) {
       wantSpeed = cruise * 0.22;
       wantCurve = Math.sin(time * 0.23 + animal.ph * 5) * 0.6 * maxCurve;
     } else if (mode === 'scoop') {
-      if (animal.kk <= 0) {
+      if (animal.feedTimer <= 0) {
         animal.gt = animal.gt ? 0 : 1;
-        animal.kk = animal.gt ? 1.6 + random() : 3 + random() * 5;
+        animal.feedTimer = animal.gt ? 1.6 + random() : 3 + random() * 5;
         if (animal.gt)
           addRing(
             animal.x + Math.cos(animal.h) * bodyLength * 0.9, animal.z + Math.sin(animal.h) * bodyLength * 0.9,
@@ -311,16 +311,16 @@ export function paddle(group, animal, def, dt, fits, time) {
       /* down, a while under, up again a little way on, a while on the surface */
       if (animal.dvt === 1 && animal.dv > 0.985) {
         animal.st = 3;
-        animal.kk = 5 + random() * 8;
-      } else if (animal.kk <= 0 && animal.dvt === 0 && animal.dv < 0.02 && animal.t > 0) {
+        animal.feedTimer = 5 + random() * 8;
+      } else if (animal.feedTimer <= 0 && animal.dvt === 0 && animal.dv < 0.02 && animal.t > 0) {
         animal.dvt = 1;
         addRing(animal.x, animal.z, build.bw * size);
       }
       wantSpeed = animal.dvt ? cruise * 0.35 : 0;
     }
     /* paddling slowly as it feeds, it looks ahead too, and stops where the water ends */
-    if (wantSpeed > 0 && (animal.lk -= dt) <= 0) {
-      animal.lk = 0.4;
+    if (wantSpeed > 0 && (animal.lookTimer -= dt) <= 0) {
+      animal.lookTimer = 0.4;
       const lookAhead = 1.2 / maxCurve + animal.v * 2;
       if (!fits(def, animal.x + Math.cos(animal.h) * lookAhead, animal.z + Math.sin(animal.h) * lookAhead)) {
         animal.blk = 1;
@@ -334,7 +334,7 @@ export function paddle(group, animal, def, dt, fits, time) {
     }
     /* time to move on: once the head is up and it is on the surface */
     if (animal.t <= 0 && animal.g < 0.1 && animal.dv < 0.02 && animal.dvt === 0) {
-      animal.fm = null;
+      animal.feedMode = null;
       animal.gt = 0;
       if (pick(group, animal, def, build, size, fits, animal.blk ? 1 : 0)) animal.blk = 0;
       else animal.t = 3;
@@ -345,17 +345,17 @@ export function paddle(group, animal, def, dt, fits, time) {
        way on; a diving duck, an eider and a coot go down to the bottom and come up near where they went under */
     wantSpeed = cruise * (build.chase ? 1.5 : 0.22);
     wantCurve = Math.sin(time * 0.2 + animal.ph * 3) * 0.5 * maxCurve;
-    if ((animal.lk -= dt) <= 0) {
-      animal.lk = 0.4;
+    if ((animal.lookTimer -= dt) <= 0) {
+      animal.lookTimer = 0.4;
       const lookAhead = 2.4 / maxCurve + animal.v * 2;
       if (!fits(def, animal.x + Math.cos(animal.h) * lookAhead, animal.z + Math.sin(animal.h) * lookAhead))
-        animal.kk = Math.min(animal.kk, 0);
+        animal.feedTimer = Math.min(animal.feedTimer, 0);
     }
-    animal.kk -= dt;
-    if (animal.kk <= 0) {
+    animal.feedTimer -= dt;
+    if (animal.feedTimer <= 0) {
       animal.st = 0;
       animal.dvt = 0;
-      animal.kk = 3 + random() * 6;
+      animal.feedTimer = 3 + random() * 6;
       addRing(animal.x, animal.z, build.bw * size);
     }
   }
@@ -370,7 +370,15 @@ export function paddle(group, animal, def, dt, fits, time) {
      wind is more than a breath (animal.pv, eased as the rest) */
   {
     let restTurn = 0;
-    if (animal.st === 0 && !animal.fm && !animal.pm && animal.dv < 0.02 && WIND.k > 0.4 && !WIND.under && !group.show) {
+    if (
+      animal.st === 0 &&
+      !animal.feedMode &&
+      !animal.pm &&
+      animal.dv < 0.02 &&
+      WIND.k > 0.4 &&
+      !WIND.under &&
+      !group.show
+    ) {
       const turnToWind = Math.atan2(Math.sin(WIND.az + Math.PI - animal.h), Math.cos(WIND.az + Math.PI - animal.h));
       restTurn = clamp(turnToWind * 0.35, -0.22, 0.22) * smooth(0.1, 0.3, Math.abs(turnToWind));
     }
@@ -382,7 +390,7 @@ export function paddle(group, animal, def, dt, fits, time) {
   const step = animal.v * dt;
   animal.x += Math.cos(animal.h) * step;
   animal.z += Math.sin(animal.h) * step;
-  animal.cl += step / (bodyLength * 0.5);
+  animal.cycle += step / (bodyLength * 0.5);
   /* the head goes down to feed, the tail up, in a second; a dive takes less than one */
   const reachRate = Math.min(1, dt * 4);
   animal.g1 += (wantReach - animal.g1) * reachRate;
@@ -391,24 +399,24 @@ export function paddle(group, animal, def, dt, fits, time) {
   animal.dv1 += (animal.dvt - animal.dv1) * diveRate;
   animal.dv += (animal.dv1 - animal.dv) * diveRate;
   const alertRate = Math.min(1, dt * 0.6);
-  animal.al1 += ((animal.al || animal.st || animal.fm ? 1 : 0) - animal.al1) * alertRate;
-  animal.alr += (animal.al1 - animal.alr) * alertRate;
+  animal.al1 += ((animal.al || animal.st || animal.feedMode ? 1 : 0) - animal.al1) * alertRate;
+  animal.alertShown += (animal.al1 - animal.alertShown) * alertRate;
   /* the head of a coot goes to and fro with each stroke of its feet */
   animal.nod = build.nod
-    ? build.nod * 0.06 * Math.sin(animal.cl * TAU) * Math.min(1, animal.v / cruise) * (1 - animal.g)
+    ? build.nod * 0.06 * Math.sin(animal.cycle * TAU) * Math.min(1, animal.v / cruise) * (1 - animal.g)
     : 0;
   /* the trail of the wake */
   animal.tt += dt;
-  if (animal.tt >= TREC || !animal.tn) {
+  if (animal.tt >= TREC || !animal.trailCount) {
     animal.tt = 0;
     animal.ti = (animal.ti + TRAIL_LENGTH - 1) % TRAIL_LENGTH;
     const offset = animal.ti * 3;
     animal.tr[offset] = animal.x;
     animal.tr[offset + 1] = animal.z;
     animal.tr[offset + 2] = animal.v;
-    if (animal.tn < TRAIL_LENGTH) animal.tn++;
+    if (animal.trailCount < TRAIL_LENGTH) animal.trailCount++;
   }
-  solve(animal.ps, build, animal.pm, animal.g, animal.alr, animal.dv, animal.nod);
+  solve(animal.ps, build, animal.pm, animal.g, animal.alertShown, animal.dv, animal.nod);
 }
 /* come to a rest at the place it has reached: it feeds there, or rests */
 function arrive(animal, def, build) {
@@ -416,7 +424,7 @@ function arrive(animal, def, build) {
   animal.dvt = 0;
   if (!def.nograze && random() < 0.75) {
     const feedKind = build.feed;
-    animal.fm =
+    animal.feedMode =
       feedKind === 'upend'
         ? random() < 0.6
           ? 'upend'
@@ -427,11 +435,11 @@ function arrive(animal, def, build) {
             : 'dabble'
           : feedKind;
     animal.t = 10 + random() * 25;
-    animal.kk = 1 + random() * 2;
+    animal.feedTimer = 1 + random() * 2;
     animal.gt = 0;
     animal.al = 1;
   } else {
-    animal.fm = null;
+    animal.feedMode = null;
     animal.t = 8 + random() * 25;
     animal.al = random() < 0.55 ? 1 : 0;
   }
@@ -454,7 +462,7 @@ function pick(group, animal, def, build, size, fits, away) {
       if (
         other !== animal &&
         (Math.hypot(other.x - x, other.z - z) < size * 1.6 ||
-          (other.st === 1 && Math.hypot(other.tx - x, other.tz - z) < size * 1.6))
+          (other.st === 1 && Math.hypot(other.targetX - x, other.targetZ - z) < size * 1.6))
       ) {
         clear = false;
         break;
@@ -468,11 +476,11 @@ function pick(group, animal, def, build, size, fits, away) {
     }
   }
   if (!best) return false;
-  animal.tx = best[0];
-  animal.tz = best[1];
+  animal.targetX = best[0];
+  animal.targetZ = best[1];
   animal.st = 1;
   animal.t = 0;
-  animal.fm = null;
+  animal.feedMode = null;
   animal.gt = 0;
   animal.al = 1;
   return true;
@@ -550,15 +558,15 @@ const wakePoint = [0, 0],
   wakeNormal = [0, 0];
 function wakeAt(animal, secondsAgo) {
   let x, z;
-  if (secondsAgo <= animal.tt || animal.tn < 1) {
+  if (secondsAgo <= animal.tt || animal.trailCount < 1) {
     const t = animal.tt > 0 ? secondsAgo / animal.tt : 0,
       offset = animal.ti * 3;
     x = lerp(animal.x, animal.tr[offset], t);
     z = lerp(animal.z, animal.tr[offset + 1], t);
   } else {
     const steps = (secondsAgo - animal.tt) / TREC,
-      index = Math.min(Math.floor(steps), animal.tn - 1),
-      nextIndex = Math.min(index + 1, animal.tn - 1),
+      index = Math.min(Math.floor(steps), animal.trailCount - 1),
+      nextIndex = Math.min(index + 1, animal.trailCount - 1),
       t = nextIndex > index ? steps - index : 0,
       offset0 = ((animal.ti + index) % TRAIL_LENGTH) * 3,
       offset1 = ((animal.ti + nextIndex) % TRAIL_LENGTH) * 3;
@@ -608,7 +616,7 @@ function water(waterStrokes, animal, def, build, size, time, near, skyColour, lo
     if (opacity <= 0.004) return;
     const index = put(
       waterStrokes, x0, waterY, z0, x1, waterY, z1, x2, waterY, z2, width, c1, c2, shape, birth, dry,
-      baseOpacity * opacity * near, (animal.sd + strokeNo++ * 0.0613) % 1
+      baseOpacity * opacity * near, (animal.seed + strokeNo++ * 0.0613) % 1
     );
     lie(waterStrokes, index, UP_NORMAL);
   };
@@ -638,7 +646,7 @@ function water(waterStrokes, animal, def, build, size, time, near, skyColour, lo
   /* the wake: two arms that open out behind it, as far as where it was four seconds ago, and the furrow it leaves. From
      low over the water (lowEye) an arm that lies flat is a thin line: it is painted broader there, as the low eye sees
      the swell of it */
-  if (speedShare > 0 && animal.tn > 2) {
+  if (speedShare > 0 && animal.trailCount > 2) {
     const nearAge = 1.6,
       farAge = 4,
       sternX = animal.x - cosHeading * bodyLength * 0.45,
@@ -697,7 +705,7 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
   strokes = layer;
   baseOpacity = opacity;
   birth = birthSecond;
-  strokeSeed = animal.sd;
+  strokeSeed = animal.seed;
   aheadX = Math.cos(animal.h);
   aheadZ = Math.sin(animal.h);
   originX = animal.x;
@@ -1148,9 +1156,9 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
     strokeIndex = 44;
     if (mottleColour !== null)
       for (let k = 0; k < 7; k++) {
-        const jitter = hash(animal.sd, k),
+        const jitter = hash(animal.seed, k),
           x = 0.3 - k * 0.1 + (jitter - 0.5) * 0.06,
-          height = ratio * ((k % 2 ? 0.13 : 0.33) + (hash(animal.sd, k + 9) - 0.5) * 0.1),
+          height = ratio * ((k % 2 ? 0.13 : 0.33) + (hash(animal.seed, k + 9) - 0.5) * 0.1),
           width = bodyHeight * (0.15 + 0.1 * jitter);
         stroke(
           alongAt(x, height), upAt(x, height), flankOffset * 1.04, alongAt(x - 0.03, height - ratio * 0.03),
@@ -1162,7 +1170,7 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
     if (scaleColour !== null) {
       strokeIndex = 52;
       for (let k = 0; k < 7; k++) {
-        const x = 0.16 - k * 0.085 + (hash(animal.sd, k + 20) - 0.5) * 0.04,
+        const x = 0.16 - k * 0.085 + (hash(animal.seed, k + 20) - 0.5) * 0.04,
           height = ratio * ((k % 2 ? 0.58 : 0.8) + stern * 0.06 * k);
         stroke(
           alongAt(x + 0.03, height + ratio * 0.07), upAt(x + 0.03, height + ratio * 0.07), scaleSide,
@@ -1174,7 +1182,7 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
     } else {
       strokeIndex = 52;
       for (let k = 0; k < 4; k++) {
-        const x = 0.1 - k * 0.14 + (hash(animal.sd, k + 20) - 0.5) * 0.06,
+        const x = 0.1 - k * 0.14 + (hash(animal.seed, k + 20) - 0.5) * 0.06,
           height = ratio * (0.74 + stern * 0.1 * k);
         stroke(
           alongAt(x, height), upAt(x, height), scaleSide, alongAt(x - 0.035, height - ratio * 0.02),

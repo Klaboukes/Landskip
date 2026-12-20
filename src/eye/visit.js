@@ -132,10 +132,10 @@ export function visitOf(world, tell) {
     who = [],
     grows = [],
     usedDefs = new Set();
-  for (const plant of W.plants) usedDefs.add(W.flora[plant.sp].def);
+  for (const plant of W.plants) usedDefs.add(W.flora[plant.species].def);
   for (const flora of W.flora) if (usedDefs.has(flora.def)) addName(grows, flora.def, 'plant');
   for (const lowPlant of W.low) addName(grows, lowPlant.def, 'low');
-  for (const group of W.groups) addName(who, group.sp.def, 'beast');
+  for (const group of W.groups) addName(who, group.species.def, 'beast');
   names = {who, grows};
   registering = register();
 }
@@ -575,7 +575,7 @@ function* plants(entry) {
         candidates.push({d: def, x: spot.x, z: spot.z, h: spot.h, w: lowWide(def, spot.h)});
   } else
     for (const plant of W.plants) {
-      const def = W.flora[plant.sp].def;
+      const def = W.flora[plant.species].def;
       if (!entry.defs.includes(def) || Math.hypot(plant.x - W.mid[0], plant.z - W.mid[1]) > maxReach + 40) continue;
       const height = UNDER ? Math.min(tall(plant), SURF - plant.y) : tall(plant);
       candidates.push({d: def, x: plant.x, z: plant.z, h: height, w: height * (def.w || 0.3), p: plant});

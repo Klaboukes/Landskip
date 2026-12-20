@@ -619,7 +619,7 @@ function portrait(name, options = {}) {
     for (const plant of W.plants) {
       const apart = Math.hypot(plant.x - herd.x, plant.z - herd.z);
       if (apart > distance + herd.r + 8) continue;
-      const entry = W.flora[plant.sp];
+      const entry = W.flora[plant.species];
       if (!entry) continue;
       const def = entry.def,
         plantHeight = lerp(def.h[0], def.h[1], plant.s > 0.5 ? Math.min(1, (plant.s - 0.5) * 1.6) : 0);

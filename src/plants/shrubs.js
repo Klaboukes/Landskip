@@ -5,7 +5,7 @@
 // of leaf, each with its dark heart, its shaded and its sunlit side, lit as one body by where the sun is. What grows under
 // water in these forms (corals, anemones, the sea palm) is in seabed.js.
 import {TAU,lerp,mul,mix3,clamp} from '../world/world.js';
-import {W,lit,SUN,SUNH,add,norm} from '../paint/paint.js';
+import {W,lit,shady,SUN,SUNH,add,norm} from '../paint/paint.js';
 import {hand,needles,S,wood,twigs,snowOn,lump,lighter} from './trees.js';
 
 let R=Math.random;
@@ -270,13 +270,13 @@ function bush(x,y,z,h,f,sv,den,B){const d=f.def,leaf=one(f.leaf),bloom=one(f.blo
  const lf=leaf&&vary(leaf,.14),lb={core:0,dabs:B.dabs,lights:B.lights,droop:B.droop,fine:B.fine};
  /* what stands in the dark between the low masses, so that no light shows through at the foot */
  if(leaf&&B.core&&!B.rods&&!op&&!B.lift&&!B.stilts){/* not as dark as it was (.55 of the light, .88 of the tone: the shaded side of a sagebrush or a mountain pine stood black), and round at its foot, not cut square */
-  const dk=lit(lf,[-SUNH[0]*.4,.2,-SUNH[2]*.4],sh*.72,yb+hh*.3,.96);S(.5,[x,yb+hh*.8,z],[x,yb+hh*.3,z],[x,yb-hh*.25,z],R0*1.3,dk,mul(dk,1.1),2,.1,.15)}
+  const dk=lit(shady(lf),[-SUNH[0]*.4,.2,-SUNH[2]*.4],sh*.72,yb+hh*.3,.96);S(.5,[x,yb+hh*.8,z],[x,yb+hh*.3,z],[x,yb-hh*.25,z],R0*1.3,dk,mul(dk,1.1),2,.1,.15)}
  if(B.needle)needles(1);
  if(!B.rods)for(const l of L){const shd=sh*(.75+.25*l.s);
   if(bare){twigs(1,l.c,l.rc*1.1,d.trunk,sv,4);if(bloom)lump(l.c,l.rc*.8,l.ry*.8,l.ne,bloom,shd,{core:0,dabs:3,lights:0,droop:0,fine:0},null,false)}
   else{const alb=vary(lf,.08);
    /* the mass blocked in with the flat brush, round at its top and broken at its foot (the low ones lean in to the foot of the shrub), in the tone of the side of the shrub it is on (wider than it is high, a pointed one turns into spikes) */
-   if(B.core){const sun=l.ne[0]*SUN[0]+l.ne[1]*SUN[1]+l.ne[2]*SUN[2],dk=mix3(lit(alb,norm([l.ne[0]*.4-SUNH[0]*.6,.25,l.ne[2]*.4-SUNH[2]*.6]),shd*.5,l.c[1],.95),lit(alb,l.ne,shd,l.c[1],.9),.45+.45*clamp(sun,0,1)),ta=l.lo?l.a:R()*TAU,tl=l.rc*(l.lo?q(.3,.5):q(.1,.35)),tx=Math.cos(ta)*tl,tz=Math.sin(ta)*tl;
+   if(B.core){const sun=l.ne[0]*SUN[0]+l.ne[1]*SUN[1]+l.ne[2]*SUN[2],dk=mix3(lit(shady(alb),norm([l.ne[0]*.4-SUNH[0]*.6,.25,l.ne[2]*.4-SUNH[2]*.6]),shd*.5,l.c[1],.95),lit(alb,l.ne,shd,l.c[1],.9),.45+.45*clamp(sun,0,1)),ta=l.lo?l.a:R()*TAU,tl=l.rc*(l.lo?q(.3,.5):q(.1,.35)),tx=Math.cos(ta)*tl,tz=Math.sin(ta)*tl;
     S(.5,[l.c[0]+tx,l.c[1]+l.ry,l.c[2]+tz],l.c,[l.c[0]-tx,l.c[1]-l.ry*(B.lift?1:1.15),l.c[2]-tz],l.rc*2,vary(mul(dk,1.1),.12),dk,0,B.stilts||B.lift?.5:.2,.25);
     /* and the light on its upper side, which stays far off too: without it a far shrub is a bare disc */
     const n=norm([l.ne[0]*.6+SUNH[0]*.5,.55,l.ne[2]*.6+SUNH[2]*.5]),lc=lit(lighter(alb),n,shd,l.c[1],q(.92,1.05)),r=l.rc*q(.55,.7),p=[l.c[0]+n[0]*l.rc*.45,l.c[1]+l.ry*.42,l.c[2]+n[2]*l.rc*.45],ga=R()*TAU,gx=Math.cos(ga)*r*.6,gz=Math.sin(ga)*r*.6;

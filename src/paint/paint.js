@@ -129,6 +129,9 @@ function lightOn(nx,ny,nz,vis,y){let d=Math.max((nx*SUN[0]+ny*SUN[1]+nz*SUN[2]+.
  if(y<SEA){const att=Math.exp(-(SEA-y)*.05),a=.45+.55*att;d=(d*.4+.3)*att;LV[0]=SUNC[0]*d*.55+AMB[0]*.5*a;LV[1]=SUNC[1]*d*1.05+AMB[1]*a;LV[2]=SUNC[2]*d*1.5+AMB[2]*.95*a}
  else for(let i=0;i<3;i++)LV[i]=SUNC[i]*d+AMB[i]*up+BNC[i]}
 export function lit(alb,n,vis,y,k=1){lightOn(n[0],n[1],n[2],vis,y);return[alb[0]*LV[0]*k,alb[1]*LV[1]*k,alb[2]*LV[2]*k]}
+/* leaf for the shaded side of a mass: a third of the way to grey, so that its dark takes the colour of the light that reaches it, the sky's, and is not only the leaf's own green made
+   black: a painter's shadow is warm under a warm sky and blue under a blue one (step 58: the dark of a spruce or a shrub stood on the picture as a cut-out) */
+export const shady=(alb,k=.34)=>{const l=(alb[0]*.3+alb[1]*.5+alb[2]*.2)*1.3;return[alb[0]+(l-alb[0])*k,alb[1]+(l-alb[1])*k,alb[2]+(l-alb[2])*k]};
 
 /* =====================================================================
    THE LAND
@@ -220,13 +223,18 @@ export const reg=[];for(let k=0;k<NR;k++){const cx=(k%RG+.5)*RS-AH,cz=((k/RG|0)+
 function coprime(n){let s=Math.round(n*.618);const g=(a,b)=>b?g(b,a%b):a;while(g(s,n)!==1)s++;return s}
 /* which way the sand of the sea bed runs: in long ripples that wander, one way over a wide stretch */
 const bedRun=(x,z)=>vn((x+W.nx)*.012,(z+W.nz)*.012)*TAU;
+/* which way the brush sweeps over level land: one way over a wide stretch, turning slowly from one stretch to the next */
+const sweep=(x,z)=>fbm((x+W.nz)*.006+7,(z+W.nx)*.006,2)*TAU*1.5;
 function buildGround(k,lv,L,base,early,time){
  const g=GLV[lv],N=g.n*g.n,R=mkRng(k*131+lv*7+W.seed*3),rr=(a,b)=>a+(b-a)*R(),x0=(k%RG)*RS-AH,z0=(k/RG|0)*RS-AH,cs=RS/g.n,step=coprime(N);
  const sa=Math.random()*TAU,sx=Math.cos(sa),sz=Math.sin(sa);
- for(let q=0;q<N;q++){const idx=(q*step)%N,x=x0+((idx%g.n)+R())*cs,z=z0+((idx/g.n|0)+R())*cs,len=rr(g.len[0],g.len[1]),wk=rr(g.wk[0],g.wk[1]),h=H(x,z),n=nrm(x,z),e=h-SEA,steep=1-n[1];
-  /* rock runs down the fall line, sand runs along the water, the rest goes every way */
+ for(let q=0;q<N;q++){let len=rr(g.len[0],g.len[1]),wk=rr(g.wk[0],g.wk[1]);const idx=(q*step)%N,x=x0+((idx%g.n)+R())*cs,z=z0+((idx/g.n|0)+R())*cs,h=H(x,z),n=nrm(x,z),e=h-SEA,steep=1-n[1];
+  /* rock runs down the fall line, sand runs along the water. The rest is swept as the sky is: along the lie of the land where it has one, and over level ground one way over a wide stretch, a way that wanders (sweep),
+     each stroke a little off it; and a stroke in four is a long one, drawn out and narrower (until step 58 the meadow's strokes lay every way and were all of a length) */
   let dx=n[0],dz=n[2];const gl=Math.hypot(dx,dz)||1;dx/=gl;dz/=gl;
-  const bed=e<-1.1,run=bed?bedRun(x,z):0,ang=bed&&steep<.3?run+(R()-.5)*.8:Math.atan2(dz,dx)+(steep>.2?(R()-.5)*.6:Math.abs(e)<3?Math.PI/2+(R()-.5)*.3:steep>.08?Math.PI/2+(R()-.5)*1.1:(R()-.5)*TAU);dx=Math.cos(ang);dz=Math.sin(ang);
+  const bed=e<-1.1,run=bed?bedRun(x,z):0,fall=Math.atan2(dz,dx),lie2=2*(fall+Math.PI/2),sw2=2*sweep(x,z),kc=smooth(.015,.07,steep),meadow=.5*Math.atan2(kc*Math.sin(lie2)+(1-kc)*Math.sin(sw2),kc*Math.cos(lie2)+(1-kc)*Math.cos(sw2));
+  const ang=bed&&steep<.3?run+(R()-.5)*.8:steep>.2?fall+(R()-.5)*.6:Math.abs(e)<3?fall+Math.PI/2+(R()-.5)*.3:meadow+(R()-.5)*(lv?.8:.55);dx=Math.cos(ang);dz=Math.sin(ang);
+  if(!bed&&steep<=.2&&Math.abs(e)>=3&&R()<.25){len*=rr(1.5,2.3);wk*=.62}
   const hl=len/2,bow=(R()-.5)*len*.16,lift=g.lift+len*.012,v1=(1+(R()-.5)*g.v)*(bed?1+.13*Math.sin((z*Math.cos(run)-x*Math.sin(run))*.9+n[0]*9):1),v2=1+(R()-.5)*g.v*1.8,t1=(R()-.5)*g.v*.6,kk=lv?rr(.9,1.12):1;
   const al=groundAlb(x,z,h,n[1]),c=lit(al,n,shadeAt(x,z),h,kk);
   const ax=x-dx*hl,az=z-dz*hl,bx=x+dx*hl,bz=z+dz*hl,mx=x-dz*bow,mz=z+dx*bow;

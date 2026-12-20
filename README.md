@@ -105,10 +105,12 @@ cone, an umbrella thorn's flat layers, a baobab's bottle; each crown a few masse
 limbs and twigs. A coconut palm leans and bows up to a head of feathers that hang, a fan palm wears a skirt of its dead
 leaves, a doum palm forks; bamboo stands in clumps with its leaf in sprays; a saguaro lifts its arms, an organ pipe rises in many stems, a
 prickly pear sprawls in pads; and a shrub has the habit of its kind: a dense dome, a cushion on the ground, arching canes, a thorn's open
-layers, a broom's green rods, a mangrove on its roots.
+layers, a broom's green rods, a mangrove on its roots. From further off a crown is a few marks of the brush, each with its bristles and the body of its paint, as a stroke of the sky has;
+the shaded side of a spruce or a shrub takes the colour of the light the sky gives. Shrubs stand in thickets, with open ground between them.
 
 **The meadow.** Near the eye, and through its lens, the meadow comes apart into its plants: tussocks with their seed
-heads, poppies and daisies on their stems, spikes of lupine and foxglove, beds of reeds and papyrus.
+heads, poppies and daisies on their stems, spikes of lupine and foxglove, beds of reeds and papyrus. Tufts and loose flowers stand in patches, thick here and thin there. The ground
+between them is swept as the sky is: along the lie of the land, and over level ground one way over a wide stretch, with a long stroke among the short ones.
 
 **Herds.** Herds stand where their food grows: grazers on the grass, not on
 the sand or the rock, browsers among the trees and shrubs, boars in the wood, and waders in still shallows where no surf runs. No herd stands on top of another of its kind.

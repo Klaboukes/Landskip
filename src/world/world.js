@@ -138,7 +138,9 @@ function plant(W,R){const B=W.biomeDef,byReg=W.plantsIn=Array.from({length:NR},(
     const cover=d.solo?B.cover*.16*d.solo*(.03+(small?2.3:1.9)*smooth(small?.55:.46,small?.66:.6,fieldAt(W,x,z,q+11))):smooth(B.woodAt,B.woodAt+.13,wood)*B.cover*(d.cover||1)+(d.stray||0)*.03;
     fits+=w;w*=cover;ws.push(w);tot+=w}
    /* how likely a tree stands here: the cover of the kinds that fit, less where hardly any does */
-   if(tot<=0||roll>tot/fits*clamp(fits/.6,0,1)*thin)continue;
+   /* shrubs stand in thickets with bare ground between them, not sprinkled evenly over it (step 58): thick where this noise is high, a tenth as many elsewhere, about as many in all */
+   const clump=small?.1+2.3*smooth(.44,.6,fbm(x*.036+W.nz*2.3,z*.036+W.nx*1.9,2)):1;
+   if(tot<=0||roll>tot/fits*clamp(fits/.6,0,1)*thin*clump)continue;
    let pickW=r2*tot;for(let q=0;q<nT;q++){pickW-=ws[q];if(pickW<0){best=q;break}}if(best<0)continue;
    place(x,z,best,lerp(.62,1.12,Math.pow(r3,.8))*(.85+.3*smooth(B.woodAt,B.woodAt+.25,wood)))}}
  /* no more than can be painted with ease: a world that would have more has every kind thinned alike */

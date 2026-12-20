@@ -4,7 +4,6 @@ What is still to be done, in the order it is best done. Begun on 2026-12-14. A s
 
 | # | Step | Status | After | Section in |
 | --- | --- | --- | --- | --- |
-| 58 | One hand in the whole picture | to do | | `LAND` |
 | 63 | One wind through the whole picture | to do | | `TIME` |
 | 46 | A murmuration of starlings at dusk | to do | | `SPECTACLES` |
 | 66 | Source that reads | to do | 67 | below |
@@ -32,13 +31,13 @@ What is still to be done, in the order it is best done. Begun on 2026-12-14. A s
 | 42 | Nature lovers | to do (the owner) | 34, 41 | `PUBLIC` |
 | 43 | Something to come back for | to do (the owner) | 41 | `PUBLIC` |
 
-**Why this order** (set on 2026-12-18; the owner picks otherwise at will). First what guards the rest (67, built on 2026-12-20) and what is weakest in the picture there is (58): everything new stands on that picture. Then the wind (63), which is small, betters every
+**Why this order** (set on 2026-12-18; the owner picks otherwise at will). First what guards the rest (67, built on 2026-12-20) and what was weakest in the picture there is (58, built on 2026-12-20): everything new stands on that picture. Then the wind (63), which is small, betters every
 world, and is what the day and the sound lean on; and the first spectacle (46), which finds the way to move a crowd for all the others. Then the source is made readable (66), before the large new things are written into it. The owner's own
 steps (40 to 43) wait for the owner's word, not for their place in the table.
 
 | File in `docs/` | What is in it |
 | --- | --- |
-| `ROADMAP-LAND.md` | steps 33, 34, 55 to 58: the picture itself |
+| `ROADMAP-LAND.md` | steps 33, 34, 55 to 57: the picture itself |
 | `ROADMAP-TIME.md` | steps 59, 62, 63: the day, the sound, the wind |
 | `ROADMAP-SPECTACLES.md` | steps 46 to 51, 60, 61, and what holds for all of them |
 | `ROADMAP-PUBLIC.md` | steps 37 to 43, 64, 65: out into the world |
@@ -63,7 +62,7 @@ The shares given out on 2026-12-14 are spent: those steps are built. What is lef
 | Closed forest (the mangrove 29) | about 10 ms | 15 | up to 5 |
 | Palm shores (104, 168) | 10 to 13 ms, up to 14 at a closer look | 11 at the worst | up to 5 |
 
-About 4 ms always stay spare, so that no single frame jolts. It is not one sum for all worlds: the eye comes down over open land (52), which is also the cheapest, and stays high over a closed wood, where fine ground would not be seen.
+Step 58 (2026-12-20) took 1.4 ms of the mangrove's (11.3 ms now), 0.5 of a palm shore's and 0.1 of open land's. About 4 ms always stay spare, so that no single frame jolts. It is not one sum for all worlds: the eye comes down over open land (52), which is also the cheapest, and stays high over a closed wood, where fine ground would not be seen.
 
 | What | Step | Open land | Closed forest, palm shores |
 | --- | --- | --- | --- |

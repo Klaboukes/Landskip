@@ -60,6 +60,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 53 | The ground close to the eye | done | 52 |
 | 54 | Light and shade on what grows | done | |
 | 67 | GitHub runs the checks | done | |
+| 58 | One hand in the whole picture | done | |
 
 ## 1. Animals at their true size
 
@@ -2442,3 +2443,37 @@ new in turn): 4.95 and 4.7 to 5.3 ms wide, 6.3 and 6.1 to 6.6 through a long len
 figure is owed**: the owner's Firefox held a quarter of the GPU. One sheet before and after, with the lynx untouched on it. The hoofed kinds keep the old head: on a long face it reads less as a tube.
 
 The row of the pod's foam in `ROADMAP-WEAKEST.md`, in full: | A pod's foam and smooth patches | Mended 2026-12-17, to look at: the blot some 4 m wide where a pod goes down was the foam of its splashes, one on the other (a dolphin under 4 m leaves no smooth patch). A pod's foam and its patches no longer add up (`share` in `whales.js`): where they lie in one place they are as strong as one animal's. Seen only staged (eight splashes set in one place, world 84, `mend1-staged-before.jpg` and `-after.jpg` in `%TEMP%\\painted-world-shots`): a pod that leaps together of itself was not caught. The crowns of spray still add up for the half second they stand. The Firefox figure is owed (a few hundred sums a frame) | 29 (15) | `whales.js` (`share`, `water`, `splash`) |
+
+## 58. One hand in the whole picture
+
+Found on 2026-12-18, when the owner asked how the picture stands beside others like it (Van Go, "What the Rain Saw"; blendi's oil paint would not run in the pane). The sky and the light were the best of the three: long strokes one can follow, and one light over
+everything. What stood on the land fell short of that sky, so the picture was in two styles: a loose painted backdrop with crisp things before it. Thin evidence: one still of world 12 (a river in the foothills at dusk) after 20 s, no animal in view, nothing seen
+in motion. So the step begins by looking again, in five worlds or more and in motion, and strikes what does not hold.
+
+- **Trees and shrubs** read as dark shapes with a hard edge, set on the painting: the spruces (`spire` in `trees.js`) and the small dark shrubs (the "dark lumps" of `ROADMAP-WEAKEST.md`, `shrubs.js`). Their edge should break into strokes as a cloud's does,
+  and their dark should come from the world's light. By `/kind`.
+- **The ground's strokes** are all of about one size and one direction (`brush.js`), where the sky's vary and sweep.
+- **Nothing for the eye to settle on**: a wide empty foreground, with the small shrubs spread evenly over it. Clumps and bare ground between them, and a place to begin that has something in it (step 18 chose the place; a change there changes what a seed gives).
+
+Done when: on five worlds side by side, old and new, the owner finds that trees, shrubs and ground are by the same hand as the sky; nothing pops; the heaviest world stays under 25 ms.
+
+**2026-12-20: built.** Looked at again first: five worlds from where each opens, the eye held, after 40 s (12, 8, 23, 21, 13), old and new. What did not hold, and what was done:
+
+- **Crowns from some 35 m on** were soft pillows or flat dark shapes: a mark of leafage whose flecks fall under 5 pixels went over into a whole mark with a soft rim, no bristles and no body. It is now a whole mark of the brush as the sky's
+  are (`flecks`, `wholeB`, `wholeW`, `wholeRim`, `laid` in `brush.js`): bristles, a rim and two ends that they break, paint that runs out, its two pigments in streaks, body that catches the light; between 5 and 12 pixels to a fleck it is
+  some of each. It takes two more looks at the noise, at a level reckoned from the mark's width (they stand inside an `if`). Near the eye a crown is as it was.
+- **Their dark** was the leaf's own green made black. `shady` in `paint.js` takes leaf for a shaded side a third of the way to grey, so that the dark takes the colour of the sky's light: the body of a spruce, the heart of every mass of a
+  crown and of a shrub.
+- **The ground's strokes** lay every way on a meadow and were all of a length. They are swept now (`sweep`, `buildGround` in `paint.js`): along the lie of the land where it has one, over level ground one way over a wide stretch, and a
+  stroke in four is long and narrower.
+- **Nothing to settle on**: shrubs stand in thickets (`clump` in `plant`, `world.js`), tufts and loose flowers in patches (`patch` in `sow`, `flora.js`), with ground between that the brush alone covers. **Every world with shrubs is
+  another world now**: they stand elsewhere, and with them where it opens, where the eye comes down, where browsers stand. Trees, land, light and the eye's loop are the seed's as before.
+- Found on the way: thinner tufts laid bare the crowberry's cushions, painted from far off in the black of their berries, dark ovals on the meadow. A cushion that bears berries has its far touch in the colour of its leaf (`herbs.js`).
+- **Not changed**: where a world begins (step 18). With the land in patches none of the five opened on an empty foreground, so the choice was left alone.
+
+Measured: `tools/checks.mjs` all well. The scan, 80 views each in the mangrove 29, world 12 and the valley 125 in falling snow: nothing below zero, nothing over 4 (3.70, the sun). The black light, world 13, 80 views: 0. Flicker on one view
+of world 13 (a wood far off, shrubs, grass; 1.23 million pixels), moved / turned / still: 48800 / 28594 / 1143 before, 39499 / 21853 / 318 after: fewer tufts and small plants sway. Speed in Firefox (`still=1`, `mp=2.07`, one world to a
+window, one run each, old and new in turn): the mangrove 29 9.9 ms before and 11.3 after, the palm shore 168 8.2 and 8.7, the savanna delta 30 7.2 and 7.3; a world opens at another place than it did, so the two are not one picture. The
+phone's finer brush (`FINE`) builds and paints; no errors in the console. Not measured: the eye (its loop was not touched), a night, a crown against the sky through the long lens. "Done when" asks for the owner's eye: the five pairs were
+put side by side for them (`compare/index.html`, not in the repo). To look for, in motion: whether the broken rims of far crowns shimmer as the eye passes; whether a closed wood seems thinner; the weak rows this step added to
+`ROADMAP-WEAKEST.md`.

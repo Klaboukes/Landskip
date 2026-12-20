@@ -159,9 +159,11 @@ function sow(ci,cj,{B,grasses,reed,flowers,rc,rs},begin,out){const P=mkRng(Math.
    if(m>0&&P()<=m*fl.amount*scarce(fl.def))out(fl.def,id(),x+p(-.4,.4),z+p(-.4,.4),p(fl.def.h[0],fl.def.h[1]))}
   return}
  const g=grasses[grasses.length>1&&fieldAt(W,x,z,7)>.5?1:0];
- if(g&&P()<(g.def.sparse||1)*(1-.6*wood)*(W.snow?.3:1)*smooth(.9,2,e))out(g.def,id(),x,z,p(g.def.h[0],g.def.h[1])*(.8+.5*fbm(x*.03+W.nz,z*.03+W.nx,2)));
+ /* tufts and loose flowers stand in patches, thick here and thin there, with ground between that the brush alone covers: one to every step of the ground they were a pattern (step 58). Not the fields of flowers, which are meant thick */
+ const patch=.3+.7*smooth(.4,.58,fbm(x*.085+W.nx*1.3,z*.085+W.nz*1.7,2));
+ if(g&&P()<(g.def.sparse||1)*(1-.6*wood)*(W.snow?.3:1)*smooth(.9,2,e)*patch)out(g.def,id(),x,z,p(g.def.h[0],g.def.h[1])*(.8+.5*fbm(x*.03+W.nz,z*.03+W.nx,2)));
  for(const fl of flowers){const d=fl.def,m=stand(fl,x,z,e,wood);
-  if(m<=0||P()>m*fl.amount)continue;
+  if(m<=0||P()>m*fl.amount*(FIELDS.some(f=>f.low===fl)?1:.4+.6*smooth(.42,.6,fbm(x*.085+W.nz*1.9+fl.k*3.1,z*.085+W.nx*1.1,2))))continue;
   let fx=x+p(-.4,.4),fz=z+p(-.4,.4);const hh=p(d.h[0],d.h[1]);
   if(d.rows){const u=fx*rc+fz*rs,v=Math.round((fz*rc-fx*rs)/2.3)*2.3+p(-.12,.12);fx=u*rc-v*rs;fz=u*rs+v*rc}
   out(d,id(),fx,fz,hh)}}

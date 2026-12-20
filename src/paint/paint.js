@@ -413,6 +413,12 @@ function setLight() {
     look.sky = look.sky.map((colour, i) => (i === 8 ? colour : times(colour, skyFactor)));
     look.far = look.far.map(colour => times(colour, skyFactor));
   }
+  /* a night that is darker than a night here is: one whose lights are to carry the picture (SCENES in world.js) */
+  if (sky.dark) {
+    for (const key of ['sun', 'amb', 'bnc', 'pale']) look[key] = times(look[key], sky.dark);
+    look.sky = look.sky.map((colour, i) => (i === 8 ? colour : times(colour, sky.dark)));
+    look.far = look.far.map(colour => times(colour, sky.dark));
+  }
   SUNEL = clamp(look.el + worldLight.el, 7.5, worldLight.top || 90);
   SUNAZ = worldLight.az;
   const elevation = (SUNEL * Math.PI) / 180,

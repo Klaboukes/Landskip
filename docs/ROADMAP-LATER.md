@@ -14,7 +14,7 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
   could turn to the middle of the cloud (`PW.census.swarm.middle`), or follow the falcon through its dive.
 - The same for Genji firefly in a firefly world (step 51): its group holds none, and `visit.js` knows nothing of the lights. The eye could look at where the bout is on.
 - Fireflies of other parts of the Earth (step 51 took Japan's, having no region for the two it named): *Photinus carolinus* needs a wood of the eastern United States (tulip tree, red maple, American beech), *Pteroptyx* the tidal rivers of Malaysia with their berembang trees.
-- A firefly's light on what is near it: the leaf, the grass, the water under it (step 51 paints the light alone).
+- A firefly's own light on the leaf it passes (step 51 has the mirror in the water, and one wash on the low banks as a swell passes, not each light's).
 - The starlings are gone once they are down (step 46): no bird is seen in the reeds, and the bed does not stir. The falcon never takes one. In its dive the nearest birds are pushed aside faster than a starling flies (`swAt`).
 - `#murmuration` alone always opens seed 1; in a spectacle's world the eye has no chosen beginning (`first`), takes no closer looks, and rises to some 27 units where its small loop crosses a wood (step 46).
 - Cranes that pass: a V that crosses the sky once in a while and is gone, by day, in place of a flock that flies its rounds over the world all season (step 28).

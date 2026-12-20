@@ -1,5 +1,9 @@
 // Lights that animals make: the Genji fireflies of a night by a stream (world.js: SCENES, stream).
-// THE WAY OF IT. A firefly of 15 mm is not painted: by night it is its light and nothing else, a soft round glow.
+// THE WAY OF IT. A firefly of 15 mm is not painted: by night it is its light and nothing else. That light is a
+// stroke of thick pale paint along the way it has just flown, full where it is and dry where it was: what a long look
+// at a flying light leaves, and what the brush is good at. (A soft round glow, the first try, was a blip.) Round its
+// head lies a faint breath of the same light; the water mirrors both, and what stands low by the stream takes a
+// little of their colour as a swell passes (WASH; uFfW in brush.js).
 // That light is the one colour in the picture that is not the world's light (CLAUDE.md, "A colour that belongs to the
 // light"): it is the beetle's own (glow in nature.js), and shines in a black light too.
 // The males fly slowly over the water and along the banks, each about a place of its own, and glow together: every
@@ -13,7 +17,7 @@
 // must follow.
 import * as THREE from 'three';
 import {TAU, SEA, lerp, smooth, mkRng, groundAt, lineAt} from '../world/world.js';
-import {layer, STROKE_SIZE, strokeMesh, strokeMat} from '../paint/brush.js';
+import {layer, STROKE_SIZE, strokeMesh, strokeMat, uniforms} from '../paint/brush.js';
 import {COMMON, hang} from '../paint/paint.js';
 import {FAUNA} from '../world/nature.js';
 
@@ -21,32 +25,31 @@ import {FAUNA} from '../world/nature.js';
    HIGH: above which height over the water the banks have none (they keep to the stream); SIT: the share that sits;
    ON, OFF: over how many seconds a bout comes on at a place and dies away there; OPENS: how many seconds after the
    world opens its first bout begins: the land is painted by then; GAIN: how bright a light is in the picture, beside
-   a night's own light; SIZE: half how wide its glow is, in metres; SOFT: and in pixels at the least (FFPX in brush.js):
-   a light smaller than that would blink as it moves */
-export const FIREFLIES = {MAX: 8000, WIDE: 36, HIGH: 4.2, SIT: 0.18, ON: 14, OFF: 12, OPENS: 30, GAIN: 4.2, SIZE: 0.05};
+   a night's own light; SIZE: half how wide its stroke is, in metres (its glare, not the beetle); TRAIL: how many
+   seconds of its flight the stroke lies along; BIG: how wide a stroke is on the picture at the most, of its height;
+   WASH: how much of their light what is near takes as a swell passes (the land's colour by night times one and
+   this, of their own colour); SOFT: how wide a stroke is in pixels at the least: a thinner one would blink as it
+   moves */
+export const FIREFLIES = {
+  MAX: 8000, WIDE: 36, HIGH: 4.2, SIT: 0.18, ON: 14, OFF: 12, OPENS: 30, GAIN: 2.6, SIZE: 0.05, TRAIL: 2,
+  BIG: 0.006, WASH: 1
+};
 const SOFT = 2.2,
   format = value => value.toFixed(2);
+/* the brush's own numbers of the lights (brush.js says what each holds), and their colour */
 const UNIFORMS = {
-  uFfT: {value: new THREE.Vector4(0, 3, 80, 60)}, uFfK: {value: new THREE.Vector4(25, 7, 0, 0)},
-  uFfC: {value: new THREE.Vector3()}
+  uFfT: uniforms.uFfT, uFfK: uniforms.uFfK, uFfS: uniforms.uFfS, uFfW: uniforms.uFfW, uFfC: {value: new THREE.Vector3()}
 };
+/* every light is painted twice from the same numbers: the stroke, and under it a soft breath of light round its head */
 const lights = layer(FIREFLIES.MAX),
-  mesh = hang(
-    strokeMesh(
-      lights,
-      strokeMat(
-        COMMON,
-        [
-          'FIREFLY', 'FFPX ' + format(SOFT), 'FFSIZE ' + format(FIREFLIES.SIZE), 'FFON ' + format(FIREFLIES.ON),
-          'FFOFF ' + format(FIREFLIES.OFF)
-        ],
-        {blend: true, minPx: 0.5, uniforms: UNIFORMS}
-      ),
-      1
-    ),
-    8.7
-  );
-mesh.visible = false;
+  kinds = [
+    'FIREFLY', 'FFTRAIL ' + format(FIREFLIES.TRAIL), 'FFSIZE ' + format(FIREFLIES.SIZE),
+    'FFBIG ' + FIREFLIES.BIG.toFixed(4)
+  ],
+  options = {blend: true, minPx: SOFT, uniforms: {uFfC: UNIFORMS.uFfC}},
+  mesh = hang(strokeMesh(lights, strokeMat(COMMON, kinds, options), 4), 8.7),
+  haloMesh = hang(strokeMesh(lights, strokeMat(COMMON, [...kinds, 'FFHALO'], options), 1), 8.65);
+mesh.visible = haloMesh.visible = false;
 
 /* the stream of the world on the easel (null: none), and the time there */
 let scene = null,
@@ -57,14 +60,16 @@ const sin = Math.sin,
 /* a new world: every firefly of its stream, with its place and the numbers of its own that the brush asks for (brush.js,
    FIREFLY: a0 the place it keeps to and how bright it is; a1 three numbers of its own: where in its wandering it is,
    how soon it joins a bout, how far out of step it begins; a2 how far along the stream it lives, whether it sits, how
-   far it wanders). They live over the water and on the low banks; those that fly, from knee height to the lower
-   boughs */
+   far it wanders; a4.w how dry the brush that lays its stroke is). They live over the water and on the low banks;
+   those that fly, from knee height to the lower boughs */
 export function firefliesWorld(world) {
   scene = world.scene && world.scene.kind === 'fireflies' ? world.scene : null;
-  mesh.visible = !!scene;
+  mesh.visible = haloMesh.visible = !!scene;
+  UNIFORMS.uFfW.value.set(0, 0, 0, 0);
   if (!scene) {
     lights.n = 0;
     mesh.sync(0, 0);
+    haloMesh.sync(0, 0);
     return;
   }
   const R = mkRng(world.seed * 977 + 11),
@@ -108,15 +113,19 @@ export function firefliesWorld(world) {
     data[offset + 9] = sits ? 1 : 0;
     data[offset + 10] = reach;
     data[offset + 11] = -1e3;
-    data[offset + 15] = 5;
+    data[offset + 19] = lerp(0.5, 0.95, R());
     data[offset + 23] = 1;
   }
   mesh.sync();
+  haloMesh.sync();
   const glow = FAUNA.genji.glow;
   UNIFORMS.uFfC.value.set(glow[0] * FIREFLIES.GAIN, glow[1] * FIREFLIES.GAIN, glow[2] * FIREFLIES.GAIN);
   UNIFORMS.uFfT.value.set(0, scene.beat, scene.bout + scene.lull, scene.bout);
   /* the first bout begins some while after the world opens, at the place the eye looks at */
   UNIFORMS.uFfK.value.set(scene.wave, scene.front, -FIREFLIES.OPENS - 8 * scene.far + scene.ahead / scene.front, 0);
+  UNIFORMS.uFfS.value.set(scene.x, scene.z, scene.ux, scene.uz);
+  uniforms.uFfB.value.set(FIREFLIES.ON, FIREFLIES.OFF, scene.ahead * 0.6, 0);
+  UNIFORMS.uFfW.value.set(glow[0] * FIREFLIES.WASH, glow[1] * FIREFLIES.WASH, glow[2] * FIREFLIES.WASH, 0);
   now = 0;
 }
 
@@ -126,6 +135,7 @@ export function firefliesStep(t, opacity) {
   now = t;
   UNIFORMS.uFfT.value.x = t;
   UNIFORMS.uFfK.value.w = opacity;
+  UNIFORMS.uFfW.value.w = opacity;
 }
 
 /* WHERE ONE IS at a time, and HOW BRIGHT: the same sums as ffAt and ffGlow in brush.js. i: which firefly */
@@ -134,9 +144,10 @@ function placeAt(t, i, out) {
     offset = i * STROKE_SIZE,
     turn = data[offset + 4] * TAU,
     reach = data[offset + 10];
-  out[0] = data[offset] + reach * (sin(t * 0.13 + turn) + 0.5 * sin(t * 0.31 + turn * 3));
-  out[1] = data[offset + 1] + reach * (0.22 * sin(t * 0.21 + turn * 5) + 0.1 * sin(t * 0.47 + turn * 2));
-  out[2] = data[offset + 2] + reach * (cos(t * 0.11 + turn * 2) + 0.5 * sin(t * 0.27 + turn * 7));
+  const weave = [0.07 * sin(t * 1.1 + turn * 11), 0.06 * sin(t * 1.4 + turn * 13), 0.07 * cos(t * 0.9 + turn * 17)];
+  out[0] = data[offset] + reach * (sin(t * 0.13 + turn) + 0.5 * sin(t * 0.31 + turn * 3) + weave[0]);
+  out[1] = data[offset + 1] + reach * (0.22 * sin(t * 0.21 + turn * 5) + 0.1 * sin(t * 0.47 + turn * 2) + weave[1]);
+  out[2] = data[offset + 2] + reach * (cos(t * 0.11 + turn * 2) + 0.5 * sin(t * 0.27 + turn * 7) + weave[2]);
   return out;
 }
 /* how far a bout has come on at a place along the stream, 0 to 1 */

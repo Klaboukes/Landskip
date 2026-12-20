@@ -78,7 +78,7 @@ export const LAYOUTS = {
    murmuration: starlings that come in to roost over a reed marsh as the sun goes (roost, below; swarm.js moves and
    paints them). open: how much less of the land is wood than in other worlds of the region (added to its woodAt): a
    marsh is open. marsh: its land is a reed marsh. cast: the kinds it brings. sky: the sky it has (SKIES), moon: and
-   the moon of its night.
+   the moon of its night; dark: how much of that night's light is left, where lights are to carry the picture.
    fireflies: Genji fireflies over a stream among wooded hills on a night of early summer, their lights swelling and
    fading together (stream, below; fireflies.js places and lights them) */
 export const SCENES = {
@@ -88,7 +88,7 @@ export const SCENES = {
   },
   fireflies: {
     biome: 'japan', layout: 'river', seasons: {summer: 1}, open: -0.1, cast: ['genji'], sky: 'night',
-    moon: 'crescent', title: 'Fireflies over a stream', where: 'the hills of Honshu'
+    moon: 'crescent', dark: 0.5, title: 'Fireflies over a stream', where: 'the hills of Honshu'
   }
 };
 
@@ -2162,6 +2162,7 @@ function skyOf(W, ask) {
     if (meant in weights) kind = meant;
   }
   const sky = (W.sky = {
+    dark: (W.scene && SCENES[W.scene.kind].dark) || 0,
     kind, sun: under ? 'high' : 'side', mist: 0, mistH: 6, bank: null, rain: 0, snow: 0, moon: null, stars: 0, thick: 1
   });
   /* one of some looks: the one the first dice drew if it is among them, else by how often the region has each */

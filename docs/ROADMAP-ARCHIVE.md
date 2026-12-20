@@ -2677,3 +2677,24 @@ The seeds 1 to 60, four murmurations and three nights asked for by name give the
 
 **To look for:** do the swells read as waves that run up the stream, or as all lights at once; is a beat of two seconds restful; is the night too light for the lights to count (the wood reads well, perhaps too well);
 are the lights too small, too many or too even; is the dark between two bouts long enough to be noticed.
+
+**2026-12-20, later: the lights painted again, after the owner looked.** "The setting is beautiful, but the fireflies themselves are just glowing yellow blips. It doesn't really fit the artwork." They were the soft round
+glow of a star, all alike, a particle effect laid over a painting. Now (`FIREFLY` in `brush.js`, `fireflies.js`):
+- **Each light is a stroke** of thick pale paint along the way the firefly has flown in the last two seconds (`TRAIL`): full where it is, drawn to a point and running out into bristles where it was, bent as its
+  flight bends, with the body of paint that catches the picture's light. As its light fades the stroke draws in to a dab and goes; one that sits is a dab. It is what a long look at a flying light leaves. Every stroke also
+  has the slant of the hand, so none is without a length or swings round where its firefly turns. The flight has a small weave added (the middle one flies 0.34 m/s, the fastest 1.1).
+- **No stroke is large on the picture**: no wider than 0.6% of its height and no longer than fourteen times that, and one within 2 m of the eye is let go. Without this a firefly passing close was a blade of paint across the picture.
+- **Under each stroke a faint breath of light** (a second mesh from the same numbers, render order 8.65, an eighth as strong): without it the strokes read as bright leaves on the wind. At a third as strong it was the blips again, larger.
+- **The night has half its light** (`dark` in `SCENES`, taken by `setLight` in `paint.js`): the lights carry the picture.
+- **Their light on the place.** The water mirrors them already, as soft lights that the ripples draw out (the mirror pass paints them). What stands low by the stream (the banks, the reeds, the feet of the trees)
+  takes a little of their colour as a swell passes there (`uFfW`, `WASH`: the land's own colour times up to two in their green). At four times that the reeds shone and the bed under the water turned teal.
+- Tried and left: a flat stroke with square ends (confetti); strokes of their size in metres near the eye (blades).
+
+Measured, `#fireflies-1`, a bout on: scan of 80 views with the mirror: nothing under 0 or over 4, the most 2.73 (was 3.55). Flicker, 30 frames, of 1.23 million pixels, at one view, with the lights and without: eye still 1536 and 398,
+moved 3005 and 758 (the dots: 1735 and 1315, 4863 and 4127, at another view in a lighter night). The strokes add more than the dots did; it is paint that moves and not paint that shimmers: with time a tenth as fast, 49 and 23.
+In Firefox at the pixels of a 1920x1080 screen (`tools/bench.ps1`): 10.8 and 10.8 ms, the murmuration 10.2 in the same sitting (whether a bout was on while it timed is not known; a dark light is let go in the vertex shader). `node tools/checks.mjs`: all is well.
+Every world's sky has a new number, `dark` (0 but here): nothing else of a seed's world changed.
+
+**Not checked after the rework:** motion over minutes; seeds other than 1; the black light (the wash only multiplies the land's colour, so it should still read 0 without the lights); a phone.
+
+**To look for:** do the strokes read as lights or as leaves on the wind; is the night now too dark for the wood; is the green on the reeds and the pale sand too much or not seen at all; are there too many.

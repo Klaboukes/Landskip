@@ -6,7 +6,7 @@
 // water in these forms (corals, anemones, the sea palm) is in seabed.js.
 import {TAU,lerp,times as mul,mix3,clamp} from '../world/world.js';
 import {W,lit,shady,SUN,SUNH,add,norm} from '../paint/paint.js';
-import {hand,needles,S,wood,twigs,snowOn,lump,lighter} from './trees.js';
+import {hand,needles,stroke as S,wood,twigs,snowOn,lump,lighter} from './trees.js';
 
 let R=Math.random;
 const q=(a,b)=>a+(b-a)*R();

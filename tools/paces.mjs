@@ -33,7 +33,7 @@ const Q={Alces:1.5,Rangifer:1.3,Cervus:1.3,Dama:1.1,Equus:1.5,Loxodonta:1.3,Gira
  Odocoileus:1.2,Capra:1,Lepus:.6,Lynx:1,Capreolus:1,Sus:1.1,Panthera:1.2,Aepyceros:1.2,Syncerus:1.3,Phacochoerus:1.1,Hippopotamus:1,Acinonyx:1.1,Crocuta:1.2,Papio:1,Taurotragus:1.3,Lupulella:1.1,
  Dicotyles:.9,Macaca:.8,Capricornis:1,Nyctereutes:.7,Rupicapra:1,Marmota:.5,Axis:1.1},
  QK={polarbear:1.5,elk:1.5,sika:1.1,kitfox:.9,swiftfox:.9,arcticfox:1,coyote:1.2,goldenjackal:1.1,bobcat:.9};
-const WD={Phoenicopterus:[.45,1.2],Phoeniconaias:[.4,1.4],Ardea:[.3,1.2],Egretta:[.5,2],Grus:[.7,1.8],Antigone:[.7,1.8],Balearica:[.65,1.9],Ciconia:[.65,1.9],Leptoptilos:[.6,1.5],Anastomus:[.5,1.8],
+const WD={Phoenicopterus:[.45,1.2],Phoeniconaias:[.4,1.4],Ardea:[.3,1.2],Nycticorax:[.3,1.2],Egretta:[.5,2],Grus:[.7,1.8],Antigone:[.7,1.8],Balearica:[.65,1.9],Ciconia:[.65,1.9],Leptoptilos:[.6,1.5],Anastomus:[.5,1.8],
  Threskiornis:[.45,2.3],Plegadis:[.45,2.5],Nipponia:[.45,2.3],Platalea:[.5,2.2],Struthio:[1.1,1.4],Sagittarius:[.75,2],Haematopus:[.5,4],Numenius:[.5,3],Pluvialis:[1,8],Himantopus:[.5,3],
  Recurvirostra:[.5,3],Calidris:[.5,9],Geococcyx:[.8,6]};
 const SWM={Cygnus:.7,Gavia:.75,Aix:.45,Somateria:.65,Anas:.5,Bucephala:.5,Podiceps:.55,Aythya:.5,Fulica:.45,Alopochen:.55,Pelecanus:.65,Clangula:.5,Spatula:.4,Dendrocygna:.45};

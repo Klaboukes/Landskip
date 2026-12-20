@@ -46,6 +46,7 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
 
 ## Sky and weather
 
+- (→ 34) The firefly scene leaves out by name the kinds of Japan that sleep by night (`not` in `SCENES.fireflies`: crow, kite, cormorant, gull, macaque, egret, serow) and brings the night heron and the boar (`with`): once every kind knows when it is about, the sleepers go from that list, and the night heron and the boar go into Japan's own.
 - (→ 34) **Who is about at night** (step 10's matter; found 2026-12-15, in step 20). A night has the day's animals now: vultures and storks circle on warm air that is not there, swifts hunt, herds graze.
   What it would take: the sky is drawn before the animals (its dice are its own, so it can be; only `before` and `behind` need the eye's start, which comes after them), a kind says in
   `nature.js` whether it is about by night, by day or both (`when` does it for seasons), `animals()` leaves out or lays down the day's kinds (the four-legged ones can rest: `beasts.js`),

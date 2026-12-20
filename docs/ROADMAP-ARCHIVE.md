@@ -2705,3 +2705,11 @@ its tail fading out behind (`FIREFLY` in the fragment shader), and beyond 25 to 
 picture (`BIG` 0.8% of its height): with the first cut the dab faded with its tail and the breath alone was left, the blips again.
 Measured, `#fireflies-1`, a bout on: scan of 80 views with the mirror: nothing under 0 or over 4, the most 2.82. Flicker, 30 frames, with and without: eye still 1771 and 691, moved 3917 and 2161. `node tools/checks.mjs`: all is well.
 Not measured again: the frame in Firefox (the same strokes, shorter). Not checked: motion, seeds other than 1.
+
+**2026-12-20, last: who is on the stream by night.** The owner asked whether the ducks really forage at night. They do (the eastern spot-billed duck and the mandarin both feed by night), but the scene had the day's
+cast of all Japan: crows, kites and cormorants in the air, macaques about, egrets fishing, and a red-crowned crane (Hokkaido) and a crested ibis (Sado) on a stream in Honshu. A spectacle can now leave kinds of its region
+out and bring some (`not` and `with` in `SCENES`, taken in `animals` in `world.js`): the fireflies leave out the crane, the ibis, Steller's sea eagle and the white-naped crane (not on Honshu in summer) and the crow, the kite,
+the cormorant, the gull, the macaque, the egret and the serow (asleep, or about at dawn and dusk), and bring the wild boar (*Sus scrofa*, already a kind) and a new one, the black-crowned night heron (*Nycticorax nycticorax*,
+0.5 m, on the heron's frame with a build of its own in `waders.js`; one sheet beside the grey heron and the great egret). Seeds 1 to 3 now hold: boar, sika deer, red fox, raccoon dog, Asian black bear, grey heron, night heron,
+mandarin and spot-billed duck. Japan's own list is as it was: its region is all the islands, and step 68 (added today) goes through every region for this. Step 34 will know of every kind when it is about; until then the
+scene's list stands in for it. Scan with the new cast, 80 views with the mirror: nothing under 0 or over 4, the most 2.87. `node tools/checks.mjs`: 598 kinds, all is well. Not checked: the night heron by night in the scene, its pace (`tools/paces.mjs` still stops at a wader).

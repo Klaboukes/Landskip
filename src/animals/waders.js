@@ -136,14 +136,20 @@ const BUILD = {
 };
 /* which frame a kind is built on, by its genus; and what a genus has besides */
 const KIND = {
-  Anser: 'goose', Branta: 'goose', Alopochen: 'goose', Cygnus: 'swan', Ardea: 'heron', Egretta: 'heron', Grus: 'crane',
-  Antigone: 'crane', Balearica: 'crane', Ciconia: 'stork', Leptoptilos: 'stork', Anastomus: 'stork',
+  Anser: 'goose', Branta: 'goose', Alopochen: 'goose', Cygnus: 'swan', Ardea: 'heron', Egretta: 'heron',
+  Nycticorax: 'heron', Grus: 'crane', Antigone: 'crane', Balearica: 'crane', Ciconia: 'stork', Leptoptilos: 'stork',
+  Anastomus: 'stork',
   Phoenicopterus: 'flamingo', Phoeniconaias: 'flamingo', Threskiornis: 'ibis', Plegadis: 'ibis', Nipponia: 'ibis',
   Platalea: 'ibis', Numenius: 'small', Haematopus: 'small', Pluvialis: 'small', Himantopus: 'small',
   Recurvirostra: 'small', Calidris: 'small', Struthio: 'ostrich', Sagittarius: 'secretary', Geococcyx: 'roadrunner'
 };
 const GENERA = {
   Egretta: {bd: 0.15, bw: 0.06, nw: 0.042, nt: 0.028, bk: 0.12, bkw: 0.016, pace: 0.5},
+  /* a night heron: stocky, on short legs, its thick neck drawn in so that the large head sits on the shoulders */
+  Nycticorax: {
+    tib: 0.17, tar: 0.18, bl: 0.56, bd: 0.27, bw: 0.115, nl: 0.24, nw: 0.1, nt: 0.075, up: [0.07, 0.13],
+    rest: [0.04, 0.06], hl: 0.12, hd: 0.085, bk: 0.15, bkw: 0.036, fth: 0.45, tw: 0.022, str: 1.1
+  },
   Balearica: {bk: 0.065, bkw: 0.025, crest: 'crown'},
   Leptoptilos: {
     bk: 0.28, bkw: 0.075, bd: 0.24, tilt: 0.35, nl: 0.24, nw: 0.07, up: [0.06, 0.14], rest: [0.06, 0.08], face: -0.7,

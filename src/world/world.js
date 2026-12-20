@@ -88,7 +88,17 @@ export const SCENES = {
   },
   fireflies: {
     biome: 'japan', layout: 'river', seasons: {summer: 1}, open: -0.1, cast: ['genji'], sky: 'night',
-    moon: 'crescent', dark: 0.5, title: 'Fireflies over a stream', where: 'the hills of Honshu'
+    moon: 'crescent', dark: 0.5, title: 'Fireflies over a stream', where: 'the hills of Honshu',
+    /* who of Japan is not here: those that do not live on Honshu in summer (the crane of Hokkaido, the ibis of Sado,
+       the sea eagle and the white-naped crane of winter), and those that sleep by night (until step 34 knows of every
+       kind when it is about): the crow, the kite, the cormorant and the gull roost, the macaque sleeps in a tree, the
+       egret fishes by day, the serow feeds at dawn and dusk. And who comes in their place: the night heron, which
+       fishes by night, and the wild boar, which roots by night */
+    not: [
+      'redcrowned', 'toki', 'stellers', 'whitenaped', 'whitenapedflight', 'jcrow', 'kite', 'cormorant',
+      'blacktailedgull', 'macaque', 'egret', 'serow'
+    ],
+    with: ['nightheron', 'boar']
   }
 };
 
@@ -986,15 +996,18 @@ function animals(W, R) {
   /* which ocean an island of the trade winds lies in (dice of its own): the birds of the other are not there */
   const ocean = region.oceans ? region.oceans[(mkRng(W.seed * 3571 + 9)() * region.oceans.length) | 0] : null;
   if (ocean) W.where = ocean.where;
+  /* a spectacle may leave kinds of its region out, and bring some (SCENES: not, with) */
+  const staged = scene ? SCENES[scene.kind] : {};
   const kinds = some(
       R,
-      region.fauna.filter(key => {
+      region.fauna.concat(staged.with || []).filter(key => {
         const def = FAUNA[key];
         return (
           (!def.when || def.when.includes(W.season)) &&
           !gone.includes(key) &&
           !(ocean && ocean.not.includes(key)) &&
-          !(scene && scene.cast.includes(key))
+          !(scene && scene.cast.includes(key)) &&
+          !(staged.not && staged.not.includes(key))
         );
       }),
       999

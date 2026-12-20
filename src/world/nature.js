@@ -1381,6 +1381,10 @@ export const FAUNA = {
   egret: wader('Great egret', 'Ardea alba', 0.95, [2, 5], rgb(0.95, 0.95, 0.93), {
     legc: rgb(0.06, 0.06, 0.06), groups: [1, 2], bill: rgb(0.88, 0.72, 0.2)
   }),
+  nightheron: wader('Black-crowned night heron', 'Nycticorax nycticorax', 0.5, [2, 6], rgb(0.6, 0.62, 0.66), {
+    col2: rgb(0.07, 0.09, 0.13), legc: rgb(0.72, 0.66, 0.3), groups: [1, 2], two: 'back', crown: rgb(0.06, 0.07, 0.1),
+    plume: rgb(0.94, 0.94, 0.92), bill: rgb(0.08, 0.08, 0.09)
+  }),
   crane: wader('Common crane', 'Grus grus', 1.15, [2, 7], rgb(0.5, 0.5, 0.52), {
     col2: rgb(0.1, 0.1, 0.11), legc: rgb(0.1, 0.1, 0.1), bustle: 1, hab: 'shore', groups: [1, 2], two: 'neck', crown: rgb(0.75, 0.08, 0.06),
     stripe: rgb(0.9, 0.9, 0.9), bill: rgb(0.45, 0.42, 0.38)

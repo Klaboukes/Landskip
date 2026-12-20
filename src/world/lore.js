@@ -53,6 +53,7 @@ Harris's hawk: It hunts in a family team, which hawks seldom do. Where perches a
 Greater flamingo: It eats with its head upside down, sieving the water through its bill. One in a zoo in Adelaide lived to be at least 83.
 American flamingo: Its chicks are grey, with a straight bill. Both parents feed them a red milk made in the throat.
 Grey heron: It stands still for a very long time, then strikes in a blink. It nests high in trees, often dozens together.
+Black-crowned night heron: It sleeps the day away in a tree and comes out at dusk to fish. In Japan it is the heron of the fifth rank: an emperor is said to have given it that rank at court.
 Great egret: It was hunted for its fine plumes, worn on hats a century ago. The anger about that helped to start bird protection.
 Red-crowned crane: In Japan it stands for a life of a thousand years. Pairs dance in the snow, and stay together for life.
 Grey crowned crane: Unlike most cranes it can perch in trees, with a long hind toe to grip. It stamps its feet to stir up insects.

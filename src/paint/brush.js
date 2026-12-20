@@ -214,6 +214,9 @@ ${gustGLSL}
 /* how much a change of tone must be to be seen as much: the picture's curve (paint.js) flattens what is bright, so a
    wave on a field in full sun needs three times the change of one on dull ground */
 #define GALEWT(c) clamp(.2+1.5*max(max((c).r,(c).g),(c).b)*uExpo,.45,2.)
+/* what a mark turns toward as a puff bends it: lighter, in its own colour, with a third of the way to its grey. All the
+   way to grey, as it first was, a field of straw turned white (the owner, 2026-12-20) */
+#define PALED(c) (mix((c), vec3(dot((c), vec3(.3, .5, .2))), .3) * 1.16)
 const vec3 CANVAS = vec3(.21, .165, .115);
 const float WS = ${mapSize.toFixed(1)},
   HN = ${gridSize.toFixed(1)};
@@ -863,8 +866,8 @@ void main() {
   c2 *= thru;
 #endif
   /* what a puff or a gust bends over shows its paler side: a wave of silver runs over a field of grass with it, and the
-     leaves of a crown turn. The mark goes toward the grey of its own tone, a little lighter: of the light it has, so
-     right in any light; and seen on a field in full sun too, where lighter alone is lost. Right behind the puff (lee)
+     leaves of a crown turn. The mark goes lighter in its own colour, and a third of the way to its grey (PALED): of
+     the light it has, so right in any light. Right behind the puff (lee)
      what it bent over lies in its own shade, and is darker: light beside dark is what makes the wave seen. Both by how
      bright the mark is (GALEWT). Only what sways (a6.x, a6.y): a crown by how far (GUSTFROM), low growth all alike.
      In a crown far less than in a field (PALEMOST, LEEMOST): a mark there is a whole mass of leaf, and one greyed by
@@ -880,8 +883,8 @@ void main() {
     sheen = min((.85 * gust + puff * (.9 + .65 * gust)) * gwt, PALEMOST),
     shade = min(lee * (.6 + .3 * gust) * gwt, LEEMOST);
 #endif
-  c1 = mix(c1, vec3(dot(c1, vec3(.3, .5, .2)) * 1.06), sheen) * (1. - shade);
-  c2 = mix(c2, vec3(dot(c2, vec3(.3, .5, .2)) * 1.06), sheen) * (1. - shade);
+  c1 = mix(c1, PALED(c1), sheen) * (1. - shade);
+  c2 = mix(c2, PALED(c2), sheen) * (1. - shade);
   float hazeShare = 1. - .6 * a6.w;
   vec3 hazeKeep, hazeAdd;
   hazeOf(centre, hazeKeep, hazeAdd);
@@ -1216,7 +1219,7 @@ void main() {
   /* the wind's wave on ground where grass grows (vGale: how far toward silver, how far into its own shade) */
   {
     float gwt = GALEWT(color);
-    color = mix(color, vec3(dot(color, vec3(.3, .5, .2)) * 1.06), min(vGale.x * gwt, .8))
+    color = mix(color, PALED(color), min(vGale.x * gwt, .8))
         * (1. - min(vGale.y * gwt, .6));
   }
 #endif

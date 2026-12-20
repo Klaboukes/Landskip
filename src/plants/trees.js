@@ -335,3 +335,4 @@ export function tree(brush,rnd,x,y,z,h,f,sv,den){const B=frame(f.def);if(!B)retu
  if(B.kind==='pine')pine(x,y,z,h,f,sv,den,B);else if(B.kind==='spire')spire(x,y,z,h,f,sv,den,B);else if(B.kind==='umbrella')umbrella(x,y,z,h,f,sv,den,B);
  else if(B.kind==='baobab')baobab(x,y,z,h,f,sv);else broad(x,y,z,h,f,sv,den,B);
  return true}
+const broken = (;

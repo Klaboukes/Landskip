@@ -67,7 +67,7 @@ try {
   /* the wind (wind.js): every world has one; the step it blows on the map is one long; on land it has a speed, under water none */
   const windOf = (seed, world) => {
     const wind = world.wind;
-    if (!wind || !(Math.abs(Math.hypot(wind.x, wind.z) - 1) < 1e-9) || !(wind.k >= 0) || wind.under !== world.under || (wind.v > 0) === world.under) {
+    if (!wind || !(Math.abs(Math.hypot(wind.x, wind.z) - 1) < 1e-9) || !(wind.k >= 0) || wind.under !== world.under || (wind.v > 0) === world.under || !(wind.puff >= 0 && wind.puff <= 1) || (world.under && wind.puff > 0)) {
       fault(`world ${seed} has no wind that can blow: ${JSON.stringify(wind)}`);
     }
     return wind;

@@ -12,8 +12,9 @@ then leaves its way a little for a herd, or for waders in the shallows: it goes 
 grass and the trees, looks closer, and drifts back. Some worlds lie under water: a reef, a kelp forest, the deep. There it
 swims over to a fish that hovers at its coral, a turtle or a cloud of small fish over the reef.
 
-A wind blows through each world, one way, fixed by its seed. On a windy day gusts come over the land: a band of silver crosses the grass as it
-bends, the crowns lean, the water darkens under it, and behind it all comes to rest. The clouds and their shadows, mist, falling snow and a
+A wind blows through each world, one way, fixed by its seed. On a windy day it comes in puffs, one every few seconds: waves of light and
+shade run through the grass, reeds swing over, the leaves of a crown toss and turn their pale side, and dark cat's paws cross the water. Now
+and then a gust comes over the land and all of it bends far over. The clouds and their shadows, mist, falling snow and a
 whale's blow go the same way; a bird that rests turns to face it, and one that soars hangs into it. On a still day it stays still.
 
 <table>
@@ -203,7 +204,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/world/world.js` | A world from a seed: its shape, land, light, season, where each plant and animal is, the loop the eye goes and where on it the eye begins, and its sky (the weather, where the sun stands, or a night) |
 | `src/world/nature.js` | The regions, the shapes their worlds can have, their weather, and their plants and animals |
 | `src/world/lore.js` | Something worth knowing of every kind, a line each, for its card |
-| `src/world/wind.js` | The wind: which way it blows and how hard, and the gusts that travel through it, as one sum for the brush, the weather and the animals |
+| `src/world/wind.js` | The wind: which way it blows and how hard, and the gusts and the puffs that travel through it, as one sum for the brush, the weather and the animals |
 | `src/paint/brush.js` | The brush: every mark is one stroke, drawn by one shader |
 | `src/paint/paint.js` | Sky, land, water, light, the weather (the moon and the stars, rain far off, falling snow), and the picture as a whole |
 | `src/paint/peaks.js` | The mountains far off round the gentle land of the Alps |

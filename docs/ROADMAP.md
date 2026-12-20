@@ -4,7 +4,6 @@ What is still to be done, in the order it is best done. Begun on 2026-12-14. A s
 
 | # | Step | Status | After | Section in |
 | --- | --- | --- | --- | --- |
-| 63 | One wind through the whole picture | busy (built and landed 2026-12-20; the owner hardly sees it: a closer look) | | `TIME` |
 | 46 | A murmuration of starlings at dusk | to do | | `SPECTACLES` |
 | 66 | Source that reads | to do | 67 | below |
 | 33 | The weakest skies | to do | | `LAND` |
@@ -31,14 +30,14 @@ What is still to be done, in the order it is best done. Begun on 2026-12-14. A s
 | 42 | Nature lovers | to do (the owner) | 34, 41 | `PUBLIC` |
 | 43 | Something to come back for | to do (the owner) | 41 | `PUBLIC` |
 
-**Why this order** (set on 2026-12-18; the owner picks otherwise at will). First what guards the rest (67, built on 2026-12-20) and what was weakest in the picture there is (58, built on 2026-12-20): everything new stands on that picture. Then the wind (63, built on 2026-12-20 and back for a closer look: the owner hardly sees it), which betters every
+**Why this order** (set on 2026-12-18; the owner picks otherwise at will). First what guards the rest (67, built on 2026-12-20) and what was weakest in the picture there is (58, built on 2026-12-20): everything new stands on that picture. Then the wind (63, built on 2026-12-20, and again the same day so that it is seen), which betters every
 world, and is what the day and the sound lean on; and the first spectacle (46), which finds the way to move a crowd for all the others. Then the source is made readable (66), before the large new things are written into it. The owner's own
 steps (40 to 43) wait for the owner's word, not for their place in the table.
 
 | File in `docs/` | What is in it |
 | --- | --- |
 | `ROADMAP-LAND.md` | steps 33, 34, 55 to 57: the picture itself |
-| `ROADMAP-TIME.md` | steps 59, 62, 63: the day, the sound, the wind |
+| `ROADMAP-TIME.md` | steps 59, 62: the day, the sound |
 | `ROADMAP-SPECTACLES.md` | steps 46 to 51, 60, 61, and what holds for all of them |
 | `ROADMAP-PUBLIC.md` | steps 37 to 43, 64, 65: out into the world |
 | `ROADMAP-SWEEP.md` | what the sweep of 2026-12-15 to 17 left to do or to look at |

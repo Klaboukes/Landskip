@@ -9,8 +9,8 @@ A row of "Weakest, to rework" belongs to the step that its file does: `beasts.js
 
 | What | What is wrong | Step | File |
 | --- | --- | --- | --- |
-| The wind, all of it | The owner, 2026-12-20, in Firefox: "I can hardly see any wind effects." The lean, the silver on the grass and the dark on the water are there when a lull is held beside a gust, and too faint to be seen in motion | 63 | `brush.js`, `wind.js`, `paint.js` |
-| A gust in the trees | A crown leans a few decimetres and turns a little toward silver as a gust passes: from far off that is hardly seen, where the grass under it and the water show the gust plainly. Its boughs do not toss and its leaves do not turn one by one | 63 | `brush.js`, `trees.js` |
+| The wind on a field in full sun | The wave of light and shade that a puff sends over the grass is soft where the sun burns the field out: the tone goes up and down by 12 to 16 of 255. Reeds, crowns and water show the wind more than the field itself does | 63 | `brush.js` (`GALEWT`, `vGale`) |
+| The wind in a far wood | Not looked at since the leaves were made to toss: far off a crown is a few marks, and a toss of half a metre is under a pixel; it turns pale under a puff and that may be all that is seen | 63 | `brush.js`, `trees.js` |
 | Light on the ground and on trees, toward the sun | The paint of the ground is the same toward a low sun and away from it: only the tufts, reeds and flowers on it go dark or glow (step 54), so far off, where they thin out, a meadow is alike from both sides. Crowns and shrubs have no dark side toward the eye either, only the old glow of light through leaf | 54 | `brush.js`, `paint.js` |
 | Hares (mountain, European, jackrabbit, Arctic) | Reworked in step 27 (a crouch, a hop, ears, they sit up): from before, ears over a muddle; fore legs thin; mountain and European hare alike in summer | 5, 27 | `beasts.js` |
 | Macaques, olive baboon | Reworked in step 27 (long arms, a bare face, they sit; the baboon's muzzle, mane and tail): a macaque walking, seen from before, is a brim of fur over a patch of face; legs are plain sticks | 5, 27 | `beasts.js` |

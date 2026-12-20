@@ -32,16 +32,18 @@ const store = {
     } catch (e) {}
   }
 };
-/* THE ADDRESS. '#57' is world 57. A spectacle (SCENES in world.js) has its name before the number: '#murmuration-57' is
-   the murmuration in its world 57, '#murmuration' in its first. readAddress: what such words ask for, {seed, scene}, or
-   null; worldTag: the words for the world on the easel */
+/* THE ADDRESS. '#57' is world 57. What happens in some worlds (SCENES in world.js) can be asked for by its name before
+   the number: '#murmuration-57' is world 57 as a marsh where the starlings roost, '#murmuration' world 1 so. A number
+   that gives it of itself needs no name. readAddress: what such words ask for, {seed, scene}, or null; worldTag: the
+   words for the world on the easel */
 const readAddress = text => {
   const match = /^#?(?:([a-z]+)-?)?(\d*)$/.exec(String(text || ''));
   if (!match || (match[1] && !SCENES[match[1]])) return null;
   const seed = parseInt(match[2], 10);
   return seed > 0 ? {seed: seed, scene: match[1] || null} : match[1] ? {seed: 1, scene: match[1]} : null;
 };
-const worldTag = world => (world.scene ? world.scene.kind + '-' : '') + world.seed,
+const named = world => world.scene && kindOf(world.seed).scene !== world.scene.kind,
+  worldTag = world => (named(world) ? world.scene.kind + '-' : '') + world.seed,
   fromHash = () => readAddress(location.hash);
 
 /* THE EYE. It goes round the land on its loop, or where the keys send it and then back (eye.js). Now and then it
@@ -194,11 +196,13 @@ function openWorld(seed) {
 /* A NEW WORLD UNLIKE THE LAST ONES: a number is drawn until its region is none of the last six seen and its shape
    (LAYOUTS) neither of the last two; the worlds seen are kept between visits. Only which number is drawn is
    chosen this way: a number still gives the same world. If no such number comes up in some hundreds of throws, the
-   shape is let go, then the region */
+   shape is let go, then the region. HAPPENS_ONE_IN: one new world in so many is a number in whose world something
+   happens (SCENES in world.js: the starlings), if none of the worlds seen last was: such numbers are one in some
+   hundreds, and left to chance it would hardly be seen */
 const SEEN_KEY = 'paintedworld.seen',
   REGIONS_AVOIDED = 6,
   SHAPES_AVOIDED = 2,
-  SPECTACLE_ONE_IN = 14;
+  HAPPENS_ONE_IN = 14;
 let worldsSeen = (() => {
   try {
     const a = JSON.parse(localStorage.getItem(SEEN_KEY));
@@ -219,12 +223,11 @@ function freshSeed() {
   const roll = () => 1 + Math.floor(Math.random() * 999983),
     regionsSeen = worldsSeen.map(x => x[0]),
     layoutsSeen = worldsSeen.slice(0, SHAPES_AVOIDED).map(x => x[1]);
-  /* a spectacle now and then (one new world in SPECTACLE_ONE_IN), if none was among the worlds seen last: no
-     number gives one, so this is how one is come upon */
-  if (Math.random() < 1 / SPECTACLE_ONE_IN && !worldsSeen.some(x => x[2])) {
-    const sceneKinds = Object.keys(SCENES);
-    return {seed: roll(), scene: sceneKinds[Math.floor(Math.random() * sceneKinds.length)]};
-  }
+  if (Math.random() < 1 / HAPPENS_ONE_IN && !worldsSeen.some(x => x[2]))
+    for (let i = 0; i < 20000; i++) {
+      const seed = roll();
+      if (kindOf(seed).scene) return {seed: seed};
+    }
   for (let i = 0; i < 600; i++) {
     const seed = roll(),
       kind = kindOf(seed);
@@ -286,9 +289,8 @@ function another(seed, opt) {
     nextWorld = seed;
     nextOptions = opt || {};
   } else {
-    const pick = freshSeed();
-    nextWorld = pick.seed;
-    nextOptions = pick.scene ? {scene: pick.scene} : {};
+    nextWorld = freshSeed().seed;
+    nextOptions = {};
   }
 }
 

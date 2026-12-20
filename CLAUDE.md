@@ -21,9 +21,11 @@ The game this grew from (evolution, stories, saves) was dropped on 2026-12-14 an
   (`few` and `crowd` in `world.js`).
 - **A world that could be.** The owner asks of a picture what the animals in it eat. A kind is there only in the seasons it
   really is; land where little grows, or under snow, feeds few (`lean`); hunters and herds stand apart (`hunt`).
-- **Scenes where something happens** (asked for on 2026-12-16). The first, the wildebeest crossing a river, was dropped on 2026-12-17: the brush is poor at one animal
-  doing one fast thing (tag `river-crossing-2026-12-17`). What suits it are spectacles, many small things that move as one (`docs/ROADMAP-SPECTACLES.md`): the first, starlings coming in to roost, has a world of its own, reached by its name
-  and never by a seed alone (`SCENES` in `world.js`, `swarm.js`, `#murmuration-11`); the second is fireflies over a stream by night (`fireflies.js`, `#fireflies-1`). A third, monarchs hung on their wintering firs, was parked on 2026-12-20 (tag `monarchs-2026-12-20`). In a scene the animals may run, crowd and be caught: the calm asked for above does not hold for them. The eye keeps its own limits, and nothing may flicker or pop.
+- **What happens, happens in a world the seed gives** (the owner, 2026-12-20). Scenes in worlds built for them were tried and closed: the river crossing, the monarchs and the fireflies are at tags
+  `river-crossing-2026-12-17`, `monarchs-2026-12-20` and `fireflies-2026-12-20`; do not build another. Only the starlings coming in to roost were worth keeping, because the landscape stayed the picture: a seed that gives a
+  temperate wetland in autumn or winter has them (`SCENES` and `dice` in `world.js`, `swarm.js`, `#389`). The brush is good at many small things that move as one, seen from far, and poor at one animal doing one fast thing.
+  More of this kind (`docs/ROADMAP-LAND.md`, 69 to 73) needs no region, shape, light or loop made for it. In such a world the animals may run, crowd and be caught: the calm asked for above does not hold for them. The eye keeps
+  its own limits, and nothing may flicker or pop.
 - **Gentle land** where the eye travels: beaches, plains, low hills. Mountains were asked for as one kind of world (the valley):
   they stand round it. Steep ground anywhere else reads as a fault.
 - **Nothing in the way of the picture.** Anything on it is hidden until the mouse moves. No screen may need scrolling, also on
@@ -63,7 +65,7 @@ The game this grew from (evolution, stories, saves) was dropped on 2026-12-14 an
 - **A colour that belongs to the light** does not go into a shader or a stroke as a plain number: it comes from the world's
   light (`LIGHT` and `lit` in `paint.js`, `uSky` and `uTint` in the shaders), or it is right in one light only. That holds for
   what is added to a lit colour or mixed into it as well (`GLINT` is the white of the world's light): at night such a thing
-  shines. `/check` has a black light that finds them. The one exception is a light an animal makes itself (the fireflies, `fireflies.js`): that colour is its own.
+  shines. `/check` has a black light that finds them.
 - **In the shaders, no value may run away.** Never give `pow` a base that can be negative, not even by rounding: the result is
   not a number. Clamp what a soft stroke puts out: on a sliver of a triangle seen edge-on, the coordinates at a sample lie far
   outside the stroke. One such pixel is smeared by the glow into a blob, or by the mirror into boxes on the water.

@@ -64,8 +64,13 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 63 | One wind through the whole picture | done | |
 | 46 | A murmuration of starlings at dusk | done | |
 | 66 | Source that reads | done | |
-| 51 | Fireflies in a forest at night | done | |
+| 51 | Fireflies in a forest at night | removed (the owner, 2026-12-20: not good enough; the code is at tag `fireflies-2026-12-20`) | |
 | 47 | Monarchs on their wintering firs | dropped (the owner, 2026-12-20; the code is at tag `monarchs-2026-12-20`, the record below) | |
+| 48 | Flamingos on a soda lake | dropped (the owner, 2026-12-20, when the spectacles were closed; back as 72, in a world the seed gives) | |
+| 49 | Snow geese lifting off a marsh | dropped (the owner, 2026-12-20, when the spectacles were closed; back as 71, in a world the seed gives) | |
+| 50 | Bats leaving a cave at dusk | dropped (the owner, 2026-12-20, when the spectacles were closed; not begun) | |
+| 60 | A bait ball of sardines | dropped (the owner, 2026-12-20, when the spectacles were closed; back as 73, in a world the seed gives) | |
+| 61 | A herd far off, under its dust | dropped (the owner, 2026-12-20, when the spectacles were closed; not begun) | |
 
 ## 1. Animals at their true size
 
@@ -2568,6 +2573,8 @@ and that there are none under water. Under water nothing changed: reef 14 at one
 
 ## 46. A murmuration of starlings at dusk
 
+**Since 2026-12-20 a seed gives it**: every temperate wetland of autumn or winter is seen at the hour the starlings come in (`dice` in `world.js`; 13 of the first 6000 seeds, 389 the first), with its plain number as its address. `#murmuration-57` still asks for it in any seed. A new world (N) looks for such a seed one time in fourteen (`HAPPENS_ONE_IN` in `main.js`). The checks hold a seed that gives it to the same world asked for by name.
+
 Common starlings (*Sturnus vulgaris*; in `nature.js` already) come in to roost on a winter evening: tens of thousands, a stroke each, that fold, stretch and pour as one dark cloth against the sky,
 and at last fall into the reed bed. Now and then a peregrine goes at it and the cloud flinches away from it: the falcon need not be seen well. The world: a wide reed marsh or a shallow lake with reeds
 (Somerset, Jutland, the Camargue), a low sun gone or going, the sky the larger part of the picture. Its own: how many a frame can hold (a flock is 30 to 70 birds now), and a way of moving them as a
@@ -2641,7 +2648,9 @@ What was found on the way: a measure that calls itself fixed by its dice must se
 **Not done:** 268 keys of one or two letters on the records (`animal.h`, `group.g`, `build.nl`): most mean one thing on one record and another on the next, and the columns of the tables of frames are said in the comment above each
 (`ROADMAP-LATER.md`). In the brush's main shader some letters stay for the same reason.
 
-## 51. Fireflies in a forest at night
+## 51. Fireflies in a forest at night (removed)
+
+**Removed on 2026-12-20, at the owner's word**, the day it was built: "only the Starlings are really worth keeping. The rest is not good enough." All of it is at tag `fireflies-2026-12-20` and none of it is in the code: the scene and its stream (`SCENES.fireflies`, `stream` and `lineAt` in `world.js`), `fireflies.js`, `FIREFLY` in `brush.js`, the darker night (`dark`), the Genji firefly. The night heron stays in `nature.js`, in no world (`ROADMAP-LATER.md`). What follows is the record as it stood.
 
 As it stood on the roadmap: fireflies that flash together, *Photinus carolinus* in the Great Smoky Mountains in early summer (or *Pteroptyx* in the mangroves of Southeast Asia, a tree full of them flashing as one). Dark woods,
 and waves of small lights that run through them, stop, and begin again. The world: a broadleaf wood by night, no moon or a thin one. Its own: a light that an animal makes is the one colour that is not
@@ -2772,3 +2781,59 @@ The frame time while a fir is painted and hung (a tenth of a second's work, once
 
 **To look for.** A sleeve has straight sides, as the trunk has: it may read as a box round it. The masses are gold ochre in the sun, where the wings are open; a real colony is greyer. From 7 m up the eye sees out between
 the trunks: in seed 1 a pond far off. A fir near the eye is large leaf marks. A butterfly at its true size is a speck beyond 20 m.
+
+## The spectacles, closed on 2026-12-20
+
+Closed by the owner on 2026-12-20, after four were built (the crossing 44, the starlings 46, the monarchs 47, the fireflies 51): "I think only the Starlings are really worth keeping. The rest is not good enough. I think this is because the Starlings are set in the sky of a world that this project was created for, while the rest need it's own scenes and worlds." The starlings stay, and come by seed; the fireflies were removed (51, above); 48, 49, 50, 60 and 61 were not begun. Three of those come back in worlds the seed gives (72, 71, 73 in `ROADMAP-LAND.md`), by the rule set there: only what can happen in a world as the seed lays it. Why the starlings worked and the others did not: the landscape stayed the picture; thousands of small dark marks far off against a wide light field is what a rough stroke does best; and nothing had to be built for them but a reed bed. What follows is `ROADMAP-SPECTACLES.md` as it stood that day.
+
+Steps 46 to 51, 60 and 61: many small things moving as one, each in a world of its own. Their status is in the table of `ROADMAP.md`.
+
+Asked for by the owner on 2026-12-16 and dropped on 2026-12-17: the river crossing (44) was built twice and did not work well enough in this style, and the salmon (45) were not begun. Both are in the archive. What suits the
+brush better are the spectacles.
+
+Put on the roadmap by the owner on 2026-12-17, after the crossing was rebuilt: "much better now", but they are not convinced that more scenes of that kind should follow, and asked which spectacles
+of nature suit this style better. What the crossing taught: the brush is good at many small things that move as one shape, and at light, dust and water as masses; it is poor at one animal doing one
+fast thing (a strike, a splash). So in each of these the shape of the crowd is the picture, and nothing hangs on a split second. The monarchs were the owner's idea, the other five were offered and taken. The monarchs were built twice on 2026-12-20 and parked by the owner the same day (step 47 in `ROADMAP-ARCHIVE.md`, tag `monarchs-2026-12-20`): a crowd that hangs still as a mass, seen from within a wood, did not come out well, as blobs of leafage or as a mark to each butterfly.
+The order is the one they were offered in, the surest fit first; the owner picks. Two more, 60 and 61, were offered on 2026-12-18 and taken for later.
+
+**Each gets a world of its own** (the owner, 2026-12-17: "Don't paint these in existing worlds, each spectacle gets it's own dedicated world"): land, light, hour and season made for it, as the
+river of the crossing was (`W.gorge` in `world.js` at tag `river-crossing-2026-12-17`), and the eye's loop laid where it is seen best. None is added to the worlds there are, and a seed that gives another world keeps giving it. **How a world
+with a spectacle is reached** (settled with the first, step 46, 2026-12-20): by its name, never by a seed alone. `SCENES` in `world.js` names each with its region, shape and seasons; `makeWorld(seed, {scene})` makes it, the address is
+`#murmuration-57` (`#murmuration` alone is seed 1), and N gives one a time in fourteen when none of the last six worlds was one (`SPECTACLE_ONE_IN` in `main.js`). In such a world the eye stays on a small loop of its own and takes no closer looks by itself
+(`roost` in `world.js` is the example). True size, true pace, real kinds and "a world that could be" hold as everywhere;
+nothing flickers or pops. One of a crowd that stands small is a stroke or two (`mote` in `fauna.js`, kept from the crossing, is one for animals on four legs). **A crowd that moves as one** goes by `swarm.js` (step 46): a track laid out by
+distance and given to the brush as a texture, every one of the crowd put in its place by the vertex shader from the time alone, no work for the page; 93,000 starlings cost 5.5 ms a frame in the pane, and their world 12 to 13 ms in Firefox. The record of step 46 (`ROADMAP-ARCHIVE.md`) says what was tried and what the numbers were. **A light that an animal makes** goes by `fireflies.js` (step 51, built on 2026-12-20): a soft glow each, placed and lit by the vertex shader from the time alone, in a colour of its own; six thousand cost 0.3 ms a frame.
+
+Each is done when: it is seen in its own world, at 30 frames a second within the budget, with the measures of `/check` that fit it, and the owner has watched it in Firefox and finds it good.
+
+## 48. Flamingos on a soda lake (dropped)
+
+Lesser flamingos (*Phoeniconaias minor*; in `nature.js` already, standing and flying) on a soda lake of the Rift Valley (Bogoria, Nakuru, Natron): a pink band of hundreds of thousands along the
+shore of still, pale water, feeding in step, and a sheet of them that runs over the water and takes off. The world: a flat lake under bare hills, steam from hot springs, the birds mirrored. Its own:
+the band far off as a mass of colour that becomes birds as the eye comes near; the run before the take-off.
+
+## 49. Snow geese lifting off a marsh (dropped)
+
+Snow geese (*Anser caerulescens*; in `nature.js` already) on migration, resting on a marsh or on stubble (the Platte, the Skagit, Bosque del Apache): a white field of them on the ground and the
+water, and then all of it rising at once, white against a dark sky, wheeling and coming down again. The world: flat wet land, a storm sky or a low red sun. Its own: the same as the flamingos'
+take-off, louder; a share of blue geese among the white.
+
+## 50. Bats leaving a cave at dusk (dropped)
+
+Mexican free-tailed bats (*Tadarida brasiliensis*) pour out of a cave at sunset (Bracken Cave, Carlsbad): a ribbon of millions that winds away over the land to the horizon for half an hour, with a
+hawk or two waiting at the mouth. The world: dry hill country with a cave mouth in a hollow, the last light. Its own: the first bat, a cave mouth (the ground has one height: the mouth is painted, not
+dug), and a ribbon that keeps its shape while every animal in it moves on.
+
+## 60. A bait ball of sardines (dropped)
+
+Offered on 2026-12-18 and taken for later. Sardines (*Sardinops sagax*; in `nature.js` already, a school of 300 to 600) driven into a ball near the surface, as in the sardine run off South Africa in winter: tens of thousands, a stroke each,
+that turn as one and flash silver where their sides catch the light, open into a hollow where a hunter goes through and close again behind it. Common dolphins (*Delphinus delphis*) round it from below, Cape gannets (*Morus capensis*) come down
+from above as white streaks with a trail of bubbles; the ball is the picture, no single strike need be seen well. The world: open blue water under a bright surface, no floor in view. Its own: the first spectacle under water; a school as a
+cloud that keeps its shape (the way of moving a crowd that 46 finds); the flash from the world's light; new kinds (the two hunters, or those of another sea if the ball is laid there).
+
+## 61. A herd far off, under its dust (dropped)
+
+Offered on 2026-12-18 and taken for later. Blue wildebeest (*Connochaetes taurinus*; in `nature.js` already) on the move over the short-grass plains of the Serengeti: tens of thousands as dark lines that wind to the horizon, with zebras among
+them, and over them the dust they raise, lit by a low sun. Seen from far and from a rise: no animal stands large, the lines and the dust are the picture. It is what was good in the crossing (the dust, the herd as a mass) without the river and
+the strike. The world: a wide open plain in the dry season, a few kopjes, the sun low. Its own: `mote` in `fauna.js` for one of the crowd; dust as a mass that drifts with the wind and takes the world's light; lines that follow the land and keep
+moving on while their shape stays; whether so many can eat there ("a world that could be": they pass through and do not stay).

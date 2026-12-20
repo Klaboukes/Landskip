@@ -70,35 +70,20 @@ export const LAYOUTS = {
   valley: {out: 1, reach: 90}, wetland: {out: 1, reach: 112}, reef: {out: 1, under: 1, reach: 100},
   bank: {out: 1, under: 1, reach: 100}
 };
-/* THE SPECTACLES (docs/ROADMAP-SPECTACLES.md): many small things that move as one, each in a world made for it: its
-   region, its shape, its season, its hour. No number gives one by itself, so every number goes on giving the world it
-   gave: a spectacle is asked for by its name (makeWorld(seed,{scene:'murmuration'}); '#murmuration-7' in the address
-   and now and then a new world: main.js), and the number says which such world it is: its land, its sky, who else lives
-   there.
+/* WHAT HAPPENS in a world: many small things that move as one, in a world the seed gives. A world of that region and
+   shape, in one of those seasons, is seen at the hour it happens: every such number gives it, and no other does. It
+   can be asked for by its name as well (makeWorld(seed,{scene:'murmuration'}); '#murmuration-7' in the address): then
+   the number's world is given that region and shape, and its own season if that is one of them.
    murmuration: starlings that come in to roost over a reed marsh as the sun goes (roost, below; swarm.js moves and
-   paints them). open: how much less of the land is wood than in other worlds of the region (added to its woodAt): a
-   marsh is open. marsh: its land is a reed marsh. cast: the kinds it brings. sky: the sky it has (SKIES), moon: and
-   the moon of its night; dark: how much of that night's light is left, where lights are to carry the picture.
-   fireflies: Genji fireflies over a stream among wooded hills on a night of early summer, their lights swelling and
-   fading together (stream, below; fireflies.js places and lights them) */
+   paints them). seasons: when it happens, and how often each is drawn where the number's own is none of them. open:
+   how much less of the land is wood than in other worlds of the region (added to its woodAt): a marsh is open. marsh:
+   its land is a reed marsh. cast: the kinds it brings. sky: the sky it has (SKIES).
+   Only what can happen in a world as the seed lays it goes here (docs/ROADMAP-LAND.md): the scenes that needed a world
+   built for them are gone (the fireflies: tag fireflies-2026-12-20) */
 export const SCENES = {
   murmuration: {
     biome: 'temperate', layout: 'wetland', seasons: {autumn: 2, winter: 1}, open: 0.1, marsh: true,
     cast: ['starling', 'peregrine'], sky: 'before', title: 'Starlings come in to roost', where: 'the Somerset Levels'
-  },
-  fireflies: {
-    biome: 'japan', layout: 'river', seasons: {summer: 1}, open: -0.1, cast: ['genji'], sky: 'night',
-    moon: 'crescent', dark: 0.5, title: 'Fireflies over a stream', where: 'the hills of Honshu',
-    /* who of Japan is not here: those that do not live on Honshu in summer (the crane of Hokkaido, the ibis of Sado,
-       the sea eagle and the white-naped crane of winter), and those that sleep by night (until step 34 knows of every
-       kind when it is about): the crow, the kite, the cormorant and the gull roost, the macaque sleeps in a tree, the
-       egret fishes by day, the serow feeds at dawn and dusk. And who comes in their place: the night heron, which
-       fishes by night, and the wild boar, which roots by night */
-    not: [
-      'redcrowned', 'toki', 'stellers', 'whitenaped', 'whitenapedflight', 'jcrow', 'kite', 'cormorant',
-      'blacktailedgull', 'macaque', 'egret', 'serow'
-    ],
-    with: ['nightheron', 'boar']
   }
 };
 
@@ -640,38 +625,8 @@ function track(W) {
     start: 0, first: null
   };
 }
-/* a place on the middle line of a stream (W.scene.line: places a step apart, the first at from metres), at along metres
-   from where the line was begun: a curve that bends evenly through them, so that an eye that goes along it is never
-   turned at once */
-export function lineAt(scene, along) {
-  const line = scene.line,
-    count = line.length / 2,
-    at = clamp((along - scene.from) / scene.step, 1, count - 2.001),
-    i = Math.floor(at),
-    t = at - i,
-    rest = 1 - t,
-    w0 = (rest * rest * rest) / 6,
-    w1 = (3 * t * t * t - 6 * t * t + 4) / 6,
-    w2 = (-3 * t * t * t + 3 * t * t + 3 * t + 1) / 6,
-    w3 = (t * t * t) / 6,
-    k = (i - 1) * 2;
-  return [
-    w0 * line[k] + w1 * line[k + 2] + w2 * line[k + 4] + w3 * line[k + 6],
-    w0 * line[k + 1] + w1 * line[k + 3] + w2 * line[k + 5] + w3 * line[k + 7]
-  ];
-}
 export function trackAt(W, angle) {
-  const path = W.eye,
-    scene = W.scene;
-  /* over a stream (the fireflies): up it and down again along its middle, a little to this side and that */
-  if (scene && scene.line) {
-    const along = scene.long * Math.sin(angle),
-      [x, z] = lineAt(scene, along),
-      [aheadX, aheadZ] = lineAt(scene, along + 2),
-      length = Math.hypot(aheadX - x, aheadZ - z) || 1,
-      aside = scene.aside * Math.sin(2 * angle + path.p1);
-    return [x - ((aheadZ - z) / length) * aside, z + ((aheadX - x) / length) * aside, scene.long];
-  }
+  const path = W.eye;
   const radius = W.ring + path.R1 * Math.sin(2 * angle + path.p1) + path.R2 * Math.sin(3 * angle + path.p2);
   return [W.mid[0] + Math.cos(angle) * radius, W.mid[1] + Math.sin(angle) * radius, radius];
 }
@@ -721,8 +676,6 @@ export function highAt(W, x, z, swell, swell2) {
 export function gazeAt(W, angle) {
   const path = W.eye,
     scene = W.scene;
-  /* over a stream: up the stream, to where its middle is some way ahead of the eye */
-  if (scene && scene.line) return lineAt(scene, scene.long * Math.sin(angle) + scene.ahead);
   if (scene) return [scene.x + 14 * Math.sin(angle * 2 + path.p2), scene.z + 14 * Math.cos(angle * 3 + path.p4)];
   const out = LAYOUTS[W.layout].out,
     lookAngle = angle + path.dir * ((out ? 2.2 : 0.95) + 0.3 * Math.sin(angle * 3 + path.p4)),
@@ -739,12 +692,6 @@ export function eyeAt(W, angle) {
     dip = dipAt(W, angle);
   /* on a small loop the gaze would fall steeply on the place it looks at: there it looks across the middle to the far
      side, and no lower than a little under the skyline; in a valley it looks level, at the mountains */
-  /* over a stream by night it stays low over the water, and looks level up the stream: the woods on both banks, the
-     water below and the sky between the crowns */
-  if (W.scene && W.scene.line)
-    return [
-      x, z, SEA + 2.3 + 0.8 * swellAt(W, angle)[0], lookX, lookZ, SEA + 4.6 + 1.2 * Math.sin(angle * 2 + W.eye.p1)
-    ];
   /* at a spectacle in the sky it looks up a little, so that the skyline lies in the lower third of the picture */
   if (W.scene) return [x, z, want, lookX, lookZ, W.scene.y + 34 + 4 * Math.sin(angle * 2 + W.eye.p1)];
   const lookY = Math.max(
@@ -996,18 +943,15 @@ function animals(W, R) {
   /* which ocean an island of the trade winds lies in (dice of its own): the birds of the other are not there */
   const ocean = region.oceans ? region.oceans[(mkRng(W.seed * 3571 + 9)() * region.oceans.length) | 0] : null;
   if (ocean) W.where = ocean.where;
-  /* a spectacle may leave kinds of its region out, and bring some (SCENES: not, with) */
-  const staged = scene ? SCENES[scene.kind] : {};
   const kinds = some(
       R,
-      region.fauna.concat(staged.with || []).filter(key => {
+      region.fauna.filter(key => {
         const def = FAUNA[key];
         return (
           (!def.when || def.when.includes(W.season)) &&
           !gone.includes(key) &&
           !(ocean && ocean.not.includes(key)) &&
-          !(scene && scene.cast.includes(key)) &&
-          !(staged.not && staged.not.includes(key))
+          !(scene && scene.cast.includes(key))
         );
       }),
       999
@@ -1274,134 +1218,6 @@ function roost(W) {
     far: sceneDice() * TAU,
     len: lerp(135, 170, sceneDice()),
     hunts: [lerp(0.15, 0.38, sceneDice()), lerp(0.62, 0.85, sceneDice())]
-  };
-}
-/* THE STREAM OF THE FIREFLIES, and the way the eye goes over it (dice of their own). The place: on the river, near the
-   middle of the map, where the most wood stands on both banks. From there the middle of the stream is followed up and
-   down it, a step at a time, each time to the middle between the two banks. The eye goes along that line, low over the
-   water, and looks up the stream.
-   W.scene: line the middle of the stream, places a step apart, the first at from metres (lineAt); long how far up and
-   down the stream the eye goes, aside how far to either side, ahead how far before it it looks; x, z a place before
-   the eye, y the water; ux, uz which way the stream runs there; at where the other animals live; n how many fireflies;
-   beat how many seconds from one swell of their light to the next; bout how long they glow together, lull how long
-   the dark between two bouts is; wave how fast a swell runs along the stream, front how fast a bout does (metres a
-   second); far where in a bout the world opens. fireflies.js has what they mean */
-function stream(W) {
-  const sceneDice = mkRng(W.seed * 5273 + 47),
-    region = W.biomeDef,
-    wet = (x, z) => Math.abs(x) < 205 && Math.abs(z) < 205 && groundAt(W, x, z) < SEA - 0.05,
-    wood = (x, z) =>
-      groundAt(W, x, z) > SEA + 0.5 ? smooth(region.woodAt - 0.05, region.woodAt + 0.08, woodAt(W, x, z)) : 0;
-  /* from a place on the water, the middle between the banks across the way bearing; null where there is no water */
-  const centred = (x, z, bearing) => {
-    const acrossX = -Math.sin(bearing),
-      acrossZ = Math.cos(bearing);
-    let left = 0,
-      right = 0;
-    if (!wet(x, z)) {
-      /* off the water: the nearest water to either side */
-      let found = 0;
-      for (let off = 1; off <= 24 && !found; off++)
-        for (const side of [1, -1])
-          if (!found && wet(x + acrossX * off * side, z + acrossZ * off * side)) found = off * side;
-      if (!found) return null;
-      x += acrossX * found;
-      z += acrossZ * found;
-    }
-    while (left < 40 && wet(x + acrossX * (left + 1), z + acrossZ * (left + 1))) left++;
-    while (right < 40 && wet(x - acrossX * (right + 1), z - acrossZ * (right + 1))) right++;
-    const shift = (left - right) / 2;
-    return [x + acrossX * shift, z + acrossZ * shift, (left + right + 1) / 2];
-  };
-  /* the place: water with wood on both sides */
-  let startX = 0,
-    startZ = 0,
-    best = -1;
-  for (let i = 0; i < 400; i++) {
-    const x = (sceneDice() - 0.5) * 220,
-      z = (sceneDice() - 0.5) * 220;
-    if (!wet(x, z)) continue;
-    let woods = 0;
-    for (let k = 0; k < 24; k++) {
-      const bearing = (k * TAU) / 12,
-        off = k < 12 ? 26 : 48;
-      woods += wood(x + Math.cos(bearing) * off, z + Math.sin(bearing) * off);
-    }
-    if (woods > best) {
-      best = woods;
-      startX = x;
-      startZ = z;
-    }
-  }
-  /* which way the stream runs there: the way the water reaches furthest */
-  let bearing = 0,
-    longest = -1;
-  for (let k = 0; k < 24; k++) {
-    const trial = (k * Math.PI) / 24;
-    let reach = 0;
-    for (const side of [1, -1])
-      for (let off = 2; off <= 40; off += 2) {
-        if (!wet(startX + Math.cos(trial) * off * side, startZ + Math.sin(trial) * off * side)) break;
-        reach += 2;
-      }
-    if (reach > longest) {
-      longest = reach;
-      bearing = trial;
-    }
-  }
-  const step = 5,
-    first = centred(startX, startZ, bearing) || [startX, startZ, 5],
-    walk = (direction, most) => {
-      const places = [];
-      let [x, z] = first,
-        heading = direction > 0 ? bearing : bearing + Math.PI;
-      for (let i = 0; i < most; i++) {
-        const next = centred(x + Math.cos(heading) * step, z + Math.sin(heading) * step, heading);
-        if (!next) break;
-        heading = Math.atan2(next[1] - z, next[0] - x);
-        [x, z] = next;
-        places.push(x, z);
-      }
-      return places;
-    },
-    up = walk(1, 30),
-    down = walk(-1, 20),
-    line = [];
-  for (let i = down.length - 2; i >= 0; i -= 2) line.push(down[i], down[i + 1]);
-  line.push(first[0], first[1], ...up);
-  /* a line too short to bend goes straight on */
-  while (line.length < 12)
-    line.push(
-      line[line.length - 2] + Math.cos(bearing) * step, line[line.length - 1] + Math.sin(bearing) * step
-    );
-  /* the eye keeps well inside the line: it looks ahead to a place that is still on it */
-  const from = (-down.length / 2) * step,
-    reachUp = (line.length / 2 - 1) * step + from,
-    ahead = clamp(reachUp - 25, 10, 46),
-    long = clamp(Math.min(-from - 12, reachUp - ahead - 12), 3, lerp(26, 36, sceneDice())),
-    scene = {
-      kind: W.scene.kind, cast: W.scene.cast, line, from, step, long, ahead,
-      aside: Math.min(1.6, Math.max(0, first[2] - 4.5)), y: SEA
-    };
-  const [placeX, placeZ] = lineAt(scene, ahead * 0.6),
-    [nextX, nextZ] = lineAt(scene, ahead * 0.6 + 3),
-    length = Math.hypot(nextX - placeX, nextZ - placeZ) || 1;
-  W.mid = [first[0], first[1]];
-  W.ring = Math.max(long, 12);
-  W.scene = {
-    ...scene,
-    x: placeX,
-    z: placeZ,
-    ux: (nextX - placeX) / length,
-    uz: (nextZ - placeZ) / length,
-    at: [placeX, placeZ],
-    n: Math.round(lerp(5000, 8000, sceneDice())),
-    beat: lerp(2, 4, sceneDice()),
-    bout: lerp(50, 80, sceneDice()),
-    lull: lerp(14, 22, sceneDice()),
-    wave: lerp(18, 32, sceneDice()),
-    front: lerp(5, 9, sceneDice()),
-    far: sceneDice()
   };
 }
 /* GEESE AND SWANS ON THE LAND, with dice of their own. Some of the swans and the Egyptian geese stand on the grass by
@@ -2154,12 +1970,8 @@ function skyOf(W, ask) {
     if (more) for (const key in more) if (key in weights) weights[key] *= more[key];
   weights.night *= NIGHT;
   let kind = pick(() => rolls[0], weights);
-  /* a spectacle has the sky it is seen under: a murmuration the sun going down behind the roost, fireflies a night
-     with a thin moon */
-  if (W.scene) {
-    kind = SCENES[W.scene.kind].sky;
-    askMoon = SCENES[W.scene.kind].moon;
-  }
+  /* what happens here has the sky it is seen under: a murmuration the sun going down behind the roost */
+  if (W.scene) kind = SCENES[W.scene.kind].sky;
   /* asked for by name, to look at one ('night:half' also names the moon): under water the skies of the land show as the
      light they would give */
   if (ask) {
@@ -2175,7 +1987,6 @@ function skyOf(W, ask) {
     if (meant in weights) kind = meant;
   }
   const sky = (W.sky = {
-    dark: (W.scene && SCENES[W.scene.kind].dark) || 0,
     kind, sun: under ? 'high' : 'side', mist: 0, mistH: 6, bank: null, rain: 0, snow: 0, moon: null, stars: 0, thick: 1
   });
   /* one of some looks: the one the first dice drew if it is among them, else by how often the region has each */
@@ -2314,8 +2125,9 @@ const HOUR = {
   indigo: 'the blue deep'
 };
 function hour(W) {
+  /* where the starlings come in to roost it is evening, whatever the light is named after */
   const sky = W.sky,
-    name = HOUR[W.light.a] || W.light.a,
+    name = (W.scene && {rose: 'rose evening', silver: 'silver evening'}[W.light.a]) || HOUR[W.light.a] || W.light.a,
     moon = sky.moon
       ? {crescent: 'a thin moon', half: 'a half moon', gibbous: 'a waxing moon', full: 'a full moon'}[sky.moon.shape]
       : '';
@@ -2348,23 +2160,28 @@ function hour(W) {
 function dice(seed, opt = {}) {
   const R = mkRng(seed * 9973 + 7),
     drawn = {R, nx: R() * 900, nz: R() * 900},
-    scene = SCENES[opt.scene];
+    asked = SCENES[opt.scene];
   drawn.biome = pick(R, Object.fromEntries(Object.entries(BIOMES).map(([key, region]) => [key, region.weight || 1])));
   if (BIOMES[opt.biome]) drawn.biome = opt.biome;
-  if (scene) drawn.biome = scene.biome;
+  if (asked) drawn.biome = asked.biome;
   const region = BIOMES[drawn.biome];
   drawn.season = pick(R, region.seasons);
-  if (scene) drawn.season = pick(mkRng(seed * 5273 + 41), scene.seasons);
+  if (asked && !(drawn.season in asked.seasons)) drawn.season = pick(mkRng(seed * 5273 + 41), asked.seasons);
   if (opt.season in region.seasons) drawn.season = opt.season;
   drawn.layout = pick(R, region.layouts);
   if (LAYOUTS[opt.layout]) drawn.layout = opt.layout;
-  if (scene) drawn.layout = scene.layout;
-  drawn.scene = scene ? opt.scene : null;
+  if (asked) drawn.layout = asked.layout;
+  /* what happens there (SCENES): what was asked for by name, or what this region, shape and season have of themselves */
+  const happens = key => {
+    const scene = SCENES[key];
+    return scene.biome === drawn.biome && scene.layout === drawn.layout && drawn.season in scene.seasons;
+  };
+  drawn.scene = asked ? opt.scene : Object.keys(SCENES).find(happens) || null;
   return drawn;
 }
 export function kindOf(seed) {
-  const {biome, season, layout} = dice(seed >>> 0 || 1);
-  return {biome, season, layout};
+  const {biome, season, layout, scene} = dice(seed >>> 0 || 1);
+  return {biome, season, layout, scene};
 }
 export function makeWorld(seed, opt = {}) {
   seed = seed >>> 0 || 1;
@@ -2457,8 +2274,7 @@ export function makeWorld(seed, opt = {}) {
   for (const kind of W.flora) if (!kind.def.small && !kind.def.solo) W.treeH = Math.max(W.treeH, kind.def.h[1] * 0.9);
   plant(W, R);
   if (W.scene) {
-    if (W.scene.kind === 'fireflies') stream(W);
-    else roost(W);
+    roost(W);
     track(W);
   } /* where it plays is found once the land lies, and the eye's loop is laid where it is seen from */
   /* mountains far off round land that is gentle itself (peaks.js paints them): how high they go, and from where there

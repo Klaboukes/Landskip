@@ -1776,12 +1776,6 @@ Object.assign(FAUNA, {
   redtail: soarer('Red-tailed hawk', 'Buteo jamaicensis', 1.25, rgb(0.3, 0.2, 0.13), {n: [1, 3]}),
   snowyowl: soarer('Snowy owl', 'Bubo scandiacus', 1.4, rgb(0.93, 0.93, 0.91), {n: [1, 1]}),
   gyrfalcon: soarer('Gyrfalcon', 'Falco rusticolus', 1.25, rgb(0.8, 0.8, 0.8), {n: [1, 2]}),
-  /* the firefly of a night by a stream (world.js, SCENES): no region names it, and none is painted as a bird is: a
-     beetle of 15 mm is its light and nothing else (fireflies.js). glow: the colour of that light, the one colour here
-     that is not the world's */
-  genji: flock('Genji firefly', 'Nipponoluciola cruciata', 0.03, [0, 0], rgb(0.03, 0.03, 0.03), {
-    glow: [0.62, 1, 0.22], alt: [1, 5]
-  }),
   /* the falcon of a murmuration (world.js, SCENES): no region names it, it comes with the starlings */
   peregrine: soarer('Peregrine falcon', 'Falco peregrinus', 1.0, rgb(0.24, 0.27, 0.33), {
     n: [1, 1], under: rgb(0.8, 0.76, 0.68), head: rgb(0.09, 0.09, 0.11), flight: rgb(0.16, 0.18, 0.22), tailc: rgb(0.2, 0.22, 0.27)

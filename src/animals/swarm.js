@@ -1,6 +1,6 @@
 // A crowd that moves as one: tens of thousands of small things, a stroke each, as one cloud that folds, stretches and
 // pours. The first is a murmuration of starlings over
-// its roost (world.js: SCENES, roost); the spectacles that follow (docs/ROADMAP-SPECTACLES.md) can go the same way.
+// its roost (world.js: SCENES, roost); other crowds in worlds the seed gives (docs/ROADMAP-LAND.md) can go the same way.
 // THE WAY OF IT. No bird is moved here. A flock has one track through the air (track): in from far off, a long wander
 // over the bed, and lower and closer in over it at the last.
 // Every bird flies a copy of that track at its kind's pace, each a stretch of its own behind the head of the cloud and

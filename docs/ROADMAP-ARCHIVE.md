@@ -2698,3 +2698,10 @@ Every world's sky has a new number, `dark` (0 but here): nothing else of a seed'
 **Not checked after the rework:** motion over minutes; seeds other than 1; the black light (the wash only multiplies the land's colour, so it should still read 0 without the lights); a phone.
 
 **To look for:** do the strokes read as lights or as leaves on the wind; is the night now too dark for the wood; is the green on the reeds and the pale sand too much or not seen at all; are there too many.
+
+**2026-12-20, later still: the trails cut short, after the owner's recording.** "It's not very good, the trails last too long." On the recording each stroke lay along two seconds of flight, as bright at its tip as at the
+firefly: blades that slid, and along the far bank, thinned to two pixels and fourteen times as long, a tangle of hairs. Now a stroke lies along 0.4 s of flight (`TRAIL`): a pointed dab that leans the way the firefly goes,
+its tail fading out behind (`FIREFLY` in the fragment shader), and beyond 25 to 70 m it has no tail at all. The breath of light under it is weaker (an eighth became a twelfth) and the dab may be a third wider on the
+picture (`BIG` 0.8% of its height): with the first cut the dab faded with its tail and the breath alone was left, the blips again.
+Measured, `#fireflies-1`, a bout on: scan of 80 views with the mirror: nothing under 0 or over 4, the most 2.82. Flicker, 30 frames, with and without: eye still 1771 and 691, moved 3917 and 2161. `node tools/checks.mjs`: all is well.
+Not measured again: the frame in Firefox (the same strokes, shorter). Not checked: motion, seeds other than 1.

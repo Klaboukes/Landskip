@@ -31,8 +31,8 @@ import {FAUNA} from '../world/nature.js';
    this, of their own colour); SOFT: how wide a stroke is in pixels at the least: a thinner one would blink as it
    moves */
 export const FIREFLIES = {
-  MAX: 8000, WIDE: 36, HIGH: 4.2, SIT: 0.18, ON: 14, OFF: 12, OPENS: 30, GAIN: 2.6, SIZE: 0.05, TRAIL: 2,
-  BIG: 0.006, WASH: 1
+  MAX: 8000, WIDE: 36, HIGH: 4.2, SIT: 0.18, ON: 14, OFF: 12, OPENS: 30, GAIN: 2.6, SIZE: 0.05, TRAIL: 0.4,
+  BIG: 0.008, WASH: 1
 };
 const SOFT = 2.2,
   format = value => value.toFixed(2);

@@ -768,7 +768,8 @@ void main() {
   /* ONE LIGHT (ffAt, ffGlow above): a0 = the place it keeps to and how bright it is, a1 = three numbers of its own, a2
      = how far along the stream it lives, whether it sits, how far it wanders; a4.w = how dry the brush is. Its mark is
      a stroke of thick pale paint laid along the way it has flown: set down full where the firefly is now, running out
-     into bristles toward where it was FFTRAIL seconds ago, as a long look at a flying light leaves a streak. The
+     into bristles toward where it was FFTRAIL seconds ago: a dab that leans the way it flies, with a short tail that
+     fades (two seconds of flight, at full strength to the tip, were blades that slid: the owner, 2026-12-20). The
      first try was a soft round glow, as a star's: blips on a painting, not paint (the owner, 2026-12-20). As its
      light fades the stroke draws in to a dab, and goes; one that sits is a dab. Every stroke has the slant of the
      hand as well (lean), so that none is ever without a length or swings round where its firefly turns. Far off
@@ -784,8 +785,10 @@ void main() {
        height and no longer than fourteen times that, or one that passes close is a blade of paint across the picture */
     float pixelsAt = uRes.y * .5 * projectionMatrix[1][1] / max(distance(head, cameraPosition), .1);
     width = min(2. * FFSIZE, FFBIG * uRes.y / pixelsAt) * (.7 + .7 * h11(seed * 7.1));
-    float kept = min(1., 14. * width / max(distance(tail, head), 1e-4));
-    vec3 lean = vec3(h11(seed * 2.9) - .3, 1., h11(seed * 4.7) - .5) * (width * .7);
+    /* far off it has no tail: thinned to a few pixels wide, tails crossed each other as hairs along the far bank */
+    float kept = min(1., 14. * width / max(distance(tail, head), 1e-4))
+        * (1. - smoothstep(25., 70., distance(head, cameraPosition)));
+    vec3 lean = vec3(h11(seed * 2.9) - .3, 1., h11(seed * 4.7) - .5) * (width * 1.1);
     tail = head + (tail - head) * kept + lean;
     midway = head + (midway - head) * kept + lean * .5;
     /* one that comes right up to the eye would be a slab of paint across the picture: it is let go */
@@ -803,13 +806,13 @@ void main() {
 #ifdef FFHALO
     /* and round where the firefly is, under its stroke, a thin soft breath of the same light, scumbled on: without it
        the strokes are bright leaves on the wind, with it they are lights */
-    float reach = 2.3 * width;
+    float reach = 2. * width;
     start = head - vec3(0., reach, 0.);
     end = head + vec3(0., reach, 0.);
     middle = head;
     width = 2. * reach;
     shape = 5.;
-    op *= .12;
+    op *= .08;
     c1 = c2 = uFfC * hazeKeep;
 #endif
   }
@@ -1325,6 +1328,10 @@ void main() {
 #endif
   /* no mark puts out more than the picture holds (the disc of the sun with the body of its paint on it came to 4 and
      more, and to 4.8 in the mirror): the brightest keep their hue and stop at 3.7 */
+#ifdef FIREFLY
+  /* the stroke of a light fades out behind it: the light is where the firefly is, the rest is what lingers */
+  cover *= 1. - .85 * smoothstep(.4, 1., v);
+#endif
   cover = clamp(cover * op, 0., 1.);
   color = max(color, 0.);
   color *= min(1., 3.7 / max(max(color.r, color.g), max(color.b, 1e-3)));

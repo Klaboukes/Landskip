@@ -825,12 +825,13 @@ void main() {
 #define LEANFAR 1.7
 #else
 #define PUFFFINE .25
-#define LEANFAR 2.4
+#define LEANFAR 1.3
 #endif
   /* the wind: every mark leans the way it blows, a little in a lull, further as a puff runs through it (puffAt: every
      few seconds, so a field waves and a tree rocks) and far over as a gust passes (gustAt), and trembles about that by
      a beat of its own place, more along the wind than across it. LEANFAR: how far, times what the mark was given (a6):
-     the first measure, a third of this, the owner could hardly see (2026-12-20). Under water there is no wind: what
+     the first measure, a third of this, the owner could hardly see (2026-12-20); a tree at the field's measure and more
+     slid its crown to and fro over a stiff trunk, so a tree has less. Under water there is no wind: what
      grows there sways to and fro with the swell, as it did */
   float phase = start.x * .031 + start.z * .023;
   vec2 fl = vec2(sin(uTime * .7 + phase), cos(uTime * .53 + phase * 1.3)) * (.55 + .45 * sin(uTime * .19 + phase * .5)),
@@ -955,8 +956,8 @@ void main() {
 #else
 #define GUSTPALE .22
 #define GUSTFROM 5.
-#define PALEMOST .24
-#define LEEMOST .2
+#define PALEMOST .16
+#define LEEMOST .14
   vec3 thru = (1. + a6.z * pow(max(dot(viewDir, uSun), 0.), 3.) * vec3(1.5, 1.2, .4) * uTint) * dapple(centre.xz);
   c1 *= thru;
   c2 *= thru;

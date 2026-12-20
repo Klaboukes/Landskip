@@ -440,6 +440,7 @@ const AIR={Anser:17,Branta:17,Grus:15,Antigone:15,Phalacrocorax:15,Zenaida:15,Ps
  Anous:10,Hirundo:10,Cathartes:10,Fregata:10,Parabuteo:10,Bubo:10,Haliastur:10,Milvus:9.5,Gygis:9};
 export const flightPace=d=>AIR[d.latin.split(' ')[0]]||12;
 export const FAUNA={
+ newone:Q('Okapi','',1.6,[1,2],'wood',G(.2,.1,.05),G(.3,.2,.1)),
  moose:Q('Moose','Alces alces',2.0,[1,2],'shore',G(.065,.045,.035),G(.1,.075,.055),{len:1.2,deep:.52,leg:.6,neck:.36,na:.3,head:.44,hump:.14,antler:'palm',legc:G(.28,.25,.22),groups:[1,2],eats:'browse'}),
  reindeer:Q('Reindeer','Rangifer tarandus',1.2,[6,16],'meadow',G(.2,.16,.13),G(.5,.46,.4),{antler:'branch',pale:1,lichen:1,groups:[1,2]}),
  caribou:Q('Caribou','Rangifer tarandus',1.25,[10,28],'meadow',G(.2,.16,.13),G(.52,.48,.42),{antler:'branch',pale:1,lichen:1,groups:[1,3],spread:1.4}),

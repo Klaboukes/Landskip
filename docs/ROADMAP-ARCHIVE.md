@@ -64,6 +64,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 63 | One wind through the whole picture | done | |
 | 46 | A murmuration of starlings at dusk | done | |
 | 66 | Source that reads | done | |
+| 51 | Fireflies in a forest at night | done | |
 
 ## 1. Animals at their true size
 
@@ -2636,3 +2637,43 @@ What was found on the way: a measure that calls itself fixed by its dice must se
 
 **Not done:** 268 keys of one or two letters on the records (`animal.h`, `group.g`, `build.nl`): most mean one thing on one record and another on the next, and the columns of the tables of frames are said in the comment above each
 (`ROADMAP-LATER.md`). In the brush's main shader some letters stay for the same reason.
+
+## 51. Fireflies in a forest at night
+
+As it stood on the roadmap: fireflies that flash together, *Photinus carolinus* in the Great Smoky Mountains in early summer (or *Pteroptyx* in the mangroves of Southeast Asia, a tree full of them flashing as one). Dark woods,
+and waves of small lights that run through them, stop, and begin again. The world: a broadleaf wood by night, no moon or a thin one. Its own: a light that an animal makes is the one colour that is not
+the world's light (the rule in `CLAUDE.md` and the black light of `/check` must make room for it, by name); a flash comes on and goes softly, or it is a flicker; the wood must read in the dark.
+
+Done when (as for every spectacle): it is seen in its own world, at 30 frames a second within the budget, with the measures of `/check` that fit it, and the owner has watched it in Firefox and finds it good.
+
+**2026-12-20: built. The owner has not watched it yet, and that is part of "Done when".**
+
+**Another firefly than the section named, and why.** Neither of the two has a region here: there is no wood of the eastern United States in `nature.js`, and the mangrove is the Sundarbans, where *Pteroptyx* is not the
+sight it is on the rivers of Malaysia. A new region for one scene is more than a step. Japan is here with its woods, and has the firefly that suits the picture best: the Genji firefly (*Nipponoluciola cruciata*, until 2022
+*Luciola cruciata*), whose males fly over clean streams in early summer and glow together, once every two seconds in the west of Japan and every four in the east. Its light swells and fades slowly, where *Photinus*
+flashes six times in three seconds: the calmer of the two, and no flicker. If the owner wants the Smokies all the same, it needs that region first (an idea in `ROADMAP-LATER.md`).
+
+**The world** (`SCENES.fireflies` and `stream` in `world.js`; `#fireflies-1`, and N now and then): a river among wooded hills in Japan, summer, more wood than its region has elsewhere, a night with a thin moon (mist in four of ten).
+`stream` finds the place on the river with the most wood on both banks and follows the middle of the water up and down from there (`W.scene.line`, `lineAt`: a curve that bends evenly). The eye goes along that line,
+some 30 m up the stream and back in 780 seconds, 2.3 to 3.1 m over the water, and looks up the stream 46 m ahead: the water below, the woods on both banks, the sky between the crowns. It is the first eye that
+stays this low: over water all the way (ten seeds: never over land, the water under it 0.75 m deep at the least).
+
+**The lights** (`fireflies.js`; `FIREFLY` in `brush.js`): 5,000 to 8,000, within 36 m of the middle of the stream, over the water and on the low banks. Each is a soft round glow (the mark of a star) in the
+firefly's own yellow-green, 10 cm wide and never under 2.2 pixels (smaller, it is spread and thinner by as much); the beetle of 15 mm is not painted. Four in five fly, slowly about a place of their own
+(0.3 m/s the middle one, 0.9 the fastest; the real one some 0.5); the others sit in the grass and glow weakly, each in its own time. The fliers glow together: a swell each beat (2 to 4 s, the seed's), which
+runs along the stream at 18 to 32 m/s. They do so in bouts of 50 to 80 s with 14 to 22 s of dark between: a bout begins and spreads along the stream at 5 to 9 m/s, each male joins when it has come on as far as he waits for,
+out of step at first and in step as it grows. The first bout begins half a minute after the world opens, when the land is painted. Where each is and how bright follows from the time alone, in the vertex shader; a dark one is not drawn.
+
+**The colour that is not the world's.** `CLAUDE.md` now names the exception (a light an animal makes itself), and the black light of `/check` says how to take the fireflies out: without them the picture
+reads 0 in a black light, with them 3.4.
+
+**Measured** (pane 1280x960 unless said, `#fireflies-1`): the scan over 80 views with the mirror, a bout on: nothing under 0, nothing over 4, the most 3.55 (first try, lights added to the picture: 920 pixels over 4, to 5.2; capped at 3.2 each: still 3 pixels at 4.8
+where two overlapped; laid over what is behind them: none). The eye over its whole loop: speed 0.27 units/s, acceleration 0.004, pan 0.13 degrees/s, tilt 0.02, no step in the acceleration. Flicker, 30 frames, of 1.23 million pixels: eye still 1735
+with the lights and 1315 without, moved 4863 and 4127. A frame in the pane 9.8 ms with them, 9.5 without. In Firefox at the pixels of a 1920x1080 screen (`tools/bench.ps1`, the pane open beside it): 14.7 and 15.5 ms, the murmuration 13.6 in the same sitting; the limit is 25.
+The seeds 1 to 60, four murmurations and three nights asked for by name give the worlds they gave (one mark of each whole world, before and after). `node tools/checks.mjs`: all is well.
+
+**Not checked:** how it looks in motion over minutes (built from stills and counts); whether the lights show in the mirror of the water; other seeds than 1 and 2 in the picture; a phone. `tools/paces.mjs` could not be run: it stops at a wader
+(`WA.genusOf is not a function`), as it does without this step.
+
+**To look for:** do the swells read as waves that run up the stream, or as all lights at once; is a beat of two seconds restful; is the night too light for the lights to count (the wood reads well, perhaps too well);
+are the lights too small, too many or too even; is the dark between two bouts long enough to be noticed.

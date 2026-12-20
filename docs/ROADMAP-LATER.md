@@ -12,6 +12,9 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
 
 - A click on Common starling or Peregrine falcon in a murmuration world (step 46) says that no place shows it well: they are listed from empty groups (`cast` in `animals`, `world.js`) and `visit.js` knows nothing of the cloud. The eye
   could turn to the middle of the cloud (`PW.census.swarm.middle`), or follow the falcon through its dive.
+- The same for Genji firefly in a firefly world (step 51): its group holds none, and `visit.js` knows nothing of the lights. The eye could look at where the bout is on.
+- Fireflies of other parts of the Earth (step 51 took Japan's, having no region for the two it named): *Photinus carolinus* needs a wood of the eastern United States (tulip tree, red maple, American beech), *Pteroptyx* the tidal rivers of Malaysia with their berembang trees.
+- A firefly's light on what is near it: the leaf, the grass, the water under it (step 51 paints the light alone).
 - The starlings are gone once they are down (step 46): no bird is seen in the reeds, and the bed does not stir. The falcon never takes one. In its dive the nearest birds are pushed aside faster than a starling flies (`swAt`).
 - `#murmuration` alone always opens seed 1; in a spectacle's world the eye has no chosen beginning (`first`), takes no closer looks, and rises to some 27 units where its small loop crosses a wood (step 46).
 - Cranes that pass: a V that crosses the sky once in a while and is gone, by day, in place of a flock that flies its rounds over the world all season (step 28).
@@ -80,6 +83,7 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
 
 ## Tools and measures
 
+- `tools/paces.mjs` stops at the first wader: `WA.genusOf is not a function` (found in step 51; the name went in step 66, it seems). Until it is mended no pace can be checked by it.
 - `tools/bench.html` with several worlds, each in a page of its own in one window: the later ones come out 2 to 4 ms dearer in some runs (step 28; step 23 saw it too). `same=1` and one world to a window
   do not have it. Find what the pages before leave behind, or make `same=1` the only way. Since 2026-12-17 the page before is taken down first (`gone` in `tools/bench.html`); one clean run since, three more are owed (`ROADMAP-SWEEP.md`).
 - A frame makes some 2.5 to 3.3 MB of garbage (step 28, in node, by the heap's growth; not checked in a browser): if that holds there, it is what the collector's pauses come from.

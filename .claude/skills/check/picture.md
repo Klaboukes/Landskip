@@ -106,7 +106,7 @@ l.a=l.b='black';PW.paint.setWorld(PW.W,PW.now-30);PW.run(9,10)   /* then the sca
 To find the stroke: every mesh of `PW.paint.debug.scene.children` with `userData.arr` holds its strokes, 32 numbers each; in a black light the colours (numbers 12 to 14 and 16 to 18)
 of every stroke must be 0 (the flakes, render order 8.6, take theirs from `uFlake`). Animals are painted anew each frame: look at many moments. On 2026-12-15, 22 worlds of 13 regions:
 found and mended were a constant added to or mixed into a lit colour (`+.02`, `mix3(c,[1,1,1],.2)`: `GLINT` in `paint.js` is the white of the world's light for that), an unlit colour mixed
-with a lit one (a turtle's flipper), the head's colour times .12 for an eye, and the world's own water colour. Not covered: what only shows through the long lens.
+with a lit one (a turtle's flipper), the head's colour times .12 for an eye, and the world's own water colour. Not covered: what only shows through the long lens. A light that an animal makes is the one colour that is not the world's: the fireflies (`fireflies.js`, the mesh of render order 8.7) shine in a black light, so take them out for it (`geometry.instanceCount=0` on that mesh, which is filled once for a world). On 2026-12-20 `#fireflies-1` gave 0 without them, and 3.4 with.
 
 **Flicker.** The eye fixed at a view and moved a centimetre to the side each frame of a thirtieth of a second, or turned by .0004 (its own pan), or left still; of the picture's pixels,
 how many go up and then down again (or down and up) by 4 levels of 255 or more from one frame to the next:
@@ -138,6 +138,9 @@ to 48 as it comes up and blows; a single frame may have a thousand (a fleck of t
 A crowd that moves as one (`swarm.js`: the murmuration, `#murmuration-7`): `PW.census.swarm.state()` says where the flock is in its round, `.pace(300)` how fast 300 of its birds fly now (the middle one near the kind's
 `flightPace`: 10.5 to 12.4 m/s through a round on 2026-12-20, for a starling's 11), `.middle()` where the cloud is. Take the flicker count with the cloud and without it (`geometry.instanceCount=0` on the mesh of render order 7.3), eye
 still: 13,860 against 727 of 1.23 million with 93,000 birds; 20,448 with 56,000 when a far bird was a dot in its own size and not a dash along its flight (`DASH` in `swarm.js`).
+
+Lights that animals make (`fireflies.js`: `#fireflies-1`): `PW.census.fireflies.state()` says how far the bout has come on where the eye looks and how many of 600 glow now, `.pace()` how fast they fly (the middle one 0.3 m/s, the fastest 0.9). The first bout begins half a minute after the world
+opens: run a minute before judging. Take the scan while a bout is on (a near light may not pass 3.2; they are laid over what is behind them, not added, since two that overlapped came to 4.8), and the flicker count with them and without (`instanceCount=0`, as above): on 2026-12-20, 30 frames, eye still 1735 against 1315, moved 4863 against 4127.
 
 **Speed.** The weather may cost half a millisecond a frame at the most (the roadmap's budget). In Firefox (below) with `seeds=168:mist,29:mist,28:snow` against the same worlds as `:fair`, on mains power:
 on its battery the laptop's GPU runs four times slower and no figure counts. On 2026-12-15: mist 0.25 to 0.35 ms more, falling snow 0.35, rain far off or a night 0.15. Mist is compiled into the shaders only

@@ -510,6 +510,34 @@ vec3 swAt(vec4 T4, vec4 pl, vec3 own, float ang, out float show, out float roll)
   return world;
 }
 #endif
+#ifdef FIREFLY
+/* LIGHTS THAT ANIMALS MAKE (fireflies.js: the Genji fireflies of a night by a stream): none is moved by the page, each
+   is put here where it is by now, and given its light. uFfT: the time since the world opened, how many seconds from
+   one swell of their light to the next, how long a bout and the dark after it are together, how long a bout is; uFfK:
+   how fast a swell runs along the stream and how fast a bout does (metres a second), where in a bout the world
+   opened, how far the animals have come onto the picture; uFfC: the colour of their light, which is their own and not
+   the world's. placeAt() and glowAt() in fireflies.js are the same sums */
+uniform vec4 uFfT, uFfK;
+uniform vec3 uFfC;
+/* where one is at a time: about the place it keeps to (home), slowly, as far as it wanders (reach; one that sits: 0) */
+vec3 ffAt(float t, vec3 home, float own, float reach) {
+  float turn = own * 6.2832;
+  return home + reach * vec3(sin(t * .13 + turn) + .5 * sin(t * .31 + turn * 3.),
+      .22 * sin(t * .21 + turn * 5.) + .1 * sin(t * .47 + turn * 2.),
+      cos(t * .11 + turn * 2.) + .5 * sin(t * .27 + turn * 7.));
+}
+/* how bright one is, 0 to 1. A bout comes on at a place along the stream and dies away there (bout); a male joins once
+   it has come on as far as he waits for (own.y), out of step at first (own.z) and in step as it grows; his light
+   swells and fades once a beat, and the swell runs along the stream. One that sits glows weakly, in its own time */
+float ffGlow(float t, float along, vec3 own, float sits) {
+  float since = mod(t + uFfK.z - along / uFfK.y, uFfT.z),
+    bout = smoothstep(0., FFON, since) * (1. - smoothstep(uFfT.w - FFOFF, uFfT.w, since)),
+    joined = smoothstep(own.y * .8, own.y * .8 + .2, bout),
+    pulse = .5 - .5 * cos(6.2832 * ((t - along / uFfK.x) / uFfT.y + (own.z - .5) * mix(.9, .12, bout))),
+    slow = .5 - .5 * cos(6.2832 * (t / (5. + 4. * own.y) + own.z));
+  return mix(joined * pulse * pulse * pulse, .35 * slow * slow, sits);
+}
+#endif
 #ifdef WATER
 /* a fleck of water takes its colour from the mirror image, a little above or below where it lies: that is what ripples
    do. Where the wind ruffles the water (ruf, 0 to 1: a cat's paw) it mirrors less and shows more of its own colour:
@@ -715,6 +743,32 @@ void main() {
     hazeOf(p, hazeKeep, hazeAdd);
     c1 = mix(uSwD, uSwC, lightSide) * (.8 + .4 * h11(seed * 5.3)) * hazeKeep + hazeAdd;
     c2 = c1;
+  }
+#endif
+#ifdef FIREFLY
+  /* ONE LIGHT (ffAt, ffGlow above): a0 = the place it keeps to and how bright it is, a1 = three numbers of its own, a2
+     = how far along the stream it lives, whether it sits, how far it wanders. Its mark is a soft round glow (shape 5,
+     as a star's), FFSIZE wide and never smaller on the picture than FFPX pixels: smaller, it is spread over those and
+     thinner by as much, not all the way (the eye sees a far light better than its size says), so that a far light is
+     a faint point that glides and no pixel that blinks. A dark one is not drawn at all. The air between dims it. A
+     near one is no brighter than the picture holds (3.2 of its 4), and is laid over what is behind it, not added to it:
+     two lights, one before the other, are no brighter than one */
+  {
+    vec3 p = ffAt(uFfT.x, a0.xyz, a1.x, a2.z);
+    float pixelsAt = uRes.y * .5 * projectionMatrix[1][1] / max(distance(p, cameraPosition), .1),
+      spread = max(1., FFPX / max(FFSIZE * pixelsAt, 1e-4)),
+      halfSize = FFSIZE * spread;
+    op *= ffGlow(uFfT.x, a2.x, a1.xyz, a2.y) * a0.w * uFfK.w / spread;
+    op = min(op, 3.2 / max(max(uFfC.r, uFfC.g), max(uFfC.b, 1e-3)));
+    start = p - vec3(0., halfSize, 0.);
+    end = p + vec3(0., halfSize, 0.);
+    middle = p;
+    width = 2. * halfSize;
+    shape = 5.;
+    birth = -1e3;
+    vec3 hazeKeep, hazeAdd;
+    hazeOf(p, hazeKeep, hazeAdd);
+    c1 = c2 = uFfC * hazeKeep;
   }
 #endif
 #ifdef WORLD

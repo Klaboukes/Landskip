@@ -793,6 +793,11 @@ function cloud(centre, radius, thick, angle, albedo, sunlight, build) {
   if (W.snow) snowOn(centre, radius, thick, sunlight);
 }
 
+/* WHO HANGS ON A TREE'S BOUGHS must know where they are (monarchs.js: the butterflies on their firs). asks(x, z): is
+   the tree that stands there one whose boughs are wanted; told(x, z, boughs, tree): its boughs, as it is painted: of
+   each where it starts, hangs lowest and ends, how wide it is, how far up the crown (0 to 1) and its share of the
+   sun; tree: how high it is, where its crown begins, how thick its trunk. Nobody asks: nothing is kept */
+export const boughWatch = {asks: null, told: null};
 /* A SPRUCE, A FIR, A LARCH, A CEDAR: the dark of the whole, narrower than the boughs reach, then the boughs on it, tier
    on tier, and the leader at the top */
 function spire(x, y, z, height, plant, sunlight, density, build) {
@@ -825,7 +830,8 @@ function spire(x, y, z, height, plant, sunlight, density, build) {
     return;
   }
   const leafFlecks = (shape, width) => leafage(shape, width, build.leaf),
-    twoTones = colour => [times(colour, 1.18), vary(times(colour, 0.9), 0.16)];
+    twoTones = colour => [times(colour, 1.18), vary(times(colour, 0.9), 0.16)],
+    watched = boughWatch.asks && boughWatch.asks(x, z) ? [] : null;
   /* how wide the tree is at t of its crown's height */
   const widthAt = t =>
     build.dome
@@ -919,6 +925,7 @@ function spire(x, y, z, height, plant, sunlight, density, build) {
         1, start, middle, end, boughWidth, build.airy ? colour : tones[0],
         build.airy ? vary(times(colour, 1.2), 0.2) : tones[1], leafFlecks(build.fan ? 0 : 2, boughWidth), 0.55, 0.25
       );
+      if (watched) watched.push({start, middle, end, width: boughWidth, up: t, sun: tierSun});
       /* the sun along the top of a bough that faces it */
       if (sunSide > 0.25) {
         const litColour = lit(lighter(leaf), [dx * 0.5, 0.85, dz * 0.5], tierSun, tierY, between(1, 1.12));
@@ -953,6 +960,10 @@ function spire(x, y, z, height, plant, sunlight, density, build) {
       }
     }
   }
+  if (watched)
+    boughWatch.told(x, z, watched, {
+      y, height, foot: y + height * (build.foot + 0.04), trunk: height * 0.03 + 0.12, sun: sunlight, sway: swayAmount
+    });
   /* the leader: a slim spike (a dome has none: its top is tufts); a hinoki's nods */
   const colour = lit(leaf, [SUNH[0] * 0.5, 0.7, SUNH[2] * 0.5], sunlight, y + height),
     nodAngle = R() * TAU,

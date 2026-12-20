@@ -65,7 +65,6 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 46 | A murmuration of starlings at dusk | done | |
 | 66 | Source that reads | done | |
 | 51 | Fireflies in a forest at night | done | |
-| 47 | Monarchs on their wintering firs | done | |
 
 ## 1. Animals at their true size
 
@@ -2714,43 +2713,3 @@ the cormorant, the gull, the macaque, the egret and the serow (asleep, or about 
 0.5 m, on the heron's frame with a build of its own in `waders.js`; one sheet beside the grey heron and the great egret). Seeds 1 to 3 now hold: boar, sika deer, red fox, raccoon dog, Asian black bear, grey heron, night heron,
 mandarin and spot-billed duck. Japan's own list is as it was: its region is all the islands, and step 68 (added today) goes through every region for this. Step 34 will know of every kind when it is about; until then the
 scene's list stands in for it. Scan with the new cast, 80 views with the mirror: nothing under 0 or over 4, the most 2.87. `node tools/checks.mjs`: 598 kinds, all is well. Not checked: the night heron by night in the scene, its pace (`tools/paces.mjs` still stops at a wader).
-
-## 47. Monarchs on their wintering firs
-
-As it stood on the roadmap: monarch butterflies (*Danaus plexippus*) in the oyamel fir woods (*Abies religiosa*) of the mountains of Michoacan, in winter: boughs and trunks hung with them, orange and closed grey-brown, and when
-the sun reaches a tree thousands lift off and drift in the light between the trunks, then settle again. Slow: the calmest of the six. The world: a steep fir wood at 3,000 m, seen from inside, shafts
-of sun. Its own: the first insect and the first wood the eye is in rather than over; butterflies that hang as a mass and fly as single ones; new kinds (the monarch, the fir, the milkweed is not there in winter).
-
-Done when (as for every spectacle): it is seen in its own world, at 30 frames a second within the budget, with the measures of `/check` that fit it, and the owner has watched it in Firefox and finds it good.
-
-**2026-12-20: built. The owner has not watched it yet, and that is part of "Done when".**
-
-**The world** (`SCENES.monarchs` and `grove` in `world.js`, `#monarchs-1`): a region of its own, the oyamel fir forest (`oyamel` in `BIOMES`, `staged`: no seed gives it, only the scene), hills, the dry winter, a noon sky with
-the sun 46 to 51 degrees up and clouds that come and go. Eight new kinds: the monarch; the oyamel fir (a frame of its own in `trees.js`, `SPIRE.oyamel`: a fir of a closed wood, its lower trunk bare) and the smooth-bark Mexican pine;
-escobilla and roldana (in flower in winter) under them; zacaton, pineapple sage and a fern moss on the floor. The animals are kinds there were: white-tailed deer, coyote, raven, red-tailed hawk, turkey vulture.
-`grove` picks a level, dry, high place with the most firs round it, clears a glade of 8 m with an uneven rim, makes the firs within 32 m old ones, and names the nearest 16 the colony. The eye goes a ring of 2.6 m in the glade,
-2.5 to 3.4 m over the ground, and looks across it and up, 17 to 24 degrees: it is in the wood, the crowns close over it. It stands lower than the 6 units the eye keeps elsewhere, as it must to be under the boughs.
-
-**The butterflies** (`monarchs.js`, `MONARCH` in `brush.js`). Two things are painted. The mass that hangs: on each fir of the colony some 95 marks of leafage whose flecks are a shut wing wide, along the boughs of its lower and
-middle levels (the bough coated, bags hanging under it) and in sleeves down the trunk: 1,500 marks, drawn on once, lit by the world's light as a crown is and swaying with the tree. And those that fly, 27,500 to 34,000 by the
-seed, two marks each (its two wings; far off one touch from tip to tip). Each has a perch on a cluster and a place in the open air beside its tree. The brush puts it between the two from the time alone: by how much sun its perch
-has had over the last twenty seconds (the same sum as the shadows of the clouds, `cloudSh`, so the firs darken and the butterflies settle together), and in turns of its own of one to two minutes. So a shadow that crosses the
-wood settles them and the sun that follows lifts them off again. Hung, the wings are shut and show their pale undersides; in the sun on the perch they open and shut slowly; in the air they beat 2.6 times a second in bouts and
-glide between. The wing's colour is its pigment under the world's light, with some of the sun through it from behind. **Shafts of sun**: 14 long soft touches of the world's light along the way the sun shines, down to the floor
-of the wood, none where the eye goes; a cloud's shadow where one falls puts it out (`SHAFT` in `brush.js`). `sunOn`, `aloftAt` and `placeAt` in `monarchs.js` are the shader's sums again, for measuring (`PW.census.monarchs`:
-`state()`, `pace()`, `place(i)`).
-
-**Measured** (the pane, 1280x960, `#monarchs-1` unless said). Over twelve minutes, every ten seconds: 6% to 62% of the butterflies in the air, ten shadows passing. Their pace: the middle one 0.55 to 1.09 m/s, nine in ten under
-2.0, the fastest of all 5.9 (12.5 while the sun of twelve seconds counted: the way from the perch into the air is flown as fast as that sum changes; a monarch cruises at 2.5 to 5). The eye over a whole loop: 0.03 units/s,
-0.001 units/s², pan 0.88 degrees a second, tilt 0.06, change of the pan 0.007; the same on the grove's last place. The scan, 160 views, level and upward: nothing under 0 or over 4, the most 3.70 (the sun). The black light, 160
-views with six tenths in the air: 0. Flicker, 30 frames of 1.23 million pixels, with the butterflies and without: eye still 16,497 against 1,501, moved 26,123 against 9,915; with time a tenth as fast 1,492 against 171, so it is
-paint that moves (the murmuration has 13,860 against 727). The shafts add none: 1,501 with them, 1,860 without. A frame in the pane 11.3 ms, 8.5 without the butterflies. In Firefox at the pixels of a 1920x1080 screen
-(`tools/bench.ps1`): 14.1 and 14.0 ms, the murmuration 10.8 in the same sitting; on the grove's last place 13.0, and `#monarchs-2` 14.2. The limit is 25. `node tools/checks.mjs`: 606 kinds in 15 regions, all is well. Worlds 1 to
-60, `#murmuration-7` and `-11`, `#fireflies-1` and `-2` are to the last number what they were before the step (the pick of a region leaves a `staged` one out). No error on the console in seeds 1 to 3. The flicker counts were
-taken before the lift-off was slowed and the grove moved uphill, and not again.
-
-**Not checked.** How it moves, by eye: it was built from stills and counts. Whether a lift-off reads as a wave of orange off a tree, or as specks that thicken; the opening of seed 1, which was in shadow with few in the air.
-A phone. `tools/paces.mjs` (it stops at a wader). The click on a name in this world. The other seeds beyond 1 to 6 (where the grove lies) and 1 to 3 (the picture).
-
-**To look for.** The clusters are leaf-shaped marks of ochre and brown: from 10 m they may read as sacks more than as a mass of wings. A butterfly at its true size is a speck beyond 20 m: thousands of orange dots, like dust
-in the light. A pine near the eye is a few large leaf marks. The hills have ponds, and the grove keeps to high ground but is 60 to 95 m from the nearest. The shafts are pale grey against the dark firs.

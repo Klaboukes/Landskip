@@ -4,6 +4,7 @@ What is still to be done, in the order it is best done. Begun on 2026-12-14. A s
 
 | # | Step | Status | After | Section in |
 | --- | --- | --- | --- | --- |
+| 47 | Monarchs on their wintering firs | busy | | `SPECTACLES` |
 | 33 | The weakest skies | to do | | `LAND` |
 | 34 | Who is about at night, and in bad weather | to do | | `LAND` |
 | 68 | Every kind where it really lives | to do | | `LAND` |

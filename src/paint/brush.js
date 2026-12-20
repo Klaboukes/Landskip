@@ -318,8 +318,12 @@ float caust(vec2 p) {
     band = 1. - smoothstep(0., .13, abs(first - second));
   return band * band;
 }
+/* what the shadow of a cloud (cloudSh) leaves of the light */
+vec3 shaded(float shadow) {
+  return mix(vec3(1.), vec3(.58, .64, .78), shadow);
+}
 vec3 dapple(vec2 p) {
-  return uUnder > .5 ? vec3(1. + (caust(p) - .3) * uShadow) : mix(vec3(1.), vec3(.58, .64, .78), cloudSh(p));
+  return uUnder > .5 ? vec3(1. + (caust(p) - .3) * uShadow) : shaded(cloudSh(p));
 }
 vec3 clouded(vec3 color, vec2 p) {
   return color * dapple(p);
@@ -874,43 +878,76 @@ void main() {
   }
 #endif
 #ifdef MONARCH
-  /* ONE WING OF A BUTTERFLY (moAloft, moAt above). Each butterfly has two marks, its two wings: a0 = its perch and its
-     size, a1 = three numbers of its own, a2 = the place in the air it flies about; a3 = which wing (-1, 1), how far it
-     wanders, and with a4.x the way out from the tree at its perch (x, z); a4.w = how dry the brush is. A wing is a
+  /* ONE BUTTERFLY, OR ONE WING OF IT (moAloft, moAt above). a0 = its perch and its size, a1 = three numbers of its own
+     and the seed of its paint, a2 = the place in the air it flies about, and from when it is on the picture; a3 = which
+     wing (-1, 1), how far it wanders, and with a4.x which way its back is turned (x, z); a4.w = how dry the brush is;
+     a6.x = how much of the sun reaches its perch, a6.z = how far its bough leans in the wind; a7.xy = where its tree
+     stands. One that flies has two marks, its two wings; one that hangs and stays has one, and a material of its own
+     (MOSTAY) that leaves the sums of flying out: there are three of them to one that flies. A wing is a
      short broad touch from the body out to the tip, as wide as the wing is deep, both as the eye sees them: a wing seen
-     on its flat is a broad mark, one seen along it a thin one. Hung in the shade its wings are shut over its back and
-     show their pale undersides; where the sun is on it they open and shut slowly, orange; in the air they beat in
-     bouts, fewer than three times a second, and are held in a shallow V between (it glides much of the time). Far off,
-     where it is a few pixels, it is one touch for both wings, from tip to tip, and does not beat: a mark that changes
-     size from frame to frame sparkles. One that comes right up to the eye is let go */
+     on its flat is a broad mark, one seen along it a thin one. Hung, its wings are shut over its back and show their
+     pale undersides: the mass on a bough is those marks, each turned its own way. Where the sun is on it they open and
+     shut slowly, orange; in the air they beat in bouts, fewer than three times a second, and are held in a shallow V
+     between (it glides much of the time). Far off, where it is a few pixels, it is one touch for both wings, from tip
+     to tip, and does not beat: a mark that changes size from frame to frame sparkles. One that comes right up to the
+     eye is let go */
   {
     float side = a3.x,
+#ifdef MOSTAY
+      aloft = 0.;
+#else
       aloft = moAloft(a0.xyz, a1.xyz);
+#endif
+    /* its perch leans with the bough it is on: the lean of a tree's marks (WORLD below, LEANFAR 2.4 and the finer wave
+       .25 of a tree), taken where the tree stands as the boughs take it. Change one and the other must follow */
+    vec3 perch = a0.xyz;
+    {
+      float phase = a7.x * .031 + a7.y * .023,
+        gust = gustAt(a7.xy),
+        puff = puffAt(a7.xy, .25);
+      vec2 fl = vec2(sin(uTime * .7 + phase), cos(uTime * .53 + phase * 1.3))
+          * (.55 + .45 * sin(uTime * .19 + phase * .5));
+      perch.xz += (uGale.xy * (.25 + .75 * gust + puff * (.7 + .8 * gust) + fl.x * (.16 + .1 * gust))
+          + vec2(-uGale.y, uGale.x) * (fl.y * (.1 + .06 * gust))) * (uWind * 2.4 * a6.z);
+    }
+#ifdef MOSTAY
+    vec3 fly = perch,
+      flyNext = perch;
+#else
     vec3 fly = moAt(uMoT.x, a2.xyz, a1.xyz, a3.y),
-      flyNext = moAt(uMoT.x + .25, a2.xyz, a1.xyz, a3.y),
-      body = mix(a0.xyz, fly, aloft),
+      flyNext = moAt(uMoT.x + .25, a2.xyz, a1.xyz, a3.y);
+#endif
+    vec3 body = mix(perch, fly, aloft),
       v = cameraPosition - body;
     float dist = max(length(v), .05);
     v /= dist;
     float span = MOSPAN * a0.w,
       two = smoothstep(3., 7., span * uRes.y * .5 * projectionMatrix[1][1] / dist);
-    op *= uMoT.y * smoothstep(1.2, 3., dist) * (side < 0. ? two : 1.);
+    op *= uMoT.y * smoothstep(1.2, 3., dist) * (side < 0. ? two : 1.) * smoothstep(a2.w, a2.w + 2.5, uTime);
     if (op <= .004) {
       gl_Position = vec4(2., 2., 2., 1.);
       return;
     }
-    /* which way it heads: where it will be a quarter of a second on; hung, head up along the cluster */
+    /* which way it heads: where it will be a quarter of a second on; hung, head up, its back turned outward */
     float flying = smoothstep(0., .4, aloft);
-    vec3 outward = normalize(vec3(a3.z, .3, a4.x)),
+    vec3 outward = normalize(vec3(a3.z, .3, a4.x) + vec3(1e-4, 0., 0.)),
       heading = normalize(mix(vec3(0., 1., 0.) + outward * .35, normalize(flyNext - fly + vec3(1e-4, 0., 0.)), flying)
           + vec3(1e-5)),
       above = normalize(mix(outward, vec3(0., 1., 0.), flying) + vec3(0., 1e-4, 0.)),
       sideAxis = normalize(cross(heading, above) + vec3(1e-5, 0., 2e-5)),
       upAxis = cross(sideAxis, heading);
+    /* how much of the sun it has: the shadow of a cloud as on everything, and on its perch the shade of the crown */
+    float cloud = uUnder > .5 ? 0. : cloudSh(body.xz),
+      sunHere = mix(a6.x, 1., aloft),
+      sunNow = (1. - cloud / max(uShadow, .01)) * sunHere;
     /* how far its wings stand up from level */
     float bout = flying * smoothstep(-.2, .5, sin(uMoT.x * (.9 + .6 * a1.y) + a1.x * 40.)),
-      basking = (1. - flying) * moSun(body.xz, uTime) * (.5 + .5 * sin(uMoT.x * (.5 + .5 * a1.x) + a1.z * 30.)),
+      basking = (1. - flying) * sunNow * (.5 + .5 * sin(uMoT.x * (.5 + .5 * a1.x) + a1.z * 30.)),
       lifted = mix(mix(1.45, .45, basking), .4 + .8 * sin(uMoT.x * 16.3 + a1.z * 50.) * bout * two, flying);
+    /* one that stays has no second mark: with its wings open it is the one touch from tip to tip, near by too */
+#ifdef MOSTAY
+    two *= 1. - smoothstep(.15, .6, basking);
+#endif
     vec3 wingDir = sideAxis * (side * cos(lifted)) + upAxis * sin(lifted),
       face = cross(wingDir, heading) * side,
       wing = wingDir * (span * .5),
@@ -938,17 +975,17 @@ void main() {
     width = mix(span * .42, max(length(minor) * (alongWing ? 1. : 2.), span * .15), two);
     shape = 0.;
     birth = -1e3;
-    /* its colour: the side of the wing the eye sees, under the world's light: what the sky gives, and the sun by how
-       the wing faces it, and some of it through the wing where the sun stands behind; the shadow of a cloud as on
-       everything (dapple). Far off, a tone between its two sides, by how far the wings are open */
+    /* its colour: the side of the wing the eye sees, under the world's light: what the sky gives (less of it under a
+       crown), and the sun by how the wing faces it, and some of it through the wing where the sun stands behind. Far
+       off, a tone between its two sides, by how far the wings are open */
     float facing = dot(face, v);
     vec3 toEye = face * (facing < 0. ? -1. : 1.),
       pigment = mix(uMoU, uMoC, mix(.15 + .6 * cos(lifted) * cos(lifted), smoothstep(-.2, .2, facing), two)),
-      light = (uMoA + uMoL * mix(.6, max((dot(toEye, uSun) + .38) / 1.38, 0.) + .55 * max(-dot(toEye, uSun), 0.),
-          two)) * dapple(body.xz);
+      light = (uMoA * (.6 + .4 * sunHere) + uMoL * sunHere * mix(.6, max((dot(toEye, uSun) + .38) / 1.38, 0.)
+          + .55 * max(-dot(toEye, uSun), 0.), two)) * shaded(cloud);
     vec3 hazeKeep, hazeAdd;
     hazeOf(body, hazeKeep, hazeAdd);
-    c1 = pigment * light * (.85 + .3 * h11(seed * 5.3)) * hazeKeep + hazeAdd;
+    c1 = pigment * light * (.8 + .4 * h11(seed * 5.3)) * hazeKeep + hazeAdd;
     c2 = mix(c1, uMoB * light * hazeKeep + hazeAdd, mix(.35, .8, two));
   }
 #endif
@@ -1393,6 +1430,28 @@ void main() {
     return;
   }
   vec2 offset = vec2(fract(seed * 13.71), fract(seed * 7.33));
+#ifdef MONARCH
+  /* A BUTTERFLY is a mark of a few pixels, and there are a hundred thousand of them on the picture: one touch of a
+     loaded brush, round, its rim broken by the grain, in its two tones. What a large mark has more (bristles that run
+     dry, body that catches the light) does not show on it, and is most of what such a mark costs: a frame was 14 ms
+     longer for them. A wing that is large on the picture gets all of it, and between 12 and 24 pixels some of each
+     (moSmall: how far it is the small touch), so that one that comes near does not change at a step */
+  vec4 moGrain = texture(tNoise, vec2(u, v * asp) * .23 + offset);
+  vec2 moFrom = abs(vec2(u, v * 2. - 1.));
+  float moTouch = smoothstep(1., .66, mix(length(moFrom), max(moFrom.x, moFrom.y), .3) + (moGrain.r - .5) * .36),
+    moSmall = 1. - smoothstep(12., 24., vPx);
+  vec3 moPaint = mix(vC1, vC2, smoothstep(.34, .66, moGrain.a)) * (.9 + .2 * moGrain.g);
+#ifdef MOSTAY
+  moSmall = 1.;
+#endif
+  if (moSmall >= 1.) {
+    moTouch = clamp(moTouch * op, 0., 1.);
+    moPaint = max(moPaint, 0.);
+    moPaint *= min(1., 3.7 / max(max(moPaint.r, moPaint.g), max(moPaint.b, 1e-3)));
+    oCol = vec4(moPaint * moTouch, moTouch);
+    return;
+  }
+#endif
   float fraction = shape < 2.5 ? fract(shape) : 0.,
     rawU = clamp(vUV.x, -8., 8.);
   /* bristles: fine across the stroke, drawn out along it; in leafage the grain of its flecks */
@@ -1470,6 +1529,10 @@ void main() {
 #ifdef FIREFLY
   /* the stroke of a light fades out behind it: the light is where the firefly is, the rest is what lingers */
   cover *= 1. - .85 * smoothstep(.4, 1., v);
+#endif
+#ifdef MONARCH
+  cover = mix(cover, moTouch, moSmall);
+  color = mix(color, moPaint, moSmall);
 #endif
   cover = clamp(cover * op, 0., 1.);
   color = max(color, 0.);

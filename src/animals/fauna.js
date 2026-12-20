@@ -22,7 +22,7 @@ import {fly, flier, heading, lead, stops} from './fliers.js';
 import {surface, cetacean, blows, water, splash, shade, SHOWS, underSpine, isWhale, whaleFrame} from './whales.js';
 import {swarmWorld, swarmStep, swarm} from './swarm.js';
 import {firefliesWorld, firefliesStep, fireflies} from './fireflies.js';
-import {monarchsWorld, monarchsStep, monarchs} from './monarchs.js';
+import {monarchsWorld, monarchsStep, monarchsMirror, monarchs} from './monarchs.js';
 
 /* animals and birds are painted at their true size: far off they are small, or hidden, and the eye looks closer now and
    then (main.js) */
@@ -295,6 +295,7 @@ hooks.mirror = mirrored => {
   patchMesh.visible = !mirrored;
   waterMesh.visible = !mirrored;
   jellyMesh.visible = !mirrored;
+  monarchsMirror(mirrored);
 };
 
 /* WHAT THE HERDS EAT IN WINTER. Where a herd grazes in snow, the snow is scraped away in patches and the lichen and the

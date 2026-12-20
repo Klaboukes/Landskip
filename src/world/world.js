@@ -768,11 +768,13 @@ export function eyeAt(W, angle) {
     return [
       x, z, SEA + 2.3 + 0.8 * swellAt(W, angle)[0], lookX, lookZ, SEA + 4.6 + 1.2 * Math.sin(angle * 2 + W.eye.p1)
     ];
-  /* in a glade of a wood it stands on the ground, as high as someone on a rock, and looks up a little into the trees
-     across it: the floor of the wood at the foot of the picture, the trunks, and the boughs overhead */
+  /* in a glade of a wood it hangs under the lowest boughs of the trees round it (scene.up over the ground: a fir of a
+     closed wood is bare below a third of its height), and looks a little upward across the glade: the hung boughs
+     near by, the trunks, the air between them. On the ground it was 10 m from the nearest bough, and a butterfly of
+     0.1 m was a speck */
   if (W.scene && W.scene.glade) {
-    const y = Math.max(groundAt(W, x, z), SEA) + 2.5 + 0.9 * swellAt(W, angle)[0];
-    return [x, z, y, lookX, lookZ, y + 8.4 + 1.6 * Math.sin(angle * 2 + W.eye.p1)];
+    const y = Math.max(groundAt(W, x, z), SEA) + W.scene.up + 0.7 * swellAt(W, angle)[0];
+    return [x, z, y, lookX, lookZ, y + 4 + 1.5 * Math.sin(angle * 2 + W.eye.p1)];
   }
   /* at a spectacle in the sky it looks up a little, so that the skyline lies in the lower third of the picture */
   if (W.scene) return [x, z, want, lookX, lookZ, W.scene.y + 34 + 4 * Math.sin(angle * 2 + W.eye.p1)];
@@ -1435,14 +1437,16 @@ function stream(W) {
 }
 /* THE GROVE OF THE MONARCHS, and where the eye stands in it (dice of their own). The place: on dry ground near the
    middle of the map, where the most firs stand round about, and rather on a slope than on a flat. There a glade is
-   opened (no tree within GLADE of its middle, the rim uneven; no shrub where the eye goes), the firs round it are
+   opened (no tree within GLADE of its middle, the rim uneven; no shrub where the eye goes; no tree but a fir within
+   COLONY.pure: a pine's crown begins lower, and stood before the eye as a few large marks), the firs round it are
    old ones, and the nearest of them are the colony: the trees the butterflies hang on. The eye goes a small loop in
-   the glade, on the ground, and looks across it into those trees.
-   W.scene: x, z, y the middle of the glade and its ground; glade how wide it is; at where the other animals live;
-   trees the colony, six numbers a tree: where it stands (x, z, the ground there), how high it is, how wide its crown
-   and a number of its own; n how many butterflies can be in the air. monarchs.js has what they mean */
+   the glade, COLONY.up over the ground, under the lowest boughs, and looks across it into those trees.
+   W.scene: x, z, y the middle of the glade and its ground; glade how wide it is; up how high the eye hangs; at where
+   the other animals live; trees the colony, six numbers a tree: where it stands (x, z, the ground there), how high
+   it is, how wide its crown and a number of its own; n how many butterflies can be in the air, hung how many more
+   hang and stay. monarchs.js has what they mean */
 const GLADE = 8,
-  COLONY = {most: 16, within: 36, old: 32};
+  COLONY = {most: 16, within: 36, old: 32, pure: 17, up: 7};
 function grove(W) {
   const sceneDice = mkRng(W.seed * 5273 + 53),
     fir = Math.max(0, W.flora.findIndex(kind => kind.key === 'oyamel')),
@@ -1462,6 +1466,12 @@ function grove(W) {
     if (!dry) continue;
     /* on a slope, and high up: the wood is on a mountain, and water behind the trunks reads as a shore */
     let score = 50 * clamp((1 - level) / 0.05, 0, 1) + 4 * Math.min(groundAt(W, x, z) - SEA, 18);
+    /* and no pond near: from under the boughs the eye sees out between the trunks, a long way */
+    for (let k = 0; k < 24; k++) {
+      const away = 40 + 20 * (k % 3),
+        angle = (k * TAU) / 24;
+      if (groundAt(W, x + Math.cos(angle) * away, z + Math.sin(angle) * away) < SEA + 0.5) score -= 8;
+    }
     for (const plant of firs) {
       const distance = Math.hypot(plant.x - x, plant.z - z);
       if (distance > GLADE && distance < COLONY.within) score++;
@@ -1478,7 +1488,7 @@ function grove(W) {
       const dx = plant.x - midX,
         dz = plant.z - midZ,
         rim = GLADE * (0.82 + 0.36 * valueNoise(Math.atan2(dz, dx) * 1.1 + 7, rimPhase));
-      return Math.hypot(dx, dz) < (W.flora[plant.species].def.small ? 5.5 : rim);
+      return Math.hypot(dx, dz) < (W.flora[plant.species].def.small ? 5.5 : plant.species === fir ? rim : COLONY.pure);
     };
   W.plants = W.plants.filter(plant => !cleared(plant));
   for (let k = 0; k < W.plantsIn.length; k++) W.plantsIn[k] = W.plantsIn[k].filter(plant => !cleared(plant));
@@ -1500,7 +1510,8 @@ function grove(W) {
   W.ring = 2.6;
   W.scene = {
     kind: W.scene.kind, cast: W.scene.cast, x: midX, z: midZ, y: groundAt(W, midX, midZ), glade: GLADE,
-    at: [midX, midZ], trees, n: Math.round(lerp(26000, 34000, sceneDice()))
+    up: COLONY.up, at: [midX, midZ], trees, n: Math.round(lerp(26000, 34000, sceneDice())),
+    hung: Math.round(lerp(100000, 120000, sceneDice()))
   };
 }
 /* GEESE AND SWANS ON THE LAND, with dice of their own. Some of the swans and the Egyptian geese stand on the grass by

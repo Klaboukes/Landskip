@@ -157,7 +157,7 @@ function lowKinds(){const rowA=mkRng(W.seed*5+1)()*TAU;return{B:W.biomeDef,grass
 function sow(ci,cj,{B,grasses,reed,flowers,rc,rs},begin,out){const P=mkRng(Math.imul(ci,73856093)^Math.imul(cj,19349663)^Math.imul(W.seed,83492791)),p=(a,b)=>a+(b-a)*P(),id=()=>Math.floor(P()*1e9)+1;
  const x=(ci+P())*CS-AH,z=(cj+P())*CS-AH,h=H(x,z),e=h-SEA;if(e<-.4)return;const nn=nrm(x,z);if(nn[1]<.86)return;begin(x,z,nn,e);
  /* reeds: beds in the shallows and on the wet shore */
- if(reed&&e<.9){if(fbm(x*.05+W.nx,z*.05+W.nz,2)>.52&&P()<.8){const d=reed.def;for(let k=0;k<3;k++)out(d,id(),x+p(-.7,.7),z+p(-.7,.7),p(d.h[0],d.h[1]))}}
+ if(reed&&e<.9){if(fbm(x*.05+W.nx,z*.05+W.nz,2)>(W.reedy||.52)&&P()<.8){const d=reed.def;for(let k=0;k<3;k++)out(d,id(),x+p(-.7,.7),z+p(-.7,.7),p(d.h[0],d.h[1]))}}
  if(e<.9)return;
  const wood=smooth(B.woodAt,B.woodAt+.13,woodAt(W,x,z))*Math.min(1,B.cover);
  /* under water: sea grass and the crusts in fields of their own, what lies and sits on the floor between the corals */
@@ -211,7 +211,7 @@ hooks.herbs=function*(t,lv,early){const L=layer(lv>1?5000:lv?4000:2500),B=W.biom
 const REEDS=.55;
 export function grassAt(x,z){if(!W||W.under)return null;const e=H(x,z)-SEA;
  /* a bed of reeds, which hides a wader that stands behind it */
- if(e<.9){if(e<-.4||fbm(x*.05+W.nx,z*.05+W.nz,2)<=.52)return null;const r=W.low.find(l=>l.def.kind==='reed');return r?[r.def.h[0],r.def.h[1],REEDS]:null}
+ if(e<.9){if(e<-.4||fbm(x*.05+W.nx,z*.05+W.nz,2)<=(W.reedy||.52))return null;const r=W.low.find(l=>l.def.kind==='reed');return r?[r.def.h[0],r.def.h[1],REEDS]:null}
  if(nrm(x,z)[1]<.86)return null;
  const gs=W.low.filter(l=>l.def.kind==='grass'&&l.def.where!=='field');if(!gs.length)return null;
  const d=gs[gs.length>1&&fieldAt(W,x,z,7)>.5?1:0].def,B=W.biomeDef,wood=smooth(B.woodAt,B.woodAt+.13,woodAt(W,x,z))*Math.min(1,B.cover);

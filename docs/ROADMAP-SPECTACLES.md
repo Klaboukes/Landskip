@@ -11,18 +11,14 @@ fast thing (a strike, a splash). So in each of these the shape of the crowd is t
 The order is the one they were offered in, the surest fit first; the owner picks. Two more, 60 and 61, were offered on 2026-12-18 and taken for later.
 
 **Each gets a world of its own** (the owner, 2026-12-17: "Don't paint these in existing worlds, each spectacle gets it's own dedicated world"): land, light, hour and season made for it, as the
-river of the crossing was (`W.gorge` in `world.js` at tag `river-crossing-2026-12-17`), and the eye's loop laid where it is seen best. None is added to the worlds there are, and a seed that gives another world keeps giving it; how a world
-with a spectacle is reached (a share of the seeds, by name in the address) is settled with the first that is built. True size, true pace, real kinds and "a world that could be" hold as everywhere;
-nothing flickers or pops. One of a crowd that stands small is a stroke or two (`mote` in `fauna.js`, kept from the crossing, is one for animals on four legs).
+river of the crossing was (`W.gorge` in `world.js` at tag `river-crossing-2026-12-17`), and the eye's loop laid where it is seen best. None is added to the worlds there are, and a seed that gives another world keeps giving it. **How a world
+with a spectacle is reached** (settled with the first, step 46, 2026-12-20): by its name, never by a seed alone. `SCENES` in `world.js` names each with its region, shape and seasons; `makeWorld(seed, {scene})` makes it, the address is
+`#murmuration-57` (`#murmuration` alone is seed 1), and N gives one a time in fourteen when none of the last six worlds was one (`SPECT` in `main.js`). In such a world the eye stays on a small loop of its own and takes no closer looks by itself
+(`roost` in `world.js` is the example). True size, true pace, real kinds and "a world that could be" hold as everywhere;
+nothing flickers or pops. One of a crowd that stands small is a stroke or two (`mote` in `fauna.js`, kept from the crossing, is one for animals on four legs). **A crowd that moves as one** goes by `swarm.js` (step 46): a track laid out by
+distance and given to the brush as a texture, every one of the crowd put in its place by the vertex shader from the time alone, no work for the page; 93,000 starlings cost 5.5 ms a frame in the pane, and their world 12 to 13 ms in Firefox. The record of step 46 (`ROADMAP-ARCHIVE.md`) says what was tried and what the numbers were.
 
 Each is done when: it is seen in its own world, at 30 frames a second within the budget, with the measures of `/check` that fit it, and the owner has watched it in Firefox and finds it good.
-
-## 46. A murmuration of starlings at dusk
-
-Common starlings (*Sturnus vulgaris*; in `nature.js` already) come in to roost on a winter evening: tens of thousands, a stroke each, that fold, stretch and pour as one dark cloth against the sky,
-and at last fall into the reed bed. Now and then a peregrine goes at it and the cloud flinches away from it: the falcon need not be seen well. The world: a wide reed marsh or a shallow lake with reeds
-(Somerset, Jutland, the Camargue), a low sun gone or going, the sky the larger part of the picture. Its own: how many a frame can hold (a flock is 30 to 70 birds now), and a way of moving them as a
-cloud, not bird by bird.
 
 ## 47. Monarchs on their wintering firs
 

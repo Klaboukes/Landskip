@@ -17,6 +17,13 @@ shade run through the grass, reeds swing over, the leaves of a crown toss and tu
 and then a gust comes over the land and all of it bends far over. The clouds and their shadows, mist, falling snow and a
 whale's blow go the same way; a bird that rests turns to face it, and one that soars hangs into it. On a still day it stays still.
 
+Now and then a new world is a spectacle: one where something happens. The first is starlings coming in to roost. Over a reed marsh,
+toward a low evening sun, some ninety thousand common starlings (*Sturnus vulgaris*) come in from far off, wheel over the reeds as one
+dark cloud that folds, stretches and pours, and at last fall into the reed bed; the sky is empty for half a minute, and the next flock
+comes in from another side. Twice while a flock wheels a peregrine comes down through it, and the cloud opens round the falcon. Every
+bird is one stroke, at its true size and at the pace a starling flies, 11 metres a second.
+[`#murmuration-11`](https://klaboukes.github.io/Landskip/#murmuration-11) in the address is one, on a winter evening.
+
 <table>
 <tr>
 <td width="50%"><a href="https://klaboukes.github.io/Landskip/#26"><img src="pictures/prairie-winter.jpg" alt="Bison in the snow beside a winding water under a pink sky"></a><br>Prairie potholes, winter, last light: <a href="https://klaboukes.github.io/Landskip/#26">world 26</a></td>
@@ -60,7 +67,7 @@ Move the mouse to see the name of the world and the buttons; they go away again 
 
 | Key or action | What it does |
 | --- | --- |
-| N | A new world. It is unlike the last ones: none of the last six regions, and not the shape of the last two |
+| N | A new world. It is unlike the last ones: none of the last six regions, and not the shape of the last two. One time in fourteen it is a spectacle, if none of the last six was |
 | O | Go on to another world by itself after the eye has gone its loop round once (the standard, remembered), or stay in each world. It waits until the eye is back on its loop, nothing is steered or held, and the mouse rests |
 | W, A, S, D | Fly ahead, left, back and right from where the eye looks: look down and W goes down, look up and it climbs. The eye is taken over right where it is, with its height and its lens, also in the middle of a closer look. It can go down to half a metre over the ground or the water and right up to an animal; it is kept out of the ground and the trunks, and goes slower near the ground. Eight seconds after the last key it goes back to its loop |
 | E, Q | Straight up, straight down |
@@ -90,6 +97,8 @@ when the name was clicked goes there and is held there. The mouse and the arrow 
 be clicked: no place was found from which one of that kind shows well (it is tried in the first seconds of a world). The kind the eye is at, or on its way to, is marked in its list.
 
 The seed is in the address after `#`, so a world can be kept or passed on as a link. The last world opens again next time.
+A spectacle has its name there before its seed (`#murmuration-57`; `#murmuration` alone is the first): a seed by itself never gives
+one, so a link to a world keeps giving that world.
 
 A world's sky comes from its seed. To look at one sky on any world, `?sky=night` in the address (before the `#`) gives every world of that
 visit that sky: `fair`, `before`, `behind`, `noon`, `grey`, `mist`, `rain`, `storm`, `snow` or `night`; `night:half` also names the moon
@@ -218,6 +227,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/animals/waders.js` | The waders (cranes, herons, storks, flamingos, ibises, the small waders of the shore) and the big birds that walk the plains: the frame of each kind, how it stalks and feeds, how it is painted |
 | `src/animals/swimmers.js` | The birds on the water (swans, geese, ducks, loons, grebes, coots, pelicans): the frame of each kind, how it paddles, feeds and dives, how it is painted where it meets the water, and the wake it leaves |
 | `src/animals/fliers.js` | Birds in the air (geese, gulls, terns, swifts and starlings in flocks; vultures, eagles, storks and the others that soar): the frame of each kind, its wing and how it beats or is held, the shape a flock keeps, how each is painted |
+| `src/animals/swarm.js` | A crowd that moves as one (the starlings of the murmuration, tens of thousands, a stroke each): the track a flock flies, laid out by distance so that every bird keeps its pace, the round of a flock from coming in to falling into the reeds, and the falcon that goes at it. The brush puts each bird in its place (`SWARM` in `brush.js`) |
 | `src/animals/gliders.js` | Turtles, rays and jellyfish: the frame of each kind, how a turtle rows, a ray flies and a jellyfish pulses, how each is painted |
 | `src/animals/whales.js` | Whales and dolphins: the frame of each kind, how it comes up to breathe, rolls, blows, leaps and dives, and how it is painted above the water and under it |
 | `src/animals/fishes.js` | Fish, and the seals and sea lions: the frame of each family, where it bends as it swims, how a school weaves, how each is painted with its marks |

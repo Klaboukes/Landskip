@@ -9,6 +9,8 @@ A row of "Weakest, to rework" belongs to the step that its file does: `beasts.js
 
 | What | What is wrong | Step | File |
 | --- | --- | --- | --- |
+| The starlings' cloud in motion | Built from stills: whether it flows or crawls is not known. A far bird is a dash four frames of flight long (1.5 m for a bird of 0.39 m) so that the cloud is no jumping grain; still 13,860 of 1.23 million pixels go up and down each frame against 727 without it. The birds fly 0.7 m apart, closer than starlings do, to be dark enough | 46 | `swarm.js` (`SOFT`, `DASH`, `WIDE`, `THICK`, `DARK`), `brush.js` (`SWARM`) |
+| The peregrine at the murmuration | A bird of a metre 200 m off: its dive is seen by the hole it makes, hardly as a falcon | 46 | `swarm.js` (`hawkAt`) |
 | The wind on a field in full sun | The wave of light and shade that a puff sends over the grass is soft where the sun burns the field out: the tone goes up and down by 12 to 16 of 255. Reeds, crowns and water show the wind more than the field itself does | 63 | `brush.js` (`GALEWT`, `vGale`) |
 | The wind in a far wood | Not looked at since the leaves were made to toss: far off a crown is a few marks, and a toss of half a metre is under a pixel; it turns pale under a puff and that may be all that is seen | 63 | `brush.js`, `trees.js` |
 | Light on the ground and on trees, toward the sun | The paint of the ground is the same toward a low sun and away from it: only the tufts, reeds and flowers on it go dark or glow (step 54), so far off, where they thin out, a meadow is alike from both sides. Crowns and shrubs have no dark side toward the eye either, only the old glow of light through leaf | 54 | `brush.js`, `paint.js` |

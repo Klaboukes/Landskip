@@ -181,6 +181,8 @@ export function groundAlb(x,z,h,ny){const g=W.ground,B=W.biomeDef,e=h-SEA,sl=1-n
  c=e>0?mix3(g.sand,c,smooth(.5,2.3,e+(n1-.5)*2)):mix3(g.sand,mix3(g.sand,g.bed||BEDC,.62),smooth(1,20,-e+(n1-.5)*8));
  {const sn=snowOf(e,sl,n1,n2,n3,n4);if(sn>0)c=mix3(c,SNOW,sn*.96)}
  if(e>0){const wet=1-smooth(.05,.8,e);if(wet>0)c=mix3(c,[c[0]*.55,c[1]*.57,c[2]*.64],wet)}
+ /* a reed marsh (a spectacle's: W.reedy): where the beds stand the ground has their colour, for from far off they are not painted culm by culm (the same sum as the reeds in flora.js) */
+ if(W.reedy&&e>-.4&&e<.9){const r=W.low.find(l=>l.def.kind==='reed');if(r)c=mix3(c,mul(colOf(r.def),.78*(.85+.3*n4)),.85*smooth(W.reedy-.02,W.reedy+.05,fbm(x*.05+W.nx,z*.05+W.nz,2))*smooth(-.4,-.15,e))}
  return c}
 
 const COMMON=commonGLSL(WS,HN);

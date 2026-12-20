@@ -62,7 +62,7 @@ function marks(world) {
 }
 
 try {
-  const {makeWorld} = await import('../src/world/world.js');
+  const {makeWorld, SCENES} = await import('../src/world/world.js');
   const first = new Map(), began = performance.now();
   /* the wind (wind.js): every world has one; the step it blows on the map is one long; on land it has a speed, under water none */
   const windOf = (seed, world) => {
@@ -92,6 +92,16 @@ try {
       const fair = makeWorld(seed, {sky: 'fair'}).wind, other = makeWorld(seed, {sky: 'grey'}).wind;
       if (fair.az !== other.az) fault(`world ${seed}: the wind blows another way under another sky`);
     } catch (error) { fault(`world ${seed} cannot be made under another sky: ${where(error)}`); }
+  }
+  /* the worlds of the spectacles (SCENES in world.js), which a seed gives only when it is asked for by name: each made twice as well */
+  for (const scene of Object.keys(SCENES)) for (let seed = 1; seed <= seeds; seed += 10) {
+    try {
+      const world = makeWorld(seed, {scene}), one = marks(world), two = marks(makeWorld(seed, {scene}));
+      windOf(seed, world);
+      if (!world.scene || world.scene.kind !== scene) fault(`world ${scene}-${seed} has no ${scene}`);
+      const differ = Object.keys(one).filter(part => one[part] !== two[part]);
+      if (differ.length) fault(`world ${scene}-${seed} is not the same the second time: ${differ.join(', ')}`);
+    } catch (error) { fault(`world ${scene}-${seed} cannot be made: ${where(error)}`); }
   }
   const lands = [...first.values()].filter(Boolean).map(one => one.h);
   if (new Set(lands).size < lands.length) fault('two seeds gave the same land');

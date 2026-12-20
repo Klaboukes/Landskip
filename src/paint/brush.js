@@ -162,6 +162,36 @@ float prof(float t,float sh){
  if(sh<1.5)return (1.-.9*t*t)*smoothstep(-.03,.07,t);
  return pow(max(sin(3.14159265*t),0.),.62);}
 float h11(float x){return fract(sin(x*127.1+1.3)*43758.5453);}
+#ifdef SWARM
+/* A CROWD THAT MOVES AS ONE (swarm.js: a murmuration of starlings): no bird is moved by the page, each is put here where it is by now. A flock has one track through the air, laid out by the page
+   at even steps of the way (uSwW: a row for each flock; where the middle of the cloud is, over its bed: across the view, up, along it; and how far a bird banks there); a bird flies a copy of
+   that track, a stretch of its own behind the head of the cloud and at its own place beside it, so that all turn on the same radius and none flies faster than another. uSwA: the bed, how high its reeds stand, and how many places of a track a second; uSwR: the way from the eye to
+   it; uSwT: the time since the world opened, how many seconds the tail of the cloud is behind its head, where the twist of its sheet stands; uSwS: half how wide and how thick the cloud is, how far into its round the world opened,
+   how far the animals have come onto the picture; uSwK: how long a round is, when in it the first birds come down, how many tracks there are, how long a track is in seconds; uSwF: the falcon,
+   and how near its dive is; uSwC, uSwD: a bird in this light, toward the sun and away from it. tr() and at() in swarm.js are the same sums */
+uniform sampler2D uSwW;uniform vec4 uSwA,uSwT,uSwS,uSwF,uSwK;uniform vec2 uSwR;uniform vec3 uSwC,uSwD;
+vec4 swTr(float u,float row){float f=clamp(u,0.,uSwK.w)*uSwA.w,i=min(floor(f),SWNT-2.);ivec2 at=ivec2(int(i),int(row));return mix(texelFetch(uSwW,at,0),texelFetch(uSwW,at+ivec2(1,0),0),f-i);}
+/* where a bird is at a time (T4: as uSwT), and how much of it shows and how it rolls. pl: its place along the cloud (0 the head, 1 the tail), in the flat of its sheet (y, z) and through it (w);
+   own: three numbers of its own; ang: where in the bed it comes down. Its round: it comes in from far off (arr), flies the track of its flock, which at the last draws in low over the bed, comes
+   down to its place in the reeds (fall) and is gone there; then the round begins again with the next flock, from another side. The cloud is a sheet along its track, twisted: how far it is
+   tilted and about which line differs along it and changes slowly; it swells and thins in lobes that travel along it, and snakes a little. Round the falcon it opens, and a wave of rolling
+   birds runs out from it */
+vec3 swAt(vec4 T4,vec4 pl,vec3 own,float ang,out float show,out float roll){
+ float t=T4.x,s=pl.x,CY=uSwK.x,tau=t+uSwS.z-(s-.5)*T4.y,k=floor(tau/CY),u=tau-k*CY,row=mod(k,uSwK.z);
+ float arr=smoothstep(0.,SWARR,u),fall=smoothstep(0.,SWFALL,u-uSwK.y-own.y*SWSPREAD);
+ vec4 tr=swTr(u,row);vec3 c=tr.xyz;
+ float tp=pow(max(4.*s*(1.-s),1e-4),.4),wv=1.+.4*sin(7.1*s-.13*t)+.25*sin(15.3*s+.21*t);
+ vec3 q=vec3(pl.y*uSwS.x*wv,pl.w*uSwS.y*(1.25-.25*wv),pl.z*uSwS.x*wv)*(tp*(2.-arr));
+ float ph=1.15*sin(5.2*s+.045*t+T4.z),ps=2.4*s+.03*t+2.*T4.z,cp=cos(ph);vec3 ax=vec3(cos(ps),0.,sin(ps));
+ c+=q*cp+cross(ax,q)*sin(ph)+ax*(dot(ax,q)*(1.-cp))+vec3(6.*sin(s*8.3-.3*t),4.*sin(s*5.9+.37*t),6.*cos(s*7.1+.25*t));
+ c+=vec3(sin(t*.9+own.x*40.),sin(t*.7+own.x*23.),cos(t*.8+own.x*31.))*1.3;
+ roll=tr.w+.5*sin(s*11.-1.9*t)+.3*sin(pl.y*5.+t*1.3);
+ float gr=SWBED*sqrt(own.z);c=mix(c,vec3(cos(ang)*gr,0.,sin(ang)*gr),fall);
+ show=smoothstep(0.,.1,arr)*(1.-smoothstep(.92,1.,fall));
+ vec3 w=vec3(uSwA.x-uSwR.y*c.x+uSwR.x*c.z,uSwA.y+c.y,uSwA.z+uSwR.x*c.x+uSwR.y*c.z);
+ vec3 d=w-uSwF.xyz;float rr=length(d);w+=d/max(rr,.5)*(uSwF.w*14.*exp(-rr*rr/1400.));roll+=uSwF.w*1.1*sin(rr*.22-t*7.)*exp(-rr/70.);
+ return w;}
+#endif
 #ifdef WATER
 /* a fleck of water takes its colour from the mirror image, a little above or below where it lies: that is what ripples do. Where the wind ruffles the water (ruf, 0 to 1: a cat's paw)
    it mirrors less and shows more of its own colour: darker than the sky that lay in it */
@@ -217,6 +247,33 @@ void main(){
   op*=smoothstep(a2.y*.6,a2.y,dc)*(1.-smoothstep(a2.z*.75,a2.z,dc))*smoothstep(uSea,uSea+.5,q.y)*smoothstep(4.,12.,uTime-uT0)*step(fract(seed*3.37),uSnow.z);
   vec3 fall=normalize(vec3(uSnow.x+cos(uTime*.5+a1.y)*.5*a1.x,-a1.z*uSnow.w,uSnow.y-sin(uTime*.37+a1.y*1.7)*.37*a1.x));
   A=q-fall*w*.9;B=q+fall*w*.9;C=q;birth=-1e3;c1=c2=uFlake*(.86+.28*h11(seed*5.3));}
+#endif
+#ifdef SWARM
+ /* ONE OF A CROWD (swAt above): a0 = its place in the cloud and its size, a1 = three numbers of its own, a2 = where in the bed it comes down, where in its beat its wings are, its place through the sheet. Which way it heads
+    is where it will be a fifth of a second on. Its mark is what a bird shows of itself: its wings from tip to tip and its body from bill to tail lie in one plane, which rolls as it turns. Seen
+    on that plane it is a broad mark with pointed ends, the tips swept back; seen along it, a thin line: so a cloud whose birds turn their wings to the eye goes dark, and pales as they turn
+    away. Far off, where a bird is a few pixels (far), its mark is a dash along its flight instead, as long as it flies in two frames and a half (SWDASH, of the fifth of a second above), and no
+    smaller than SWSOFT pixels, in thinner paint: the same paint in all, so the cloud is as dark as its birds make it. A dot that is in another place each frame blinks; a dash slides, and the
+    cloud is a tone that flows, with the grain of a brush along the way the birds go. Its wings beat only where they can be seen to */
+ {float sh,ro,sh2,ro2;
+  vec4 pl=vec4(a0.xyz,a2.z);vec3 p=swAt(uSwT,pl,a1.xyz,a2.x,sh,ro),p2=swAt(uSwT+vec4(.2,0.,0.,0.),pl,a1.xyz,a2.x,sh2,ro2);
+  op*=sh*uSwS.w;if(op<=.004){gl_Position=vec4(2.,2.,2.,1.);return;}
+  vec3 f=p2-p;float sp=length(f);f=sp>1e-4?f/sp:vec3(1.,0.,0.);
+  vec3 r0=normalize(cross(f,vec3(0.,1.,0.))+vec3(1e-5,0.,2e-5)),u0=cross(r0,f),rt=r0*cos(ro)+u0*sin(ro),ub=u0*cos(ro)-r0*sin(ro);
+  vec3 v=cameraPosition-p;float dist=max(length(v),.1);v/=dist;
+  float pp=uRes.y*.5*projectionMatrix[1][1]/dist,S=SWSPAN*a0.w;
+  S*=1.-.42*smoothstep(5.,12.,S*pp)*(.5+.5*sin(uSwT.x*18.85+a2.y*6.2832));
+  vec3 e1=(rt-v*dot(rt,v))*(S*.5),e2=(f-v*dot(f,v))*(S*.29);float l1=length(e1),l2=length(e2),lm=max(l1,l2);
+  vec3 mj=(l1>=l2?e1:e2)/max(lm,1e-5),mn=l1>=l2?e2:e1;mn-=mj*dot(mn,mj);
+  w=max(2.*length(mn),S*.17);
+  float far=1.-smoothstep(3.,8.,S*pp);
+  vec3 Mv=mj*(lm*(1.-far))+(f-v*dot(f,v))*(sp*SWDASH*far);float lM=max(length(Mv),1e-5);
+  op*=min(1.,lm/lM);mj=Mv/lM;lm=lM;
+  float kl=max(1.,SWSOFT/max(lm*pp,1e-4));op/=kl;lm*=kl;
+  vec3 sw=e2*(-.4*smoothstep(1.,1.7,l1/max(l2,1e-5))*(1.-far));
+  A=p-mj*lm+sw;B=p+mj*lm+sw;C=p-sw;shape=2.;birth=-1e3;
+  float ls=smoothstep(-.4,.7,dot(ub*(dot(ub,v)<0.?-1.:1.),uSun));
+  vec3 hT,hA;hazeOf(p,hT,hA);c1=mix(uSwD,uSwC,ls)*(.8+.4*h11(seed*5.3))*hT+hA;c2=c1;}
 #endif
 #ifdef WORLD
 /* how much the finer wave breaks a puff up: much in low growth, little in a tree, whose limbs must go together where they join */

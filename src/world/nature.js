@@ -621,6 +621,8 @@ Object.assign(FAUNA,{
  redtail:S('Red-tailed hawk','Buteo jamaicensis',1.25,G(.3,.2,.13),{n:[1,3]}),
  snowyowl:S('Snowy owl','Bubo scandiacus',1.4,G(.93,.93,.91),{n:[1,1]}),
  gyrfalcon:S('Gyrfalcon','Falco rusticolus',1.25,G(.8,.8,.8),{n:[1,2]}),
+ /* the falcon of a murmuration (world.js, SCENES): no region names it, it comes with the starlings */
+ peregrine:S('Peregrine falcon','Falco peregrinus',1.0,G(.24,.27,.33),{n:[1,1],under:G(.8,.76,.68),head:G(.09,.09,.11),flight:G(.16,.18,.22),tailc:G(.2,.22,.27)}),
  jaeger:S('Long-tailed jaeger','Stercorarius longicaudus',1.05,G(.3,.28,.26),{n:[1,3]}),
  stellers:S("Steller's sea eagle",'Haliaeetus pelagicus',2.3,G(.07,.06,.055),{n:[1,2],pale:G(.93,.93,.92),when:['winter','autumn'],needs:'water'}),
  goldeneagle:S('Golden eagle','Aquila chrysaetos',2.1,G(.2,.13,.08),{n:[1,2]}),

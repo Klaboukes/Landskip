@@ -12,11 +12,11 @@ What is still to be done, in the order it is best done. Begun on 2026-12-14. A s
 | 55 | Fuller woods in the middle distance | to do | | `LAND` |
 | 56 | Animals that stand large | to do | | `LAND` |
 | 57 | Who lives on the shore | to do | | `LAND` |
-| 48 | Flamingos on a soda lake | to do | | `SPECTACLES` |
-| 49 | Snow geese lifting off a marsh | to do | | `SPECTACLES` |
-| 60 | A bait ball of sardines | to do | | `SPECTACLES` |
-| 61 | A herd far off, under its dust | to do | | `SPECTACLES` |
-| 50 | Bats leaving a cave at dusk | to do | | `SPECTACLES` |
+| 69 | Geese that pass over in a line | to do | | `LAND` |
+| 71 | A flock that rises from the marsh | to do | 69 | `LAND` |
+| 72 | A band of flamingos along a lake | to do | 71 | `LAND` |
+| 70 | A shower that crosses the plain | to do | 33 | `LAND` |
+| 73 | A great school that turns as one | to do | | `LAND` |
 | 65 | The picture a machine can carry, and a photograph | to do | | `PUBLIC` |
 | 37 | It runs on a real phone | to do | 65 | `PUBLIC` |
 | 38 | Clips | to do | | `PUBLIC` |
@@ -29,13 +29,12 @@ What is still to be done, in the order it is best done. Begun on 2026-12-14. A s
 
 **Why this order** (set on 2026-12-18; the owner picks otherwise at will). First what guards the rest (67, built on 2026-12-20) and what was weakest in the picture there is (58, built on 2026-12-20): everything new stands on that picture. Then the wind (63, built on 2026-12-20, and again the same day so that it is seen), which betters every
 world, and is what the day and the sound lean on; and the first spectacle (46, built on 2026-12-20), which finds the way to move a crowd for all the others. Then the source is made readable (66, built on 2026-12-20), before the large new things are written into it. The owner's own
-steps (40 to 43) wait for the owner's word, not for their place in the table.
+steps (40 to 43) wait for the owner's word, not for their place in the table. **The spectacles are closed** (the owner, 2026-12-20): of four that were built only the starlings were worth keeping, the one that plays in the sky of a world this project was made for; the others each needed a world built for them. The time goes to the landscapes. What happens in a world now happens in one the seed gives (69 to 73, and the starlings since that day): the rule is at the head of their sections in `ROADMAP-LAND.md`.
 
 | File in `docs/` | What is in it |
 | --- | --- |
-| `ROADMAP-LAND.md` | steps 33, 34, 55 to 57, 68: the picture itself |
+| `ROADMAP-LAND.md` | steps 33, 34, 55 to 57, 68 to 73: the picture itself, and what happens in it |
 | `ROADMAP-TIME.md` | steps 59, 62: the day, the sound |
-| `ROADMAP-SPECTACLES.md` | steps 47 to 50, 60, 61, and what holds for all of them |
 | `ROADMAP-PUBLIC.md` | steps 37 to 43, 64, 65: out into the world |
 | `ROADMAP-SWEEP.md` | what the sweep of 2026-12-15 to 17 left to do or to look at |
 | `ROADMAP-WEAKEST.md` | kinds and pictures that are weak, a row each: search it for the kind or the source file |
@@ -68,4 +67,4 @@ Step 58 (2026-12-20) took 1.4 ms of the mangrove's (11.3 ms now), 0.5 of a palm 
 | Animals that stand large | 56 | 1 ms | within the rest |
 
 The shares are estimates: each step measures before and after, and says so before it takes more. A palm shore is trimmed only if step 55 takes it too far; the mangrove has room. Not worth spending on: more pixels (the picture has all
-those of the owner's screen; a larger screen is step 65's), more glow or blur (it softens the strokes), more large animals (the land could not feed them). Reefs have 19 ms free and no share yet. A spectacle has a world of its own and may spend up to the limit on its crowd.
+those of the owner's screen; a larger screen is step 65's), more glow or blur (it softens the strokes), more large animals (the land could not feed them). Reefs have 19 ms free and no share yet. A world where something happens (the starlings; 69 to 73) is an open one, and its crowd may spend what such a world has free.

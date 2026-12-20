@@ -12,12 +12,9 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
 
 - A click on Common starling or Peregrine falcon in a murmuration world (step 46) says that no place shows it well: they are listed from empty groups (`cast` in `animals`, `world.js`) and `visit.js` knows nothing of the cloud. The eye
   could turn to the middle of the cloud (`PW.census.swarm.middle`), or follow the falcon through its dive.
-- The same for Genji firefly in a firefly world (step 51): its group holds none, and `visit.js` knows nothing of the lights. The eye could look at where the bout is on.
-- Fireflies of other parts of the Earth (step 51 took Japan's, having no region for the two it named): *Photinus carolinus* needs a wood of the eastern United States (tulip tree, red maple, American beech), *Pteroptyx* the tidal rivers of Malaysia with their berembang trees.
-- A firefly's own light on the leaf it passes (step 51 has the mirror in the water, and one wash on the low banks as a swell passes, not each light's).
 - The starlings are gone once they are down (step 46): no bird is seen in the reeds, and the bed does not stir. The falcon never takes one. In its dive the nearest birds are pushed aside faster than a starling flies (`swAt`).
-- `#murmuration` alone always opens seed 1; in a spectacle's world the eye has no chosen beginning (`first`), takes no closer looks, and rises to some 27 units where its small loop crosses a wood (step 46).
-- Cranes that pass: a V that crosses the sky once in a while and is gone, by day, in place of a flock that flies its rounds over the world all season (step 28).
+- `#murmuration` alone always opens seed 1; in a world where the starlings roost the eye has no chosen beginning (`first`), takes no closer looks, and rises to some 27 units where its small loop crosses a wood (step 46).
+- (→ 69) Cranes that pass: a V that crosses the sky once in a while and is gone, by day, in place of a flock that flies its rounds over the world all season (step 28).
 - A flock that has come down (geese, cranes: `g.land` in `fliers.js`) stands the way its loop heads, and comes down and goes up along that loop: not facing the wind, nor into it. The birds that rest
   on the ground and on the water do turn to it (step 63).
 - A bird that soars hangs into the wind on a circle that stays where it is: it does not drift off with the wind as it climbs, and its bank goes by its speed over the ground (step 63).
@@ -46,14 +43,14 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
 
 ## Sky and weather
 
-- (→ 34) The firefly scene leaves out by name the kinds of Japan that sleep by night (`not` in `SCENES.fireflies`: crow, kite, cormorant, gull, macaque, egret, serow) and brings the night heron and the boar (`with`): once every kind knows when it is about, the sleepers go from that list, and the night heron and the boar go into Japan's own.
+- (→ 34) The black-crowned night heron (`nightheron` in `nature.js`, `Nycticorax` in `waders.js`) was added for the firefly scene, which was removed on 2026-12-20 (tag `fireflies-2026-12-20`): no region names it now, so it is in no world. It fishes by night: it goes into Japan's own kinds, and the boar with it, once every kind knows when it is about.
 - (→ 34) **Who is about at night** (step 10's matter; found 2026-12-15, in step 20). A night has the day's animals now: vultures and storks circle on warm air that is not there, swifts hunt, herds graze.
   What it would take: the sky is drawn before the animals (its dice are its own, so it can be; only `before` and `behind` need the eye's start, which comes after them), a kind says in
   `nature.js` whether it is about by night, by day or both (`when` does it for seasons), `animals()` leaves out or lays down the day's kinds (the four-legged ones can rest: `beasts.js`),
   waders roost, and the kinds of the night are added by `/kind` (an owl, a nightjar, bats; under water the parrotfish sleep and squirrelfish come out). `begin` then reckons with who shows.
   The same for weather: no bird soars under a closed sky or before a storm.
 - (→ 33) The sun has no path on the water as the moon has (`uMist.w` in `brush.js` draws the moon's light out downward in the mirror); it would suit a low sun before the eye (step 20).
-- (→ 61) Dust goes with the wind and is lifted by a gust: `WIND` and `gustAt` (`wind.js`, step 63).
+- (step 61, dropped: if a herd under its dust comes back) Dust goes with the wind and is lifted by a gust: `WIND` and `gustAt` (`wind.js`, step 63).
 - Under a gust or a puff the water is darker, mirrors less and its flecks are shorter, but the mirror image in it is not broken up, and a hard wind raises no white caps (step 63).
 - (→ 62) The sound of the wind can follow `gustAt` and `puffAt` where the eye is: `wind.js` has both for the scripts (step 63).
 - The puffs are one pattern that travels whole with the wind: watched for minutes at one place it may be seen to repeat. Its strength could wander (step 63).

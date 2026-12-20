@@ -1,7 +1,7 @@
 // Something worth knowing of every kind in nature.js, for its card (ui.js): what it does, or what people did with it, not its size or its number.
 // One line a kind, its name as nature.js has it: two short sentences at most, some 170 letters, so that the card stays small. Only what is well established.
 
-const ANIMALS=`
+const ANIMALS = `
 Moose: It wades into lakes to eat water plants, and can close its nostrils and dive for them. The bull grows his whole antlers anew every summer.
 Reindeer: Its eyes change colour with the year: golden in the summer light, deep blue in the dark of winter, when they catch far more light.
 Caribou: Some herds walk thousands of kilometres a year, among the longest journeys of any land animal. Cows carry antlers too, the only deer that do.
@@ -246,7 +246,7 @@ Loggerhead sea turtle: Its strong jaws crack shells. Hatchlings from Florida rid
 Mauve stinger: It glows in the dark when it is touched. Its scientific name means light of the night sea.
 `;
 
-const PLANTS=`
+const PLANTS = `
 Norway spruce: Its wood is used for violins. In Sweden a low one still grows from roots that are some 9500 years old.
 Japanese cedar: It is Japan's national tree, planted round temples. The oldest, on the island of Yakushima, have stood for thousands of years.
 White spruce: The people of the northern forest split its roots into cord, and sewed their birch bark canoes with it.
@@ -447,7 +447,7 @@ Azorean lace coral: It is found only round the Azores. It looks like lace, and i
 Bird's nest sponge: Its skeleton is made of glass. It stands in deep mud on a beard of fine glass threads.
 `;
 
-const LOW=`
+const LOW = `
 Meadow grass: It is the Kentucky bluegrass of American lawns, but it came from Europe. It can set seed without being pollinated.
 Red fescue: It can live for centuries by creeping: one plant was found to be over two hundred metres wide.
 Red oat grass: It feeds the great herds of East Africa. Its seeds have a twisted tail that screws them into the soil.
@@ -601,4 +601,12 @@ Long-spined sea urchin: Its spines turn slowly to point at whatever comes near. 
 `;
 
 /* by the name a kind has in nature.js, which is how the lists hold it (visit.js) */
-export const LORE=new Map((ANIMALS+PLANTS+LOW).split('\n').filter(Boolean).map(l=>{const i=l.indexOf(': ');return[l.slice(0,i),l.slice(i+2).replace(/'/g,'’')]}));
+export const LORE = new Map(
+  (ANIMALS + PLANTS + LOW)
+    .split('\n')
+    .filter(Boolean)
+    .map(line => {
+      const colon = line.indexOf(': ');
+      return [line.slice(0, colon), line.slice(colon + 2).replace(/'/g, '’')];
+    })
+);

@@ -52,7 +52,7 @@ options, the worlds to use and its traps. Underneath it are `PW.census.parade` (
 - **Frames**: one table of defaults, one of builds that differ from it, one that says which genus has which build. All sizes
   in shares of the animal's own height, so one frame serves a fox and a wolf. The species' own numbers in `nature.js` (length,
   depth, coat) stay what they are; do not change the world.
-- Every frame and every plumage of a family has the same keys, used or not (`BASE`): in Firefox, objects of differing shape
+- Every frame and every plumage of a family has the same keys, used or not (`BASE_FRAME`): in Firefox, objects of differing shape
   made the crossing 0.9 ms a frame dearer (step 27).
 - Parts that carry the outline are functions, not constants: the line of the back and of the belly, a chain of bones for a leg.
 
@@ -63,16 +63,16 @@ options, the worlds to use and its traps. Underneath it are `PW.census.parade` (
 - A stroke faces the eye: seen end-on it is a sliver or a blob. A mass needs strokes that run more than one way, and a part
   that sticks out to the side (a palm antler, an ear) is drawn along the animal, not out from it.
 - What lies across (a face, a breast, a bird on the water seen from before) is faded in by how far the eye is before it, and
-  what lies along is faded out (`HEAD` and `FRN` in `beasts.js`). A head is a skull and a muzzle along it, not a tube.
+  what lies along is faded out (`HEAD` and `faceOn` in `beasts.js`). A head is a skull and a muzzle along it, not a tube.
 - A row of pointed strokes side by side reads as a row of lumps (the long feathers of a wing): flat strokes that overlap, each
   a little darker or lighter than the next, give one edge.
 - A pointed stroke is thin at its ends: root it inside what it grows from, or it floats (ears, antlers, a tail did).
 - A stroke wider than it is long turns into two blobs (an elephant's foot did).
 - Light from `lit` alone: the flank that faces the eye by where the sun is, the far side darker, a lighter line along the back,
   a shade under the belly that is not black.
-- What lies on the body is lifted toward the eye (`lift` in `K`), so the order holds from every side.
-- Every stroke of an animal gets its own fixed seed (`ID` in `beasts.js`), or the brush marks crawl from frame to frame.
-- Detail goes by how large it stands on the picture, lens included, in three soft steps (`nb`, `n1`, `n2`): never a hard
+- What lies on the body is lifted toward the eye (`lift` in `stroke`), so the order holds from every side.
+- Every stroke of an animal gets its own fixed seed (`strokeIndex` in `beasts.js`), or the brush marks crawl from frame to frame.
+- Detail goes by how large it stands on the picture, lens included, in three soft steps (in `beasts.js` `bodyDetail`, `midDetail`, `fineDetail`): never a hard
   threshold, or it pops. Far off, a leg is one line.
 - A female is not her male in brown: give her the marks she has (`femp` in `nature.js`).
 
@@ -128,14 +128,14 @@ A new kind is held to the same standard as a reworked one, and is never a copy o
    at the shoulder; a bird's span; a fish's length), where it lives and in which seasons. A kind goes only into the regions it
    really lives in (`BIOMES` in `nature.js`), and is away in the seasons it is away. If it hunts, or eats what is scarce, read
    what `CLAUDE.md` says under "A world that could be" and set what `nature.js` has for that. No invented forms.
-2. **Which family is it?** Each family has one painter and one short way to write a kind in `nature.js` (`Q` four-legged, `Wd`
-   wader, `Sw` on the water, `F` flock, `S` soaring, `Fi` fish, `Gl` gliding, `Je` jellyfish, `T` tree, `Sh` shrub, `Fl` flower,
-   `Cu` cushion, `Gr` grass). Use that; read the comment above it for what each number means.
-3. **Which build?** In a family that has frames (`beasts.js`: `BUILD` and `KIND`), find the build of its genus.
+2. **Which family is it?** Each family has one painter and one short way to write a kind in `nature.js` (`quad` four-legged, `wader`
+   wading, `swimmer` on the water, `flock`, `soarer`, `fish`, `glider`, `jelly`, `tree`, `shrub`, `flower`,
+   `cushion`, `grass`). Use that; read the comment above it for what each number means.
+3. **Which build?** In a family that has frames (`beasts.js`: `FRAMES` and `FRAME_OF_GENUS`), find the build of its genus.
    - Its genus is listed: write the kind in `nature.js` with its own numbers and marks. Done with the code.
-   - Its genus is not listed but a build fits (a new deer): add the genus to `KIND`.
+   - Its genus is not listed but a build fits (a new deer): add the genus to `FRAME_OF_GENUS`.
    - No build fits (an okapi, a kangaroo, a rhinoceros): a **new build**. Work out the few traits of its outline (section 1),
-     give it a row in `BUILD`, and whatever it has besides in `extras`. A kangaroo does not walk on four legs: a new way of
+     give it a row in `FRAMES`, and whatever it has besides in `extras`. A kangaroo does not walk on four legs: a new way of
      moving is a new family, with a file of its own (section 3).
 4. **A family that has not been reworked yet** (see `docs/ROADMAP-ARCHIVE.md` for which are done): add the kind with what the old painter
    offers, look at it on a sheet all the same, and say to the owner that it will only meet the standard when its family's

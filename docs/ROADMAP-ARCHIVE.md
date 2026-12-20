@@ -63,6 +63,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 58 | One hand in the whole picture | done | |
 | 63 | One wind through the whole picture | done | |
 | 46 | A murmuration of starlings at dusk | done | |
+| 66 | Source that reads | done | |
 
 ## 1. Animals at their true size
 
@@ -2604,3 +2605,34 @@ opened again, nothing to scroll, no errors.
 not tried). **Weak** (`ROADMAP-WEAKEST.md`, `ROADMAP-LATER.md`): the grain of the cloud in motion; the falcon is hardly seen and never takes a bird; a click on the starling's name finds no place to show it; the birds are gone once
 they are in the reeds. **To look for:** `#murmuration-11` (winter, bare trees), `#murmuration-7`, `#murmuration-1` (autumn): the flock coming in as the world opens, the bands that run through it, the fall into the reeds some four
 minutes in, and whether the cloud flows or crawls.
+
+## 66. Source that reads
+
+Found on 2026-12-18: the project is a public showcase, and its source reads as if it were minified. Measured that day over the 26 files of `src/`: 722 lines longer than 200 characters (110 in `nature.js`, 77 in `seabed.js`, 67 in `beasts.js`,
+56 in `herbs.js`, 54 in `visit.js`), the longest 712; names of one letter; whole functions on a line. Nothing about what it does changes: this step moves no pixel and no animal.
+
+- A line of 140 characters at the most; a statement to a line; a name that says what it holds, save for the letters a formula has always had (`x`, `t`, `R` for the dice).
+- The comments stay: they say why, and they are good. A table of kinds in `nature.js` may keep long rows where a row is a kind: a table reads across.
+- A formatter may break the lines; the names are given by hand. The shaders in `brush.js` are source too.
+- File by file, each in a commit of its own, `world/` first (step 67 guards it), then `eye/`, `paint/`, `plants/`, `animals/`.
+
+After 67. Done when: no line under `src/` is over 140 characters but a row of a table of kinds; 300 seeds give the same worlds as before; the scan, the black light and the eye's measures of `/check` give what they gave; the heaviest world's
+frame is within the measure's spread; `CLAUDE.md` says in a line how source is written here.
+
+**2026-12-20: built.** A formatter broke the lines, the names were given by hand, file by file, each in a commit that starts and paints; then one commit for the keys of what moves.
+
+| | Before | After |
+| --- | --- | --- |
+| Lines longer than 200 characters | 722 (the longest 712, on 2026-12-18) | 0 |
+| Lines longer than 140 | 2 883 | 57, all rows of `lore.js` (a line a kind, the longest 168) |
+| Names of one or two letters, of 14 000 | 10 800 | 2 700, for the most part `x y z t i j k`, `dx dz`, `c1 c2` and the `a b` of a small helper |
+| Lines in all | 9 200 | 36 100 |
+
+**That it does the same** was measured, not read: the syntax trees of old and new are equal but for names (`sketch.js`, `ui.js` and `lore.js` were cut by hand in a few places). With the same dice: 300 seeds and 6 murmurations, the same
+worlds; 20 worlds over twelve seconds, and every kind of animal, tree and shrub from close by, the same strokes to the last bit; the lists and all 1192 portraits letter for letter; `closer.mjs`, `steered.mjs` and `begins.mjs` the same output. The shaders, painted
+old and new side by side in 12 worlds and skies (night, snow, mist, rain, storm, under water): at most .0073 apart, in some 0.1% of the values (the compiler's rounding); nothing below zero, the highest 3.7. Black light: .0004, as good as 0.
+**Frame** of the heaviest world, the mangrove 29, held still, in Firefox, old and new in turn: 11.3 and 11.5 ms, then 11.3 and 11.3.
+What was found on the way: a measure that calls itself fixed by its dice must set `Math.random` before the page's modules are read, for they keep it (`const random = Math.random`); `closer.mjs` and `steered.mjs` set it after, so two runs of them differ a little.
+
+**Not done:** 268 keys of one or two letters on the records (`animal.h`, `group.g`, `build.nl`): most mean one thing on one record and another on the next, and the columns of the tables of frames are said in the comment above each
+(`ROADMAP-LATER.md`). In the brush's main shader some letters stay for the same reason.

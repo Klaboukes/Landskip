@@ -5,278 +5,721 @@
 import * as THREE from 'three';
 import {gustGLSL} from '../world/wind.js';
 
-export const NF=32;   /* numbers per stroke */
+export const STROKE_SIZE = 32; /* numbers per stroke */
 /* 0-2 start, 3 width | 4-6 control point, 7 seed | 8-10 end, 11 birth | 12-14 pigment one, 15 shape
    16-18 pigment two, 19 dryness | 20-22 the surface it lies on (none: it faces the eye), 23 opacity
-   24, 25 sway of the two ends, 26 light coming through, 27 glows (less haze) | 28 rank (RANK: the order in which a far plant lets its strokes go), 29 how much broader it grows then | 30, 31 (HERB, low growth) from how far
-   off it comes in, how much further than the rest it shows
-   shape: 0 flat brush, 1 flick (loaded start, pointed end), 2 leaf (pointed both ends), 3 dab, 4 soft glaze, 5 soft round light.
-   A fraction on 0, 1 or 2 (under .45) makes the mark leafage: its paint lies in flecks, a hundred times the fraction of them across its width (leafage below, leafy in the shader) */
-export function layer(max){return{a:new Float32Array(max*NF),n:0,max}}
-export function room(L,n){if(L.n+n<=L.max)return;let m=L.max;while(m<L.n+n)m=Math.ceil(m*1.6)+64;const a=new Float32Array(m*NF);a.set(L.a.subarray(0,L.n*NF));L.a=a;L.max=m}
-let SEEDN=0;
-export const nextSeed=()=>(SEEDN=(SEEDN+.6180339887)%1);
+   24, 25 sway of the two ends, 26 light coming through, 27 glows (less haze) | 28 rank (RANK: the order in which a far
+   plant lets its strokes go), 29 how much broader it grows then | 30, 31 (HERB, low growth) from how far off it comes
+   in, how much further than the rest it shows
+   shape: 0 flat brush, 1 flick (loaded start, pointed end), 2 leaf (pointed both ends), 3 dab, 4 soft glaze, 5 soft
+   round light. A fraction on 0, 1 or 2 (under .45) makes the mark leafage: its paint lies in flecks, a hundred times
+   the fraction of them across its width (leafage below, leafy in the shader) */
+export function layer(max) {
+  return {a: new Float32Array(max * STROKE_SIZE), n: 0, max};
+}
+export function room(strokes, extra) {
+  if (strokes.n + extra <= strokes.max) return;
+  let capacity = strokes.max;
+  while (capacity < strokes.n + extra) capacity = Math.ceil(capacity * 1.6) + 64;
+  const data = new Float32Array(capacity * STROKE_SIZE);
+  data.set(strokes.a.subarray(0, strokes.n * STROKE_SIZE));
+  strokes.a = data;
+  strokes.max = capacity;
+}
+let seedCounter = 0;
+export const nextSeed = () => (seedCounter = (seedCounter + 0.6180339887) % 1);
 /* one stroke from three points on the curve: start, middle, end */
-export function put(L,x0,y0,z0,xm,ym,zm,x2,y2,z2,w,c1,c2,shape,birth,dry,op,seed){
- if(L.n>=L.max)room(L,1);const a=L.a,i=L.n++*NF;
- a[i]=x0;a[i+1]=y0;a[i+2]=z0;a[i+3]=w;
- a[i+4]=2*xm-.5*(x0+x2);a[i+5]=2*ym-.5*(y0+y2);a[i+6]=2*zm-.5*(z0+z2);a[i+7]=seed===undefined?nextSeed():seed;
- a[i+8]=x2;a[i+9]=y2;a[i+10]=z2;a[i+11]=birth||0;
- a[i+12]=c1[0];a[i+13]=c1[1];a[i+14]=c1[2];a[i+15]=shape||0;
- a[i+16]=c2[0];a[i+17]=c2[1];a[i+18]=c2[2];a[i+19]=dry===undefined?.5:dry;
- a[i+20]=0;a[i+21]=0;a[i+22]=0;a[i+23]=op===undefined?1:op;
- a[i+24]=0;a[i+25]=0;a[i+26]=0;a[i+27]=0;a[i+28]=0;a[i+29]=0;a[i+30]=0;a[i+31]=0;return i}
+export function put(strokes, x0, y0, z0, xm, ym, zm, x2, y2, z2, width, c1, c2, shape, birth, dry, opacity, seed) {
+  if (strokes.n >= strokes.max) room(strokes, 1);
+  const data = strokes.a,
+    base = strokes.n++ * STROKE_SIZE;
+  data[base] = x0;
+  data[base + 1] = y0;
+  data[base + 2] = z0;
+  data[base + 3] = width;
+  data[base + 4] = 2 * xm - 0.5 * (x0 + x2);
+  data[base + 5] = 2 * ym - 0.5 * (y0 + y2);
+  data[base + 6] = 2 * zm - 0.5 * (z0 + z2);
+  data[base + 7] = seed === undefined ? nextSeed() : seed;
+  data[base + 8] = x2;
+  data[base + 9] = y2;
+  data[base + 10] = z2;
+  data[base + 11] = birth || 0;
+  data[base + 12] = c1[0];
+  data[base + 13] = c1[1];
+  data[base + 14] = c1[2];
+  data[base + 15] = shape || 0;
+  data[base + 16] = c2[0];
+  data[base + 17] = c2[1];
+  data[base + 18] = c2[2];
+  data[base + 19] = dry === undefined ? 0.5 : dry;
+  data[base + 20] = 0;
+  data[base + 21] = 0;
+  data[base + 22] = 0;
+  data[base + 23] = opacity === undefined ? 1 : opacity;
+  data[base + 24] = 0;
+  data[base + 25] = 0;
+  data[base + 26] = 0;
+  data[base + 27] = 0;
+  data[base + 28] = 0;
+  data[base + 29] = 0;
+  data[base + 30] = 0;
+  data[base + 31] = 0;
+  return base;
+}
 /* the extras, set on the stroke that put() just returned */
-/* the shape of a mark of leafage w wide whose flecks are leaf across (the same units): what a leaf or a spray of leaves is to a crown */
-export const leafage=(shape,w,leaf)=>shape+Math.min(.44,Math.max(.02,w/leaf*.01));
-export const lie=(L,i,n)=>{const a=L.a;a[i+20]=n[0];a[i+21]=n[1];a[i+22]=n[2]};
-export const more=(L,i,s0,s2,trans,glow)=>{const a=L.a;a[i+24]=s0||0;a[i+25]=s2||0;a[i+26]=trans||0;a[i+27]=glow||0};
+/* the shape of a mark of leafage width wide whose flecks are leaf across (the same units): what a leaf or a spray of
+   leaves is to a crown */
+export const leafage = (shape, width, leaf) => shape + Math.min(0.44, Math.max(0.02, (width / leaf) * 0.01));
+export const lie = (strokes, base, normal) => {
+  const data = strokes.a;
+  data[base + 20] = normal[0];
+  data[base + 21] = normal[1];
+  data[base + 22] = normal[2];
+};
+export const more = (strokes, base, swayStart, swayEnd, translucent, glow) => {
+  const data = strokes.a;
+  data[base + 24] = swayStart || 0;
+  data[base + 25] = swayEnd || 0;
+  data[base + 26] = translucent || 0;
+  data[base + 27] = glow || 0;
+};
 
 /* one tile of soft noise, four different grains in its four channels; every bristle and blotch comes out of it */
-function noiseTex(){const N=256,d=new Uint8Array(N*N*4),lerp=(a,b,t)=>a+(b-a)*t;
- for(let c=0;c<4;c++){let s=101+c*17;const rnd=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-  const oct=[8,16,32,64].map(p=>{const g=new Float32Array(p*p);for(let i=0;i<g.length;i++)g[i]=rnd();return{p,g}});
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){let v=0,a=.5,n=0;for(const{p,g}of oct){const fx=x/N*p,fy=y/N*p,i=fx|0,j=fy|0;let u=fx-i,w=fy-j;u=u*u*(3-2*u);w=w*w*(3-2*w);const i1=(i+1)%p,j1=(j+1)%p;
-    v+=a*lerp(lerp(g[j*p+i],g[j*p+i1],u),lerp(g[j1*p+i],g[j1*p+i1],u),w);n+=a;a*=.5}
-   d[(y*N+x)*4+c]=Math.min(1,Math.max(0,(v/n-.5)*1.9+.5))*255}}
- const t=new THREE.DataTexture(d,N,N);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t}
+function noiseTex() {
+  const SIZE = 256,
+    pixels = new Uint8Array(SIZE * SIZE * 4),
+    lerp = (a, b, t) => a + (b - a) * t;
+  for (let channel = 0; channel < 4; channel++) {
+    let state = 101 + channel * 17;
+    const random = () => {
+      state |= 0;
+      state = (state + 0x6d2b79f5) | 0;
+      let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
+      mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
+      return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
+    };
+    const octaves = [8, 16, 32, 64].map(cells => {
+      const grid = new Float32Array(cells * cells);
+      for (let i = 0; i < grid.length; i++) grid[i] = random();
+      return {p: cells, g: grid};
+    });
+    for (let y = 0; y < SIZE; y++)
+      for (let x = 0; x < SIZE; x++) {
+        let total = 0,
+          amp = 0.5,
+          weight = 0;
+        for (const {p: cells, g: grid} of octaves) {
+          const fx = (x / SIZE) * cells,
+            fy = (y / SIZE) * cells,
+            i = fx | 0,
+            j = fy | 0;
+          let u = fx - i,
+            v = fy - j;
+          u = u * u * (3 - 2 * u);
+          v = v * v * (3 - 2 * v);
+          const i1 = (i + 1) % cells,
+            j1 = (j + 1) % cells;
+          total +=
+            amp *
+            lerp(
+              lerp(grid[j * cells + i], grid[j * cells + i1], u), lerp(grid[j1 * cells + i], grid[j1 * cells + i1], u),
+              v
+            );
+          weight += amp;
+          amp *= 0.5;
+        }
+        pixels[(y * SIZE + x) * 4 + channel] = Math.min(1, Math.max(0, (total / weight - 0.5) * 1.9 + 0.5)) * 255;
+      }
+  }
+  const texture = new THREE.DataTexture(pixels, SIZE, SIZE);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.generateMipmaps = true;
+  texture.needsUpdate = true;
+  return texture;
+}
 
 /* Shared by every material. The colours of the light are set by paint.js for each world. */
-export const U={uTime:{value:0},uT0:{value:0},uMirror:{value:1},uWash:{value:1},uTone:{value:1},uRes:{value:new THREE.Vector2(1,1)},uSun:{value:new THREE.Vector3(0,1,0)},tNoise:{value:noiseTex()},
- tRefl:{value:null},tH:{value:null},uSea:{value:0},uWaterC:{value:new THREE.Vector3(.012,.045,.065)},uLit:{value:new THREE.Vector3(.1,.2,.25)},uBed:{value:-30},uOut:{value:new THREE.Vector4(0,0,1e6,3.7)},uUnder:{value:0},
- uHaze:{value:.0019},uCloud:{value:0},uCloudS:{value:0},
- /* the weather (paint.js sets it from the world's sky). uBank: a bank of heavy cloud on one side of the sky: which way (x, z), how much, how far round it reaches (a cosine).
-    uMist: mist that lies in the low ground: how thick, how high it reaches, how much of it stands on the horizon; and in w how far the moon is drawn out into a path on the water. uGlint: what wet paint shines with, the light's own.
-    uSnow: falling snow: the wind (x, z), how many of the flakes fall, how fast. uFlake: a flake's colour in this light.
-    uWind: how hard the wind blows. uGale: the way it blows (x, z), how far it has blown since time 0, how much of it comes in gusts. uPuff: how much its puffs do (wind.js; paint.js sets them) */
- uIce:{value:0},uIceS:{value:new THREE.Vector3(.8,.8,.85)},uIceB:{value:new THREE.Vector3(.3,.36,.4)},
- uBank:{value:new THREE.Vector4(1,0,0,0)},uMist:{value:new THREE.Vector4(0,5,0,0)},uGlint:{value:new THREE.Vector3(.1,.1,.1)},uSnow:{value:new THREE.Vector4(0,0,0,1)},uFlake:{value:new THREE.Vector3(1,1,1)},uWind:{value:1},uGale:{value:new THREE.Vector4(1,0,0,0)},uPuff:{value:0},uShadow:{value:.7},uBack:{value:0},uRipple:{value:.8},uRelief:{value:1.7},uExpo:{value:.8},uGlow:{value:.6},uLod:{value:new THREE.Vector2(1e6,1e6)},uLeaf:{value:new THREE.Vector4(5,12,.045,1.5)},
- /* the eleven colours of the sky, in the order skyBase and skyCol take them, the colour of the foam and what the sun does to warm accents */
- uSky:{value:new Float32Array(33)},uTint:{value:new THREE.Vector3(1,1,1)},uPale:{value:new THREE.Vector3(.84,.6,.42)}};
+export const uniforms = {
+  uTime: {value: 0},
+  uT0: {value: 0},
+  uMirror: {value: 1},
+  uWash: {value: 1},
+  uTone: {value: 1},
+  uRes: {value: new THREE.Vector2(1, 1)},
+  uSun: {value: new THREE.Vector3(0, 1, 0)},
+  tNoise: {value: noiseTex()},
+  tRefl: {value: null},
+  tH: {value: null},
+  uSea: {value: 0},
+  uWaterC: {value: new THREE.Vector3(0.012, 0.045, 0.065)},
+  uLit: {value: new THREE.Vector3(0.1, 0.2, 0.25)},
+  uBed: {value: -30},
+  uOut: {value: new THREE.Vector4(0, 0, 1e6, 3.7)},
+  uUnder: {value: 0},
+  uHaze: {value: 0.0019},
+  uCloud: {value: 0},
+  uCloudS: {value: 0},
+  /* the weather (paint.js sets it from the world's sky). uBank: a bank of heavy cloud on one side of the sky: which way
+     (x, z), how much, how far round it reaches (a cosine). uMist: mist that lies in the low ground: how thick, how high
+     it reaches, how much of it stands on the horizon; and in w how far the moon is drawn out into a path on the water.
+     uGlint: what wet paint shines with, the light's own. uSnow: falling snow: the wind (x, z), how many of the flakes
+     fall, how fast. uFlake: a flake's colour in this light. uWind: how hard the wind blows. uGale: the way it blows (x,
+     z), how far it has blown since time 0, how much of it comes in gusts. uPuff: how much its puffs do (wind.js;
+     paint.js sets them) */
+  uIce: {value: 0},
+  uIceS: {value: new THREE.Vector3(0.8, 0.8, 0.85)},
+  uIceB: {value: new THREE.Vector3(0.3, 0.36, 0.4)},
+  uBank: {value: new THREE.Vector4(1, 0, 0, 0)},
+  uMist: {value: new THREE.Vector4(0, 5, 0, 0)},
+  uGlint: {value: new THREE.Vector3(0.1, 0.1, 0.1)},
+  uSnow: {value: new THREE.Vector4(0, 0, 0, 1)},
+  uFlake: {value: new THREE.Vector3(1, 1, 1)},
+  uWind: {value: 1},
+  uGale: {value: new THREE.Vector4(1, 0, 0, 0)},
+  uPuff: {value: 0},
+  uShadow: {value: 0.7},
+  uBack: {value: 0},
+  uRipple: {value: 0.8},
+  uRelief: {value: 1.7},
+  uExpo: {value: 0.8},
+  uGlow: {value: 0.6},
+  uLod: {value: new THREE.Vector2(1e6, 1e6)},
+  uLeaf: {value: new THREE.Vector4(5, 12, 0.045, 1.5)},
+  /* the eleven colours of the sky, in the order skyBase and skyCol take them, the colour of the foam and what the sun
+     does to warm accents */
+  uSky: {value: new Float32Array(33)},
+  uTint: {value: new THREE.Vector3(1, 1, 1)},
+  uPale: {value: new THREE.Vector3(0.84, 0.6, 0.42)}
+};
 
-export const OUT='layout(location=0) out highp vec4 oCol;';
-export const commonGLSL=(WS,HN)=>/* glsl */`
-uniform float uIce;uniform vec3 uIceS,uIceB;uniform float uTime,uT0,uMirror,uWash,uTone,uHaze,uSea,uCloud,uCloudS,uWind,uPuff,uShadow,uBack,uExpo;uniform vec2 uRes;uniform vec3 uSun,uWaterC,uLit,uTint,uPale,uGlint,uFlake,uSky[11];uniform float uBed,uUnder;uniform vec4 uOut,uBank,uMist,uSnow,uGale;uniform sampler2D tNoise,tH;
-float sq(float x){return x*x;}
-/* a gust and a puff of the wind at a place on the map, 0 to 1: the same sums as gustAt and puffAt in wind.js, written from their numbers */${gustGLSL}
-/* how much a change of tone must be to be seen as much: the picture's curve (paint.js) flattens what is bright, so a wave on a field in full sun needs three times the change of one on dull ground */
+export const OUTPUT = 'layout(location=0) out highp vec4 oCol;';
+export const commonGLSL = (mapSize, gridSize) => /* glsl */ `
+uniform float uIce;
+uniform vec3 uIceS, uIceB;
+uniform float uTime, uT0, uMirror, uWash, uTone, uHaze, uSea, uCloud, uCloudS, uWind, uPuff, uShadow, uBack, uExpo;
+uniform vec2 uRes;
+uniform vec3 uSun, uWaterC, uLit, uTint, uPale, uGlint, uFlake, uSky[11];
+uniform float uBed, uUnder;
+uniform vec4 uOut, uBank, uMist, uSnow, uGale;
+uniform sampler2D tNoise, tH;
+float sq(float x) {
+  return x * x;
+}
+/* a gust and a puff of the wind at a place on the map, 0 to 1: the same sums as gustAt and puffAt in wind.js, written
+   from their numbers */
+${gustGLSL}
+/* how much a change of tone must be to be seen as much: the picture's curve (paint.js) flattens what is bright, so a
+   wave on a field in full sun needs three times the change of one on dull ground */
 #define GALEWT(c) clamp(.2+1.5*max(max((c).r,(c).g),(c).b)*uExpo,.45,2.)
-const vec3 CANVAS=vec3(.21,.165,.115);const float WS=${WS.toFixed(1)},HN=${HN.toFixed(1)};
+const vec3 CANVAS = vec3(.21, .165, .115);
+const float WS = ${mapSize.toFixed(1)},
+  HN = ${gridSize.toFixed(1)};
 /* the wash: thin umber at first, values only; it takes its colour as the strokes arrive */
-vec3 wash(vec3 c,float w){float l=dot(c,vec3(.3,.5,.2));return mix(CANVAS,mix(vec3(1.5,1.08,.72)*l,c,uTone),w);}
-/* outside the map the ground goes on: from the height at the edge over to the sea bed (uBed) and down in a long slope, or, on the side
-   where the land goes on (uOut: which way, from where, how high), to the level of that land. The same sum as groundAt in world.js */
-float groundH(vec2 p){vec2 q=clamp(p,-WS*.5,WS*.5);float d=distance(p,q),h=textureLod(tH,((q/WS+.5)*(HN-1.)+.5)/HN,0.).r;
- float side=smoothstep(-80.,80.,dot(p,uOut.xy)-uOut.z);return d>0.?mix(mix(uBed,uOut.w,side),h,exp(-d/45.))-d*.1*(1.-side):h;}
-/* under water there is no sky but the water itself: darker below, lighter above, and overhead the round window in which the day shows.
-   uSky there: 0 the water at the height of the eye away from the sun, 1 toward it, 2 the deep below, 3 the lighter water above, 4 the window,
-   7 the glow round the sun and 8 its core */
-vec3 seaCol(vec3 d,float side){vec3 c=mix(uSky[0],uSky[1],pow(side,1.6));c=mix(c,uSky[2],smoothstep(0.,-.75,d.y));return mix(c,uSky[3],smoothstep(0.,.55,d.y));}
+vec3 wash(vec3 color, float amount) {
+  float luma = dot(color, vec3(.3, .5, .2));
+  return mix(CANVAS, mix(vec3(1.5, 1.08, .72) * luma, color, uTone), amount);
+}
+/* outside the map the ground goes on: from the height at the edge over to the sea bed (uBed) and down in a long slope,
+   or, on the side where the land goes on (uOut: which way, from where, how high), to the level of that land. The same
+   sum as groundAt in world.js */
+float groundH(vec2 p) {
+  vec2 edge = clamp(p, -WS * .5, WS * .5);
+  float outside = distance(p, edge),
+    height = textureLod(tH, ((edge / WS + .5) * (HN - 1.) + .5) / HN, 0.).r;
+  float side = smoothstep(-80., 80., dot(p, uOut.xy) - uOut.z);
+  return outside > 0. ? mix(mix(uBed, uOut.w, side), height, exp(-outside / 45.)) - outside * .1 * (1. - side) : height;
+}
+/* under water there is no sky but the water itself: darker below, lighter above, and overhead the round window in which
+   the day shows. uSky there: 0 the water at the height of the eye away from the sun, 1 toward it, 2 the deep below, 3
+   the lighter water above, 4 the window, 7 the glow round the sun and 8 its core */
+vec3 seaCol(vec3 d, float side) {
+  vec3 color = mix(uSky[0], uSky[1], pow(side, 1.6));
+  color = mix(color, uSky[2], smoothstep(0., -.75, d.y));
+  return mix(color, uSky[3], smoothstep(0., .55, d.y));
+}
 /* the colour of mist seen the way v: the low air with the pale of a cloud in it, lighter toward the sun */
-vec3 mistCol(vec3 v){vec3 d=normalize(vec3(v.x,.035,v.z));float side=clamp(.5+.5*dot(normalize(d.xz+vec2(1e-4)),normalize(uSun.xz+vec2(1e-5))),0.,1.);
- return mix(mix(uSky[0],uSky[1],pow(side,1.6)),uSky[6],.42)*1.04+uSky[7]*pow(max(dot(d,uSun),0.),6.)*.22;}
-/* the clear sky. uSky: 0 the horizon away from the sun, 1 toward it, 2 the band above it away, 3 toward, 4 overhead,
-   5 the dark of a cloud, 6 its bright side, 7 the glow round the sun, 8 its core, 9 and 10 a cloud's dark and bright side near the sun */
-vec3 skyBase(vec3 d){float h=clamp(d.y,0.,1.),s=max(dot(d,uSun),0.);
- /* clamped: straight away from the sun the sum can come out a hair below 0, and pow of that is not a number */
- float side=clamp(.5+.5*dot(normalize(d.xz+vec2(1e-4)),normalize(uSun.xz+vec2(1e-5))),0.,1.);
- vec3 hor=mix(uSky[0],uSky[1],pow(side,1.6));
- vec3 mid=mix(uSky[2],uSky[3],pow(side,1.3)*.9);
- vec3 c=mix(hor,mid,smoothstep(0.,.13,h));c=mix(c,uSky[4],smoothstep(.05,.5,h));
+vec3 mistCol(vec3 v) {
+  vec3 d = normalize(vec3(v.x, .035, v.z));
+  float side = clamp(.5 + .5 * dot(normalize(d.xz + vec2(1e-4)), normalize(uSun.xz + vec2(1e-5))), 0., 1.);
+  return mix(mix(uSky[0], uSky[1], pow(side, 1.6)), uSky[6], .42) * 1.04
+      + uSky[7] * pow(max(dot(d, uSun), 0.), 6.) * .22;
+}
+/* the clear sky. uSky: 0 the horizon away from the sun, 1 toward it, 2 the band above it away, 3 toward, 4 overhead, 5
+   the dark of a cloud, 6 its bright side, 7 the glow round the sun, 8 its core, 9 and 10 a cloud's dark and bright side
+   near the sun */
+vec3 skyBase(vec3 d) {
+  float elevation = clamp(d.y, 0., 1.),
+    sunCos = max(dot(d, uSun), 0.);
+  /* clamped: straight away from the sun the sum can come out a hair below 0, and pow of that is not a number */
+  float side = clamp(.5 + .5 * dot(normalize(d.xz + vec2(1e-4)), normalize(uSun.xz + vec2(1e-5))), 0., 1.);
+  vec3 horizon = mix(uSky[0], uSky[1], pow(side, 1.6));
+  vec3 middle = mix(uSky[2], uSky[3], pow(side, 1.3) * .9);
+  vec3 color = mix(horizon, middle, smoothstep(0., .13, elevation));
+  color = mix(color, uSky[4], smoothstep(.05, .5, elevation));
 #ifdef MIST
- /* where mist lies in the low ground the foot of the sky stands in it */
- c=mix(c,mistCol(d),uMist.z*smoothstep(.075,-.005,d.y));
+  /* where mist lies in the low ground the foot of the sky stands in it */
+  color = mix(color, mistCol(d), uMist.z * smoothstep(.075, -.005, d.y));
 #endif
- /* uMist.w: in the mirror the core of the light is drawn out downward, as ripples draw the moon out into a path over the water */
- return uUnder>.5?mix(seaCol(d,side),uSky[4],smoothstep(.56,.84,d.y))+uSky[7]*pow(s,6.)*.5+uSky[8]*pow(s,40.):c+uSky[7]*pow(s,10.)*.55+uSky[8]*pow(uMirror<0.&&uMist.w>0.?max(dot(normalize(vec3(d.x,mix(d.y,uSun.y,uMist.w),d.z)),uSun),0.):s,90.);}
-/* the colour of far air: the sky low down, with only a breath of the glow round the sun, so that land seen against the sun keeps its darks */
-vec3 airCol(vec3 v){vec3 d=normalize(vec3(v.x,.035,v.z));float side=clamp(.5+.5*dot(normalize(d.xz+vec2(1e-4)),normalize(uSun.xz+vec2(1e-5))),0.,1.);
- return uUnder>.5?seaCol(normalize(v+vec3(0.,1e-5,0.)),side):mix(mix(uSky[0],uSky[1],pow(side,1.6)),mix(uSky[2],uSky[3],pow(side,1.3)*.9),.27)+uSky[7]*pow(max(dot(d,uSun),0.),10.)*.12;}
-/* the shadows of clouds: wide soft patches that drift over the land with the wind, the faster the harder it blows; the finer ones a little slower, so that a shadow changes its shape as it goes */
-float cloudSh(vec2 p){float n=textureLod(tNoise,(p-uGale.xy*(uTime*(1.+2.2*uWind)))*.0031,0.).r*.66+textureLod(tNoise,(p-uGale.xy*(uTime*(.6+1.4*uWind)))*.0083+.3,0.).g*.34;return smoothstep(.5+uCloudS,.7+uCloudS,n)*uShadow;}
+  /* uMist.w: in the mirror the core of the light is drawn out downward, as ripples draw the moon out into a path over
+     the water */
+  return uUnder > .5 ? mix(seaCol(d, side), uSky[4], smoothstep(.56, .84, d.y)) + uSky[7] * pow(sunCos, 6.) * .5
+      + uSky[8] * pow(sunCos, 40.) : color + uSky[7] * pow(sunCos, 10.) * .55
+      + uSky[8] * pow(uMirror < 0. && uMist.w > 0. ? max(dot(normalize(vec3(d.x, mix(d.y, uSun.y, uMist.w), d.z)),
+      uSun), 0.) : sunCos, 90.);
+}
+/* the colour of far air: the sky low down, with only a breath of the glow round the sun, so that land seen against the
+   sun keeps its darks */
+vec3 airCol(vec3 v) {
+  vec3 d = normalize(vec3(v.x, .035, v.z));
+  float side = clamp(.5 + .5 * dot(normalize(d.xz + vec2(1e-4)), normalize(uSun.xz + vec2(1e-5))), 0., 1.);
+  return uUnder > .5 ? seaCol(normalize(v + vec3(0., 1e-5, 0.)), side)
+      : mix(mix(uSky[0], uSky[1], pow(side, 1.6)), mix(uSky[2], uSky[3], pow(side, 1.3) * .9), .27)
+      + uSky[7] * pow(max(dot(d, uSun), 0.), 10.) * .12;
+}
+/* the shadows of clouds: wide soft patches that drift over the land with the wind, the faster the harder it blows; the
+   finer ones a little slower, so that a shadow changes its shape as it goes */
+float cloudSh(vec2 p) {
+  float n = textureLod(tNoise, (p - uGale.xy * (uTime * (1. + 2.2 * uWind))) * .0031, 0.).r * .66
+      + textureLod(tNoise, (p - uGale.xy * (uTime * (.6 + 1.4 * uWind))) * .0083 + .3, 0.).g * .34;
+  return smoothstep(.5 + uCloudS, .7 + uCloudS, n) * uShadow;
+}
 /* under water the light that the waves bundle: a slow net of brighter lines over everything that is lit from above */
-float caust(vec2 p){float a=textureLod(tNoise,p*.019+vec2(uTime*.006,uTime*.0035),0.).r,b=textureLod(tNoise,p*.023+vec2(.4-uTime*.0045,.7+uTime*.005),0.).g,c=1.-smoothstep(0.,.13,abs(a-b));return c*c;}
-vec3 dapple(vec2 p){return uUnder>.5?vec3(1.+(caust(p)-.3)*uShadow):mix(vec3(1.),vec3(.58,.64,.78),cloudSh(p));}
-vec3 clouded(vec3 c,vec2 p){return c*dapple(p);}
+float caust(vec2 p) {
+  float first = textureLod(tNoise, p * .019 + vec2(uTime * .006, uTime * .0035), 0.).r,
+    second = textureLod(tNoise, p * .023 + vec2(.4 - uTime * .0045, .7 + uTime * .005), 0.).g,
+    band = 1. - smoothstep(0., .13, abs(first - second));
+  return band * band;
+}
+vec3 dapple(vec2 p) {
+  return uUnder > .5 ? vec3(1. + (caust(p) - .3) * uShadow) : mix(vec3(1.), vec3(.58, .64, .78), cloudSh(p));
+}
+vec3 clouded(vec3 color, vec2 p) {
+  return color * dapple(p);
+}
 /* the clouds go the way the wind blows, as their shadows do */
-float cloudDen(vec3 d,float t){vec2 uv=d.xz/(max(d.y,0.)+.16)*.13-uGale.xy*(t*(.0009+.0009*uWind));
- return textureLod(tNoise,uv,0.).r*.62+textureLod(tNoise,uv*2.7+.31,0.).g*.28+textureLod(tNoise,uv*6.3+.7,0.).b*.1;}
-/* how much heavy cloud stands the way d: the bank of a storm or of rain far off, thickest low down on its own side of the sky */
-float bankAt(vec3 d){return uBank.z*smoothstep(uBank.w-.3,uBank.w+.3,dot(normalize(d.xz+vec2(1e-4)),uBank.xy))*smoothstep(1.05,.2,d.y);}
-/* how much of the sky a cloud covers the way d, from how thick it is there (n) and how near the sun (s: the cosine): round the sun it thins out */
-float cloudCov(vec3 d,float n,float s,float bk){float th=uCloud-.42*bk;return smoothstep(.55+th,.70+th,n)*smoothstep(-.01,.09,d.y)*(1.-.85*pow(s,14.)*(1.-.6*bk));}
+float cloudDen(vec3 d, float t) {
+  vec2 uv = d.xz / (max(d.y, 0.) + .16) * .13 - uGale.xy * (t * (.0009 + .0009 * uWind));
+  return textureLod(tNoise, uv, 0.).r * .62 + textureLod(tNoise, uv * 2.7 + .31, 0.).g * .28
+      + textureLod(tNoise, uv * 6.3 + .7, 0.).b * .1;
+}
+/* how much heavy cloud stands the way d: the bank of a storm or of rain far off, thickest low down on its own side of
+   the sky */
+float bankAt(vec3 d) {
+  return uBank.z * smoothstep(uBank.w - .3, uBank.w + .3, dot(normalize(d.xz + vec2(1e-4)), uBank.xy))
+      * smoothstep(1.05, .2, d.y);
+}
+/* how much of the sky a cloud covers the way d, from how thick it is there (density) and how near the sun (sunCos: the
+   cosine): round the sun it thins out */
+float cloudCov(vec3 d, float density, float sunCos, float bank) {
+  float thin = uCloud - .42 * bank;
+  return smoothstep(.55 + thin, .70 + thin, density) * smoothstep(-.01, .09, d.y)
+      * (1. - .85 * pow(sunCos, 14.) * (1. - .6 * bank));
+}
 /* the sky with its clouds, lit from the side by a low sun */
-vec3 skyCol(vec3 d,float t){vec3 c=skyBase(d);
- /* from below, the surface: slow bands of light and dark in the window */
- vec2 uv=d.xz/(max(d.y,0.)+.25)*.2+vec2(t*.004,t*.0025);vec3 below=c*(1.+(textureLod(tNoise,uv,0.).r*.6+textureLod(tNoise,uv*2.3+.4,0.).g*.4-.5)*1.1*smoothstep(.15,.7,d.y));
- float n=cloudDen(d,t),s=max(dot(d,uSun),0.),bk=bankAt(d);
- float cov=cloudCov(d,n,s,bk);
- float n2=cloudDen(normalize(d+uSun*.07-vec3(0.,.03,0.)),t);
- /* a bank is darker than the clouds of a fair day, and its light side is low: the sun does not reach into it */
- float l=clamp((n-n2)*7.+.42,0.,1.)*(1.-.55*bk);
- vec3 dark=mix(uSky[5],uSky[9],pow(s,2.5))*(1.-.3*bk);
- vec3 bright=mix(uSky[6],uSky[10],pow(s,2.5));
- return uUnder>.5?below:mix(c,mix(dark,bright,l*l),cov*.94);}
-/* the water's own colour seen from above: over the shallows the light that comes up again from the sand, over the deep the dark of it. shoal: 1 at the shore, 0 over the deep */
-float shoal(float depth){return exp(-sq(max(depth,0.)/6.5));}
-/* ICE on the lakes in a hard winter (uIce: out to where the water is that deep; 0: none): snow lying on it in drifts, grey-blue ice between, under the light of the world (uIceS, uIceB) and the shadows of the clouds */
-float iceAt(vec2 p,float depth){if(uIce<=0.)return 0.;float n=textureLod(tNoise,p*.021,0.).r;return smoothstep(uIce+.3,uIce-.3,depth+(n-.5)*.9);}
-vec3 iceCol(vec2 p){vec4 n=textureLod(tNoise,p*.0137+vec2(.31,.17),0.);return mix(uIceB,uIceS,smoothstep(.35,.62,n.r*.7+n.g*.3))*dapple(p);}
-vec3 waterBody(float depth){return mix(uWaterC,uLit*.55,.8*shoal(depth));}
-/* what lies between the eye and a thing: water over what is under the surface, and air, thicker low down and the colour of the horizon. Of the thing's own colour
-   the share T is left, and A is added: a stroke asks once for both its pigments */
-void hazeOf(vec3 p,out vec3 T,out vec3 A){vec3 v=p-cameraPosition;float d=length(v);v/=d;vec3 air=airCol(v);
- /* under water: the water takes the red out of a thing first, and then all of it, the same at every height */
- if(uUnder>.5){float fu=1.-exp(-d*uHaze);T=mix(vec3(1.),vec3(.5,.86,1.),fu)*(1.-fu);A=air*fu;return;}
- float dp=max(uSea-p.y,0.),fw=1.-exp(-dp*.12),f=1.-exp(-d*uHaze*(.3+.7*exp(-abs(p.y-uSea)*.022)));
- float t=(1.-fw)*(1.-f);vec3 a=waterBody(dp)*(fw*(1.-f))+air*(.92*f);
+vec3 skyCol(vec3 d, float t) {
+  vec3 color = skyBase(d);
+  /* from below, the surface: slow bands of light and dark in the window */
+  vec2 uv = d.xz / (max(d.y, 0.) + .25) * .2 + vec2(t * .004, t * .0025);
+  vec3 below = color * (1. + (textureLod(tNoise, uv, 0.).r * .6 + textureLod(tNoise, uv * 2.3 + .4, 0.).g * .4 - .5)
+      * 1.1 * smoothstep(.15, .7, d.y));
+  float density = cloudDen(d, t),
+    sunCos = max(dot(d, uSun), 0.),
+    bank = bankAt(d);
+  float cover = cloudCov(d, density, sunCos, bank);
+  float densityNear = cloudDen(normalize(d + uSun * .07 - vec3(0., .03, 0.)), t);
+  /* a bank is darker than the clouds of a fair day, and its light side is low: the sun does not reach into it */
+  float lift = clamp((density - densityNear) * 7. + .42, 0., 1.) * (1. - .55 * bank);
+  vec3 dark = mix(uSky[5], uSky[9], pow(sunCos, 2.5)) * (1. - .3 * bank);
+  vec3 bright = mix(uSky[6], uSky[10], pow(sunCos, 2.5));
+  return uUnder > .5 ? below : mix(color, mix(dark, bright, lift * lift), cover * .94);
+}
+/* the water's own colour seen from above: over the shallows the light that comes up again from the sand, over the deep
+   the dark of it. shoal: 1 at the shore, 0 over the deep */
+float shoal(float depth) {
+  return exp(-sq(max(depth, 0.) / 6.5));
+}
+/* ICE on the lakes in a hard winter (uIce: out to where the water is that deep; 0: none): snow lying on it in drifts,
+   grey-blue ice between, under the light of the world (uIceS, uIceB) and the shadows of the clouds */
+float iceAt(vec2 p, float depth) {
+  if (uIce <= 0.) return 0.;
+  float n = textureLod(tNoise, p * .021, 0.).r;
+  return smoothstep(uIce + .3, uIce - .3, depth + (n - .5) * .9);
+}
+vec3 iceCol(vec2 p) {
+  vec4 n = textureLod(tNoise, p * .0137 + vec2(.31, .17), 0.);
+  return mix(uIceB, uIceS, smoothstep(.35, .62, n.r * .7 + n.g * .3)) * dapple(p);
+}
+vec3 waterBody(float depth) {
+  return mix(uWaterC, uLit * .55, .8 * shoal(depth));
+}
+/* what lies between the eye and a thing: water over what is under the surface, and air, thicker low down and the colour
+   of the horizon. Of the thing's own colour the share keep is left, and added is put on: a stroke asks once for both
+   its pigments */
+void hazeOf(vec3 p, out vec3 keep, out vec3 added) {
+  vec3 ray = p - cameraPosition;
+  float dist = length(ray);
+  ray /= dist;
+  vec3 air = airCol(ray);
+  /* under water: the water takes the red out of a thing first, and then all of it, the same at every height */
+  if (uUnder > .5) {
+    float underFog = 1. - exp(-dist * uHaze);
+    keep = mix(vec3(1.), vec3(.5, .86, 1.), underFog) * (1. - underFog);
+    added = air * underFog;
+    return;
+  }
+  float depth = max(uSea - p.y, 0.),
+    waterFog = 1. - exp(-depth * .12),
+    airFog = 1. - exp(-dist * uHaze * (.3 + .7 * exp(-abs(p.y - uSea) * .022)));
+  float keepAir = (1. - waterFog) * (1. - airFog);
+  vec3 addAir = waterBody(depth) * (waterFog * (1. - airFog)) + air * (.92 * airFog);
 #ifdef MIST
- /* mist in the low ground (a world that has it: MIST): thickest at the level of the water and thinner upward, in drifts that wander slowly with the wind. What is between the eye
-    and the place is the sum of it along the way: an eye above it sees down through little, and across it through much */
- {float y0=max(cameraPosition.y-uSea,0.)/uMist.y,y1=max(p.y-uSea,0.)/uMist.y,dy=y1-y0,k=abs(dy)>.02?(exp(-y0)-exp(-y1))/dy:exp(-y0);
-  float fm=1.-exp(-d*uMist.x*k*(.3+1.4*textureLod(tNoise,(p.xz-uGale.xy*(uTime*(.15+.5*uWind)))*.0021,0.).r));t*=1.-fm;a=a*(1.-fm)+mistCol(v)*fm;}
+  /* mist in the low ground (a world that has it: MIST): thickest at the level of the water and thinner upward, in
+     drifts that wander slowly with the wind. What is between the eye and the place is the sum of it along the way: an
+     eye above it sees down through little, and across it through much */
+  {
+    float eyeY = max(cameraPosition.y - uSea, 0.) / uMist.y,
+      pointY = max(p.y - uSea, 0.) / uMist.y,
+      slopeY = pointY - eyeY,
+      mistWay = abs(slopeY) > .02 ? (exp(-eyeY) - exp(-pointY)) / slopeY : exp(-eyeY);
+    float mistFog = 1. - exp(-dist * uMist.x * mistWay
+        * (.3 + 1.4 * textureLod(tNoise, (p.xz - uGale.xy * (uTime * (.15 + .5 * uWind))) * .0021, 0.).r));
+    keepAir *= 1. - mistFog;
+    addAir = addAir * (1. - mistFog) + mistCol(ray) * mistFog;
+  }
 #endif
- T=vec3(t);A=a;}
-vec3 hazed(vec3 c,vec3 p){vec3 T,A;hazeOf(p,T,A);return c*T+A;}
+  keep = vec3(keepAir);
+  added = addAir;
+}
+vec3 hazed(vec3 color, vec3 p) {
+  vec3 keep, added;
+  hazeOf(p, keep, added);
+  return color * keep + added;
+}
 `;
 
-const VS=/* glsl */`
-in vec4 a0;in vec4 a1;in vec4 a2;in vec4 a3;in vec4 a4;in vec4 a5;in vec4 a6;in vec4 a7;
-uniform sampler2D tRefl;uniform float uRipple;uniform vec2 uLod;
+const VERTEX = /* glsl */ `
+in vec4 a0;
+in vec4 a1;
+in vec4 a2;
+in vec4 a3;
+in vec4 a4;
+in vec4 a5;
+in vec4 a6;
+in vec4 a7;
+uniform sampler2D tRefl;
+uniform float uRipple;
+uniform vec2 uLod;
 #ifdef RANK
 uniform vec4 uRank;
 #endif
 #ifdef GRASS
 out vec2 vGale;
 #endif
-out vec2 vUV;flat out vec3 vC1;flat out vec3 vC2;flat out vec3 vOld;flat out vec4 vP;flat out vec4 vQ;flat out float vPx;out float vY;out float vPf;
+out vec2 vUV;
+flat out vec3 vC1;
+flat out vec3 vC2;
+flat out vec3 vOld;
+flat out vec4 vP;
+flat out vec4 vQ;
+flat out float vPx;
+out float vY;
+out float vPf;
 #ifdef LENS
 flat out float vLens;
 #endif
 #ifdef FORM
 out vec2 vF;
 #endif
-vec3 bez(vec3 a,vec3 c,vec3 b,float t){float s=1.-t;return a*(s*s)+c*(2.*s*t)+b*(t*t);}
-float prof(float t,float sh){
- if(sh<.5||sh>2.5)return 1.;
- if(sh<1.5)return (1.-.9*t*t)*smoothstep(-.03,.07,t);
- return pow(max(sin(3.14159265*t),0.),.62);}
-float h11(float x){return fract(sin(x*127.1+1.3)*43758.5453);}
+vec3 bez(vec3 start, vec3 control, vec3 end, float t) {
+  float rest = 1. - t;
+  return start * (rest * rest) + control * (2. * rest * t) + end * (t * t);
+}
+float prof(float t, float shape) {
+  if (shape < .5 || shape > 2.5) return 1.;
+  if (shape < 1.5) return (1. - .9 * t * t) * smoothstep(-.03, .07, t);
+  return pow(max(sin(3.14159265 * t), 0.), .62);
+}
+float h11(float x) {
+  return fract(sin(x * 127.1 + 1.3) * 43758.5453);
+}
 #ifdef SWARM
-/* A CROWD THAT MOVES AS ONE (swarm.js: a murmuration of starlings): no bird is moved by the page, each is put here where it is by now. A flock has one track through the air, laid out by the page
-   at even steps of the way (uSwW: a row for each flock; where the middle of the cloud is, over its bed: across the view, up, along it; and how far a bird banks there); a bird flies a copy of
-   that track, a stretch of its own behind the head of the cloud and at its own place beside it, so that all turn on the same radius and none flies faster than another. uSwA: the bed, how high its reeds stand, and how many places of a track a second; uSwR: the way from the eye to
-   it; uSwT: the time since the world opened, how many seconds the tail of the cloud is behind its head, where the twist of its sheet stands; uSwS: half how wide and how thick the cloud is, how far into its round the world opened,
-   how far the animals have come onto the picture; uSwK: how long a round is, when in it the first birds come down, how many tracks there are, how long a track is in seconds; uSwF: the falcon,
-   and how near its dive is; uSwC, uSwD: a bird in this light, toward the sun and away from it. tr() and at() in swarm.js are the same sums */
-uniform sampler2D uSwW;uniform vec4 uSwA,uSwT,uSwS,uSwF,uSwK;uniform vec2 uSwR;uniform vec3 uSwC,uSwD;
-vec4 swTr(float u,float row){float f=clamp(u,0.,uSwK.w)*uSwA.w,i=min(floor(f),SWNT-2.);ivec2 at=ivec2(int(i),int(row));return mix(texelFetch(uSwW,at,0),texelFetch(uSwW,at+ivec2(1,0),0),f-i);}
-/* where a bird is at a time (T4: as uSwT), and how much of it shows and how it rolls. pl: its place along the cloud (0 the head, 1 the tail), in the flat of its sheet (y, z) and through it (w);
-   own: three numbers of its own; ang: where in the bed it comes down. Its round: it comes in from far off (arr), flies the track of its flock, which at the last draws in low over the bed, comes
-   down to its place in the reeds (fall) and is gone there; then the round begins again with the next flock, from another side. The cloud is a sheet along its track, twisted: how far it is
-   tilted and about which line differs along it and changes slowly; it swells and thins in lobes that travel along it, and snakes a little. Round the falcon it opens, and a wave of rolling
-   birds runs out from it */
-vec3 swAt(vec4 T4,vec4 pl,vec3 own,float ang,out float show,out float roll){
- float t=T4.x,s=pl.x,CY=uSwK.x,tau=t+uSwS.z-(s-.5)*T4.y,k=floor(tau/CY),u=tau-k*CY,row=mod(k,uSwK.z);
- float arr=smoothstep(0.,SWARR,u),fall=smoothstep(0.,SWFALL,u-uSwK.y-own.y*SWSPREAD);
- vec4 tr=swTr(u,row);vec3 c=tr.xyz;
- float tp=pow(max(4.*s*(1.-s),1e-4),.4),wv=1.+.4*sin(7.1*s-.13*t)+.25*sin(15.3*s+.21*t);
- vec3 q=vec3(pl.y*uSwS.x*wv,pl.w*uSwS.y*(1.25-.25*wv),pl.z*uSwS.x*wv)*(tp*(2.-arr));
- float ph=1.15*sin(5.2*s+.045*t+T4.z),ps=2.4*s+.03*t+2.*T4.z,cp=cos(ph);vec3 ax=vec3(cos(ps),0.,sin(ps));
- c+=q*cp+cross(ax,q)*sin(ph)+ax*(dot(ax,q)*(1.-cp))+vec3(6.*sin(s*8.3-.3*t),4.*sin(s*5.9+.37*t),6.*cos(s*7.1+.25*t));
- c+=vec3(sin(t*.9+own.x*40.),sin(t*.7+own.x*23.),cos(t*.8+own.x*31.))*1.3;
- roll=tr.w+.5*sin(s*11.-1.9*t)+.3*sin(pl.y*5.+t*1.3);
- float gr=SWBED*sqrt(own.z);c=mix(c,vec3(cos(ang)*gr,0.,sin(ang)*gr),fall);
- show=smoothstep(0.,.1,arr)*(1.-smoothstep(.92,1.,fall));
- vec3 w=vec3(uSwA.x-uSwR.y*c.x+uSwR.x*c.z,uSwA.y+c.y,uSwA.z+uSwR.x*c.x+uSwR.y*c.z);
- vec3 d=w-uSwF.xyz;float rr=length(d);w+=d/max(rr,.5)*(uSwF.w*14.*exp(-rr*rr/1400.));roll+=uSwF.w*1.1*sin(rr*.22-t*7.)*exp(-rr/70.);
- return w;}
+/* A CROWD THAT MOVES AS ONE (swarm.js: a murmuration of starlings): no bird is moved by the page, each is put here
+   where it is by now. A flock has one track through the air, laid out by the page at even steps of the way (uSwW: a row
+   for each flock; where the middle of the cloud is, over its bed: across the view, up, along it; and how far a bird
+   banks there); a bird flies a copy of that track, a stretch of its own behind the head of the cloud and at its own
+   place beside it, so that all turn on the same radius and none flies faster than another. uSwA: the bed, how high its
+   reeds stand, and how many places of a track a second; uSwR: the way from the eye to it; uSwT: the time since the
+   world opened, how many seconds the tail of the cloud is behind its head, where the twist of its sheet stands; uSwS:
+   half how wide and how thick the cloud is, how far into its round the world opened, how far the animals have come onto
+   the picture; uSwK: how long a round is, when in it the first birds come down, how many tracks there are, how long a
+   track is in seconds; uSwF: the falcon, and how near its dive is; uSwC, uSwD: a bird in this light, toward the sun and
+   away from it. tr() and at() in swarm.js are the same sums */
+uniform sampler2D uSwW;
+uniform vec4 uSwA, uSwT, uSwS, uSwF, uSwK;
+uniform vec2 uSwR;
+uniform vec3 uSwC, uSwD;
+vec4 swTr(float u, float row) {
+  float pos = clamp(u, 0., uSwK.w) * uSwA.w,
+    cell = min(floor(pos), SWNT - 2.);
+  ivec2 at = ivec2(int(cell), int(row));
+  return mix(texelFetch(uSwW, at, 0), texelFetch(uSwW, at + ivec2(1, 0), 0), pos - cell);
+}
+/* where a bird is at a time (T4: as uSwT), and how much of it shows and how it rolls. pl: its place along the cloud (0
+   the head, 1 the tail), in the flat of its sheet (y, z) and through it (w); own: three numbers of its own; ang: where
+   in the bed it comes down. Its round: it comes in from far off (arr), flies the track of its flock, which at the last
+   draws in low over the bed, comes down to its place in the reeds (fall) and is gone there; then the round begins again
+   with the next flock, from another side. The cloud is a sheet along its track, twisted: how far it is tilted and about
+   which line differs along it and changes slowly; it swells and thins in lobes that travel along it, and snakes a
+   little. Round the falcon it opens, and a wave of rolling birds runs out from it */
+vec3 swAt(vec4 T4, vec4 pl, vec3 own, float ang, out float show, out float roll) {
+  float t = T4.x,
+    along = pl.x,
+    roundLen = uSwK.x,
+    tau = t + uSwS.z - (along - .5) * T4.y,
+    roundNo = floor(tau / roundLen),
+    roundTime = tau - roundNo * roundLen,
+    row = mod(roundNo, uSwK.z);
+  float arr = smoothstep(0., SWARR, roundTime),
+    fall = smoothstep(0., SWFALL, roundTime - uSwK.y - own.y * SWSPREAD);
+  vec4 tr = swTr(roundTime, row);
+  vec3 centre = tr.xyz;
+  float taper = pow(max(4. * along * (1. - along), 1e-4), .4),
+    wave = 1. + .4 * sin(7.1 * along - .13 * t) + .25 * sin(15.3 * along + .21 * t);
+  vec3 offset = vec3(pl.y * uSwS.x * wave, pl.w * uSwS.y * (1.25 - .25 * wave), pl.z * uSwS.x * wave)
+      * (taper * (2. - arr));
+  float twist = 1.15 * sin(5.2 * along + .045 * t + T4.z),
+    twistPhase = 2.4 * along + .03 * t + 2. * T4.z,
+    cosTwist = cos(twist);
+  vec3 axis = vec3(cos(twistPhase), 0., sin(twistPhase));
+  centre += offset * cosTwist + cross(axis, offset) * sin(twist) + axis * (dot(axis, offset) * (1. - cosTwist))
+      + vec3(6. * sin(along * 8.3 - .3 * t), 4. * sin(along * 5.9 + .37 * t), 6. * cos(along * 7.1 + .25 * t));
+  centre += vec3(sin(t * .9 + own.x * 40.), sin(t * .7 + own.x * 23.), cos(t * .8 + own.x * 31.)) * 1.3;
+  roll = tr.w + .5 * sin(along * 11. - 1.9 * t) + .3 * sin(pl.y * 5. + t * 1.3);
+  float bedRadius = SWBED * sqrt(own.z);
+  centre = mix(centre, vec3(cos(ang) * bedRadius, 0., sin(ang) * bedRadius), fall);
+  show = smoothstep(0., .1, arr) * (1. - smoothstep(.92, 1., fall));
+  vec3 world = vec3(uSwA.x - uSwR.y * centre.x + uSwR.x * centre.z, uSwA.y + centre.y,
+      uSwA.z + uSwR.x * centre.x + uSwR.y * centre.z);
+  vec3 d = world - uSwF.xyz;
+  float falconDist = length(d);
+  world += d / max(falconDist, .5) * (uSwF.w * 14. * exp(-falconDist * falconDist / 1400.));
+  roll += uSwF.w * 1.1 * sin(falconDist * .22 - t * 7.) * exp(-falconDist / 70.);
+  return world;
+}
 #endif
 #ifdef WATER
-/* a fleck of water takes its colour from the mirror image, a little above or below where it lies: that is what ripples do. Where the wind ruffles the water (ruf, 0 to 1: a cat's paw)
-   it mirrors less and shows more of its own colour: darker than the sky that lay in it */
-vec3 waterCol(vec3 M,float k,float depth,float ruf){vec4 cp=projectionMatrix*viewMatrix*vec4(M,1.);vec2 s=cp.xy/max(cp.w,.01)*.5+.5;
- vec3 vd=normalize(M-cameraPosition);float F=mix(.34,1.,pow(1.-clamp(-vd.y,0.,1.),4.));
- float r1=h11(k*5.3),r2=h11(k*8.9+.3)-.5;
- vec2 off=vec2((r1-.5)*.035,r2>0.?r2*r2*4.*uRipple:-r2*r2*.5);
- vec3 refl=textureLod(tRefl,clamp(s+off,.003,.997),1.5).rgb;
- return mix(waterBody(depth)*.7,refl,F*(1.-.45*shoal(depth))*(1.-.6*ruf))*(.86+.28*r1);}
+/* a fleck of water takes its colour from the mirror image, a little above or below where it lies: that is what ripples
+   do. Where the wind ruffles the water (ruf, 0 to 1: a cat's paw) it mirrors less and shows more of its own colour:
+   darker than the sky that lay in it */
+vec3 waterCol(vec3 M, float k, float depth, float ruf) {
+  vec4 cp = projectionMatrix * viewMatrix * vec4(M, 1.);
+  vec2 s = cp.xy / max(cp.w, .01) * .5 + .5;
+  vec3 vd = normalize(M - cameraPosition);
+  float F = mix(.34, 1., pow(1. - clamp(-vd.y, 0., 1.), 4.));
+  float r1 = h11(k * 5.3),
+    r2 = h11(k * 8.9 + .3) - .5;
+  vec2 off = vec2((r1 - .5) * .035, r2 > 0. ? r2 * r2 * 4. * uRipple : -r2 * r2 * .5);
+  vec3 refl = textureLod(tRefl, clamp(s + off, .003, .997), 1.5).rgb;
+  return mix(waterBody(depth) * .7, refl, F * (1. - .45 * shoal(depth)) * (1. - .6 * ruf)) * (.86 + .28 * r1);
+}
 #endif
-void main(){
- float surf=0.,deep=99.,icy=0.,gu=0.,pu=0.,lee=0.;
- vec3 A=a0.xyz,C=a1.xyz,B=a2.xyz,N=a5.xyz;float w=a0.w,seed=a1.w,birth=a2.w,shape=a3.w,op=a5.w,hasOld=0.;
- vec3 c1=a3.rgb,c2=a4.rgb,old=vec3(0.);
- float dur=.45+.8*h11(seed*3.7);
+void main() {
+  float surf = 0.,
+    deep = 99.,
+    icy = 0.,
+    gust = 0.,
+    puff = 0.,
+    lee = 0.;
+  vec3 start = a0.xyz,
+    middle = a1.xyz,
+    end = a2.xyz,
+    surfaceNormal = a5.xyz;
+  float width = a0.w,
+    seed = a1.w,
+    birth = a2.w,
+    shape = a3.w,
+    op = a5.w,
+    hasOld = 0.;
+  vec3 c1 = a3.rgb,
+    c2 = a4.rgb,
+    old = vec3(0.);
+  float dur = .45 + .8 * h11(seed * 3.7);
 #ifdef SKY
- birth+=uT0;
- /* the sky is never finished: each of its strokes is painted again, in the colour the sky has there by then, every two minutes or so */
- /* a6.w: a mark of the sky that keeps its own colour: the moon; a star (a soft round light) and the breath of light under the stars, which are hidden where a
-    cloud stands before them. A star comes on slowly */
- if(shape>3.5&&a6.w>.5){vec3 dm=normalize(A+B);op*=1.-.97*cloudCov(dm,cloudDen(dm,uTime),max(dot(dm,uSun),0.),bankAt(dm));if(shape>4.5)dur*=7.;}
- if(shape<2.5&&a6.w<.5){vec3 dm=normalize(A+2.*C+B);
-  float per=85.+80.*h11(seed*9.1),tt=uTime-birth,cyc=floor(tt/per);if(tt<0.)op=0.;
-  birth+=cyc*per;hasOld=cyc>.5?1.:0.;
-  c1=skyCol(dm,birth)*(1.+(h11(seed*2.3+cyc*.37)-.5)*.16);old=skyCol(dm,birth-per)*(1.+(h11(seed*2.3+(cyc-1.)*.37)-.5)*.16);
-  c2=c1*vec3(1.09,1.05,1.);dur*=2.2;}
- vec3 mf=vec3(1.,uMirror,1.);A=cameraPosition+A*mf*5000.;C=cameraPosition+C*mf*5000.;B=cameraPosition+B*mf*5000.;w*=5000.;
+  birth += uT0;
+  /* the sky is never finished: each of its strokes is painted again, in the colour the sky has there by then, every two
+     minutes or so */
+  /* a6.w: a mark of the sky that keeps its own colour: the moon; a star (a soft round light) and the breath of light
+     under the stars, which are hidden where a cloud stands before them. A star comes on slowly */
+  if (shape > 3.5 && a6.w > .5) {
+    vec3 skyDir = normalize(start + end);
+    op *= 1. - .97 * cloudCov(skyDir, cloudDen(skyDir, uTime), max(dot(skyDir, uSun), 0.), bankAt(skyDir));
+    if (shape > 4.5) dur *= 7.;
+  }
+  if (shape < 2.5 && a6.w < .5) {
+    vec3 skyDir = normalize(start + 2. * middle + end);
+    float period = 85. + 80. * h11(seed * 9.1),
+      elapsed = uTime - birth,
+      cycles = floor(elapsed / period);
+    if (elapsed < 0.) op = 0.;
+    birth += cycles * period;
+    hasOld = cycles > .5 ? 1. : 0.;
+    c1 = skyCol(skyDir, birth) * (1. + (h11(seed * 2.3 + cycles * .37) - .5) * .16);
+    old = skyCol(skyDir, birth - period) * (1. + (h11(seed * 2.3 + (cycles - 1.) * .37) - .5) * .16);
+    c2 = c1 * vec3(1.09, 1.05, 1.);
+    dur *= 2.2;
+  }
+  vec3 flip = vec3(1., uMirror, 1.);
+  start = cameraPosition + start * flip * 5000.;
+  middle = cameraPosition + middle * flip * 5000.;
+  end = cameraPosition + end * flip * 5000.;
+  width *= 5000.;
 #endif
 #ifdef WATER
- /* flecks live in a tile that repeats round the eye: a0 = place in the tile, length, width; a1 = bow, turn; a2 = tile, near edge, far edge */
- {float T=a2.x;vec2 ctr=a0.xy;
-  ctr+=floor((cameraPosition.xz-ctr)/T+.5)*T;
-  vec3 Mw=vec3(ctr.x,uSea+.04,ctr.y);float dc=distance(Mw,cameraPosition),len=a0.z*clamp(dc/(a2.z*.45),.45,1.6);w*=clamp(dc/(a2.z*.45),.45,1.6);
-  op*=smoothstep(a2.y*.72,a2.y,dc)*(1.-smoothstep(a2.z*.8,a2.z,dc));
-  float depth=uSea-groundH(ctr);deep=depth;icy=iceAt(ctr,depth);float k=1.-smoothstep(.15,2.4,depth);if(depth<.06)op=0.;
-  /* a cat's paw: under a gust or a puff the water is ruffled, its flecks shorter and darker, and less of the mirror in them (not on ice) */
-  gu=gustAt(ctr);gu=clamp(gu+puffAt(ctr,.8)*(.65+.35*gu),0.,1.)*(1.-icy);len*=1.-.4*gu;
-  /* surf: where the water runs out, some of the flecks turn into pale touches laid along the shore */
-  surf=(1.-smoothstep(.12,.9,depth))*step(.2,fract(seed*7.13))*(1.-icy);vec2 g=vec2(0.);
-  if(surf>0.){g=vec2(groundH(ctr+vec2(1.2,0.))-groundH(ctr-vec2(1.2,0.)),groundH(ctr+vec2(0.,1.2))-groundH(ctr-vec2(0.,1.2)));surf*=smoothstep(.05,.22,length(g));}   /* only where the ground slopes: not all over a flat sandbank */
-  len*=mix(mix(1.,.4,k),1.05,surf);w*=mix(1.,.6,surf);if(surf>0.)len=mix(len,min(len,7.),surf);op*=mix(mix((1.-.7*k)*(1.-.55*shoal(depth)),.72,surf),.8,icy);if(k>0.)shape=surf>.4?0.:2.;
-  vec2 vh=normalize(ctr-cameraPosition.xz+vec2(1e-4)),dr=vec2(-vh.y,vh.x);dr=dr*cos(a1.y)+vec2(-dr.y,dr.x)*sin(a1.y);
-  if(surf>0.){
-   if(dot(g,g)>1e-6){vec2 tc=normalize(vec2(-g.y,g.x));if(dot(tc,dr)<0.)tc=-tc;dr=normalize(mix(dr,tc,surf)+vec2(1e-5));}}
-  A=Mw-vec3(dr.x,0.,dr.y)*len*.5;B=Mw+vec3(dr.x,0.,dr.y)*len*.5;C=Mw+vec3(-dr.y,0.,dr.x)*a1.x*len;N=vec3(0.,1.,0.);birth=a2.w+uT0;}
+  /* flecks live in a tile that repeats round the eye: a0 = place in the tile, length, width; a1 = bow, turn; a2 = tile,
+     near edge, far edge */
+  {
+    float tile = a2.x;
+    vec2 place = a0.xy;
+    place += floor((cameraPosition.xz - place) / tile + .5) * tile;
+    vec3 waterPoint = vec3(place.x, uSea + .04, place.y);
+    float eyeDist = distance(waterPoint, cameraPosition),
+      markLength = a0.z * clamp(eyeDist / (a2.z * .45), .45, 1.6);
+    width *= clamp(eyeDist / (a2.z * .45), .45, 1.6);
+    op *= smoothstep(a2.y * .72, a2.y, eyeDist) * (1. - smoothstep(a2.z * .8, a2.z, eyeDist));
+    float depth = uSea - groundH(place);
+    deep = depth;
+    icy = iceAt(place, depth);
+    float k = 1. - smoothstep(.15, 2.4, depth);
+    if (depth < .06) op = 0.;
+    /* a cat's paw: under a gust or a puff the water is ruffled, its flecks shorter and darker, and less of the mirror
+       in them (not on ice) */
+    gust = gustAt(place);
+    gust = clamp(gust + puffAt(place, .8) * (.65 + .35 * gust), 0., 1.) * (1. - icy);
+    markLength *= 1. - .4 * gust;
+    /* surf: where the water runs out, some of the flecks turn into pale touches laid along the shore */
+    surf = (1. - smoothstep(.12, .9, depth)) * step(.2, fract(seed * 7.13)) * (1. - icy);
+    vec2 groundSlope = vec2(0.);
+    if (surf > 0.) {
+      groundSlope = vec2(groundH(place + vec2(1.2, 0.)) - groundH(place - vec2(1.2, 0.)),
+          groundH(place + vec2(0., 1.2)) - groundH(place - vec2(0., 1.2)));
+      surf *= smoothstep(.05, .22, length(groundSlope));
+    }   /* only where the ground slopes: not all over a flat sandbank */
+    markLength *= mix(mix(1., .4, k), 1.05, surf);
+    width *= mix(1., .6, surf);
+    if (surf > 0.) markLength = mix(markLength, min(markLength, 7.), surf);
+    op *= mix(mix((1. - .7 * k) * (1. - .55 * shoal(depth)), .72, surf), .8, icy);
+    if (k > 0.) shape = surf > .4 ? 0. : 2.;
+    vec2 fromEye = normalize(place - cameraPosition.xz + vec2(1e-4)),
+      along = vec2(-fromEye.y, fromEye.x);
+    along = along * cos(a1.y) + vec2(-along.y, along.x) * sin(a1.y);
+    if (surf > 0.) {
+      if (dot(groundSlope, groundSlope) > 1e-6) {
+        vec2 slopeTangent = normalize(vec2(-groundSlope.y, groundSlope.x));
+        if (dot(slopeTangent, along) < 0.) slopeTangent = -slopeTangent;
+        along = normalize(mix(along, slopeTangent, surf) + vec2(1e-5));
+      }
+    }
+    start = waterPoint - vec3(along.x, 0., along.y) * markLength * .5;
+    end = waterPoint + vec3(along.x, 0., along.y) * markLength * .5;
+    middle = waterPoint + vec3(-along.y, 0., along.x) * a1.x * markLength;
+    surfaceNormal = vec3(0., 1., 0.);
+    birth = a2.w + uT0;
+  }
 #endif
 #ifdef SNOW
- /* falling snow: flakes live in a box that repeats round the eye (a0 = place in the box, width; a1 = how far it sways, when, how fast it falls; a2 = the box, near edge,
-    far edge). Each falls slowly, leans with the wind and sways, and is a short soft touch along its fall. It shows between the near and the far edge, which lies
-    inside the box: where a flake goes from one side of the box to the other it is not seen */
- {float T=a2.x;vec3 q=a0.xyz;q.y-=uTime*a1.z*uSnow.w;q.xz+=uSnow.xy*uTime+vec2(sin(uTime*.5+a1.y),cos(uTime*.37+a1.y*1.7))*a1.x;
-  q+=floor((cameraPosition-q)/T+.5)*T;float dc=distance(q,cameraPosition);
-  op*=smoothstep(a2.y*.6,a2.y,dc)*(1.-smoothstep(a2.z*.75,a2.z,dc))*smoothstep(uSea,uSea+.5,q.y)*smoothstep(4.,12.,uTime-uT0)*step(fract(seed*3.37),uSnow.z);
-  vec3 fall=normalize(vec3(uSnow.x+cos(uTime*.5+a1.y)*.5*a1.x,-a1.z*uSnow.w,uSnow.y-sin(uTime*.37+a1.y*1.7)*.37*a1.x));
-  A=q-fall*w*.9;B=q+fall*w*.9;C=q;birth=-1e3;c1=c2=uFlake*(.86+.28*h11(seed*5.3));}
+  /* falling snow: flakes live in a box that repeats round the eye (a0 = place in the box, width; a1 = how far it sways,
+     when, how fast it falls; a2 = the box, near edge, far edge). Each falls slowly, leans with the wind and sways, and
+     is a short soft touch along its fall. It shows between the near and the far edge, which lies inside the box: where
+     a flake goes from one side of the box to the other it is not seen */
+  {
+    float tile = a2.x;
+    vec3 q = a0.xyz;
+    q.y -= uTime * a1.z * uSnow.w;
+    q.xz += uSnow.xy * uTime + vec2(sin(uTime * .5 + a1.y), cos(uTime * .37 + a1.y * 1.7)) * a1.x;
+    q += floor((cameraPosition - q) / tile + .5) * tile;
+    float eyeDist = distance(q, cameraPosition);
+    op *= smoothstep(a2.y * .6, a2.y, eyeDist) * (1. - smoothstep(a2.z * .75, a2.z, eyeDist))
+        * smoothstep(uSea, uSea + .5, q.y) * smoothstep(4., 12., uTime - uT0) * step(fract(seed * 3.37), uSnow.z);
+    vec3 fallDir = normalize(vec3(uSnow.x + cos(uTime * .5 + a1.y) * .5 * a1.x, -a1.z * uSnow.w,
+        uSnow.y - sin(uTime * .37 + a1.y * 1.7) * .37 * a1.x));
+    start = q - fallDir * width * .9;
+    end = q + fallDir * width * .9;
+    middle = q;
+    birth = -1e3;
+    c1 = c2 = uFlake * (.86 + .28 * h11(seed * 5.3));
+  }
 #endif
 #ifdef SWARM
- /* ONE OF A CROWD (swAt above): a0 = its place in the cloud and its size, a1 = three numbers of its own, a2 = where in the bed it comes down, where in its beat its wings are, its place through the sheet. Which way it heads
-    is where it will be a fifth of a second on. Its mark is what a bird shows of itself: its wings from tip to tip and its body from bill to tail lie in one plane, which rolls as it turns. Seen
-    on that plane it is a broad mark with pointed ends, the tips swept back; seen along it, a thin line: so a cloud whose birds turn their wings to the eye goes dark, and pales as they turn
-    away. Far off, where a bird is a few pixels (far), its mark is a dash along its flight instead, as long as it flies in two frames and a half (SWDASH, of the fifth of a second above), and no
-    smaller than SWSOFT pixels, in thinner paint: the same paint in all, so the cloud is as dark as its birds make it. A dot that is in another place each frame blinks; a dash slides, and the
-    cloud is a tone that flows, with the grain of a brush along the way the birds go. Its wings beat only where they can be seen to */
- {float sh,ro,sh2,ro2;
-  vec4 pl=vec4(a0.xyz,a2.z);vec3 p=swAt(uSwT,pl,a1.xyz,a2.x,sh,ro),p2=swAt(uSwT+vec4(.2,0.,0.,0.),pl,a1.xyz,a2.x,sh2,ro2);
-  op*=sh*uSwS.w;if(op<=.004){gl_Position=vec4(2.,2.,2.,1.);return;}
-  vec3 f=p2-p;float sp=length(f);f=sp>1e-4?f/sp:vec3(1.,0.,0.);
-  vec3 r0=normalize(cross(f,vec3(0.,1.,0.))+vec3(1e-5,0.,2e-5)),u0=cross(r0,f),rt=r0*cos(ro)+u0*sin(ro),ub=u0*cos(ro)-r0*sin(ro);
-  vec3 v=cameraPosition-p;float dist=max(length(v),.1);v/=dist;
-  float pp=uRes.y*.5*projectionMatrix[1][1]/dist,S=SWSPAN*a0.w;
-  S*=1.-.42*smoothstep(5.,12.,S*pp)*(.5+.5*sin(uSwT.x*18.85+a2.y*6.2832));
-  vec3 e1=(rt-v*dot(rt,v))*(S*.5),e2=(f-v*dot(f,v))*(S*.29);float l1=length(e1),l2=length(e2),lm=max(l1,l2);
-  vec3 mj=(l1>=l2?e1:e2)/max(lm,1e-5),mn=l1>=l2?e2:e1;mn-=mj*dot(mn,mj);
-  w=max(2.*length(mn),S*.17);
-  float far=1.-smoothstep(3.,8.,S*pp);
-  vec3 Mv=mj*(lm*(1.-far))+(f-v*dot(f,v))*(sp*SWDASH*far);float lM=max(length(Mv),1e-5);
-  op*=min(1.,lm/lM);mj=Mv/lM;lm=lM;
-  float kl=max(1.,SWSOFT/max(lm*pp,1e-4));op/=kl;lm*=kl;
-  vec3 sw=e2*(-.4*smoothstep(1.,1.7,l1/max(l2,1e-5))*(1.-far));
-  A=p-mj*lm+sw;B=p+mj*lm+sw;C=p-sw;shape=2.;birth=-1e3;
-  float ls=smoothstep(-.4,.7,dot(ub*(dot(ub,v)<0.?-1.:1.),uSun));
-  vec3 hT,hA;hazeOf(p,hT,hA);c1=mix(uSwD,uSwC,ls)*(.8+.4*h11(seed*5.3))*hT+hA;c2=c1;}
+  /* ONE OF A CROWD (swAt above): a0 = its place in the cloud and its size, a1 = three numbers of its own, a2 = where in
+     the bed it comes down, where in its beat its wings are, its place through the sheet. Which way it heads is where it
+     will be a fifth of a second on. Its mark is what a bird shows of itself: its wings from tip to tip and its body
+     from bill to tail lie in one plane, which rolls as it turns. Seen on that plane it is a broad mark with pointed
+     ends, the tips swept back; seen along it, a thin line: so a cloud whose birds turn their wings to the eye goes
+     dark, and pales as they turn away. Far off, where a bird is a few pixels (far), its mark is a dash along its flight
+     instead, as long as it flies in two frames and a half (SWDASH, of the fifth of a second above), and no smaller than
+     SWSOFT pixels, in thinner paint: the same paint in all, so the cloud is as dark as its birds make it. A dot that is
+     in another place each frame blinks; a dash slides, and the cloud is a tone that flows, with the grain of a brush
+     along the way the birds go. Its wings beat only where they can be seen to */
+  {
+    float shown, rolled, shownNext, rolledNext;
+    vec4 pl = vec4(a0.xyz, a2.z);
+    vec3 p = swAt(uSwT, pl, a1.xyz, a2.x, shown, rolled),
+      p2 = swAt(uSwT + vec4(.2, 0., 0., 0.), pl, a1.xyz, a2.x, shownNext, rolledNext);
+    op *= shown * uSwS.w;
+    if (op <= .004) {
+      gl_Position = vec4(2., 2., 2., 1.);
+      return;
+    }
+    vec3 heading = p2 - p;
+    float speed = length(heading);
+    heading = speed > 1e-4 ? heading / speed : vec3(1., 0., 0.);
+    vec3 sideAxis = normalize(cross(heading, vec3(0., 1., 0.)) + vec3(1e-5, 0., 2e-5)),
+      upAxis = cross(sideAxis, heading),
+      wingDir = sideAxis * cos(rolled) + upAxis * sin(rolled),
+      bodyUp = upAxis * cos(rolled) - sideAxis * sin(rolled);
+    vec3 v = cameraPosition - p;
+    float dist = max(length(v), .1);
+    v /= dist;
+    float pixelsAt = uRes.y * .5 * projectionMatrix[1][1] / dist,
+      span = SWSPAN * a0.w;
+    span *= 1. - .42 * smoothstep(5., 12., span * pixelsAt) * (.5 + .5 * sin(uSwT.x * 18.85 + a2.y * 6.2832));
+    vec3 wingVec = (wingDir - v * dot(wingDir, v)) * (span * .5),
+      bodyVec = (heading - v * dot(heading, v)) * (span * .29);
+    float l1 = length(wingVec),
+      l2 = length(bodyVec),
+      majorLen = max(l1, l2);
+    vec3 majorAxis = (l1 >= l2 ? wingVec : bodyVec) / max(majorLen, 1e-5),
+      minorVec = l1 >= l2 ? bodyVec : wingVec;
+    minorVec -= majorAxis * dot(minorVec, majorAxis);
+    width = max(2. * length(minorVec), span * .17);
+    float far = 1. - smoothstep(3., 8., span * pixelsAt);
+    vec3 moveVec = majorAxis * (majorLen * (1. - far)) + (heading - v * dot(heading, v)) * (speed * SWDASH * far);
+    float moveLen = max(length(moveVec), 1e-5);
+    op *= min(1., majorLen / moveLen);
+    majorAxis = moveVec / moveLen;
+    majorLen = moveLen;
+    float thinning = max(1., SWSOFT / max(majorLen * pixelsAt, 1e-4));
+    op /= thinning;
+    majorLen *= thinning;
+    vec3 sway = bodyVec * (-.4 * smoothstep(1., 1.7, l1 / max(l2, 1e-5)) * (1. - far));
+    start = p - majorAxis * majorLen + sway;
+    end = p + majorAxis * majorLen + sway;
+    middle = p - sway;
+    shape = 2.;
+    birth = -1e3;
+    float lightSide = smoothstep(-.4, .7, dot(bodyUp * (dot(bodyUp, v) < 0. ? -1. : 1.), uSun));
+    vec3 hazeKeep, hazeAdd;
+    hazeOf(p, hazeKeep, hazeAdd);
+    c1 = mix(uSwD, uSwC, lightSide) * (.8 + .4 * h11(seed * 5.3)) * hazeKeep + hazeAdd;
+    c2 = c1;
+  }
 #endif
 #ifdef WORLD
-/* how much the finer wave breaks a puff up: much in low growth, little in a tree, whose limbs must go together where they join */
+  /* how much the finer wave breaks a puff up: much in low growth, little in a tree, whose limbs must go together where
+     they join */
 #ifdef HERB
 #define PUFFFINE .6
 #define LEANFAR 1.7
@@ -284,294 +727,639 @@ void main(){
 #define PUFFFINE .25
 #define LEANFAR 2.4
 #endif
- /* the wind: every mark leans the way it blows, a little in a lull, further as a puff runs through it (puffAt: every few seconds, so a field waves and a tree rocks) and far over as a gust passes (gustAt), and trembles about
-    that by a beat of its own place, more along the wind than across it. LEANFAR: how far, times what the mark was given (a6): the first measure, a third of this, the owner could hardly see (2026-12-20). Under water there is no wind: what grows there sways to and fro with the swell, as it did */
- float ph=A.x*.031+A.z*.023;
- vec2 fl=vec2(sin(uTime*.7+ph),cos(uTime*.53+ph*1.3))*(.55+.45*sin(uTime*.19+ph*.5)),sw=fl*uWind;
- if(uUnder<.5){gu=gustAt(A.xz);pu=puffAt(A.xz,PUFFFINE,lee);sw=(uGale.xy*(.25+.75*gu+pu*(.7+.8*gu)+fl.x*(.16+.1*gu))+vec2(-uGale.y,uGale.x)*(fl.y*(.1+.06*gu)))*(uWind*LEANFAR);}
- A.xz+=sw*a6.x;B.xz+=sw*a6.y;C.xz+=sw*(a6.x+a6.y)*.5;
+  /* the wind: every mark leans the way it blows, a little in a lull, further as a puff runs through it (puffAt: every
+     few seconds, so a field waves and a tree rocks) and far over as a gust passes (gustAt), and trembles about that by
+     a beat of its own place, more along the wind than across it. LEANFAR: how far, times what the mark was given (a6):
+     the first measure, a third of this, the owner could hardly see (2026-12-20). Under water there is no wind: what
+     grows there sways to and fro with the swell, as it did */
+  float phase = start.x * .031 + start.z * .023;
+  vec2 fl = vec2(sin(uTime * .7 + phase), cos(uTime * .53 + phase * 1.3)) * (.55 + .45 * sin(uTime * .19 + phase * .5)),
+    sway = fl * uWind;
+  if (uUnder < .5) {
+    gust = gustAt(start.xz);
+    puff = puffAt(start.xz, PUFFFINE, lee);
+    sway = (uGale.xy * (.25 + .75 * gust + puff * (.7 + .8 * gust) + fl.x * (.16 + .1 * gust))
+        + vec2(-uGale.y, uGale.x) * (fl.y * (.1 + .06 * gust))) * (uWind * LEANFAR);
+  }
+  start.xz += sway * a6.x;
+  end.xz += sway * a6.y;
+  middle.xz += sway * (a6.x + a6.y) * .5;
 #ifndef HERB
- /* and the leaves of a crown toss as a puff or a gust goes through it: every spray by a beat of its own, to and fro along the wind and a little up and down, further the higher it hangs
-    (the limbs do not: they must stay joined). When the puff has passed the crown comes to rest */
- if(uUnder<.5&&shape<2.5&&fract(shape)>.004){vec2 tv=vec2(sin(uTime*2.1+seed*50.),cos(uTime*1.7+seed*31.))*((.1+pu*(.6+.6*gu)+.5*gu)*uWind*min(.6,(a6.x+a6.y)*3.));
-  vec3 td=vec3(uGale.x*tv.x,.35*tv.y,uGale.y*tv.x);A+=td;B+=td;C+=td;}
+  /* and the leaves of a crown toss as a puff or a gust goes through it: every spray by a beat of its own, to and fro
+     along the wind and a little up and down, further the higher it hangs (the limbs do not: they must stay joined).
+     When the puff has passed the crown comes to rest */
+  if (uUnder < .5 && shape < 2.5 && fract(shape) > .004) {
+    vec2 toss = vec2(sin(uTime * 2.1 + seed * 50.), cos(uTime * 1.7 + seed * 31.))
+        * ((.1 + puff * (.6 + .6 * gust) + .5 * gust) * uWind * min(.6, (a6.x + a6.y) * 3.));
+    vec3 tossVec = vec3(uGale.x * toss.x, .35 * toss.y, uGale.y * toss.x);
+    start += tossVec;
+    end += tossVec;
+    middle += tossVec;
+  }
 #endif
- vec3 M=A*.25+C*.5+B*.25,vd=normalize(M-cameraPosition);
+  vec3 centre = start * .25 + middle * .5 + end * .25,
+    viewDir = normalize(centre - cameraPosition);
 #ifdef CULL
- /* a mark that lies outside the picture is let go before anything is reckoned for it: through a long lens most of a tile does, and of the plants that stand
-    round the eye. In the mirror it is the mark upside down that counts */
- {vec4 q=viewMatrix*vec4(M.x,uSea+(M.y-uSea)*uMirror,M.z,1.);float r=length(B-A)+length(C-A)+w*6.;vec2 pj=vec2(projectionMatrix[0][0],projectionMatrix[1][1]);
-  if(q.z>r||any(greaterThan(abs(q.xy)*pj,vec2(-q.z)+r*(pj+1.)))){gl_Position=vec4(2.,2.,2.,1.);return;}}
+  /* a mark that lies outside the picture is let go before anything is reckoned for it: through a long lens most of a
+     tile does, and of the plants that stand round the eye. In the mirror it is the mark upside down that counts */
+  {
+    vec4 q = viewMatrix * vec4(centre.x, uSea + (centre.y - uSea) * uMirror, centre.z, 1.);
+    float r = length(end - start) + length(middle - start) + width * 6.;
+    vec2 proj = vec2(projectionMatrix[0][0], projectionMatrix[1][1]);
+    if (q.z > r || any(greaterThan(abs(q.xy) * proj, vec2(-q.z) + r * (proj + 1.)))) {
+      gl_Position = vec4(2., 2., 2., 1.);
+      return;
+    }
+  }
 #endif
 #ifdef THIN
- /* low growth thins out with the distance, each mark at a distance of its own (from its seed), so there is no ring where it stops */
+  /* low growth thins out with the distance, each mark at a distance of its own (from its seed), so there is no ring
+     where it stops */
 #ifdef HERB
- op*=1.-smoothstep(uLod.x,uLod.y,distance(M,cameraPosition)*(.85+.3*fract(seed*5.31))/max(a7.w,.1));
+  op *= 1. - smoothstep(uLod.x, uLod.y, distance(centre, cameraPosition) * (.85 + .3 * fract(seed * 5.31))
+      / max(a7.w, .1));
 #else
- op*=1.-smoothstep(uLod.x,uLod.y,distance(M,cameraPosition)*(.85+.3*fract(seed*5.31)));
+  op *= 1. - smoothstep(uLod.x, uLod.y, distance(centre, cameraPosition) * (.85 + .3 * fract(seed * 5.31)));
 #endif
- if(op<=.004){gl_Position=vec4(2.,2.,2.,1.);return;}
+  if (op <= .004) {
+    gl_Position = vec4(2., 2., 2., 1.);
+    return;
+  }
 #endif
 #ifdef LENS
- /* before the lens a mark fades: from the eye to the nearest point of it is less than some three times its own size, so that a branch or a wing
-    that passes close by never hangs across the picture. It does not turn see-through but runs dry, in the fragment shader */
- {vec3 ab=B-A,e=cameraPosition-A;float r=sqrt(w*length(ab))*(fract(shape)>.004?.6:1.);vLens=smoothstep(LENS*(.35+.55*r),LENS*(1.2+2.6*r),distance(e,ab*clamp(dot(e,ab)/max(dot(ab,ab),1e-6),0.,1.)));
- if(vLens<=.004){gl_Position=vec4(2.,2.,2.,1.);return;}}
+  /* before the lens a mark fades: from the eye to the nearest point of it is less than some three times its own size,
+     so that a branch or a wing that passes close by never hangs across the picture. It does not turn see-through but
+     runs dry, in the fragment shader */
+  {
+    vec3 chord = end - start,
+      toEye = cameraPosition - start;
+    float r = sqrt(width * length(chord)) * (fract(shape) > .004 ? .6 : 1.);
+    vLens = smoothstep(LENS * (.35 + .55 * r), LENS * (1.2 + 2.6 * r),
+        distance(toEye, chord * clamp(dot(toEye, chord) / max(dot(chord, chord), 1e-6), 0., 1.)));
+    if (vLens <= .004) {
+      gl_Position = vec4(2., 2., 2., 1.);
+      return;
+    }
+  }
 #endif
 #ifdef RANK
- /* far off a plant keeps fewer of its strokes: the last in rank (a7.x: the small touches) run dry first, the rest grow a little broader.
-    By the distance it seems to be at, the lens counted in (26 degrees: half the eye's own lens), so it changes as slowly as the eye moves.
-    keepAt in paint.js is the same sum, for how many strokes a region draws at all */
- {float far=smoothstep(uRank.x,uRank.y,distance(M,cameraPosition)/(projectionMatrix[1][1]*.48773)),keep=1.-(1.-uRank.z)*far;
+  /* far off a plant keeps fewer of its strokes: the last in rank (a7.x: the small touches) run dry first, the rest grow
+     a little broader. By the distance it seems to be at, the lens counted in (26 degrees: half the eye's own lens), so
+     it changes as slowly as the eye moves. keepAt in paint.js is the same sum, for how many strokes a region draws at
+     all */
+  {
+    float far = smoothstep(uRank.x, uRank.y, distance(centre, cameraPosition) / (projectionMatrix[1][1] * .48773)),
+      keep = 1. - (1. - uRank.z) * far;
 #ifdef HERB
-  vLens*=smoothstep(a7.x,a7.x+.06,keep);   /* low growth is nearer: a shorter way is as slow */
+    vLens *= smoothstep(a7.x, a7.x + .06, keep);   /* low growth is nearer: a shorter way is as slow */
 #else
-  vLens*=smoothstep(a7.x,max(min(a7.x+.15,1.),a7.x+.001),keep);   /* the fade ends at 1 at the latest: near by (keep 1) the last in rank stand in full too; the max keeps the two edges apart at rank 1 */
+    /* the fade ends at 1 at the latest: near by (keep 1) the last in rank stand in full too; the max keeps the two
+       edges apart at rank 1 */
+    vLens *= smoothstep(a7.x, max(min(a7.x + .15, 1.), a7.x + .001), keep);
 #endif
-  w*=1.+uRank.w*far*a7.y;
+    width *= 1. + uRank.w * far * a7.y;
 #ifdef HERB
-  /* a touch that stands for what is painted finer near by: it comes in as that goes (herbs.js) */
-  if(a7.z>0.)vLens*=smoothstep(a7.z,a7.z*1.8+.05,far);
+    /* a touch that stands for what is painted finer near by: it comes in as that goes (herbs.js) */
+    if (a7.z > 0.) vLens *= smoothstep(a7.z, a7.z * 1.8 + .05, far);
 #endif
-  if(vLens<=.004){gl_Position=vec4(2.,2.,2.,1.);return;}}
+    if (vLens <= .004) {
+      gl_Position = vec4(2., 2., 2., 1.);
+      return;
+    }
+  }
 #endif
 #ifdef FAR
- birth+=uT0;
- c1=mix(c1,skyBase(normalize(vec3(vd.x,.03,vd.z))),a6.z);c2=mix(c2,skyBase(normalize(vec3(vd.x,.03,vd.z))),a6.z);
+  birth += uT0;
+  c1 = mix(c1, skyBase(normalize(vec3(viewDir.x, .03, viewDir.z))), a6.z);
+  c2 = mix(c2, skyBase(normalize(vec3(viewDir.x, .03, viewDir.z))), a6.z);
 #else
 #ifdef HERB
 #define GUSTPALE .3
 #define GUSTFROM 40.
- /* low growth against a low sun (uBack: how low it stands and how straight its light is; none under a closed sky or at noon): the eye sees the side that is in the shade, so it is darker,
-    and what is thin (a6.z: a blade, a petal, a plume) has the light coming through it and glows. With the sun behind the eye it is lit in full. Under water the light comes from overhead, as it did */
- float ag=dot(normalize(vd.xz+vec2(1e-5)),normalize(uSun.xz+vec2(1e-5))),bk=uBack*smoothstep(-.25,.9,ag);
- vec3 thru=(1.-.5*bk+.1*uBack*(1.-smoothstep(-.9,.1,ag))+(min(max(a6.z-.3,0.)*5.,.6)*bk*smoothstep(.15,1.,ag)+(uUnder>.5?a6.z*pow(max(dot(vd,uSun),0.),3.):0.))*vec3(1.5,1.2,.4)*uTint)*dapple(M.xz);c1*=thru;c2*=thru;
+  /* low growth against a low sun (uBack: how low it stands and how straight its light is; none under a closed sky or at
+     noon): the eye sees the side that is in the shade, so it is darker, and what is thin (a6.z: a blade, a petal, a
+     plume) has the light coming through it and glows. With the sun behind the eye it is lit in full. Under water the
+     light comes from overhead, as it did */
+  float align = dot(normalize(viewDir.xz + vec2(1e-5)), normalize(uSun.xz + vec2(1e-5))),
+    backness = uBack * smoothstep(-.25, .9, align);
+  vec3 thru = (1. - .5 * backness + .1 * uBack * (1. - smoothstep(-.9, .1, align))
+      + (min(max(a6.z - .3, 0.) * 5., .6) * backness * smoothstep(.15, 1., align)
+      + (uUnder > .5 ? a6.z * pow(max(dot(viewDir, uSun), 0.), 3.) : 0.)) * vec3(1.5, 1.2, .4) * uTint)
+      * dapple(centre.xz);
+  c1 *= thru;
+  c2 *= thru;
 #else
 #define GUSTPALE .22
 #define GUSTFROM 5.
- vec3 thru=(1.+a6.z*pow(max(dot(vd,uSun),0.),3.)*vec3(1.5,1.2,.4)*uTint)*dapple(M.xz);c1*=thru;c2*=thru;
+  vec3 thru = (1. + a6.z * pow(max(dot(viewDir, uSun), 0.), 3.) * vec3(1.5, 1.2, .4) * uTint) * dapple(centre.xz);
+  c1 *= thru;
+  c2 *= thru;
 #endif
- /* what a puff or a gust bends over shows its paler side: a wave of silver runs over a field of grass with it, and the leaves of a crown turn. The mark goes toward the grey of its own tone, a little lighter:
-    of the light it has, so right in any light; and seen on a field in full sun too, where lighter alone is lost. Right behind the puff (lee) what it bent over lies in its own shade, and is darker: light beside dark is
-    what makes the wave seen. Both by how bright the mark is (GALEWT). Only what sways (a6.x, a6.y): a crown by how far (GUSTFROM), low growth all alike */
+  /* what a puff or a gust bends over shows its paler side: a wave of silver runs over a field of grass with it, and the
+     leaves of a crown turn. The mark goes toward the grey of its own tone, a little lighter: of the light it has, so
+     right in any light; and seen on a field in full sun too, where lighter alone is lost. Right behind the puff (lee)
+     what it bent over lies in its own shade, and is darker: light beside dark is what makes the wave seen. Both by how
+     bright the mark is (GALEWT). Only what sways (a6.x, a6.y): a crown by how far (GUSTFROM), low growth all alike */
 #ifdef GRASS
- /* and the ground itself where grass covers it (a7.x, paint.js): far off the field is ground paint, and the wave is seen there */
- float sheen=0.,shade=0.;   /* it takes the wave point by point along the mark, below (vGale): a ground mark is longer than a puff is wide */
+  /* and the ground itself where grass covers it (a7.x, paint.js): far off the field is ground paint, and the wave is
+     seen there */
+  /* it takes the wave point by point along the mark, below (vGale): a ground mark is longer than a puff is wide */
+  float sheen = 0.,
+    shade = 0.;
 #else
- float gwt=GUSTPALE*clamp((a6.x+a6.y)*GUSTFROM,0.,1.)*GALEWT(c1),sheen=min((.85*gu+pu*(.9+.65*gu))*gwt,.7),shade=min(lee*(.6+.3*gu)*gwt,.5);
+  float gwt = GUSTPALE * clamp((a6.x + a6.y) * GUSTFROM, 0., 1.) * GALEWT(c1),
+    sheen = min((.85 * gust + puff * (.9 + .65 * gust)) * gwt, .7),
+    shade = min(lee * (.6 + .3 * gust) * gwt, .5);
 #endif
- c1=mix(c1,vec3(dot(c1,vec3(.3,.5,.2))*1.06),sheen)*(1.-shade);c2=mix(c2,vec3(dot(c2,vec3(.3,.5,.2))*1.06),sheen)*(1.-shade);
- float hz=1.-.6*a6.w;vec3 hT,hA;hazeOf(M,hT,hA);c1=mix(c1,c1*hT+hA,hz);c2=mix(c2,c2*hT+hA,hz);
+  c1 = mix(c1, vec3(dot(c1, vec3(.3, .5, .2)) * 1.06), sheen) * (1. - shade);
+  c2 = mix(c2, vec3(dot(c2, vec3(.3, .5, .2)) * 1.06), sheen) * (1. - shade);
+  float hazeShare = 1. - .6 * a6.w;
+  vec3 hazeKeep, hazeAdd;
+  hazeOf(centre, hazeKeep, hazeAdd);
+  c1 = mix(c1, c1 * hazeKeep + hazeAdd, hazeShare);
+  c2 = mix(c2, c2 * hazeKeep + hazeAdd, hazeShare);
 #ifdef LOD
- op*=1.-smoothstep(uLod.x,uLod.y,distance(M,cameraPosition));
+  op *= 1. - smoothstep(uLod.x, uLod.y, distance(centre, cameraPosition));
 #endif
 #endif
 #endif
 #ifdef WATER
- vec3 M=A*.25+C*.5+B*.25;
- float per=9.+12.*h11(seed*9.1),tt=uTime-birth,cyc=floor(tt/per);if(tt<0.)op=0.;
- birth+=cyc*per;hasOld=cyc>.5?1.:0.;
- vec3 pale=uPale*(.8+.35*h11(seed*5.3));
- vec3 hT,hA;hazeOf(M,hT,hA);vec3 ice=iceCol(M.xz)*(.9+.2*h11(seed*4.1));float paw=1.-.5*gu;c1=mix(mix(waterCol(M,seed+cyc*.61,deep,gu)*paw,pale,surf*.62),ice,icy)*hT+hA;old=mix(mix(waterCol(M,seed+(cyc-1.)*.61,deep,gu)*paw,pale,surf*.62),ice,icy)*hT+hA;c2=c1*1.12;
+  vec3 centre = start * .25 + middle * .5 + end * .25;
+  float period = 9. + 12. * h11(seed * 9.1),
+    elapsed = uTime - birth,
+    cycles = floor(elapsed / period);
+  if (elapsed < 0.) op = 0.;
+  birth += cycles * period;
+  hasOld = cycles > .5 ? 1. : 0.;
+  vec3 pale = uPale * (.8 + .35 * h11(seed * 5.3));
+  vec3 hazeKeep, hazeAdd;
+  hazeOf(centre, hazeKeep, hazeAdd);
+  vec3 ice = iceCol(centre.xz) * (.9 + .2 * h11(seed * 4.1));
+  float paw = 1. - .5 * gust;
+  c1 = mix(mix(waterCol(centre, seed + cycles * .61, deep, gust) * paw, pale, surf * .62), ice, icy) * hazeKeep
+      + hazeAdd;
+  old = mix(mix(waterCol(centre, seed + (cycles - 1.) * .61, deep, gust) * paw, pale, surf * .62), ice, icy)
+      * hazeKeep + hazeAdd;
+  c2 = c1 * 1.12;
 #endif
 #ifndef SKY
- A.y=uSea+(A.y-uSea)*uMirror;C.y=uSea+(C.y-uSea)*uMirror;B.y=uSea+(B.y-uSea)*uMirror;N.y*=uMirror;
+  start.y = uSea + (start.y - uSea) * uMirror;
+  middle.y = uSea + (middle.y - uSea) * uMirror;
+  end.y = uSea + (end.y - uSea) * uMirror;
+  surfaceNormal.y *= uMirror;
 #endif
 #ifdef HERB
- /* low growth that stands, seen from above, shows only its end, and the ground under the eye lay bare in a round patch: there it leans over a way of its own, as grass looked down on splays out */
- if(dot(a5.xyz,a5.xyz)<=.01){vec3 ab=B-A,mm=A*.25+C*.5+B*.25;float ln=length(ab),fl=1.-smoothstep(.25,.8,length(cross(ab/max(ln,1e-5),normalize(mm-cameraPosition))));vec3 ow=vec3(cos(seed*61.7),0.,sin(seed*61.7))*ln*fl*.8;B+=ow;C+=ow*.4;}
+  /* low growth that stands, seen from above, shows only its end, and the ground under the eye lay bare in a round
+     patch: there it leans over a way of its own, as grass looked down on splays out */
+  if (dot(a5.xyz, a5.xyz) <= .01) {
+    vec3 chord = end - start,
+      here = start * .25 + middle * .5 + end * .25;
+    float chordLen = length(chord),
+      fl = 1. - smoothstep(.25, .8, length(cross(chord / max(chordLen, 1e-5), normalize(here - cameraPosition))));
+    vec3 splay = vec3(cos(seed * 61.7), 0., sin(seed * 61.7)) * chordLen * fl * .8;
+    end += splay;
+    middle += splay * .4;
+  }
 #endif
- float t=position.x;vec3 p=bez(A,C,B,t),tg=normalize(mix(C-A,B-C,t)+vec3(1e-5,2e-5,0.));
- vec3 vc=cameraPosition-p;float dist=length(vc);vc/=dist;
- vec3 n=dot(a5.xyz,a5.xyz)>.01?N:vc;
+  float t = position.x;
+  vec3 p = bez(start, middle, end, t),
+    tangent = normalize(mix(middle - start, end - middle, t) + vec3(1e-5, 2e-5, 0.));
+  vec3 toCam = cameraPosition - p;
+  float dist = length(toCam);
+  toCam /= dist;
+  vec3 n = dot(a5.xyz, a5.xyz) > .01 ? surfaceNormal : toCam;
 #ifdef CULL
- /* a mark that lies on a skin (seabed.js) and is seen from its edge turns to the eye by as much as keeps it some two pixels high: thinner it would sparkle */
- if(dot(a5.xyz,a5.xyz)>.01){float c=dot(N,vc),nd=min(2.2/max(w*uRes.y*.5*projectionMatrix[1][1]/max(dist,.1),1e-3),1.);if(abs(c)<nd)n=normalize(N+vc*(c<0.?-1.:1.)*(nd-abs(c)));}
+  /* a mark that lies on a skin (seabed.js) and is seen from its edge turns to the eye by as much as keeps it some two
+     pixels high: thinner it would sparkle */
+  if (dot(a5.xyz, a5.xyz) > .01) {
+    float cosView = dot(surfaceNormal, toCam),
+      minCos = min(2.2 / max(width * uRes.y * .5 * projectionMatrix[1][1] / max(dist, .1), 1e-3), 1.);
+    if (abs(cosView) < minCos) n = normalize(surfaceNormal
+        + toCam * (cosView < 0. ? -1. : 1.) * (minCos - abs(cosView)));
+  }
 #endif
- vec3 sd=cross(tg,n);float sl=length(sd);sd=sl>1e-4?sd/sl:vec3(0.);
+  vec3 across = cross(tangent, n);
+  float acrossLen = length(across);
+  across = acrossLen > 1e-4 ? across / acrossLen : vec3(0.);
 #ifdef HERB
- /* low growth that stands, seen from above: a touch that faces the eye turns its width across the line to the point under the eye, and a field of them drew rings round that point.
-    Seen along itself it turns its width a way of its own instead, as a tuft seen from above lies any way */
- if(dot(a5.xyz,a5.xyz)<=.01){float on=smoothstep(.2,.75,sl);vec3 own=vec3(cos(seed*61.7),0.,sin(seed*61.7));own-=tg*dot(own,tg);sd=normalize(mix(own,sd,on)+vec3(1e-4,0.,2e-4));w*=mix(.7,1.,on);}
+  /* low growth that stands, seen from above: a touch that faces the eye turns its width across the line to the point
+     under the eye, and a field of them drew rings round that point. Seen along itself it turns its width a way of its
+     own instead, as a tuft seen from above lies any way */
+  if (dot(a5.xyz, a5.xyz) <= .01) {
+    float facing = smoothstep(.2, .75, acrossLen);
+    vec3 ownDir = vec3(cos(seed * 61.7), 0., sin(seed * 61.7));
+    ownDir -= tangent * dot(ownDir, tangent);
+    across = normalize(mix(ownDir, across, facing) + vec3(1e-4, 0., 2e-4));
+    width *= mix(.7, 1., facing);
+  }
 #endif
- float L=(length(C-A)+length(B-C)+length(B-A))*.5;
- /* never thinner than a pixel or so: a mark that small is thinned out instead, so it cannot sparkle */
- float ppu=uRes.y*.5*projectionMatrix[1][1]/max(dist,.1),k=max(1.,float(MINPX)/max(w*ppu,1e-4));
- if(op<=.004){gl_Position=vec4(2.,2.,2.,1.);return;}
- w*=k;op/=k;vPx=w*ppu;
- float pf=prof(t,shape);p+=sd*(position.y*w*.5*pf);
+  float curveLen = (length(middle - start) + length(end - middle) + length(end - start)) * .5;
+  /* never thinner than a pixel or so: a mark that small is thinned out instead, so it cannot sparkle */
+  float pixelsPerUnit = uRes.y * .5 * projectionMatrix[1][1] / max(dist, .1),
+    k = max(1., float(MINPX) / max(width * pixelsPerUnit, 1e-4));
+  if (op <= .004) {
+    gl_Position = vec4(2., 2., 2., 1.);
+    return;
+  }
+  width *= k;
+  op /= k;
+  vPx = width * pixelsPerUnit;
+  float profile = prof(t, shape);
+  p += across * (position.y * width * .5 * profile);
 #ifdef GRASS
- {float l2=0.,g2=gustAt(p.xz),p2=puffAt(p.xz,.6,l2);vGale=vec2(.3*g2+p2*(.5+.3*g2),l2*(.5+.2*g2))*a7.x;}
+  {
+    float l2 = 0.,
+      g2 = gustAt(p.xz),
+      p2 = puffAt(p.xz, .6, l2);
+    vGale = vec2(.3 * g2 + p2 * (.5 + .3 * g2), l2 * (.5 + .2 * g2)) * a7.x;
+  }
 #endif
- vY=uSea+(p.y-uSea)*uMirror;
- gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
- float front=(uTime-birth)/dur;
- /* across the mark not from -1 to 1 but by how wide it is here, and that width beside it: both run straight over each piece of the ribbon, and the brush divides them. A mark that narrows (a leaf, a flick) had its
-    bristles and its rim in zigzags, piece by piece: -1 to 1 does not run straight over a piece whose two ends differ in width */
- vUV=vec2(position.y*pf,t);vPf=pf;vC1=c1;vC2=c2;vOld=old;
+  vY = uSea + (p.y - uSea) * uMirror;
+  gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
+  float front = (uTime - birth) / dur;
+  /* across the mark not from -1 to 1 but by how wide it is here, and that width beside it: both run straight over each
+     piece of the ribbon, and the brush divides them. A mark that narrows (a leaf, a flick) had its bristles and its rim
+     in zigzags, piece by piece: -1 to 1 does not run straight over a piece whose two ends differ in width */
+  vUV = vec2(position.y * profile, t);
+  vPf = profile;
+  vC1 = c1;
+  vC2 = c2;
+  vOld = old;
 #ifdef FORM
- /* which way the mark runs on the picture, for the light on a rounded body */
- vF=vec2(dot((viewMatrix*vec4(sd,0.)).xy,vec2(-.35,.94)),dot((viewMatrix*vec4(tg,0.)).xy,vec2(-.35,.94)));
+  /* which way the mark runs on the picture, for the light on a rounded body */
+  vF = vec2(dot((viewMatrix * vec4(across, 0.)).xy, vec2(-.35, .94)),
+      dot((viewMatrix * vec4(tangent, 0.)).xy, vec2(-.35, .94)));
 #endif
- vP=vec4(L/w,seed,front,exp(-max(uTime-birth-dur,0.)/9.));vQ=vec4(shape,a4.w,op,hasOld);
-}`;
+  vP = vec4(curveLen / width, seed, front, exp(-max(uTime - birth - dur, 0.) / 9.));
+  vQ = vec4(shape, a4.w, op, hasOld);
+}
+`;
 
-const FS=/* glsl */`
-layout(location=0) out highp vec4 oCol;
-uniform float uRelief;uniform vec4 uLeaf;
+const FRAGMENT = /* glsl */ `
+layout(location = 0) out highp vec4 oCol;
+uniform float uRelief;
+uniform vec4 uLeaf;
 #ifdef GRASS
 in vec2 vGale;
 #endif
-in vec2 vUV;flat in vec3 vC1;flat in vec3 vC2;flat in vec3 vOld;flat in vec4 vP;flat in vec4 vQ;flat in float vPx;in float vY;in float vPf;
+in vec2 vUV;
+flat in vec3 vC1;
+flat in vec3 vC2;
+flat in vec3 vOld;
+flat in vec4 vP;
+flat in vec4 vQ;
+flat in float vPx;
+in float vY;
+in float vPf;
 #ifdef LENS
 flat in float vLens;
 #endif
 #ifdef FORM
 in vec2 vF;
 #endif
-/* leafage: a mark whose paint is broken into flecks, as a loaded brush dabbed on end leaves them. Close together in the middle of the mark, loose toward its rim, where what is behind shows between
-   them: the leaves at the edge of a mass, and the sky holes in it. lf: the fraction of its shape, a hundredth of how many flecks lie across its width. Far off, where a fleck is smaller than a pixel,
-   the mark is whole, a mark of the brush with its bristles (flecks, below; until step 58 a soft one without them) (uLeaf: between which sizes of a fleck, in pixels; how sharp a fleck's edge is; how much coarser the noise is looked at, so that a fleck has
-   no parts of a pixel or two): so a far crown is a mass, a near one leaves, and nothing changes at one step between them. A fleck has no body that catches the light: its rim would be a line of one pixel.
-   Every value is held: on a sliver of a triangle U and v may lie far outside the stroke, and then d is far below 0 and the rim's share is all that is left */
-/* n: the grain. Such a mark takes its two looks at the noise as wide as its flecks and half as wide (LEAFQ), in place of the bristles and the broad unevenness, so a fleck costs no more than a bristle;
-   d: how far inside the mark, from its sides (U runs to pf, its width here) and from its two ends, in half-widths */
+/* leafage: a mark whose paint is broken into flecks, as a loaded brush dabbed on end leaves them. Close together in the
+   middle of the mark, loose toward its rim, where what is behind shows between them: the leaves at the edge of a mass,
+   and the sky holes in it. fraction: the fraction of its shape, a hundredth of how many flecks lie across its width.
+   Far off, where a fleck is smaller than a pixel, the mark is whole, a mark of the brush with its bristles (flecks,
+   below; until step 58 a soft one without them) (uLeaf: between which sizes of a fleck, in pixels; how sharp a fleck's
+   edge is; how much coarser the noise is looked at, so that a fleck has no parts of a pixel or two): so a far crown is
+   a mass, a near one leaves, and nothing changes at one step between them. A fleck has no body that catches the light:
+   its rim would be a line of one pixel. Every value is held: on a sliver of a triangle rawU and v may lie far outside
+   the stroke, and then d is far below 0 and the rim's share is all that is left */
+/* n: the grain. Such a mark takes its two looks at the noise as wide as its flecks and half as wide (LEAFQ), in place
+   of the bristles and the broad unevenness, so a fleck costs no more than a bristle; d: how far inside the mark, from
+   its sides (rawU runs to profile, its width here) and from its two ends, in half-widths */
 #define LEAFQ(U,v,asp,lf) (vec2((U)*.62,(v)*(asp))*((lf)*12.5))
-float leafy(float n,float U,float pf,float v,float asp,float g){float d=min(pf-abs(U),min(v,1.-v)*asp*2.);
- return smoothstep(-uLeaf.z,uLeaf.z,n-mix(.86,.37-.95*g,smoothstep(0.,.45,d)));}
-/* how far a mark of leafage is flecks (1): as its flecks come under uLeaf.y pixels (a fleck of a few pixels would come and go as the eye moves) it goes over into one whole mark of the brush, which it
-   is at uLeaf.x (0): with bristles, a rim that they break, paint that runs out and body that catches the light, as a stroke of the sky has. A far crown is then a few such marks, by the same hand.
-   Between the two the flecks run together from the middle of the mark outward (g in leafy: how far), and those outside the whole mark's rim go. Never the one mark seen through the other: the
+float leafy(float n, float rawU, float profile, float v, float asp, float whole) {
+  float d = min(profile - abs(rawU), min(v, 1. - v) * asp * 2.);
+  return smoothstep(-uLeaf.z, uLeaf.z, n - mix(.86, .37 - .95 * whole, smoothstep(0., .45, d)));
+}
+/* how far a mark of leafage is flecks (1): as its flecks come under uLeaf.y pixels (a fleck of a few pixels would come
+   and go as the eye moves) it goes over into one whole mark of the brush, which it is at uLeaf.x (0): with bristles, a
+   rim that they break, paint that runs out and body that catches the light, as a stroke of the sky has. A far crown is
+   then a few such marks, by the same hand. Between the two the flecks run together from the middle of the mark outward
+   (whole in leafy: how far), and those outside the whole mark's rim go. Never the one mark seen through the other: the
    body of a spruce stood for a long way as its flecks in a veil (the owner, 2026-12-20) */
-float flecks(float lf){return lf>.004?smoothstep(uLeaf.x,uLeaf.y,vPx/(lf*100.)):1.;}
-/* the bristles and the broad unevenness of such a whole mark. Looked up at a level reckoned from its width on the picture, not from the slope of the coordinates: this stands inside an if */
-vec4 wholeB(float u,float v,float asp,vec2 so){return textureLod(tNoise,vec2(u*.31,v*asp*.035)+so,max(0.,log2(158.7/max(vPx,1.))));}
-vec4 wholeW(float u,float v,float asp,vec2 so){return textureLod(tNoise,vec2(u*.1,v*asp*.1)+so.yx,max(0.,log2(51.2/max(vPx,1.))));}
-/* its rim: where such a mark is small on the picture, a dab of a crown far off, its rim is broken further than a large mark's, or it would be a clean lozenge; and its two ends are broken as its sides are,
-   where a leaf-shaped mark would come to a point (e: how far inside from its sides, of its width here; the ends count in half-widths). Broken by some pixels, not by a share of its width: a large one
-   (the body of a spruce through the long lens) was eaten half away in streaks and stood as a veil */
-float wholeRim(float e,float v,float asp,vec4 nb,vec4 nw){float k=clamp(24./max(vPx,1.),.35,1.);return smoothstep(0.,.3+.12*k,min(e,min(v,1.-v)*asp*1.4)+((nw.g-.5)*.9+(nb.r-.5)*.45)*k);}
-/* what the brush leaves of a mark that covers a here: a flat one is round where it is set down, and toward the end only the fuller bristles still mark */
-float laid(float a,float u,float v,float asp,float shape,float dry,vec4 nb,vec4 nw){float ds=v*asp*2.,de=(1.-v)*asp*2.,load=1.-dry*(.2+.8*smoothstep(.1,1.,v));
- if(shape<.5){a*=smoothstep(1.03,.8,length(vec2(u,1.-min(ds,1.)))+(nw.b-.5)*.24);load-=smoothstep(1.8,0.,de)*.55;}
+float flecks(float fraction) {
+  return fraction > .004 ? smoothstep(uLeaf.x, uLeaf.y, vPx / (fraction * 100.)) : 1.;
+}
+/* the bristles and the broad unevenness of such a whole mark. Looked up at a level reckoned from its width on the
+   picture, not from the slope of the coordinates: this stands inside an if */
+vec4 wholeB(float u, float v, float asp, vec2 offset) {
+  return textureLod(tNoise, vec2(u * .31, v * asp * .035) + offset, max(0., log2(158.7 / max(vPx, 1.))));
+}
+vec4 wholeW(float u, float v, float asp, vec2 offset) {
+  return textureLod(tNoise, vec2(u * .1, v * asp * .1) + offset.yx, max(0., log2(51.2 / max(vPx, 1.))));
+}
+/* its rim: where such a mark is small on the picture, a dab of a crown far off, its rim is broken further than a large
+   mark's, or it would be a clean lozenge; and its two ends are broken as its sides are, where a leaf-shaped mark would
+   come to a point (inside: how far inside from its sides, of its width here; the ends count in half-widths). Broken by
+   some pixels, not by a share of its width: a large one (the body of a spruce through the long lens) was eaten half
+   away in streaks and stood as a veil */
+float wholeRim(float inside, float v, float asp, vec4 bristle, vec4 broad) {
+  float loose = clamp(24. / max(vPx, 1.), .35, 1.);
+  return smoothstep(0., .3 + .12 * loose, min(inside, min(v, 1. - v) * asp * 1.4)
+      + ((broad.g - .5) * .9 + (bristle.r - .5) * .45) * loose);
+}
+/* what the brush leaves of a mark that covers (cover) here: a flat one is round where it is set down, and toward the
+   end only the fuller bristles still mark */
+float laid(float cover, float u, float v, float asp, float shape, float dry, vec4 bristle, vec4 broad) {
+  float fromStart = v * asp * 2.,
+    fromEnd = (1. - v) * asp * 2.,
+    load = 1. - dry * (.2 + .8 * smoothstep(.1, 1., v));
+  if (shape < .5) {
+    cover *= smoothstep(1.03, .8, length(vec2(u, 1. - min(fromStart, 1.))) + (broad.b - .5) * .24);
+    load -= smoothstep(1.8, 0., fromEnd) * .55;
+  }
 #ifdef LENS
- load=mix(-.3,load,vLens);   /* before the lens the brush runs dry: the mark comes apart into bristles, and is never a veil that one sees through */
+  /* before the lens the brush runs dry: the mark comes apart into bristles, and is never a veil that one sees through
+     */
+  load = mix(-.3, load, vLens);
 #endif
- return a*smoothstep(nb.g-.09,nb.g+.09,load+.12);}
+  return cover * smoothstep(bristle.g - .09, bristle.g + .09, load + .12);
+}
 #ifdef FINE
-/* how thick the paint lies at (u, v) of this stroke: the same sum as a, fr and h in main below; change one and the other must follow */
-float bodyAt(float u,float v,vec2 so){float asp=vP.x,shape=vQ.x,e=1.-abs(u),a,lf=shape<2.5?fract(shape):0.;vec4 nb,nw;
- /* a mark of leafage has body only as far as it is a whole mark: that of its bristles */
- if(lf>.004){nb=wholeB(u,v,asp,so);nw=wholeW(u,v,asp,so);}else{nb=texture(tNoise,vec2(u*.31,v*asp*.035)+so);nw=texture(tNoise,vec2(u*.1,v*asp*.1)+so.yx);}
- if(shape>3.5){a=clamp(1.-u*u,0.,1.)*clamp(sin(3.14159*v),0.,1.);a*=a*(.5+nw.r);}
- else if(shape>2.5)a=smoothstep(1.,.7,length(vec2(u,v*2.-1.))+(nw.r-.5)*.34+(nb.r-.5)*.1);
- else a=laid(lf>.004?wholeRim(e,v,asp,nb,nw):smoothstep(0.,.3,e+(nw.g-.5)*.36+(nb.r-.5)*.22),u,v,asp,shape,vQ.y,nb,nw);
+/* how thick the paint lies at (u, v) of this stroke: the same sum as cover, reveal and body in main below; change one
+   and the other must follow */
+float bodyAt(float u, float v, vec2 offset) {
+  float asp = vP.x,
+    shape = vQ.x,
+    inside = 1. - abs(u),
+    cover,
+    fraction = shape < 2.5 ? fract(shape) : 0.;
+  vec4 bristle, broad;
+  /* a mark of leafage has body only as far as it is a whole mark: that of its bristles */
+  if (fraction > .004) {
+    bristle = wholeB(u, v, asp, offset);
+    broad = wholeW(u, v, asp, offset);
+  } else {
+    bristle = texture(tNoise, vec2(u * .31, v * asp * .035) + offset);
+    broad = texture(tNoise, vec2(u * .1, v * asp * .1) + offset.yx);
+  }
+  if (shape > 3.5) {
+    cover = clamp(1. - u * u, 0., 1.) * clamp(sin(3.14159 * v), 0., 1.);
+    cover *= cover * (.5 + broad.r);
+  } else if (shape > 2.5) cover = smoothstep(1., .7, length(vec2(u, v * 2. - 1.)) + (broad.r - .5) * .34
+      + (bristle.r - .5) * .1);
+  else cover = laid(fraction > .004 ? wholeRim(inside, v, asp, bristle, broad)
+      : smoothstep(0., .3, inside + (broad.g - .5) * .36 + (bristle.r - .5) * .22), u, v, asp, shape, vQ.y, bristle,
+      broad);
 #ifdef LENS
- if(shape>2.5)a*=vLens;
+  if (shape > 2.5) cover *= vLens;
 #endif
- if(vQ.w<.5)a*=smoothstep(.025,-.025,v+(nb.b-.5)*.07-vP.z);
- return a*(.4+.6*nb.r)+.3*a*smoothstep(.5,.15,e);}
+  if (vQ.w < .5) cover *= smoothstep(.025, -.025, v + (bristle.b - .5) * .07 - vP.z);
+  return cover * (.4 + .6 * bristle.r) + .3 * cover * smoothstep(.5, .15, inside);
+}
 #endif
-void main(){
- if(uMirror<0.&&vY<uSea)discard;
+void main() {
+  if (uMirror < 0. && vY < uSea) discard;
 #ifdef FLOAT
- /* a bird on the water: what lies under the surface is not seen, so its body meets the water in one line */
- if(uMirror>0.&&vY<uSea)discard;
+  /* a bird on the water: what lies under the surface is not seen, so its body meets the water in one line */
+  if (uMirror > 0. && vY < uSea) discard;
 #endif
- float u=clamp(vUV.x/max(vPf,1e-3),-8.,8.),v=vUV.y,asp=vP.x,seed=vP.y,front=vP.z,wet=vP.w,shape=vQ.x,dry=vQ.y,op=vQ.z;
- /* a stroke that is still to come shows nothing, unless it has an old colour: that one stays until the brush passes */
- if(op<=0.||(front<=0.&&vQ.w<.5))discard;
- if(shape>4.5){vec2 q=vec2(u,v*2.-1.);float g=max(exp(-dot(q,q)*3.6)-.027,0.)*op*clamp(front,0.,1.);
+  float u = clamp(vUV.x / max(vPf, 1e-3), -8., 8.),
+    v = vUV.y,
+    asp = vP.x,
+    seed = vP.y,
+    front = vP.z,
+    wet = vP.w,
+    shape = vQ.x,
+    dry = vQ.y,
+    op = vQ.z;
+  /* a stroke that is still to come shows nothing, unless it has an old colour: that one stays until the brush passes */
+  if (op <= 0. || (front <= 0. && vQ.w < .5)) discard;
+  if (shape > 4.5) {
+    vec2 disc = vec2(u, v * 2. - 1.);
+    float glow = max(exp(-dot(disc, disc) * 3.6) - .027, 0.) * op * clamp(front, 0., 1.);
 #ifdef ADD
-  oCol=vec4(vC1*g,0.);
+    oCol = vec4(vC1 * glow, 0.);
 #else
-  oCol=vec4(vC1*g,g);
+    oCol = vec4(vC1 * glow, glow);
 #endif
-  return;}
- vec2 so=vec2(fract(seed*13.71),fract(seed*7.33));
- float lf=shape<2.5?fract(shape):0.,U=clamp(vUV.x,-8.,8.);
- vec4 nb=texture(tNoise,(lf>.004?LEAFQ(U,v,asp,lf):vec2(u*.31,v*asp*.035))+so,lf>.004?uLeaf.w:0.);       /* bristles: fine across the stroke, drawn out along it; in leafage the grain of its flecks */
- vec4 nw=texture(tNoise,(lf>.004?LEAFQ(U,v,asp,lf)*2.1+.37:vec2(u*.1,v*asp*.1))+so.yx,lf>.004?uLeaf.w:0.);        /* broad unevenness; in leafage a finer grain */
- float a,e=1.-abs(u),fl=flecks(lf);
- /* clamped: on a sliver of a triangle seen edge-on, u and v at a sample can lie far outside the stroke */
- if(shape>3.5){a=clamp(1.-u*u,0.,1.)*clamp(sin(3.14159*v),0.,1.);a*=a*(.5+nw.r);}
- else if(shape>2.5){a=smoothstep(1.,.7,length(vec2(u,v*2.-1.))+(nw.r-.5)*.34+(nb.r-.5)*.1);}
- else a=laid(lf>.004?leafy(nb.a*.62+nw.r*.38,U,vPf,v,asp,1.-fl):smoothstep(0.,.3,e+(nw.g-.5)*.36+(nb.r-.5)*.22),u,v,asp,shape,dry,nb,nw);
+    return;
+  }
+  vec2 offset = vec2(fract(seed * 13.71), fract(seed * 7.33));
+  float fraction = shape < 2.5 ? fract(shape) : 0.,
+    rawU = clamp(vUV.x, -8., 8.);
+  /* bristles: fine across the stroke, drawn out along it; in leafage the grain of its flecks */
+  vec4 bristle = texture(tNoise, (fraction > .004 ? LEAFQ(rawU, v, asp, fraction) : vec2(u * .31, v * asp * .035))
+      + offset, fraction > .004 ? uLeaf.w : 0.);
+  /* broad unevenness; in leafage a finer grain */
+  vec4 broad = texture(tNoise, (fraction > .004 ? LEAFQ(rawU, v, asp, fraction) * 2.1 + .37
+      : vec2(u * .1, v * asp * .1)) + offset.yx, fraction > .004 ? uLeaf.w : 0.);
+  float cover,
+    inside = 1. - abs(u),
+    flecked = flecks(fraction);
+  /* clamped: on a sliver of a triangle seen edge-on, u and v at a sample can lie far outside the stroke */
+  if (shape > 3.5) {
+    cover = clamp(1. - u * u, 0., 1.) * clamp(sin(3.14159 * v), 0., 1.);
+    cover *= cover * (.5 + broad.r);
+  } else if (shape > 2.5) {
+    cover = smoothstep(1., .7, length(vec2(u, v * 2. - 1.)) + (broad.r - .5) * .34 + (bristle.r - .5) * .1);
+  } else cover = laid(fraction > .004 ? leafy(bristle.a * .62 + broad.r * .38, rawU, vPf, v, asp, 1. - flecked)
+      : smoothstep(0., .3, inside + (broad.g - .5) * .36 + (bristle.r - .5) * .22), u, v, asp, shape, dry, bristle,
+      broad);
 #ifdef LENS
- if(shape>2.5)a*=vLens;
+  if (shape > 2.5) cover *= vLens;
 #endif
- /* the stroke being drawn: paint only behind the moving tip */
- float fr=smoothstep(.025,-.025,v+(nb.b-.5)*.07-front);
- vec3 col=mix(vC1,vC2,smoothstep(.34,.66,nw.a))*(.9+.2*nb.r);
- /* body of the paint, lit from the upper left like a picture on a wall */
- float h=a*(.4+.6*nb.r)+.3*a*smoothstep(.5,.15,e);
- /* leafage far off: the whole mark, and between the two some of each */
- if(fl<1.){vec4 b2=wholeB(u,v,asp,so),w2=wholeW(u,v,asp,so);float a2=laid(wholeRim(e,v,asp,b2,w2),u,v,asp,shape,dry,b2,w2);
-  a=mix(a2,a*mix(a2,1.,fl),smoothstep(0.,.35,fl));col=mix(mix(vC1,vC2,smoothstep(.34,.66,w2.a))*(.9+.2*b2.r),col,fl);h=a2*(.4+.6*b2.r)+.3*a2*smoothstep(.5,.15,e);}
- if(vQ.w>.5)col=mix(vOld*(.9+.2*nb.r),col,fr);else{a*=fr;h*=fr;}
- /* a small mark has no body to speak of: without this, far strokes turn to hair. Small is what it measures on the
-    picture, across or along: ground seen at a flat angle is a few pixels high however near it lies, and body on
-    that is a comb of light and dark rows that crawls when the eye moves */
- float px=min(vPx,min(2./max(length(vec2(dFdx(u),dFdy(u))),1e-4),1./max(length(vec2(dFdx(v),dFdy(v))),1e-4)));
+  /* the stroke being drawn: paint only behind the moving tip */
+  float reveal = smoothstep(.025, -.025, v + (bristle.b - .5) * .07 - front);
+  vec3 color = mix(vC1, vC2, smoothstep(.34, .66, broad.a)) * (.9 + .2 * bristle.r);
+  /* body of the paint, lit from the upper left like a picture on a wall */
+  float body = cover * (.4 + .6 * bristle.r) + .3 * cover * smoothstep(.5, .15, inside);
+  /* leafage far off: the whole mark, and between the two some of each */
+  if (flecked < 1.) {
+    vec4 wholeBristle = wholeB(u, v, asp, offset),
+      wholeBroad = wholeW(u, v, asp, offset);
+    float wholeCover = laid(wholeRim(inside, v, asp, wholeBristle, wholeBroad), u, v, asp, shape, dry, wholeBristle,
+        wholeBroad);
+    cover = mix(wholeCover, cover * mix(wholeCover, 1., flecked), smoothstep(0., .35, flecked));
+    color = mix(mix(vC1, vC2, smoothstep(.34, .66, wholeBroad.a)) * (.9 + .2 * wholeBristle.r), color, flecked);
+    body = wholeCover * (.4 + .6 * wholeBristle.r) + .3 * wholeCover * smoothstep(.5, .15, inside);
+  }
+  if (vQ.w > .5) color = mix(vOld * (.9 + .2 * bristle.r), color, reveal);
+  else {
+    cover *= reveal;
+    body *= reveal;
+  }
+  /* a small mark has no body to speak of: without this, far strokes turn to hair. Small is what it measures on the
+     picture, across or along: ground seen at a flat angle is a few pixels high however near it lies, and body on that
+     is a comb of light and dark rows that crawls when the eye moves */
+  float pixels = min(vPx, min(2. / max(length(vec2(dFdx(u), dFdy(u))), 1e-4),
+      1. / max(length(vec2(dFdx(v), dFdy(v))), 1e-4)));
 #ifdef FINE
- /* the slope of the paint by a second look at it one pixel away from the light (which comes from the upper left). dFdx and dFdy give one slope to every two by two pixels: on a phone, whose picture
-    is stretched over more pixels than it has, those stand along the rim of a stroke, and on its bristles, as the teeth of a saw */
- float slope=bodyAt(u+dFdx(u)*.6-dFdy(u)*.8,v+dFdx(v)*.6-dFdy(v)*.8,so)-h;
+  /* the slope of the paint by a second look at it one pixel away from the light (which comes from the upper left). dFdx
+     and dFdy give one slope to every two by two pixels: on a phone, whose picture is stretched over more pixels than it
+     has, those stand along the rim of a stroke, and on its bristles, as the teeth of a saw */
+  float slope = bodyAt(u + dFdx(u) * .6 - dFdy(u) * .8, v + dFdx(v) * .6 - dFdy(v) * .8, offset) - body;
 #else
- float slope=dot(vec2(dFdx(h),dFdy(h)),vec2(.6,-.8));
+  float slope = dot(vec2(dFdx(body), dFdy(body)), vec2(.6, -.8));
 #endif
- float rel=clamp(slope*uRelief,-.3,.34)*smoothstep(5.,22.,px);if(lf>.004)rel*=1.-fl;   /* a fleck has no body: its rim would be a line of one pixel */
- col*=1.+rel;col+=wet*smoothstep(.1,.3,rel)*.22*(col+uGlint);
+  float relief = clamp(slope * uRelief, -.3, .34) * smoothstep(5., 22., pixels);
+  if (fraction > .004) relief *= 1. - flecked;   /* a fleck has no body: its rim would be a line of one pixel */
+  color *= 1. + relief;
+  color += wet * smoothstep(.1, .3, relief) * .22 * (color + uGlint);
 #ifdef FORM
- /* a body, not a cut-out: lighter where the mark turns up to the light, darker underneath */
- if(shape<3.5)col*=1.+.3*clamp((u*vF.x+(v*2.-1.)*asp*vF.y)/max(asp,1.),-1.,1.);
+  /* a body, not a cut-out: lighter where the mark turns up to the light, darker underneath */
+  if (shape < 3.5) color *= 1. + .3 * clamp((u * vF.x + (v * 2. - 1.) * asp * vF.y) / max(asp, 1.), -1., 1.);
 #endif
 #ifdef GRASS
- /* the wind's wave on ground where grass grows (vGale: how far toward silver, how far into its own shade) */
- {float gwt=GALEWT(col);col=mix(col,vec3(dot(col,vec3(.3,.5,.2))*1.06),min(vGale.x*gwt,.8))*(1.-min(vGale.y*gwt,.6));}
+  /* the wind's wave on ground where grass grows (vGale: how far toward silver, how far into its own shade) */
+  {
+    float gwt = GALEWT(color);
+    color = mix(color, vec3(dot(color, vec3(.3, .5, .2)) * 1.06), min(vGale.x * gwt, .8))
+        * (1. - min(vGale.y * gwt, .6));
+  }
 #endif
- /* no mark puts out more than the picture holds (the disc of the sun with the body of its paint on it came to 4 and more, and to 4.8 in the mirror): the
-    brightest keep their hue and stop at 3.7 */
- a=clamp(a*op,0.,1.);col=max(col,0.);col*=min(1.,3.7/max(max(col.r,col.g),max(col.b,1e-3)));
+  /* no mark puts out more than the picture holds (the disc of the sun with the body of its paint on it came to 4 and
+     more, and to 4.8 in the mirror): the brightest keep their hue and stop at 3.7 */
+  cover = clamp(cover * op, 0., 1.);
+  color = max(color, 0.);
+  color *= min(1., 3.7 / max(max(color.r, color.g), max(color.b, 1e-3)));
 #ifdef ADD
- oCol=vec4(col*a,0.);
+  oCol = vec4(color * cover, 0.);
 #else
 #ifdef BLEND
- oCol=vec4(col*a,a);
+  oCol = vec4(color * cover, cover);
 #else
- if(a<.06)discard;
- oCol=vec4(col,a);
+  if (cover < .06) discard;
+  oCol = vec4(color, cover);
 #endif
 #endif
-}`;
+}
+`;
 
 /* a mesh for a layer of strokes, each a ribbon of seg pieces. Call sync() after the layer's numbers changed;
    sync(from,count) when only some strokes did. Triangles are what a frame costs, so a mesh can also be drawn
    coarser: coarse(1) uses half the pieces, coarse(2) a quarter, for strokes that are far off or only mirrored. */
-export function strokeMesh(L,mat,seg=8){const g=new THREE.InstancedBufferGeometry(),pos=[],idx=[],lod=[];
- for(let i=0;i<=seg;i++)pos.push(i/seg,-1,0,i/seg,1,0);
- for(let st=1;st<=4&&seg%st===0;st*=2){lod.push([idx.length,seg/st*6]);for(let i=0;i<seg;i+=st){const a=i*2,b=a+st*2;idx.push(a,a+1,b,a+1,b+1,b)}}
- g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.setDrawRange(0,lod[0][1]);
- const m=new THREE.Mesh(g,mat);m.frustumCulled=false;let cur=0;
- m.coarse=n=>{n=Math.min(n,lod.length-1);if(n!==cur){cur=n;g.setDrawRange(lod[n][0],lod[n][1])}};
- const bind=()=>{const ib=new THREE.InstancedInterleavedBuffer(L.a,NF,1);ib.setUsage(THREE.DynamicDrawUsage);for(let k=0;k<8;k++)g.setAttribute('a'+k,new THREE.InterleavedBufferAttribute(ib,4,k*4));m.userData.ib=ib;m.userData.arr=L.a};
- bind();g.instanceCount=L.n;
- m.sync=(from=0,count=L.n)=>{if(m.userData.arr!==L.a){g.dispose();bind()}else if(count>0){const ib=m.userData.ib,r=ib.updateRanges;let lo=from*NF,hi=lo+count*NF;
-  if(r.length>=48){for(const q of r){if(q.start<lo)lo=q.start;if(q.start+q.count>hi)hi=q.start+q.count}ib.clearUpdateRanges()}
-  ib.addUpdateRange(lo,hi-lo);ib.needsUpdate=true}g.instanceCount=L.n};
- return m}
-/* every material made here. A world with mist has it compiled into them (MIST): the others do not reckon it at all. A set of shaders is built once and kept */
-const MATS=[];
-export function weather(mist){for(const m of MATS)if(!!m.defines.MIST!==mist){if(mist)m.defines.MIST=1;else delete m.defines.MIST;m.needsUpdate=true}}
-/* where the picture is stretched over more pixels than it has (resize in paint.js), the slope of the paint is reckoned for every pixel by itself (FINE in FS) */
-export let FINE=false;
-export function fine(on){if(on===FINE)return;FINE=on;for(const m of MATS)if(m.defines.MINPX){if(on)m.defines.FINE=1;else delete m.defines.FINE;m.needsUpdate=true}}
-export function strokeMat(common,kinds,{blend=false,add=false,depthTest=true,depthWrite=!blend&&!add,minPx=1.5,uniforms=null}={}){const defines={MINPX:minPx.toFixed(1)};kinds.forEach(k=>{const[n,v]=k.split(' ');defines[n]=v||1});if(blend||add)defines.BLEND=1;if(add)defines.ADD=1;if(FINE)defines.FINE=1;
- const m=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:uniforms?{...U,...uniforms}:U,vertexShader:common+VS,fragmentShader:common+FS,defines,side:THREE.DoubleSide,transparent:true,depthTest,depthWrite});
- m.forceSinglePass=true;
- if(blend||add){m.blending=THREE.CustomBlending;m.blendEquation=THREE.AddEquation;m.blendSrc=THREE.OneFactor;m.blendDst=THREE.OneMinusSrcAlphaFactor;m.blendSrcAlpha=THREE.OneFactor;m.blendDstAlpha=THREE.OneMinusSrcAlphaFactor}
- else{m.blending=THREE.NoBlending;m.alphaToCoverage=true}
- MATS.push(m);return m}
+export function strokeMesh(strokes, mat, seg = 8) {
+  const geometry = new THREE.InstancedBufferGeometry(),
+    positions = [],
+    indices = [],
+    levels = [];
+  for (let i = 0; i <= seg; i++) positions.push(i / seg, -1, 0, i / seg, 1, 0);
+  for (let stride = 1; stride <= 4 && seg % stride === 0; stride *= 2) {
+    levels.push([indices.length, (seg / stride) * 6]);
+    for (let i = 0; i < seg; i += stride) {
+      const first = i * 2,
+        second = first + stride * 2;
+      indices.push(first, first + 1, second, first + 1, second + 1, second);
+    }
+  }
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.setDrawRange(0, levels[0][1]);
+  const mesh = new THREE.Mesh(geometry, mat);
+  mesh.frustumCulled = false;
+  let current = 0;
+  mesh.coarse = detail => {
+    detail = Math.min(detail, levels.length - 1);
+    if (detail !== current) {
+      current = detail;
+      geometry.setDrawRange(levels[detail][0], levels[detail][1]);
+    }
+  };
+  const bind = () => {
+    const buffer = new THREE.InstancedInterleavedBuffer(strokes.a, STROKE_SIZE, 1);
+    buffer.setUsage(THREE.DynamicDrawUsage);
+    for (let k = 0; k < 8; k++) geometry.setAttribute('a' + k, new THREE.InterleavedBufferAttribute(buffer, 4, k * 4));
+    mesh.userData.ib = buffer;
+    mesh.userData.arr = strokes.a;
+  };
+  bind();
+  geometry.instanceCount = strokes.n;
+  mesh.sync = (from = 0, count = strokes.n) => {
+    if (mesh.userData.arr !== strokes.a) {
+      geometry.dispose();
+      bind();
+    } else if (count > 0) {
+      const buffer = mesh.userData.ib,
+        ranges = buffer.updateRanges;
+      let low = from * STROKE_SIZE,
+        high = low + count * STROKE_SIZE;
+      if (ranges.length >= 48) {
+        for (const range of ranges) {
+          if (range.start < low) low = range.start;
+          if (range.start + range.count > high) high = range.start + range.count;
+        }
+        buffer.clearUpdateRanges();
+      }
+      buffer.addUpdateRange(low, high - low);
+      buffer.needsUpdate = true;
+    }
+    geometry.instanceCount = strokes.n;
+  };
+  return mesh;
+}
+/* every material made here. A world with mist has it compiled into them (MIST): the others do not reckon it at all. A
+   set of shaders is built once and kept */
+const materials = [];
+export function weather(mist) {
+  for (const material of materials)
+    if (!!material.defines.MIST !== mist) {
+      if (mist) material.defines.MIST = 1;
+      else delete material.defines.MIST;
+      material.needsUpdate = true;
+    }
+}
+/* where the picture is stretched over more pixels than it has (resize in paint.js), the slope of the paint is reckoned
+   for every pixel by itself (FINE in FRAGMENT) */
+export let FINE = false;
+export function fine(enabled) {
+  if (enabled === FINE) return;
+  FINE = enabled;
+  for (const material of materials)
+    if (material.defines.MINPX) {
+      if (enabled) material.defines.FINE = 1;
+      else delete material.defines.FINE;
+      material.needsUpdate = true;
+    }
+}
+export function strokeMat(
+  common,
+  kinds,
+  {
+    blend = false, add = false, depthTest = true, depthWrite = !blend && !add, minPx = 1.5,
+    uniforms: extraUniforms = null
+  } = {}
+) {
+  const defines = {MINPX: minPx.toFixed(1)};
+  kinds.forEach(kind => {
+    const [name, value] = kind.split(' ');
+    defines[name] = value || 1;
+  });
+  if (blend || add) defines.BLEND = 1;
+  if (add) defines.ADD = 1;
+  if (FINE) defines.FINE = 1;
+  const material = new THREE.ShaderMaterial({
+    glslVersion: THREE.GLSL3, uniforms: extraUniforms ? {...uniforms, ...extraUniforms} : uniforms,
+    vertexShader: common + VERTEX, fragmentShader: common + FRAGMENT, defines, side: THREE.DoubleSide,
+    transparent: true, depthTest, depthWrite
+  });
+  material.forceSinglePass = true;
+  if (blend || add) {
+    material.blending = THREE.CustomBlending;
+    material.blendEquation = THREE.AddEquation;
+    material.blendSrc = THREE.OneFactor;
+    material.blendDst = THREE.OneMinusSrcAlphaFactor;
+    material.blendSrcAlpha = THREE.OneFactor;
+    material.blendDstAlpha = THREE.OneMinusSrcAlphaFactor;
+  } else {
+    material.blending = THREE.NoBlending;
+    material.alphaToCoverage = true;
+  }
+  materials.push(material);
+  return material;
+}
 /* a plain surface under the strokes, sharing the same air and wash */
-export function plainMat(common,vs,fs,o={}){const{uniforms,...rest}=o;
- const m=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:uniforms?{...U,...uniforms}:U,vertexShader:common+vs,fragmentShader:common+OUT+fs,defines:{},transparent:true,blending:THREE.NoBlending,side:THREE.DoubleSide,...rest});m.forceSinglePass=true;MATS.push(m);return m}
+export function plainMat(common, vertex, fragment, options = {}) {
+  const {uniforms: extraUniforms, ...rest} = options;
+  const material = new THREE.ShaderMaterial({
+    glslVersion: THREE.GLSL3, uniforms: extraUniforms ? {...uniforms, ...extraUniforms} : uniforms,
+    vertexShader: common + vertex, fragmentShader: common + OUTPUT + fragment, defines: {}, transparent: true,
+    blending: THREE.NoBlending, side: THREE.DoubleSide, ...rest
+  });
+  material.forceSinglePass = true;
+  materials.push(material);
+  return material;
+}

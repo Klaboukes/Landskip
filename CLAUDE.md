@@ -47,6 +47,8 @@ The game this grew from (evolution, stories, saves) was dropped on 2026-12-14 an
   that no session invents its own. `beasts.js` is the example.
 - The code is in `src/`: `main.js` and `ui.js`, and by subject `world/`, `eye/`, `paint/`, `plants/`, `animals/`. Files are named here and in the skills by
   their bare name; no two have the same. A new module goes into the folder of its subject. `index.html` stays in the root: GitHub Pages serves it from there.
+- **How source is written:** to be read. Lines of 120 characters (a row of a table of kinds may have 140 or more), a statement to a line, names that say what they hold; a letter only where a formula has always had it
+  (`x y z t i j k`, `r` a radius, `R` the dice, `W` the world). Comments say why. Where the columns of a table are short, the comment above it says what they are.
 - No build step, plain ES modules, three.js from `vendor/`. A library or more files are fine when they make it better.
 - A line goes into this file only if every session needs it.
 

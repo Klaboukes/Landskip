@@ -106,7 +106,7 @@ l.a=l.b='black';PW.paint.setWorld(PW.W,PW.now-30);PW.run(9,10)   /* then the sca
 To find the stroke: every mesh of `PW.paint.debug.scene.children` with `userData.arr` holds its strokes, 32 numbers each; in a black light the colours (numbers 12 to 14 and 16 to 18)
 of every stroke must be 0 (the flakes, render order 8.6, take theirs from `uFlake`). Animals are painted anew each frame: look at many moments. On 2026-12-15, 22 worlds of 13 regions:
 found and mended were a constant added to or mixed into a lit colour (`+.02`, `mix3(c,[1,1,1],.2)`: `GLINT` in `paint.js` is the white of the world's light for that), an unlit colour mixed
-with a lit one (a turtle's flipper), `mul(P.hd,.12)` for an eye, and the world's own water colour. Not covered: what only shows through the long lens.
+with a lit one (a turtle's flipper), the head's colour times .12 for an eye, and the world's own water colour. Not covered: what only shows through the long lens.
 
 **Flicker.** The eye fixed at a view and moved a centimetre to the side each frame of a thirtieth of a second, or turned by .0004 (its own pan), or left still; of the picture's pixels,
 how many go up and then down again (or down and up) by 4 levels of 255 or more from one frame to the next:

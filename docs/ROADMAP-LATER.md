@@ -87,3 +87,7 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
 - The flicker count of the `check` skill takes paint that moves for flicker (step 25): a count that leaves out what moves with an animal would say more.
 - `tools/sheet.js`: a view from above for a fish (the wrasse's hump from above was not looked at in step 29), and a pod near by in `tools/bench.html` (the frame with a splash and shapes in it was not measured).
 - `tools/bench.html` waits on the frames of the page: a window that another one covers gets none, and it never ends, unless Firefox runs in a profile with occlusion tracking off (the `check` skill; step 36 left the bench as it is). A minimised window still stops.
+- Keys of one or two letters on the records (step 66 gave the variables names, and seventeen keys): `h` is a heading on an animal, heights on a world and a plant; `g` is a share of grazing and a group's entry. Each record would need
+  its own, and the tools and the skills speak of some of them (`PW.near.G.d`).
+- `fauna.js` still asks for a herd that crosses a river (`group.g.cross`) and would call `herd`, which went with that scene on 2026-12-17: it is never asked for, and can go (found in step 66).
+- `closer.mjs` and `steered.mjs` fix `Math.random` after the modules have kept the real one, so two runs differ a little; fixed first, they give the same every time (found in step 66).

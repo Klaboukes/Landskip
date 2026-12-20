@@ -14,7 +14,7 @@
 // falcon, which must find the cloud, and for measuring: change one and the other must follow. Where a bird is follows from the time alone.
 import * as THREE from 'three';
 import {TAU,lerp,smooth,mkRng} from '../world/world.js';
-import {layer,NF,strokeMesh,strokeMat} from '../paint/brush.js';
+import {layer,STROKE_SIZE as NF,strokeMesh,strokeMat} from '../paint/brush.js';
 import {COMMON,hang,lit,SUN} from '../paint/paint.js';
 import {FAUNA,flightPace} from '../world/nature.js';
 import {flyFrame} from './fliers.js';

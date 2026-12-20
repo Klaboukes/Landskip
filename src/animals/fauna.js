@@ -3,7 +3,7 @@
 // its back now and then. Under water fish go round in schools or hang over a coral, rays and turtles glide, jellyfish drift.
 // Nobody is in a hurry.
 import {TAU,SEA,MAP as WS,lerp,smooth,times as mul,mix3,mkRng,grownAt,diet} from '../world/world.js';
-import {layer,put,lie,strokeMesh,strokeMat,U} from '../paint/brush.js';
+import {layer,put,lie,strokeMesh,strokeMat,uniforms as U} from '../paint/brush.js';
 import {crownFoot} from '../plants/trees.js';
 import {W,T0,H,nrm,lit,shadeAt,groundAlb,snowAt,SUNH,SHL,UNDER,SURF,cam,cF,hooks,hang,COMMON,LIGHT,WIND} from '../paint/paint.js';
 import {FAUNA,ashore} from '../world/nature.js';

@@ -9,7 +9,7 @@ import {TAN25, clear, through, hidden, sightOf, post} from './eye/sight.js';
 import {census, herds, groups} from './animals/fauna.js';
 import {visit, visitOf, names, send, tend, space, OWN, ponder, pondering, drop, wheel} from './eye/visit.js';
 import {fill, mark, rest, tone, caption} from './ui.js';
-import {U as uniforms} from './paint/brush.js';
+import {uniforms} from './paint/brush.js';
 
 const cam = paint.cam,
   SEED_KEY = 'paintedworld.seed';

@@ -11,7 +11,7 @@
 // Painting uses Math.random or its own seeded generators, and never changes the world it paints.
 import * as THREE from 'three';
 import {MAP as WS,GRID as HN,REGIONS as RG,REGION as RS,REGION_COUNT as NR,HALF,AREA_HALF as AH,TAU,SEA,clamp,lerp,smooth,mix3,times as mul,mkRng,valueNoise as vn,fbm,groundAt,woodAt,fieldAt,LAYOUTS} from '../world/world.js';
-import {NF,layer,put,lie,more,U,commonGLSL,strokeMesh,strokeMat,plainMat,weather,FINE,fine} from './brush.js';
+import {STROKE_SIZE as NF,layer,put,lie,more,uniforms as U,commonGLSL,strokeMesh,strokeMat,plainMat,weather,FINE,fine} from './brush.js';
 import {paintPeaks} from './peaks.js';
 
 export const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mad=(a,b,k)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];

@@ -1,6 +1,6 @@
 # Roadmap: the land, its skies and its animals
 
-Steps 33, 34, 55 to 57 and 68 to 73: the picture itself, and what happens in it (58 is built: `ROADMAP-ARCHIVE.md`). Their status and their order are in the table of `ROADMAP.md`; what a frame may cost is under "The budget" there.
+Steps 33, 34, 55, 57 and 68 to 73: the picture itself, and what happens in it (56 and 58 are built: `ROADMAP-ARCHIVE.md`). Their status and their order are in the table of `ROADMAP.md`; what a frame may cost is under "The budget" there.
 
 ## 33. The weakest skies
 
@@ -33,12 +33,6 @@ owner has the list of what was taken out, moved and added.
 A tree begins to drop strokes at 40 units and keeps a third of them at 200 (`RANKD` in `paint.js`). Begin later, and keep more. Mostly a change of numbers, so quick to try. About 3 ms in a closed wood.
 
 Done when: a wood at 80 to 180 units reads fuller side by side with the old one, nothing pops as the eye comes near, and the palm shore 104 stays under 21 ms.
-
-## 56. Animals that stand large
-
-More strokes for head, coat and feathers, only for one that stands large on the picture, by `/kind`. About 1 ms, for few stand large at once.
-
-Done when: in a closer look at a hoofed kind, a hunter and a large bird the owner finds them better than before.
 
 ## 57. Who lives on the shore
 

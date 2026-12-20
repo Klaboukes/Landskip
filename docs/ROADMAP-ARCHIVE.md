@@ -64,6 +64,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 63 | One wind through the whole picture | done | |
 | 46 | A murmuration of starlings at dusk | done | |
 | 66 | Source that reads | done | |
+| 56 | Animals that stand large | done | |
 | 51 | Fireflies in a forest at night | removed (the owner, 2026-12-20: not good enough; the code is at tag `fireflies-2026-12-20`) | |
 | 47 | Monarchs on their wintering firs | dropped (the owner, 2026-12-20; the code is at tag `monarchs-2026-12-20`, the record below) | |
 | 48 | Flamingos on a soda lake | dropped (the owner, 2026-12-20, when the spectacles were closed; back as 72, in a world the seed gives) | |
@@ -2647,6 +2648,30 @@ What was found on the way: a measure that calls itself fixed by its dice must se
 
 **Not done:** 268 keys of one or two letters on the records (`animal.h`, `group.g`, `build.nl`): most mean one thing on one record and another on the next, and the columns of the tables of frames are said in the comment above each
 (`ROADMAP-LATER.md`). In the brush's main shader some letters stay for the same reason.
+
+## 56. Animals that stand large
+
+More strokes for head, coat and feathers, only for one that stands large on the picture, by `/kind`. About 1 ms, for few stand large at once.
+
+Done when: in a closer look at a hoofed kind, a hunter and a large bird the owner finds them better than before.
+
+**Built on 2026-12-20: `done`.** A fourth step of detail, for one that stands 85 px or more on a screen 768 high and fully from 150 (`largeDetail` in `beasts.js`, `showLarge` in `waders.js`: a share of .11 to .2 of the picture's height;
+the eye's own closer look gives .2 to .5, the wide lens hardly ever .11). It comes in as softly as the other three, so nothing pops; seen from before or behind it fades out, since what lies along the animal is a sliver there.
+**The four-legged kinds**, all of them: 24 strokes of hair that lie back along the flank turned to the eye, in four rows, each fixed to the animal by its seed, lighter where the back turns up to the light and darker toward the belly, so that
+the barrel is round and not one flat mark (`COAT_HAIRS`); a head without a painter of its own (the hoofed kinds) gets a jaw in shade under it and light along the bridge of its nose; a lion's mane gets seven locks that hang from its crest,
+dark and light by turns. **The waders** (cranes, storks, herons, the ostrich): 12 flat feathers over the folded wing in two rows that lie back over one another, each a little lighter or darker than the next, and five soft feathers down the
+breast (`WING_FEATHERS`). Tried and taken out: a soft dab on knee and hock, which made balls of the joints.
+
+**Measured.** The frame, in the pane at 1280x960, a row of six kinds (zebra, lion, bison, red deer, crane, ostrich) of which four stand large, frames back to back, five runs of sixty: 13.2 ms before (13.16 to 13.26) and 13.2 after (12.84
+to 13.47): nothing that could be measured, of the 1 ms set aside. Not measured in Firefox: the bench holds the eye where no animal stands large, so there this code does not run. **Scan**, 36 views of the six kinds at 280 px through the long
+lens, from six sides each, picture and mirror: nothing under 0 or over 4, the most 1.66. **Black light**, the same 36 views: .0005 at the most, the same as the old code gives there (the water of the black look). `node tools/checks.mjs`: all
+is well. Sheets before and after, each kind at 250 px: hoofed (zebra, red deer, bison), hunters (lion, wolf, brown bear), birds (crane, ostrich, white stork).
+
+**What it is and is not.** A modest change: the coat reads as a coat on the wolf, the bear and the deer, the crane's wing has feathers. On a zebra the stripes hide it. What still stands out on a large animal is not the lack of strokes but the
+outline of its masses: haunch, shoulder and upper leg are leaf-shaped marks whose pointed ends stick out past the back and the rump as thorns, and the legs are lozenges. That is a rework of the masses, not more strokes
+(`ROADMAP-WEAKEST.md`). Not looked at: the swimming birds, the birds in the air and what swims, which have no fourth step; a closer look in motion, in a world a seed gives.
+
+**To look for:** in a closer look at a herd, whether the hair on the flank reads as a coat or as dashes; whether it crawls as the animal walks; whether the hair comes in unseen as the lens draws in.
 
 ## 51. Fireflies in a forest at night (removed)
 

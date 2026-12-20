@@ -703,6 +703,9 @@ const legKnee = new Float64Array(6),
   TOES_TWO = [0, 0.3],
   TOES_THREE = [-0.5, 0, 0.5];
 
+/* how many feathers cover the folded wing of one that stands large: two rows of them */
+const WING_FEATHERS = 12;
+
 export function wader(layer, opacity, birthSecond, animal, def, time) {
   const size = def.size * animal.s,
     build = frame(def),
@@ -726,11 +729,12 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
   toEyeY = (vy / dist) * size;
   toEyeZ = (vz / dist) * size;
   /* how large it stands on the picture: showMasses the masses, showDetail what shows from some 16 px of bird, showFine
-     from 40 px */
+     from 40 px, showLarge from 85 px: one the eye looks closer at */
   const screenShare = ((size / dist) * 0.4663) / Math.tan((cam.fov * PI) / 360),
     showMasses = smooth(0.008, 0.013, screenShare),
     showDetail = smooth(0.02, 0.036, screenShare),
     showFine = smooth(0.05, 0.09, screenShare),
+    showLarge = smooth(0.11, 0.2, screenShare),
     far = showMasses <= 0;
   const side = -aheadZ * vx + aheadX * vz < 0 ? -1 : 1; /* which side is turned to the eye: 1 its right */
   /* how far the eye is before it or behind it (0: beside it). What lies along the bird is a sliver then: its head is
@@ -1003,6 +1007,40 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
         alongAt(x, height), upAt(x, height), rowSide, alongAt(x - 0.045, height - ratio * 0.02),
         upAt(x - 0.045, height - ratio * 0.02), rowSide, alongAt(x - 0.09, height - ratio * 0.06),
         upAt(x - 0.09, height - ratio * 0.06), rowSide, bodyDepth * 0.11, colour, colour, 1, 0.35, 0.034, showDetail
+      );
+    }
+  }
+  /* LARGE ON THE PICTURE: the folded wing is one flat mark there. The feathers that cover it, in two rows that lie back
+     over one another, each a little lighter or darker than the next (flat strokes: pointed ones side by side are a row
+     of lumps); and soft feathers down the breast */
+  if (showLarge > 0 && frontShare < 1) {
+    const fromSide = showLarge * (1 - frontShare),
+      featherSide = side * halfWidth * 0.76;
+    for (let k = 0; k < WING_FEATHERS; k++) {
+      const row = k & 1,
+        x = lerp(0.2, -0.36, ((k >> 1) + row * 0.5) / (WING_FEATHERS / 2)) + (hash(animal.seed, 120 + k) - 0.5) * 0.03,
+        height = ratio * (lerp(0.2, 0.1, smooth(-0.1, -0.5, x)) + (row ? -0.13 : 0.08)),
+        tone = nearShade * ((k >> 1) & 1 ? 0.92 : 1.05) * (0.97 + 0.06 * hash(animal.seed, 140 + k)),
+        colour = shade(wingAlbedo, Math.min(tone, 1.15));
+      strokeIndex = 200 + k;
+      stroke(
+        alongAt(x, height), upAt(x, height), featherSide, alongAt(x - 0.08, height - ratio * 0.015),
+        upAt(x - 0.08, height - ratio * 0.015), featherSide, alongAt(x - 0.16, height - ratio * 0.06),
+        upAt(x - 0.16, height - ratio * 0.06), featherSide, bodyDepth * 0.17, colour, colour, 0, 0.5, 0.036,
+        fromSide * 0.6
+      );
+    }
+    for (let k = 0; k < 5; k++) {
+      const t = (k + 0.5) / 5,
+        x = lerp(0.4, 0.24, t) + (hash(animal.seed, 160 + k) - 0.5) * 0.04,
+        height = ratio * lerp(0.2, -0.3, t),
+        colour = shade(colours.breast, Math.min(nearShade * (k & 1 ? 0.9 : 1.08), 1.15));
+      strokeIndex = 220 + k;
+      stroke(
+        alongAt(x, height), upAt(x, height), featherSide * 0.4, alongAt(x - 0.03, height - ratio * 0.07),
+        upAt(x - 0.03, height - ratio * 0.07), featherSide * 0.4, alongAt(x - 0.08, height - ratio * 0.13),
+        upAt(x - 0.08, height - ratio * 0.13), featherSide * 0.4, bodyDepth * 0.13, colour, colour, 1, 0.5, 0.024,
+        fromSide * 0.5
       );
     }
   }

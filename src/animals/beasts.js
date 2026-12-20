@@ -1216,6 +1216,9 @@ const hash = (seed, i) => {
   return v - Math.floor(v);
 };
 
+/* how many strokes of hair lie along the flank of one that stands large: four rows of them */
+const COAT_HAIRS = 24;
+
 export function beast(layer, baseOpacity, born, animal, def, time) {
   if (def.wint && W.season === 'winter')
     def =
@@ -1249,11 +1252,12 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
   toEyeY = (viewY / eyeDist) * size;
   toEyeZ = (viewZ / eyeDist) * size;
   /* how large it stands on the picture: bodyDetail the masses of the body, midDetail what shows from 16 px of body,
-     fineDetail from 40 px */
+     fineDetail from 40 px, largeDetail from 85 px: one the eye looks closer at */
   const screenSize = ((size / eyeDist) * 0.4663) / Math.tan((cam.fov * PI) / 360),
     bodyDetail = smooth(0.008, 0.013, screenSize),
     midDetail = smooth(0.02, 0.036, screenSize),
-    fineDetail = smooth(0.05, 0.09, screenSize);
+    fineDetail = smooth(0.05, 0.09, screenSize),
+    largeDetail = smooth(0.11, 0.2, screenSize);
   const side = -aheadZ * viewX + aheadX * viewZ < 0 ? -1 : 1;
   faceOn = smooth(
     0.75, 0.96, Math.abs(aheadX * viewX + aheadZ * viewZ) / eyeDist
@@ -1787,10 +1791,54 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
       }
     }
   }
+  /* LARGE ON THE PICTURE. The masses alone are flat marks with pointed ends there. The coat as hair that lies back
+     along the flank, lighter where the back turns up to the light and darker toward the belly, so that the barrel is round;
+     under the head a jaw in shade, and light along the bridge of the nose */
+  if (largeDetail > 0) {
+    const alongFlank = largeDetail * (1 - faceOn),
+      flankSide = side * build.lat * size * 0.8,
+      hairLength = 0.13 * bodyLength,
+      seed = animal.seed;
+    for (let i = 0; alongFlank > 0 && i < COAT_HAIRS; i++) {
+      const row = i % 4,
+        column = (i - row) / 4,
+        place = lerp(-0.34, 0.28, (column + 0.5 * (row & 1) + hash(seed, i + 60) * 0.5) / (COAT_HAIRS / 4)),
+        level = lerp(0.22, 0.82, (row + hash(seed, i + 80)) / 4),
+        top = topLine(place),
+        bottom = bottomLine(place),
+        up = lerp(bottom, top, level) * size,
+        droop = (0.5 - level) * 0.05 * size - 0.012 * size,
+        albedo = place > 0.08 ? capeAlbedo : hindAlbedo,
+        tone = nearShade * (0.9 + 0.2 * level + (hash(seed, i + 100) - 0.5) * 0.08),
+        colour = shade(albedo, Math.min(tone, 1.15));
+      strokeIndex = 500 + i;
+      stroke(
+        place * bodyLength + hairLength * 0.5, up - droop, flankSide, place * bodyLength,
+        up + (top - bottom) * size * 0.012, flankSide, place * bodyLength - hairLength * 0.5, up + droop, flankSide,
+        (top - bottom) * size * 0.11, colour, colour, 1, 0.55, 0.012, alongFlank * 0.55
+      );
+    }
+    if (!build.head) {
+      const jawColour = shade(times(headAlbedo, 0.78), nearShade * 0.92),
+        bridgeColour = shade(headAlbedo, Math.min(nearShade * 1.16, 1.15)),
+        onHead = (x, y) => headMidAlong + faceCos * headLengthMetres * x - faceSin * headDepthMetres * y,
+        upHead = (x, y) => headMidUp + faceSin * headLengthMetres * x + faceCos * headDepthMetres * y,
+        fromSide = largeDetail * (1 - faceOn);
+      strokeIndex = 546;
+      stroke(
+        onHead(0.02, -0.3), upHead(0.02, -0.3), 0, onHead(0.34, -0.36), upHead(0.34, -0.36), 0, onHead(0.78, -0.24),
+        upHead(0.78, -0.24), 0, headDepthMetres * 0.36, jawColour, jawColour, 2, 0.45, 0.03, fromSide
+      );
+      stroke(
+        onHead(0.16, 0.36), upHead(0.16, 0.36), 0, onHead(0.5, 0.3), upHead(0.5, 0.3), 0, onHead(0.84, 0.2),
+        upHead(0.84, 0.2), 0, headDepthMetres * 0.2, bridgeColour, bridgeColour, 2, 0.5, 0.03, fromSide
+      );
+    }
+  }
   extras(animal, def, build, size, bodyLength, bodyDepth, time, midDetail, fineDetail, side, nearShade, shade, {
     pf: pollAlong, pu: pollUp, c0f: headMidAlong, c0u: headMidUp, cf: faceCos, sf: faceSin, HL: headLengthMetres,
     HD: headDepthMetres, ph: faceAngle, g: grazeShare, nbF: neckBaseAlong, nbU: neckBaseUp, ch1: headColour1,
-    cdk: darkColour, coat, headA: headAlbedo, cb1: bodyColour1
+    cdk: darkColour, coat, headA: headAlbedo, cb1: bodyColour1, large: largeDetail
   });
 }
 
@@ -2945,6 +2993,24 @@ function extras(
       headMidUp - headDepthMetres * 0.55, 0, bodyDepth * 0.95, ruffColour, times(ruffColour, 1.25), 3, 0.35, 0.05,
       midDetail
     );
+    /* large on the picture, the mane is more than one dab: locks that hang from its crest, dark and light by turns */
+    const locks = headParts.large;
+    if (locks > 0) {
+      const midAlong = (witherAlong + pollAlong) * 0.5 + size * 0.02,
+        midUp = (witherUp + pollUp) * 0.5 - bodyDepth * 0.12,
+        reach = bodyDepth * 0.44;
+      for (let k = 0; k < 7; k++) {
+        const angle = lerp(0.35, 2.75, (k + hash(animal.seed, 200 + k) * 0.6) / 7),
+          fromAlong = midAlong + Math.cos(angle) * reach * 0.75,
+          fromUp = midUp + Math.sin(angle) * reach * 0.6,
+          colour = times(ruffColour, k & 1 ? 0.84 : 1.14);
+        strokeIndex = 560 + k;
+        stroke(
+          fromAlong, fromUp, 0, fromAlong - reach * 0.1, fromUp - reach * 0.5, 0, fromAlong - reach * 0.06,
+          fromUp - reach * 1.05, 0, reach * 0.24, colour, colour, 1, 0.5, 0.06, locks * 0.6
+        );
+      }
+    }
   }
   if (def.trunk) {
     const swing = Math.sin(time * 0.5 + animal.ph) * size * 0.05,

@@ -72,6 +72,8 @@ export const LOOKS={
  indigo:mkLook('indigo',70,[1.0,1.1,1.2],[.06,.16,.42],[.02,.03,.05],[[.012,.06,.2],[.02,.09,.26],[.004,.02,.09],[.03,.14,.36],[.16,.4,.68],Z3,Z3,[.1,.2,.35],[.2,.3,.45],Z3,Z3],[1,1,1],[.006,.03,.08],.0062)};
 LOOKS.moon.disc=[[1,1.08,1.2],[1.25,1.32,1.45]];   /* the moon itself is brighter than the light round it */
 export const SUN=[0,1,0],SUNH=[0,0,-1],SUNC=[0,0,0],AMB=[0,0,0],BNC=[0,0,0];
+/* the wind of the world on the easel (W.wind, wind.js): which way it blows, how hard, how much in gusts. gustAt(WIND, x, z, time) is the gust the brush has there at that time */
+export const WIND={az:0,x:1,z:0,k:1,v:0,gust:0,under:false};
 export let LIGHT=LOOKS.golden,SUNAZ=0,SUNEL=17,SHL=3,SUNK=1,BACK=0;   /* SHL: how many times its height a shadow is long; SUNK: how much of the light comes straight from the sun (0 under a closed sky and under water), BACK: that, for a sun that stands low (uBack in the brush) */
 let FALLS=false;   /* snow is falling */
 /* what a highlight is lifted by, in the light's own colour: white by day, less and bluer under the moon (herbs.js, seabed.js; the brush has it as uGlint) */
@@ -96,15 +98,16 @@ function setLight(){const wl=W.light,sy=W.sky||{},A=LOOKS[wl.a]||LOOKS.golden,B=
  /* under water, how deep the eye is decides how bright the window overhead still is */
  if(UNDER){const k=Math.exp(-Math.max(SURF-W.hill-12,0)*ATT*1.1);L.sky=L.sky.map((c,i)=>i===4?mix3(mul(L.sky[3],1.25),c,k):i===7||i===8?mul(c,k):c)}
  U.uSun.value.set(d[0],d[1],d[2]);U.uTint.value.set(L.tint[0],L.tint[1],L.tint[2]);L.sky.forEach((c,i)=>U.uSky.value.set(c,i*3));
- U.uPale.value.set(L.pale[0]*L.tint[0],L.pale[1]*L.tint[1],L.pale[2]*L.tint[2]);U.uHaze.value=L.haze*(sy.thick||1);U.uCloud.value=wl.cloud;U.uWind.value=wl.wind;U.uGlow.value=.45;
+ U.uPale.value.set(L.pale[0]*L.tint[0],L.pale[1]*L.tint[1],L.pale[2]*L.tint[2]);U.uHaze.value=L.haze*(sy.thick||1);U.uCloud.value=wl.cloud;U.uGlow.value=.45;
+ Object.assign(WIND,W.wind);U.uWind.value=WIND.k;U.uGale.value.set(WIND.x,WIND.z,0,WIND.gust);
  /* the shadows of clouds on the land. Under a closed sky the light is the cloud's already: what drifts over the land then is a little lighter and darker, no more.
     Under water: how strong the net of light on the floor is */
  {const shut=smooth(-.1,-.24,wl.cloud);U.uCloudS.value=lerp(wl.cloud,0,shut);SUNK=UNDER?0:smooth(.5,.72,lum(L.sun)/(lum(L.sun)+lum(L.amb)+1e-6))*(1-shut);U.uBack.value=BACK=SUNK*(1-smooth(20,52,SUNEL));U.uShadow.value=UNDER?.7*Math.exp(-Math.max(SURF-W.hill-4,0)*ATT*1.3)*L.net:lerp(lerp(.85,.35,smooth(-.07,.1,wl.cloud)),.2,shut)}
  /* the weather, for the brush: the bank of a storm or of far rain, mist in the low ground, falling snow; and the glint of wet paint, which is the light's own */
- {const b=sy.bank,m=sy.mist||0,R=mkRng(W.seed*29+3),wa=R()*TAU,ws=(.18+.3*R())*Math.min(wl.wind,1.2);
+ {const b=sy.bank,m=sy.mist||0,R=mkRng(W.seed*29+3),ws=(.18+.3*R())*Math.min(WIND.k,1.2);   /* ws: how fast the falling snow drifts with the wind */
   if(b&&!UNDER)U.uBank.value.set(Math.sin(b.az),-Math.cos(b.az),b.amt,b.wide>3?-2:Math.cos(b.wide));   /* wider than 3: all round */else U.uBank.value.set(1,0,0,0);
   U.uMist.value.set(UNDER?0:m*.042,sy.mistH||4,UNDER?0:Math.min(1,m*.95),sy.moon&&!UNDER?.8:0);weather(!UNDER&&m>0);
-  U.uSnow.value.set(Math.cos(wa)*ws,Math.sin(wa)*ws,UNDER?0:sy.snow||0,1);FALLS=!UNDER&&sy.snow>0;
+  U.uSnow.value.set(WIND.x*ws,WIND.z*ws,UNDER?0:sy.snow||0,1);FALLS=!UNDER&&sy.snow>0;
   const l=lum(L.sun)+lum(L.amb),c=add(L.sun,L.amb),g=.1*Math.min(1,l),t=clamp((1-l)*2,0,1),lc=lum(c)||1;for(let i=0;i<3;i++)GLINT[i]=g*10*lerp(1,c[i]/lc,t);U.uGlint.value.set(GLINT[0]*.1,GLINT[1]*.1,GLINT[2]*.1);
   /* a flake in the air has the light of the whole sky on it: a little lighter than the snow that lies */
   const fl=lit(SNOW,[SUN[0]*.5,.87,SUN[2]*.5],1,SEA+10,1.12);U.uFlake.value.set(fl[0],fl[1],fl[2])}
@@ -215,9 +218,9 @@ function paintTerrain(){
    and are painted as the regions come into use; the fine ones only where the eye is close. */
 const GLV=[{n:6,len:[9,16],wk:[.3,.45],dry:.25,v:.14,lift:.3},{n:14,len:[3.2,6.5],wk:[.22,.4],dry:.5,v:.22,lift:.2},{n:24,len:[1.2,2.6],wk:[.24,.42],dry:.6,v:.28,lift:.14}];
 const N0=GLV[0].n**2,N1=GLV[1].n**2,N2=GLV[2].n**2,G0=layer(NR*N0);G0.n=NR*N0;
-const groundMat=[strokeMat(COMMON,['WORLD'],{blend:true,minPx:2}),
- strokeMat(COMMON,['WORLD','LOD'],{blend:true,minPx:2,uniforms:{uLod:{value:new THREE.Vector2(100,135)}}}),
- strokeMat(COMMON,['WORLD','LOD'],{blend:true,minPx:2,uniforms:{uLod:{value:new THREE.Vector2(46,62)}}})];
+const groundMat=[strokeMat(COMMON,['WORLD','GRASS'],{blend:true,minPx:2}),
+ strokeMat(COMMON,['WORLD','LOD','GRASS'],{blend:true,minPx:2,uniforms:{uLod:{value:new THREE.Vector2(100,135)}}}),
+ strokeMat(COMMON,['WORLD','LOD','GRASS'],{blend:true,minPx:2,uniforms:{uLod:{value:new THREE.Vector2(46,62)}}})];
 const g0M=hang(strokeMesh(G0,groundMat[0],4),4);hang(strokeMesh(layer(1),groundMat[1],4),4.1);   /* empty: it has the brush of the finer ground built in the first frame (flora.js) */
 /* the regions: those of the map, and a rim round it (rim) that is painted only in a world whose land goes on past the map (off: not in this one) */
 export const reg=[];for(let k=0;k<NR;k++){const cx=(k%RG+.5)*RS-AH,cz=((k/RG|0)+.5)*RS-AH;reg.push({k,cx,cz,cy:0,rad:44,lo:0,hi:0,d:0,l1:null,l2:null,pl:null,work:null,land:false,rim:Math.abs(cx)>HALF||Math.abs(cz)>HALF,off:false})}
@@ -229,6 +232,8 @@ const sweep=(x,z)=>fbm((x+W.nz)*.006+7,(z+W.nx)*.006,2)*TAU*1.5;
 function buildGround(k,lv,L,base,early,time){
  const g=GLV[lv],N=g.n*g.n,R=mkRng(k*131+lv*7+W.seed*3),rr=(a,b)=>a+(b-a)*R(),x0=(k%RG)*RS-AH,z0=(k/RG|0)*RS-AH,cs=RS/g.n,step=coprime(N);
  const sa=Math.random()*TAU,sx=Math.cos(sa),sz=Math.sin(sa);
+ /* grass grows in this world: where it covers the ground a stroke is told so (number 28), and the brush turns it paler as a gust passes over it (GRASS) */
+ const grassy=!UNDER&&W.low.some(l=>l.def.kind==='grass'),tl=W.treeline||1e9;
  for(let q=0;q<N;q++){let len=rr(g.len[0],g.len[1]),wk=rr(g.wk[0],g.wk[1]);const idx=(q*step)%N,x=x0+((idx%g.n)+R())*cs,z=z0+((idx/g.n|0)+R())*cs,h=H(x,z),n=nrm(x,z),e=h-SEA,steep=1-n[1];
   /* rock runs down the fall line, sand runs along the water. The rest is swept as the sky is: along the lie of the land where it has one, and over level ground one way over a wide stretch, a way that wanders (sweep),
      each stroke a little off it; and a stroke in four is a long one, drawn out and narrower (until step 58 the meadow's strokes lay every way and were all of a length) */
@@ -241,7 +246,7 @@ function buildGround(k,lv,L,base,early,time){
   const ax=x-dx*hl,az=z-dz*hl,bx=x+dx*hl,bz=z+dz*hl,mx=x-dz*bow,mz=z+dx*bow;
   L.n=base+q;const i=put(L,ax,H(ax,az)+lift,az,mx,H(mx,mz)+lift,mz,bx,H(bx,bz)+lift,bz,len*wk,[c[0]*v1*(1+t1),c[1]*v1,c[2]*v1*(1-t1)],[c[0]*v2*(1+t1),c[1]*v2,c[2]*v2*(1-t1)],0,
    early?T0+(lv?2.6:1.1)+Math.random()*2.6:time+((x-x0)*sx+(z-z0)*sz+42)/84*3.2+Math.random()*.8,g.dry,1,R());
-  lie(L,i,n)}
+  lie(L,i,n);if(grassy&&e>.9&&steep<.4)L.a[i+28]=smooth(.9,2.3,e)*(1-smooth(.16,.4,steep))*(1-.75*smooth(tl,tl+45,e))*(1-snowAt(x,z))}
  L.n=base+N}
 function fineLayer(r,lv,time){const L=layer(lv===1?N1:N2);buildGround(r.k,lv,L,0,time-T0<7,time);return{L,M:hang(strokeMesh(L,groundMat[lv],4),4+lv*.1)}}
 function regionShape(r){let lo=1e9,hi=-1e9;
@@ -285,7 +290,9 @@ function paintStars(){const n=Math.round(1500*W.sky.stars),R=mkRng(W.seed*31+7),
   const j=put(SKY,p0[0],p0[1],p0[2],d[0],d[1],d[2],p2[0],p2[1],p2[2],w,c,c,5,birth,.5,k,seed);more(SKY,j,0,0,0,1)}}
 /* RAIN THAT FALLS FAR OFF: under the bank a few veils hang from the cloud to the horizon, each a handful of long soft strokes that lean one way, in the colour of the
    cloud's foot thinned with that of the low sky. They are drawn from the cloud downward, and then stay */
-function paintRain(){const b=W.sky.bank,R=mkRng(W.seed*53+11),K=LIGHT.sky,n=2+Math.round(W.sky.rain*3),lean=(R()<.5?-1:1)*lerp(.25,.7,R());
+function paintRain(){const b=W.sky.bank,R=mkRng(W.seed*53+11),K=LIGHT.sky,n=2+Math.round(W.sky.rain*3),
+  /* the streaks lean with the wind: by as much of it as blows across the way the eye looks at them (toward the right there: cw), their feet left behind */
+  cw=WIND.x*Math.cos(b.az)+WIND.z*Math.sin(b.az),r0=R(),lean=(Math.abs(cw)>.15?Math.sign(cw):r0<.5?-1:1)*lerp(.25,.7,R())*Math.max(Math.abs(cw),.4);
  for(let q=0;q<n;q++){const az=b.az+((q+.5)/n-.5)*b.wide*1.5+(R()-.5)*.15,wide=lerp(.07,.17,R()),top=lerp(.11,.21,R()),m=6+Math.floor(R()*6),side=Math.pow(.5+.5*Math.cos(az-SUNAZ),1.6),low=mix3(K[0],K[1],side);
   for(let i=0;i<m;i++){const a=az+((i+R())/m-.5)*wide,y1=top*lerp(.75,1.1,R()),y0=-.014,p0=skyAt(a+lean*y1,y1),p2=skyAt(a,y0),pm=skyAt(a+lean*y1*lerp(.3,.5,R()),(y0+y1)/2);
    const c=mul(mix3(mul(K[5],.7),low,lerp(.25,.5,R())),lerp(.9,1.1,R()));put(SKY,p0[0],p0[1],p0[2],pm[0],pm[1],pm[2],p2[0],p2[1],p2[2],lerp(.018,.04,R())*(wide/.1),c,mul(c,1.08),4,4+R()*5,.4,lerp(.4,.7,R()),R())}}}
@@ -324,14 +331,16 @@ function paintFar(){const R=mkRng(W.seed*17+3),rr=(a,b)=>a+(b-a)*R();FARL.n=0;if
 const seaM=hang(new THREE.Mesh(new THREE.PlaneGeometry(30000,30000).rotateX(-Math.PI/2),(()=>{const m=plainMat(COMMON,
  `out vec3 vW;void main(){vW=vec3(position.x,uSea,position.z);gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`,
  `uniform sampler2D tRefl;in vec3 vW;void main(){vec2 s=gl_FragCoord.xy/uRes;vec3 vd=normalize(vW-cameraPosition);
-  float depth=uSea-groundH(vW.xz);vec4 nz=texture(tNoise,vW.xz*.013+vec2(uTime*.003,0.));
+  float depth=uSea-groundH(vW.xz);vec4 nz=texture(tNoise,(vW.xz-uGale.xy*(uTime*.23))*.013);
   float F=mix(.34,1.,pow(1.-clamp(-vd.y,0.,1.),4.))*(1.-.45*shoal(depth));   /* over the shallows the eye sees through to the sand */
-  vec3 c=mix(waterBody(depth)*.7,textureLod(tRefl,s,3.).rgb,F)*.94;float a=1.-(1.-F)*exp(-max(depth,0.)*mix(.21,.11,shoal(depth)))*.92;
+  float ic=iceAt(vW.xz,depth);
+  /* a cat's paw: where a gust passes the water is ruffled and darker (not the ice) */
+  vec3 c=mix(waterBody(depth)*.7,textureLod(tRefl,s,3.).rgb,F)*(.94*(1.-.26*gustAt(vW.xz)*(1.-ic)));float a=1.-(1.-F)*exp(-max(depth,0.)*mix(.21,.11,shoal(depth)))*.92;
   /* surf: broken touches of pale paint where the water thins out, sliding in and out with a slow swell */
-  vec4 nf=texture(tNoise,vW.xz*.06+vec2(uTime*.002,0.));
+  vec4 nf=texture(tNoise,(vW.xz-uGale.xy*(uTime*.033))*.06);
   float lap=.5+.5*sin(uTime*.45+vW.x*.21+vW.z*.17+nz.r*5.),reach=.1+.22*lap+(nz.g-.5)*.3;
   float foam=smoothstep(reach+.2,reach-.05,depth)*smoothstep(.44,.64,nf.r*.65+nf.b*.35);
-  float ic=iceAt(vW.xz,depth);foam*=1.-ic;
+  foam*=1.-ic;
   c=mix(c,uPale*(.85+.3*nf.g),foam*.5);a=max(a,foam*.6);
   /* a frozen lake: the ice over all of it, nothing of the mirror */
   c=mix(c,iceCol(vW.xz)*(.96+.08*nz.b),ic);a=mix(a,1.,ic);
@@ -467,7 +476,7 @@ export function render(time,dt){NOW=time;const sight=UNDER?3.4/U.uHaze.value:1e9
  look();
  if(camera.fov!==cam.fov){camera.fov=cam.fov;camera.updateProjectionMatrix()}
  camera.position.set(cam.x,cam.y,cam.z);camera.lookAt(cam.x+cF[0],cam.y+cF[1],cam.z+cF[2]);camera.updateMatrixWorld();
- U.uTime.value=time;U.uWash.value=smooth(0,2.2,time-T0);U.uTone.value=.2+.8*smooth(1.4,6.5,time-T0);
+ U.uTime.value=time;U.uGale.value.z=WIND.v*time;U.uWash.value=smooth(0,2.2,time-T0);U.uTone.value=.2+.8*smooth(1.4,6.5,time-T0);
  const cosView=Math.cos(Math.min(1.5,Math.atan(Math.tan(cam.fov*Math.PI/360)*Math.hypot(1,camera.aspect))+.06));
  if(hooks.step)hooks.step(dt,time,cosView);
  const zf=Math.tan(cam.fov*Math.PI/360)/Math.tan(26*Math.PI/180);

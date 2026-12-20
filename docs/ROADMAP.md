@@ -4,7 +4,7 @@ What is still to be done, in the order it is best done. Begun on 2026-12-14. A s
 
 | # | Step | Status | After | Section in |
 | --- | --- | --- | --- | --- |
-| 63 | One wind through the whole picture | to do | | `TIME` |
+| 63 | One wind through the whole picture | busy (built and landed 2026-12-20; the owner hardly sees it: a closer look) | | `TIME` |
 | 46 | A murmuration of starlings at dusk | to do | | `SPECTACLES` |
 | 66 | Source that reads | to do | 67 | below |
 | 33 | The weakest skies | to do | | `LAND` |
@@ -31,7 +31,7 @@ What is still to be done, in the order it is best done. Begun on 2026-12-14. A s
 | 42 | Nature lovers | to do (the owner) | 34, 41 | `PUBLIC` |
 | 43 | Something to come back for | to do (the owner) | 41 | `PUBLIC` |
 
-**Why this order** (set on 2026-12-18; the owner picks otherwise at will). First what guards the rest (67, built on 2026-12-20) and what was weakest in the picture there is (58, built on 2026-12-20): everything new stands on that picture. Then the wind (63), which is small, betters every
+**Why this order** (set on 2026-12-18; the owner picks otherwise at will). First what guards the rest (67, built on 2026-12-20) and what was weakest in the picture there is (58, built on 2026-12-20): everything new stands on that picture. Then the wind (63, built on 2026-12-20 and back for a closer look: the owner hardly sees it), which betters every
 world, and is what the day and the sound lean on; and the first spectacle (46), which finds the way to move a crowd for all the others. Then the source is made readable (66), before the large new things are written into it. The owner's own
 steps (40 to 43) wait for the owner's word, not for their place in the table.
 

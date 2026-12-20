@@ -2,6 +2,7 @@
 // plants in the same places and the same animals every time, and another world for another number.
 // Nothing here draws anything; paint.js paints what this file describes.
 import {BIOMES,FLORA,LOW,FAUNA,flightPace,ashore} from './nature.js';
+import {windOf} from './wind.js';
 
 /* the map is WS wide and has its heights on a grid; the ground that is painted (AREA, in regions of RS) reaches past it on every side,
    for the worlds whose land goes on beyond the map */
@@ -521,5 +522,7 @@ export function makeWorld(seed,opt={}){seed=(seed>>>0)||1;const D=dice(seed,opt)
  /* mountains far off round land that is gentle itself (peaks.js paints them): how high they go, and from where there are no trees and the snow stays. Dice of their own */
  W.peaks=null;if(B.peaks&&L.out===1&&lay!=='valley'){const Q=mkRng(seed*6151+41);W.peaks={x:Q()*900,z:Q()*900,h:lerp(470,640,Q()),tree:lerp(105,140,Q()),snow:lerp(330,390,Q())-(W.season==='summer'?0:90)}}
  animals(W,R);begin(W);dips(W,opt.view==='low'||opt.view==='high'?opt.view:mkRng(seed*4271+23)()<DIP.low?'low':'high');skyOf(W,opt.sky);
+ /* the wind: which way it blows is the seed's (dice of its own, so under another sky it blows the same way); how hard, the sky has said by now */
+ W.wind=windOf(mkRng(seed*8123+61)(),W.light.wind,W.under);
  W.title=B.titles&&B.titles[lay]||B.title;W.sub=[S.name||W.season,hour(W)].join(', ');if(!W.where)W.where=B.where;
  return W}

@@ -17,7 +17,9 @@ the pane meanwhile: they share the GPU. Each run opens a window of its own; the 
 
 **A covered window.** Firefox on Windows stops painting a window that another one covers, and the bench then never ends. A profile whose `user.js` has
 `user_pref("widget.windows.window_occlusion_tracking.enabled", false);` goes on painting when covered (start Firefox with `-no-remote -profile <folder> -new-instance`; steps 30 to 36 of the sweep ran all their benches so, in one
-shared profile). The bench itself was left as it is (step 36). A window that is minimised still stops. A world may be asked for twice (`seeds=29,29`, since step 36): each page gets an address of its own.
+shared profile). The bench itself was left as it is (step 36). `tools/bench.ps1` does all of that (since step 63, at the owner's wish that the windows stay out of the way): one world to a window, in that profile, each window opened without taking the keyboard
+and put behind the others; `pwsh tools/bench.ps1 .old/:29 29` takes a copy of older code in a folder and then this checkout. Behind other windows a frame never read under 8.6 ms (two worlds, old and new, six runs alike; the pane had 6.7 for one of them): for a world cheaper than that let the window stand in front.
+ A window that is minimised still stops. A world may be asked for twice (`seeds=29,29`, since step 36): each page gets an address of its own.
 
 **To compare two versions, add `&still=1`** (since step 28): the eye stays where the world begins, the same picture in every run (a `=` after the seed in the title says so). Left to itself the eye goes to its own
 looks by its own dice (step 26), the picture after 40 seconds is another each time, and with it the frame: in step 28 one version gave the mangrove 5.4 and 9.8 ms in two runs. Take the versions in turn, a few runs

@@ -11,7 +11,7 @@
 // brush.js): the body meets the water in one line. Under water (the deep) the same animals swim with fishes.js and are painted whole here.
 import {TAU,SEA,lerp,smooth,mul,mix3} from '../world/world.js';
 import {put,lie,U as UNI} from '../paint/brush.js';
-import {H,lit,cam,LIGHT,SUNH,UNDER,GLINT} from '../paint/paint.js';
+import {H,lit,cam,LIGHT,SUNH,UNDER,GLINT,WIND} from '../paint/paint.js';
 import {fishFrame} from './fishes.js';
 
 const rnd=Math.random,PI=Math.PI,clamp=(x,a,b)=>x<a?a:x>b?b:x,ONE=[1,1,1],N=10;
@@ -306,7 +306,7 @@ function marks(a,d,B,S,D,Ls,cs,sg){const L=d.mk||[],vis=smooth(.12,.4,Math.abs(n
 export function blows(Bl,op,bt,a,d,time,wind){const B=frame(d);if(!a.blows||!a.blows.length)return;const life=3+B.bh*.75,hb=B.bh;
  const lv=lit([.88,.9,.93],[SUNH[0]*.3,.95,SUNH[2]*.3],1,SEA+hb),sh=lit([.8,.83,.88],[-SUNH[0]*.5,.85,-SUNH[2]*.5],1,SEA+hb),sky=mix3(LIGHT.sky[0],LIGHT.sky[2],.5),c1=cap(mix3(lv,sky,.2)),c2=cap(mix3(sh,sky,.3));
  for(let b=0;b<a.blows.length;b++){const o=a.blows[b],age=time-o.t;if(age<0||age>life)continue;
-  const g=1-Math.pow(1-Math.min(age/.9,1),2),fade=smooth(0,.3,age)*(1-smooth(life*.35,life,age)),dr=age*.35*(.4+wind),dx=-SUNH[2]*dr,dz=SUNH[0]*dr,x=o.x,z=o.z,y=SEA-.35;
+  const g=1-Math.pow(1-Math.min(age/.9,1),2),fade=smooth(0,.3,age)*(1-smooth(life*.35,life,age)),dr=age*.35*(.4+wind),dx=WIND.x*dr,dz=WIND.z*dr,x=o.x,z=o.z,y=SEA-.35;
   if(fade<=.004)continue;const k=.4+.6*g+.1*age,H=hb*(.25+.75*g)+age*.1,rx=-o.fz,rz=o.fx,sd=(a.sd*7.3+b*.37)%1;let id=0;
   const S=(x0,y0,z0,x1,y1,z1,x2,y2,z2,w,o2)=>put(Bl,x0,y0,z0,x1,y1,z1,x2,y2,z2,w,c1,c2,4,bt,.3,op*fade*o2,(sd+(id++)*.113)%1);
   if(B.blow==='column'){S(x,y,z,x+dx*.3,y+H*.5,z+dz*.3,x+dx*.6,y+H*.85,z+dz*.6,H*.16*k,.85);S(x+dx*.5,y+H*.55,z+dz*.5,x+dx*.8,y+H*.85,z+dz*.8,x+dx,y+H*1.05,z+dz,H*.28*k,.7)}

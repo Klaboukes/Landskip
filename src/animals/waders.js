@@ -8,7 +8,7 @@
 // near by comes on top of that, the larger the bird stands on the picture.
 import {TAU,SEA,lerp,smooth,mul,mix3} from '../world/world.js';
 import {put,lie} from '../paint/brush.js';
-import {H,lit,SUNH,cam} from '../paint/paint.js';
+import {H,lit,SUNH,cam,WIND} from '../paint/paint.js';
 
 const rnd=Math.random,PI=Math.PI,clamp=(x,a,b)=>x<a?a:x>b?b:x,ONE=[1,1,1];
 const cap=c=>{const m=Math.max(c[0],c[1],c[2]);if(m>1.2){const k=1.2/m;c[0]*=k;c[1]*=k;c[2]*=k}return c};
@@ -171,7 +171,10 @@ export function wade(G,a,d,dt,fits,food,time){const T=d.size*a.s,B=frame(d);if(!
      /* not where another of its group stands or is going */
      if(ok)for(const b of G.list)if(b!==a&&(Math.hypot(b.x-x,b.z-z)<keep||(b.st&&Math.hypot(b.tx-x,b.tz-z)<keep))){ok=false;break}
      if(ok){a.tx=x;a.tz=z;a.st=1;a.t=0;break}}}}}
- if(!a.st)a.w-=a.w*Math.min(1,dt*2.5);
+ /* a bird that stands and rests turns to face the wind, as birds do, so that it does not lift their feathers: slowly, with small steps, once the wind is more than a breath;
+    not one that feeds (its bill is at its food), nor a flamingo asleep on one leg, nor one that holds still to be looked at */
+ if(!a.st){let tw=0;if(!a.gz&&!a.one&&a.ol<.03&&WIND.k>.4&&!WIND.under&&!G.show){const dh=Math.atan2(Math.sin(WIND.az+Math.PI-a.h),Math.cos(WIND.az+Math.PI-a.h));tw=clamp(dh*.5,-.3,.3)*Math.min(B.turn,1)*smooth(.1,.3,Math.abs(dh))}
+  a.w+=(tw-a.w)*Math.min(1,dt*2.5)}
  a.h+=a.w*dt;a.v1+=(want-a.v1)*Math.min(1,dt*2);a.v+=(a.v1-a.v)*Math.min(1,dt*2);
  const ds=a.v*dt;a.x+=Math.cos(a.h)*ds;a.z+=Math.sin(a.h)*ds;
  a.cl+=(ds+Math.abs(a.w)*dt*.25*T)/(Lc*(.55+.45*Math.min(1,a.v/vn)));

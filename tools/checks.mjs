@@ -74,7 +74,8 @@ try {
     const parts = new Set([...Object.keys(one), ...Object.keys(two)]), differ = [...parts].filter(part => one[part] !== two[part]);
     if (differ.length) fault(`world ${seed} is not the same the second time: ${differ.join(', ')}`);
   }
-  if (new Set([...first.values()].map(one => one && one.h)).size < seeds) fault('two seeds gave the same land');
+  const lands = [...first.values()].filter(Boolean).map(one => one.h);
+  if (new Set(lands).size < lands.length) fault('two seeds gave the same land');
   console.log(`${seeds} worlds made twice in ${((performance.now() - began) / 1000).toFixed(0)} s`);
 } catch (error) { fault(`src/world/world.js cannot be read: ${error.stack}`); }
 

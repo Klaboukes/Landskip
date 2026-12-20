@@ -3,13 +3,11 @@
 The same seed must give the same world twice, and worlds must differ.
 
 ```bash
-node --input-type=module -e "
-import('./src/world/world.js').then(m=>{const seen=new Set();
-for(const s of [1,2,3,5,17,20,23,27,41,112]){const a=m.makeWorld(s),b=m.makeWorld(s);
- if(a.biome!==b.biome||a.plants.length!==b.plants.length||a.groups.length!==b.groups.length||a.plants[0].x!==b.plants[0].x)throw new Error('seed '+s+' is not fixed');
- seen.add(a.biome+'/'+a.season);console.log(s,a.biome,a.season,a.layout,'plants',a.plants.length,'groups',a.groups.length)}
-console.log(seen.size,'different region and season pairs in 10 seeds')})"
+node tools/checks.mjs
 ```
+
+It makes seeds 1 to 50 twice, in two orders and with `Math.random` taken away, and names the part of a world that differs (`node tools/checks.mjs 300` for more). It also reads every module and every kind
+(its name, scientific name and lore, and the kinds the regions name). 22 s on 2026-12-20. GitHub runs the same on every pull request (`.github/workflows/checks.yml`).
 
 Over 300 seeds every region and every shape (`LAYOUTS`) should turn up. Seeds for the kinds of world, as of 2026-12-14: island 3,
 bay 20, hills 2 and 118, plain 8 and 23, coast 34, delta 30 and 70, river 223 and 113, wetland 29, valley 15 and 4, reef 14, coral bank 10,

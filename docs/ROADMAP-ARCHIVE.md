@@ -59,6 +59,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 35 | Animals that do what they really do | done | 25 |
 | 53 | The ground close to the eye | done | 52 |
 | 54 | Light and shade on what grows | done | |
+| 67 | GitHub runs the checks | done | |
 
 ## 1. Animals at their true size
 
@@ -2374,6 +2375,25 @@ No errors under grey, night, noon, storm, snow, and in the reef 14.
 
 Not measured: flicker (the count of `/check`), other regions, how it looks in motion as the eye turns past the sun. Not done: the paint of the ground itself is the same toward the sun and away from it, so the difference is in what stands on it and fades with the tufts far off; trees and shrubs have no such term
 (`ROADMAP-WEAKEST.md`). To look for: a meadow as the eye turns toward a low sun, the foot of a wood's edge, the inside of a closed wood from low down.
+
+## 67. GitHub runs the checks
+
+Found on 2026-12-18: a pull request has no checks at all. What guards the rules is run by hand (`/check`), and only when someone thinks of it. What needs no browser runs on GitHub on every pull request (a workflow in
+`.github/workflows/`, node alone, nothing installed):
+
+- every module under `src/` and `tools/` parses (`node --check`);
+- **a seed fixes the world**: some 50 seeds are made twice and must come out alike, and once with `Math.random` taken away, so that a world that uses it fails;
+- every kind in `nature.js` has its name, its scientific name and its line in `lore.js`, and every kind a region names exists.
+
+The picture, the eye and the speed need a graphics card and stay with `/check`. "Land" waits for the checks, as its skill says.
+
+Done when: a pull request that breaks a module, lets `Math.random` into a world, or adds a kind without its names or its lore turns red, each tried once; a clean one is green within two minutes.
+
+**2026-12-20: built.** Before: no checks. Now `tools/checks.mjs`, run by `.github/workflows/checks.yml` on every pull request. Seeds 1 to 50 cover all 14 regions; each is made twice, in two orders, with `Math.random` taken
+away throughout. Beyond what was asked, it starts the page in node (`tools/headless.mjs`), so that an import nobody exports fails too. On the owner's laptop a clean run takes 22 s, and six broken copies each failed: a module that does not
+parse, an export gone, `Math.random` in every world, a copy of it used in the deep alone, a world that leans on the one made before it, and kinds without a name, a scientific name or lore with a region naming one that does not exist.
+**Tried on GitHub the same day**, each a pull request (Klaboukes/Landskip#72 to #74, closed again): a module that does not parse, `Math.random` in a world, and a kind without its names or its lore each turned red for that fault; the clean one
+(#71) was green in 39 s and again in 26 s, against the two minutes asked. It guards only the seeds it makes: a fault in a rarer world can pass (`node tools/checks.mjs 300` looks further).
 
 ## Moved here on 2026-12-18, when the roadmap files were tidied
 

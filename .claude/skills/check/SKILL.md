@@ -6,7 +6,7 @@ argument-hint: "[nothing for what was changed | world | picture | eye | speed | 
 
 # Check
 
-There is no test suite. These are the measures that have caught real faults. Run the ones that fit what was touched; with `all`, every one. Each measure has a file of its own beside this one (`world.md`, `picture.md`, `eye.md`, `speed.md`, `page.md`): read only those the table names. The skies are a part of `picture.md`; an eye that is steered, and one sent to a name, are parts of `eye.md`.
+What needs no browser is in `tools/checks.mjs`; the rest is measured by hand. These are the measures that have caught real faults. Run the ones that fit what was touched; with `all`, every one. Each measure has a file of its own beside this one (`world.md`, `picture.md`, `eye.md`, `speed.md`, `page.md`): read only those the table names. The skies are a part of `picture.md`; an eye that is steered, and one sent to a name, are parts of `eye.md`.
 
 | Touched | Run |
 | --- | --- |
@@ -17,7 +17,7 @@ There is no test suite. These are the measures that have caught real faults. Run
 | `visit.js`, `sight.js`, or how any animal moves (`PW.census`, `way`, `path`, `bout`) | Eye: Sent to a name |
 | `index.html`, `ui.js` | Page |
 
-Always first: `node --check` on every `.js` file under `src/` (`git ls-files "src/*.js"`).
+Always first: `node tools/checks.mjs` (some 20 seconds): every module parses and finds the others, a seed fixes its world, every kind has its names and its lore. GitHub runs it on every pull request too.
 
 ## The browser
 

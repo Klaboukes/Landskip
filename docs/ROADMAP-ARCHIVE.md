@@ -65,6 +65,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 46 | A murmuration of starlings at dusk | done | |
 | 66 | Source that reads | done | |
 | 51 | Fireflies in a forest at night | done | |
+| 47 | Monarchs on their wintering firs | dropped (the owner, 2026-12-20; the code is at tag `monarchs-2026-12-20`, the record below) | |
 
 ## 1. Animals at their true size
 
@@ -2715,3 +2716,59 @@ the cormorant, the gull, the macaque, the egret and the serow (asleep, or about 
 0.5 m, on the heron's frame with a build of its own in `waders.js`; one sheet beside the grey heron and the great egret). Seeds 1 to 3 now hold: boar, sika deer, red fox, raccoon dog, Asian black bear, grey heron, night heron,
 mandarin and spot-billed duck. Japan's own list is as it was: its region is all the islands, and step 68 (added today) goes through every region for this. Step 34 will know of every kind when it is about; until then the
 scene's list stands in for it. Scan with the new cast, 80 views with the mirror: nothing under 0 or over 4, the most 2.87. `node tools/checks.mjs`: 598 kinds, all is well. Not checked: the night heron by night in the scene, its pace (`tools/paces.mjs` still stops at a wader).
+
+## 47. Monarchs on their wintering firs (dropped)
+
+**Parked by the owner on 2026-12-20**, after the second build was shown in Firefox: asked whether the scene holds now or should be parked, the answer was "Park it". No more was said than of the first build (below): the
+clusters orange blobs, the scene below the rest of the project. All of it is at tag `monarchs-2026-12-20` (branch `step-47-monarchs`, two commits on the main line of 2026-12-20) and none of it is in the code: the scene, the
+oyamel fir forest and its eight kinds, `monarchs.js`, `MONARCH` in `brush.js`, `boughWatch` in `trees.js`. To take it up again, start from that tag. What follows is the record as it stood there.
+
+As it stood on the roadmap: Monarch butterflies (*Danaus plexippus*) in the oyamel fir woods (*Abies religiosa*) of the mountains of Michoacan, in winter: boughs and trunks hung with them, orange and closed grey-brown, and when
+the sun reaches a tree thousands lift off and drift in the light between the trunks, then settle again. Slow: the calmest of the six. The world: a steep fir wood at 3,000 m, seen from inside, shafts
+of sun. Its own: the first insect and the first wood the eye is in rather than over; butterflies that hang as a mass and fly as single ones; new kinds (the monarch, the fir, the milkweed is not there in winter).
+
+Done when (as for every spectacle): it is seen in its own world, at 30 frames a second within the budget, with the measures of `/check` that fit it, and the owner has watched it in Firefox and finds it good.
+
+**2026-12-20: built, and the mass that hangs built a second time the same day. The owner did not find it good.** Of the first build the owner said: "the orange blobs representing clusters of hanging
+monarchs are not very good at all", and the scene "substandard compared to the rest of the project". It had been set to `done` and archived before they had watched it; here their eye is the measure, and the
+counts said nothing about it.
+
+**The world** (`SCENES.monarchs` and `grove` in `world.js`, `#monarchs-1`): a region of its own, the oyamel fir forest (`oyamel` in `BIOMES`, `staged`: no seed gives it, only the scene), hills, the dry winter, a noon sky with
+the sun 46 to 51 degrees up and clouds that come and go. Eight new kinds: the monarch; the oyamel fir (a frame of its own in `trees.js`, `SPIRE.oyamel`: a fir of a closed wood, its lower trunk bare) and the smooth-bark Mexican pine;
+escobilla and roldana (in flower in winter) under them; zacaton, pineapple sage and a fern moss on the floor. The animals are kinds there were: white-tailed deer, coyote, raven, red-tailed hawk, turkey vulture.
+`grove` picks a level, dry, high place with the most firs round it and no pond within 60 m, clears a glade of 8 m with an uneven rim, leaves no tree but a fir within 17 m, makes the firs within 32 m old ones, and names the
+nearest 16 the colony. The eye goes a small loop in the glade, 2 to 3 m from its middle and 7 to 7.7 m over the ground (2.5 to 3.4 in the first build): under the lowest boughs, so that a hung bough is 4 to 6 m from it, and it
+looks across the glade, 6 to 14 degrees upward.
+
+**The butterflies** (`monarchs.js`, `MONARCH` in `brush.js`). The mass that hangs is the butterflies themselves: 101,000 to 120,000 by the seed, each a mark of its own, a shut wing wide, turned its own way. They hang where the
+fir is painted: `spire` in `trees.js` tells of a colony tree where each bough runs (`boughWatch`), and `hangOn` hangs them along the outer part of a bough, in a row of two to five bunches drawn to a point under it, and in
+sleeves round the trunk below the crown; on the side that faces the glade, 600 to the square metre, a bough hung or bare, as many boughs as the tree's share fills (a tree nearer the glade has more). Under each bunch one dark
+plain mark, the shade between the wings. Each leans with its bough in the wind, by the sum the tree's own marks lean by, and has the shade of its crown; where the sun is on it it opens its wings, slowly, and the bunch turns
+from brown to orange. The first build had some 95 marks of leafage on a tree instead, their flecks a wing wide: the blobs. Those that fly as well, 27,500 to 34,000, have two marks each (the wings; far off one touch from tip to
+tip), a perch in a bunch and a place in the open air beside the tree. The brush puts one between the two from the time alone: by how much sun its perch has had over the last twenty seconds (the same sum as the shadows of the
+clouds, `cloudSh`, so the firs darken and the butterflies settle together), and in turns of its own of one to two minutes. So a shadow that crosses the wood settles them, the sun that follows lifts them off, and a bunch thins
+as they go. In the air they beat 2.6 times a second in bouts and glide between. A wing's colour is its pigment under the world's light, with some of the sun through it from behind. **Shafts of sun**: 14 long soft touches of
+the world's light along the way the sun shines, down to the floor of the wood, none where the eye goes; a cloud's shadow where one falls puts it out (`SHAFT` in `brush.js`). `sunOn`, `aloftAt` and `placeAt` in `monarchs.js` are
+the shader's sums again, for measuring (`PW.census.monarchs`: `state()`, `pace()`, `place(i)`).
+
+**What 130,000 marks cost, and what was done about it.** With every butterfly in one mesh and the whole brush on each mark a frame in Firefox was 28.6 ms (14.1 before). Three things brought it back. Those that hang and stay have
+a material of their own without the sums of flying (`MOSTAY`), and a mesh to each tree, drawn only while the tree is on the picture: a third of the colony at a time. A butterfly's mark under 12 pixels wide is one touch with a
+broken rim in its two tones, not the full brush; over 24 it has all of it, between some of each. And none of them is painted into the mirror image, which a wood has no water for.
+
+**Measured, second build** (the pane, `#monarchs-2` unless said). The eye over a whole loop: 0.03 units/s, 0.0004 units/s², pan 0.87 degrees a second, tilt 0.06, change of the pan 0.007. The scan, 160 views, level and
+upward, picture and mirror: nothing under 0 or over 4, the most 3.70 (the sun). The black light, 160 views with 56% in the air: 0. Their pace: the middle one 1.0 m/s in the sun and 0.65 in shadow, nine in ten under 2.0, the
+fastest 3.2. Flicker, 16 frames of 1.44 million pixels, more than half of those that fly in the air: eye still 64,579, with those that hang alone 238, with no butterflies 222; moved 100,778 against 18,227; with time a tenth as
+fast 8,128 against 152, so it is paint that moves. That is four times the first build (16,497 against 1,501): the eye is among them now. In Firefox at the pixels of a 1920x1080 screen (`tools/bench.ps1`): `#monarchs-1` 13.9
+ms, `-2` 11.5, `-3` 15.1, the murmuration 10.5 in the same sitting. The limit is 25. A tree is hung once: 16 times for 16 trees after a minute. `node tools/checks.mjs`: 606 kinds in 15 regions, all is well. Worlds 1 to 60,
+`#murmuration-7` and `-11`, `#fireflies-1` and `-2` are to the last number what they were before the step. The nearest pond: 80 to 100 m in seeds 1 to 4, 60 in seed 5. Of the first build: over twelve minutes 6% to 62% of
+those that fly were in the air, ten shadows passing; that sum is unchanged.
+
+**The pulsating.** On the owner's recording of the first build something pulsated in the middle of the picture. Found: one cluster mark along a bough went from a thin line to a broad lens in a fifth of a second and back within
+a second; it was not the recording (its sharpness steady) and did not show in the pane with the eye still. The cause was not found: the owner called the search off. Those marks of leafage are gone; whether the pulsating
+went with them is not checked.
+
+**Not checked.** How it moves, by eye. Whether so much in the air is restful with the eye among them. A phone. `tools/paces.mjs` (it stops at a wader). The click on a name in this world. The picture in seeds beyond 1 and 2.
+The frame time while a fir is painted and hung (a tenth of a second's work, once a tree, as the world opens).
+
+**To look for.** A sleeve has straight sides, as the trunk has: it may read as a box round it. The masses are gold ochre in the sun, where the wings are open; a real colony is greyer. From 7 m up the eye sees out between
+the trunks: in seed 1 a pond far off. A fir near the eye is large leaf marks. A butterfly at its true size is a speck beyond 20 m.

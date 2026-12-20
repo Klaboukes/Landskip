@@ -7,7 +7,7 @@ brush better are the spectacles.
 
 Put on the roadmap by the owner on 2026-12-17, after the crossing was rebuilt: "much better now", but they are not convinced that more scenes of that kind should follow, and asked which spectacles
 of nature suit this style better. What the crossing taught: the brush is good at many small things that move as one shape, and at light, dust and water as masses; it is poor at one animal doing one
-fast thing (a strike, a splash). So in each of these the shape of the crowd is the picture, and nothing hangs on a split second. The monarchs are the owner's idea, the other five were offered and taken.
+fast thing (a strike, a splash). So in each of these the shape of the crowd is the picture, and nothing hangs on a split second. The monarchs were the owner's idea, the other five were offered and taken. The monarchs were built twice on 2026-12-20 and parked by the owner the same day (step 47 in `ROADMAP-ARCHIVE.md`, tag `monarchs-2026-12-20`): a crowd that hangs still as a mass, seen from within a wood, did not come out well, as blobs of leafage or as a mark to each butterfly.
 The order is the one they were offered in, the surest fit first; the owner picks. Two more, 60 and 61, were offered on 2026-12-18 and taken for later.
 
 **Each gets a world of its own** (the owner, 2026-12-17: "Don't paint these in existing worlds, each spectacle gets it's own dedicated world"): land, light, hour and season made for it, as the
@@ -19,12 +19,6 @@ nothing flickers or pops. One of a crowd that stands small is a stroke or two (`
 distance and given to the brush as a texture, every one of the crowd put in its place by the vertex shader from the time alone, no work for the page; 93,000 starlings cost 5.5 ms a frame in the pane, and their world 12 to 13 ms in Firefox. The record of step 46 (`ROADMAP-ARCHIVE.md`) says what was tried and what the numbers were. **A light that an animal makes** goes by `fireflies.js` (step 51, built on 2026-12-20): a soft glow each, placed and lit by the vertex shader from the time alone, in a colour of its own; six thousand cost 0.3 ms a frame.
 
 Each is done when: it is seen in its own world, at 30 frames a second within the budget, with the measures of `/check` that fit it, and the owner has watched it in Firefox and finds it good.
-
-## 47. Monarchs on their wintering firs
-
-Monarch butterflies (*Danaus plexippus*) in the oyamel fir woods (*Abies religiosa*) of the mountains of Michoacan, in winter: boughs and trunks hung with them, orange and closed grey-brown, and when
-the sun reaches a tree thousands lift off and drift in the light between the trunks, then settle again. Slow: the calmest of the six. The world: a steep fir wood at 3,000 m, seen from inside, shafts
-of sun. Its own: the first insect and the first wood the eye is in rather than over; butterflies that hang as a mass and fly as single ones; new kinds (the monarch, the fir, the milkweed is not there in winter).
 
 ## 48. Flamingos on a soda lake
 

@@ -48,7 +48,9 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
   The same for weather: no bird soars under a closed sky or before a storm.
 - (→ 33) The sun has no path on the water as the moon has (`uMist.w` in `brush.js` draws the moon's light out downward in the mirror); it would suit a low sun before the eye (step 20).
 - (→ 61) Dust goes with the wind and is lifted by a gust: `WIND` and `gustAt` (`wind.js`, step 63).
-- Under a gust the water is darker and its flecks shorter, but the mirror image in it is not broken up, and a hard wind raises no white caps; reeds and the palms' fronds lean no further than other marks (step 63).
+- Under a gust or a puff the water is darker, mirrors less and its flecks are shorter, but the mirror image in it is not broken up, and a hard wind raises no white caps (step 63).
+- (→ 62) The sound of the wind can follow `gustAt` and `puffAt` where the eye is: `wind.js` has both for the scripts (step 63).
+- The puffs are one pattern that travels whole with the wind: watched for minutes at one place it may be seen to repeat. Its strength could wander (step 63).
 - The wind blows one way and as hard all the time a world is open: it does not turn or rise, and a storm's wall does not send its own wind ahead of it (step 63; a day that passes, 59, could).
 - A rainbow, opposite a low sun where rain falls far off. Lightning stays out: nothing may flash (step 20).
 - (→ 33) Snow falls but does not settle on what it falls on, far rain never comes nearer, and the ground is not wet after it. Under water, rain would show as rings on the surface from below (step 20).

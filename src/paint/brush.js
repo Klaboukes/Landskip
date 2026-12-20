@@ -48,17 +48,20 @@ export const U={uTime:{value:0},uT0:{value:0},uMirror:{value:1},uWash:{value:1},
  /* the weather (paint.js sets it from the world's sky). uBank: a bank of heavy cloud on one side of the sky: which way (x, z), how much, how far round it reaches (a cosine).
     uMist: mist that lies in the low ground: how thick, how high it reaches, how much of it stands on the horizon; and in w how far the moon is drawn out into a path on the water. uGlint: what wet paint shines with, the light's own.
     uSnow: falling snow: the wind (x, z), how many of the flakes fall, how fast. uFlake: a flake's colour in this light.
-    uWind: how hard the wind blows. uGale: the way it blows (x, z), how far it has blown since time 0, how much of it comes in gusts (wind.js; paint.js sets them) */
+    uWind: how hard the wind blows. uGale: the way it blows (x, z), how far it has blown since time 0, how much of it comes in gusts. uPuff: how much its puffs do (wind.js; paint.js sets them) */
  uIce:{value:0},uIceS:{value:new THREE.Vector3(.8,.8,.85)},uIceB:{value:new THREE.Vector3(.3,.36,.4)},
- uBank:{value:new THREE.Vector4(1,0,0,0)},uMist:{value:new THREE.Vector4(0,5,0,0)},uGlint:{value:new THREE.Vector3(.1,.1,.1)},uSnow:{value:new THREE.Vector4(0,0,0,1)},uFlake:{value:new THREE.Vector3(1,1,1)},uWind:{value:1},uGale:{value:new THREE.Vector4(1,0,0,0)},uShadow:{value:.7},uBack:{value:0},uRipple:{value:.8},uRelief:{value:1.7},uExpo:{value:.8},uGlow:{value:.6},uLod:{value:new THREE.Vector2(1e6,1e6)},uLeaf:{value:new THREE.Vector4(5,12,.045,1.5)},
+ uBank:{value:new THREE.Vector4(1,0,0,0)},uMist:{value:new THREE.Vector4(0,5,0,0)},uGlint:{value:new THREE.Vector3(.1,.1,.1)},uSnow:{value:new THREE.Vector4(0,0,0,1)},uFlake:{value:new THREE.Vector3(1,1,1)},uWind:{value:1},uGale:{value:new THREE.Vector4(1,0,0,0)},uPuff:{value:0},uShadow:{value:.7},uBack:{value:0},uRipple:{value:.8},uRelief:{value:1.7},uExpo:{value:.8},uGlow:{value:.6},uLod:{value:new THREE.Vector2(1e6,1e6)},uLeaf:{value:new THREE.Vector4(5,12,.045,1.5)},
  /* the eleven colours of the sky, in the order skyBase and skyCol take them, the colour of the foam and what the sun does to warm accents */
  uSky:{value:new Float32Array(33)},uTint:{value:new THREE.Vector3(1,1,1)},uPale:{value:new THREE.Vector3(.84,.6,.42)}};
 
 export const OUT='layout(location=0) out highp vec4 oCol;';
 export const commonGLSL=(WS,HN)=>/* glsl */`
-uniform float uIce;uniform vec3 uIceS,uIceB;uniform float uTime,uT0,uMirror,uWash,uTone,uHaze,uSea,uCloud,uCloudS,uWind,uShadow,uBack;uniform vec2 uRes;uniform vec3 uSun,uWaterC,uLit,uTint,uPale,uGlint,uFlake,uSky[11];uniform float uBed,uUnder;uniform vec4 uOut,uBank,uMist,uSnow,uGale;uniform sampler2D tNoise,tH;
+uniform float uIce;uniform vec3 uIceS,uIceB;uniform float uTime,uT0,uMirror,uWash,uTone,uHaze,uSea,uCloud,uCloudS,uWind,uPuff,uShadow,uBack,uExpo;uniform vec2 uRes;uniform vec3 uSun,uWaterC,uLit,uTint,uPale,uGlint,uFlake,uSky[11];uniform float uBed,uUnder;uniform vec4 uOut,uBank,uMist,uSnow,uGale;uniform sampler2D tNoise,tH;
 float sq(float x){return x*x;}
-/* a gust of the wind at a place on the map, 0 to 1: the same sum as gustAt in wind.js, written from its numbers */${gustGLSL}const vec3 CANVAS=vec3(.21,.165,.115);const float WS=${WS.toFixed(1)},HN=${HN.toFixed(1)};
+/* a gust and a puff of the wind at a place on the map, 0 to 1: the same sums as gustAt and puffAt in wind.js, written from their numbers */${gustGLSL}
+/* how much a change of tone must be to be seen as much: the picture's curve (paint.js) flattens what is bright, so a wave on a field in full sun needs three times the change of one on dull ground */
+#define GALEWT(c) clamp(.2+1.5*max(max((c).r,(c).g),(c).b)*uExpo,.45,2.)
+const vec3 CANVAS=vec3(.21,.165,.115);const float WS=${WS.toFixed(1)},HN=${HN.toFixed(1)};
 /* the wash: thin umber at first, values only; it takes its colour as the strokes arrive */
 vec3 wash(vec3 c,float w){float l=dot(c,vec3(.3,.5,.2));return mix(CANVAS,mix(vec3(1.5,1.08,.72)*l,c,uTone),w);}
 /* outside the map the ground goes on: from the height at the edge over to the sea bed (uBed) and down in a long slope, or, on the side
@@ -143,6 +146,9 @@ uniform sampler2D tRefl;uniform float uRipple;uniform vec2 uLod;
 #ifdef RANK
 uniform vec4 uRank;
 #endif
+#ifdef GRASS
+out vec2 vGale;
+#endif
 out vec2 vUV;flat out vec3 vC1;flat out vec3 vC2;flat out vec3 vOld;flat out vec4 vP;flat out vec4 vQ;flat out float vPx;out float vY;out float vPf;
 #ifdef LENS
 flat out float vLens;
@@ -157,16 +163,17 @@ float prof(float t,float sh){
  return pow(max(sin(3.14159265*t),0.),.62);}
 float h11(float x){return fract(sin(x*127.1+1.3)*43758.5453);}
 #ifdef WATER
-/* a fleck of water takes its colour from the mirror image, a little above or below where it lies: that is what ripples do */
-vec3 waterCol(vec3 M,float k,float depth){vec4 cp=projectionMatrix*viewMatrix*vec4(M,1.);vec2 s=cp.xy/max(cp.w,.01)*.5+.5;
+/* a fleck of water takes its colour from the mirror image, a little above or below where it lies: that is what ripples do. Where the wind ruffles the water (ruf, 0 to 1: a cat's paw)
+   it mirrors less and shows more of its own colour: darker than the sky that lay in it */
+vec3 waterCol(vec3 M,float k,float depth,float ruf){vec4 cp=projectionMatrix*viewMatrix*vec4(M,1.);vec2 s=cp.xy/max(cp.w,.01)*.5+.5;
  vec3 vd=normalize(M-cameraPosition);float F=mix(.34,1.,pow(1.-clamp(-vd.y,0.,1.),4.));
  float r1=h11(k*5.3),r2=h11(k*8.9+.3)-.5;
  vec2 off=vec2((r1-.5)*.035,r2>0.?r2*r2*4.*uRipple:-r2*r2*.5);
  vec3 refl=textureLod(tRefl,clamp(s+off,.003,.997),1.5).rgb;
- return mix(waterBody(depth)*.7,refl,F*(1.-.45*shoal(depth)))*(.86+.28*r1);}
+ return mix(waterBody(depth)*.7,refl,F*(1.-.45*shoal(depth))*(1.-.6*ruf))*(.86+.28*r1);}
 #endif
 void main(){
- float surf=0.,deep=99.,icy=0.,gu=0.;
+ float surf=0.,deep=99.,icy=0.,gu=0.,pu=0.,lee=0.;
  vec3 A=a0.xyz,C=a1.xyz,B=a2.xyz,N=a5.xyz;float w=a0.w,seed=a1.w,birth=a2.w,shape=a3.w,op=a5.w,hasOld=0.;
  vec3 c1=a3.rgb,c2=a4.rgb,old=vec3(0.);
  float dur=.45+.8*h11(seed*3.7);
@@ -190,8 +197,8 @@ void main(){
   vec3 Mw=vec3(ctr.x,uSea+.04,ctr.y);float dc=distance(Mw,cameraPosition),len=a0.z*clamp(dc/(a2.z*.45),.45,1.6);w*=clamp(dc/(a2.z*.45),.45,1.6);
   op*=smoothstep(a2.y*.72,a2.y,dc)*(1.-smoothstep(a2.z*.8,a2.z,dc));
   float depth=uSea-groundH(ctr);deep=depth;icy=iceAt(ctr,depth);float k=1.-smoothstep(.15,2.4,depth);if(depth<.06)op=0.;
-  /* a cat's paw: under a gust the water is ruffled, its flecks shorter and darker, and the mirror in them is gone (not on ice) */
-  gu=gustAt(ctr)*(1.-icy);len*=1.-.3*gu;
+  /* a cat's paw: under a gust or a puff the water is ruffled, its flecks shorter and darker, and less of the mirror in them (not on ice) */
+  gu=gustAt(ctr);gu=clamp(gu+puffAt(ctr,.8)*(.65+.35*gu),0.,1.)*(1.-icy);len*=1.-.4*gu;
   /* surf: where the water runs out, some of the flecks turn into pale touches laid along the shore */
   surf=(1.-smoothstep(.12,.9,depth))*step(.2,fract(seed*7.13))*(1.-icy);vec2 g=vec2(0.);
   if(surf>0.){g=vec2(groundH(ctr+vec2(1.2,0.))-groundH(ctr-vec2(1.2,0.)),groundH(ctr+vec2(0.,1.2))-groundH(ctr-vec2(0.,1.2)));surf*=smoothstep(.05,.22,length(g));}   /* only where the ground slopes: not all over a flat sandbank */
@@ -212,12 +219,26 @@ void main(){
   A=q-fall*w*.9;B=q+fall*w*.9;C=q;birth=-1e3;c1=c2=uFlake*(.86+.28*h11(seed*5.3));}
 #endif
 #ifdef WORLD
- /* the wind: every mark leans the way it blows, a little in a lull and far over as a gust passes (gustAt), and trembles about that by a beat of its own place (held down by a gust it trembles little more than in a lull: more, and what is thin crawled as the eye slid by), more along the wind than
-    across it. Under water there is no wind: what grows there sways to and fro with the swell, as it did */
+/* how much the finer wave breaks a puff up: much in low growth, little in a tree, whose limbs must go together where they join */
+#ifdef HERB
+#define PUFFFINE .6
+#define LEANFAR 1.7
+#else
+#define PUFFFINE .25
+#define LEANFAR 2.4
+#endif
+ /* the wind: every mark leans the way it blows, a little in a lull, further as a puff runs through it (puffAt: every few seconds, so a field waves and a tree rocks) and far over as a gust passes (gustAt), and trembles about
+    that by a beat of its own place, more along the wind than across it. LEANFAR: how far, times what the mark was given (a6): the first measure, a third of this, the owner could hardly see (2026-12-20). Under water there is no wind: what grows there sways to and fro with the swell, as it did */
  float ph=A.x*.031+A.z*.023;
  vec2 fl=vec2(sin(uTime*.7+ph),cos(uTime*.53+ph*1.3))*(.55+.45*sin(uTime*.19+ph*.5)),sw=fl*uWind;
- if(uUnder<.5){gu=gustAt(A.xz);sw=(uGale.xy*(.2+.8*gu+fl.x*(.22+.14*gu))+vec2(-uGale.y,uGale.x)*(fl.y*(.11+.07*gu)))*uWind;}
+ if(uUnder<.5){gu=gustAt(A.xz);pu=puffAt(A.xz,PUFFFINE,lee);sw=(uGale.xy*(.25+.75*gu+pu*(.7+.8*gu)+fl.x*(.16+.1*gu))+vec2(-uGale.y,uGale.x)*(fl.y*(.1+.06*gu)))*(uWind*LEANFAR);}
  A.xz+=sw*a6.x;B.xz+=sw*a6.y;C.xz+=sw*(a6.x+a6.y)*.5;
+#ifndef HERB
+ /* and the leaves of a crown toss as a puff or a gust goes through it: every spray by a beat of its own, to and fro along the wind and a little up and down, further the higher it hangs
+    (the limbs do not: they must stay joined). When the puff has passed the crown comes to rest */
+ if(uUnder<.5&&shape<2.5&&fract(shape)>.004){vec2 tv=vec2(sin(uTime*2.1+seed*50.),cos(uTime*1.7+seed*31.))*((.1+pu*(.6+.6*gu)+.5*gu)*uWind*min(.6,(a6.x+a6.y)*3.));
+  vec3 td=vec3(uGale.x*tv.x,.35*tv.y,uGale.y*tv.x);A+=td;B+=td;C+=td;}
+#endif
  vec3 M=A*.25+C*.5+B*.25,vd=normalize(M-cameraPosition);
 #ifdef CULL
  /* a mark that lies outside the picture is let go before anything is reckoned for it: through a long lens most of a tile does, and of the plants that stand
@@ -273,15 +294,16 @@ void main(){
 #define GUSTFROM 5.
  vec3 thru=(1.+a6.z*pow(max(dot(vd,uSun),0.),3.)*vec3(1.5,1.2,.4)*uTint)*dapple(M.xz);c1*=thru;c2*=thru;
 #endif
- /* what a gust bends over shows its paler side: a wave of silver runs over a field of grass with it, and the leaves of a crown turn. The mark goes toward the grey of its own tone, a little lighter:
-    of the light it has, so right in any light; and seen on a field in full sun too, where lighter alone is lost. Only what sways (a6.x, a6.y): a crown by how far (GUSTFROM), low growth all alike and as much as the ground under it, or a tuft's marks come apart in tone and crawl as the eye slides by */
+ /* what a puff or a gust bends over shows its paler side: a wave of silver runs over a field of grass with it, and the leaves of a crown turn. The mark goes toward the grey of its own tone, a little lighter:
+    of the light it has, so right in any light; and seen on a field in full sun too, where lighter alone is lost. Right behind the puff (lee) what it bent over lies in its own shade, and is darker: light beside dark is
+    what makes the wave seen. Both by how bright the mark is (GALEWT). Only what sways (a6.x, a6.y): a crown by how far (GUSTFROM), low growth all alike */
 #ifdef GRASS
  /* and the ground itself where grass covers it (a7.x, paint.js): far off the field is ground paint, and the wave is seen there */
- float sheen=.3*gu*a7.x;
+ float sheen=0.,shade=0.;   /* it takes the wave point by point along the mark, below (vGale): a ground mark is longer than a puff is wide */
 #else
- float sheen=GUSTPALE*gu*clamp((a6.x+a6.y)*GUSTFROM,0.,1.);
+ float gwt=GUSTPALE*clamp((a6.x+a6.y)*GUSTFROM,0.,1.)*GALEWT(c1),sheen=min((.85*gu+pu*(.9+.65*gu))*gwt,.7),shade=min(lee*(.6+.3*gu)*gwt,.5);
 #endif
- c1=mix(c1,vec3(dot(c1,vec3(.3,.5,.2))*1.06),sheen);c2=mix(c2,vec3(dot(c2,vec3(.3,.5,.2))*1.06),sheen);
+ c1=mix(c1,vec3(dot(c1,vec3(.3,.5,.2))*1.06),sheen)*(1.-shade);c2=mix(c2,vec3(dot(c2,vec3(.3,.5,.2))*1.06),sheen)*(1.-shade);
  float hz=1.-.6*a6.w;vec3 hT,hA;hazeOf(M,hT,hA);c1=mix(c1,c1*hT+hA,hz);c2=mix(c2,c2*hT+hA,hz);
 #ifdef LOD
  op*=1.-smoothstep(uLod.x,uLod.y,distance(M,cameraPosition));
@@ -293,7 +315,7 @@ void main(){
  float per=9.+12.*h11(seed*9.1),tt=uTime-birth,cyc=floor(tt/per);if(tt<0.)op=0.;
  birth+=cyc*per;hasOld=cyc>.5?1.:0.;
  vec3 pale=uPale*(.8+.35*h11(seed*5.3));
- vec3 hT,hA;hazeOf(M,hT,hA);vec3 ice=iceCol(M.xz)*(.9+.2*h11(seed*4.1));float paw=1.-.3*gu;c1=mix(mix(waterCol(M,seed+cyc*.61,deep)*paw,pale,surf*.62),ice,icy)*hT+hA;old=mix(mix(waterCol(M,seed+(cyc-1.)*.61,deep)*paw,pale,surf*.62),ice,icy)*hT+hA;c2=c1*1.12;
+ vec3 hT,hA;hazeOf(M,hT,hA);vec3 ice=iceCol(M.xz)*(.9+.2*h11(seed*4.1));float paw=1.-.5*gu;c1=mix(mix(waterCol(M,seed+cyc*.61,deep,gu)*paw,pale,surf*.62),ice,icy)*hT+hA;old=mix(mix(waterCol(M,seed+(cyc-1.)*.61,deep,gu)*paw,pale,surf*.62),ice,icy)*hT+hA;c2=c1*1.12;
 #endif
 #ifndef SKY
  A.y=uSea+(A.y-uSea)*uMirror;C.y=uSea+(C.y-uSea)*uMirror;B.y=uSea+(B.y-uSea)*uMirror;N.y*=uMirror;
@@ -321,6 +343,9 @@ void main(){
  if(op<=.004){gl_Position=vec4(2.,2.,2.,1.);return;}
  w*=k;op/=k;vPx=w*ppu;
  float pf=prof(t,shape);p+=sd*(position.y*w*.5*pf);
+#ifdef GRASS
+ {float l2=0.,g2=gustAt(p.xz),p2=puffAt(p.xz,.6,l2);vGale=vec2(.3*g2+p2*(.5+.3*g2),l2*(.5+.2*g2))*a7.x;}
+#endif
  vY=uSea+(p.y-uSea)*uMirror;
  gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
  float front=(uTime-birth)/dur;
@@ -337,6 +362,9 @@ void main(){
 const FS=/* glsl */`
 layout(location=0) out highp vec4 oCol;
 uniform float uRelief;uniform vec4 uLeaf;
+#ifdef GRASS
+in vec2 vGale;
+#endif
 in vec2 vUV;flat in vec3 vC1;flat in vec3 vC2;flat in vec3 vOld;flat in vec4 vP;flat in vec4 vQ;flat in float vPx;in float vY;in float vPf;
 #ifdef LENS
 flat in float vLens;
@@ -440,6 +468,10 @@ void main(){
 #ifdef FORM
  /* a body, not a cut-out: lighter where the mark turns up to the light, darker underneath */
  if(shape<3.5)col*=1.+.3*clamp((u*vF.x+(v*2.-1.)*asp*vF.y)/max(asp,1.),-1.,1.);
+#endif
+#ifdef GRASS
+ /* the wind's wave on ground where grass grows (vGale: how far toward silver, how far into its own shade) */
+ {float gwt=GALEWT(col);col=mix(col,vec3(dot(col,vec3(.3,.5,.2))*1.06),min(vGale.x*gwt,.8))*(1.-min(vGale.y*gwt,.6));}
 #endif
  /* no mark puts out more than the picture holds (the disc of the sun with the body of its paint on it came to 4 and more, and to 4.8 in the mirror): the
     brightest keep their hue and stop at 3.7 */

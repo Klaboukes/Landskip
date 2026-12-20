@@ -1216,6 +1216,9 @@ const hash = (seed, i) => {
   return v - Math.floor(v);
 };
 
+/* how much of a marked coat is its second pigment, for the one colour it has from afar: a zebra is half black, a
+   giraffe more patch than line */
+const MARK_SHARE = {stripehorse: 0.48, patch: 0.55};
 /* how many strokes of hair lie along the flank of one that stands large: four rows of them */
 const COAT_HAIRS = 24;
 
@@ -1279,7 +1282,7 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
   /* THE COAT. A coat with marks is the mix of its two pigments from afar; near by it is plain, and the marks are
      painted on it */
   const coat = def.mark
-      ? mix3(def.coat, def.coat2, (def.mark === 'stripe' && kind === 'horse' ? 0.48 : 0.3) * (1 - midDetail))
+      ? mix3(def.coat, def.coat2, (MARK_SHARE[def.mark + kind] || MARK_SHARE[def.mark] || 0.3) * (1 - midDetail))
       : def.coat,
     secondColour = /* a zebra is half black: far off a grey, not a pale horse */ def.mark
       ? coat
@@ -1792,8 +1795,8 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
     }
   }
   /* LARGE ON THE PICTURE. The masses alone are flat marks with pointed ends there. The coat as hair that lies back
-     along the flank, lighter where the back turns up to the light and darker toward the belly, so that the barrel is round;
-     under the head a jaw in shade, and light along the bridge of the nose */
+     along the flank, lighter where the back turns up to the light and darker toward the belly, so that the barrel is
+     round; under the head a jaw in shade, and light along the bridge of the nose */
   if (largeDetail > 0) {
     const alongFlank = largeDetail * (1 - faceOn),
       flankSide = side * build.lat * size * 0.8,
@@ -2470,9 +2473,9 @@ function zebraCoat(
       stroke(
         along * bodyLength, topY - 0.004 * size, flank * halfWidth * 0.12, along * bodyLength + dx * 0.35,
         lerp(topY, bottomY, 0.45), flank * halfWidth, along * bodyLength + dx,
-        lerp(topY, bottomY, along > 0.1 ? 0.93 : 1), flank * halfWidth * 0.7,
-        bodyDepth * (i & 1 ? 0.042 : 0.07 * widthScale) * (0.85 + 0.3 * hash(seed, i + 17)), stripeColour, stripeColour,
-        1, 0.25, liftBase, share
+        lerp(topY, bottomY, along > 0.1 ? 1 : 1.06), flank * halfWidth * 0.7,
+        bodyDepth * (i & 1 ? 0.058 : 0.094 * widthScale) * (0.85 + 0.3 * hash(seed, i + 17)), stripeColour,
+        stripeColour, 2, 0.25, liftBase, share
       );
     }
     /* the haunch */
@@ -2489,12 +2492,12 @@ function zebraCoat(
       stroke(
         fromAlong, fromUp, flank * halfWidth * lerp(0.15, 1, Math.min(1, v * 2.5)), lerp(fromAlong, toAlong, 0.45),
         lerp(fromUp, toUp, 0.72), flank * halfWidth * 1.05, toAlong, toUp, flank * halfWidth * 0.3,
-        bodyDepth * (i & 1 ? 0.07 : 0.12 * widthScale) * (0.85 + 0.3 * hash(seed, i + 30)), stripeColour, stripeColour,
-        2, 0.25, liftBase, share
+        bodyDepth * (i & 1 ? 0.085 : 0.14 * widthScale) * (0.85 + 0.3 * hash(seed, i + 30)), stripeColour,
+        stripeColour, 2, 0.25, liftBase, share
       );
     }
-    /* the shoulder: three that fork off before the first of the barrel, down to the breast */
-    for (let k = 0; k < 3; k++) {
+    /* the shoulder: five that fork off before the first of the barrel, down to the breast and the elbow */
+    for (let k = 0; k < 5; k++) {
       const share = (k & 1 ? fineOpacity : midOpacity) * dry;
       if (share <= 0) continue;
       const fromAlong = (0.32 + k * 0.02) * bodyLength,
@@ -2504,8 +2507,24 @@ function zebraCoat(
       strokeIndex = 330 + k * 2 + flankBit;
       stroke(
         fromAlong, fromUp, flank * halfWidth * 0.9, (fromAlong + toAlong) * 0.5, (fromUp + toUp) * 0.5 + 0.01 * size,
-        flank * halfWidth, toAlong, toUp, flank * halfWidth * 0.35, bodyDepth * (k & 1 ? 0.045 : 0.075 * widthScale),
+        flank * halfWidth, toAlong, toUp, flank * halfWidth * 0.35, bodyDepth * (k & 1 ? 0.06 : 0.1 * widthScale),
         stripeColour, stripeColour, 2, 0.25, liftBase, share
+      );
+    }
+    /* and three upright ones over the shoulder blade, from the withers to the elbow: without them a white wedge lies
+       between the neck's stripes and the barrel's */
+    for (let k = 0; k < 3; k++) {
+      const share = (k & 1 ? midOpacity : fineOpacity) * dry;
+      if (share <= 0) continue;
+      const fromAlong = (0.305 + k * 0.038) * bodyLength,
+        fromUp = (topLine(0.27) - 0.035 - k * 0.07) * size,
+        toAlong = fromAlong + 0.03 * bodyLength,
+        toUp = (0.56 - k * 0.015) * size;
+      strokeIndex = 336 + k * 2 + flankBit;
+      stroke(
+        fromAlong, fromUp, flank * halfWidth * 0.5, (fromAlong + toAlong) * 0.5 - 0.01 * bodyLength,
+        (fromUp + toUp) * 0.5, flank * halfWidth, toAlong, toUp, flank * halfWidth * 0.8,
+        bodyDepth * (k & 1 ? 0.094 * widthScale : 0.058), stripeColour, stripeColour, 2, 0.25, liftBase, share
       );
     }
     /* the neck, each stripe from the top of the mane to the throat */
@@ -2524,7 +2543,7 @@ function zebraCoat(
         maneAlong, maneUp, 0, (maneAlong + neckAlong) * 0.5 + (neckDx / neckLen) * bodyDepth * 0.03,
         (maneUp + neckUp) * 0.5 + (neckDu / neckLen) * bodyDepth * 0.03, flank * size * 0.06 * lerp(1, 0.65, t),
         neckAlong, neckUp, flank * size * 0.02,
-        bodyDepth * (i & 1 ? 0.045 : 0.075 * widthScale) * (0.85 + 0.3 * hash(seed, i + 52)), stripeColour,
+        bodyDepth * (i & 1 ? 0.06 : 0.098 * widthScale) * (0.85 + 0.3 * hash(seed, i + 52)), stripeColour,
         stripeColour, 1, 0.25, liftBase + 0.005, share
       );
     }
@@ -3182,54 +3201,93 @@ function extras(
           );
         }
       }
-    } else {
-      const isPatches = def.mark === 'patch',
-        isCheetah = kind === 'cheetah',
-        spotCount = isPatches ? 16 : isCheetah ? (fineDetail > 0 ? 70 : 26) : 20,
-        w = bodyDepth * (isPatches ? 0.28 : isCheetah ? 0.07 : 0.13);
-      for (let i = 0; i < spotCount; i++) {
-        const along = isCheetah
-            ? lerp(-0.47, 0.43, (i * 0.618034 + hash(seed, i) * 0.3) % 1)
-            : lerp(-0.46, 0.42, hash(seed, i)),
-          heightShare = lerp(
-            isCheetah ? 0.1 : 0.14, isCheetah ? 0.92 : 0.86,
-            isCheetah ? (i * 0.754878 + hash(seed, i + 20) * 0.25) % 1 : hash(seed, i + 20)
-          ),
-          height = lerp(bottomLine(along), topLine(along), heightShare) * size,
-          spotStretch = isCheetah ? 0.55 : 0.3;
+    } else if (def.mark === 'patch') {
+      /* a giraffe: patches that cover it as a net does, with the pale coat as lines between them: in rows that are
+         set off from one another over the body, two abreast up the neck, three down each upper leg. Each is a flat
+         stroke, ragged at its ends, and no two alike */
+      const columns = 6,
+        rows = 4,
+        cell = (0.84 * bodyLength) / columns;
+      for (let i = 0; i < columns * rows; i++) {
+        const row = i % rows,
+          column = (i - row) / rows,
+          along = -0.42 + ((column + (row & 1 ? 0.5 : 0) + (hash(seed, i) - 0.5) * 0.24) * cell) / bodyLength,
+          top = topLine(along),
+          bottom = bottomLine(along),
+          height = lerp(bottom, top, (row + 0.5 + (hash(seed, i + 20) - 0.5) * 0.2) / rows) * size,
+          deep = ((top - bottom) * size) / rows,
+          turned = hash(seed, i + 60) * TAU,
+          half = lerp(cell, deep, Math.abs(Math.sin(turned))) * (0.4 + 0.07 * hash(seed, i + 40)),
+          halfAlong = Math.cos(turned) * half,
+          halfUp = Math.sin(turned) * half;
         stroke(
-          along * bodyLength - w * spotStretch, height, 0, along * bodyLength, height + w * 0.04, 0,
-          along * bodyLength + w * spotStretch, height, 0, w * (0.75 + 0.5 * hash(seed, i + 40)), markColour,
-          markColour, 3, 0.3, 0.16, midDetail
+          along * bodyLength - halfAlong, height - halfUp, 0, along * bodyLength, height, 0,
+          along * bodyLength + halfAlong, height + halfUp, 0,
+          lerp(deep, cell, Math.abs(Math.sin(turned))) * (0.8 + 0.1 * hash(seed, i + 80)), markColour, markColour, 0,
+          0.3, 0.16, midDetail
         );
       }
-      if (isPatches) {
-        for (let i = 0; i < 7; i++) {
-          const t = 0.08 + i * 0.13,
-            offset = ((i % 2) - 0.5) * neckHalfWidth * 0.7,
-            pointAlong = neckBaseAlong + neckDx * t + neckSideAlong * offset,
-            pointUp = neckBaseUp + neckDu * t + neckSideUp * offset;
+      strokeIndex = 170;
+      for (let i = 0; i < 14; i++) {
+        const column = i & 1,
+          t = 0.05 + ((i >> 1) + column * 0.5) * 0.132 + (hash(seed, i + 100) - 0.5) * 0.02,
+          halfAcross = neckHalfWidth * lerp(1, 0.55, t),
+          offset = (column - 0.5) * halfAcross * 0.95,
+          pointAlong = neckBaseAlong + neckDx * t + neckSideAlong * offset,
+          pointUp = neckBaseUp + neckDu * t + neckSideUp * offset,
+          half = neckLen * 0.056 * (i & 2 ? 1 : -1);
+        stroke(
+          pointAlong - (neckDx / neckLen) * half, pointUp - (neckDu / neckLen) * half, 0, pointAlong, pointUp, 0,
+          pointAlong + (neckDx / neckLen) * half, pointUp + (neckDu / neckLen) * half, 0,
+          halfAcross * (0.8 + 0.12 * hash(seed, i + 120)), markColour, markColour, 0, 0.3, 0.16, midDetail
+        );
+      }
+      strokeIndex = 186;
+      for (let i = 0; i < 4; i++) {
+        const base = i * 5,
+          upperJoint = i & 1 ? 2 : 1,
+          nearSide = (i < 2 ? -1 : 1) === side,
+          limb = (i & 1 ? build.arm : build.gask) * size;
+        if (!nearSide) continue;
+        for (let k = 0; k < 3; k++) {
+          const from = 0.08 + k * 0.3,
+            to = from + 0.2,
+            joint = base + upperJoint;
           stroke(
-            pointAlong - w * 0.2, pointUp, 0, pointAlong, pointUp, 0, pointAlong + w * 0.2, pointUp, 0, w * 0.72,
-            markColour, markColour, 3, 0.3, 0.16, midDetail
+            lerp(legAlong[joint], legAlong[joint + 1], from), lerp(legUp[joint], legUp[joint + 1], from),
+            lerp(legSide[joint], legSide[joint + 1], from), lerp(legAlong[joint], legAlong[joint + 1], (from + to) / 2),
+            lerp(legUp[joint], legUp[joint + 1], (from + to) / 2),
+            lerp(legSide[joint], legSide[joint + 1], (from + to) / 2), lerp(legAlong[joint], legAlong[joint + 1], to),
+            lerp(legUp[joint], legUp[joint + 1], to), lerp(legSide[joint], legSide[joint + 1], to),
+            limb * (0.62 - 0.14 * k), markColour, markColour, 0, 0.4, 0.04, midDetail
           );
         }
-        for (let i = 0; i < 4; i++) {
-          const base = i * 5,
-            upperJoint = i & 1 ? 2 : 1,
-            nearSide = (i < 2 ? -1 : 1) === side;
-          if (!nearSide) continue;
-          for (let k = 0; k < 2; k++) {
-            const t = 0.2 + k * 0.45,
-              pointAlong = lerp(legAlong[base + upperJoint], legAlong[base + upperJoint + 1], t),
-              pointUp = lerp(legUp[base + upperJoint], legUp[base + upperJoint + 1], t),
-              pointSide = lerp(legSide[base + upperJoint], legSide[base + upperJoint + 1], t);
-            stroke(
-              pointAlong - w * 0.15, pointUp, pointSide, pointAlong, pointUp, pointSide, pointAlong + w * 0.15, pointUp,
-              pointSide, w * 0.5, markColour, markColour, 3, 0.3, 0.04, midDetail
-            );
-          }
-        }
+      }
+    } else {
+      /* spots: a cheetah's many small ones; a deer's pale ones in rows along its flank; a hyena's few dark blots. A dab
+         as long as it is wide is round: a shorter one hangs as a drop */
+      const isCheetah = kind === 'cheetah',
+        inRows = !isCheetah && build.foot === 'hoof',
+        spotCount = isCheetah ? (fineDetail > 0 ? 70 : 26) : inRows ? 36 : 24,
+        w = bodyDepth * (isCheetah ? 0.07 : inRows ? 0.075 : 0.105);
+      for (let i = 0; i < spotCount; i++) {
+        const row = i % 4,
+          along = isCheetah
+            ? lerp(-0.47, 0.43, (i * 0.618034 + hash(seed, i) * 0.3) % 1)
+            : inRows
+              ? lerp(-0.44, 0.4, (((i - row) / 4 + 0.25 * row + hash(seed, i) * 0.5) / (spotCount / 4)) % 1)
+              : lerp(-0.44, 0.4, (((i - row) / 4 + 0.25 * row + hash(seed, i) * 0.7) / Math.ceil(spotCount / 4)) % 1),
+          heightShare = isCheetah
+            ? lerp(0.1, 0.92, (i * 0.754878 + hash(seed, i + 20) * 0.25) % 1)
+            : inRows
+              ? lerp(0.3, 0.86, (row + 0.2 + hash(seed, i + 20) * 0.6) / 4)
+              : lerp(0.2, 0.9, (row + hash(seed, i + 20)) / 4),
+          height = lerp(bottomLine(along), topLine(along), heightShare) * size,
+          width = w * (0.75 + 0.5 * hash(seed, i + 40));
+        stroke(
+          along * bodyLength - width * 0.55, height, 0, along * bodyLength, height + w * 0.04, 0,
+          along * bodyLength + width * 0.55, height, 0, width, markColour, markColour, 3, 0.3, 0.16, midDetail
+        );
       }
       /* a cheetah: spots down the thighs and the shoulders, and dark rings toward the end of its tail */
       if (isCheetah) {

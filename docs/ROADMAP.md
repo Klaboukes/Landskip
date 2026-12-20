@@ -4,7 +4,6 @@ What is still to be done, in the order it is best done. Begun on 2026-12-14. A s
 
 | # | Step | Status | After | Section in |
 | --- | --- | --- | --- | --- |
-| 66 | Source that reads | to do | 67 | below |
 | 33 | The weakest skies | to do | | `LAND` |
 | 34 | Who is about at night, and in bad weather | to do | | `LAND` |
 | 59 | A day that passes | to do | 33, 34 | `TIME` |
@@ -30,7 +29,7 @@ What is still to be done, in the order it is best done. Begun on 2026-12-14. A s
 | 43 | Something to come back for | to do (the owner) | 41 | `PUBLIC` |
 
 **Why this order** (set on 2026-12-18; the owner picks otherwise at will). First what guards the rest (67, built on 2026-12-20) and what was weakest in the picture there is (58, built on 2026-12-20): everything new stands on that picture. Then the wind (63, built on 2026-12-20, and again the same day so that it is seen), which betters every
-world, and is what the day and the sound lean on; and the first spectacle (46, built on 2026-12-20), which finds the way to move a crowd for all the others. Then the source is made readable (66), before the large new things are written into it. The owner's own
+world, and is what the day and the sound lean on; and the first spectacle (46, built on 2026-12-20), which finds the way to move a crowd for all the others. Then the source is made readable (66, built on 2026-12-20), before the large new things are written into it. The owner's own
 steps (40 to 43) wait for the owner's word, not for their place in the table.
 
 | File in `docs/` | What is in it |
@@ -71,16 +70,3 @@ Step 58 (2026-12-20) took 1.4 ms of the mangrove's (11.3 ms now), 0.5 of a palm 
 
 The shares are estimates: each step measures before and after, and says so before it takes more. A palm shore is trimmed only if step 55 takes it too far; the mangrove has room. Not worth spending on: more pixels (the picture has all
 those of the owner's screen; a larger screen is step 65's), more glow or blur (it softens the strokes), more large animals (the land could not feed them). Reefs have 19 ms free and no share yet. A spectacle has a world of its own and may spend up to the limit on its crowd.
-
-## 66. Source that reads
-
-Found on 2026-12-18: the project is a public showcase, and its source reads as if it were minified. Measured that day over the 26 files of `src/`: 722 lines longer than 200 characters (110 in `nature.js`, 77 in `seabed.js`, 67 in `beasts.js`,
-56 in `herbs.js`, 54 in `visit.js`), the longest 712; names of one letter; whole functions on a line. Nothing about what it does changes: this step moves no pixel and no animal.
-
-- A line of 140 characters at the most; a statement to a line; a name that says what it holds, save for the letters a formula has always had (`x`, `t`, `R` for the dice).
-- The comments stay: they say why, and they are good. A table of kinds in `nature.js` may keep long rows where a row is a kind: a table reads across.
-- A formatter may break the lines; the names are given by hand. The shaders in `brush.js` are source too.
-- File by file, each in a commit of its own, `world/` first (step 67 guards it), then `eye/`, `paint/`, `plants/`, `animals/`.
-
-After 67. Done when: no line under `src/` is over 140 characters but a row of a table of kinds; 300 seeds give the same worlds as before; the scan, the black light and the eye's measures of `/check` give what they gave; the heaviest world's
-frame is within the measure's spread; `CLAUDE.md` says in a line how source is written here.

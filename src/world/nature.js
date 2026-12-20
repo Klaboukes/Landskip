@@ -1,878 +1,2854 @@
-// The catalogue: parts of the Earth, and the plants and animals that really live there. A world draws one part, a season and
+// The catalogue: parts of the Earth, and the plants and animals that really live there. A world draws one part, a
+// season and
 // some of its kinds (world.js); paint.js has a way to paint each form. Colours are pigments as they are without light.
 //
-// A plant: name, latin, form (how it is painted: trees.js, shrubs.js, herbs.js, seabed.js), h (height, from and to), w (crown, as a share of the
-//   height), leaf by season (all: every season; 0: bare; a list of colours: each tree takes one), bloom by season, trunk,
+// A plant: name, latin, form (how it is painted: trees.js, shrubs.js, herbs.js, seabed.js), h (height, from and to), w
+// (crown, as a share of the
+// height), leaf by season (all: every season; 0: bare; a list of colours: each tree takes one), bloom by season, trunk,
 //   e (how high above the water it stands, from and to), solo (stands alone in the open), small (a shrub).
 //   What stands on the sea floor is in the same list: corals and sponges (dome, fan, wands, umbrella), kelp.
 // A low plant: kind (grass, reed, flower, cushion, plume), col, h, when (seasons), where (meadow, field, shore, wood).
-// An animal: form (quad, flock, soar, wader, swim, whale, dolphin; under water school, glide, jelly), hab (where its group lives:
-//   meadow, wood, crag, shore, shallows, water, channel, sea), n (how many in a group), groups (how many groups), needs (a bird of the
+// An animal: form (quad, flock, soar, wader, swim, whale, dolphin; under water school, glide, jelly), hab (where its
+// group lives:
+// meadow, wood, crag, shore, shallows, water, channel, sea), n (how many in a group), groups (how many groups), needs
+// (a bird of the
 //   air that keeps to the water: which water), and what its form needs.
-// A part of the Earth: its seasons and looks (a season's away: the kinds of its list that are not there then: birds that have flown,
-//   animals asleep for the winter, whales in other seas; a kind's when does the same for every part it lives in), the shapes its worlds can have (layouts, with a title for each), how many kinds a world
-//   takes (treeN, shrubN, flowerN, faunaN), and under (for the sea: how deep the water is over the floor, how fast the light goes out).
+// A part of the Earth: its seasons and looks (a season's away: the kinds of its list that are not there then: birds
+// that have flown,
+// animals asleep for the winter, whales in other seas; a kind's when does the same for every part it lives in), the
+// shapes its worlds can have (layouts, with a title for each), how many kinds a world
+// takes (treeN, shrubN, flowerN, faunaN), and under (for the sea: how deep the water is over the floor, how fast the
+// light goes out).
 
-const G=(r,g,b)=>[r,g,b];
-export const FLORA={
- /* conifers */
- spruce:{name:'Norway spruce',latin:'Picea abies',form:'spire',h:[11,18],w:.2,leaf:{all:G(.03,.068,.045)},trunk:G(.16,.11,.08),tiers:8},
- sugi:{name:'Japanese cedar',latin:'Cryptomeria japonica',form:'spire',h:[14,22],w:.16,leaf:{all:G(.04,.085,.04)},trunk:G(.26,.13,.08),tiers:9,cover:1.1},
- bluespruce:{name:'White spruce',latin:'Picea glauca',form:'spire',h:[11,18],w:.19,leaf:{all:G(.05,.09,.085)},trunk:G(.2,.15,.12),tiers:8},
- larch:{name:'Siberian larch',latin:'Larix sibirica',form:'spire',h:[10,16],w:.2,leaf:{spring:G(.2,.36,.1),summer:G(.11,.22,.07),autumn:G(.78,.5,.07),winter:0},trunk:G(.2,.14,.1),tiers:7,airy:1},
- cypress:{name:'Italian cypress',latin:'Cupressus sempervirens',form:'column',h:[9,16],w:.085,leaf:{all:G(.028,.06,.035)},trunk:G(.2,.15,.11),stray:1.2},
- scotspine:{name:'Scots pine',latin:'Pinus sylvestris',form:'pine',h:[10,16],w:.3,leaf:{all:G(.045,.085,.06)},trunk:G(.17,.1,.07),trunk2:G(.5,.23,.09)},
- ponderosa:{name:'Ponderosa pine',latin:'Pinus ponderosa',form:'pine',h:[12,19],w:.24,leaf:{all:G(.05,.095,.05)},trunk:G(.3,.16,.08),trunk2:G(.52,.3,.13)},
- stonepine:{name:'Stone pine',latin:'Pinus pinea',form:'pine',h:[9,14],w:.5,leaf:{all:G(.045,.1,.045)},trunk:G(.24,.15,.1),trunk2:G(.42,.24,.13),stray:1},
- blackpine:{name:'Japanese black pine',latin:'Pinus thunbergii',form:'pine',h:[6,11],w:.42,leaf:{all:G(.035,.075,.045)},trunk:G(.1,.08,.07),trunk2:G(.16,.12,.1),e:[.7,7],stray:1},
- /* broadleaf trees */
- oak:{name:'English oak',latin:'Quercus robur',form:'round',h:[9,14],w:.52,leaf:{spring:G(.3,.42,.09),summer:G(.085,.19,.045),autumn:[G(.5,.3,.06),G(.4,.3,.08)],winter:0},trunk:G(.13,.1,.08),stray:1},
- beech:{name:'European beech',latin:'Fagus sylvatica',form:'round',h:[12,18],w:.4,leaf:{spring:G(.36,.52,.1),summer:G(.09,.21,.05),autumn:[G(.68,.3,.05),G(.72,.42,.06)],winter:0},trunk:G(.3,.29,.27)},
- birch:{name:'Silver birch',latin:'Betula pendula',form:'birch',h:[8,13],w:.24,leaf:{spring:G(.34,.5,.1),summer:G(.15,.3,.07),autumn:[G(.82,.56,.06),G(.86,.66,.1)],winter:0},trunk:G(.82,.8,.74),trunk2:G(.07,.06,.06),stray:1},
- aspen:{name:'Quaking aspen',latin:'Populus tremuloides',form:'birch',h:[9,15],w:.2,leaf:{spring:G(.32,.5,.1),summer:G(.17,.33,.08),autumn:[G(.9,.62,.05),G(.88,.5,.05)],winter:0},trunk:G(.74,.74,.66),trunk2:G(.1,.09,.08),cover:1.2},
- cottonwood:{name:'Plains cottonwood',latin:'Populus deltoides',form:'round',h:[11,17],w:.45,leaf:{spring:G(.3,.46,.1),summer:G(.13,.27,.06),autumn:G(.85,.6,.07),winter:0},trunk:G(.3,.27,.23),e:[.6,5],stray:1.5},
- rowan:{name:'Rowan',latin:'Sorbus aucuparia',form:'round',h:[4.5,7],w:.42,leaf:{spring:G(.3,.44,.1),summer:G(.12,.25,.06),autumn:[G(.68,.16,.04),G(.75,.3,.05)],winter:0},bloom:{spring:G(.9,.88,.78)},trunk:G(.2,.17,.15),stray:1.5},
- hawthorn:{name:'Hawthorn',latin:'Crataegus monogyna',form:'round',h:[4,6.5],w:.5,leaf:{spring:G(.26,.4,.1),summer:G(.1,.22,.05),autumn:G(.5,.26,.06),winter:0},bloom:{spring:G(.95,.93,.86)},trunk:G(.16,.12,.1),solo:1.4},
- cherry:{name:'Yoshino cherry',latin:'Prunus × yedoensis',form:'round',h:[6,9.5],w:.58,leaf:{spring:G(.95,.72,.76),summer:G(.11,.25,.06),autumn:[G(.75,.3,.05),G(.7,.2,.05)],winter:0},bloom:{spring:G(1,.84,.87)},trunk:G(.1,.07,.07),stray:1.5,cover:1.1},
- maple:{name:'Japanese maple',latin:'Acer palmatum',form:'round',h:[5,8.5],w:.58,leaf:{spring:G(.36,.48,.1),summer:G(.12,.27,.06),autumn:[G(.72,.08,.03),G(.8,.22,.03),G(.6,.05,.04)],winter:0},trunk:G(.15,.11,.1),stray:1},
- ginkgo:{name:'Ginkgo',latin:'Ginkgo biloba',form:'round',h:[10,16],w:.3,leaf:{spring:G(.34,.5,.1),summer:G(.14,.3,.06),autumn:G(.92,.7,.05),winter:0},trunk:G(.22,.19,.16),solo:1},
- olive:{name:'Olive',latin:'Olea europaea',form:'round',h:[4,6.5],w:.56,leaf:{all:[G(.17,.22,.14),G(.22,.26,.18)]},trunk:G(.17,.14,.12),silver:1,gnarl:1,stray:2},
- holmoak:{name:'Holm oak',latin:'Quercus ilex',form:'round',h:[7,11],w:.52,leaf:{all:G(.05,.1,.045)},trunk:G(.12,.1,.09)},
- almond:{name:'Almond',latin:'Prunus dulcis',form:'round',h:[4,6],w:.5,leaf:{spring:G(.95,.8,.84),summer:G(.14,.27,.08),autumn:G(.5,.4,.1)},bloom:{spring:G(1,.9,.92)},trunk:G(.12,.09,.08),solo:1.6},
- seaalmond:{name:'Sea almond',latin:'Terminalia catappa',form:'round',h:[8,13],w:.55,leaf:{all:[G(.07,.2,.05),G(.1,.24,.05)]},trunk:G(.2,.16,.13),e:[.8,9]},
- breadfruit:{name:'Breadfruit',latin:'Artocarpus altilis',form:'round',h:[9,14],w:.48,leaf:{all:G(.05,.17,.04)},trunk:G(.24,.2,.16)},
- mesquite:{name:'Velvet mesquite',latin:'Prosopis velutina',form:'round',h:[4,7],w:.6,leaf:{all:G(.16,.24,.09)},trunk:G(.12,.09,.08),gnarl:1,airy:1,solo:2},
- paloverde:{name:'Blue palo verde',latin:'Parkinsonia florida',form:'round',h:[4.5,7.5],w:.55,leaf:{all:G(.24,.32,.12)},bloom:{spring:G(.95,.78,.08)},trunk:G(.22,.3,.13),airy:1,solo:2.5},
- /* trees of the savanna */
- acacia:{name:'Umbrella thorn',latin:'Vachellia tortilis',form:'umbrella',h:[6,10.5],w:.85,leaf:{dry:G(.14,.17,.06),wet:G(.1,.21,.05)},trunk:G(.11,.08,.06),solo:3},
- baobab:{name:'Baobab',latin:'Adansonia digitata',form:'baobab',h:[10,15],w:.42,leaf:{dry:0,wet:G(.12,.24,.06)},trunk:G(.33,.27,.24),solo:.8},
- deserdate:{name:'Desert date',latin:'Balanites aegyptiaca',form:'round',h:[5,8],w:.52,leaf:{dry:G(.15,.2,.08),wet:G(.11,.22,.06)},trunk:G(.14,.11,.09),solo:2,airy:1},
- /* palms and what else is no ordinary tree */
- coconut:{name:'Coconut palm',latin:'Cocos nucifera',form:'palm',h:[9,16],w:.4,leaf:{all:G(.09,.2,.045)},trunk:G(.3,.25,.19),e:[.5,7],cover:2.4,stray:3},
- datepalm:{name:'Cretan date palm',latin:'Phoenix theophrasti',form:'palm',h:[7,11],w:.42,leaf:{all:G(.07,.15,.05)},trunk:G(.2,.15,.11),stout:1,solo:.8},
- bamboo:{name:'Moso bamboo',latin:'Phyllostachys edulis',form:'bamboo',h:[10,16],w:.2,leaf:{all:G(.16,.3,.07)},trunk:G(.28,.36,.12)},
- saguaro:{name:'Saguaro',latin:'Carnegiea gigantea',form:'cactus',h:[5,10.5],w:.07,leaf:{all:G(.13,.2,.1)},trunk:G(.13,.2,.1),solo:3.2},
- organpipe:{name:'Organ pipe cactus',latin:'Stenocereus thurberi',form:'cactus',h:[3,5.5],w:.07,leaf:{all:G(.14,.21,.1)},trunk:G(.14,.21,.1),many:1,solo:1.6},
- ocotillo:{name:'Ocotillo',latin:'Fouquieria splendens',form:'wands',h:[3.5,6],w:.4,leaf:{all:G(.17,.22,.1)},bloom:{spring:G(.9,.12,.05)},trunk:G(.2,.2,.14),solo:2.4},
- /* shrubs */
- juniper:{name:'Common juniper',latin:'Juniperus communis',form:'shrub',small:true,h:[1.2,2.6],w:.5,leaf:{all:G(.05,.1,.06)},trunk:G(.14,.1,.08),solo:1.2,tall:1},
- gorse:{name:'Gorse',latin:'Ulex europaeus',form:'shrub',small:true,h:[1,2],w:.8,leaf:{all:G(.07,.14,.05)},bloom:{spring:G(.95,.72,.04),summer:G(.9,.68,.05)},trunk:G(.14,.1,.08),solo:1.8},
- dwarfbirch:{name:'Dwarf birch',latin:'Betula nana',form:'shrub',small:true,h:[.5,1.1],w:1,leaf:{summer:G(.13,.25,.06),autumn:[G(.68,.14,.04),G(.78,.36,.05)],winter:0},trunk:G(.12,.09,.08),solo:4},
- arcticwillow:{name:'Arctic willow',latin:'Salix arctica',form:'shrub',small:true,h:[.4,.9],w:1.1,leaf:{summer:G(.2,.3,.1),autumn:G(.8,.6,.08),winter:0},trunk:G(.14,.1,.08),solo:3.4},
- whistlingthorn:{name:'Whistling thorn',latin:'Vachellia drepanolobium',form:'shrub',small:true,h:[1.4,2.8],w:.7,leaf:{dry:G(.17,.19,.08),wet:G(.13,.24,.06)},trunk:G(.1,.08,.07),solo:2.2,tall:1},
- mangrove:{name:'Red mangrove',latin:'Rhizophora mangle',form:'shrub',small:true,h:[2.2,4.2],w:.8,leaf:{all:G(.05,.15,.04)},trunk:G(.2,.12,.09),e:[-.5,.5],solo:9,stilts:1},
- hibiscus:{name:'Sea hibiscus',latin:'Hibiscus tiliaceus',form:'shrub',small:true,h:[1.6,3.2],w:.8,leaf:{all:G(.07,.2,.05)},bloom:{summer:G(.95,.7,.1)},trunk:G(.16,.12,.1),solo:2.4},
- bougainvillea:{name:'Bougainvillea',latin:'Bougainvillea glabra',form:'shrub',small:true,h:[1.5,3],w:.9,leaf:{all:G(.07,.19,.05)},bloom:{summer:G(.85,.1,.42)},trunk:G(.16,.12,.1),solo:2,lush:1},
- broom:{name:'Spanish broom',latin:'Spartium junceum',form:'shrub',small:true,h:[1.2,2.4],w:.8,leaf:{all:G(.1,.2,.07)},bloom:{spring:G(.95,.76,.05),summer:G(.95,.76,.05)},trunk:G(.14,.12,.08),solo:2.4},
- oleander:{name:'Oleander',latin:'Nerium oleander',form:'shrub',small:true,h:[1.6,3],w:.8,leaf:{all:G(.06,.14,.05)},bloom:{summer:G(.92,.36,.5),spring:G(.92,.36,.5)},trunk:G(.14,.12,.1),e:[.6,4],solo:2.2},
- creosote:{name:'Creosote bush',latin:'Larrea tridentata',form:'shrub',small:true,h:[.9,1.8],w:.9,leaf:{all:G(.14,.19,.07)},bloom:{spring:G(.9,.76,.1)},trunk:G(.14,.1,.08),solo:3.4,airy:1},
- brittlebush:{name:'Brittlebush',latin:'Encelia farinosa',form:'shrub',small:true,h:[.6,1.1],w:1.1,leaf:{all:G(.3,.34,.27)},bloom:{spring:G(.98,.78,.06)},trunk:G(.2,.18,.14),solo:3,lush:1},
- azalea:{name:'Azalea',latin:'Rhododendron indicum',form:'shrub',small:true,h:[.9,1.8],w:1,leaf:{all:G(.06,.16,.05)},bloom:{spring:[G(.9,.2,.42),G(.95,.5,.6),G(.95,.9,.9)]},trunk:G(.14,.1,.08),solo:2.2,lush:1},
- camellia:{name:'Camellia',latin:'Camellia japonica',form:'shrub',small:true,h:[1.6,3],w:.7,leaf:{all:G(.035,.1,.035)},bloom:{winter:G(.8,.06,.08),spring:G(.8,.06,.08)},trunk:G(.16,.12,.1),solo:1.4},
- sagebrush:{name:'Big sagebrush',latin:'Artemisia tridentata',form:'shrub',small:true,h:[.6,1.3],w:1,leaf:{all:G(.26,.31,.27)},trunk:G(.18,.15,.12),solo:4},
+const rgb = (r, g, b) => [r, g, b];
+export const FLORA = {
+  /* conifers */
+  spruce: {
+    name: 'Norway spruce', latin: 'Picea abies', form: 'spire', h: [11, 18], w: 0.2, leaf: {all: rgb(0.03, 0.068, 0.045)},
+    trunk: rgb(0.16, 0.11, 0.08), tiers: 8
+  },
+  sugi: {
+    name: 'Japanese cedar', latin: 'Cryptomeria japonica', form: 'spire', h: [14, 22], w: 0.16, leaf: {all: rgb(0.04, 0.085, 0.04)},
+    trunk: rgb(0.26, 0.13, 0.08), tiers: 9, cover: 1.1
+  },
+  bluespruce: {
+    name: 'White spruce', latin: 'Picea glauca', form: 'spire', h: [11, 18], w: 0.19, leaf: {all: rgb(0.05, 0.09, 0.085)},
+    trunk: rgb(0.2, 0.15, 0.12), tiers: 8
+  },
+  larch: {
+    name: 'Siberian larch', latin: 'Larix sibirica', form: 'spire', h: [10, 16], w: 0.2,
+    leaf: {spring: rgb(0.2, 0.36, 0.1), summer: rgb(0.11, 0.22, 0.07), autumn: rgb(0.78, 0.5, 0.07), winter: 0}, trunk: rgb(0.2, 0.14, 0.1),
+    tiers: 7, airy: 1
+  },
+  cypress: {
+    name: 'Italian cypress', latin: 'Cupressus sempervirens', form: 'column', h: [9, 16], w: 0.085, leaf: {all: rgb(0.028, 0.06, 0.035)},
+    trunk: rgb(0.2, 0.15, 0.11), stray: 1.2
+  },
+  scotspine: {
+    name: 'Scots pine', latin: 'Pinus sylvestris', form: 'pine', h: [10, 16], w: 0.3, leaf: {all: rgb(0.045, 0.085, 0.06)},
+    trunk: rgb(0.17, 0.1, 0.07), trunk2: rgb(0.5, 0.23, 0.09)
+  },
+  ponderosa: {
+    name: 'Ponderosa pine', latin: 'Pinus ponderosa', form: 'pine', h: [12, 19], w: 0.24, leaf: {all: rgb(0.05, 0.095, 0.05)},
+    trunk: rgb(0.3, 0.16, 0.08), trunk2: rgb(0.52, 0.3, 0.13)
+  },
+  stonepine: {
+    name: 'Stone pine', latin: 'Pinus pinea', form: 'pine', h: [9, 14], w: 0.5, leaf: {all: rgb(0.045, 0.1, 0.045)},
+    trunk: rgb(0.24, 0.15, 0.1), trunk2: rgb(0.42, 0.24, 0.13), stray: 1
+  },
+  blackpine: {
+    name: 'Japanese black pine', latin: 'Pinus thunbergii', form: 'pine', h: [6, 11], w: 0.42, leaf: {all: rgb(0.035, 0.075, 0.045)},
+    trunk: rgb(0.1, 0.08, 0.07), trunk2: rgb(0.16, 0.12, 0.1), e: [0.7, 7], stray: 1
+  },
+  /* broadleaf trees */
+  oak: {
+    name: 'English oak',
+    latin: 'Quercus robur',
+    form: 'round',
+    h: [9, 14],
+    w: 0.52,
+    leaf: {
+      spring: rgb(0.3, 0.42, 0.09), summer: rgb(0.085, 0.19, 0.045), autumn: [rgb(0.5, 0.3, 0.06), rgb(0.4, 0.3, 0.08)],
+      winter: 0
+    },
+    trunk: rgb(0.13, 0.1, 0.08),
+    stray: 1
+  },
+  beech: {
+    name: 'European beech',
+    latin: 'Fagus sylvatica',
+    form: 'round',
+    h: [12, 18],
+    w: 0.4,
+    leaf: {
+      spring: rgb(0.36, 0.52, 0.1), summer: rgb(0.09, 0.21, 0.05),
+      autumn: [rgb(0.68, 0.3, 0.05), rgb(0.72, 0.42, 0.06)], winter: 0
+    },
+    trunk: rgb(0.3, 0.29, 0.27)
+  },
+  birch: {
+    name: 'Silver birch',
+    latin: 'Betula pendula',
+    form: 'birch',
+    h: [8, 13],
+    w: 0.24,
+    leaf: {
+      spring: rgb(0.34, 0.5, 0.1), summer: rgb(0.15, 0.3, 0.07), autumn: [rgb(0.82, 0.56, 0.06), rgb(0.86, 0.66, 0.1)],
+      winter: 0
+    },
+    trunk: rgb(0.82, 0.8, 0.74),
+    trunk2: rgb(0.07, 0.06, 0.06),
+    stray: 1
+  },
+  aspen: {
+    name: 'Quaking aspen',
+    latin: 'Populus tremuloides',
+    form: 'birch',
+    h: [9, 15],
+    w: 0.2,
+    leaf: {
+      spring: rgb(0.32, 0.5, 0.1), summer: rgb(0.17, 0.33, 0.08), autumn: [rgb(0.9, 0.62, 0.05), rgb(0.88, 0.5, 0.05)],
+      winter: 0
+    },
+    trunk: rgb(0.74, 0.74, 0.66),
+    trunk2: rgb(0.1, 0.09, 0.08),
+    cover: 1.2
+  },
+  cottonwood: {
+    name: 'Plains cottonwood', latin: 'Populus deltoides', form: 'round', h: [11, 17], w: 0.45,
+    leaf: {spring: rgb(0.3, 0.46, 0.1), summer: rgb(0.13, 0.27, 0.06), autumn: rgb(0.85, 0.6, 0.07), winter: 0},
+    trunk: rgb(0.3, 0.27, 0.23), e: [0.6, 5], stray: 1.5
+  },
+  rowan: {
+    name: 'Rowan',
+    latin: 'Sorbus aucuparia',
+    form: 'round',
+    h: [4.5, 7],
+    w: 0.42,
+    leaf: {
+      spring: rgb(0.3, 0.44, 0.1), summer: rgb(0.12, 0.25, 0.06), autumn: [rgb(0.68, 0.16, 0.04), rgb(0.75, 0.3, 0.05)],
+      winter: 0
+    },
+    bloom: {spring: rgb(0.9, 0.88, 0.78)},
+    trunk: rgb(0.2, 0.17, 0.15),
+    stray: 1.5
+  },
+  hawthorn: {
+    name: 'Hawthorn', latin: 'Crataegus monogyna', form: 'round', h: [4, 6.5], w: 0.5,
+    leaf: {spring: rgb(0.26, 0.4, 0.1), summer: rgb(0.1, 0.22, 0.05), autumn: rgb(0.5, 0.26, 0.06), winter: 0},
+    bloom: {spring: rgb(0.95, 0.93, 0.86)}, trunk: rgb(0.16, 0.12, 0.1), solo: 1.4
+  },
+  cherry: {
+    name: 'Yoshino cherry',
+    latin: 'Prunus × yedoensis',
+    form: 'round',
+    h: [6, 9.5],
+    w: 0.58,
+    leaf: {
+      spring: rgb(0.95, 0.72, 0.76), summer: rgb(0.11, 0.25, 0.06), autumn: [rgb(0.75, 0.3, 0.05), rgb(0.7, 0.2, 0.05)],
+      winter: 0
+    },
+    bloom: {spring: rgb(1, 0.84, 0.87)},
+    trunk: rgb(0.1, 0.07, 0.07),
+    stray: 1.5,
+    cover: 1.1
+  },
+  maple: {
+    name: 'Japanese maple',
+    latin: 'Acer palmatum',
+    form: 'round',
+    h: [5, 8.5],
+    w: 0.58,
+    leaf: {
+      spring: rgb(0.36, 0.48, 0.1), summer: rgb(0.12, 0.27, 0.06),
+      autumn: [rgb(0.72, 0.08, 0.03), rgb(0.8, 0.22, 0.03), rgb(0.6, 0.05, 0.04)], winter: 0
+    },
+    trunk: rgb(0.15, 0.11, 0.1),
+    stray: 1
+  },
+  ginkgo: {
+    name: 'Ginkgo', latin: 'Ginkgo biloba', form: 'round', h: [10, 16], w: 0.3,
+    leaf: {spring: rgb(0.34, 0.5, 0.1), summer: rgb(0.14, 0.3, 0.06), autumn: rgb(0.92, 0.7, 0.05), winter: 0},
+    trunk: rgb(0.22, 0.19, 0.16), solo: 1
+  },
+  olive: {
+    name: 'Olive', latin: 'Olea europaea', form: 'round', h: [4, 6.5], w: 0.56, leaf: {all: [rgb(0.17, 0.22, 0.14), rgb(0.22, 0.26, 0.18)]},
+    trunk: rgb(0.17, 0.14, 0.12), silver: 1, gnarl: 1, stray: 2
+  },
+  holmoak: {
+    name: 'Holm oak', latin: 'Quercus ilex', form: 'round', h: [7, 11], w: 0.52, leaf: {all: rgb(0.05, 0.1, 0.045)},
+    trunk: rgb(0.12, 0.1, 0.09)
+  },
+  almond: {
+    name: 'Almond', latin: 'Prunus dulcis', form: 'round', h: [4, 6], w: 0.5,
+    leaf: {spring: rgb(0.95, 0.8, 0.84), summer: rgb(0.14, 0.27, 0.08), autumn: rgb(0.5, 0.4, 0.1)}, bloom: {spring: rgb(1, 0.9, 0.92)},
+    trunk: rgb(0.12, 0.09, 0.08), solo: 1.6
+  },
+  seaalmond: {
+    name: 'Sea almond', latin: 'Terminalia catappa', form: 'round', h: [8, 13], w: 0.55,
+    leaf: {all: [rgb(0.07, 0.2, 0.05), rgb(0.1, 0.24, 0.05)]}, trunk: rgb(0.2, 0.16, 0.13), e: [0.8, 9]
+  },
+  breadfruit: {
+    name: 'Breadfruit', latin: 'Artocarpus altilis', form: 'round', h: [9, 14], w: 0.48, leaf: {all: rgb(0.05, 0.17, 0.04)},
+    trunk: rgb(0.24, 0.2, 0.16)
+  },
+  mesquite: {
+    name: 'Velvet mesquite', latin: 'Prosopis velutina', form: 'round', h: [4, 7], w: 0.6, leaf: {all: rgb(0.16, 0.24, 0.09)},
+    trunk: rgb(0.12, 0.09, 0.08), gnarl: 1, airy: 1, solo: 2
+  },
+  paloverde: {
+    name: 'Blue palo verde', latin: 'Parkinsonia florida', form: 'round', h: [4.5, 7.5], w: 0.55, leaf: {all: rgb(0.24, 0.32, 0.12)},
+    bloom: {spring: rgb(0.95, 0.78, 0.08)}, trunk: rgb(0.22, 0.3, 0.13), airy: 1, solo: 2.5
+  },
+  /* trees of the savanna */
+  acacia: {
+    name: 'Umbrella thorn', latin: 'Vachellia tortilis', form: 'umbrella', h: [6, 10.5], w: 0.85,
+    leaf: {dry: rgb(0.14, 0.17, 0.06), wet: rgb(0.1, 0.21, 0.05)}, trunk: rgb(0.11, 0.08, 0.06), solo: 3
+  },
+  baobab: {
+    name: 'Baobab', latin: 'Adansonia digitata', form: 'baobab', h: [10, 15], w: 0.42, leaf: {dry: 0, wet: rgb(0.12, 0.24, 0.06)},
+    trunk: rgb(0.33, 0.27, 0.24), solo: 0.8
+  },
+  deserdate: {
+    name: 'Desert date', latin: 'Balanites aegyptiaca', form: 'round', h: [5, 8], w: 0.52,
+    leaf: {dry: rgb(0.15, 0.2, 0.08), wet: rgb(0.11, 0.22, 0.06)}, trunk: rgb(0.14, 0.11, 0.09), solo: 2, airy: 1
+  },
+  /* palms and what else is no ordinary tree */
+  coconut: {
+    name: 'Coconut palm', latin: 'Cocos nucifera', form: 'palm', h: [9, 16], w: 0.4, leaf: {all: rgb(0.09, 0.2, 0.045)},
+    trunk: rgb(0.3, 0.25, 0.19), e: [0.5, 7], cover: 2.4, stray: 3
+  },
+  datepalm: {
+    name: 'Cretan date palm', latin: 'Phoenix theophrasti', form: 'palm', h: [7, 11], w: 0.42, leaf: {all: rgb(0.07, 0.15, 0.05)},
+    trunk: rgb(0.2, 0.15, 0.11), stout: 1, solo: 0.8
+  },
+  bamboo: {
+    name: 'Moso bamboo', latin: 'Phyllostachys edulis', form: 'bamboo', h: [10, 16], w: 0.2, leaf: {all: rgb(0.16, 0.3, 0.07)},
+    trunk: rgb(0.28, 0.36, 0.12)
+  },
+  saguaro: {
+    name: 'Saguaro', latin: 'Carnegiea gigantea', form: 'cactus', h: [5, 10.5], w: 0.07, leaf: {all: rgb(0.13, 0.2, 0.1)},
+    trunk: rgb(0.13, 0.2, 0.1), solo: 3.2
+  },
+  organpipe: {
+    name: 'Organ pipe cactus', latin: 'Stenocereus thurberi', form: 'cactus', h: [3, 5.5], w: 0.07, leaf: {all: rgb(0.14, 0.21, 0.1)},
+    trunk: rgb(0.14, 0.21, 0.1), many: 1, solo: 1.6
+  },
+  ocotillo: {
+    name: 'Ocotillo', latin: 'Fouquieria splendens', form: 'wands', h: [3.5, 6], w: 0.4, leaf: {all: rgb(0.17, 0.22, 0.1)},
+    bloom: {spring: rgb(0.9, 0.12, 0.05)}, trunk: rgb(0.2, 0.2, 0.14), solo: 2.4
+  },
+  /* shrubs */
+  juniper: {
+    name: 'Common juniper', latin: 'Juniperus communis', form: 'shrub', small: true, h: [1.2, 2.6], w: 0.5,
+    leaf: {all: rgb(0.05, 0.1, 0.06)}, trunk: rgb(0.14, 0.1, 0.08), solo: 1.2, tall: 1
+  },
+  gorse: {
+    name: 'Gorse', latin: 'Ulex europaeus', form: 'shrub', small: true, h: [1, 2], w: 0.8, leaf: {all: rgb(0.07, 0.14, 0.05)},
+    bloom: {spring: rgb(0.95, 0.72, 0.04), summer: rgb(0.9, 0.68, 0.05)}, trunk: rgb(0.14, 0.1, 0.08), solo: 1.8
+  },
+  dwarfbirch: {
+    name: 'Dwarf birch', latin: 'Betula nana', form: 'shrub', small: true, h: [0.5, 1.1], w: 1,
+    leaf: {summer: rgb(0.13, 0.25, 0.06), autumn: [rgb(0.68, 0.14, 0.04), rgb(0.78, 0.36, 0.05)], winter: 0}, trunk: rgb(0.12, 0.09, 0.08),
+    solo: 4
+  },
+  arcticwillow: {
+    name: 'Arctic willow', latin: 'Salix arctica', form: 'shrub', small: true, h: [0.4, 0.9], w: 1.1,
+    leaf: {summer: rgb(0.2, 0.3, 0.1), autumn: rgb(0.8, 0.6, 0.08), winter: 0}, trunk: rgb(0.14, 0.1, 0.08), solo: 3.4
+  },
+  whistlingthorn: {
+    name: 'Whistling thorn', latin: 'Vachellia drepanolobium', form: 'shrub', small: true, h: [1.4, 2.8], w: 0.7,
+    leaf: {dry: rgb(0.17, 0.19, 0.08), wet: rgb(0.13, 0.24, 0.06)}, trunk: rgb(0.1, 0.08, 0.07), solo: 2.2, tall: 1
+  },
+  mangrove: {
+    name: 'Red mangrove', latin: 'Rhizophora mangle', form: 'shrub', small: true, h: [2.2, 4.2], w: 0.8, leaf: {all: rgb(0.05, 0.15, 0.04)},
+    trunk: rgb(0.2, 0.12, 0.09), e: [-0.5, 0.5], solo: 9, stilts: 1
+  },
+  hibiscus: {
+    name: 'Sea hibiscus', latin: 'Hibiscus tiliaceus', form: 'shrub', small: true, h: [1.6, 3.2], w: 0.8, leaf: {all: rgb(0.07, 0.2, 0.05)},
+    bloom: {summer: rgb(0.95, 0.7, 0.1)}, trunk: rgb(0.16, 0.12, 0.1), solo: 2.4
+  },
+  bougainvillea: {
+    name: 'Bougainvillea', latin: 'Bougainvillea glabra', form: 'shrub', small: true, h: [1.5, 3], w: 0.9,
+    leaf: {all: rgb(0.07, 0.19, 0.05)}, bloom: {summer: rgb(0.85, 0.1, 0.42)}, trunk: rgb(0.16, 0.12, 0.1), solo: 2, lush: 1
+  },
+  broom: {
+    name: 'Spanish broom', latin: 'Spartium junceum', form: 'shrub', small: true, h: [1.2, 2.4], w: 0.8, leaf: {all: rgb(0.1, 0.2, 0.07)},
+    bloom: {spring: rgb(0.95, 0.76, 0.05), summer: rgb(0.95, 0.76, 0.05)}, trunk: rgb(0.14, 0.12, 0.08), solo: 2.4
+  },
+  oleander: {
+    name: 'Oleander', latin: 'Nerium oleander', form: 'shrub', small: true, h: [1.6, 3], w: 0.8, leaf: {all: rgb(0.06, 0.14, 0.05)},
+    bloom: {summer: rgb(0.92, 0.36, 0.5), spring: rgb(0.92, 0.36, 0.5)}, trunk: rgb(0.14, 0.12, 0.1), e: [0.6, 4], solo: 2.2
+  },
+  creosote: {
+    name: 'Creosote bush', latin: 'Larrea tridentata', form: 'shrub', small: true, h: [0.9, 1.8], w: 0.9,
+    leaf: {all: rgb(0.14, 0.19, 0.07)}, bloom: {spring: rgb(0.9, 0.76, 0.1)}, trunk: rgb(0.14, 0.1, 0.08), solo: 3.4, airy: 1
+  },
+  brittlebush: {
+    name: 'Brittlebush', latin: 'Encelia farinosa', form: 'shrub', small: true, h: [0.6, 1.1], w: 1.1, leaf: {all: rgb(0.3, 0.34, 0.27)},
+    bloom: {spring: rgb(0.98, 0.78, 0.06)}, trunk: rgb(0.2, 0.18, 0.14), solo: 3, lush: 1
+  },
+  azalea: {
+    name: 'Azalea', latin: 'Rhododendron indicum', form: 'shrub', small: true, h: [0.9, 1.8], w: 1, leaf: {all: rgb(0.06, 0.16, 0.05)},
+    bloom: {spring: [rgb(0.9, 0.2, 0.42), rgb(0.95, 0.5, 0.6), rgb(0.95, 0.9, 0.9)]}, trunk: rgb(0.14, 0.1, 0.08), solo: 2.2, lush: 1
+  },
+  camellia: {
+    name: 'Camellia', latin: 'Camellia japonica', form: 'shrub', small: true, h: [1.6, 3], w: 0.7, leaf: {all: rgb(0.035, 0.1, 0.035)},
+    bloom: {winter: rgb(0.8, 0.06, 0.08), spring: rgb(0.8, 0.06, 0.08)}, trunk: rgb(0.16, 0.12, 0.1), solo: 1.4
+  },
+  sagebrush: {
+    name: 'Big sagebrush', latin: 'Artemisia tridentata', form: 'shrub', small: true, h: [0.6, 1.3], w: 1,
+    leaf: {all: rgb(0.26, 0.31, 0.27)}, trunk: rgb(0.18, 0.15, 0.12), solo: 4
+  }
 };
 
-/* the short way to write a plant: T(name, latin, form, height from, to, crown, leaf, trunk, what else), Sh the same for a shrub;
-   ev: a leaf that is the same all year, dec: a leaf of summer and of autumn, light green in spring and gone in winter */
-const T=(name,latin,form,h0,h1,w,leaf,trunk,o={})=>({name,latin,form,h:[h0,h1],w,leaf,trunk,...o});
-const Sh=(name,latin,h0,h1,w,leaf,o={})=>({name,latin,form:'shrub',small:true,h:[h0,h1],w,leaf,trunk:G(.15,.11,.09),solo:2,...o});
-const ev=c=>({all:c}),dec=(su,au)=>({spring:G(su[0]*2.6+.05,su[1]*1.9+.05,su[2]*1.5+.02),summer:su,autumn:au,winter:0});
-Object.assign(FLORA,{
- /* the north and the temperate woods */
- euaspen:T('European aspen','Populus tremula','birch',9,15,.2,dec(G(.16,.31,.08),[G(.9,.6,.05),G(.85,.35,.05)]),G(.6,.62,.54),{trunk2:G(.12,.11,.1),cover:1.1}),
- downybirch:T('Downy birch','Betula pubescens','birch',7,12,.25,dec(G(.14,.29,.07),[G(.85,.62,.08),G(.8,.5,.06)]),G(.78,.76,.7),{trunk2:G(.08,.07,.07),stray:1}),
- greyalder:T('Grey alder','Alnus incana','round',7,12,.38,dec(G(.09,.2,.07),G(.3,.3,.1)),G(.3,.3,.3),{e:[.4,5],stray:1}),
- goatwillow:T('Goat willow','Salix caprea','round',5,9,.5,dec(G(.14,.24,.1),G(.6,.5,.12)),G(.24,.22,.18),{e:[.4,6],stray:1.5}),
- birdcherry:T('Bird cherry','Prunus padus','round',5,9,.5,dec(G(.1,.23,.06),[G(.7,.3,.06),G(.8,.5,.08)]),G(.14,.11,.1),{bloom:{spring:G(.96,.96,.92)},stray:1.5}),
- siberianfir:T('Siberian fir','Abies sibirica','spire',12,19,.15,ev(G(.03,.075,.05)),G(.24,.22,.2),{tiers:9}),
- ash:T('European ash','Fraxinus excelsior','round',11,17,.4,dec(G(.1,.22,.06),G(.62,.56,.14)),G(.3,.3,.28)),
- alder:T('Common alder','Alnus glutinosa','round',9,14,.34,dec(G(.07,.17,.055),G(.2,.22,.08)),G(.14,.12,.11),{e:[.3,4],stray:2}),
- whitewillow:T('White willow','Salix alba','round',9,14,.55,dec(G(.2,.28,.17),G(.6,.55,.2)),G(.26,.23,.19),{e:[.3,3.5],silver:1,stray:2.5}),
- wildcherry:T('Wild cherry','Prunus avium','round',9,14,.42,dec(G(.1,.22,.06),[G(.8,.3,.06),G(.85,.5,.08)]),G(.24,.13,.12),{bloom:{spring:G(.97,.96,.94)},stray:1.2}),
- hornbeam:T('Hornbeam','Carpinus betulus','round',9,14,.45,dec(G(.09,.2,.05),G(.72,.56,.1)),G(.3,.3,.29)),
- fieldmaple:T('Field maple','Acer campestre','round',6,10,.52,dec(G(.1,.22,.06),[G(.9,.66,.08),G(.85,.5,.07)]),G(.26,.22,.18),{stray:1.2}),
- lime:T('Small-leaved lime','Tilia cordata','round',11,17,.42,dec(G(.1,.23,.06),G(.8,.66,.12)),G(.2,.18,.16)),
- crabapple:T('Crab apple','Malus sylvestris','round',4,7,.55,dec(G(.11,.23,.07),G(.6,.45,.12)),G(.18,.14,.12),{bloom:{spring:G(.98,.86,.88)},solo:1.3}),
- holly:T('Holly','Ilex aquifolium','round',4,7.5,.4,ev(G(.03,.085,.035)),G(.24,.24,.23),{stray:.8}),
- yew:T('Yew','Taxus baccata','round',6,10,.6,ev(G(.025,.06,.03)),G(.26,.14,.1),{solo:.6}),
- /* the savanna */
- fevertree:T('Fever tree','Vachellia xanthophloea','umbrella',8,13,.7,{dry:G(.16,.22,.07),wet:G(.12,.26,.06)},G(.5,.56,.2),{e:[.5,5],solo:2}),
- sausagetree:T('Sausage tree','Kigelia africana','round',8,13,.6,{dry:G(.09,.17,.05),wet:G(.07,.2,.045)},G(.22,.19,.16),{solo:1}),
- marula:T('Marula','Sclerocarya birrea','round',8,12,.56,{dry:0,wet:G(.11,.23,.06)},G(.3,.28,.25),{solo:1.2}),
- doumpalm:T('East African doum palm','Hyphaene compressa','palm',8,13,.36,ev(G(.12,.19,.08)),G(.22,.18,.14),{e:[.5,6],solo:1}),
- wilddate:T('Wild date palm','Phoenix reclinata','palm',6,10,.42,ev(G(.08,.17,.05)),G(.2,.15,.11),{e:[.4,4],solo:1.2}),
- sycamorefig:T('Sycamore fig','Ficus sycomorus','round',10,16,.62,ev(G(.07,.17,.045)),G(.5,.44,.3),{e:[.5,6],solo:.8}),
- candelabra:T('Candelabra tree','Euphorbia candelabrum','cactus',6,10,.07,ev(G(.1,.19,.09)),G(.1,.19,.09),{many:1,solo:1}),
- /* islands of the warm seas */
- pandanus:T('Screw pine','Pandanus tectorius','palm',4,7,.5,ev(G(.1,.22,.05)),G(.3,.26,.2),{stout:1,e:[.5,6],solo:1.5}),
- casuarina:T('Beach she-oak','Casuarina equisetifolia','pine',10,16,.3,ev(G(.09,.15,.09)),G(.2,.16,.13),{e:[.6,8],stray:1.5}),
- heliotrope:T('Tree heliotrope','Heliotropium arboreum','round',3.5,6,.75,ev(G(.2,.27,.17)),G(.3,.27,.23),{e:[.5,4],silver:1,solo:1.6}),
- barringtonia:T('Fish poison tree','Barringtonia asiatica','round',8,13,.6,ev(G(.05,.16,.04)),G(.26,.22,.18),{e:[.6,8]}),
- portia:T('Portia tree','Thespesia populnea','round',5,9,.6,ev(G(.07,.19,.05)),G(.22,.18,.15),{bloom:{summer:G(.95,.82,.25)},e:[.5,7],stray:1.5}),
- pisonia:T('Pisonia','Pisonia grandis','round',10,16,.55,ev([G(.1,.24,.06),G(.14,.28,.07)]),G(.5,.46,.4)),
- /* the Mediterranean */
- aleppopine:T('Aleppo pine','Pinus halepensis','pine',9,15,.4,ev(G(.08,.15,.06)),G(.3,.26,.22),{trunk2:G(.5,.4,.3),stray:1}),
- corkoak:T('Cork oak','Quercus suber','round',7,12,.56,ev(G(.06,.11,.05)),G(.3,.2,.14),{gnarl:1,stray:1.5}),
- carob:T('Carob','Ceratonia siliqua','round',5,9,.62,ev(G(.035,.09,.035)),G(.2,.17,.14),{stray:1.2}),
- fig:T('Fig','Ficus carica','round',3.5,6,.7,dec(G(.09,.2,.05),G(.6,.5,.12)),G(.4,.39,.36),{solo:1.4}),
- arbutus:T('Strawberry tree','Arbutus unedo','round',4,7,.55,ev(G(.05,.13,.04)),G(.4,.2,.13),{bloom:{autumn:G(.85,.2,.1)},stray:1.2}),
- judas:T('Judas tree','Cercis siliquastrum','round',4.5,8,.55,dec(G(.12,.24,.08),G(.7,.6,.14)),G(.14,.11,.1),{bloom:{spring:G(.85,.3,.6)},solo:1.6}),
- plane:T('Oriental plane','Platanus orientalis','round',12,18,.55,dec(G(.1,.22,.06),G(.66,.46,.12)),G(.5,.48,.4),{e:[.4,6],stray:1}),
- pomegranate:T('Pomegranate','Punica granatum','round',3,5,.6,dec(G(.1,.22,.06),G(.8,.66,.1)),G(.3,.26,.22),{bloom:{summer:G(.9,.2,.08)},solo:1.4}),
- /* the Sonoran desert */
- ironwood:T('Desert ironwood','Olneya tesota','round',5,9,.6,ev(G(.2,.25,.18)),G(.2,.18,.16),{bloom:{spring:G(.75,.6,.8)},gnarl:1,solo:1.6}),
- cardon:T('Cardón','Pachycereus pringlei','cactus',8,14,.07,ev(G(.14,.22,.13)),G(.14,.22,.13),{solo:2.2}),
- boojum:T('Boojum tree','Fouquieria columnaris','column',7,13,.045,ev(G(.3,.33,.2)),G(.5,.48,.38),{solo:1.6}),
- desertwillow:T('Desert willow','Chilopsis linearis','round',4,7,.6,{spring:G(.16,.27,.1),summer:G(.14,.24,.09)},G(.26,.22,.18),{bloom:{spring:G(.9,.6,.75),summer:G(.9,.6,.75)},airy:1,e:[.5,5],solo:1.8}),
- elephanttree:T('Elephant tree','Bursera microphylla','round',3,5.5,.8,ev(G(.14,.24,.08)),G(.7,.66,.56),{gnarl:1,solo:1.6}),
- senita:T('Senita cactus','Lophocereus schottii','cactus',2.5,4.5,.07,ev(G(.2,.26,.17)),G(.2,.26,.17),{many:1,solo:1.6}),
- fanpalm:T('California fan palm','Washingtonia filifera','palm',9,15,.3,ev(G(.14,.24,.09)),G(.4,.33,.24),{stout:1,e:[.4,3],solo:1.4}),
- /* Japan */
- hinoki:T('Hinoki cypress','Chamaecyparis obtusa','spire',13,20,.17,ev(G(.035,.09,.04)),G(.36,.18,.1),{tiers:8}),
- redpine:T('Japanese red pine','Pinus densiflora','pine',9,15,.36,ev(G(.05,.1,.045)),G(.4,.17,.09),{trunk2:G(.62,.3,.14),stray:1}),
- zelkova:T('Japanese zelkova','Zelkova serrata','round',11,17,.55,dec(G(.1,.23,.06),[G(.85,.45,.06),G(.75,.25,.05),G(.9,.66,.08)]),G(.3,.28,.26)),
- katsura:T('Katsura','Cercidiphyllum japonicum','round',10,16,.42,dec(G(.12,.26,.07),[G(.95,.72,.1),G(.9,.5,.2)]),G(.26,.22,.18)),
- ume:T('Japanese apricot','Prunus mume','round',4,7,.6,{spring:G(.3,.44,.1),summer:G(.11,.24,.06),autumn:G(.6,.45,.1),winter:0},G(.1,.08,.08),{bloom:{winter:[G(.98,.9,.92),G(.9,.3,.45)],spring:[G(.98,.9,.92),G(.9,.3,.45)]},solo:1.5}),
- kobus:T('Kobushi magnolia','Magnolia kobus','round',7,12,.5,dec(G(.1,.23,.06),G(.7,.6,.14)),G(.36,.34,.3),{bloom:{spring:G(.98,.97,.94)},stray:1.2}),
- camphor:T('Camphor tree','Cinnamomum camphora','round',12,18,.62,ev([G(.07,.17,.045),G(.1,.21,.05)]),G(.24,.18,.14),{solo:.7}),
- kaki:T('Persimmon','Diospyros kaki','round',5,8,.55,dec(G(.09,.21,.05),[G(.85,.35,.06),G(.8,.2,.05)]),G(.14,.12,.11),{bloom:{autumn:G(.95,.45,.05),winter:G(.95,.45,.05)},solo:1.3}),
- whitebirch:T('Japanese white birch','Betula platyphylla','birch',9,14,.24,dec(G(.15,.3,.07),[G(.9,.7,.1),G(.85,.6,.08)]),G(.86,.85,.8),{trunk2:G(.07,.06,.06),stray:1}),
- jbeech:T('Japanese beech','Fagus crenata','round',12,18,.42,dec(G(.09,.21,.05),[G(.8,.56,.08),G(.7,.4,.06)]),G(.4,.4,.38)),
- /* the Great Plains */
- buroak:T('Bur oak','Quercus macrocarpa','round',9,14,.6,dec(G(.085,.19,.05),[G(.56,.36,.1),G(.45,.3,.1)]),G(.16,.13,.11),{gnarl:1,solo:1.3}),
- boxelder:T('Box elder','Acer negundo','round',7,12,.55,dec(G(.12,.25,.07),G(.85,.7,.12)),G(.26,.23,.2),{e:[.5,6],stray:1.5}),
- greenash:T('Green ash','Fraxinus pennsylvanica','round',9,15,.42,dec(G(.1,.23,.06),G(.88,.72,.1)),G(.28,.26,.23)),
- paperbirch:T('Paper birch','Betula papyrifera','birch',8,14,.25,dec(G(.14,.29,.07),G(.9,.7,.08)),G(.88,.86,.8),{trunk2:G(.08,.07,.07),stray:1}),
- chokecherry:T('Chokecherry','Prunus virginiana','round',3.5,6,.6,dec(G(.1,.22,.06),[G(.75,.25,.06),G(.85,.5,.08)]),G(.16,.12,.11),{bloom:{spring:G(.97,.97,.93)},solo:1.5}),
- rmjuniper:T('Rocky Mountain juniper','Juniperus scopulorum','column',5,9,.16,ev(G(.07,.12,.09)),G(.3,.2,.14),{stray:1.5}),
- lodgepole:T('Lodgepole pine','Pinus contorta','pine',11,17,.2,ev(G(.05,.1,.05)),G(.2,.15,.11),{trunk2:G(.4,.28,.18)}),
- saskatoon:T('Saskatoon','Amelanchier alnifolia','round',3,5,.6,dec(G(.11,.23,.07),[G(.8,.4,.08),G(.75,.2,.06)]),G(.2,.17,.15),{bloom:{spring:G(.97,.97,.94)},solo:1.6}),
- /* the Alps */
- eularch:T('European larch','Larix decidua','spire',11,18,.2,{spring:G(.2,.36,.1),summer:G(.11,.22,.07),autumn:G(.8,.52,.07),winter:0},G(.24,.16,.12),{tiers:7,airy:1}),
- arolla:T('Swiss stone pine','Pinus cembra','pine',8,14,.3,ev(G(.035,.08,.055)),G(.2,.15,.12),{trunk2:G(.36,.24,.16),stray:1}),
- silverfir:T('Silver fir','Abies alba','spire',13,20,.18,ev(G(.03,.07,.05)),G(.34,.33,.32),{tiers:9}),
- sycamore:T('Sycamore maple','Acer pseudoplatanus','round',10,16,.52,dec(G(.09,.21,.055),[G(.85,.66,.1),G(.75,.5,.08)]),G(.3,.28,.26),{stray:1}),
- /* the mangrove forest of the Sundarbans: trees that stand in the tide */
- sundari:T('Sundari','Heritiera fomes','round',9,15,.42,ev(G(.06,.15,.05)),G(.24,.2,.18),{e:[.2,4],cover:1.2}),
- greymangrove:T('Grey mangrove','Avicennia officinalis','round',6,11,.6,ev([G(.14,.22,.13),G(.1,.2,.09)]),G(.3,.3,.28),{e:[-.5,2.2],silver:1,stray:2,cover:1.3}),
- looproot:T('Loop-root mangrove','Rhizophora mucronata','round',6,10,.6,ev(G(.045,.14,.04)),G(.24,.14,.1),{e:[-.6,1.2],stilts:1,stray:3,cover:1.4}),
- gewa:T('Blinding tree','Excoecaria agallocha','round',5,9,.55,{dry:[G(.6,.2,.06),G(.12,.24,.06)],wet:G(.1,.24,.06)},G(.4,.38,.34),{e:[.1,3.5],stray:1.5}),
- keora:T('Mangrove apple','Sonneratia apetala','birch',9,15,.3,ev(G(.14,.26,.1)),G(.3,.27,.24),{trunk2:G(.16,.14,.12),e:[-.4,2],stray:2,cover:1.2}),
- nipa:T('Nipa palm','Nypa fruticans','palm',4,7,.75,ev(G(.08,.2,.05)),G(.2,.16,.1),{low:1,e:[-.4,1],solo:3}),
- kankra:T('Large-leafed orange mangrove','Bruguiera gymnorhiza','round',7,12,.5,ev(G(.035,.11,.035)),G(.14,.11,.1),{e:[-.3,2],stilts:1,cover:1.2}),
- hental:T('Mangrove date palm','Phoenix paludosa','palm',3.5,6,.5,ev(G(.07,.16,.05)),G(.2,.15,.11),{e:[.3,3],solo:2}),
- /* shrubs */
- labtea:Sh('Labrador tea','Rhododendron tomentosum',.5,1.1,1,ev(G(.06,.13,.06)),{bloom:{summer:G(.95,.95,.9)},solo:3}),
- tealeafwillow:Sh('Tea-leaved willow','Salix phylicifolia',1.2,2.6,.9,{summer:G(.1,.22,.07),autumn:G(.75,.6,.1),winter:0},{e:[.3,4],solo:2.4}),
- blackthorn:Sh('Blackthorn','Prunus spinosa',1.5,3,.9,dec(G(.08,.18,.05),G(.5,.4,.12)),{bloom:{spring:G(.97,.97,.95)},solo:2,lush:1}),
- dogrose:Sh('Dog rose','Rosa canina',1.2,2.4,1,dec(G(.09,.2,.06),G(.5,.36,.1)),{bloom:{summer:G(.95,.66,.72),autumn:G(.8,.12,.06)},solo:2}),
- elder:Sh('Elder','Sambucus nigra',2,3.6,.9,dec(G(.09,.2,.055),G(.6,.5,.14)),{bloom:{summer:G(.95,.94,.82)},solo:1.6,tall:1}),
- scotchbroom:Sh('Common broom','Cytisus scoparius',1.2,2.2,.8,ev(G(.08,.18,.06)),{bloom:{spring:G(.97,.8,.05)},solo:2.2}),
- waitabit:Sh('Wait-a-bit thorn','Senegalia mellifera',1.6,3.2,.9,{dry:G(.15,.18,.08),wet:G(.11,.22,.06)},{solo:2.4,tall:1}),
- toothbrush:Sh('Toothbrush tree','Salvadora persica',1.6,3,1,ev(G(.14,.24,.1)),{solo:2}),
- sodomapple:Sh('Sodom apple','Calotropis procera',1.2,2.4,.8,ev(G(.24,.32,.24)),{bloom:{wet:G(.8,.7,.85)},solo:2.2}),
- naupaka:Sh('Beach naupaka','Scaevola taccada',1.2,2.4,1.1,ev(G(.14,.3,.07)),{e:[.5,4],solo:4}),
- tiare:Sh('Tiare','Gardenia taitensis',1.2,2.4,.9,ev(G(.05,.16,.04)),{bloom:{summer:G(.98,.98,.95)},solo:2.4}),
- tiplant:Sh('Ti plant','Cordyline fruticosa',1.4,2.8,.6,ev([G(.4,.1,.16),G(.1,.24,.06)]),{solo:2,tall:1}),
- myrtle:Sh('Myrtle','Myrtus communis',1.2,2.4,.9,ev(G(.045,.12,.04)),{bloom:{summer:G(.97,.97,.94)},solo:2.2}),
- rockrose:Sh('Pink rock rose','Cistus creticus',.6,1.2,1.1,ev(G(.12,.2,.1)),{bloom:{spring:G(.9,.4,.66)},solo:3.4,lush:1}),
- mastic:Sh('Mastic','Pistacia lentiscus',1.2,2.6,1,ev(G(.045,.11,.04)),{solo:2.6}),
- rosemary:Sh('Rosemary','Salvia rosmarinus',.7,1.4,1,ev(G(.1,.17,.1)),{bloom:{spring:G(.6,.62,.9)},solo:3}),
- treespurge:Sh('Tree spurge','Euphorbia dendroides',.9,1.8,1.1,{spring:G(.3,.4,.1),summer:G(.6,.3,.1),autumn:G(.16,.27,.09)},{bloom:{spring:G(.8,.82,.2)},solo:2.6}),
- jojoba:Sh('Jojoba','Simmondsia chinensis',1,2,1,ev(G(.2,.26,.17)),{solo:3}),
- cholla:Sh('Teddy bear cholla','Cylindropuntia bigelovii',.8,1.6,.7,ev(G(.62,.6,.4)),{solo:3,tall:1}),
- pricklypear:Sh("Engelmann's prickly pear",'Opuntia engelmannii',.6,1.3,1.3,ev(G(.2,.3,.15)),{bloom:{spring:G(.97,.82,.1)},solo:3}),
- chuparosa:Sh('Chuparosa','Justicia californica',.8,1.5,1.1,ev(G(.2,.27,.16)),{bloom:{spring:G(.9,.14,.06)},solo:2.6,airy:1}),
- fairyduster:Sh('Fairy duster','Calliandra eriophylla',.5,1,1.1,ev(G(.15,.22,.1)),{bloom:{spring:G(.92,.5,.66)},solo:3}),
- barrelcactus:Sh('Fishhook barrel cactus','Ferocactus wislizeni',.6,1.4,.6,ev(G(.2,.28,.13)),{bloom:{summer:G(.95,.5,.08)},solo:2,tall:1}),
- crowberry:Sh('Crowberry','Empetrum nigrum',.2,.45,1.6,ev(G(.05,.11,.045)),{solo:4}),
- rosebay:Sh('Lapland rosebay','Rhododendron lapponicum',.25,.55,1.3,ev(G(.07,.12,.06)),{bloom:{summer:G(.75,.3,.7)},solo:3.4,lush:1}),
- bellheather:Sh('Arctic bell-heather','Cassiope tetragona',.2,.4,1.4,ev(G(.06,.12,.05)),{bloom:{summer:G(.97,.97,.94)},solo:3.4}),
- bearberry:Sh('Alpine bearberry','Arctous alpina',.12,.3,1.8,{summer:G(.1,.2,.06),autumn:G(.75,.06,.04),winter:0},{solo:4.4}),
- bogbilberry:Sh('Bog bilberry','Vaccinium uliginosum',.3,.7,1.3,{summer:G(.14,.24,.14),autumn:G(.6,.12,.08),winter:0},{solo:3.6}),
- hydrangea:Sh('Hydrangea','Hydrangea macrophylla',1,1.8,1.1,dec(G(.07,.19,.05),G(.5,.4,.12)),{bloom:{summer:[G(.3,.42,.9),G(.6,.4,.85),G(.9,.5,.7)]},solo:2.4,lush:1}),
- kerria:Sh('Kerria','Kerria japonica',1,1.8,1,dec(G(.1,.24,.06),G(.7,.6,.12)),{bloom:{spring:G(.98,.76,.05)},solo:2.4}),
- nandina:Sh('Heavenly bamboo','Nandina domestica',1,2,.8,{all:G(.1,.2,.06),autumn:G(.5,.14,.06),winter:G(.5,.12,.06)},{bloom:{winter:G(.85,.06,.05),autumn:G(.85,.06,.05)},solo:2,tall:1}),
- bushclover:Sh('Bush clover','Lespedeza bicolor',1.2,2.2,1.1,dec(G(.11,.24,.07),G(.75,.62,.12)),{bloom:{autumn:G(.8,.2,.6),summer:G(.8,.2,.6)},solo:2.6}),
- enkianthus:Sh('Dodan-tsutsuji','Enkianthus perulatus',1,2,1,dec(G(.09,.22,.06),[G(.85,.1,.04),G(.9,.3,.04)]),{bloom:{spring:G(.97,.97,.95)},solo:2.2}),
- woodsrose:Sh("Woods' rose",'Rosa woodsii',.8,1.6,1.1,dec(G(.1,.21,.07),G(.6,.3,.1)),{bloom:{summer:G(.95,.55,.7)},solo:2.6}),
- buffaloberry:Sh('Silver buffaloberry','Shepherdia argentea',1.6,3.2,.9,dec(G(.3,.36,.33),G(.4,.4,.3)),{solo:2,tall:1}),
- rabbitbrush:Sh('Rubber rabbitbrush','Ericameria nauseosa',.6,1.3,1.1,ev(G(.25,.31,.22)),{bloom:{autumn:G(.97,.8,.08)},solo:3.4}),
- wolfwillow:Sh('Wolf willow','Elaeagnus commutata',1.2,2.6,.9,dec(G(.36,.42,.38),G(.5,.5,.4)),{solo:2.2}),
- sumac:Sh('Smooth sumac','Rhus glabra',1.4,2.8,1,dec(G(.09,.22,.06),[G(.85,.1,.04),G(.9,.3,.05)]),{solo:2.4}),
- mugo:Sh('Mountain pine','Pinus mugo',1.4,3,.9,ev(G(.035,.085,.05)),{solo:2.2,tall:1}),
- greenalder:Sh('Green alder','Alnus alnobetula',1.5,3,.9,dec(G(.09,.21,.06),G(.3,.3,.1)),{solo:2}),
- alpenrose:Sh('Alpenrose','Rhododendron ferrugineum',.5,1.1,1.1,ev(G(.05,.13,.04)),{bloom:{summer:G(.88,.2,.36)},solo:3,lush:1}),
- goran:Sh('Yellow mangrove','Ceriops decandra',1.6,3.2,.8,ev(G(.1,.2,.05)),{e:[-.5,1],stilts:1,solo:6}),
- seaholly:Sh('Holy mangrove','Acanthus ilicifolius',.8,1.6,1,ev(G(.05,.15,.05)),{bloom:{dry:G(.55,.45,.85),wet:G(.55,.45,.85)},e:[.1,2],solo:4}),
- leatherfern:Sh('Golden leather fern','Acrostichum aureum',1,2,1,ev(G(.1,.24,.05)),{e:[.1,2.5],solo:4,tall:1}),
- /* A CORAL REEF of the Indo-Pacific: what grows there is mostly animal, but it stands where it grew. twigs: how many branches, thick: how stout they are */
- staghorn:T('Staghorn coral','Acropora muricata','wands',.8,1.8,.9,ev(G(.6,.45,.25)),G(.62,.46,.26),{bloom:{all:G(.8,.75,.98)},twigs:11,thick:2.6}),
- tablecoral:T('Table coral','Acropora hyacinthus','umbrella',.9,1.8,1.7,ev([G(.5,.42,.28),G(.4,.45,.3)]),G(.42,.36,.26)),
- braincoral:T('Brain coral','Platygyra daedalea','dome',.6,1.6,1.5,ev([G(.45,.5,.2),G(.5,.4,.22)]),G(.3,.3,.2)),
- lobecoral:T('Lobe coral','Porites lobata','dome',1.2,3.2,1.6,ev([G(.62,.56,.22),G(.5,.5,.3)]),G(.4,.36,.2)),
- cauliflower:T('Cauliflower coral','Pocillopora damicornis','dome',.5,1.1,1.3,ev([G(.86,.45,.56),G(.7,.5,.35),G(.6,.3,.5)]),G(.5,.3,.3),{knobs:1}),
- bluecoral:T('Blue coral','Heliopora coerulea','dome',.6,1.4,1.4,ev(G(.3,.42,.62)),G(.2,.3,.45),{knobs:1}),
- organpipecoral:T('Organ pipe coral','Tubipora musica','dome',.4,.9,1.5,ev(G(.72,.12,.1)),G(.5,.1,.08)),
- leathercoral:T('Toadstool leather coral','Sarcophyton trocheliophorum','umbrella',.7,1.4,1.3,ev(G(.7,.62,.4)),G(.6,.52,.36)),
- carnation:Sh('Carnation coral','Dendronephthya mucronata',.5,1.1,1,ev([G(.92,.3,.5),G(.95,.5,.2),G(.8,.2,.6)]),{trunk:G(.9,.8,.8),solo:0,cover:.3,lush:1}),
- seafan:T('Giant sea fan','Annella mollis','fan',1.4,3,1.1,ev([G(.85,.3,.12),G(.9,.45,.1)]),G(.5,.2,.1)),
- knotfan:T('Knotted fan coral','Melithaea ochracea','fan',.8,1.8,1.1,ev([G(.9,.2,.15),G(.95,.7,.15)]),G(.6,.2,.12)),
- barrelsponge:T('Giant barrel sponge','Xestospongia testudinaria','dome',1.2,2.4,.9,ev(G(.42,.22,.2)),G(.3,.16,.14),{tall:1}),
- seawhip:T('Sea whip','Junceella fragilis','wands',1.2,2.6,.3,ev(G(.85,.8,.7)),G(.86,.8,.7),{twigs:5,thick:1.2}),
- anemone:Sh('Magnificent sea anemone','Heteractis magnifica',.4,.8,1.6,ev([G(.75,.6,.78),G(.5,.7,.5)]),{trunk:G(.7,.3,.5),solo:0,cover:.3,lush:1}),
- /* A KELP FOREST of the coast of California */
- giantkelp:T('Giant kelp','Macrocystis pyrifera','kelp',14,26,.12,ev(G(.5,.42,.1)),G(.4,.33,.1),{cover:1.5}),
- bullkelp:T('Bull kelp','Nereocystis luetkeana','kelp',10,18,.1,ev(G(.42,.36,.12)),G(.36,.3,.1),{bulb:1}),
- featherboa:T('Feather boa kelp','Egregia menziesii','kelp',3,6,.1,ev(G(.36,.3,.1)),G(.3,.25,.1),{stray:2}),
- seapalm:T('Southern sea palm','Eisenia arborea','palm',1.2,2.4,.5,ev(G(.36,.28,.1)),G(.3,.22,.1),{stray:2}),
- redgorgonian:T('Red gorgonian','Leptogorgia chilensis','fan',.6,1.4,1,ev(G(.85,.15,.1)),G(.5,.1,.08),{stray:2}),
- goldengorgonian:T('California golden gorgonian','Muricea californica','fan',.5,1.2,1,ev(G(.62,.42,.12)),G(.4,.28,.1),{stray:2}),
- hydrocoral:T('California hydrocoral','Stylaster californicus','dome',.4,.9,1.4,ev([G(.6,.3,.7),G(.9,.45,.6)]),G(.4,.2,.45),{knobs:1,stray:2}),
- puffball:T('Orange puffball sponge','Tethya californiana','dome',.3,.7,1.3,ev(G(.92,.5,.1)),G(.6,.3,.08),{stray:2}),
- greenanemone:Sh('Giant green anemone','Anthopleura xanthogrammica',.3,.6,1.6,ev(G(.2,.7,.4)),{trunk:G(.2,.4,.3),solo:0,cover:.3,lush:1}),
- /* THE DEEP: a seamount of the Azores */
- blackcoral:T('Black coral','Antipathella wollastoni','wands',.8,1.8,.8,ev(G(.75,.75,.7)),G(.78,.76,.7),{twigs:9,thick:1.3}),
- whipcoral:T('Whip coral','Viminella flagellum','wands',1.5,3,.25,ev(G(.9,.85,.6)),G(.92,.86,.6),{twigs:4,thick:1.2}),
- meteorfan:T('Seamount gorgonian','Dentomuricea meteor','fan',.8,1.8,1.1,ev(G(.92,.76,.2)),G(.6,.5,.15)),
- callogorgia:T('Bottlebrush coral','Callogorgia verticillata','fan',1,2.5,.9,ev(G(.86,.8,.7)),G(.6,.56,.5)),
- goldenkelp:T('Golden kelp','Laminaria ochroleuca','kelp',2.5,5,.12,ev(G(.6,.45,.12)),G(.45,.34,.1),{stray:2}),
- lacecoral:T('Azorean lace coral','Errina dabneyi','dome',.3,.8,1.4,ev(G(.92,.9,.86)),G(.7,.68,.64),{knobs:1,stray:2}),
- nestsponge:T("Bird's nest sponge",'Pheronema carpenteri','dome',.3,.7,1.2,ev(G(.8,.78,.7)),G(.6,.58,.5),{stray:2}),
+/* the short way to write a plant: tree(name, latin, form, height from, to, crown, leaf, trunk, what else), shrub the
+   same for a shrub; evergreen: a leaf that is the same all year, deciduous: a leaf of summer and of autumn, light green
+   in spring and gone in winter */
+const tree = (name, latin, form, h0, h1, wide, leaf, trunk, more = {}) => ({
+  name, latin, form, h: [h0, h1], w: wide, leaf, trunk, ...more
+});
+const shrub = (name, latin, h0, h1, wide, leaf, more = {}) => ({
+  name, latin, form: 'shrub', small: true, h: [h0, h1], w: wide, leaf, trunk: rgb(0.15, 0.11, 0.09), solo: 2, ...more
+});
+const evergreen = c => ({all: c}),
+  deciduous = (summer, autumn) => ({
+    spring: rgb(summer[0] * 2.6 + 0.05, summer[1] * 1.9 + 0.05, summer[2] * 1.5 + 0.02), summer: summer, autumn: autumn, winter: 0
+  });
+Object.assign(FLORA, {
+  /* the north and the temperate woods */
+  euaspen: tree(
+    'European aspen', 'Populus tremula', 'birch', 9, 15, 0.2,
+    deciduous(rgb(0.16, 0.31, 0.08), [rgb(0.9, 0.6, 0.05), rgb(0.85, 0.35, 0.05)]), rgb(0.6, 0.62, 0.54),
+    {trunk2: rgb(0.12, 0.11, 0.1), cover: 1.1}
+  ),
+  downybirch: tree(
+    'Downy birch', 'Betula pubescens', 'birch', 7, 12, 0.25, deciduous(rgb(0.14, 0.29, 0.07), [rgb(0.85, 0.62, 0.08), rgb(0.8, 0.5, 0.06)]),
+    rgb(0.78, 0.76, 0.7), {trunk2: rgb(0.08, 0.07, 0.07), stray: 1}
+  ),
+  greyalder: tree(
+    'Grey alder', 'Alnus incana', 'round', 7, 12, 0.38, deciduous(rgb(0.09, 0.2, 0.07), rgb(0.3, 0.3, 0.1)), rgb(0.3, 0.3, 0.3),
+    {e: [0.4, 5], stray: 1}
+  ),
+  goatwillow: tree(
+    'Goat willow', 'Salix caprea', 'round', 5, 9, 0.5, deciduous(rgb(0.14, 0.24, 0.1), rgb(0.6, 0.5, 0.12)), rgb(0.24, 0.22, 0.18),
+    {e: [0.4, 6], stray: 1.5}
+  ),
+  birdcherry: tree(
+    'Bird cherry', 'Prunus padus', 'round', 5, 9, 0.5, deciduous(rgb(0.1, 0.23, 0.06), [rgb(0.7, 0.3, 0.06), rgb(0.8, 0.5, 0.08)]),
+    rgb(0.14, 0.11, 0.1), {bloom: {spring: rgb(0.96, 0.96, 0.92)}, stray: 1.5}
+  ),
+  siberianfir: tree(
+    'Siberian fir', 'Abies sibirica', 'spire', 12, 19, 0.15, evergreen(rgb(0.03, 0.075, 0.05)), rgb(0.24, 0.22, 0.2), {tiers: 9}
+  ),
+  ash: tree(
+    'European ash', 'Fraxinus excelsior', 'round', 11, 17, 0.4, deciduous(rgb(0.1, 0.22, 0.06), rgb(0.62, 0.56, 0.14)), rgb(0.3, 0.3, 0.28)
+  ),
+  alder: tree(
+    'Common alder', 'Alnus glutinosa', 'round', 9, 14, 0.34, deciduous(rgb(0.07, 0.17, 0.055), rgb(0.2, 0.22, 0.08)), rgb(0.14, 0.12, 0.11),
+    {e: [0.3, 4], stray: 2}
+  ),
+  whitewillow: tree(
+    'White willow', 'Salix alba', 'round', 9, 14, 0.55, deciduous(rgb(0.2, 0.28, 0.17), rgb(0.6, 0.55, 0.2)), rgb(0.26, 0.23, 0.19),
+    {e: [0.3, 3.5], silver: 1, stray: 2.5}
+  ),
+  wildcherry: tree(
+    'Wild cherry', 'Prunus avium', 'round', 9, 14, 0.42, deciduous(rgb(0.1, 0.22, 0.06), [rgb(0.8, 0.3, 0.06), rgb(0.85, 0.5, 0.08)]),
+    rgb(0.24, 0.13, 0.12), {bloom: {spring: rgb(0.97, 0.96, 0.94)}, stray: 1.2}
+  ),
+  hornbeam: tree(
+    'Hornbeam', 'Carpinus betulus', 'round', 9, 14, 0.45, deciduous(rgb(0.09, 0.2, 0.05), rgb(0.72, 0.56, 0.1)), rgb(0.3, 0.3, 0.29)
+  ),
+  fieldmaple: tree(
+    'Field maple', 'Acer campestre', 'round', 6, 10, 0.52, deciduous(rgb(0.1, 0.22, 0.06), [rgb(0.9, 0.66, 0.08), rgb(0.85, 0.5, 0.07)]),
+    rgb(0.26, 0.22, 0.18), {stray: 1.2}
+  ),
+  lime: tree(
+    'Small-leaved lime', 'Tilia cordata', 'round', 11, 17, 0.42, deciduous(rgb(0.1, 0.23, 0.06), rgb(0.8, 0.66, 0.12)), rgb(0.2, 0.18, 0.16)
+  ),
+  crabapple: tree(
+    'Crab apple', 'Malus sylvestris', 'round', 4, 7, 0.55, deciduous(rgb(0.11, 0.23, 0.07), rgb(0.6, 0.45, 0.12)), rgb(0.18, 0.14, 0.12),
+    {bloom: {spring: rgb(0.98, 0.86, 0.88)}, solo: 1.3}
+  ),
+  holly: tree('Holly', 'Ilex aquifolium', 'round', 4, 7.5, 0.4, evergreen(rgb(0.03, 0.085, 0.035)), rgb(0.24, 0.24, 0.23), {stray: 0.8}),
+  yew: tree('Yew', 'Taxus baccata', 'round', 6, 10, 0.6, evergreen(rgb(0.025, 0.06, 0.03)), rgb(0.26, 0.14, 0.1), {solo: 0.6}),
+  /* the savanna */
+  fevertree: tree(
+    'Fever tree', 'Vachellia xanthophloea', 'umbrella', 8, 13, 0.7, {dry: rgb(0.16, 0.22, 0.07), wet: rgb(0.12, 0.26, 0.06)},
+    rgb(0.5, 0.56, 0.2), {e: [0.5, 5], solo: 2}
+  ),
+  sausagetree: tree(
+    'Sausage tree', 'Kigelia africana', 'round', 8, 13, 0.6, {dry: rgb(0.09, 0.17, 0.05), wet: rgb(0.07, 0.2, 0.045)},
+    rgb(0.22, 0.19, 0.16), {solo: 1}
+  ),
+  marula: tree(
+    'Marula', 'Sclerocarya birrea', 'round', 8, 12, 0.56, {dry: 0, wet: rgb(0.11, 0.23, 0.06)}, rgb(0.3, 0.28, 0.25), {solo: 1.2}
+  ),
+  doumpalm: tree(
+    'East African doum palm', 'Hyphaene compressa', 'palm', 8, 13, 0.36, evergreen(rgb(0.12, 0.19, 0.08)), rgb(0.22, 0.18, 0.14),
+    {e: [0.5, 6], solo: 1}
+  ),
+  wilddate: tree(
+    'Wild date palm', 'Phoenix reclinata', 'palm', 6, 10, 0.42, evergreen(rgb(0.08, 0.17, 0.05)), rgb(0.2, 0.15, 0.11),
+    {e: [0.4, 4], solo: 1.2}
+  ),
+  sycamorefig: tree(
+    'Sycamore fig', 'Ficus sycomorus', 'round', 10, 16, 0.62, evergreen(rgb(0.07, 0.17, 0.045)), rgb(0.5, 0.44, 0.3),
+    {e: [0.5, 6], solo: 0.8}
+  ),
+  candelabra: tree(
+    'Candelabra tree', 'Euphorbia candelabrum', 'cactus', 6, 10, 0.07, evergreen(rgb(0.1, 0.19, 0.09)), rgb(0.1, 0.19, 0.09),
+    {many: 1, solo: 1}
+  ),
+  /* islands of the warm seas */
+  pandanus: tree(
+    'Screw pine', 'Pandanus tectorius', 'palm', 4, 7, 0.5, evergreen(rgb(0.1, 0.22, 0.05)), rgb(0.3, 0.26, 0.2),
+    {stout: 1, e: [0.5, 6], solo: 1.5}
+  ),
+  casuarina: tree(
+    'Beach she-oak', 'Casuarina equisetifolia', 'pine', 10, 16, 0.3, evergreen(rgb(0.09, 0.15, 0.09)), rgb(0.2, 0.16, 0.13),
+    {e: [0.6, 8], stray: 1.5}
+  ),
+  heliotrope: tree(
+    'Tree heliotrope', 'Heliotropium arboreum', 'round', 3.5, 6, 0.75, evergreen(rgb(0.2, 0.27, 0.17)), rgb(0.3, 0.27, 0.23),
+    {e: [0.5, 4], silver: 1, solo: 1.6}
+  ),
+  barringtonia: tree(
+    'Fish poison tree', 'Barringtonia asiatica', 'round', 8, 13, 0.6, evergreen(rgb(0.05, 0.16, 0.04)), rgb(0.26, 0.22, 0.18), {e: [0.6, 8]}
+  ),
+  portia: tree(
+    'Portia tree', 'Thespesia populnea', 'round', 5, 9, 0.6, evergreen(rgb(0.07, 0.19, 0.05)), rgb(0.22, 0.18, 0.15),
+    {bloom: {summer: rgb(0.95, 0.82, 0.25)}, e: [0.5, 7], stray: 1.5}
+  ),
+  pisonia: tree(
+    'Pisonia', 'Pisonia grandis', 'round', 10, 16, 0.55, evergreen([rgb(0.1, 0.24, 0.06), rgb(0.14, 0.28, 0.07)]), rgb(0.5, 0.46, 0.4)
+  ),
+  /* the Mediterranean */
+  aleppopine: tree(
+    'Aleppo pine', 'Pinus halepensis', 'pine', 9, 15, 0.4, evergreen(rgb(0.08, 0.15, 0.06)), rgb(0.3, 0.26, 0.22),
+    {trunk2: rgb(0.5, 0.4, 0.3), stray: 1}
+  ),
+  corkoak: tree(
+    'Cork oak', 'Quercus suber', 'round', 7, 12, 0.56, evergreen(rgb(0.06, 0.11, 0.05)), rgb(0.3, 0.2, 0.14), {gnarl: 1, stray: 1.5}
+  ),
+  carob: tree('Carob', 'Ceratonia siliqua', 'round', 5, 9, 0.62, evergreen(rgb(0.035, 0.09, 0.035)), rgb(0.2, 0.17, 0.14), {stray: 1.2}),
+  fig: tree(
+    'Fig', 'Ficus carica', 'round', 3.5, 6, 0.7, deciduous(rgb(0.09, 0.2, 0.05), rgb(0.6, 0.5, 0.12)), rgb(0.4, 0.39, 0.36), {solo: 1.4}
+  ),
+  arbutus: tree(
+    'Strawberry tree', 'Arbutus unedo', 'round', 4, 7, 0.55, evergreen(rgb(0.05, 0.13, 0.04)), rgb(0.4, 0.2, 0.13),
+    {bloom: {autumn: rgb(0.85, 0.2, 0.1)}, stray: 1.2}
+  ),
+  judas: tree(
+    'Judas tree', 'Cercis siliquastrum', 'round', 4.5, 8, 0.55, deciduous(rgb(0.12, 0.24, 0.08), rgb(0.7, 0.6, 0.14)), rgb(0.14, 0.11, 0.1),
+    {bloom: {spring: rgb(0.85, 0.3, 0.6)}, solo: 1.6}
+  ),
+  plane: tree(
+    'Oriental plane', 'Platanus orientalis', 'round', 12, 18, 0.55, deciduous(rgb(0.1, 0.22, 0.06), rgb(0.66, 0.46, 0.12)),
+    rgb(0.5, 0.48, 0.4), {e: [0.4, 6], stray: 1}
+  ),
+  pomegranate: tree(
+    'Pomegranate', 'Punica granatum', 'round', 3, 5, 0.6, deciduous(rgb(0.1, 0.22, 0.06), rgb(0.8, 0.66, 0.1)), rgb(0.3, 0.26, 0.22),
+    {bloom: {summer: rgb(0.9, 0.2, 0.08)}, solo: 1.4}
+  ),
+  /* the Sonoran desert */
+  ironwood: tree(
+    'Desert ironwood', 'Olneya tesota', 'round', 5, 9, 0.6, evergreen(rgb(0.2, 0.25, 0.18)), rgb(0.2, 0.18, 0.16),
+    {bloom: {spring: rgb(0.75, 0.6, 0.8)}, gnarl: 1, solo: 1.6}
+  ),
+  cardon: tree(
+    'Cardón', 'Pachycereus pringlei', 'cactus', 8, 14, 0.07, evergreen(rgb(0.14, 0.22, 0.13)), rgb(0.14, 0.22, 0.13), {solo: 2.2}
+  ),
+  boojum: tree(
+    'Boojum tree', 'Fouquieria columnaris', 'column', 7, 13, 0.045, evergreen(rgb(0.3, 0.33, 0.2)), rgb(0.5, 0.48, 0.38), {solo: 1.6}
+  ),
+  desertwillow: tree(
+    'Desert willow', 'Chilopsis linearis', 'round', 4, 7, 0.6, {spring: rgb(0.16, 0.27, 0.1), summer: rgb(0.14, 0.24, 0.09)},
+    rgb(0.26, 0.22, 0.18), {bloom: {spring: rgb(0.9, 0.6, 0.75), summer: rgb(0.9, 0.6, 0.75)}, airy: 1, e: [0.5, 5], solo: 1.8}
+  ),
+  elephanttree: tree(
+    'Elephant tree', 'Bursera microphylla', 'round', 3, 5.5, 0.8, evergreen(rgb(0.14, 0.24, 0.08)), rgb(0.7, 0.66, 0.56),
+    {gnarl: 1, solo: 1.6}
+  ),
+  senita: tree(
+    'Senita cactus', 'Lophocereus schottii', 'cactus', 2.5, 4.5, 0.07, evergreen(rgb(0.2, 0.26, 0.17)), rgb(0.2, 0.26, 0.17),
+    {many: 1, solo: 1.6}
+  ),
+  fanpalm: tree(
+    'California fan palm', 'Washingtonia filifera', 'palm', 9, 15, 0.3, evergreen(rgb(0.14, 0.24, 0.09)), rgb(0.4, 0.33, 0.24),
+    {stout: 1, e: [0.4, 3], solo: 1.4}
+  ),
+  /* Japan */
+  hinoki: tree(
+    'Hinoki cypress', 'Chamaecyparis obtusa', 'spire', 13, 20, 0.17, evergreen(rgb(0.035, 0.09, 0.04)), rgb(0.36, 0.18, 0.1), {tiers: 8}
+  ),
+  redpine: tree(
+    'Japanese red pine', 'Pinus densiflora', 'pine', 9, 15, 0.36, evergreen(rgb(0.05, 0.1, 0.045)), rgb(0.4, 0.17, 0.09),
+    {trunk2: rgb(0.62, 0.3, 0.14), stray: 1}
+  ),
+  zelkova: tree(
+    'Japanese zelkova', 'Zelkova serrata', 'round', 11, 17, 0.55,
+    deciduous(rgb(0.1, 0.23, 0.06), [rgb(0.85, 0.45, 0.06), rgb(0.75, 0.25, 0.05), rgb(0.9, 0.66, 0.08)]), rgb(0.3, 0.28, 0.26)
+  ),
+  katsura: tree(
+    'Katsura', 'Cercidiphyllum japonicum', 'round', 10, 16, 0.42,
+    deciduous(rgb(0.12, 0.26, 0.07), [rgb(0.95, 0.72, 0.1), rgb(0.9, 0.5, 0.2)]), rgb(0.26, 0.22, 0.18)
+  ),
+  ume: tree(
+    'Japanese apricot',
+    'Prunus mume',
+    'round',
+    4,
+    7,
+    0.6,
+    {spring: rgb(0.3, 0.44, 0.1), summer: rgb(0.11, 0.24, 0.06), autumn: rgb(0.6, 0.45, 0.1), winter: 0},
+    rgb(0.1, 0.08, 0.08),
+    {
+      bloom: {winter: [rgb(0.98, 0.9, 0.92), rgb(0.9, 0.3, 0.45)], spring: [rgb(0.98, 0.9, 0.92), rgb(0.9, 0.3, 0.45)]},
+      solo: 1.5
+    }
+  ),
+  kobus: tree(
+    'Kobushi magnolia', 'Magnolia kobus', 'round', 7, 12, 0.5, deciduous(rgb(0.1, 0.23, 0.06), rgb(0.7, 0.6, 0.14)), rgb(0.36, 0.34, 0.3),
+    {bloom: {spring: rgb(0.98, 0.97, 0.94)}, stray: 1.2}
+  ),
+  camphor: tree(
+    'Camphor tree', 'Cinnamomum camphora', 'round', 12, 18, 0.62, evergreen([rgb(0.07, 0.17, 0.045), rgb(0.1, 0.21, 0.05)]),
+    rgb(0.24, 0.18, 0.14), {solo: 0.7}
+  ),
+  kaki: tree(
+    'Persimmon', 'Diospyros kaki', 'round', 5, 8, 0.55, deciduous(rgb(0.09, 0.21, 0.05), [rgb(0.85, 0.35, 0.06), rgb(0.8, 0.2, 0.05)]),
+    rgb(0.14, 0.12, 0.11), {bloom: {autumn: rgb(0.95, 0.45, 0.05), winter: rgb(0.95, 0.45, 0.05)}, solo: 1.3}
+  ),
+  whitebirch: tree(
+    'Japanese white birch', 'Betula platyphylla', 'birch', 9, 14, 0.24,
+    deciduous(rgb(0.15, 0.3, 0.07), [rgb(0.9, 0.7, 0.1), rgb(0.85, 0.6, 0.08)]), rgb(0.86, 0.85, 0.8),
+    {trunk2: rgb(0.07, 0.06, 0.06), stray: 1}
+  ),
+  jbeech: tree(
+    'Japanese beech', 'Fagus crenata', 'round', 12, 18, 0.42, deciduous(rgb(0.09, 0.21, 0.05), [rgb(0.8, 0.56, 0.08), rgb(0.7, 0.4, 0.06)]),
+    rgb(0.4, 0.4, 0.38)
+  ),
+  /* the Great Plains */
+  buroak: tree(
+    'Bur oak', 'Quercus macrocarpa', 'round', 9, 14, 0.6, deciduous(rgb(0.085, 0.19, 0.05), [rgb(0.56, 0.36, 0.1), rgb(0.45, 0.3, 0.1)]),
+    rgb(0.16, 0.13, 0.11), {gnarl: 1, solo: 1.3}
+  ),
+  boxelder: tree(
+    'Box elder', 'Acer negundo', 'round', 7, 12, 0.55, deciduous(rgb(0.12, 0.25, 0.07), rgb(0.85, 0.7, 0.12)), rgb(0.26, 0.23, 0.2),
+    {e: [0.5, 6], stray: 1.5}
+  ),
+  greenash: tree(
+    'Green ash', 'Fraxinus pennsylvanica', 'round', 9, 15, 0.42, deciduous(rgb(0.1, 0.23, 0.06), rgb(0.88, 0.72, 0.1)),
+    rgb(0.28, 0.26, 0.23)
+  ),
+  paperbirch: tree(
+    'Paper birch', 'Betula papyrifera', 'birch', 8, 14, 0.25, deciduous(rgb(0.14, 0.29, 0.07), rgb(0.9, 0.7, 0.08)), rgb(0.88, 0.86, 0.8),
+    {trunk2: rgb(0.08, 0.07, 0.07), stray: 1}
+  ),
+  chokecherry: tree(
+    'Chokecherry', 'Prunus virginiana', 'round', 3.5, 6, 0.6,
+    deciduous(rgb(0.1, 0.22, 0.06), [rgb(0.75, 0.25, 0.06), rgb(0.85, 0.5, 0.08)]), rgb(0.16, 0.12, 0.11),
+    {bloom: {spring: rgb(0.97, 0.97, 0.93)}, solo: 1.5}
+  ),
+  rmjuniper: tree(
+    'Rocky Mountain juniper', 'Juniperus scopulorum', 'column', 5, 9, 0.16, evergreen(rgb(0.07, 0.12, 0.09)), rgb(0.3, 0.2, 0.14),
+    {stray: 1.5}
+  ),
+  lodgepole: tree(
+    'Lodgepole pine', 'Pinus contorta', 'pine', 11, 17, 0.2, evergreen(rgb(0.05, 0.1, 0.05)), rgb(0.2, 0.15, 0.11),
+    {trunk2: rgb(0.4, 0.28, 0.18)}
+  ),
+  saskatoon: tree(
+    'Saskatoon', 'Amelanchier alnifolia', 'round', 3, 5, 0.6, deciduous(rgb(0.11, 0.23, 0.07), [rgb(0.8, 0.4, 0.08), rgb(0.75, 0.2, 0.06)]),
+    rgb(0.2, 0.17, 0.15), {bloom: {spring: rgb(0.97, 0.97, 0.94)}, solo: 1.6}
+  ),
+  /* the Alps */
+  eularch: tree(
+    'European larch', 'Larix decidua', 'spire', 11, 18, 0.2,
+    {spring: rgb(0.2, 0.36, 0.1), summer: rgb(0.11, 0.22, 0.07), autumn: rgb(0.8, 0.52, 0.07), winter: 0}, rgb(0.24, 0.16, 0.12),
+    {tiers: 7, airy: 1}
+  ),
+  arolla: tree(
+    'Swiss stone pine', 'Pinus cembra', 'pine', 8, 14, 0.3, evergreen(rgb(0.035, 0.08, 0.055)), rgb(0.2, 0.15, 0.12),
+    {trunk2: rgb(0.36, 0.24, 0.16), stray: 1}
+  ),
+  silverfir: tree('Silver fir', 'Abies alba', 'spire', 13, 20, 0.18, evergreen(rgb(0.03, 0.07, 0.05)), rgb(0.34, 0.33, 0.32), {tiers: 9}),
+  sycamore: tree(
+    'Sycamore maple', 'Acer pseudoplatanus', 'round', 10, 16, 0.52,
+    deciduous(rgb(0.09, 0.21, 0.055), [rgb(0.85, 0.66, 0.1), rgb(0.75, 0.5, 0.08)]), rgb(0.3, 0.28, 0.26), {stray: 1}
+  ),
+  /* the mangrove forest of the Sundarbans: trees that stand in the tide */
+  sundari: tree(
+    'Sundari', 'Heritiera fomes', 'round', 9, 15, 0.42, evergreen(rgb(0.06, 0.15, 0.05)), rgb(0.24, 0.2, 0.18), {e: [0.2, 4], cover: 1.2}
+  ),
+  greymangrove: tree(
+    'Grey mangrove', 'Avicennia officinalis', 'round', 6, 11, 0.6, evergreen([rgb(0.14, 0.22, 0.13), rgb(0.1, 0.2, 0.09)]),
+    rgb(0.3, 0.3, 0.28), {e: [-0.5, 2.2], silver: 1, stray: 2, cover: 1.3}
+  ),
+  looproot: tree(
+    'Loop-root mangrove', 'Rhizophora mucronata', 'round', 6, 10, 0.6, evergreen(rgb(0.045, 0.14, 0.04)), rgb(0.24, 0.14, 0.1),
+    {e: [-0.6, 1.2], stilts: 1, stray: 3, cover: 1.4}
+  ),
+  gewa: tree(
+    'Blinding tree', 'Excoecaria agallocha', 'round', 5, 9, 0.55,
+    {dry: [rgb(0.6, 0.2, 0.06), rgb(0.12, 0.24, 0.06)], wet: rgb(0.1, 0.24, 0.06)}, rgb(0.4, 0.38, 0.34), {e: [0.1, 3.5], stray: 1.5}
+  ),
+  keora: tree(
+    'Mangrove apple', 'Sonneratia apetala', 'birch', 9, 15, 0.3, evergreen(rgb(0.14, 0.26, 0.1)), rgb(0.3, 0.27, 0.24),
+    {trunk2: rgb(0.16, 0.14, 0.12), e: [-0.4, 2], stray: 2, cover: 1.2}
+  ),
+  nipa: tree('Nipa palm', 'Nypa fruticans', 'palm', 4, 7, 0.75, evergreen(rgb(0.08, 0.2, 0.05)), rgb(0.2, 0.16, 0.1), {
+    low: 1, e: [-0.4, 1], solo: 3
+  }),
+  kankra: tree(
+    'Large-leafed orange mangrove', 'Bruguiera gymnorhiza', 'round', 7, 12, 0.5, evergreen(rgb(0.035, 0.11, 0.035)), rgb(0.14, 0.11, 0.1),
+    {e: [-0.3, 2], stilts: 1, cover: 1.2}
+  ),
+  hental: tree(
+    'Mangrove date palm', 'Phoenix paludosa', 'palm', 3.5, 6, 0.5, evergreen(rgb(0.07, 0.16, 0.05)), rgb(0.2, 0.15, 0.11),
+    {e: [0.3, 3], solo: 2}
+  ),
+  /* shrubs */
+  labtea: shrub('Labrador tea', 'Rhododendron tomentosum', 0.5, 1.1, 1, evergreen(rgb(0.06, 0.13, 0.06)), {
+    bloom: {summer: rgb(0.95, 0.95, 0.9)}, solo: 3
+  }),
+  tealeafwillow: shrub(
+    'Tea-leaved willow', 'Salix phylicifolia', 1.2, 2.6, 0.9, {summer: rgb(0.1, 0.22, 0.07), autumn: rgb(0.75, 0.6, 0.1), winter: 0},
+    {e: [0.3, 4], solo: 2.4}
+  ),
+  blackthorn: shrub(
+    'Blackthorn', 'Prunus spinosa', 1.5, 3, 0.9, deciduous(rgb(0.08, 0.18, 0.05), rgb(0.5, 0.4, 0.12)),
+    {bloom: {spring: rgb(0.97, 0.97, 0.95)}, solo: 2, lush: 1}
+  ),
+  dogrose: shrub('Dog rose', 'Rosa canina', 1.2, 2.4, 1, deciduous(rgb(0.09, 0.2, 0.06), rgb(0.5, 0.36, 0.1)), {
+    bloom: {summer: rgb(0.95, 0.66, 0.72), autumn: rgb(0.8, 0.12, 0.06)}, solo: 2
+  }),
+  elder: shrub('Elder', 'Sambucus nigra', 2, 3.6, 0.9, deciduous(rgb(0.09, 0.2, 0.055), rgb(0.6, 0.5, 0.14)), {
+    bloom: {summer: rgb(0.95, 0.94, 0.82)}, solo: 1.6, tall: 1
+  }),
+  scotchbroom: shrub('Common broom', 'Cytisus scoparius', 1.2, 2.2, 0.8, evergreen(rgb(0.08, 0.18, 0.06)), {
+    bloom: {spring: rgb(0.97, 0.8, 0.05)}, solo: 2.2
+  }),
+  waitabit: shrub(
+    'Wait-a-bit thorn', 'Senegalia mellifera', 1.6, 3.2, 0.9, {dry: rgb(0.15, 0.18, 0.08), wet: rgb(0.11, 0.22, 0.06)}, {solo: 2.4, tall: 1}
+  ),
+  toothbrush: shrub('Toothbrush tree', 'Salvadora persica', 1.6, 3, 1, evergreen(rgb(0.14, 0.24, 0.1)), {solo: 2}),
+  sodomapple: shrub('Sodom apple', 'Calotropis procera', 1.2, 2.4, 0.8, evergreen(rgb(0.24, 0.32, 0.24)), {
+    bloom: {wet: rgb(0.8, 0.7, 0.85)}, solo: 2.2
+  }),
+  naupaka: shrub('Beach naupaka', 'Scaevola taccada', 1.2, 2.4, 1.1, evergreen(rgb(0.14, 0.3, 0.07)), {e: [0.5, 4], solo: 4}),
+  tiare: shrub('Tiare', 'Gardenia taitensis', 1.2, 2.4, 0.9, evergreen(rgb(0.05, 0.16, 0.04)), {
+    bloom: {summer: rgb(0.98, 0.98, 0.95)}, solo: 2.4
+  }),
+  tiplant: shrub(
+    'Ti plant', 'Cordyline fruticosa', 1.4, 2.8, 0.6, evergreen([rgb(0.4, 0.1, 0.16), rgb(0.1, 0.24, 0.06)]), {solo: 2, tall: 1}
+  ),
+  myrtle: shrub('Myrtle', 'Myrtus communis', 1.2, 2.4, 0.9, evergreen(rgb(0.045, 0.12, 0.04)), {
+    bloom: {summer: rgb(0.97, 0.97, 0.94)}, solo: 2.2
+  }),
+  rockrose: shrub('Pink rock rose', 'Cistus creticus', 0.6, 1.2, 1.1, evergreen(rgb(0.12, 0.2, 0.1)), {
+    bloom: {spring: rgb(0.9, 0.4, 0.66)}, solo: 3.4, lush: 1
+  }),
+  mastic: shrub('Mastic', 'Pistacia lentiscus', 1.2, 2.6, 1, evergreen(rgb(0.045, 0.11, 0.04)), {solo: 2.6}),
+  rosemary: shrub('Rosemary', 'Salvia rosmarinus', 0.7, 1.4, 1, evergreen(rgb(0.1, 0.17, 0.1)), {
+    bloom: {spring: rgb(0.6, 0.62, 0.9)}, solo: 3
+  }),
+  treespurge: shrub(
+    'Tree spurge', 'Euphorbia dendroides', 0.9, 1.8, 1.1,
+    {spring: rgb(0.3, 0.4, 0.1), summer: rgb(0.6, 0.3, 0.1), autumn: rgb(0.16, 0.27, 0.09)},
+    {bloom: {spring: rgb(0.8, 0.82, 0.2)}, solo: 2.6}
+  ),
+  jojoba: shrub('Jojoba', 'Simmondsia chinensis', 1, 2, 1, evergreen(rgb(0.2, 0.26, 0.17)), {solo: 3}),
+  cholla: shrub('Teddy bear cholla', 'Cylindropuntia bigelovii', 0.8, 1.6, 0.7, evergreen(rgb(0.62, 0.6, 0.4)), {solo: 3, tall: 1}),
+  pricklypear: shrub("Engelmann's prickly pear", 'Opuntia engelmannii', 0.6, 1.3, 1.3, evergreen(rgb(0.2, 0.3, 0.15)), {
+    bloom: {spring: rgb(0.97, 0.82, 0.1)}, solo: 3
+  }),
+  chuparosa: shrub('Chuparosa', 'Justicia californica', 0.8, 1.5, 1.1, evergreen(rgb(0.2, 0.27, 0.16)), {
+    bloom: {spring: rgb(0.9, 0.14, 0.06)}, solo: 2.6, airy: 1
+  }),
+  fairyduster: shrub('Fairy duster', 'Calliandra eriophylla', 0.5, 1, 1.1, evergreen(rgb(0.15, 0.22, 0.1)), {
+    bloom: {spring: rgb(0.92, 0.5, 0.66)}, solo: 3
+  }),
+  barrelcactus: shrub(
+    'Fishhook barrel cactus', 'Ferocactus wislizeni', 0.6, 1.4, 0.6, evergreen(rgb(0.2, 0.28, 0.13)),
+    {bloom: {summer: rgb(0.95, 0.5, 0.08)}, solo: 2, tall: 1}
+  ),
+  crowberry: shrub('Crowberry', 'Empetrum nigrum', 0.2, 0.45, 1.6, evergreen(rgb(0.05, 0.11, 0.045)), {solo: 4}),
+  rosebay: shrub('Lapland rosebay', 'Rhododendron lapponicum', 0.25, 0.55, 1.3, evergreen(rgb(0.07, 0.12, 0.06)), {
+    bloom: {summer: rgb(0.75, 0.3, 0.7)}, solo: 3.4, lush: 1
+  }),
+  bellheather: shrub('Arctic bell-heather', 'Cassiope tetragona', 0.2, 0.4, 1.4, evergreen(rgb(0.06, 0.12, 0.05)), {
+    bloom: {summer: rgb(0.97, 0.97, 0.94)}, solo: 3.4
+  }),
+  bearberry: shrub(
+    'Alpine bearberry', 'Arctous alpina', 0.12, 0.3, 1.8, {summer: rgb(0.1, 0.2, 0.06), autumn: rgb(0.75, 0.06, 0.04), winter: 0},
+    {solo: 4.4}
+  ),
+  bogbilberry: shrub(
+    'Bog bilberry', 'Vaccinium uliginosum', 0.3, 0.7, 1.3, {summer: rgb(0.14, 0.24, 0.14), autumn: rgb(0.6, 0.12, 0.08), winter: 0},
+    {solo: 3.6}
+  ),
+  hydrangea: shrub(
+    'Hydrangea', 'Hydrangea macrophylla', 1, 1.8, 1.1, deciduous(rgb(0.07, 0.19, 0.05), rgb(0.5, 0.4, 0.12)),
+    {bloom: {summer: [rgb(0.3, 0.42, 0.9), rgb(0.6, 0.4, 0.85), rgb(0.9, 0.5, 0.7)]}, solo: 2.4, lush: 1}
+  ),
+  kerria: shrub('Kerria', 'Kerria japonica', 1, 1.8, 1, deciduous(rgb(0.1, 0.24, 0.06), rgb(0.7, 0.6, 0.12)), {
+    bloom: {spring: rgb(0.98, 0.76, 0.05)}, solo: 2.4
+  }),
+  nandina: shrub(
+    'Heavenly bamboo', 'Nandina domestica', 1, 2, 0.8,
+    {all: rgb(0.1, 0.2, 0.06), autumn: rgb(0.5, 0.14, 0.06), winter: rgb(0.5, 0.12, 0.06)},
+    {bloom: {winter: rgb(0.85, 0.06, 0.05), autumn: rgb(0.85, 0.06, 0.05)}, solo: 2, tall: 1}
+  ),
+  bushclover: shrub(
+    'Bush clover', 'Lespedeza bicolor', 1.2, 2.2, 1.1, deciduous(rgb(0.11, 0.24, 0.07), rgb(0.75, 0.62, 0.12)),
+    {bloom: {autumn: rgb(0.8, 0.2, 0.6), summer: rgb(0.8, 0.2, 0.6)}, solo: 2.6}
+  ),
+  enkianthus: shrub(
+    'Dodan-tsutsuji', 'Enkianthus perulatus', 1, 2, 1, deciduous(rgb(0.09, 0.22, 0.06), [rgb(0.85, 0.1, 0.04), rgb(0.9, 0.3, 0.04)]),
+    {bloom: {spring: rgb(0.97, 0.97, 0.95)}, solo: 2.2}
+  ),
+  woodsrose: shrub("Woods' rose", 'Rosa woodsii', 0.8, 1.6, 1.1, deciduous(rgb(0.1, 0.21, 0.07), rgb(0.6, 0.3, 0.1)), {
+    bloom: {summer: rgb(0.95, 0.55, 0.7)}, solo: 2.6
+  }),
+  buffaloberry: shrub(
+    'Silver buffaloberry', 'Shepherdia argentea', 1.6, 3.2, 0.9, deciduous(rgb(0.3, 0.36, 0.33), rgb(0.4, 0.4, 0.3)), {solo: 2, tall: 1}
+  ),
+  rabbitbrush: shrub('Rubber rabbitbrush', 'Ericameria nauseosa', 0.6, 1.3, 1.1, evergreen(rgb(0.25, 0.31, 0.22)), {
+    bloom: {autumn: rgb(0.97, 0.8, 0.08)}, solo: 3.4
+  }),
+  wolfwillow: shrub('Wolf willow', 'Elaeagnus commutata', 1.2, 2.6, 0.9, deciduous(rgb(0.36, 0.42, 0.38), rgb(0.5, 0.5, 0.4)), {solo: 2.2}),
+  sumac: shrub(
+    'Smooth sumac', 'Rhus glabra', 1.4, 2.8, 1, deciduous(rgb(0.09, 0.22, 0.06), [rgb(0.85, 0.1, 0.04), rgb(0.9, 0.3, 0.05)]), {solo: 2.4}
+  ),
+  mugo: shrub('Mountain pine', 'Pinus mugo', 1.4, 3, 0.9, evergreen(rgb(0.035, 0.085, 0.05)), {solo: 2.2, tall: 1}),
+  greenalder: shrub('Green alder', 'Alnus alnobetula', 1.5, 3, 0.9, deciduous(rgb(0.09, 0.21, 0.06), rgb(0.3, 0.3, 0.1)), {solo: 2}),
+  alpenrose: shrub('Alpenrose', 'Rhododendron ferrugineum', 0.5, 1.1, 1.1, evergreen(rgb(0.05, 0.13, 0.04)), {
+    bloom: {summer: rgb(0.88, 0.2, 0.36)}, solo: 3, lush: 1
+  }),
+  goran: shrub('Yellow mangrove', 'Ceriops decandra', 1.6, 3.2, 0.8, evergreen(rgb(0.1, 0.2, 0.05)), {e: [-0.5, 1], stilts: 1, solo: 6}),
+  seaholly: shrub('Holy mangrove', 'Acanthus ilicifolius', 0.8, 1.6, 1, evergreen(rgb(0.05, 0.15, 0.05)), {
+    bloom: {dry: rgb(0.55, 0.45, 0.85), wet: rgb(0.55, 0.45, 0.85)}, e: [0.1, 2], solo: 4
+  }),
+  leatherfern: shrub('Golden leather fern', 'Acrostichum aureum', 1, 2, 1, evergreen(rgb(0.1, 0.24, 0.05)), {
+    e: [0.1, 2.5], solo: 4, tall: 1
+  }),
+  /* A CORAL REEF of the Indo-Pacific: what grows there is mostly animal, but it stands where it grew. twigs: how many
+     branches, thick: how stout they are */
+  staghorn: tree(
+    'Staghorn coral', 'Acropora muricata', 'wands', 0.8, 1.8, 0.9, evergreen(rgb(0.6, 0.45, 0.25)), rgb(0.62, 0.46, 0.26),
+    {bloom: {all: rgb(0.8, 0.75, 0.98)}, twigs: 11, thick: 2.6}
+  ),
+  tablecoral: tree(
+    'Table coral', 'Acropora hyacinthus', 'umbrella', 0.9, 1.8, 1.7, evergreen([rgb(0.5, 0.42, 0.28), rgb(0.4, 0.45, 0.3)]),
+    rgb(0.42, 0.36, 0.26)
+  ),
+  braincoral: tree(
+    'Brain coral', 'Platygyra daedalea', 'dome', 0.6, 1.6, 1.5, evergreen([rgb(0.45, 0.5, 0.2), rgb(0.5, 0.4, 0.22)]), rgb(0.3, 0.3, 0.2)
+  ),
+  lobecoral: tree(
+    'Lobe coral', 'Porites lobata', 'dome', 1.2, 3.2, 1.6, evergreen([rgb(0.62, 0.56, 0.22), rgb(0.5, 0.5, 0.3)]), rgb(0.4, 0.36, 0.2)
+  ),
+  cauliflower: tree(
+    'Cauliflower coral', 'Pocillopora damicornis', 'dome', 0.5, 1.1, 1.3,
+    evergreen([rgb(0.86, 0.45, 0.56), rgb(0.7, 0.5, 0.35), rgb(0.6, 0.3, 0.5)]), rgb(0.5, 0.3, 0.3), {knobs: 1}
+  ),
+  bluecoral: tree(
+    'Blue coral', 'Heliopora coerulea', 'dome', 0.6, 1.4, 1.4, evergreen(rgb(0.3, 0.42, 0.62)), rgb(0.2, 0.3, 0.45), {knobs: 1}
+  ),
+  organpipecoral: tree('Organ pipe coral', 'Tubipora musica', 'dome', 0.4, 0.9, 1.5, evergreen(rgb(0.72, 0.12, 0.1)), rgb(0.5, 0.1, 0.08)),
+  leathercoral: tree(
+    'Toadstool leather coral', 'Sarcophyton trocheliophorum', 'umbrella', 0.7, 1.4, 1.3, evergreen(rgb(0.7, 0.62, 0.4)),
+    rgb(0.6, 0.52, 0.36)
+  ),
+  carnation: shrub(
+    'Carnation coral', 'Dendronephthya mucronata', 0.5, 1.1, 1, evergreen([rgb(0.92, 0.3, 0.5), rgb(0.95, 0.5, 0.2), rgb(0.8, 0.2, 0.6)]),
+    {trunk: rgb(0.9, 0.8, 0.8), solo: 0, cover: 0.3, lush: 1}
+  ),
+  seafan: tree(
+    'Giant sea fan', 'Annella mollis', 'fan', 1.4, 3, 1.1, evergreen([rgb(0.85, 0.3, 0.12), rgb(0.9, 0.45, 0.1)]), rgb(0.5, 0.2, 0.1)
+  ),
+  knotfan: tree(
+    'Knotted fan coral', 'Melithaea ochracea', 'fan', 0.8, 1.8, 1.1, evergreen([rgb(0.9, 0.2, 0.15), rgb(0.95, 0.7, 0.15)]),
+    rgb(0.6, 0.2, 0.12)
+  ),
+  barrelsponge: tree(
+    'Giant barrel sponge', 'Xestospongia testudinaria', 'dome', 1.2, 2.4, 0.9, evergreen(rgb(0.42, 0.22, 0.2)), rgb(0.3, 0.16, 0.14),
+    {tall: 1}
+  ),
+  seawhip: tree(
+    'Sea whip', 'Junceella fragilis', 'wands', 1.2, 2.6, 0.3, evergreen(rgb(0.85, 0.8, 0.7)), rgb(0.86, 0.8, 0.7), {twigs: 5, thick: 1.2}
+  ),
+  anemone: shrub(
+    'Magnificent sea anemone', 'Heteractis magnifica', 0.4, 0.8, 1.6, evergreen([rgb(0.75, 0.6, 0.78), rgb(0.5, 0.7, 0.5)]),
+    {trunk: rgb(0.7, 0.3, 0.5), solo: 0, cover: 0.3, lush: 1}
+  ),
+  /* A KELP FOREST of the coast of California */
+  giantkelp: tree(
+    'Giant kelp', 'Macrocystis pyrifera', 'kelp', 14, 26, 0.12, evergreen(rgb(0.5, 0.42, 0.1)), rgb(0.4, 0.33, 0.1), {cover: 1.5}
+  ),
+  bullkelp: tree(
+    'Bull kelp', 'Nereocystis luetkeana', 'kelp', 10, 18, 0.1, evergreen(rgb(0.42, 0.36, 0.12)), rgb(0.36, 0.3, 0.1), {bulb: 1}
+  ),
+  featherboa: tree(
+    'Feather boa kelp', 'Egregia menziesii', 'kelp', 3, 6, 0.1, evergreen(rgb(0.36, 0.3, 0.1)), rgb(0.3, 0.25, 0.1), {stray: 2}
+  ),
+  seapalm: tree(
+    'Southern sea palm', 'Eisenia arborea', 'palm', 1.2, 2.4, 0.5, evergreen(rgb(0.36, 0.28, 0.1)), rgb(0.3, 0.22, 0.1), {stray: 2}
+  ),
+  redgorgonian: tree(
+    'Red gorgonian', 'Leptogorgia chilensis', 'fan', 0.6, 1.4, 1, evergreen(rgb(0.85, 0.15, 0.1)), rgb(0.5, 0.1, 0.08), {stray: 2}
+  ),
+  goldengorgonian: tree(
+    'California golden gorgonian', 'Muricea californica', 'fan', 0.5, 1.2, 1, evergreen(rgb(0.62, 0.42, 0.12)), rgb(0.4, 0.28, 0.1),
+    {stray: 2}
+  ),
+  hydrocoral: tree(
+    'California hydrocoral', 'Stylaster californicus', 'dome', 0.4, 0.9, 1.4, evergreen([rgb(0.6, 0.3, 0.7), rgb(0.9, 0.45, 0.6)]),
+    rgb(0.4, 0.2, 0.45), {knobs: 1, stray: 2}
+  ),
+  puffball: tree(
+    'Orange puffball sponge', 'Tethya californiana', 'dome', 0.3, 0.7, 1.3, evergreen(rgb(0.92, 0.5, 0.1)), rgb(0.6, 0.3, 0.08), {stray: 2}
+  ),
+  greenanemone: shrub(
+    'Giant green anemone', 'Anthopleura xanthogrammica', 0.3, 0.6, 1.6, evergreen(rgb(0.2, 0.7, 0.4)),
+    {trunk: rgb(0.2, 0.4, 0.3), solo: 0, cover: 0.3, lush: 1}
+  ),
+  /* THE DEEP: a seamount of the Azores */
+  blackcoral: tree(
+    'Black coral', 'Antipathella wollastoni', 'wands', 0.8, 1.8, 0.8, evergreen(rgb(0.75, 0.75, 0.7)), rgb(0.78, 0.76, 0.7),
+    {twigs: 9, thick: 1.3}
+  ),
+  whipcoral: tree(
+    'Whip coral', 'Viminella flagellum', 'wands', 1.5, 3, 0.25, evergreen(rgb(0.9, 0.85, 0.6)), rgb(0.92, 0.86, 0.6), {twigs: 4, thick: 1.2}
+  ),
+  meteorfan: tree('Seamount gorgonian', 'Dentomuricea meteor', 'fan', 0.8, 1.8, 1.1, evergreen(rgb(0.92, 0.76, 0.2)), rgb(0.6, 0.5, 0.15)),
+  callogorgia: tree(
+    'Bottlebrush coral', 'Callogorgia verticillata', 'fan', 1, 2.5, 0.9, evergreen(rgb(0.86, 0.8, 0.7)), rgb(0.6, 0.56, 0.5)
+  ),
+  goldenkelp: tree(
+    'Golden kelp', 'Laminaria ochroleuca', 'kelp', 2.5, 5, 0.12, evergreen(rgb(0.6, 0.45, 0.12)), rgb(0.45, 0.34, 0.1), {stray: 2}
+  ),
+  lacecoral: tree(
+    'Azorean lace coral', 'Errina dabneyi', 'dome', 0.3, 0.8, 1.4, evergreen(rgb(0.92, 0.9, 0.86)), rgb(0.7, 0.68, 0.64),
+    {knobs: 1, stray: 2}
+  ),
+  nestsponge: tree(
+    "Bird's nest sponge", 'Pheronema carpenteri', 'dome', 0.3, 0.7, 1.2, evergreen(rgb(0.8, 0.78, 0.7)), rgb(0.6, 0.58, 0.5), {stray: 2}
+  )
 });
 
-export const LOW={
- /* grasses and reeds: the ground of the meadow takes their colour (col: null) unless they have one of their own */
- grass:{name:'Meadow grass',latin:'Poa pratensis',kind:'grass',h:[.35,.75],where:'meadow'},
- fescue:{name:'Red fescue',latin:'Festuca rubra',kind:'grass',h:[.3,.6],where:'meadow'},
- oatgrass:{name:'Red oat grass',latin:'Themeda triandra',kind:'grass',h:[.7,1.4],where:'meadow'},
- bluestem:{name:'Big bluestem',latin:'Andropogon gerardi',kind:'grass',h:[.7,1.5],where:'meadow'},
- sedge:{name:'Bigelow\'s sedge',latin:'Carex bigelowii',kind:'grass',h:[.2,.45],where:'meadow'},
- beachgrass:{name:'Seashore paspalum',latin:'Paspalum vaginatum',kind:'grass',h:[.3,.7],where:'meadow'},
- bunchgrass:{name:'Big galleta',latin:'Hilaria rigida',kind:'grass',h:[.3,.6],where:'meadow',sparse:.3},
- reed:{name:'Common reed',latin:'Phragmites australis',kind:'reed',h:[1.4,2.6],col:{all:G(.3,.34,.12),autumn:G(.6,.46,.2),winter:G(.62,.5,.3),dry:G(.6,.46,.2)},where:'shore'},
- papyrus:{name:'Papyrus',latin:'Cyperus papyrus',kind:'reed',h:[1.6,3],col:{all:G(.2,.34,.1),dry:G(.34,.38,.14)},where:'shore'},
- /* flowers: fields and scatterings of colour */
- fireweed:{name:'Fireweed',latin:'Chamaenerion angustifolium',kind:'flower',h:[.8,1.4],col:G(.8,.2,.5),when:['summer'],where:'field',spike:1},
- cottongrass:{name:'Cotton grass',latin:'Eriophorum angustifolium',kind:'flower',h:[.35,.6],col:G(.95,.95,.9),when:['summer','autumn'],where:'shore'},
- heather:{name:'Heather',latin:'Calluna vulgaris',kind:'cushion',h:[.3,.55],col:G(.52,.2,.46),when:['summer','autumn'],where:'field'},
- bluebell:{name:'Bluebell',latin:'Hyacinthoides non-scripta',kind:'flower',h:[.25,.4],col:G(.25,.24,.75),when:['spring'],where:'wood'},
- poppy:{name:'Corn poppy',latin:'Papaver rhoeas',kind:'flower',h:[.4,.7],col:G(.9,.08,.04),when:['spring','summer'],where:'field'},
- buttercup:{name:'Meadow buttercup',latin:'Ranunculus acris',kind:'flower',h:[.3,.55],col:G(.98,.8,.05),when:['spring','summer'],where:'meadow'},
- oxeye:{name:'Oxeye daisy',latin:'Leucanthemum vulgare',kind:'flower',h:[.35,.6],col:G(.97,.97,.92),when:['spring','summer'],where:'meadow'},
- lavender:{name:'Lavender',latin:'Lavandula angustifolia',kind:'cushion',h:[.4,.7],col:G(.42,.28,.8),when:['summer'],where:'field',rows:1},
- lupine:{name:'Silvery lupine',latin:'Lupinus argenteus',kind:'flower',h:[.5,.9],col:G(.34,.3,.85),when:['spring','summer'],where:'field',spike:1},
- paintbrush:{name:'Indian paintbrush',latin:'Castilleja miniata',kind:'flower',h:[.3,.55],col:G(.92,.2,.06),when:['spring','summer'],where:'meadow'},
- sunflower:{name:'Prairie sunflower',latin:'Helianthus petiolaris',kind:'flower',h:[.8,1.4],col:G(.98,.76,.04),when:['summer'],where:'field'},
- goldenrod:{name:'Goldenrod',latin:'Solidago canadensis',kind:'flower',h:[.7,1.2],col:G(.92,.72,.06),when:['autumn','summer'],where:'field',spike:1},
- saxifrage:{name:'Purple saxifrage',latin:'Saxifraga oppositifolia',kind:'cushion',h:[.1,.2],col:G(.7,.22,.6),when:['summer'],where:'field'},
- arcticpoppy:{name:'Arctic poppy',latin:'Papaver radicatum',kind:'flower',h:[.2,.35],col:G(.98,.88,.2),when:['summer'],where:'meadow'},
- mosscampion:{name:'Moss campion',latin:'Silene acaulis',kind:'cushion',h:[.08,.16],col:G(.9,.4,.62),when:['summer'],where:'meadow'},
- marigold:{name:'Desert marigold',latin:'Baileya multiradiata',kind:'flower',h:[.3,.5],col:G(.98,.8,.06),when:['spring'],where:'field'},
- desertlupine:{name:'Coulter\'s lupine',latin:'Lupinus sparsiflorus',kind:'flower',h:[.3,.55],col:G(.4,.3,.85),when:['spring'],where:'field',spike:1},
- goldpoppy:{name:'Mexican gold poppy',latin:'Eschscholzia californica',kind:'flower',h:[.2,.4],col:G(.98,.55,.03),when:['spring'],where:'field'},
- iris:{name:'Japanese iris',latin:'Iris ensata',kind:'flower',h:[.6,.95],col:G(.4,.2,.75),when:['summer','spring'],where:'shore',spike:1},
- susuki:{name:'Japanese silver grass',latin:'Miscanthus sinensis',kind:'plume',h:[1.2,2],col:G(.86,.8,.66),when:['autumn','winter'],where:'field'},
- spiderlily:{name:'Red spider lily',latin:'Lycoris radiata',kind:'flower',h:[.35,.55],col:G(.88,.06,.05),when:['autumn'],where:'field'},
- morningglory:{name:'Beach morning glory',latin:'Ipomoea pes-caprae',kind:'cushion',h:[.12,.25],col:G(.8,.36,.72),where:'shore'},
- flamelily:{name:'Flame lily',latin:'Gloriosa superba',kind:'flower',h:[.5,.9],col:G(.92,.25,.05),when:['wet'],where:'meadow'},
- wildfennel:{name:'Giant fennel',latin:'Ferula communis',kind:'flower',h:[1,1.8],col:G(.92,.8,.1),when:['spring'],where:'meadow'},
- lingonberry:{name:'Lingonberry',latin:'Vaccinium vitis-idaea',kind:'cushion',h:[.12,.25],col:G(.7,.08,.06),when:['autumn'],where:'wood'},
+export const LOW = {
+  /* grasses and reeds: the ground of the meadow takes their colour (col: null) unless they have one of their own */
+  grass: {name: 'Meadow grass', latin: 'Poa pratensis', kind: 'grass', h: [0.35, 0.75], where: 'meadow'},
+  fescue: {name: 'Red fescue', latin: 'Festuca rubra', kind: 'grass', h: [0.3, 0.6], where: 'meadow'},
+  oatgrass: {name: 'Red oat grass', latin: 'Themeda triandra', kind: 'grass', h: [0.7, 1.4], where: 'meadow'},
+  bluestem: {name: 'Big bluestem', latin: 'Andropogon gerardi', kind: 'grass', h: [0.7, 1.5], where: 'meadow'},
+  sedge: {name: "Bigelow's sedge", latin: 'Carex bigelowii', kind: 'grass', h: [0.2, 0.45], where: 'meadow'},
+  beachgrass: {name: 'Seashore paspalum', latin: 'Paspalum vaginatum', kind: 'grass', h: [0.3, 0.7], where: 'meadow'},
+  bunchgrass: {name: 'Big galleta', latin: 'Hilaria rigida', kind: 'grass', h: [0.3, 0.6], where: 'meadow', sparse: 0.3},
+  reed: {
+    name: 'Common reed',
+    latin: 'Phragmites australis',
+    kind: 'reed',
+    h: [1.4, 2.6],
+    col: {
+      all: rgb(0.3, 0.34, 0.12), autumn: rgb(0.6, 0.46, 0.2), winter: rgb(0.62, 0.5, 0.3), dry: rgb(0.6, 0.46, 0.2)
+    },
+    where: 'shore'
+  },
+  papyrus: {
+    name: 'Papyrus', latin: 'Cyperus papyrus', kind: 'reed', h: [1.6, 3], col: {all: rgb(0.2, 0.34, 0.1), dry: rgb(0.34, 0.38, 0.14)},
+    where: 'shore'
+  },
+  /* flowers: fields and scatterings of colour */
+  fireweed: {
+    name: 'Fireweed', latin: 'Chamaenerion angustifolium', kind: 'flower', h: [0.8, 1.4], col: rgb(0.8, 0.2, 0.5), when: ['summer'],
+    where: 'field', spike: 1
+  },
+  cottongrass: {
+    name: 'Cotton grass', latin: 'Eriophorum angustifolium', kind: 'flower', h: [0.35, 0.6], col: rgb(0.95, 0.95, 0.9),
+    when: ['summer', 'autumn'], where: 'shore'
+  },
+  heather: {
+    name: 'Heather', latin: 'Calluna vulgaris', kind: 'cushion', h: [0.3, 0.55], col: rgb(0.52, 0.2, 0.46), when: ['summer', 'autumn'],
+    where: 'field'
+  },
+  bluebell: {
+    name: 'Bluebell', latin: 'Hyacinthoides non-scripta', kind: 'flower', h: [0.25, 0.4], col: rgb(0.25, 0.24, 0.75), when: ['spring'],
+    where: 'wood'
+  },
+  poppy: {
+    name: 'Corn poppy', latin: 'Papaver rhoeas', kind: 'flower', h: [0.4, 0.7], col: rgb(0.9, 0.08, 0.04), when: ['spring', 'summer'],
+    where: 'field'
+  },
+  buttercup: {
+    name: 'Meadow buttercup', latin: 'Ranunculus acris', kind: 'flower', h: [0.3, 0.55], col: rgb(0.98, 0.8, 0.05),
+    when: ['spring', 'summer'], where: 'meadow'
+  },
+  oxeye: {
+    name: 'Oxeye daisy', latin: 'Leucanthemum vulgare', kind: 'flower', h: [0.35, 0.6], col: rgb(0.97, 0.97, 0.92),
+    when: ['spring', 'summer'], where: 'meadow'
+  },
+  lavender: {
+    name: 'Lavender', latin: 'Lavandula angustifolia', kind: 'cushion', h: [0.4, 0.7], col: rgb(0.42, 0.28, 0.8), when: ['summer'],
+    where: 'field', rows: 1
+  },
+  lupine: {
+    name: 'Silvery lupine', latin: 'Lupinus argenteus', kind: 'flower', h: [0.5, 0.9], col: rgb(0.34, 0.3, 0.85),
+    when: ['spring', 'summer'], where: 'field', spike: 1
+  },
+  paintbrush: {
+    name: 'Indian paintbrush', latin: 'Castilleja miniata', kind: 'flower', h: [0.3, 0.55], col: rgb(0.92, 0.2, 0.06),
+    when: ['spring', 'summer'], where: 'meadow'
+  },
+  sunflower: {
+    name: 'Prairie sunflower', latin: 'Helianthus petiolaris', kind: 'flower', h: [0.8, 1.4], col: rgb(0.98, 0.76, 0.04), when: ['summer'],
+    where: 'field'
+  },
+  goldenrod: {
+    name: 'Goldenrod', latin: 'Solidago canadensis', kind: 'flower', h: [0.7, 1.2], col: rgb(0.92, 0.72, 0.06), when: ['autumn', 'summer'],
+    where: 'field', spike: 1
+  },
+  saxifrage: {
+    name: 'Purple saxifrage', latin: 'Saxifraga oppositifolia', kind: 'cushion', h: [0.1, 0.2], col: rgb(0.7, 0.22, 0.6), when: ['summer'],
+    where: 'field'
+  },
+  arcticpoppy: {
+    name: 'Arctic poppy', latin: 'Papaver radicatum', kind: 'flower', h: [0.2, 0.35], col: rgb(0.98, 0.88, 0.2), when: ['summer'],
+    where: 'meadow'
+  },
+  mosscampion: {
+    name: 'Moss campion', latin: 'Silene acaulis', kind: 'cushion', h: [0.08, 0.16], col: rgb(0.9, 0.4, 0.62), when: ['summer'],
+    where: 'meadow'
+  },
+  marigold: {
+    name: 'Desert marigold', latin: 'Baileya multiradiata', kind: 'flower', h: [0.3, 0.5], col: rgb(0.98, 0.8, 0.06), when: ['spring'],
+    where: 'field'
+  },
+  desertlupine: {
+    name: "Coulter's lupine", latin: 'Lupinus sparsiflorus', kind: 'flower', h: [0.3, 0.55], col: rgb(0.4, 0.3, 0.85), when: ['spring'],
+    where: 'field', spike: 1
+  },
+  goldpoppy: {
+    name: 'Mexican gold poppy', latin: 'Eschscholzia californica', kind: 'flower', h: [0.2, 0.4], col: rgb(0.98, 0.55, 0.03),
+    when: ['spring'], where: 'field'
+  },
+  iris: {
+    name: 'Japanese iris', latin: 'Iris ensata', kind: 'flower', h: [0.6, 0.95], col: rgb(0.4, 0.2, 0.75), when: ['summer', 'spring'],
+    where: 'shore', spike: 1
+  },
+  susuki: {
+    name: 'Japanese silver grass', latin: 'Miscanthus sinensis', kind: 'plume', h: [1.2, 2], col: rgb(0.86, 0.8, 0.66),
+    when: ['autumn', 'winter'], where: 'field'
+  },
+  spiderlily: {
+    name: 'Red spider lily', latin: 'Lycoris radiata', kind: 'flower', h: [0.35, 0.55], col: rgb(0.88, 0.06, 0.05), when: ['autumn'],
+    where: 'field'
+  },
+  morningglory: {
+    name: 'Beach morning glory', latin: 'Ipomoea pes-caprae', kind: 'cushion', h: [0.12, 0.25], col: rgb(0.8, 0.36, 0.72), where: 'shore'
+  },
+  flamelily: {
+    name: 'Flame lily', latin: 'Gloriosa superba', kind: 'flower', h: [0.5, 0.9], col: rgb(0.92, 0.25, 0.05), when: ['wet'], where: 'meadow'
+  },
+  wildfennel: {
+    name: 'Giant fennel', latin: 'Ferula communis', kind: 'flower', h: [1, 1.8], col: rgb(0.92, 0.8, 0.1), when: ['spring'], where: 'meadow'
+  },
+  lingonberry: {
+    name: 'Lingonberry', latin: 'Vaccinium vitis-idaea', kind: 'cushion', h: [0.12, 0.25], col: rgb(0.7, 0.08, 0.06), when: ['autumn'],
+    where: 'wood'
+  }
 };
 
 /* the short way to write a flower, a cushion and a grass; when: the seasons it shows in (null: all) */
-const Fl=(name,latin,h0,h1,col,when,where,o={})=>({name,latin,kind:'flower',h:[h0,h1],col,...(when?{when}:{}),where,...o});
-const Cu=(name,latin,h0,h1,col,when,where,o={})=>({name,latin,kind:'cushion',h:[h0,h1],col,...(when?{when}:{}),where,...o});
-const Gr=(name,latin,h0,h1,o={})=>({name,latin,kind:'grass',h:[h0,h1],where:'meadow',...o});
-Object.assign(LOW,{
- tuftedhair:Gr('Tufted hair-grass','Deschampsia cespitosa',.4,.9),yorkshirefog:Gr('Yorkshire fog','Holcus lanatus',.35,.8),rhodesgrass:Gr('Rhodes grass','Chloris gayana',.6,1.2),
- elephantgrass:Gr('Elephant grass','Cenchrus purpureus',1,1.8),swordfern:Gr('Sword fern','Nephrolepis hirsutula',.4,.9),wildoat:Gr('Wild oat','Avena sterilis',.5,1.1),
- bushmuhly:Gr('Bush muhly','Muhlenbergia porteri',.3,.7,{sparse:.3}),arcticgrass:Gr('Arctic bluegrass','Poa arctica',.15,.35),sasa:Gr('Kuma bamboo grass','Sasa veitchii',.5,1),
- bluegrama:Gr('Blue grama','Bouteloua gracilis',.25,.5),alpinegrass:Gr('Alpine meadow-grass','Poa alpina',.2,.5),wildrice:Gr('Coastal wild rice','Porteresia coarctata',.4,.9),
- bulrush:{name:'Bulrush',latin:'Typha latifolia',kind:'reed',h:[1.4,2.4],col:{all:G(.24,.36,.12),autumn:G(.56,.44,.2),winter:G(.6,.48,.3)},where:'shore'},
- giantreed:{name:'Giant reed',latin:'Arundo donax',kind:'reed',h:[2.2,3.8],col:{all:G(.26,.36,.14),autumn:G(.5,.45,.2)},where:'shore'},
- karka:{name:'Tall reed',latin:'Phragmites karka',kind:'reed',h:[1.8,3.2],col:{all:G(.24,.36,.12),dry:G(.5,.45,.2)},where:'shore'},
- /* the north */
- cloudberry:Cu('Cloudberry','Rubus chamaemorus',.1,.22,G(.92,.5,.1),['summer','autumn'],'shore'),
- globeflower:Fl('Globeflower','Trollius europaeus',.4,.7,G(.98,.84,.1),['summer','spring'],'meadow'),
- cranesbill:Fl('Wood cranesbill','Geranium sylvaticum',.35,.6,G(.6,.3,.75),['summer','spring'],'meadow'),
- bilberry:Cu('Bilberry','Vaccinium myrtillus',.2,.4,G(.6,.1,.08),['autumn'],'wood'),
- marshmarigold:Fl('Marsh marigold','Caltha palustris',.25,.45,G(.98,.82,.05),['spring','summer'],'shore'),
- harebell:Fl('Harebell','Campanula rotundifolia',.2,.4,G(.4,.42,.9),['summer','autumn'],'meadow'),
- /* temperate Europe */
- foxglove:Fl('Foxglove','Digitalis purpurea',.8,1.4,G(.8,.3,.62),['summer'],'wood',{spike:1}),
- cowslip:Fl('Cowslip','Primula veris',.15,.3,G(.98,.84,.1),['spring'],'meadow'),
- cornflower:Fl('Cornflower','Centaurea cyanus',.4,.7,G(.2,.3,.9),['summer'],'field'),
- meadowcranesbill:Fl('Meadow cranesbill','Geranium pratense',.4,.7,G(.4,.36,.88),['summer'],'meadow'),
- thrift:Cu('Thrift','Armeria maritima',.12,.25,G(.92,.5,.7),['spring','summer'],'shore'),
- daffodil:Fl('Wild daffodil','Narcissus pseudonarcissus',.25,.4,G(.98,.88,.2),['spring'],'wood'),
- woodanemone:Fl('Wood anemone','Anemone nemorosa',.12,.22,G(.97,.97,.95),['spring'],'wood'),
- redclover:Fl('Red clover','Trifolium pratense',.2,.4,G(.82,.3,.5),['summer','spring'],'field'),
- cuckooflower:Fl('Cuckooflower','Cardamine pratensis',.25,.45,G(.9,.8,.92),['spring'],'shore'),
- yellowiris:Fl('Yellow iris','Iris pseudacorus',.7,1.1,G(.98,.84,.1),['spring','summer'],'shore',{spike:1}),
- scabious:Fl('Field scabious','Knautia arvensis',.5,.8,G(.6,.5,.9),['summer','autumn'],'meadow'),
- /* the savanna */
- redhotpoker:Fl('Red-hot poker','Kniphofia thomsonii',.7,1.2,G(.95,.4,.05),['wet'],'shore',{spike:1}),
- lionsear:Fl("Lion's ear",'Leonotis nepetifolia',.9,1.6,G(.95,.45,.05),['wet','dry'],'field',{spike:1}),
- fireball:Fl('Fireball lily','Scadoxus multiflorus',.3,.5,G(.92,.12,.05),['wet'],'wood'),
- devilsthorn:Cu("Devil's thorn",'Tribulus terrestris',.08,.18,G(.97,.85,.2),['wet'],'field'),
- tissuepaper:Fl('Tissue paper flower','Cycnium tubulosum',.2,.4,G(.97,.95,.95),['wet'],'meadow'),
- pyjamalily:Fl('Pyjama lily','Crinum macowanii',.5,.8,G(.97,.85,.9),['wet'],'shore'),
- /* warm islands */
- beachdaisy:Cu('Beach daisy','Wollastonia biflora',.3,.6,G(.97,.82,.08),null,'shore'),
- beachpea:Cu('Beach pea','Vigna marina',.1,.22,G(.95,.85,.2),null,'shore'),
- beachlily:Fl('Beach spider lily','Crinum asiaticum',.6,1,G(.97,.97,.95),null,'shore'),
- nohu:Cu('Nohu','Tribulus cistoides',.08,.18,G(.98,.85,.1),null,'field'),
- /* the Mediterranean */
- crowndaisy:Fl('Crown daisy','Glebionis coronaria',.4,.8,G(.98,.85,.15),['spring'],'field'),
- asphodel:Fl('Branched asphodel','Asphodelus ramosus',.7,1.2,G(.95,.92,.88),['spring'],'meadow',{spike:1}),
- seadaffodil:Fl('Sea daffodil','Pancratium maritimum',.3,.5,G(.98,.98,.96),['summer','autumn'],'shore'),
- thyme:Cu('Conehead thyme','Thymbra capitata',.2,.4,G(.75,.4,.8),['summer'],'field'),
- crownanemone:Fl('Crown anemone','Anemone coronaria',.2,.4,G(.85,.1,.12),['spring'],'field'),
- cyclamen:Fl('Greek cyclamen','Cyclamen graecum',.1,.18,G(.92,.55,.75),['autumn'],'wood'),
- seasquill:Fl('Sea squill','Drimia maritima',.8,1.4,G(.95,.95,.92),['autumn'],'meadow',{spike:1}),
- borage:Fl('Borage','Borago officinalis',.3,.6,G(.25,.35,.92),['spring'],'meadow'),
- /* the Sonoran desert */
- sandverbena:Cu('Desert sand verbena','Abronia villosa',.1,.25,G(.85,.3,.72),['spring'],'field'),
- duneprimrose:Fl('Dune evening primrose','Oenothera deltoides',.15,.35,G(.98,.98,.95),['spring'],'meadow'),
- owlsclover:Fl("Owl's clover",'Castilleja exserta',.15,.35,G(.8,.25,.6),['spring'],'field',{spike:1}),
- globemallow:Fl('Desert globemallow','Sphaeralcea ambigua',.5,.9,G(.95,.45,.15),['spring','summer'],'meadow'),
- penstemon:Fl("Parry's penstemon",'Penstemon parryi',.5,.9,G(.92,.35,.6),['spring'],'meadow',{spike:1}),
- chicory:Fl('Desert chicory','Rafinesquia neomexicana',.2,.4,G(.97,.97,.95),['spring'],'meadow'),
- /* the tundra */
- avens:Fl('Mountain avens','Dryas octopetala',.08,.16,G(.97,.97,.92),['summer'],'meadow'),
- arcticlupine:Fl('Arctic lupine','Lupinus arcticus',.25,.45,G(.36,.32,.85),['summer'],'field',{spike:1}),
- lousewort:Fl('Woolly lousewort','Pedicularis lanata',.12,.25,G(.9,.4,.66),['summer'],'meadow',{spike:1}),
- riverbeauty:Fl('River beauty','Chamaenerion latifolium',.2,.4,G(.85,.25,.6),['summer'],'shore'),
- reindeerlichen:Cu('Reindeer lichen','Cladonia rangiferina',.06,.14,G(.8,.82,.74),null,'field'),
- /* what covers the ground between the tufts (floor: a world has those of its region, besides its handful of flowers; they are low, and show from near by) */
- haircap:Cu('Common haircap moss','Polytrichum commune',.04,.09,G(.15,.3,.07),null,'wood',{floor:1}),
- fringemoss:Cu('Woolly fringe-moss','Racomitrium lanuginosum',.03,.08,G(.5,.55,.42),null,'meadow',{floor:1}),
- whiteclover:Cu('White clover','Trifolium repens',.06,.14,G(.93,.92,.84),['spring','summer','autumn'],'meadow',{floor:1}),
- pussytoes:Cu('Field pussytoes','Antennaria neglecta',.04,.12,G(.9,.88,.8),['spring','summer','autumn'],'meadow',{floor:1}),
- silverweed:Cu('Silverweed','Potentilla anserina',.05,.12,G(.97,.85,.1),['spring','summer','autumn'],'shore',{floor:1}),
- daisy:Cu('Common daisy','Bellis perennis',.04,.1,G(.96,.96,.93),['spring','summer','autumn'],'meadow',{floor:1}),
- plantain:Cu('Ribwort plantain','Plantago lanceolata',.1,.25,G(.42,.36,.24),['spring','summer','autumn'],'meadow',{floor:1}),
- woodsorrel:Cu('Wood sorrel','Oxalis acetosella',.05,.1,G(.95,.93,.94),['spring','summer','autumn'],'wood',{floor:1}),
- crowberry:Cu('Crowberry','Empetrum nigrum',.08,.2,G(.04,.04,.06),null,'meadow',{floor:1}),
- dwarfwillow:Cu('Dwarf willow','Salix herbacea',.02,.06,G(.3,.45,.12),['spring','summer','autumn'],'meadow',{floor:1}),
- woodmoss:Cu('Glittering wood-moss','Hylocomium splendens',.04,.1,G(.4,.45,.12),null,'wood',{floor:1}),
- strawberry:Cu('Wild strawberry','Fragaria vesca',.06,.15,G(.85,.1,.08),['spring','summer','autumn'],'wood',{floor:1}),
- bistort:Fl('Alpine bistort','Bistorta vivipara',.1,.25,G(.95,.9,.92),['summer'],'meadow',{spike:1}),
- /* Japan */
- nanohana:Fl('Field mustard','Brassica rapa',.6,1,G(.98,.86,.08),['spring'],'field'),
- kikyo:Fl('Balloon flower','Platycodon grandiflorus',.4,.7,G(.42,.3,.85),['summer','autumn'],'meadow'),
- katakuri:Fl('Katakuri','Erythronium japonicum',.12,.2,G(.85,.5,.8),['spring'],'wood'),
- jprimrose:Fl('Japanese primrose','Primula japonica',.3,.5,G(.85,.2,.5),['spring','summer'],'shore'),
- ominaeshi:Fl('Golden lace','Patrinia scabiosifolia',.7,1.1,G(.95,.82,.1),['autumn','summer'],'field'),
- kisuge:Fl('Nikko daylily','Hemerocallis esculenta',.5,.8,G(.98,.75,.1),['summer'],'field'),
- mizubasho:Fl('Asian skunk cabbage','Lysichiton camtschatcensis',.25,.45,G(.98,.98,.96),['spring'],'shore'),
- nogiku:Fl('Wild chrysanthemum','Chrysanthemum indicum',.3,.6,G(.97,.82,.1),['autumn'],'meadow'),
- /* the Great Plains */
- coneflower:Fl('Narrow-leaved coneflower','Echinacea angustifolia',.4,.7,G(.85,.45,.7),['summer'],'field'),
- blazingstar:Fl('Dotted blazing star','Liatris punctata',.3,.6,G(.7,.3,.8),['summer','autumn'],'meadow',{spike:1}),
- prairiesmoke:Fl('Prairie smoke','Geum triflorum',.2,.4,G(.85,.45,.55),['spring'],'meadow'),
- blanketflower:Fl('Blanketflower','Gaillardia aristata',.35,.6,G(.95,.4,.08),['summer'],'field'),
- pasque:Fl('Prairie crocus','Pulsatilla nuttalliana',.1,.22,G(.7,.6,.9),['spring'],'field'),
- bergamot:Fl('Wild bergamot','Monarda fistulosa',.5,.9,G(.75,.5,.85),['summer'],'meadow'),
- smoothaster:Fl('Smooth blue aster','Symphyotrichum laeve',.4,.8,G(.5,.45,.9),['autumn'],'meadow'),
- /* the Alps */
- gentian:Fl('Stemless gentian','Gentiana acaulis',.06,.14,G(.1,.2,.9),['spring','summer'],'field'),
- alpinepasque:Fl('Alpine pasqueflower','Pulsatilla alpina',.2,.4,G(.97,.97,.94),['spring','summer'],'meadow'),
- arnica:Fl('Arnica','Arnica montana',.3,.55,G(.98,.75,.08),['summer'],'meadow'),
- edelweiss:Fl('Edelweiss','Leontopodium nivale',.08,.18,G(.92,.92,.86),['summer'],'meadow'),
- alpineaster:Fl('Alpine aster','Aster alpinus',.12,.25,G(.6,.45,.9),['summer'],'meadow'),
- crocus:Fl('Spring crocus','Crocus vernus',.08,.14,G(.75,.6,.92),['spring'],'field'),
- forgetmenot:Fl('Alpine forget-me-not','Myosotis alpestris',.1,.22,G(.3,.5,.95),['spring','summer'],'meadow'),
- yellowgentian:Fl('Great yellow gentian','Gentiana lutea',.8,1.4,G(.97,.85,.15),['summer'],'meadow',{spike:1}),
- bellflower:Fl('Bearded bellflower','Campanula barbata',.15,.3,G(.55,.6,.95),['summer'],'meadow'),
- /* the mangrove */
- seapurslane:Cu('Sea purslane','Sesuvium portulacastrum',.08,.2,G(.75,.25,.4),null,'shore'),
- /* under water: sea grass in meadows of its own colour, and what lies and sits on the floor */
- turtlegrass:Gr('Pacific turtle grass','Thalassia hemprichii',.3,.7,{col:G(.1,.4,.12),where:'field'}),
- tapegrass:Gr('Tape seagrass','Enhalus acoroides',.6,1.3,{col:G(.12,.36,.1),where:'field'}),
- surfgrass:Gr('Surfgrass','Phyllospadix torreyi',.5,1.1,{col:G(.15,.5,.15),where:'field'}),
- mushroomcoral:Cu('Mushroom coral','Fungia fungites',.1,.2,G(.62,.46,.3),null,'meadow'),
- corallinepink:Cu('Pink coralline alga','Porolithon onkodes',.05,.12,G(.82,.5,.62),null,'field'),
- giantclam:Fl('Giant clam','Tridacna gigas',.2,.4,G(.15,.5,.75),null,'meadow'),
- featherstar:Fl('Feather star','Comaster schlegelii',.2,.4,G(.92,.76,.1),null,'meadow'),
- bluestar:Fl('Blue sea star','Linckia laevigata',.06,.12,G(.1,.3,.9),null,'meadow'),
- strawberryanemone:Cu('Strawberry anemone','Corynactis californica',.06,.14,G(.9,.3,.45),null,'field'),
- calliarthron:Cu('Coralline alga','Calliarthron tuberculosum',.08,.18,G(.75,.5,.62),null,'field'),
- purpleurchin:Fl('Purple sea urchin','Strongylocentrotus purpuratus',.08,.16,G(.5,.2,.7),null,'meadow'),
- redurchin:Fl('Red sea urchin','Mesocentrotus franciscanus',.12,.24,G(.6,.1,.1),null,'meadow'),
- ochrestar:Fl('Ochre sea star','Pisaster ochraceus',.08,.16,G(.85,.45,.15),null,'meadow'),
- batstar:Fl('Bat star','Patiria miniata',.06,.12,G(.9,.35,.15),null,'meadow'),
- yellowzoanthid:Cu('Yellow cluster anemone','Parazoanthus axinellae',.06,.14,G(.95,.75,.1),null,'field'),
- purplestar:Fl('Purple sea star','Ophidiaster ophidianus',.06,.12,G(.6,.15,.3),null,'meadow'),
- longspine:Fl('Long-spined sea urchin','Centrostephanus longispinus',.12,.24,G(.2,.08,.25),null,'meadow'),
+const flower = (name, latin, h0, h1, col, when, where, more = {}) => ({
+  name, latin, kind: 'flower', h: [h0, h1], col, ...(when ? {when} : {}), where, ...more
+});
+const cushion = (name, latin, h0, h1, col, when, where, more = {}) => ({
+  name, latin, kind: 'cushion', h: [h0, h1], col, ...(when ? {when} : {}), where, ...more
+});
+const grass = (name, latin, h0, h1, more = {}) => ({name, latin, kind: 'grass', h: [h0, h1], where: 'meadow', ...more});
+Object.assign(LOW, {
+  tuftedhair: grass('Tufted hair-grass', 'Deschampsia cespitosa', 0.4, 0.9),
+  yorkshirefog: grass('Yorkshire fog', 'Holcus lanatus', 0.35, 0.8),
+  rhodesgrass: grass('Rhodes grass', 'Chloris gayana', 0.6, 1.2),
+  elephantgrass: grass('Elephant grass', 'Cenchrus purpureus', 1, 1.8),
+  swordfern: grass('Sword fern', 'Nephrolepis hirsutula', 0.4, 0.9),
+  wildoat: grass('Wild oat', 'Avena sterilis', 0.5, 1.1),
+  bushmuhly: grass('Bush muhly', 'Muhlenbergia porteri', 0.3, 0.7, {sparse: 0.3}),
+  arcticgrass: grass('Arctic bluegrass', 'Poa arctica', 0.15, 0.35),
+  sasa: grass('Kuma bamboo grass', 'Sasa veitchii', 0.5, 1),
+  bluegrama: grass('Blue grama', 'Bouteloua gracilis', 0.25, 0.5),
+  alpinegrass: grass('Alpine meadow-grass', 'Poa alpina', 0.2, 0.5),
+  wildrice: grass('Coastal wild rice', 'Porteresia coarctata', 0.4, 0.9),
+  bulrush: {
+    name: 'Bulrush', latin: 'Typha latifolia', kind: 'reed', h: [1.4, 2.4],
+    col: {all: rgb(0.24, 0.36, 0.12), autumn: rgb(0.56, 0.44, 0.2), winter: rgb(0.6, 0.48, 0.3)}, where: 'shore'
+  },
+  giantreed: {
+    name: 'Giant reed', latin: 'Arundo donax', kind: 'reed', h: [2.2, 3.8], col: {all: rgb(0.26, 0.36, 0.14), autumn: rgb(0.5, 0.45, 0.2)},
+    where: 'shore'
+  },
+  karka: {
+    name: 'Tall reed', latin: 'Phragmites karka', kind: 'reed', h: [1.8, 3.2], col: {all: rgb(0.24, 0.36, 0.12), dry: rgb(0.5, 0.45, 0.2)},
+    where: 'shore'
+  },
+  /* the north */
+  cloudberry: cushion('Cloudberry', 'Rubus chamaemorus', 0.1, 0.22, rgb(0.92, 0.5, 0.1), ['summer', 'autumn'], 'shore'),
+  globeflower: flower('Globeflower', 'Trollius europaeus', 0.4, 0.7, rgb(0.98, 0.84, 0.1), ['summer', 'spring'], 'meadow'),
+  cranesbill: flower('Wood cranesbill', 'Geranium sylvaticum', 0.35, 0.6, rgb(0.6, 0.3, 0.75), ['summer', 'spring'], 'meadow'),
+  bilberry: cushion('Bilberry', 'Vaccinium myrtillus', 0.2, 0.4, rgb(0.6, 0.1, 0.08), ['autumn'], 'wood'),
+  marshmarigold: flower('Marsh marigold', 'Caltha palustris', 0.25, 0.45, rgb(0.98, 0.82, 0.05), ['spring', 'summer'], 'shore'),
+  harebell: flower('Harebell', 'Campanula rotundifolia', 0.2, 0.4, rgb(0.4, 0.42, 0.9), ['summer', 'autumn'], 'meadow'),
+  /* temperate Europe */
+  foxglove: flower('Foxglove', 'Digitalis purpurea', 0.8, 1.4, rgb(0.8, 0.3, 0.62), ['summer'], 'wood', {spike: 1}),
+  cowslip: flower('Cowslip', 'Primula veris', 0.15, 0.3, rgb(0.98, 0.84, 0.1), ['spring'], 'meadow'),
+  cornflower: flower('Cornflower', 'Centaurea cyanus', 0.4, 0.7, rgb(0.2, 0.3, 0.9), ['summer'], 'field'),
+  meadowcranesbill: flower('Meadow cranesbill', 'Geranium pratense', 0.4, 0.7, rgb(0.4, 0.36, 0.88), ['summer'], 'meadow'),
+  thrift: cushion('Thrift', 'Armeria maritima', 0.12, 0.25, rgb(0.92, 0.5, 0.7), ['spring', 'summer'], 'shore'),
+  daffodil: flower('Wild daffodil', 'Narcissus pseudonarcissus', 0.25, 0.4, rgb(0.98, 0.88, 0.2), ['spring'], 'wood'),
+  woodanemone: flower('Wood anemone', 'Anemone nemorosa', 0.12, 0.22, rgb(0.97, 0.97, 0.95), ['spring'], 'wood'),
+  redclover: flower('Red clover', 'Trifolium pratense', 0.2, 0.4, rgb(0.82, 0.3, 0.5), ['summer', 'spring'], 'field'),
+  cuckooflower: flower('Cuckooflower', 'Cardamine pratensis', 0.25, 0.45, rgb(0.9, 0.8, 0.92), ['spring'], 'shore'),
+  yellowiris: flower('Yellow iris', 'Iris pseudacorus', 0.7, 1.1, rgb(0.98, 0.84, 0.1), ['spring', 'summer'], 'shore', {spike: 1}),
+  scabious: flower('Field scabious', 'Knautia arvensis', 0.5, 0.8, rgb(0.6, 0.5, 0.9), ['summer', 'autumn'], 'meadow'),
+  /* the savanna */
+  redhotpoker: flower('Red-hot poker', 'Kniphofia thomsonii', 0.7, 1.2, rgb(0.95, 0.4, 0.05), ['wet'], 'shore', {spike: 1}),
+  lionsear: flower("Lion's ear", 'Leonotis nepetifolia', 0.9, 1.6, rgb(0.95, 0.45, 0.05), ['wet', 'dry'], 'field', {spike: 1}),
+  fireball: flower('Fireball lily', 'Scadoxus multiflorus', 0.3, 0.5, rgb(0.92, 0.12, 0.05), ['wet'], 'wood'),
+  devilsthorn: cushion("Devil's thorn", 'Tribulus terrestris', 0.08, 0.18, rgb(0.97, 0.85, 0.2), ['wet'], 'field'),
+  tissuepaper: flower('Tissue paper flower', 'Cycnium tubulosum', 0.2, 0.4, rgb(0.97, 0.95, 0.95), ['wet'], 'meadow'),
+  pyjamalily: flower('Pyjama lily', 'Crinum macowanii', 0.5, 0.8, rgb(0.97, 0.85, 0.9), ['wet'], 'shore'),
+  /* warm islands */
+  beachdaisy: cushion('Beach daisy', 'Wollastonia biflora', 0.3, 0.6, rgb(0.97, 0.82, 0.08), null, 'shore'),
+  beachpea: cushion('Beach pea', 'Vigna marina', 0.1, 0.22, rgb(0.95, 0.85, 0.2), null, 'shore'),
+  beachlily: flower('Beach spider lily', 'Crinum asiaticum', 0.6, 1, rgb(0.97, 0.97, 0.95), null, 'shore'),
+  nohu: cushion('Nohu', 'Tribulus cistoides', 0.08, 0.18, rgb(0.98, 0.85, 0.1), null, 'field'),
+  /* the Mediterranean */
+  crowndaisy: flower('Crown daisy', 'Glebionis coronaria', 0.4, 0.8, rgb(0.98, 0.85, 0.15), ['spring'], 'field'),
+  asphodel: flower('Branched asphodel', 'Asphodelus ramosus', 0.7, 1.2, rgb(0.95, 0.92, 0.88), ['spring'], 'meadow', {spike: 1}),
+  seadaffodil: flower('Sea daffodil', 'Pancratium maritimum', 0.3, 0.5, rgb(0.98, 0.98, 0.96), ['summer', 'autumn'], 'shore'),
+  thyme: cushion('Conehead thyme', 'Thymbra capitata', 0.2, 0.4, rgb(0.75, 0.4, 0.8), ['summer'], 'field'),
+  crownanemone: flower('Crown anemone', 'Anemone coronaria', 0.2, 0.4, rgb(0.85, 0.1, 0.12), ['spring'], 'field'),
+  cyclamen: flower('Greek cyclamen', 'Cyclamen graecum', 0.1, 0.18, rgb(0.92, 0.55, 0.75), ['autumn'], 'wood'),
+  seasquill: flower('Sea squill', 'Drimia maritima', 0.8, 1.4, rgb(0.95, 0.95, 0.92), ['autumn'], 'meadow', {spike: 1}),
+  borage: flower('Borage', 'Borago officinalis', 0.3, 0.6, rgb(0.25, 0.35, 0.92), ['spring'], 'meadow'),
+  /* the Sonoran desert */
+  sandverbena: cushion('Desert sand verbena', 'Abronia villosa', 0.1, 0.25, rgb(0.85, 0.3, 0.72), ['spring'], 'field'),
+  duneprimrose: flower('Dune evening primrose', 'Oenothera deltoides', 0.15, 0.35, rgb(0.98, 0.98, 0.95), ['spring'], 'meadow'),
+  owlsclover: flower("Owl's clover", 'Castilleja exserta', 0.15, 0.35, rgb(0.8, 0.25, 0.6), ['spring'], 'field', {spike: 1}),
+  globemallow: flower('Desert globemallow', 'Sphaeralcea ambigua', 0.5, 0.9, rgb(0.95, 0.45, 0.15), ['spring', 'summer'], 'meadow'),
+  penstemon: flower("Parry's penstemon", 'Penstemon parryi', 0.5, 0.9, rgb(0.92, 0.35, 0.6), ['spring'], 'meadow', {spike: 1}),
+  chicory: flower('Desert chicory', 'Rafinesquia neomexicana', 0.2, 0.4, rgb(0.97, 0.97, 0.95), ['spring'], 'meadow'),
+  /* the tundra */
+  avens: flower('Mountain avens', 'Dryas octopetala', 0.08, 0.16, rgb(0.97, 0.97, 0.92), ['summer'], 'meadow'),
+  arcticlupine: flower('Arctic lupine', 'Lupinus arcticus', 0.25, 0.45, rgb(0.36, 0.32, 0.85), ['summer'], 'field', {spike: 1}),
+  lousewort: flower('Woolly lousewort', 'Pedicularis lanata', 0.12, 0.25, rgb(0.9, 0.4, 0.66), ['summer'], 'meadow', {spike: 1}),
+  riverbeauty: flower('River beauty', 'Chamaenerion latifolium', 0.2, 0.4, rgb(0.85, 0.25, 0.6), ['summer'], 'shore'),
+  reindeerlichen: cushion('Reindeer lichen', 'Cladonia rangiferina', 0.06, 0.14, rgb(0.8, 0.82, 0.74), null, 'field'),
+  /* what covers the ground between the tufts (floor: a world has those of its region, besides its handful of flowers;
+     they are low, and show from near by) */
+  haircap: cushion('Common haircap moss', 'Polytrichum commune', 0.04, 0.09, rgb(0.15, 0.3, 0.07), null, 'wood', {floor: 1}),
+  fringemoss: cushion('Woolly fringe-moss', 'Racomitrium lanuginosum', 0.03, 0.08, rgb(0.5, 0.55, 0.42), null, 'meadow', {floor: 1}),
+  whiteclover: cushion(
+    'White clover', 'Trifolium repens', 0.06, 0.14, rgb(0.93, 0.92, 0.84), ['spring', 'summer', 'autumn'], 'meadow', {floor: 1}
+  ),
+  pussytoes: cushion(
+    'Field pussytoes', 'Antennaria neglecta', 0.04, 0.12, rgb(0.9, 0.88, 0.8), ['spring', 'summer', 'autumn'], 'meadow', {floor: 1}
+  ),
+  silverweed: cushion(
+    'Silverweed', 'Potentilla anserina', 0.05, 0.12, rgb(0.97, 0.85, 0.1), ['spring', 'summer', 'autumn'], 'shore', {floor: 1}
+  ),
+  daisy: cushion('Common daisy', 'Bellis perennis', 0.04, 0.1, rgb(0.96, 0.96, 0.93), ['spring', 'summer', 'autumn'], 'meadow', {floor: 1}),
+  plantain: cushion(
+    'Ribwort plantain', 'Plantago lanceolata', 0.1, 0.25, rgb(0.42, 0.36, 0.24), ['spring', 'summer', 'autumn'], 'meadow', {floor: 1}
+  ),
+  woodsorrel: cushion(
+    'Wood sorrel', 'Oxalis acetosella', 0.05, 0.1, rgb(0.95, 0.93, 0.94), ['spring', 'summer', 'autumn'], 'wood', {floor: 1}
+  ),
+  crowberry: cushion('Crowberry', 'Empetrum nigrum', 0.08, 0.2, rgb(0.04, 0.04, 0.06), null, 'meadow', {floor: 1}),
+  dwarfwillow: cushion(
+    'Dwarf willow', 'Salix herbacea', 0.02, 0.06, rgb(0.3, 0.45, 0.12), ['spring', 'summer', 'autumn'], 'meadow', {floor: 1}
+  ),
+  woodmoss: cushion('Glittering wood-moss', 'Hylocomium splendens', 0.04, 0.1, rgb(0.4, 0.45, 0.12), null, 'wood', {floor: 1}),
+  strawberry: cushion(
+    'Wild strawberry', 'Fragaria vesca', 0.06, 0.15, rgb(0.85, 0.1, 0.08), ['spring', 'summer', 'autumn'], 'wood', {floor: 1}
+  ),
+  bistort: flower('Alpine bistort', 'Bistorta vivipara', 0.1, 0.25, rgb(0.95, 0.9, 0.92), ['summer'], 'meadow', {spike: 1}),
+  /* Japan */
+  nanohana: flower('Field mustard', 'Brassica rapa', 0.6, 1, rgb(0.98, 0.86, 0.08), ['spring'], 'field'),
+  kikyo: flower('Balloon flower', 'Platycodon grandiflorus', 0.4, 0.7, rgb(0.42, 0.3, 0.85), ['summer', 'autumn'], 'meadow'),
+  katakuri: flower('Katakuri', 'Erythronium japonicum', 0.12, 0.2, rgb(0.85, 0.5, 0.8), ['spring'], 'wood'),
+  jprimrose: flower('Japanese primrose', 'Primula japonica', 0.3, 0.5, rgb(0.85, 0.2, 0.5), ['spring', 'summer'], 'shore'),
+  ominaeshi: flower('Golden lace', 'Patrinia scabiosifolia', 0.7, 1.1, rgb(0.95, 0.82, 0.1), ['autumn', 'summer'], 'field'),
+  kisuge: flower('Nikko daylily', 'Hemerocallis esculenta', 0.5, 0.8, rgb(0.98, 0.75, 0.1), ['summer'], 'field'),
+  mizubasho: flower('Asian skunk cabbage', 'Lysichiton camtschatcensis', 0.25, 0.45, rgb(0.98, 0.98, 0.96), ['spring'], 'shore'),
+  nogiku: flower('Wild chrysanthemum', 'Chrysanthemum indicum', 0.3, 0.6, rgb(0.97, 0.82, 0.1), ['autumn'], 'meadow'),
+  /* the Great Plains */
+  coneflower: flower('Narrow-leaved coneflower', 'Echinacea angustifolia', 0.4, 0.7, rgb(0.85, 0.45, 0.7), ['summer'], 'field'),
+  blazingstar: flower('Dotted blazing star', 'Liatris punctata', 0.3, 0.6, rgb(0.7, 0.3, 0.8), ['summer', 'autumn'], 'meadow', {spike: 1}),
+  prairiesmoke: flower('Prairie smoke', 'Geum triflorum', 0.2, 0.4, rgb(0.85, 0.45, 0.55), ['spring'], 'meadow'),
+  blanketflower: flower('Blanketflower', 'Gaillardia aristata', 0.35, 0.6, rgb(0.95, 0.4, 0.08), ['summer'], 'field'),
+  pasque: flower('Prairie crocus', 'Pulsatilla nuttalliana', 0.1, 0.22, rgb(0.7, 0.6, 0.9), ['spring'], 'field'),
+  bergamot: flower('Wild bergamot', 'Monarda fistulosa', 0.5, 0.9, rgb(0.75, 0.5, 0.85), ['summer'], 'meadow'),
+  smoothaster: flower('Smooth blue aster', 'Symphyotrichum laeve', 0.4, 0.8, rgb(0.5, 0.45, 0.9), ['autumn'], 'meadow'),
+  /* the Alps */
+  gentian: flower('Stemless gentian', 'Gentiana acaulis', 0.06, 0.14, rgb(0.1, 0.2, 0.9), ['spring', 'summer'], 'field'),
+  alpinepasque: flower('Alpine pasqueflower', 'Pulsatilla alpina', 0.2, 0.4, rgb(0.97, 0.97, 0.94), ['spring', 'summer'], 'meadow'),
+  arnica: flower('Arnica', 'Arnica montana', 0.3, 0.55, rgb(0.98, 0.75, 0.08), ['summer'], 'meadow'),
+  edelweiss: flower('Edelweiss', 'Leontopodium nivale', 0.08, 0.18, rgb(0.92, 0.92, 0.86), ['summer'], 'meadow'),
+  alpineaster: flower('Alpine aster', 'Aster alpinus', 0.12, 0.25, rgb(0.6, 0.45, 0.9), ['summer'], 'meadow'),
+  crocus: flower('Spring crocus', 'Crocus vernus', 0.08, 0.14, rgb(0.75, 0.6, 0.92), ['spring'], 'field'),
+  forgetmenot: flower('Alpine forget-me-not', 'Myosotis alpestris', 0.1, 0.22, rgb(0.3, 0.5, 0.95), ['spring', 'summer'], 'meadow'),
+  yellowgentian: flower('Great yellow gentian', 'Gentiana lutea', 0.8, 1.4, rgb(0.97, 0.85, 0.15), ['summer'], 'meadow', {spike: 1}),
+  bellflower: flower('Bearded bellflower', 'Campanula barbata', 0.15, 0.3, rgb(0.55, 0.6, 0.95), ['summer'], 'meadow'),
+  /* the mangrove */
+  seapurslane: cushion('Sea purslane', 'Sesuvium portulacastrum', 0.08, 0.2, rgb(0.75, 0.25, 0.4), null, 'shore'),
+  /* under water: sea grass in meadows of its own colour, and what lies and sits on the floor */
+  turtlegrass: grass('Pacific turtle grass', 'Thalassia hemprichii', 0.3, 0.7, {col: rgb(0.1, 0.4, 0.12), where: 'field'}),
+  tapegrass: grass('Tape seagrass', 'Enhalus acoroides', 0.6, 1.3, {col: rgb(0.12, 0.36, 0.1), where: 'field'}),
+  surfgrass: grass('Surfgrass', 'Phyllospadix torreyi', 0.5, 1.1, {col: rgb(0.15, 0.5, 0.15), where: 'field'}),
+  mushroomcoral: cushion('Mushroom coral', 'Fungia fungites', 0.1, 0.2, rgb(0.62, 0.46, 0.3), null, 'meadow'),
+  corallinepink: cushion('Pink coralline alga', 'Porolithon onkodes', 0.05, 0.12, rgb(0.82, 0.5, 0.62), null, 'field'),
+  giantclam: flower('Giant clam', 'Tridacna gigas', 0.2, 0.4, rgb(0.15, 0.5, 0.75), null, 'meadow'),
+  featherstar: flower('Feather star', 'Comaster schlegelii', 0.2, 0.4, rgb(0.92, 0.76, 0.1), null, 'meadow'),
+  bluestar: flower('Blue sea star', 'Linckia laevigata', 0.06, 0.12, rgb(0.1, 0.3, 0.9), null, 'meadow'),
+  strawberryanemone: cushion('Strawberry anemone', 'Corynactis californica', 0.06, 0.14, rgb(0.9, 0.3, 0.45), null, 'field'),
+  calliarthron: cushion('Coralline alga', 'Calliarthron tuberculosum', 0.08, 0.18, rgb(0.75, 0.5, 0.62), null, 'field'),
+  purpleurchin: flower('Purple sea urchin', 'Strongylocentrotus purpuratus', 0.08, 0.16, rgb(0.5, 0.2, 0.7), null, 'meadow'),
+  redurchin: flower('Red sea urchin', 'Mesocentrotus franciscanus', 0.12, 0.24, rgb(0.6, 0.1, 0.1), null, 'meadow'),
+  ochrestar: flower('Ochre sea star', 'Pisaster ochraceus', 0.08, 0.16, rgb(0.85, 0.45, 0.15), null, 'meadow'),
+  batstar: flower('Bat star', 'Patiria miniata', 0.06, 0.12, rgb(0.9, 0.35, 0.15), null, 'meadow'),
+  yellowzoanthid: cushion('Yellow cluster anemone', 'Parazoanthus axinellae', 0.06, 0.14, rgb(0.95, 0.75, 0.1), null, 'field'),
+  purplestar: flower('Purple sea star', 'Ophidiaster ophidianus', 0.06, 0.12, rgb(0.6, 0.15, 0.3), null, 'meadow'),
+  longspine: flower('Long-spined sea urchin', 'Centrostephanus longispinus', 0.12, 0.24, rgb(0.2, 0.08, 0.25), null, 'meadow')
 });
 
-/* four-legged animals: size is the height at the shoulder; the rest are shares of it (len: the body, deep: its depth, leg, neck, na: how high the
-   neck is carried, head). coat and coat2 are the two pigments of the body: where they differ much the coat is patched or striped.
-   What shows from near by only: mark (stripe, spot or patch: the marks of the coat, in coat2), ear (how long, 1 is a deer's), ruff (the mane
-   of a male), fleck (the few dark spots of a lynx; bars: on its legs too), muz (a pale muzzle and chin), scut (a hare's tail, dark on top), face (the bare skin of a monkey's face and seat), mask (a raccoon dog's dark eye patches, back stripe and chest),
-   saddle (the pale patch on a muskox's back), legc (legs of another colour).
+/* four-legged animals: size is the height at the shoulder; the rest are shares of it (len: the body, deep: its depth,
+   leg, neck, na: how high the neck is carried, head). coat and coat2 are the two pigments of the body: where they
+   differ much the coat is patched or striped. What shows from near by only: mark (stripe, spot or patch: the marks of
+   the coat, in coat2), ear (how long, 1 is a deer's), ruff (the mane of a male), fleck (the few dark spots of a lynx;
+   bars: on its legs too), muz (a pale muzzle and chin), scut (a hare's tail, dark on top), face (the bare skin of a
+   monkey's face and seat), mask (a raccoon dog's dark eye patches, back stripe and chest), saddle (the pale patch on a
+   muskox's back), legc (legs of another colour).
    wint: its coat in winter, where that turns white (the mountain hare).
-   mouse: a fox that hunts mice and lemmings by ear: it stands and listens, then leaps and comes down on them nose first (beasts.js).
-   In winter: lichen, it scrapes the snow off lichen (the reindeer); bare, it grazes where the wind has blown the ground bare (the muskox).
-   eats: browse (the leaves and twigs of trees and shrubs: a giraffe, a moose, the chital of the Sundarbans that eat what the monkeys drop of the
-   keora trees) or wood (what lies on the floor of a wood: a boar's roots and mast); the rest graze, but for the hunters (hunt) and nograze kinds.
-   A wader: size is its height as it stands (a small one's: its length, bill to tail); its frame is in waders.js, by its genus. two: where
-   col2 is (neck, head, wing, flight: the long feathers, belly, back, bustle, tail, thigh); bill, face (bare skin), crown, plume (a crest), prim (the long feathers
-   of the wing), feet: colours of its own; stripe (a crane's, white down its dark neck), streak, fleck, spangle, patch, brow (marks that show from near by), fem and fem2
-   (a hen unlike the cock): waders.js, plumage.
-   A bird on the water: size is its length, bill to tail; its frame is in swimmers.js, by its genus (straight: a swan that holds its neck straight,
-   upbill: a bill held a little up, fr: what its frame has of its own). col is its flanks, col2 its head; the rest of its plumage is named there
-   (swimmers.js, plumage). fem: where the duck looks unlike the drake, her plumage (femh her head, femb her bill, femp: what else she has of her own, by the names of the drake's). */
-const Q=(name,latin,size,n,hab,coat,coat2,o={})=>({name,latin,form:'quad',size,n,hab,coat,coat2,len:1.12,deep:.46,leg:.54,neck:.4,na:.55,head:.32,...o});
-const F=(name,latin,span,n,col,o={})=>({name,latin,form:'flock',span,n,col,...o});
-const S=(name,latin,span,col,o={})=>({name,latin,form:'soar',span,n:[1,3],col,...o});
-const Wd=(name,latin,size,n,col,o={})=>({name,latin,form:'wader',size,n,col,hab:'shallows',...o});
-const Sw=(name,latin,size,n,col,o={})=>({name,latin,form:'swim',size,n,col,hab:'water',...o});
-/* HOW FAST A BIRD FLIES, metres a second through the air, by its genus: the pace it travels at, or at which it circles on warm air. Geese, pigeons and cormorants
-   fly at 15 to 20, gulls, terns, herons, songbirds, swifts and the birds of prey at 9 to 13 (radar tracks of 138 kinds: Alerstam and others, PLoS Biology 2007;
-   the rest from what is known of each kind). A falcon here circles, at 12 (it travels at 15). A genus not named flies at 12. Here and not in fliers.js, because the world needs it too: where a flock is as
-   the world opens (begin in world.js) */
-const AIR={Anser:17,Branta:17,Grus:15,Antigone:15,Phalacrocorax:15,Zenaida:15,Psittacula:15,Morus:15,Sula:14,Phoeniconaias:14,Terathopius:14,Pelecanus:13,Aquila:13,
- Larus:12,Falco:12,Stercorarius:12,Tachymarptis:12,Vanellus:11,Quelea:12,Phaethon:12,Calonectris:12,Plectrophenax:12,Agelaius:12,Haliaeetus:12,Pandion:12,Gypaetus:12,Icthyophaga:12,Corvus:11.5,
- Leucophaeus:11,Chroicocephalus:11,Apus:11,Sturnus:11,Bubulcus:11,Merops:11,Pyrrhocorax:11,Gyps:11,Ciconia:11,Sterna:10.5,Onychoprion:10.5,Buteo:10.5,
- Anous:10,Hirundo:10,Cathartes:10,Fregata:10,Parabuteo:10,Bubo:10,Haliastur:10,Milvus:9.5,Gygis:9};
-export const flightPace=d=>AIR[d.latin.split(' ')[0]]||12;
-export const FAUNA={
- moose:Q('Moose','Alces alces',2.0,[1,2],'shore',G(.065,.045,.035),G(.1,.075,.055),{len:1.2,deep:.52,leg:.6,neck:.36,na:.3,head:.44,hump:.14,antler:'palm',legc:G(.28,.25,.22),groups:[1,2],eats:'browse'}),
- reindeer:Q('Reindeer','Rangifer tarandus',1.2,[6,16],'meadow',G(.2,.16,.13),G(.5,.46,.4),{antler:'branch',pale:1,lichen:1,groups:[1,2]}),
- caribou:Q('Caribou','Rangifer tarandus',1.25,[10,28],'meadow',G(.2,.16,.13),G(.52,.48,.42),{antler:'branch',pale:1,lichen:1,groups:[1,3],spread:1.4}),
- reddeer:Q('Red deer','Cervus elaphus',1.3,[4,10],'meadow',G(.3,.15,.07),G(.36,.2,.1),{antler:'branch',groups:[1,2]}),
- fallow:Q('Fallow deer','Dama dama',.95,[4,9],'meadow',G(.36,.2,.09),G(.62,.5,.38),{antler:'branch',mark:'spot',groups:[1,2]}),
- sika:Q('Sika deer','Cervus nippon',.9,[3,8],'meadow',G(.34,.18,.08),G(.6,.48,.36),{antler:'branch',mark:'spot',groups:[1,2]}),
- pony:Q('Exmoor pony','Equus ferus caballus',1.3,[4,9],'meadow',G(.2,.1,.05),G(.3,.17,.08),{len:1.3,deep:.52,neck:.5,na:.75,head:.42,mane:G(.05,.04,.04),tail:1,groups:[1,1]}),
- camargue:Q('Camargue horse','Equus ferus caballus',1.4,[4,9],'shore',G(.8,.78,.72),G(.66,.64,.6),{len:1.3,deep:.5,neck:.5,na:.75,head:.42,mane:G(.7,.68,.62),tail:1,groups:[1,1]}),
- elephant:Q('African elephant','Loxodonta africana',3.1,[3,7],'meadow',G(.19,.17,.16),G(.26,.23,.21),{len:1.15,deep:.66,leg:.44,neck:.1,na:.15,head:.42,trunk:1,ears:1,thick:1,groups:[1,2]}),
- giraffe:Q('Masai giraffe','Giraffa tippelskirchi',2.9,[2,5],'meadow',G(.62,.44,.22),G(.26,.13,.06),{len:.85,deep:.42,leg:.64,neck:.95,na:1.15,head:.2,nograze:1,mark:'patch',groups:[1,2],eats:'browse'}),
- zebra:Q('Plains zebra','Equus quagga',1.35,[6,14],'meadow',G(.78,.76,.72),G(.05,.05,.05),{len:1.1,deep:.5,neck:.5,na:.7,head:.42,mane:G(.08,.08,.08),tail:1,mark:'stripe',groups:[1,2]}),
- wildebeest:Q('Blue wildebeest','Connochaetes taurinus',1.35,[9,22],'meadow',G(.2,.19,.19),G(.13,.12,.12),{deep:.5,neck:.3,na:.25,head:.42,hump:.2,horn:1,tail:1,mane:G(.035,.032,.03),beard:G(.4,.38,.33),groups:[1,2],spread:1.3}),
- gazelle:Q('Thomson\'s gazelle','Eudorcas thomsonii',.7,[6,14],'meadow',G(.6,.38,.17),G(.86,.8,.7),{horn:1,pale:1,groups:[1,2]}),
- bison:Q('American bison','Bison bison',1.85,[6,16],'meadow',G(.09,.055,.035),G(.17,.1,.06),{len:1.3,deep:.6,leg:.42,neck:.2,na:-.15,head:.4,hump:.3,horn:1,groups:[1,2],spread:1.3}),
- pronghorn:Q('Pronghorn','Antilocapra americana',.95,[4,10],'meadow',G(.56,.36,.17),G(.88,.82,.72),{horn:1,pale:1,groups:[1,2]}),
- elk:Q('Elk','Cervus canadensis',1.5,[4,9],'meadow',G(.42,.3,.17),G(.5,.38,.24),{antler:'branch',darkneck:G(.13,.08,.05),groups:[1,2]}),
- muskox:Q('Muskox','Ovibos moschatus',1.3,[4,9],'meadow',G(.065,.045,.035),G(.11,.08,.055),{len:1.35,deep:.72,leg:.3,neck:.2,na:-.1,head:.36,hump:.2,horn:1,thick:1,bare:1,legc:G(.46,.42,.36),saddle:G(.34,.28,.19),muz:G(.42,.39,.34),groups:[1,2]}),
- polarbear:Q('Polar bear','Ursus maritimus',1.4,[1,2],'shore',G(.86,.84,.76),G(.76,.73,.64),{len:1.5,deep:.6,leg:.42,neck:.34,na:.1,head:.36,thick:1,groups:[1,1]}),
- brownbear:Q('Brown bear','Ursus arctos',1.25,[1,2],'shore',G(.2,.11,.06),G(.28,.17,.09),{len:1.4,deep:.64,leg:.4,neck:.26,na:.1,head:.36,thick:1,hump:.1,groups:[1,1]}),
- arcticfox:Q('Arctic fox','Vulpes lagopus',.42,[1,2],'meadow',G(.84,.84,.82),G(.72,.72,.7),{len:1.5,deep:.42,leg:.5,neck:.3,na:.3,head:.36,brush:1,ear:.8,nograze:1,mouse:1,groups:[1,2]}),
- coyote:Q('Coyote','Canis latrans',.62,[1,3],'meadow',G(.42,.33,.22),G(.56,.47,.34),{len:1.45,deep:.4,leg:.56,neck:.32,na:.35,head:.36,brush:1,groups:[1,1]}),
- bighorn:Q('Desert bighorn sheep','Ovis canadensis nelsoni',1.0,[3,8],'meadow',G(.4,.29,.2),G(.56,.45,.34),{deep:.52,neck:.3,na:.6,horn:2,pale:1,groups:[1,2]}),
- muledeer:Q('Mule deer','Odocoileus hemionus',1.0,[2,6],'meadow',G(.36,.27,.19),G(.48,.38,.28),{antler:'branch',pale:1,groups:[1,1],eats:'browse'}),
- krikri:Q('Wild goat','Capra aegagrus',.8,[3,8],'meadow',G(.4,.3,.2),G(.2,.14,.1),{deep:.5,neck:.3,na:.6,horn:2,groups:[1,2]}),
- /* birds on the wing, in flocks (F), and the large birds that soar (S): span is the wing span; vee: they fly in a V, swirl: they wheel in
-    a cloud, else a loose crowd; glide: how much of the time they sail. How fast each flies is in AIR above. Their frame (fliers.js, by genus) says how they are
-    built and fly. Their plumage: col the back and the upper wing, under the belly and the lining of the wing below, fore the upper wing
-    along its front edge, flight the long feathers of the wing (flightu: from below, where they differ), tip the tips of the long feathers
-    of the hand, head and tailc (or pale for both), face (bare skin of the head), bill, billtip, legc, carpal (a dark patch at the wrist below) */
- gull:F('Herring gull','Larus argentatus',1.4,[8,20],G(.62,.65,.7),{under:G(.93,.93,.92),head:G(.94,.94,.93),tailc:G(.94,.94,.93),flightu:G(.82,.83,.84),bill:G(.9,.75,.2),tip:G(.08,.08,.09),glide:.55,groups:[1,2]}),
- yellowgull:F('Yellow-legged gull','Larus michahellis',1.4,[8,18],G(.55,.58,.62),{under:G(.93,.93,.92),head:G(.94,.94,.93),tailc:G(.94,.94,.93),flightu:G(.8,.81,.82),bill:G(.92,.8,.15),tip:G(.36,.38,.42),glide:.55,groups:[1,2]}),
- tern:F('Arctic tern','Sterna paradisaea',.8,[10,24],G(.9,.9,.9),{tip:G(.6,.62,.66),glide:.3,groups:[1,2],when:['summer','autumn']}),
- whitetern:F('White tern','Gygis alba',.75,[8,20],G(.95,.95,.95),{glide:.3,groups:[1,2]}),
- swift:F('Common swift','Apus apus',.44,[16,40],G(.05,.045,.045),{glide:.5,swirl:1,alt:[10,30]}),
- greylag:F('Greylag goose','Anser anser',1.6,[9,21],G(.4,.36,.32),{fore:G(.54,.55,.56),under:G(.6,.57,.52),flight:G(.22,.2,.19),flightu:G(.42,.42,.42),head:G(.44,.4,.35),bill:G(.92,.55,.4),tip:G(.14,.12,.11),vee:1,alt:[26,48]}),
- beangoose:F('Taiga bean goose','Anser fabalis',1.6,[9,21],G(.34,.29,.24),{under:G(.55,.5,.44),flight:G(.18,.16,.14),flightu:G(.32,.3,.28),head:G(.3,.26,.22),bill:G(.3,.18,.08),tip:G(.12,.1,.09),vee:1,alt:[26,48]}),
- canadagoose:F('Canada goose','Branta canadensis',1.7,[9,23],G(.36,.3,.24),{under:G(.62,.57,.5),flight:G(.15,.12,.1),flightu:G(.3,.27,.24),head:G(.05,.05,.05),tailc:G(.08,.07,.07),bill:G(.06,.06,.06),tip:G(.06,.05,.05),vee:1,alt:[26,48]}),
- snowgoose:F('Snow goose','Anser caerulescens',1.5,[14,34],G(.93,.93,.93),{bill:G(.9,.55,.55),tip:G(.06,.06,.06),vee:1,alt:[24,46],groups:[1,2]}),
- pelican:F('Brown pelican','Pelecanus occidentalis',2.1,[5,11],G(.3,.25,.2),{tip:G(.16,.13,.11),vee:1,glide:.7,alt:[4,9]}),
- flamingoflight:F('Lesser flamingo','Phoeniconaias minor',1.0,[14,30],G(.95,.55,.56),{fore:G(.86,.25,.3),under:G(.9,.42,.48),flight:G(.06,.05,.05),bill:G(.75,.25,.3),billtip:G(.06,.05,.05),legc:G(.85,.35,.4),tip:G(.1,.06,.06),vee:1,alt:[14,26]}),
- /* the cranes on their way: a V high up, neck and legs stretched out. Only in the seasons they travel through a region (when); on the ground they are the waders below */
- craneflight:F('Common crane','Grus grus',2.2,[7,17],G(.5,.5,.52),{under:G(.56,.56,.58),flight:G(.08,.08,.09),head:G(.14,.14,.15),bill:G(.45,.42,.38),legc:G(.1,.1,.1),vee:1,alt:[34,60],when:['spring','autumn']}),
- sandhillflight:F('Sandhill crane','Antigone canadensis',1.9,[7,17],G(.45,.46,.48),{under:G(.52,.52,.53),flight:G(.26,.26,.28),head:G(.52,.5,.48),bill:G(.15,.14,.14),legc:G(.1,.1,.1),vee:1,alt:[34,60],when:['spring','autumn']}),
- whitenapedflight:F('White-naped crane','Antigone vipio',2.05,[5,11],G(.36,.37,.4),{fore:G(.7,.71,.74),under:G(.34,.35,.38),flight:G(.1,.1,.11),head:G(.93,.93,.92),bill:G(.6,.6,.5),legc:G(.8,.45,.5),vee:1,alt:[34,60],when:['autumn']}),
- /* birds that sail on the air above the land */
- vulture:S('White-backed vulture','Gyps africanus',2.2,G(.3,.24,.18),{under:G(.74,.68,.58),flight:G(.1,.08,.07),head:G(.34,.32,.31),bill:G(.12,.11,.1),n:[3,7]}),
- turkeyvulture:S('Turkey vulture','Cathartes aura',1.8,G(.07,.06,.06),{under:G(.07,.06,.06),flightu:G(.52,.52,.54),face:G(.66,.2,.15),head:G(.6,.2,.15),bill:G(.9,.88,.8),n:[2,5]}),
- eagle:S('White-tailed eagle','Haliaeetus albicilla',2.3,G(.3,.23,.16),{head:G(.72,.66,.55),tailc:G(.93,.93,.9),bill:G(.9,.8,.4),n:[1,2],pale:G(.8,.78,.7)}),
- baldeagle:S('Bald eagle','Haliaeetus leucocephalus',2.1,G(.1,.075,.06),{bill:G(.95,.8,.2),n:[1,2],pale:G(.9,.9,.88)}),
- buzzard:S('Common buzzard','Buteo buteo',1.25,G(.26,.18,.12),{under:G(.62,.52,.42),flightu:G(.72,.7,.66),carpal:G(.15,.1,.07),n:[1,3]}),
- kite:S('Black kite','Milvus migrans',1.5,G(.17,.12,.09),{n:[2,5]}),
- frigatebird:S('Magnificent frigatebird','Fregata magnificens',2.3,G(.04,.04,.045),{n:[2,5]}),
- raven:S('Common raven','Corvus corax',1.25,G(.03,.03,.035),{fr:{tail:'wedge',tl:.2,tw:.06,nl:.07,bk:.055,bkw:.022,hl:.065,ar:.42,c1:.21,c2:.1,fl:.075,af:.08,hb:.2},n:[1,3]}),
- stork:S('White stork','Ciconia ciconia',2.0,G(.9,.9,.88),{flight:G(.05,.05,.05),bill:G(.85,.2,.1),legc:G(.85,.25,.1),n:[2,5],tip:G(.05,.05,.05)}),
- hawk:S('Harris\'s hawk','Parabuteo unicinctus',1.15,G(.14,.08,.05),{n:[1,3]}),
- /* birds that stand in the shallows */
- flamingo:Wd('Greater flamingo','Phoenicopterus roseus',1.35,[16,40],G(.97,.72,.72),{col2:G(.95,.42,.45),legc:G(.9,.45,.5),two:'wing',prim:G(.04,.035,.04),bill:G(.92,.7,.7)}),
- lesserflamingo:Wd('Lesser flamingo','Phoeniconaias minor',1.0,[24,60],G(.96,.6,.62),{col2:G(.92,.32,.4),legc:G(.8,.25,.3),groups:[1,2],two:'wing',prim:G(.04,.035,.04),bill:G(.45,.1,.14)}),
- amflamingo:Wd('American flamingo','Phoenicopterus ruber',1.3,[12,30],G(.96,.4,.34),{col2:G(.9,.22,.2),legc:G(.9,.4,.4),two:'wing',prim:G(.04,.035,.04),bill:G(.95,.82,.72)}),
- heron:Wd('Grey heron','Ardea cinerea',.95,[1,2],G(.5,.52,.56),{col2:G(.82,.82,.84),legc:G(.3,.28,.2),groups:[1,3],two:'neck',plume:G(.04,.04,.05),bill:G(.85,.7,.3)}),
- egret:Wd('Great egret','Ardea alba',.95,[2,5],G(.95,.95,.93),{legc:G(.06,.06,.06),groups:[1,2],bill:G(.88,.72,.2)}),
- crane:Wd('Common crane','Grus grus',1.15,[2,7],G(.5,.5,.52),{col2:G(.1,.1,.11),legc:G(.1,.1,.1),bustle:1,hab:'shore',groups:[1,2],two:'neck',crown:G(.75,.08,.06),stripe:G(.9,.9,.9),bill:G(.45,.42,.38)}),
- redcrowned:Wd('Red-crowned crane','Grus japonensis',1.45,[2,6],G(.95,.95,.93),{col2:G(.05,.05,.05),legc:G(.1,.1,.1),bustle:1,crown:G(.85,.05,.05),hab:'shore',groups:[1,2],two:'neck bustle',stripe:G(.95,.95,.93),bill:G(.5,.52,.4)}),
- sandhill:Wd('Sandhill crane','Antigone canadensis',1.15,[3,9],G(.45,.46,.48),{col2:G(.47,.43,.39),legc:G(.1,.1,.1),bustle:1,crown:G(.8,.08,.06),hab:'shore',groups:[1,2],two:'wing',face:G(.75,.12,.08),bill:G(.15,.14,.14)}),
- crownedcrane:Wd('Grey crowned crane','Balearica regulorum',1.05,[2,6],G(.42,.42,.46),{col2:G(.9,.88,.8),legc:G(.1,.1,.1),bustle:1,crown:G(.9,.72,.2),hab:'shore',two:'wing',face:G(.92,.9,.88),bill:G(.12,.12,.12)}),
- whitestork:Wd('White stork','Ciconia ciconia',1.05,[2,5],G(.94,.94,.92),{col2:G(.05,.05,.05),legc:G(.85,.25,.1),hab:'shore',two:'flight',bill:G(.85,.22,.1)}),
- /* birds on the water */
- muteswan:Sw('Mute swan','Cygnus olor',1.5,[2,6],G(.95,.95,.93),{bill:G(.88,.38,.08),knob:G(.03,.03,.03),feet:G(.08,.08,.08)}),
- whooper:Sw('Whooper swan','Cygnus cygnus',1.5,[2,7],G(.95,.95,.93),{straight:1,bill:G(.92,.78,.12),tip:G(.04,.04,.04),feet:G(.08,.08,.08)}),
- trumpeter:Sw('Trumpeter swan','Cygnus buccinator',1.6,[2,6],G(.95,.95,.93),{straight:1,bill:G(.05,.05,.05),feet:G(.08,.08,.08)}),
- loon:Sw('Black-throated loon','Gavia arctica',.75,[1,3],G(.06,.06,.07),{col2:G(.42,.44,.48),breast:G(.12,.12,.13),back:G(.05,.05,.06),throat:G(.04,.04,.05),check:G(.9,.9,.9),bill:G(.08,.08,.08),eye:G(.5,.05,.05),groups:[1,2]}),
- mandarin:Sw('Mandarin duck','Aix galericulata',.45,[3,8],G(.75,.55,.32),{col2:G(.8,.45,.15),crown:G(.12,.2,.14),brow:G(.95,.93,.88),breast:G(.32,.12,.22),back:G(.2,.16,.13),sail:G(.88,.45,.1),stern:G(.25,.2,.17),crest:G(.75,.35,.12),bill:G(.8,.15,.12),fem:G(.42,.4,.36),femh:G(.42,.42,.43),femb:G(.4,.36,.36),femp:{brow:G(.95,.94,.9),mott:G(.78,.75,.68),back:G(.3,.28,.22),crest:G(.4,.4,.41),stern:G(.9,.9,.87),tip:G(.85,.8,.7)},feet:G(.85,.6,.3)}),
- eider:Sw('Common eider','Somateria mollissima',.6,[5,12],G(.05,.05,.05),{col2:G(.92,.92,.9),back:G(.92,.92,.9),breast:G(.92,.88,.8),crown:G(.05,.05,.05),cheek:G(.62,.78,.52),stern:G(.05,.05,.05),bill:G(.6,.66,.45),fem:G(.46,.3,.16),femh:G(.5,.34,.19),femb:G(.4,.38,.3),femp:{mott:G(.13,.08,.04),back:G(.36,.23,.12)},feet:G(.5,.5,.3),needs:'sea'}),
- mallard:Sw('Mallard','Anas platyrhynchos',.55,[3,9],G(.66,.65,.62),{col2:G(.05,.28,.12),ring:G(.95,.95,.93),breast:G(.36,.16,.09),back:G(.42,.38,.32),stern:G(.04,.04,.04),tail:G(.85,.85,.83),spec:G(.12,.18,.62),bill:G(.86,.78,.22),fem:G(.52,.39,.24),femh:G(.62,.51,.36),femb:G(.7,.45,.14),femp:{crown:G(.2,.14,.09),line:G(.18,.13,.09),mott:G(.2,.14,.08),back:G(.36,.26,.16),tail:G(.78,.72,.62),tip:G(.25,.2,.14)},feet:G(.95,.5,.1)}),
- /* in the sea: whales and dolphins (whales.js builds each on the frame of its genus). size is the length; col the back, col2 the belly, cape a
-    darker back over the flank, flip the flippers (a humpback's pale ones), fu the underside of the flukes, chin (a bowhead's white chin), jaw (a
-    fin whale's pale right jaw), fin2 the hind part of the fin (a white-sided dolphin's), beakc the beak, tusk (a narwhal's, the males'); mk its
-    marks as a fish's: ['s', from, to, how high, how broad, colour] a stripe or patch along the flank, ['p', how many, how large, from, to, how
-    high from and to, colour] spots */
- humpback:{name:'Humpback whale',latin:'Megaptera novaeangliae',form:'whale',hab:'sea',n:[1,3],size:13,col:G(.035,.04,.05),col2:G(.8,.8,.78),flip:G(.86,.87,.86),fu:G(.86,.86,.84)},
- graywhale:{name:'Gray whale',latin:'Eschrichtius robustus',form:'whale',hab:'sea',n:[1,3],size:12,col:G(.12,.13,.14),col2:G(.16,.17,.18),mk:[['p',28,.1,.04,.86,-.6,1,G(.46,.47,.47)],['p',10,.06,.06,.5,.3,1,G(.6,.55,.46)]]},
- bowhead:{name:'Bowhead whale',latin:'Balaena mysticetus',form:'whale',hab:'sea',n:[1,2],size:14,col:G(.03,.03,.035),col2:G(.04,.04,.045),chin:G(.86,.86,.84),mk:[['s',.83,.89,0,.8,G(.5,.5,.5)]]},
- beluga:{name:'Beluga',latin:'Delphinapterus leucas',form:'whale',hab:'sea',n:[3,7],size:4.2,col:G(.86,.86,.84),col2:G(.9,.9,.87),small:1},
- dolphin:{name:'Bottlenose dolphin',latin:'Tursiops truncatus',form:'dolphin',hab:'sea',n:[4,9],size:2.8,col:G(.2,.22,.25),col2:G(.72,.73,.74),cape:G(.13,.14,.16)},
+   mouse: a fox that hunts mice and lemmings by ear: it stands and listens, then leaps and comes down on them nose first
+   (beasts.js). In winter: lichen, it scrapes the snow off lichen (the reindeer); bare, it grazes where the wind has
+   blown the ground bare (the muskox). eats: browse (the leaves and twigs of trees and shrubs: a giraffe, a moose, the
+   chital of the Sundarbans that eat what the monkeys drop of the keora trees) or wood (what lies on the floor of a
+   wood: a boar's roots and mast); the rest graze, but for the hunters (hunt) and nograze kinds. A wader: size is its
+   height as it stands (a small one's: its length, bill to tail); its frame is in waders.js, by its genus. two: where
+   col2 is (neck, head, wing, flight: the long feathers, belly, back, bustle, tail, thigh); bill, face (bare skin),
+   crown, plume (a crest), prim (the long feathers of the wing), feet: colours of its own; stripe (a crane's, white down
+   its dark neck), streak, fleck, spangle, patch, brow (marks that show from near by), fem and fem2 (a hen unlike the
+   cock): waders.js, plumage.
+   A bird on the water: size is its length, bill to tail; its frame is in swimmers.js, by its genus (straight: a swan
+   that holds its neck straight, upbill: a bill held a little up, fr: what its frame has of its own). col is its flanks,
+   col2 its head; the rest of its plumage is named there (swimmers.js, plumage). fem: where the duck looks unlike the
+   drake, her plumage (femh her head, femb her bill, femp: what else she has of her own, by the names of the drake's).
+   */
+const quad = (name, latin, size, n, hab, coat, coat2, more = {}) => ({
+  name, latin, form: 'quad', size, n, hab, coat, coat2, len: 1.12, deep: 0.46, leg: 0.54, neck: 0.4, na: 0.55,
+  head: 0.32, ...more
+});
+const flock = (name, latin, span, n, col, more = {}) => ({name, latin, form: 'flock', span, n, col, ...more});
+const soarer = (name, latin, span, col, more = {}) => ({name, latin, form: 'soar', span, n: [1, 3], col, ...more});
+const wader = (name, latin, size, n, col, more = {}) => ({
+  name, latin, form: 'wader', size, n, col, hab: 'shallows', ...more
+});
+const swimmer = (name, latin, size, n, col, more = {}) => ({
+  name, latin, form: 'swim', size, n, col, hab: 'water', ...more
+});
+/* HOW FAST A BIRD FLIES, metres a second through the air, by its genus: the pace it travels at, or at which it circles
+   on warm air. Geese, pigeons and cormorants fly at 15 to 20, gulls, terns, herons, songbirds, swifts and the birds of
+   prey at 9 to 13 (radar tracks of 138 kinds: Alerstam and others, PLoS Biology 2007; the rest from what is known of
+   each kind). A falcon here circles, at 12 (it travels at 15). A genus not named flies at 12. Here and not in
+   fliers.js, because the world needs it too: where a flock is as the world opens (begin in world.js) */
+const AIR = {
+  Anser: 17, Branta: 17, Grus: 15, Antigone: 15, Phalacrocorax: 15, Zenaida: 15, Psittacula: 15, Morus: 15, Sula: 14,
+  Phoeniconaias: 14, Terathopius: 14, Pelecanus: 13, Aquila: 13, Larus: 12, Falco: 12, Stercorarius: 12,
+  Tachymarptis: 12, Vanellus: 11, Quelea: 12, Phaethon: 12, Calonectris: 12, Plectrophenax: 12, Agelaius: 12,
+  Haliaeetus: 12, Pandion: 12, Gypaetus: 12, Icthyophaga: 12, Corvus: 11.5, Leucophaeus: 11, Chroicocephalus: 11,
+  Apus: 11, Sturnus: 11, Bubulcus: 11, Merops: 11, Pyrrhocorax: 11, Gyps: 11, Ciconia: 11, Sterna: 10.5,
+  Onychoprion: 10.5, Buteo: 10.5, Anous: 10, Hirundo: 10, Cathartes: 10, Fregata: 10, Parabuteo: 10, Bubo: 10,
+  Haliastur: 10, Milvus: 9.5, Gygis: 9
+};
+export const flightPace = def => AIR[def.latin.split(' ')[0]] || 12;
+export const FAUNA = {
+  moose: quad('Moose', 'Alces alces', 2.0, [1, 2], 'shore', rgb(0.065, 0.045, 0.035), rgb(0.1, 0.075, 0.055), {
+    len: 1.2, deep: 0.52, leg: 0.6, neck: 0.36, na: 0.3, head: 0.44, hump: 0.14, antler: 'palm', legc: rgb(0.28, 0.25, 0.22),
+    groups: [1, 2], eats: 'browse'
+  }),
+  reindeer: quad('Reindeer', 'Rangifer tarandus', 1.2, [6, 16], 'meadow', rgb(0.2, 0.16, 0.13), rgb(0.5, 0.46, 0.4), {
+    antler: 'branch', pale: 1, lichen: 1, groups: [1, 2]
+  }),
+  caribou: quad('Caribou', 'Rangifer tarandus', 1.25, [10, 28], 'meadow', rgb(0.2, 0.16, 0.13), rgb(0.52, 0.48, 0.42), {
+    antler: 'branch', pale: 1, lichen: 1, groups: [1, 3], spread: 1.4
+  }),
+  reddeer: quad('Red deer', 'Cervus elaphus', 1.3, [4, 10], 'meadow', rgb(0.3, 0.15, 0.07), rgb(0.36, 0.2, 0.1), {
+    antler: 'branch', groups: [1, 2]
+  }),
+  fallow: quad('Fallow deer', 'Dama dama', 0.95, [4, 9], 'meadow', rgb(0.36, 0.2, 0.09), rgb(0.62, 0.5, 0.38), {
+    antler: 'branch', mark: 'spot', groups: [1, 2]
+  }),
+  sika: quad('Sika deer', 'Cervus nippon', 0.9, [3, 8], 'meadow', rgb(0.34, 0.18, 0.08), rgb(0.6, 0.48, 0.36), {
+    antler: 'branch', mark: 'spot', groups: [1, 2]
+  }),
+  pony: quad('Exmoor pony', 'Equus ferus caballus', 1.3, [4, 9], 'meadow', rgb(0.2, 0.1, 0.05), rgb(0.3, 0.17, 0.08), {
+    len: 1.3, deep: 0.52, neck: 0.5, na: 0.75, head: 0.42, mane: rgb(0.05, 0.04, 0.04), tail: 1, groups: [1, 1]
+  }),
+  camargue: quad(
+    'Camargue horse', 'Equus ferus caballus', 1.4, [4, 9], 'shore', rgb(0.8, 0.78, 0.72), rgb(0.66, 0.64, 0.6),
+    {len: 1.3, deep: 0.5, neck: 0.5, na: 0.75, head: 0.42, mane: rgb(0.7, 0.68, 0.62), tail: 1, groups: [1, 1]}
+  ),
+  elephant: quad(
+    'African elephant', 'Loxodonta africana', 3.1, [3, 7], 'meadow', rgb(0.19, 0.17, 0.16), rgb(0.26, 0.23, 0.21),
+    {len: 1.15, deep: 0.66, leg: 0.44, neck: 0.1, na: 0.15, head: 0.42, trunk: 1, ears: 1, thick: 1, groups: [1, 2]}
+  ),
+  giraffe: quad(
+    'Masai giraffe',
+    'Giraffa tippelskirchi',
+    2.9,
+    [2, 5],
+    'meadow',
+    rgb(0.62, 0.44, 0.22),
+    rgb(0.26, 0.13, 0.06),
+    {
+      len: 0.85, deep: 0.42, leg: 0.64, neck: 0.95, na: 1.15, head: 0.2, nograze: 1, mark: 'patch', groups: [1, 2],
+      eats: 'browse'
+    }
+  ),
+  zebra: quad('Plains zebra', 'Equus quagga', 1.35, [6, 14], 'meadow', rgb(0.78, 0.76, 0.72), rgb(0.05, 0.05, 0.05), {
+    len: 1.1, deep: 0.5, neck: 0.5, na: 0.7, head: 0.42, mane: rgb(0.08, 0.08, 0.08), tail: 1, mark: 'stripe', groups: [1, 2]
+  }),
+  wildebeest: quad(
+    'Blue wildebeest',
+    'Connochaetes taurinus',
+    1.35,
+    [9, 22],
+    'meadow',
+    rgb(0.2, 0.19, 0.19),
+    rgb(0.13, 0.12, 0.12),
+    {
+      deep: 0.5, neck: 0.3, na: 0.25, head: 0.42, hump: 0.2, horn: 1, tail: 1, mane: rgb(0.035, 0.032, 0.03),
+      beard: rgb(0.4, 0.38, 0.33), groups: [1, 2], spread: 1.3
+    }
+  ),
+  gazelle: quad(
+    "Thomson's gazelle", 'Eudorcas thomsonii', 0.7, [6, 14], 'meadow', rgb(0.6, 0.38, 0.17), rgb(0.86, 0.8, 0.7),
+    {horn: 1, pale: 1, groups: [1, 2]}
+  ),
+  bison: quad('American bison', 'Bison bison', 1.85, [6, 16], 'meadow', rgb(0.09, 0.055, 0.035), rgb(0.17, 0.1, 0.06), {
+    len: 1.3, deep: 0.6, leg: 0.42, neck: 0.2, na: -0.15, head: 0.4, hump: 0.3, horn: 1, groups: [1, 2], spread: 1.3
+  }),
+  pronghorn: quad(
+    'Pronghorn', 'Antilocapra americana', 0.95, [4, 10], 'meadow', rgb(0.56, 0.36, 0.17), rgb(0.88, 0.82, 0.72),
+    {horn: 1, pale: 1, groups: [1, 2]}
+  ),
+  elk: quad('Elk', 'Cervus canadensis', 1.5, [4, 9], 'meadow', rgb(0.42, 0.3, 0.17), rgb(0.5, 0.38, 0.24), {
+    antler: 'branch', darkneck: rgb(0.13, 0.08, 0.05), groups: [1, 2]
+  }),
+  muskox: quad('Muskox', 'Ovibos moschatus', 1.3, [4, 9], 'meadow', rgb(0.065, 0.045, 0.035), rgb(0.11, 0.08, 0.055), {
+    len: 1.35, deep: 0.72, leg: 0.3, neck: 0.2, na: -0.1, head: 0.36, hump: 0.2, horn: 1, thick: 1, bare: 1, legc: rgb(0.46, 0.42, 0.36),
+    saddle: rgb(0.34, 0.28, 0.19), muz: rgb(0.42, 0.39, 0.34), groups: [1, 2]
+  }),
+  polarbear: quad('Polar bear', 'Ursus maritimus', 1.4, [1, 2], 'shore', rgb(0.86, 0.84, 0.76), rgb(0.76, 0.73, 0.64), {
+    len: 1.5, deep: 0.6, leg: 0.42, neck: 0.34, na: 0.1, head: 0.36, thick: 1, groups: [1, 1]
+  }),
+  brownbear: quad('Brown bear', 'Ursus arctos', 1.25, [1, 2], 'shore', rgb(0.2, 0.11, 0.06), rgb(0.28, 0.17, 0.09), {
+    len: 1.4, deep: 0.64, leg: 0.4, neck: 0.26, na: 0.1, head: 0.36, thick: 1, hump: 0.1, groups: [1, 1]
+  }),
+  arcticfox: quad('Arctic fox', 'Vulpes lagopus', 0.42, [1, 2], 'meadow', rgb(0.84, 0.84, 0.82), rgb(0.72, 0.72, 0.7), {
+    len: 1.5, deep: 0.42, leg: 0.5, neck: 0.3, na: 0.3, head: 0.36, brush: 1, ear: 0.8, nograze: 1, mouse: 1, groups: [1, 2]
+  }),
+  coyote: quad('Coyote', 'Canis latrans', 0.62, [1, 3], 'meadow', rgb(0.42, 0.33, 0.22), rgb(0.56, 0.47, 0.34), {
+    len: 1.45, deep: 0.4, leg: 0.56, neck: 0.32, na: 0.35, head: 0.36, brush: 1, groups: [1, 1]
+  }),
+  bighorn: quad(
+    'Desert bighorn sheep', 'Ovis canadensis nelsoni', 1.0, [3, 8], 'meadow', rgb(0.4, 0.29, 0.2), rgb(0.56, 0.45, 0.34),
+    {deep: 0.52, neck: 0.3, na: 0.6, horn: 2, pale: 1, groups: [1, 2]}
+  ),
+  muledeer: quad(
+    'Mule deer', 'Odocoileus hemionus', 1.0, [2, 6], 'meadow', rgb(0.36, 0.27, 0.19), rgb(0.48, 0.38, 0.28),
+    {antler: 'branch', pale: 1, groups: [1, 1], eats: 'browse'}
+  ),
+  krikri: quad('Wild goat', 'Capra aegagrus', 0.8, [3, 8], 'meadow', rgb(0.4, 0.3, 0.2), rgb(0.2, 0.14, 0.1), {
+    deep: 0.5, neck: 0.3, na: 0.6, horn: 2, groups: [1, 2]
+  }),
+  /* birds on the wing, in flocks (flock), and the large birds that soar (soarer): span is the wing span; vee: they fly
+     in a V, swirl: they wheel in a cloud, else a loose crowd; glide: how much of the time they sail. How fast each
+     flies is in AIR above. Their frame (fliers.js, by genus) says how they are built and fly. Their plumage: col the
+     back and the upper wing, under the belly and the lining of the wing below, fore the upper wing along its front
+     edge, flight the long feathers of the wing (flightu: from below, where they differ), tip the tips of the long
+     feathers of the hand, head and tailc (or pale for both), face (bare skin of the head), bill, billtip, legc, carpal
+     (a dark patch at the wrist below) */
+  gull: flock('Herring gull', 'Larus argentatus', 1.4, [8, 20], rgb(0.62, 0.65, 0.7), {
+    under: rgb(0.93, 0.93, 0.92), head: rgb(0.94, 0.94, 0.93), tailc: rgb(0.94, 0.94, 0.93), flightu: rgb(0.82, 0.83, 0.84),
+    bill: rgb(0.9, 0.75, 0.2), tip: rgb(0.08, 0.08, 0.09), glide: 0.55, groups: [1, 2]
+  }),
+  yellowgull: flock('Yellow-legged gull', 'Larus michahellis', 1.4, [8, 18], rgb(0.55, 0.58, 0.62), {
+    under: rgb(0.93, 0.93, 0.92), head: rgb(0.94, 0.94, 0.93), tailc: rgb(0.94, 0.94, 0.93), flightu: rgb(0.8, 0.81, 0.82),
+    bill: rgb(0.92, 0.8, 0.15), tip: rgb(0.36, 0.38, 0.42), glide: 0.55, groups: [1, 2]
+  }),
+  tern: flock('Arctic tern', 'Sterna paradisaea', 0.8, [10, 24], rgb(0.9, 0.9, 0.9), {
+    tip: rgb(0.6, 0.62, 0.66), glide: 0.3, groups: [1, 2], when: ['summer', 'autumn']
+  }),
+  whitetern: flock('White tern', 'Gygis alba', 0.75, [8, 20], rgb(0.95, 0.95, 0.95), {glide: 0.3, groups: [1, 2]}),
+  swift: flock('Common swift', 'Apus apus', 0.44, [16, 40], rgb(0.05, 0.045, 0.045), {glide: 0.5, swirl: 1, alt: [10, 30]}),
+  greylag: flock('Greylag goose', 'Anser anser', 1.6, [9, 21], rgb(0.4, 0.36, 0.32), {
+    fore: rgb(0.54, 0.55, 0.56), under: rgb(0.6, 0.57, 0.52), flight: rgb(0.22, 0.2, 0.19), flightu: rgb(0.42, 0.42, 0.42),
+    head: rgb(0.44, 0.4, 0.35), bill: rgb(0.92, 0.55, 0.4), tip: rgb(0.14, 0.12, 0.11), vee: 1, alt: [26, 48]
+  }),
+  beangoose: flock('Taiga bean goose', 'Anser fabalis', 1.6, [9, 21], rgb(0.34, 0.29, 0.24), {
+    under: rgb(0.55, 0.5, 0.44), flight: rgb(0.18, 0.16, 0.14), flightu: rgb(0.32, 0.3, 0.28), head: rgb(0.3, 0.26, 0.22),
+    bill: rgb(0.3, 0.18, 0.08), tip: rgb(0.12, 0.1, 0.09), vee: 1, alt: [26, 48]
+  }),
+  canadagoose: flock('Canada goose', 'Branta canadensis', 1.7, [9, 23], rgb(0.36, 0.3, 0.24), {
+    under: rgb(0.62, 0.57, 0.5), flight: rgb(0.15, 0.12, 0.1), flightu: rgb(0.3, 0.27, 0.24), head: rgb(0.05, 0.05, 0.05),
+    tailc: rgb(0.08, 0.07, 0.07), bill: rgb(0.06, 0.06, 0.06), tip: rgb(0.06, 0.05, 0.05), vee: 1, alt: [26, 48]
+  }),
+  snowgoose: flock('Snow goose', 'Anser caerulescens', 1.5, [14, 34], rgb(0.93, 0.93, 0.93), {
+    bill: rgb(0.9, 0.55, 0.55), tip: rgb(0.06, 0.06, 0.06), vee: 1, alt: [24, 46], groups: [1, 2]
+  }),
+  pelican: flock('Brown pelican', 'Pelecanus occidentalis', 2.1, [5, 11], rgb(0.3, 0.25, 0.2), {
+    tip: rgb(0.16, 0.13, 0.11), vee: 1, glide: 0.7, alt: [4, 9]
+  }),
+  flamingoflight: flock('Lesser flamingo', 'Phoeniconaias minor', 1.0, [14, 30], rgb(0.95, 0.55, 0.56), {
+    fore: rgb(0.86, 0.25, 0.3), under: rgb(0.9, 0.42, 0.48), flight: rgb(0.06, 0.05, 0.05), bill: rgb(0.75, 0.25, 0.3),
+    billtip: rgb(0.06, 0.05, 0.05), legc: rgb(0.85, 0.35, 0.4), tip: rgb(0.1, 0.06, 0.06), vee: 1, alt: [14, 26]
+  }),
+  /* the cranes on their way: a V high up, neck and legs stretched out. Only in the seasons they travel through a region
+     (when); on the ground they are the waders below */
+  craneflight: flock('Common crane', 'Grus grus', 2.2, [7, 17], rgb(0.5, 0.5, 0.52), {
+    under: rgb(0.56, 0.56, 0.58), flight: rgb(0.08, 0.08, 0.09), head: rgb(0.14, 0.14, 0.15), bill: rgb(0.45, 0.42, 0.38),
+    legc: rgb(0.1, 0.1, 0.1), vee: 1, alt: [34, 60], when: ['spring', 'autumn']
+  }),
+  sandhillflight: flock('Sandhill crane', 'Antigone canadensis', 1.9, [7, 17], rgb(0.45, 0.46, 0.48), {
+    under: rgb(0.52, 0.52, 0.53), flight: rgb(0.26, 0.26, 0.28), head: rgb(0.52, 0.5, 0.48), bill: rgb(0.15, 0.14, 0.14),
+    legc: rgb(0.1, 0.1, 0.1), vee: 1, alt: [34, 60], when: ['spring', 'autumn']
+  }),
+  whitenapedflight: flock('White-naped crane', 'Antigone vipio', 2.05, [5, 11], rgb(0.36, 0.37, 0.4), {
+    fore: rgb(0.7, 0.71, 0.74), under: rgb(0.34, 0.35, 0.38), flight: rgb(0.1, 0.1, 0.11), head: rgb(0.93, 0.93, 0.92),
+    bill: rgb(0.6, 0.6, 0.5), legc: rgb(0.8, 0.45, 0.5), vee: 1, alt: [34, 60], when: ['autumn']
+  }),
+  /* birds that sail on the air above the land */
+  vulture: soarer('White-backed vulture', 'Gyps africanus', 2.2, rgb(0.3, 0.24, 0.18), {
+    under: rgb(0.74, 0.68, 0.58), flight: rgb(0.1, 0.08, 0.07), head: rgb(0.34, 0.32, 0.31), bill: rgb(0.12, 0.11, 0.1), n: [3, 7]
+  }),
+  turkeyvulture: soarer('Turkey vulture', 'Cathartes aura', 1.8, rgb(0.07, 0.06, 0.06), {
+    under: rgb(0.07, 0.06, 0.06), flightu: rgb(0.52, 0.52, 0.54), face: rgb(0.66, 0.2, 0.15), head: rgb(0.6, 0.2, 0.15),
+    bill: rgb(0.9, 0.88, 0.8), n: [2, 5]
+  }),
+  eagle: soarer('White-tailed eagle', 'Haliaeetus albicilla', 2.3, rgb(0.3, 0.23, 0.16), {
+    head: rgb(0.72, 0.66, 0.55), tailc: rgb(0.93, 0.93, 0.9), bill: rgb(0.9, 0.8, 0.4), n: [1, 2], pale: rgb(0.8, 0.78, 0.7)
+  }),
+  baldeagle: soarer('Bald eagle', 'Haliaeetus leucocephalus', 2.1, rgb(0.1, 0.075, 0.06), {
+    bill: rgb(0.95, 0.8, 0.2), n: [1, 2], pale: rgb(0.9, 0.9, 0.88)
+  }),
+  buzzard: soarer('Common buzzard', 'Buteo buteo', 1.25, rgb(0.26, 0.18, 0.12), {
+    under: rgb(0.62, 0.52, 0.42), flightu: rgb(0.72, 0.7, 0.66), carpal: rgb(0.15, 0.1, 0.07), n: [1, 3]
+  }),
+  kite: soarer('Black kite', 'Milvus migrans', 1.5, rgb(0.17, 0.12, 0.09), {n: [2, 5]}),
+  frigatebird: soarer('Magnificent frigatebird', 'Fregata magnificens', 2.3, rgb(0.04, 0.04, 0.045), {n: [2, 5]}),
+  raven: soarer('Common raven', 'Corvus corax', 1.25, rgb(0.03, 0.03, 0.035), {
+    fr: {
+      tail: 'wedge', tl: 0.2, tw: 0.06, nl: 0.07, bk: 0.055, bkw: 0.022, hl: 0.065, ar: 0.42, c1: 0.21, c2: 0.1,
+      fl: 0.075, af: 0.08, hb: 0.2
+    },
+    n: [1, 3]
+  }),
+  stork: soarer('White stork', 'Ciconia ciconia', 2.0, rgb(0.9, 0.9, 0.88), {
+    flight: rgb(0.05, 0.05, 0.05), bill: rgb(0.85, 0.2, 0.1), legc: rgb(0.85, 0.25, 0.1), n: [2, 5], tip: rgb(0.05, 0.05, 0.05)
+  }),
+  hawk: soarer("Harris's hawk", 'Parabuteo unicinctus', 1.15, rgb(0.14, 0.08, 0.05), {n: [1, 3]}),
+  /* birds that stand in the shallows */
+  flamingo: wader('Greater flamingo', 'Phoenicopterus roseus', 1.35, [16, 40], rgb(0.97, 0.72, 0.72), {
+    col2: rgb(0.95, 0.42, 0.45), legc: rgb(0.9, 0.45, 0.5), two: 'wing', prim: rgb(0.04, 0.035, 0.04), bill: rgb(0.92, 0.7, 0.7)
+  }),
+  lesserflamingo: wader('Lesser flamingo', 'Phoeniconaias minor', 1.0, [24, 60], rgb(0.96, 0.6, 0.62), {
+    col2: rgb(0.92, 0.32, 0.4), legc: rgb(0.8, 0.25, 0.3), groups: [1, 2], two: 'wing', prim: rgb(0.04, 0.035, 0.04),
+    bill: rgb(0.45, 0.1, 0.14)
+  }),
+  amflamingo: wader('American flamingo', 'Phoenicopterus ruber', 1.3, [12, 30], rgb(0.96, 0.4, 0.34), {
+    col2: rgb(0.9, 0.22, 0.2), legc: rgb(0.9, 0.4, 0.4), two: 'wing', prim: rgb(0.04, 0.035, 0.04), bill: rgb(0.95, 0.82, 0.72)
+  }),
+  heron: wader('Grey heron', 'Ardea cinerea', 0.95, [1, 2], rgb(0.5, 0.52, 0.56), {
+    col2: rgb(0.82, 0.82, 0.84), legc: rgb(0.3, 0.28, 0.2), groups: [1, 3], two: 'neck', plume: rgb(0.04, 0.04, 0.05),
+    bill: rgb(0.85, 0.7, 0.3)
+  }),
+  egret: wader('Great egret', 'Ardea alba', 0.95, [2, 5], rgb(0.95, 0.95, 0.93), {
+    legc: rgb(0.06, 0.06, 0.06), groups: [1, 2], bill: rgb(0.88, 0.72, 0.2)
+  }),
+  crane: wader('Common crane', 'Grus grus', 1.15, [2, 7], rgb(0.5, 0.5, 0.52), {
+    col2: rgb(0.1, 0.1, 0.11), legc: rgb(0.1, 0.1, 0.1), bustle: 1, hab: 'shore', groups: [1, 2], two: 'neck', crown: rgb(0.75, 0.08, 0.06),
+    stripe: rgb(0.9, 0.9, 0.9), bill: rgb(0.45, 0.42, 0.38)
+  }),
+  redcrowned: wader('Red-crowned crane', 'Grus japonensis', 1.45, [2, 6], rgb(0.95, 0.95, 0.93), {
+    col2: rgb(0.05, 0.05, 0.05), legc: rgb(0.1, 0.1, 0.1), bustle: 1, crown: rgb(0.85, 0.05, 0.05), hab: 'shore', groups: [1, 2],
+    two: 'neck bustle', stripe: rgb(0.95, 0.95, 0.93), bill: rgb(0.5, 0.52, 0.4)
+  }),
+  sandhill: wader('Sandhill crane', 'Antigone canadensis', 1.15, [3, 9], rgb(0.45, 0.46, 0.48), {
+    col2: rgb(0.47, 0.43, 0.39), legc: rgb(0.1, 0.1, 0.1), bustle: 1, crown: rgb(0.8, 0.08, 0.06), hab: 'shore', groups: [1, 2],
+    two: 'wing', face: rgb(0.75, 0.12, 0.08), bill: rgb(0.15, 0.14, 0.14)
+  }),
+  crownedcrane: wader('Grey crowned crane', 'Balearica regulorum', 1.05, [2, 6], rgb(0.42, 0.42, 0.46), {
+    col2: rgb(0.9, 0.88, 0.8), legc: rgb(0.1, 0.1, 0.1), bustle: 1, crown: rgb(0.9, 0.72, 0.2), hab: 'shore', two: 'wing',
+    face: rgb(0.92, 0.9, 0.88), bill: rgb(0.12, 0.12, 0.12)
+  }),
+  whitestork: wader('White stork', 'Ciconia ciconia', 1.05, [2, 5], rgb(0.94, 0.94, 0.92), {
+    col2: rgb(0.05, 0.05, 0.05), legc: rgb(0.85, 0.25, 0.1), hab: 'shore', two: 'flight', bill: rgb(0.85, 0.22, 0.1)
+  }),
+  /* birds on the water */
+  muteswan: swimmer('Mute swan', 'Cygnus olor', 1.5, [2, 6], rgb(0.95, 0.95, 0.93), {
+    bill: rgb(0.88, 0.38, 0.08), knob: rgb(0.03, 0.03, 0.03), feet: rgb(0.08, 0.08, 0.08)
+  }),
+  whooper: swimmer('Whooper swan', 'Cygnus cygnus', 1.5, [2, 7], rgb(0.95, 0.95, 0.93), {
+    straight: 1, bill: rgb(0.92, 0.78, 0.12), tip: rgb(0.04, 0.04, 0.04), feet: rgb(0.08, 0.08, 0.08)
+  }),
+  trumpeter: swimmer('Trumpeter swan', 'Cygnus buccinator', 1.6, [2, 6], rgb(0.95, 0.95, 0.93), {
+    straight: 1, bill: rgb(0.05, 0.05, 0.05), feet: rgb(0.08, 0.08, 0.08)
+  }),
+  loon: swimmer('Black-throated loon', 'Gavia arctica', 0.75, [1, 3], rgb(0.06, 0.06, 0.07), {
+    col2: rgb(0.42, 0.44, 0.48), breast: rgb(0.12, 0.12, 0.13), back: rgb(0.05, 0.05, 0.06), throat: rgb(0.04, 0.04, 0.05),
+    check: rgb(0.9, 0.9, 0.9), bill: rgb(0.08, 0.08, 0.08), eye: rgb(0.5, 0.05, 0.05), groups: [1, 2]
+  }),
+  mandarin: swimmer('Mandarin duck', 'Aix galericulata', 0.45, [3, 8], rgb(0.75, 0.55, 0.32), {
+    col2: rgb(0.8, 0.45, 0.15),
+    crown: rgb(0.12, 0.2, 0.14),
+    brow: rgb(0.95, 0.93, 0.88),
+    breast: rgb(0.32, 0.12, 0.22),
+    back: rgb(0.2, 0.16, 0.13),
+    sail: rgb(0.88, 0.45, 0.1),
+    stern: rgb(0.25, 0.2, 0.17),
+    crest: rgb(0.75, 0.35, 0.12),
+    bill: rgb(0.8, 0.15, 0.12),
+    fem: rgb(0.42, 0.4, 0.36),
+    femh: rgb(0.42, 0.42, 0.43),
+    femb: rgb(0.4, 0.36, 0.36),
+    femp: {
+      brow: rgb(0.95, 0.94, 0.9), mott: rgb(0.78, 0.75, 0.68), back: rgb(0.3, 0.28, 0.22), crest: rgb(0.4, 0.4, 0.41),
+      stern: rgb(0.9, 0.9, 0.87), tip: rgb(0.85, 0.8, 0.7)
+    },
+    feet: rgb(0.85, 0.6, 0.3)
+  }),
+  eider: swimmer('Common eider', 'Somateria mollissima', 0.6, [5, 12], rgb(0.05, 0.05, 0.05), {
+    col2: rgb(0.92, 0.92, 0.9), back: rgb(0.92, 0.92, 0.9), breast: rgb(0.92, 0.88, 0.8), crown: rgb(0.05, 0.05, 0.05),
+    cheek: rgb(0.62, 0.78, 0.52), stern: rgb(0.05, 0.05, 0.05), bill: rgb(0.6, 0.66, 0.45), fem: rgb(0.46, 0.3, 0.16),
+    femh: rgb(0.5, 0.34, 0.19), femb: rgb(0.4, 0.38, 0.3), femp: {mott: rgb(0.13, 0.08, 0.04), back: rgb(0.36, 0.23, 0.12)},
+    feet: rgb(0.5, 0.5, 0.3), needs: 'sea'
+  }),
+  mallard: swimmer('Mallard', 'Anas platyrhynchos', 0.55, [3, 9], rgb(0.66, 0.65, 0.62), {
+    col2: rgb(0.05, 0.28, 0.12),
+    ring: rgb(0.95, 0.95, 0.93),
+    breast: rgb(0.36, 0.16, 0.09),
+    back: rgb(0.42, 0.38, 0.32),
+    stern: rgb(0.04, 0.04, 0.04),
+    tail: rgb(0.85, 0.85, 0.83),
+    spec: rgb(0.12, 0.18, 0.62),
+    bill: rgb(0.86, 0.78, 0.22),
+    fem: rgb(0.52, 0.39, 0.24),
+    femh: rgb(0.62, 0.51, 0.36),
+    femb: rgb(0.7, 0.45, 0.14),
+    femp: {
+      crown: rgb(0.2, 0.14, 0.09), line: rgb(0.18, 0.13, 0.09), mott: rgb(0.2, 0.14, 0.08), back: rgb(0.36, 0.26, 0.16),
+      tail: rgb(0.78, 0.72, 0.62), tip: rgb(0.25, 0.2, 0.14)
+    },
+    feet: rgb(0.95, 0.5, 0.1)
+  }),
+  /* in the sea: whales and dolphins (whales.js builds each on the frame of its genus). size is the length; col the
+     back, col2 the belly, cape a darker back over the flank, flip the flippers (a humpback's pale ones), fu the
+     underside of the flukes, chin (a bowhead's white chin), jaw (a fin whale's pale right jaw), fin2 the hind part of
+     the fin (a white-sided dolphin's), beakc the beak, tusk (a narwhal's, the males'); mk its marks as a fish's: ['s',
+     from, to, how high, how broad, colour] a stripe or patch along the flank, ['p', how many, how large, from, to, how
+     high from and to, colour] spots */
+  humpback: {
+    name: 'Humpback whale', latin: 'Megaptera novaeangliae', form: 'whale', hab: 'sea', n: [1, 3], size: 13, col: rgb(0.035, 0.04, 0.05),
+    col2: rgb(0.8, 0.8, 0.78), flip: rgb(0.86, 0.87, 0.86), fu: rgb(0.86, 0.86, 0.84)
+  },
+  graywhale: {
+    name: 'Gray whale',
+    latin: 'Eschrichtius robustus',
+    form: 'whale',
+    hab: 'sea',
+    n: [1, 3],
+    size: 12,
+    col: rgb(0.12, 0.13, 0.14),
+    col2: rgb(0.16, 0.17, 0.18),
+    mk: [
+      ['p', 28, 0.1, 0.04, 0.86, -0.6, 1, rgb(0.46, 0.47, 0.47)],
+      ['p', 10, 0.06, 0.06, 0.5, 0.3, 1, rgb(0.6, 0.55, 0.46)]
+    ]
+  },
+  bowhead: {
+    name: 'Bowhead whale', latin: 'Balaena mysticetus', form: 'whale', hab: 'sea', n: [1, 2], size: 14, col: rgb(0.03, 0.03, 0.035),
+    col2: rgb(0.04, 0.04, 0.045), chin: rgb(0.86, 0.86, 0.84), mk: [['s', 0.83, 0.89, 0, 0.8, rgb(0.5, 0.5, 0.5)]]
+  },
+  beluga: {
+    name: 'Beluga', latin: 'Delphinapterus leucas', form: 'whale', hab: 'sea', n: [3, 7], size: 4.2, col: rgb(0.86, 0.86, 0.84),
+    col2: rgb(0.9, 0.9, 0.87), small: 1
+  },
+  dolphin: {
+    name: 'Bottlenose dolphin', latin: 'Tursiops truncatus', form: 'dolphin', hab: 'sea', n: [4, 9], size: 2.8, col: rgb(0.2, 0.22, 0.25),
+    col2: rgb(0.72, 0.73, 0.74), cape: rgb(0.13, 0.14, 0.16)
+  }
 };
 
 /* builds that many kinds share: a dog, a cat, a bear, a pig, a hare, a monkey */
-const dog={len:1.45,deep:.42,leg:.56,neck:.32,na:.35,head:.36,brush:1,nograze:1},cat={len:1.5,deep:.44,leg:.54,neck:.24,na:.25,head:.34,tail:1,nograze:1,ear:.75},bear={len:1.4,deep:.64,leg:.4,neck:.26,na:.1,head:.36,thick:1,ear:.6,muz:G(.32,.24,.16)};
-const pig={len:1.4,deep:.6,leg:.4,neck:.14,na:-.1,head:.42,thick:1,ear:.8},hare={len:1.45,deep:.5,leg:.42,neck:.12,na:.6,head:.42,ear:2.4},monkey={len:1.15,deep:.5,leg:.5,neck:.14,na:.5,head:.34,tail:1,nograze:1,ear:.5};
-/* under water. A fish (and a seal, a sea lion, a whale or a dolphin that swims under water): size is its length, deep how deep its body is as a share
-   of that, alt how far above the floor it swims, rad how wide its round is, speed (m/s: the pace it cruises at, a length or two a second for a small fish and less for a large one, not the dash it can make), hover (it stays about one place); col its back, col2 its belly
-   or its marks, belly (when col2 is for its marks), tail, finc (its fins); mk its marks (fishes.js): ['b', from, to, slant] a band across, ['v', how
-   many, from, to] bars on its back, ['s', from, to, how high, how broad] a stripe along, ['p', how many, how large, from, to, how high from
-   and to] spots, ['r', from] its hind part, ['h', to] its head, ['t', colour] the tips of its fins; each in col2 unless a colour ends it.
-   Which family it is built on goes by its genus (fishes.js). A ray or a turtle glides on two wings
-   (gliders.js): span from tip to tip; col its back (a turtle's skin), belly; a turtle's shell, mark and pale (the dark and light streaks of its
-   plates); a ray's patch (a manta's pale shoulders), spots (white, on its back), spot (dark, on its belly), fr (what its own wings have).
-   A jellyfish (gliders.js): size is the bell's width; ring (a moon jelly's four rings), stripe, wart, tent (its threads), arm (its oral arms). */
-const Fi=(name,latin,size,n,col,o={})=>({name,latin,form:'school',size,n,col,rad:[40,120],...o});
-const Gl=(name,latin,span,n,col,o={})=>({name,latin,form:'glide',span,n,col,rad:[30,70],...o});
-const Je=(name,latin,size,n,col,o={})=>({name,latin,form:'jelly',size,n,col,rad:[14,34],...o});
-Object.assign(FAUNA,{
- /* more four-legged animals */
- wolf:Q('Grey wolf','Canis lupus',.8,[2,5],'meadow',G(.34,.32,.3),G(.5,.48,.44),{...dog,groups:[1,1]}),
- redfox:Q('Red fox','Vulpes vulpes',.42,[1,2],'meadow',G(.56,.24,.07),G(.7,.4,.2),{...dog,len:1.5,leg:.5,mouse:1,groups:[1,2]}),
- mountainhare:Q('Mountain hare','Lepus timidus',.3,[1,3],'meadow',G(.4,.33,.26),G(.52,.45,.36),{...hare,ear:2,wint:G(.86,.86,.84),groups:[1,3]}),
- lynx:Q('Eurasian lynx','Lynx lynx',.65,[1,1],'wood',G(.5,.38,.24),G(.6,.5,.36),{...cat,len:1.2,deep:.42,leg:.6,tail:0,fleck:G(.2,.14,.08),muz:G(.72,.68,.6)}),
- roe:Q('Roe deer','Capreolus capreolus',.72,[2,5],'meadow',G(.44,.26,.13),G(.52,.34,.2),{antler:'branch',groups:[1,3],eats:'browse'}),
- boar:Q('Wild boar','Sus scrofa',.8,[3,8],'wood',G(.14,.11,.09),G(.2,.16,.13),{...pig,hump:.08,tusk:1,groups:[1,2],eats:'wood'}),
- brownhare:Q('European hare','Lepus europaeus',.32,[1,3],'meadow',G(.5,.38,.24),G(.6,.5,.36),{...hare,scut:G(.06,.05,.045),groups:[1,3]}),
- lion:Q('Lion','Panthera leo',1.1,[2,5],'meadow',G(.62,.46,.26),G(.7,.55,.34),{...cat,ruff:G(.3,.17,.07),groups:[1,1]}),
- impala:Q('Impala','Aepyceros melampus',.9,[8,20],'meadow',G(.6,.34,.14),G(.84,.76,.62),{horn:1,pale:1,groups:[1,2]}),
- buffalo:Q('African buffalo','Syncerus caffer',1.5,[6,16],'meadow',G(.07,.06,.055),G(.12,.1,.09),{len:1.3,deep:.6,leg:.42,neck:.2,na:-.05,head:.4,horn:2,thick:1,groups:[1,2],spread:1.3}),
- warthog:Q('Common warthog','Phacochoerus africanus',.65,[2,6],'meadow',G(.3,.26,.23),G(.38,.33,.29),{...pig,tail:1,tusk:2,groups:[1,2]}),
- hippo:Q('Hippopotamus','Hippopotamus amphibius',1.5,[2,6],'shore',G(.3,.24,.24),G(.42,.32,.32),{len:1.5,deep:.74,leg:.3,neck:.1,na:-.05,head:.46,thick:1,ear:.45,groups:[1,1]}),
- cheetah:Q('Cheetah','Acinonyx jubatus',.8,[1,3],'meadow',G(.68,.52,.28),G(.09,.065,.04),{...cat,deep:.42,leg:.6,head:.3,mark:'spot',muz:G(.86,.8,.66),groups:[1,1]}),
- hyena:Q('Spotted hyena','Crocuta crocuta',.8,[2,5],'meadow',G(.5,.42,.3),G(.26,.2,.14),{len:1.3,deep:.5,leg:.56,neck:.3,na:.4,head:.4,hump:.08,mark:'spot',nograze:1,groups:[1,1]}),
- baboon:Q('Olive baboon','Papio anubis',.6,[6,14],'meadow',G(.3,.28,.18),G(.4,.37,.25),{...monkey,len:1.2,deep:.42,leg:.58,head:.36,face:G(.1,.09,.085),ruff:G(.36,.34,.24),groups:[1,1]}),
- eland:Q('Common eland','Taurotragus oryx',1.6,[4,10],'meadow',G(.56,.44,.3),G(.66,.56,.42),{deep:.56,neck:.3,na:.4,head:.34,hump:.1,horn:1,groups:[1,1]}),
- jackal:Q('Black-backed jackal','Lupulella mesomelas',.42,[1,2],'meadow',G(.56,.36,.18),G(.2,.19,.18),{...dog,groups:[1,2]}),
- mouflon:Q('Mouflon','Ovis gmelini',.72,[4,10],'meadow',G(.42,.26,.14),G(.8,.76,.68),{deep:.52,neck:.3,na:.6,horn:2,pale:1,groups:[1,2]}),
- goldenjackal:Q('Golden jackal','Canis aureus',.48,[1,3],'meadow',G(.56,.44,.26),G(.36,.3,.22),{...dog,groups:[1,1]}),
- javelina:Q('Collared peccary','Dicotyles tajacu',.5,[4,10],'meadow',G(.22,.2,.18),G(.34,.31,.28),{...pig,groups:[1,2],eats:'browse'}),
- kitfox:Q('Kit fox','Vulpes macrotis',.3,[1,2],'meadow',G(.6,.5,.36),G(.72,.64,.5),{...dog,len:1.5,leg:.5,groups:[1,2]}),
- jackrabbit:Q('Black-tailed jackrabbit','Lepus californicus',.32,[1,3],'meadow',G(.46,.4,.3),G(.58,.52,.4),{...hare,ear:3,scut:G(.05,.045,.04),groups:[1,3]}),
- bobcat:Q('Bobcat','Lynx rufus',.5,[1,1],'meadow',G(.52,.4,.28),G(.62,.52,.4),{...cat,len:1.25,deep:.44,leg:.58,tail:0,fleck:G(.15,.1,.065),bars:1,muz:G(.72,.68,.6)}),
- arctichare:Q('Arctic hare','Lepus arcticus',.34,[4,14],'meadow',G(.9,.9,.88),G(.8,.8,.78),{...hare,ear:2,groups:[1,2]}),
- arcticwolf:Q('Arctic wolf','Canis lupus arctos',.8,[2,5],'meadow',G(.86,.85,.8),G(.74,.73,.68),{...dog,groups:[1,1]}),
- macaque:Q('Japanese macaque','Macaca fuscata',.5,[5,12],'wood',G(.42,.36,.3),G(.52,.46,.4),{...monkey,tail:0,face:G(.66,.2,.16),groups:[1,1]}),
- serow:Q('Japanese serow','Capricornis crispus',.75,[1,2],'wood',G(.2,.19,.2),G(.34,.33,.33),{deep:.54,neck:.3,na:.5,horn:1,groups:[1,2],eats:'browse'}),
- moonbear:Q('Asian black bear','Ursus thibetanus',1.0,[1,1],'wood',G(.045,.04,.04),G(.09,.08,.08),bear),
- tanuki:Q('Raccoon dog','Nyctereutes viverrinus',.34,[1,3],'wood',G(.3,.26,.18),G(.4,.35,.25),{len:1.5,deep:.66,leg:.34,neck:.16,na:.2,head:.4,legc:G(.07,.06,.055),mask:G(.06,.05,.045),muz:G(.52,.48,.4),groups:[1,2],eats:'wood'}),
- whitetail:Q('White-tailed deer','Odocoileus virginianus',1.0,[2,7],'meadow',G(.5,.32,.17),G(.6,.42,.26),{antler:'branch',groups:[1,2],eats:'browse'}),
- swiftfox:Q('Swift fox','Vulpes velox',.3,[1,2],'meadow',G(.6,.46,.3),G(.72,.62,.46),{...dog,len:1.5,leg:.5,groups:[1,2]}),
- blackbear:Q('American black bear','Ursus americanus',.95,[1,2],'wood',G(.05,.04,.04),G(.1,.08,.07),{...bear,groups:[1,1]}),
- ibex:Q('Alpine ibex','Capra ibex',.9,[4,10],'crag',G(.4,.31,.22),G(.52,.43,.32),{deep:.54,neck:.3,na:.6,horn:2,groups:[1,2]}),
- chamois:Q('Chamois','Rupicapra rupicapra',.78,[4,10],'crag',G(.3,.2,.12),G(.56,.46,.34),{neck:.34,na:.7,horn:1,groups:[1,2]}),
- marmot:Q('Alpine marmot','Marmota marmota',.2,[3,9],'meadow',G(.4,.31,.2),G(.54,.42,.27),{len:2.1,deep:.8,leg:.2,neck:.1,na:.3,head:.5,thick:1,muz:G(.43,.36,.26),groups:[1,3]}),
- tiger:Q('Bengal tiger','Panthera tigris tigris',1.0,[1,1],'shore',G(.75,.4,.08),G(.06,.05,.04),{...cat,len:1.55,mark:'stripe',muz:G(.88,.84,.74)}),
- chital:Q('Chital','Axis axis',.9,[6,16],'shore',G(.56,.32,.14),G(.86,.8,.68),{antler:'branch',pale:1,mark:'spot',groups:[1,2],eats:'browse'}),
- rhesus:Q('Rhesus macaque','Macaca mulatta',.5,[5,12],'shore',G(.5,.4,.28),G(.6,.5,.38),{...monkey,face:G(.66,.42,.34),groups:[1,1]}),
- /* more birds on the wing */
- starling:F('Common starling','Sturnus vulgaris',.4,[30,70],G(.06,.06,.07),{glide:.2,swirl:1,alt:[12,34]}),
- rook:F('Rook','Corvus frugilegus',.9,[8,20],G(.04,.04,.05),{bill:G(.66,.64,.6),fr:{tail:'wedge',tl:.17,tw:.055,c1:.21,c2:.1,fl:.07,af:.07,hb:.16,bk:.05,bkw:.013,hd:.038},glide:.3,alt:[14,30]}),
- lapwing:F('Northern lapwing','Vanellus vanellus',.85,[10,26],G(.1,.14,.12),{under:G(.9,.9,.88),head:G(.1,.12,.1),flightu:G(.08,.08,.08),tip:G(.06,.08,.07),glide:.2,alt:[10,26]}),
- swallow:F('Barn swallow','Hirundo rustica',.33,[12,30],G(.06,.08,.2),{under:G(.88,.82,.72),flightu:G(.16,.17,.24),tailc:G(.07,.08,.16),glide:.5,swirl:1,alt:[6,20],when:['spring','summer']}),
- gannet:F('Northern gannet','Morus bassanus',1.8,[6,14],G(.94,.94,.92),{tip:G(.05,.05,.05),glide:.6,alt:[10,24],needs:'sea'}),
- quelea:F('Red-billed quelea','Quelea quelea',.3,[40,90],G(.5,.38,.24),{under:G(.72,.62,.46),bill:G(.8,.2,.14),glide:.1,swirl:1,alt:[8,22]}),
- cattleegret:F('Western cattle egret','Bubulcus ibis',.9,[8,20],G(.95,.95,.93),{glide:.3,alt:[8,20]}),
- booby:F('Red-footed booby','Sula sula',1.5,[5,12],G(.92,.92,.9),{tip:G(.08,.07,.07),glide:.6,alt:[8,22],needs:'sea'}),
- tropicbird:F('Red-tailed tropicbird','Phaethon rubricauda',1.05,[3,8],G(.97,.96,.95),{glide:.3,alt:[14,34],needs:'sea'}),
- sootytern:F('Sooty tern','Onychoprion fuscatus',.85,[24,60],G(.08,.08,.09),{under:G(.94,.94,.93),head:G(.08,.08,.09),flightu:G(.3,.3,.32),tip:G(.06,.06,.07),glide:.3,alt:[10,30],needs:'sea'}),
- noddy:F('Brown noddy','Anous stolidus',.8,[10,26],G(.16,.12,.1),{glide:.4,alt:[5,16],needs:'sea'}),
- beeeater:F('European bee-eater','Merops apiaster',.45,[10,24],G(.1,.5,.45),{tip:G(.7,.4,.1),glide:.5,swirl:1,alt:[8,22],when:['spring','summer']}),
- shearwater:F("Scopoli's shearwater",'Calonectris diomedea',1.2,[8,20],G(.36,.3,.26),{under:G(.92,.92,.9),flightu:G(.5,.47,.44),bill:G(.85,.75,.4),glide:.8,alt:[3,8],needs:'sea'}),
- cormorant:F('Great cormorant','Phalacrocorax carbo',1.4,[6,16],G(.05,.05,.055),{vee:1,alt:[8,22],needs:'water'}),
- whitewingeddove:F('White-winged dove','Zenaida asiatica',.5,[8,20],G(.5,.44,.38),{tip:G(.9,.9,.88),alt:[8,20]}),
- heermann:F("Heermann's gull",'Larus heermanni',1.2,[8,18],G(.32,.32,.34),{under:G(.42,.42,.44),head:G(.85,.85,.85),tailc:G(.1,.1,.11),bill:G(.85,.2,.15),tip:G(.1,.1,.11),glide:.55,needs:'sea'}),
- bluefooted:F('Blue-footed booby','Sula nebouxii',1.5,[5,12],G(.9,.9,.88),{tip:G(.2,.15,.12),glide:.6,alt:[8,22],needs:'sea'}),
- snowbunting:F('Snow bunting','Plectrophenax nivalis',.33,[20,50],G(.93,.93,.92),{tip:G(.08,.08,.08),swirl:1,alt:[5,16]}),
- brant:F('Brant goose','Branta bernicla',1.15,[10,26],G(.12,.11,.1),{head:G(.06,.06,.06),under:G(.34,.32,.31),flight:G(.1,.1,.1),bill:G(.06,.06,.06),tip:G(.05,.05,.05),vee:1,alt:[16,36]}),
- glaucous:F('Glaucous gull','Larus hyperboreus',1.5,[6,14],G(.8,.82,.85),{under:G(.94,.94,.94),head:G(.95,.95,.95),tailc:G(.95,.95,.95),bill:G(.9,.8,.3),tip:G(.94,.94,.95),glide:.55,needs:'sea'}),
- whitefront:F('Greater white-fronted goose','Anser albifrons',1.45,[10,24],G(.34,.3,.26),{under:G(.52,.46,.4),flight:G(.2,.18,.16),flightu:G(.36,.34,.32),bill:G(.9,.55,.5),tip:G(.12,.1,.09),vee:1,alt:[24,46]}),
- blacktailedgull:F('Black-tailed gull','Larus crassirostris',1.25,[8,20],G(.36,.37,.4),{under:G(.93,.93,.92),head:G(.94,.94,.93),tailc:G(.94,.94,.93),flightu:G(.6,.6,.62),bill:G(.9,.8,.2),tip:G(.12,.12,.13),glide:.55,needs:'sea'}),
- jcrow:F('Large-billed crow','Corvus macrorhynchos',1.0,[5,12],G(.03,.03,.035),{fr:{bk:.052,bkw:.027,hd:.05,hl:.065,tl:.16},glide:.3,alt:[12,28]}),
- redwing:F('Red-winged blackbird','Agelaius phoeniceus',.36,[30,70],G(.04,.04,.04),{fore:G(.8,.13,.06),under:G(.04,.04,.04),flight:G(.05,.05,.05),swirl:1,alt:[6,18]}),
- franklin:F("Franklin's gull",'Leucophaeus pipixcan',.9,[10,26],G(.52,.54,.58),{under:G(.92,.92,.92),head:G(.08,.08,.08),tailc:G(.92,.92,.92),flightu:G(.78,.78,.8),bill:G(.75,.15,.12),tip:G(.1,.1,.1),glide:.4}),
- chough:F('Alpine chough','Pyrrhocorax graculus',.8,[10,26],G(.03,.03,.035),{bill:G(.92,.78,.2),glide:.5,swirl:1,alt:[20,50]}),
- alpineswift:F('Alpine swift','Tachymarptis melba',.55,[10,24],G(.22,.17,.13),{glide:.5,swirl:1,alt:[20,45],when:['spring','summer']}),
- parakeet:F('Rose-ringed parakeet','Psittacula krameri',.45,[10,24],G(.25,.6,.15),{alt:[10,24]}),
- brownheadedgull:F('Brown-headed gull','Chroicocephalus brunnicephalus',1.0,[8,20],G(.68,.7,.74),{under:G(.93,.93,.92),head:G(.45,.34,.25),tailc:G(.93,.93,.92),flightu:G(.8,.8,.82),bill:G(.75,.15,.12),tip:G(.1,.1,.1),glide:.5,needs:'water'}),
- /* more birds that sail */
- osprey:S('Osprey','Pandion haliaetus',1.6,G(.2,.15,.11),{under:G(.92,.92,.9),head:G(.92,.92,.9),carpal:G(.15,.12,.1),flightu:G(.62,.6,.58),tailc:G(.5,.45,.4),n:[1,2],pale:G(.9,.9,.88),needs:'water'}),
- redkite:S('Red kite','Milvus milvus',1.65,G(.5,.24,.1),{head:G(.76,.72,.68),under:G(.55,.28,.14),flightu:G(.76,.73,.7),tip:G(.08,.07,.07),n:[1,3]}),
- bateleur:S('Bateleur','Terathopius ecaudatus',1.75,G(.06,.05,.05),{n:[1,2]}),
- fisheagle:S('African fish eagle','Haliaeetus vocifer',2.0,G(.2,.1,.06),{under:G(.45,.22,.12),n:[1,2],pale:G(.93,.93,.9),needs:'water'}),
- griffon:S('Griffon vulture','Gyps fulvus',2.6,G(.42,.32,.2),{under:G(.52,.4,.26),flight:G(.08,.07,.06),head:G(.86,.83,.76),bill:G(.72,.66,.55),n:[3,7],tip:G(.08,.07,.06)}),
- eleonora:S("Eleonora's falcon",'Falco eleonorae',1.0,G(.12,.1,.1),{n:[2,5],needs:'sea'}),
- redtail:S('Red-tailed hawk','Buteo jamaicensis',1.25,G(.3,.2,.13),{n:[1,3]}),
- snowyowl:S('Snowy owl','Bubo scandiacus',1.4,G(.93,.93,.91),{n:[1,1]}),
- gyrfalcon:S('Gyrfalcon','Falco rusticolus',1.25,G(.8,.8,.8),{n:[1,2]}),
- /* the falcon of a murmuration (world.js, SCENES): no region names it, it comes with the starlings */
- peregrine:S('Peregrine falcon','Falco peregrinus',1.0,G(.24,.27,.33),{n:[1,1],under:G(.8,.76,.68),head:G(.09,.09,.11),flight:G(.16,.18,.22),tailc:G(.2,.22,.27)}),
- jaeger:S('Long-tailed jaeger','Stercorarius longicaudus',1.05,G(.3,.28,.26),{n:[1,3]}),
- stellers:S("Steller's sea eagle",'Haliaeetus pelagicus',2.3,G(.07,.06,.055),{n:[1,2],pale:G(.93,.93,.92),when:['winter','autumn'],needs:'water'}),
- goldeneagle:S('Golden eagle','Aquila chrysaetos',2.1,G(.2,.13,.08),{n:[1,2]}),
- lammergeier:S('Bearded vulture','Gypaetus barbatus',2.7,G(.12,.11,.11),{under:G(.8,.6,.36),head:G(.86,.8,.7),tailc:G(.14,.13,.13),flightu:G(.26,.25,.25),n:[1,2],pale:G(.8,.6,.36)}),
- brahminy:S('Brahminy kite','Haliastur indus',1.25,G(.5,.2,.08),{under:G(.5,.2,.08),n:[1,3],pale:G(.93,.93,.9)}),
- seaeagle:S('White-bellied sea eagle','Icthyophaga leucogaster',2.0,G(.36,.36,.38),{under:G(.94,.94,.93),flightu:G(.2,.2,.22),n:[1,2],pale:G(.94,.94,.93)}),
- swainson:S("Swainson's hawk",'Buteo swainsoni',1.25,G(.26,.18,.12),{n:[2,5]}),
- /* more birds that stand: on the shore, in the shallows, and some on the open land */
- oystercatcher:Wd('Eurasian oystercatcher','Haematopus ostralegus',.42,[4,12],G(.05,.05,.05),{col2:G(.93,.93,.92),legc:G(.85,.4,.35),hab:'shore',two:'belly',bill:G(.92,.38,.1)}),
- curlew:Wd('Eurasian curlew','Numenius arquata',.55,[2,8],G(.5,.42,.32),{col2:G(.84,.8,.72),legc:G(.4,.42,.45),two:'belly',bill:G(.18,.15,.13),streak:G(.24,.19,.14),fleck:G(.22,.17,.12)}),
- littleegret:Wd('Little egret','Egretta garzetta',.6,[2,7],G(.96,.96,.95),{legc:G(.06,.06,.06),bill:G(.06,.06,.06),plume:G(.95,.95,.94),feet:G(.85,.75,.2)}),
- spoonbill:Wd('Eurasian spoonbill','Platalea leucorodia',.8,[3,9],G(.96,.96,.95),{legc:G(.06,.06,.06),bill:G(.08,.08,.08),tip:G(.85,.7,.2),plume:G(.95,.94,.9)}),
- ostrich:Wd('Common ostrich','Struthio camelus',2.0,[2,6],G(.06,.05,.05),{col2:G(.9,.9,.88),legc:G(.7,.55,.5),hab:'meadow',two:'wing tail',face:G(.66,.5,.48),bill:G(.7,.6,.5),fem:G(.32,.25,.18),fem2:G(.56,.5,.43)}),
- marabou:Wd('Marabou stork','Leptoptilos crumenifer',1.35,[2,6],G(.2,.21,.24),{col2:G(.9,.9,.88),legc:G(.7,.7,.7),hab:'shore',two:'belly',face:G(.78,.58,.52),bill:G(.72,.66,.56)}),
- secretarybird:Wd('Secretarybird','Sagittarius serpentarius',1.25,[1,2],G(.6,.6,.62),{col2:G(.06,.06,.06),legc:G(.8,.6,.5),hab:'meadow',groups:[1,2],two:'flight thigh',face:G(.92,.42,.12),plume:G(.05,.05,.05),bill:G(.62,.66,.7)}),
- sacredibis:Wd('African sacred ibis','Threskiornis aethiopicus',.7,[4,12],G(.94,.94,.92),{col2:G(.05,.05,.05),legc:G(.08,.08,.08),two:'head bustle',bill:G(.06,.06,.06)}),
- reefheron:Wd('Pacific reef heron','Egretta sacra',.6,[1,3],G(.2,.22,.26),{legc:G(.5,.5,.3),groups:[1,3],bill:G(.6,.55,.36)}),
- goldenplover:Wd('Pacific golden plover','Pluvialis fulva',.26,[5,14],G(.4,.33,.2),{col2:G(.84,.79,.66),legc:G(.3,.3,.32),hab:'shore',two:'belly',bill:G(.08,.08,.08),fleck:G(.14,.11,.08),spangle:G(.9,.72,.26),brow:G(.92,.87,.72)}),
- stilt:Wd('Black-winged stilt','Himantopus himantopus',.42,[4,12],G(.94,.94,.93),{col2:G(.05,.05,.05),legc:G(.9,.4,.45),two:'wing back',bill:G(.06,.06,.06)}),
- glossyibis:Wd('Glossy ibis','Plegadis falcinellus',.6,[4,12],G(.24,.1,.1),{legc:G(.3,.26,.2),bill:G(.3,.25,.22)}),
- greatblue:Wd('Great blue heron','Ardea herodias',1.1,[1,2],G(.42,.47,.56),{col2:G(.8,.8,.82),legc:G(.36,.3,.2),groups:[1,3],two:'head',plume:G(.05,.05,.06),bill:G(.82,.68,.3)}),
- reddishegret:Wd('Reddish egret','Egretta rufescens',.75,[1,3],G(.36,.4,.46),{col2:G(.55,.3,.26),bustle:1,legc:G(.2,.25,.4),two:'neck',bill:G(.85,.55,.6),needs:'sea'}),
- roadrunner:Wd('Greater roadrunner','Geococcyx californianus',.3,[1,2],G(.36,.3,.22),{col2:G(.7,.66,.56),legc:G(.4,.42,.45),hab:'meadow',groups:[1,2],two:'belly',plume:G(.1,.08,.07),bill:G(.2,.18,.17),streak:G(.13,.1,.08),spangle:G(.74,.68,.55),tip:G(.86,.84,.78)}),
- dunlin:Wd('Dunlin','Calidris alpina',.2,[10,30],G(.58,.36,.2),{col2:G(.9,.9,.88),legc:G(.1,.1,.1),two:'belly',bill:G(.08,.08,.08),fleck:G(.1,.08,.07),patch:G(.05,.05,.05),streak:G(.32,.27,.23)}),
- whitenaped:Wd('White-naped crane','Antigone vipio',1.3,[2,6],G(.36,.37,.4),{col2:G(.93,.93,.92),legc:G(.8,.45,.5),bustle:1,hab:'shore',when:['winter','autumn'],two:'neck',face:G(.8,.15,.1),bill:G(.6,.6,.5)}),
- toki:Wd('Crested ibis','Nipponia nippon',.75,[2,6],G(.96,.9,.88),{col2:G(.95,.7,.62),legc:G(.8,.2,.15),hab:'shore',two:'wing',face:G(.82,.15,.12),plume:G(.96,.9,.88),bill:G(.12,.1,.1)}),
- avocet:Wd('American avocet','Recurvirostra americana',.45,[5,14],G(.93,.93,.92),{col2:G(.05,.05,.05),legc:G(.5,.55,.65),two:'flight',bill:G(.06,.06,.06)}),
- whooping:Wd('Whooping crane','Grus americana',1.5,[2,4],G(.96,.96,.95),{legc:G(.1,.1,.1),crown:G(.8,.08,.06),hab:'shore',prim:G(.05,.05,.05),face:G(.8,.1,.08),bill:G(.4,.38,.3)}),
- adjutant:Wd('Lesser adjutant','Leptoptilos javanicus',1.2,[1,3],G(.1,.11,.13),{col2:G(.9,.9,.88),legc:G(.3,.3,.32),hab:'shore',groups:[1,2],two:'belly',face:G(.75,.6,.48),bill:G(.6,.56,.46)}),
- blackheadedibis:Wd('Black-headed ibis','Threskiornis melanocephalus',.7,[4,12],G(.95,.95,.93),{legc:G(.06,.06,.06),col2:G(.05,.05,.05),two:'head',bill:G(.06,.06,.06)}),
- openbill:Wd('Asian openbill','Anastomus oscitans',.8,[3,9],G(.86,.86,.84),{col2:G(.06,.06,.06),legc:G(.6,.4,.4),two:'flight',bill:G(.45,.42,.38)}),
- purpleheron:Wd('Purple heron','Ardea purpurea',.85,[1,2],G(.34,.3,.36),{col2:G(.56,.3,.2),bustle:1,legc:G(.4,.36,.2),groups:[1,3],two:'neck',plume:G(.05,.05,.06),bill:G(.8,.65,.3)}),
- /* more birds on the water */
- goldeneye:Sw('Common goldeneye','Bucephala clangula',.45,[3,9],G(.94,.94,.92),{col2:G(.04,.1,.07),back:G(.05,.05,.05),cheek:G(.96,.96,.94),stern:G(.12,.12,.12),bill:G(.06,.06,.06),eye:G(.9,.75,.1),fem:G(.52,.52,.54),femh:G(.36,.2,.1),femb:G(.12,.12,.12),femp:{ring:G(.92,.92,.9),back:G(.26,.26,.28),breast:G(.56,.56,.57),eye:G(.9,.78,.15),tip:G(.8,.6,.15),stern:G(.4,.4,.42)},feet:G(.9,.6,.2)}),
- grebe:Sw('Great crested grebe','Podiceps cristatus',.5,[1,3],G(.48,.33,.22),{col2:G(.92,.9,.86),back:G(.24,.2,.17),breast:G(.92,.9,.86),crown:G(.08,.07,.07),crest:G(.08,.07,.07),ruff:G(.72,.34,.12),bill:G(.82,.48,.42),eye:G(.8,.15,.1),groups:[1,2]}),
- tuftedduck:Sw('Tufted duck','Aythya fuligula',.43,[4,12],G(.94,.94,.93),{col2:G(.06,.05,.08),back:G(.05,.05,.06),breast:G(.05,.05,.06),stern:G(.05,.05,.06),crest:G(.06,.05,.08),bill:G(.45,.5,.6),tip:G(.04,.04,.04),eye:G(.95,.8,.1),fem:G(.4,.29,.19),femh:G(.2,.14,.09),femb:G(.35,.38,.45),femp:{back:G(.15,.11,.08),breast:G(.22,.16,.1),stern:G(.2,.15,.1),crest:G(.17,.12,.08),eye:G(.95,.8,.1),tip:G(.05,.05,.05)},feet:G(.4,.42,.45)}),
- coot:Sw('Eurasian coot','Fulica atra',.4,[4,12],G(.06,.06,.07),{col2:G(.03,.03,.035),bill:G(.95,.93,.9),shield:G(.95,.95,.93),eye:G(.7,.06,.05),feet:G(.45,.5,.3)}),
- egyptiangoose:Sw('Egyptian goose','Alopochen aegyptiaca',.7,[2,7],G(.66,.57,.46),{col2:G(.8,.75,.67),neckc:G(.72,.63,.52),mask:G(.4,.19,.1),ring:G(.46,.23,.12),breast:G(.7,.61,.5),spot:G(.36,.16,.08),back:G(.45,.29,.17),wingbar:G(.94,.94,.91),prim:G(.09,.08,.08),stern:G(.6,.56,.5),tail:G(.08,.07,.07),bill:G(.88,.55,.5),tip:G(.3,.2,.18),eye:G(.85,.55,.15),feet:G(.9,.55,.45)}),
- whitepelican:Sw('Great white pelican','Pelecanus onocrotalus',1.5,[4,12],G(.97,.92,.9),{col2:G(.97,.93,.9),back:G(.95,.92,.9),prim:G(.06,.06,.06),bill:G(.65,.68,.75),pouch:G(.96,.82,.4),cheek:G(.96,.72,.6),crest:G(.97,.93,.9),feet:G(.95,.6,.5)}),
- tundraswan:Sw('Tundra swan','Cygnus columbianus',1.3,[2,7],G(.95,.95,.93),{straight:1,bill:G(.05,.05,.05),feet:G(.08,.08,.08)}),
- kingeider:Sw('King eider','Somateria spectabilis',.58,[4,12],G(.06,.06,.06),{col2:G(.62,.72,.85),back:G(.08,.08,.08),breast:G(.92,.78,.62),cheek:G(.55,.75,.6),shield:G(.95,.55,.1),patch:G(.92,.92,.9),sail:G(.06,.06,.06),bill:G(.85,.2,.1),fem:G(.56,.36,.18),femh:G(.6,.42,.24),femb:G(.3,.28,.26),femp:{mott:G(.14,.09,.05),back:G(.42,.27,.14),line:G(.3,.2,.12)},feet:G(.6,.5,.3)}),
- longtail:Sw('Long-tailed duck','Clangula hyemalis',.45,[5,14],G(.92,.92,.9),{cheek:G(.25,.2,.17),breast:G(.22,.16,.13),back:G(.6,.58,.55),stern:G(.92,.92,.9),pin:G(.05,.05,.05),bill:G(.1,.1,.1),fem:G(.46,.38,.3),femh:G(.86,.84,.8),femp:{crown:G(.24,.19,.16),cheek:G(.3,.24,.2),back:G(.3,.24,.19),breast:G(.5,.42,.36),stern:G(.9,.9,.87)},feet:G(.5,.5,.5)}),
- redthroated:Sw('Red-throated loon','Gavia stellata',.65,[1,3],G(.3,.3,.32),{col2:G(.55,.56,.6),back:G(.24,.23,.22),throat:G(.45,.12,.1),bill:G(.12,.12,.12),eye:G(.5,.05,.05),upbill:1,groups:[1,2]}),
- spotbill:Sw('Eastern spot-billed duck','Anas zonorhyncha',.58,[3,9],G(.3,.25,.2),{col2:G(.62,.58,.5),crown:G(.2,.16,.13),back:G(.25,.2,.16),breast:G(.45,.38,.3),spec:G(.15,.25,.6),bill:G(.08,.08,.08),tip:G(.92,.78,.12),feet:G(.9,.5,.15)}),
- ampelican:Sw('American white pelican','Pelecanus erythrorhynchos',1.5,[4,12],G(.97,.96,.94),{prim:G(.06,.06,.06),bill:G(.95,.6,.22),pouch:G(.96,.62,.25),cheek:G(.95,.7,.4),crest:G(.94,.9,.8),feet:G(.95,.55,.2)}),
- teal:Sw('Blue-winged teal','Spatula discors',.4,[4,12],G(.5,.38,.27),{col2:G(.36,.42,.52),cheek:G(.95,.95,.92),patch:G(.95,.95,.92),stern:G(.06,.06,.06),back:G(.32,.27,.22),spec:G(.35,.5,.65),bill:G(.12,.12,.12),fem:G(.5,.4,.28),femh:G(.56,.47,.35),femp:{crown:G(.24,.18,.12),line:G(.2,.15,.1),cheek:G(.86,.8,.68),mott:G(.2,.15,.09),back:G(.32,.25,.17)},feet:G(.9,.6,.2)}),
- pintail:Sw('Northern pintail','Anas acuta',.58,[4,12],G(.62,.62,.6),{col2:G(.32,.22,.15),breast:G(.94,.93,.9),back:G(.5,.5,.5),patch:G(.88,.82,.65),stern:G(.04,.04,.04),pin:G(.05,.05,.05),bill:G(.42,.48,.55),tip:G(.05,.05,.05),fem:G(.54,.44,.31),femh:G(.6,.48,.34),femb:G(.3,.3,.32),femp:{mott:G(.22,.16,.1),back:G(.38,.3,.21),tail:G(.3,.24,.18)},fr:{nl:.19,up:[.06,.23]},feet:G(.4,.42,.45)}),
- whistlingduck:Sw('Lesser whistling duck','Dendrocygna javanica',.42,[6,16],G(.52,.28,.13),{col2:G(.6,.5,.38),neckc:G(.56,.44,.3),crown:G(.28,.19,.12),back:G(.2,.14,.09),scal:G(.7,.44,.2),breast:G(.58,.42,.26),stern:G(.46,.21,.09),tail:G(.14,.1,.08),bill:G(.2,.2,.22),feet:G(.25,.25,.27)}),
- spotpelican:Sw('Spot-billed pelican','Pelecanus philippensis',1.3,[3,9],G(.84,.82,.8),{col2:G(.86,.85,.84),back:G(.7,.68,.66),prim:G(.15,.14,.14),bill:G(.82,.68,.58),pouch:G(.72,.55,.6),crest:G(.8,.78,.76),feet:G(.5,.45,.4)}),
- /* more in the sea, seen from above */
- porpoise:{name:'Harbour porpoise',latin:'Phocoena phocoena',form:'dolphin',hab:'sea',n:[2,5],size:1.7,col:G(.16,.17,.19),col2:G(.86,.86,.85),cape:G(.09,.1,.11)},
- minke:{name:'Common minke whale',latin:'Balaenoptera acutorostrata',form:'whale',hab:'sea',n:[1,2],size:8,col:G(.1,.11,.13),col2:G(.88,.88,.86)},
- finwhale:{name:'Fin whale',latin:'Balaenoptera physalus',form:'whale',hab:'sea',n:[1,2],size:16,col:G(.1,.11,.12),col2:G(.82,.82,.8),jaw:G(.85,.85,.83),mk:[['s',.26,.4,.35,.22,G(.36,.38,.4)]]},
- spinner:{name:'Spinner dolphin',latin:'Stenella longirostris',form:'dolphin',hab:'sea',n:[6,12],size:2,col:G(.22,.24,.27),col2:G(.9,.9,.88),cape:G(.11,.12,.14),beakc:G(.1,.1,.11),mk:[['s',.1,.86,-.15,.45,G(.45,.47,.5)]]},
- narwhal:{name:'Narwhal',latin:'Monodon monoceros',form:'whale',hab:'sea',n:[3,7],size:4.4,col:G(.4,.4,.4),col2:G(.82,.82,.8),tusk:G(.85,.8,.66),mk:[['p',30,.08,.08,.9,-.3,1,G(.12,.13,.14)]],small:1},
- whitesided:{name:'Pacific white-sided dolphin',latin:'Lagenorhynchus obliquidens',form:'dolphin',hab:'sea',n:[5,11],size:2.3,col:G(.14,.16,.19),col2:G(.92,.92,.9),cape:G(.08,.09,.1),fin2:G(.7,.72,.74),beakc:G(.08,.08,.09),mk:[['s',.32,.72,-.1,.4,G(.62,.64,.66)],['s',.1,.62,.62,.1,G(.6,.62,.64)]]},
- irrawaddy:{name:'Irrawaddy dolphin',latin:'Orcaella brevirostris',form:'dolphin',hab:'channel',n:[2,5],size:2.3,col:G(.34,.36,.4),col2:G(.6,.63,.68)},
- /* A CORAL REEF */
- fusilier:Fi('Yellowtail fusilier','Caesio cuning',.35,[170,370],G(.2,.5,.8),{col2:G(.9,.8,.1),tail:G(.9,.8,.1),belly:G(.85,.8,.85),mk:[['s',.42,.82,.75,.32]],alt:[6,13],speed:1.2,groups:[1,2]}),
- chromis:Fi('Blue-green chromis','Chromis viridis',.08,[120,240],G(.3,.85,.7),{alt:[2,5],speed:.7,hover:1,rad:[6,14],groups:[1,3]}),
- anthias:Fi('Sea goldie','Pseudanthias squamipinnis',.1,[120,240],G(.98,.45,.1),{col2:G(.9,.3,.5),mk:[['s',.04,.3,-.05,.12]],alt:[2,6],speed:.7,hover:1,rad:[6,14],groups:[2,3]}),
- bluetang:Fi('Blue tang','Paracanthurus hepatus',.25,[6,16],G(.1,.25,.9),{col2:G(.03,.03,.1),mk:[['s',.1,.84,.68,.22],['s',.45,.82,-.15,.2]],deep:.45,tail:G(.95,.85,.1),alt:[3,7],speed:0.7}),
- yellowtang:Fi('Yellow tang','Zebrasoma flavescens',.18,[8,22],G(.98,.85,.08),{deep:.5,alt:[2,6],speed:0.5}),
- moorishidol:Fi('Moorish idol','Zanclus cornutus',.2,[3,8],G(.95,.93,.8),{col2:G(.05,.05,.05),tail:G(.05,.05,.05),mk:[['b',.12,.32,.08],['b',.62,.78,.05],['p',1,.25,.02,.02,-.2,-.2,G(.95,.6,.2)]],deep:.6,alt:[3,7],speed:0.5}),
- bannerfish:Fi('Schooling bannerfish','Heniochus diphreutes',.18,[30,70],G(.95,.95,.92),{col2:G(.05,.05,.05),finc:G(.95,.8,.1),mk:[['b',.14,.33,.14],['b',.52,.7,.16]],deep:.6,tail:G(.95,.8,.1),alt:[6,13],speed:0.45}),
- butterflyfish:Fi('Threadfin butterflyfish','Chaetodon auriga',.2,[4,10],G(.95,.93,.85),{col2:G(.98,.75,.1),finc:G(.98,.75,.1),mk:[['r',.6],['b',.06,.13,0,G(.05,.05,.05)]],deep:.6,alt:[2,5],speed:.8,hover:1,rad:[8,18],groups:[1,3]}),
- trevally:Fi('Bigeye trevally','Caranx sexfasciatus',.7,[70,170],G(.6,.66,.7),{col2:G(.8,.85,.88),deep:.36,alt:[9,15],speed:1.2}),
- barracuda:Fi('Blackfin barracuda','Sphyraena qenie',1,[70,170],G(.55,.6,.64),{col2:G(.25,.28,.3),belly:G(.8,.82,.84),mk:[['v',14,.22,.8],['t',G(.08,.08,.09)]],deep:.14,alt:[9,15],speed:1}),
- parrotfish:Fi('Spotted parrotfish','Cetoscarus ocellatus',.55,[2,6],G(.1,.65,.6),{col2:G(.9,.5,.6),finc:G(.9,.5,.6),mk:[['s',.02,.24,.05,.12],['p',14,.14,.3,.8,-.7,.8]],deep:.4,alt:[2,5],speed:0.7}),
- batfish:Fi('Longfin batfish','Platax teira',.5,[5,14],G(.7,.7,.66),{col2:G(.2,.2,.2),mk:[['b',.06,.17,.02],['b',.28,.42,.03]],deep:.9,alt:[6,13],speed:0.5}),
- humphead:Fi('Humphead wrasse','Cheilinus undulatus',1.3,[1,2],G(.15,.5,.5),{col2:G(.1,.35,.45),belly:G(.3,.6,.55),mk:[['s',.03,.2,.55,.05],['s',.04,.2,-.1,.05],['p',30,.05,.3,.82,-.7,.8]],deep:.45,alt:[4,9],speed:0.8}),
- blacktip:Fi('Blacktip reef shark','Carcharhinus melanopterus',1.5,[1,3],G(.5,.45,.4),{col2:G(.75,.72,.68),deep:.2,mk:[['t',G(.04,.04,.04)]],alt:[4,10],speed:0.9,groups:[1,2]}),
- greenturtle:Gl('Green sea turtle','Chelonia mydas',1.6,[1,2],G(.24,.26,.17),{shell:G(.27,.23,.13),belly:G(.78,.72,.5),mark:G(.13,.1,.05),pale:G(.5,.44,.27),alt:[5,11],groups:[1,2]}),
- manta:Gl('Reef manta ray','Mobula alfredi',3.5,[1,3],G(.05,.06,.08),{belly:G(.88,.88,.86),patch:G(.62,.64,.66),spot:G(.08,.08,.1),alt:[10,15]}),
- eagleray:Gl('Spotted eagle ray','Aetobatus ocellatus',1.8,[2,6],G(.12,.14,.2),{belly:G(.92,.92,.9),spots:G(.9,.9,.88),alt:[6,12]}),
- moonjelly:Je('Moon jellyfish','Aurelia aurita',.3,[10,26],G(.8,.85,.95),{ring:G(.72,.5,.78),alt:[7,14]}),
- /* A KELP FOREST */
- garibaldi:Fi('Garibaldi','Hypsypops rubicundus',.3,[2,6],G(.98,.4,.05),{deep:.5,alt:[2,6],speed:.7,hover:1,rad:[8,18],groups:[2,4]}),
- blacksmith:Fi('Blacksmith','Chromis punctipinnis',.25,[115,230],G(.25,.33,.5),{col2:G(.15,.2,.3),mk:[['p',9,.12,.55,.8,-.2,.8]],deep:.4,alt:[4,11],speed:.6,hover:1,rad:[8,15],groups:[1,2]}),
- senorita:Fi('Señorita','Oxyjulis californica',.2,[14,34],G(.9,.6,.25),{belly:G(.92,.85,.7),mk:[['p',1,.5,.84,.84,0,0,G(.05,.05,.05)]],deep:.2,alt:[3,9],speed:0.5}),
- kelpbass:Fi('Kelp bass','Paralabrax clathratus',.5,[3,9],G(.36,.34,.2),{col2:G(.6,.56,.4),mk:[['p',10,.22,.25,.8,-.1,.7]],deep:.32,alt:[4,10],speed:.8,hover:1,rad:[12,26]}),
- sheephead:Fi('California sheephead','Bodianus pulcher',.6,[1,3],G(.8,.2,.15),{col2:G(.06,.06,.07),tail:G(.06,.06,.07),mk:[['h',.3],['r',.66],['p',1,.35,.07,.07,-.6,-.6,G(.92,.9,.86)]],deep:.4,alt:[2,6],speed:0.6,groups:[1,2]}),
- leopardshark:Fi('Leopard shark','Triakis semifasciata',1.4,[2,6],G(.5,.46,.4),{col2:G(.2,.18,.16),deep:.16,belly:G(.75,.72,.66),mk:[['v',11,.18,.84],['p',16,.14,.15,.85,-.3,.5]],alt:[1.5,4],speed:0.6}),
- sardine:Fi('Pacific sardine','Sardinops sagax',.2,[300,600],G(.6,.68,.75),{col2:G(.85,.9,.92),mk:[['p',6,.12,.25,.55,.2,.2,G(.1,.12,.15)]],deep:.2,alt:[8,15],speed:0.8}),
- giantseabass:Fi('Giant sea bass','Stereolepis gigas',1.8,[1,1],G(.2,.2,.2),{col2:G(.3,.3,.3),mk:[['p',22,.07,.2,.85,-.5,.7,G(.08,.08,.08)]],deep:.42,alt:[3,7],speed:0.5}),
- harborseal:Fi('Harbor seal','Phoca vitulina',1.6,[1,3],G(.4,.4,.4),{col2:G(.6,.6,.6),deep:.3,mk:[['p',22,.06,.12,.85,-.5,.8,G(.15,.15,.15)]],alt:[6,14],speed:1.4}),
- sealion:Fi('California sea lion','Zalophus californianus',2.1,[2,5],G(.3,.2,.13),{deep:.26,alt:[8,15],speed:2.5}),
- opaleye:Fi('Opaleye','Girella nigricans',.35,[8,20],G(.3,.4,.33),{mk:[['p',2,.2,.42,.56,.55,.55,G(.8,.82,.75)]],deep:.42,alt:[3,8],speed:0.5}),
- halfmoon:Fi('Halfmoon','Medialuna californiensis',.3,[10,24],G(.36,.45,.56),{deep:.42,alt:[5,12],speed:0.6}),
- jackmackerel:Fi('Pacific jack mackerel','Trachurus symmetricus',.5,[170,370],G(.45,.55,.5),{col2:G(.8,.85,.8),deep:.22,alt:[8,15],speed:1}),
- batray:Gl('Bat ray','Myliobatis californica',1.2,[1,4],G(.2,.17,.14),{belly:G(.88,.86,.82),alt:[2,6]}),
- seanettle:Je('Pacific sea nettle','Chrysaora fuscescens',.5,[6,16],G(.85,.5,.2),{stripe:G(.42,.15,.06),tent:G(.5,.12,.08),arm:G(.95,.86,.72),alt:[8,15],long:1}),
- /* THE DEEP */
- spermwhale:Fi('Sperm whale','Physeter macrocephalus',15,[1,3],G(.2,.2,.22),{col2:G(.28,.28,.3),deep:.22,alt:[30,55],speed:1.4,rad:[110,180]}),
- finwhaledeep:Fi('Fin whale','Balaenoptera physalus',19,[1,2],G(.16,.18,.2),{col2:G(.5,.52,.55),jaw:G(.8,.8,.78),deep:.15,alt:[35,60],speed:2.6,rad:[120,190]}),
- blueshark:Fi('Blue shark','Prionace glauca',2.8,[1,3],G(.15,.3,.6),{col2:G(.8,.85,.9),deep:.15,alt:[15,40],speed:0.7,groups:[1,2]}),
- whaleshark:Fi('Whale shark','Rhincodon typus',10,[1,1],G(.2,.26,.34),{col2:G(.5,.56,.62),deep:.2,mk:[['v',10,.2,.85,G(.82,.86,.9)],['p',40,.05,.04,.9,-.2,.95,G(.85,.88,.9)]],alt:[25,45],speed:0.9,rad:[100,170]}),
- bluefin:Fi('Atlantic bluefin tuna','Thunnus thynnus',2.2,[8,20],G(.1,.15,.3),{col2:G(.7,.75,.8),finc:G(.85,.75,.2),deep:.3,alt:[18,40],speed:2.2,rad:[100,180]}),
- bluejack:Fi('Blue jack mackerel','Trachurus picturatus',.3,[420,830],G(.3,.5,.6),{col2:G(.8,.86,.9),deep:.22,alt:[8,22],speed:0.9}),
- commondolphin:Fi('Common dolphin','Delphinus delphis',2.2,[5,12],G(.14,.15,.18),{col2:G(.8,.7,.45),deep:.24,belly:G(.9,.9,.88),mk:[['s',.14,.48,-.15,.36],['s',.5,.86,-.2,.3,G(.5,.52,.56)]],alt:[28,48],speed:3.5,rad:[100,180]}),
- sunfish:Fi('Ocean sunfish','Mola mola',1.8,[1,1],G(.5,.52,.56),{deep:1,alt:[15,35],speed:0.5}),
- yellowmouth:Fi('Yellowmouth barracuda','Sphyraena viridensis',.8,[60,140],G(.5,.56,.6),{deep:.13,alt:[8,20],speed:1}),
- amberjack:Fi('Greater amberjack','Seriola dumerili',1.1,[6,16],G(.5,.5,.4),{col2:G(.8,.75,.5),belly:G(.82,.8,.74),mk:[['s',.06,.82,.15,.1],['b',.02,.09,-.06,G(.2,.18,.14)]],deep:.28,alt:[8,20],speed:1.2}),
- grouper:Fi('Dusky grouper','Epinephelus marginatus',.9,[1,2],G(.3,.24,.18),{col2:G(.5,.45,.3),mk:[['p',10,.2,.2,.8,-.3,.7]],deep:.38,alt:[2,5],speed:.6,hover:1,rad:[10,22],groups:[1,3]}),
- devilray:Gl('Sicklefin devil ray','Mobula tarapacana',3,[4,10],G(.25,.28,.2),{belly:G(.85,.85,.82),fr:{tf:-.15,bulge:1.6,hollow:.5},alt:[14,30]}),
- loggerhead:Gl('Loggerhead sea turtle','Caretta caretta',1.5,[1,2],G(.4,.26,.14),{shell:G(.42,.24,.11),belly:G(.82,.68,.4),mark:G(.3,.15,.07),pale:G(.76,.6,.34),alt:[20,40]}),
- mauvestinger:Je('Mauve stinger','Pelagia noctiluca',.1,[14,34],G(.8,.45,.7),{wart:G(.92,.66,.86),tent:G(.72,.36,.62),arm:G(.86,.52,.76),alt:[10,35],long:1}),
+const dog = {len: 1.45, deep: 0.42, leg: 0.56, neck: 0.32, na: 0.35, head: 0.36, brush: 1, nograze: 1},
+  cat = {len: 1.5, deep: 0.44, leg: 0.54, neck: 0.24, na: 0.25, head: 0.34, tail: 1, nograze: 1, ear: 0.75},
+  bear = {len: 1.4, deep: 0.64, leg: 0.4, neck: 0.26, na: 0.1, head: 0.36, thick: 1, ear: 0.6, muz: rgb(0.32, 0.24, 0.16)};
+const pig = {len: 1.4, deep: 0.6, leg: 0.4, neck: 0.14, na: -0.1, head: 0.42, thick: 1, ear: 0.8},
+  hare = {len: 1.45, deep: 0.5, leg: 0.42, neck: 0.12, na: 0.6, head: 0.42, ear: 2.4},
+  monkey = {len: 1.15, deep: 0.5, leg: 0.5, neck: 0.14, na: 0.5, head: 0.34, tail: 1, nograze: 1, ear: 0.5};
+/* under water. A fish (and a seal, a sea lion, a whale or a dolphin that swims under water): size is its length, deep
+   how deep its body is as a share of that, alt how far above the floor it swims, rad how wide its round is, speed (m/s:
+   the pace it cruises at, a length or two a second for a small fish and less for a large one, not the dash it can
+   make), hover (it stays about one place); col its back, col2 its belly or its marks, belly (when col2 is for its
+   marks), tail, finc (its fins); mk its marks (fishes.js): ['b', from, to, slant] a band across, ['v', how many, from,
+   to] bars on its back, ['s', from, to, how high, how broad] a stripe along, ['p', how many, how large, from, to, how
+   high from and to] spots, ['r', from] its hind part, ['h', to] its head, ['t', colour] the tips of its fins; each in
+   col2 unless a colour ends it. Which family it is built on goes by its genus (fishes.js). A ray or a turtle glides on
+   two wings
+   (gliders.js): span from tip to tip; col its back (a turtle's skin), belly; a turtle's shell, mark and pale (the dark
+   and light streaks of its plates); a ray's patch (a manta's pale shoulders), spots (white, on its back), spot (dark,
+   on its belly), fr (what its own wings have). A jellyfish (gliders.js): size is the bell's width; ring (a moon jelly's
+   four rings), stripe, wart, tent (its threads), arm (its oral arms). */
+const fish = (name, latin, size, n, col, more = {}) => ({
+  name, latin, form: 'school', size, n, col, rad: [40, 120], ...more
+});
+const glider = (name, latin, span, n, col, more = {}) => ({
+  name, latin, form: 'glide', span, n, col, rad: [30, 70], ...more
+});
+const jelly = (name, latin, size, n, col, more = {}) => ({
+  name, latin, form: 'jelly', size, n, col, rad: [14, 34], ...more
+});
+Object.assign(FAUNA, {
+  /* more four-legged animals */
+  wolf: quad('Grey wolf', 'Canis lupus', 0.8, [2, 5], 'meadow', rgb(0.34, 0.32, 0.3), rgb(0.5, 0.48, 0.44), {...dog, groups: [1, 1]}),
+  redfox: quad('Red fox', 'Vulpes vulpes', 0.42, [1, 2], 'meadow', rgb(0.56, 0.24, 0.07), rgb(0.7, 0.4, 0.2), {
+    ...dog, len: 1.5, leg: 0.5, mouse: 1, groups: [1, 2]
+  }),
+  mountainhare: quad(
+    'Mountain hare', 'Lepus timidus', 0.3, [1, 3], 'meadow', rgb(0.4, 0.33, 0.26), rgb(0.52, 0.45, 0.36),
+    {...hare, ear: 2, wint: rgb(0.86, 0.86, 0.84), groups: [1, 3]}
+  ),
+  lynx: quad('Eurasian lynx', 'Lynx lynx', 0.65, [1, 1], 'wood', rgb(0.5, 0.38, 0.24), rgb(0.6, 0.5, 0.36), {
+    ...cat, len: 1.2, deep: 0.42, leg: 0.6, tail: 0, fleck: rgb(0.2, 0.14, 0.08), muz: rgb(0.72, 0.68, 0.6)
+  }),
+  roe: quad('Roe deer', 'Capreolus capreolus', 0.72, [2, 5], 'meadow', rgb(0.44, 0.26, 0.13), rgb(0.52, 0.34, 0.2), {
+    antler: 'branch', groups: [1, 3], eats: 'browse'
+  }),
+  boar: quad('Wild boar', 'Sus scrofa', 0.8, [3, 8], 'wood', rgb(0.14, 0.11, 0.09), rgb(0.2, 0.16, 0.13), {
+    ...pig, hump: 0.08, tusk: 1, groups: [1, 2], eats: 'wood'
+  }),
+  brownhare: quad(
+    'European hare', 'Lepus europaeus', 0.32, [1, 3], 'meadow', rgb(0.5, 0.38, 0.24), rgb(0.6, 0.5, 0.36),
+    {...hare, scut: rgb(0.06, 0.05, 0.045), groups: [1, 3]}
+  ),
+  lion: quad('Lion', 'Panthera leo', 1.1, [2, 5], 'meadow', rgb(0.62, 0.46, 0.26), rgb(0.7, 0.55, 0.34), {
+    ...cat, ruff: rgb(0.3, 0.17, 0.07), groups: [1, 1]
+  }),
+  impala: quad('Impala', 'Aepyceros melampus', 0.9, [8, 20], 'meadow', rgb(0.6, 0.34, 0.14), rgb(0.84, 0.76, 0.62), {
+    horn: 1, pale: 1, groups: [1, 2]
+  }),
+  buffalo: quad(
+    'African buffalo', 'Syncerus caffer', 1.5, [6, 16], 'meadow', rgb(0.07, 0.06, 0.055), rgb(0.12, 0.1, 0.09),
+    {len: 1.3, deep: 0.6, leg: 0.42, neck: 0.2, na: -0.05, head: 0.4, horn: 2, thick: 1, groups: [1, 2], spread: 1.3}
+  ),
+  warthog: quad(
+    'Common warthog', 'Phacochoerus africanus', 0.65, [2, 6], 'meadow', rgb(0.3, 0.26, 0.23), rgb(0.38, 0.33, 0.29),
+    {...pig, tail: 1, tusk: 2, groups: [1, 2]}
+  ),
+  hippo: quad(
+    'Hippopotamus', 'Hippopotamus amphibius', 1.5, [2, 6], 'shore', rgb(0.3, 0.24, 0.24), rgb(0.42, 0.32, 0.32),
+    {len: 1.5, deep: 0.74, leg: 0.3, neck: 0.1, na: -0.05, head: 0.46, thick: 1, ear: 0.45, groups: [1, 1]}
+  ),
+  cheetah: quad('Cheetah', 'Acinonyx jubatus', 0.8, [1, 3], 'meadow', rgb(0.68, 0.52, 0.28), rgb(0.09, 0.065, 0.04), {
+    ...cat, deep: 0.42, leg: 0.6, head: 0.3, mark: 'spot', muz: rgb(0.86, 0.8, 0.66), groups: [1, 1]
+  }),
+  hyena: quad('Spotted hyena', 'Crocuta crocuta', 0.8, [2, 5], 'meadow', rgb(0.5, 0.42, 0.3), rgb(0.26, 0.2, 0.14), {
+    len: 1.3, deep: 0.5, leg: 0.56, neck: 0.3, na: 0.4, head: 0.4, hump: 0.08, mark: 'spot', nograze: 1, groups: [1, 1]
+  }),
+  baboon: quad('Olive baboon', 'Papio anubis', 0.6, [6, 14], 'meadow', rgb(0.3, 0.28, 0.18), rgb(0.4, 0.37, 0.25), {
+    ...monkey, len: 1.2, deep: 0.42, leg: 0.58, head: 0.36, face: rgb(0.1, 0.09, 0.085), ruff: rgb(0.36, 0.34, 0.24), groups: [1, 1]
+  }),
+  eland: quad('Common eland', 'Taurotragus oryx', 1.6, [4, 10], 'meadow', rgb(0.56, 0.44, 0.3), rgb(0.66, 0.56, 0.42), {
+    deep: 0.56, neck: 0.3, na: 0.4, head: 0.34, hump: 0.1, horn: 1, groups: [1, 1]
+  }),
+  jackal: quad(
+    'Black-backed jackal', 'Lupulella mesomelas', 0.42, [1, 2], 'meadow', rgb(0.56, 0.36, 0.18), rgb(0.2, 0.19, 0.18),
+    {...dog, groups: [1, 2]}
+  ),
+  mouflon: quad('Mouflon', 'Ovis gmelini', 0.72, [4, 10], 'meadow', rgb(0.42, 0.26, 0.14), rgb(0.8, 0.76, 0.68), {
+    deep: 0.52, neck: 0.3, na: 0.6, horn: 2, pale: 1, groups: [1, 2]
+  }),
+  goldenjackal: quad(
+    'Golden jackal', 'Canis aureus', 0.48, [1, 3], 'meadow', rgb(0.56, 0.44, 0.26), rgb(0.36, 0.3, 0.22), {...dog, groups: [1, 1]}
+  ),
+  javelina: quad(
+    'Collared peccary', 'Dicotyles tajacu', 0.5, [4, 10], 'meadow', rgb(0.22, 0.2, 0.18), rgb(0.34, 0.31, 0.28),
+    {...pig, groups: [1, 2], eats: 'browse'}
+  ),
+  kitfox: quad('Kit fox', 'Vulpes macrotis', 0.3, [1, 2], 'meadow', rgb(0.6, 0.5, 0.36), rgb(0.72, 0.64, 0.5), {
+    ...dog, len: 1.5, leg: 0.5, groups: [1, 2]
+  }),
+  jackrabbit: quad(
+    'Black-tailed jackrabbit', 'Lepus californicus', 0.32, [1, 3], 'meadow', rgb(0.46, 0.4, 0.3), rgb(0.58, 0.52, 0.4),
+    {...hare, ear: 3, scut: rgb(0.05, 0.045, 0.04), groups: [1, 3]}
+  ),
+  bobcat: quad('Bobcat', 'Lynx rufus', 0.5, [1, 1], 'meadow', rgb(0.52, 0.4, 0.28), rgb(0.62, 0.52, 0.4), {
+    ...cat, len: 1.25, deep: 0.44, leg: 0.58, tail: 0, fleck: rgb(0.15, 0.1, 0.065), bars: 1, muz: rgb(0.72, 0.68, 0.6)
+  }),
+  arctichare: quad('Arctic hare', 'Lepus arcticus', 0.34, [4, 14], 'meadow', rgb(0.9, 0.9, 0.88), rgb(0.8, 0.8, 0.78), {
+    ...hare, ear: 2, groups: [1, 2]
+  }),
+  arcticwolf: quad(
+    'Arctic wolf', 'Canis lupus arctos', 0.8, [2, 5], 'meadow', rgb(0.86, 0.85, 0.8), rgb(0.74, 0.73, 0.68), {...dog, groups: [1, 1]}
+  ),
+  macaque: quad(
+    'Japanese macaque', 'Macaca fuscata', 0.5, [5, 12], 'wood', rgb(0.42, 0.36, 0.3), rgb(0.52, 0.46, 0.4),
+    {...monkey, tail: 0, face: rgb(0.66, 0.2, 0.16), groups: [1, 1]}
+  ),
+  serow: quad(
+    'Japanese serow', 'Capricornis crispus', 0.75, [1, 2], 'wood', rgb(0.2, 0.19, 0.2), rgb(0.34, 0.33, 0.33),
+    {deep: 0.54, neck: 0.3, na: 0.5, horn: 1, groups: [1, 2], eats: 'browse'}
+  ),
+  moonbear: quad('Asian black bear', 'Ursus thibetanus', 1.0, [1, 1], 'wood', rgb(0.045, 0.04, 0.04), rgb(0.09, 0.08, 0.08), bear),
+  tanuki: quad(
+    'Raccoon dog',
+    'Nyctereutes viverrinus',
+    0.34,
+    [1, 3],
+    'wood',
+    rgb(0.3, 0.26, 0.18),
+    rgb(0.4, 0.35, 0.25),
+    {
+      len: 1.5, deep: 0.66, leg: 0.34, neck: 0.16, na: 0.2, head: 0.4, legc: rgb(0.07, 0.06, 0.055),
+      mask: rgb(0.06, 0.05, 0.045), muz: rgb(0.52, 0.48, 0.4), groups: [1, 2], eats: 'wood'
+    }
+  ),
+  whitetail: quad(
+    'White-tailed deer', 'Odocoileus virginianus', 1.0, [2, 7], 'meadow', rgb(0.5, 0.32, 0.17), rgb(0.6, 0.42, 0.26),
+    {antler: 'branch', groups: [1, 2], eats: 'browse'}
+  ),
+  swiftfox: quad('Swift fox', 'Vulpes velox', 0.3, [1, 2], 'meadow', rgb(0.6, 0.46, 0.3), rgb(0.72, 0.62, 0.46), {
+    ...dog, len: 1.5, leg: 0.5, groups: [1, 2]
+  }),
+  blackbear: quad(
+    'American black bear', 'Ursus americanus', 0.95, [1, 2], 'wood', rgb(0.05, 0.04, 0.04), rgb(0.1, 0.08, 0.07), {...bear, groups: [1, 1]}
+  ),
+  ibex: quad('Alpine ibex', 'Capra ibex', 0.9, [4, 10], 'crag', rgb(0.4, 0.31, 0.22), rgb(0.52, 0.43, 0.32), {
+    deep: 0.54, neck: 0.3, na: 0.6, horn: 2, groups: [1, 2]
+  }),
+  chamois: quad('Chamois', 'Rupicapra rupicapra', 0.78, [4, 10], 'crag', rgb(0.3, 0.2, 0.12), rgb(0.56, 0.46, 0.34), {
+    neck: 0.34, na: 0.7, horn: 1, groups: [1, 2]
+  }),
+  marmot: quad('Alpine marmot', 'Marmota marmota', 0.2, [3, 9], 'meadow', rgb(0.4, 0.31, 0.2), rgb(0.54, 0.42, 0.27), {
+    len: 2.1, deep: 0.8, leg: 0.2, neck: 0.1, na: 0.3, head: 0.5, thick: 1, muz: rgb(0.43, 0.36, 0.26), groups: [1, 3]
+  }),
+  tiger: quad(
+    'Bengal tiger', 'Panthera tigris tigris', 1.0, [1, 1], 'shore', rgb(0.75, 0.4, 0.08), rgb(0.06, 0.05, 0.04),
+    {...cat, len: 1.55, mark: 'stripe', muz: rgb(0.88, 0.84, 0.74)}
+  ),
+  chital: quad('Chital', 'Axis axis', 0.9, [6, 16], 'shore', rgb(0.56, 0.32, 0.14), rgb(0.86, 0.8, 0.68), {
+    antler: 'branch', pale: 1, mark: 'spot', groups: [1, 2], eats: 'browse'
+  }),
+  rhesus: quad('Rhesus macaque', 'Macaca mulatta', 0.5, [5, 12], 'shore', rgb(0.5, 0.4, 0.28), rgb(0.6, 0.5, 0.38), {
+    ...monkey, face: rgb(0.66, 0.42, 0.34), groups: [1, 1]
+  }),
+  /* more birds on the wing */
+  starling: flock('Common starling', 'Sturnus vulgaris', 0.4, [30, 70], rgb(0.06, 0.06, 0.07), {glide: 0.2, swirl: 1, alt: [12, 34]}),
+  rook: flock('Rook', 'Corvus frugilegus', 0.9, [8, 20], rgb(0.04, 0.04, 0.05), {
+    bill: rgb(0.66, 0.64, 0.6),
+    fr: {
+      tail: 'wedge', tl: 0.17, tw: 0.055, c1: 0.21, c2: 0.1, fl: 0.07, af: 0.07, hb: 0.16, bk: 0.05, bkw: 0.013,
+      hd: 0.038
+    },
+    glide: 0.3,
+    alt: [14, 30]
+  }),
+  lapwing: flock('Northern lapwing', 'Vanellus vanellus', 0.85, [10, 26], rgb(0.1, 0.14, 0.12), {
+    under: rgb(0.9, 0.9, 0.88), head: rgb(0.1, 0.12, 0.1), flightu: rgb(0.08, 0.08, 0.08), tip: rgb(0.06, 0.08, 0.07), glide: 0.2,
+    alt: [10, 26]
+  }),
+  swallow: flock('Barn swallow', 'Hirundo rustica', 0.33, [12, 30], rgb(0.06, 0.08, 0.2), {
+    under: rgb(0.88, 0.82, 0.72), flightu: rgb(0.16, 0.17, 0.24), tailc: rgb(0.07, 0.08, 0.16), glide: 0.5, swirl: 1, alt: [6, 20],
+    when: ['spring', 'summer']
+  }),
+  gannet: flock('Northern gannet', 'Morus bassanus', 1.8, [6, 14], rgb(0.94, 0.94, 0.92), {
+    tip: rgb(0.05, 0.05, 0.05), glide: 0.6, alt: [10, 24], needs: 'sea'
+  }),
+  quelea: flock('Red-billed quelea', 'Quelea quelea', 0.3, [40, 90], rgb(0.5, 0.38, 0.24), {
+    under: rgb(0.72, 0.62, 0.46), bill: rgb(0.8, 0.2, 0.14), glide: 0.1, swirl: 1, alt: [8, 22]
+  }),
+  cattleegret: flock('Western cattle egret', 'Bubulcus ibis', 0.9, [8, 20], rgb(0.95, 0.95, 0.93), {glide: 0.3, alt: [8, 20]}),
+  booby: flock('Red-footed booby', 'Sula sula', 1.5, [5, 12], rgb(0.92, 0.92, 0.9), {
+    tip: rgb(0.08, 0.07, 0.07), glide: 0.6, alt: [8, 22], needs: 'sea'
+  }),
+  tropicbird: flock('Red-tailed tropicbird', 'Phaethon rubricauda', 1.05, [3, 8], rgb(0.97, 0.96, 0.95), {
+    glide: 0.3, alt: [14, 34], needs: 'sea'
+  }),
+  sootytern: flock('Sooty tern', 'Onychoprion fuscatus', 0.85, [24, 60], rgb(0.08, 0.08, 0.09), {
+    under: rgb(0.94, 0.94, 0.93), head: rgb(0.08, 0.08, 0.09), flightu: rgb(0.3, 0.3, 0.32), tip: rgb(0.06, 0.06, 0.07), glide: 0.3,
+    alt: [10, 30], needs: 'sea'
+  }),
+  noddy: flock('Brown noddy', 'Anous stolidus', 0.8, [10, 26], rgb(0.16, 0.12, 0.1), {glide: 0.4, alt: [5, 16], needs: 'sea'}),
+  beeeater: flock('European bee-eater', 'Merops apiaster', 0.45, [10, 24], rgb(0.1, 0.5, 0.45), {
+    tip: rgb(0.7, 0.4, 0.1), glide: 0.5, swirl: 1, alt: [8, 22], when: ['spring', 'summer']
+  }),
+  shearwater: flock("Scopoli's shearwater", 'Calonectris diomedea', 1.2, [8, 20], rgb(0.36, 0.3, 0.26), {
+    under: rgb(0.92, 0.92, 0.9), flightu: rgb(0.5, 0.47, 0.44), bill: rgb(0.85, 0.75, 0.4), glide: 0.8, alt: [3, 8], needs: 'sea'
+  }),
+  cormorant: flock('Great cormorant', 'Phalacrocorax carbo', 1.4, [6, 16], rgb(0.05, 0.05, 0.055), {vee: 1, alt: [8, 22], needs: 'water'}),
+  whitewingeddove: flock('White-winged dove', 'Zenaida asiatica', 0.5, [8, 20], rgb(0.5, 0.44, 0.38), {
+    tip: rgb(0.9, 0.9, 0.88), alt: [8, 20]
+  }),
+  heermann: flock("Heermann's gull", 'Larus heermanni', 1.2, [8, 18], rgb(0.32, 0.32, 0.34), {
+    under: rgb(0.42, 0.42, 0.44), head: rgb(0.85, 0.85, 0.85), tailc: rgb(0.1, 0.1, 0.11), bill: rgb(0.85, 0.2, 0.15),
+    tip: rgb(0.1, 0.1, 0.11), glide: 0.55, needs: 'sea'
+  }),
+  bluefooted: flock('Blue-footed booby', 'Sula nebouxii', 1.5, [5, 12], rgb(0.9, 0.9, 0.88), {
+    tip: rgb(0.2, 0.15, 0.12), glide: 0.6, alt: [8, 22], needs: 'sea'
+  }),
+  snowbunting: flock('Snow bunting', 'Plectrophenax nivalis', 0.33, [20, 50], rgb(0.93, 0.93, 0.92), {
+    tip: rgb(0.08, 0.08, 0.08), swirl: 1, alt: [5, 16]
+  }),
+  brant: flock('Brant goose', 'Branta bernicla', 1.15, [10, 26], rgb(0.12, 0.11, 0.1), {
+    head: rgb(0.06, 0.06, 0.06), under: rgb(0.34, 0.32, 0.31), flight: rgb(0.1, 0.1, 0.1), bill: rgb(0.06, 0.06, 0.06),
+    tip: rgb(0.05, 0.05, 0.05), vee: 1, alt: [16, 36]
+  }),
+  glaucous: flock('Glaucous gull', 'Larus hyperboreus', 1.5, [6, 14], rgb(0.8, 0.82, 0.85), {
+    under: rgb(0.94, 0.94, 0.94), head: rgb(0.95, 0.95, 0.95), tailc: rgb(0.95, 0.95, 0.95), bill: rgb(0.9, 0.8, 0.3),
+    tip: rgb(0.94, 0.94, 0.95), glide: 0.55, needs: 'sea'
+  }),
+  whitefront: flock('Greater white-fronted goose', 'Anser albifrons', 1.45, [10, 24], rgb(0.34, 0.3, 0.26), {
+    under: rgb(0.52, 0.46, 0.4), flight: rgb(0.2, 0.18, 0.16), flightu: rgb(0.36, 0.34, 0.32), bill: rgb(0.9, 0.55, 0.5),
+    tip: rgb(0.12, 0.1, 0.09), vee: 1, alt: [24, 46]
+  }),
+  blacktailedgull: flock('Black-tailed gull', 'Larus crassirostris', 1.25, [8, 20], rgb(0.36, 0.37, 0.4), {
+    under: rgb(0.93, 0.93, 0.92), head: rgb(0.94, 0.94, 0.93), tailc: rgb(0.94, 0.94, 0.93), flightu: rgb(0.6, 0.6, 0.62),
+    bill: rgb(0.9, 0.8, 0.2), tip: rgb(0.12, 0.12, 0.13), glide: 0.55, needs: 'sea'
+  }),
+  jcrow: flock('Large-billed crow', 'Corvus macrorhynchos', 1.0, [5, 12], rgb(0.03, 0.03, 0.035), {
+    fr: {bk: 0.052, bkw: 0.027, hd: 0.05, hl: 0.065, tl: 0.16}, glide: 0.3, alt: [12, 28]
+  }),
+  redwing: flock('Red-winged blackbird', 'Agelaius phoeniceus', 0.36, [30, 70], rgb(0.04, 0.04, 0.04), {
+    fore: rgb(0.8, 0.13, 0.06), under: rgb(0.04, 0.04, 0.04), flight: rgb(0.05, 0.05, 0.05), swirl: 1, alt: [6, 18]
+  }),
+  franklin: flock("Franklin's gull", 'Leucophaeus pipixcan', 0.9, [10, 26], rgb(0.52, 0.54, 0.58), {
+    under: rgb(0.92, 0.92, 0.92), head: rgb(0.08, 0.08, 0.08), tailc: rgb(0.92, 0.92, 0.92), flightu: rgb(0.78, 0.78, 0.8),
+    bill: rgb(0.75, 0.15, 0.12), tip: rgb(0.1, 0.1, 0.1), glide: 0.4
+  }),
+  chough: flock('Alpine chough', 'Pyrrhocorax graculus', 0.8, [10, 26], rgb(0.03, 0.03, 0.035), {
+    bill: rgb(0.92, 0.78, 0.2), glide: 0.5, swirl: 1, alt: [20, 50]
+  }),
+  alpineswift: flock('Alpine swift', 'Tachymarptis melba', 0.55, [10, 24], rgb(0.22, 0.17, 0.13), {
+    glide: 0.5, swirl: 1, alt: [20, 45], when: ['spring', 'summer']
+  }),
+  parakeet: flock('Rose-ringed parakeet', 'Psittacula krameri', 0.45, [10, 24], rgb(0.25, 0.6, 0.15), {alt: [10, 24]}),
+  brownheadedgull: flock('Brown-headed gull', 'Chroicocephalus brunnicephalus', 1.0, [8, 20], rgb(0.68, 0.7, 0.74), {
+    under: rgb(0.93, 0.93, 0.92), head: rgb(0.45, 0.34, 0.25), tailc: rgb(0.93, 0.93, 0.92), flightu: rgb(0.8, 0.8, 0.82),
+    bill: rgb(0.75, 0.15, 0.12), tip: rgb(0.1, 0.1, 0.1), glide: 0.5, needs: 'water'
+  }),
+  /* more birds that sail */
+  osprey: soarer('Osprey', 'Pandion haliaetus', 1.6, rgb(0.2, 0.15, 0.11), {
+    under: rgb(0.92, 0.92, 0.9), head: rgb(0.92, 0.92, 0.9), carpal: rgb(0.15, 0.12, 0.1), flightu: rgb(0.62, 0.6, 0.58),
+    tailc: rgb(0.5, 0.45, 0.4), n: [1, 2], pale: rgb(0.9, 0.9, 0.88), needs: 'water'
+  }),
+  redkite: soarer('Red kite', 'Milvus milvus', 1.65, rgb(0.5, 0.24, 0.1), {
+    head: rgb(0.76, 0.72, 0.68), under: rgb(0.55, 0.28, 0.14), flightu: rgb(0.76, 0.73, 0.7), tip: rgb(0.08, 0.07, 0.07), n: [1, 3]
+  }),
+  bateleur: soarer('Bateleur', 'Terathopius ecaudatus', 1.75, rgb(0.06, 0.05, 0.05), {n: [1, 2]}),
+  fisheagle: soarer('African fish eagle', 'Haliaeetus vocifer', 2.0, rgb(0.2, 0.1, 0.06), {
+    under: rgb(0.45, 0.22, 0.12), n: [1, 2], pale: rgb(0.93, 0.93, 0.9), needs: 'water'
+  }),
+  griffon: soarer('Griffon vulture', 'Gyps fulvus', 2.6, rgb(0.42, 0.32, 0.2), {
+    under: rgb(0.52, 0.4, 0.26), flight: rgb(0.08, 0.07, 0.06), head: rgb(0.86, 0.83, 0.76), bill: rgb(0.72, 0.66, 0.55), n: [3, 7],
+    tip: rgb(0.08, 0.07, 0.06)
+  }),
+  eleonora: soarer("Eleonora's falcon", 'Falco eleonorae', 1.0, rgb(0.12, 0.1, 0.1), {n: [2, 5], needs: 'sea'}),
+  redtail: soarer('Red-tailed hawk', 'Buteo jamaicensis', 1.25, rgb(0.3, 0.2, 0.13), {n: [1, 3]}),
+  snowyowl: soarer('Snowy owl', 'Bubo scandiacus', 1.4, rgb(0.93, 0.93, 0.91), {n: [1, 1]}),
+  gyrfalcon: soarer('Gyrfalcon', 'Falco rusticolus', 1.25, rgb(0.8, 0.8, 0.8), {n: [1, 2]}),
+  /* the falcon of a murmuration (world.js, SCENES): no region names it, it comes with the starlings */
+  peregrine: soarer('Peregrine falcon', 'Falco peregrinus', 1.0, rgb(0.24, 0.27, 0.33), {
+    n: [1, 1], under: rgb(0.8, 0.76, 0.68), head: rgb(0.09, 0.09, 0.11), flight: rgb(0.16, 0.18, 0.22), tailc: rgb(0.2, 0.22, 0.27)
+  }),
+  jaeger: soarer('Long-tailed jaeger', 'Stercorarius longicaudus', 1.05, rgb(0.3, 0.28, 0.26), {n: [1, 3]}),
+  stellers: soarer("Steller's sea eagle", 'Haliaeetus pelagicus', 2.3, rgb(0.07, 0.06, 0.055), {
+    n: [1, 2], pale: rgb(0.93, 0.93, 0.92), when: ['winter', 'autumn'], needs: 'water'
+  }),
+  goldeneagle: soarer('Golden eagle', 'Aquila chrysaetos', 2.1, rgb(0.2, 0.13, 0.08), {n: [1, 2]}),
+  lammergeier: soarer('Bearded vulture', 'Gypaetus barbatus', 2.7, rgb(0.12, 0.11, 0.11), {
+    under: rgb(0.8, 0.6, 0.36), head: rgb(0.86, 0.8, 0.7), tailc: rgb(0.14, 0.13, 0.13), flightu: rgb(0.26, 0.25, 0.25), n: [1, 2],
+    pale: rgb(0.8, 0.6, 0.36)
+  }),
+  brahminy: soarer('Brahminy kite', 'Haliastur indus', 1.25, rgb(0.5, 0.2, 0.08), {
+    under: rgb(0.5, 0.2, 0.08), n: [1, 3], pale: rgb(0.93, 0.93, 0.9)
+  }),
+  seaeagle: soarer('White-bellied sea eagle', 'Icthyophaga leucogaster', 2.0, rgb(0.36, 0.36, 0.38), {
+    under: rgb(0.94, 0.94, 0.93), flightu: rgb(0.2, 0.2, 0.22), n: [1, 2], pale: rgb(0.94, 0.94, 0.93)
+  }),
+  swainson: soarer("Swainson's hawk", 'Buteo swainsoni', 1.25, rgb(0.26, 0.18, 0.12), {n: [2, 5]}),
+  /* more birds that stand: on the shore, in the shallows, and some on the open land */
+  oystercatcher: wader('Eurasian oystercatcher', 'Haematopus ostralegus', 0.42, [4, 12], rgb(0.05, 0.05, 0.05), {
+    col2: rgb(0.93, 0.93, 0.92), legc: rgb(0.85, 0.4, 0.35), hab: 'shore', two: 'belly', bill: rgb(0.92, 0.38, 0.1)
+  }),
+  curlew: wader('Eurasian curlew', 'Numenius arquata', 0.55, [2, 8], rgb(0.5, 0.42, 0.32), {
+    col2: rgb(0.84, 0.8, 0.72), legc: rgb(0.4, 0.42, 0.45), two: 'belly', bill: rgb(0.18, 0.15, 0.13), streak: rgb(0.24, 0.19, 0.14),
+    fleck: rgb(0.22, 0.17, 0.12)
+  }),
+  littleegret: wader('Little egret', 'Egretta garzetta', 0.6, [2, 7], rgb(0.96, 0.96, 0.95), {
+    legc: rgb(0.06, 0.06, 0.06), bill: rgb(0.06, 0.06, 0.06), plume: rgb(0.95, 0.95, 0.94), feet: rgb(0.85, 0.75, 0.2)
+  }),
+  spoonbill: wader('Eurasian spoonbill', 'Platalea leucorodia', 0.8, [3, 9], rgb(0.96, 0.96, 0.95), {
+    legc: rgb(0.06, 0.06, 0.06), bill: rgb(0.08, 0.08, 0.08), tip: rgb(0.85, 0.7, 0.2), plume: rgb(0.95, 0.94, 0.9)
+  }),
+  ostrich: wader('Common ostrich', 'Struthio camelus', 2.0, [2, 6], rgb(0.06, 0.05, 0.05), {
+    col2: rgb(0.9, 0.9, 0.88), legc: rgb(0.7, 0.55, 0.5), hab: 'meadow', two: 'wing tail', face: rgb(0.66, 0.5, 0.48),
+    bill: rgb(0.7, 0.6, 0.5), fem: rgb(0.32, 0.25, 0.18), fem2: rgb(0.56, 0.5, 0.43)
+  }),
+  marabou: wader('Marabou stork', 'Leptoptilos crumenifer', 1.35, [2, 6], rgb(0.2, 0.21, 0.24), {
+    col2: rgb(0.9, 0.9, 0.88), legc: rgb(0.7, 0.7, 0.7), hab: 'shore', two: 'belly', face: rgb(0.78, 0.58, 0.52),
+    bill: rgb(0.72, 0.66, 0.56)
+  }),
+  secretarybird: wader('Secretarybird', 'Sagittarius serpentarius', 1.25, [1, 2], rgb(0.6, 0.6, 0.62), {
+    col2: rgb(0.06, 0.06, 0.06), legc: rgb(0.8, 0.6, 0.5), hab: 'meadow', groups: [1, 2], two: 'flight thigh', face: rgb(0.92, 0.42, 0.12),
+    plume: rgb(0.05, 0.05, 0.05), bill: rgb(0.62, 0.66, 0.7)
+  }),
+  sacredibis: wader('African sacred ibis', 'Threskiornis aethiopicus', 0.7, [4, 12], rgb(0.94, 0.94, 0.92), {
+    col2: rgb(0.05, 0.05, 0.05), legc: rgb(0.08, 0.08, 0.08), two: 'head bustle', bill: rgb(0.06, 0.06, 0.06)
+  }),
+  reefheron: wader('Pacific reef heron', 'Egretta sacra', 0.6, [1, 3], rgb(0.2, 0.22, 0.26), {
+    legc: rgb(0.5, 0.5, 0.3), groups: [1, 3], bill: rgb(0.6, 0.55, 0.36)
+  }),
+  goldenplover: wader('Pacific golden plover', 'Pluvialis fulva', 0.26, [5, 14], rgb(0.4, 0.33, 0.2), {
+    col2: rgb(0.84, 0.79, 0.66), legc: rgb(0.3, 0.3, 0.32), hab: 'shore', two: 'belly', bill: rgb(0.08, 0.08, 0.08),
+    fleck: rgb(0.14, 0.11, 0.08), spangle: rgb(0.9, 0.72, 0.26), brow: rgb(0.92, 0.87, 0.72)
+  }),
+  stilt: wader('Black-winged stilt', 'Himantopus himantopus', 0.42, [4, 12], rgb(0.94, 0.94, 0.93), {
+    col2: rgb(0.05, 0.05, 0.05), legc: rgb(0.9, 0.4, 0.45), two: 'wing back', bill: rgb(0.06, 0.06, 0.06)
+  }),
+  glossyibis: wader('Glossy ibis', 'Plegadis falcinellus', 0.6, [4, 12], rgb(0.24, 0.1, 0.1), {
+    legc: rgb(0.3, 0.26, 0.2), bill: rgb(0.3, 0.25, 0.22)
+  }),
+  greatblue: wader('Great blue heron', 'Ardea herodias', 1.1, [1, 2], rgb(0.42, 0.47, 0.56), {
+    col2: rgb(0.8, 0.8, 0.82), legc: rgb(0.36, 0.3, 0.2), groups: [1, 3], two: 'head', plume: rgb(0.05, 0.05, 0.06),
+    bill: rgb(0.82, 0.68, 0.3)
+  }),
+  reddishegret: wader('Reddish egret', 'Egretta rufescens', 0.75, [1, 3], rgb(0.36, 0.4, 0.46), {
+    col2: rgb(0.55, 0.3, 0.26), bustle: 1, legc: rgb(0.2, 0.25, 0.4), two: 'neck', bill: rgb(0.85, 0.55, 0.6), needs: 'sea'
+  }),
+  roadrunner: wader('Greater roadrunner', 'Geococcyx californianus', 0.3, [1, 2], rgb(0.36, 0.3, 0.22), {
+    col2: rgb(0.7, 0.66, 0.56), legc: rgb(0.4, 0.42, 0.45), hab: 'meadow', groups: [1, 2], two: 'belly', plume: rgb(0.1, 0.08, 0.07),
+    bill: rgb(0.2, 0.18, 0.17), streak: rgb(0.13, 0.1, 0.08), spangle: rgb(0.74, 0.68, 0.55), tip: rgb(0.86, 0.84, 0.78)
+  }),
+  dunlin: wader('Dunlin', 'Calidris alpina', 0.2, [10, 30], rgb(0.58, 0.36, 0.2), {
+    col2: rgb(0.9, 0.9, 0.88), legc: rgb(0.1, 0.1, 0.1), two: 'belly', bill: rgb(0.08, 0.08, 0.08), fleck: rgb(0.1, 0.08, 0.07),
+    patch: rgb(0.05, 0.05, 0.05), streak: rgb(0.32, 0.27, 0.23)
+  }),
+  whitenaped: wader('White-naped crane', 'Antigone vipio', 1.3, [2, 6], rgb(0.36, 0.37, 0.4), {
+    col2: rgb(0.93, 0.93, 0.92), legc: rgb(0.8, 0.45, 0.5), bustle: 1, hab: 'shore', when: ['winter', 'autumn'], two: 'neck',
+    face: rgb(0.8, 0.15, 0.1), bill: rgb(0.6, 0.6, 0.5)
+  }),
+  toki: wader('Crested ibis', 'Nipponia nippon', 0.75, [2, 6], rgb(0.96, 0.9, 0.88), {
+    col2: rgb(0.95, 0.7, 0.62), legc: rgb(0.8, 0.2, 0.15), hab: 'shore', two: 'wing', face: rgb(0.82, 0.15, 0.12),
+    plume: rgb(0.96, 0.9, 0.88), bill: rgb(0.12, 0.1, 0.1)
+  }),
+  avocet: wader('American avocet', 'Recurvirostra americana', 0.45, [5, 14], rgb(0.93, 0.93, 0.92), {
+    col2: rgb(0.05, 0.05, 0.05), legc: rgb(0.5, 0.55, 0.65), two: 'flight', bill: rgb(0.06, 0.06, 0.06)
+  }),
+  whooping: wader('Whooping crane', 'Grus americana', 1.5, [2, 4], rgb(0.96, 0.96, 0.95), {
+    legc: rgb(0.1, 0.1, 0.1), crown: rgb(0.8, 0.08, 0.06), hab: 'shore', prim: rgb(0.05, 0.05, 0.05), face: rgb(0.8, 0.1, 0.08),
+    bill: rgb(0.4, 0.38, 0.3)
+  }),
+  adjutant: wader('Lesser adjutant', 'Leptoptilos javanicus', 1.2, [1, 3], rgb(0.1, 0.11, 0.13), {
+    col2: rgb(0.9, 0.9, 0.88), legc: rgb(0.3, 0.3, 0.32), hab: 'shore', groups: [1, 2], two: 'belly', face: rgb(0.75, 0.6, 0.48),
+    bill: rgb(0.6, 0.56, 0.46)
+  }),
+  blackheadedibis: wader('Black-headed ibis', 'Threskiornis melanocephalus', 0.7, [4, 12], rgb(0.95, 0.95, 0.93), {
+    legc: rgb(0.06, 0.06, 0.06), col2: rgb(0.05, 0.05, 0.05), two: 'head', bill: rgb(0.06, 0.06, 0.06)
+  }),
+  openbill: wader('Asian openbill', 'Anastomus oscitans', 0.8, [3, 9], rgb(0.86, 0.86, 0.84), {
+    col2: rgb(0.06, 0.06, 0.06), legc: rgb(0.6, 0.4, 0.4), two: 'flight', bill: rgb(0.45, 0.42, 0.38)
+  }),
+  purpleheron: wader('Purple heron', 'Ardea purpurea', 0.85, [1, 2], rgb(0.34, 0.3, 0.36), {
+    col2: rgb(0.56, 0.3, 0.2), bustle: 1, legc: rgb(0.4, 0.36, 0.2), groups: [1, 3], two: 'neck', plume: rgb(0.05, 0.05, 0.06),
+    bill: rgb(0.8, 0.65, 0.3)
+  }),
+  /* more birds on the water */
+  goldeneye: swimmer('Common goldeneye', 'Bucephala clangula', 0.45, [3, 9], rgb(0.94, 0.94, 0.92), {
+    col2: rgb(0.04, 0.1, 0.07),
+    back: rgb(0.05, 0.05, 0.05),
+    cheek: rgb(0.96, 0.96, 0.94),
+    stern: rgb(0.12, 0.12, 0.12),
+    bill: rgb(0.06, 0.06, 0.06),
+    eye: rgb(0.9, 0.75, 0.1),
+    fem: rgb(0.52, 0.52, 0.54),
+    femh: rgb(0.36, 0.2, 0.1),
+    femb: rgb(0.12, 0.12, 0.12),
+    femp: {
+      ring: rgb(0.92, 0.92, 0.9), back: rgb(0.26, 0.26, 0.28), breast: rgb(0.56, 0.56, 0.57), eye: rgb(0.9, 0.78, 0.15),
+      tip: rgb(0.8, 0.6, 0.15), stern: rgb(0.4, 0.4, 0.42)
+    },
+    feet: rgb(0.9, 0.6, 0.2)
+  }),
+  grebe: swimmer('Great crested grebe', 'Podiceps cristatus', 0.5, [1, 3], rgb(0.48, 0.33, 0.22), {
+    col2: rgb(0.92, 0.9, 0.86), back: rgb(0.24, 0.2, 0.17), breast: rgb(0.92, 0.9, 0.86), crown: rgb(0.08, 0.07, 0.07),
+    crest: rgb(0.08, 0.07, 0.07), ruff: rgb(0.72, 0.34, 0.12), bill: rgb(0.82, 0.48, 0.42), eye: rgb(0.8, 0.15, 0.1), groups: [1, 2]
+  }),
+  tuftedduck: swimmer('Tufted duck', 'Aythya fuligula', 0.43, [4, 12], rgb(0.94, 0.94, 0.93), {
+    col2: rgb(0.06, 0.05, 0.08),
+    back: rgb(0.05, 0.05, 0.06),
+    breast: rgb(0.05, 0.05, 0.06),
+    stern: rgb(0.05, 0.05, 0.06),
+    crest: rgb(0.06, 0.05, 0.08),
+    bill: rgb(0.45, 0.5, 0.6),
+    tip: rgb(0.04, 0.04, 0.04),
+    eye: rgb(0.95, 0.8, 0.1),
+    fem: rgb(0.4, 0.29, 0.19),
+    femh: rgb(0.2, 0.14, 0.09),
+    femb: rgb(0.35, 0.38, 0.45),
+    femp: {
+      back: rgb(0.15, 0.11, 0.08), breast: rgb(0.22, 0.16, 0.1), stern: rgb(0.2, 0.15, 0.1),
+      crest: rgb(0.17, 0.12, 0.08), eye: rgb(0.95, 0.8, 0.1), tip: rgb(0.05, 0.05, 0.05)
+    },
+    feet: rgb(0.4, 0.42, 0.45)
+  }),
+  coot: swimmer('Eurasian coot', 'Fulica atra', 0.4, [4, 12], rgb(0.06, 0.06, 0.07), {
+    col2: rgb(0.03, 0.03, 0.035), bill: rgb(0.95, 0.93, 0.9), shield: rgb(0.95, 0.95, 0.93), eye: rgb(0.7, 0.06, 0.05),
+    feet: rgb(0.45, 0.5, 0.3)
+  }),
+  egyptiangoose: swimmer('Egyptian goose', 'Alopochen aegyptiaca', 0.7, [2, 7], rgb(0.66, 0.57, 0.46), {
+    col2: rgb(0.8, 0.75, 0.67), neckc: rgb(0.72, 0.63, 0.52), mask: rgb(0.4, 0.19, 0.1), ring: rgb(0.46, 0.23, 0.12),
+    breast: rgb(0.7, 0.61, 0.5), spot: rgb(0.36, 0.16, 0.08), back: rgb(0.45, 0.29, 0.17), wingbar: rgb(0.94, 0.94, 0.91),
+    prim: rgb(0.09, 0.08, 0.08), stern: rgb(0.6, 0.56, 0.5), tail: rgb(0.08, 0.07, 0.07), bill: rgb(0.88, 0.55, 0.5),
+    tip: rgb(0.3, 0.2, 0.18), eye: rgb(0.85, 0.55, 0.15), feet: rgb(0.9, 0.55, 0.45)
+  }),
+  whitepelican: swimmer('Great white pelican', 'Pelecanus onocrotalus', 1.5, [4, 12], rgb(0.97, 0.92, 0.9), {
+    col2: rgb(0.97, 0.93, 0.9), back: rgb(0.95, 0.92, 0.9), prim: rgb(0.06, 0.06, 0.06), bill: rgb(0.65, 0.68, 0.75),
+    pouch: rgb(0.96, 0.82, 0.4), cheek: rgb(0.96, 0.72, 0.6), crest: rgb(0.97, 0.93, 0.9), feet: rgb(0.95, 0.6, 0.5)
+  }),
+  tundraswan: swimmer('Tundra swan', 'Cygnus columbianus', 1.3, [2, 7], rgb(0.95, 0.95, 0.93), {
+    straight: 1, bill: rgb(0.05, 0.05, 0.05), feet: rgb(0.08, 0.08, 0.08)
+  }),
+  kingeider: swimmer('King eider', 'Somateria spectabilis', 0.58, [4, 12], rgb(0.06, 0.06, 0.06), {
+    col2: rgb(0.62, 0.72, 0.85), back: rgb(0.08, 0.08, 0.08), breast: rgb(0.92, 0.78, 0.62), cheek: rgb(0.55, 0.75, 0.6),
+    shield: rgb(0.95, 0.55, 0.1), patch: rgb(0.92, 0.92, 0.9), sail: rgb(0.06, 0.06, 0.06), bill: rgb(0.85, 0.2, 0.1),
+    fem: rgb(0.56, 0.36, 0.18), femh: rgb(0.6, 0.42, 0.24), femb: rgb(0.3, 0.28, 0.26),
+    femp: {mott: rgb(0.14, 0.09, 0.05), back: rgb(0.42, 0.27, 0.14), line: rgb(0.3, 0.2, 0.12)}, feet: rgb(0.6, 0.5, 0.3)
+  }),
+  longtail: swimmer('Long-tailed duck', 'Clangula hyemalis', 0.45, [5, 14], rgb(0.92, 0.92, 0.9), {
+    cheek: rgb(0.25, 0.2, 0.17),
+    breast: rgb(0.22, 0.16, 0.13),
+    back: rgb(0.6, 0.58, 0.55),
+    stern: rgb(0.92, 0.92, 0.9),
+    pin: rgb(0.05, 0.05, 0.05),
+    bill: rgb(0.1, 0.1, 0.1),
+    fem: rgb(0.46, 0.38, 0.3),
+    femh: rgb(0.86, 0.84, 0.8),
+    femp: {
+      crown: rgb(0.24, 0.19, 0.16), cheek: rgb(0.3, 0.24, 0.2), back: rgb(0.3, 0.24, 0.19),
+      breast: rgb(0.5, 0.42, 0.36), stern: rgb(0.9, 0.9, 0.87)
+    },
+    feet: rgb(0.5, 0.5, 0.5)
+  }),
+  redthroated: swimmer('Red-throated loon', 'Gavia stellata', 0.65, [1, 3], rgb(0.3, 0.3, 0.32), {
+    col2: rgb(0.55, 0.56, 0.6), back: rgb(0.24, 0.23, 0.22), throat: rgb(0.45, 0.12, 0.1), bill: rgb(0.12, 0.12, 0.12),
+    eye: rgb(0.5, 0.05, 0.05), upbill: 1, groups: [1, 2]
+  }),
+  spotbill: swimmer('Eastern spot-billed duck', 'Anas zonorhyncha', 0.58, [3, 9], rgb(0.3, 0.25, 0.2), {
+    col2: rgb(0.62, 0.58, 0.5), crown: rgb(0.2, 0.16, 0.13), back: rgb(0.25, 0.2, 0.16), breast: rgb(0.45, 0.38, 0.3),
+    spec: rgb(0.15, 0.25, 0.6), bill: rgb(0.08, 0.08, 0.08), tip: rgb(0.92, 0.78, 0.12), feet: rgb(0.9, 0.5, 0.15)
+  }),
+  ampelican: swimmer('American white pelican', 'Pelecanus erythrorhynchos', 1.5, [4, 12], rgb(0.97, 0.96, 0.94), {
+    prim: rgb(0.06, 0.06, 0.06), bill: rgb(0.95, 0.6, 0.22), pouch: rgb(0.96, 0.62, 0.25), cheek: rgb(0.95, 0.7, 0.4),
+    crest: rgb(0.94, 0.9, 0.8), feet: rgb(0.95, 0.55, 0.2)
+  }),
+  teal: swimmer('Blue-winged teal', 'Spatula discors', 0.4, [4, 12], rgb(0.5, 0.38, 0.27), {
+    col2: rgb(0.36, 0.42, 0.52),
+    cheek: rgb(0.95, 0.95, 0.92),
+    patch: rgb(0.95, 0.95, 0.92),
+    stern: rgb(0.06, 0.06, 0.06),
+    back: rgb(0.32, 0.27, 0.22),
+    spec: rgb(0.35, 0.5, 0.65),
+    bill: rgb(0.12, 0.12, 0.12),
+    fem: rgb(0.5, 0.4, 0.28),
+    femh: rgb(0.56, 0.47, 0.35),
+    femp: {
+      crown: rgb(0.24, 0.18, 0.12), line: rgb(0.2, 0.15, 0.1), cheek: rgb(0.86, 0.8, 0.68), mott: rgb(0.2, 0.15, 0.09),
+      back: rgb(0.32, 0.25, 0.17)
+    },
+    feet: rgb(0.9, 0.6, 0.2)
+  }),
+  pintail: swimmer('Northern pintail', 'Anas acuta', 0.58, [4, 12], rgb(0.62, 0.62, 0.6), {
+    col2: rgb(0.32, 0.22, 0.15), breast: rgb(0.94, 0.93, 0.9), back: rgb(0.5, 0.5, 0.5), patch: rgb(0.88, 0.82, 0.65),
+    stern: rgb(0.04, 0.04, 0.04), pin: rgb(0.05, 0.05, 0.05), bill: rgb(0.42, 0.48, 0.55), tip: rgb(0.05, 0.05, 0.05),
+    fem: rgb(0.54, 0.44, 0.31), femh: rgb(0.6, 0.48, 0.34), femb: rgb(0.3, 0.3, 0.32),
+    femp: {mott: rgb(0.22, 0.16, 0.1), back: rgb(0.38, 0.3, 0.21), tail: rgb(0.3, 0.24, 0.18)}, fr: {nl: 0.19, up: [0.06, 0.23]},
+    feet: rgb(0.4, 0.42, 0.45)
+  }),
+  whistlingduck: swimmer('Lesser whistling duck', 'Dendrocygna javanica', 0.42, [6, 16], rgb(0.52, 0.28, 0.13), {
+    col2: rgb(0.6, 0.5, 0.38), neckc: rgb(0.56, 0.44, 0.3), crown: rgb(0.28, 0.19, 0.12), back: rgb(0.2, 0.14, 0.09),
+    scal: rgb(0.7, 0.44, 0.2), breast: rgb(0.58, 0.42, 0.26), stern: rgb(0.46, 0.21, 0.09), tail: rgb(0.14, 0.1, 0.08),
+    bill: rgb(0.2, 0.2, 0.22), feet: rgb(0.25, 0.25, 0.27)
+  }),
+  spotpelican: swimmer('Spot-billed pelican', 'Pelecanus philippensis', 1.3, [3, 9], rgb(0.84, 0.82, 0.8), {
+    col2: rgb(0.86, 0.85, 0.84), back: rgb(0.7, 0.68, 0.66), prim: rgb(0.15, 0.14, 0.14), bill: rgb(0.82, 0.68, 0.58),
+    pouch: rgb(0.72, 0.55, 0.6), crest: rgb(0.8, 0.78, 0.76), feet: rgb(0.5, 0.45, 0.4)
+  }),
+  /* more in the sea, seen from above */
+  porpoise: {
+    name: 'Harbour porpoise', latin: 'Phocoena phocoena', form: 'dolphin', hab: 'sea', n: [2, 5], size: 1.7, col: rgb(0.16, 0.17, 0.19),
+    col2: rgb(0.86, 0.86, 0.85), cape: rgb(0.09, 0.1, 0.11)
+  },
+  minke: {
+    name: 'Common minke whale', latin: 'Balaenoptera acutorostrata', form: 'whale', hab: 'sea', n: [1, 2], size: 8,
+    col: rgb(0.1, 0.11, 0.13), col2: rgb(0.88, 0.88, 0.86)
+  },
+  finwhale: {
+    name: 'Fin whale', latin: 'Balaenoptera physalus', form: 'whale', hab: 'sea', n: [1, 2], size: 16, col: rgb(0.1, 0.11, 0.12),
+    col2: rgb(0.82, 0.82, 0.8), jaw: rgb(0.85, 0.85, 0.83), mk: [['s', 0.26, 0.4, 0.35, 0.22, rgb(0.36, 0.38, 0.4)]]
+  },
+  spinner: {
+    name: 'Spinner dolphin', latin: 'Stenella longirostris', form: 'dolphin', hab: 'sea', n: [6, 12], size: 2, col: rgb(0.22, 0.24, 0.27),
+    col2: rgb(0.9, 0.9, 0.88), cape: rgb(0.11, 0.12, 0.14), beakc: rgb(0.1, 0.1, 0.11),
+    mk: [['s', 0.1, 0.86, -0.15, 0.45, rgb(0.45, 0.47, 0.5)]]
+  },
+  narwhal: {
+    name: 'Narwhal', latin: 'Monodon monoceros', form: 'whale', hab: 'sea', n: [3, 7], size: 4.4, col: rgb(0.4, 0.4, 0.4),
+    col2: rgb(0.82, 0.82, 0.8), tusk: rgb(0.85, 0.8, 0.66), mk: [['p', 30, 0.08, 0.08, 0.9, -0.3, 1, rgb(0.12, 0.13, 0.14)]], small: 1
+  },
+  whitesided: {
+    name: 'Pacific white-sided dolphin', latin: 'Lagenorhynchus obliquidens', form: 'dolphin', hab: 'sea', n: [5, 11], size: 2.3,
+    col: rgb(0.14, 0.16, 0.19), col2: rgb(0.92, 0.92, 0.9), cape: rgb(0.08, 0.09, 0.1), fin2: rgb(0.7, 0.72, 0.74),
+    beakc: rgb(0.08, 0.08, 0.09),
+    mk: [['s', 0.32, 0.72, -0.1, 0.4, rgb(0.62, 0.64, 0.66)], ['s', 0.1, 0.62, 0.62, 0.1, rgb(0.6, 0.62, 0.64)]]
+  },
+  irrawaddy: {
+    name: 'Irrawaddy dolphin', latin: 'Orcaella brevirostris', form: 'dolphin', hab: 'channel', n: [2, 5], size: 2.3,
+    col: rgb(0.34, 0.36, 0.4), col2: rgb(0.6, 0.63, 0.68)
+  },
+  /* A CORAL REEF */
+  fusilier: fish('Yellowtail fusilier', 'Caesio cuning', 0.35, [170, 370], rgb(0.2, 0.5, 0.8), {
+    col2: rgb(0.9, 0.8, 0.1), tail: rgb(0.9, 0.8, 0.1), belly: rgb(0.85, 0.8, 0.85), mk: [['s', 0.42, 0.82, 0.75, 0.32]], alt: [6, 13],
+    speed: 1.2, groups: [1, 2]
+  }),
+  chromis: fish('Blue-green chromis', 'Chromis viridis', 0.08, [120, 240], rgb(0.3, 0.85, 0.7), {
+    alt: [2, 5], speed: 0.7, hover: 1, rad: [6, 14], groups: [1, 3]
+  }),
+  anthias: fish('Sea goldie', 'Pseudanthias squamipinnis', 0.1, [120, 240], rgb(0.98, 0.45, 0.1), {
+    col2: rgb(0.9, 0.3, 0.5), mk: [['s', 0.04, 0.3, -0.05, 0.12]], alt: [2, 6], speed: 0.7, hover: 1, rad: [6, 14], groups: [2, 3]
+  }),
+  bluetang: fish('Blue tang', 'Paracanthurus hepatus', 0.25, [6, 16], rgb(0.1, 0.25, 0.9), {
+    col2: rgb(0.03, 0.03, 0.1), mk: [['s', 0.1, 0.84, 0.68, 0.22], ['s', 0.45, 0.82, -0.15, 0.2]], deep: 0.45, tail: rgb(0.95, 0.85, 0.1),
+    alt: [3, 7], speed: 0.7
+  }),
+  yellowtang: fish('Yellow tang', 'Zebrasoma flavescens', 0.18, [8, 22], rgb(0.98, 0.85, 0.08), {deep: 0.5, alt: [2, 6], speed: 0.5}),
+  moorishidol: fish('Moorish idol', 'Zanclus cornutus', 0.2, [3, 8], rgb(0.95, 0.93, 0.8), {
+    col2: rgb(0.05, 0.05, 0.05), tail: rgb(0.05, 0.05, 0.05),
+    mk: [['b', 0.12, 0.32, 0.08], ['b', 0.62, 0.78, 0.05], ['p', 1, 0.25, 0.02, 0.02, -0.2, -0.2, rgb(0.95, 0.6, 0.2)]], deep: 0.6,
+    alt: [3, 7], speed: 0.5
+  }),
+  bannerfish: fish('Schooling bannerfish', 'Heniochus diphreutes', 0.18, [30, 70], rgb(0.95, 0.95, 0.92), {
+    col2: rgb(0.05, 0.05, 0.05), finc: rgb(0.95, 0.8, 0.1), mk: [['b', 0.14, 0.33, 0.14], ['b', 0.52, 0.7, 0.16]], deep: 0.6,
+    tail: rgb(0.95, 0.8, 0.1), alt: [6, 13], speed: 0.45
+  }),
+  butterflyfish: fish('Threadfin butterflyfish', 'Chaetodon auriga', 0.2, [4, 10], rgb(0.95, 0.93, 0.85), {
+    col2: rgb(0.98, 0.75, 0.1), finc: rgb(0.98, 0.75, 0.1), mk: [['r', 0.6], ['b', 0.06, 0.13, 0, rgb(0.05, 0.05, 0.05)]], deep: 0.6,
+    alt: [2, 5], speed: 0.8, hover: 1, rad: [8, 18], groups: [1, 3]
+  }),
+  trevally: fish('Bigeye trevally', 'Caranx sexfasciatus', 0.7, [70, 170], rgb(0.6, 0.66, 0.7), {
+    col2: rgb(0.8, 0.85, 0.88), deep: 0.36, alt: [9, 15], speed: 1.2
+  }),
+  barracuda: fish('Blackfin barracuda', 'Sphyraena qenie', 1, [70, 170], rgb(0.55, 0.6, 0.64), {
+    col2: rgb(0.25, 0.28, 0.3), belly: rgb(0.8, 0.82, 0.84), mk: [['v', 14, 0.22, 0.8], ['t', rgb(0.08, 0.08, 0.09)]], deep: 0.14,
+    alt: [9, 15], speed: 1
+  }),
+  parrotfish: fish('Spotted parrotfish', 'Cetoscarus ocellatus', 0.55, [2, 6], rgb(0.1, 0.65, 0.6), {
+    col2: rgb(0.9, 0.5, 0.6), finc: rgb(0.9, 0.5, 0.6), mk: [['s', 0.02, 0.24, 0.05, 0.12], ['p', 14, 0.14, 0.3, 0.8, -0.7, 0.8]],
+    deep: 0.4, alt: [2, 5], speed: 0.7
+  }),
+  batfish: fish('Longfin batfish', 'Platax teira', 0.5, [5, 14], rgb(0.7, 0.7, 0.66), {
+    col2: rgb(0.2, 0.2, 0.2), mk: [['b', 0.06, 0.17, 0.02], ['b', 0.28, 0.42, 0.03]], deep: 0.9, alt: [6, 13], speed: 0.5
+  }),
+  humphead: fish('Humphead wrasse', 'Cheilinus undulatus', 1.3, [1, 2], rgb(0.15, 0.5, 0.5), {
+    col2: rgb(0.1, 0.35, 0.45), belly: rgb(0.3, 0.6, 0.55),
+    mk: [['s', 0.03, 0.2, 0.55, 0.05], ['s', 0.04, 0.2, -0.1, 0.05], ['p', 30, 0.05, 0.3, 0.82, -0.7, 0.8]], deep: 0.45, alt: [4, 9],
+    speed: 0.8
+  }),
+  blacktip: fish('Blacktip reef shark', 'Carcharhinus melanopterus', 1.5, [1, 3], rgb(0.5, 0.45, 0.4), {
+    col2: rgb(0.75, 0.72, 0.68), deep: 0.2, mk: [['t', rgb(0.04, 0.04, 0.04)]], alt: [4, 10], speed: 0.9, groups: [1, 2]
+  }),
+  greenturtle: glider('Green sea turtle', 'Chelonia mydas', 1.6, [1, 2], rgb(0.24, 0.26, 0.17), {
+    shell: rgb(0.27, 0.23, 0.13), belly: rgb(0.78, 0.72, 0.5), mark: rgb(0.13, 0.1, 0.05), pale: rgb(0.5, 0.44, 0.27), alt: [5, 11],
+    groups: [1, 2]
+  }),
+  manta: glider('Reef manta ray', 'Mobula alfredi', 3.5, [1, 3], rgb(0.05, 0.06, 0.08), {
+    belly: rgb(0.88, 0.88, 0.86), patch: rgb(0.62, 0.64, 0.66), spot: rgb(0.08, 0.08, 0.1), alt: [10, 15]
+  }),
+  eagleray: glider('Spotted eagle ray', 'Aetobatus ocellatus', 1.8, [2, 6], rgb(0.12, 0.14, 0.2), {
+    belly: rgb(0.92, 0.92, 0.9), spots: rgb(0.9, 0.9, 0.88), alt: [6, 12]
+  }),
+  moonjelly: jelly('Moon jellyfish', 'Aurelia aurita', 0.3, [10, 26], rgb(0.8, 0.85, 0.95), {ring: rgb(0.72, 0.5, 0.78), alt: [7, 14]}),
+  /* A KELP FOREST */
+  garibaldi: fish('Garibaldi', 'Hypsypops rubicundus', 0.3, [2, 6], rgb(0.98, 0.4, 0.05), {
+    deep: 0.5, alt: [2, 6], speed: 0.7, hover: 1, rad: [8, 18], groups: [2, 4]
+  }),
+  blacksmith: fish('Blacksmith', 'Chromis punctipinnis', 0.25, [115, 230], rgb(0.25, 0.33, 0.5), {
+    col2: rgb(0.15, 0.2, 0.3), mk: [['p', 9, 0.12, 0.55, 0.8, -0.2, 0.8]], deep: 0.4, alt: [4, 11], speed: 0.6, hover: 1, rad: [8, 15],
+    groups: [1, 2]
+  }),
+  senorita: fish('Señorita', 'Oxyjulis californica', 0.2, [14, 34], rgb(0.9, 0.6, 0.25), {
+    belly: rgb(0.92, 0.85, 0.7), mk: [['p', 1, 0.5, 0.84, 0.84, 0, 0, rgb(0.05, 0.05, 0.05)]], deep: 0.2, alt: [3, 9], speed: 0.5
+  }),
+  kelpbass: fish('Kelp bass', 'Paralabrax clathratus', 0.5, [3, 9], rgb(0.36, 0.34, 0.2), {
+    col2: rgb(0.6, 0.56, 0.4), mk: [['p', 10, 0.22, 0.25, 0.8, -0.1, 0.7]], deep: 0.32, alt: [4, 10], speed: 0.8, hover: 1, rad: [12, 26]
+  }),
+  sheephead: fish('California sheephead', 'Bodianus pulcher', 0.6, [1, 3], rgb(0.8, 0.2, 0.15), {
+    col2: rgb(0.06, 0.06, 0.07), tail: rgb(0.06, 0.06, 0.07),
+    mk: [['h', 0.3], ['r', 0.66], ['p', 1, 0.35, 0.07, 0.07, -0.6, -0.6, rgb(0.92, 0.9, 0.86)]], deep: 0.4, alt: [2, 6], speed: 0.6,
+    groups: [1, 2]
+  }),
+  leopardshark: fish('Leopard shark', 'Triakis semifasciata', 1.4, [2, 6], rgb(0.5, 0.46, 0.4), {
+    col2: rgb(0.2, 0.18, 0.16), deep: 0.16, belly: rgb(0.75, 0.72, 0.66),
+    mk: [['v', 11, 0.18, 0.84], ['p', 16, 0.14, 0.15, 0.85, -0.3, 0.5]], alt: [1.5, 4], speed: 0.6
+  }),
+  sardine: fish('Pacific sardine', 'Sardinops sagax', 0.2, [300, 600], rgb(0.6, 0.68, 0.75), {
+    col2: rgb(0.85, 0.9, 0.92), mk: [['p', 6, 0.12, 0.25, 0.55, 0.2, 0.2, rgb(0.1, 0.12, 0.15)]], deep: 0.2, alt: [8, 15], speed: 0.8
+  }),
+  giantseabass: fish('Giant sea bass', 'Stereolepis gigas', 1.8, [1, 1], rgb(0.2, 0.2, 0.2), {
+    col2: rgb(0.3, 0.3, 0.3), mk: [['p', 22, 0.07, 0.2, 0.85, -0.5, 0.7, rgb(0.08, 0.08, 0.08)]], deep: 0.42, alt: [3, 7], speed: 0.5
+  }),
+  harborseal: fish('Harbor seal', 'Phoca vitulina', 1.6, [1, 3], rgb(0.4, 0.4, 0.4), {
+    col2: rgb(0.6, 0.6, 0.6), deep: 0.3, mk: [['p', 22, 0.06, 0.12, 0.85, -0.5, 0.8, rgb(0.15, 0.15, 0.15)]], alt: [6, 14], speed: 1.4
+  }),
+  sealion: fish('California sea lion', 'Zalophus californianus', 2.1, [2, 5], rgb(0.3, 0.2, 0.13), {deep: 0.26, alt: [8, 15], speed: 2.5}),
+  opaleye: fish('Opaleye', 'Girella nigricans', 0.35, [8, 20], rgb(0.3, 0.4, 0.33), {
+    mk: [['p', 2, 0.2, 0.42, 0.56, 0.55, 0.55, rgb(0.8, 0.82, 0.75)]], deep: 0.42, alt: [3, 8], speed: 0.5
+  }),
+  halfmoon: fish('Halfmoon', 'Medialuna californiensis', 0.3, [10, 24], rgb(0.36, 0.45, 0.56), {deep: 0.42, alt: [5, 12], speed: 0.6}),
+  jackmackerel: fish('Pacific jack mackerel', 'Trachurus symmetricus', 0.5, [170, 370], rgb(0.45, 0.55, 0.5), {
+    col2: rgb(0.8, 0.85, 0.8), deep: 0.22, alt: [8, 15], speed: 1
+  }),
+  batray: glider('Bat ray', 'Myliobatis californica', 1.2, [1, 4], rgb(0.2, 0.17, 0.14), {belly: rgb(0.88, 0.86, 0.82), alt: [2, 6]}),
+  seanettle: jelly('Pacific sea nettle', 'Chrysaora fuscescens', 0.5, [6, 16], rgb(0.85, 0.5, 0.2), {
+    stripe: rgb(0.42, 0.15, 0.06), tent: rgb(0.5, 0.12, 0.08), arm: rgb(0.95, 0.86, 0.72), alt: [8, 15], long: 1
+  }),
+  /* THE DEEP */
+  spermwhale: fish('Sperm whale', 'Physeter macrocephalus', 15, [1, 3], rgb(0.2, 0.2, 0.22), {
+    col2: rgb(0.28, 0.28, 0.3), deep: 0.22, alt: [30, 55], speed: 1.4, rad: [110, 180]
+  }),
+  finwhaledeep: fish('Fin whale', 'Balaenoptera physalus', 19, [1, 2], rgb(0.16, 0.18, 0.2), {
+    col2: rgb(0.5, 0.52, 0.55), jaw: rgb(0.8, 0.8, 0.78), deep: 0.15, alt: [35, 60], speed: 2.6, rad: [120, 190]
+  }),
+  blueshark: fish('Blue shark', 'Prionace glauca', 2.8, [1, 3], rgb(0.15, 0.3, 0.6), {
+    col2: rgb(0.8, 0.85, 0.9), deep: 0.15, alt: [15, 40], speed: 0.7, groups: [1, 2]
+  }),
+  whaleshark: fish('Whale shark', 'Rhincodon typus', 10, [1, 1], rgb(0.2, 0.26, 0.34), {
+    col2: rgb(0.5, 0.56, 0.62), deep: 0.2,
+    mk: [['v', 10, 0.2, 0.85, rgb(0.82, 0.86, 0.9)], ['p', 40, 0.05, 0.04, 0.9, -0.2, 0.95, rgb(0.85, 0.88, 0.9)]], alt: [25, 45],
+    speed: 0.9, rad: [100, 170]
+  }),
+  bluefin: fish('Atlantic bluefin tuna', 'Thunnus thynnus', 2.2, [8, 20], rgb(0.1, 0.15, 0.3), {
+    col2: rgb(0.7, 0.75, 0.8), finc: rgb(0.85, 0.75, 0.2), deep: 0.3, alt: [18, 40], speed: 2.2, rad: [100, 180]
+  }),
+  bluejack: fish('Blue jack mackerel', 'Trachurus picturatus', 0.3, [420, 830], rgb(0.3, 0.5, 0.6), {
+    col2: rgb(0.8, 0.86, 0.9), deep: 0.22, alt: [8, 22], speed: 0.9
+  }),
+  commondolphin: fish('Common dolphin', 'Delphinus delphis', 2.2, [5, 12], rgb(0.14, 0.15, 0.18), {
+    col2: rgb(0.8, 0.7, 0.45), deep: 0.24, belly: rgb(0.9, 0.9, 0.88),
+    mk: [['s', 0.14, 0.48, -0.15, 0.36], ['s', 0.5, 0.86, -0.2, 0.3, rgb(0.5, 0.52, 0.56)]], alt: [28, 48], speed: 3.5, rad: [100, 180]
+  }),
+  sunfish: fish('Ocean sunfish', 'Mola mola', 1.8, [1, 1], rgb(0.5, 0.52, 0.56), {deep: 1, alt: [15, 35], speed: 0.5}),
+  yellowmouth: fish('Yellowmouth barracuda', 'Sphyraena viridensis', 0.8, [60, 140], rgb(0.5, 0.56, 0.6), {
+    deep: 0.13, alt: [8, 20], speed: 1
+  }),
+  amberjack: fish('Greater amberjack', 'Seriola dumerili', 1.1, [6, 16], rgb(0.5, 0.5, 0.4), {
+    col2: rgb(0.8, 0.75, 0.5), belly: rgb(0.82, 0.8, 0.74),
+    mk: [['s', 0.06, 0.82, 0.15, 0.1], ['b', 0.02, 0.09, -0.06, rgb(0.2, 0.18, 0.14)]], deep: 0.28, alt: [8, 20], speed: 1.2
+  }),
+  grouper: fish('Dusky grouper', 'Epinephelus marginatus', 0.9, [1, 2], rgb(0.3, 0.24, 0.18), {
+    col2: rgb(0.5, 0.45, 0.3), mk: [['p', 10, 0.2, 0.2, 0.8, -0.3, 0.7]], deep: 0.38, alt: [2, 5], speed: 0.6, hover: 1, rad: [10, 22],
+    groups: [1, 3]
+  }),
+  devilray: glider('Sicklefin devil ray', 'Mobula tarapacana', 3, [4, 10], rgb(0.25, 0.28, 0.2), {
+    belly: rgb(0.85, 0.85, 0.82), fr: {tf: -0.15, bulge: 1.6, hollow: 0.5}, alt: [14, 30]
+  }),
+  loggerhead: glider('Loggerhead sea turtle', 'Caretta caretta', 1.5, [1, 2], rgb(0.4, 0.26, 0.14), {
+    shell: rgb(0.42, 0.24, 0.11), belly: rgb(0.82, 0.68, 0.4), mark: rgb(0.3, 0.15, 0.07), pale: rgb(0.76, 0.6, 0.34), alt: [20, 40]
+  }),
+  mauvestinger: jelly('Mauve stinger', 'Pelagia noctiluca', 0.1, [14, 34], rgb(0.8, 0.45, 0.7), {
+    wart: rgb(0.92, 0.66, 0.86), tent: rgb(0.72, 0.36, 0.62), arm: rgb(0.86, 0.52, 0.76), alt: [10, 35], long: 1
+  })
 });
 /* birds of the air that keep to the water */
-for(const[k,n]of Object.entries({tern:'water',whitetern:'sea',pelican:'sea',frigatebird:'sea',flamingoflight:'water',eagle:'water'}))FAUNA[k].needs=n;
+for (const [k, n] of Object.entries({
+  tern: 'water', whitetern: 'sea', pelican: 'sea', frigatebird: 'sea', flamingoflight: 'water', eagle: 'water'
+}))
+  FAUNA[k].needs = n;
 
-/* PARTS OF THE EARTH. seasons: how often each is drawn; season: what a season changes (its name, the colours of the ground, snow,
-   the looks of the light it favours). layouts: the shapes its worlds can have (world.js has them), titles: what such a world is called.
-   hill: how high the land rises, from and to. cover: how thick the woods are, woodAt: how much of the land they take (lower: more).
-   far: how many ranges stand on the horizon. peaks: real mountains stand round it far off instead (peaks.js), but where the sea is in the way. treeN, shrubN, flowerN, faunaN: how many kinds one world takes, from and to.
-   under: a part of the sea, seen from below the surface: how far above the floor the surface lies, and how fast the light goes out.
-   ice, in a season: the lakes are frozen, out to where the water is that deep: 99 is all of them; less leaves the middle of a river or a deep lake open.
-   sky: its weather: how much more or less often than elsewhere each kind of sky comes (SKIES in world.js: noon, grey, mist, rain, storm, snow, night ...;
-   0 for never), for the region and again for a season. sunTop: the highest the sun stands there, in degrees. */
+/* PARTS OF THE EARTH. seasons: how often each is drawn; season: what a season changes (its name, the colours of the
+   ground, snow, the looks of the light it favours). layouts: the shapes its worlds can have (world.js has them),
+   titles: what such a world is called. hill: how high the land rises, from and to. cover: how thick the woods are,
+   woodAt: how much of the land they take (lower: more). far: how many ranges stand on the horizon. peaks: real
+   mountains stand round it far off instead (peaks.js), but where the sea is in the way. treeN, shrubN, flowerN, faunaN:
+   how many kinds one world takes, from and to. under: a part of the sea, seen from below the surface: how far above the
+   floor the surface lies, and how fast the light goes out. ice, in a season: the lakes are frozen, out to where the
+   water is that deep: 99 is all of them; less leaves the middle of a river or a deep lake open. sky: its weather: how
+   much more or less often than elsewhere each kind of sky comes (SKIES in world.js: noon, grey, mist, rain, storm,
+   snow, night ...; 0 for never), for the region and again for a season. sunTop: the highest the sun stands there, in
+   degrees. */
 /* the hunters: they keep away from the herds, and the herds from them (hunt) */
-for(const k of ['polarbear','brownbear','blackbear','moonbear','wolf','arcticwolf','coyote','lynx','bobcat','lion','cheetah','hyena','tiger'])FAUNA[k].hunt=1;
-/* A GOOSE, A SWAN OR A CRANE ON THE LAND: geese and swans feed on grass as much as on the water, and a flock comes down out of the air to do it. ashore(d): the same kind as
-   a bird that walks (waders.js): the wader of that name where there is one (a crane), else one made of its own colours; null for a kind that does not come to the land.
-   GRAZE: how tall it stands with its head up, by its genus, in shares of its span (a flock) or of its length (a bird on the water) */
-const GRAZE={Anser:[.5],Branta:[.5],Cygnus:[0,.86],Alopochen:[0,.95]},DARK=G(.12,.11,.1);
-export function ashore(d){if(d._ash!==undefined)return d._ash;const g=d.latin.split(' ')[0],k=GRAZE[g],air=d.form==='flock';let o=null;
- const w=Object.values(FAUNA).find(f=>f.form==='wader'&&f.latin===d.latin);
- if(w)o={...w,hab:'meadow',_w:undefined};
- else if(k&&(air?k[0]:k[1])){const head=air?d.head||d.col:d.col2||d.col,black=head[0]<.1&&d.col[0]>.1;
-  o={name:d.name,latin:d.latin,form:'wader',hab:'meadow',size:air?d.span*k[0]:d.size*k[1],n:d.n,col:d.back||d.col,legc:d.feet||(black||head[0]<.1?DARK:d.bill||DARK),bill:d.bill||DARK,prim:d.tip&&air?d.tip:d.prim||null,
-   neckc:d.neckc||(air||!d.col2?head:d.col2),bellyc:d.under||d.col2||d.col,wingc:d.wingc||null,cheek:black&&g==='Branta'&&d.latin!=='Branta bernicla'?G(.9,.9,.87):null}}
- if(o)o.grazer=1;return d._ash=o}
+for (const k of [
+  'polarbear', 'brownbear', 'blackbear', 'moonbear', 'wolf', 'arcticwolf', 'coyote', 'lynx', 'bobcat', 'lion',
+  'cheetah', 'hyena', 'tiger'
+])
+  FAUNA[k].hunt = 1;
+/* A GOOSE, A SWAN OR A CRANE ON THE LAND: geese and swans feed on grass as much as on the water, and a flock comes down
+   out of the air to do it. ashore(d): the same kind as a bird that walks (waders.js): the wader of that name where
+   there is one (a crane), else one made of its own colours; null for a kind that does not come to the land. GRAZE: how
+   tall it stands with its head up, by its genus, in shares of its span (a flock) or of its length (a bird on the water)
+   */
+const GRAZE = {Anser: [0.5], Branta: [0.5], Cygnus: [0, 0.86], Alopochen: [0, 0.95]},
+  DARK = rgb(0.12, 0.11, 0.1);
+export function ashore(def) {
+  if (def._ash !== undefined) return def._ash;
+  const g = def.latin.split(' ')[0],
+    k = GRAZE[g],
+    air = def.form === 'flock';
+  let o = null;
+  const w = Object.values(FAUNA).find(f => f.form === 'wader' && f.latin === def.latin);
+  if (w) o = {...w, hab: 'meadow', _w: undefined};
+  else if (k && (air ? k[0] : k[1])) {
+    const head = air ? def.head || def.col : def.col2 || def.col,
+      black = head[0] < 0.1 && def.col[0] > 0.1;
+    o = {
+      name: def.name, latin: def.latin, form: 'wader', hab: 'meadow', size: air ? def.span * k[0] : def.size * k[1],
+      n: def.n, col: def.back || def.col, legc: def.feet || (black || head[0] < 0.1 ? DARK : def.bill || DARK),
+      bill: def.bill || DARK, prim: def.tip && air ? def.tip : def.prim || null,
+      neckc: def.neckc || (air || !def.col2 ? head : def.col2), bellyc: def.under || def.col2 || def.col,
+      wingc: def.wingc || null,
+      cheek: black && g === 'Branta' && def.latin !== 'Branta bernicla' ? rgb(0.9, 0.9, 0.87) : null
+    };
+  }
+  if (o) o.grazer = 1;
+  return (def._ash = o);
+}
 /* lean: how little grows in a region, 0 to 1. Lean land feeds few animals; so does any land under snow */
-export const BIOMES={
- boreal:{title:'Boreal lake country',where:'the taiga of the north',seasons:{summer:3,autumn:3,winter:1.6},
-  season:{summer:{name:'midsummer',sky:{night:.5}},autumn:{name:'autumn',ground:{grassA:G(.44,.3,.09),grassB:G(.5,.2,.07)},away:['osprey']},winter:{name:'deep winter',snow:1,ice:99,sky:{noon:0,night:1.8,snow:1.2},looks:{silver:2,rose:2,jade:1},away:['brownbear','whooper','loon','crane','beangoose','mallard','goldeneye','osprey','minke']}},
-  layouts:{lakes:2,archipelago:1.2,island:.5,bay:.8,coast:.8,plain:1,hills:1.2,river:1.5,wetland:1.2,delta:.6,valley:.6},
-  titles:{coast:'Taiga shore',plain:'Taiga and mire',hills:'Forest hills of the north',river:'Taiga river',wetland:'Northern mire',delta:'Delta in the taiga',valley:'Mountain valley of the north'},
-  hill:[7,16],looks:{golden:1.2,rose:1,silver:1.3,ember:.8,jade:1.1},sky:{mist:1.5,grey:1.2,rain:1.2,noon:.6,night:.8},
-  ground:{sand:G(.5,.43,.32),rock:G(.3,.28,.27),rock2:G(.4,.33,.29),grassA:G(.15,.25,.075),grassB:G(.22,.25,.1)},far:[3,7],cover:1,woodAt:.44,boulders:70,
-  trees:['spruce','scotspine','birch','larch','rowan','euaspen','downybirch','greyalder','goatwillow','siberianfir'],treeN:[4,7],shrubs:['juniper','labtea','tealeafwillow','dwarfbirch'],
-  low:['grass','tuftedhair','reed','fireweed','cottongrass','heather','lingonberry','cloudberry','globeflower','cranesbill','bilberry','harebell','haircap','woodmoss','crowberry','woodsorrel','silverweed'],
-  fauna:['moose','reindeer','brownbear','whooper','loon','crane','beangoose','eagle','raven','mallard','wolf','redfox','mountainhare','lynx','osprey','goldeneye','tern','minke','craneflight'],faunaN:[7,11]},
- temperate:{title:'Oak and heath coast',where:'the Atlantic side of Europe',seasons:{spring:3,summer:3,autumn:3,winter:.8},
-  season:{spring:{name:'spring',ground:{grassA:G(.2,.38,.08),grassB:G(.3,.42,.1)}},summer:{name:'high summer'},autumn:{name:'autumn',ground:{grassA:G(.3,.3,.09),grassB:G(.44,.3,.1)}},winter:{name:'winter',snow:.75,sky:{noon:0,snow:.8},looks:{silver:2,rose:2},away:['spoonbill','gannet']}},
-  layouts:{island:.6,bay:1,lakes:.8,archipelago:.5,coast:1,plain:2,hills:2,river:1.4,delta:.7,wetland:.6},
-  titles:{plain:'Meadows',hills:'Rolling hills',river:'River meadows',delta:'River delta',wetland:'Fen and reed',coast:'Oak and heath shore'},
-  hill:[7,16],looks:{golden:1.3,rose:1,silver:1.4,ember:.7,jade:.9},sky:{grey:1.6,rain:1.5,mist:1.3,noon:.8},
-  ground:{sand:G(.6,.5,.35),rock:G(.32,.3,.27),rock2:G(.4,.36,.3),grassA:G(.2,.32,.08),grassB:G(.32,.33,.11)},far:[1,5],cover:.85,woodAt:.5,boulders:24,
-  trees:['oak','beech','birch','scotspine','hawthorn','rowan','ash','alder','whitewillow','wildcherry','hornbeam','fieldmaple','lime','crabapple','holly','yew'],treeN:[5,8],shrubs:['gorse','juniper','blackthorn','dogrose','elder','scotchbroom'],
-  low:['grass','yorkshirefog','reed','bulrush','heather','bluebell','poppy','buttercup','oxeye','foxglove','cowslip','cornflower','meadowcranesbill','thrift','daffodil','woodanemone','redclover','cuckooflower','yellowiris','scabious','haircap','whiteclover','daisy','plantain','woodsorrel','silverweed','strawberry'],flowerN:[5,7],
-  fauna:['reddeer','fallow','pony','muteswan','heron','gull','buzzard','greylag','mallard','raven','roe','redfox','brownhare','boar','rook','starling','lapwing','swallow','redkite','grebe','tuftedduck','coot','oystercatcher','curlew','littleegret','spoonbill','gannet','porpoise','cormorant'],faunaN:[8,12]},
- savanna:{title:'Savanna',where:'the plains of East Africa',seasons:{dry:3,wet:2},
-  season:{dry:{name:'dry season'},wet:{name:'after the rains',sky:{rain:3.5,storm:2.5,grey:2.5,mist:2,noon:.6},ground:{grassA:G(.24,.36,.09),grassB:G(.36,.38,.12)}}},
-  layouts:{lakes:1.4,bay:.5,island:.3,plain:2.5,hills:1,river:1.5,delta:1.2,wetland:.8,coast:.4},
-  titles:{plain:'Grass plains',hills:'Savanna hills',river:'River in the savanna',delta:'Delta in the grasslands',wetland:'Papyrus swamp',coast:'Savanna shore'},
-  hill:[3,9],looks:{golden:2,ember:1.6,rose:1,jade:.5,silver:.5},sky:{noon:1.6,mist:.4,grey:.4,rain:.5,storm:.6},
-  ground:{sand:G(.62,.48,.3),rock:G(.4,.24,.15),rock2:G(.46,.3,.18),grassA:G(.62,.45,.17),grassB:G(.5,.34,.13)},far:[2,6],cover:.5,woodAt:.5,boulders:14,wind:.8,
-  trees:['acacia','baobab','deserdate','fevertree','sausagetree','marula','doumpalm','wilddate','sycamorefig','candelabra'],treeN:[4,6],shrubs:['whistlingthorn','waitabit','toothbrush','sodomapple'],
-  low:['oatgrass','rhodesgrass','elephantgrass','papyrus','flamelily','redhotpoker','lionsear','fireball','devilsthorn','tissuepaper','pyjamalily'],
-  fauna:['elephant','giraffe','zebra','wildebeest','gazelle','lesserflamingo','vulture','crownedcrane','flamingoflight','lion','impala','buffalo','warthog','hippo','cheetah','hyena','baboon','eland','jackal','ostrich','marabou','secretarybird','sacredibis','quelea','cattleegret','bateleur','fisheagle','egyptiangoose','whitepelican'],faunaN:[9,13]},
- tropical:{title:'Coral island',where:'the trade-wind seas',seasons:{summer:1},season:{summer:{name:'trade winds'}},
-  layouts:{atoll:1.6,island:1.4,archipelago:1.6,bay:1,coast:.6},titles:{coast:'Palm shore'},
-  hill:[4,12],looks:{silver:1.6,jade:1.5,golden:1.2,rose:1,ember:.7,azure:2},sky:{noon:1.6,rain:1.5,grey:.5,mist:.2},
-  ground:{sand:G(.86,.78,.62),rock:G(.2,.18,.17),rock2:G(.3,.26,.22),grassA:G(.13,.32,.07),grassB:G(.2,.38,.09),water:G(.006,.075,.085)},far:[0,2],cover:1,woodAt:.47,wind:1.2,
-  trees:['coconut','seaalmond','breadfruit','pandanus','casuarina','heliotrope','barringtonia','portia','pisonia'],treeN:[4,6],shrubs:['mangrove','hibiscus','bougainvillea','naupaka','tiare','tiplant'],
-  low:['beachgrass','swordfern','morningglory','beachdaisy','beachpea','beachlily','nohu'],flowerN:[3,5],
-  fauna:['pelican','frigatebird','whitetern','amflamingo','egret','dolphin','humpback','booby','tropicbird','sootytern','noddy','reefheron','goldenplover','spinner'],faunaN:[7,10],
-  /* the trade winds blow over two oceans, and no island has the birds of both: one of these is drawn, with what does not live there */
-  oceans:[{where:'the Caribbean',not:['whitetern','reefheron','goldenplover']},{where:'the South Seas',not:['pelican','frigatebird','amflamingo','egret']}]},
- mediterranean:{title:'Cypress and olive shore',where:'the Mediterranean',seasons:{spring:2.5,summer:3,autumn:1.5},
-  season:{spring:{name:'spring',ground:{grassA:G(.3,.42,.12),grassB:G(.42,.44,.15)}},summer:{name:'summer'},autumn:{name:'autumn',ground:{grassA:G(.46,.42,.19),grassB:G(.38,.38,.15)},away:['swift','whitestork','kite','stilt']}},
-  layouts:{bay:1.6,island:1,archipelago:1.2,coast:1.4,hills:1.6,river:.6,delta:.7,plain:.6},
-  titles:{hills:'Olive hills',river:'River among olive hills',delta:'Delta of reeds and salt',plain:'Plain of olives and wheat'},
-  hill:[9,19],looks:{golden:2,rose:1.2,silver:1,ember:1,jade:.6,azure:1.4},sky:{noon:1.5,grey:.5,mist:.5,rain:.6,storm:.7},
-  ground:{sand:G(.72,.62,.44),rock:G(.56,.5,.42),rock2:G(.66,.58,.46),grassA:G(.6,.5,.24),grassB:G(.5,.45,.2)},far:[0,4],cover:.6,woodAt:.5,boulders:20,
-  trees:['cypress','stonepine','olive','holmoak','almond','datepalm','aleppopine','corkoak','carob','fig','arbutus','judas','plane','pomegranate'],treeN:[5,8],shrubs:['broom','oleander','myrtle','rockrose','mastic','rosemary','treespurge'],
-  low:['fescue','wildoat','reed','giantreed','lavender','poppy','wildfennel','oxeye','crowndaisy','asphodel','seadaffodil','thyme','crownanemone','cyclamen','seasquill','borage','daisy','plantain'],flowerN:[5,7],
-  fauna:['flamingo','camargue','krikri','yellowgull','swift','whitestork','kite','dolphin','fallow','boar','mouflon','goldenjackal','griffon','eleonora','beeeater','shearwater','cormorant','littleegret','stilt','glossyibis','finwhale','mallard','craneflight'],faunaN:[8,12]},
- desert:{lean:.6,title:'Desert shore',where:'the Sonoran Desert',seasons:{spring:2.5,summer:2},season:{spring:{name:'desert spring'},summer:{name:'summer',sky:{rain:2,storm:2},away:['graywhale','heermann']}},
-  layouts:{bay:1.2,island:.6,lakes:.3,coast:1.4,plain:1.2,hills:1.2,river:.6,valley:.5},
-  titles:{plain:'Desert plain',hills:'Desert hills',river:'Desert river',valley:'Desert basin among mountains'},
-  hill:[8,18],looks:{golden:2,ember:1.6,rose:1.2,jade:.7,silver:.6},sky:{noon:1.6,grey:.2,mist:.15,rain:.5,storm:.6,night:1.5},
-  ground:{sand:G(.72,.54,.36),rock:G(.5,.26,.15),rock2:G(.6,.36,.2),grassA:G(.64,.44,.27),grassB:G(.56,.36,.22)},far:[2,6],cover:.5,woodAt:.5,boulders:46,wind:.6,
-  trees:['saguaro','organpipe','ocotillo','paloverde','mesquite','ironwood','cardon','boojum','desertwillow','elephanttree','senita','fanpalm'],treeN:[5,8],shrubs:['creosote','brittlebush','jojoba','cholla','pricklypear','chuparosa','fairyduster','barrelcactus'],
-  low:['bunchgrass','bushmuhly','marigold','desertlupine','goldpoppy','sandverbena','duneprimrose','owlsclover','globemallow','penstemon','chicory'],
-  fauna:['bighorn','muledeer','coyote','turkeyvulture','pelican','graywhale','hawk','egret','javelina','pronghorn','kitfox','jackrabbit','bobcat','roadrunner','whitewingeddove','redtail','heermann','bluefooted','frigatebird','greatblue','reddishegret','osprey','dolphin'],faunaN:[8,12]},
- tundra:{lean:.4,title:'Arctic tundra',where:'the shore of the polar sea',seasons:{summer:2.5,autumn:2.5,winter:1.4},
-  season:{summer:{name:'brief summer',sky:{night:0}},autumn:{name:'autumn',ground:{grassA:G(.62,.2,.06),grassB:G(.72,.44,.08)},away:['jaeger']},winter:{name:'polar winter',snow:1,ice:99,sky:{night:2},looks:{rose:2,silver:1.6,jade:1.4},
-   away:['sandhill','snowgoose','tern','jaeger','brant','dunlin','tundraswan','redthroated','eider','kingeider','longtail','glaucous','snowbunting','beluga','bowhead','narwhal']}},
-  layouts:{lakes:1.4,archipelago:.8,bay:1,island:.4,coast:1.2,plain:1.4,wetland:1.4,delta:.8,river:.8,hills:.6},
-  titles:{plain:'Open tundra',wetland:'Tundra ponds',delta:'Arctic delta',river:'Tundra river',hills:'Tundra hills'},
-  hill:[4,11],looks:{rose:1.4,silver:1.2,golden:1,jade:1.3,ember:.8},sky:{noon:0,before:1.4,behind:1.4,mist:1.2,grey:1.2,storm:.6},sunTop:15,
-  ground:{sand:G(.44,.42,.37),rock:G(.3,.3,.3),rock2:G(.38,.36,.34),grassA:G(.28,.32,.13),grassB:G(.38,.3,.14)},far:[1,5],cover:.55,woodAt:.46,boulders:120,
-  trees:[],treeN:[0,0],shrubs:['dwarfbirch','arcticwillow','crowberry','rosebay','bellheather','bearberry','bogbilberry'],shrubN:[3,5],
-  low:['sedge','arcticgrass','cottongrass','saxifrage','arcticpoppy','mosscampion','avens','arcticlupine','lousewort','riverbeauty','reindeerlichen','bistort','fringemoss','crowberry','dwarfwillow'],
-  fauna:['caribou','muskox','polarbear','arcticfox','snowgoose','tern','beluga','bowhead','eider','raven','arctichare','arcticwolf','snowyowl','gyrfalcon','tundraswan','kingeider','longtail','redthroated','sandhill','jaeger','snowbunting','brant','narwhal','glaucous','dunlin','sandhillflight'],faunaN:[8,12]},
- japan:{title:'Maple and cherry hills',where:'the islands of Japan',seasons:{spring:3,summer:1.6,autumn:3,winter:1.4},
-  season:{spring:{name:'cherry blossom',ground:{grassA:G(.22,.38,.09),grassB:G(.3,.42,.12)}},summer:{name:'summer',away:['whooper','whitefront','beangoose']},autumn:{name:'maple season',ground:{grassA:G(.2,.31,.09),grassB:G(.3,.34,.11)}},winter:{name:'snow country',snow:1,sky:{noon:0,snow:1.3},looks:{silver:2,rose:2,jade:1},away:['moonbear','tanuki']}},
-  layouts:{archipelago:1.4,bay:1.2,island:.8,lakes:.6,coast:1,hills:1.6,river:1.2,valley:1,plain:.5},
-  titles:{coast:'Pine shore',hills:'Maple and cherry hill country',river:'River among maples',valley:'Mountain valley of Japan',plain:'Fields and groves'},
-  hill:[9,19],looks:{rose:1.5,silver:1.3,golden:1.2,jade:1.2,ember:.7},sky:{mist:1.6,rain:1.4,grey:1.2},
-  ground:{sand:G(.54,.5,.43),rock:G(.26,.25,.25),rock2:G(.34,.32,.3),grassA:G(.14,.3,.075),grassB:G(.2,.34,.1)},far:[1,5],cover:.95,woodAt:.47,boulders:30,
-  trees:['cherry','maple','blackpine','sugi','bamboo','ginkgo','hinoki','redpine','zelkova','katsura','ume','kobus','camphor','kaki','whitebirch','jbeech'],treeN:[5,8],shrubs:['azalea','camellia','hydrangea','kerria','nandina','bushclover','enkianthus'],
-  low:['grass','sasa','reed','iris','susuki','spiderlily','nanohana','kikyo','katakuri','jprimrose','ominaeshi','kisuge','mizubasho','nogiku','haircap','woodmoss','woodsorrel'],
-  fauna:['redcrowned','sika','whooper','mandarin','kite','egret','heron','macaque','serow','redfox','moonbear','tanuki','stellers','whitenaped','toki','whitefront','blacktailedgull','jcrow','spotbill','cormorant','whitesided','beangoose','whitenapedflight'],faunaN:[8,12]},
- prairie:{title:'Prairie and aspen parkland',where:'the Great Plains',seasons:{spring:2,summer:2.5,autumn:3,winter:1.2},
-  season:{spring:{name:'spring',ground:{grassA:G(.3,.4,.11),grassB:G(.4,.42,.14)}},summer:{name:'summer',away:['snowgoose','whooping']},autumn:{name:'fall',ground:{grassA:G(.64,.47,.18),grassB:G(.56,.36,.13)}},winter:{name:'winter',snow:.8,ice:1.7,sky:{noon:0},looks:{silver:2,rose:2},
-   away:['sandhill','whooping','snowgoose','ampelican','greatblue','avocet','franklin','teal','pintail','redwing','swainson','turkeyvulture','blackbear']}},
-  layouts:{lakes:1.6,bay:.3,island:.2,plain:2.4,hills:1.6,river:1.6,wetland:1,valley:.6},
-  titles:{plain:'Open prairie',hills:'Prairie hills',river:'Prairie river',wetland:'Prairie potholes',valley:'Valley under the Rockies'},
-  hill:[4,12],looks:{golden:1.8,ember:1.2,rose:1,silver:1,jade:.7},sky:{storm:1.6,rain:1.3,noon:1.2,mist:.7},
-  ground:{sand:G(.6,.5,.36),rock:G(.42,.32,.25),rock2:G(.5,.4,.3),grassA:G(.5,.45,.17),grassB:G(.42,.42,.14)},far:[3,7],cover:.75,woodAt:.55,boulders:16,
-  trees:['aspen','ponderosa','cottonwood','bluespruce','buroak','boxelder','greenash','paperbirch','chokecherry','rmjuniper','lodgepole','saskatoon'],treeN:[4,7],shrubs:['sagebrush','woodsrose','buffaloberry','rabbitbrush','wolfwillow','sumac'],
-  low:['bluestem','bluegrama','reed','bulrush','lupine','paintbrush','sunflower','goldenrod','coneflower','blazingstar','prairiesmoke','blanketflower','pasque','bergamot','smoothaster','pussytoes','silverweed'],flowerN:[5,7],
-  fauna:['bison','pronghorn','elk','baldeagle','sandhill','canadagoose','trumpeter','coyote','mallard','whitetail','muledeer','swiftfox','wolf','moose','blackbear','redtail','swainson','goldeneagle','ampelican','greatblue','avocet','snowgoose','whooping','redwing','franklin','teal','pintail','turkeyvulture','sandhillflight'],faunaN:[8,12]},
- alpine:{title:'Alpine valley',where:'the Alps',seasons:{spring:2,summer:3,autumn:2.5,winter:1.2},
-  season:{spring:{name:'spring',ground:{grassA:G(.22,.4,.09),grassB:G(.32,.42,.12)},away:['griffon']},summer:{name:'summer'},autumn:{name:'autumn',ground:{grassA:G(.4,.36,.1),grassB:G(.5,.36,.1)}},winter:{name:'winter',snow:1,ice:1.7,sky:{noon:0,snow:1.2},looks:{silver:2,rose:2,azure:1},away:['heron','marmot','brownbear','griffon']}},
-  peaks:1,layouts:{valley:3,hills:.8,river:.5},titles:{hills:'Alpine pasture',river:'River in the foothills'},
-  hill:[8,16],looks:{golden:1.2,rose:1.3,silver:1.4,azure:1.6,jade:.8,ember:.6},sky:{mist:1.5,noon:1.2,grey:.8},
-  ground:{sand:G(.56,.52,.44),rock:G(.36,.35,.35),rock2:G(.5,.48,.46),grassA:G(.18,.34,.08),grassB:G(.28,.36,.1)},far:[2,5],cover:.9,woodAt:.47,boulders:70,
-  trees:['spruce','eularch','arolla','silverfir','beech','sycamore','rowan','birch','greyalder'],treeN:[4,7],shrubs:['mugo','greenalder','alpenrose','juniper'],
-  low:['alpinegrass','grass','cottongrass','heather','mosscampion','globeflower','bilberry','gentian','alpinepasque','arnica','edelweiss','alpineaster','crocus','forgetmenot','yellowgentian','bellflower','whiteclover','dwarfwillow','crowberry','strawberry','woodmoss'],flowerN:[5,7],
-  fauna:['ibex','chamois','reddeer','roe','marmot','brownbear','wolf','redfox','mountainhare','lynx','goldeneagle','lammergeier','griffon','chough','alpineswift','raven','mallard','tuftedduck','muteswan','heron'],faunaN:[8,12]},
- mangrove:{title:'Mangrove forest',where:'the Sundarbans',seasons:{dry:2,wet:2},season:{dry:{name:'cool dry season'},wet:{name:'monsoon',sky:{rain:1.8,storm:1.8,grey:1.4,noon:.4},looks:{silver:2,jade:2},away:['osprey','spotpelican','brownheadedgull']}},
-  layouts:{wetland:2.2,delta:1.5,coast:.8,archipelago:.5},titles:{delta:'Mangrove delta',coast:'Mangrove shore',archipelago:'Mangrove islands'},
-  hill:[1,3],looks:{jade:1.5,silver:1.3,golden:1.3,rose:1,ember:.8,azure:1},sky:{mist:1.3,grey:1.2,rain:1.2},
-  ground:{sand:G(.4,.34,.26),rock:G(.3,.26,.22),rock2:G(.38,.33,.27),grassA:G(.16,.3,.08),grassB:G(.26,.32,.11),water:G(.03,.06,.045),bed:G(.26,.22,.16)},far:[0,1],cover:1.5,woodAt:.3,wind:.8,
-  trees:['sundari','greymangrove','looproot','gewa','keora','nipa','kankra','hental'],treeN:[5,7],shrubs:['goran','seaholly','leatherfern','hibiscus'],
-  low:['wildrice','karka','seapurslane','morningglory','beachdaisy'],flowerN:[2,3],
-  fauna:['tiger','chital','boar','rhesus','irrawaddy','adjutant','egret','littleegret','blackheadedibis','openbill','purpleheron','brahminy','seaeagle','osprey','whistlingduck','spotpelican','parakeet','brownheadedgull'],faunaN:[8,11]},
- reef:{title:'Coral reef',where:'the Coral Triangle',seasons:{summer:1},season:{summer:{name:'calm sea'}},
-  layouts:{reef:2,bank:1},titles:{bank:'Coral bank'},under:{over:[14,22],att:.02},
-  hill:[5,11],looks:{lagoon:2,blue:1.2},
-  ground:{sand:G(.86,.8,.66),rock:G(.45,.4,.32),rock2:G(.6,.52,.42),grassA:G(.82,.76,.62),grassB:G(.7,.66,.56)},far:[0,0],cover:1.25,woodAt:.46,boulders:40,wind:.5,
-  trees:['staghorn','tablecoral','braincoral','lobecoral','cauliflower','bluecoral','organpipecoral','leathercoral','seafan','knotfan','barrelsponge','seawhip'],treeN:[6,9],shrubs:['carnation','anemone'],shrubN:[1,2],
-  low:['turtlegrass','tapegrass','mushroomcoral','corallinepink','giantclam','featherstar','bluestar'],flowerN:[3,5],
-  fauna:['fusilier','chromis','anthias','bluetang','yellowtang','moorishidol','bannerfish','butterflyfish','trevally','barracuda','parrotfish','batfish','humphead','blacktip','greenturtle','manta','eagleray','moonjelly'],faunaN:[9,13]},
- kelp:{title:'Kelp forest',where:'the coast of California',weight:.8,seasons:{summer:1},season:{summer:{name:'late summer'}},
-  layouts:{bank:1.2,reef:1},under:{over:[16,24],att:.022},
-  hill:[4,9],looks:{green:2,emerald:1.4},sky:{grey:1.6},
-  ground:{sand:G(.62,.58,.48),rock:G(.25,.24,.22),rock2:G(.36,.33,.3),grassA:G(.42,.4,.32),grassB:G(.5,.42,.3)},far:[0,0],cover:1.3,woodAt:.45,boulders:90,wind:1.1,
-  trees:['giantkelp','bullkelp','featherboa','seapalm','redgorgonian','goldengorgonian','hydrocoral','puffball'],treeN:[5,7],shrubs:['greenanemone'],shrubN:[1,1],
-  low:['surfgrass','strawberryanemone','calliarthron','purpleurchin','redurchin','ochrestar','batstar'],flowerN:[3,5],
-  fauna:['garibaldi','blacksmith','senorita','kelpbass','sheephead','leopardshark','sardine','giantseabass','harborseal','sealion','opaleye','halfmoon','jackmackerel','batray','seanettle'],faunaN:[8,12]},
- deep:{title:'The blue deep',where:'a seamount of the Azores',weight:.6,seasons:{summer:1},season:{summer:{name:'calm sea'}},
-  layouts:{bank:1},under:{over:[60,95],att:.011},
-  hill:[14,30],looks:{indigo:2,blue:.6},sky:{night:.5},
-  ground:{sand:G(.55,.55,.56),rock:G(.2,.2,.22),rock2:G(.3,.3,.33),grassA:G(.4,.4,.42),grassB:G(.3,.3,.34)},far:[0,0],cover:1.2,woodAt:.44,boulders:90,wind:.5,
-  trees:['blackcoral','whipcoral','meteorfan','callogorgia','goldenkelp','lacecoral','nestsponge'],treeN:[4,6],shrubs:[],shrubN:[0,0],
-  low:['yellowzoanthid','purplestar','longspine'],flowerN:[2,3],
-  fauna:['spermwhale','finwhaledeep','blueshark','whaleshark','bluefin','bluejack','commondolphin','sunfish','yellowmouth','amberjack','grouper','devilray','loggerhead','mauvestinger'],faunaN:[8,11]},
+export const BIOMES = {
+  boreal: {
+    title: 'Boreal lake country',
+    where: 'the taiga of the north',
+    seasons: {summer: 3, autumn: 3, winter: 1.6},
+    season: {
+      summer: {name: 'midsummer', sky: {night: 0.5}},
+      autumn: {name: 'autumn', ground: {grassA: rgb(0.44, 0.3, 0.09), grassB: rgb(0.5, 0.2, 0.07)}, away: ['osprey']},
+      winter: {
+        name: 'deep winter', snow: 1, ice: 99, sky: {noon: 0, night: 1.8, snow: 1.2},
+        looks: {silver: 2, rose: 2, jade: 1},
+        away: ['brownbear', 'whooper', 'loon', 'crane', 'beangoose', 'mallard', 'goldeneye', 'osprey', 'minke']
+      }
+    },
+    layouts: {
+      lakes: 2, archipelago: 1.2, island: 0.5, bay: 0.8, coast: 0.8, plain: 1, hills: 1.2, river: 1.5, wetland: 1.2,
+      delta: 0.6, valley: 0.6
+    },
+    titles: {
+      coast: 'Taiga shore', plain: 'Taiga and mire', hills: 'Forest hills of the north', river: 'Taiga river',
+      wetland: 'Northern mire', delta: 'Delta in the taiga', valley: 'Mountain valley of the north'
+    },
+    hill: [7, 16],
+    looks: {golden: 1.2, rose: 1, silver: 1.3, ember: 0.8, jade: 1.1},
+    sky: {mist: 1.5, grey: 1.2, rain: 1.2, noon: 0.6, night: 0.8},
+    ground: {
+      sand: rgb(0.5, 0.43, 0.32), rock: rgb(0.3, 0.28, 0.27), rock2: rgb(0.4, 0.33, 0.29),
+      grassA: rgb(0.15, 0.25, 0.075), grassB: rgb(0.22, 0.25, 0.1)
+    },
+    far: [3, 7],
+    cover: 1,
+    woodAt: 0.44,
+    boulders: 70,
+    trees: [
+      'spruce', 'scotspine', 'birch', 'larch', 'rowan', 'euaspen', 'downybirch', 'greyalder', 'goatwillow',
+      'siberianfir'
+    ],
+    treeN: [4, 7],
+    shrubs: ['juniper', 'labtea', 'tealeafwillow', 'dwarfbirch'],
+    low: [
+      'grass', 'tuftedhair', 'reed', 'fireweed', 'cottongrass', 'heather', 'lingonberry', 'cloudberry', 'globeflower',
+      'cranesbill', 'bilberry', 'harebell', 'haircap', 'woodmoss', 'crowberry', 'woodsorrel', 'silverweed'
+    ],
+    fauna: [
+      'moose', 'reindeer', 'brownbear', 'whooper', 'loon', 'crane', 'beangoose', 'eagle', 'raven', 'mallard', 'wolf',
+      'redfox', 'mountainhare', 'lynx', 'osprey', 'goldeneye', 'tern', 'minke', 'craneflight'
+    ],
+    faunaN: [7, 11]
+  },
+  temperate: {
+    title: 'Oak and heath coast',
+    where: 'the Atlantic side of Europe',
+    seasons: {spring: 3, summer: 3, autumn: 3, winter: 0.8},
+    season: {
+      spring: {name: 'spring', ground: {grassA: rgb(0.2, 0.38, 0.08), grassB: rgb(0.3, 0.42, 0.1)}},
+      summer: {name: 'high summer'},
+      autumn: {name: 'autumn', ground: {grassA: rgb(0.3, 0.3, 0.09), grassB: rgb(0.44, 0.3, 0.1)}},
+      winter: {
+        name: 'winter', snow: 0.75, sky: {noon: 0, snow: 0.8}, looks: {silver: 2, rose: 2},
+        away: ['spoonbill', 'gannet']
+      }
+    },
+    layouts: {
+      island: 0.6, bay: 1, lakes: 0.8, archipelago: 0.5, coast: 1, plain: 2, hills: 2, river: 1.4, delta: 0.7,
+      wetland: 0.6
+    },
+    titles: {
+      plain: 'Meadows', hills: 'Rolling hills', river: 'River meadows', delta: 'River delta', wetland: 'Fen and reed',
+      coast: 'Oak and heath shore'
+    },
+    hill: [7, 16],
+    looks: {golden: 1.3, rose: 1, silver: 1.4, ember: 0.7, jade: 0.9},
+    sky: {grey: 1.6, rain: 1.5, mist: 1.3, noon: 0.8},
+    ground: {
+      sand: rgb(0.6, 0.5, 0.35), rock: rgb(0.32, 0.3, 0.27), rock2: rgb(0.4, 0.36, 0.3), grassA: rgb(0.2, 0.32, 0.08),
+      grassB: rgb(0.32, 0.33, 0.11)
+    },
+    far: [1, 5],
+    cover: 0.85,
+    woodAt: 0.5,
+    boulders: 24,
+    trees: [
+      'oak', 'beech', 'birch', 'scotspine', 'hawthorn', 'rowan', 'ash', 'alder', 'whitewillow', 'wildcherry',
+      'hornbeam', 'fieldmaple', 'lime', 'crabapple', 'holly', 'yew'
+    ],
+    treeN: [5, 8],
+    shrubs: ['gorse', 'juniper', 'blackthorn', 'dogrose', 'elder', 'scotchbroom'],
+    low: [
+      'grass', 'yorkshirefog', 'reed', 'bulrush', 'heather', 'bluebell', 'poppy', 'buttercup', 'oxeye', 'foxglove',
+      'cowslip', 'cornflower', 'meadowcranesbill', 'thrift', 'daffodil', 'woodanemone', 'redclover', 'cuckooflower',
+      'yellowiris', 'scabious', 'haircap', 'whiteclover', 'daisy', 'plantain', 'woodsorrel', 'silverweed', 'strawberry'
+    ],
+    flowerN: [5, 7],
+    fauna: [
+      'reddeer', 'fallow', 'pony', 'muteswan', 'heron', 'gull', 'buzzard', 'greylag', 'mallard', 'raven', 'roe',
+      'redfox', 'brownhare', 'boar', 'rook', 'starling', 'lapwing', 'swallow', 'redkite', 'grebe', 'tuftedduck', 'coot',
+      'oystercatcher', 'curlew', 'littleegret', 'spoonbill', 'gannet', 'porpoise', 'cormorant'
+    ],
+    faunaN: [8, 12]
+  },
+  savanna: {
+    title: 'Savanna',
+    where: 'the plains of East Africa',
+    seasons: {dry: 3, wet: 2},
+    season: {
+      dry: {name: 'dry season'},
+      wet: {
+        name: 'after the rains', sky: {rain: 3.5, storm: 2.5, grey: 2.5, mist: 2, noon: 0.6},
+        ground: {grassA: rgb(0.24, 0.36, 0.09), grassB: rgb(0.36, 0.38, 0.12)}
+      }
+    },
+    layouts: {
+      lakes: 1.4, bay: 0.5, island: 0.3, plain: 2.5, hills: 1, river: 1.5, delta: 1.2, wetland: 0.8, coast: 0.4
+    },
+    titles: {
+      plain: 'Grass plains', hills: 'Savanna hills', river: 'River in the savanna', delta: 'Delta in the grasslands',
+      wetland: 'Papyrus swamp', coast: 'Savanna shore'
+    },
+    hill: [3, 9],
+    looks: {golden: 2, ember: 1.6, rose: 1, jade: 0.5, silver: 0.5},
+    sky: {noon: 1.6, mist: 0.4, grey: 0.4, rain: 0.5, storm: 0.6},
+    ground: {
+      sand: rgb(0.62, 0.48, 0.3), rock: rgb(0.4, 0.24, 0.15), rock2: rgb(0.46, 0.3, 0.18),
+      grassA: rgb(0.62, 0.45, 0.17), grassB: rgb(0.5, 0.34, 0.13)
+    },
+    far: [2, 6],
+    cover: 0.5,
+    woodAt: 0.5,
+    boulders: 14,
+    wind: 0.8,
+    trees: [
+      'acacia', 'baobab', 'deserdate', 'fevertree', 'sausagetree', 'marula', 'doumpalm', 'wilddate', 'sycamorefig',
+      'candelabra'
+    ],
+    treeN: [4, 6],
+    shrubs: ['whistlingthorn', 'waitabit', 'toothbrush', 'sodomapple'],
+    low: [
+      'oatgrass', 'rhodesgrass', 'elephantgrass', 'papyrus', 'flamelily', 'redhotpoker', 'lionsear', 'fireball',
+      'devilsthorn', 'tissuepaper', 'pyjamalily'
+    ],
+    fauna: [
+      'elephant', 'giraffe', 'zebra', 'wildebeest', 'gazelle', 'lesserflamingo', 'vulture', 'crownedcrane',
+      'flamingoflight', 'lion', 'impala', 'buffalo', 'warthog', 'hippo', 'cheetah', 'hyena', 'baboon', 'eland',
+      'jackal', 'ostrich', 'marabou', 'secretarybird', 'sacredibis', 'quelea', 'cattleegret', 'bateleur', 'fisheagle',
+      'egyptiangoose', 'whitepelican'
+    ],
+    faunaN: [9, 13]
+  },
+  tropical: {
+    title: 'Coral island',
+    where: 'the trade-wind seas',
+    seasons: {summer: 1},
+    season: {summer: {name: 'trade winds'}},
+    layouts: {atoll: 1.6, island: 1.4, archipelago: 1.6, bay: 1, coast: 0.6},
+    titles: {coast: 'Palm shore'},
+    hill: [4, 12],
+    looks: {silver: 1.6, jade: 1.5, golden: 1.2, rose: 1, ember: 0.7, azure: 2},
+    sky: {noon: 1.6, rain: 1.5, grey: 0.5, mist: 0.2},
+    ground: {
+      sand: rgb(0.86, 0.78, 0.62), rock: rgb(0.2, 0.18, 0.17), rock2: rgb(0.3, 0.26, 0.22),
+      grassA: rgb(0.13, 0.32, 0.07), grassB: rgb(0.2, 0.38, 0.09), water: rgb(0.006, 0.075, 0.085)
+    },
+    far: [0, 2],
+    cover: 1,
+    woodAt: 0.47,
+    wind: 1.2,
+    trees: [
+      'coconut', 'seaalmond', 'breadfruit', 'pandanus', 'casuarina', 'heliotrope', 'barringtonia', 'portia', 'pisonia'
+    ],
+    treeN: [4, 6],
+    shrubs: ['mangrove', 'hibiscus', 'bougainvillea', 'naupaka', 'tiare', 'tiplant'],
+    low: ['beachgrass', 'swordfern', 'morningglory', 'beachdaisy', 'beachpea', 'beachlily', 'nohu'],
+    flowerN: [3, 5],
+    fauna: [
+      'pelican', 'frigatebird', 'whitetern', 'amflamingo', 'egret', 'dolphin', 'humpback', 'booby', 'tropicbird',
+      'sootytern', 'noddy', 'reefheron', 'goldenplover', 'spinner'
+    ],
+    faunaN: [7, 10],
+    /* the trade winds blow over two oceans, and no island has the birds of both: one of these is drawn, with what does
+       not live there */
+    oceans: [
+      {where: 'the Caribbean', not: ['whitetern', 'reefheron', 'goldenplover']},
+      {where: 'the South Seas', not: ['pelican', 'frigatebird', 'amflamingo', 'egret']}
+    ]
+  },
+  mediterranean: {
+    title: 'Cypress and olive shore',
+    where: 'the Mediterranean',
+    seasons: {spring: 2.5, summer: 3, autumn: 1.5},
+    season: {
+      spring: {name: 'spring', ground: {grassA: rgb(0.3, 0.42, 0.12), grassB: rgb(0.42, 0.44, 0.15)}},
+      summer: {name: 'summer'},
+      autumn: {
+        name: 'autumn', ground: {grassA: rgb(0.46, 0.42, 0.19), grassB: rgb(0.38, 0.38, 0.15)},
+        away: ['swift', 'whitestork', 'kite', 'stilt']
+      }
+    },
+    layouts: {bay: 1.6, island: 1, archipelago: 1.2, coast: 1.4, hills: 1.6, river: 0.6, delta: 0.7, plain: 0.6},
+    titles: {
+      hills: 'Olive hills', river: 'River among olive hills', delta: 'Delta of reeds and salt',
+      plain: 'Plain of olives and wheat'
+    },
+    hill: [9, 19],
+    looks: {golden: 2, rose: 1.2, silver: 1, ember: 1, jade: 0.6, azure: 1.4},
+    sky: {noon: 1.5, grey: 0.5, mist: 0.5, rain: 0.6, storm: 0.7},
+    ground: {
+      sand: rgb(0.72, 0.62, 0.44), rock: rgb(0.56, 0.5, 0.42), rock2: rgb(0.66, 0.58, 0.46),
+      grassA: rgb(0.6, 0.5, 0.24), grassB: rgb(0.5, 0.45, 0.2)
+    },
+    far: [0, 4],
+    cover: 0.6,
+    woodAt: 0.5,
+    boulders: 20,
+    trees: [
+      'cypress', 'stonepine', 'olive', 'holmoak', 'almond', 'datepalm', 'aleppopine', 'corkoak', 'carob', 'fig',
+      'arbutus', 'judas', 'plane', 'pomegranate'
+    ],
+    treeN: [5, 8],
+    shrubs: ['broom', 'oleander', 'myrtle', 'rockrose', 'mastic', 'rosemary', 'treespurge'],
+    low: [
+      'fescue', 'wildoat', 'reed', 'giantreed', 'lavender', 'poppy', 'wildfennel', 'oxeye', 'crowndaisy', 'asphodel',
+      'seadaffodil', 'thyme', 'crownanemone', 'cyclamen', 'seasquill', 'borage', 'daisy', 'plantain'
+    ],
+    flowerN: [5, 7],
+    fauna: [
+      'flamingo', 'camargue', 'krikri', 'yellowgull', 'swift', 'whitestork', 'kite', 'dolphin', 'fallow', 'boar',
+      'mouflon', 'goldenjackal', 'griffon', 'eleonora', 'beeeater', 'shearwater', 'cormorant', 'littleegret', 'stilt',
+      'glossyibis', 'finwhale', 'mallard', 'craneflight'
+    ],
+    faunaN: [8, 12]
+  },
+  desert: {
+    lean: 0.6,
+    title: 'Desert shore',
+    where: 'the Sonoran Desert',
+    seasons: {spring: 2.5, summer: 2},
+    season: {
+      spring: {name: 'desert spring'},
+      summer: {name: 'summer', sky: {rain: 2, storm: 2}, away: ['graywhale', 'heermann']}
+    },
+    layouts: {bay: 1.2, island: 0.6, lakes: 0.3, coast: 1.4, plain: 1.2, hills: 1.2, river: 0.6, valley: 0.5},
+    titles: {
+      plain: 'Desert plain', hills: 'Desert hills', river: 'Desert river', valley: 'Desert basin among mountains'
+    },
+    hill: [8, 18],
+    looks: {golden: 2, ember: 1.6, rose: 1.2, jade: 0.7, silver: 0.6},
+    sky: {noon: 1.6, grey: 0.2, mist: 0.15, rain: 0.5, storm: 0.6, night: 1.5},
+    ground: {
+      sand: rgb(0.72, 0.54, 0.36), rock: rgb(0.5, 0.26, 0.15), rock2: rgb(0.6, 0.36, 0.2),
+      grassA: rgb(0.64, 0.44, 0.27), grassB: rgb(0.56, 0.36, 0.22)
+    },
+    far: [2, 6],
+    cover: 0.5,
+    woodAt: 0.5,
+    boulders: 46,
+    wind: 0.6,
+    trees: [
+      'saguaro', 'organpipe', 'ocotillo', 'paloverde', 'mesquite', 'ironwood', 'cardon', 'boojum', 'desertwillow',
+      'elephanttree', 'senita', 'fanpalm'
+    ],
+    treeN: [5, 8],
+    shrubs: ['creosote', 'brittlebush', 'jojoba', 'cholla', 'pricklypear', 'chuparosa', 'fairyduster', 'barrelcactus'],
+    low: [
+      'bunchgrass', 'bushmuhly', 'marigold', 'desertlupine', 'goldpoppy', 'sandverbena', 'duneprimrose', 'owlsclover',
+      'globemallow', 'penstemon', 'chicory'
+    ],
+    fauna: [
+      'bighorn', 'muledeer', 'coyote', 'turkeyvulture', 'pelican', 'graywhale', 'hawk', 'egret', 'javelina',
+      'pronghorn', 'kitfox', 'jackrabbit', 'bobcat', 'roadrunner', 'whitewingeddove', 'redtail', 'heermann',
+      'bluefooted', 'frigatebird', 'greatblue', 'reddishegret', 'osprey', 'dolphin'
+    ],
+    faunaN: [8, 12]
+  },
+  tundra: {
+    lean: 0.4,
+    title: 'Arctic tundra',
+    where: 'the shore of the polar sea',
+    seasons: {summer: 2.5, autumn: 2.5, winter: 1.4},
+    season: {
+      summer: {name: 'brief summer', sky: {night: 0}},
+      autumn: {name: 'autumn', ground: {grassA: rgb(0.62, 0.2, 0.06), grassB: rgb(0.72, 0.44, 0.08)}, away: ['jaeger']},
+      winter: {
+        name: 'polar winter',
+        snow: 1,
+        ice: 99,
+        sky: {night: 2},
+        looks: {rose: 2, silver: 1.6, jade: 1.4},
+        away: [
+          'sandhill', 'snowgoose', 'tern', 'jaeger', 'brant', 'dunlin', 'tundraswan', 'redthroated', 'eider',
+          'kingeider', 'longtail', 'glaucous', 'snowbunting', 'beluga', 'bowhead', 'narwhal'
+        ]
+      }
+    },
+    layouts: {
+      lakes: 1.4, archipelago: 0.8, bay: 1, island: 0.4, coast: 1.2, plain: 1.4, wetland: 1.4, delta: 0.8, river: 0.8,
+      hills: 0.6
+    },
+    titles: {
+      plain: 'Open tundra', wetland: 'Tundra ponds', delta: 'Arctic delta', river: 'Tundra river', hills: 'Tundra hills'
+    },
+    hill: [4, 11],
+    looks: {rose: 1.4, silver: 1.2, golden: 1, jade: 1.3, ember: 0.8},
+    sky: {noon: 0, before: 1.4, behind: 1.4, mist: 1.2, grey: 1.2, storm: 0.6},
+    sunTop: 15,
+    ground: {
+      sand: rgb(0.44, 0.42, 0.37), rock: rgb(0.3, 0.3, 0.3), rock2: rgb(0.38, 0.36, 0.34),
+      grassA: rgb(0.28, 0.32, 0.13), grassB: rgb(0.38, 0.3, 0.14)
+    },
+    far: [1, 5],
+    cover: 0.55,
+    woodAt: 0.46,
+    boulders: 120,
+    trees: [],
+    treeN: [0, 0],
+    shrubs: ['dwarfbirch', 'arcticwillow', 'crowberry', 'rosebay', 'bellheather', 'bearberry', 'bogbilberry'],
+    shrubN: [3, 5],
+    low: [
+      'sedge', 'arcticgrass', 'cottongrass', 'saxifrage', 'arcticpoppy', 'mosscampion', 'avens', 'arcticlupine',
+      'lousewort', 'riverbeauty', 'reindeerlichen', 'bistort', 'fringemoss', 'crowberry', 'dwarfwillow'
+    ],
+    fauna: [
+      'caribou', 'muskox', 'polarbear', 'arcticfox', 'snowgoose', 'tern', 'beluga', 'bowhead', 'eider', 'raven',
+      'arctichare', 'arcticwolf', 'snowyowl', 'gyrfalcon', 'tundraswan', 'kingeider', 'longtail', 'redthroated',
+      'sandhill', 'jaeger', 'snowbunting', 'brant', 'narwhal', 'glaucous', 'dunlin', 'sandhillflight'
+    ],
+    faunaN: [8, 12]
+  },
+  japan: {
+    title: 'Maple and cherry hills',
+    where: 'the islands of Japan',
+    seasons: {spring: 3, summer: 1.6, autumn: 3, winter: 1.4},
+    season: {
+      spring: {name: 'cherry blossom', ground: {grassA: rgb(0.22, 0.38, 0.09), grassB: rgb(0.3, 0.42, 0.12)}},
+      summer: {name: 'summer', away: ['whooper', 'whitefront', 'beangoose']},
+      autumn: {name: 'maple season', ground: {grassA: rgb(0.2, 0.31, 0.09), grassB: rgb(0.3, 0.34, 0.11)}},
+      winter: {
+        name: 'snow country', snow: 1, sky: {noon: 0, snow: 1.3}, looks: {silver: 2, rose: 2, jade: 1},
+        away: ['moonbear', 'tanuki']
+      }
+    },
+    layouts: {
+      archipelago: 1.4, bay: 1.2, island: 0.8, lakes: 0.6, coast: 1, hills: 1.6, river: 1.2, valley: 1, plain: 0.5
+    },
+    titles: {
+      coast: 'Pine shore', hills: 'Maple and cherry hill country', river: 'River among maples',
+      valley: 'Mountain valley of Japan', plain: 'Fields and groves'
+    },
+    hill: [9, 19],
+    looks: {rose: 1.5, silver: 1.3, golden: 1.2, jade: 1.2, ember: 0.7},
+    sky: {mist: 1.6, rain: 1.4, grey: 1.2},
+    ground: {
+      sand: rgb(0.54, 0.5, 0.43), rock: rgb(0.26, 0.25, 0.25), rock2: rgb(0.34, 0.32, 0.3),
+      grassA: rgb(0.14, 0.3, 0.075), grassB: rgb(0.2, 0.34, 0.1)
+    },
+    far: [1, 5],
+    cover: 0.95,
+    woodAt: 0.47,
+    boulders: 30,
+    trees: [
+      'cherry', 'maple', 'blackpine', 'sugi', 'bamboo', 'ginkgo', 'hinoki', 'redpine', 'zelkova', 'katsura', 'ume',
+      'kobus', 'camphor', 'kaki', 'whitebirch', 'jbeech'
+    ],
+    treeN: [5, 8],
+    shrubs: ['azalea', 'camellia', 'hydrangea', 'kerria', 'nandina', 'bushclover', 'enkianthus'],
+    low: [
+      'grass', 'sasa', 'reed', 'iris', 'susuki', 'spiderlily', 'nanohana', 'kikyo', 'katakuri', 'jprimrose',
+      'ominaeshi', 'kisuge', 'mizubasho', 'nogiku', 'haircap', 'woodmoss', 'woodsorrel'
+    ],
+    fauna: [
+      'redcrowned', 'sika', 'whooper', 'mandarin', 'kite', 'egret', 'heron', 'macaque', 'serow', 'redfox', 'moonbear',
+      'tanuki', 'stellers', 'whitenaped', 'toki', 'whitefront', 'blacktailedgull', 'jcrow', 'spotbill', 'cormorant',
+      'whitesided', 'beangoose', 'whitenapedflight'
+    ],
+    faunaN: [8, 12]
+  },
+  prairie: {
+    title: 'Prairie and aspen parkland',
+    where: 'the Great Plains',
+    seasons: {spring: 2, summer: 2.5, autumn: 3, winter: 1.2},
+    season: {
+      spring: {name: 'spring', ground: {grassA: rgb(0.3, 0.4, 0.11), grassB: rgb(0.4, 0.42, 0.14)}},
+      summer: {name: 'summer', away: ['snowgoose', 'whooping']},
+      autumn: {name: 'fall', ground: {grassA: rgb(0.64, 0.47, 0.18), grassB: rgb(0.56, 0.36, 0.13)}},
+      winter: {
+        name: 'winter',
+        snow: 0.8,
+        ice: 1.7,
+        sky: {noon: 0},
+        looks: {silver: 2, rose: 2},
+        away: [
+          'sandhill', 'whooping', 'snowgoose', 'ampelican', 'greatblue', 'avocet', 'franklin', 'teal', 'pintail',
+          'redwing', 'swainson', 'turkeyvulture', 'blackbear'
+        ]
+      }
+    },
+    layouts: {lakes: 1.6, bay: 0.3, island: 0.2, plain: 2.4, hills: 1.6, river: 1.6, wetland: 1, valley: 0.6},
+    titles: {
+      plain: 'Open prairie', hills: 'Prairie hills', river: 'Prairie river', wetland: 'Prairie potholes',
+      valley: 'Valley under the Rockies'
+    },
+    hill: [4, 12],
+    looks: {golden: 1.8, ember: 1.2, rose: 1, silver: 1, jade: 0.7},
+    sky: {storm: 1.6, rain: 1.3, noon: 1.2, mist: 0.7},
+    ground: {
+      sand: rgb(0.6, 0.5, 0.36), rock: rgb(0.42, 0.32, 0.25), rock2: rgb(0.5, 0.4, 0.3), grassA: rgb(0.5, 0.45, 0.17),
+      grassB: rgb(0.42, 0.42, 0.14)
+    },
+    far: [3, 7],
+    cover: 0.75,
+    woodAt: 0.55,
+    boulders: 16,
+    trees: [
+      'aspen', 'ponderosa', 'cottonwood', 'bluespruce', 'buroak', 'boxelder', 'greenash', 'paperbirch', 'chokecherry',
+      'rmjuniper', 'lodgepole', 'saskatoon'
+    ],
+    treeN: [4, 7],
+    shrubs: ['sagebrush', 'woodsrose', 'buffaloberry', 'rabbitbrush', 'wolfwillow', 'sumac'],
+    low: [
+      'bluestem', 'bluegrama', 'reed', 'bulrush', 'lupine', 'paintbrush', 'sunflower', 'goldenrod', 'coneflower',
+      'blazingstar', 'prairiesmoke', 'blanketflower', 'pasque', 'bergamot', 'smoothaster', 'pussytoes', 'silverweed'
+    ],
+    flowerN: [5, 7],
+    fauna: [
+      'bison', 'pronghorn', 'elk', 'baldeagle', 'sandhill', 'canadagoose', 'trumpeter', 'coyote', 'mallard',
+      'whitetail', 'muledeer', 'swiftfox', 'wolf', 'moose', 'blackbear', 'redtail', 'swainson', 'goldeneagle',
+      'ampelican', 'greatblue', 'avocet', 'snowgoose', 'whooping', 'redwing', 'franklin', 'teal', 'pintail',
+      'turkeyvulture', 'sandhillflight'
+    ],
+    faunaN: [8, 12]
+  },
+  alpine: {
+    title: 'Alpine valley',
+    where: 'the Alps',
+    seasons: {spring: 2, summer: 3, autumn: 2.5, winter: 1.2},
+    season: {
+      spring: {
+        name: 'spring', ground: {grassA: rgb(0.22, 0.4, 0.09), grassB: rgb(0.32, 0.42, 0.12)}, away: ['griffon']
+      },
+      summer: {name: 'summer'},
+      autumn: {name: 'autumn', ground: {grassA: rgb(0.4, 0.36, 0.1), grassB: rgb(0.5, 0.36, 0.1)}},
+      winter: {
+        name: 'winter', snow: 1, ice: 1.7, sky: {noon: 0, snow: 1.2}, looks: {silver: 2, rose: 2, azure: 1},
+        away: ['heron', 'marmot', 'brownbear', 'griffon']
+      }
+    },
+    peaks: 1,
+    layouts: {valley: 3, hills: 0.8, river: 0.5},
+    titles: {hills: 'Alpine pasture', river: 'River in the foothills'},
+    hill: [8, 16],
+    looks: {golden: 1.2, rose: 1.3, silver: 1.4, azure: 1.6, jade: 0.8, ember: 0.6},
+    sky: {mist: 1.5, noon: 1.2, grey: 0.8},
+    ground: {
+      sand: rgb(0.56, 0.52, 0.44), rock: rgb(0.36, 0.35, 0.35), rock2: rgb(0.5, 0.48, 0.46),
+      grassA: rgb(0.18, 0.34, 0.08), grassB: rgb(0.28, 0.36, 0.1)
+    },
+    far: [2, 5],
+    cover: 0.9,
+    woodAt: 0.47,
+    boulders: 70,
+    trees: ['spruce', 'eularch', 'arolla', 'silverfir', 'beech', 'sycamore', 'rowan', 'birch', 'greyalder'],
+    treeN: [4, 7],
+    shrubs: ['mugo', 'greenalder', 'alpenrose', 'juniper'],
+    low: [
+      'alpinegrass', 'grass', 'cottongrass', 'heather', 'mosscampion', 'globeflower', 'bilberry', 'gentian',
+      'alpinepasque', 'arnica', 'edelweiss', 'alpineaster', 'crocus', 'forgetmenot', 'yellowgentian', 'bellflower',
+      'whiteclover', 'dwarfwillow', 'crowberry', 'strawberry', 'woodmoss'
+    ],
+    flowerN: [5, 7],
+    fauna: [
+      'ibex', 'chamois', 'reddeer', 'roe', 'marmot', 'brownbear', 'wolf', 'redfox', 'mountainhare', 'lynx',
+      'goldeneagle', 'lammergeier', 'griffon', 'chough', 'alpineswift', 'raven', 'mallard', 'tuftedduck', 'muteswan',
+      'heron'
+    ],
+    faunaN: [8, 12]
+  },
+  mangrove: {
+    title: 'Mangrove forest',
+    where: 'the Sundarbans',
+    seasons: {dry: 2, wet: 2},
+    season: {
+      dry: {name: 'cool dry season'},
+      wet: {
+        name: 'monsoon', sky: {rain: 1.8, storm: 1.8, grey: 1.4, noon: 0.4}, looks: {silver: 2, jade: 2},
+        away: ['osprey', 'spotpelican', 'brownheadedgull']
+      }
+    },
+    layouts: {wetland: 2.2, delta: 1.5, coast: 0.8, archipelago: 0.5},
+    titles: {delta: 'Mangrove delta', coast: 'Mangrove shore', archipelago: 'Mangrove islands'},
+    hill: [1, 3],
+    looks: {jade: 1.5, silver: 1.3, golden: 1.3, rose: 1, ember: 0.8, azure: 1},
+    sky: {mist: 1.3, grey: 1.2, rain: 1.2},
+    ground: {
+      sand: rgb(0.4, 0.34, 0.26), rock: rgb(0.3, 0.26, 0.22), rock2: rgb(0.38, 0.33, 0.27),
+      grassA: rgb(0.16, 0.3, 0.08), grassB: rgb(0.26, 0.32, 0.11), water: rgb(0.03, 0.06, 0.045),
+      bed: rgb(0.26, 0.22, 0.16)
+    },
+    far: [0, 1],
+    cover: 1.5,
+    woodAt: 0.3,
+    wind: 0.8,
+    trees: ['sundari', 'greymangrove', 'looproot', 'gewa', 'keora', 'nipa', 'kankra', 'hental'],
+    treeN: [5, 7],
+    shrubs: ['goran', 'seaholly', 'leatherfern', 'hibiscus'],
+    low: ['wildrice', 'karka', 'seapurslane', 'morningglory', 'beachdaisy'],
+    flowerN: [2, 3],
+    fauna: [
+      'tiger', 'chital', 'boar', 'rhesus', 'irrawaddy', 'adjutant', 'egret', 'littleegret', 'blackheadedibis',
+      'openbill', 'purpleheron', 'brahminy', 'seaeagle', 'osprey', 'whistlingduck', 'spotpelican', 'parakeet',
+      'brownheadedgull'
+    ],
+    faunaN: [8, 11]
+  },
+  reef: {
+    title: 'Coral reef',
+    where: 'the Coral Triangle',
+    seasons: {summer: 1},
+    season: {summer: {name: 'calm sea'}},
+    layouts: {reef: 2, bank: 1},
+    titles: {bank: 'Coral bank'},
+    under: {over: [14, 22], att: 0.02},
+    hill: [5, 11],
+    looks: {lagoon: 2, blue: 1.2},
+    ground: {
+      sand: rgb(0.86, 0.8, 0.66), rock: rgb(0.45, 0.4, 0.32), rock2: rgb(0.6, 0.52, 0.42),
+      grassA: rgb(0.82, 0.76, 0.62), grassB: rgb(0.7, 0.66, 0.56)
+    },
+    far: [0, 0],
+    cover: 1.25,
+    woodAt: 0.46,
+    boulders: 40,
+    wind: 0.5,
+    trees: [
+      'staghorn', 'tablecoral', 'braincoral', 'lobecoral', 'cauliflower', 'bluecoral', 'organpipecoral', 'leathercoral',
+      'seafan', 'knotfan', 'barrelsponge', 'seawhip'
+    ],
+    treeN: [6, 9],
+    shrubs: ['carnation', 'anemone'],
+    shrubN: [1, 2],
+    low: ['turtlegrass', 'tapegrass', 'mushroomcoral', 'corallinepink', 'giantclam', 'featherstar', 'bluestar'],
+    flowerN: [3, 5],
+    fauna: [
+      'fusilier', 'chromis', 'anthias', 'bluetang', 'yellowtang', 'moorishidol', 'bannerfish', 'butterflyfish',
+      'trevally', 'barracuda', 'parrotfish', 'batfish', 'humphead', 'blacktip', 'greenturtle', 'manta', 'eagleray',
+      'moonjelly'
+    ],
+    faunaN: [9, 13]
+  },
+  kelp: {
+    title: 'Kelp forest',
+    where: 'the coast of California',
+    weight: 0.8,
+    seasons: {summer: 1},
+    season: {summer: {name: 'late summer'}},
+    layouts: {bank: 1.2, reef: 1},
+    under: {over: [16, 24], att: 0.022},
+    hill: [4, 9],
+    looks: {green: 2, emerald: 1.4},
+    sky: {grey: 1.6},
+    ground: {
+      sand: rgb(0.62, 0.58, 0.48), rock: rgb(0.25, 0.24, 0.22), rock2: rgb(0.36, 0.33, 0.3),
+      grassA: rgb(0.42, 0.4, 0.32), grassB: rgb(0.5, 0.42, 0.3)
+    },
+    far: [0, 0],
+    cover: 1.3,
+    woodAt: 0.45,
+    boulders: 90,
+    wind: 1.1,
+    trees: [
+      'giantkelp', 'bullkelp', 'featherboa', 'seapalm', 'redgorgonian', 'goldengorgonian', 'hydrocoral', 'puffball'
+    ],
+    treeN: [5, 7],
+    shrubs: ['greenanemone'],
+    shrubN: [1, 1],
+    low: ['surfgrass', 'strawberryanemone', 'calliarthron', 'purpleurchin', 'redurchin', 'ochrestar', 'batstar'],
+    flowerN: [3, 5],
+    fauna: [
+      'garibaldi', 'blacksmith', 'senorita', 'kelpbass', 'sheephead', 'leopardshark', 'sardine', 'giantseabass',
+      'harborseal', 'sealion', 'opaleye', 'halfmoon', 'jackmackerel', 'batray', 'seanettle'
+    ],
+    faunaN: [8, 12]
+  },
+  deep: {
+    title: 'The blue deep',
+    where: 'a seamount of the Azores',
+    weight: 0.6,
+    seasons: {summer: 1},
+    season: {summer: {name: 'calm sea'}},
+    layouts: {bank: 1},
+    under: {over: [60, 95], att: 0.011},
+    hill: [14, 30],
+    looks: {indigo: 2, blue: 0.6},
+    sky: {night: 0.5},
+    ground: {
+      sand: rgb(0.55, 0.55, 0.56), rock: rgb(0.2, 0.2, 0.22), rock2: rgb(0.3, 0.3, 0.33), grassA: rgb(0.4, 0.4, 0.42),
+      grassB: rgb(0.3, 0.3, 0.34)
+    },
+    far: [0, 0],
+    cover: 1.2,
+    woodAt: 0.44,
+    boulders: 90,
+    wind: 0.5,
+    trees: ['blackcoral', 'whipcoral', 'meteorfan', 'callogorgia', 'goldenkelp', 'lacecoral', 'nestsponge'],
+    treeN: [4, 6],
+    shrubs: [],
+    shrubN: [0, 0],
+    low: ['yellowzoanthid', 'purplestar', 'longspine'],
+    flowerN: [2, 3],
+    fauna: [
+      'spermwhale', 'finwhaledeep', 'blueshark', 'whaleshark', 'bluefin', 'bluejack', 'commondolphin', 'sunfish',
+      'yellowmouth', 'amberjack', 'grouper', 'devilray', 'loggerhead', 'mauvestinger'
+    ],
+    faunaN: [8, 11]
+  }
 };

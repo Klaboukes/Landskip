@@ -1,5 +1,5 @@
 // The window: which world is on the easel, the eye that drifts over it, and the few words that show while the mouse moves.
-import {makeWorld,kindOf,SEA,TAU,clamp,lerp,smooth} from './world/world.js';
+import {makeWorld,kindOf,SCENES,SEA,TAU,clamp,lerp,smooth} from './world/world.js';
 import {eye,spot,enter,ride,head,drag,back,park} from './eye/eye.js';
 import * as paint from './paint/paint.js';
 import {lineup} from './plants/flora.js';
@@ -13,7 +13,10 @@ import {U} from './paint/brush.js';
 const cam=paint.cam,KEY='paintedworld.seed';
 let W=null,now=0,last=0,veil=1,next=0;   /* next: the number of the world that waits for the canvas to be bare */
 const store={get(){try{return localStorage.getItem(KEY)}catch(e){return null}},set(v){try{localStorage.setItem(KEY,v)}catch(e){}}};
-const fromHash=()=>{const n=parseInt(location.hash.slice(1),10);return n>0?n:0};
+/* THE ADDRESS. '#57' is world 57. A spectacle (SCENES in world.js) has its name before the number: '#murmuration-57' is the murmuration in its world 57, '#murmuration' in its first.
+   read: what such words ask for, {seed, scene}, or null; tag: the words for the world on the easel */
+const read=s=>{const m=/^#?(?:([a-z]+)-?)?(\d*)$/.exec(String(s||''));if(!m||m[1]&&!SCENES[m[1]])return null;const n=parseInt(m[2],10);return n>0?{seed:n,scene:m[1]||null}:m[1]?{seed:1,scene:m[1]}:null};
+const tag=w=>(w.scene?w.scene.kind+'-':'')+w.seed,fromHash=()=>read(location.hash);
 
 /* THE EYE. It goes round the land on its loop, or where the keys send it and then back (eye.js). Now and then it looks closer at something by itself: it leaves its loop a little for a place
    from which the animals stand clear, looks, and comes back (wander, below; the finding is visit.js's, the same as for a click on a name). A world may begin off the loop, at a group that the loop never shows (first in world.js): the eye stands there as the world is painted, looks closer
@@ -33,7 +36,7 @@ function wander(dt){const n=near,V=visit;if(V.own&&!eye.calm)V.own=false;   /* s
  const on=V.own&&V.ph&&V.ph!=='out'?1:0;if(n.on&&!on)n.wait=OWN.every[0]+Math.random()*(OWN.every[1]-OWN.every[0]);n.on=on;if(V.own&&V.p){n.G=V.p.G||null;n.why=V.why}
  if(n.off&&(n.on||pondering()))drop('off');if(!eye.calm)n.first=null;
  if(V.ph||V.want||pondering())return;
- const may=()=>!n.off&&!next;
+ const may=()=>!n.off&&!next&&!W.scene;   /* at a spectacle it stays with that */
  if(eye.calm){   /* out by itself: where the world began, or on its way back, calmly until it is all the way back */
   if(n.first&&n.off)n.first=null;   /* it may not look closer: it does not wait where it began */
   if(n.first){if(may()&&!eye.pause&&now-paint.T0>OWN.first){ponder(n.first,may);n.first=null}return}
@@ -47,7 +50,7 @@ const near={G:null,first:null,on:0,wait:25,why:'',off:false};
 
 /* THE WORDS */
 const $=id=>document.getElementById(id);
-const said=()=>{if(W)$('seed').textContent='world '+W.seed+(fps===30?'':' · '+fps+' frames a second')};
+const said=()=>{if(W)$('seed').textContent='world '+tag(W)+(fps===30?'':' · '+fps+' frames a second')};
 function words(){$('title').textContent=W.title;$('sub').textContent=W.sub+' · '+W.where;said();
  lists();document.title=W.title+' · Landskip'}
 /* the two lists (ui.js writes them). A name is a button: it can be clicked once it is known that the eye can be sent there (visit.js reckons that in the first seconds of a world), and is plain text until then, or for good */
@@ -55,16 +58,18 @@ function lists(){const pick=e=>{if(!next)send(e);list();awake(10000)};fill('faun
 /* ?sky=night in the address gives every world of this visit that sky (SKIES in world.js: fair, before, behind, noon, grey, mist, rain, storm, snow, night), for looking at
    one; PW.sky('mist') opens the world that is on the easel again under it. Neither shows on the page */
 const askSky=new URLSearchParams(location.search).get('sky'),askView=new URLSearchParams(location.search).get('view');   /* ?view=low or high: every world of this visit opens on that view, where it has room for it (dips in world.js), in place of the one its seed gives. */
-function open(seed){const o={...nextOpt};if(askSky&&!o.sky)o.sky=askSky;if(askView&&!o.view)o.view=askView;W=makeWorld(seed,o);nextOpt={};store.set(String(W.seed));saw(W);lap=0;lastT=null;if(fromHash()!==W.seed)history.replaceState(null,'','#'+W.seed);
+function open(seed){const o={...nextOpt};if(askSky&&!o.sky)o.sky=askSky;if(askView&&!o.view)o.view=askView;W=makeWorld(seed,o);nextOpt={};store.set(tag(W));saw(W);lap=0;lastT=null;if(location.hash.slice(1)!==tag(W))history.replaceState(null,'','#'+tag(W));
  paint.setWorld(W,now);setEye();words();tone(U.uSky.value)}
 /* A NEW WORLD UNLIKE THE LAST ONES: a number is drawn until its region is none of the last six seen and its shape (LAYOUTS) neither of the last two; the worlds seen are kept
    between visits. Only which number is drawn is chosen this way: a number still gives the same world. If no such number comes up in some hundreds of throws, the shape is let go, then the region */
-const SEENKEY='paintedworld.seen',REGIONS=6,SHAPES=2;
+const SEENKEY='paintedworld.seen',REGIONS=6,SHAPES=2,SPECT=14;
 let seen=(()=>{try{const a=JSON.parse(localStorage.getItem(SEENKEY));return Array.isArray(a)?a:[]}catch(e){return[]}})();
-function saw(W){seen=[[W.biome,W.layout],...seen].slice(0,REGIONS);try{localStorage.setItem(SEENKEY,JSON.stringify(seen))}catch(e){}}
+function saw(W){seen=[[W.biome,W.layout,W.scene?W.scene.kind:null],...seen].slice(0,REGIONS);try{localStorage.setItem(SEENKEY,JSON.stringify(seen))}catch(e){}}
 function fresh(){const roll=()=>1+Math.floor(Math.random()*999983),rs=seen.map(x=>x[0]),ls=seen.slice(0,SHAPES).map(x=>x[1]);
- for(let i=0;i<600;i++){const n=roll(),k=kindOf(n);if(rs.includes(k.biome))continue;if(i<300&&ls.includes(k.layout))continue;return n}
- return roll()}
+ /* a spectacle now and then (one new world in SPECT), if none was among the worlds seen last: no number gives one, so this is how one is come upon */
+ if(Math.random()<1/SPECT&&!seen.some(x=>x[2])){const ks=Object.keys(SCENES);return{seed:roll(),scene:ks[Math.floor(Math.random()*ks.length)]}}
+ for(let i=0;i<600;i++){const n=roll(),k=kindOf(n);if(rs.includes(k.biome))continue;if(i<300&&ls.includes(k.layout))continue;return{seed:n}}
+ return{seed:roll()}}
 /* opt may name a biome, a layout or a season to have in that world, for looking at one kind: PW.another(7,{biome:'reef',layout:'bank'}) */
 let nextOpt={};
 /* ON BY ITSELF: once the eye has gone its loop round (eye.period, counted only while it goes along it), another world is painted, when the eye is back on its loop and nobody is looking
@@ -74,7 +79,7 @@ const said2=()=>{$('onward').textContent=onward?'Stay in each world':'Go on to a
 function setOnward(v){onward=v;said2();try{localStorage.setItem(AUTOKEY,v?'1':'0')}catch(e){}}
 function round(){if(!W||next||eye.fixed)return;const d=eye.t-lastT;if(lastT!==null&&d>0&&d<2)lap+=d;lastT=eye.t;
  if(onward&&lap>=eye.period&&!eye.pause&&!eye.free&&!eye.calm&&!eye.hand&&!eye.keys&&!eye.held&&!visit.ph&&!isOpen()&&!isAwake())another()}
-function another(seed,opt){if(!next){next=seed||fresh();nextOpt=opt||{}}}
+function another(seed,opt){if(next)return;if(seed){next=seed;nextOpt=opt||{}}else{const f=fresh();next=f.seed;nextOpt=f.scene?{scene:f.scene}:{}}}
 
 /* what stands over the picture shows as long as the mouse moves and some three seconds after; an open list, which is read with the mouse at rest, some nine (a finger does not move over the page: six, and twenty). An open list that has gone shows again with the rest */
 let wake=0;const PANELS=['who','grows','keys'],isOpen=()=>PANELS.some(p=>$(p).classList.contains('open')),isAwake=()=>document.body.classList.contains('awake');
@@ -107,7 +112,7 @@ for(const b of document.querySelectorAll?.('.shut')||[])b.onclick=()=>list();
 addEventListener('keyup',e=>{if(down.delete(e.code))steer()});
 /* a key let go while another window has the keyboard is never heard of */
 addEventListener('blur',letAll);document.addEventListener('visibilitychange',()=>{if(document.hidden)letAll()});
-addEventListener('hashchange',()=>{const n=fromHash();if(n&&W&&n!==W.seed)another(n)});
+addEventListener('hashchange',()=>{const a=fromHash();if(a&&W&&location.hash.slice(1)!==tag(W))another(a.seed,a.scene?{scene:a.scene}:null)});
 {const cv=paint.cv;let px=0,py=0;
  cv.addEventListener('pointerdown',e=>{eye.held=true;px=e.clientX;py=e.clientY;cv.setPointerCapture(e.pointerId);cv.classList.add('drag')});
  cv.addEventListener('pointermove',e=>{if(!eye.held)return;const k=cam.fov*Math.PI/180/innerHeight;drag(-(e.clientX-px)*k,(e.clientY-py)*k);px=e.clientX;py=e.clientY});
@@ -136,7 +141,7 @@ function step(dt){now+=dt;
  paint.setVeil(veil*veil*(3-2*veil));
  place(dt);round();if(PW.chase)PW.chase(cam);paint.render(now,dt);mark(visit.ph&&visit.ph!=='out'?visit.e:null,visit.ph);caption(next?null:visit.e,visit.ph,now);hold()}
 setFps(fps,false);said2();
-try{paint.resize();next=fromHash()||parseInt(store.get(),10)||fresh();requestAnimationFrame(frame)}
+try{paint.resize();{const a=fromHash()||read(store.get());another(a&&a.seed,a&&a.scene?{scene:a.scene}:null)}requestAnimationFrame(frame)}
 catch(e){console.error(e);$('err').style.display='flex'}
 /* a picture of what the eye sees now, for showing the owner: the server (tools/serve.py) writes it as <name>.jpg outside the repo and gives its path back */
 async function shot(name){paint.render(now,0);const blob=await new Promise(r=>paint.debug.renderer.domElement.toBlob(r,'image/jpeg',.9));return(await fetch('/shot?name='+encodeURIComponent(name),{method:'POST',body:blob})).text()}
@@ -163,4 +168,4 @@ function portrait(name,o={}){const all=herds(),hs=all.filter(h=>h.name.toLowerCa
  PW.look(b.x,b.y,b.z,Math.atan2(bx,-bz),Math.atan2(ty-b.y,Math.hypot(bx,bz)),fov);PW.run(.4);return{name:h.name,k:hs.indexOf(h),of:hs.length,n:h.n,far:Math.round(d),fov:Math.round(fov),hidden:b.block,among:v.among}}
 /* for the console: PW.chase=cam=>{...} sets the eye anew before every frame, to keep beside an animal that runs (with PW.look first, which holds the eye); PW.run(seconds) paints that much time at once, PW.drift(seconds) only moves the eye (for measuring it), PW.live(seconds) the eye and the animals, without painting, PW.send('Moose') is a click on a name, PW.another(n) opens world n,
    PW.another(n,{biome,layout,season,sky}) that world as another kind, PW.sky(kind) this world under another sky */
-window.PW={chase:null,visit,names:()=>names,send:n=>send([...names.who,...names.grows].find(e=>e.name===n)),census,herds,lineup,near,shot,portrait,sky(kind){another(W.seed,{biome:W.biome,layout:W.layout,season:W.season,sky:kind||'fair'})},seeing:{through,hidden,spot,clear},look(x,y,z,yaw,pitch,fov){eye.fixed=true;cam.x=x;cam.y=y;cam.z=z;cam.yaw=yaw;cam.pitch=pitch;if(fov)cam.fov=fov},free(){eye.fixed=false;cam.fov=50},paint,eye,cam,get W(){return W},get now(){return now},another,run(sec,fps=15){for(let i=0;i<sec*fps;i++)step(1/fps)},drift(sec,fps=10){for(let i=0;i<sec*fps;i++)place(1/fps)},live(sec,fps=10){for(let i=0;i<sec*fps;i++){now+=1/fps;place(1/fps);paint.look();paint.hooks.step(1/fps,now,.5)}}};
+window.PW={chase:null,visit,names:()=>names,send:n=>send([...names.who,...names.grows].find(e=>e.name===n)),census,herds,lineup,near,shot,portrait,sky(kind){another(W.seed,{biome:W.biome,layout:W.layout,season:W.season,scene:W.scene?W.scene.kind:undefined,sky:kind||'fair'})},seeing:{through,hidden,spot,clear},look(x,y,z,yaw,pitch,fov){eye.fixed=true;cam.x=x;cam.y=y;cam.z=z;cam.yaw=yaw;cam.pitch=pitch;if(fov)cam.fov=fov},free(){eye.fixed=false;cam.fov=50},paint,eye,cam,get W(){return W},get now(){return now},another,run(sec,fps=15){for(let i=0;i<sec*fps;i++)step(1/fps)},drift(sec,fps=10){for(let i=0;i<sec*fps;i++)place(1/fps)},live(sec,fps=10){for(let i=0;i<sec*fps;i++){now+=1/fps;place(1/fps);paint.look();paint.hooks.step(1/fps,now,.5)}}};

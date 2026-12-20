@@ -135,6 +135,10 @@ For something that happens (a leap, a splash, a whale coming up) `flicker(n)` in
 2026-12-17 (step 29), of 786 thousand pixels, eye still: a pod of five dolphins leaping past at 30 m, 36 to 46 in the five seconds they pass and 1 to 5 after; a humpback from 60 m, 2 to 10 while it is under and 36
 to 48 as it comes up and blows; a single frame may have a thousand (a fleck of the water). Take it twice: two runs of one version differ by 6.
 
+A crowd that moves as one (`swarm.js`: the murmuration, `#murmuration-7`): `PW.census.swarm.state()` says where the flock is in its round, `.pace(300)` how fast 300 of its birds fly now (the middle one near the kind's
+`flightPace`: 10.5 to 12.4 m/s through a round on 2026-12-20, for a starling's 11), `.middle()` where the cloud is. Take the flicker count with the cloud and without it (`geometry.instanceCount=0` on the mesh of render order 7.3), eye
+still: 13,860 against 727 of 1.23 million with 93,000 birds; 20,448 with 56,000 when a far bird was a dot in its own size and not a dash along its flight (`DASH` in `swarm.js`).
+
 **Speed.** The weather may cost half a millisecond a frame at the most (the roadmap's budget). In Firefox (below) with `seeds=168:mist,29:mist,28:snow` against the same worlds as `:fair`, on mains power:
 on its battery the laptop's GPU runs four times slower and no figure counts. On 2026-12-15: mist 0.25 to 0.35 ms more, falling snow 0.35, rain far off or a night 0.15. Mist is compiled into the shaders only
 of a world that has it (`MIST`; `weather` in `brush.js`): a term of the air that every stroke reckons costs 0.3 ms in every world, even behind an `if` on a uniform.

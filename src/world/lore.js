@@ -143,6 +143,7 @@ Griffon vulture: It glides for hours with hardly a wing beat. Vultures watch eac
 Eleonora's falcon: It raises its young in autumn, when tired songbirds cross the sea. It is named after a ruler of Sardinia who protected falcons.
 Red-tailed hawk: The wild scream of the eagle in films is mostly the voice of this hawk.
 Snowy owl: It hunts by day as well as by night: where it nests the summer sun never sets. It lays many eggs when there are many lemmings.
+Peregrine falcon: In a stoop it is the fastest animal there is, at over 300 km an hour. Where starlings gather to roost, one is seldom far off.
 Gyrfalcon: It is the largest falcon, once a gift for kings. Some of its nesting ledges have been used for over two thousand years.
 Long-tailed jaeger: In summer it hunts lemmings on the tundra. It spends the rest of the year far out on the southern oceans.
 Steller's sea eagle: It is among the heaviest of eagles, up to nine kilos. In winter many fish from the drifting ice off Japan.

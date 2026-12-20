@@ -14,6 +14,7 @@ import {glide,glider,pulse,jelly,glideSpeed} from './gliders.js';
 import {school,swim,fish,fishSpeed,crowded} from './fishes.js';
 import {fly,flier,heading,lead,stops} from './fliers.js';
 import {surface,cetacean,blows,water,splash,shade,SHOWS,underSpine,isWhale,whaleFrame} from './whales.js';
+import {swarmWorld,swarmStep,swarm} from './swarm.js';
 
 const SC=1,BS=1;   /* animals and birds are painted at their true size: far off they are small, or hidden, and the eye looks closer now and then (main.js) */
 const bodyMat=strokeMat(COMMON,['WORLD','FORM']),softMat=strokeMat(COMMON,['WORLD'],{blend:true,minPx:2});
@@ -63,7 +64,7 @@ function fits(d,x,z){if(Math.abs(x)>WS*.47||Math.abs(z)>WS*.47)return false;cons
  return e<-5}
 
 let ALL=[];
-hooks.world=w=>{ALL=[];census.wary.length=census.went.length=0;const R=mkRng(w.seed*31+5);
+hooks.world=w=>{ALL=[];census.wary.length=census.went.length=0;const R=mkRng(w.seed*31+5);swarmWorld(w);   /* a spectacle's cloud (swarm.js) */
  for(const g of w.groups){const d=g.sp.def,G={d,g,list:[],x:g.x,z:g.z,rad:g.rad,t:60+R()*120,y:null,pat:[]};
   /* a herd that grazes keeps to the grass (world.js, grownAt): it walks and moves on only where it grows. Not one that the world could put
      nowhere else, or it would stand still */
@@ -274,6 +275,8 @@ hooks.step=(dt,time,cv)=>{NOW=time;AL.n=0;CL.n=0;PL.n=0;FL.n=0;SL.n=0;WL.n=0;JL.
  if(FOOD.on&&!census.food.off)for(const G of ALL)upkeep(G,dt,cv);   /* off: to measure what the patches cost */
  /* their own time runs from the moment the world opened, so that flocks and schools too are where the seed has them, whatever was looked at before */
  if(OP>0){for(const G of ALL){GR=G.g.air?0:2;if(G.of){const o=OP;OP*=G.op;if(G.op>0)DRAW[G.d.form](G,G.d,time-T0,dt,cv);OP=o}else DRAW[G.d.form](G,G.d,time-T0,dt,cv)}}
+ /* a murmuration (swarm.js): the brush moves the cloud; its falcon is painted here, as any bird in the air */
+ {const hk=swarmStep(time-T0,OP);if(hk&&OP>0&&vis(hk.a.x,hk.a.y,hk.a.z,700,cv)){GR=0;mark(hk.a.x,hk.a.y,hk.a.z,hk.d.span,hk.d.span*.45);flier(AL,FWL,OP,BT,hk.a,hk.d,time-T0)}}
  aM.sync();cM.sync();pM.sync();fM.sync();sM.sync();wM.sync();jM.sync();gM.sync();xM.sync();fwM.sync();kM.sync()};
 /* for the eye, which looks closer at a herd now and then: in each group of the ground and the water, and under water each school, the
    animals that are closest together (mem), where they are at this moment, how wide, how large their kind is and how fast it travels (a school
@@ -295,7 +298,7 @@ export function aloft(G,t0,n,st){const d=G.d,g=G.g,o=[];let y=G.y;if(d.form==='s
 export const census=()=>ALL.map(G=>({name:G.d.name,form:G.d.form,n:G.list.length,x:G.x,z:G.z,air:G.g.air?[G.g.cx,G.g.cz,G.g.rad,G.g.alt]:null,first:G.list[0]&&[G.list[0].x,G.list[0].y,G.list[0].z]}));
 /* for measuring step 35: when a herd saw a hunter, and when it moved off: [second, kind, how far the hunter was from its edge] */
 census.wary=[];census.went=[];
-census.seen=SEEN;census.kinds=FAUNA;
+census.seen=SEEN;census.kinds=FAUNA;census.swarm=swarm;
 /* for measuring step 12: the groups of birds in the air (fly in fliers.js puts each where it is at a given time) */
 census.air=()=>ALL.filter(G=>G.d.form==='flock'||G.d.form==='soar');
 /* for measuring step 15: the groups of whales and dolphins at the surface (surface in whales.js moves them on and lays each body) */

@@ -62,6 +62,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 67 | GitHub runs the checks | done | |
 | 58 | One hand in the whole picture | done | |
 | 63 | One wind through the whole picture | done | |
+| 46 | A murmuration of starlings at dusk | done | |
 
 ## 1. Animals at their true size
 
@@ -2559,3 +2560,47 @@ and that there are none under water. Under water nothing changed: reef 14 at one
 
 **Not checked:** all of it in motion in Firefox with the eye drifting, which is the owner's to judge once more; a far wood; rain and a snow sky after this change; a phone. The eye and the animals were not touched. **To look for:** `#143`, `#104`, `#114`
 (hard winds), `#73` (a middling one), `#171` (a still day).
+
+## 46. A murmuration of starlings at dusk
+
+Common starlings (*Sturnus vulgaris*; in `nature.js` already) come in to roost on a winter evening: tens of thousands, a stroke each, that fold, stretch and pour as one dark cloth against the sky,
+and at last fall into the reed bed. Now and then a peregrine goes at it and the cloud flinches away from it: the falcon need not be seen well. The world: a wide reed marsh or a shallow lake with reeds
+(Somerset, Jutland, the Camargue), a low sun gone or going, the sky the larger part of the picture. Its own: how many a frame can hold (a flock is 30 to 70 birds now), and a way of moving them as a
+cloud, not bird by bird.
+
+Done when (as for every spectacle): it is seen in its own world, at 30 frames a second within the budget, with the measures of `/check` that fit it, and the owner has watched it in Firefox and finds it good.
+
+**2026-12-20: built. The owner has not watched it yet, and that is part of "Done when".**
+
+**How a spectacle is reached** (it was to be settled here): by its name, never by a seed alone. `SCENES` in `world.js` names it with its region, shape and seasons; `makeWorld(seed, {scene: 'murmuration'})` makes it; the address is
+`#murmuration-11`; N gives one a time in fourteen if none of the last six worlds was one. The seeds 1 to 300 give the worlds they gave (one mark of each whole world, before and after: the same).
+
+**The world.** The temperate region as a wetland, in autumn or winter (two to one), the sun low before the eye, the air clearer than its sky has it (`thick` .6: in the thick gold haze the cloud was washed out to the colour of the
+air), reeds over more of the wet margin (`W.reedy`) with ground of their colour under them, less wood (`open`), the margin flat. `roost` finds the place with the most reed near the middle and sets the eye 165 to 188 m from it, across
+water and with no trees in the way, on a loop of 30 to 40 m, low, looking at a point 34 m over the bed, so that the sky is some two thirds of the picture and the bed stays where it is while the eye rises over a wood. The eye takes no
+closer looks by itself there.
+
+**The cloud** (`src/animals/swarm.js`, `SWARM` in `brush.js`). 80,000 to 100,000 birds, one stroke each, and none is moved by the page: the brush puts every bird where it is from the time alone. A flock has a track through the air,
+laid out once by distance (4096 places, a texture; four flocks to a world): in from 340 m off, a wander over the bed, lower and closer at the last. Each bird flies a copy of that track, a stretch behind the head of the cloud and at a
+place of its own beside it, so that all turn on the same radius, as starlings do. The cloud is a sheet along the track, twisted along its length and slowly turning, with lobes that travel along it; a bird's mark is broad when its
+wings face the eye and thin from the side, and waves of rolling run through the cloud, so that it darkens and pales in bands. A round is 330 to 390 s: 56 s coming in, some two and a half minutes wheeling, three quarters of a minute
+drawing in low, 48 s falling into the bed, each bird to a place of its own, 30 s of empty sky; the next flock comes from another side. Twice while a flock wheels a peregrine (new in `nature.js`, *Falco peregrinus*, on the falcon's
+frame) comes down through it at up to 66 m/s; the cloud opens 14 m round it and a wave of rolling birds runs out.
+
+**What was tried on the way.** The first cloud went along one swinging way at an uneven pace as a stiff ribbon: the middle bird read 7 to 32 m/s and birds on the outside of a turn over 100. A track by distance cured the first, a
+fixed place beside the track (not across it) the second. Far birds as dots in their true size were a grain that jumped: of 1.23 million pixels 20,448 went up and down from frame to frame with the eye still (56,000 birds), 147 without
+the cloud. Now a bird under some 5 pixels is a dash along its flight, as long as it flies in four frames (1.5 m for a bird of 0.39 m) and no smaller than 2.2 pixels, in thinner paint, the same paint in all: 5,067 with those 56,000.
+30,000 birds 170 m off were a thin speckle; 93,000 flying 0.7 m apart (starlings keep a metre and more) and darkened to a silhouette (`DARK`) give a dark knot with paler strands.
+
+**Measures.** Pace (`PW.census.swarm.pace`, 300 birds every ten seconds through a round, seeds 1 and 7): the middle bird 10.5 to 12.4 m/s for the 11 a starling flies, a tenth under 8 to 9 and a tenth over 12 to 13.7, the fastest
+15.6; as they fall into the reeds they slow to 1 to 4. In the falcon's dive the birds nearest to it (one in 300) read up to 50 m/s for a moment, more than a starling can. Speed (Firefox, `mp=2.07`, the eye held, `tools/bench.ps1`):
+the starling worlds 7 and 11, 11.8 to 12.9 ms of the 25; the mangrove 29 beside them 14.4 that hour. The machine was busy all afternoon: 29 read 13.7 to 22.6 for its usual 11, on main (15.7, 20.1) as here (13.7, 14.7), so this
+change did not make it dearer. In the pane the cloud alone is 5.5 ms of 11.5 (3.4 for 56,000 birds). Flicker, final, eye still: 13,860 with the cloud and 727 without (3,986 at 8 levels); it is paint that moves, and the count cannot
+tell that from flicker. Scan, 28 views through a round toward the cloud, picture and mirror: nothing below zero, nothing over 4 (3.7 at the most, the sun). Black light: 0. The eye over 800 s in four such worlds: speed 1.06,
+acceleration 0.19, pan 0.59, tilt 0.35 at the most. `tools/checks.mjs 300`: all is well; it makes the spectacle worlds twice too now. The page: `#murmuration-7`, `#murmuration`, `#21` and back by the address, the last world
+opened again, nothing to scroll, no errors.
+
+**Not checked:** the cloud in motion, in Firefox, by an eye: it was looked at in stills only, at six moments of a round in three worlds. A night or a grey sky over it; a phone and the fine brush; N giving one a time in fourteen (read,
+not tried). **Weak** (`ROADMAP-WEAKEST.md`, `ROADMAP-LATER.md`): the grain of the cloud in motion; the falcon is hardly seen and never takes a bird; a click on the starling's name finds no place to show it; the birds are gone once
+they are in the reeds. **To look for:** `#murmuration-11` (winter, bare trees), `#murmuration-7`, `#murmuration-1` (autumn): the flock coming in as the world opens, the bands that run through it, the fall into the reeds some four
+minutes in, and whether the cloud flows or crawls.

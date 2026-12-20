@@ -10,8 +10,10 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
 
 ## Birds
 
-- (→ 46) Starlings as one cloud that changes its shape as it wheels: built in step 25 (commit ff93108, `place` in `fliers.js`) for the 11 m/s they fly, and taken out with that speed
-  (1bc9ae7). At the 6 m/s they wheel at it would be a form of its own, to be looked at and measured as one. Step 28 gave the starling its shape and left the cloud.
+- A click on Common starling or Peregrine falcon in a murmuration world (step 46) says that no place shows it well: they are listed from empty groups (`cast` in `animals`, `world.js`) and `visit.js` knows nothing of the cloud. The eye
+  could turn to the middle of the cloud (`PW.census.swarm.middle`), or follow the falcon through its dive.
+- The starlings are gone once they are down (step 46): no bird is seen in the reeds, and the bed does not stir. The falcon never takes one. In its dive the nearest birds are pushed aside faster than a starling flies (`swAt`).
+- `#murmuration` alone always opens seed 1; in a spectacle's world the eye has no chosen beginning (`first`), takes no closer looks, and rises to some 27 units where its small loop crosses a wood (step 46).
 - Cranes that pass: a V that crosses the sky once in a while and is gone, by day, in place of a flock that flies its rounds over the world all season (step 28).
 - A flock that has come down (geese, cranes: `g.land` in `fliers.js`) stands the way its loop heads, and comes down and goes up along that loop: not facing the wind, nor into it. The birds that rest
   on the ground and on the water do turn to it (step 63).

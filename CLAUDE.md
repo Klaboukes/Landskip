@@ -22,7 +22,8 @@ The game this grew from (evolution, stories, saves) was dropped on 2026-12-14 an
 - **A world that could be.** The owner asks of a picture what the animals in it eat. A kind is there only in the seasons it
   really is; land where little grows, or under snow, feeds few (`lean`); hunters and herds stand apart (`hunt`).
 - **Scenes where something happens** (asked for on 2026-12-16). The first, the wildebeest crossing a river, was dropped on 2026-12-17: the brush is poor at one animal
-  doing one fast thing (tag `river-crossing-2026-12-17`). There is none now, and none is planned. In a scene the animals may run, crowd and be caught: the calm asked for above does not hold for them. The eye keeps its own limits, and nothing may flicker or pop.
+  doing one fast thing (tag `river-crossing-2026-12-17`). What suits it are spectacles, many small things that move as one (`docs/ROADMAP-SPECTACLES.md`): the first, starlings coming in to roost, has a world of its own, reached by its name
+  and never by a seed alone (`SCENES` in `world.js`, `swarm.js`, `#murmuration-11`). In a scene the animals may run, crowd and be caught: the calm asked for above does not hold for them. The eye keeps its own limits, and nothing may flicker or pop.
 - **Gentle land** where the eye travels: beaches, plains, low hills. Mountains were asked for as one kind of world (the valley):
   they stand round it. Steep ground anywhere else reads as a fault.
 - **Nothing in the way of the picture.** Anything on it is hidden until the mouse moves. No screen may need scrolling, also on

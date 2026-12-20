@@ -24,6 +24,15 @@ comes in from another side. Twice while a flock wheels a peregrine comes down th
 bird is one stroke, at its true size and at the pace a starling flies, 11 metres a second.
 [`#murmuration-11`](https://klaboukes.github.io/Landskip/#murmuration-11) in the address is one, on a winter evening.
 
+The second is fireflies. On a dark night of early summer, under a thin moon, the eye goes low over a stream among wooded hills in Japan,
+and some six thousand Genji fireflies (*Nipponoluciola cruciata*) fly over the water and along the banks. Their light swells and fades
+together, once every two to four seconds, and each swell runs up the stream as a wave. They do so in bouts: a few lights first, out of
+step, then more and more that fall in with each other; after a minute it dies away, the wood is dark but for those that sit in the
+grass, and it begins again. A firefly is its light and nothing else, the one colour in the picture that is not the world's light:
+a dab of pale paint that leans the way it flies, with a short tail and a faint breath of light round it. The water mirrors them, and the reeds
+and the low banks take a little of their green as a swell passes.
+[`#fireflies-1`](https://klaboukes.github.io/Landskip/#fireflies-1) is one.
+
 <table>
 <tr>
 <td width="50%"><a href="https://klaboukes.github.io/Landskip/#26"><img src="pictures/prairie-winter.jpg" alt="Bison in the snow beside a winding water under a pink sky"></a><br>Prairie potholes, winter, last light: <a href="https://klaboukes.github.io/Landskip/#26">world 26</a></td>
@@ -97,7 +106,7 @@ when the name was clicked goes there and is held there. The mouse and the arrow 
 be clicked: no place was found from which one of that kind shows well (it is tried in the first seconds of a world). The kind the eye is at, or on its way to, is marked in its list.
 
 The seed is in the address after `#`, so a world can be kept or passed on as a link. The last world opens again next time.
-A spectacle has its name there before its seed (`#murmuration-57`; `#murmuration` alone is the first): a seed by itself never gives
+A spectacle has its name there before its seed (`#murmuration-57`, `#fireflies-3`; `#murmuration` alone is the first): a seed by itself never gives
 one, so a link to a world keeps giving that world.
 
 A world's sky comes from its seed. To look at one sky on any world, `?sky=night` in the address (before the `#`) gives every world of that
@@ -228,6 +237,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/animals/swimmers.js` | The birds on the water (swans, geese, ducks, loons, grebes, coots, pelicans): the frame of each kind, how it paddles, feeds and dives, how it is painted where it meets the water, and the wake it leaves |
 | `src/animals/fliers.js` | Birds in the air (geese, gulls, terns, swifts and starlings in flocks; vultures, eagles, storks and the others that soar): the frame of each kind, its wing and how it beats or is held, the shape a flock keeps, how each is painted |
 | `src/animals/swarm.js` | A crowd that moves as one (the starlings of the murmuration, tens of thousands, a stroke each): the track a flock flies, laid out by distance so that every bird keeps its pace, the round of a flock from coming in to falling into the reeds, and the falcon that goes at it. The brush puts each bird in its place (`SWARM` in `brush.js`) |
+| `src/animals/fireflies.js` | Lights that animals make (the Genji fireflies of a night by a stream, each a dab of light with a short tail): where each lives, how it wanders, and how its light swells and fades with the others in bouts that run along the stream. The brush places and lights each (`FIREFLY` in `brush.js`) |
 | `src/animals/gliders.js` | Turtles, rays and jellyfish: the frame of each kind, how a turtle rows, a ray flies and a jellyfish pulses, how each is painted |
 | `src/animals/whales.js` | Whales and dolphins: the frame of each kind, how it comes up to breathe, rolls, blows, leaps and dives, and how it is painted above the water and under it |
 | `src/animals/fishes.js` | Fish, and the seals and sea lions: the frame of each family, where it bends as it swims, how a school weaves, how each is painted with its marks |

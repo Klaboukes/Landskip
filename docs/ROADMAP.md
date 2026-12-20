@@ -6,6 +6,7 @@ What is still to be done, in the order it is best done. Begun on 2026-12-14. A s
 | --- | --- | --- | --- | --- |
 | 33 | The weakest skies | to do | | `LAND` |
 | 34 | Who is about at night, and in bad weather | to do | | `LAND` |
+| 68 | Every kind where it really lives | to do | | `LAND` |
 | 59 | A day that passes | to do | 33, 34 | `TIME` |
 | 62 | The world is heard | to do | | `TIME` |
 | 55 | Fuller woods in the middle distance | to do | | `LAND` |
@@ -17,7 +18,6 @@ What is still to be done, in the order it is best done. Begun on 2026-12-14. A s
 | 61 | A herd far off, under its dust | to do | | `SPECTACLES` |
 | 47 | Monarchs on their wintering firs | to do | | `SPECTACLES` |
 | 50 | Bats leaving a cave at dusk | to do | | `SPECTACLES` |
-| 51 | Fireflies in a forest at night | to do | | `SPECTACLES` |
 | 65 | The picture a machine can carry, and a photograph | to do | | `PUBLIC` |
 | 37 | It runs on a real phone | to do | 65 | `PUBLIC` |
 | 38 | Clips | to do | | `PUBLIC` |
@@ -34,9 +34,9 @@ steps (40 to 43) wait for the owner's word, not for their place in the table.
 
 | File in `docs/` | What is in it |
 | --- | --- |
-| `ROADMAP-LAND.md` | steps 33, 34, 55 to 57: the picture itself |
+| `ROADMAP-LAND.md` | steps 33, 34, 55 to 57, 68: the picture itself |
 | `ROADMAP-TIME.md` | steps 59, 62: the day, the sound |
-| `ROADMAP-SPECTACLES.md` | steps 47 to 51, 60, 61, and what holds for all of them |
+| `ROADMAP-SPECTACLES.md` | steps 47 to 50, 60, 61, and what holds for all of them |
 | `ROADMAP-PUBLIC.md` | steps 37 to 43, 64, 65: out into the world |
 | `ROADMAP-SWEEP.md` | what the sweep of 2026-12-15 to 17 left to do or to look at |
 | `ROADMAP-WEAKEST.md` | kinds and pictures that are weak, a row each: search it for the kind or the source file |

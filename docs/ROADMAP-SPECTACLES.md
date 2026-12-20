@@ -16,7 +16,7 @@ with a spectacle is reached** (settled with the first, step 46, 2026-12-20): by 
 `#murmuration-57` (`#murmuration` alone is seed 1), and N gives one a time in fourteen when none of the last six worlds was one (`SPECTACLE_ONE_IN` in `main.js`). In such a world the eye stays on a small loop of its own and takes no closer looks by itself
 (`roost` in `world.js` is the example). True size, true pace, real kinds and "a world that could be" hold as everywhere;
 nothing flickers or pops. One of a crowd that stands small is a stroke or two (`mote` in `fauna.js`, kept from the crossing, is one for animals on four legs). **A crowd that moves as one** goes by `swarm.js` (step 46): a track laid out by
-distance and given to the brush as a texture, every one of the crowd put in its place by the vertex shader from the time alone, no work for the page; 93,000 starlings cost 5.5 ms a frame in the pane, and their world 12 to 13 ms in Firefox. The record of step 46 (`ROADMAP-ARCHIVE.md`) says what was tried and what the numbers were.
+distance and given to the brush as a texture, every one of the crowd put in its place by the vertex shader from the time alone, no work for the page; 93,000 starlings cost 5.5 ms a frame in the pane, and their world 12 to 13 ms in Firefox. The record of step 46 (`ROADMAP-ARCHIVE.md`) says what was tried and what the numbers were. **A light that an animal makes** goes by `fireflies.js` (step 51, built on 2026-12-20): a soft glow each, placed and lit by the vertex shader from the time alone, in a colour of its own; six thousand cost 0.3 ms a frame.
 
 Each is done when: it is seen in its own world, at 30 frames a second within the budget, with the measures of `/check` that fit it, and the owner has watched it in Firefox and finds it good.
 
@@ -43,12 +43,6 @@ take-off, louder; a share of blue geese among the white.
 Mexican free-tailed bats (*Tadarida brasiliensis*) pour out of a cave at sunset (Bracken Cave, Carlsbad): a ribbon of millions that winds away over the land to the horizon for half an hour, with a
 hawk or two waiting at the mouth. The world: dry hill country with a cave mouth in a hollow, the last light. Its own: the first bat, a cave mouth (the ground has one height: the mouth is painted, not
 dug), and a ribbon that keeps its shape while every animal in it moves on.
-
-## 51. Fireflies in a forest at night
-
-Fireflies that flash together: *Photinus carolinus* in the Great Smoky Mountains in early summer (or *Pteroptyx* in the mangroves of Southeast Asia, a tree full of them flashing as one). Dark woods,
-and waves of small lights that run through them, stop, and begin again. The world: a broadleaf wood by night, no moon or a thin one. Its own: a light that an animal makes is the one colour that is not
-the world's light (the rule in `CLAUDE.md` and the black light of `/check` must make room for it, by name); a flash comes on and goes softly, or it is a flicker; the wood must read in the dark.
 
 ## 60. A bait ball of sardines
 

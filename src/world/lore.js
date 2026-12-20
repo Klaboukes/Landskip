@@ -53,6 +53,7 @@ Harris's hawk: It hunts in a family team, which hawks seldom do. Where perches a
 Greater flamingo: It eats with its head upside down, sieving the water through its bill. One in a zoo in Adelaide lived to be at least 83.
 American flamingo: Its chicks are grey, with a straight bill. Both parents feed them a red milk made in the throat.
 Grey heron: It stands still for a very long time, then strikes in a blink. It nests high in trees, often dozens together.
+Black-crowned night heron: It sleeps the day away in a tree and comes out at dusk to fish. In Japan it is the heron of the fifth rank: an emperor is said to have given it that rank at court.
 Great egret: It was hunted for its fine plumes, worn on hats a century ago. The anger about that helped to start bird protection.
 Red-crowned crane: In Japan it stands for a life of a thousand years. Pairs dance in the snow, and stay together for life.
 Grey crowned crane: Unlike most cranes it can perch in trees, with a long hind toe to grip. It stamps its feet to stir up insects.
@@ -143,6 +144,7 @@ Griffon vulture: It glides for hours with hardly a wing beat. Vultures watch eac
 Eleonora's falcon: It raises its young in autumn, when tired songbirds cross the sea. It is named after a ruler of Sardinia who protected falcons.
 Red-tailed hawk: The wild scream of the eagle in films is mostly the voice of this hawk.
 Snowy owl: It hunts by day as well as by night: where it nests the summer sun never sets. It lays many eggs when there are many lemmings.
+Genji firefly: The males fly over a stream and glow together, every two seconds in the west of Japan and every four in the east. The grubs live in the water and eat river snails; the beetle itself only drinks.
 Peregrine falcon: In a stoop it is the fastest animal there is, at over 300 km an hour. Where starlings gather to roost, one is seldom far off.
 Gyrfalcon: It is the largest falcon, once a gift for kings. Some of its nesting ledges have been used for over two thousand years.
 Long-tailed jaeger: In summer it hunts lemmings on the tundra. It spends the rest of the year far out on the southern oceans.

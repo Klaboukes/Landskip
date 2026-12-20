@@ -1173,7 +1173,7 @@ const AIR = {
   Haliaeetus: 12, Pandion: 12, Gypaetus: 12, Icthyophaga: 12, Corvus: 11.5, Leucophaeus: 11, Chroicocephalus: 11,
   Apus: 11, Sturnus: 11, Bubulcus: 11, Merops: 11, Pyrrhocorax: 11, Gyps: 11, Ciconia: 11, Sterna: 10.5,
   Onychoprion: 10.5, Buteo: 10.5, Anous: 10, Hirundo: 10, Cathartes: 10, Fregata: 10, Parabuteo: 10, Bubo: 10,
-  Haliastur: 10, Milvus: 9.5, Gygis: 9
+  Haliastur: 10, Milvus: 9.5, Gygis: 9, Nipponoluciola: 0.5
 };
 export const flightPace = def => AIR[def.latin.split(' ')[0]] || 12;
 export const FAUNA = {
@@ -1380,6 +1380,10 @@ export const FAUNA = {
   }),
   egret: wader('Great egret', 'Ardea alba', 0.95, [2, 5], rgb(0.95, 0.95, 0.93), {
     legc: rgb(0.06, 0.06, 0.06), groups: [1, 2], bill: rgb(0.88, 0.72, 0.2)
+  }),
+  nightheron: wader('Black-crowned night heron', 'Nycticorax nycticorax', 0.5, [2, 6], rgb(0.6, 0.62, 0.66), {
+    col2: rgb(0.07, 0.09, 0.13), legc: rgb(0.72, 0.66, 0.3), groups: [1, 2], two: 'back', crown: rgb(0.06, 0.07, 0.1),
+    plume: rgb(0.94, 0.94, 0.92), bill: rgb(0.08, 0.08, 0.09)
   }),
   crane: wader('Common crane', 'Grus grus', 1.15, [2, 7], rgb(0.5, 0.5, 0.52), {
     col2: rgb(0.1, 0.1, 0.11), legc: rgb(0.1, 0.1, 0.1), bustle: 1, hab: 'shore', groups: [1, 2], two: 'neck', crown: rgb(0.75, 0.08, 0.06),
@@ -1772,6 +1776,12 @@ Object.assign(FAUNA, {
   redtail: soarer('Red-tailed hawk', 'Buteo jamaicensis', 1.25, rgb(0.3, 0.2, 0.13), {n: [1, 3]}),
   snowyowl: soarer('Snowy owl', 'Bubo scandiacus', 1.4, rgb(0.93, 0.93, 0.91), {n: [1, 1]}),
   gyrfalcon: soarer('Gyrfalcon', 'Falco rusticolus', 1.25, rgb(0.8, 0.8, 0.8), {n: [1, 2]}),
+  /* the firefly of a night by a stream (world.js, SCENES): no region names it, and none is painted as a bird is: a
+     beetle of 15 mm is its light and nothing else (fireflies.js). glow: the colour of that light, the one colour here
+     that is not the world's */
+  genji: flock('Genji firefly', 'Nipponoluciola cruciata', 0.03, [0, 0], rgb(0.03, 0.03, 0.03), {
+    glow: [0.62, 1, 0.22], alt: [1, 5]
+  }),
   /* the falcon of a murmuration (world.js, SCENES): no region names it, it comes with the starlings */
   peregrine: soarer('Peregrine falcon', 'Falco peregrinus', 1.0, rgb(0.24, 0.27, 0.33), {
     n: [1, 1], under: rgb(0.8, 0.76, 0.68), head: rgb(0.09, 0.09, 0.11), flight: rgb(0.16, 0.18, 0.22), tailc: rgb(0.2, 0.22, 0.27)

@@ -1,6 +1,6 @@
 # Roadmap: the land, its skies and its animals
 
-Steps 33, 34 and 55 to 57: the picture itself (58 is built: `ROADMAP-ARCHIVE.md`). Their status and their order are in the table of `ROADMAP.md`; what a frame may cost is under "The budget" there.
+Steps 33, 34, 55 to 57 and 68: the picture itself (58 is built: `ROADMAP-ARCHIVE.md`). Their status and their order are in the table of `ROADMAP.md`; what a frame may cost is under "The budget" there.
 
 ## 33. The weakest skies
 
@@ -15,6 +15,18 @@ A night has the day's animals: vultures circle on warm air that is not there. Wh
 before a storm. What it takes is in `ROADMAP-LATER.md`.
 
 Done when: over 300 seeds no kind is about at an hour or in a weather in which it would not be; a night still has at least one group of animals in view at the beginning.
+
+## 68. Every kind where it really lives
+
+Asked for by the owner on 2026-12-20, after the firefly scene (step 51) showed a red-crowned crane and a crested ibis on a stream in the hills of Honshu: the one breeds in Hokkaido, the other lives on Sado. A region here is wide
+("the islands of Japan", "the Great Plains"), a world is one place in it, and its list of kinds (`BIOMES` in `nature.js`) was written for the region as a whole. Go through all 14 regions, kind by kind, plants as well as animals:
+does it live there at all, in the kind of land the world is (`needs`, `hab`, the layouts), in the seasons it is given (`when`, `away`), and together with the others on the list (the trade-wind islands already draw one ocean
+and leave out the birds of the other: `oceans`)? What does not is taken out, moved to the region or season it belongs to, or kept with a narrower place of its own (a part of the region that is drawn with the seed, as the oceans are).
+A kind that leaves a list is replaced by one that does live there, by `/kind`, where the region would otherwise be poorer for it. Japan first: the crane, the ibis, Steller's sea eagle and the white-naped crane belong to Hokkaido,
+Sado and Kyushu, and the firefly scene only leaves them out by a list of its own (`not` in `SCENES`).
+
+Done when: for every kind in every region's list a line says where it was checked against (a range map, a field guide), no kind is left in a world of a place or season where it does not live, `node tools/checks.mjs` passes, and the
+owner has the list of what was taken out, moved and added.
 
 ## 55. Fuller woods in the middle distance
 

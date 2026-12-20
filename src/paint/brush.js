@@ -169,6 +169,13 @@ export const uniforms = {
      fall, how fast. uFlake: a flake's colour in this light. uWind: how hard the wind blows. uGale: the way it blows (x,
      z), how far it has blown since time 0, how much of it comes in gusts. uPuff: how much its puffs do (wind.js;
      paint.js sets them) */
+  /* the lights of fireflies (fireflies.js sets them; FIREFLY below says what they hold). uFfW.w: 0, and there are
+     none */
+  uFfT: {value: new THREE.Vector4(0, 3, 80, 60)},
+  uFfK: {value: new THREE.Vector4(25, 7, 0, 0)},
+  uFfB: {value: new THREE.Vector4(14, 12, 0, 0)},
+  uFfS: {value: new THREE.Vector4(0, 0, 1, 0)},
+  uFfW: {value: new THREE.Vector4(0, 0, 0, 0)},
   uIce: {value: 0},
   uIceS: {value: new THREE.Vector3(0.8, 0.8, 0.85)},
   uIceB: {value: new THREE.Vector3(0.3, 0.36, 0.4)},
@@ -203,7 +210,7 @@ uniform float uTime, uT0, uMirror, uWash, uTone, uHaze, uSea, uCloud, uCloudS, u
 uniform vec2 uRes;
 uniform vec3 uSun, uWaterC, uLit, uTint, uPale, uGlint, uFlake, uSky[11];
 uniform float uBed, uUnder;
-uniform vec4 uOut, uBank, uMist, uSnow, uGale;
+uniform vec4 uOut, uBank, uMist, uSnow, uGale, uFfT, uFfK, uFfB, uFfS, uFfW;
 uniform sampler2D tNoise, tH;
 float sq(float x) {
   return x * x;
@@ -510,6 +517,46 @@ vec3 swAt(vec4 T4, vec4 pl, vec3 own, float ang, out float show, out float roll)
   return world;
 }
 #endif
+/* LIGHTS THAT ANIMALS MAKE (fireflies.js: the Genji fireflies of a night by a stream): none is moved by the page, each
+   is put where it is by now, and given its light (FIREFLY). uFfT: the time since the world opened, how many seconds
+   from one swell of their light to the next, how long a bout and the dark after it are together, how long a bout is;
+   uFfK: how fast a swell runs along the stream and how fast a bout does (metres a second), where in a bout the world
+   opened, how far the animals have come onto the picture; uFfB: over how many seconds a bout comes on at a place and
+   dies away there, and how far along the stream the place of uFfS is; uFfS: a place on the stream and the way it
+   runs (x, z; x, z), from which what stands on its banks knows how far along it is; uFfW: how their light tints
+   what is near (the land's own colours times one and this), and in w how much of that there is (0: no fireflies);
+   uFfC: the colour of their light, which is their own and not the world's. placeAt() and glowAt() in fireflies.js
+   are the same sums */
+/* how far a bout has come on at a place along the stream, 0 to 1 */
+float ffBout(float along) {
+  float since = mod(uFfT.x + uFfK.z - along / uFfK.y, uFfT.z);
+  return smoothstep(0., uFfB.x, since) * (1. - smoothstep(uFfT.w - uFfB.y, uFfT.w, since));
+}
+/* and how far the swell of their light that runs along the stream is up there, 0 to 1 */
+float ffSwell(float along) {
+  return .5 - .5 * cos(6.2832 * (uFfT.x - along / uFfK.x) / uFfT.y);
+}
+#ifdef FIREFLY
+uniform vec3 uFfC;
+/* where one is at a time: about the place it keeps to (home), slowly, as far as it wanders (reach; one that sits: 0),
+   weaving a little as it goes */
+vec3 ffAt(float t, vec3 home, float own, float reach) {
+  float turn = own * 6.2832;
+  return home + reach * vec3(sin(t * .13 + turn) + .5 * sin(t * .31 + turn * 3.) + .07 * sin(t * 1.1 + turn * 11.),
+      .22 * sin(t * .21 + turn * 5.) + .1 * sin(t * .47 + turn * 2.) + .06 * sin(t * 1.4 + turn * 13.),
+      cos(t * .11 + turn * 2.) + .5 * sin(t * .27 + turn * 7.) + .07 * cos(t * .9 + turn * 17.));
+}
+/* how bright one is, 0 to 1. A bout comes on at a place along the stream and dies away there (bout); a male joins once
+   it has come on as far as he waits for (own.y), out of step at first (own.z) and in step as it grows; his light
+   swells and fades once a beat, and the swell runs along the stream. One that sits glows weakly, in its own time */
+float ffGlow(float t, float along, vec3 own, float sits) {
+  float bout = ffBout(along),
+    joined = smoothstep(own.y * .8, own.y * .8 + .2, bout),
+    pulse = .5 - .5 * cos(6.2832 * ((t - along / uFfK.x) / uFfT.y + (own.z - .5) * mix(.9, .12, bout))),
+    slow = .5 - .5 * cos(6.2832 * (t / (5. + 4. * own.y) + own.z));
+  return mix(joined * pulse * pulse * pulse, .35 * slow * slow, sits);
+}
+#endif
 #ifdef WATER
 /* a fleck of water takes its colour from the mirror image, a little above or below where it lies: that is what ripples
    do. Where the wind ruffles the water (ruf, 0 to 1: a cat's paw) it mirrors less and shows more of its own colour:
@@ -717,6 +764,59 @@ void main() {
     c2 = c1;
   }
 #endif
+#ifdef FIREFLY
+  /* ONE LIGHT (ffAt, ffGlow above): a0 = the place it keeps to and how bright it is, a1 = three numbers of its own, a2
+     = how far along the stream it lives, whether it sits, how far it wanders; a4.w = how dry the brush is. Its mark is
+     a stroke of thick pale paint laid along the way it has flown: set down full where the firefly is now, running out
+     into bristles toward where it was FFTRAIL seconds ago: a dab that leans the way it flies, with a short tail that
+     fades (two seconds of flight, at full strength to the tip, were blades that slid: the owner, 2026-12-20). The
+     first try was a soft round glow, as a star's: blips on a painting, not paint (the owner, 2026-12-20). As its
+     light fades the stroke draws in to a dab, and goes; one that sits is a dab. Every stroke has the slant of the
+     hand as well (lean), so that none is ever without a length or swings round where its firefly turns. Far off
+     it is thinned (MINPX) and the air between dims it. It is laid over what is behind it, not added to it: two
+     lights, one before the other, are no brighter than one */
+  {
+    float glow = ffGlow(uFfT.x, a2.x, a1.xyz, a2.y),
+      trail = FFTRAIL * (.3 + .7 * glow);
+    vec3 head = ffAt(uFfT.x, a0.xyz, a1.x, a2.z),
+      midway = ffAt(uFfT.x - trail * .5, a0.xyz, a1.x, a2.z),
+      tail = ffAt(uFfT.x - trail, a0.xyz, a1.x, a2.z);
+    /* a dab of light is a touch of the brush, near or far: near the eye it is no wider than FFBIG of the picture's
+       height and no longer than fourteen times that, or one that passes close is a blade of paint across the picture */
+    float pixelsAt = uRes.y * .5 * projectionMatrix[1][1] / max(distance(head, cameraPosition), .1);
+    width = min(2. * FFSIZE, FFBIG * uRes.y / pixelsAt) * (.7 + .7 * h11(seed * 7.1));
+    /* far off it has no tail: thinned to a few pixels wide, tails crossed each other as hairs along the far bank */
+    float kept = min(1., 14. * width / max(distance(tail, head), 1e-4))
+        * (1. - smoothstep(25., 70., distance(head, cameraPosition)));
+    vec3 lean = vec3(h11(seed * 2.9) - .3, 1., h11(seed * 4.7) - .5) * (width * 1.1);
+    tail = head + (tail - head) * kept + lean;
+    midway = head + (midway - head) * kept + lean * .5;
+    /* one that comes right up to the eye would be a slab of paint across the picture: it is let go */
+    op *= glow * a0.w * uFfK.w * smoothstep(2., 6., distance(head, cameraPosition));
+    start = head;
+    end = tail;
+    middle = 2. * midway - .5 * (head + tail);
+    shape = 1.;
+    birth = -1e3;
+    vec3 hazeKeep, hazeAdd;
+    hazeOf(head, hazeKeep, hazeAdd);
+    /* its own colour, a little greener or yellower by the firefly; where the paint lies thickest, paler */
+    c1 = uFfC * mix(vec3(.82, 1., .7), vec3(1.12, .96, 1.), h11(seed * 3.1)) * hazeKeep;
+    c2 = mix(c1, vec3(max(c1.r, max(c1.g, c1.b))), .3);
+#ifdef FFHALO
+    /* and round where the firefly is, under its stroke, a thin soft breath of the same light, scumbled on: without it
+       the strokes are bright leaves on the wind, with it they are lights */
+    float reach = 2. * width;
+    start = head - vec3(0., reach, 0.);
+    end = head + vec3(0., reach, 0.);
+    middle = head;
+    width = 2. * reach;
+    shape = 5.;
+    op *= .08;
+    c1 = c2 = uFfC * hazeKeep;
+#endif
+  }
+#endif
 #ifdef WORLD
   /* how much the finer wave breaks a puff up: much in low growth, little in a tree, whose limbs must go together where
      they join */
@@ -873,6 +973,21 @@ void main() {
 #endif
   c1 = mix(c1, vec3(dot(c1, vec3(.3, .5, .2)) * 1.06), sheen) * (1. - shade);
   c2 = mix(c2, vec3(dot(c2, vec3(.3, .5, .2)) * 1.06), sheen) * (1. - shade);
+  /* the light of fireflies on what stands by their stream: as a swell of it passes, the low banks, the reeds and the
+     feet of the trees take a little of its colour, most where they are thickest (near the water, low; not the bed
+     under the water). Faint: it is
+     what a long look sees, and it ties the lights to the place */
+  if (uFfW.w > 0.) {
+    vec2 fromStream = centre.xz - uFfS.xy;
+    float along = uFfB.z + dot(fromStream, uFfS.zw),
+      aside = abs(fromStream.x * uFfS.w - fromStream.y * uFfS.z),
+      swell = ffSwell(along),
+      near = smoothstep(-.5, .1, centre.y - uSea) * (1. - smoothstep(.4, 6., centre.y - uSea))
+          * (1. - smoothstep(22., 55., aside));
+    vec3 tint = 1. + uFfW.rgb * (uFfW.w * near * ffBout(along) * (.2 + .8 * swell * swell));
+    c1 *= tint;
+    c2 *= tint;
+  }
   float hazeShare = 1. - .6 * a6.w;
   vec3 hazeKeep, hazeAdd;
   hazeOf(centre, hazeKeep, hazeAdd);
@@ -1213,6 +1328,10 @@ void main() {
 #endif
   /* no mark puts out more than the picture holds (the disc of the sun with the body of its paint on it came to 4 and
      more, and to 4.8 in the mirror): the brightest keep their hue and stop at 3.7 */
+#ifdef FIREFLY
+  /* the stroke of a light fades out behind it: the light is where the firefly is, the rest is what lingers */
+  cover *= 1. - .85 * smoothstep(.4, 1., v);
+#endif
   cover = clamp(cover * op, 0., 1.);
   color = max(color, 0.);
   color *= min(1., 3.7 / max(max(color.r, color.g), max(color.b, 1e-3)));

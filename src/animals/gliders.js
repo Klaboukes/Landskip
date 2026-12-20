@@ -1,325 +1,1285 @@
 // Turtles, rays and jellyfish: how each kind is built, how it swims, and how it is painted.
-// A turtle rows with its front flippers, both at once: down and back slowly, up and forward again more quickly, while its hind flippers
-// steer; between strokes it sails with them laid back. Where the floor is near, one now and then settles on it to rest, and a green turtle
-// grazes there. A ray flies on its wings: they rise and fall in a wave that runs out along them to the tips and back over them from the
-// leading edge to the trailing one, and between beats it sails. Both steer as a boat does, turning only as they travel, and a ray leans
-// into its turn. A jellyfish pulses: its bell closes quickly and opens slowly, each beat lifts it a little and it sinks back between, and
+// A turtle rows with its front flippers, both at once: down and back slowly, up and forward again more quickly, while
+// its hind flippers
+// steer; between strokes it sails with them laid back. Where the floor is near, one now and then settles on it to rest,
+// and a green turtle
+// grazes there. A ray flies on its wings: they rise and fall in a wave that runs out along them to the tips and back
+// over them from the
+// leading edge to the trailing one, and between beats it sails. Both steer as a boat does, turning only as they travel,
+// and a ray leans
+// into its turn. A jellyfish pulses: its bell closes quickly and opens slowly, each beat lifts it a little and it sinks
+// back between, and
 // its arms and threads trail after it.
-// A kind is built on a frame: a green turtle or a loggerhead; a manta, an eagle ray, a bat ray; a moon jelly, a sea nettle, a mauve stinger.
-// Wings and flippers are flat: their strokes lie in the plane of the wing, tilted a little toward the eye, so that seen edge-on a ray is a
+// A kind is built on a frame: a green turtle or a loggerhead; a manta, an eagle ray, a bat ray; a moon jelly, a sea
+// nettle, a mauve stinger.
+// Wings and flippers are flat: their strokes lie in the plane of the wing, tilted a little toward the eye, so that seen
+// edge-on a ray is a
 // thin line with its wings bent, as it is, and not a kite.
-import {TAU,MAP as WS,lerp,smooth,times as mul,mix3} from '../world/world.js';
-import {put,lie} from '../paint/brush.js';
-import {heightAt as H,normalAt as nrm,lit,cam,SURF,W,GLINT} from '../paint/paint.js';
+import {TAU, MAP, lerp, smooth, times, mix3} from '../world/world.js';
+import {put, lie} from '../paint/brush.js';
+import {heightAt, normalAt, lit, cam, SURF, W, GLINT} from '../paint/paint.js';
 
-const rnd=Math.random,PI=Math.PI,clamp=(x,a,b)=>x<a?a:x>b?b:x,ONE=[1,1,1],ez=x=>x*x*(3-2*x);
-const cap=c=>{const m=Math.max(c[0],c[1],c[2]);if(m>1.2){const k=1.2/m;c[0]*=k;c[1]*=k;c[2]*=k}return c};
+const random = Math.random,
+  PI = Math.PI,
+  clamp = (x, a, b) => (x < a ? a : x > b ? b : x),
+  FULL_LIGHT = [1, 1, 1],
+  ease = x => x * x * (3 - 2 * x);
+const capped = colour => {
+  const biggest = Math.max(colour[0], colour[1], colour[2]);
+  if (biggest > 1.2) {
+    const scale = 1.2 / biggest;
+    colour[0] *= scale;
+    colour[1] *= scale;
+    colour[2] *= scale;
+  }
+  return colour;
+};
 
-/* THE FRAMES, in shares of the kind's span (nature.js: from one flipper tip or wing tip to the other); a jellyfish's in shares of its bell.
-   A TURTLE. sl, sw, sh: the shell's length, half its width, how high it is domed; sb: how far the belly lies under the middle; taper: how
-   much narrower the shell is behind (a loggerhead's is heart-shaped); nf: where the neck leaves the shell; hl, hw: the head's length and
-   width; ff, fs: where the front flippers leave the body (forward, out); fl, fc: their length and chord; e0: how they are held (radians,
-   less: down), amp: how far they row up and down, back: how far back they are swept; hf, hs, hlen: where the hind flippers are, and how long.
-   A RAY. dl: how long the disc is; le: where its leading edge meets the head; tf: where the wing tips are (forward of the middle; less:
-   back); bulge: how far the leading edge bows out (more: a rounder wing), hollow: how far the trailing edge curves in (less: a sickle);
-   hp, hw, hup: how far the head stands out before the disc, how wide it is, how high it stands (a bat ray's brow); ceph: the horns of a
-   manta (its cephalic fins); tl, tw: the tail's length and width; th: how thick the body is; amp: how far the tips go up and down; lagS,
-   lagC: how far the wave falls behind from root to tip, and from the leading edge to the trailing one.
-   Both: pace, how fast it cruises (m/s, times the root of how large it is); stride: how far it goes on one beat (in spans); turn: how fast
-   it may turn at that pace; glide: what share of the time it sails between beats.
-   A JELLYFISH. bh: how high the bell is; sq: how far it closes; per: seconds to a beat (a moon jelly a hand and a half wide 2.5, a mauve stinger of 10 cm hardly more than one); arms, al, aw: its oral arms, their length and width;
-   frill: they are frilled; tent, tl: its threads, their length; fringe: a short fringe round the rim (a moon jelly's); rings: the four
-   rings seen through the bell; stripes: dark rays on the bell; warts: pale dots on it */
-const TURTLE={type:'turtle',sl:.56,sw:.21,sh:.1,sb:.05,taper:.1,nf:.27,hl:.12,hw:.055,ff:.17,fs:.1,fl:.37,fc:.1,e0:-.12,amp:.7,back:-.8,hf:-.22,hs:.08,hlen:.11,
- pace:.55,stride:1.1,turn:.2,glide:.2};
-const RAY={type:'ray',dl:.42,le:.42,tf:-.06,bulge:1.3,hollow:.7,hp:.02,hw:.16,hup:0,ceph:.1,tl:.22,tw:.02,th:.055,amp:.13,lagS:1.1,lagC:1,
- pace:.9,stride:1.3,turn:.22,glide:.35};
-const JELLY={type:'jelly',bh:.26,sq:.16,per:2.5,arms:4,al:.36,aw:.18,frill:0,tent:0,tl:0,fringe:1,rings:1,stripes:0,warts:0};
-const BUILD={turtle:{},manta:{},
- eagle:{dl:.56,tf:-.1,bulge:1.1,hollow:.65,hp:.12,hw:.07,hup:.012,ceph:0,tl:1.6,tw:.012,th:.07,amp:.14,glide:.25,stride:1,pace:.85},
- batray:{dl:.58,tf:-.03,bulge:1.6,hollow:.8,hp:.07,hw:.1,hup:.04,ceph:0,tl:.9,tw:.014,th:.075,amp:.12,glide:.15,stride:.9,pace:.7},
- moon:{},
- nettle:{bh:.5,sq:.2,per:2.6,al:2.4,aw:.14,frill:1,tent:16,tl:2.8,fringe:0,rings:0,stripes:16},
- pelagia:{bh:.62,sq:.2,per:1.2,al:1.6,aw:.12,frill:1,tent:8,tl:4,fringe:0,rings:0,warts:1}};
+/* THE FRAMES, in shares of the kind's span (nature.js: from one flipper tip or wing tip to the other); a jellyfish's in
+   shares of its bell. A TURTLE. sl, sw, sh: the shell's length, half its width, how high it is domed; sb: how far the
+   belly lies under the middle; taper: how much narrower the shell is behind (a loggerhead's is heart-shaped); nf: where
+   the neck leaves the shell; hl, hw: the head's length and width; ff, fs: where the front flippers leave the body
+   (forward, out); fl, fc: their length and chord; e0: how they are held (radians, less: down), amp: how far they row up
+   and down, back: how far back they are swept; hf, hs, hlen: where the hind flippers are, and how long. A RAY. dl: how
+   long the disc is; le: where its leading edge meets the head; tf: where the wing tips are (forward of the middle;
+   less: back); bulge: how far the leading edge bows out (more: a rounder wing), hollow: how far the trailing edge
+   curves in (less: a sickle); hp, hw, hup: how far the head stands out before the disc, how wide it is, how high it
+   stands (a bat ray's brow); ceph: the horns of a manta (its cephalic fins); tl, tw: the tail's length and width; th:
+   how thick the body is; amp: how far the tips go up and down; lagS, lagC: how far the wave falls behind from root to
+   tip, and from the leading edge to the trailing one. Both: pace, how fast it cruises (m/s, times the root of how large
+   it is); stride: how far it goes on one beat (in spans); turn: how fast it may turn at that pace; glide: what share of
+   the time it sails between beats.
+   A JELLYFISH. bh: how high the bell is; sq: how far it closes; per: seconds to a beat (a moon jelly a hand and a half
+   wide 2.5, a mauve stinger of 10 cm hardly more than one); arms, al, aw: its oral arms, their length and width; frill:
+   they are frilled; tent, tl: its threads, their length; fringe: a short fringe round the rim (a moon jelly's); rings:
+   the four rings seen through the bell; stripes: dark rays on the bell; warts: pale dots on it */
+const TURTLE = {
+  type: 'turtle', sl: 0.56, sw: 0.21, sh: 0.1, sb: 0.05, taper: 0.1, nf: 0.27, hl: 0.12, hw: 0.055, ff: 0.17, fs: 0.1,
+  fl: 0.37, fc: 0.1, e0: -0.12, amp: 0.7, back: -0.8, hf: -0.22, hs: 0.08, hlen: 0.11, pace: 0.55, stride: 1.1,
+  turn: 0.2, glide: 0.2
+};
+const RAY = {
+  type: 'ray', dl: 0.42, le: 0.42, tf: -0.06, bulge: 1.3, hollow: 0.7, hp: 0.02, hw: 0.16, hup: 0, ceph: 0.1, tl: 0.22,
+  tw: 0.02, th: 0.055, amp: 0.13, lagS: 1.1, lagC: 1, pace: 0.9, stride: 1.3, turn: 0.22, glide: 0.35
+};
+const JELLY = {
+  type: 'jelly', bh: 0.26, sq: 0.16, per: 2.5, arms: 4, al: 0.36, aw: 0.18, frill: 0, tent: 0, tl: 0, fringe: 1,
+  rings: 1, stripes: 0, warts: 0
+};
+const BUILD = {
+  turtle: {},
+  manta: {},
+  eagle: {
+    dl: 0.56, tf: -0.1, bulge: 1.1, hollow: 0.65, hp: 0.12, hw: 0.07, hup: 0.012, ceph: 0, tl: 1.6, tw: 0.012, th: 0.07,
+    amp: 0.14, glide: 0.25, stride: 1, pace: 0.85
+  },
+  batray: {
+    dl: 0.58, tf: -0.03, bulge: 1.6, hollow: 0.8, hp: 0.07, hw: 0.1, hup: 0.04, ceph: 0, tl: 0.9, tw: 0.014, th: 0.075,
+    amp: 0.12, glide: 0.15, stride: 0.9, pace: 0.7
+  },
+  moon: {},
+  nettle: {
+    bh: 0.5, sq: 0.2, per: 2.6, al: 2.4, aw: 0.14, frill: 1, tent: 16, tl: 2.8, fringe: 0, rings: 0, stripes: 16
+  },
+  pelagia: {bh: 0.62, sq: 0.2, per: 1.2, al: 1.6, aw: 0.12, frill: 1, tent: 8, tl: 4, fringe: 0, rings: 0, warts: 1}
+};
 /* which frame a kind is built on, by its genus; and what a genus has besides */
-const KIND={Chelonia:'turtle',Caretta:'turtle',Mobula:'manta',Aetobatus:'eagle',Myliobatis:'batray',Aurelia:'moon',Chrysaora:'nettle',Pelagia:'pelagia'};
-const GEN={Caretta:{hl:.155,hw:.085,taper:.35,sh:.11,sw:.2}};
-function build(d){const g=d.latin.split(' ')[0],kind=KIND[g]||(d.form==='jelly'?'moon':d.shell?'turtle':'manta'),base=d.form==='jelly'?JELLY:kind==='turtle'?TURTLE:RAY;
- /* a kind's own: a devil ray's sickle wings */
- return{...base,...BUILD[kind],...(GEN[g]||{}),...(d.fr||{}),kind,genus:g}}
-const frame=d=>d._g||(d._g=build(d));
-export const glideFrame=frame;
+const KIND = {
+  Chelonia: 'turtle', Caretta: 'turtle', Mobula: 'manta', Aetobatus: 'eagle', Myliobatis: 'batray', Aurelia: 'moon',
+  Chrysaora: 'nettle', Pelagia: 'pelagia'
+};
+const GENERA = {Caretta: {hl: 0.155, hw: 0.085, taper: 0.35, sh: 0.11, sw: 0.2}};
+function makeBuild(def) {
+  const genus = def.latin.split(' ')[0],
+    kind = KIND[genus] || (def.form === 'jelly' ? 'moon' : def.shell ? 'turtle' : 'manta'),
+    base = def.form === 'jelly' ? JELLY : kind === 'turtle' ? TURTLE : RAY;
+  /* a kind's own: a devil ray's sickle wings */
+  return {...base, ...BUILD[kind], ...(GENERA[genus] || {}), ...(def.fr || {}), kind, genus: genus};
+}
+const frame = def => def._g || (def._g = makeBuild(def));
+export const glideFrame = frame;
 /* how fast it travels, for the eye, which follows only what it can follow calmly */
-export const glideSpeed=d=>d.form==='jelly'?.1:frame(d).pace;
+export const glideSpeed = def => (def.form === 'jelly' ? 0.1 : frame(def).pace);
 
-/* WHAT A TURTLE OR A RAY DOES. It swims to a place in its group's water, and then to another, best one ahead of it and clear of where the
-   others go. It starts and stops slowly and steers as a boat does: what it eases is how sharply it turns (a.k), never sharper than a circle
-   of its own length or so, and it turns only as fast as that and its speed allow. It keeps its height over the floor, looking ahead to where
-   the floor rises, by a damped spring, so that it never starts to climb or sink at once. show: in the line-up (1 it holds its place, 2 it
-   swims straight on) */
-const len=(B,S)=>(B.type==='turtle'?B.sl:B.dl)*S;
-const open=(x,z,S)=>Math.abs(x)<WS*.47&&Math.abs(z)<WS*.47&&H(x,z)<SURF-4-S*.3;
-function gstart(G,a,B,S,show){const g=G.g;
- if(!show){const an=a.ph*5.3,rr=g.rad*Math.sqrt(a.r)*.8;a.x=g.cx+Math.cos(an)*rr;a.z=g.cz+Math.sin(an)*rr;a.y=null}
- const vn=B.pace*Math.sqrt(a.s);a.v=a.v1=show===1?0:vn;a.k=a.k1=0;a.vy=0;a.cl=a.r*3;a.am=a.am1=1;a.fo=a.fo1=0;a.st=0;a.t=rnd()*20;a.bt=rnd()*8;a.beat=1;a.lk=0;
- a.pt=0;a.ro=0;a.gz=a.gz1=0;a.tx=a.x;a.tz=a.z;a.i=G.list.indexOf(a);if(!show)gpick(G,a,B,S,0)}
-function gpick(G,a,B,S,away){const g=G.g;let best=null,bs=-1e9;
- for(let k=0;k<10;k++){const an=rnd()*TAU,rr=Math.sqrt(rnd())*g.rad,x=g.cx+Math.cos(an)*rr,z=g.cz+Math.sin(an)*rr,dx=x-a.x,dz=z-a.z,dd=Math.hypot(dx,dz);
-  if(dd<g.rad*.3||!open(x,z,S))continue;let ok=true;
-  for(const b of G.list)if(b!==a&&b.tx!==undefined&&Math.hypot(b.tx-x,b.tz-z)<S*3){ok=false;break}
-  if(!ok)continue;const c=(dx*Math.cos(a.h)+dz*Math.sin(a.h))/dd,s=(away?-c:c)+rnd()*.8;if(s>bs){bs=s;best=[x,z]}}
- if(best){a.tx=best[0];a.tz=best[1]}else{a.tx=g.cx;a.tz=g.cz}a.st=0;a.t=0}
-/* a turtle comes down to rest where it will come to the floor, gliding on slowly as it sinks: on level floor, not on a coral */
-function settle(a,B,S){const q=1.7*a.v+2.5,x=a.x+Math.cos(a.h)*q,z=a.z+Math.sin(a.h)*q;if(nrm(x,z)[1]<.96)return false;
- for(const p of W.plants)if(Math.abs(p.x-x)<3.5&&Math.abs(p.z-z)<3.5)return false;
- a.st=1;a.t=25+rnd()*35;return true}
-export function glide(G,a,d,dt,time,show){const B=frame(d),S=d.span*a.s;if(a.v===undefined)gstart(G,a,B,S,show);
- const g=G.g,L=len(B,S),vn=B.pace*Math.sqrt(a.s),kmax=Math.min(.6/L,B.turn/vn);let want=vn,kt=0;a.t-=dt;
- if(show)want=show===1?0:vn;
- else if(a.st===0){const ex=a.tx-a.x,ex2=a.tz-a.z,dd=Math.hypot(ex,ex2);let dh=Math.atan2(ex2,ex)-a.h;dh=Math.atan2(Math.sin(dh),Math.cos(dh));
-  /* there, or so near that it would only go round it: on to another place; a turtle where the floor is near may come down to rest */
-  if(dd<L*2||(dd<2.4/kmax&&Math.abs(dh)>1.2)||a.t<-120){if(!(B.type==='turtle'&&g.alt<15&&rnd()<.4&&settle(a,B,S)))gpick(G,a,B,S,0)}
-  else{kt=clamp(dh*1.6,-1,1)*kmax;want=vn*(.6+.4*smooth(-.3,.9,Math.cos(dh)));
-   /* it looks ahead: the floor that rises to the surface, or the end of the world, and it turns away */
-   if((a.lk-=dt)<=0){a.lk=.5;const q=2.4/kmax+a.v*3;if(!open(a.x+Math.cos(a.h)*q,a.z+Math.sin(a.h)*q,S))gpick(G,a,B,S,1)}}}
- else{want=vn*.4*smooth(.3,2.5,a.y-H(a.x,a.z)-S*B.sb);if(a.t<=0)gpick(G,a,B,S,0)}
- /* beats, or sails between them: spells of each, eased in and out */
- a.bt-=dt;if(a.bt<=0){a.beat=B.glide?(a.beat?0:1):1;const one=B.stride*S/vn;a.bt=a.beat?(2+rnd()*4)*one:(.6+rnd()*1.2)*one*B.glide/(1-B.glide)*2}
- const amT=a.st===1?0:a.beat,foT=a.st===1?1:a.beat?0:.55,ka=Math.min(1,dt*.9);a.am1+=(amT-a.am1)*ka;a.am+=(a.am1-a.am)*ka;a.fo1+=(foT-a.fo1)*ka;a.fo+=(a.fo1-a.fo)*ka;
- want*=.85+.15*a.am;
- /* eased in two steps, so that not even the change of speed or of turn jumps */
- const e1=Math.min(1,dt*.8),e2=Math.min(1,dt*1.2);
- a.v1+=(want-a.v1)*e1;a.v+=(a.v1-a.v)*e1;a.k1+=(kt-a.k1)*e2;a.k+=(a.k1-a.k)*e2;
- a.h+=a.k*a.v*dt;const ds=a.v*dt,ch=Math.cos(a.h),sh=Math.sin(a.h);a.x+=ch*ds;a.z+=sh*ds;
- /* the clock of the beat runs with the water covered; in the line-up as if it swam */
- a.cl+=(show===1?vn:Math.max(a.v,vn*.25))*dt/(B.stride*S);
- /* how high: over the floor here and ahead, by its group's height; one that rests lies on the floor */
- let yT;
- if(show)yT=a.y0;
- else if(a.st===1)yT=H(a.x,a.z)+S*(B.sb+.015);
- else{const fl=Math.max(H(a.x,a.z),H(a.x+ch*L*2,a.z+sh*L*2),H(a.x+ch*L*6,a.z+sh*L*6));yT=Math.min(fl+g.alt+a.i*1.6+Math.sin(time*.05+a.ph)*1.5,SURF-1.5-S*.15)}
- if(a.y===null)a.y=a.yt=yT;else if(a.yt===undefined)a.yt=a.y;
- /* the height it makes for moves on softly, and no faster than .3 m/s, so that where it changes at once (it comes down to rest) the pull of the spring does not */
- const q=Math.min(dt,.1),w=.4;a.yt+=clamp((yT-a.yt)*.4,-.3,.3)*q;a.vy+=(w*w*(a.yt-a.y)-2*w*a.vy)*q;a.y+=a.vy*q;
- /* it leans into its turn, and points its nose where it climbs or sinks */
- const rt=clamp(a.k*a.v*a.v*(B.type==='ray'?3:1.2),-.45,.45),kr=Math.min(1,dt*1.5);a.ro+=(rt-a.ro)*kr;
- const pt=clamp(Math.atan2(a.vy,Math.max(a.v,.15))*.8,-.45,.45)*smooth(.05,.35,a.v/vn);a.pt+=(pt-a.pt)*kr;
- /* a green turtle that rests grazes */
- const gzT=a.st===1&&a.v<.05&&B.genus==='Chelonia'?1:0;a.gz1+=(gzT-a.gz1)*Math.min(1,dt*.5);a.gz+=(a.gz1-a.gz)*Math.min(1,dt*.5)}
+/* WHAT A TURTLE OR A RAY DOES. It swims to a place in its group's water, and then to another, best one ahead of it and
+   clear of where the others go. It starts and stops slowly and steers as a boat does: what it eases is how sharply it
+   turns (animal.k), never sharper than a circle of its own length or so, and it turns only as fast as that and its
+   speed allow. It keeps its height over the floor, looking ahead to where the floor rises, by a damped spring, so that
+   it never starts to climb or sink at once. show: in the line-up (1 it holds its place, 2 it swims straight on) */
+const bodyLength = (build, size) => (build.type === 'turtle' ? build.sl : build.dl) * size;
+const open = (x, z, size) =>
+  Math.abs(x) < MAP * 0.47 && Math.abs(z) < MAP * 0.47 && heightAt(x, z) < SURF - 4 - size * 0.3;
+function startGlide(group, animal, build, size, show) {
+  const entry = group.g;
+  if (!show) {
+    const angle = animal.ph * 5.3,
+      fromCentre = entry.rad * Math.sqrt(animal.r) * 0.8;
+    animal.x = entry.cx + Math.cos(angle) * fromCentre;
+    animal.z = entry.cz + Math.sin(angle) * fromCentre;
+    animal.y = null;
+  }
+  const cruise = build.pace * Math.sqrt(animal.s);
+  animal.v = animal.v1 = show === 1 ? 0 : cruise;
+  animal.k = animal.k1 = 0;
+  animal.vy = 0;
+  animal.cl = animal.r * 3;
+  animal.am = animal.am1 = 1;
+  animal.fo = animal.fo1 = 0;
+  animal.st = 0;
+  animal.t = random() * 20;
+  animal.bt = random() * 8;
+  animal.beat = 1;
+  animal.lk = 0;
+  animal.pt = 0;
+  animal.ro = 0;
+  animal.gz = animal.gz1 = 0;
+  animal.tx = animal.x;
+  animal.tz = animal.z;
+  animal.i = group.list.indexOf(animal);
+  if (!show) pickTarget(group, animal, build, size, 0);
+}
+function pickTarget(group, animal, build, size, away) {
+  const entry = group.g;
+  let best = null,
+    bestScore = -1e9;
+  for (let k = 0; k < 10; k++) {
+    const angle = random() * TAU,
+      fromCentre = Math.sqrt(random()) * entry.rad,
+      x = entry.cx + Math.cos(angle) * fromCentre,
+      z = entry.cz + Math.sin(angle) * fromCentre,
+      dx = x - animal.x,
+      dz = z - animal.z,
+      distance = Math.hypot(dx, dz);
+    if (distance < entry.rad * 0.3 || !open(x, z, size)) continue;
+    let clear = true;
+    for (const other of group.list)
+      if (other !== animal && other.tx !== undefined && Math.hypot(other.tx - x, other.tz - z) < size * 3) {
+        clear = false;
+        break;
+      }
+    if (!clear) continue;
+    const ahead = (dx * Math.cos(animal.h) + dz * Math.sin(animal.h)) / distance,
+      score = (away ? -ahead : ahead) + random() * 0.8;
+    if (score > bestScore) {
+      bestScore = score;
+      best = [x, z];
+    }
+  }
+  if (best) {
+    animal.tx = best[0];
+    animal.tz = best[1];
+  } else {
+    animal.tx = entry.cx;
+    animal.tz = entry.cz;
+  }
+  animal.st = 0;
+  animal.t = 0;
+}
+/* a turtle comes down to rest where it will come to the floor, gliding on slowly as it sinks: on level floor, not on a
+   coral */
+function settle(animal, build, size) {
+  const reach = 1.7 * animal.v + 2.5,
+    x = animal.x + Math.cos(animal.h) * reach,
+    z = animal.z + Math.sin(animal.h) * reach;
+  if (normalAt(x, z)[1] < 0.96) return false;
+  for (const plant of W.plants) if (Math.abs(plant.x - x) < 3.5 && Math.abs(plant.z - z) < 3.5) return false;
+  animal.st = 1;
+  animal.t = 25 + random() * 35;
+  return true;
+}
+export function glide(group, animal, def, dt, time, show) {
+  const build = frame(def),
+    size = def.span * animal.s;
+  if (animal.v === undefined) startGlide(group, animal, build, size, show);
+  const entry = group.g,
+    length = bodyLength(build, size),
+    cruise = build.pace * Math.sqrt(animal.s),
+    maxCurve = Math.min(0.6 / length, build.turn / cruise);
+  let want = cruise,
+    curveTarget = 0;
+  animal.t -= dt;
+  if (show) want = show === 1 ? 0 : cruise;
+  else if (animal.st === 0) {
+    const toX = animal.tx - animal.x,
+      toZ = animal.tz - animal.z,
+      distance = Math.hypot(toX, toZ);
+    let turnNeeded = Math.atan2(toZ, toX) - animal.h;
+    turnNeeded = Math.atan2(Math.sin(turnNeeded), Math.cos(turnNeeded));
+    /* there, or so near that it would only go round it: on to another place; a turtle where the floor is near may come
+       down to rest */
+    if (distance < length * 2 || (distance < 2.4 / maxCurve && Math.abs(turnNeeded) > 1.2) || animal.t < -120) {
+      if (!(build.type === 'turtle' && entry.alt < 15 && random() < 0.4 && settle(animal, build, size)))
+        pickTarget(group, animal, build, size, 0);
+    } else {
+      curveTarget = clamp(turnNeeded * 1.6, -1, 1) * maxCurve;
+      want = cruise * (0.6 + 0.4 * smooth(-0.3, 0.9, Math.cos(turnNeeded)));
+      /* it looks ahead: the floor that rises to the surface, or the end of the world, and it turns away */
+      if ((animal.lk -= dt) <= 0) {
+        animal.lk = 0.5;
+        const lookAhead = 2.4 / maxCurve + animal.v * 3;
+        if (!open(animal.x + Math.cos(animal.h) * lookAhead, animal.z + Math.sin(animal.h) * lookAhead, size))
+          pickTarget(group, animal, build, size, 1);
+      }
+    }
+  } else {
+    want = cruise * 0.4 * smooth(0.3, 2.5, animal.y - heightAt(animal.x, animal.z) - size * build.sb);
+    if (animal.t <= 0) pickTarget(group, animal, build, size, 0);
+  }
+  /* beats, or sails between them: spells of each, eased in and out */
+  animal.bt -= dt;
+  if (animal.bt <= 0) {
+    animal.beat = build.glide ? (animal.beat ? 0 : 1) : 1;
+    const beatLength = (build.stride * size) / cruise;
+    animal.bt = animal.beat
+      ? (2 + random() * 4) * beatLength
+      : (((0.6 + random() * 1.2) * beatLength * build.glide) / (1 - build.glide)) * 2;
+  }
+  const ampTarget = animal.st === 1 ? 0 : animal.beat,
+    foldTarget = animal.st === 1 ? 1 : animal.beat ? 0 : 0.55,
+    easeRate = Math.min(1, dt * 0.9);
+  animal.am1 += (ampTarget - animal.am1) * easeRate;
+  animal.am += (animal.am1 - animal.am) * easeRate;
+  animal.fo1 += (foldTarget - animal.fo1) * easeRate;
+  animal.fo += (animal.fo1 - animal.fo) * easeRate;
+  want *= 0.85 + 0.15 * animal.am;
+  /* eased in two steps, so that not even the change of speed or of turn jumps */
+  const speedEase = Math.min(1, dt * 0.8),
+    turnEase = Math.min(1, dt * 1.2);
+  animal.v1 += (want - animal.v1) * speedEase;
+  animal.v += (animal.v1 - animal.v) * speedEase;
+  animal.k1 += (curveTarget - animal.k1) * turnEase;
+  animal.k += (animal.k1 - animal.k) * turnEase;
+  animal.h += animal.k * animal.v * dt;
+  const step = animal.v * dt,
+    cosHeading = Math.cos(animal.h),
+    sinHeading = Math.sin(animal.h);
+  animal.x += cosHeading * step;
+  animal.z += sinHeading * step;
+  /* the clock of the beat runs with the water covered; in the line-up as if it swam */
+  animal.cl += ((show === 1 ? cruise : Math.max(animal.v, cruise * 0.25)) * dt) / (build.stride * size);
+  /* how high: over the floor here and ahead, by its group's height; one that rests lies on the floor */
+  let heightTarget;
+  if (show) heightTarget = animal.y0;
+  else if (animal.st === 1) heightTarget = heightAt(animal.x, animal.z) + size * (build.sb + 0.015);
+  else {
+    const floor = Math.max(
+      heightAt(animal.x, animal.z), heightAt(animal.x + cosHeading * length * 2, animal.z + sinHeading * length * 2),
+      heightAt(animal.x + cosHeading * length * 6, animal.z + sinHeading * length * 6)
+    );
+    heightTarget = Math.min(
+      floor + entry.alt + animal.i * 1.6 + Math.sin(time * 0.05 + animal.ph) * 1.5, SURF - 1.5 - size * 0.15
+    );
+  }
+  if (animal.y === null) animal.y = animal.yt = heightTarget;
+  else if (animal.yt === undefined) animal.yt = animal.y;
+  /* the height it makes for moves on softly, and no faster than .3 m/s, so that where it changes at once (it comes down
+     to rest) the pull of the spring does not */
+  const stepTime = Math.min(dt, 0.1),
+    springFreq = 0.4;
+  animal.yt += clamp((heightTarget - animal.yt) * 0.4, -0.3, 0.3) * stepTime;
+  animal.vy += (springFreq * springFreq * (animal.yt - animal.y) - 2 * springFreq * animal.vy) * stepTime;
+  animal.y += animal.vy * stepTime;
+  /* it leans into its turn, and points its nose where it climbs or sinks */
+  const rollTarget = clamp(animal.k * animal.v * animal.v * (build.type === 'ray' ? 3 : 1.2), -0.45, 0.45),
+    leanRate = Math.min(1, dt * 1.5);
+  animal.ro += (rollTarget - animal.ro) * leanRate;
+  const pitchTarget =
+    clamp(Math.atan2(animal.vy, Math.max(animal.v, 0.15)) * 0.8, -0.45, 0.45) * smooth(0.05, 0.35, animal.v / cruise);
+  animal.pt += (pitchTarget - animal.pt) * leanRate;
+  /* a green turtle that rests grazes */
+  const grazeTarget = animal.st === 1 && animal.v < 0.05 && build.genus === 'Chelonia' ? 1 : 0;
+  animal.gz1 += (grazeTarget - animal.gz1) * Math.min(1, dt * 0.5);
+  animal.gz += (animal.gz1 - animal.gz) * Math.min(1, dt * 0.5);
+}
 
-/* WHAT A JELLYFISH DOES. Its bell closes in the first third of a beat and opens in the rest; while it closes it pushes the jelly along its
-   axis, and the water holds it back, so that its speed rises and falls smoothly with each beat. It sinks a little between. How hard it
-   pushes goes by how far it is below the height its group drifts at, so it hangs there, rising and settling; its bell leans slowly toward
-   where the water carries its group, and wanders. Its arms are chains that follow the bell, each link a little later than the one before:
-   when it is pushed up they trail, and catch up again as it settles */
-const squeeze=p=>p<.3?ez(p/.3):1-ez((p-.3)/.7);
-const NODES=4;
-function jstart(G,a,B,S,show){const g=G.g;
- if(!show){const rr=g.rad*Math.sqrt(a.r2),an=a.ph;a.x=g.cx+Math.cos(an)*rr;a.z=g.cz+Math.sin(an)*rr;a.y=null;a.gy=a.gyT=H(a.x,a.z);a.gt=rnd()*2}
- a.jv=0;a.jp=a.r*3;a.c=0;a.ax=a.ax1=0;a.az=a.az1=0;a.arm=null;a.seenT=-1e9}
+/* WHAT A JELLYFISH DOES. Its bell closes in the first third of a beat and opens in the rest; while it closes it pushes
+   the jelly along its axis, and the water holds it back, so that its speed rises and falls smoothly with each beat. It
+   sinks a little between. How hard it pushes goes by how far it is below the height its group drifts at, so it hangs
+   there, rising and settling; its bell leans slowly toward where the water carries its group, and wanders. Its arms are
+   chains that follow the bell, each link a little later than the one before: when it is pushed up they trail, and catch
+   up again as it settles */
+const squeeze = phase => (phase < 0.3 ? ease(phase / 0.3) : 1 - ease((phase - 0.3) / 0.7));
+const NODES = 4;
+function startJelly(group, animal, build, size, show) {
+  const entry = group.g;
+  if (!show) {
+    const fromCentre = entry.rad * Math.sqrt(animal.r2),
+      angle = animal.ph;
+    animal.x = entry.cx + Math.cos(angle) * fromCentre;
+    animal.z = entry.cz + Math.sin(angle) * fromCentre;
+    animal.y = null;
+    animal.gy = animal.gyT = heightAt(animal.x, animal.z);
+    animal.gt = random() * 2;
+  }
+  animal.jv = 0;
+  animal.jp = animal.r * 3;
+  animal.c = 0;
+  animal.ax = animal.ax1 = 0;
+  animal.az = animal.az1 = 0;
+  animal.arm = null;
+  animal.seenT = -1e9;
+}
 /* the bell's own axes: A along it (up), P and Q across */
-const A=[0,1,0],P=[1,0,0],Q=[0,0,1];
-function axes(a){const l=Math.hypot(a.ax,1,a.az);A[0]=a.ax/l;A[1]=1/l;A[2]=a.az/l;const pl=Math.hypot(A[2],A[1]);P[0]=0;P[1]=A[2]/pl;P[2]=-A[1]/pl;
- Q[0]=A[1]*P[2]-A[2]*P[1];Q[1]=A[2]*P[0]-A[0]*P[2];Q[2]=A[0]*P[1]-A[1]*P[0]}
-export function pulse(G,a,d,dt,time,show,near){const B=frame(d),S=d.size*a.s,g=G.g;if(a.jv===undefined)jstart(G,a,B,S,show);
- const per=B.per*(.85+.3*a.r),q=Math.min(dt,.1);a.jp+=q/per;const p=a.jp%1;a.c=squeeze(p);
- let hx,hz,hy;
- if(show){hx=a.hx;hz=a.hz;hy=a.hy}
- else{const rr=g.rad*Math.sqrt(a.r2),an=a.ph+time*.004*(a.male?1:-1);hx=g.cx+Math.cos(an)*rr;hz=g.cz+Math.sin(an)*rr;
-  if((a.gt-=dt)<=0){a.gt=2;a.gyT=H(hx,hz)}a.gy+=(a.gyT-a.gy)*Math.min(1,dt*.3);
-  hy=Math.min(a.gy+g.alt*(.5+a.r)+Math.sin(time*.06+a.ph)*1.2,SURF-1.5-S*(1+B.tl))}
- if(a.y===null)a.y=hy;
- /* it leans toward where its group's water is, and wanders */
- const lt=.3,xT=clamp((hx-a.x)*.08,-lt,lt)+Math.sin(time*.05+a.ph*3)*.12,zT=clamp((hz-a.z)*.08,-lt,lt)+Math.cos(time*.043+a.ph*2)*.12,e=Math.min(1,dt*.4);
- a.ax1+=(xT-a.ax1)*e;a.ax+=(a.ax1-a.ax)*e;a.az1+=(zT-a.az1)*e;a.az+=(a.az1-a.az)*e;axes(a);
- /* the push of each beat, the water that holds it back, and the slow sinking */
- const rate=p<.3?6*(p/.3)*(1-p/.3)/(.3*per):0,str=clamp(.55+.4*(hy-a.y)/(S*3+1),.1,1.5);
- a.jv+=(rate*.6*S*str-1.2*a.jv)*q;a.x+=A[0]*a.jv*q;a.y+=(A[1]*a.jv-.08*S)*q;a.z+=A[2]*a.jv*q;
- if(near){if(!a.arm||time-a.seenT>2)arms(a,B,S,time,0);else arms(a,B,S,time,q);a.seenT=time}}
+const bellAxis = [0, 1, 0],
+  acrossP = [1, 0, 0],
+  acrossQ = [0, 0, 1];
+function setAxes(animal) {
+  const norm = Math.hypot(animal.ax, 1, animal.az);
+  bellAxis[0] = animal.ax / norm;
+  bellAxis[1] = 1 / norm;
+  bellAxis[2] = animal.az / norm;
+  const planeLen = Math.hypot(bellAxis[2], bellAxis[1]);
+  acrossP[0] = 0;
+  acrossP[1] = bellAxis[2] / planeLen;
+  acrossP[2] = -bellAxis[1] / planeLen;
+  acrossQ[0] = bellAxis[1] * acrossP[2] - bellAxis[2] * acrossP[1];
+  acrossQ[1] = bellAxis[2] * acrossP[0] - bellAxis[0] * acrossP[2];
+  acrossQ[2] = bellAxis[0] * acrossP[1] - bellAxis[1] * acrossP[0];
+}
+export function pulse(group, animal, def, dt, time, show, near) {
+  const build = frame(def),
+    size = def.size * animal.s,
+    entry = group.g;
+  if (animal.jv === undefined) startJelly(group, animal, build, size, show);
+  const beatPeriod = build.per * (0.85 + 0.3 * animal.r),
+    stepTime = Math.min(dt, 0.1);
+  animal.jp += stepTime / beatPeriod;
+  const phase = animal.jp % 1;
+  animal.c = squeeze(phase);
+  let homeX, homeZ, homeY;
+  if (show) {
+    homeX = animal.hx;
+    homeZ = animal.hz;
+    homeY = animal.hy;
+  } else {
+    const fromCentre = entry.rad * Math.sqrt(animal.r2),
+      angle = animal.ph + time * 0.004 * (animal.male ? 1 : -1);
+    homeX = entry.cx + Math.cos(angle) * fromCentre;
+    homeZ = entry.cz + Math.sin(angle) * fromCentre;
+    if ((animal.gt -= dt) <= 0) {
+      animal.gt = 2;
+      animal.gyT = heightAt(homeX, homeZ);
+    }
+    animal.gy += (animal.gyT - animal.gy) * Math.min(1, dt * 0.3);
+    homeY = Math.min(
+      animal.gy + entry.alt * (0.5 + animal.r) + Math.sin(time * 0.06 + animal.ph) * 1.2,
+      SURF - 1.5 - size * (1 + build.tl)
+    );
+  }
+  if (animal.y === null) animal.y = homeY;
+  /* it leans toward where its group's water is, and wanders */
+  const lean = 0.3,
+    leanXTarget = clamp((homeX - animal.x) * 0.08, -lean, lean) + Math.sin(time * 0.05 + animal.ph * 3) * 0.12,
+    leanZTarget = clamp((homeZ - animal.z) * 0.08, -lean, lean) + Math.cos(time * 0.043 + animal.ph * 2) * 0.12,
+    easeRate = Math.min(1, dt * 0.4);
+  animal.ax1 += (leanXTarget - animal.ax1) * easeRate;
+  animal.ax += (animal.ax1 - animal.ax) * easeRate;
+  animal.az1 += (leanZTarget - animal.az1) * easeRate;
+  animal.az += (animal.az1 - animal.az) * easeRate;
+  setAxes(animal);
+  /* the push of each beat, the water that holds it back, and the slow sinking */
+  const pushRate = phase < 0.3 ? (6 * (phase / 0.3) * (1 - phase / 0.3)) / (0.3 * beatPeriod) : 0,
+    strength = clamp(0.55 + (0.4 * (homeY - animal.y)) / (size * 3 + 1), 0.1, 1.5);
+  animal.jv += (pushRate * 0.6 * size * strength - 1.2 * animal.jv) * stepTime;
+  animal.x += bellAxis[0] * animal.jv * stepTime;
+  animal.y += (bellAxis[1] * animal.jv - 0.08 * size) * stepTime;
+  animal.z += bellAxis[2] * animal.jv * stepTime;
+  if (near) {
+    if (!animal.arm || time - animal.seenT > 2) arms(animal, build, size, time, 0);
+    else arms(animal, build, size, time, stepTime);
+    animal.seenT = time;
+  }
+}
 /* the arms: the oral arms from under the middle of the bell, the threads from its rim; each a chain of NODES links */
-function arms(a,B,S,time,q){const n=B.arms+B.tent,Wd=S*(1-B.sq*a.c),hb=S*B.bh*(1+.3*a.c);if(!a.arm)a.arm=new Float32Array(n*NODES*3);const v=a.arm;
- for(let j=0;j<n;j++){const oral=j<B.arms,an=oral?(j+.5)/B.arms*TAU+a.ph:(j-B.arms)/B.tent*TAU+a.ph*.7,r0=oral?Wd*.1:Wd*.48,L=(oral?B.al:B.tl)*S,seg=L/(NODES-1),c=Math.cos(an),s=Math.sin(an);
-  const ox=P[0]*c+Q[0]*s,oy=P[1]*c+Q[1]*s,oz=P[2]*c+Q[2]*s,o=j*NODES*3,dn=oral?hb*.05:-hb*.02;
-  v[o]=a.x+ox*r0-A[0]*dn;v[o+1]=a.y+oy*r0-A[1]*dn;v[o+2]=a.z+oz*r0-A[2]*dn;
-  for(let i=1;i<NODES;i++){const k=o+i*3,sp=(oral?.12:.4)*(NODES-i)/NODES,wv=Math.sin(time*.45+i*.9+j*1.7)*.18,wx=Math.sin(time*.31+i*1.3+j*2.3)*.14;
-   const tx=v[k-3]+(-A[0]+ox*sp+P[0]*wv+Q[0]*wx)*seg,ty=v[k-2]+(-A[1]+oy*sp+P[1]*wv+Q[1]*wx)*seg,tz=v[k-1]+(-A[2]+oz*sp+P[2]*wv+Q[2]*wx)*seg;
-   if(!q){v[k]=tx;v[k+1]=ty;v[k+2]=tz;continue}
-   const f=Math.min(1,q*(2.6-i*.5));v[k]+=(tx-v[k])*f;v[k+1]+=(ty-v[k+1])*f;v[k+2]+=(tz-v[k+2])*f;
-   /* a link is never pulled out much past its length */
-   const dx=v[k]-v[k-3],dy=v[k+1]-v[k-2],dz=v[k+2]-v[k-1],dl=Math.hypot(dx,dy,dz),mx=seg*1.25;if(dl>mx){const m=mx/dl;v[k]=v[k-3]+dx*m;v[k+1]=v[k-2]+dy*m;v[k+2]=v[k-1]+dz*m}}}}
+function arms(animal, build, size, time, stepTime) {
+  const count = build.arms + build.tent,
+    width = size * (1 - build.sq * animal.c),
+    bellHeight = size * build.bh * (1 + 0.3 * animal.c);
+  if (!animal.arm) animal.arm = new Float32Array(count * NODES * 3);
+  const chain = animal.arm;
+  for (let j = 0; j < count; j++) {
+    const oral = j < build.arms,
+      angle = oral
+        ? ((j + 0.5) / build.arms) * TAU + animal.ph
+        : ((j - build.arms) / build.tent) * TAU + animal.ph * 0.7,
+      startRadius = oral ? width * 0.1 : width * 0.48,
+      length = (oral ? build.al : build.tl) * size,
+      seg = length / (NODES - 1),
+      cosAngle = Math.cos(angle),
+      sinAngle = Math.sin(angle);
+    const ox = acrossP[0] * cosAngle + acrossQ[0] * sinAngle,
+      oy = acrossP[1] * cosAngle + acrossQ[1] * sinAngle,
+      oz = acrossP[2] * cosAngle + acrossQ[2] * sinAngle,
+      base = j * NODES * 3,
+      drop = oral ? bellHeight * 0.05 : -bellHeight * 0.02;
+    chain[base] = animal.x + ox * startRadius - bellAxis[0] * drop;
+    chain[base + 1] = animal.y + oy * startRadius - bellAxis[1] * drop;
+    chain[base + 2] = animal.z + oz * startRadius - bellAxis[2] * drop;
+    for (let i = 1; i < NODES; i++) {
+      const index = base + i * 3,
+        splay = ((oral ? 0.12 : 0.4) * (NODES - i)) / NODES,
+        waveUp = Math.sin(time * 0.45 + i * 0.9 + j * 1.7) * 0.18,
+        waveSide = Math.sin(time * 0.31 + i * 1.3 + j * 2.3) * 0.14;
+      const tx = chain[index - 3] + (-bellAxis[0] + ox * splay + acrossP[0] * waveUp + acrossQ[0] * waveSide) * seg,
+        ty = chain[index - 2] + (-bellAxis[1] + oy * splay + acrossP[1] * waveUp + acrossQ[1] * waveSide) * seg,
+        tz = chain[index - 1] + (-bellAxis[2] + oz * splay + acrossP[2] * waveUp + acrossQ[2] * waveSide) * seg;
+      if (!stepTime) {
+        chain[index] = tx;
+        chain[index + 1] = ty;
+        chain[index + 2] = tz;
+        continue;
+      }
+      const pull = Math.min(1, stepTime * (2.6 - i * 0.5));
+      chain[index] += (tx - chain[index]) * pull;
+      chain[index + 1] += (ty - chain[index + 1]) * pull;
+      chain[index + 2] += (tz - chain[index + 2]) * pull;
+      /* a link is never pulled out much past its length */
+      const dx = chain[index] - chain[index - 3],
+        dy = chain[index + 1] - chain[index - 2],
+        dz = chain[index + 2] - chain[index - 1],
+        linkLength = Math.hypot(dx, dy, dz),
+        longest = seg * 1.25;
+      if (linkLength > longest) {
+        const shrink = longest / linkLength;
+        chain[index] = chain[index - 3] + dx * shrink;
+        chain[index + 1] = chain[index - 2] + dy * shrink;
+        chain[index + 2] = chain[index - 1] + dz * shrink;
+      }
+    }
+  }
+}
 
-/* THE PAINT. A stroke through three points, each given along the animal, up from it and to its right, in metres; lift brings it toward the
-   eye by that share of the animal's span, so that what lies on the body is painted over it. lay() makes the last stroke lie flat in the
-   plane its normal gives (along, up, right), tilted a little toward the eye so that edge-on it is a thin line and never nothing */
-let LY=null,OP=1,BT=0,SD=0,ID=0,OX=0,OY=0,OZ=0,EX=0,EY=0,EZ=0;
-const F=[1,0,0],U=[0,1,0],R=[0,0,1],TE=[0,0,1],NV=[0,0,0];
-function basis(h,pt,ro){const ch=Math.cos(h),sh=Math.sin(h),cp=Math.cos(pt),sp=Math.sin(pt),cr=Math.cos(ro),sr=Math.sin(ro),u0=-ch*sp,u1=cp,u2=-sh*sp,r0=-sh,r2=ch;
- F[0]=ch*cp;F[1]=sp;F[2]=sh*cp;R[0]=r0*cr-u0*sr;R[1]=-u1*sr;R[2]=r2*cr-u2*sr;U[0]=u0*cr+r0*sr;U[1]=u1*cr;U[2]=u2*cr+r2*sr}
-function K(f0,u0,s0,f1,u1,s1,f2,u2,s2,w,c1,c2,shape,dry,lift,op){const id=ID++;if(op<=.004)return -1;const ex=EX*lift,ey=EY*lift,ez=EZ*lift;
- return put(LY,OX+F[0]*f0+U[0]*u0+R[0]*s0+ex,OY+F[1]*f0+U[1]*u0+R[1]*s0+ey,OZ+F[2]*f0+U[2]*u0+R[2]*s0+ez,
-  OX+F[0]*f1+U[0]*u1+R[0]*s1+ex,OY+F[1]*f1+U[1]*u1+R[1]*s1+ey,OZ+F[2]*f1+U[2]*u1+R[2]*s1+ez,
-  OX+F[0]*f2+U[0]*u2+R[0]*s2+ex,OY+F[1]*f2+U[1]*u2+R[1]*s2+ey,OZ+F[2]*f2+U[2]*u2+R[2]*s2+ez,w,c1,c2,shape,BT,dry,OP*op,(SD+id*.0731)%1)}
-/* a normal given along, up and right, in the world (into NV), and how far it faces the eye */
-function nw(nf,nu,ns){NV[0]=F[0]*nf+U[0]*nu+R[0]*ns;NV[1]=F[1]*nf+U[1]*nu+R[1]*ns;NV[2]=F[2]*nf+U[2]*nu+R[2]*ns;return NV[0]*TE[0]+NV[1]*TE[1]+NV[2]*TE[2]}
-const NL=[0,0,0];
-function lay(i,nf,nu,ns,tilt=.22){if(i<0)return;const e=nw(nf,nu,ns),s=e<0?-tilt:tilt;NL[0]=NV[0]+TE[0]*s;NL[1]=NV[1]+TE[1]*s;NL[2]=NV[2]+TE[2]*s;
- const l=Math.hypot(NL[0],NL[1],NL[2]);NL[0]/=l;NL[1]/=l;NL[2]/=l;lie(LY,i,NL)}
-const C=(al,L,k=1)=>cap([al[0]*L[0]*k,al[1]*L[1]*k,al[2]*L[2]*k]);
-const LN=[0,0,0];
+/* THE PAINT. A stroke through three points, each given along the animal, up from it and to its right, in metres; lift
+   brings it toward the eye by that share of the animal's span, so that what lies on the body is painted over it. lay()
+   makes the last stroke lie flat in the plane its normal gives (along, up, right), tilted a little toward the eye so
+   that edge-on it is a thin line and never nothing */
+let strokes = null,
+  opacity = 1,
+  birth = 0,
+  strokeSeed = 0,
+  strokeIndex = 0,
+  originX = 0,
+  originY = 0,
+  originZ = 0,
+  toEyeX = 0,
+  toEyeY = 0,
+  toEyeZ = 0;
+const ahead = [1, 0, 0],
+  upward = [0, 1, 0],
+  side = [0, 0, 1],
+  toEye = [0, 0, 1],
+  normal = [0, 0, 0];
+function basis(heading, pitch, roll) {
+  const cosHeading = Math.cos(heading),
+    sinHeading = Math.sin(heading),
+    cosPitch = Math.cos(pitch),
+    sinPitch = Math.sin(pitch),
+    cosRoll = Math.cos(roll),
+    sinRoll = Math.sin(roll),
+    u0 = -cosHeading * sinPitch,
+    u1 = cosPitch,
+    u2 = -sinHeading * sinPitch,
+    r0 = -sinHeading,
+    r2 = cosHeading;
+  ahead[0] = cosHeading * cosPitch;
+  ahead[1] = sinPitch;
+  ahead[2] = sinHeading * cosPitch;
+  side[0] = r0 * cosRoll - u0 * sinRoll;
+  side[1] = -u1 * sinRoll;
+  side[2] = r2 * cosRoll - u2 * sinRoll;
+  upward[0] = u0 * cosRoll + r0 * sinRoll;
+  upward[1] = u1 * cosRoll;
+  upward[2] = u2 * cosRoll + r2 * sinRoll;
+}
+function stroke(f0, u0, s0, f1, u1, s1, f2, u2, s2, w, c1, c2, shape, dry, lift, op) {
+  const index = strokeIndex++;
+  if (op <= 0.004) return -1;
+  const liftX = toEyeX * lift,
+    liftY = toEyeY * lift,
+    liftZ = toEyeZ * lift;
+  return put(
+    strokes, originX + ahead[0] * f0 + upward[0] * u0 + side[0] * s0 + liftX,
+    originY + ahead[1] * f0 + upward[1] * u0 + side[1] * s0 + liftY,
+    originZ + ahead[2] * f0 + upward[2] * u0 + side[2] * s0 + liftZ,
+    originX + ahead[0] * f1 + upward[0] * u1 + side[0] * s1 + liftX,
+    originY + ahead[1] * f1 + upward[1] * u1 + side[1] * s1 + liftY,
+    originZ + ahead[2] * f1 + upward[2] * u1 + side[2] * s1 + liftZ,
+    originX + ahead[0] * f2 + upward[0] * u2 + side[0] * s2 + liftX,
+    originY + ahead[1] * f2 + upward[1] * u2 + side[1] * s2 + liftY,
+    originZ + ahead[2] * f2 + upward[2] * u2 + side[2] * s2 + liftZ, w, c1, c2, shape, birth, dry, opacity * op,
+    (strokeSeed + index * 0.0731) % 1
+  );
+}
+/* a normal given along, up and right, in the world (into normal), and how far it faces the eye */
+function setNormal(forwardPart, upPart, sidePart) {
+  normal[0] = ahead[0] * forwardPart + upward[0] * upPart + side[0] * sidePart;
+  normal[1] = ahead[1] * forwardPart + upward[1] * upPart + side[1] * sidePart;
+  normal[2] = ahead[2] * forwardPart + upward[2] * upPart + side[2] * sidePart;
+  return normal[0] * toEye[0] + normal[1] * toEye[1] + normal[2] * toEye[2];
+}
+const layNormal = [0, 0, 0];
+function layOn(index, forwardPart, upPart, sidePart, tilt = 0.22) {
+  if (index < 0) return;
+  const facing = setNormal(forwardPart, upPart, sidePart),
+    signedTilt = facing < 0 ? -tilt : tilt;
+  layNormal[0] = normal[0] + toEye[0] * signedTilt;
+  layNormal[1] = normal[1] + toEye[1] * signedTilt;
+  layNormal[2] = normal[2] + toEye[2] * signedTilt;
+  const norm = Math.hypot(layNormal[0], layNormal[1], layNormal[2]);
+  layNormal[0] /= norm;
+  layNormal[1] /= norm;
+  layNormal[2] /= norm;
+  lie(strokes, index, layNormal);
+}
+const shade = (albedo, light, strength = 1) =>
+  capped([albedo[0] * light[0] * strength, albedo[1] * light[1] * strength, albedo[2] * light[2] * strength]);
+const lightNormal = [0, 0, 0];
 /* the light on a surface that faces along, up and right */
-function Lf(nf,nu,ns){nw(nf,nu,ns);LN[0]=NV[0];LN[1]=NV[1];LN[2]=NV[2];return lit(ONE,LN,1,OY)}
-/* how large it stands on the picture: nb the masses, n1 what shows from some 16 px, n2 from 40 px */
-let nb=0,n1=0,n2=0;
-function sizes(size,dist){const ks=size/dist*.4663/Math.tan(cam.fov*PI/360);nb=smooth(.008,.013,ks);n1=smooth(.02,.036,ks);n2=smooth(.05,.09,ks)}
-function eye(x,y,z,S){const vx=cam.x-x,vy=cam.y-y,vz=cam.z-z,dist=Math.hypot(vx,vy,vz)||1;TE[0]=vx/dist;TE[1]=vy/dist;TE[2]=vz/dist;EX=TE[0]*S;EY=TE[1]*S;EZ=TE[2]*S;return dist}
+function lightAt(forwardPart, upPart, sidePart) {
+  setNormal(forwardPart, upPart, sidePart);
+  lightNormal[0] = normal[0];
+  lightNormal[1] = normal[1];
+  lightNormal[2] = normal[2];
+  return lit(FULL_LIGHT, lightNormal, 1, originY);
+}
+/* how large it stands on the picture: massShown the masses, detailShown what shows from some 16 px, fineShown from 40
+   px */
+let massShown = 0,
+  detailShown = 0,
+  fineShown = 0;
+function setShown(size, dist) {
+  const screenSize = ((size / dist) * 0.4663) / Math.tan((cam.fov * PI) / 360);
+  massShown = smooth(0.008, 0.013, screenSize);
+  detailShown = smooth(0.02, 0.036, screenSize);
+  fineShown = smooth(0.05, 0.09, screenSize);
+}
+function lookAt(x, y, z, size) {
+  const vx = cam.x - x,
+    vy = cam.y - y,
+    vz = cam.z - z,
+    dist = Math.hypot(vx, vy, vz) || 1;
+  toEye[0] = vx / dist;
+  toEye[1] = vy / dist;
+  toEye[2] = vz / dist;
+  toEyeX = toEye[0] * size;
+  toEyeY = toEye[1] * size;
+  toEyeZ = toEye[2] * size;
+  return dist;
+}
 
-export function glider(Ly,op,bt,a,d,time){const B=frame(d),S=d.span*a.s;LY=Ly;OP=op;BT=bt;SD=a.sd;ID=0;OX=a.x;OY=a.y;OZ=a.z;
- basis(a.h,a.pt,a.ro);const dist=eye(a.x,a.y,a.z,S);sizes(len(B,S),dist);
- if(B.type==='turtle')turtle(a,d,B,S,time);else ray(a,d,B,S,time)}
+export function glider(layer, op, birthTime, animal, def, time) {
+  const build = frame(def),
+    size = def.span * animal.s;
+  strokes = layer;
+  opacity = op;
+  birth = birthTime;
+  strokeSeed = animal.sd;
+  strokeIndex = 0;
+  originX = animal.x;
+  originY = animal.y;
+  originZ = animal.z;
+  basis(animal.h, animal.pt, animal.ro);
+  const dist = lookAt(animal.x, animal.y, animal.z, size);
+  setShown(bodyLength(build, size), dist);
+  if (build.type === 'turtle') turtle(animal, def, build, size, time);
+  else ray(animal, def, build, size, time);
+}
 
-/* A TURTLE: the shell as two masses that cross, so that it is a dome from any side, the pale belly under it; the head on its neck; the
-   front flippers rowing, the hind ones steering; near by the plates of the shell, its pale rim, the scales on the flippers, an eye */
-function turtle(a,d,B,S,time){
- const sl=B.sl*S,sw=B.sw*S,sh=B.sh*S,sb=B.sb*S,eU=nw(0,1,0),eR=nw(0,0,1),eF=nw(1,0,0),el=Math.abs(eU),up=smooth(-.25,.25,eU),aF=Math.abs(eF),aR=Math.abs(eR);
- const Lt=Lf(0,1,0),Lb=Lf(0,-1,0),Ls=Lf(0,.3,eR<0?-1:1);
- const Lu=mix3(Lb,Ls,.6),cst=C(d.shell,Lt),css=C(d.shell,Ls,.85),cs=C(d.col,Ls),csu=C(d.col,Lt),csd=C(d.belly||mul(d.col,1.5),Lu),cb=C(d.belly||[.75,.7,.5],Lu),cme=mix3(css,cst,up);
- const end=1-smooth(.8,.97,aF);   /* a stroke along the body fades as it comes to point at the eye */
- /* THE SHELL, along the body and across it */
- ID=0;K(-sl*.52,sh*.28,0,sl*.02,sh*.5,0,sl*.52,sh*.28,0,lerp(sh*1.25+sb*.4,sw*2,el),cme,mix3(cme,cst,.5),3,.25,.003,end);
- if(nb<=0){ID=10;const hx=B.nf*S;K(hx-.04*S,sh*.1,0,hx+B.hl*S*.4,0,0,hx+B.hl*S,-sh*.15,0,B.hw*S*1.4,cs,cs,2,.3,.004,1);return}
- ID=1;{const f=sl*B.taper*.12;K(f,sh*.3,-sw*(1-.1*B.taper),f+sl*.02,sh*.55,0,f,sh*.3,sw*(1-.1*B.taper),lerp(sh*1.5,sl*.8,el),cme,cst,3,.25,.004,nb*(1-smooth(.5,.85,aR))*(1-smooth(.35,.75,el)))}
- /* from the side the dome has an edge: a mass along its top, where the round stroke under it ends soft */
- ID=3;K(-sl*.53,sh*.2,0,0,sh*.98,0,sl*.53,sh*.2,0,sh*.55,cst,cme,2,.25,.0035,nb*end*(1-smooth(.3,.65,el)));
- /* the belly: a pale band under the shell from the side, an oval from below */
- ID=2;K(-sl*.44,-sb*.05,0,0,-sb*.2,0,sl*.44,-sb*.05,0,lerp(sb*1.05,sw*1.6,Math.max(0,-eU)),cb,mul(cb,1.05),2,.3,eU<0?.008:.001,nb*end*(1-smooth(.3,.6,eU)));
- /* THE FRONT FLIPPERS: both row at once. th goes round once a beat, slowly through the stroke down and back, faster up and forward;
-    the outer half follows the inner a little later. Sailing, or at rest, they are laid back along the shell */
- const ph=a.cl%1,th=TAU*ph+.25*(Math.cos(TAU*ph)-1),am=a.am,fo=a.fo;
- const e1=lerp(B.e0+am*B.amp*Math.cos(th),-.05,fo),e2=lerp(B.e0+am*B.amp*1.1*Math.cos(th-.5),-.1,fo),w1=lerp(B.back+am*.45*Math.cos(th-.7),-1.15,fo),w2=w1-lerp(.35,.12,fo)-am*.12*Math.sin(th);
- const side=eR<0?-1:1;
- for(let k=0;k<2;k++){const sg=k?side:-side,nearS=k===1,seg=B.fl*S*.5,r0f=B.ff*S,r0u=-sb*.1,r0s=sg*B.fs*S;
-  const m0=r0f+Math.sin(w1)*Math.cos(e1)*seg,m1=r0u+Math.sin(e1)*seg,m2=r0s+sg*Math.cos(w1)*Math.cos(e1)*seg;
-  const t0=m0+Math.sin(w2)*Math.cos(e2)*seg,t1=m1+Math.sin(e2)*seg,t2=m2+sg*Math.cos(w2)*Math.cos(e2)*seg;
-  /* the flipper's plane: across its length and the line forward */
-  let sf=t0-r0f,su=t1-r0u,ss=t2-r0s;const sl2=Math.hypot(sf,su,ss);sf/=sl2;su/=sl2;ss/=sl2;
-  const hl=Math.hypot(sf,ss)||1,cf=ss*sg/hl,cs2=-sf*sg/hl;   /* the chord: level, across the flipper, forward */
-  let pf=su*cs2,pu=ss*cf-sf*cs2,ps=-su*cf;   /* the flipper's normal, span times chord, turned up */
-  if(pu<0){pf=-pf;pu=-pu;ps=-ps}
-  const fe=nw(pf,pu,ps),cf1=mix3(mix3(csd,csu,.45),csu,smooth(-.15,.15,fe)),kk=nearS?1:.85;
-  /* a blade on an arm: the arm from the shoulder narrow, the blade from before the wrist out to the tip, broadest behind the wrist and pointed */
-  ID=4+k*3;const i=K(r0f,r0u,r0s,lerp(r0f,m0,.6),lerp(r0u,m1,.6),lerp(r0s,m2,.6),lerp(m0,t0,.12),lerp(m1,t1,.12),lerp(m2,t2,.12),B.fc*S*.55,mul(cf1,kk),mul(cf1,kk*1.06),2,.15,nearS?.006:.002,nb);lay(i,pf,pu,ps,.45);
-  ID=6+k*3;const ib=K(lerp(r0f,m0,.55),lerp(r0u,m1,.55),lerp(r0s,m2,.55),lerp(m0,t0,.3),lerp(m1,t1,.3),lerp(m2,t2,.3),t0,t1,t2,B.fc*S*1.25,mul(cf1,kk),mul(cf1,kk*1.06),2,.15,nearS?.0062:.0022,nb);lay(ib,pf,pu,ps,.45);
-  /* near by: the pale scales along its leading edge */
-  if(n1>0){const lf=B.fc*S*.3;ID=5+k*3;const j=K(r0f+lf*.5*cf,r0u,r0s+lf*.5*cs2,m0+lf*cf,m1,m2+lf*cs2,t0+lf*.3*cf,t1,t2+lf*.3*cs2,B.fc*S*.3,mul(mix3(cf1,d.pale?C(d.pale,Ls):cf1,.5),kk),mul(cf1,kk),1,.35,nearS?.008:.003,n1);lay(j,pf,pu,ps,.45)}}
- /* THE HIND FLIPPERS, which steer */
- for(let k=0;k<2;k++){const sg=k?side:-side,sw2=Math.sin(time*.7+a.ph+k)*.012*S*(1-fo)+a.k*S*.3*sg;ID=16+k;
-  const i=K(B.hf*S,-sb*.2,sg*B.hs*S,B.hf*S-B.hlen*S*.45,-sb*.25+sw2,sg*(B.hs*S+B.hlen*S*.35),B.hf*S-B.hlen*S*.85,-sb*.3+sw2*1.6,sg*(B.hs*S+B.hlen*S*.5),B.hlen*S*.6,csu,csu,2,.3,k?.004:.001,nb);lay(i,0,1,0)}
- /* THE HEAD on its neck, lowered when it grazes and nodding as it bites */
- {const gz=a.gz,nod=gz*Math.max(0,Math.sin(time*.9+a.ph))*.15,hf=B.nf*S,hl=B.hl*S,hw=B.hw*S,dn=gz*(.55+nod)*hl,bk=gz*.15*hl;ID=10;
-  K(hf-.05*S,sh*.12,0,hf+hl*.15,sh*.05-dn*.3,0,hf+hl*.45-bk,-sh*.05-dn*.6,0,hw*1.2,cs,cs,2,.3,.004,1);
-  K(hf+hl*.2-bk*.5,-sh*.02-dn*.4,0,hf+hl*.6-bk,-sh*.08-dn*.8,0,hf+hl-bk*1.5,-sh*.18-dn,0,hw*1.45,csu,cs,2,.25,.006,1);
-  /* head-on the head is round */
-  K(hf+hl*.55-bk,-sh*.06-dn*.7,-hw*.45,hf+hl*.58-bk,-sh*.05-dn*.7,0,hf+hl*.55-bk,-sh*.06-dn*.7,hw*.45,hw*1.3,cs,csu,3,.3,.007,nb*smooth(.55,.85,aF));
-  /* near by the head has an upper and an under side: the crown darker, with its plates, and the pale throat and chin under it */
-  if(n1>0){const so=n1*(1-smooth(.7,.95,aF)),cc=mul(csu,.72),ct2=mix3(cb,cs,.3);
-   ID=40;K(hf+hl*.3-bk*.6,sh*.0-dn*.5+hw*.3,0,hf+hl*.62-bk,-sh*.06-dn*.8+hw*.34,0,hf+hl*.92-bk*1.4,-sh*.16-dn+hw*.2,0,hw*.6,cc,mix3(cc,csu,.4),2,.3,.008,so);
-   ID=41;K(hf+hl*.05,-sh*.02-dn*.3-hw*.3,0,hf+hl*.5-bk,-sh*.08-dn*.75-hw*.42,0,hf+hl*.95-bk*1.5,-sh*.18-dn-hw*.3,0,hw*.55,ct2,mix3(ct2,cb,.5),2,.3,.008,so)}
-  ID=13;
-  /* near by: the beak and the eye, on the side turned to it */
-  if(n2>0){const ce=mul(C(d.col,Ls),.15);K(hf+hl*.88-bk*1.4,-sh*.2-dn,0,hf+hl*.95-bk*1.5,-sh*.22-dn,0,hf+hl*1.02-bk*1.5,-sh*.24-dn,0,hw*.5,C(d.pale||d.belly||d.col,Ls),cs,1,.3,.009,n2);
-   K(hf+hl*.62-bk,-sh*.02-dn*.75,side*hw*.5,hf+hl*.64-bk,-sh*.02-dn*.75,side*hw*.5,hf+hl*.66-bk,-sh*.02-dn*.75,side*hw*.5,hw*.32,ce,ce,3,.3,.012,n2*(1-smooth(.7,.95,aF)))}}
- if(n1<=0)return;
- /* NEAR BY. The plates of the shell: a row down the middle, a row on each side, light and dark streaks; its pale rim on the side turned to it */
- {const cm=C(d.mark||mul(d.shell,.6),Lt),cp=C(d.pale||mul(d.shell,1.4),Lt),vis=n1*smooth(-.05,.35,eU);ID=20;
-  for(let k=0;k<5;k++){const f=sl*(.3-k*.15),c=mix3(k%2?cp:cm,cst,.45);K(f+sl*.07,sh*.62,0,f,sh*.66,0,f-sl*.07,sh*.62,0,sw*.38,c,mix3(c,cst,.4),0,.55,.012,vis*.85)}
-  for(let sg=-1;sg<=1;sg+=2)for(let k=0;k<4;k++){const f=sl*(.25-k*.16),s=sg*sw*(.62-.06*Math.abs(k-1.5)),c=mix3((k+(sg>0?1:0))%2?cp:cm,cst,.4);ID=26+(sg>0?4:0)+k;
-   K(f+sl*.02,sh*.55,s*.3,f,sh*.5,s*.65,f-sl*.03,sh*.35,s*1.02,sw*.36,c,mix3(c,cst,.5),2,.55,.01,vis*.8)}
-  const rim=n1*(1-el)*.9;ID=36;K(-sl*.45,-sb*.15,side*sw*.75,0,-sb*.05,side*sw*1.0,sl*.45,-sb*.1,side*sw*.75,sh*.22,C(d.pale||cst,Ls),css,2,.35,.009,rim*end);
-  ID=37;K(-sl*.5,-sb*.3,0,-sl*.55,-sb*.35,0,-sl*.5-.05*S,-sb*.4,0,.025*S,cs,cs,1,.35,.002,n1*end)}}
+/* A TURTLE: the shell as two masses that cross, so that it is a dome from any side, the pale belly under it; the
+   head on its neck; the front flippers rowing, the hind ones steering; near by the plates of the shell, its pale rim,
+   the scales on the flippers, an eye */
+function turtle(animal, def, build, size, time) {
+  const shellLength = build.sl * size,
+    shellHalfWidth = build.sw * size,
+    shellHeight = build.sh * size,
+    bellySag = build.sb * size,
+    upToEye = setNormal(0, 1, 0),
+    rightToEye = setNormal(0, 0, 1),
+    aheadToEye = setNormal(1, 0, 0),
+    upAbs = Math.abs(upToEye),
+    seenFromAbove = smooth(-0.25, 0.25, upToEye),
+    aheadAbs = Math.abs(aheadToEye),
+    rightAbs = Math.abs(rightToEye);
+  const lightTop = lightAt(0, 1, 0),
+    lightBelly = lightAt(0, -1, 0),
+    lightSide = lightAt(0, 0.3, rightToEye < 0 ? -1 : 1);
+  const lightUnder = mix3(lightBelly, lightSide, 0.6),
+    shellTop = shade(def.shell, lightTop),
+    shellSide = shade(def.shell, lightSide, 0.85),
+    skinSide = shade(def.col, lightSide),
+    skinTop = shade(def.col, lightTop),
+    skinDown = shade(def.belly || times(def.col, 1.5), lightUnder),
+    bellyColour = shade(def.belly || [0.75, 0.7, 0.5], lightUnder),
+    shellMid = mix3(shellSide, shellTop, seenFromAbove);
+  const alongFade = 1 - smooth(0.8, 0.97, aheadAbs); /* a stroke along the body fades as it comes to point at the eye */
+  /* THE SHELL, along the body and across it */
+  strokeIndex = 0;
+  stroke(
+    -shellLength * 0.52, shellHeight * 0.28, 0, shellLength * 0.02, shellHeight * 0.5, 0, shellLength * 0.52,
+    shellHeight * 0.28, 0, lerp(shellHeight * 1.25 + bellySag * 0.4, shellHalfWidth * 2, upAbs), shellMid,
+    mix3(shellMid, shellTop, 0.5), 3, 0.25, 0.003, alongFade
+  );
+  if (massShown <= 0) {
+    strokeIndex = 10;
+    const neckAt = build.nf * size;
+    stroke(
+      neckAt - 0.04 * size, shellHeight * 0.1, 0, neckAt + build.hl * size * 0.4, 0, 0, neckAt + build.hl * size,
+      -shellHeight * 0.15, 0, build.hw * size * 1.4, skinSide, skinSide, 2, 0.3, 0.004, 1
+    );
+    return;
+  }
+  strokeIndex = 1;
+  {
+    const forward = shellLength * build.taper * 0.12;
+    stroke(
+      forward, shellHeight * 0.3, -shellHalfWidth * (1 - 0.1 * build.taper), forward + shellLength * 0.02,
+      shellHeight * 0.55, 0, forward, shellHeight * 0.3, shellHalfWidth * (1 - 0.1 * build.taper),
+      lerp(shellHeight * 1.5, shellLength * 0.8, upAbs), shellMid, shellTop, 3, 0.25, 0.004,
+      massShown * (1 - smooth(0.5, 0.85, rightAbs)) * (1 - smooth(0.35, 0.75, upAbs))
+    );
+  }
+  /* from the side the dome has an edge: a mass along its top, where the round stroke under it ends soft */
+  strokeIndex = 3;
+  stroke(
+    -shellLength * 0.53, shellHeight * 0.2, 0, 0, shellHeight * 0.98, 0, shellLength * 0.53, shellHeight * 0.2, 0,
+    shellHeight * 0.55, shellTop, shellMid, 2, 0.25, 0.0035, massShown * alongFade * (1 - smooth(0.3, 0.65, upAbs))
+  );
+  /* the belly: a pale band under the shell from the side, an oval from below */
+  strokeIndex = 2;
+  stroke(
+    -shellLength * 0.44, -bellySag * 0.05, 0, 0, -bellySag * 0.2, 0, shellLength * 0.44, -bellySag * 0.05, 0,
+    lerp(bellySag * 1.05, shellHalfWidth * 1.6, Math.max(0, -upToEye)), bellyColour, times(bellyColour, 1.05), 2, 0.3,
+    upToEye < 0 ? 0.008 : 0.001, massShown * alongFade * (1 - smooth(0.3, 0.6, upToEye))
+  );
+  /* THE FRONT FLIPPERS: both row at once. angle goes round once a beat, slowly through the stroke down and back, faster
+     up and forward; the outer half follows the inner a little later. Sailing, or at rest, they are laid back along the
+     shell */
+  const phase = animal.cl % 1,
+    angle = TAU * phase + 0.25 * (Math.cos(TAU * phase) - 1),
+    amount = animal.am,
+    folded = animal.fo;
+  const elev1 = lerp(build.e0 + amount * build.amp * Math.cos(angle), -0.05, folded),
+    elev2 = lerp(build.e0 + amount * build.amp * 1.1 * Math.cos(angle - 0.5), -0.1, folded),
+    sweep1 = lerp(build.back + amount * 0.45 * Math.cos(angle - 0.7), -1.15, folded),
+    sweep2 = sweep1 - lerp(0.35, 0.12, folded) - amount * 0.12 * Math.sin(angle);
+  const eyeSide = rightToEye < 0 ? -1 : 1;
+  for (let k = 0; k < 2; k++) {
+    const sideSign = k ? eyeSide : -eyeSide,
+      nearSide = k === 1,
+      segment = build.fl * size * 0.5,
+      rootForward = build.ff * size,
+      rootUp = -bellySag * 0.1,
+      rootSide = sideSign * build.fs * size;
+    const m0 = rootForward + Math.sin(sweep1) * Math.cos(elev1) * segment,
+      m1 = rootUp + Math.sin(elev1) * segment,
+      m2 = rootSide + sideSign * Math.cos(sweep1) * Math.cos(elev1) * segment;
+    const t0 = m0 + Math.sin(sweep2) * Math.cos(elev2) * segment,
+      t1 = m1 + Math.sin(elev2) * segment,
+      t2 = m2 + sideSign * Math.cos(sweep2) * Math.cos(elev2) * segment;
+    /* the flipper's plane: across its length and the line forward */
+    let spanForward = t0 - rootForward,
+      spanUp = t1 - rootUp,
+      spanSide = t2 - rootSide;
+    const spanLength = Math.hypot(spanForward, spanUp, spanSide);
+    spanForward /= spanLength;
+    spanUp /= spanLength;
+    spanSide /= spanLength;
+    const flatLength = Math.hypot(spanForward, spanSide) || 1,
+      chordForward = (spanSide * sideSign) / flatLength,
+      chordSide = (-spanForward * sideSign) / flatLength; /* the chord: level, across the flipper, forward */
+    let normalForward = spanUp * chordSide,
+      normalUp = spanSide * chordForward - spanForward * chordSide,
+      normalSide = -spanUp * chordForward; /* the flipper's normal, span times chord, turned up */
+    if (normalUp < 0) {
+      normalForward = -normalForward;
+      normalUp = -normalUp;
+      normalSide = -normalSide;
+    }
+    const facing = setNormal(normalForward, normalUp, normalSide),
+      flipperColour = mix3(mix3(skinDown, skinTop, 0.45), skinTop, smooth(-0.15, 0.15, facing)),
+      dim = nearSide ? 1 : 0.85;
+    /* a blade on an arm: the arm from the shoulder narrow, the blade from before the wrist out to the tip, broadest
+       behind the wrist and pointed */
+    strokeIndex = 4 + k * 3;
+    const armIndex = stroke(
+      rootForward, rootUp, rootSide, lerp(rootForward, m0, 0.6), lerp(rootUp, m1, 0.6), lerp(rootSide, m2, 0.6),
+      lerp(m0, t0, 0.12), lerp(m1, t1, 0.12), lerp(m2, t2, 0.12), build.fc * size * 0.55, times(flipperColour, dim),
+      times(flipperColour, dim * 1.06), 2, 0.15, nearSide ? 0.006 : 0.002, massShown
+    );
+    layOn(armIndex, normalForward, normalUp, normalSide, 0.45);
+    strokeIndex = 6 + k * 3;
+    const bladeIndex = stroke(
+      lerp(rootForward, m0, 0.55), lerp(rootUp, m1, 0.55), lerp(rootSide, m2, 0.55), lerp(m0, t0, 0.3),
+      lerp(m1, t1, 0.3), lerp(m2, t2, 0.3), t0, t1, t2, build.fc * size * 1.25, times(flipperColour, dim),
+      times(flipperColour, dim * 1.06), 2, 0.15, nearSide ? 0.0062 : 0.0022, massShown
+    );
+    layOn(bladeIndex, normalForward, normalUp, normalSide, 0.45);
+    /* near by: the pale scales along its leading edge */
+    if (detailShown > 0) {
+      const scaleSize = build.fc * size * 0.3;
+      strokeIndex = 5 + k * 3;
+      const scaleIndex = stroke(
+        rootForward + scaleSize * 0.5 * chordForward, rootUp, rootSide + scaleSize * 0.5 * chordSide,
+        m0 + scaleSize * chordForward, m1, m2 + scaleSize * chordSide, t0 + scaleSize * 0.3 * chordForward, t1,
+        t2 + scaleSize * 0.3 * chordSide, build.fc * size * 0.3,
+        times(mix3(flipperColour, def.pale ? shade(def.pale, lightSide) : flipperColour, 0.5), dim),
+        times(flipperColour, dim), 1, 0.35, nearSide ? 0.008 : 0.003, detailShown
+      );
+      layOn(scaleIndex, normalForward, normalUp, normalSide, 0.45);
+    }
+  }
+  /* THE HIND FLIPPERS, which steer */
+  for (let k = 0; k < 2; k++) {
+    const sideSign = k ? eyeSide : -eyeSide,
+      sway = Math.sin(time * 0.7 + animal.ph + k) * 0.012 * size * (1 - folded) + animal.k * size * 0.3 * sideSign;
+    strokeIndex = 16 + k;
+    const index = stroke(
+      build.hf * size, -bellySag * 0.2, sideSign * build.hs * size, build.hf * size - build.hlen * size * 0.45,
+      -bellySag * 0.25 + sway, sideSign * (build.hs * size + build.hlen * size * 0.35),
+      build.hf * size - build.hlen * size * 0.85, -bellySag * 0.3 + sway * 1.6,
+      sideSign * (build.hs * size + build.hlen * size * 0.5), build.hlen * size * 0.6, skinTop, skinTop, 2, 0.3,
+      k ? 0.004 : 0.001, massShown
+    );
+    layOn(index, 0, 1, 0);
+  }
+  /* THE HEAD on its neck, lowered when it grazes and nodding as it bites */
+  {
+    const graze = animal.gz,
+      nod = graze * Math.max(0, Math.sin(time * 0.9 + animal.ph)) * 0.15,
+      neckAt = build.nf * size,
+      headLength = build.hl * size,
+      headWidth = build.hw * size,
+      dip = graze * (0.55 + nod) * headLength,
+      pullBack = graze * 0.15 * headLength;
+    strokeIndex = 10;
+    stroke(
+      neckAt - 0.05 * size, shellHeight * 0.12, 0, neckAt + headLength * 0.15, shellHeight * 0.05 - dip * 0.3, 0,
+      neckAt + headLength * 0.45 - pullBack, -shellHeight * 0.05 - dip * 0.6, 0, headWidth * 1.2, skinSide, skinSide, 2,
+      0.3, 0.004, 1
+    );
+    stroke(
+      neckAt + headLength * 0.2 - pullBack * 0.5, -shellHeight * 0.02 - dip * 0.4, 0,
+      neckAt + headLength * 0.6 - pullBack, -shellHeight * 0.08 - dip * 0.8, 0, neckAt + headLength - pullBack * 1.5,
+      -shellHeight * 0.18 - dip, 0, headWidth * 1.45, skinTop, skinSide, 2, 0.25, 0.006, 1
+    );
+    /* head-on the head is round */
+    stroke(
+      neckAt + headLength * 0.55 - pullBack, -shellHeight * 0.06 - dip * 0.7, -headWidth * 0.45,
+      neckAt + headLength * 0.58 - pullBack, -shellHeight * 0.05 - dip * 0.7, 0, neckAt + headLength * 0.55 - pullBack,
+      -shellHeight * 0.06 - dip * 0.7, headWidth * 0.45, headWidth * 1.3, skinSide, skinTop, 3, 0.3, 0.007,
+      massShown * smooth(0.55, 0.85, aheadAbs)
+    );
+    /* near by the head has an upper and an under side: the crown darker, with its plates, and the pale throat and
+       chin under it */
+    if (detailShown > 0) {
+      const nearFade = detailShown * (1 - smooth(0.7, 0.95, aheadAbs)),
+        crownColour = times(skinTop, 0.72),
+        chinColour = mix3(bellyColour, skinSide, 0.3);
+      strokeIndex = 40;
+      stroke(
+        neckAt + headLength * 0.3 - pullBack * 0.6, shellHeight * 0.0 - dip * 0.5 + headWidth * 0.3, 0,
+        neckAt + headLength * 0.62 - pullBack, -shellHeight * 0.06 - dip * 0.8 + headWidth * 0.34, 0,
+        neckAt + headLength * 0.92 - pullBack * 1.4, -shellHeight * 0.16 - dip + headWidth * 0.2, 0, headWidth * 0.6,
+        crownColour, mix3(crownColour, skinTop, 0.4), 2, 0.3, 0.008, nearFade
+      );
+      strokeIndex = 41;
+      stroke(
+        neckAt + headLength * 0.05, -shellHeight * 0.02 - dip * 0.3 - headWidth * 0.3, 0,
+        neckAt + headLength * 0.5 - pullBack, -shellHeight * 0.08 - dip * 0.75 - headWidth * 0.42, 0,
+        neckAt + headLength * 0.95 - pullBack * 1.5, -shellHeight * 0.18 - dip - headWidth * 0.3, 0, headWidth * 0.55,
+        chinColour, mix3(chinColour, bellyColour, 0.5), 2, 0.3, 0.008, nearFade
+      );
+    }
+    strokeIndex = 13;
+    /* near by: the beak and the eye, on the side turned to it */
+    if (fineShown > 0) {
+      const eyeColour = times(shade(def.col, lightSide), 0.15);
+      stroke(
+        neckAt + headLength * 0.88 - pullBack * 1.4, -shellHeight * 0.2 - dip, 0,
+        neckAt + headLength * 0.95 - pullBack * 1.5, -shellHeight * 0.22 - dip, 0,
+        neckAt + headLength * 1.02 - pullBack * 1.5, -shellHeight * 0.24 - dip, 0, headWidth * 0.5,
+        shade(def.pale || def.belly || def.col, lightSide), skinSide, 1, 0.3, 0.009, fineShown
+      );
+      stroke(
+        neckAt + headLength * 0.62 - pullBack, -shellHeight * 0.02 - dip * 0.75, eyeSide * headWidth * 0.5,
+        neckAt + headLength * 0.64 - pullBack, -shellHeight * 0.02 - dip * 0.75, eyeSide * headWidth * 0.5,
+        neckAt + headLength * 0.66 - pullBack, -shellHeight * 0.02 - dip * 0.75, eyeSide * headWidth * 0.5,
+        headWidth * 0.32, eyeColour, eyeColour, 3, 0.3, 0.012, fineShown * (1 - smooth(0.7, 0.95, aheadAbs))
+      );
+    }
+  }
+  if (detailShown <= 0) return;
+  /* NEAR BY. The plates of the shell: a row down the middle, a row on each side, light and dark streaks; its pale
+     rim on the side turned to it */
+  {
+    const markColour = shade(def.mark || times(def.shell, 0.6), lightTop),
+      paleColour = shade(def.pale || times(def.shell, 1.4), lightTop),
+      visible = detailShown * smooth(-0.05, 0.35, upToEye);
+    strokeIndex = 20;
+    for (let k = 0; k < 5; k++) {
+      const forward = shellLength * (0.3 - k * 0.15),
+        colour = mix3(k % 2 ? paleColour : markColour, shellTop, 0.45);
+      stroke(
+        forward + shellLength * 0.07, shellHeight * 0.62, 0, forward, shellHeight * 0.66, 0,
+        forward - shellLength * 0.07, shellHeight * 0.62, 0, shellHalfWidth * 0.38, colour, mix3(colour, shellTop, 0.4),
+        0, 0.55, 0.012, visible * 0.85
+      );
+    }
+    for (let sideSign = -1; sideSign <= 1; sideSign += 2)
+      for (let k = 0; k < 4; k++) {
+        const forward = shellLength * (0.25 - k * 0.16),
+          outward = sideSign * shellHalfWidth * (0.62 - 0.06 * Math.abs(k - 1.5)),
+          colour = mix3((k + (sideSign > 0 ? 1 : 0)) % 2 ? paleColour : markColour, shellTop, 0.4);
+        strokeIndex = 26 + (sideSign > 0 ? 4 : 0) + k;
+        stroke(
+          forward + shellLength * 0.02, shellHeight * 0.55, outward * 0.3, forward, shellHeight * 0.5, outward * 0.65,
+          forward - shellLength * 0.03, shellHeight * 0.35, outward * 1.02, shellHalfWidth * 0.36, colour,
+          mix3(colour, shellTop, 0.5), 2, 0.55, 0.01, visible * 0.8
+        );
+      }
+    const rim = detailShown * (1 - upAbs) * 0.9;
+    strokeIndex = 36;
+    stroke(
+      -shellLength * 0.45, -bellySag * 0.15, eyeSide * shellHalfWidth * 0.75, 0, -bellySag * 0.05,
+      eyeSide * shellHalfWidth * 1.0, shellLength * 0.45, -bellySag * 0.1, eyeSide * shellHalfWidth * 0.75,
+      shellHeight * 0.22, shade(def.pale || shellTop, lightSide), shellSide, 2, 0.35, 0.009, rim * alongFade
+    );
+    strokeIndex = 37;
+    stroke(
+      -shellLength * 0.5, -bellySag * 0.3, 0, -shellLength * 0.55, -bellySag * 0.35, 0,
+      -shellLength * 0.5 - 0.05 * size, -bellySag * 0.4, 0, 0.025 * size, skinSide, skinSide, 1, 0.35, 0.002,
+      detailShown * alongFade
+    );
+  }
+}
 
-/* A RAY: each wing two bands, the leading one and the trailing one, from the root out to the tip, lying flat and bent by the wave of the
-   beat; a body along the middle, flat from above and with its thickness from the side; the head (a manta's horns, an eagle ray's bill, a
-   bat ray's brow) and the tail. The back is dark and the belly pale, and which shows goes by which side of each wing faces the eye. Near
-   by: a manta's pale shoulders, an eagle ray's white spots, the leading edges, an eye, a manta's mouth and the spots on its belly */
-function ray(a,d,B,S,time){
- const dl=B.dl*S,hs=S*.5,th=TAU*(a.cl%1),am=a.am,eU=nw(0,1,0),eF=nw(1,0,0),eR=nw(0,0,1),aF=Math.abs(eF),aR=Math.abs(eR),T=B.th*S;
- const Lt=Lf(0,1,0),Lb=mix3(Lf(0,-1,0),Lf(0,.2,eR<0?-1:1),.65),cT=C(d.col,Lt),cB=C(d.belly||[.85,.85,.82],Lb),cS=mix3(cT,cB,.5);
- const le=s=>lerp(dl*B.le,B.tf*S,Math.pow(s,B.bulge)),te=s=>lerp(-dl*.55,B.tf*S-.01*S,Math.pow(s,B.hollow));
- /* how far a place on the wing is lifted: s out along it, c back over it */
- const lift=(s,c)=>am*B.amp*S*Math.pow(s,1.5)*Math.sin(th-B.lagS*s-B.lagC*c)+(1-am)*.05*S*s*s+.02*S*s;
- const side=eR<0?-1:1,end=1-smooth(.8,.97,aF);
- /* THE BODY: flat from above, its thickness from the side, across it head-on */
- const top=smooth(-.12,.12,eU),cbd=mix3(cB,cT,top);
- ID=0;let i=K(-dl*.55,T*.2,0,0,T*.35,0,dl*.44,T*.1,0,B.hw*S*1.7,cbd,mix3(cbd,cT,.3),2,.3,.002,1);lay(i,0,1,0);
- /* THE WINGS, the far one first */
- for(let k=0;k<2;k++){const sg=k?side:-side,u1=lift(1,.5)-lift(0,.5),beta=Math.atan2(u1,hs),nu=Math.cos(beta),ns=-sg*Math.sin(beta),fe=nw(0,nu,ns);
-  const Lw=lit(ONE,fe>=0?[NV[0],NV[1],NV[2]]:[-NV[0],-NV[1],-NV[2]],1,OY),cw=fe>=0?C(d.col,Lw):C(d.belly||[.85,.85,.82],mix3(Lw,Lb,.4)),cwn=k?cw:mul(cw,.88);   /* the pale underside of a lifted wing takes the light from the side it is turned to */
-  for(let b=2;b>=0;b--){const c=[.17,.5,.83][b],P=s=>lerp(le(s),te(s),c),w=(le(.2)-te(.2))*.42,s0=.03,s1=.5,s2=1,kc=[1.08,1,.93][b];ID=2+k*4+b;
-   const j=K(P(s0),lift(s0,c)+T*.1,sg*s0*hs,P(s1),lift(s1,c),sg*s1*hs,P(s2),lift(s2,c),sg*s2*hs,w,mul(cwn,kc),mul(cwn,kc*1.04),1,.25,(k?.003:0)+(2-b)*.0004,1);lay(j,0,nu,ns)}
-  /* near by: the leading edge, a lighter line */
-  if(n1>0){ID=12+k;const j=K(le(.08)-.01*S,lift(.08,0),sg*.08*hs,le(.55)-.005*S,lift(.55,0),sg*.55*hs,le(.97),lift(.97,0),sg*.97*hs,.022*S,mul(cwn,1.25),cwn,1,.35,(k?.004:.001),n1*.7);lay(j,0,nu,ns)}}
- /* the body's thickness from the side: the dark back over the pale belly; head-on, across */
- ID=14;K(-dl*.5,T*.22,0,0,T*.38,0,dl*.42,T*.18,0,T*.75,cT,cT,2,.3,.005,nb*end*(1-smooth(.5,.9,Math.abs(eU))));
- ID=15;K(-dl*.45,-T*.12,0,0,-T*.2,0,dl*.4,-T*.1,0,T*.6,cB,cB,2,.3,.004,nb*end*(1-smooth(.5,.9,Math.abs(eU))));
- ID=16;K(dl*.25,T*.05,-B.hw*S*.9,dl*.28,T*.3,0,dl*.25,T*.05,B.hw*S*.9,T*1.3,cS,cT,2,.3,.006,nb*smooth(.45,.8,aF)*(1-smooth(.5,.9,Math.abs(eU))));
- /* THE HEAD */
- const hf=dl*B.le;
- if(B.hp>0.03){ID=17;K(hf-B.hp*S*.4,T*.2+B.hup*S*.5,0,hf+B.hp*S*.3,T*.15+B.hup*S,0,hf+B.hp*S,-T*.05,0,B.hw*S,cT,mix3(cT,cB,.25),2,.3,.007,nb);
-  ID=18;const ih=K(hf-B.hp*S*.3,T*.1,0,hf+B.hp*S*.3,T*.12,0,hf+B.hp*S*.95,-T*.02,0,B.hw*S*.9,cT,cT,2,.3,.006,nb);lay(ih,0,1,0)}
- if(B.ceph>0)for(let k=0;k<2;k++){const sg=k?side:-side,cur=Math.sin(time*.3+a.ph+k)*.01*S;ID=19+k;
-  K(hf-.01*S,-T*.05,sg*B.hw*S*.44,hf+B.ceph*S*.55,-T*.15+cur,sg*B.hw*S*.5,hf+B.ceph*S,-T*.32+cur,sg*B.hw*S*.4,.04*S,cT,mix3(cT,cB,.2),1,.3,.007,nb)}
- /* THE TAIL, with a slow wave down it */
- {const tl=B.tl*S,t0=-dl*.5,w1=Math.sin(th-2)*.03*S*am+Math.sin(time*.6+a.ph)*.01*tl,w2=Math.sin(th-3)*.05*S*am+Math.sin(time*.6+a.ph-1)*.03*tl;ID=21;
-  K(t0,0,0,t0-tl*.5,w1,Math.sin(time*.5+a.ph)*.02*tl,t0-tl,w2,Math.sin(time*.5+a.ph-1.2)*.05*tl,B.tw*S,cT,mul(cT,.8),1,.4,.003,nb)}
- if(n1<=0)return;
- /* NEAR BY. A manta's pale shoulders and an eagle ray's white spots, on its back */
- const back=n1*smooth(.05,.3,eU);
- if(d.patch&&back>0){const cp=C(d.patch,Lt);for(let k=0;k<2;k++){const sg=k?1:-1;ID=24+k;
-  const j=K(dl*.3,T*.45,sg*.06*S,dl*.2,T*.42,sg*.11*S,dl*.08,T*.38,sg*.15*S,.05*S,cp,mix3(cp,cT,.3),2,.4,.012,back);lay(j,0,1,0)}}
- if(d.spots&&back>0){const cp=C(d.spots,Lt);for(let k=0;k<14;k++){const s=((k*.618)%1)*.85+.08,c=((k*.382+.17)%1)*.7+.15,sg=k%2?1:-1,f=lerp(le(s),te(s),c),u=lift(s,c);ID=26+k;
-  const j=K(f+.008*S,u+T*.1,sg*s*hs,f,u+T*.1,sg*s*hs+.004*S,f-.008*S,u+T*.1,sg*s*hs,.02*S,cp,cp,3,.3,.014,back);lay(j,0,1,0)}}
- if(n2<=0)return;
- /* an eye on each side of the head; a manta's mouth, wide across its front, seen head-on; the dark spots on its pale belly, seen from below */
- const ce=mul(cT,.3);ID=42;K(hf-.02*S,T*.2,side*B.hw*S*.5,hf-.015*S,T*.21,side*B.hw*S*.5,hf-.01*S,T*.2,side*B.hw*S*.5,.022*S,ce,ce,3,.3,.016,n2);
- if(B.ceph>0){ID=43;K(hf+.005*S,-T*.15,-B.hw*S*.32,hf+.01*S,-T*.2,0,hf+.005*S,-T*.15,B.hw*S*.32,.03*S,mul(cT,.4),mul(cT,.4),1,.3,.016,n2*smooth(.5,.8,eF))}
- if(d.spot){const cp=C(d.spot,Lb),below=n2*smooth(.05,.3,-eU);for(let k=0;k<7;k++){const f=dl*(.2-k*.08),s=((k*.53)%1-.5)*.18*S;ID=44+k;
-  const j=K(f+.006*S,-T*.3,s,f,-T*.3,s+.003*S,f-.006*S,-T*.3,s,.018*S,cp,cp,3,.3,.016,below);lay(j,0,1,0)}}}
+/* A RAY: each wing two bands, the leading one and the trailing one, from the root out to the tip, lying flat and bent
+   by the wave of the beat; a body along the middle, flat from above and with its thickness from the side; the head
+   (a manta's horns, an eagle ray's bill, a bat ray's brow) and the tail. The back is dark and the belly pale, and which
+   shows goes by which side of each wing faces the eye. Near by: a manta's pale shoulders, an eagle ray's white
+   spots, the leading edges, an eye, a manta's mouth and the spots on its belly */
+function ray(animal, def, build, size, time) {
+  const discLength = build.dl * size,
+    halfSpan = size * 0.5,
+    angle = TAU * (animal.cl % 1),
+    amount = animal.am,
+    upToEye = setNormal(0, 1, 0),
+    aheadToEye = setNormal(1, 0, 0),
+    rightToEye = setNormal(0, 0, 1),
+    aheadAbs = Math.abs(aheadToEye),
+    rightAbs = Math.abs(rightToEye),
+    thickness = build.th * size;
+  const lightTop = lightAt(0, 1, 0),
+    lightBelly = mix3(lightAt(0, -1, 0), lightAt(0, 0.2, rightToEye < 0 ? -1 : 1), 0.65),
+    topColour = shade(def.col, lightTop),
+    bellyColour = shade(def.belly || [0.85, 0.85, 0.82], lightBelly),
+    sideColour = mix3(topColour, bellyColour, 0.5);
+  const leadingEdge = s => lerp(discLength * build.le, build.tf * size, Math.pow(s, build.bulge)),
+    trailingEdge = s => lerp(-discLength * 0.55, build.tf * size - 0.01 * size, Math.pow(s, build.hollow));
+  /* how far a place on the wing is lifted: s out along it, c back over it */
+  const liftAt = (s, chordAt) =>
+    amount * build.amp * size * Math.pow(s, 1.5) * Math.sin(angle - build.lagS * s - build.lagC * chordAt) +
+    (1 - amount) * 0.05 * size * s * s +
+    0.02 * size * s;
+  const eyeSide = rightToEye < 0 ? -1 : 1,
+    alongFade = 1 - smooth(0.8, 0.97, aheadAbs);
+  /* THE BODY: flat from above, its thickness from the side, across it head-on */
+  const upShare = smooth(-0.12, 0.12, upToEye),
+    bodyColour = mix3(bellyColour, topColour, upShare);
+  strokeIndex = 0;
+  let index = stroke(
+    -discLength * 0.55, thickness * 0.2, 0, 0, thickness * 0.35, 0, discLength * 0.44, thickness * 0.1, 0,
+    build.hw * size * 1.7, bodyColour, mix3(bodyColour, topColour, 0.3), 2, 0.3, 0.002, 1
+  );
+  layOn(index, 0, 1, 0);
+  /* THE WINGS, the far one first */
+  for (let k = 0; k < 2; k++) {
+    const sideSign = k ? eyeSide : -eyeSide,
+      tipLift = liftAt(1, 0.5) - liftAt(0, 0.5),
+      beta = Math.atan2(tipLift, halfSpan),
+      normalUp = Math.cos(beta),
+      normalSide = -sideSign * Math.sin(beta),
+      facing = setNormal(0, normalUp, normalSide);
+    const lightWing = lit(
+      FULL_LIGHT, facing >= 0 ? [normal[0], normal[1], normal[2]] : [-normal[0], -normal[1], -normal[2]], 1, originY
+    ),
+      wingColour =
+        facing >= 0
+          ? shade(def.col, lightWing)
+          : shade(def.belly || [0.85, 0.85, 0.82], mix3(lightWing, lightBelly, 0.4)),
+      wingFar = k
+        ? wingColour
+        : times(
+          wingColour, 0.88
+        ); /* the pale underside of a lifted wing takes the light from the side it is turned to */
+    for (let band = 2; band >= 0; band--) {
+      const chord = [0.17, 0.5, 0.83][band],
+        pointAt = s => lerp(leadingEdge(s), trailingEdge(s), chord),
+        w = (leadingEdge(0.2) - trailingEdge(0.2)) * 0.42,
+        s0 = 0.03,
+        s1 = 0.5,
+        s2 = 1,
+        bandBrighten = [1.08, 1, 0.93][band];
+      strokeIndex = 2 + k * 4 + band;
+      const index = stroke(
+        pointAt(s0), liftAt(s0, chord) + thickness * 0.1, sideSign * s0 * halfSpan, pointAt(s1), liftAt(s1, chord),
+        sideSign * s1 * halfSpan, pointAt(s2), liftAt(s2, chord), sideSign * s2 * halfSpan, w,
+        times(wingFar, bandBrighten), times(wingFar, bandBrighten * 1.04), 1, 0.25,
+        (k ? 0.003 : 0) + (2 - band) * 0.0004, 1
+      );
+      layOn(index, 0, normalUp, normalSide);
+    }
+    /* near by: the leading edge, a lighter line */
+    if (detailShown > 0) {
+      strokeIndex = 12 + k;
+      const index = stroke(
+        leadingEdge(0.08) - 0.01 * size, liftAt(0.08, 0), sideSign * 0.08 * halfSpan, leadingEdge(0.55) - 0.005 * size,
+        liftAt(0.55, 0), sideSign * 0.55 * halfSpan, leadingEdge(0.97), liftAt(0.97, 0), sideSign * 0.97 * halfSpan,
+        0.022 * size, times(wingFar, 1.25), wingFar, 1, 0.35, k ? 0.004 : 0.001, detailShown * 0.7
+      );
+      layOn(index, 0, normalUp, normalSide);
+    }
+  }
+  /* the body's thickness from the side: the dark back over the pale belly; head-on, across */
+  strokeIndex = 14;
+  stroke(
+    -discLength * 0.5, thickness * 0.22, 0, 0, thickness * 0.38, 0, discLength * 0.42, thickness * 0.18, 0,
+    thickness * 0.75, topColour, topColour, 2, 0.3, 0.005,
+    massShown * alongFade * (1 - smooth(0.5, 0.9, Math.abs(upToEye)))
+  );
+  strokeIndex = 15;
+  stroke(
+    -discLength * 0.45, -thickness * 0.12, 0, 0, -thickness * 0.2, 0, discLength * 0.4, -thickness * 0.1, 0,
+    thickness * 0.6, bellyColour, bellyColour, 2, 0.3, 0.004,
+    massShown * alongFade * (1 - smooth(0.5, 0.9, Math.abs(upToEye)))
+  );
+  strokeIndex = 16;
+  stroke(
+    discLength * 0.25, thickness * 0.05, -build.hw * size * 0.9, discLength * 0.28, thickness * 0.3, 0,
+    discLength * 0.25, thickness * 0.05, build.hw * size * 0.9, thickness * 1.3, sideColour, topColour, 2, 0.3, 0.006,
+    massShown * smooth(0.45, 0.8, aheadAbs) * (1 - smooth(0.5, 0.9, Math.abs(upToEye)))
+  );
+  /* THE HEAD */
+  const headAt = discLength * build.le;
+  if (build.hp > 0.03) {
+    strokeIndex = 17;
+    stroke(
+      headAt - build.hp * size * 0.4, thickness * 0.2 + build.hup * size * 0.5, 0, headAt + build.hp * size * 0.3,
+      thickness * 0.15 + build.hup * size, 0, headAt + build.hp * size, -thickness * 0.05, 0, build.hw * size,
+      topColour, mix3(topColour, bellyColour, 0.25), 2, 0.3, 0.007, massShown
+    );
+    strokeIndex = 18;
+    const index = stroke(
+      headAt - build.hp * size * 0.3, thickness * 0.1, 0, headAt + build.hp * size * 0.3, thickness * 0.12, 0,
+      headAt + build.hp * size * 0.95, -thickness * 0.02, 0, build.hw * size * 0.9, topColour, topColour, 2, 0.3, 0.006,
+      massShown
+    );
+    layOn(index, 0, 1, 0);
+  }
+  if (build.ceph > 0)
+    for (let k = 0; k < 2; k++) {
+      const sideSign = k ? eyeSide : -eyeSide,
+        curl = Math.sin(time * 0.3 + animal.ph + k) * 0.01 * size;
+      strokeIndex = 19 + k;
+      stroke(
+        headAt - 0.01 * size, -thickness * 0.05, sideSign * build.hw * size * 0.44, headAt + build.ceph * size * 0.55,
+        -thickness * 0.15 + curl, sideSign * build.hw * size * 0.5, headAt + build.ceph * size,
+        -thickness * 0.32 + curl, sideSign * build.hw * size * 0.4, 0.04 * size, topColour,
+        mix3(topColour, bellyColour, 0.2), 1, 0.3, 0.007, massShown
+      );
+    }
+  /* THE TAIL, with a slow wave down it */
+  {
+    const tailLength = build.tl * size,
+      t0 = -discLength * 0.5,
+      wave1 = Math.sin(angle - 2) * 0.03 * size * amount + Math.sin(time * 0.6 + animal.ph) * 0.01 * tailLength,
+      wave2 = Math.sin(angle - 3) * 0.05 * size * amount + Math.sin(time * 0.6 + animal.ph - 1) * 0.03 * tailLength;
+    strokeIndex = 21;
+    stroke(
+      t0, 0, 0, t0 - tailLength * 0.5, wave1, Math.sin(time * 0.5 + animal.ph) * 0.02 * tailLength, t0 - tailLength,
+      wave2, Math.sin(time * 0.5 + animal.ph - 1.2) * 0.05 * tailLength, build.tw * size, topColour,
+      times(topColour, 0.8), 1, 0.4, 0.003, massShown
+    );
+  }
+  if (detailShown <= 0) return;
+  /* NEAR BY. A manta's pale shoulders and an eagle ray's white spots, on its back */
+  const fromAbove = detailShown * smooth(0.05, 0.3, upToEye);
+  if (def.patch && fromAbove > 0) {
+    const paleColour = shade(def.patch, lightTop);
+    for (let k = 0; k < 2; k++) {
+      const sideSign = k ? 1 : -1;
+      strokeIndex = 24 + k;
+      const index = stroke(
+        discLength * 0.3, thickness * 0.45, sideSign * 0.06 * size, discLength * 0.2, thickness * 0.42,
+        sideSign * 0.11 * size, discLength * 0.08, thickness * 0.38, sideSign * 0.15 * size, 0.05 * size, paleColour,
+        mix3(paleColour, topColour, 0.3), 2, 0.4, 0.012, fromAbove
+      );
+      layOn(index, 0, 1, 0);
+    }
+  }
+  if (def.spots && fromAbove > 0) {
+    const paleColour = shade(def.spots, lightTop);
+    for (let k = 0; k < 14; k++) {
+      const s = ((k * 0.618) % 1) * 0.85 + 0.08,
+        chord = ((k * 0.382 + 0.17) % 1) * 0.7 + 0.15,
+        sideSign = k % 2 ? 1 : -1,
+        f = lerp(leadingEdge(s), trailingEdge(s), chord),
+        u = liftAt(s, chord);
+      strokeIndex = 26 + k;
+      const index = stroke(
+        f + 0.008 * size, u + thickness * 0.1, sideSign * s * halfSpan, f, u + thickness * 0.1,
+        sideSign * s * halfSpan + 0.004 * size, f - 0.008 * size, u + thickness * 0.1, sideSign * s * halfSpan,
+        0.02 * size, paleColour, paleColour, 3, 0.3, 0.014, fromAbove
+      );
+      layOn(index, 0, 1, 0);
+    }
+  }
+  if (fineShown <= 0) return;
+  /* an eye on each side of the head; a manta's mouth, wide across its front, seen head-on; the dark spots on its
+     pale belly, seen from below */
+  const eyeColour = times(topColour, 0.3);
+  strokeIndex = 42;
+  stroke(
+    headAt - 0.02 * size, thickness * 0.2, eyeSide * build.hw * size * 0.5, headAt - 0.015 * size, thickness * 0.21,
+    eyeSide * build.hw * size * 0.5, headAt - 0.01 * size, thickness * 0.2, eyeSide * build.hw * size * 0.5,
+    0.022 * size, eyeColour, eyeColour, 3, 0.3, 0.016, fineShown
+  );
+  if (build.ceph > 0) {
+    strokeIndex = 43;
+    stroke(
+      headAt + 0.005 * size, -thickness * 0.15, -build.hw * size * 0.32, headAt + 0.01 * size, -thickness * 0.2, 0,
+      headAt + 0.005 * size, -thickness * 0.15, build.hw * size * 0.32, 0.03 * size, times(topColour, 0.4),
+      times(topColour, 0.4), 1, 0.3, 0.016, fineShown * smooth(0.5, 0.8, aheadToEye)
+    );
+  }
+  if (def.spot) {
+    const spotColour = shade(def.spot, lightBelly),
+      below = fineShown * smooth(0.05, 0.3, -upToEye);
+    for (let k = 0; k < 7; k++) {
+      const f = discLength * (0.2 - k * 0.08),
+        s = (((k * 0.53) % 1) - 0.5) * 0.18 * size;
+      strokeIndex = 44 + k;
+      const index = stroke(
+        f + 0.006 * size, -thickness * 0.3, s, f, -thickness * 0.3, s + 0.003 * size, f - 0.006 * size,
+        -thickness * 0.3, s, 0.018 * size, spotColour, spotColour, 3, 0.3, 0.016, below
+      );
+      layOn(index, 0, 1, 0);
+    }
+  }
+}
 
-/* A JELLYFISH, in a layer of its own that the water shows through. The bell: a dome from the side (a stroke from the middle of the rim up
-   past the crown, broad at its start and narrowing), a disc from above or below (a round stroke that lies in the plane of the rim), the one
-   giving way to the other as the eye goes round it. Its rim; under it the arms and threads, each one or two strokes along its chain. Near by:
-   the rings of a moon jelly, the dark rays of a sea nettle, the pale warts of a mauve stinger */
-export function jelly(Ly,op,bt,a,d,time){const B=frame(d),S=d.size*a.s;LY=Ly;OP=op;BT=bt;SD=a.sd;ID=0;
- const dist=eye(a.x,a.y,a.z,S);sizes(S*(1+Math.min(B.tl,1.5)*.4),dist);
- const Wd=S*(1-B.sq*a.c),hb=S*B.bh*(1+.3*a.c),ea=A[0]*TE[0]+A[1]*TE[1]+A[2]*TE[2],el=Math.abs(ea);
- const Lt=lit(ONE,A,1,a.y),Ls=lit(ONE,[TE[0]-A[0]*ea,TE[1]-A[1]*ea+.3,TE[2]-A[2]*ea],1,a.y),cb=C(d.col,Ls),ct=C(d.col,Lt,1.1),cr=mix3(ct,GLINT,.2);
- const X=(r,an,up)=>{const c=Math.cos(an),s=Math.sin(an);return[a.x+(P[0]*c+Q[0]*s)*r+A[0]*up,a.y+(P[1]*c+Q[1]*s)*r+A[1]*up,a.z+(P[2]*c+Q[2]*s)*r+A[2]*up]};
- const J=(p0,p1,p2,w,c1,c2,shape,dry,o)=>{const id=ID++;if(o<=.004)return -1;return put(LY,p0[0],p0[1],p0[2],p1[0],p1[1],p1[2],p2[0],p2[1],p2[2],w,c1,c2,shape,BT,dry,OP*o,(SD+id*.0731)%1)};
- /* the dome from the side, the disc from above */
- const top=[a.x+A[0]*hb*1.08,a.y+A[1]*hb*1.08,a.z+A[2]*hb*1.08],mid=[a.x+A[0]*hb*.5,a.y+A[1]*hb*.5,a.z+A[2]*hb*.5];
- J([a.x,a.y,a.z],mid,top,Wd,cb,ct,1,.2,.55*(1-smooth(.75,.97,el)));
- {const i=J(X(Wd*.5,0,hb*.3),X(0,0,hb*.32),X(Wd*.5,PI,hb*.3),Wd,ct,cb,3,.2,.45*(.25+.75*smooth(.2,.8,el)));if(i>=0)lie(LY,i,A)}
- /* far off: the threads and arms as one trail under it */
- const L=Math.max(B.al,B.tl)*S,far=1-nb;
- if(far>0){const v=a.arm;const p2=v?[v[(NODES-1)*3],v[(NODES-1)*3+1],v[(NODES-1)*3+2]]:[a.x-A[0]*L,a.y-A[1]*L,a.z-A[2]*L];J([a.x-A[0]*hb*.05,a.y-A[1]*hb*.05,a.z-A[2]*hb*.05],[(a.x+p2[0])*.5,(a.y+p2[1])*.5,(a.z+p2[2])*.5],p2,Wd*.35,C(d.arm||d.col,Ls),cb,1,.5,.35*far)}
- if(nb<=0||!a.arm)return;
- /* the rim: four arcs that lie in its plane */
- {const cr2=mul(cr,1.1);for(let k=0;k<4;k++){const a0=k*PI/2+a.ph;const i=J(X(Wd*.5,a0,0),X(Wd*.5,a0+PI/4,0),X(Wd*.5,a0+PI/2,0),S*.035,cr2,cr,2,.3,.4*nb);if(i>=0)lie(LY,i,A)}}
- /* a moon jelly's short fringe, hanging round the rim */
- if(B.fringe){const cf=mul(cb,1.05);for(let k=0;k<4;k++){const a0=k*PI/2+a.ph+PI/4,dn=-S*.06;const i=J(X(Wd*.5,a0,dn),X(Wd*.52,a0+PI/4,dn*1.2),X(Wd*.5,a0+PI/2,dn),S*.07,cf,cf,4,.3,.3*nb);if(i>=0)lie(LY,i,A)}}
- /* the arms and the threads, along their chains */
- {const v=a.arm,n=B.arms+B.tent,ca=C(d.arm||d.col,Ls),cth=C(d.tent||d.col,Ls);
-  for(let j=0;j<n;j++){const oral=j<B.arms,o=j*NODES*3,p=i=>[v[o+i*3],v[o+i*3+1],v[o+i*3+2]];
-   if(oral){const w=B.aw*S*(B.frill?1:.62),c=B.frill?ca:mix3(mix3(ca,cb,.5),cr,.35),o=B.frill?.5:.46;J(p(0),p(1),p(2),w,c,mul(c,1.1),2,.4,o*nb);J(p(1),p(2),p(3),w*.8,c,mul(c,.95),2,.45,o*.9*nb);
-    /* the frills: a second, wavier band along it */
-    if(B.frill&&n1>0){const q=p(2),wv=Math.sin(time*.7+j*2)*w*.6;J(p(1),[q[0]+P[0]*wv,q[1],q[2]+Q[2]*wv],p(3),w*.6,mul(c,1.15),c,2,.5,.4*n1)}}
-   else{/* a thread: far off one line; near by two, the lower one fainter, with a slow wave across it that goes down the thread, so that it hangs and is no straight rod */
-    const p1=p(1),p2=p(2),p3=p(3),an=j*2.4+a.ph,wl=Math.hypot(p3[0]-p1[0],p3[1]-p1[1],p3[2]-p1[2])*.16*n1,w1=Math.sin(time*.45+j*1.7)*wl,w2=Math.sin(time*.45+j*1.7-1.9)*wl,qx=P[0]*Math.cos(an)+Q[0]*Math.sin(an),qy=P[1]*Math.cos(an)+Q[1]*Math.sin(an),qz=P[2]*Math.cos(an)+Q[2]*Math.sin(an);
-    J(p(0),[p1[0]+qx*w1,p1[1]+qy*w1,p1[2]+qz*w1],[lerp(p3[0],p2[0],n1),lerp(p3[1],p2[1],n1),lerp(p3[2],p2[2],n1)],S*.02,cth,mul(cth,.8),1,.5,.55*nb);
-    J(p2,[(p2[0]+p3[0])*.5+qx*w2,(p2[1]+p3[1])*.5+qy*w2,(p2[2]+p3[2])*.5+qz*w2],p3,S*.016,mul(cth,.8),mul(cth,.7),1,.5,.4*n1)}}}
- if(n1<=0)return;
- /* NEAR BY */
- if(B.rings){const cg=C(d.ring||[.7,.5,.75],Lt);for(let k=0;k<4;k++){const a0=k*PI/2+a.ph+.3;const i=J(X(Wd*.2,a0-1.1,hb*.35),X(Wd*.28,a0,hb*.36),X(Wd*.2,a0+1.1,hb*.35),S*.05,cg,mul(cg,1.1),2,.3,.6*n1);if(i>=0)lie(LY,i,A)}}
- if(B.stripes){const cs=C(d.stripe||mul(d.col,.4),Ls);for(let k=0;k<B.stripes;k++){const a0=k/B.stripes*TAU+a.ph,c=Math.cos(a0),s=Math.sin(a0),fr=(P[0]*c+Q[0]*s)*TE[0]+(P[1]*c+Q[1]*s)*TE[1]+(P[2]*c+Q[2]*s)*TE[2];
-  J(X(Wd*.07,a0,hb*.98),X(Wd*.36,a0,hb*.7),X(Wd*.5,a0,hb*.04),S*.03,cs,cs,1,.4,.5*n1*(.3+.7*smooth(-.3,.5,fr)))}}
- if(B.warts&&n2>0){const cw=C(d.wart||mul(d.col,1.3),Ls);for(let k=0;k<12;k++){const a0=k*2.4+a.ph,h=(.3+.6*((k*.618)%1)),r=Wd*.5*Math.sqrt(1-h*h*.8);J(X(r,a0,hb*h),X(r,a0+.04,hb*h),X(r,a0+.08,hb*h),S*.04,cw,cw,3,.3,.6*n2)}}}
+/* A JELLYFISH, in a layer of its own that the water shows through. The bell: a dome from the side (a stroke from the
+   middle of the rim up past the crown, broad at its start and narrowing), a disc from above or below (a round stroke
+   that lies in the plane of the rim), the one giving way to the other as the eye goes round it. Its rim; under it the
+   arms and threads, each one or two strokes along its chain. Near by: the rings of a moon jelly, the dark rays of a sea
+   nettle, the pale warts of a mauve stinger */
+export function jelly(layer, op, birthTime, animal, def, time) {
+  const build = frame(def),
+    size = def.size * animal.s;
+  strokes = layer;
+  opacity = op;
+  birth = birthTime;
+  strokeSeed = animal.sd;
+  strokeIndex = 0;
+  const dist = lookAt(animal.x, animal.y, animal.z, size);
+  setShown(size * (1 + Math.min(build.tl, 1.5) * 0.4), dist);
+  const width = size * (1 - build.sq * animal.c),
+    bellHeight = size * build.bh * (1 + 0.3 * animal.c),
+    axisToEye = bellAxis[0] * toEye[0] + bellAxis[1] * toEye[1] + bellAxis[2] * toEye[2],
+    axisAbs = Math.abs(axisToEye);
+  const lightTop = lit(FULL_LIGHT, bellAxis, 1, animal.y),
+    lightSide = lit(
+      FULL_LIGHT,
+      [
+        toEye[0] - bellAxis[0] * axisToEye, toEye[1] - bellAxis[1] * axisToEye + 0.3, toEye[2] - bellAxis[2] * axisToEye
+      ],
+      1,
+      animal.y
+    ),
+    bottomColour = shade(def.col, lightSide),
+    topColour = shade(def.col, lightTop, 1.1),
+    rimColour = mix3(topColour, GLINT, 0.2);
+  const bellPoint = (r, angle, height) => {
+    const cosAngle = Math.cos(angle),
+      sinAngle = Math.sin(angle);
+    return [
+      animal.x + (acrossP[0] * cosAngle + acrossQ[0] * sinAngle) * r + bellAxis[0] * height,
+      animal.y + (acrossP[1] * cosAngle + acrossQ[1] * sinAngle) * r + bellAxis[1] * height,
+      animal.z + (acrossP[2] * cosAngle + acrossQ[2] * sinAngle) * r + bellAxis[2] * height
+    ];
+  };
+  const paint = (p0, p1, p2, w, c1, c2, shape, dry, strength) => {
+    const index = strokeIndex++;
+    if (strength <= 0.004) return -1;
+    return put(
+      strokes, p0[0], p0[1], p0[2], p1[0], p1[1], p1[2], p2[0], p2[1], p2[2], w, c1, c2, shape, birth, dry,
+      opacity * strength, (strokeSeed + index * 0.0731) % 1
+    );
+  };
+  /* the dome from the side, the disc from above */
+  const crown = [
+    animal.x + bellAxis[0] * bellHeight * 1.08, animal.y + bellAxis[1] * bellHeight * 1.08,
+    animal.z + bellAxis[2] * bellHeight * 1.08
+  ],
+    mid = [
+      animal.x + bellAxis[0] * bellHeight * 0.5, animal.y + bellAxis[1] * bellHeight * 0.5,
+      animal.z + bellAxis[2] * bellHeight * 0.5
+    ];
+  paint(
+    [animal.x, animal.y, animal.z], mid, crown, width, bottomColour, topColour, 1, 0.2,
+    0.55 * (1 - smooth(0.75, 0.97, axisAbs))
+  );
+  {
+    const index = paint(
+      bellPoint(width * 0.5, 0, bellHeight * 0.3), bellPoint(0, 0, bellHeight * 0.32),
+      bellPoint(width * 0.5, PI, bellHeight * 0.3), width, topColour, bottomColour, 3, 0.2,
+      0.45 * (0.25 + 0.75 * smooth(0.2, 0.8, axisAbs))
+    );
+    if (index >= 0) lie(strokes, index, bellAxis);
+  }
+  /* far off: the threads and arms as one trail under it */
+  const trailLength = Math.max(build.al, build.tl) * size,
+    farShare = 1 - massShown;
+  if (farShare > 0) {
+    const chain = animal.arm;
+    const p2 = chain
+      ? [chain[(NODES - 1) * 3], chain[(NODES - 1) * 3 + 1], chain[(NODES - 1) * 3 + 2]]
+      : [
+        animal.x - bellAxis[0] * trailLength, animal.y - bellAxis[1] * trailLength, animal.z - bellAxis[2] * trailLength
+      ];
+    paint(
+      [
+        animal.x - bellAxis[0] * bellHeight * 0.05, animal.y - bellAxis[1] * bellHeight * 0.05,
+        animal.z - bellAxis[2] * bellHeight * 0.05
+      ],
+      [(animal.x + p2[0]) * 0.5, (animal.y + p2[1]) * 0.5, (animal.z + p2[2]) * 0.5],
+      p2,
+      width * 0.35,
+      shade(def.arm || def.col, lightSide),
+      bottomColour,
+      1,
+      0.5,
+      0.35 * farShare
+    );
+  }
+  if (massShown <= 0 || !animal.arm) return;
+  /* the rim: four arcs that lie in its plane */
+  {
+    const rimBright = times(rimColour, 1.1);
+    for (let k = 0; k < 4; k++) {
+      const start = (k * PI) / 2 + animal.ph;
+      const index = paint(
+        bellPoint(width * 0.5, start, 0), bellPoint(width * 0.5, start + PI / 4, 0),
+        bellPoint(width * 0.5, start + PI / 2, 0), size * 0.035, rimBright, rimColour, 2, 0.3, 0.4 * massShown
+      );
+      if (index >= 0) lie(strokes, index, bellAxis);
+    }
+  }
+  /* a moon jelly's short fringe, hanging round the rim */
+  if (build.fringe) {
+    const fringeColour = times(bottomColour, 1.05);
+    for (let k = 0; k < 4; k++) {
+      const start = (k * PI) / 2 + animal.ph + PI / 4,
+        drop = -size * 0.06;
+      const index = paint(
+        bellPoint(width * 0.5, start, drop), bellPoint(width * 0.52, start + PI / 4, drop * 1.2),
+        bellPoint(width * 0.5, start + PI / 2, drop), size * 0.07, fringeColour, fringeColour, 4, 0.3, 0.3 * massShown
+      );
+      if (index >= 0) lie(strokes, index, bellAxis);
+    }
+  }
+  /* the arms and the threads, along their chains */
+  {
+    const chain = animal.arm,
+      count = build.arms + build.tent,
+      armColour = shade(def.arm || def.col, lightSide),
+      threadColour = shade(def.tent || def.col, lightSide);
+    for (let j = 0; j < count; j++) {
+      const oral = j < build.arms,
+        base = j * NODES * 3,
+        link = i => [chain[base + i * 3], chain[base + i * 3 + 1], chain[base + i * 3 + 2]];
+      if (oral) {
+        const w = build.aw * size * (build.frill ? 1 : 0.62),
+          colour = build.frill ? armColour : mix3(mix3(armColour, bottomColour, 0.5), rimColour, 0.35),
+          strength = build.frill ? 0.5 : 0.46;
+        paint(link(0), link(1), link(2), w, colour, times(colour, 1.1), 2, 0.4, strength * massShown);
+        paint(link(1), link(2), link(3), w * 0.8, colour, times(colour, 0.95), 2, 0.45, strength * 0.9 * massShown);
+        /* the frills: a second, wavier band along it */
+        if (build.frill && detailShown > 0) {
+          const tip = link(2),
+            wobble = Math.sin(time * 0.7 + j * 2) * w * 0.6;
+          paint(
+            link(1), [tip[0] + acrossP[0] * wobble, tip[1], tip[2] + acrossQ[2] * wobble], link(3), w * 0.6,
+            times(colour, 1.15), colour, 2, 0.5, 0.4 * detailShown
+          );
+        }
+      } else {
+        /* a thread: far off one line; near by two, the lower one fainter, with a slow wave across it that goes down the
+           thread, so that it hangs and is no straight rod */
+        const p1 = link(1),
+          p2 = link(2),
+          p3 = link(3),
+          angle = j * 2.4 + animal.ph,
+          waveSize = Math.hypot(p3[0] - p1[0], p3[1] - p1[1], p3[2] - p1[2]) * 0.16 * detailShown,
+          wave1 = Math.sin(time * 0.45 + j * 1.7) * waveSize,
+          wave2 = Math.sin(time * 0.45 + j * 1.7 - 1.9) * waveSize,
+          qx = acrossP[0] * Math.cos(angle) + acrossQ[0] * Math.sin(angle),
+          qy = acrossP[1] * Math.cos(angle) + acrossQ[1] * Math.sin(angle),
+          qz = acrossP[2] * Math.cos(angle) + acrossQ[2] * Math.sin(angle);
+        paint(
+          link(0), [p1[0] + qx * wave1, p1[1] + qy * wave1, p1[2] + qz * wave1],
+          [lerp(p3[0], p2[0], detailShown), lerp(p3[1], p2[1], detailShown), lerp(p3[2], p2[2], detailShown)],
+          size * 0.02, threadColour, times(threadColour, 0.8), 1, 0.5, 0.55 * massShown
+        );
+        paint(
+          p2,
+          [(p2[0] + p3[0]) * 0.5 + qx * wave2, (p2[1] + p3[1]) * 0.5 + qy * wave2, (p2[2] + p3[2]) * 0.5 + qz * wave2],
+          p3, size * 0.016, times(threadColour, 0.8), times(threadColour, 0.7), 1, 0.5, 0.4 * detailShown
+        );
+      }
+    }
+  }
+  if (detailShown <= 0) return;
+  /* NEAR BY */
+  if (build.rings) {
+    const ringColour = shade(def.ring || [0.7, 0.5, 0.75], lightTop);
+    for (let k = 0; k < 4; k++) {
+      const start = (k * PI) / 2 + animal.ph + 0.3;
+      const index = paint(
+        bellPoint(width * 0.2, start - 1.1, bellHeight * 0.35), bellPoint(width * 0.28, start, bellHeight * 0.36),
+        bellPoint(width * 0.2, start + 1.1, bellHeight * 0.35), size * 0.05, ringColour, times(ringColour, 1.1), 2, 0.3,
+        0.6 * detailShown
+      );
+      if (index >= 0) lie(strokes, index, bellAxis);
+    }
+  }
+  if (build.stripes) {
+    const stripeColour = shade(def.stripe || times(def.col, 0.4), lightSide);
+    for (let k = 0; k < build.stripes; k++) {
+      const start = (k / build.stripes) * TAU + animal.ph,
+        cosAngle = Math.cos(start),
+        sinAngle = Math.sin(start),
+        facing =
+          (acrossP[0] * cosAngle + acrossQ[0] * sinAngle) * toEye[0] +
+          (acrossP[1] * cosAngle + acrossQ[1] * sinAngle) * toEye[1] +
+          (acrossP[2] * cosAngle + acrossQ[2] * sinAngle) * toEye[2];
+      paint(
+        bellPoint(width * 0.07, start, bellHeight * 0.98), bellPoint(width * 0.36, start, bellHeight * 0.7),
+        bellPoint(width * 0.5, start, bellHeight * 0.04), size * 0.03, stripeColour, stripeColour, 1, 0.4,
+        0.5 * detailShown * (0.3 + 0.7 * smooth(-0.3, 0.5, facing))
+      );
+    }
+  }
+  if (build.warts && fineShown > 0) {
+    const wartColour = shade(def.wart || times(def.col, 1.3), lightSide);
+    for (let k = 0; k < 12; k++) {
+      const start = k * 2.4 + animal.ph,
+        h = 0.3 + 0.6 * ((k * 0.618) % 1),
+        r = width * 0.5 * Math.sqrt(1 - h * h * 0.8);
+      paint(
+        bellPoint(r, start, bellHeight * h), bellPoint(r, start + 0.04, bellHeight * h),
+        bellPoint(r, start + 0.08, bellHeight * h), size * 0.04, wartColour, wartColour, 3, 0.3, 0.6 * fineShown
+      );
+    }
+  }
+}

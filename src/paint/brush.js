@@ -845,12 +845,14 @@ void main() {
   end.xz += sway * a6.y;
   middle.xz += sway * (a6.x + a6.y) * .5;
 #ifndef HERB
-  /* and the leaves of a crown toss as a puff or a gust goes through it: every spray by a beat of its own, to and fro
+  /* and the leaves of a crown stir as a puff or a gust goes through it: every mark by a beat of its own, to and fro
      along the wind and a little up and down, further the higher it hangs (the limbs do not: they must stay joined).
-     When the puff has passed the crown comes to rest */
+     A hand's breadth, two in a gale, and no more: a mark of leaf is a whole mass of the crown, and tossed a metre, as
+     it first was, the masses slid off their limbs and hung beside the trunk (the owner, 2026-12-20). The crown's
+     rocking is the lean above, which limb and leaf share. When the puff has passed the crown comes to rest */
   if (uUnder < .5 && shape < 2.5 && fract(shape) > .004) {
     vec2 toss = vec2(sin(uTime * 2.1 + seed * 50.), cos(uTime * 1.7 + seed * 31.))
-        * ((.1 + puff * (.6 + .6 * gust) + .5 * gust) * uWind * min(.6, (a6.x + a6.y) * 3.));
+        * ((.1 + puff * (.6 + .6 * gust) + .5 * gust) * uWind * min(.09, (a6.x + a6.y) * .5));
     vec3 tossVec = vec3(uGale.x * toss.x, .35 * toss.y, uGale.y * toss.x);
     start += tossVec;
     end += tossVec;
@@ -936,6 +938,8 @@ void main() {
 #ifdef HERB
 #define GUSTPALE .3
 #define GUSTFROM 40.
+#define PALEMOST .7
+#define LEEMOST .5
   /* low growth against a low sun (uBack: how low it stands and how straight its light is; none under a closed sky or at
      noon): the eye sees the side that is in the shade, so it is darker, and what is thin (a6.z: a blade, a petal, a
      plume) has the light coming through it and glows. With the sun behind the eye it is lit in full. Under water the
@@ -951,6 +955,8 @@ void main() {
 #else
 #define GUSTPALE .22
 #define GUSTFROM 5.
+#define PALEMOST .24
+#define LEEMOST .2
   vec3 thru = (1. + a6.z * pow(max(dot(viewDir, uSun), 0.), 3.) * vec3(1.5, 1.2, .4) * uTint) * dapple(centre.xz);
   c1 *= thru;
   c2 *= thru;
@@ -959,7 +965,9 @@ void main() {
      leaves of a crown turn. The mark goes toward the grey of its own tone, a little lighter: of the light it has, so
      right in any light; and seen on a field in full sun too, where lighter alone is lost. Right behind the puff (lee)
      what it bent over lies in its own shade, and is darker: light beside dark is what makes the wave seen. Both by how
-     bright the mark is (GALEWT). Only what sways (a6.x, a6.y): a crown by how far (GUSTFROM), low growth all alike */
+     bright the mark is (GALEWT). Only what sways (a6.x, a6.y): a crown by how far (GUSTFROM), low growth all alike.
+     In a crown far less than in a field (PALEMOST, LEEMOST): a mark there is a whole mass of leaf, and one greyed by
+     two thirds hung in the tree as a flat pale disc beside its dark neighbours (the owner, 2026-12-20) */
 #ifdef GRASS
   /* and the ground itself where grass covers it (a7.x, paint.js): far off the field is ground paint, and the wave is
      seen there */
@@ -968,8 +976,8 @@ void main() {
     shade = 0.;
 #else
   float gwt = GUSTPALE * clamp((a6.x + a6.y) * GUSTFROM, 0., 1.) * GALEWT(c1),
-    sheen = min((.85 * gust + puff * (.9 + .65 * gust)) * gwt, .7),
-    shade = min(lee * (.6 + .3 * gust) * gwt, .5);
+    sheen = min((.85 * gust + puff * (.9 + .65 * gust)) * gwt, PALEMOST),
+    shade = min(lee * (.6 + .3 * gust) * gwt, LEEMOST);
 #endif
   c1 = mix(c1, vec3(dot(c1, vec3(.3, .5, .2)) * 1.06), sheen) * (1. - shade);
   c2 = mix(c2, vec3(dot(c2, vec3(.3, .5, .2)) * 1.06), sheen) * (1. - shade);

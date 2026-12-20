@@ -4,7 +4,6 @@ What is still to be done, in the order it is best done. Begun on 2026-12-14. A s
 
 | # | Step | Status | After | Section in |
 | --- | --- | --- | --- | --- |
-| 67 | GitHub runs the checks | busy | | below |
 | 58 | One hand in the whole picture | to do | | `LAND` |
 | 63 | One wind through the whole picture | to do | | `TIME` |
 | 46 | A murmuration of starlings at dusk | to do | | `SPECTACLES` |
@@ -33,7 +32,7 @@ What is still to be done, in the order it is best done. Begun on 2026-12-14. A s
 | 42 | Nature lovers | to do (the owner) | 34, 41 | `PUBLIC` |
 | 43 | Something to come back for | to do (the owner) | 41 | `PUBLIC` |
 
-**Why this order** (set on 2026-12-18; the owner picks otherwise at will). First what guards the rest (67) and what is weakest in the picture there is (58): everything new stands on that picture. Then the wind (63), which is small, betters every
+**Why this order** (set on 2026-12-18; the owner picks otherwise at will). First what guards the rest (67, built on 2026-12-20) and what is weakest in the picture there is (58): everything new stands on that picture. Then the wind (63), which is small, betters every
 world, and is what the day and the sound lean on; and the first spectacle (46), which finds the way to move a crowd for all the others. Then the source is made readable (66), before the large new things are written into it. The owner's own
 steps (40 to 43) wait for the owner's word, not for their place in the table.
 
@@ -75,24 +74,6 @@ About 4 ms always stay spare, so that no single frame jolts. It is not one sum f
 
 The shares are estimates: each step measures before and after, and says so before it takes more. A palm shore is trimmed only if step 55 takes it too far; the mangrove has room. Not worth spending on: more pixels (the picture has all
 those of the owner's screen; a larger screen is step 65's), more glow or blur (it softens the strokes), more large animals (the land could not feed them). Reefs have 19 ms free and no share yet. A spectacle has a world of its own and may spend up to the limit on its crowd.
-
-## 67. GitHub runs the checks
-
-Found on 2026-12-18: a pull request has no checks at all. What guards the rules is run by hand (`/check`), and only when someone thinks of it. What needs no browser runs on GitHub on every pull request (a workflow in
-`.github/workflows/`, node alone, nothing installed):
-
-- every module under `src/` and `tools/` parses (`node --check`);
-- **a seed fixes the world**: some 50 seeds are made twice and must come out alike, and once with `Math.random` taken away, so that a world that uses it fails;
-- every kind in `nature.js` has its name, its scientific name and its line in `lore.js`, and every kind a region names exists.
-
-The picture, the eye and the speed need a graphics card and stay with `/check`. "Land" waits for the checks, as its skill says.
-
-Done when: a pull request that breaks a module, lets `Math.random` into a world, or adds a kind without its names or its lore turns red, each tried once; a clean one is green within two minutes.
-
-**2026-12-20: built, not yet tried on GitHub.** Before: no checks. Now `tools/checks.mjs`, run by `.github/workflows/checks.yml` on every pull request. Seeds 1 to 50 cover all 14 regions; each is made twice, in two orders, with `Math.random` taken
-away throughout. Beyond what was asked, it starts the page in node (`tools/headless.mjs`), so that an import nobody exports fails too. On the owner's laptop a clean run takes 22 s, and six broken copies each failed: a module that does not
-parse, an export gone, `Math.random` in every world, a copy of it used in the deep alone, a world that leans on the one made before it, and kinds without a name, a scientific name or lore with a region naming one that does not exist.
-Left: the same three kinds of fault and a clean one, each as a pull request. It guards only the seeds it makes: a fault in a rarer world can pass.
 
 ## 66. Source that reads
 

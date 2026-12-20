@@ -65,6 +65,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 46 | A murmuration of starlings at dusk | done | |
 | 66 | Source that reads | done | |
 | 56 | Animals that stand large | done | |
+| 33 | The weakest skies | done | |
 | 51 | Fireflies in a forest at night | removed (the owner, 2026-12-20: not good enough; the code is at tag `fireflies-2026-12-20`) | |
 | 47 | Monarchs on their wintering firs | dropped (the owner, 2026-12-20; the code is at tag `monarchs-2026-12-20`, the record below) | |
 | 48 | Flamingos on a soda lake | dropped (the owner, 2026-12-20, when the spectacles were closed; back as 72, in a world the seed gives) | |
@@ -2674,6 +2675,40 @@ outline of its masses: haunch, shoulder and upper leg are leaf-shaped marks whos
 (`ROADMAP-WEAKEST.md`). Not looked at: the swimming birds, the birds in the air and what swims, which have no fourth step; a closer look in motion, in a world a seed gives.
 
 **To look for:** in a closer look at a herd, whether the hair on the flank reads as a coat or as dashes; whether it crawls as the animal walks; whether the hair comes in unseen as the lens draws in.
+
+## 33. The weakest skies
+
+Under water a grey day, a low sun and a night each as a picture of their own. Mist that reads as mist in every world that has it (12 hardly does). A snow sky in one even grey, and flakes that show on snow. The band of light under the stars. Lit land before a storm, also over a
+wood. The sun's path on the water, and cloud shadows that agree with a bank of cloud.
+
+Done when: the owner names each sky from its picture alone, on land and under water; the measures of step 20 hold.
+
+2026-12-21, built in one run. No dice were touched: a seed gives the world and the sky it gave before (`node tools/checks.mjs` passes), so how often each sky comes is as step 20 left it.
+
+What there is. **Under water** (`seaSky` in `paint.js`) a low sun gives gold-green water toward it and a warm floor, with the deep dark already; a grey sky gives dull water nearly without colour and no net of light on the floor; a night
+gives water that is nearly black, the reef in the moon's silver before it and a clear silver net. **Mist** reaches as high as three quarters of the land it lies on (`landHigh` in `paint.js`): in world 12 most of the land stands 6 to 8 over
+the water and the mist reached 4.9, under everything the eye looked at; it reaches 10.2 now, the trees stand in it and the far wood fades. **The snow sky** is one slate grey: its cloud has hardly a light and a dark side and no warmth where
+the sun stands behind it (`even` in `skyCol`). **Flakes** are a grey fleck, two in three of them, where the eye looks down past them onto the land (`onLand` in the brush). **The band under the stars** is some 400 small patches of the
+sky's own colour with light on it, widest and brightest round its highest place, parted there by a dark lane, with 620 faint stars as its dust; a patch of plain pale paint read as smoke, being paint over the sky and not light added to it.
+**Before a storm** few shadows drift over the near land (they lay over more than half of it, which is what made the wood of 11 dark), the low sun is a fifth stronger (`LOOKS.storm`), and the far land on the bank's side of the eye lies in the
+bank's shade (`bankSh` in the brush; under rain far off too). **A low sun** is drawn out into a path on the water as the moon is, and wider (`uMist.w` below zero).
+
+| | Before | After | Goal |
+| --- | --- | --- | --- |
+| Picture scan, 60 views a world round the loop, 20 of them at the sun, picture and mirror: storm 60 and 11, low sun 6, mist 12 | | 3.70 on all four (the sun's disc), nothing below zero | under 4, not below 0 |
+| The same: night 119, falling snow 28 | 1.8, 1.6 (step 20) | 1.73, 1.46, nothing below zero | |
+| The same under water, reef 14, 36 views each: night, low sun, grey | | 0.58, 1.30, 0.76, nothing below zero | |
+| A frame in Firefox at the pixels of a 1920x1080 screen, eye still, old and new in turn, two runs each: palm shore 168, fair | 8.7 and 8.7 ms | 8.7 and 8.7 ms | 0.5 ms more at most |
+| The same: prairie 28, falling snow | 7.8 and 7.8 | 7.8 and 7.9 | |
+| The same, one run each: mangrove 29 in mist; coral island 119 at night | 11.2; 6.7 | 11.3; 6.8 | |
+
+The palm shore's 8.7 is close to what a window behind others never reads under (8.6 ms, `tools/bench.ps1`): that pair shows no more than that nothing grew by much. The laptop was on mains.
+
+Not done, and said so: the owner has not named the skies from their pictures, which is the step's own measure. Not measured: flicker (the flakes move as they did, only their colour changed), and the black light under the new night under
+water. Not taken up, because the section did not ask for it: snow that settles, rain that comes nearer, wet ground, rings of rain seen from below (`ROADMAP-LATER.md`).
+
+To look for: the wood before the storm of 11, which is lighter than the wall behind it but does not glow as the sand of 60 does; the flecks on snow in motion (28), which are few; the Milky Way under a full moon (53); mist in the
+mangrove (29) and over the lakes (22), where it reaches a little higher than it did. What is weak is in `ROADMAP-WEAKEST.md`.
 
 ## 51. Fireflies in a forest at night (removed)
 

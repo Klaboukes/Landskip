@@ -164,7 +164,8 @@ export const uniforms = {
   uCloudS: {value: 0},
   /* the weather (paint.js sets it from the world's sky). uBank: a bank of heavy cloud on one side of the sky: which way
      (x, z), how much, how far round it reaches (a cosine). uMist: mist that lies in the low ground: how thick, how high
-     it reaches, how much of it stands on the horizon; and in w how far the moon is drawn out into a path on the water.
+     it reaches, how much of it stands on the horizon; and in w how far the moon is drawn out into a path on the water
+     (below zero: a low sun, that far).
      uGlint: what wet paint shines with, the light's own. uSnow: falling snow: the wind (x, z), how many of the flakes
      fall, how fast. uFlake: a flake's colour in this light. uWind: how hard the wind blows. uGale: the way it blows (x,
      z), how far it has blown since time 0, how much of it comes in gusts. uPuff: how much its puffs do (wind.js;
@@ -267,11 +268,12 @@ vec3 skyBase(vec3 d) {
   color = mix(color, mistCol(d), uMist.z * smoothstep(.075, -.005, d.y));
 #endif
   /* uMist.w: in the mirror the core of the light is drawn out downward, as ripples draw the moon out into a path over
-     the water */
+     the water; below zero it is a low sun's, which is wider: no brighter than the core, only more of it */
+  float path = uMirror < 0. ? abs(uMist.w) : 0.;
   return uUnder > .5 ? mix(seaCol(d, side), uSky[4], smoothstep(.56, .84, d.y)) + uSky[7] * pow(sunCos, 6.) * .5
       + uSky[8] * pow(sunCos, 40.) : color + uSky[7] * pow(sunCos, 10.) * .55
-      + uSky[8] * pow(uMirror < 0. && uMist.w > 0. ? max(dot(normalize(vec3(d.x, mix(d.y, uSun.y, uMist.w), d.z)),
-      uSun), 0.) : sunCos, 90.);
+      + uSky[8] * pow(path > 0. ? max(dot(normalize(vec3(d.x, mix(d.y, uSun.y, path), d.z)), uSun), 0.) : sunCos,
+      path > 0. && uMist.w < 0. ? 26. : 90.);
 }
 /* the colour of far air: the sky low down, with only a breath of the glow round the sun, so that land seen against the
    sun keeps its darks */
@@ -296,8 +298,18 @@ float caust(vec2 p) {
     band = 1. - smoothstep(0., .13, abs(first - second));
   return band * band;
 }
+/* under a bank of heavy cloud the land lies in its shade: far off on the bank's side of the eye, as the wall of a storm
+   or the cloud that rains stands over the far land and not over the near (uBank; a snow sky is a bank all round, and
+   its light is the cloud's already) */
+float bankSh(vec2 p) {
+  vec2 way = p - cameraPosition.xz;
+  float dist = length(way);
+  return uBank.w < -1.5 ? 0. : uBank.z * .62 * smoothstep(110., 420., dist)
+      * smoothstep(uBank.w - .3, uBank.w + .3, dot(way / max(dist, 1e-3), uBank.xy));
+}
 vec3 dapple(vec2 p) {
-  return uUnder > .5 ? vec3(1. + (caust(p) - .3) * uShadow) : mix(vec3(1.), vec3(.58, .64, .78), cloudSh(p));
+  return uUnder > .5 ? vec3(1. + (caust(p) - .3) * uShadow)
+      : mix(vec3(1.), vec3(.58, .64, .78), 1. - (1. - cloudSh(p)) * (1. - bankSh(p)));
 }
 vec3 clouded(vec3 color, vec2 p) {
   return color * dapple(p);
@@ -333,10 +345,13 @@ vec3 skyCol(vec3 d, float t) {
     bank = bankAt(d);
   float cover = cloudCov(d, density, sunCos, bank);
   float densityNear = cloudDen(normalize(d + uSun * .07 - vec3(0., .03, 0.)), t);
-  /* a bank is darker than the clouds of a fair day, and its light side is low: the sun does not reach into it */
-  float lift = clamp((density - densityNear) * 7. + .42, 0., 1.) * (1. - .55 * bank);
-  vec3 dark = mix(uSky[5], uSky[9], pow(sunCos, 2.5)) * (1. - .3 * bank);
-  vec3 bright = mix(uSky[6], uSky[10], pow(sunCos, 2.5));
+  /* a bank is darker than the clouds of a fair day, and its light side is low: the sun does not reach into it. A snow
+     sky (a bank all round: uBank.w under -1) is one even grey: its cloud has hardly a light and a dark side, and no
+     warmth where the sun stands behind it */
+  float even = uBank.w < -1.5 ? .86 : 0.;
+  float lift = clamp((density - densityNear) * 7. * (1. - even) + .42, 0., 1.) * (1. - .55 * bank);
+  vec3 dark = mix(uSky[5], uSky[9], pow(sunCos, 2.5) * (1. - even)) * (1. - .3 * bank);
+  vec3 bright = mix(uSky[6], uSky[10], pow(sunCos, 2.5) * (1. - even));
   return uUnder > .5 ? below : mix(color, mix(dark, bright, lift * lift), cover * .94);
 }
 /* the water's own colour seen from above: over the shallows the light that comes up again from the sand, over the deep
@@ -652,7 +667,10 @@ void main() {
     end = q + fallDir * width * .9;
     middle = q;
     birth = -1e3;
-    c1 = c2 = uFlake * (.86 + .28 * h11(seed * 5.3));
+    /* against the snow that lies a pale flake is white on white: where the eye looks down past a flake onto the land,
+       two in three are a fleck of the snow's shade instead, as a painter sets grey flecks on a white field */
+    float onLand = smoothstep(.03, -.07, normalize(q - cameraPosition).y) * step(.33, fract(seed * 7.7));
+    c1 = c2 = uFlake * (.86 + .28 * h11(seed * 5.3)) * mix(vec3(1.), vec3(.2, .24, .34), onLand);
   }
 #endif
 #ifdef SWARM

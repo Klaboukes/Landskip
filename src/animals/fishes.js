@@ -13,7 +13,7 @@
 // of its fins) are in nature.js.
 import {TAU,lerp,smooth,times as mul,mix3,WAY_AT as WY,way,wideOf,weave} from '../world/world.js';
 import {put,lie} from '../paint/brush.js';
-import {H,lit,cam,SURF,GLINT} from '../paint/paint.js';
+import {heightAt as H,lit,cam,SURF,GLINT} from '../paint/paint.js';
 
 const rnd=Math.random,PI=Math.PI,clamp=(x,a,b)=>x<a?a:x>b?b:x,ONE=[1,1,1];
 const cap=c=>{const m=Math.max(c[0],c[1],c[2]);if(m>1.2){const k=1.2/m;c[0]*=k;c[1]*=k;c[2]*=k}return c};

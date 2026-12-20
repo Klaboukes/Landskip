@@ -24,7 +24,7 @@
 // in the air or to whales.
 // What is needed for it is reckoned a few milliseconds a frame (the generators).
 import {groundAt, SEA, TAU, clamp, lerp, smooth, way, WAY_AT} from '../world/world.js';
-import {cam, camera, SUNH, SHL as shadowLength, UNDER, SURF, T0 as startTime, shadeAt} from '../paint/paint.js';
+import {cam, camera, SUNH, shadowLength, UNDER, SURF, startTime, shadeAt} from '../paint/paint.js';
 import {uniforms} from '../paint/brush.js';
 import {eye, take, FAST, FASTSEA, WAIT, HOLD, lowest, CALM} from './eye.js';
 import {plots} from '../plants/flora.js';

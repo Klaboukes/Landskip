@@ -109,7 +109,7 @@ function wander(dt) {
     if (lookState.first && lookState.off)
       lookState.first = null; /* it may not look closer: it does not wait where it began */
     if (lookState.first) {
-      if (mayLook() && !eye.pause && now - paint.T0 > OWN.first) {
+      if (mayLook() && !eye.pause && now - paint.startTime > OWN.first) {
         ponder(lookState.first, mayLook);
         lookState.first = null;
       }
@@ -457,7 +457,7 @@ addEventListener('hashchange', () => {
     another(asked.seed, asked.scene ? {scene: asked.scene} : null);
 });
 {
-  const canvas = paint.cv;
+  const canvas = paint.canvas;
   let startX = 0,
     startY = 0;
   canvas.addEventListener('pointerdown', e => {
@@ -483,7 +483,7 @@ addEventListener('hashchange', () => {
 }
 /* the wheel: the lens. A notch of a mouse is some 100 (Firefox may count it in lines), a finger on a pad sends many
    small ones; with Ctrl it is the browser's own */
-paint.cv.addEventListener(
+paint.canvas.addEventListener(
   'wheel',
   e => {
     if (e.ctrlKey) return;
@@ -606,7 +606,7 @@ function portrait(name, options = {}) {
   const herdList = herds(),
     matches = herdList.filter(herd => herd.name.toLowerCase().includes(name.toLowerCase()));
   if (!matches.length) return null;
-  const heightAt = paint.H,
+  const heightAt = paint.heightAt,
     sunDirection = paint.SUNH;
   function view(herd) {
     const distance = options.d || Math.max(herd.r * 2.4 + herd.size * 3, herd.size * 12),

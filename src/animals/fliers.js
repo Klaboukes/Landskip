@@ -16,7 +16,7 @@
 // and which shows goes by which faces the eye.
 import {TAU,lerp,smooth,times as mul,mix3} from '../world/world.js';
 import {put,lie} from '../paint/brush.js';
-import {H,lit,cam,WIND} from '../paint/paint.js';
+import {heightAt as H,lit,cam,WIND} from '../paint/paint.js';
 import {flightPace} from '../world/nature.js';
 
 const PI=Math.PI,clamp=(x,a,b)=>x<a?a:x>b?b:x,ONE=[1,1,1];

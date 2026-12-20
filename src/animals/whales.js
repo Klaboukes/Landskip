@@ -11,7 +11,7 @@
 // brush.js): the body meets the water in one line. Under water (the deep) the same animals swim with fishes.js and are painted whole here.
 import {TAU,SEA,lerp,smooth,times as mul,mix3} from '../world/world.js';
 import {put,lie,uniforms as UNI} from '../paint/brush.js';
-import {H,lit,cam,LIGHT,SUNH,UNDER,GLINT,WIND} from '../paint/paint.js';
+import {heightAt as H,lit,cam,LIGHT,SUNH,UNDER,GLINT,WIND} from '../paint/paint.js';
 import {fishFrame} from './fishes.js';
 
 const rnd=Math.random,PI=Math.PI,clamp=(x,a,b)=>x<a?a:x>b?b:x,ONE=[1,1,1],N=10;

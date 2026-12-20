@@ -10,7 +10,7 @@ import {plant} from './shrubs.js';
 import {rooted,floor as floorP,scarce} from './seabed.js';
 import {sward} from './sward.js';
 import {grass as grassP,reed as reedP,flower as flowerP,cushion as cushionP} from './herbs.js';
-import {W,T0,NOW,H,nrm,lit,sunVis,shadeAt,SUNK,BACK,groundAlb,meadowAlb,snowAt,fieldMask,FIELDS,SUN,SUNH,SHL,SURF,colOf,hooks,hang,COMMON,RANKD,keepAt,RANKL,LOWLOD,dropTile,reg,scene} from '../paint/paint.js';
+import {W,startTime as T0,NOW,heightAt as H,normalAt as nrm,lit,sunVis,shadeAt,SUNK,BACK,groundAlb,meadowAlb,snowAt,fieldMask,FIELDS,SUN,SUNH,shadowLength as SHL,SURF,colOf,hooks,hang,COMMON,RANKD,keepAt,RANKL,LOWLOD,dropTile,regions as reg,scene} from '../paint/paint.js';
 import {FLORA,LOW} from '../world/nature.js';
 
 const treeMat=strokeMat(COMMON,['WORLD','LENS 1.','RANK','CULL'],{uniforms:{uRank:{value:RANKD}}}),shadeMat=strokeMat(COMMON,['WORLD'],{blend:true,minPx:2});

@@ -10,7 +10,7 @@
 // thin line with its wings bent, as it is, and not a kite.
 import {TAU,MAP as WS,lerp,smooth,times as mul,mix3} from '../world/world.js';
 import {put,lie} from '../paint/brush.js';
-import {H,nrm,lit,cam,SURF,W,GLINT} from '../paint/paint.js';
+import {heightAt as H,normalAt as nrm,lit,cam,SURF,W,GLINT} from '../paint/paint.js';
 
 const rnd=Math.random,PI=Math.PI,clamp=(x,a,b)=>x<a?a:x>b?b:x,ONE=[1,1,1],ez=x=>x*x*(3-2*x);
 const cap=c=>{const m=Math.max(c[0],c[1],c[2]);if(m>1.2){const k=1.2/m;c[0]*=k;c[1]*=k;c[2]*=k}return c};

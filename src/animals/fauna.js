@@ -5,7 +5,7 @@
 import {TAU,SEA,MAP as WS,lerp,smooth,times as mul,mix3,mkRng,grownAt,diet} from '../world/world.js';
 import {layer,put,lie,strokeMesh,strokeMat,uniforms as U} from '../paint/brush.js';
 import {crownFoot} from '../plants/trees.js';
-import {W,T0,H,nrm,lit,shadeAt,groundAlb,snowAt,SUNH,SHL,UNDER,SURF,cam,cF,hooks,hang,COMMON,LIGHT,WIND} from '../paint/paint.js';
+import {W,startTime as T0,heightAt as H,normalAt as nrm,lit,shadeAt,groundAlb,snowAt,SUNH,shadowLength as SHL,UNDER,SURF,cam,viewAhead as cF,hooks,hang,COMMON,LIGHT,WIND} from '../paint/paint.js';
 import {FAUNA,ashore} from '../world/nature.js';
 import {amble,beast,feed,mouth,reachTop,travel} from './beasts.js';
 import {wade,wader} from './waders.js';

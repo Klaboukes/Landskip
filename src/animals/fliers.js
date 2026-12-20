@@ -16,7 +16,7 @@
 // and which shows goes by which faces the eye.
 import {TAU,lerp,smooth,mul,mix3} from '../world/world.js';
 import {put,lie} from '../paint/brush.js';
-import {H,lit,cam} from '../paint/paint.js';
+import {H,lit,cam,WIND} from '../paint/paint.js';
 import {flightPace} from '../world/nature.js';
 
 const PI=Math.PI,clamp=(x,a,b)=>x<a?a:x>b?b:x,ONE=[1,1,1];
@@ -158,7 +158,9 @@ export const heading=(G,d,t,o=PT)=>{const g=G.g,th=g.ph+g.dir*ran(g,speed(G,d),t
 function path(g,th,o){const R=g.round?g.rad:g.rad*(1+.12*Math.sin(th*2+g.r*6)+.05*Math.cos(th*3+g.r*9));o[0]=g.cx+Math.cos(th)*R;o[1]=g.cz+Math.sin(th)*R}
 function place(G,d,B,a,i,t,o){const g=G.g,S=d.span*(a.s||1),n=G.list.length,v=G.v,vw=B.small?Math.min(6,v):v;
  if(d.form==='soar'&&!G.show){/* no circle tighter than it can bank into at its pace (35 degrees) */
-  const rr=Math.max(16,v*v/6.7,g.rad*(.4+.6*a.r)),dir=a.male?1:-1,be=a.ph+dir*t*v/rr;
+  /* it hangs into the wind: on the side of its circle where it flies against the wind it goes slowly over the ground, and with the wind behind it fast (by hg of its pace: the wind
+     against its own speed, a third at the most). Its circle is as much wider as its fastest stretch needs */
+  const hg=Math.min(.33,.4*WIND.v/Math.max(v,1)),rr=Math.max(16,v*v*(1+hg)*(1+hg)/6.7,g.rad*(.4+.6*a.r)),dir=a.male?1:-1,b0=a.ph+dir*t*v/rr,be=b0+hg*Math.sin(b0-WIND.az+dir*Math.PI/2);
   o[0]=g.cx+(a.r2-.5)*50+Math.sin(t*.008+a.ph)*15+Math.cos(be)*rr;o[2]=g.cz+(a.sd-.5)*50+Math.cos(t*.011+a.ph)*15+Math.sin(be)*rr;o[1]=G.y+i*5+Math.sin(t*.07+a.ph)*4;return}
  let lag=0,lat=0,up=0;const f=B.form;
  if(f==='vee'){const ii=i%13,vi=Math.floor(i/13),kk=Math.ceil(ii/2),side=ii%2?1:-1;

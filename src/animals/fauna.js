@@ -5,7 +5,7 @@
 import {TAU,SEA,WS,lerp,smooth,mul,mix3,mkRng,grownAt,diet} from '../world/world.js';
 import {layer,put,lie,strokeMesh,strokeMat,U} from '../paint/brush.js';
 import {crownFoot} from '../plants/trees.js';
-import {W,T0,H,nrm,lit,shadeAt,groundAlb,snowAt,SUNH,SHL,UNDER,SURF,cam,cF,hooks,hang,COMMON,LIGHT} from '../paint/paint.js';
+import {W,T0,H,nrm,lit,shadeAt,groundAlb,snowAt,SUNH,SHL,UNDER,SURF,cam,cF,hooks,hang,COMMON,LIGHT,WIND} from '../paint/paint.js';
 import {FAUNA,ashore} from '../world/nature.js';
 import {amble,beast,feed,mouth,reachTop,travel} from './beasts.js';
 import {wade,wader} from './waders.js';
@@ -240,7 +240,7 @@ function swims(G,d,time,dt,cv){for(const a of G.list){const T=d.size*a.s*SC;padd
 function cetaceans(G,d,time,dt,cv){surface(G,d,time,dt);const L=d.size,B=whaleFrame(d);
  for(const a of G.list){const x=a.P[15],z=a.P[17];if(a.top<=SEA-SHOWS&&!a.blows.length&&!a.marks.length&&!a.spl.length)continue;
   const deep=smooth(-1,-G.rt.need,H(x,z)-SEA);if(deep<=0)continue;
-  if(a.blows.length&&vis(x,SEA+B.bh*.5,z,600,cv-.1))blows(PL,OP*deep*(1-smooth(520,600,DIST)),BT,a,d,time,W.light.wind||0);
+  if(a.blows.length&&vis(x,SEA+B.bh*.5,z,600,cv-.1))blows(PL,OP*deep*(1-smooth(520,600,DIST)),BT,a,d,time,WIND.k);
   if(!vis(x,SEA,z,560,cv-.1))continue;const dist=DIST,op=OP*deep*(1-smooth(480,560,dist));
   /* what shows of it under the water, out to 330; what the water takes, out to 220; the splash of a leap */
   if(dist<330)shade(WL,op*(1-smooth(260,330,dist)),BT,a,d,time);

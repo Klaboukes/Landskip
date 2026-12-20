@@ -8,7 +8,7 @@
 // it dives, or comes up, or tips up, rings go out.
 import {TAU,SEA,lerp,smooth,mul,mix3} from '../world/world.js';
 import {put,lie} from '../paint/brush.js';
-import {lit,SUNH,cam,LIGHT} from '../paint/paint.js';
+import {lit,SUNH,cam,LIGHT,WIND} from '../paint/paint.js';
 
 const rnd=Math.random,PI=Math.PI,clamp=(x,a,b)=>x<a?a:x>b?b:x,ONE=[1,1,1],ez=x=>x*x*(3-2*x);
 const cap=c=>{const m=Math.max(c[0],c[1],c[2]);if(m>1.2){const k=1.2/m;c[0]*=k;c[1]*=k;c[2]*=k}return c};
@@ -122,7 +122,10 @@ export function paddle(G,a,d,dt,fits,time){const T=d.size*a.s,B=frame(d);if(a.tr
  /* eased in two steps, so that not even the change of speed or of turn jumps */
  const e1=Math.min(1,dt*1.6),e2=Math.min(1,dt*1.6);
  a.v1+=(want-a.v1)*e1;a.v+=(a.v1-a.v)*e1;a.k1+=(kt-a.k1)*e2;a.k+=(a.k1-a.k)*e2;
- a.w=a.k*a.v;a.h+=a.w*dt;const ds=a.v*dt;a.x+=Math.cos(a.h)*ds;a.z+=Math.sin(a.h)*ds;a.cl+=ds/(L*.5);
+ /* a bird that rests on the water lies head to the wind: it comes round slowly where it floats, with a foot, once the wind is more than a breath (a.pv, eased as the rest) */
+ {let pv=0;if(a.st===0&&!a.fm&&!a.pm&&a.dv<.02&&WIND.k>.4&&!WIND.under&&!G.show){const dh=Math.atan2(Math.sin(WIND.az+Math.PI-a.h),Math.cos(WIND.az+Math.PI-a.h));pv=clamp(dh*.35,-.22,.22)*smooth(.1,.3,Math.abs(dh))}
+  a.pv1=(a.pv1||0)+(pv-(a.pv1||0))*e1;a.pv=(a.pv||0)+(a.pv1-(a.pv||0))*e1}
+ a.w=a.k*a.v+a.pv;a.h+=a.w*dt;const ds=a.v*dt;a.x+=Math.cos(a.h)*ds;a.z+=Math.sin(a.h)*ds;a.cl+=ds/(L*.5);
  /* the head goes down to feed, the tail up, in a second; a dive takes less than one */
  const kg=Math.min(1,dt*4);a.g1+=(gt-a.g1)*kg;a.g+=(a.g1-a.g)*kg;
  const kv=Math.min(1,dt*5);a.dv1+=(a.dvt-a.dv1)*kv;a.dv+=(a.dv1-a.dv)*kv;

@@ -17,7 +17,7 @@ The game this grew from (evolution, stories, saves) was dropped on 2026-12-14 an
   gets more strokes. That is only worth it if they are nice to look at: the owner found them not so on 2026-12-14.
 - **Real plants and animals**, with their scientific names (`nature.js`). No invented forms.
 - **Worlds that differ**, each fixed by its seed: in region, in shape (islands, shores, plains, hills, a valley, wetlands, under
-  water), in sky (the weather, where the sun stands, a night: `SKIES` in `world.js`), and in which of the region's kinds live there. Few large animals; crowds only of small ones
+  water), in sky (the weather, where the sun stands, a night: `SKIES` in `world.js`), in its wind (which way, how hard: `wind.js`), and in which of the region's kinds live there. Few large animals; crowds only of small ones
   (`few` and `crowd` in `world.js`).
 - **A world that could be.** The owner asks of a picture what the animals in it eat. A kind is there only in the seasons it
   really is; land where little grows, or under snow, feeds few (`lean`); hunters and herds stand apart (`hunt`).
@@ -70,5 +70,7 @@ The game this grew from (evolution, stories, saves) was dropped on 2026-12-14 an
   surf is water flecks that turn pale along the shore.
 - **The ground has one height**, on the map and past its edge: `groundAt` in `world.js`. `groundH` in `brush.js` is the same sum
   for the water's edge; change one and the other must follow.
+- **One wind.** What leans, drifts or is blown takes its way and its gusts from the world's wind (`W.wind`; `WIND` and `gustAt` from `wind.js` in the
+  scripts, `uGale` and `gustAt` in the shaders), never from a bearing of its own: grass, clouds, snow and birds must agree. Under water there is none.
 - **Under water** (`W.under`) the floor is the land: nothing lies below `SEA`, the surface is `W.surf`, and there is no sea sheet
   and no mirror. What differs is in the light: `uUnder` in the shaders, `UNDER` in `lightOn`.

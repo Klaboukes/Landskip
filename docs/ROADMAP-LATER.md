@@ -13,6 +13,9 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
 - (→ 46) Starlings as one cloud that changes its shape as it wheels: built in step 25 (commit ff93108, `place` in `fliers.js`) for the 11 m/s they fly, and taken out with that speed
   (1bc9ae7). At the 6 m/s they wheel at it would be a form of its own, to be looked at and measured as one. Step 28 gave the starling its shape and left the cloud.
 - Cranes that pass: a V that crosses the sky once in a while and is gone, by day, in place of a flock that flies its rounds over the world all season (step 28).
+- A flock that has come down (geese, cranes: `g.land` in `fliers.js`) stands the way its loop heads, and comes down and goes up along that loop: not facing the wind, nor into it. The birds that rest
+  on the ground and on the water do turn to it (step 63).
+- A bird that soars hangs into the wind on a circle that stays where it is: it does not drift off with the wind as it climbs, and its bank goes by its speed over the ground (step 63).
 - A feather edge for the wing: the long feathers of a soaring bird end square, and a small bird's arm is two or three blocks; a stroke with one slanted end would give both a clean back edge (step 28).
 - What a wader shows from before: a breast and a face across, as the birds on the water have since step 28 (`fr` in `swimmers.js`).
 - (step 26 tried: see its record) A small bird at the pace it really flies, and a link for every fast bird: the eye would have to wait where the bird comes straight at it, or be allowed a shorter look than four
@@ -44,6 +47,9 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
   waders roost, and the kinds of the night are added by `/kind` (an owl, a nightjar, bats; under water the parrotfish sleep and squirrelfish come out). `begin` then reckons with who shows.
   The same for weather: no bird soars under a closed sky or before a storm.
 - (→ 33) The sun has no path on the water as the moon has (`uMist.w` in `brush.js` draws the moon's light out downward in the mirror); it would suit a low sun before the eye (step 20).
+- (→ 61) Dust goes with the wind and is lifted by a gust: `WIND` and `gustAt` (`wind.js`, step 63).
+- Under a gust the water is darker and its flecks shorter, but the mirror image in it is not broken up, and a hard wind raises no white caps; reeds and the palms' fronds lean no further than other marks (step 63).
+- The wind blows one way and as hard all the time a world is open: it does not turn or rise, and a storm's wall does not send its own wind ahead of it (step 63; a day that passes, 59, could).
 - A rainbow, opposite a low sun where rain falls far off. Lightning stays out: nothing may flash (step 20).
 - (→ 33) Snow falls but does not settle on what it falls on, far rain never comes nearer, and the ground is not wet after it. Under water, rain would show as rings on the surface from below (step 20).
 - (→ 33) The shadows of clouds on the land know nothing of a bank: under a storm's wall the far land is as sunlit as the near (step 20).

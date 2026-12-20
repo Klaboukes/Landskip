@@ -64,8 +64,20 @@ function marks(world) {
 try {
   const {makeWorld} = await import('../src/world/world.js');
   const first = new Map(), began = performance.now();
+  /* the wind (wind.js): every world has one; the step it blows on the map is one long; on land it has a speed, under water none */
+  const windOf = (seed, world) => {
+    const wind = world.wind;
+    if (!wind || !(Math.abs(Math.hypot(wind.x, wind.z) - 1) < 1e-9) || !(wind.k >= 0) || wind.under !== world.under || (wind.v > 0) === world.under) {
+      fault(`world ${seed} has no wind that can blow: ${JSON.stringify(wind)}`);
+    }
+    return wind;
+  };
   const make = seed => {
-    try { return marks(makeWorld(seed)); } catch (error) { fault(`world ${seed} cannot be made: ${where(error)}`); return null; }
+    try {
+      const world = makeWorld(seed);
+      windOf(seed, world);
+      return marks(world);
+    } catch (error) { fault(`world ${seed} cannot be made: ${where(error)}`); return null; }
   };
   for (let seed = 1; seed <= seeds; seed++) first.set(seed, make(seed));
   for (let seed = seeds; seed >= 1; seed--) {
@@ -73,6 +85,13 @@ try {
     if (!two) continue;
     const parts = new Set([...Object.keys(one), ...Object.keys(two)]), differ = [...parts].filter(part => one[part] !== two[part]);
     if (differ.length) fault(`world ${seed} is not the same the second time: ${differ.join(', ')}`);
+  }
+  /* under another sky the wind blows harder or softer, and the same way: its bearing is the seed's */
+  for (let seed = 1; seed <= seeds; seed += 5) {
+    try {
+      const fair = makeWorld(seed, {sky: 'fair'}).wind, other = makeWorld(seed, {sky: 'grey'}).wind;
+      if (fair.az !== other.az) fault(`world ${seed}: the wind blows another way under another sky`);
+    } catch (error) { fault(`world ${seed} cannot be made under another sky: ${where(error)}`); }
   }
   const lands = [...first.values()].filter(Boolean).map(one => one.h);
   if (new Set(lands).size < lands.length) fault('two seeds gave the same land');

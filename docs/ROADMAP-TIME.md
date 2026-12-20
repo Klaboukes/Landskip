@@ -1,19 +1,8 @@
 # Roadmap: time, wind and sound
 
-Steps 59, 62 and 63: what makes a world one place in time. Their status is in the table of `ROADMAP.md`.
+Steps 59 and 62: what makes a world one place in time (63, the wind, is built: `ROADMAP-ARCHIVE.md`). Their status is in the table of `ROADMAP.md`.
 
-Offered on 2026-12-18, when the owner asked what would show the work best if nothing were fixed, and taken for later. The wind comes first: it is the smallest, it makes every world there is better, and the day and the sound both lean on it.
-
-## 63. One wind through the whole picture
-
-The owner, 2026-12-18: "The wind idea is very nice". Now the wind is a strength only (`wind` in `W.light`, `uWind` in `brush.js`): every mark sways by a phase of its own place, so the land ripples everywhere at once and alike, and nothing goes
-anywhere. Falling snow and mist drift by a direction of their own (`paint.js`), a whale's blow by the sun's. Here the wind gets a direction, fixed by the seed, and gusts that travel along it: a band of stronger wind that is seen coming over
-the land. The grass bends as it passes, then the trees, the water darkens under it (a cat's paw), and behind it all comes to rest again. Everything that drifts goes the same way: clouds and their shadows, mist, snow, rain, a blow, later dust
-(61). Birds that soar hang into it, and a flock on the ground or the water stands facing it, as they really do. One field of wind that the shaders and the animals both read, so that they cannot disagree. A gust comes on and goes softly:
-it is a slow wave, never a jolt, and a still day stays still.
-
-Done when: in a windy world of open grass, one with trees and one with water the owner can point where the wind comes from, and sees a gust cross from grass to trees to water; snow, mist, cloud shadows and a blow drift the same way in every
-world over 100 seeds; nothing flickers or pops; the heaviest world stays under 25 ms.
+Offered on 2026-12-18, when the owner asked what would show the work best if nothing were fixed, and taken for later. The wind came first (step 63, built on 2026-12-20): the day and the sound both lean on it (`wind.js`: the sound of the wind can follow `gustAt` where the eye is).
 
 ## 59. A day that passes
 

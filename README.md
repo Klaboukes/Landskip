@@ -215,6 +215,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/animals/fishes.js` | Fish, and the seals and sea lions: the frame of each family, where it bends as it swims, how a school weaves, how each is painted with its marks |
 | `pictures/logo.png`, `pictures/favicon.png` | The logo, and the same cut closer for the browser tab; `tools/logo.html` paints it with the project's own brush |
 | `pictures/` | The pictures in this file, and `preview.jpg`, which a shared link shows (`index.html` names it) |
+| `tools/checks.mjs` | What is checked without a browser, by hand or by GitHub on every pull request: the modules, that a seed fixes its world, the names and lore of every kind |
 | `vendor/` | three.js and two fonts |
 
 ## Thanks

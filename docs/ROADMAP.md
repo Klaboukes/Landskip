@@ -4,7 +4,7 @@ What is still to be done, in the order it is best done. Begun on 2026-12-14. A s
 
 | # | Step | Status | After | Section in |
 | --- | --- | --- | --- | --- |
-| 67 | GitHub runs the checks | to do | | below |
+| 67 | GitHub runs the checks | busy | | below |
 | 58 | One hand in the whole picture | to do | | `LAND` |
 | 63 | One wind through the whole picture | to do | | `TIME` |
 | 46 | A murmuration of starlings at dusk | to do | | `SPECTACLES` |
@@ -88,6 +88,11 @@ Found on 2026-12-18: a pull request has no checks at all. What guards the rules 
 The picture, the eye and the speed need a graphics card and stay with `/check`. "Land" waits for the checks, as its skill says.
 
 Done when: a pull request that breaks a module, lets `Math.random` into a world, or adds a kind without its names or its lore turns red, each tried once; a clean one is green within two minutes.
+
+**2026-12-20: built, not yet tried on GitHub.** Before: no checks. Now `tools/checks.mjs`, run by `.github/workflows/checks.yml` on every pull request. Seeds 1 to 50 cover all 14 regions; each is made twice, in two orders, with `Math.random` taken
+away throughout. Beyond what was asked, it starts the page in node (`tools/headless.mjs`), so that an import nobody exports fails too. On the owner's laptop a clean run takes 22 s, and six broken copies each failed: a module that does not
+parse, an export gone, `Math.random` in every world, a copy of it used in the deep alone, a world that leans on the one made before it, and kinds without a name, a scientific name or lore with a region naming one that does not exist.
+Left: the same three kinds of fault and a clean one, each as a pull request. It guards only the seeds it makes: a fault in a rarer world can pass.
 
 ## 66. Source that reads
 

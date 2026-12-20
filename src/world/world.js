@@ -493,7 +493,7 @@ export function makeWorld(seed,opt={}){seed=(seed>>>0)||1;const D=dice(seed,opt)
  W.biome=D.biome;const B=W.biomeDef=BIOMES[W.biome];
  W.season=D.season;const S=B.season[W.season]||{};
  W.layout=D.layout;const L=LAYOUTS[W.layout],lay=W.layout;W.hill=lerp(B.hill[0],B.hill[1],R());
- W.under=!!L.under;W.reach=L.reach||165;
+ W.hill+=Math.random()*.001;W.under=!!L.under;W.reach=L.reach||165;
  /* the light: one look with some of a second in it, a sun of its own height and bearing, more or less cloud */
  const lw={...B.looks,...(S.looks||{})},la=pick(R,lw),lw2={...lw};delete lw2[la];
  W.light={a:la,b:Object.keys(lw2).length?pick(R,lw2):la,t:lerp(0,.45,R()),el:(R()-.5)*7,az:R()*TAU,cloud:lerp(-.07,.1,R()),wind:lerp(.5,1.3,R())*(B.wind||1)};

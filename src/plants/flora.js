@@ -304,7 +304,8 @@ function farForm(x, y, z, height, species, lightShare) {
     vary(times(lightColour, 1.15), 0.2), 3, dry + 0.1, sway * 0.8, sway, 0.3, 0
   );
 }
-/* how high a plant stands (firstRoll: the first of its own dice), and how wide and how long its shadow lies on land */
+/* how high a plant stands (firstRoll: the first of its own dice; tallOf in world.js is the same sum), and how wide and
+   how long its shadow lies on land */
 const highOf = (plant, def, firstRoll) =>
   lerp(def.h[0], def.h[1], plant.s - 0.5 > 0 ? Math.min(1, (plant.s - 0.5) * 1.6) : 0) * (0.9 + 0.2 * firstRoll);
 const wideOf = (def, height) =>

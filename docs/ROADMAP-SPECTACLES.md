@@ -16,15 +16,9 @@ with a spectacle is reached** (settled with the first, step 46, 2026-12-20): by 
 `#murmuration-57` (`#murmuration` alone is seed 1), and N gives one a time in fourteen when none of the last six worlds was one (`SPECTACLE_ONE_IN` in `main.js`). In such a world the eye stays on a small loop of its own and takes no closer looks by itself
 (`roost` in `world.js` is the example). True size, true pace, real kinds and "a world that could be" hold as everywhere;
 nothing flickers or pops. One of a crowd that stands small is a stroke or two (`mote` in `fauna.js`, kept from the crossing, is one for animals on four legs). **A crowd that moves as one** goes by `swarm.js` (step 46): a track laid out by
-distance and given to the brush as a texture, every one of the crowd put in its place by the vertex shader from the time alone, no work for the page; 93,000 starlings cost 5.5 ms a frame in the pane, and their world 12 to 13 ms in Firefox. The record of step 46 (`ROADMAP-ARCHIVE.md`) says what was tried and what the numbers were. **A light that an animal makes** goes by `fireflies.js` (step 51, built on 2026-12-20): a soft glow each, placed and lit by the vertex shader from the time alone, in a colour of its own; six thousand cost 0.3 ms a frame.
+distance and given to the brush as a texture, every one of the crowd put in its place by the vertex shader from the time alone, no work for the page; 93,000 starlings cost 5.5 ms a frame in the pane, and their world 12 to 13 ms in Firefox. The record of step 46 (`ROADMAP-ARCHIVE.md`) says what was tried and what the numbers were. **A light that an animal makes** goes by `fireflies.js` (step 51, built on 2026-12-20): a soft glow each, placed and lit by the vertex shader from the time alone, in a colour of its own; six thousand cost 0.3 ms a frame. **A crowd that hangs and flies** goes by `monarchs.js` (step 47, built on 2026-12-20): the mass that hangs is paint as a tree's leaf is, drawn on once; each one that flies has a perch in it and a place in the air, and the vertex shader puts it between the two by how long the sun has been on its perch (the shadows of the world's own clouds, `cloudSh`); 27,500 butterflies, two marks each, cost 2.8 ms a frame in the pane.
 
 Each is done when: it is seen in its own world, at 30 frames a second within the budget, with the measures of `/check` that fit it, and the owner has watched it in Firefox and finds it good.
-
-## 47. Monarchs on their wintering firs
-
-Monarch butterflies (*Danaus plexippus*) in the oyamel fir woods (*Abies religiosa*) of the mountains of Michoacan, in winter: boughs and trunks hung with them, orange and closed grey-brown, and when
-the sun reaches a tree thousands lift off and drift in the light between the trunks, then settle again. Slow: the calmest of the six. The world: a steep fir wood at 3,000 m, seen from inside, shafts
-of sun. Its own: the first insect and the first wood the eye is in rather than over; butterflies that hang as a mass and fly as single ones; new kinds (the monarch, the fir, the milkweed is not there in winter).
 
 ## 48. Flamingos on a soda lake
 

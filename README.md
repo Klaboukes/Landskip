@@ -33,6 +33,13 @@ a dab of pale paint that leans the way it flies, with a short tail and a faint b
 and the low banks take a little of their green as a swell passes.
 [`#fireflies-1`](https://klaboukes.github.io/Landskip/#fireflies-1) is one.
 
+The third is monarchs. On a winter noon the eye stands in a glade of an oyamel fir wood (*Abies religiosa*) in the mountains of
+Michoacan, under the boughs, and looks up. Some thirty thousand monarch butterflies (*Danaus plexippus*) winter there: they hang on
+the boughs and down the trunks in brown and ochre masses, wings shut. Where the sun has been on a tree for a while they open their
+wings and lift off, and drift between the trunks in the shafts of light; when the shadow of a cloud comes over they settle again.
+So the wood fills and empties with the clouds. Each flies as a monarch does, slowly, with a few beats and a glide.
+[`#monarchs-1`](https://klaboukes.github.io/Landskip/#monarchs-1) is one.
+
 <table>
 <tr>
 <td width="50%"><a href="https://klaboukes.github.io/Landskip/#26"><img src="pictures/prairie-winter.jpg" alt="Bison in the snow beside a winding water under a pink sky"></a><br>Prairie potholes, winter, last light: <a href="https://klaboukes.github.io/Landskip/#26">world 26</a></td>
@@ -106,7 +113,7 @@ when the name was clicked goes there and is held there. The mouse and the arrow 
 be clicked: no place was found from which one of that kind shows well (it is tried in the first seconds of a world). The kind the eye is at, or on its way to, is marked in its list.
 
 The seed is in the address after `#`, so a world can be kept or passed on as a link. The last world opens again next time.
-A spectacle has its name there before its seed (`#murmuration-57`, `#fireflies-3`; `#murmuration` alone is the first): a seed by itself never gives
+A spectacle has its name there before its seed (`#murmuration-57`, `#fireflies-3`, `#monarchs-2`; `#murmuration` alone is the first): a seed by itself never gives
 one, so a link to a world keeps giving that world.
 
 A world's sky comes from its seed. To look at one sky on any world, `?sky=night` in the address (before the `#`) gives every world of that
@@ -238,6 +245,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/animals/fliers.js` | Birds in the air (geese, gulls, terns, swifts and starlings in flocks; vultures, eagles, storks and the others that soar): the frame of each kind, its wing and how it beats or is held, the shape a flock keeps, how each is painted |
 | `src/animals/swarm.js` | A crowd that moves as one (the starlings of the murmuration, tens of thousands, a stroke each): the track a flock flies, laid out by distance so that every bird keeps its pace, the round of a flock from coming in to falling into the reeds, and the falcon that goes at it. The brush puts each bird in its place (`SWARM` in `brush.js`) |
 | `src/animals/fireflies.js` | Lights that animals make (the Genji fireflies of a night by a stream, each a dab of light with a short tail): where each lives, how it wanders, and how its light swells and fades with the others in bouts that run along the stream. The brush places and lights each (`FIREFLY` in `brush.js`) |
+| `src/animals/monarchs.js` | Butterflies that hang and fly (the monarchs on the firs they winter on): the clusters on boughs and trunks, where each butterfly perches and where it flies, how the sun on its perch lifts it off and a cloud's shadow settles it, and the shafts of sun |
 | `src/animals/gliders.js` | Turtles, rays and jellyfish: the frame of each kind, how a turtle rows, a ray flies and a jellyfish pulses, how each is painted |
 | `src/animals/whales.js` | Whales and dolphins: the frame of each kind, how it comes up to breathe, rolls, blows, leaps and dives, and how it is painted above the water and under it |
 | `src/animals/fishes.js` | Fish, and the seals and sea lions: the frame of each family, where it bends as it swims, how a school weaves, how each is painted with its marks |

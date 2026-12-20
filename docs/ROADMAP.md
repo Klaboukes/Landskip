@@ -16,7 +16,6 @@ What is still to be done, in the order it is best done. Begun on 2026-12-14. A s
 | 49 | Snow geese lifting off a marsh | to do | | `SPECTACLES` |
 | 60 | A bait ball of sardines | to do | | `SPECTACLES` |
 | 61 | A herd far off, under its dust | to do | | `SPECTACLES` |
-| 47 | Monarchs on their wintering firs | to do | | `SPECTACLES` |
 | 50 | Bats leaving a cave at dusk | to do | | `SPECTACLES` |
 | 65 | The picture a machine can carry, and a photograph | to do | | `PUBLIC` |
 | 37 | It runs on a real phone | to do | 65 | `PUBLIC` |

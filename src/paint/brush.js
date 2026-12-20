@@ -86,9 +86,27 @@ export const more = (strokes, base, swayStart, swayEnd, translucent, glow) => {
 };
 
 /* one tile of soft noise, four different grains in its four channels; every bristle and blotch comes out of it */
+const NOISE_SIZE = 256,
+  NOISE = new Uint8Array(NOISE_SIZE * NOISE_SIZE * 4);
+/* that noise at (u, v) of its tile, 0 to 1, as the brush reads it at its finest level: for what must know where the
+   shadows of the clouds lie (cloudSh below) without asking the picture */
+export function noiseAt(u, v, channel) {
+  const x = u * NOISE_SIZE - 0.5,
+    y = v * NOISE_SIZE - 0.5,
+    i = Math.floor(x),
+    j = Math.floor(y),
+    fx = x - i,
+    fy = y - j,
+    wrap = k => ((k % NOISE_SIZE) + NOISE_SIZE) % NOISE_SIZE,
+    at = (column, row) => NOISE[(wrap(row) * NOISE_SIZE + wrap(column)) * 4 + channel];
+  return (
+    ((at(i, j) * (1 - fx) + at(i + 1, j) * fx) * (1 - fy) + (at(i, j + 1) * (1 - fx) + at(i + 1, j + 1) * fx) * fy) /
+    255
+  );
+}
 function noiseTex() {
-  const SIZE = 256,
-    pixels = new Uint8Array(SIZE * SIZE * 4),
+  const SIZE = NOISE_SIZE,
+    pixels = NOISE,
     lerp = (a, b, t) => a + (b - a) * t;
   for (let channel = 0; channel < 4; channel++) {
     let state = 101 + channel * 17;
@@ -557,6 +575,44 @@ float ffGlow(float t, float along, vec3 own, float sits) {
   return mix(joined * pulse * pulse * pulse, .35 * slow * slow, sits);
 }
 #endif
+#ifdef MONARCH
+/* BUTTERFLIES THAT HANG AND FLY (monarchs.js: the monarchs on their wintering firs): none is moved by the page, each
+   wing is put where it is by now (MONARCH). uMoT: the time since the world opened, and how far the animals have come
+   onto the picture; uMoA, uMoL: the world's light on a wing: what the sky gives it, and what the sun adds; uMoC, uMoU,
+   uMoB: a wing's pigment from above, from below, and the black of its veins and rims. sunOn(), aloftAt() and placeAt()
+   in monarchs.js are the same sums */
+uniform vec4 uMoT;
+uniform vec3 uMoA, uMoL, uMoC, uMoU, uMoB;
+/* how much of the sun a place has at a time, 0 to 1: all of it where no shadow of a cloud lies. The same sum as cloudSh
+   above, at a time of its own: change one and the other must follow */
+float moSun(vec2 p, float t) {
+  float n = textureLod(tNoise, (p - uGale.xy * (t * (1. + 2.2 * uWind))) * .0031, 0.).r * .66
+      + textureLod(tNoise, (p - uGale.xy * (t * (.6 + 1.4 * uWind))) * .0083 + .3, 0.).g * .34;
+  return 1. - smoothstep(.5 + uCloudS, .7 + uCloudS, n);
+}
+/* how far one is in the air, 0 (it hangs) to 1. The sun must have been on its perch for some seconds (it warms up: each
+   waits a while of its own, own.z, and needs more or less of it, own.y), and it flies in turns of its own (own.x: how
+   long one is), so that in the sun there are always some that leave and some that come back; when the shadow of a cloud
+   has lain on its perch for a while it is back there. The sun of twenty seconds counts, at five moments: the way from
+   its perch into the air is as long as this takes to change, and over fewer seconds some flew it at 12 m/s */
+float moAloft(vec3 perch, vec3 own) {
+  float t = uTime - 2. - 9. * own.z,
+    sun = .2 * (moSun(perch.xz, t) + moSun(perch.xz, t - 5.) + moSun(perch.xz, t - 10.) + moSun(perch.xz, t - 15.)
+        + moSun(perch.xz, t - 20.)),
+    turnOut = smoothstep(-.55, .45, sin(6.2832 * (uMoT.x / (60. + 70. * own.x) + own.z * 7.)) + .2);
+  return smoothstep(.12 + .23 * own.y, .77 + .23 * own.y, sun) * turnOut;
+}
+/* where one that flies is at a time: about a place in the open air (home), as far as it wanders (reach), at a pace of
+   its own, bobbing as a butterfly does */
+vec3 moAt(float t, vec3 home, vec3 own, float reach) {
+  float turn = own.x * 6.2832,
+    pace = .8 + .5 * own.z;
+  return home + reach * vec3(sin(t * .23 * pace + turn) + .45 * sin(t * .41 * pace + turn * 3.),
+      .3 * sin(t * .29 * pace + turn * 5.) + .16 * sin(t * .53 * pace + turn * 2.),
+      cos(t * .19 * pace + turn * 2.) + .45 * sin(t * .37 * pace + turn * 7.))
+      + vec3(0., MOBOB * sin(t * 8.8 + turn * 9.), 0.);
+}
+#endif
 #ifdef WATER
 /* a fleck of water takes its colour from the mirror image, a little above or below where it lies: that is what ripples
    do. Where the wind ruffles the water (ruf, 0 to 1: a cat's paw) it mirrors less and shows more of its own colour:
@@ -817,6 +873,85 @@ void main() {
 #endif
   }
 #endif
+#ifdef MONARCH
+  /* ONE WING OF A BUTTERFLY (moAloft, moAt above). Each butterfly has two marks, its two wings: a0 = its perch and its
+     size, a1 = three numbers of its own, a2 = the place in the air it flies about; a3 = which wing (-1, 1), how far it
+     wanders, and with a4.x the way out from the tree at its perch (x, z); a4.w = how dry the brush is. A wing is a
+     short broad touch from the body out to the tip, as wide as the wing is deep, both as the eye sees them: a wing seen
+     on its flat is a broad mark, one seen along it a thin one. Hung in the shade its wings are shut over its back and
+     show their pale undersides; where the sun is on it they open and shut slowly, orange; in the air they beat in
+     bouts, fewer than three times a second, and are held in a shallow V between (it glides much of the time). Far off,
+     where it is a few pixels, it is one touch for both wings, from tip to tip, and does not beat: a mark that changes
+     size from frame to frame sparkles. One that comes right up to the eye is let go */
+  {
+    float side = a3.x,
+      aloft = moAloft(a0.xyz, a1.xyz);
+    vec3 fly = moAt(uMoT.x, a2.xyz, a1.xyz, a3.y),
+      flyNext = moAt(uMoT.x + .25, a2.xyz, a1.xyz, a3.y),
+      body = mix(a0.xyz, fly, aloft),
+      v = cameraPosition - body;
+    float dist = max(length(v), .05);
+    v /= dist;
+    float span = MOSPAN * a0.w,
+      two = smoothstep(3., 7., span * uRes.y * .5 * projectionMatrix[1][1] / dist);
+    op *= uMoT.y * smoothstep(1.2, 3., dist) * (side < 0. ? two : 1.);
+    if (op <= .004) {
+      gl_Position = vec4(2., 2., 2., 1.);
+      return;
+    }
+    /* which way it heads: where it will be a quarter of a second on; hung, head up along the cluster */
+    float flying = smoothstep(0., .4, aloft);
+    vec3 outward = normalize(vec3(a3.z, .3, a4.x)),
+      heading = normalize(mix(vec3(0., 1., 0.) + outward * .35, normalize(flyNext - fly + vec3(1e-4, 0., 0.)), flying)
+          + vec3(1e-5)),
+      above = normalize(mix(outward, vec3(0., 1., 0.), flying) + vec3(0., 1e-4, 0.)),
+      sideAxis = normalize(cross(heading, above) + vec3(1e-5, 0., 2e-5)),
+      upAxis = cross(sideAxis, heading);
+    /* how far its wings stand up from level */
+    float bout = flying * smoothstep(-.2, .5, sin(uMoT.x * (.9 + .6 * a1.y) + a1.x * 40.)),
+      basking = (1. - flying) * moSun(body.xz, uTime) * (.5 + .5 * sin(uMoT.x * (.5 + .5 * a1.x) + a1.z * 30.)),
+      lifted = mix(mix(1.45, .45, basking), .4 + .8 * sin(uMoT.x * 16.3 + a1.z * 50.) * bout * two, flying);
+    vec3 wingDir = sideAxis * (side * cos(lifted)) + upAxis * sin(lifted),
+      face = cross(wingDir, heading) * side,
+      wing = wingDir * (span * .5),
+      chord = heading * (span * .42),
+      wingSeen = wing - v * dot(wing, v),
+      chordSeen = chord - v * dot(chord, v);
+    float wingLen = length(wingSeen),
+      chordLen = length(chordSeen);
+    bool alongWing = wingLen >= chordLen;
+    vec3 majorDir = (alongWing ? wingSeen : chordSeen) / max(alongWing ? wingLen : chordLen, 1e-6),
+      minor = alongWing ? chordSeen : wingSeen;
+    minor -= majorDir * dot(minor, majorDir);
+    vec3 wingMiddle = body + wing * .5,
+      nearStart = alongWing ? body : wingMiddle - chord * .5,
+      nearEnd = alongWing ? body + wing : wingMiddle + chord * .5;
+    /* far off: one touch from wing tip to wing tip, or along its body where the wings are seen from their ends */
+    vec3 tips = sideAxis * (cos(lifted) * span * .5);
+    tips -= v * dot(tips, v);
+    float tipsLen = length(tips),
+      farLen = max(max(tipsLen, chordLen * .5), span * .2);
+    vec3 farDir = tipsLen >= chordLen * .5 ? tips / max(tipsLen, 1e-6) : chordSeen / max(chordLen, 1e-6);
+    start = mix(body - farDir * farLen, nearStart, two);
+    end = mix(body + farDir * farLen, nearEnd, two);
+    middle = .5 * (start + end);
+    width = mix(span * .42, max(length(minor) * (alongWing ? 1. : 2.), span * .15), two);
+    shape = 0.;
+    birth = -1e3;
+    /* its colour: the side of the wing the eye sees, under the world's light: what the sky gives, and the sun by how
+       the wing faces it, and some of it through the wing where the sun stands behind; the shadow of a cloud as on
+       everything (dapple). Far off, a tone between its two sides, by how far the wings are open */
+    float facing = dot(face, v);
+    vec3 toEye = face * (facing < 0. ? -1. : 1.),
+      pigment = mix(uMoU, uMoC, mix(.15 + .6 * cos(lifted) * cos(lifted), smoothstep(-.2, .2, facing), two)),
+      light = (uMoA + uMoL * mix(.6, max((dot(toEye, uSun) + .38) / 1.38, 0.) + .55 * max(-dot(toEye, uSun), 0.),
+          two)) * dapple(body.xz);
+    vec3 hazeKeep, hazeAdd;
+    hazeOf(body, hazeKeep, hazeAdd);
+    c1 = pigment * light * (.85 + .3 * h11(seed * 5.3)) * hazeKeep + hazeAdd;
+    c2 = mix(c1, uMoB * light * hazeKeep + hazeAdd, mix(.35, .8, two));
+  }
+#endif
 #ifdef WORLD
   /* how much the finer wave breaks a puff up: much in low growth, little in a tree, whose limbs must go together where
      they join */
@@ -859,6 +994,10 @@ void main() {
 #endif
   vec3 centre = start * .25 + middle * .5 + end * .25,
     viewDir = normalize(centre - cameraPosition);
+#ifdef SHAFT
+  /* a shaft of sun (monarchs.js) is there while the sun is on the place it falls to: a cloud's shadow puts it out */
+  op *= 1. - cloudSh(end.xz) / max(uShadow, .01);
+#endif
 #ifdef CULL
   /* a mark that lies outside the picture is let go before anything is reckoned for it: through a long lens most of a
      tile does, and of the plants that stand round the eye. In the mirror it is the mark upside down that counts */

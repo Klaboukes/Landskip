@@ -10,6 +10,7 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
 
 ## Birds
 
+- The birds that eat the wintering monarchs, black-headed grosbeak (*Pheucticus melanocephalus*) and black-backed oriole (*Icterus abeillei*), are not in the fir wood of the monarchs; nor are the fallen butterflies on its floor (found 2026-12-20, in step 47).
 - A click on Common starling or Peregrine falcon in a murmuration world (step 46) says that no place shows it well: they are listed from empty groups (`cast` in `animals`, `world.js`) and `visit.js` knows nothing of the cloud. The eye
   could turn to the middle of the cloud (`PW.census.swarm.middle`), or follow the falcon through its dive.
 - The same for Genji firefly in a firefly world (step 51): its group holds none, and `visit.js` knows nothing of the lights. The eye could look at where the bout is on.

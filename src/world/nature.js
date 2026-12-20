@@ -836,7 +836,20 @@ Object.assign(FLORA, {
   ),
   nestsponge: tree(
     "Bird's nest sponge", 'Pheronema carpenteri', 'dome', 0.3, 0.7, 1.2, evergreen(rgb(0.8, 0.78, 0.7)), rgb(0.6, 0.58, 0.5), {stray: 2}
-  )
+  ),
+  /* the fir woods of the mountains of Michoacan, at 3,000 m, where the monarchs winter (BIOMES.oyamel). The fir stands
+     in a closed wood and has shed its lower boughs (trees.js: SPIRE.oyamel); the pine stands among it here and there */
+  oyamel: tree('Oyamel fir', 'Abies religiosa', 'spire', 22, 32, 0.17, evergreen(rgb(0.028, 0.07, 0.048)), rgb(0.25, 0.22, 0.2), {
+    tiers: 9
+  }),
+  mexpine: tree(
+    'Smooth-bark Mexican pine', 'Pinus pseudostrobus', 'pine', 16, 25, 0.26, evergreen(rgb(0.05, 0.1, 0.05)), rgb(0.3, 0.2, 0.13),
+    {trunk2: rgb(0.46, 0.29, 0.16), cover: 0.12}
+  ),
+  escobilla: shrub('Escobilla', 'Baccharis conferta', 1, 2.2, 0.9, evergreen(rgb(0.1, 0.2, 0.07)), {solo: 2.4}),
+  roldana: shrub('Roldana', 'Roldana angulifolia', 1, 2.4, 0.9, evergreen(rgb(0.09, 0.22, 0.07)), {
+    bloom: {winter: rgb(0.95, 0.8, 0.1)}, solo: 2.6
+  })
 });
 
 export const LOW = {
@@ -1123,7 +1136,13 @@ Object.assign(LOW, {
   batstar: flower('Bat star', 'Patiria miniata', 0.06, 0.12, rgb(0.9, 0.35, 0.15), null, 'meadow'),
   yellowzoanthid: cushion('Yellow cluster anemone', 'Parazoanthus axinellae', 0.06, 0.14, rgb(0.95, 0.75, 0.1), null, 'field'),
   purplestar: flower('Purple sea star', 'Ophidiaster ophidianus', 0.06, 0.12, rgb(0.6, 0.15, 0.3), null, 'meadow'),
-  longspine: flower('Long-spined sea urchin', 'Centrostephanus longispinus', 0.12, 0.24, rgb(0.2, 0.08, 0.25), null, 'meadow')
+  longspine: flower('Long-spined sea urchin', 'Centrostephanus longispinus', 0.12, 0.24, rgb(0.2, 0.08, 0.25), null, 'meadow'),
+  /* the fir woods of Michoacan */
+  zacaton: grass('Zacaton', 'Muhlenbergia macroura', 0.6, 1.2),
+  pineapplesage: flower('Pineapple sage', 'Salvia elegans', 0.6, 1.2, rgb(0.86, 0.08, 0.1), ['autumn', 'winter'], 'wood', {
+    spike: 1
+  }),
+  fernmoss: cushion('Delicate fern moss', 'Thuidium delicatulum', 0.03, 0.08, rgb(0.2, 0.36, 0.08), null, 'wood', {floor: 1})
 });
 
 /* four-legged animals: size is the height at the shoulder; the rest are shares of it (len: the body, deep: its depth,
@@ -1781,6 +1800,12 @@ Object.assign(FAUNA, {
      that is not the world's */
   genji: flock('Genji firefly', 'Nipponoluciola cruciata', 0.03, [0, 0], rgb(0.03, 0.03, 0.03), {
     glow: [0.62, 1, 0.22], alt: [1, 5]
+  }),
+  /* the butterfly of the wintering firs (world.js, SCENES): no region names it, and none is painted as a bird is
+     (monarchs.js). span: from wing tip to wing tip; col: its wings from above, under: from below, as they show when
+     they are closed; vein: the black of its veins and rims */
+  monarch: flock('Monarch butterfly', 'Danaus plexippus', 0.1, [0, 0], rgb(0.84, 0.34, 0.03), {
+    under: rgb(0.7, 0.47, 0.22), vein: rgb(0.05, 0.04, 0.035), alt: [2, 20]
   }),
   /* the falcon of a murmuration (world.js, SCENES): no region names it, it comes with the starlings */
   peregrine: soarer('Peregrine falcon', 'Falco peregrinus', 1.0, rgb(0.24, 0.27, 0.33), {
@@ -2860,5 +2885,36 @@ export const BIOMES = {
       'yellowmouth', 'amberjack', 'grouper', 'devilray', 'loggerhead', 'mauvestinger'
     ],
     faunaN: [8, 11]
+  },
+  /* the fir woods where the monarchs winter. staged: no number draws this region by itself: it is the land of a
+     spectacle (world.js: SCENES.monarchs), so every number goes on giving the world it gave. Only the winter is here:
+     the dry season, when the butterflies are */
+  oyamel: {
+    title: 'Oyamel fir forest',
+    where: 'the mountains of Michoacan',
+    staged: true,
+    seasons: {winter: 1},
+    season: {winter: {name: 'the dry winter'}},
+    layouts: {hills: 1},
+    hill: [15, 23],
+    looks: {azure: 1.5, silver: 1.2, golden: 1},
+    sky: {},
+    wind: 0.6,
+    ground: {
+      sand: rgb(0.42, 0.36, 0.27), rock: rgb(0.27, 0.25, 0.24), rock2: rgb(0.36, 0.33, 0.3),
+      grassA: rgb(0.27, 0.32, 0.11), grassB: rgb(0.4, 0.37, 0.16)
+    },
+    far: [2, 5],
+    cover: 1.05,
+    woodAt: 0.42,
+    boulders: 30,
+    trees: ['oyamel', 'mexpine'],
+    treeN: [2, 2],
+    shrubs: ['escobilla', 'roldana'],
+    shrubN: [2, 2],
+    low: ['zacaton', 'pineapplesage', 'fernmoss'],
+    flowerN: [1, 1],
+    fauna: ['whitetail', 'coyote', 'raven', 'redtail', 'turkeyvulture'],
+    faunaN: [2, 4]
   }
 };

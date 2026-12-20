@@ -145,7 +145,8 @@ const PINE = {
 };
 const PKIND = {
   'Pinus sylvestris': 'sylv', 'Pinus ponderosa': 'ponderosa', 'Pinus thunbergii': 'black', 'Pinus halepensis': 'aleppo',
-  'Pinus densiflora': 'red', 'Pinus contorta': 'lodge', 'Pinus cembra': 'arolla', Casuarina: 'shoak'
+  'Pinus densiflora': 'red', 'Pinus contorta': 'lodge', 'Pinus cembra': 'arolla', Casuarina: 'shoak',
+  'Pinus pseudostrobus': 'ponderosa'
 };
 
 /* the spruces, firs, larches and cedars: boughs tier on tier round one straight leader, and the outline is theirs: the
@@ -156,7 +157,8 @@ const PKIND = {
    arches over and hangs at the tip); bough: how broad a bough is; fan: its leaf lies in flat fans (a hinoki); curtain:
    twigs that hang under the boughs (a Norway spruce); tuft: the leaf stands in round tufts on the skin of the crown (a
    Japanese cedar); nod: the leader's tip nods; more: tiers more than the kind's own; leaf: how large a spray of its
-   needles is (the flecks of its marks) */
+   needles is (the flecks of its marks). oyamel: a fir of a closed wood, which has shed its lower boughs: a third of
+   it is bare trunk, and the eye can stand among the trunks (the monarchs' wood: world.js, SCENES) */
 const SBASE = {
   foot: 0.08, cw: 1, pw: 1, blunt: 0.12, dome: 0, sag: 0.3, tip: 0.3, bough: 0.44, fan: 0, curtain: 0, tuft: 0, nod: 0,
   airy: 0, more: 0, leaf: 0.2
@@ -166,9 +168,14 @@ const SPIRE = {
   fir: {foot: 0.1, cw: 0.84, pw: 0.8, blunt: 0.1, sag: 0.06, tip: 0.04, bough: 0.5, more: 2, leaf: 0.15},
   larch: {foot: 0.16, sag: -0.07, tip: 0.07, bough: 0.55, airy: 1, leaf: 0.22},
   sugi: {foot: 0.26, cw: 0.95, dome: 1, tuft: 1, leaf: 0.26},
-  hinoki: {foot: 0.13, cw: 1.1, pw: 0.7, blunt: 0.24, sag: -0.06, tip: 0.42, bough: 0.62, fan: 1, nod: 1, leaf: 0.3}
+  hinoki: {foot: 0.13, cw: 1.1, pw: 0.7, blunt: 0.24, sag: -0.06, tip: 0.42, bough: 0.62, fan: 1, nod: 1, leaf: 0.3},
+  oyamel: {foot: 0.3, cw: 0.9, pw: 0.85, blunt: 0.1, sag: 0.12, tip: 0.14, bough: 0.5, more: 1, leaf: 0.15}
 };
-const SKIND = {Picea: 'spruce', Abies: 'fir', Larix: 'larch', Cryptomeria: 'sugi', Chamaecyparis: 'hinoki'};
+/* by its full name where a genus holds more than one habit, else by its genus */
+const SKIND = {
+  Picea: 'spruce', Abies: 'fir', 'Abies religiosa': 'oyamel', Larix: 'larch', Cryptomeria: 'sugi',
+  Chamaecyparis: 'hinoki'
+};
 
 /* the umbrella thorns: stems that fork low into crooked limbs under a flat crown of one to three level layers */
 const UMB = {
@@ -191,7 +198,8 @@ export function frame(def) {
     build = {...BASE, ...BROAD[key], kind: key};
   } else if (def.form === 'pine' && def.latin === 'Pinus pinea') build = {...BASE, ...BROAD.stone, kind: 'stone'};
   else if (def.form === 'pine') build = {...PBASE, ...PINE[PKIND[def.latin] || PKIND[genus] || 'sylv'], kind: 'pine'};
-  else if (def.form === 'spire') build = {...SBASE, ...SPIRE[SKIND[genus] || 'spruce'], kind: 'spire'};
+  else if (def.form === 'spire')
+    build = {...SBASE, ...SPIRE[SKIND[def.latin] || SKIND[genus] || 'spruce'], kind: 'spire'};
   else if (def.form === 'umbrella') build = UKIND[def.latin] ? {...UMB[UKIND[def.latin]], kind: 'umbrella'} : null;
   else if (def.form === 'baobab') build = {kind: 'baobab'};
   else build = null;

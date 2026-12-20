@@ -22,6 +22,7 @@ import {fly, flier, heading, lead, stops} from './fliers.js';
 import {surface, cetacean, blows, water, splash, shade, SHOWS, underSpine, isWhale, whaleFrame} from './whales.js';
 import {swarmWorld, swarmStep, swarm} from './swarm.js';
 import {firefliesWorld, firefliesStep, fireflies} from './fireflies.js';
+import {monarchsWorld, monarchsStep, monarchs} from './monarchs.js';
 
 /* animals and birds are painted at their true size: far off they are small, or hidden, and the eye looks closer now and
    then (main.js) */
@@ -170,6 +171,7 @@ hooks.world = world => {
   const R = mkRng(world.seed * 31 + 5);
   swarmWorld(world); /* a spectacle's cloud (swarm.js) */
   firefliesWorld(world); /* a spectacle's lights (fireflies.js) */
+  monarchsWorld(world); /* a spectacle's butterflies (monarchs.js) */
   for (const entry of world.groups) {
     const def = entry.species.def,
       group = {d: def, g: entry, list: [], x: entry.x, z: entry.z, rad: entry.rad, t: 60 + R() * 120, y: null, pat: []};
@@ -1066,6 +1068,8 @@ hooks.step = (dt, time, cosView) => {
   }
   /* fireflies (fireflies.js): the brush places and lights them */
   firefliesStep(time - startTime, opacity);
+  /* monarchs (monarchs.js): the brush places every wing */
+  monarchsStep(time - startTime, opacity);
   bodyMesh.sync();
   shadowMesh.sync();
   blowMesh.sync();
@@ -1213,6 +1217,7 @@ census.seen = seen;
 census.kinds = FAUNA;
 census.swarm = swarm;
 census.fireflies = fireflies;
+census.monarchs = monarchs;
 /* for measuring step 12: the groups of birds in the air (fly in fliers.js puts each where it is at a given time) */
 census.air = () => allGroups.filter(group => group.d.form === 'flock' || group.d.form === 'soar');
 /* for measuring step 15: the groups of whales and dolphins at the surface (surface in whales.js moves them on and lays

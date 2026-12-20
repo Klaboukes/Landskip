@@ -80,7 +80,13 @@ export const LAYOUTS = {
    marsh is open. marsh: its land is a reed marsh. cast: the kinds it brings. sky: the sky it has (SKIES), moon: and
    the moon of its night; dark: how much of that night's light is left, where lights are to carry the picture.
    fireflies: Genji fireflies over a stream among wooded hills on a night of early summer, their lights swelling and
-   fading together (stream, below; fireflies.js places and lights them) */
+   fading together (stream, below; fireflies.js places and lights them).
+   monarchs: monarch butterflies on the firs they winter on, in the mountains of Michoacan: boughs and trunks hung
+   with them, and where the sun comes through the clouds onto a tree they lift off and drift in the light, and settle
+   again when its shadow is back (grove, below; monarchs.js hangs, places and paints them). Its region is its own
+   (nature.js: BIOMES.oyamel, which no number draws). el: where its sun stands, in degrees on top of its look's own
+   (noon in January at 19 degrees north: some 48 over the horizon); cloud: how much cloud it has (as W.light.cloud),
+   enough for sun and shadow to take turns */
 export const SCENES = {
   murmuration: {
     biome: 'temperate', layout: 'wetland', seasons: {autumn: 2, winter: 1}, open: 0.1, marsh: true,
@@ -99,6 +105,11 @@ export const SCENES = {
       'blacktailedgull', 'macaque', 'egret', 'serow'
     ],
     with: ['nightheron', 'boar']
+  },
+  monarchs: {
+    biome: 'oyamel', layout: 'hills', seasons: {winter: 1}, open: -0.2, cast: ['monarch'], sky: 'noon',
+    el: [-19, -13], cloud: [-0.045, -0.005], title: 'Monarchs on their wintering firs',
+    where: 'the mountains of Michoacan'
   }
 };
 
@@ -580,6 +591,12 @@ function plant(W, R) {
   }
 }
 
+/* how high a plant stands: by its place in its stand (s) and the first of its own dice. flora.js has the same sum
+   (highOf): change one and the other must follow */
+export const tallOf = (plant, def) =>
+  lerp(def.h[0], def.h[1], plant.s - 0.5 > 0 ? Math.min(1, (plant.s - 0.5) * 1.6) : 0) *
+  (0.9 + 0.2 * mkRng(plant.r * 1e9)());
+
 /* WHAT GROWS WHERE, for the animals that eat it. grownAt: how fully this world's grass grows at a place, 0 to 1,
    against the fullest it grows in this world (a desert's sparse grass counts as full where it is as thick as it gets
    there): none on the sand along the water, none where the ground is steep enough for rock, little on the stone above
@@ -718,11 +735,17 @@ export function highAt(W, x, z, swell, swell2) {
 } /* at a spectacle it stays low: the sky is the picture */
 /* where it looks at angle of its loop: across the land, to a place that goes ahead of it on a smaller loop; at a
    spectacle, to where that plays, and a little about it */
+const GAZE_ACROSS = 20;
 export function gazeAt(W, angle) {
   const path = W.eye,
     scene = W.scene;
   /* over a stream: up the stream, to where its middle is some way ahead of the eye */
   if (scene && scene.line) return lineAt(scene, scene.long * Math.sin(angle) + scene.ahead);
+  /* in a glade: across it to the trees on its far side, and so slowly all the way round */
+  if (scene && scene.glade) {
+    const bearing = angle + Math.PI + 0.5 * Math.sin(angle * 2 + path.p2);
+    return [W.mid[0] + Math.cos(bearing) * GAZE_ACROSS, W.mid[1] + Math.sin(bearing) * GAZE_ACROSS];
+  }
   if (scene) return [scene.x + 14 * Math.sin(angle * 2 + path.p2), scene.z + 14 * Math.cos(angle * 3 + path.p4)];
   const out = LAYOUTS[W.layout].out,
     lookAngle = angle + path.dir * ((out ? 2.2 : 0.95) + 0.3 * Math.sin(angle * 3 + path.p4)),
@@ -745,6 +768,12 @@ export function eyeAt(W, angle) {
     return [
       x, z, SEA + 2.3 + 0.8 * swellAt(W, angle)[0], lookX, lookZ, SEA + 4.6 + 1.2 * Math.sin(angle * 2 + W.eye.p1)
     ];
+  /* in a glade of a wood it stands on the ground, as high as someone on a rock, and looks up a little into the trees
+     across it: the floor of the wood at the foot of the picture, the trunks, and the boughs overhead */
+  if (W.scene && W.scene.glade) {
+    const y = Math.max(groundAt(W, x, z), SEA) + 2.5 + 0.9 * swellAt(W, angle)[0];
+    return [x, z, y, lookX, lookZ, y + 8.4 + 1.6 * Math.sin(angle * 2 + W.eye.p1)];
+  }
   /* at a spectacle in the sky it looks up a little, so that the skyline lies in the lower third of the picture */
   if (W.scene) return [x, z, want, lookX, lookZ, W.scene.y + 34 + 4 * Math.sin(angle * 2 + W.eye.p1)];
   const lookY = Math.max(
@@ -1402,6 +1431,76 @@ function stream(W) {
     wave: lerp(18, 32, sceneDice()),
     front: lerp(5, 9, sceneDice()),
     far: sceneDice()
+  };
+}
+/* THE GROVE OF THE MONARCHS, and where the eye stands in it (dice of their own). The place: on dry ground near the
+   middle of the map, where the most firs stand round about, and rather on a slope than on a flat. There a glade is
+   opened (no tree within GLADE of its middle, the rim uneven; no shrub where the eye goes), the firs round it are
+   old ones, and the nearest of them are the colony: the trees the butterflies hang on. The eye goes a small loop in
+   the glade, on the ground, and looks across it into those trees.
+   W.scene: x, z, y the middle of the glade and its ground; glade how wide it is; at where the other animals live;
+   trees the colony, six numbers a tree: where it stands (x, z, the ground there), how high it is, how wide its crown
+   and a number of its own; n how many butterflies can be in the air. monarchs.js has what they mean */
+const GLADE = 8,
+  COLONY = {most: 16, within: 36, old: 32};
+function grove(W) {
+  const sceneDice = mkRng(W.seed * 5273 + 53),
+    fir = Math.max(0, W.flora.findIndex(kind => kind.key === 'oyamel')),
+    firDef = W.flora[fir].def,
+    firs = W.plants.filter(plant => plant.species === fir && Math.abs(plant.x) < 190 && Math.abs(plant.z) < 190);
+  let midX = 0,
+    midZ = 0,
+    best = -1;
+  for (let i = 0; i < 300; i++) {
+    const x = (sceneDice() - 0.5) * 240,
+      z = (sceneDice() - 0.5) * 240,
+      level = normalAt(W, x, z)[1];
+    if (level < 0.93) continue;
+    let dry = groundAt(W, x, z) > SEA + 3;
+    for (let k = 0; k < 8 && dry; k++)
+      dry = groundAt(W, x + Math.cos((k * TAU) / 8) * 20, z + Math.sin((k * TAU) / 8) * 20) > SEA + 1.5;
+    if (!dry) continue;
+    /* on a slope, and high up: the wood is on a mountain, and water behind the trunks reads as a shore */
+    let score = 50 * clamp((1 - level) / 0.05, 0, 1) + 4 * Math.min(groundAt(W, x, z) - SEA, 18);
+    for (const plant of firs) {
+      const distance = Math.hypot(plant.x - x, plant.z - z);
+      if (distance > GLADE && distance < COLONY.within) score++;
+    }
+    if (score > best) {
+      best = score;
+      midX = x;
+      midZ = z;
+    }
+  }
+  /* the glade: its rim is nearer here and further there */
+  const rimPhase = sceneDice() * 40,
+    cleared = plant => {
+      const dx = plant.x - midX,
+        dz = plant.z - midZ,
+        rim = GLADE * (0.82 + 0.36 * valueNoise(Math.atan2(dz, dx) * 1.1 + 7, rimPhase));
+      return Math.hypot(dx, dz) < (W.flora[plant.species].def.small ? 5.5 : rim);
+    };
+  W.plants = W.plants.filter(plant => !cleared(plant));
+  for (let k = 0; k < W.plantsIn.length; k++) W.plantsIn[k] = W.plantsIn[k].filter(plant => !cleared(plant));
+  /* old firs round it, and the nearest of them the colony */
+  const near = [];
+  for (const plant of W.plants) {
+    const distance = Math.hypot(plant.x - midX, plant.z - midZ);
+    if (plant.species !== fir || distance > COLONY.within) continue;
+    if (distance < COLONY.old) plant.s = Math.max(plant.s, 0.92 + 0.2 * sceneDice());
+    near.push([distance, plant]);
+  }
+  near.sort((a, b) => a[0] - b[0]);
+  const trees = [];
+  for (const [, plant] of near.slice(0, COLONY.most)) {
+    const height = tallOf(plant, firDef);
+    trees.push(plant.x, plant.z, plant.y, height, height * firDef.w * 0.92, sceneDice());
+  }
+  W.mid = [midX, midZ];
+  W.ring = 2.6;
+  W.scene = {
+    kind: W.scene.kind, cast: W.scene.cast, x: midX, z: midZ, y: groundAt(W, midX, midZ), glade: GLADE,
+    at: [midX, midZ], trees, n: Math.round(lerp(26000, 34000, sceneDice()))
   };
 }
 /* GEESE AND SWANS ON THE LAND, with dice of their own. Some of the swans and the Egyptian geese stand on the grass by
@@ -2303,6 +2402,12 @@ function skyOf(W, ask) {
     }
     if (rolls[8] < 0.6 && !valley) before();
   }
+  /* a spectacle may say where its sun stands and how much cloud it has (SCENES: el, cloud) */
+  if (W.scene && kind === SCENES[W.scene.kind].sky) {
+    const staged = SCENES[W.scene.kind];
+    if (staged.el) light.el = lerp(staged.el[0], staged.el[1], rolls[3]);
+    if (staged.cloud) light.cloud = lerp(staged.cloud[0], staged.cloud[1], rolls[4]);
+  }
   /* the sun stays low over the tundra */
   if (region.sunTop && kind !== 'night') light.top = region.sunTop;
 }
@@ -2349,7 +2454,15 @@ function dice(seed, opt = {}) {
   const R = mkRng(seed * 9973 + 7),
     drawn = {R, nx: R() * 900, nz: R() * 900},
     scene = SCENES[opt.scene];
-  drawn.biome = pick(R, Object.fromEntries(Object.entries(BIOMES).map(([key, region]) => [key, region.weight || 1])));
+  /* a region that is the land of a spectacle only (staged) is not among those the dice draw from */
+  drawn.biome = pick(
+    R,
+    Object.fromEntries(
+      Object.entries(BIOMES)
+        .filter(([, region]) => !region.staged)
+        .map(([key, region]) => [key, region.weight || 1])
+    )
+  );
   if (BIOMES[opt.biome]) drawn.biome = opt.biome;
   if (scene) drawn.biome = scene.biome;
   const region = BIOMES[drawn.biome];
@@ -2458,6 +2571,7 @@ export function makeWorld(seed, opt = {}) {
   plant(W, R);
   if (W.scene) {
     if (W.scene.kind === 'fireflies') stream(W);
+    else if (W.scene.kind === 'monarchs') grove(W);
     else roost(W);
     track(W);
   } /* where it plays is found once the land lies, and the eye's loop is laid where it is seen from */

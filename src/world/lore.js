@@ -145,6 +145,7 @@ Eleonora's falcon: It raises its young in autumn, when tired songbirds cross the
 Red-tailed hawk: The wild scream of the eagle in films is mostly the voice of this hawk.
 Snowy owl: It hunts by day as well as by night: where it nests the summer sun never sets. It lays many eggs when there are many lemmings.
 Genji firefly: The males fly over a stream and glow together, every two seconds in the west of Japan and every four in the east. The grubs live in the water and eat river snails; the beetle itself only drinks.
+Monarch butterfly: Those that winter in Mexico were never there before: they are the great-grandchildren of the ones that left in spring. They live eight months, on the fat they came with.
 Peregrine falcon: In a stoop it is the fastest animal there is, at over 300 km an hour. Where starlings gather to roost, one is seldom far off.
 Gyrfalcon: It is the largest falcon, once a gift for kings. Some of its nesting ledges have been used for over two thousand years.
 Long-tailed jaeger: In summer it hunts lemmings on the tundra. It spends the rest of the year far out on the southern oceans.
@@ -364,6 +365,10 @@ Saskatoon: A Canadian city is named after it. Its sweet purple berries were drie
 European larch: It turns gold in autumn and drops its needles. Old alpine farmhouses are roofed with its shingles.
 Swiss stone pine: A bird, the nutcracker, plants it: it hides thousands of seeds each autumn, and forgets some.
 Silver fir: It was among the first trees used as a Christmas tree, in Alsace. Its cones stand upright like candles.
+Oyamel fir: Its boughs were cut to deck churches on feast days, hence its scientific name. Its close crown keeps the monarchs that winter on it from freezing at night.
+Smooth-bark Mexican pine: Its soft needles hang in bundles of five. In Michoacan it is tapped for its resin.
+Escobilla: It is among the first shrubs to come up where a fir wood was cut or burnt. Its name means little broom.
+Roldana: Its yellow flowers open in the dry winter. The monarchs drink from them on warm days.
 Sycamore maple: Its winged seeds spin down like little helicopters. In the Alps, old ones stand alone in the high meadows.
 Sundari: It may have given the Sundarbans their name. Its roots stick up out of the mud, to breathe.
 Grey mangrove: It takes in salt water and sweats the salt out through its leaves. Pencil-like roots stand up round it for air.
@@ -600,6 +605,9 @@ Bat star: It is named for the webs between its arms. When two meet they seem to 
 Yellow cluster anemone: It settles on sponges and shaded rock, in thick golden carpets. All in a cluster are joined at the foot.
 Purple sea star: Its arms are round like fingers. It is protected in the Mediterranean, where it is rare.
 Long-spined sea urchin: Its spines turn slowly to point at whatever comes near. They can be longer than its body, and are hollow.
+Zacaton: Its tough roots were dug up and sold to make scrubbing brushes. It stands in tall tussocks under the mountain pines.
+Pineapple sage: Its leaves smell of pineapple when they are rubbed. Hummingbirds drink from its red flowers.
+Delicate fern moss: Each shoot is branched like a small fern. It lies in soft mats over logs and the floor of damp woods.
 `;
 
 /* by the name a kind has in nature.js, which is how the lists hold it (visit.js) */

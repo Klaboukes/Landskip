@@ -2563,6 +2563,8 @@ and that there are none under water. Under water nothing changed: reef 14 at one
 **Not checked:** all of it in motion in Firefox with the eye drifting, which is the owner's to judge once more; a far wood; rain and a snow sky after this change; a phone. The eye and the animals were not touched. **To look for:** `#143`, `#104`, `#114`
 (hard winds), `#73` (a middling one), `#171` (a still day).
 
+**The wind in the trees turned down, 2026-12-20.** The owner, of two recordings of the prairie (143): "the wind effect in the trees looks off", then twice "still too much". A mark of leaf is a whole mass of a crown: tossed up to a metre on a beat of its own it slid off its limbs, greyed by up to 70% in a puff it hung in the tree as a flat pale disc, and the crown slid over a stiff trunk. In `brush.js`, for trees only: the toss at most 5 cm (was 0.6 m and more), the lean factor `LEANFAR` 0.7 (was 2.4), the paling at most a tenth (`PALEMOST`, `LEEMOST`). Fields, reeds and water as they were. The owner looked and said to land it. `node tools/checks.mjs`: all is well; no shader fails. Not measured: the motion in numbers, pines and palms up close, a far wood.
+
 ## 46. A murmuration of starlings at dusk
 
 Common starlings (*Sturnus vulgaris*; in `nature.js` already) come in to roost on a winter evening: tens of thousands, a stroke each, that fold, stretch and pour as one dark cloth against the sky,

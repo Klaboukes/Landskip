@@ -1216,6 +1216,14 @@ const hash = (seed, i) => {
   return v - Math.floor(v);
 };
 
+/* where a giraffe's neck stroke ends, in lengths of its neck from the shoulder to the jaw; and the neck as it was last
+   painted, for the patches that lie on it: where it begins, how far it runs to the jaw, how far it bows */
+const NECK_PAST = 1.12;
+let neckFromAlong = 0,
+  neckFromUp = 0,
+  neckRunAlong = 0,
+  neckRunUp = 0,
+  neckBowOut = 0;
 /* how much of a marked coat is its second pigment, for the one colour it has from afar: a zebra is half black, a
    giraffe more patch than line */
 const MARK_SHARE = {stripehorse: 0.48, patch: 0.55};
@@ -1451,11 +1459,29 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
       neckDu = jawUp - neckStartUp,
       neckLen = Math.hypot(neckDx, neckDu) || 1,
       neckBow = neckLength * size * 0.07 * (1 - grazeShare);
+    /* the neck is a stroke that thins to a point past the head: the head hides the point. On a giraffe's neck that
+       point was a thorn half a metre long over its head: there the stroke ends just past the jaw (NECK_PAST), and a
+       second one of half the width carries the upper neck to the head */
+    const past = kind === 'giraffe' ? NECK_PAST : 1.3;
+    neckFromAlong = neckStartAlong;
+    neckFromUp = neckStartUp;
+    neckRunAlong = neckDx;
+    neckRunUp = neckDu;
+    neckBowOut = neckBow;
     stroke(
-      neckStartAlong, neckStartUp, 0, neckStartAlong + neckDx * 0.65 - (neckDu / neckLen) * neckBow,
-      neckStartUp + neckDu * 0.65 + (neckDx / neckLen) * neckBow, 0, neckStartAlong + neckDx * 1.3,
-      neckStartUp + neckDu * 1.3, 0, build.nk * bodyDepth, capeColour1, headColour1, 1, 0.25, 0, 1
+      neckStartAlong, neckStartUp, 0, neckStartAlong + neckDx * past * 0.5 - (neckDu / neckLen) * neckBow,
+      neckStartUp + neckDu * past * 0.5 + (neckDx / neckLen) * neckBow, 0, neckStartAlong + neckDx * past,
+      neckStartUp + neckDu * past, 0, build.nk * bodyDepth, capeColour1, headColour1, 1, 0.25, 0, 1
     );
+    if (kind === 'giraffe')
+      stroke(
+        neckStartAlong + neckDx * 0.5 - (neckDu / neckLen) * neckBow * 0.98,
+        neckStartUp + neckDu * 0.5 + (neckDx / neckLen) * neckBow * 0.98, 0,
+        neckStartAlong + neckDx * 0.76 - (neckDu / neckLen) * neckBow * 0.87,
+        neckStartUp + neckDu * 0.76 + (neckDx / neckLen) * neckBow * 0.87, 0, neckStartAlong + neckDx * 1.02,
+        neckStartUp + neckDu * 1.02, 0, build.nk * bodyDepth * 0.5, mix3(capeColour1, headColour1, 0.5), headColour1,
+        0, 0.25, 0, 1
+      );
     if (build.head) {
       headOriginAlong = headMidAlong;
       headOriginUp = headMidUp;
@@ -3203,63 +3229,69 @@ function extras(
       }
     } else if (def.mark === 'patch') {
       /* a giraffe: patches that cover it as a net does, with the pale coat as lines between them: in rows that are
-         set off from one another over the body, two abreast up the neck, three down each upper leg. Each is a flat
-         stroke, ragged at its ends, and no two alike */
-      const columns = 6,
+         set off from one another over the body, two abreast up the neck along its own curve, three down each upper
+         leg. Each is a dab about as long as it is wide, no two the same size: a flat stroke had teeth at its ends,
+         and read as the print of a paw */
+      const columns = 7,
         rows = 4,
-        cell = (0.84 * bodyLength) / columns;
+        cell = (0.86 * bodyLength) / columns;
       for (let i = 0; i < columns * rows; i++) {
         const row = i % rows,
           column = (i - row) / rows,
-          along = -0.42 + ((column + (row & 1 ? 0.5 : 0) + (hash(seed, i) - 0.5) * 0.24) * cell) / bodyLength,
+          along = -0.43 + ((column + (row & 1 ? 0.5 : 0) + (hash(seed, i) - 0.5) * 0.2) * cell) / bodyLength,
           top = topLine(along),
           bottom = bottomLine(along),
-          height = lerp(bottom, top, (row + 0.5 + (hash(seed, i + 20) - 0.5) * 0.2) / rows) * size,
+          height = lerp(bottom, top, (row + 0.5 + (hash(seed, i + 20) - 0.5) * 0.16) / rows) * size,
           deep = ((top - bottom) * size) / rows,
-          turned = hash(seed, i + 60) * TAU,
-          half = lerp(cell, deep, Math.abs(Math.sin(turned))) * (0.4 + 0.07 * hash(seed, i + 40)),
-          halfAlong = Math.cos(turned) * half,
-          halfUp = Math.sin(turned) * half;
+          grown = 0.86 + 0.14 * hash(seed, i + 40),
+          half = cell * 0.46 * grown,
+          tilt = (hash(seed, i + 60) - 0.5) * 0.5 * half;
         stroke(
-          along * bodyLength - halfAlong, height - halfUp, 0, along * bodyLength, height, 0,
-          along * bodyLength + halfAlong, height + halfUp, 0,
-          lerp(deep, cell, Math.abs(Math.sin(turned))) * (0.8 + 0.1 * hash(seed, i + 80)), markColour, markColour, 0,
-          0.3, 0.16, midDetail
+          along * bodyLength - half, height - tilt, 0, along * bodyLength, height, 0, along * bodyLength + half,
+          height + tilt, 0, deep * 1.26 * grown, markColour, markColour, 3, 0.3, 0.16, midDetail
         );
       }
       strokeIndex = 170;
-      for (let i = 0; i < 14; i++) {
-        const column = i & 1,
-          t = 0.05 + ((i >> 1) + column * 0.5) * 0.132 + (hash(seed, i + 100) - 0.5) * 0.02,
-          halfAcross = neckHalfWidth * lerp(1, 0.55, t),
-          offset = (column - 0.5) * halfAcross * 0.95,
-          pointAlong = neckBaseAlong + neckDx * t + neckSideAlong * offset,
-          pointUp = neckBaseUp + neckDu * t + neckSideUp * offset,
-          half = neckLen * 0.056 * (i & 2 ? 1 : -1);
-        stroke(
-          pointAlong - (neckDx / neckLen) * half, pointUp - (neckDu / neckLen) * half, 0, pointAlong, pointUp, 0,
-          pointAlong + (neckDx / neckLen) * half, pointUp + (neckDu / neckLen) * half, 0,
-          halfAcross * (0.8 + 0.12 * hash(seed, i + 120)), markColour, markColour, 0, 0.3, 0.16, midDetail
-        );
+      {
+        const runLen = Math.hypot(neckRunAlong, neckRunUp) || 1,
+          aheadAlong = neckRunAlong / runLen,
+          aheadUp = neckRunUp / runLen,
+          neckWidth = build.nk * bodyDepth,
+          pairs = 9;
+        for (let i = 0; i < pairs * 2; i++) {
+          const column = i & 1,
+            t = 0.04 + ((i >> 1) + column * 0.5) * (0.92 / pairs) + (hash(seed, i + 100) - 0.5) * 0.015,
+            onStroke = t / NECK_PAST,
+            halfAcross = neckWidth * 0.5 * Math.max(0.5, 1 - 0.9 * onStroke * onStroke),
+            bowed = neckBowOut * 2.4 * onStroke * (1 - onStroke),
+            offset = (column - 0.5) * halfAcross * 0.84 + bowed,
+            pointAlong = neckFromAlong + neckRunAlong * t - aheadUp * offset,
+            pointUp = neckFromUp + neckRunUp * t + aheadAlong * offset,
+            grown = 0.84 + 0.16 * hash(seed, i + 120),
+            half = Math.min(runLen * (0.46 / pairs), halfAcross * 0.6) * grown;
+          stroke(
+            pointAlong - aheadAlong * half, pointUp - aheadUp * half, 0, pointAlong, pointUp, 0,
+            pointAlong + aheadAlong * half, pointUp + aheadUp * half, 0, halfAcross * 1.08 * grown, markColour,
+            markColour, 3, 0.3, 0.16, midDetail
+          );
+        }
       }
-      strokeIndex = 186;
+      strokeIndex = 190;
       for (let i = 0; i < 4; i++) {
         const base = i * 5,
-          upperJoint = i & 1 ? 2 : 1,
+          joint = base + (i & 1 ? 2 : 1),
           nearSide = (i < 2 ? -1 : 1) === side,
           limb = (i & 1 ? build.arm : build.gask) * size;
         if (!nearSide) continue;
         for (let k = 0; k < 3; k++) {
-          const from = 0.08 + k * 0.3,
-            to = from + 0.2,
-            joint = base + upperJoint;
+          const t = 0.12 + k * 0.3,
+            pointAlong = lerp(legAlong[joint], legAlong[joint + 1], t),
+            pointUp = lerp(legUp[joint], legUp[joint + 1], t),
+            pointSide = lerp(legSide[joint], legSide[joint + 1], t),
+            width = limb * (0.8 - 0.15 * k);
           stroke(
-            lerp(legAlong[joint], legAlong[joint + 1], from), lerp(legUp[joint], legUp[joint + 1], from),
-            lerp(legSide[joint], legSide[joint + 1], from), lerp(legAlong[joint], legAlong[joint + 1], (from + to) / 2),
-            lerp(legUp[joint], legUp[joint + 1], (from + to) / 2),
-            lerp(legSide[joint], legSide[joint + 1], (from + to) / 2), lerp(legAlong[joint], legAlong[joint + 1], to),
-            lerp(legUp[joint], legUp[joint + 1], to), lerp(legSide[joint], legSide[joint + 1], to),
-            limb * (0.62 - 0.14 * k), markColour, markColour, 0, 0.4, 0.04, midDetail
+            pointAlong, pointUp + width * 0.55, pointSide, pointAlong, pointUp, pointSide, pointAlong,
+            pointUp - width * 0.55, pointSide, width, markColour, markColour, 3, 0.3, 0.04, midDetail
           );
         }
       }

@@ -113,7 +113,8 @@ const KIND = {
   Ceratonia: 'holm', Taxus: 'yew', Ilex: 'holly', Prosopis: 'thorn', Olneya: 'thorn', Parkinsonia: 'thorn',
   Chilopsis: 'thorn', Balanites: 'thorn', Bursera: 'thorn', Rhizophora: 'mangrove', Bruguiera: 'mangrove',
   Heritiera: 'sundari', Avicennia: 'avicennia', Excoecaria: 'low', Betula: 'birch', 'Betula pubescens': 'downy',
-  'Betula papyrifera': 'paper', 'Betula platyphylla': 'downy', Sonneratia: 'keora'
+  'Bursera simaruba': 'plane', Coccoloba: 'low', Cordia: 'fruit', Tabebuia: 'fruit', Guaiacum: 'holm', Aesculus: 'low',
+  'Quercus agrifolia': 'oak', Hesperocyparis: 'stone', 'Betula papyrifera': 'paper', 'Betula platyphylla': 'downy', Sonneratia: 'keora'
 };
 /* the outline of a crown: its half-width at t (0 its foot, 1 its top) as a share of the widest, which is at c; p: how
    full (2 round, more boxy) */
@@ -145,7 +146,7 @@ const PINE = {
 };
 const PKIND = {
   'Pinus sylvestris': 'sylv', 'Pinus ponderosa': 'ponderosa', 'Pinus thunbergii': 'black', 'Pinus halepensis': 'aleppo',
-  'Pinus densiflora': 'red', 'Pinus contorta': 'lodge', 'Pinus cembra': 'arolla', Casuarina: 'shoak'
+  'Pinus radiata': 'aleppo', 'Pinus torreyana': 'ponderosa', 'Pinus densiflora': 'red', 'Pinus contorta': 'lodge', 'Pinus cembra': 'arolla', Casuarina: 'shoak'
 };
 
 /* the spruces, firs, larches and cedars: boughs tier on tier round one straight leader, and the outline is theirs: the

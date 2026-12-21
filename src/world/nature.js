@@ -20,7 +20,14 @@
 // takes (treeN, shrubN, flowerN, faunaN), and under (for the sea: how deep the water is over the floor, how fast the
 // light goes out).
 
-const rgb = (r, g, b) => [r, g, b];
+import {
+  rgb, tree, shrub, evergreen, deciduous, flower, cushion, grass, quad, flock, soarer, wader, swimmer, fish, glider, jelly
+} from './kinds.js';
+import * as caribbean from './caribbean.js';
+import * as midsea from './midsea.js';
+import * as cortez from './cortez.js';
+import * as kelpcoast from './kelpcoast.js';
+
 export const FLORA = {
   /* conifers */
   spruce: {
@@ -302,19 +309,6 @@ export const FLORA = {
   }
 };
 
-/* the short way to write a plant: tree(name, latin, form, height from, to, crown, leaf, trunk, what else), shrub the
-   same for a shrub; evergreen: a leaf that is the same all year, deciduous: a leaf of summer and of autumn, light green
-   in spring and gone in winter */
-const tree = (name, latin, form, h0, h1, wide, leaf, trunk, more = {}) => ({
-  name, latin, form, h: [h0, h1], w: wide, leaf, trunk, ...more
-});
-const shrub = (name, latin, h0, h1, wide, leaf, more = {}) => ({
-  name, latin, form: 'shrub', small: true, h: [h0, h1], w: wide, leaf, trunk: rgb(0.15, 0.11, 0.09), solo: 2, ...more
-});
-const evergreen = c => ({all: c}),
-  deciduous = (summer, autumn) => ({
-    spring: rgb(summer[0] * 2.6 + 0.05, summer[1] * 1.9 + 0.05, summer[2] * 1.5 + 0.02), summer: summer, autumn: autumn, winter: 0
-  });
 Object.assign(FLORA, {
   /* the north and the temperate woods */
   euaspen: tree(
@@ -990,14 +984,6 @@ export const LOW = {
   }
 };
 
-/* the short way to write a flower, a cushion and a grass; when: the seasons it shows in (null: all) */
-const flower = (name, latin, h0, h1, col, when, where, more = {}) => ({
-  name, latin, kind: 'flower', h: [h0, h1], col, ...(when ? {when} : {}), where, ...more
-});
-const cushion = (name, latin, h0, h1, col, when, where, more = {}) => ({
-  name, latin, kind: 'cushion', h: [h0, h1], col, ...(when ? {when} : {}), where, ...more
-});
-const grass = (name, latin, h0, h1, more = {}) => ({name, latin, kind: 'grass', h: [h0, h1], where: 'meadow', ...more});
 Object.assign(LOW, {
   tuftedhair: grass('Tufted hair-grass', 'Deschampsia cespitosa', 0.4, 0.9),
   yorkshirefog: grass('Yorkshire fog', 'Holcus lanatus', 0.35, 0.8),
@@ -1178,18 +1164,6 @@ Object.assign(LOW, {
    col2 its head; the rest of its plumage is named there (swimmers.js, plumage). fem: where the duck looks unlike the
    drake, her plumage (femh her head, femb her bill, femp: what else she has of her own, by the names of the drake's).
    */
-const quad = (name, latin, size, n, hab, coat, coat2, more = {}) => ({
-  name, latin, form: 'quad', size, n, hab, coat, coat2, len: 1.12, deep: 0.46, leg: 0.54, neck: 0.4, na: 0.55,
-  head: 0.32, ...more
-});
-const flock = (name, latin, span, n, col, more = {}) => ({name, latin, form: 'flock', span, n, col, ...more});
-const soarer = (name, latin, span, col, more = {}) => ({name, latin, form: 'soar', span, n: [1, 3], col, ...more});
-const wader = (name, latin, size, n, col, more = {}) => ({
-  name, latin, form: 'wader', size, n, col, hab: 'shallows', ...more
-});
-const swimmer = (name, latin, size, n, col, more = {}) => ({
-  name, latin, form: 'swim', size, n, col, hab: 'water', ...more
-});
 /* HOW FAST A BIRD FLIES, metres a second through the air, by its genus: the pace it travels at, or at which it circles
    on warm air. Geese, pigeons and cormorants fly at 15 to 20, gulls, terns, herons, songbirds, swifts and the birds of
    prey at 9 to 13 (radar tracks of 138 kinds: Alerstam and others, PLoS Biology 2007; the rest from what is known of
@@ -1201,7 +1175,8 @@ const AIR = {
   Tachymarptis: 12, Vanellus: 11, Quelea: 12, Phaethon: 12, Calonectris: 12, Plectrophenax: 12, Agelaius: 12,
   Haliaeetus: 12, Pandion: 12, Gypaetus: 12, Icthyophaga: 12, Corvus: 11.5, Leucophaeus: 11, Chroicocephalus: 11,
   Apus: 11, Sturnus: 11, Bubulcus: 11, Merops: 11, Pyrrhocorax: 11, Gyps: 11, Ciconia: 11, Sterna: 10.5,
-  Onychoprion: 10.5, Buteo: 10.5, Anous: 10, Hirundo: 10, Cathartes: 10, Fregata: 10, Parabuteo: 10, Bubo: 10,
+  Onychoprion: 10.5, Buteo: 10.5, Anous: 10, Hirundo: 10, Thalasseus: 10.5, Gymnogyps: 13, Urile: 15,
+  Cathartes: 10, Fregata: 10, Parabuteo: 10, Bubo: 10,
   Haliastur: 10, Milvus: 9.5, Gygis: 9, Nipponoluciola: 0.5
 };
 export const flightPace = def => AIR[def.latin.split(' ')[0]] || 12;
@@ -1535,15 +1510,6 @@ const pig = {len: 1.4, deep: 0.6, leg: 0.4, neck: 0.14, na: -0.1, head: 0.42, th
    and light streaks of its plates); a ray's patch (a manta's pale shoulders), spots (white, on its back), spot (dark,
    on its belly), fr (what its own wings have). A jellyfish (gliders.js): size is the bell's width; ring (a moon jelly's
    four rings), stripe, wart, tent (its threads), arm (its oral arms). */
-const fish = (name, latin, size, n, col, more = {}) => ({
-  name, latin, form: 'school', size, n, col, rad: [40, 120], ...more
-});
-const glider = (name, latin, span, n, col, more = {}) => ({
-  name, latin, form: 'glide', span, n, col, rad: [30, 70], ...more
-});
-const jelly = (name, latin, size, n, col, more = {}) => ({
-  name, latin, form: 'jelly', size, n, col, rad: [14, 34], ...more
-});
 Object.assign(FAUNA, {
   /* more four-legged animals */
   wolf: quad('Grey wolf', 'Canis lupus', 0.8, [2, 5], 'meadow', rgb(0.34, 0.32, 0.3), rgb(0.5, 0.48, 0.44), {...dog, groups: [1, 1]}),
@@ -2314,6 +2280,14 @@ Object.assign(FAUNA, {
     wart: rgb(0.92, 0.66, 0.86), tent: rgb(0.72, 0.36, 0.62), arm: rgb(0.86, 0.52, 0.76), alt: [10, 35], long: 1
   })
 });
+/* THE SEAS that have a file of their own, with all that lives in and by them: the Caribbean, the Mediterranean under the
+   surface, the Gulf of California and the kelp coast of California. Each gives its kinds here, and its sea (REEF) and
+   what else it has to its region (BIOMES, below) */
+for (const sea of [caribbean, midsea, cortez, kelpcoast]) {
+  Object.assign(FLORA, sea.FLORA);
+  Object.assign(LOW, sea.LOW);
+  Object.assign(FAUNA, sea.FAUNA);
+}
 /* birds of the air that keep to the water */
 for (const [k, n] of Object.entries({
   tern: 'water', whitetern: 'sea', pelican: 'sea', frigatebird: 'sea', flamingoflight: 'water', eagle: 'water'
@@ -2549,13 +2523,16 @@ export const BIOMES = {
     /* the trade winds blow over two oceans, and no island has the birds of both: one of these is drawn, with what does
        not live there */
     oceans: [
-      {where: 'the Caribbean', not: ['whitetern', 'reefheron', 'goldenplover']},
-      {where: 'the South Seas', not: ['pelican', 'frigatebird', 'amflamingo', 'egret'], reef: 1}
+      {
+        key: 'caribbean', where: 'the Caribbean', not: ['whitetern', 'reefheron', 'goldenplover'], reef: caribbean.REEF,
+        own: caribbean.OWN
+      },
+      {key: 'southseas', where: 'the South Seas', not: ['pelican', 'frigatebird', 'amflamingo', 'egret']}
     ],
     /* THE REEF ROUND THE ISLAND, seen from above through the water: corals that stand in patches on the bed of the
        lagoon and along the shore, and what swims over them. Its kinds are those of the Pacific, so an island of the
-       South Seas has it (reef, above) and one of the Caribbean has not, until that sea's own corals and fish are
-       painted. depth: how far under the surface the corals grow, from and to. between: what grows only in the
+       South Seas has it; one of the Caribbean has that sea's own (caribbean.js, by oceans above). What each word means:
+       THE SEA ROUND THE LAND, in world.js. depth: how far under the surface the corals grow. between: what grows only in the
        gardens (world.js), each with its share; meadow: the sea grass that stands there on the sand; garden: who lives in them (gardenLife), groups of kinds and how many. fauna: the large swimmers, which the eye
        sees from the air as they pass under the surface; shoals: the small fish that keep to the corals, of which it
        sees a glint at most */
@@ -2572,6 +2549,7 @@ export const BIOMES = {
         ['featherstar', 0.5], ['bluestar', 0.15], ['giantclam', 0.12]
       ],
       meadow: 'turtlegrass',
+      host: 'anemone', guest: 'clownfish',
       fauna: ['blacktip', 'greenturtle', 'eagleray', 'manta', 'humphead'],
       faunaN: [3, 5],
       shoals: [
@@ -2612,8 +2590,8 @@ export const BIOMES = {
       grassA: rgb(0.6, 0.5, 0.24), grassB: rgb(0.5, 0.45, 0.2)
     },
     far: [0, 4],
-    cover: 0.6,
-    woodAt: 0.5,
+    cover: 0.74,
+    woodAt: 0.47,
     boulders: 20,
     trees: [
       'cypress', 'stonepine', 'olive', 'holmoak', 'almond', 'datepalm', 'aleppopine', 'corkoak', 'carob', 'fig',
@@ -2631,7 +2609,8 @@ export const BIOMES = {
       'mouflon', 'goldenjackal', 'griffon', 'eleonora', 'beeeater', 'shearwater', 'cormorant', 'littleegret', 'stilt',
       'glossyibis', 'finwhale', 'mallard', 'craneflight'
     ],
-    faunaN: [8, 12]
+    faunaN: [8, 12],
+    reef: midsea.REEF
   },
   desert: {
     lean: 0.6,
@@ -2673,7 +2652,8 @@ export const BIOMES = {
       'pronghorn', 'kitfox', 'jackrabbit', 'bobcat', 'roadrunner', 'whitewingeddove', 'redtail', 'heermann',
       'bluefooted', 'frigatebird', 'greatblue', 'reddishegret', 'osprey', 'dolphin'
     ],
-    faunaN: [8, 12]
+    faunaN: [8, 12],
+    reef: cortez.REEF
   },
   tundra: {
     lean: 0.4,
@@ -2969,7 +2949,7 @@ export const BIOMES = {
   kelp: {
     title: 'Kelp forest',
     where: 'the coast of California',
-    weight: 0.8,
+    weight: 0.4 /* the other half are of the coast with land (kelpcoast, below) */,
     seasons: {summer: 1},
     season: {summer: {name: 'late summer'}},
     layouts: {bank: 1.2, reef: 1},
@@ -2998,8 +2978,10 @@ export const BIOMES = {
       'garibaldi', 'blacksmith', 'senorita', 'kelpbass', 'sheephead', 'leopardshark', 'sardine', 'giantseabass',
       'harborseal', 'sealion', 'opaleye', 'halfmoon', 'jackmackerel', 'batray', 'seanettle'
     ],
-    faunaN: [8, 12]
+    faunaN: [8, 12],
+    gardens: kelpcoast.GARDENS
   },
+  kelpcoast: kelpcoast.REGION,
   deep: {
     title: 'The blue deep',
     where: 'a seamount of the Azores',

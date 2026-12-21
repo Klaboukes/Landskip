@@ -48,7 +48,9 @@ let lightSets = null,
   lightAs = null;
 const LENS = 0.45,
   LENS_CLEAR = 0.06, /* each side is seen from at least so far on its own side of the surface */
-  CLEAR = 1.3, /* the haze of the water over a reef round the land, against that of a world under water */
+  /* the water of the sea round the land, seen from under it: two looks and how much of the second, and its haze, against
+     that of a world under water. The coral island's; a sea may have its own (water, in nature.js) */
+  WATER = {a: 'lagoon', b: 'blue', t: 0.25, haze: 1.3},
   DAYLIGHT = 1.25; /* how much light a clear day gives (sun and sky together): with less, the water is as much dimmer */
 export let W = null,
   startTime = 0,
@@ -57,6 +59,7 @@ export let W = null,
    (attenuation) */
 export let UNDER = false,
   SURF = 0,
+  bedFall = 0.05,
   attenuation = 0;
 
 /* =====================================================================
@@ -596,10 +599,11 @@ function setLights() {
   setLight();
   const dim = clamp((luma(LIGHT.sun) + luma(LIGHT.amb)) / DAYLIGHT, 0.02, 1);
   UNDER = true;
-  lightAs = {...W.light, a: 'lagoon', b: 'blue', t: 0.25, dim};
+  const sea = {...WATER, ...W.reef.sea.water};
+  lightAs = {...W.light, a: sea.a, b: sea.b, t: sea.t, dim};
   setLight();
   const water = keep();
-  water.uHaze *= CLEAR; /* far corals go into the blue */
+  water.uHaze *= sea.haze; /* far corals go into the blue */
   UNDER = false;
   lightAs = null;
   setLight();
@@ -691,7 +695,8 @@ function lightOn(nx, ny, nz, vis, y) {
   const straight = direct * (0.5 + 0.5 * vis);
   direct *= y < SEA ? 0.6 + 0.4 * vis : vis;
   if (y < SEA) {
-    const fallOff = Math.exp(-(SEA - y) * 0.05),
+    /* how fast the light goes out on the way down: a sea whose shelf lies deep may have its own (fall, in nature.js) */
+    const fallOff = Math.exp(-(SEA - y) * bedFall),
       soft = 0.45 + 0.55 * fallOff;
     direct = (direct * 0.4 + 0.3) * fallOff;
     lightValue[0] = SUNC[0] * direct * 0.55 + AMBIENT[0] * 0.5 * soft;
@@ -876,7 +881,7 @@ export function groundAlb(x, z, height, ny) {
      one */
   if (W.reef && elevation < 0) {
     const reef = reefAt(W, x, z, -elevation + (n1 - 0.5) * 0.8);
-    if (reef > 0) colour = mix3(colour, REEF_ROCK, 0.62 * reef * (0.8 + 0.4 * n3));
+    if (reef > 0) colour = mix3(colour, W.reef.sea.rock || REEF_ROCK, 0.62 * reef * (0.8 + 0.4 * n3));
   }
   {
     const snowAmount = snowOf(elevation, steep, n1, n2, n3, n4);
@@ -2074,8 +2079,9 @@ export function setWorld(world, time) {
   rankIn(UNDER);
   SURF = world.surf || 0;
   attenuation = world.att || 0;
+  bedFall = (world.reef && world.reef.sea.fall) || 0.05;
   uniforms.uUnder.value = UNDER ? 1 : 0;
-  uniforms.uClear.value = world.reef ? REEF_CLEAR : 1;
+  uniforms.uClear.value = world.reef ? world.reef.sea.clear || REEF_CLEAR : 1;
   uniforms.uBed.value = world.bed;
   uniforms.uOut.value.set(world.out.dx, world.out.dz, world.out.off, world.out.base);
   seaMesh.visible = waterMesh.visible = !UNDER;

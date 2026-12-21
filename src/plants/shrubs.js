@@ -60,6 +60,8 @@ const PALM = {
   pandanus: {
     fork: 2, strap: 1, roots: 1, lean: 0.1, bow: 0.3, top: 0.7, fronds: 14, arch: 0.4, droop: 0.65, tw: 1.25, len: 1.5
   },
+  royal: {lean: 0.015, bow: 0.04, top: 0.86, fronds: 16, arch: 0.5, droop: 0.7, tw: 1.45, len: 0.9},
+  thrinax: {fan: 1, lean: 0.08, bow: 0.25, top: 0.86, fronds: 14, arch: 0.4, droop: 0.3, tw: 0.7, dead: 1},
   nypa: {low: 1, fronds: 9, arch: 0.55, droop: 0.5, len: 1.5},
   cordyline: {
     stems: 3, strap: 2.2, lean: 0.12, bow: 0.3, top: 0.68, fronds: 11, arch: 0.75, droop: 0.4, tw: 0.35, len: 1
@@ -67,7 +69,7 @@ const PALM = {
   fern: {low: 1, fronds: 11, arch: 0.85, droop: 0.6, len: 1.1}
 };
 const PKIND = {
-  Cocos: 'cocos', 'Phoenix theophrasti': 'phoenix', 'Phoenix reclinata': 'reclinata', 'Phoenix paludosa': 'paludosa',
+  Cocos: 'cocos', Roystonea: 'royal', Thrinax: 'thrinax', 'Phoenix theophrasti': 'phoenix', 'Phoenix reclinata': 'reclinata', 'Phoenix paludosa': 'paludosa',
   Phoenix: 'phoenix', Hyphaene: 'hyphaene', Washingtonia: 'washingtonia', Pandanus: 'pandanus', Nypa: 'nypa',
   Cordyline: 'cordyline', Acrostichum: 'fern'
 };
@@ -118,7 +120,8 @@ const BKIND = {
   Opuntia: 'pads', Ferocactus: 'barrel', Justicia: 'thorn', Calliandra: 'thorn', Empetrum: 'heath', Cassiope: 'heath',
   Arctous: 'heath', Vaccinium: 'heath', Hydrangea: 'heads', Kerria: 'spray', Nandina: 'vase', Lespedeza: 'spray',
   Enkianthus: 'vase', Shepherdia: 'vase', Ericameria: 'mound', Elaeagnus: 'vase', Rhus: 'vase', Alnus: 'vase',
-  Acanthus: 'spikes'
+  Acanthus: 'spikes', Plumeria: 'vase', Chrysobalanus: 'drape', Heteromeles: 'dome', Ceanothus: 'dome', Baccharis: 'mound',
+  Arctostaphylos: 'vase', Diplacus: 'mound', Leptosyne: 'elder', Eriogonum: 'mound', Lupinus: 'spikes'
 };
 
 const frames = new Map();

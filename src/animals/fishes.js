@@ -221,7 +221,48 @@ const KIND = {
   Stenella: 'dolphin',
   Lagenorhynchus: 'dolphin',
   Phocoena: 'dolphin',
-  Orcaella: 'dolphin'
+  Orcaella: 'dolphin',
+  /* the Caribbean */
+  Azurina: 'damsel',
+  Clepticus: 'wrasse',
+  Thalassoma: 'wrasse',
+  Haemulon: 'chub',
+  Ocyurus: 'fusilier',
+  Acanthurus: 'tang',
+  Holacanthus: 'angel',
+  Balistes: 'trigger',
+  Sparisoma: 'wrasse',
+  Scarus: 'wrasse',
+  Sepioteuthis: 'cuttle',
+  Ginglymostoma: 'shark',
+  /* the Mediterranean */
+  Sarpa: 'chub',
+  Diplodus: 'chub',
+  Oblada: 'chub',
+  Boops: 'fusilier',
+  Sparus: 'chub',
+  Dentex: 'chub',
+  Coris: 'wrasse',
+  Symphodus: 'wrasse',
+  Serranus: 'bass',
+  Anthias: 'anthias',
+  Sciaena: 'bass',
+  Mullus: 'herring',
+  Dicentrarchus: 'bass',
+  Monachus: 'seal',
+  /* the Gulf of California */
+  Prionurus: 'tang',
+  Johnrandallia: 'butterfly',
+  Microspathodon: 'damsel',
+  Mycteroperca: 'bass',
+  Anisotremus: 'chub',
+  /* the coast of California */
+  Sebastes: 'bass',
+  Atherinops: 'herring',
+  Embiotoca: 'chub',
+  Rhacochilus: 'chub',
+  Heterodontus: 'shark',
+  Ophiodon: 'bass'
 };
 const GENERA = {
   Zanclus: {sn: 0.13, tail: 'lunate', tsp: 0.75, tw: 0.22},
@@ -261,7 +302,37 @@ const GENERA = {
   Prionace: {pec: [0.27, 0.32, 0, 'wing'], dor: [[0.38, 0.48, 0.7, 0.05], [0.7, 0.74, 0.25, 0.01]]},
   Triakis: {dor: [[0.36, 0.46, 0.55, 0.03], [0.62, 0.7, 0.45, 0.03]], tsp: 0.35, amp: 0.1, bp: 1.2},
   Physeter: {hd: 'blunt', mx: 0.25, dor: [[0.62, 0.72, 0.1, 0]], pec: [0.24, 0.07, 0, 'flip']},
-  Balaenoptera: {dor: [[0.7, 0.74, 0.16, 0.02]], pec: [0.22, 0.1, 0, 'flip']}
+  Balaenoptera: {dor: [[0.7, 0.74, 0.16, 0.02]], pec: [0.22, 0.1, 0, 'flip']},
+  /* those of the four seas that have files of their own (caribbean.js, midsea.js, cortez.js, kelpcoast.js) */
+  Clepticus: {tail: 'lunate', tsp: 0.6, tw: 0.26, wd: 0.5},
+  Thalassoma: {tail: 'lunate', tsp: 0.4, tw: 0.34, mx: 0.4},
+  Haemulon: {mx: 0.33, hu: 0.05, hd: 'mouth', tsp: 0.5, dor: [[0.27, 0.8, 0.22, 0]], anal: [[0.62, 0.77, 0.26, 0.02]]},
+  Ocyurus: {tl: 0.28, tsp: 0.55, tw: 0.24, dor: [[0.28, 0.76, 0.17, 0]]},
+  Acanthurus: {tail: 'lunate', tsp: 0.6, tw: 0.32, dor: [[0.2, 0.9, 0.13, 0]], anal: [[0.46, 0.9, 0.12, 0]]},
+  Holacanthus: {dor: [[0.24, 0.92, 0.12, 0.13]], anal: [[0.52, 0.92, 0.14, 0.13]], tail: 'trunc'},
+  Balistes: {tail: 'lunate', tsp: 0.7, tw: 0.2, tl: 0.22, dor: [[0.56, 0.84, 0.3, 0.06]], anal: [[0.6, 0.84, 0.24, 0.04]]},
+  Sparisoma: {hd: 'beak', tail: 'lunate', tsp: 0.5, tw: 0.3, tl: 0.19},
+  Scarus: {hd: 'beak', tail: 'lunate', tsp: 0.5, tw: 0.3, tl: 0.18, hu: 0.05},
+  Ginglymostoma: {
+    hd: 'snout', wd: 0.95, dor: [[0.5, 0.6, 0.5, 0.03], [0.65, 0.72, 0.36, 0.02]], tsp: 0.2, tl: 0.27, amp: 0.1, bp: 1.2,
+    pec: [0.25, 0.17, 0, 'wing']
+  },
+  Sarpa: {mx: 0.38, tsp: 0.55, dor: [[0.27, 0.8, 0.14, 0]], anal: [[0.62, 0.8, 0.12, 0]], hd: 'point', sn: 0.01},
+  Diplodus: {mx: 0.38, wd: 0.32, tsp: 0.55, hd: 'point', sn: 0.02, dor: [[0.26, 0.82, 0.18, 0]], anal: [[0.58, 0.82, 0.16, 0]]},
+  Dentex: {hd: 'mouth', mx: 0.33, hu: 0.08, tsp: 0.6},
+  Coris: {mx: 0.4, wd: 0.6, dor: [[0.2, 0.84, 0.2, 0]]},
+  Sciaena: {hu: 0.16, mx: 0.32, tail: 'trunc', dor: [[0.27, 0.46, 0.3, 0.02], [0.48, 0.82, 0.22, 0.01]]},
+  Mullus: {mx: 0.3, hu: 0.1, dor: [[0.28, 0.42, 0.42, 0.02], [0.55, 0.68, 0.26, 0.02]]},
+  Dicentrarchus: {tail: 'fork', tsp: 0.5, dor: [[0.3, 0.45, 0.32, 0.01], [0.52, 0.68, 0.28, 0.01]]},
+  Prionurus: {tail: 'trunc', dor: [[0.2, 0.86, 0.15, 0]], anal: [[0.48, 0.86, 0.14, 0]]},
+  Johnrandallia: {thr: 0, sn: 0.05, dor: [[0.22, 0.9, 0.13, 0.03]], anal: [[0.5, 0.9, 0.13, 0.03]]},
+  Mycteroperca: {tail: 'trunc', jowl: 1, dor: [[0.27, 0.56, 0.16, 0], [0.57, 0.8, 0.26, 0.03]], anal: [[0.62, 0.78, 0.26, 0.03]]},
+  Anisotremus: {hu: 0.14, mx: 0.32, dor: [[0.25, 0.8, 0.22, 0]]},
+  Sebastes: {tail: 'trunc', jowl: 0.6, dor: [[0.25, 0.56, 0.3, 0.02], [0.57, 0.78, 0.28, 0.02]], anal: [[0.62, 0.76, 0.28, 0.02]]},
+  Embiotoca: {mx: 0.4, tsp: 0.5, dor: [[0.28, 0.82, 0.18, 0]], anal: [[0.56, 0.82, 0.14, 0]]},
+  Rhacochilus: {mx: 0.4, tsp: 0.5, dor: [[0.28, 0.82, 0.18, 0]], anal: [[0.56, 0.82, 0.14, 0]]},
+  Heterodontus: {hu: 0.2, wd: 0.95, mx: 0.26, dor: [[0.27, 0.4, 0.75, 0.05], [0.56, 0.66, 0.6, 0.05]], tl: 0.2, amp: 0.1, bp: 1.2},
+  Ophiodon: {wd: 0.7, tail: 'trunc', jowl: 1, dor: [[0.24, 0.52, 0.3, 0.01], [0.53, 0.82, 0.3, 0.02]], anal: [[0.56, 0.8, 0.26, 0.02]]}
 };
 function makeFrame(def) {
   const genus = def.latin.split(' ')[0],
@@ -286,7 +357,10 @@ const hoverPace = def => Math.min((def.speed || 1) * 0.4, def.size * 1.6);
    school, when the eye comes within 30 m of it, slows to a drift of .2 m/s while the eye stays within 45 m and a minute
    or so after (four minutes at the most), then goes on, and not again for some minutes. Its pace eases in two stages,
    over some ten seconds: the eye can look closer at it (main.js), as it cannot at a school going by at its pace */
-const LINGER = {Caranx: 1, Seriola: 1, Sphyraena: 1, Platax: 1, Heniochus: 1, Chromis: 1, Girella: 1, Medialuna: 1},
+const LINGER = {
+  Haemulon: 1, Prionurus: 1, Sarpa: 1, Caranx: 1, Seriola: 1, Sphyraena: 1, Platax: 1, Heniochus: 1, Chromis: 1,
+  Girella: 1, Medialuna: 1
+},
   DRIFT = 0.2;
 function linger(group, def, time, dt) {
   if (group.pace === undefined) {

@@ -155,11 +155,27 @@ try {
     named(region, 'fauna', of.fauna, FAUNA);
     if (of.gardens) {
       const {between, garden, host, guest, grazer} = of.gardens;
-      named(region, 'gardens.between', [...between.map(([key]) => key), host], FLORA);
-      named(region, 'gardens.garden', [...garden.flatMap(([keys]) => keys), guest, grazer[0]], FAUNA);
+      named(region, 'gardens.between', [...between.map(([key]) => key), host].filter(Boolean), {...FLORA, ...LOW});
+      named(region, 'gardens.garden', [...garden.flatMap(([keys]) => keys), guest, grazer && grazer[0]].filter(Boolean), FAUNA);
     }
     for (const [season, its] of Object.entries(of.season)) named(region, `season.${season}.away`, its.away, FAUNA);
-    for (const ocean of of.oceans || []) named(region, `oceans (${ocean.where})`, ocean.not, FAUNA);
+    for (const ocean of of.oceans || []) {
+      named(region, `oceans (${ocean.where})`, ocean.not, FAUNA);
+      const own = ocean.own || {};
+      named(region, `${ocean.key}.trees`, own.trees, FLORA);
+      named(region, `${ocean.key}.shrubs`, own.shrubs, FLORA);
+      named(region, `${ocean.key}.low`, own.low, LOW);
+      named(region, `${ocean.key}.fauna`, own.fauna, FAUNA);
+    }
+    /* the seas round the land: what grows there may be of either table of plants */
+    const plants = {...FLORA, ...LOW};
+    for (const sea of [of.reef, ...(of.oceans || []).map(ocean => ocean.reef)]) {
+      if (!sea) continue;
+      const grown = [...(sea.lead || []), ...sea.between, ...(sea.forest ? sea.forest.kelps : [])].map(([key]) => key);
+      named(region, 'reef (plants)', [...sea.trees, ...grown, sea.meadow, sea.host].filter(Boolean), plants);
+      const swum = [...sea.fauna, ...sea.shoals, ...sea.garden.flatMap(([keys]) => keys), sea.guest];
+      named(region, 'reef (animals)', swum.filter(Boolean), FAUNA);
+    }
   }
   console.log(`${kinds} kinds in ${Object.keys(BIOMES).length} regions read`);
 } catch (error) { fault(`the lists of kinds cannot be read: ${error.stack}`); }

@@ -1,6 +1,11 @@
 // Something worth knowing of every kind in nature.js, for its card (ui.js): what it does, or what people did with it, not its size or its number.
 // One line a kind, its name as nature.js has it: two short sentences at most, some 170 letters, so that the card stays small. Only what is well established.
 
+import {LORE as caribbean} from './caribbean.js';
+import {LORE as midsea} from './midsea.js';
+import {LORE as cortez} from './cortez.js';
+import {LORE as kelpcoast} from './kelpcoast.js';
+
 const ANIMALS = `
 Moose: It wades into lakes to eat water plants, and can close its nostrils and dive for them. The bull grows his whole antlers anew every summer.
 Reindeer: Its eyes change colour with the year: golden in the summer light, deep blue in the dark of winter, when they catch far more light.
@@ -626,7 +631,7 @@ Long-spined sea urchin: Its spines turn slowly to point at whatever comes near. 
 
 /* by the name a kind has in nature.js, which is how the lists hold it (visit.js) */
 export const LORE = new Map(
-  (ANIMALS + PLANTS + LOW)
+  (ANIMALS + PLANTS + LOW + caribbean + midsea + cortez + kelpcoast)
     .split('\n')
     .filter(Boolean)
     .map(line => {

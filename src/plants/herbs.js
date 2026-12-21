@@ -95,7 +95,7 @@ const GKIND = {
   Poa: 'poa', Festuca: 'festuca', Deschampsia: 'deschampsia', Holcus: 'holcus', Themeda: 'themeda',
   Andropogon: 'andropogon', Carex: 'carex', Paspalum: 'paspalum', Hilaria: 'hilaria', Chloris: 'chloris',
   Cenchrus: 'cenchrus', Avena: 'avena', Muhlenbergia: 'muhlenbergia', Bouteloua: 'bouteloua', Porteresia: 'porteresia',
-  Nephrolepis: 'fern', Sasa: 'sasa'
+  Nephrolepis: 'fern', Sasa: 'sasa', Stipa: 'avena'
 };
 
 /* REEDS. leaf: ranks (blades that leave the culm in turn and arch over), straight (blades as tall as the plant), none;
@@ -275,6 +275,10 @@ const FLOWER = {
   },
   Lycoris: {head: 'spider', r: 0.07, n: 8, st: 3, lf: 'none', sc: [0.24, 0.3, 0.12]},
   'Crinum asiaticum': {head: 'spider', r: 0.11, n: 9, st: 2, lf: 'strap', ll: 0.95, lw: 0.12, stem: 1.6, leaves: 7},
+  Hymenocallis: {head: 'spider', r: 0.1, n: 7, st: 2, lf: 'strap', ll: 0.95, lw: 0.1, stem: 1.6, leaves: 7},
+  Lasthenia: {head: 'rays', r: 0.02, n: 10, st: 5, lf: 'stem', ll: 0.2, lw: 0.06},
+  Erigeron: {head: 'rays', r: 0.032, n: 18, st: 3, lf: 'rosette', ll: 0.4, lw: 0.3},
+  Clarkia: {r: 0.035, n: 4, pw: 1, up: 0.6, hub: [0.7, 0.05, 0.15], hr: 0.5, per: 2, st: 3, lf: 'stem', ll: 0.18, lw: 0.14},
   Trifolium: {head: 'ball', r: 0.016, n: 8, per: 2, st: 4, lf: 'lobed', ll: 0.35},
   Knautia: {head: 'ball', r: 0.019, n: 8, flat: 0.6, per: 2, st: 2, lf: 'rosette', ll: 0.25, lw: 0.25},
   Monarda: {head: 'ball', r: 0.03, n: 9, shag: 1, per: 2, st: 4, lf: 'stem', ll: 0.12, lw: 0.35},

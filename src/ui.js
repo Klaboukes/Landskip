@@ -45,16 +45,19 @@ const SEABED = [
 ];
 /* round an island with a reef, what grows under its sea comes before the trees, in three groups: as one it had 22 names,
    more than a screen is high (the owner, 2026-12-21) */
-const SOFT = /(fan|whip|gorgonian|leather|carnation|sponge|anemone)/i;
+const SOFT = /(fan|whip|gorgonian|leather|carnation|sponge|anemone|sea plume|sea rod|red coral|worm)/i,
+  /* seaweeds that stand as a shrub or a kelp does (weed, in the seas' own files) */
+  weed = def => def.form === 'kelp' || !!def.weed;
 /* and a reef under water with gardens (W.garden), whose corals are as many */
 const REEF_BED = [
+  ['Kelp and seaweeds', weed],
   ['Stony corals', def => !low(def) && !SOFT.test(def.name)], ['Soft corals, sponges and anemones', def => !low(def)], ...SEABED.slice(2)
 ];
 const REEF_PLANTS = W => {
   const reef = new Set(W.flora.filter(entry => entry.reef).map(entry => entry.def));
   return [
-    ['Stony corals', def => reef.has(def) && !low(def) && !SOFT.test(def.name)],
-    ['Soft corals, sponges and anemones', def => reef.has(def) && !low(def)], ['Small life on the reef', def => reef.has(def)],
+    ['Kelp and seaweeds', def => reef.has(def) && weed(def)], ['Stony corals', def => reef.has(def) && !low(def) && !SOFT.test(def.name)],
+    ['Soft corals, sponges and others', def => reef.has(def) && !low(def)], ['Small life on the reef', def => reef.has(def)],
     ...PLANTS
   ];
 };

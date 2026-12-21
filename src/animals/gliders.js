@@ -77,7 +77,14 @@ const BUILD = {
     dl: 0.58, tf: -0.03, bulge: 1.6, hollow: 0.8, hp: 0.07, hw: 0.1, hup: 0.04, ceph: 0, tl: 0.9, tw: 0.014, th: 0.075,
     amp: 0.12, glide: 0.15, stride: 0.9, pace: 0.7
   },
+  /* a stingray: a flat lozenge on the sand, its whole rim rippling rather than flapping, and a whip of a tail */
+  stingray: {
+    dl: 0.86, le: 0.5, tf: 0.02, bulge: 1.9, hollow: 1.15, hp: 0.02, hw: 0.1, hup: 0.02, ceph: 0, tl: 1.05, tw: 0.018, th: 0.06,
+    amp: 0.05, lagS: 1.4, lagC: 2.6, pace: 0.45, stride: 0.55, turn: 0.2, glide: 0.35
+  },
   moon: {},
+  /* a fried egg jellyfish: a flat plate with a yolk on it, and under it a short thick bunch of arms with violet buttons */
+  fried: {bh: 0.2, sq: 0.13, per: 1.6, arms: 7, al: 0.55, aw: 0.2, frill: 1, fringe: 0, rings: 0, warts: 1},
   nettle: {
     bh: 0.5, sq: 0.2, per: 2.6, al: 2.4, aw: 0.14, frill: 1, tent: 16, tl: 2.8, fringe: 0, rings: 0, stripes: 16
   },
@@ -86,7 +93,8 @@ const BUILD = {
 /* which frame a kind is built on, by its genus; and what a genus has besides */
 const KIND = {
   Chelonia: 'turtle', Caretta: 'turtle', Eretmochelys: 'turtle', Mobula: 'manta', Aetobatus: 'eagle', Myliobatis: 'batray', Aurelia: 'moon',
-  Chrysaora: 'nettle', Pelagia: 'pelagia'
+  Chrysaora: 'nettle', Pelagia: 'pelagia', Hypanus: 'stingray', Dasyatis: 'stingray', Urobatis: 'stingray', Rhinoptera: 'batray',
+  Cotylorhiza: 'fried'
 };
 const GENERA = {
   /* a hawksbill's narrow head and pointed beak, its shell drawn out behind */

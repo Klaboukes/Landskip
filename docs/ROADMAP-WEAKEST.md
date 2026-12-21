@@ -10,6 +10,11 @@ A row of "Weakest, to rework" belongs to the step that its file does: `beasts.js
 | What | What is wrong | Step | File |
 | --- | --- | --- | --- |
 | Table coral, yellow scroll coral | New in the gardens of the reef island (2026-12-21) in numbers: many together, their round plates on a stout foot look like a room of small tables; the rim is a pale ring of strokes | 32 | `seabed.js` (`plates`) |
+| Coralline rock, pink coralline crust, sandcastle worm | New on 2026-12-21 (the seas of the Mediterranean and California): painted as a lobe coral in another colour; a boulder with a pink skin, no holes, no comb of the worms' tubes | 32 | `seabed.js` (`lobes`) |
+| Elkhorn coral, blade fire coral, tube sponges | New on 2026-12-21 (the Caribbean): the elkhorn's palms are fingers side by side, not one broad plate; fire coral and tubes side by side read as a row of planks from some way off | 32 | `seabed.js` (`elkhorn`, `blades`, `columns`) |
+| Giant kelp near the eye | Round land since 2026-12-21: its blades are smooth and few beside a real rope's, their edges have no wrinkles | 32 | `seabed.js` (`giant`) |
+| Groupers and rockfish | New on 2026-12-21: kelp, copper and blue rockfish share one frame and differ by colour and marks alone; so do the groupers | 29 | `fishes.js` |
+| Nurse shark, horn shark | New on 2026-12-21 on the shark's frame: neither rests on the bed as the real one does by day; the barbels and the blunt head do not show | 29 | `fishes.js` |
 | Broadclub cuttlefish | New on 2026-12-21 on a frame of its own (arms before it, a hem along its sides): from before a lump, the hem a pale band, its skin does not change | 29 | `fishes.js` |
 | Fish close to the lens | Faded right before it since 2026-12-21: halfway through, one shows the separate masses it is built of | 29 | `fauna.js` (`schools`) |
 | The starlings' cloud in motion | Built from stills: whether it flows or crawls is not known. A far bird is a dash four frames of flight long (1.5 m for a bird of 0.39 m) so that the cloud is no jumping grain; still 13,860 of 1.23 million pixels go up and down each frame against 727 without it. The birds fly 0.7 m apart, closer than starlings do, to be dark enough | 46 | `swarm.js` (`SOFT`, `DASH`, `WIDE`, `THICK`, `DARK`), `brush.js` (`SWARM`) |

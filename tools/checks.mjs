@@ -29,7 +29,13 @@ for (const file of modules) {
   if (run.status !== 0) fault(`${file} does not parse:\n${run.stderr}`);
 }
 if (!faults) {
-  const run = node('--import', './tools/headless.mjs', '--eval', '0');
+  /* it starts, and every picture the shaders look into is there: an empty one draws black and says nothing (the mirror
+     image of the water was lost so for an afternoon, 2026-12-21) */
+  const pictures = `const U = globalThis.PW.paint.debug.U; PW.run(1, 5);
+    const empty = Object.keys(U).filter(key => /^t[A-Z]/.test(key) && !U[key].value);
+    if (empty.length) { console.error('no picture in ' + empty.join(', ')); process.exit(1); }
+    process.exit(0)`;
+  const run = node('--import', './tools/headless.mjs', '--eval', pictures);
   if (run.status !== 0) fault(`the page does not start (tools/headless.mjs):\n${run.stderr || run.error}`);
 }
 console.log(`${modules.length} modules read`);

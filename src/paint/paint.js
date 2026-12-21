@@ -1690,6 +1690,9 @@ const picture = new THREE.WebGLRenderTarget(4, 4, targetOptions),
   /* what the eye sees under the water, while the surface of a reef's sea stands on its lens */
   below = new THREE.WebGLRenderTarget(4, 4, targetOptions),
   uLine = {value: -1};
+/* the water takes the mirror image from here. Without this line no water mirrors, and nothing complains: from the
+   coral island of 2026-12-21 until later that day every lake and sea was nearly black */
+uniforms.tRefl.value = mirror.texture;
 const postScene = new THREE.Scene(),
   postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1),
   uVeil = {value: 0};

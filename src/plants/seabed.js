@@ -250,6 +250,7 @@ const FORM = {
 const KIND = {
   Acropora: 'thicket', 'Acropora hyacinthus': 'plates', Platygyra: 'brain', Porites: 'lobes', Pocillopora: 'stubs',
   Heliopora: 'blades', Tubipora: 'pipes', Sarcophyton: 'toadstool', Dendronephthya: 'posy', Annella: 'net',
+  Turbinaria: 'plates', Stylophora: 'stubs', Entacmaea: 'carpet',
   Melithaea: 'knots', Xestospongia: 'barrel', Junceella: 'whips', Heteractis: 'carpet', Anthopleura: 'rosette',
   Macrocystis: 'ropes', Nereocystis: 'float', Egregia: 'boa', Laminaria: 'hand', Eisenia: 'palm', Leptogorgia: 'rods',
   Muricea: 'candle', Stylaster: 'twiglets', Tethya: 'puff', Antipathella: 'plume', Viminella: 'whip',

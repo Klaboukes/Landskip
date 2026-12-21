@@ -47,6 +47,7 @@ let lightSets = null,
   lightAs = null;
 const LENS = 0.45,
   LENS_CLEAR = 0.06, /* each side is seen from at least so far on its own side of the surface */
+  CLEAR = 1.3, /* the haze of the water over a reef round the land, against that of a world under water */
   DAYLIGHT = 1.25; /* how much light a clear day gives (sun and sky together): with less, the water is as much dimmer */
 export let W = null,
   startTime = 0,
@@ -596,6 +597,7 @@ function setLights() {
   lightAs = {...W.light, a: 'lagoon', b: 'blue', t: 0.25, dim};
   setLight();
   const water = keep();
+  water.uHaze *= CLEAR; /* far corals go into the blue */
   UNDER = false;
   lightAs = null;
   setLight();
@@ -662,6 +664,15 @@ export function shadeAt(x, z) {
 /* Paint for a surface: its own colour under this light. Light wraps a little round the form. Under water the
    sun is spread and filtered: no hard shade, less red, dimmer with depth. */
 const lightValue = [0, 0, 0];
+/* what lives on a reef round the land is lit for an eye that is under the water with it (reefLight 1), for one in the
+   air as the bed is (0), or some of each while the eye goes through. The light of the bed is that of a thing seen from
+   far above, without its red and with hardly a lit and a shaded side: among the corals it made one flat green of them.
+   The corals are painted once, so they are painted in the light of the water, and the brush takes it from them again
+   while the eye is in the air (SUNK in brush.js) */
+let reefLight = 0;
+export const lightReef = share => {
+  reefLight = W.reef ? share : 0;
+};
 function lightOn(nx, ny, nz, vis, y) {
   let direct = Math.max((nx * SUN[0] + ny * SUN[1] + nz * SUN[2] + 0.38) / 1.38, 0);
   const up = 0.5 + 0.5 * ny;
@@ -675,6 +686,7 @@ function lightOn(nx, ny, nz, vis, y) {
     lightValue[2] = SUNC[2] * direct * depthFadeRoot + AMBIENT[2] * up * depthFadeRoot + BOUNCE[2] * depthFadeRoot;
     return;
   }
+  const straight = direct * (0.5 + 0.5 * vis);
   direct *= y < SEA ? 0.6 + 0.4 * vis : vis;
   if (y < SEA) {
     const fallOff = Math.exp(-(SEA - y) * 0.05),
@@ -683,6 +695,13 @@ function lightOn(nx, ny, nz, vis, y) {
     lightValue[0] = SUNC[0] * direct * 0.55 + AMBIENT[0] * 0.5 * soft;
     lightValue[1] = SUNC[1] * direct * 1.05 + AMBIENT[1] * soft;
     lightValue[2] = SUNC[2] * direct * 1.5 + AMBIENT[2] * 0.95 * soft;
+    if (reefLight > 0) {
+      const down = Math.exp(-(SEA - y) * 0.02);
+      for (let i = 0; i < 3; i++)
+        lightValue[i] = lerp(
+          lightValue[i], (SUNC[i] * straight * [0.94, 1, 1.04][i] + AMBIENT[i] * up * 0.9 + BOUNCE[i]) * down, reefLight
+        );
+    }
   } else for (let i = 0; i < 3; i++) lightValue[i] = SUNC[i] * direct + AMBIENT[i] * up + BOUNCE[i];
 }
 export function lit(albedo, n, visible, y, gain = 1) {
@@ -983,7 +1002,7 @@ const terrainPositions = new Float32Array(TERRAIN_GRID * TERRAIN_GRID * 3),
             if (uMirror < 0. && vW.y < uSea) discard;
             if (uUnder > .5 && vW.y > uTop) discard;
             vec3 color = max(vC, 0.) * (.82 + .36 * texture(tNoise, vW.xz * .021).r);
-            color = hazed(clouded(color, vW.xz), vW);
+            color = hazed(clouded(bedCol(color), vW.xz), vW);
             float amount = smoothstep(0., .25, uWash * 1.25 - texture(tNoise, vW.xz * .0031).g);
             oCol = vec4(wash(color, amount), 1.);
           }
@@ -1690,6 +1709,9 @@ const picture = new THREE.WebGLRenderTarget(4, 4, targetOptions),
   /* what the eye sees under the water, while the surface of a reef's sea stands on its lens */
   below = new THREE.WebGLRenderTarget(4, 4, targetOptions),
   uLine = {value: -1};
+/* the water takes the mirror image from here. Without this line no water mirrors, and nothing complains: from the
+   coral island of 2026-12-21 until later that day every lake and sea was nearly black */
+uniforms.tRefl.value = mirror.texture;
 const postScene = new THREE.Scene(),
   postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1),
   uVeil = {value: 0};
@@ -1791,6 +1813,16 @@ export const hooks = {plants: null, herbs: null, step: null, world: null, mirror
    strokes a plant keeps goes from all to least (z), and the strokes it keeps grow broader by up to w. The brush (RANK)
    fades each stroke by this; a region draws only the strokes its nearest plant still keeps (its ranks are sorted) */
 export const RANKD = new THREE.Vector4(40, 200, 1 / 3, 0.5);
+/* the same for the corals of a reef round the land (W.reef): a metre high, and thousands stand near the eye when it
+   swims among them, so theirs go sooner, as under water */
+export const RANKC = new THREE.Vector4(9, 60, 1 / 3, 0.8);
+/* and from low over the water they go sooner still: along the surface it is nearly all mirror, and what little shows
+   of them cost as much as all the rest while the eye went through (2026-12-21). height: the eye's over the sea, or
+   less than nothing when it is under and sees them in full */
+const reefRanks = height => {
+  const low = height > 0 ? 1 - smooth(1.5, 10, height) : 0;
+  RANKC.set(lerp(9, 2, low), lerp(60, 16, low), lerp(1 / 3, 0.1, low), lerp(0.8, 1.1, low));
+};
 /* under water the water hides what is far, and a coral is a metre high: there the strokes go sooner */
 const rankIn = under => {
   if (under) {
@@ -1808,7 +1840,7 @@ function ranked(part, lensZoom) {
   /* the nearest the middle of one of the region's strokes can be: on the map, so never more than it is */
   const dx = Math.max(0, box[0] - cam.x, cam.x - box[1]),
     dz = Math.max(0, box[2] - cam.z, cam.z - box[3]),
-    keep = keepAt((part.d = Math.hypot(dx, dz)) * lensZoom);
+    keep = keepAt((part.d = Math.hypot(dx, dz)) * lensZoom, part.reef ? RANKC : RANKD);
   let lo = 0,
     hi = ranks.length;
   while (lo < hi) {
@@ -1970,6 +2002,9 @@ function paintTile(piece, early) {
     return true;
   }
 } /* a tile that fails stays bare; the rest goes on */
+/* does anything grow in a region: on its land, or, round an island with a reef, on the bed of its sea. Until 2026-12-21
+   only regions with land in them were asked, and all corals further out were never painted */
+const grows = region => region.land || (!!W.reef && W.plantsIn[region.k].length > 0);
 /* and on the plants of a region, the same way */
 function paintPlants(region, early) {
   if (!region.work) region.work = hooks.plants(region, early);
@@ -2184,7 +2219,7 @@ export function render(time, dt) {
               }
             });
         const job =
-          !region.pl && region.land && hooks.plants
+          !region.pl && grows(region) && hooks.plants
             ? 1
             : !region.l1
               ? 2
@@ -2221,6 +2256,7 @@ export function render(time, dt) {
   /* a plant far off is a few pixels: half the pieces to a stroke will do, then a quarter, and fewer strokes (ranked). A
      narrow lens brings it nearer. Of a quarter a pointed stroke is a bare diamond: on a stretched picture (FINE) that
      is large enough to see, and it stays at half */
+  if (W.reef) reefRanks(DIVED ? -1 : Math.max(cam.y - SEA, 0.01));
   for (const region of regions) if (region.pl) for (const part of region.pl.parts) ranked(part, lensZoom);
   /* the mirror image: the same world upside down, seen with the same eye */
   snowMesh.visible = false;
@@ -2243,8 +2279,9 @@ export function render(time, dt) {
         for (const sub of piece.sub) if (sub.o && sub.o.M) sub.o.M.visible = false;
       }
       if (region.pl) {
-        for (const {M: mesh} of region.pl.parts) {
-          mesh.visible = visible && region.d < 300;
+        for (const {M: mesh, reef} of region.pl.parts) {
+          /* what stands under the sea has no image in it */
+          mesh.visible = !reef && visible && region.d < 300;
           mesh.coarse(2);
         }
         if (region.pl.sm) region.pl.sm.visible = false;
@@ -2273,7 +2310,7 @@ export function render(time, dt) {
       for (const part of region.pl.parts) {
         part.M.visible = visible && part.M.geometry.instanceCount > 0 && (!part.cut || pieceSeen(part));
         part.M.coarse(
-          part.cut && UNDER
+          part.reef || (part.cut && UNDER)
             ? part.d * lensZoom < 12
               ? 0
               : part.d * lensZoom < 45
@@ -2300,8 +2337,22 @@ export function render(time, dt) {
   if (lightSets) skyMesh.geometry.instanceCount = DIVED ? Math.min(SKY_COUNT, skyStrokes.n) : skyStrokes.n;
   renderer.setRenderTarget(picture);
   renderer.clear();
+  if (crossing) onlyRows(picture, uLine.value - EDGE, 1);
   renderer.render(scene, camera);
+  picture.scissorTest = false;
   if (crossing) {
+    /* nothing of the land is seen from under the water, and the corals in full */
+    reefRanks(-1);
+    for (const region of regions) {
+      if (region.pl)
+        for (const part of region.pl.parts)
+          if (part.reef) ranked(part, lensZoom);
+          else part.M.visible = false;
+      for (const piece of region.tiles) {
+        if (piece.o && piece.o.M) piece.o.M.visible = false;
+        for (const sub of piece.sub) if (sub.o && sub.o.M) sub.o.M.visible = false;
+      }
+    }
     lightOf(true);
     seaMesh.visible = waterMesh.visible = snowMesh.visible = false;
     skyMesh.geometry.instanceCount = Math.min(SKY_COUNT, skyStrokes.n);
@@ -2309,11 +2360,23 @@ export function render(time, dt) {
     camera.updateMatrixWorld();
     renderer.setRenderTarget(below);
     renderer.clear();
+    onlyRows(below, 0, uLine.value + EDGE);
     renderer.render(scene, camera);
+    below.scissorTest = false;
     lightOf(false);
   }
   renderer.setRenderTarget(null);
   renderer.render(postScene, postCam);
+}
+/* in the crossing each side of the surface is painted only as far as it is seen, up to the waterline or down to it: both
+   whole were 43 ms a frame over a dense reef. EDGE: so much further, for the line is uneven and the glow reaches over it */
+const EDGE = 0.16;
+function onlyRows(target, from, to) {
+  const low = Math.floor(clamp(from, 0, 1) * target.height),
+    high = Math.ceil(clamp(to, 0, 1) * target.height);
+  target.scissor.set(0, low, target.width, Math.max(high - low, 1));
+  target.scissorTest = true;
+  renderer.setRenderTarget(target);
 }
 export const debug = {
   renderer, scene, camera, reg: regions, U: uniforms, LOOKS, picture, mirror, below,

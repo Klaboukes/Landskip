@@ -203,6 +203,15 @@ Yellowtail fusilier: It feeds all day in the open water on drifting specks, and 
 Blue-green chromis: At the first sign of danger the whole cloud drops into one coral. The male guards and fans the eggs.
 Sea goldie: All are born female. When the male of a group is lost, the strongest female turns into a male within weeks.
 Blue tang: A sharp blade sits folded at the root of its tail. The young are bright yellow.
+Orange clownfish: A family keeps to one anemone, whose stings do it no harm. The largest is the mother; if she dies, her mate turns female.
+Emperor angelfish: The young wear white rings on blue-black, so unlike their parents that they were once taken for another kind.
+Clown triggerfish: It locks the first spine of its back upright, and then nothing can pull it out of its crack.
+Red lionfish: It spreads its fins like a net and drives small fish into a corner. The spines on its back are venomous.
+Bluestripe snapper: By day they hang together over the reef in a yellow cloud. At night each goes its own way to feed.
+Indo-Pacific sergeant: The male scrapes a patch of rock clean for the eggs, turns bluish, and guards them against all comers.
+Longnose butterflyfish: Its snout is a pair of tweezers, with which it picks tube feet from urchins and worms from cracks.
+Broadclub cuttlefish: It can send bands of dark and light running over its skin, and holds its prey spellbound with them.
+Hawksbill turtle: It lives on sponges, glass needles and all. Its narrow beak reaches into cracks where no other turtle can feed.
 Yellow tang: It nibbles algae off the shells of sea turtles, and keeps them clean. At night its colour fades.
 Moorish idol: It is the only one of its family. With its long snout it picks sponges out of cracks in the reef.
 Schooling bannerfish: It looks like the Moorish idol, but belongs to the butterflyfish. The young clean other fish of their parasites.
@@ -422,6 +431,10 @@ Brain coral: Its winding valleys are rows of small animals side by side. At nigh
 Lobe coral: It grows about a centimetre a year, but for centuries. Its yearly rings tell how warm the sea once was.
 Cauliflower coral: Small crabs live between its branches, and pinch at starfish that come to eat it.
 Blue coral: Its skeleton is blue right through, from iron salts. Corals much like it lived beside the dinosaurs.
+Purple-tipped acropora: The bright tips are where it grows. The colour shields the young polyps from the sun.
+Yellow scroll coral: In still water its plates lie in whorls like a rose. In dim light they spread out flat.
+Hood coral: Small crabs live between its branches for life, and pay their rent by chasing off what comes to eat it.
+Bubble-tip anemone: Its arms swell to bulbs at the ends, and no one is sure why. It can split in two and so cover a whole rock.
 Organ pipe coral: Its red tubes stand side by side like the pipes of an organ. They are often washed up on tropical beaches.
 Toadstool leather coral: It has no stone skeleton. Now and then it closes, grows a waxy skin, and sheds it to get clean.
 Carnation coral: It needs no sunlight, and lives on what the current brings. It swells with water when the stream runs.

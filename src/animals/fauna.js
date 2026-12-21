@@ -9,7 +9,7 @@ import {TAU, SEA, MAP, lerp, smooth, times, mix3, mkRng, grownAt, diet} from '..
 import {layer, put, lie, strokeMesh, strokeMat, uniforms} from '../paint/brush.js';
 import {crownFoot} from '../plants/trees.js';
 import {
-  W, startTime, heightAt, normalAt, lit, shadeAt, groundAlb, snowAt, SUNH, shadowLength, UNDER, DIVED, SUNKEN, SURF,
+  W, startTime, heightAt, normalAt, lit, shadeAt, groundAlb, snowAt, SUNH, shadowLength, UNDER, DIVED, SUNKEN, lightReef, SURF,
   cam, viewAhead, hooks, hang, COMMON, LIGHT, WIND
 } from '../paint/paint.js';
 import {FAUNA, ashore} from '../world/nature.js';
@@ -947,7 +947,11 @@ function cetaceans(group, def, time, dt, cosView) {
    twice that; a school all of whose fish are so far off is not moved either. In the clear water of a reef the eye sees
    further than the map is wide, and thousands of fish no larger than a point each took their time of every frame */
 const schoolCentre = [0, 0, 0],
-  FAINT = [0.001, 0.0018];
+  FAINT = [0.001, 0.0018],
+  /* round an island with a reef some thousands live close together about the eye, and there a fish goes at three pixels;
+     and one of a cloud gets its masses and its fins at twice the size at which a fish by itself has them */
+  FAINT_ON_REEF = [0.003, 0.0048],
+  CLOUD_ON_REEF = 0.5;
 /* SEEN FROM THE AIR, through the surface of the sea (the fish of a reef round the land): how much of a swimmer shows.
    Most from straight above, where the water mirrors least of the sky, and near the surface; less the deeper it swims,
    and nothing where the eye looks along the water, which is all mirror there. The same sums as the sheet of the sea
@@ -964,18 +968,19 @@ function throughWater(animal) {
   return lerp(clamp(1.5 * (1 - mirror) * Math.exp(-Math.max(SEA - animal.y, 0) * 0.12), 0, 1), 1, SUNKEN);
 }
 function schools(group, def, time, dt, cosView) {
+  const faint = W.reef ? FAINT_ON_REEF : FAINT;
   school(group, def, time, dt, schoolCentre);
   if (
     !group.show &&
     !visible(
       schoolCentre[0], group.y, schoolCentre[1],
-      Math.min(sightRange, (def.size * 1.12 * zoom) / FAINT[0]) + schoolCentre[2], cosView - 0.45
+      Math.min(sightRange, (def.size * 1.12 * zoom) / faint[0]) + schoolCentre[2], cosView - 0.45
     )
   )
     return;
   const fresh = group.seen === undefined || now - group.seen > 1;
   group.seen = now;
-  if (group.q === undefined) group.q = group.show ? 1 : crowded(group.list.length);
+  if (group.q === undefined) group.q = group.show ? 1 : W.reef && group.list.length > 30 ? CLOUD_ON_REEF : crowded(group.list.length);
   const viewAngle = Math.acos(clamp(cosView, -1, 1));
   for (const animal of group.list) {
     swim(group, animal, def, dt, time, fresh);
@@ -988,7 +993,7 @@ function schools(group, def, time, dt, cosView) {
       vz = animal.z - cam.z,
       dist = Math.hypot(vx, vy, vz),
       screenSize = (size / dist) * zoom;
-    if (dist > sightRange || screenSize <= FAINT[0]) continue;
+    if (dist > sightRange || screenSize <= faint[0]) continue;
     /* a fish wholly outside the picture is not painted: through the long lens a school's fish outside it would all be
        painted at their finest */
     if (
@@ -1003,7 +1008,10 @@ function schools(group, def, time, dt, cosView) {
       underSpine(animal, def);
       cetacean(fishLayer, opacity, birth, animal, def, time);
     } else {
-      const shows = opacity * smooth(FAINT[0], FAINT[1], screenSize) * throughWater(animal);
+      /* right before the lens a fish fades, as a coral does: at an arm's length it swept over the whole picture in a
+         second (2026-12-21) */
+      const before = smooth(0.3 + size * 0.8, 0.7 + size * 1.5, dist),
+        shows = opacity * smooth(faint[0], faint[1], screenSize) * throughWater(animal) * before;
       if (shows > 0.02) fish(fishLayer, shows, birth, animal, def, time, group.q);
     }
   }
@@ -1071,6 +1079,7 @@ hooks.step = (dt, time, cosView) => {
   if (opacity > 0) {
     for (const group of allGroups) {
       seenRow = group.g.air ? 0 : 2;
+      lightReef(SEA_FORMS[group.d.form] ? SUNKEN : 0);
       if (group.of) {
         const saved = opacity;
         opacity *= group.op;
@@ -1079,6 +1088,7 @@ hooks.step = (dt, time, cosView) => {
       } else PAINTERS[group.d.form](group, group.d, time - startTime, dt, cosView);
     }
   }
+  lightReef(0);
   /* a murmuration (swarm.js): the brush moves the cloud; its falcon is painted here, as any bird in the air */
   {
     const falcon = swarmStep(time - startTime, opacity);

@@ -43,10 +43,31 @@ const SEABED = [
   ['Kelp', def => def.form === 'kelp'], ['Corals and sponges', def => !low(def)],
   ['Sea grass', def => def.kind === 'grass'], ['Small life on the floor', () => true]
 ];
-/* round an island with a reef, what grows under its sea has a list of its own, before the trees */
+/* round an island with a reef, what grows under its sea comes before the trees, in three groups: as one it had 22 names,
+   more than a screen is high (the owner, 2026-12-21) */
+const SOFT = /(fan|whip|gorgonian|leather|carnation|sponge|anemone)/i;
+/* and a reef under water with gardens (W.garden), whose corals are as many */
+const REEF_BED = [
+  ['Stony corals', def => !low(def) && !SOFT.test(def.name)], ['Soft corals, sponges and anemones', def => !low(def)], ...SEABED.slice(2)
+];
 const REEF_PLANTS = W => {
   const reef = new Set(W.flora.filter(entry => entry.reef).map(entry => entry.def));
-  return [['Corals and life on the reef', def => reef.has(def)], ...PLANTS];
+  return [
+    ['Stony corals', def => reef.has(def) && !low(def) && !SOFT.test(def.name)],
+    ['Soft corals, sponges and anemones', def => reef.has(def) && !low(def)], ['Small life on the reef', def => reef.has(def)],
+    ...PLANTS
+  ];
+};
+/* where many kinds of fish live they are told apart as a diver does: the large, those that go in schools, the rest */
+const MANY = 10,
+  FISH = [
+    ['Sharks and large fish', def => def.size >= 0.6], ['Fish in schools', def => def.n[1] >= 30],
+    ['Fish among the corals', () => true]
+  ];
+const beasts = list => {
+  const others = BEASTS.slice(0, -1),
+    fish = list.filter(entry => !others.some(heading => heading[1](entry.defs[0])));
+  return fish.length > MANY ? [...others, ...FISH] : BEASTS;
 };
 const dab = (W, entry) => {
   const [c1, c2] = pair(W, entry),
@@ -74,7 +95,7 @@ export function fill(id, list, W, pick) {
   const box = byId(id);
   let strip = rows.get(id);
   if (strip?.L !== list) {
-    const headings = id === 'fauna' ? BEASTS : W.under ? SEABED : W.reef ? REEF_PLANTS(W) : PLANTS,
+    const headings = id === 'fauna' ? beasts(list) : W.garden ? REEF_BED : W.under ? SEABED : W.reef ? REEF_PLANTS(W) : PLANTS,
       groups = headings.map(() => []);
     for (const entry of list) groups[headings.findIndex(heading => heading[1](entry.defs[0]))].push(entry);
     const entries = groups.flat();
@@ -243,19 +264,18 @@ function size(strip) {
   listBox.style.minHeight = listHeight + 1 + 'px';
 }
 /* no screen may need scrolling: a strip that does not fit over the buttons loses the portrait, and then what is told of
-   the kind */
+   the kind; and if it is too high even so, the open group stands in two columns, and on
+   the smallest screens the headings too (the styles are in index.html) */
+const LESS = ['nopic', 'nolore', 'wide', 'tight'];
 function fit(strip) {
   const panel = strip.lab.parentNode,
     over = () => panel.getBoundingClientRect().top < 8;
-  panel.classList.remove('nopic', 'nolore');
+  panel.classList.remove(...LESS);
   size(strip);
-  if (over()) {
-    panel.classList.add('nopic');
+  for (const less of LESS) {
+    if (!over()) break;
+    panel.classList.add(less);
     size(strip);
-    if (over()) {
-      panel.classList.add('nolore');
-      size(strip);
-    }
   }
 }
 const watched = new Map();

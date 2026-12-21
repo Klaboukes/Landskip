@@ -28,7 +28,7 @@ export const PUFF = {
    az the bearing it blows toward, (x, z) that as a step on the map; k the strength; v how fast it blows and its
    gusts travel, in metres a second; gust: how much of it comes in gusts (none in a light wind: a still day stays still;
    all of it from a strength of 1.1); puff: how much the puffs do (little in a light wind, all from a strength of .9).
-   Under water there is no wind: what sways there is the swell, as it did */
+   Under water there is no wind: what sways there goes with the swell (below) */
 export function windOf(dice, strength, under) {
   const bearing = dice * TAU,
     hard = strength || 0;
@@ -64,6 +64,28 @@ export function puffAt(w, x, z, t, fine = 0.6) {
   return wave * wave * (1 - fine + fine * finer) * w.puff;
 }
 
+/* THE SWELL: the long waves of the sea, which carry the water under them to and fro, and with it all that is soft and
+   grows on the bed. Two trains of nearly one length run along the swell's bearing, so that sets of higher waves come and
+   go, some forty seconds from one set to the next (never still between them: a2), and a third, shorter and weaker, comes in askew. Each: k by the
+   metre (84, 61 and 37 m from crest to crest), w by the second (a wave every 8.6, 7 and 5.3), a how strong; bend, q:
+   how far and how often a crest bends, seen along it; own, qx, qz: how far one plant is behind the next, so that a
+   meadow does not go as one board */
+export const SWELL = {
+  k1: TAU / 84, w1: TAU / 8.6, k2: TAU / 61, w2: TAU / 7, a2: 0.35, k3: TAU / 37, w3: TAU / 5.3, a3: 0.3, bend: 5,
+  q: 0.045, own: 0.4, qx: 0.83, qz: 0.61
+};
+
+/* a world's swell: it runs the way its wind blows, which raised it; h: how high its waves are, in metres. It comes
+   from far, so there is some also where the wind is light */
+export const swellOf = wind => ({az: wind.az, x: wind.x, z: wind.z, h: 0.8 + 0.6 * Math.min(wind.k, 1.4)});
+
+/* how far the water goes to either side in the highest waves of a set, in metres, depth under the surface: over half
+   a metre where a reef grows, a hand or two in the deep */
+export const surgeAt = (swell, depth) => swell.h * (0.16 + 0.5 * Math.exp(-Math.max(depth, 0) / 22));
+
+/* the three trains at a time, as angles: kept within one round, so that they stay exact however long a world is open */
+export const swellPhases = t => [(SWELL.w1 * t) % TAU, (SWELL.w2 * t) % TAU, (SWELL.w3 * t) % TAU];
+
 /* the bearing a bird turns to when it stands or lies facing the wind */
 export const upwind = w => w.az + Math.PI;
 
@@ -96,5 +118,17 @@ float puffAt(vec2 p, float fine, out float lee) {
 float puffAt(vec2 p, float fine) {
   float lee;
   return puffAt(p, fine, lee);
+}
+/* the swell under water: which way what hangs in the water is carried at a place, on the map, and how far, 1 at the
+   most (uSwell: the way it runs; uSurge: the phases of its three trains). late: how far behind the water a thing is */
+vec2 swellAt(vec2 p, float late) {
+  vec2 aside = vec2(-uSwell.y, uSwell.x);
+  float across = dot(p, aside),
+    along = dot(p, uSwell) + ${glsl(SWELL.bend)} * sin(across * ${glsl(SWELL.q)} + 1.);
+  late += ${glsl(SWELL.own)} * sin(p.x * ${glsl(SWELL.qx)} + p.y * ${glsl(SWELL.qz)});
+  float main = sin(along * ${glsl(SWELL.k1)} - uSurge.x + late)
+        + ${glsl(SWELL.a2)} * sin(along * ${glsl(SWELL.k2)} - uSurge.y + late),
+    askew = ${glsl(SWELL.a3)} * sin((along * .6 + across * .8) * ${glsl(SWELL.k3)} - uSurge.z + late);
+  return (uSwell * (main + .6 * askew) + aside * (.8 * askew)) * ${glsl(1/(1+0.55+0.3))};
 }
 `;

@@ -17,6 +17,10 @@ shade run through the grass, reeds swing over, the leaves of a crown toss and tu
 and then a gust comes over the land and all of it bends far over. The clouds and their shadows, mist, falling snow and a
 whale's blow go the same way; a bird that rests turns to face it, and one that soars hangs into it. On a still day it stays still.
 
+Under water, and on the reef of a coral island, the swell does what the wind does on land: every eight seconds or so a wave passes overhead and
+the water goes to and fro under it, in sets of higher and lower waves. The sea grass lies over and comes up again, sea fans nod, whips and kelp
+swing, the fingers of an anemone stream one way and then the other, each as far as it gives; the corals of stone stand still. In the deep little of it is left.
+
 In some worlds something happens. Where a seed gives a reed marsh of the temperate land in autumn or winter, it is seen at the hour the starlings come in to roost. Over the marsh,
 toward a low evening sun, some ninety thousand common starlings (*Sturnus vulgaris*) come in from far off, wheel over the reeds as one
 dark cloud that folds, stretches and pours, and at last fall into the reed bed; the sky is empty for half a minute, and the next flock
@@ -106,8 +110,8 @@ visit that sky: `fair`, `before`, `behind`, `noon`, `grey`, `mist`, `rain`, `sto
 ## What there is
 
 Fourteen regions: boreal lake country, temperate woodland, savanna, coral island, Mediterranean shore, desert shore, Arctic
-tundra, the hills of Japan, prairie, the Alps, the mangroves of the Sundarbans, and three under water: a coral reef of the
-Coral Triangle, a kelp forest off California, and the blue deep over a seamount of the Azores. Each has its seasons, its own
+tundra, the hills of Japan, prairie, the Alps, the mangroves of the Sundarbans, and three under water: the
+Great Barrier Reef, a kelp forest off California, and the blue deep over a seamount of the Azores. Each has its seasons, its own
 trees, shrubs, grasses and flowers, and its own animals: herds that graze, birds in flight, waders in the shallows, swans and
 ducks on the water, whales and dolphins out at sea; under water corals, sea fans and kelp, schools of fish, rays, turtles and
 jellyfish. All of them are real species; `src/world/nature.js` is the list.
@@ -158,6 +162,11 @@ it comes up.
 for the first part of each, a mallard paddles at half a metre a second, a greylag flies at 17 m/s and beats its wings four times a second, a sardine cruises at 0.8. Only the small
 birds are held back: a starling's wings beat three times a second, not eleven (`tools/paces.mjs` prints every kind's pace and beat beside the true one).
 
+**The Great Barrier Reef.** Three stretches of the eye's loop are gardens, grown over as closely as the reef of a coral island, with open sand and meadows of sea grass between
+them, where dugongs graze (`stretches`, `gardens`, `gardenLife` and `grazers` in `world.js`; `gardens` of the reef in `nature.js`). It has kinds the island has not: the potato cod, the common
+coral trout, the harlequin tuskfish, the diagonal-banded sweetlips, the scribbled angelfish, the Barrier Reef anemonefish in its bubble-tip anemone; the lyre gorgonian, the flexible leather coral and the
+flowerpot coral, which go with the swell; and Halimeda, the green alga of chalk plates that covers the floor behind the outer reefs.
+
 **Under water.** Under water a
 turtle rows with its front flippers and steers with its hind ones, and where the floor is near one now and then settles on it to
 rest, a green turtle grazing in the sea grass; rays fly on wings that rise and fall in a wave, sail between beats and lean into
@@ -206,7 +215,7 @@ loop is deep enough it goes under once or twice a loop, swims a while over the c
 or looking closer at one by itself, the eye goes under to it as well (`wet` in `visit.js`). A trial,
 2026-12-21.
 Where it goes under, and about the homes of the fish, the bed is grown over as a garden: great corals side by side, soft corals,
-fans, sponges, anemones and crusts between them, a few thousand fish in clouds and schools, clownfish in their anemones, and by
+fans, sponges, anemones and crusts between them, sea grass on the patches of sand, a few thousand fish in clouds and schools, clownfish in their anemones, and by
 ones and twos an emperor angelfish, a clown triggerfish, a lionfish, a cuttlefish or a hawksbill turtle (`gardens` and
 `gardenLife` in `world.js`; what grows and lives there: `between` and `garden` of the reef in `nature.js`). Humpback whales keep to the
 deep water off the edge of the shelf (`offTheReef`); the dolphins come into the lagoon.
@@ -227,7 +236,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/world/world.js` | A world from a seed: its shape, land, light, season, where each plant and animal is, the loop the eye goes and where on it the eye begins, and its sky (the weather, where the sun stands, or a night) |
 | `src/world/nature.js` | The regions, the shapes their worlds can have, their weather, and their plants and animals |
 | `src/world/lore.js` | Something worth knowing of every kind, a line each, for its card |
-| `src/world/wind.js` | The wind: which way it blows and how hard, and the gusts and the puffs that travel through it, as one sum for the brush, the weather and the animals |
+| `src/world/wind.js` | The wind: which way it blows and how hard, and the gusts and the puffs that travel through it, as one sum for the brush, the weather and the animals; and the swell under water |
 | `src/paint/brush.js` | The brush: every mark is one stroke, drawn by one shader |
 | `src/paint/paint.js` | Sky, land, water, light, the weather (the moon and the stars, rain far off, falling snow), and the picture as a whole |
 | `src/paint/peaks.js` | The mountains far off round the gentle land of the Alps |

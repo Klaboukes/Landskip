@@ -76,6 +76,7 @@ The game this grew from (evolution, stories, saves) was dropped on 2026-12-14 an
 - **The ground has one height**, on the map and past its edge: `groundAt` in `world.js`. `groundH` in `brush.js` is the same sum
   for the water's edge; change one and the other must follow.
 - **One wind.** What leans, drifts or is blown takes its way and its gusts from the world's wind (`W.wind`; `WIND`, `gustAt` and `puffAt` from `wind.js` in the
-  scripts, `uGale`, `uPuff`, `gustAt` and `puffAt` in the shaders), never from a bearing of its own: grass, clouds, snow and birds must agree. Under water there is none.
+  scripts, `uGale`, `uPuff`, `gustAt` and `puffAt` in the shaders), never from a bearing of its own: grass, clouds, snow and birds must agree. Under water there is none:
+  there, and among the corals round an island, what is soft goes with the swell (`W.swell`, `swellAt` and `surgeAt` in `wind.js`), each thing as far as it gives (`gives` in `seabed.js`).
 - **Under water** (`W.under`) the floor is the land: nothing lies below `SEA`, the surface is `W.surf`, and there is no sea sheet
   and no mirror. What differs is in the light: `uUnder` in the shaders, `UNDER` in `lightOn`.

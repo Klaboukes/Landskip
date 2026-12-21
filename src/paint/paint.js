@@ -10,9 +10,10 @@
 //
 // Painting uses Math.random or its own seeded generators, and never changes the world it paints.
 import * as THREE from 'three';
+import {swellPhases} from '../world/wind.js';
 import {
   MAP, GRID, REGIONS, REGION, REGION_COUNT, HALF, AREA_HALF, TAU, SEA, clamp, lerp, smooth, mix3, times, mkRng,
-  valueNoise, fbm, groundAt, woodAt, fieldAt, reefAt, LAYOUTS
+  valueNoise, fbm, groundAt, woodAt, fieldAt, reefAt, gardenAt, LAYOUTS
 } from '../world/world.js';
 import {
   STROKE_SIZE, layer, put, lie, more, uniforms, commonGLSL, strokeMesh, strokeMat, plainMat, weather, FINE, fine
@@ -492,6 +493,7 @@ function setLight() {
   uniforms.uWind.value = WIND.k;
   uniforms.uGale.value.set(WIND.x, WIND.z, 0, WIND.gust);
   uniforms.uPuff.value = WIND.puff;
+  uniforms.uSwell.value.set(W.swell.x, W.swell.z);
   /* the shadows of clouds on the land. Under a closed sky the light is the cloud's already: what drifts over the land
      then is a little lighter and darker, no more. Under water: how strong the net of light on the floor is */
   {
@@ -752,7 +754,8 @@ export function fieldMask(field, x, z, elevation) {
   return (
     smooth(field.th, field.th + 0.07, fieldAt(W, x, z, field.k)) *
     smooth(1.1, 2.4, elevation) *
-    (1 - 0.85 * smooth(biome.woodAt - 0.02, biome.woodAt + 0.1, woodAt(W, x, z)) * Math.min(1, biome.cover * 1.2))
+    (1 - 0.85 * smooth(biome.woodAt - 0.02, biome.woodAt + 0.1, woodAt(W, x, z)) * Math.min(1, biome.cover * 1.2)) *
+    (UNDER ? 1 - 0.8 * gardenAt(W, x, z) : 1)
   );
 }
 /* the meadow: two colours in patches, and over wide stretches a drier, paler ground or a darker, lusher one */
@@ -842,7 +845,7 @@ export function groundAlb(x, z, height, ny) {
   }
   if (elevation > 0) {
     const woods = smooth(biome.woodAt, biome.woodAt + 0.13, woodAt(W, x, z)) * Math.min(1, biome.cover);
-    if (UNDER) colour = mix3(colour, rock, 0.7 * woods); /* a reef is rock under its corals */
+    if (UNDER) colour = mix3(colour, rock, 0.7 * Math.max(woods, 0.8 * gardenAt(W, x, z))); /* a reef is rock under its corals */
     else {
       colour = times(colour, 1 - 0.32 * woods);
       /* past what is painted tree by tree, the woods go on as a tone of the ground */
@@ -2176,6 +2179,7 @@ export function render(time, dt) {
   camera.updateMatrixWorld();
   uniforms.uTime.value = time;
   uniforms.uGale.value.z = WIND.v * time;
+  uniforms.uSurge.value.set(...swellPhases(time));
   uniforms.uWash.value = smooth(0, 2.2, time - startTime);
   uniforms.uTone.value = 0.2 + 0.8 * smooth(1.4, 6.5, time - startTime);
   const cosView = Math.cos(

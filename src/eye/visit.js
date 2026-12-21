@@ -88,8 +88,8 @@ let W = null,
    (freshSought: that is being sought now) */
 let pastPlans = [],
   freshSought = false;
-/* wet: what is being sought, or looked at, swims under the sea of a reef with land on it (W.reef), and the eye goes
-   under to it: from the air it is a pale shape through the surface (the owner, 2026-12-21: "the camera should also
+/* wet: what is being sought, or looked at, swims or grows under the sea of a reef with land on it (W.reef), and the eye
+   goes under to it: from the air it is a pale shape through the surface (the owner, 2026-12-21: "the camera should also
    go under"). Each search keeps its own (tend); a plan carries it (plan.wet), and so does the goal. under: is the
    eye to be under water there; floorAt: the least height it may have at a place */
 let wet = false;
@@ -381,7 +381,7 @@ function crowdedBy(place, target, posts) {
   const dx = target.x - place.x,
     dz = target.z - place.z,
     distance = Math.hypot(dx, dz) || 1,
-    near = UNDER ? 3 : 12;
+    near = under() ? 3 : 12;
   for (const post of posts) {
     if (post[7] === target.me) continue;
     const relX = post[0] - place.x,
@@ -435,7 +435,7 @@ function* standPlaces(target, size, options) {
         z = target.z + Math.sin(angle) * distance;
       if (!inReach(x, z)) continue;
       const floor = floorAt(x, z),
-        ceiling = under() ? SURF - 2 : 1e9;
+        ceiling = wet ? SEA - WET_TOP : UNDER ? SURF - 2 : 1e9;
       if (wet && floor > SEA - WET_TOP) continue; /* too shallow to go under */
       let lastY = -1e9;
       /* by itself: how far the head has to turn to it from there, which takes time at its calm pace */
@@ -555,7 +555,7 @@ function tightLens(mates, t, x, y, z, posts, least) {
    in flora.js), which through a long lens lies like a cloth over what is small */
 function lightAt(x, z) {
   let amount = shadeAt(x, z);
-  if (!UNDER)
+  if (!under())
     for (const post of around(x, z, 40)) {
       const relX = x - post[0],
         relZ = z - post[1],
@@ -571,10 +571,19 @@ function lightAt(x, z) {
 const distanceSquared = (x, z) => (x - eye.x) ** 2 + (z - eye.z) ** 2,
   seeingRange = () => (UNDER ? 3.2 / uniforms.uHaze.value : wet ? 3.2 / hazeUnder() : 1e9);
 function* planOf(entry) {
-  return entry.kind === 'beast' ? yield* beasts(entry) : yield* plants(entry);
+  if (entry.kind === 'beast') return yield* beasts(entry);
+  /* a coral, and what lies between them: the eye goes under to it as to a fish */
+  wet = !UNDER && !!W.reef && entry.kind === 'plant' && W.flora.some(kind => kind.reef && entry.defs.includes(kind.def));
+  const plan = yield* plants(entry);
+  if (plan) plan.wet = wet;
+  wet = false;
+  return plan;
 }
 function* plants(entry) {
-  const tick = timeSlice();
+  const tick = timeSlice(),
+    sea = under(),
+    /* what is low: of a meadow or a sea floor sown step by step (plots), or lying among the corals of a reef */
+    lowly = entry.kind === 'low' || (wet && !!entry.defs[0].kind);
   let candidates = [];
   if (entry.kind === 'low') {
     while (!lowPlants) yield;
@@ -585,8 +594,16 @@ function* plants(entry) {
     for (const plant of W.plants) {
       const def = W.flora[plant.species].def;
       if (!entry.defs.includes(def) || Math.hypot(plant.x - W.mid[0], plant.z - W.mid[1]) > maxReach + 40) continue;
-      const height = UNDER ? Math.min(tall(plant), SURF - plant.y) : tall(plant);
-      candidates.push({d: def, x: plant.x, z: plant.z, h: height, w: height * (def.w || 0.3), p: plant});
+      /* (a coral on a slope is set into it: what stands out of the ground) */
+      const height = UNDER
+        ? Math.min(tall(plant), SURF - plant.y)
+        : wet
+          ? tall(plant) - (groundAt(W, plant.x, plant.z) - plant.y)
+          : tall(plant);
+      if (height <= 0.03) continue;
+      candidates.push({
+        d: def, x: plant.x, z: plant.z, h: height, w: wet && def.kind ? lowWide(def, height) : height * (def.w || 0.3), p: plant
+      });
     }
   if (pastPlans.length && !own)
     candidates = candidates.filter(
@@ -598,11 +615,24 @@ function* plants(entry) {
   for (const spot of candidates)
     spot.k = Math.sqrt(distanceSquared(spot.x, spot.z)) * 0.02 + (1 - spot.h / tallest) * 1.5;
   candidates.sort((a, b) => a.k - b.k);
+  /* what lies low among the corals of a reef: first what lies clear of them, not half under the skirt of a mound */
+  if (wet && lowly) {
+    for (const spot of candidates.slice(0, 160)) {
+      if (tick()) yield;
+      if (
+        around(spot.x, spot.z, 3).some(
+          post => post[7] !== spot.p && Math.hypot(post[0] - spot.x, post[1] - spot.z) < post[4] + spot.w * 0.5 + 0.1
+        )
+      )
+        spot.k += 4;
+    }
+    candidates.sort((a, b) => a.k - b.k);
+  }
   let best = null;
   if (tick()) yield;
   for (const spot of candidates.slice(0, 60)) spot.k += (1 - lightAt(spot.x, spot.z)) * 0.8;
   if (tick()) yield;
-  if (entry.kind === 'low') {
+  if (lowly) {
     for (const spot of candidates.slice(0, 60)) {
       let neighbours = 0;
       for (const other of candidates)
@@ -627,21 +657,21 @@ function* plants(entry) {
         ? {x: spot.x, y: y + spot.h * 0.35, z: spot.z, h: spot.h * 0.3, w: 2, me: spot.p}
         : {
           x: spot.x, y, z: spot.z, h: spot.h, w: spot.w, me: spot.p,
-          grass: entry.kind === 'low' ? spot.d.kind !== 'grass' && spot.d.kind !== 'reed' : spot.h < 2.5
+          grass: wet ? false : entry.kind === 'low' ? spot.d.kind !== 'grass' && spot.d.kind !== 'reed' : spot.h < 2.5
         };
     const share = lerp(0.23, 0.55, smooth(0.25, 7, size)),
-      distance = UNDER ? clamp(size * 3.4, 3.2, 14) : small ? clamp(size * 8, 5, 15) : size * 2.1,
+      distance = sea ? clamp(size * 3.4, 3.2, 14) : small ? clamp(size * 8, 5, 15) : size * 2.1,
       options = {
         ds: kelp
           ? [10, 14, 8]
-          : small || UNDER
+          : small || sea
             ? [distance, distance * 1.5, distance * 0.75, distance * 2.2]
             : [distance, distance * 1.35, distance * 0.8, distance * 2],
         f: share,
         bias: spot.k
       };
-    if (entry.kind === 'low') {
-      options.es = UNDER ? [0.45, 0.3, 0.65] : [0.4, 0.28, 0.55, 0.75];
+    if (lowly) {
+      options.es = sea ? [0.45, 0.3, 0.65] : [0.4, 0.28, 0.55, 0.75];
       options.top = 1;
       options.best = size > 1 ? 0.2 : 0.4;
     } else if (small) {
@@ -649,8 +679,8 @@ function* plants(entry) {
       options.top = 0.75;
       options.best = 0.22;
     } else {
-      options.es = UNDER ? [0.1, 0.25, 0] : [-0.12, 0, 0.14, 0.3];
-      options.top = UNDER ? 0.6 : 0.4;
+      options.es = sea ? [0.1, 0.25, 0] : [-0.12, 0, 0.14, 0.3];
+      options.top = sea ? 0.6 : 0.4;
       options.best = 0.03;
     }
     const stand = yield* standPlaces(target, size, options);
@@ -676,12 +706,12 @@ function* plants(entry) {
    reaches out with its arms */
 function lowWide(def, height) {
   const genus = def.latin.split(' ')[0];
-  if (UNDER)
+  if (under())
     return /Porolithon|Corynactis|Parazoanthus/.test(genus)
       ? 0.8
       : /Linckia|Ophidiaster|Pisaster|Patiria|Fungia|Tridacna/.test(genus)
         ? height * 2.4
-        : /Calliarthron/.test(genus)
+        : /Calliarthron|Halimeda/.test(genus)
           ? 0.6
           : height;
   return def.kind === 'cushion' ? Math.max(height, 0.65) : height * 0.5;

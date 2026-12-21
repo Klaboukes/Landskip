@@ -630,16 +630,16 @@ void main() {
     if (surf > 0.) markLength = mix(markLength, min(markLength, 7.), surf);
     op *= mix(mix((1. - .7 * k) * (1. - .55 * shoal(depth)), .72, surf), .8, icy);
     if (k > 0.) shape = surf > .4 ? 0. : 2.;
-    vec2 fromEye = normalize(place - cameraPosition.xz + vec2(1e-4)),
-      along = vec2(-fromEye.y, fromEye.x);
-    along = along * cos(a1.y) + vec2(-along.y, along.x) * sin(a1.y);
-    if (surf > 0.) {
-      if (dot(groundSlope, groundSlope) > 1e-6) {
-        vec2 slopeTangent = normalize(vec2(-groundSlope.y, groundSlope.x));
-        if (dot(slopeTangent, along) < 0.) slopeTangent = -slopeTangent;
-        along = normalize(mix(along, slopeTangent, surf) + vec2(1e-5));
-      }
-    }
+    /* a fleck lies level on the picture, along the eye's own left and right, and a little askew: more so where it is
+       looked down on. It lay across the line from the eye to its place, and seen from above a field of them drew rings
+       round the point under the eye (the owner, 2026-12-21). Laid across the wind, as the waves are, they were twigs
+       strewn on the water wherever the wind came toward the eye */
+    float steep = max(cameraPosition.y - uSea, 0.) / max(eyeDist, .1),
+      askew = a1.y * (1. + 2. * smoothstep(.1, .6, steep));
+    vec2 along = normalize(vec2(viewMatrix[0][0], viewMatrix[2][0]) + vec2(1e-5, 0.));
+    along = along * cos(askew) + vec2(-along.y, along.x) * sin(askew);
+    /* the surf lies along the shore, wherever the eye is */
+    if (surf > .25) along = normalize(vec2(-groundSlope.y, groundSlope.x));
     start = waterPoint - vec3(along.x, 0., along.y) * markLength * .5;
     end = waterPoint + vec3(along.x, 0., along.y) * markLength * .5;
     middle = waterPoint + vec3(-along.y, 0., along.x) * a1.x * markLength;

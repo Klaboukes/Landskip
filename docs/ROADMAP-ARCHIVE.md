@@ -66,6 +66,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 66 | Source that reads | done | |
 | 56 | Animals that stand large | done | |
 | 33 | The weakest skies | done | |
+| 55 | Fuller woods in the middle distance | done | |
 | 51 | Fireflies in a forest at night | removed (the owner, 2026-12-20: not good enough; the code is at tag `fireflies-2026-12-20`) | |
 | 47 | Monarchs on their wintering firs | dropped (the owner, 2026-12-20; the code is at tag `monarchs-2026-12-20`, the record below) | |
 | 48 | Flamingos on a soda lake | dropped (the owner, 2026-12-20, when the spectacles were closed; back as 72, in a world the seed gives) | |
@@ -2725,6 +2726,24 @@ water. Not taken up, because the section did not ask for it: snow that settles, 
 
 To look for: the wood before the storm of 11, which is lighter than the wall behind it but does not glow as the sand of 60 does; the flecks on snow in motion (28), which are few; the Milky Way under a full moon (53); mist in the
 mangrove (29) and over the lakes (22), where it reaches a little higher than it did. What is weak is in `ROADMAP-WEAKEST.md`.
+
+## 55. Fuller woods in the middle distance
+
+A tree begins to drop strokes at 40 units and keeps a third of them at 200 (`RANKD` in `paint.js`). Begin later, and keep more. Mostly a change of numbers, so quick to try. About 3 ms in a closed wood.
+
+Done when: a wood at 80 to 180 units reads fuller side by side with the old one, nothing pops as the eye comes near, and the palm shore 104 stays under 21 ms.
+
+2026-12-21, built. A tree on land now begins to drop strokes at 70 units and has its fewest at 280 (`RANKD` in `paint.js`; 40 and 200 before); the least it keeps (a third, and no
+more than `TREE_KEPT`) and how much broader the kept ones grow are as they were, so a wood past 280 is the same picture at the same cost. At 130 units a tree keeps 87% of its ranks where it kept 60%, at 180 units 64% for 36%. Shrubs go by the
+same numbers: they thin from some 80 to 190 where it was 50 to 130. Under water nothing changed.
+
+- **Fuller, side by side** (the pane, 1280x960, hills of Japan 21 in autumn, a wood 130 units off, old and new set in turn on one picture): crowns that were a few flat dabs have their leaf and lights again, a spruce its boughs. Tree strokes
+  drawn in that view 60,800 and 88,700 (130,100 with none dropped).
+- **Nothing pops**: the fade is the same sum, over 210 units where it had 160, so each stroke goes more slowly. The eye going at that wood at 15 units a second, 120 frames, pixels that go up and down again by 4 levels: 169,500 old,
+  172,200 new (twice each, alike to 30); pixels that jump by 40 levels or more: 40,600 and 41,300. The 2% is the paint that was added.
+- **Tree strokes where the world begins**: palm shore 104 52,700 and 75,700; the mangrove 29 62,400 and 77,600; palm shore 168 42,800 and 55,300.
+- **The frame** (Firefox, `tools/bench.ps1`, `mp=2.07`, still, on mains, old and new in turn, no other page painting): palm shore 104 12.9 and 14.2 ms, again 13.2 and 14.3; the mangrove 29 11.6 and 12.6; palm shore 168 9.1 and 9.9. So 1.0 to 1.2 ms of the 3 it was given, and 104 has 6.7 ms left under its 21. Runs made while another window of the page was painting (and the first on the battery) read two to three times too high and are left out. There is room to keep more still (begin later, or a higher `TREE_KEPT` past 280) if the owner finds the woods thin yet.
+- `node tools/checks.mjs` passes. Not run: the scan and the black light (no shader and no colour was touched).
 
 ## 51. Fireflies in a forest at night (removed)
 

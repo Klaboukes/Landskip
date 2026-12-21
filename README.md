@@ -122,7 +122,7 @@ cone, an umbrella thorn's flat layers, a baobab's bottle; each crown a few masse
 limbs and twigs. A coconut palm leans and bows up to a head of feathers that hang, a fan palm wears a skirt of its dead
 leaves, a doum palm forks; bamboo stands in clumps with its leaf in sprays; a saguaro lifts its arms, an organ pipe rises in many stems, a
 prickly pear sprawls in pads; and a shrub has the habit of its kind: a dense dome, a cushion on the ground, arching canes, a thorn's open
-layers, a broom's green rods, a mangrove on its roots. From further off a crown is a few marks of the brush, each with its bristles and the body of its paint, as a stroke of the sky has;
+layers, a broom's green rods, a mangrove on its roots. A wood keeps its leaf, its lights and its boughs to some way off, and thins slowly from there. From further off a crown is a few marks of the brush, each with its bristles and the body of its paint, as a stroke of the sky has;
 the shaded side of a spruce or a shrub takes the colour of the light the sky gives. A tree past the edge of the land the eye travels over is that tree too, in its first few strokes, so a far wood holds when the eye looks at it through its long lens. Shrubs stand in thickets, with open ground between them.
 
 **The meadow.** Near the eye, and through its lens, the meadow comes apart into its plants: tussocks with their seed

@@ -8,7 +8,6 @@ What is still to be done, in the order it is best done. Begun on 2026-12-14. A s
 | 68 | Every kind where it really lives | to do | | `LAND` |
 | 59 | A day that passes | to do | 33, 34 | `TIME` |
 | 62 | The world is heard | to do | | `TIME` |
-| 55 | Fuller woods in the middle distance | busy | | `LAND` |
 | 57 | Who lives on the shore | to do | | `LAND` |
 | 69 | Geese that pass over in a line | to do | | `LAND` |
 | 71 | A flock that rises from the marsh | to do | 69 | `LAND` |
@@ -31,7 +30,7 @@ steps (40 to 43) wait for the owner's word, not for their place in the table. **
 
 | File in `docs/` | What is in it |
 | --- | --- |
-| `ROADMAP-LAND.md` | steps 34, 55, 57, 68 to 73: the picture itself, and what happens in it |
+| `ROADMAP-LAND.md` | steps 34, 57, 68 to 73: the picture itself, and what happens in it |
 | `ROADMAP-TIME.md` | steps 59, 62: the day, the sound |
 | `ROADMAP-PUBLIC.md` | steps 37 to 43, 64, 65: out into the world |
 | `ROADMAP-SWEEP.md` | what the sweep of 2026-12-15 to 17 left to do or to look at |
@@ -61,8 +60,8 @@ Step 58 (2026-12-20) took 1.4 ms of the mangrove's (11.3 ms now), 0.5 of a palm 
 | --- | --- | --- | --- |
 | The ground close to the eye | 53 | 6 to 7 ms, of which the first version takes 0 to 3.7 | none (0.3 ms measured) |
 | Light and shade on what grows | 54 | built: nothing that could be measured | the same |
-| Fuller woods in the middle distance | 55 | what is left | 3 ms |
+| Fuller woods in the middle distance | 55 | built: not measured there | built: 1.0 to 1.2 ms (104 at 14.3, the mangrove 12.6, 168 at 9.9) |
 | Animals that stand large | 56 | built: nothing that could be measured | the same |
 
-The shares are estimates: each step measures before and after, and says so before it takes more. A palm shore is trimmed only if step 55 takes it too far; the mangrove has room. Not worth spending on: more pixels (the picture has all
+The shares are estimates: each step measures before and after, and says so before it takes more. Step 55 (2026-12-21) left the palm shore 104 at 14.3 ms and the mangrove at 12.6. Not worth spending on: more pixels (the picture has all
 those of the owner's screen; a larger screen is step 65's), more glow or blur (it softens the strokes), more large animals (the land could not feed them). Reefs have 19 ms free and no share yet. A world where something happens (the starlings; 69 to 73) is an open one, and its crowd may spend what such a world has free.

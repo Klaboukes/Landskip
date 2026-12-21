@@ -1,6 +1,6 @@
 # Roadmap: the land, its skies and its animals
 
-Steps 34, 55, 57 and 68 to 73: the picture itself, and what happens in it (33, 56 and 58 are built: `ROADMAP-ARCHIVE.md`). Their status and their order are in the table of `ROADMAP.md`; what a frame may cost is under "The budget" there.
+Steps 34, 57 and 68 to 73: the picture itself, and what happens in it (33, 55, 56 and 58 are built: `ROADMAP-ARCHIVE.md`). Their status and their order are in the table of `ROADMAP.md`; what a frame may cost is under "The budget" there.
 
 ## 34. Who is about at night, and in bad weather
 
@@ -20,12 +20,6 @@ Sado and Kyushu, and the firefly scene only left them out by a list of its own (
 
 Done when: for every kind in every region's list a line says where it was checked against (a range map, a field guide), no kind is left in a world of a place or season where it does not live, `node tools/checks.mjs` passes, and the
 owner has the list of what was taken out, moved and added.
-
-## 55. Fuller woods in the middle distance
-
-A tree begins to drop strokes at 40 units and keeps a third of them at 200 (`RANKD` in `paint.js`). Begin later, and keep more. Mostly a change of numbers, so quick to try. About 3 ms in a closed wood.
-
-Done when: a wood at 80 to 180 units reads fuller side by side with the old one, nothing pops as the eye comes near, and the palm shore 104 stays under 21 ms.
 
 ## 57. Who lives on the shore
 

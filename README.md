@@ -131,7 +131,7 @@ between them is swept as the sky is: along the lie of the land, and over level g
 
 **Herds.** Herds stand where their food grows: grazers on the grass, not on
 the sand or the rock, browsers among the trees and shrubs, boars in the wood, and waders in still shallows where no surf runs. No herd stands on top of another of its kind.
-A moose or a deer stands at a shrub with its mouth in the leaves, a giraffe reaches up into a tree. A fox stands still, listening, then leaps and comes down
+A moose or a deer stands at a shrub with its mouth in the leaves. A fox stands still, listening, then leaps and comes down
 nose first on a mouse. When a lion or a wolf comes near, the heads of a herd come up, and if it comes nearer the herd walks off. Swans and Egyptian geese graze
 on the grass by the water, and a V of geese or cranes now and then comes down, grazes for a few minutes, and goes up again. A flamingo sleeps on one leg, its head on its back.
 In a hard winter the lakes are ice, with snow on it; on the prairie and in the Alps the middle of a deep lake or a river stays open. A coral island has the birds of one ocean:
@@ -247,6 +247,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/plants/sward.js` | The ground close to the eye, down to the water: short grass and single blades, wet sand and what the water leaves, driftwood, pebbles, old leaves under the trees |
 | `src/plants/seabed.js` | What grows under water and what sits on the floor there (corals, sea fans, sponges, anemones, kelps, sea grass, clams, sea stars): the frame of each growth form, and how it is painted |
 | `src/animals/beasts.js` | The four-legged animals: the frame of each kind, how it walks with its feet on the ground, trots, gallops and swims with its head up, how it is painted |
+| `src/animals/hides.js` | The zebra, the tiger and the cheetah: their body as one skin from the hock to the poll, with stripes or spots laid round it |
 | `src/animals/waders.js` | The waders (cranes, herons, storks, flamingos, ibises, the small waders of the shore) and the big birds that walk the plains: the frame of each kind, how it stalks and feeds, how it is painted |
 | `src/animals/swimmers.js` | The birds on the water (swans, geese, ducks, loons, grebes, coots, pelicans): the frame of each kind, how it paddles, feeds and dives, how it is painted where it meets the water, and the wake it leaves |
 | `src/animals/fliers.js` | Birds in the air (geese, gulls, terns, swifts and starlings in flocks; vultures, eagles, storks and the others that soar): the frame of each kind, its wing and how it beats or is held, the shape a flock keeps, how each is painted |

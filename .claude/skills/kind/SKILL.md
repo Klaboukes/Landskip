@@ -71,6 +71,14 @@ options, the worlds to use and its traps. Underneath it are `PW.census.parade` (
 - Light from `lit` alone: the flank that faces the eye by where the sun is, the far side darker, a lighter line along the back,
   a shade under the belly that is not black.
 - What lies on the body is lifted toward the eye (`lift` in `stroke`), so the order holds from every side.
+- **Is each mark of its coat a stroke?** A stripe is: it follows the body and shows its shape. Loose spots are dabs. Patches that must fit together
+  (a giraffe, a jaguar) are not for this brush: a giraffe was painted as a net and as broad patches, and taken out at the owner's word on
+  2026-12-21. Do not add such a kind.
+- An animal known by its coat (a zebra, a tiger, a cheetah) has its coat laid out first: `hides.js`. The body is one skin between a line of the back
+  and a line of the belly, with places (u, v) on it, and the marks lie round it on both flanks. Marks in the middle plane of the body are one line
+  down the spine from above and from behind.
+- A stroke faces the eye, so give it the width the eye has of its place (`tile`), or a body seen from above is as broad as it is deep: a sausage.
+  Look at a kind from twelve sides and from three heights (the eye often looks down on a herd), and beside an untouched one.
 - Every stroke of an animal gets its own fixed seed (`strokeIndex` in `beasts.js`), or the brush marks crawl from frame to frame.
 - Detail goes by how large it stands on the picture, lens included, in three soft steps (in `beasts.js` `bodyDetail`, `midDetail`, `fineDetail`): never a hard
   threshold, or it pops. Far off, a leg is one line.

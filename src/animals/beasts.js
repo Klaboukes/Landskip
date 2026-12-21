@@ -12,6 +12,7 @@
 import {TAU, lerp, smooth, times, mix3} from '../world/world.js';
 import {put} from '../paint/brush.js';
 import {heightAt, lit, SUNH, cam, W} from '../paint/paint.js';
+import {hide} from './hides.js';
 
 const random = Math.random,
   PI = Math.PI,
@@ -49,7 +50,8 @@ const capped = colour => {
    that is not a walk's (a hare: both hind feet, then the fore feet), hop: how far it rocks with that; sit: it sits up
    where it rests (how often), sita: how far its trunk turns up about its hips, sitb, sitd: how far its hips go back and
    down, sitn: how much of the turn its neck takes back, sitv: how fast; hand: where its fore feet go meanwhile (knee:
-   onto its knees, hang: before its chest at hgf, hgu from the shoulder; else they stay on the ground) */
+   onto its knees, hang: before its chest at hgf, hgu from the shoulder; else they stay on the ground); hide: its body,
+   legs, mane and tail are painted by hides.js, in the shape of that name (a zebra, a tiger, a cheetah) */
 const BASE_FRAME = {
   croup: 1.02,
   dip: 0.03,
@@ -93,6 +95,7 @@ const BASE_FRAME = {
   wt: 0,
   rump: 0,
   head: '',
+  hide: '',
   th: 0,
   sh: 0,
   hft: 0,
@@ -149,14 +152,21 @@ const FRAMES = {
     up: 0.25, nl: 1, croup: 0.93, dip: 0.035, tuck: 1, nbu: 0.86, face: -1.3, hdd: 0.8, nk: 1, arm: 0.25, gask: 0.27,
     can: 0.17, fh: 0.05, lat: 0.13, lift: 0.05, tail: 'thin', pace: 0.63, turn: 0.45, foot: 'pad', dk: 0.86, col: 0.9
   },
-  giraffe: {
-    up: 1.25, nl: 1.05, croup: 0.8, dip: 0, tuck: 0.7, nbu: 0.9, face: -0.45, hdd: 0.5, nk: 0.75, arm: 0.14, gask: 0.17,
-    can: 0.062, tail: 'tuft', ear: 0.8, pace: 0.66, head: 'giraffe', hs: 1.15
+  /* a zebra: a pony's build, but a round belly, a short thick neck and a mane that stands up */
+  zebra: {
+    pace: 1.1, up: 0.8, nl: 1.12, croup: 1, dip: 0.045, tuck: 0.94, nbu: 0.8, face: -0.95, hdd: 0.46, mz: 0.62, nk: 0.55,
+    arm: 0.15, gask: 0.2, can: 0.056, tail: 'tuft', ear: 0.7, head: 'zebra', hide: 'zebra'
   },
   cat: {
     pace: 1, up: 0.3, nl: 0.85, hs: 1.2, croup: 0.98, dip: 0.03, tuck: 0.74, face: -0.25, hdd: 0.8, mz: 0.56, nk: 0.72,
     arm: 0.17, gask: 0.2, can: 0.1, fh: 0.05, lift: 0.06, tail: 'long', ear: 0.6, foot: 'paw', head: 'cat', str: 1.08,
     sw: 0.33
+  },
+  /* a tiger: long and heavy, a deep neck, thick fore legs */
+  tiger: {
+    pace: 1, up: 0.3, nl: 0.95, hs: 1.3, croup: 0.95, dip: 0.06, tuck: 0.8, nbu: 0.78, face: -0.25, hdd: 0.8, mz: 0.56,
+    nk: 0.6, arm: 0.19, gask: 0.22, can: 0.105, fh: 0.05, lift: 0.06, tail: 'long', ear: 0.6, foot: 'paw', head: 'cat',
+    hide: 'tiger', str: 1.08, sw: 0.33
   },
   /* a lynx: long legs under a short body, the rump higher than the shoulders, large paws, a bobbed tail; a cheetah: a
      deep chest and a waist drawn up, thin legs, a small head */
@@ -168,7 +178,7 @@ const FRAMES = {
   cheetah: {
     pace: 1, up: 0.45, nl: 0.95, croup: 0.98, dip: 0.045, tuck: 0.56, nbu: 0.84, face: -0.25, hdd: 0.86, mz: 0.5,
     nk: 0.56, arm: 0.12, gask: 0.165, can: 0.065, fh: 0.05, lat: 0.075, lift: 0.06, tail: 'long', ear: 0.45,
-    foot: 'paw', head: 'cat', hq: 0.9, sq: 0.9, str: 1.07, sw: 0.33
+    foot: 'paw', head: 'cat', hide: 'cheetah', hq: 0.9, sq: 0.9, str: 1.07, sw: 0.33
   },
   dog: {
     pace: 1.3, up: 0.55, nl: 1.1, croup: 0.97, dip: 0.02, tuck: 0.66, nbu: 0.82, face: -0.2, hdd: 0.6, mz: 0.45,
@@ -371,7 +381,7 @@ const FRAMES = {
 /* which frame a kind is built on, by its genus */
 const FRAME_OF_GENUS = {
   Bison: 'bison', Ovibos: 'muskox', Syncerus: 'ox', Taurotragus: 'ox', Connochaetes: 'gnu', Alces: 'moose',
-  Equus: 'horse', Loxodonta: 'elephant', Giraffa: 'giraffe', Eudorcas: 'antelope', Aepyceros: 'antelope',
+  Equus: 'horse', Loxodonta: 'elephant', Eudorcas: 'antelope', Aepyceros: 'antelope',
   Antilocapra: 'antelope', Ovis: 'goat', Capra: 'goat', Rupicapra: 'goat', Capricornis: 'goat', Ursus: 'bear',
   Vulpes: 'dog', Canis: 'dog', Lupulella: 'dog', Nyctereutes: 'tanuki', Crocuta: 'hyena', Lynx: 'lynx', Panthera: 'cat',
   Acinonyx: 'cheetah', Sus: 'pig', Phacochoerus: 'pig', Dicotyles: 'pig', Hippopotamus: 'hippo', Lepus: 'hare',
@@ -399,7 +409,8 @@ function bones(joints, flex, maxBend) {
   };
 }
 function makeFrame(def) {
-  const kind = FRAME_OF_GENUS[def.latin.split(' ')[0]] || 'deer',
+  const genus = FRAME_OF_GENUS[def.latin.split(' ')[0]] || 'deer',
+    kind = def.mark !== 'stripe' ? genus : genus === 'horse' ? 'zebra' : genus === 'cat' ? 'tiger' : genus,
     build = {...BASE_FRAME, ...FRAMES[kind], kind},
     lengthShare = def.len,
     hump = def.hump || 0,
@@ -409,8 +420,6 @@ function makeFrame(def) {
     witherHeight = standHeight - hump * 0.45;
   if (def.brush && build.tail !== 'bush') build.tail = 'brush';
   else if (def.tail === 0 && build.tail === 'flag') build.tail = 'stub';
-  /* a zebra's tail is a thin dock with a dark tuft, not a horse's fall of hair */
-  if (def.mark === 'stripe' && kind === 'horse') build.tail = 'tuft';
   /* the line of the back and the line of the belly, from the rump (-.5) to the chest (.45) */
   const rump = build.rump || 0;
   build.top = along => {
@@ -976,7 +985,7 @@ export function amble(group, animal, def, dt, fits, food) {
 }
 
 /* A BROWSER EATS LEAVES AND TWIGS (eats: browse, nature.js): it goes to a shrub, or to a tree whose boughs hang low
-   enough, and stands before it with its mouth at the leaves: a giraffe looks up into a crown, a moose or a deer takes
+   enough, and stands before it with its mouth at the leaves: a moose or a deer takes
    what is level with its face or lower. group.twigs (fauna.js): what stands within its ground, each [x, z, its foot,
    how high its leaf begins, how high it goes, half its width]. It walks straight up to the side that is nearest to it.
    reachUp: the neck and the face for a mouth that high (in shares of its height): reachNeck, reachFace, and how far
@@ -1218,19 +1227,18 @@ const hash = (seed, i) => {
   return v - Math.floor(v);
 };
 
-/* where a giraffe's neck stroke ends, in lengths of its neck from the shoulder to the jaw; and the neck as it was last
-   painted, for the patches that lie on it: where it begins, how far it runs to the jaw, how far it bows */
-const NECK_PAST = 1.12;
-let neckFromAlong = 0,
-  neckFromUp = 0,
-  neckRunAlong = 0,
-  neckRunUp = 0,
-  neckBowOut = 0;
-/* how much of a marked coat is its second pigment, for the one colour it has from afar: a zebra is half black, a
-   giraffe more patch than line */
-const MARK_SHARE = {stripehorse: 0.48, patch: 0.55};
+/* how much of a marked coat is its second pigment, for the one colour it has from afar: a zebra is half black */
+const MARK_SHARE = {stripezebra: 0.48};
 /* how many strokes of hair lie along the flank of one that stands large: four rows of them */
 const COAT_HAIRS = 24;
+
+/* what hides.js paints with, and what it is told of one animal */
+const HIDE_HAND = {
+    stroke, ink: index => (strokeIndex = index), legAlong, legUp, legSide, footAlong, footUp, footSide
+  },
+  hideParts = {coat: null, neckAlong: 0, neckUp: 0, pollAlong: 0, pollUp: 0},
+  hideView = {side: 1, ahead: 0, beside: 0, over: 0},
+  hideDetail = {bodyDetail: 0, midDetail: 0, fineDetail: 0};
 
 export function beast(layer, baseOpacity, born, animal, def, time) {
   if (def.wint && W.season === 'winter')
@@ -1291,9 +1299,7 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
     ];
   /* THE COAT. A coat with marks is the mix of its two pigments from afar; near by it is plain, and the marks are
      painted on it */
-  const coat = def.mark
-      ? mix3(def.coat, def.coat2, (MARK_SHARE[def.mark + kind] || MARK_SHARE[def.mark] || 0.3) * (1 - midDetail))
-      : def.coat,
+  const coat = def.mark ? mix3(def.coat, def.coat2, (MARK_SHARE[def.mark + kind] || 0.3) * (1 - midDetail)) : def.coat,
     secondColour = /* a zebra is half black: far off a grey, not a pale horse */ def.mark
       ? coat
       : def.pale
@@ -1303,7 +1309,11 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
     isGnu = kind === 'gnu',
     capeAlbedo = isBison ? times(mix3(def.coat, def.coat2, 0.9), 1.2) : coat,
     hindAlbedo = isBison ? mix3(def.coat, def.coat2, 0.35) : coat,
-    headAlbedo = isBison ? times(def.coat, 0.6) : isGnu ? times(def.coat, 0.3) : def.darkneck || coat,
+    headAlbedo = isBison
+      ? times(def.coat, 0.6)
+      : isGnu
+        ? times(def.coat, 0.3)
+        : def.darkneck || coat,
     legAlbedo = def.legc || times(def.coat, isBison ? 0.5 : 0.68);
   const bodyColour1 = shade(hindAlbedo, nearShade),
     bodyColour2 = shade(isBison ? hindAlbedo : secondColour, nearShade),
@@ -1391,7 +1401,9 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
     stroke(
       -0.49 * bodyLength, (topLine(q0) + bottomLine(q0)) * 0.5 * size, 0, q1 * bodyLength,
       (topLine(q1) + bottomLine(q1)) * 0.5 * size, 0, 0.44 * bodyLength, (topLine(q2) + bottomLine(q2)) * 0.5 * size, 0,
-      (topLine(q1) - bottomLine(q1)) * size * 1.1, bodyColour1, bodyColour2, 2, 0.25, 0, 1
+      (topLine(q1) - bottomLine(q1)) * size *
+        (build.hide ? lerp(1, 0.6, Math.max(faceOn, smooth(0, 0.8, viewY / eyeDist))) : 1.1),
+      bodyColour1, bodyColour2, 2, 0.25, 0, 1
     );
   }
   /* a muskox's long hair: its body reaches down over its legs */
@@ -1461,29 +1473,14 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
       neckDu = jawUp - neckStartUp,
       neckLen = Math.hypot(neckDx, neckDu) || 1,
       neckBow = neckLength * size * 0.07 * (1 - grazeShare);
-    /* the neck is a stroke that thins to a point past the head: the head hides the point. On a giraffe's neck that
-       point was a thorn half a metre long over its head: there the stroke ends just past the jaw (NECK_PAST), and a
-       second one of half the width carries the upper neck to the head */
-    const past = kind === 'giraffe' ? NECK_PAST : 1.3;
-    neckFromAlong = neckStartAlong;
-    neckFromUp = neckStartUp;
-    neckRunAlong = neckDx;
-    neckRunUp = neckDu;
-    neckBowOut = neckBow;
+    /* the neck is a stroke that thins to a point past the head: the head hides the point. Under a hide it is only what
+       is seen from afar, and ends at the jaw */
+    const past = build.hide ? 1.02 : 1.3;
     stroke(
       neckStartAlong, neckStartUp, 0, neckStartAlong + neckDx * past * 0.5 - (neckDu / neckLen) * neckBow,
       neckStartUp + neckDu * past * 0.5 + (neckDx / neckLen) * neckBow, 0, neckStartAlong + neckDx * past,
       neckStartUp + neckDu * past, 0, build.nk * bodyDepth, capeColour1, headColour1, 1, 0.25, 0, 1
     );
-    if (kind === 'giraffe')
-      stroke(
-        neckStartAlong + neckDx * 0.5 - (neckDu / neckLen) * neckBow * 0.98,
-        neckStartUp + neckDu * 0.5 + (neckDx / neckLen) * neckBow * 0.98, 0,
-        neckStartAlong + neckDx * 0.76 - (neckDu / neckLen) * neckBow * 0.87,
-        neckStartUp + neckDu * 0.76 + (neckDx / neckLen) * neckBow * 0.87, 0, neckStartAlong + neckDx * 1.02,
-        neckStartUp + neckDu * 1.02, 0, build.nk * bodyDepth * 0.5, mix3(capeColour1, headColour1, 0.5), headColour1,
-        0, 0.25, 0, 1
-      );
     if (build.head) {
       headOriginAlong = headMidAlong;
       headOriginUp = headMidUp;
@@ -1510,6 +1507,26 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
           headDepthMetres * build.mz, headColour1, headColour2, 3, 0.3, 0.03, 1
         );
     }
+  }
+  /* a zebra, a tiger, a cheetah: all but the head is painted as one hide (hides.js) */
+  if (build.hide && !far) {
+    const parts = hideParts;
+    parts.coat = coat;
+    parts.neckAlong = neckBaseAlong * size;
+    parts.neckUp = neckBaseUp * size;
+    parts.pollAlong = headMidAlong;
+    parts.pollUp = headMidUp;
+    hideView.side = side;
+    hideView.ahead = (aheadX * viewX + aheadZ * viewZ) / eyeDist;
+    hideView.beside = (-aheadZ * viewX + aheadX * viewZ) / eyeDist;
+    hideView.over = viewY / eyeDist;
+    hideDetail.bodyDetail = bodyDetail;
+    hideDetail.midDetail = midDetail;
+    hideDetail.fineDetail = fineDetail;
+    hide(
+      animal, def, build, size, bodyLength, time, HIDE_HAND, hideView, hideDetail, nearShade, shade, parts
+    );
+    return;
   }
   /* THE LEGS, each in two parts and a foot. From afar a leg is one line */
   sitting = 0;
@@ -1973,7 +1990,7 @@ const HEAD = {
         );
       if (isTiger)
         headStroke(
-          0.33, -0.24, s * 0.47, 0.27, -0.34, s * 0.5, 0.22, -0.47, s * 0.46, 0.06, blackColour, blackColour, 1, 0.3,
+          0.3, 0.02, s * 0.42, 0.24, -0.08, s * 0.44, 0.2, -0.2, s * 0.4, 0.06, blackColour, blackColour, 1, 0.3,
           0.035, fineDetail
         );
     }
@@ -1986,63 +2003,62 @@ const HEAD = {
   },
   /* a dog (wolf, fox, jackal): a skull with a stop before it, a long muzzle that tapers to a dark nose, pricked ears,
      larger on the small kinds. A hyena on the same skull: a blunt dark muzzle and round ears */
-  /* a giraffe: a long face that is deep at the poll and thins to full dark lips, a jaw under it,
-     two short horns with dark tufts, ears held out to the side below them, a large dark eye, small patches down the
-     cheek */
-  giraffe(
+  /* a zebra: deep and round at the jaw, a straight nose, a blunt dark muzzle; upright round ears with dark tips; fine
+     stripes, round the cheek and lengthwise down the nose */
+  zebra(
     animal, def, build, shade, nearShade, side, headColour1, headColour2, headAlbedo, bodyDetail, midDetail, fineDetail
   ) {
-    const blackColour = shade(BLACK, nearShade),
-      jawColour = shade(times(headAlbedo, 0.82), nearShade * 0.92),
-      lipColour = shade(mix3(headAlbedo, def.coat2, 0.5), nearShade),
-      hornColour = shade(times(headAlbedo, 0.8), nearShade),
-      tuftColour = shade(times(def.coat2, 0.5), nearShade),
-      earColour = shade(times(headAlbedo, 1.12), nearShade),
-      patchColour = shade(mix3(headAlbedo, def.coat2, 0.75), nearShade),
+    const darkColour = shade(def.coat2, nearShade),
+      muzzleColour = shade(mix3(def.coat2, def.coat, 0.08), nearShade),
+      jawColour = shade(headAlbedo, nearShade * 0.84),
+      bridgeColour = shade(headAlbedo, Math.min(nearShade * 1.08, 1.15)),
       fromSide = 1 - faceOn;
     strokeIndex = 240;
-    headStroke(-0.12, 0.02, 0, 0.4, 0.02, 0, 1.04, -0.12, 0, 0.96, headColour1, headColour2, 1, 0.25, 0.02, 1);
+    /* the skull and the cheek, then the nose to the muzzle */
+    headStroke(-0.16, 0.04, 0, 0.2, -0.02, 0, 0.62, -0.06, 0, 1.02, headColour1, headColour2, 2, 0.15, 0.02, 1);
+    headStroke(0.1, 0.06, 0, 0.5, 0, 0, 0.92, -0.08, 0, 0.62, headColour1, headColour2, 0, 0.15, 0.022, 1);
     if (bodyDetail <= 0) return;
     headStroke(
-      0, -0.3, 0, 0.36, -0.37, 0, 0.8, -0.27, 0, 0.5, jawColour, jawColour, 2, 0.35, 0.025, bodyDetail * fromSide
+      0.02, -0.22, 0, 0.22, -0.3, 0, 0.5, -0.24, 0, 0.46, jawColour, jawColour, 2, 0.2, 0.026, bodyDetail * fromSide
     );
+    headStroke(0.1, 0.34, 0, 0.45, 0.24, 0, 0.84, 0.12, 0, 0.2, bridgeColour, bridgeColour, 0, 0.2, 0.026, bodyDetail);
     headStroke(
-      0.2, 0, -0.42, 0.26, 0.04, 0, 0.2, 0, 0.42, 0.95, headColour1, headColour2, 3, 0.3, 0.012 + 0.03 * faceOn,
+      0.18, 0, -0.42, 0.24, 0.04, 0, 0.18, 0, 0.42, 0.95, headColour1, headColour2, 3, 0.3, 0.012 + 0.03 * faceOn,
       bodyDetail * faceOn
     );
-    headStroke(0.78, -0.14, 0, 0.89, -0.17, 0, 1, -0.21, 0, 0.48, lipColour, lipColour, 3, 0.3, 0.035, bodyDetail);
+    headStroke(0.76, -0.07, 0, 0.88, -0.1, 0, 1.0, -0.13, 0, 0.56, muzzleColour, muzzleColour, 3, 0.25, 0.04, midDetail);
     if (midDetail <= 0) return;
     for (let s = -1; s <= 1; s += 2) {
-      strokeIndex = 246 + (s + 1) * 3;
+      strokeIndex = 250 + (s + 1) * 3;
       headStroke(
-        0, 0.2, s * 0.3, -0.1, 0.3, s * 0.7, -0.24, 0.36, s * 1.05, 0.34, headColour1, earColour, 2, 0.35, 0.03,
+        0.02, 0.2, s * 0.2, -0.05, 0.62, s * 0.32, -0.06, 1.0, s * 0.36, 0.36, headColour1, headColour2, 2, 0.2, 0.03,
         midDetail
       );
       headStroke(
-        0.08, 0.3, s * 0.2, 0.04, 0.62, s * 0.24, 0, 0.95, s * 0.26, 0.2, headColour1, hornColour, 0, 0.3, 0.04,
-        midDetail
-      );
-      headStroke(
-        0.01, 0.88, s * 0.26, 0, 0.99, s * 0.26, -0.01, 1.1, s * 0.26, 0.24, tuftColour, tuftColour, 3, 0.3, 0.045,
+        -0.055, 0.78, s * 0.35, -0.062, 0.9, s * 0.36, -0.06, 1.01, s * 0.36, 0.18, darkColour, darkColour, 2, 0.2, 0.04,
         midDetail
       );
     }
-    strokeIndex = 256;
-    headStroke(
-      0.9, 0, side * 0.12, 0.93, 0, side * 0.12, 0.96, -0.02, side * 0.12, 0.1, blackColour, blackColour, 3, 0.4, 0.05,
-      midDetail
-    );
     if (fineDetail <= 0) return;
-    for (let s = -1; s <= 1; s += 2)
+    for (let s = -1; s <= 1; s += 2) {
+      strokeIndex = 262 + (s + 1) * 8;
       headStroke(
-        0.3, 0.14, s * 0.4, 0.34, 0.15, s * 0.41, 0.38, 0.13, s * 0.4, 0.17, blackColour, blackColour, 3, 0.3, 0.06,
+        0.27, 0.13, s * 0.34, 0.31, 0.14, s * 0.35, 0.35, 0.12, s * 0.34, 0.15, darkColour, darkColour, 3, 0.3, 0.06,
         fineDetail
       );
-    for (let k = 0; k < 3; k++)
-      headStroke(
-        0.03 + k * 0.2, -0.08 - k * 0.07, side * 0.3, 0.1 + k * 0.2, -0.1 - k * 0.07, side * 0.3, 0.17 + k * 0.2,
-        -0.1 - k * 0.06, side * 0.3, 0.26 - k * 0.03, patchColour, patchColour, 3, 0.3, 0.045, fineDetail * fromSide
-      );
+      /* round the cheek, down from the eye */
+      for (let k = 0; k < 4; k++)
+        headStroke(
+          -0.02 + k * 0.14, 0.3 - k * 0.09, s * 0.3, 0.07 + k * 0.14, -0.08 - k * 0.04, s * 0.36, 0.02 + k * 0.14,
+          -0.42 + k * 0.05, s * 0.2, 0.1, darkColour, darkColour, 2, 0.2, 0.045, fineDetail
+        );
+      /* down the nose */
+      for (let k = 0; k < 2; k++)
+        headStroke(
+          0.36 + k * 0.04, 0.26 - k * 0.14, s * (0.1 + k * 0.12), 0.56, 0.18 - k * 0.12, s * (0.1 + k * 0.1), 0.8,
+          0.08 - k * 0.08, s * (0.08 + k * 0.08), 0.075, darkColour, darkColour, 2, 0.2, 0.045, fineDetail
+        );
+    }
   },
   dog(
     animal, def, build, shade, nearShade, side, headColour1, headColour2, headAlbedo, bodyDetail, midDetail, fineDetail
@@ -2483,292 +2499,6 @@ function gnuCoat(animal, def, build, size, bodyLength, bodyDepth, midDetail, fin
   }
 } /* not on one that swims: they would stand out of the water */
 
-/* a plains zebra: its stripes lie round the body, not in its middle plane: each runs from the spine out over the flank
-   to the belly, so that it is striped from behind and from above as well. Narrow and upright on the barrel, fanning
-   forward at the shoulder; over the haunch they leave the spine, bend back and run level to the buttock; bars across
-   the legs down to the hooves; the neck's stripes run up through a short upright mane; a dark muzzle. Every other
-   stripe comes with midDetail and the ones between with fineDetail, the first growing narrower as those come: far off
-   there are few, and the brush thins them to a grey. The flank turned from the eye is left out (vis), each stroke keeps
-   its own seed */
-function zebraCoat(
-  animal, def, build, size, bodyLength, bodyDepth, midDetail, fineDetail, side, nearShade, shade, headParts
-) {
-  const {
-    pf: pollAlong, pu: pollUp, c0f: headMidAlong, c0u: headMidUp, cf: faceCos, sf: faceSin, HL: headLengthMetres,
-    HD: headDepthMetres
-  } = headParts,
-    topLine = build.top,
-    bottomLine = build.bot,
-    seed = animal.seed,
-    headRaise = animal.hu || 0,
-    dry = 1 - headRaise,
-    stripeColour = shade(def.coat2, nearShade),
-    /* a stripe gives out toward its point, as paint does at the end of a stroke */
-    fadeColour = shade(mix3(def.coat2, def.coat, 0.06), nearShade),
-    farStripeColour = shade(def.coat2, 0.64),
-    halfWidth = size * 0.13,
-    eyeSide = (-aheadZ * toEyeX + aheadX * toEyeZ) / size,
-    eyeUp = toEyeY / size,
-    widthScale = lerp(1, 0.62, fineDetail);
-  /* the mane's line from the withers to the poll, and the neck's from its root to the head */
-  const witherAlong = 0.22 * bodyLength + 0.06 * size,
-    witherUp = (topLine(0.22) - 0.02) * size,
-    maneEndAlong = pollAlong - headLengthMetres * 0.02,
-    maneEndUp = pollUp + headLengthMetres * 0.04,
-    maneMidAlong = (witherAlong + maneEndAlong) * 0.5 - bodyDepth * build.nk * 0.05,
-    maneMidUp = (witherUp + maneEndUp) * 0.5 + bodyDepth * build.nk * 0.05,
-    ctrlAlong = 2 * maneMidAlong - 0.5 * (witherAlong + maneEndAlong),
-    ctrlUp = 2 * maneMidUp - 0.5 * (witherUp + maneEndUp),
-    maneLen = Math.hypot(maneEndAlong - witherAlong, maneEndUp - witherUp) || 1,
-    maneNormalAlong = -(maneEndUp - witherUp) / maneLen,
-    maneNormalUp = (maneEndAlong - witherAlong) / maneLen;
-  const neckBaseAlong = headParts.nbF * size,
-    neckBaseUp = headParts.nbU * size,
-    neckDx = headMidAlong - neckBaseAlong,
-    neckDu = headMidUp - neckBaseUp,
-    neckLen = Math.hypot(neckDx, neckDu) || 1,
-    neckSideAlong = -neckDu / neckLen,
-    neckSideUp = neckDx / neckLen,
-    neckHalfWidth = bodyDepth * build.nk * 0.5,
-    maneHeight = size * 0.05;
-  {
-    const maneColour = shade(mix3(def.coat, def.coat2, 0.3), nearShade),
-      outset = size * 0.022;
-    strokeIndex = 390;
-    stroke(
-      witherAlong + maneNormalAlong * outset, witherUp + maneNormalUp * outset, 0,
-      maneMidAlong + maneNormalAlong * outset, maneMidUp + maneNormalUp * outset, 0,
-      maneEndAlong + maneNormalAlong * outset, maneEndUp + maneNormalUp * outset, 0, size * 0.06, maneColour,
-      maneColour, 0, 0.45, 0.05, midDetail
-    );
-  }
-  for (let flank = -1; flank <= 1; flank += 2) {
-    const vis = smooth(-0.12, 0.22, flank * eyeSide + eyeUp * 0.7);
-    if (vis <= 0) continue;
-    const liftBase = 0.06 + 0.1 * vis,
-      midOpacity = midDetail * vis,
-      fineOpacity = fineDetail * vis,
-      flankBit = flank > 0 ? 1 : 0,
-      /* from before or behind the stripes of both flanks lie over one another: thinner, or they clot to black */
-      stripeDepth = bodyDepth * lerp(1, 0.5, faceOn);
-    /* the barrel: seven broad marks, each loaded at the spine and running out to a point at the belly, as the brush
-       leaves it; no two of a width or a length, the hind ones leaning back toward the haunch. One that swims: no
-       further down than the water */
-    for (let i = 0; i < 7; i++) {
-      if (midOpacity <= 0) break;
-      const along = lerp(0.265, -0.085, i / 6) + (hash(seed, i) - 0.5) * 0.016,
-        topY = topLine(along) * size,
-        bottomY = lerp(bottomLine(along), lerp(topLine(along), bottomLine(along), 0.3), headRaise) * size,
-        reach = lerp(0.78, 1.05, hash(seed, i + 9)),
-        dx = (along - 0.1) * (along > 0.1 ? 0.45 : 0.9) * bodyLength * reach;
-      strokeIndex = 300 + i * 2 + flankBit;
-      stroke(
-        along * bodyLength, topY - 0.004 * size, flank * halfWidth * 0.12, along * bodyLength + dx * 0.22,
-        lerp(topY, bottomY, 0.45 * reach), flank * halfWidth, along * bodyLength + dx, lerp(topY, bottomY, reach),
-        flank * halfWidth * 0.7, stripeDepth * 0.15 * (0.78 + 0.44 * hash(seed, i + 17)), stripeColour, fadeColour, 1,
-        0.25, liftBase, midOpacity
-      );
-      /* between two of them, here and there, a thin one that gives out halfway down */
-      if (fineOpacity > 0 && i < 6 && hash(seed, i + 60) < 0.5) {
-        const between = along - 0.029;
-        strokeIndex = 320 + i * 2 + flankBit;
-        stroke(
-          between * bodyLength, topLine(between) * size, flank * halfWidth * 0.12, between * bodyLength + dx * 0.1,
-          lerp(topY, bottomY, 0.2), flank * halfWidth * 0.8, between * bodyLength + dx * 0.25,
-          lerp(topY, bottomY, 0.42), flank * halfWidth, stripeDepth * 0.07, stripeColour, fadeColour, 1, 0.35, liftBase,
-          fineOpacity * dry
-        );
-      }
-    }
-    /* the haunch: five broad ones, loaded at the buttock and thinning forward to a point in the flank, where they
-       wedge in under the barrel's last */
-    for (let i = 0; i < 5; i++) {
-      const share = midOpacity * dry;
-      if (share <= 0) break;
-      const v = i / 4,
-        startAlong = lerp(-0.125, -0.18, v),
-        fromAlong = startAlong * bodyLength,
-        fromUp = lerp(topLine(startAlong), lerp(topLine(startAlong), bottomLine(startAlong), 0.78), v) * size,
-        toAlong = lerp(-0.41, -0.45, Math.sin(v * PI)) * bodyLength,
-        toUp = lerp(build.croup - 0.07, build.croup - 0.5, v) * size;
-      strokeIndex = 340 + i * 2 + flankBit;
-      stroke(
-        toAlong, toUp, flank * halfWidth * 0.3, lerp(fromAlong, toAlong, 0.45), lerp(fromUp, toUp, 0.72),
-        flank * halfWidth * 1.05, fromAlong, fromUp, flank * halfWidth * lerp(0.15, 1, Math.min(1, v * 2.5)),
-        stripeDepth * lerp(0.18, 0.27, Math.sin(v * PI)) * (0.85 + 0.3 * hash(seed, i + 30)), stripeColour, fadeColour,
-        1, 0.25, liftBase, share
-      );
-    }
-    /* the shoulder: three that fork off before the first of the barrel, down to the breast and the elbow */
-    for (let k = 0; k < 3; k++) {
-      const share = midOpacity * dry;
-      if (share <= 0) break;
-      const fromAlong = (0.32 + k * 0.04) * bodyLength,
-        fromUp = (0.88 - k * 0.2) * size,
-        toAlong = (0.45 - k * 0.02) * bodyLength,
-        toUp = (0.7 - k * 0.18) * size;
-      strokeIndex = 330 + k * 2 + flankBit;
-      stroke(
-        fromAlong, fromUp, flank * halfWidth * 0.9, (fromAlong + toAlong) * 0.5, (fromUp + toUp) * 0.5 + 0.01 * size,
-        flank * halfWidth, toAlong, toUp, flank * halfWidth * 0.35,
-        stripeDepth * 0.16 * (0.85 + 0.3 * hash(seed, k + 70)), stripeColour, fadeColour, 1, 0.25, liftBase, share
-      );
-    }
-    /* and three upright ones over the shoulder blade, from the withers to the elbow: without them a white wedge lies
-       between the neck's stripes and the barrel's */
-    for (let k = 0; k < 3; k++) {
-      const share = midOpacity * dry;
-      if (share <= 0) break;
-      const fromAlong = (0.305 + k * 0.038) * bodyLength,
-        fromUp = (topLine(0.27) - 0.035 - k * 0.07) * size,
-        toAlong = fromAlong + 0.03 * bodyLength,
-        toUp = (0.56 - k * 0.015) * size;
-      strokeIndex = 336 + k * 2 + flankBit;
-      stroke(
-        fromAlong, fromUp, flank * halfWidth * 0.5, (fromAlong + toAlong) * 0.5 - 0.01 * bodyLength,
-        (fromUp + toUp) * 0.5, flank * halfWidth, toAlong, toUp, flank * halfWidth * 0.8,
-        stripeDepth * 0.13 * (0.85 + 0.3 * hash(seed, k + 80)), stripeColour, fadeColour, 1, 0.25, liftBase, share
-      );
-    }
-    /* the neck: seven, each from the top of the mane to the throat */
-    for (let i = 0; i < 7; i++) {
-      if (midOpacity <= 0) break;
-      const t = lerp(0.1, 0.96, i / 6) + (hash(seed, i + 40) - 0.5) * 0.03,
-        v = 1 - t,
-        maneAlong = witherAlong * v * v + ctrlAlong * 2 * v * t + maneEndAlong * t * t + maneNormalAlong * maneHeight,
-        maneUp = witherUp * v * v + ctrlUp * 2 * v * t + maneEndUp * t * t + maneNormalUp * maneHeight,
-        neckHalf = neckHalfWidth * lerp(1, 0.55, t) * 0.92,
-        neckAlong = neckBaseAlong + neckDx * t - neckSideAlong * neckHalf,
-        neckUp = neckBaseUp + neckDu * t - neckSideUp * neckHalf;
-      strokeIndex = 360 + i * 2 + flankBit;
-      stroke(
-        maneAlong, maneUp, 0, (maneAlong + neckAlong) * 0.5 + (neckDx / neckLen) * bodyDepth * 0.03,
-        (maneUp + neckUp) * 0.5 + (neckDu / neckLen) * bodyDepth * 0.03, flank * size * 0.06 * lerp(1, 0.65, t),
-        neckAlong, neckUp, flank * size * 0.02,
-        stripeDepth * lerp(0.17, 0.12, t) * (0.82 + 0.36 * hash(seed, i + 52)), stripeColour, fadeColour, 1, 0.25,
-        liftBase + 0.005, midOpacity
-      );
-    }
-    /* the cheek */
-    if (fineOpacity > 0)
-      for (let k = 0; k < 4; k++) {
-        const headShare = 0.08 + k * 0.15,
-          facePointAlong = headMidAlong + faceCos * headLengthMetres * headShare,
-          facePointUp = headMidUp + faceSin * headLengthMetres * headShare,
-          cheekRadius = headDepthMetres * 0.45 * (1 - 0.35 * headShare);
-        strokeIndex = 440 + k * 2 + flankBit;
-        stroke(
-          facePointAlong - faceSin * cheekRadius, facePointUp + faceCos * cheekRadius, 0,
-          facePointAlong + faceCos * headLengthMetres * 0.03, facePointUp + faceSin * headLengthMetres * 0.03,
-          flank * headDepthMetres * 0.3, facePointAlong + faceSin * cheekRadius * 0.8,
-          facePointUp - faceCos * cheekRadius * 0.8, flank * headDepthMetres * 0.12, headLengthMetres * 0.045,
-          stripeColour, stripeColour, 2, 0.3, 0.045, fineOpacity
-        );
-      }
-  }
-  /* bars across the legs, bowed outward so that they show from before and from behind too; the legs of the far side in
-     its shade */
-  for (let i = 0; i < 4; i++) {
-    const isFore = i & 1,
-      base = i * 5,
-      upperJoint = isFore ? 2 : 1,
-      lowerJoint = upperJoint + 1,
-      lastJoint = isFore ? 4 : 3,
-      legFlank = i < 2 ? -1 : 1,
-      colour = legFlank === side ? stripeColour : farStripeColour,
-      opacity = (legFlank === side ? 1 : 0.75) * dry;
-    if (opacity <= 0) continue;
-    for (let k = 0; k < 5; k++) {
-      const share = (k & 1 ? fineDetail : midDetail) * opacity;
-      if (share <= 0) continue;
-      const t = 0.08 + k * 0.2,
-        pointAlong = lerp(legAlong[base + upperJoint], legAlong[base + lowerJoint], t),
-        pointUp = lerp(legUp[base + upperJoint], legUp[base + lowerJoint], t),
-        pointSide = lerp(legSide[base + upperJoint], legSide[base + lowerJoint], t),
-        w = (isFore ? build.arm : build.gask) * size * 0.5 * (1 - 0.55 * t);
-      strokeIndex = 400 + i * 10 + k;
-      stroke(
-        pointAlong - w, pointUp + w * 0.2, pointSide, pointAlong, pointUp, pointSide + legFlank * w * 0.7,
-        pointAlong + w, pointUp + w * 0.2, pointSide, w * (k & 1 ? 0.3 : 0.5 * widthScale), colour, colour, 2, 0.3,
-        0.04, share
-      );
-    }
-    if (fineDetail > 0)
-      for (let k = 0; k < 3; k++) {
-        const t = 0.2 + k * 0.3,
-          pointAlong = lerp(legAlong[base + lowerJoint], legAlong[base + lastJoint], t),
-          pointUp = lerp(legUp[base + lowerJoint], legUp[base + lastJoint], t),
-          pointSide = lerp(legSide[base + lowerJoint], legSide[base + lastJoint], t),
-          w = build.can * size * 0.6;
-        strokeIndex = 405 + i * 10 + k;
-        stroke(
-          pointAlong - w, pointUp, pointSide, pointAlong, pointUp, pointSide + legFlank * w, pointAlong + w, pointUp,
-          pointSide, w * 0.55, colour, colour, 0, 0.3, 0.03, fineDetail * opacity
-        );
-      }
-  }
-  /* bars across the breast, where the eye is before it, and across the rump, rising to the root of the tail, where it
-     is behind: the flanks' stripes are edge-on to such an eye */
-  {
-    const toward = (aheadX * toEyeX + aheadZ * toEyeZ) / size,
-      opacity = midDetail * smooth(0.25, 0.7, Math.abs(toward)) * dry,
-      before = toward > 0,
-      endAlong = (before ? 0.43 : -0.42) * bodyLength,
-      midAlong = (before ? 0.47 : -0.49) * bodyLength;
-    if (opacity > 0)
-      for (let k = 0; k < 4; k++) {
-        const height = (before ? 0.55 + k * 0.08 : build.croup - 0.16 - k * 0.1) * size,
-          rise = (before ? 0.01 : 0.05) * size;
-        strokeIndex = 452 + k;
-        stroke(
-          endAlong, height, -halfWidth * 0.85, midAlong, height + rise, 0, endAlong, height, halfWidth * 0.85,
-          bodyDepth * (before ? 0.11 : 0.15) * (0.85 + 0.3 * hash(seed, k + 90)), stripeColour, fadeColour, 2, 0.25,
-          0.1, opacity
-        );
-      }
-  }
-  /* the dark muzzle; the dark line along the spine, where the eye is over it */
-  strokeIndex = 450;
-  stroke(
-    headMidAlong + faceCos * headLengthMetres * 0.87, headMidUp + faceSin * headLengthMetres * 0.87, 0,
-    headMidAlong + faceCos * headLengthMetres * 0.95, headMidUp + faceSin * headLengthMetres * 0.95, 0,
-    headMidAlong + faceCos * headLengthMetres * 1.03, headMidUp + faceSin * headLengthMetres * 1.03, 0,
-    headDepthMetres * build.mz * 0.74, stripeColour, stripeColour, 3, 0.35, 0.055, midDetail
-  );
-  {
-    const opacity = midDetail * smooth(0.15, 0.6, eyeUp);
-    if (opacity > 0)
-      stroke(
-        -0.46 * bodyLength, topLine(-0.46) * size, 0, -0.1 * bodyLength, topLine(-0.1) * size, 0, 0.26 * bodyLength,
-        topLine(0.26) * size, 0, bodyDepth * 0.05, stripeColour, stripeColour, 2, 0.3, 0.17, opacity
-      );
-  }
-}
-
-/* dark rings along a long tail (a tiger's, a cheetah's), and its dark tip: where the tail's stroke runs */
-function rings(build, size, bodyLength, time, animal, markColour, midDetail) {
-  const tailRootAlong = -0.47 * bodyLength,
-    tailRootUp = (build.croup - 0.07) * size,
-    tailSwing = Math.sin(time * 1.3 + animal.ph) * size * 0.04,
-    startAlong = tailRootAlong,
-    startUp = tailRootUp,
-    midAlong = tailRootAlong - 0.24 * size,
-    midUp = tailRootUp - 0.4 * size,
-    endAlong = tailRootAlong - 0.46 * size,
-    endUp = tailRootUp - 0.3 * size;
-  for (let k = 0; k < 5; k++) {
-    const along = k < 4 ? 0.3 + k * 0.18 : 0.98,
-      v = 1 - along,
-      pointAlong =
-        startAlong * v * v + (2 * midAlong - 0.5 * (startAlong + endAlong)) * 2 * v * along + endAlong * along * along,
-      pointUp = startUp * v * v + (2 * midUp - 0.5 * (startUp + endUp)) * 2 * v * along + endUp * along * along,
-      pointSide = tailSwing * 2 * along * along + (2 * tailSwing - tailSwing) * 2 * v * along;
-    stroke(
-      pointAlong - size * 0.012, pointUp, pointSide, pointAlong, pointUp, pointSide, pointAlong + size * 0.012, pointUp,
-      pointSide, size * (k < 4 ? 0.058 : 0.07), markColour, markColour, 3, 0.3, 0.03, midDetail
-    );
-  }
-}
 /* a lynx, a bobcat: a black tip to the bobbed tail, dark flecks over the back and the thighs, and the bobcat's barred
    legs */
 function lynxCoat(
@@ -3069,16 +2799,16 @@ function extras(
     muskoxCoat(
       animal, def, build, size, bodyLength, bodyDepth, midDetail, fineDetail, side, nearShade, shade, headParts.cb1
     );
-  else if (def.mane && !(kind === 'horse' && def.mark)) {
+  else if (def.mane) {
     const maneColour = shade(def.mane, nearShade);
-    strokeIndex = 110; /* not a zebra's: zebraCoat paints its mane, striped */
+    strokeIndex = 110;
     stroke(
       witherAlong + size * 0.06, witherUp, 0,
       (witherAlong + size * 0.06 + pollAlong) * 0.5 - bodyDepth * build.nk * 0.05,
       (witherUp + pollUp) * 0.5 + bodyDepth * build.nk * 0.05, 0, pollAlong - headLengthMetres * 0.02,
       pollUp + headLengthMetres * 0.04, 0, size * 0.07, maneColour, maneColour, 0, 0.45, 0.05, midDetail
     );
-    if (kind === 'horse' && !def.mark)
+    if (kind === 'horse')
       stroke(
         pollAlong - headLengthMetres * 0.05, pollUp + headLengthMetres * 0.08, 0,
         pollAlong + faceCos * headLengthMetres * 0.18 - faceSin * headDepthMetres * 0.3,
@@ -3204,277 +2934,44 @@ function extras(
       headLengthMetres * 0.14, bellColour, bellColour, 1, 0.5, 0.03, midDetail
     );
   }
-  /* THE MARKS of the coat, in its second pigment: stripes, spots, or the patches of a giraffe, each animal its own */
-  if (def.mark) {
+  /* THE SPOTS of the coat, in its second pigment, each animal its own (stripes, and a cheetah's spots: hides.js): a
+     deer's pale ones in rows along its flank, a hyena's few dark blots. They lie round the body on both flanks, not in
+     its middle: from above or from behind those would stand in one line down the spine. A dab as long as it is wide is
+     round: a shorter one hangs as a drop */
+  if (def.mark === 'spot') {
     const markColour = shade(def.coat2, nearShade),
       seed = animal.seed,
-      neckBaseAlong = headParts.nbF * size,
-      neckBaseUp = headParts.nbU * size,
-      neckDx = headMidAlong - neckBaseAlong,
-      neckDu = headMidUp - neckBaseUp,
-      neckLen = Math.hypot(neckDx, neckDu) || 1,
-      neckSideAlong = -neckDu / neckLen,
-      neckSideUp = neckDx / neckLen,
-      neckHalfWidth = bodyDepth * build.nk * 0.5;
-    strokeIndex = 140;
-    if (def.mark === 'stripe' && kind === 'horse')
-      zebraCoat(
-        animal, def, build, size, bodyLength, bodyDepth, midDetail, fineDetail, side, nearShade, shade, headParts
-      );
-    else if (def.mark === 'stripe') {
-      const stripeCount = 11,
-        isTiger = kind === 'cat';
-      if (isTiger) {
-        const tigerStripes = 17;
-        for (let i = 0; i < tigerStripes; i++) {
-          const r1 = hash(seed, i),
-            r2 = hash(seed, i + 9),
-            r3 = hash(seed, i + 23),
-            r4 = hash(seed, i + 31),
-            along = lerp(-0.47, 0.43, (i + 0.1 + r1 * 0.8) / tigerStripes),
-            topY = topLine(along) * size,
-            bottomY = bottomLine(along) * size,
-            down = r3 > 0.28,
-            startShare = down ? 0 : lerp(0.45, 0.68, r2),
-            endShare = down ? lerp(0.38, 0.9, r2) : 0.97,
-            startY = lerp(topY, bottomY, startShare) - (down ? 0.012 * size : 0),
-            endY = lerp(topY, bottomY, endShare),
-            lean =
-              ((along < -0.15 ? -0.11 : along > 0.2 ? 0.07 : -0.02) * (endShare - startShare) + (r4 - 0.5) * 0.05) *
-              bodyLength,
-            bow = (r1 - 0.5) * 0.07 * bodyLength,
-            w = bodyDepth * lerp(0.045, 0.105, r4);
-          stroke(
-            along * bodyLength, startY, 0, along * bodyLength + lean * 0.5 + bow, (startY + endY) * 0.5, 0,
-            along * bodyLength + lean, endY, 0, w, markColour, markColour, down ? 1 : 2, 0.25, 0.16, midDetail
-          );
-          if (down && r1 > 0.6)
-            stroke(
-              along * bodyLength + lean * 0.4 + bow * 0.8, lerp(startY, endY, 0.4), 0,
-              along * bodyLength + lean * 0.7 + bow + bodyDepth * 0.06, lerp(startY, endY, 0.68), 0,
-              along * bodyLength + lean + bodyDepth * 0.13, lerp(startY, endY, 0.96), 0, w * 0.5, markColour,
-              markColour, 1, 0.25, 0.16, midDetail
-            );
-        }
-        rings(build, size, bodyLength, time, animal, markColour, midDetail);
-      } else
-        for (let i = 0; i < stripeCount; i++) {
-          const along = lerp(-0.46, 0.42, i / (stripeCount - 1)) + (hash(seed, i) - 0.5) * 0.03,
-            slant = (along - 0.0) * -0.1 * bodyLength,
-            topY = topLine(along) * size,
-            bottomY =
-              lerp(bottomLine(along), lerp(topLine(along), bottomLine(along), 0.3), animal.hu || 0) *
-              size; /* one that swims: no further down than the water */
-          stroke(
-            along * bodyLength + slant * 0.4, topY - 0.01 * size, 0, along * bodyLength, (topY + bottomY) * 0.5, 0,
-            along * bodyLength - slant, bottomY + 0.03 * (topY - bottomY), 0,
-            bodyDepth * 0.1 * (0.8 + 0.5 * hash(seed, i + 9)), markColour, markColour, 2, 0.25, 0.16, midDetail
-          );
-        }
-      for (let i = 0; i < 5; i++) {
-        const t = 0.16 + i * 0.17 + (isTiger ? (hash(seed, i + 50) - 0.5) * 0.09 : 0),
-          pointAlong = neckBaseAlong + neckDx * t,
-          pointUp = neckBaseUp + neckDu * t,
-          w = neckHalfWidth * lerp(1, 0.55, t) * (isTiger ? 0.6 + 0.5 * hash(seed, i + 55) : 1);
-        stroke(
-          pointAlong - neckSideAlong * w, pointUp - neckSideUp * w, 0,
-          pointAlong + (neckDx / neckLen) * bodyDepth * 0.04, pointUp + (neckDu / neckLen) * bodyDepth * 0.04, 0,
-          pointAlong + neckSideAlong * w, pointUp + neckSideUp * w, 0, bodyDepth * (isTiger ? 0.06 : 0.085), markColour,
-          markColour, 2, 0.25, 0.16, midDetail
-        );
-      }
-      for (let i = 0; i < 4; i++) {
-        const base = i * 5,
-          upperJoint = i & 1 ? 2 : 1,
-          nearSide = (i < 2 ? -1 : 1) === side;
-        if (!nearSide) continue;
-        for (let k = 0; k < 3; k++) {
-          const t = 0.2 + k * 0.3,
-            pointAlong = lerp(legAlong[base + upperJoint], legAlong[base + upperJoint + 1], t),
-            pointUp = lerp(legUp[base + upperJoint], legUp[base + upperJoint + 1], t),
-            pointSide = lerp(legSide[base + upperJoint], legSide[base + upperJoint + 1], t),
-            w = (i & 1 ? build.arm : build.gask) * size * 0.5 * (1 - 0.6 * t);
-          stroke(
-            pointAlong - w, pointUp + w * 0.25, pointSide, pointAlong, pointUp, pointSide, pointAlong + w,
-            pointUp + w * 0.25, pointSide, w * 0.7, markColour, markColour, 2, 0.3, 0.04, midDetail
-          );
-        }
-      }
-    } else if (def.mark === 'patch') {
-      /* a giraffe: patches that cover it as a net does, with the pale coat as lines between them. A Masai giraffe's
-         are jagged, as a vine leaf: each is three broad pointed strokes laid across one another, every arm its own
-         length, no two patches alike (star). Far off, where its arms would be a pixel wide, a patch is one dab; and
-         from before or behind, where they lie along the animal and would be slivers. They lie in
-         rows set off from one another over the body, two abreast up the neck along the neck's own curve, down all
-         four legs to the hooves, growing smaller, and across the breast and the rump for an eye before or behind */
-      const dabShare = midDetail * Math.max(1 - fineDetail, faceOn),
-        starShare = fineDetail * (1 - faceOn),
-        farColour = shade(def.coat2, 0.64),
-        star = (along, up, out, radius, index, colour, lift) => {
-          strokeIndex = 600 + index * 4;
-          if (dabShare > 0)
-            stroke(
-              along, up - radius * 0.7, out, along, up, out, along, up + radius * 0.7, out, radius * 1.4, colour,
-              colour, 3, 0.3, lift, dabShare
-            );
-          if (starShare <= 0) return;
-          const turned = hash(seed, index + 300) * PI;
-          for (let arm = 0; arm < 3; arm++) {
-            const angle = turned + (arm * PI) / 3 + (hash(seed, index * 3 + arm + 400) - 0.5) * 0.5,
-              back = radius * (0.74 + 0.4 * hash(seed, index * 5 + arm + 500)),
-              fore = radius * (0.74 + 0.4 * hash(seed, index * 7 + arm + 600)),
-              armAlong = Math.cos(angle),
-              armUp = Math.sin(angle);
-            stroke(
-              along - armAlong * back, up - armUp * back, out, along + armAlong * (fore - back) * 0.5,
-              up + armUp * (fore - back) * 0.5, out, along + armAlong * fore, up + armUp * fore, out, radius * 1.3,
-              colour, colour, 2, 0.3, lift, starShare
-            );
-          }
-        };
-      const columns = 7,
-        rows = 4,
-        cell = (0.86 * bodyLength) / columns;
-      for (let i = 0; i < columns * rows; i++) {
-        const row = i % rows,
-          column = (i - row) / rows,
-          along = -0.43 + ((column + (row & 1 ? 0.5 : 0) + (hash(seed, i) - 0.5) * 0.2) * cell) / bodyLength,
-          top = topLine(along),
-          bottom = bottomLine(along),
-          height = lerp(bottom, top, (row + 0.5 + (hash(seed, i + 20) - 0.5) * 0.16) / rows) * size,
-          deep = ((top - bottom) * size) / rows;
-        star(
-          along * bodyLength, height, 0, Math.min(cell, deep) * (0.53 + 0.08 * hash(seed, i + 40)), i, markColour, 0.16
-        );
-      }
-      {
-        const runLen = Math.hypot(neckRunAlong, neckRunUp) || 1,
-          aheadAlong = neckRunAlong / runLen,
-          aheadUp = neckRunUp / runLen,
-          neckWidth = build.nk * bodyDepth,
-          pairs = 9,
-          /* which way is to the right on the picture, along the animal and out to its side: the two columns lie
-             across the neck as the eye sees it, from beside it in the plane it is painted in, from before it out to
-             either side */
-          eyeFlat = Math.hypot(toEyeX, toEyeZ) || 1,
-          rightAlong = (-toEyeZ * aheadX + toEyeX * aheadZ) / eyeFlat,
-          rightOut = (toEyeZ * aheadZ + toEyeX * aheadX) / eyeFlat,
-          inPlane = (-aheadUp * rightAlong < 0 ? -1 : 1) * Math.abs(rightAlong),
-          halfAt = t => neckWidth * 0.5 * Math.max(0.5, 1 - (0.9 * t * t) / (NECK_PAST * NECK_PAST)),
-          bowAt = t => (neckBowOut * 2.4 * t * (1 - t / NECK_PAST)) / NECK_PAST;
-        for (let i = 0; i < pairs * 2; i++) {
-          const column = i & 1,
-            t = 0.04 + ((i >> 1) + column * 0.5) * (0.92 / pairs) + (hash(seed, i + 100) - 0.5) * 0.015,
-            halfAcross = halfAt(t),
-            across = (column - 0.5) * halfAcross * 0.9,
-            offset = across * inPlane + bowAt(t);
-          star(
-            neckFromAlong + neckRunAlong * t - aheadUp * offset, neckFromUp + neckRunUp * t + aheadAlong * offset,
-            across * rightOut,
-            Math.min(runLen * (0.5 / pairs), halfAcross * 0.5) * (0.96 + 0.16 * hash(seed, i + 120)), 40 + i,
-            markColour, 0.16
-          );
-        }
-        /* the mane: short, upright and dark, along the nape from the withers to the poll */
-        const maneColour = shade(mix3(def.coat, def.coat2, 0.7), nearShade),
-          maneAlong = t => neckFromAlong + neckRunAlong * t - aheadUp * (halfAt(t) * 0.96 + bowAt(t)),
-          maneUp = t => neckFromUp + neckRunUp * t + aheadAlong * (halfAt(t) * 0.96 + bowAt(t));
-        strokeIndex = 590;
-        for (let k = 0; k < 2; k++)
-          stroke(
-            maneAlong(0.2 + k * 0.37), maneUp(0.2 + k * 0.37), 0, maneAlong(0.4 + k * 0.37), maneUp(0.4 + k * 0.37), 0,
-            maneAlong(0.6 + k * 0.37), maneUp(0.6 + k * 0.37), 0, size * 0.022, maneColour, maneColour, 0, 0.45, 0.05,
-            midDetail * (1 - faceOn)
-          );
-      }
-      /* the legs, near and far: three down the upper leg, three small ones down the cannon to the hoof */
-      for (let i = 0; i < 4; i++) {
-        const isFore = i & 1,
-          base = i * 5,
-          upper = base + (isFore ? 2 : 1),
-          last = base + (isFore ? 4 : 3),
-          nearSide = (i < 2 ? -1 : 1) === side,
-          colour = nearSide ? markColour : farColour,
-          limb = (isFore ? build.arm : build.gask) * size;
-        for (let k = 0; k < 6; k++) {
-          const lower = k > 2,
-            from = lower ? upper + 1 : upper,
-            to = lower ? last : upper + 1,
-            t = lower ? 0.2 + (k - 3) * 0.28 : 0.1 + k * 0.3;
-          star(
-            lerp(legAlong[from], legAlong[to], t), lerp(legUp[from], legUp[to], t), lerp(legSide[from], legSide[to], t),
-            lower ? build.can * size * (0.42 - 0.05 * (k - 3)) : limb * (0.42 - 0.07 * k), 60 + i * 6 + k, colour, 0.04
-          );
-        }
-      }
-      /* across the breast, or the rump, where the eye is before it or behind */
-      {
-        const toward = (aheadX * toEyeX + aheadZ * toEyeZ) / size,
-          share = smooth(0.62, 0.9, Math.abs(toward)),
-          end = toward > 0 ? 0.47 * bodyLength : -0.49 * bodyLength,
-          high = toward > 0 ? 0.86 : build.croup - 0.04,
-          broad = bodyDepth * 0.24;
-        if (share > 0 && midDetail > 0)
-          for (let i = 0; i < 8; i++) {
-            const row = i >> 1,
-              across = ((i & 1) - 0.5 + (row & 1 ? 0.5 : 0) * ((i & 1) * 2 - 1) * 0.6) * broad;
-            strokeIndex = 700 + i * 4;
-            stroke(
-              end, (high - 0.06 - row * 0.115) * size, across - broad * 0.2, end,
-              (high - 0.06 - row * 0.115) * size + broad * 0.03, across, end, (high - 0.06 - row * 0.115) * size,
-              across + broad * 0.2, broad * 0.42 * (0.85 + 0.3 * hash(seed, i + 700)), markColour, markColour, 3, 0.3,
-              0.1, midDetail * share
-            );
-          }
-      }
-    } else {
-      /* spots: a cheetah's many small ones; a deer's pale ones in rows along its flank; a hyena's few dark blots. A dab
-         as long as it is wide is round: a shorter one hangs as a drop */
-      const isCheetah = kind === 'cheetah',
-        inRows = !isCheetah && build.foot === 'hoof',
-        spotCount = isCheetah ? (fineDetail > 0 ? 70 : 26) : inRows ? 36 : 24,
-        w = bodyDepth * (isCheetah ? 0.07 : inRows ? 0.075 : 0.105);
+      inRows = build.foot === 'hoof',
+      spotCount = inRows ? 36 : 24,
+      w = bodyDepth * (inRows ? 0.075 : 0.105),
+      halfWidth = bodyDepth * 0.27,
+      eyeSide = (-aheadZ * toEyeX + aheadX * toEyeZ) / size,
+      eyeUp = toEyeY / size;
+    for (let flank = -1; flank <= 1; flank += 2)
       for (let i = 0; i < spotCount; i++) {
-        const row = i % 4,
-          along = isCheetah
-            ? lerp(-0.47, 0.43, (i * 0.618034 + hash(seed, i) * 0.3) % 1)
-            : inRows
-              ? lerp(-0.44, 0.4, (((i - row) / 4 + 0.25 * row + hash(seed, i) * 0.5) / (spotCount / 4)) % 1)
-              : lerp(-0.44, 0.4, (((i - row) / 4 + 0.25 * row + hash(seed, i) * 0.7) / Math.ceil(spotCount / 4)) % 1),
-          heightShare = isCheetah
-            ? lerp(0.1, 0.92, (i * 0.754878 + hash(seed, i + 20) * 0.25) % 1)
-            : inRows
-              ? lerp(0.3, 0.86, (row + 0.2 + hash(seed, i + 20) * 0.6) / 4)
-              : lerp(0.2, 0.9, (row + hash(seed, i + 20)) / 4),
-          height = lerp(bottomLine(along), topLine(along), heightShare) * size,
-          width = w * (0.75 + 0.5 * hash(seed, i + 40));
+        const own = flank > 0 ? i : i + 300,
+          row = i % 4,
+          along = lerp(
+            -0.44, 0.4,
+            (((i - row) / 4 + 0.25 * row + hash(seed, own) * (inRows ? 0.5 : 0.7)) / (spotCount / 4)) % 1
+          ),
+          heightShare = inRows
+            ? lerp(0.3, 0.9, (row + 0.2 + hash(seed, own + 20) * 0.6) / 4)
+            : lerp(0.2, 0.94, (row + hash(seed, own + 20)) / 4),
+          upward = 2 * heightShare - 1,
+          outward = Math.sqrt(1 - upward * upward),
+          /* how far this place of the skin is turned to the eye */
+          facing = flank * outward * eyeSide + upward * eyeUp,
+          share = midDetail * smooth(0.25, 0.55, facing);
+        if (share <= 0) continue;
+        const height = lerp(bottomLine(along), topLine(along), heightShare) * size,
+          out = flank * outward * halfWidth,
+          width = w * (0.75 + 0.5 * hash(seed, own + 40)) * lerp(0.7, 1, facing);
+        strokeIndex = 140 + own;
         stroke(
-          along * bodyLength - width * 0.55, height, 0, along * bodyLength, height + w * 0.04, 0,
-          along * bodyLength + width * 0.55, height, 0, width, markColour, markColour, 3, 0.3, 0.16, midDetail
+          along * bodyLength - width * 0.55, height, out, along * bodyLength, height + w * 0.04, out,
+          along * bodyLength + width * 0.55, height, out, width, markColour, markColour, 3, 0.3, 0.16, share
         );
       }
-      /* a cheetah: spots down the thighs and the shoulders, and dark rings toward the end of its tail */
-      if (isCheetah) {
-        strokeIndex = 190;
-        for (let i = 0; i < 4; i++) {
-          const base = i * 5,
-            upperJoint = i & 1 ? 2 : 1,
-            nearSide = (i < 2 ? -1 : 1) === side;
-          if (!nearSide) continue;
-          for (let k = 0; k < 4; k++) {
-            const t = -0.25 + k * 0.3,
-              offset = (hash(seed, i * 4 + k + 60) - 0.5) * (i & 1 ? build.arm : build.gask) * size * 0.7,
-              pointAlong = lerp(legAlong[base + upperJoint], legAlong[base + upperJoint + 1], t) + offset,
-              pointUp = lerp(legUp[base + upperJoint], legUp[base + upperJoint + 1], t),
-              pointSide = lerp(legSide[base + upperJoint], legSide[base + upperJoint + 1], t);
-            stroke(
-              pointAlong - w * 0.2, pointUp, pointSide, pointAlong, pointUp, pointSide, pointAlong + w * 0.2, pointUp,
-              pointSide, w * 0.6, markColour, markColour, 3, 0.3, 0.04, midDetail
-            );
-          }
-        }
-        rings(build, size, bodyLength, time, animal, markColour, midDetail);
-      }
-    }
   }
 }

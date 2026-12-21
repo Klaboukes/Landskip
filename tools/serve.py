@@ -17,6 +17,11 @@ import tempfile
 SHOTS = os.environ.get('SHOTS') or os.path.join(tempfile.gettempdir(), 'painted-world-shots')
 
 
+class Server(http.server.ThreadingHTTPServer):
+    # the page asks for some thirty modules at once; with the usual queue of 5 Windows refuses some, and the page stays empty
+    request_queue_size = 128
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     def end_headers(self):
         self.send_header('Cache-Control', 'no-store')
@@ -44,4 +49,4 @@ if __name__ == '__main__':
     # The preview pane hands out another port through PORT when 8765 is taken (a second session, say).
     port = int(sys.argv[1]) if len(sys.argv) > 1 else int(os.environ.get('PORT', 8765))
     print(f'http://localhost:{port}/')
-    http.server.ThreadingHTTPServer(('127.0.0.1', port), Handler).serve_forever()
+    Server(('127.0.0.1', port), Handler).serve_forever()

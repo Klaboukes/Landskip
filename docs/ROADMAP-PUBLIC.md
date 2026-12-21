@@ -98,19 +98,31 @@ Widened on 2026-12-19, at the owner's question whether the budget should go by t
 frames now. The 25 ms stays the measure for building (`ROADMAP.md`, "The budget"); this step is what a viewer gets.
 
 - **The scale.** The live picture drops strokes with distance to stay within its frame (`RANKD` in `paint.js`, `uLod` in `brush.js`): a budget, not a law. One number sets how many are kept and how fine they are: 1 is the standard, what the
-  owner's laptop shows now, and it goes below 1 as well as above. A lower picture is the higher one with strokes left out, never other strokes, so that they agree in every mass and colour. It is painting alone: a seed gives the same world
-  at every scale.
+  owner's laptop shows now, and it goes below 1 as well as above. Where strokes go, a lower picture is the higher one with strokes left out, never other strokes, so that they agree in every mass and colour. It is painting alone: a seed gives
+  the same world at every scale. All that is painted now is the picture at 1, and none of it is redone for this step.
+- **Above 1: what is painted already.** Only what grows has an order in which its strokes go (`RANK` in `brush.js`: trees, shrubs, corals, low growth), so only that gets richer: in one view of world 21 88,700 of 130,100 tree strokes are
+  drawn (step 55), half as many again at the most. Near trees, animals, sky and water stay as they are. No second, richer set of artwork is painted for strong machines: more strokes on large animals (step 56) were a modest gain, for what is
+  wrong there is the shape of the masses. Detail that is ever added for above 1 comes last in the order and has dice of its own, so that the picture at 1 does not change.
+- **Below 1: strokes alone will not do.** On battery the owner's laptop took 3.5 times as long for a frame (838147, below); at that rate the palm shore 104 goes from 14 ms to some 50, and trees were only 45% of a frame in the mangrove
+  (step 24). What gives way, in this order: the pixels (`setQuality` in `paint.js`, which only the bench uses now) and the mirror; the strokes of far trees and shrubs; the low growth. Animals keep their shape and their number. How much
+  each gives back is to be measured on the weak card first: the order is a proposal until then.
 - **Found by itself, by measuring.** Not by the machine's name: a browser gives the card's name roughly or not at all, and a name says nothing of the battery, the heat, or which of a laptop's two cards runs the page. The catch: at a fixed
   30 a frame of 8 ms and one of 20 look alike from outside; missed frames say that it is too heavy, never how much room is left. To be tried, in this order: timing some frames with the card made to finish each one, while a world is
   painted on; the card's own timer (`EXT_disjoint_timer_query_webgl2`) where the browser has it, which is not checked for Firefox; one level up, and back if frames are missed. Some 4 ms stay spare, as in the budget. A key like R sets the
   scale by hand, remembered; set by hand it still falls back if the frames do not hold.
 - **Nothing pops when it changes.** The scale has two parts. Where strokes fade with distance (`uLod`) is a number in the shader and may move softly at any time. How many are kept (`RANKD`, `prune` in `flora.js`) is settled when a tile is
   built. So it goes up only as a new world is painted on, and down softly at any time, by the fade first. Never up and down by turns: after a fall it stays down for that world.
+  The pixels and the mirror cannot go softly: another size shows at once. They are set as a world is painted on; if the frames fail in the middle of one, its strokes give way, and the next world begins with fewer pixels.
+- **Fewer strokes must still read.** The first strokes in the order carry the plant: with the wrong ones kept the far woods were 10% darker (step 24). Each family is looked at at the bottom of the scale beside the standard, for its form
+  and its tone; from this step on that is one of the measures of `/kind` for every new plant.
 - **The photograph.** A key, and a button hidden like the rest: this moment, from where the eye stands and through its lens, at the top of the scale and at 7680x4320, saved as a file. The world's name, number and place go in a corner or in
   the file's name: the owner chooses. The live picture stands still for the second it takes and goes on without a jolt in the eye's path.
 - **Its own.** It may not fit the card's memory at once (4 GB on the owner's): painted in tiles and joined, with no seam. The glow, the mirror and a stroke's width are reckoned in pixels of the screen and must be scaled, or the photograph
   is a thinner picture and not a finer one.
 - **What is said of it.** A photograph is never shown as what the page looks like: the pictures in `README.md` and in posts stay live frames at the standard, or say that they are photographs.
+
+**Settled with the owner on 2026-12-21:** what is made is designed, measured and judged at 1. The owner's laptop stays at 1, in light worlds too (the page cannot know whose machine it is: there the key is set to 1, and remembered), and goes
+higher only by the key. The time that is free in open land (17 to 20 ms, of which the budget allows up to 10) is spent on the standard picture, so that everyone whose machine holds the standard sees it, and not on a scale above it.
 
 **To settle with the owner when it is built:**
 
@@ -119,9 +131,8 @@ frames now. The 25 ms stays the measure for building (`ROADMAP.md`, "The budget"
   world (that day on the owner's laptop, on mains: world 838147 8.5 ms a frame, world 12 with its mist 24.3) and it turns when the charger is pulled (838147 on battery: 29.6 ms). So R stays the user's wish, remembered; at 60 the page
   counts the frames that really come, goes back to 30 for that world if too many are late over some seconds, and tries again in the next world. It never tries 60 unasked. The counter (M) shows which one it got.
 - A screen with more pixels than the picture has now (2.1 million, `PIXELS` in `paint.js`): finer pixels first, or more strokes. To be looked at side by side.
-- Whether the owner's own laptop goes above 1 by itself in a light world (open land has 17 to 20 ms free). That time is also what steps 55 and 56 are to spend.
 
 Done when: a photograph of five worlds (a wood, open land, a shore, under water, a night) shows no seam, blob or box, and agrees in every mass and colour with the live frame of the same moment; the owner finds it good on the screen at its
 full size; on the owner's laptop at scale 1 the standard is unchanged (the same frames, within the measure's spread); live at the top of the scale, on a machine that holds it, the picture agrees with the photograph; on a weaker card (the
-laptop's built-in one, which Windows can give to Firefox) the heaviest world finds its scale by itself and drifts for two minutes with no frame over 33 ms, and three loads of it find the same scale; a change of scale, by itself or by the
-key, is recorded and shows no pop.
+laptop's built-in one, which Windows can give to Firefox) the heaviest world finds its scale by itself and drifts for two minutes with no frame over 33 ms, and three loads of it find the same scale; at the
+bottom of the scale each family of plants still reads as its form, and the woods keep their tone (mean brightness within 7% of the standard, as in step 24); a change of scale, by itself or by the key, is recorded and shows no pop.

@@ -212,8 +212,29 @@ export function lowest(W, x, z, clearance = FOOT(W.under), radius = 2.5, dry = !
   }
   return height;
 }
+/* UNDER THE SEA OF A REEF with land on it (W.reef), sent to what swims there (goal.wet, visit.js): the bed and its
+   corals are the floor, and it keeps WET_TOP under the surface. seaFloor: the least height there; over water too
+   shallow for that (the floor comes higher than the top) it stays in the air. CROSS: how fast it goes through the
+   surface at most (units a second), so that the waterline climbs the picture as slowly as on a dive of its loop,
+   and from how far off the surface it slows to that and is back at its own pace */
+export const WET_TOP = 1.3,
+  CROSS = {rate: 0.3, from: 0.8, to: 5};
+export function seaFloor(W, x, z, plants = bigPlants) {
+  let height = lowest(W, x, z, FOOT(true), 2.5, false);
+  for (const plant of plants) {
+    if (!plant.reef) continue;
+    const distance = Math.hypot(plant.x - x, plant.z - z);
+    if (distance < plant.r + 1.8)
+      height = Math.max(height, lerp(height, plant.top + 0.8, smooth(plant.r + 1.8, plant.r + 0.3, distance)));
+  }
+  return height;
+}
 function low(x, z, wanted) {
   const under = W.under;
+  if (!under && W.reef && eye.goal && eye.goal.wet) {
+    const floor = seaFloor(W, x, z, nearBy);
+    if (floor <= SEA - WET_TOP) return clamp(wanted, floor, SEA - WET_TOP);
+  }
   let height = lowest(W, x, z);
   if (under)
     for (const plant of nearBy) {
@@ -617,7 +638,7 @@ export function ride(dt, pace = 1) {
         /* the ground ahead: it begins to rise in time, and where that is not enough it goes on the more slowly; it
            comes down only behind a hill */
         const swell = swellAt(W, (state.dir * state.t * TAU) / state.period),
-          riseRate = Math.min(
+          ownRate = Math.min(
             state.calm ? (under ? CALM.riseSea : CALM.rise) : 99,
             state.goal
               ? under
@@ -628,6 +649,11 @@ export function ride(dt, pace = 1) {
                 : RISE
           ),
           path = ahead(x, z, actualVx, actualVz, carrotX, carrotZ, ux, uz, 99, 10, 0.6, aheadForClimb);
+        /* through the surface of a reef's sea, down to a swimmer or up again from it, it goes slowly (CROSS) */
+        const riseRate =
+          !under && W.reef && ((state.goal && state.goal.wet) || state.yc < SEA + 1.5)
+            ? Math.min(ownRate, lerp(CROSS.rate, ownRate, smooth(CROSS.from, CROSS.to, Math.abs(state.yc - SEA))))
+            : ownRate;
         let target = over(x, z, swell),
           slowFactor = 1;
         for (let i = 0; i < 10; i++) {

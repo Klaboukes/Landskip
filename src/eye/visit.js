@@ -24,9 +24,9 @@
 // in the air or to whales.
 // What is needed for it is reckoned a few milliseconds a frame (the generators).
 import {groundAt, SEA, TAU, clamp, lerp, smooth, way, WAY_AT} from '../world/world.js';
-import {cam, camera, SUNH, shadowLength, UNDER, SURF, startTime, shadeAt} from '../paint/paint.js';
+import {cam, camera, SUNH, shadowLength, UNDER, SURF, startTime, shadeAt, hazeUnder} from '../paint/paint.js';
 import {uniforms} from '../paint/brush.js';
-import {eye, take, FAST, FASTSEA, WAIT, HOLD, lowest, CALM} from './eye.js';
+import {eye, take, FAST, FASTSEA, WAIT, HOLD, lowest, CALM, seaFloor, WET_TOP} from './eye.js';
 import {plots} from '../plants/flora.js';
 import {groups, aloft} from '../animals/fauna.js';
 import {birdAt, lands} from '../animals/fliers.js';
@@ -88,6 +88,13 @@ let W = null,
    (freshSought: that is being sought now) */
 let pastPlans = [],
   freshSought = false;
+/* wet: what is being sought, or looked at, swims under the sea of a reef with land on it (W.reef), and the eye goes
+   under to it: from the air it is a pale shape through the surface (the owner, 2026-12-21: "the camera should also
+   go under"). Each search keeps its own (tend); a plan carries it (plan.wet), and so does the goal. under: is the
+   eye to be under water there; floorAt: the least height it may have at a place */
+let wet = false;
+const under = () => UNDER || wet,
+  floorAt = (x, z) => (wet ? seaFloor(W, x, z) : lowest(W, x, z));
 let own = false,
   musing = null,
   mayOwn = () => true,
@@ -331,13 +338,13 @@ export function drop(why) {
 /* WHERE TO STAND */
 const inReach = (x, z) =>
     Math.hypot(x - W.mid[0], z - W.mid[1]) < maxReach &&
-    (!own || Math.hypot(x - originX, z - originZ) < (UNDER ? OWN.roamSea : OWN.roam)),
+    (!own || Math.hypot(x - originX, z - originZ) < (under() ? OWN.roamSea : OWN.roam)),
   groundHeight = (x, z) => (UNDER ? groundAt(W, x, z) : Math.max(groundAt(W, x, z), SEA));
-const pace = () => (own || state.own ? (UNDER ? CALM.sea : CALM.go) : UNDER ? FASTSEA : FAST);
+const pace = () => (own || state.own ? (under() ? CALM.sea : CALM.go) : under() ? FASTSEA : FAST);
 /* how long the eye takes from where it is to (x, z) at height y, some seconds to gather and lose its speed
    counted in */
 const tripTime = (x, z, y) =>
-  Math.max(Math.hypot(x - eye.x, z - eye.z) / (pace() * 0.93) + 4.5, Math.abs(y - eye.y) / (UNDER ? 1.8 : 3.2) + 3);
+  Math.max(Math.hypot(x - eye.x, z - eye.z) / (pace() * 0.93) + 4.5, Math.abs(y - eye.y) / (under() ? 1.8 : 3.2) + 3);
 /* is the place (x, z), at height y, free: no crown or stem about it, and none on the last span units of the
    way there, where it sinks to y */
 function standFree(x, z, y, span) {
@@ -355,8 +362,8 @@ function standFree(x, z, y, span) {
       along = clamp(relX * ux + relZ * uz, 0, len),
       lateral = Math.hypot(relX - ux * along, relZ - uz * along),
       rayY = lerp(y, ceiling, smooth(3, span, along)),
-      margin = UNDER ? 1.1 : 1.6;
-    if (lateral < post[4] + margin && post[2] + post[3] + (UNDER ? 0.4 : 1) > rayY && (along < 4 || !UNDER))
+      margin = under() ? 1.1 : 1.6;
+    if (lateral < post[4] + margin && post[2] + post[3] + (under() ? 0.4 : 1) > rayY && (along < 4 || !under()))
       return false;
   }
   return true;
@@ -364,7 +371,7 @@ function standFree(x, z, y, span) {
 /* over how many units it sinks or climbs to y, the sooner the further that is: none where every way there is barred */
 const sinkSpan = (x, z, y) => {
   const drop = Math.abs(eye.y - y);
-  for (const span of UNDER ? [clamp(drop * 3.2, 9, 80), 9, 5] : [clamp(drop * 1.8, 13, 70), 26, 13])
+  for (const span of under() ? [clamp(drop * 3.2, 9, 80), 9, 5] : [clamp(drop * 1.8, 13, 70), 26, 13])
     if (standFree(x, z, y, span)) return span;
   return 0;
 };
@@ -400,7 +407,7 @@ function* standPlaces(target, size, options) {
   const least = options.least || LEAST,
     candidates = [],
     midHeight = target.y + target.h * 0.5,
-    far = own && !UNDER ? OWN.far : 1,
+    far = own && !under() ? OWN.far : 1,
     distances = [
       ...new Set(
         options.ds.map(distance =>
@@ -427,8 +434,9 @@ function* standPlaces(target, size, options) {
         x = target.x + Math.cos(angle) * distance,
         z = target.z + Math.sin(angle) * distance;
       if (!inReach(x, z)) continue;
-      const floor = lowest(W, x, z),
-        ceiling = UNDER ? SURF - 2 : 1e9;
+      const floor = floorAt(x, z),
+        ceiling = under() ? SURF - 2 : 1e9;
+      if (wet && floor > SEA - WET_TOP) continue; /* too shallow to go under */
       let lastY = -1e9;
       /* by itself: how far the head has to turn to it from there, which takes time at its calm pace */
       const turn = own ? Math.abs(wrapAngle(Math.atan2(target.x - x, -(target.z - z)) - eye.yaw)) : 0;
@@ -479,7 +487,7 @@ function* standPlaces(target, size, options) {
       if (tick()) yield;
       if (candidate.need > Math.min(OWN.zmax, (0.6 * candidate.d * 2 * TAN25) / size)) continue;
     } /* by itself: only where the others of the herd in the picture stand clear too */
-    if (own && !UNDER && hiddenByCrowns(candidate, target)) continue;
+    if (own && !under() && hiddenByCrowns(candidate, target)) continue;
     candidate.w += (1 - candidate.seen) * 3 + crowdedBy(candidate, target, posts);
     if (!best || candidate.w < best.w) best = candidate;
   }
@@ -561,7 +569,7 @@ function lightAt(x, z) {
 /* A PLAN for a kind, from where the eye is now: {mode, what it looks at, where it stands, Z: the lens}, or null
    where none will show it well */
 const distanceSquared = (x, z) => (x - eye.x) ** 2 + (z - eye.z) ** 2,
-  seeingRange = () => (UNDER ? 3.2 / uniforms.uHaze.value : 1e9);
+  seeingRange = () => (UNDER ? 3.2 / uniforms.uHaze.value : wet ? 3.2 / hazeUnder() : 1e9);
 function* planOf(entry) {
   return entry.kind === 'beast' ? yield* beasts(entry) : yield* plants(entry);
 }
@@ -707,7 +715,7 @@ const spotOf = (animal, def, out) => {
 /* by itself: is an animal on land seen down to a fifth of its height through the grass, and one on the water
    through the reeds (1: all of that line comes through) */
 const legsSeen = (target, x, y, z) =>
-  UNDER || !(target.grass || target.reed) ? 1 : through(target.x, target.z, target.y + target.h * 0.2, x, y, z);
+  under() || !(target.grass || target.reed) ? 1 : through(target.x, target.z, target.y + target.h * 0.2, x, y, z);
 const lookTarget = (animal, def) => {
   const size = (def.size || def.span) * (animal.s || 1),
     form = def.form;
@@ -757,18 +765,22 @@ function* beast(groups, form) {
     groups.every(group => pastPlans.some(plan => plan.G === group))
   )
     return null; /* a school, a flock or a pod is one thing to look at */
-  return WHALE_FORMS[form]
+  wet = !UNDER && !!W.reef && !!SEA_FORMS[form];
+  const plan = WHALE_FORMS[form]
     ? yield* whales(groups)
     : AIR_FORMS[form] || groups[0].d.speed > 4.6
       ? yield* birds(groups)
       : form === 'glide' || (form === 'school' && !groups[0].d.hover)
         ? yield* along(groups)
         : yield* still(groups);
+  if (plan) plan.wet = wet;
+  wet = false;
+  return plan;
 }
 function* still(groups) {
   const candidates = [],
     tick = timeSlice(),
-    sea = UNDER;
+    sea = under();
   /* some of each group, those at rest before those that walk; of fish that hover those in the middle of their cloud; of
      a group that is out of sight its place */
   for (const group of groups) {
@@ -932,8 +944,9 @@ function* along(groups) {
             eyeZ = z + Math.sin(angle) * distance;
           if (tick()) yield;
           if (!inReach(eyeX, eyeZ)) continue;
-          const floor = lowest(W, eyeX, eyeZ),
+          const floor = floorAt(eyeX, eyeZ),
             eyeY = clamp(y + distance * 0.06, floor, SURF - 2.2);
+          if (wet && floor > SEA - WET_TOP) continue; /* too shallow to go under */
           if (
             (eyeY - y) / distance > 0.7 ||
             (own && Math.abs(wrapAngle(Math.atan2(x - eyeX, -(z - eyeZ)) - eye.yaw)) > OWN.turn)
@@ -1323,7 +1336,9 @@ function begin(plan, entry) {
   state.seen = 1;
   state.f = 0;
   smoothed.a = null;
-  eye.goal = {x: plan.x, z: plan.z, y: plan.y, r1: plan.r1, keep: true, there: false, vx: 0, vz: 0};
+  eye.goal = {
+    x: plan.x, z: plan.z, y: plan.y, r1: plan.r1, keep: true, there: false, vx: 0, vz: 0, wet: !!plan.wet
+  };
   eye.still = 0;
   if (!before) eye.gk = 0;
 }
@@ -1337,7 +1352,10 @@ export function tend(dt, time) {
   freshSought = work === hunting && pastPlans.length > 0;
   if (work)
     do {
+      wet = !!work.wet;
       const step = work.next();
+      work.wet = wet;
+      wet = false;
       if (step.done) {
         if (work === musing) {
           musing = null;
@@ -1400,7 +1418,9 @@ export function tend(dt, time) {
       /* Space on the way: it all stands paused until it is pressed again */
       const paused = eye.pause && state.ph === 'go';
       if (!paused) state.t += eye.pause ? 0 : dt;
+      wet = !!plan.wet;
       want = state.w = attend(plan, paused ? 0 : dt);
+      wet = false;
       if (state.ph === 'go' || state.ph === 'look') want = clamp(want + state.by, 0, Math.log(ZMAX));
       if (paused) eye.gaze.off = true;
     }
@@ -1573,12 +1593,15 @@ function attend(plan, dt) {
     goal.run = state.ph === 'look' || plan.def.speed > 2.4 || Math.hypot(goal.x - eye.x, goal.z - eye.z) < plan.d;
   }
   error = Math.hypot(wrapAngle(eye.gaze.yaw - eye.gy.d) * Math.cos(eye.gp.d), eye.gaze.pitch - eye.gp.d);
-  const there =
+  const arrived =
     plan.mode === 'along' || plan.ride
       ? Math.hypot(goal.x - eye.x, goal.z - eye.z) < Math.max(3, plan.d * 0.35)
-      : (Math.hypot(goal.x - eye.x, goal.z - eye.z) < (UNDER ? 1 : Math.max(1.5, plan.d * 0.12)) &&
-          Math.abs(eye.y - goal.y) < (UNDER ? 1 : Math.max(1, plan.d * 0.1))) ||
-        (goal.there && Math.abs(eye.y - goal.y) < 3);
+      : (Math.hypot(goal.x - eye.x, goal.z - eye.z) < (under() ? 1 : Math.max(1.5, plan.d * 0.12)) &&
+          Math.abs(eye.y - goal.y) < (under() ? 1 : Math.max(1, plan.d * 0.1))) ||
+        (goal.there && Math.abs(eye.y - goal.y) < 3),
+    /* under the sea of a reef the look begins when the eye is through the surface, not while it still sinks to it
+       (or after a minute, should the water there have become too shallow to go under) */
+    there = arrived && (!plan.wet || eye.y < SEA - 0.6 || state.t > 60);
   if (state.ph === 'out') {
     if (state.zoom < 1.45) {
       const stay = state.stay;
@@ -1748,7 +1771,7 @@ function attend(plan, dt) {
   }
   if (state.hid && state.ph === 'go' && state.tries < 4) return 0;
   /* one that walks up to the eye: the eye gives way */
-  if (plan.mode === 'still' && group && flatDistance < plan.d * 0.62 && !UNDER) {
+  if (plan.mode === 'still' && group && flatDistance < plan.d * 0.62 && !under()) {
     const scale = (plan.d * 0.75) / Math.max(flatDistance, 1),
       x = smoothed.x - dx * scale,
       z = smoothed.z - dz * scale;

@@ -610,6 +610,8 @@ function setLights() {
   lightSets = [air, water];
   uniforms.uTop.value = SEA + 0.02;
 }
+/* how hazy the water under the sea of a reef is, for an eye that is still in the air and plans a look under it */
+export const hazeUnder = () => (lightSets && lightSets[1].uHaze) || uniforms.uHaze.value;
 /* the brush is given the light of the air (0) or of the water (1) */
 function lightOf(under) {
   const set = lightSets[under ? 1 : 0];

@@ -17,7 +17,7 @@ What needs no browser is in `tools/checks.mjs`; the rest is measured by hand. Th
 | `visit.js`, `sight.js`, or how any animal moves (`PW.census`, `way`, `path`, `bout`) | Eye: Sent to a name |
 | `index.html`, `ui.js` | Page |
 
-Always first: `node tools/checks.mjs` (some 20 seconds): every module parses and finds the others, a seed fixes its world, every kind has its names and its lore. GitHub runs it on every pull request too.
+Always first: `node tools/checks.mjs` (some 20 seconds, on half of the cores): every module parses and finds the others, a seed fixes its world, every kind has its names and its lore. GitHub runs it on every pull request too.
 
 ## The browser
 

@@ -1,13 +1,6 @@
 # Roadmap: the land, its skies and its animals
 
-Steps 33, 34, 55, 57 and 68 to 73: the picture itself, and what happens in it (56 and 58 are built: `ROADMAP-ARCHIVE.md`). Their status and their order are in the table of `ROADMAP.md`; what a frame may cost is under "The budget" there.
-
-## 33. The weakest skies
-
-Under water a grey day, a low sun and a night each as a picture of their own. Mist that reads as mist in every world that has it (12 hardly does). A snow sky in one even grey, and flakes that show on snow. The band of light under the stars. Lit land before a storm, also over a
-wood. The sun's path on the water, and cloud shadows that agree with a bank of cloud.
-
-Done when: the owner names each sky from its picture alone, on land and under water; the measures of step 20 hold.
+Steps 34, 55, 57 and 68 to 73: the picture itself, and what happens in it (33, 56 and 58 are built: `ROADMAP-ARCHIVE.md`). Their status and their order are in the table of `ROADMAP.md`; what a frame may cost is under "The budget" there.
 
 ## 34. Who is about at night, and in bad weather
 

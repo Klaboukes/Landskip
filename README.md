@@ -181,10 +181,12 @@ diver, and go on again once it has gone.
 A world also has a sky, from its seed, its region and its season. The sun may stand low before the eye, so that the land is dark against it and the grass glows where the light comes through,
 or low behind it, or high at noon over short shadows and heaped clouds. The sky may be closed and grey, with a soft light and hardly a shadow;
 mist may lie in the low ground, the crowns of the trees standing out of it; rain may fall far off, in veils under a bank of cloud; a dark bank
-may stand over land that is still in the sun, before a storm; and where snow lies, snow may fall. Or it is night: a moon in one of four shapes,
-stars that do not twinkle, a path of light on the water, the land in the moon's silver-blue. No snow falls in the tropics; the sun stays low
+may stand over land that is still in the sun, before a storm, its shade on the land far off; and where snow lies, snow may fall from one even grey,
+the flakes pale against the sky and grey flecks against the snow. Or it is night: a moon in one of four shapes,
+stars that do not twinkle, the Milky Way among them, a path of light on the water, the land in the moon's silver-blue. A low sun lays such a path on the water too. No snow falls in the tropics; the sun stays low
 over the tundra, which has no night in its summer and a long one in its winter. Under water the sky shows as the light that comes through the
-surface: the slanting gold of a low sun, the even light of a grey day, a moon's.
+surface, each a picture of its own: gold-green water and a warm floor under a low sun, dull water without a net of light under a grey sky, and at night
+water that is nearly black, with the reef in the moon's silver before it.
 
 A world also has a shape, and a region has the shapes that suit it:
 

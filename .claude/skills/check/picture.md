@@ -142,3 +142,5 @@ still: 13,860 against 727 of 1.23 million with 93,000 birds; 20,448 with 56,000 
 **Speed.** The weather may cost half a millisecond a frame at the most (the roadmap's budget). In Firefox (below) with `seeds=168:mist,29:mist,28:snow` against the same worlds as `:fair`, on mains power:
 on its battery the laptop's GPU runs four times slower and no figure counts. On 2026-12-15: mist 0.25 to 0.35 ms more, falling snow 0.35, rain far off or a night 0.15. Mist is compiled into the shaders only
 of a world that has it (`MIST`; `weather` in `brush.js`): a term of the air that every stroke reckons costs 0.3 ms in every world, even behind an `if` on a uniform.
+With `tools/bench.ps1` a world with a sky is `:28:snow` (the colon first: what stands before it is a folder of older code, `.old/:28:snow`). On 2026-12-21 (step 33: the bank's shade on the land,
+which every stroke reckons, the even snow sky, flecks on snow, the Milky Way) old and new in turn: palm shore 168 8.7 and 8.7 ms, snow 28 7.8 and 7.8 to 7.9, mangrove 29 in mist 11.2 and 11.3, night 119 6.7 and 6.8.

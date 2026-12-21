@@ -205,7 +205,7 @@ export const LOOKS = {
   storm: makeLook(
     'storm',
     12,
-    [1.25, 0.78, 0.34],
+    [1.5, 0.98, 0.42],
     [0.13, 0.15, 0.26],
     [0.05, 0.034, 0.024],
     [
@@ -344,10 +344,13 @@ function mixLook(first, second, t) {
     haze: lerp(first.haze, second.haze, t), el: lerp(first.el, second.el, t)
   };
 }
-/* under water the sky shows as the light that comes through the surface. A low sun: its light comes in at a slant (it
-   is bent toward the upright: never lower than some 45 degrees), warmer and less of it. A grey sky: little straight
-   light and hardly a net of it on the floor, the window overhead pale and even. A night: the moon's light, a faint
-   silver net. look.net: how strong the net of light is against a day's */
+/* under water the sky shows as the light that comes through the surface, and each is a picture of its own (step 33:
+   they were a fair day a little duller, warmer or dimmer). A low sun: its light comes in at a slant (it is bent toward
+   the upright: never lower than some 45 degrees), gold and less of it; the water toward the sun is gold-green, away
+   from it the blue of dusk, and the deep is dark already. A grey sky: little straight light and no net of it on the
+   floor, the water dull and nearly without colour, the window overhead pale and even. A night: the water is nearly
+   black, what the moon lights stands silver before it, with a clear silver net, and its window is a pale pool
+   overhead. look.net: how strong the net of light is against a day's */
 function seaSky(look, sky) {
   const each = change => {
     look.sky = look.sky.map(change);
@@ -355,47 +358,63 @@ function seaSky(look, sky) {
   look.net = 1;
   if (sky.kind === 'low') {
     look.el = 47;
-    look.sun = multiply(look.sun, [1, 0.74, 0.46]);
-    look.amb = multiply(look.amb, [0.78, 0.82, 0.9]);
+    look.sun = multiply(look.sun, [0.95, 0.6, 0.3]);
+    look.amb = multiply(look.amb, [0.56, 0.62, 0.84]);
     each((colour, i) =>
       i === 4
-        ? multiply(colour, [1, 0.84, 0.6])
+        ? multiply(colour, [1.1, 0.74, 0.42])
         : i === 7 || i === 8
-          ? multiply(colour, [1.6, 1.1, 0.5])
+          ? multiply(colour, [2.4, 1.35, 0.5])
           : i === 1
-            ? multiply(colour, [1.3, 1.1, 0.82])
+            ? multiply(colour, [2.1, 1.3, 0.6])
             : i === 0
-              ? multiply(colour, [0.72, 0.78, 0.86])
-              : times(colour, 0.86)
+              ? multiply(colour, [0.46, 0.55, 0.84])
+              : i === 2
+                ? multiply(colour, [0.5, 0.5, 0.66])
+                : multiply(colour, [0.95, 0.8, 0.66])
     );
-    look.net = 0.8;
+    look.net = 0.85;
   } else if (sky.kind === 'grey') {
     const dull = (colour, amount) => mix3(colour, [luma(colour), luma(colour), luma(colour)], amount);
-    look.sun = times(dull(look.sun, 0.4), 0.4);
-    look.amb = times(dull(look.amb, 0.2), 1.04);
+    look.sun = times(dull(look.sun, 0.7), 0.3);
+    look.amb = times(dull(look.amb, 0.55), 0.95);
     each((colour, i) =>
       i === 4
-        ? times(dull(colour, 0.6), 0.58)
+        ? times(dull(colour, 0.85), 0.6)
         : i === 7 || i === 8
-          ? times(colour, 0.15)
-          : times(dull(colour, 0.3), 0.8)
+          ? times(dull(colour, 0.8), 0.06)
+          : times(dull(colour, 0.62), 0.7)
     );
-    look.net = 0.14;
+    look.net = 0.05;
   } else if (sky.kind === 'night') {
     const moonLight = lerp(0.7, 1, sky.moon.lit);
-    look.sun = multiply(look.sun, times([0.15, 0.22, 0.36], moonLight));
-    look.amb = multiply(look.amb, [0.1, 0.16, 0.3]);
-    look.bnc = multiply(look.bnc, [0.1, 0.16, 0.3]);
+    look.sun = multiply(look.sun, times([0.2, 0.29, 0.46], moonLight));
+    look.amb = multiply(look.amb, [0.045, 0.085, 0.2]);
+    look.bnc = multiply(look.bnc, [0.07, 0.12, 0.26]);
     each((colour, i) =>
       i === 4
-        ? multiply(colour, times([0.2, 0.3, 0.46], moonLight))
+        ? multiply(colour, times([0.3, 0.42, 0.62], moonLight))
         : i === 7 || i === 8
-          ? multiply(colour, times([0.3, 0.42, 0.55], moonLight))
-          : multiply(colour, [0.09, 0.15, 0.28])
+          ? multiply(colour, times([0.55, 0.7, 0.9], moonLight))
+          : i === 3
+            ? multiply(colour, [0.06, 0.11, 0.25])
+            : multiply(colour, [0.03, 0.06, 0.16])
     );
     look.pale = multiply(look.pale, [0.2, 0.3, 0.45]);
-    look.net = 0.9;
+    look.net = 1.5;
   }
+}
+/* how high over the water three quarters of the world's land lie, in the part of the map the eye goes over */
+function landHigh() {
+  const heights = [],
+    span = (W.reach || 110) * 1.6;
+  for (let j = 0; j < 28; j++)
+    for (let i = 0; i < 28; i++) {
+      const height = heightAt((i / 27 - 0.5) * span, (j / 27 - 0.5) * span) - SEA;
+      if (height > 0.3) heights.push(height);
+    }
+  heights.sort((a, b) => a - b);
+  return heights.length ? heights[Math.floor(heights.length * 0.75)] : 0;
 }
 function setLight() {
   const worldLight = W.light,
@@ -455,7 +474,11 @@ function setLight() {
      then is a little lighter and darker, no more. Under water: how strong the net of light on the floor is */
   {
     const shut = smooth(-0.1, -0.24, worldLight.cloud);
-    uniforms.uCloudS.value = lerp(worldLight.cloud, 0, shut);
+    /* before a storm the sun stands in the open part of the sky and the cloud is the bank, far off: its shade lies on
+       the far land (bankSh in the brush), and over the near land few shadows drift. With the shadows of a sky that
+       heavy all over it, a wood seen from above was dark, and the lit land that makes the picture was missing (world
+       11, step 33) */
+    uniforms.uCloudS.value = sky.kind === 'storm' && !UNDER ? 0.1 : lerp(worldLight.cloud, 0, shut);
     SUNK = UNDER ? 0 : smooth(0.5, 0.72, luma(look.sun) / (luma(look.sun) + luma(look.amb) + 1e-6)) * (1 - shut);
     uniforms.uBack.value = BACK = SUNK * (1 - smooth(20, 52, SUNEL));
     uniforms.uShadow.value = UNDER
@@ -475,8 +498,12 @@ function setLight() {
         Math.sin(bank.az), -Math.cos(bank.az), bank.amt, bank.wide > 3 ? -2 : Math.cos(bank.wide)
       ); /* wider than 3: all round */
     else uniforms.uBank.value.set(1, 0, 0, 0);
+    /* the mist reaches as high as the land it lies on: over land that stands well above its water (the foothills of
+       world 12) mist of a few units lay under everything the eye looks at. And a low sun is drawn out into a path on
+       the water as the moon is */
     uniforms.uMist.value.set(
-      UNDER ? 0 : mist * 0.042, sky.mistH || 4, UNDER ? 0 : Math.min(1, mist * 0.95), sky.moon && !UNDER ? 0.8 : 0
+      UNDER ? 0 : mist * 0.042, mist > 0 && !UNDER ? Math.max(sky.mistH, landHigh() + 0.4 * sky.mistH) : 4,
+      UNDER ? 0 : Math.min(1, mist * 0.95), UNDER ? 0 : sky.moon ? 0.8 : -0.8 * smooth(17, 9, SUNEL) * SUNK
     );
     weather(!UNDER && mist > 0);
     uniforms.uSnow.value.set(WIND.x * snowDrift, WIND.z * snowDrift, UNDER ? 0 : sky.snow || 0, 1);
@@ -1095,7 +1122,7 @@ function regionShape(r) {
    THE SKY
    Long strokes on a dome, swept round the sun; repainted by the brush for as long as one watches.
    ===================================================================== */
-const skyStrokes = layer(5600),
+const skyStrokes = layer(6600),
   farStrokes = layer(700),
   SKY_COUNT = 3600;
 function skyStroke(i) {
@@ -1186,9 +1213,11 @@ function paintMoon(R, e1, e2) {
   }
 }
 /* THE STARS: soft round lights, each of its own size and brightness, most of them faint. They do not sparkle: a star is
-   a mark that stays as it was painted. A third of them stand along one slanting band across the sky, with a breath of
-   light under them, as the Milky Way does. They pale toward the rim of the sky and round the moon, and a cloud that
-   drifts before one hides it (the brush). Their colour is the moon's, a little warmer or cooler from one to the next */
+   a mark that stays as it was painted. A third of them stand along one slanting band across the sky, as the Milky Way
+   does, and under them lies its light: many small soft patches, brightest and widest round one place along it (toward
+   the galaxy's middle), parted there in two by a dark lane, and a dust of faint stars in it (step 33: 26 wide strokes
+   read as grey smudges). They pale toward the rim of the sky and round the moon, and a cloud that drifts before one
+   hides it (the brush). Their colour is the moon's, a little warmer or cooler from one to the next */
 function paintStars() {
   const count = Math.round(1500 * W.sky.stars),
     R = mkRng(W.seed * 31 + 7),
@@ -1197,21 +1226,60 @@ function paintStars() {
     bandX = norm(cross(pole, [0, 1, 0])),
     bandY = cross(pole, bandX);
   const lost = dir => smooth(0.012, 0.2, dir[1]) * (1 - 0.92 * Math.pow(Math.max(dot(dir, SUN), 0), 9));
-  for (let i = 0; i < 26; i++) {
-    const angle = (i / 26) * TAU + R() * 0.2,
-      dir = norm(
-        add(add(times(bandX, Math.cos(angle)), times(bandY, Math.sin(angle))), times(pole, (R() - 0.5) * 0.1))
-      ),
-      fade = lost(dir);
+  /* where along the band its middle is: the highest place of it, so that it stands in the sky and not under the land */
+  const core = Math.atan2(bandY[1], bandX[1]),
+    nearCore = angle => Math.exp(-((Math.atan2(Math.sin(angle - core), Math.cos(angle - core)) / 0.8) ** 2)),
+    bandAt = (angle, off) =>
+      norm(add(add(times(bandX, Math.cos(angle)), times(bandY, Math.sin(angle))), times(pole, off)));
+  for (let i = 0; i < 420; i++) {
+    const angle = core + (R() + R() + R() - 1.5) * 2.7,
+      bulge = nearCore(angle),
+      spread = (R() + R() + R() - 1.5) * (0.07 + 0.05 * bulge),
+      /* the dark lane: near the middle a patch lies to one side of the band's own line or to the other */
+      off = spread + Math.sign(spread || 1) * 0.028 * bulge,
+      dir = bandAt(angle, off),
+      fade = lost(dir),
+      len = 0.05 + 0.08 * R(),
+      slant = (R() - 0.5) * 0.4,
+      width = (0.035 + 0.045 * R()) * (1 + 0.5 * bulge),
+      shade = 0.036 * (0.6 + 0.8 * R()) * (1 + 1.2 * bulge) * Math.exp(-((spread / 0.11) ** 2)),
+      roll = R(),
+      birth = 2.5 + R() * 3,
+      seed = R();
     if (fade < 0.05) continue;
-    const tangent = norm(add(times(bandX, -Math.sin(angle)), times(bandY, Math.cos(angle)))),
-      len = 0.2 + 0.12 * R(),
+    const tangent = norm(
+        add(add(times(bandX, -Math.sin(angle)), times(bandY, Math.cos(angle))), times(pole, slant))
+      ),
       p0 = norm(addScaled(dir, tangent, -len)),
       p2 = norm(addScaled(dir, tangent, len)),
-      colour = times(baseColour, 0.06 * (0.7 + 0.6 * R()));
+      /* a patch is paint over the sky, not light added to it: it has the sky's own colour there with the band's light on
+         it, or it reads as smoke before the stars */
+      colour = add(
+        mix3(LIGHT.sky[2], LIGHT.sky[4], smooth(0.05, 0.5, dir[1])),
+        multiply(times(baseColour, shade), roll < 0.3 ? [1.05, 0.98, 0.9] : [0.85, 0.96, 1.2])
+      );
     const at = put(
-      skyStrokes, p0[0], p0[1], p0[2], dir[0], dir[1], dir[2], p2[0], p2[1], p2[2], 0.11 + 0.07 * R(), colour, colour,
-      4, 2.5 + R() * 3, 0.5, fade * 0.9, R()
+      skyStrokes, p0[0], p0[1], p0[2], dir[0], dir[1], dir[2], p2[0], p2[1], p2[2], width, colour, colour, 4, birth,
+      0.5, fade * 0.6, seed
+    );
+    more(skyStrokes, at, 0, 0, 0, 1);
+  }
+  /* its dust: faint small stars, thick near its middle */
+  for (let i = 0; i < 620; i++) {
+    const angle = core + (R() + R() + R() - 1.5) * 2.6,
+      dir = bandAt(angle, (R() + R() - 1) * (0.09 + 0.05 * nearCore(angle))),
+      fade = lost(dir),
+      width = 0.0042 + 0.002 * R(),
+      colour = times(baseColour, 0.1 + 0.16 * R()),
+      birth = 3 + R() * 6,
+      seed = R();
+    if (fade < 0.04) continue;
+    const tangent = norm(cross(dir, [0.3, 0.9, 0.2])),
+      p0 = norm(addScaled(dir, tangent, -width / 2)),
+      p2 = norm(addScaled(dir, tangent, width / 2));
+    const at = put(
+      skyStrokes, p0[0], p0[1], p0[2], dir[0], dir[1], dir[2], p2[0], p2[1], p2[2], width, colour, colour, 5, birth,
+      0.5, fade, seed
     );
     more(skyStrokes, at, 0, 0, 0, 1);
   }

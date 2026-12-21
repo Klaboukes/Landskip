@@ -4,7 +4,6 @@ What is still to be done, in the order it is best done. Begun on 2026-12-14. A s
 
 | # | Step | Status | After | Section in |
 | --- | --- | --- | --- | --- |
-| 33 | The weakest skies | to do | | `LAND` |
 | 34 | Who is about at night, and in bad weather | to do | | `LAND` |
 | 68 | Every kind where it really lives | to do | | `LAND` |
 | 59 | A day that passes | to do | 33, 34 | `TIME` |
@@ -32,7 +31,7 @@ steps (40 to 43) wait for the owner's word, not for their place in the table. **
 
 | File in `docs/` | What is in it |
 | --- | --- |
-| `ROADMAP-LAND.md` | steps 33, 34, 55, 57, 68 to 73: the picture itself, and what happens in it |
+| `ROADMAP-LAND.md` | steps 34, 55, 57, 68 to 73: the picture itself, and what happens in it |
 | `ROADMAP-TIME.md` | steps 59, 62: the day, the sound |
 | `ROADMAP-PUBLIC.md` | steps 37 to 43, 64, 65: out into the world |
 | `ROADMAP-SWEEP.md` | what the sweep of 2026-12-15 to 17 left to do or to look at |

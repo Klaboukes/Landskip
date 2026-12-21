@@ -94,9 +94,9 @@ export const tall = plant => {
 };
 export function post(plant) {
   const def = W.flora[plant.species].def,
-    kelp = W.under && stand(def);
+    kelp = (W.under || (plant.reef && def.form === 'kelp')) && stand(def);
   if (kelp) {
-    const height = Math.min(tall(plant), W.surf - plant.y);
+    const height = Math.min(tall(plant), (W.under ? W.surf : SEA) - plant.y);
     return [plant.x, plant.z, plant.y, height, kelp[1], plant.y + kelp[0] * height, kelp[2], plant];
   }
   /* a coral of a reef round the land is one mass from its foot up, as under water, not a crown on a trunk */

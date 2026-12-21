@@ -109,12 +109,13 @@ visit that sky: `fair`, `before`, `behind`, `noon`, `grey`, `mist`, `rain`, `sto
 
 ## What there is
 
-Fourteen regions: boreal lake country, temperate woodland, savanna, coral island, Mediterranean shore, desert shore, Arctic
-tundra, the hills of Japan, prairie, the Alps, the mangroves of the Sundarbans, and three under water: the
+Fifteen regions: boreal lake country, temperate woodland, savanna, coral island, Mediterranean shore, desert shore, the kelp coast
+of California, Arctic tundra, the hills of Japan, prairie, the Alps, the mangroves of the Sundarbans, and three under water: the
 Great Barrier Reef, a kelp forest off California, and the blue deep over a seamount of the Azores. Each has its seasons, its own
 trees, shrubs, grasses and flowers, and its own animals: herds that graze, birds in flight, waders in the shallows, swans and
 ducks on the water, whales and dolphins out at sea; under water corals, sea fans and kelp, schools of fish, rays, turtles and
-jellyfish. All of them are real species; `src/world/nature.js` is the list.
+jellyfish. All of them are real species; `src/world/nature.js` is the list, with those of four seas in files of their own beside it
+(`caribbean.js`, `midsea.js`, `cortez.js`, `kelpcoast.js`).
 
 **Trees and shrubs.** A tree grows as its kind does: an oak's broad crown on crooked limbs, a beech's tall
 egg, a birch's white trunk under leaf that hangs, a Scots pine's clouds of needles high on a bare trunk, a stone pine's dome, a spruce's
@@ -219,6 +220,19 @@ fans, sponges, anemones and crusts between them, sea grass on the patches of san
 ones and twos an emperor angelfish, a clown triggerfish, a lionfish, a cuttlefish or a hawksbill turtle (`gardens` and
 `gardenLife` in `world.js`; what grows and lives there: `between` and `garden` of the reef in `nature.js`). Humpback whales keep to the
 deep water off the edge of the shelf (`offTheReef`); the dolphins come into the lagoon.
+
+**Seas with a life of their own.** Not the South Seas alone: four more shores are one world above and below the water, and the eye goes under there as it does round
+a coral island. Each has its own bed, its own fish, and its own colour of water:
+
+| Sea | Where | What grows on the bed | Who swims there |
+| --- | --- | --- | --- |
+| The Caribbean | the other ocean of the coral island | elkhorn, staghorn and pillar coral, sea fans and sea plumes, tube sponges, turtle grass | grunts, blue tangs, queen and French angelfish, parrotfish, reef sharks, nurse sharks, eagle rays |
+| The Mediterranean | Mediterranean shore, where it has a sea | meadows of Neptune grass, wracks, coralline rock, violescent and yellow sea fans, red coral, fan mussels | salema, damselfish, sea perch, bream, groupers, the monk seal, the fried egg jellyfish |
+| The Gulf of California | desert shore, where it has a sea | Gulf weed, lobe and pavona corals, Panamic sea fans, orange cup coral, rhodoliths | king and Cortez angelfish, surgeonfish, porkfish, devil rays, giant mantas, sea lions |
+| California | kelp coast | a forest of giant and bull kelp that reaches the surface, pink coralline rock, anemones, gorgonians, surf grass | garibaldi, rockfish, sheephead, kelp bass, leopard sharks, seals and sea lions |
+
+What a sea is like stands in `reef` of its region or its ocean; the comment THE SEA ROUND THE LAND in `world.js` says what each word there means.
+The kelp forest under water has the new kinds of the kelp coast as well.
 
 In all but the first row the land goes on past what the eye visits, to the horizon. In the Alps a chain of mountains stands there,
 far behind the pastures and the rivers of the foothills.

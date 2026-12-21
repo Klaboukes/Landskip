@@ -463,7 +463,7 @@ hooks.plants = function* (region, early) {
           );
       else rooted(brush, dice, placed.x, placed.y, placed.z, tall, species, lightShare);
       lightReef(0);
-      ranks(from, true);
+      ranks(from, def.form !== 'kelp');
       prune(from, placed.x, placed.z, IN_FULL); /* wherever the eye is while it is painted */
       continue;
     }

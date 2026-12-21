@@ -155,19 +155,23 @@ export function enter(world, kelpStand, treePost) {
   for (const plant of W.plants) {
     const def = W.flora[plant.species].def,
       height = lerp(def.h[0], def.h[1], plant.s > 0.5 ? Math.min(1, (plant.s - 0.5) * 1.6) : 0) * 1.1,
-      kelp = W.under && height > 4 ? standOf(def) : null;
-    if (kelp)
-      kelpPosts.push({
-        x: plant.x, z: plant.z, y: plant.y, h: height, lo: plant.y + kelp[0] * Math.min(height, W.surf - plant.y),
-        r0: kelp[2], r1: kelp[1]
-      });
-    else if (plant.reef) {
+      kelp = (W.under || plant.reef) && height > 4 ? standOf(def) : null;
+    if (kelp) {
+      /* round land it ends at the surface: an eye in the air passes over it */
+      const room = (W.under ? W.surf : SEA) - plant.y,
+        post = {
+          x: plant.x, z: plant.z, y: plant.y, h: W.under ? height : Math.min(height, room),
+          lo: plant.y + kelp[0] * Math.min(height, room), r0: kelp[2], r1: kelp[1]
+        };
+      kelpPosts.push(post);
+      if (!W.under) trunks.push(post);
+    } else if (plant.reef) {
       const tall = Math.min(height, plant.room);
       if (tall < 0.45) continue; /* what lies on the bed is in nobody's way */
       bigPlants.push({x: plant.x, z: plant.z, top: plant.y + tall, r: tall * (def.w || 0.3) * 0.5, reef: true});
     } else if (height > (W.under ? 0.8 : 3.5))
       bigPlants.push({x: plant.x, z: plant.z, top: plant.y + height, r: height * (def.w || 0.3) * 0.5});
-    if (treePost && !W.under && height > 3.5 && !def.small) {
+    if (treePost && !W.under && !plant.reef && height > 3.5 && !def.small) {
       const treeFrame = treePost(plant);
       trunks.push({
         x: plant.x, z: plant.z, y: plant.y, h: treeFrame[3] * 0.8, lo: 1e9, r0: treeFrame[6], r1: treeFrame[6]

@@ -92,7 +92,7 @@ function stroke(p0, p1, p2, width, c1, c2, shape, dry, swayStart, swayEnd, trans
    off: its first TREE_KEPT share the ranks up to the least that is kept, the rest the others. .5: a mass of a crown
    blocked in (trees.js), kept right after the body, so that a far crown keeps its outline. 3: a touch that only shows
    near by (a tree's fine touches), which goes first of all.
-   small: a shrub keeps no more than SHRUB_KEPT, and lets the rest go sooner, between some 50 and 130 units: it is a
+   small: a shrub keeps no more than SHRUB_KEPT, and lets the rest go sooner, between some 80 and 190 units: it is a
    fifth of a tree's height. A coral is as small: CORAL_KEPT; and no stroke under water ranks above .85, or the last of
    them would never show in full, also close by (the fade of RANK runs .15 past the rank). Slot 29: 1 where a stroke may
    grow broader as the others go (not the body: a conifer would grow fat) */

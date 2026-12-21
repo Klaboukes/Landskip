@@ -1814,8 +1814,10 @@ export function setVeil(amount) {
 export const hooks = {plants: null, herbs: null, step: null, world: null, mirror: null};
 /* fewer strokes on far plants: from near to far (x to y, in units as the eye's own lens sees them) the share of its
    strokes a plant keeps goes from all to least (z), and the strokes it keeps grow broader by up to w. The brush (RANK)
-   fades each stroke by this; a region draws only the strokes its nearest plant still keeps (its ranks are sorted) */
-export const RANKD = new THREE.Vector4(40, 200, 1 / 3, 0.5);
+   fades each stroke by this; a region draws only the strokes its nearest plant still keeps (its ranks are sorted).
+   Until 2026-12-21 it went from 40 to 200, and a wood at 80 to 180 stood thin: at 130 a tree kept six strokes in ten,
+   now nearly nine */
+export const RANKD = new THREE.Vector4(70, 280, 1 / 3, 0.5);
 /* the same for the corals of a reef round the land (W.reef): a metre high, and thousands stand near the eye when it
    swims among them, so theirs go sooner, as under water */
 export const RANKC = new THREE.Vector4(9, 60, 1 / 3, 0.8);
@@ -1832,7 +1834,7 @@ const rankIn = under => {
     RANKD.set(14, 90, 0.2, 0.7);
     RANKL.set(4, 42, 0.2, 3);
   } else {
-    RANKD.set(40, 200, 1 / 3, 0.5);
+    RANKD.set(70, 280, 1 / 3, 0.5);
     RANKL.set(5, 70, 0.25, 2.6);
   }
 };

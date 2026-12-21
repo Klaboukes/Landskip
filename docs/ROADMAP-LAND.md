@@ -27,6 +27,21 @@ A tree begins to drop strokes at 40 units and keeps a third of them at 200 (`RAN
 
 Done when: a wood at 80 to 180 units reads fuller side by side with the old one, nothing pops as the eye comes near, and the palm shore 104 stays under 21 ms.
 
+2026-12-21, built, and still `busy`: the frame of 104 is not measured yet. A tree on land now begins to drop strokes at 70 units and has its fewest at 280 (`RANKD` in `paint.js`; 40 and 200 before); the least it keeps (a third, and no
+more than `TREE_KEPT`) and how much broader the kept ones grow are as they were, so a wood past 280 is the same picture at the same cost. At 130 units a tree keeps 87% of its ranks where it kept 60%, at 180 units 64% for 36%. Shrubs go by the
+same numbers: they thin from some 80 to 190 where it was 50 to 130. Under water nothing changed.
+
+- **Fuller, side by side** (the pane, 1280x960, hills of Japan 21 in autumn, a wood 130 units off, old and new set in turn on one picture): crowns that were a few flat dabs have their leaf and lights again, a spruce its boughs. Tree strokes
+  drawn in that view 60,800 and 88,700 (130,100 with none dropped).
+- **Nothing pops**: the fade is the same sum, over 210 units where it had 160, so each stroke goes more slowly. The eye going at that wood at 15 units a second, 120 frames, pixels that go up and down again by 4 levels: 169,500 old,
+  172,200 new (twice each, alike to 30); pixels that jump by 40 levels or more: 40,600 and 41,300. The 2% is the paint that was added.
+- **Tree strokes where the world begins**: palm shore 104 52,700 and 75,700; the mangrove 29 62,400 and 77,600; palm shore 168 42,800 and 55,300.
+- **The frame: not measured.** A window of the page stood open in the owner's Firefox and had the GPU for itself (80 to 99%), and the first runs were on the battery. With that window painting, old and new in turn (`tools/bench.ps1`,
+  `mp=2.07`, still): 104 27.3 and 31.5 ms, again 25.2 and 30.3; the mangrove 20.6 and 30.4. All are two to three times what these worlds cost alone (104 some 12 ms, the mangrove 11.3), so they say only that the new one is dearer,
+  by a fifth on 104 if the share held. To finish: with no other page painting, on mains, `pwsh tools/bench.ps1 .old/:104 104 .old/:29 29 .old/:168 168` (`.old/` is a copy of `main` before this step, not in git). If 104 comes out over 21 ms,
+  or the mangrove more than 3 ms dearer, bring the 280 down first.
+- `node tools/checks.mjs` passes. Not run: the scan and the black light (no shader and no colour was touched).
+
 ## 57. Who lives on the shore
 
 Asked for on 2026-12-18, when the shore got its weed, shells and driftwood (step 53): "maybe ... or even crabs", then "the crabs and other shore dwellers". Small animals of the water's edge, by `/kind`, as a new family with a file of its own:

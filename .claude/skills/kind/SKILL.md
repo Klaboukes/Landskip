@@ -71,6 +71,12 @@ options, the worlds to use and its traps. Underneath it are `PW.census.parade` (
 - Light from `lit` alone: the flank that faces the eye by where the sun is, the far side darker, a lighter line along the back,
   a shade under the belly that is not black.
 - What lies on the body is lifted toward the eye (`lift` in `stroke`), so the order holds from every side.
+- An animal known by its coat (a zebra, a giraffe) has its coat laid out first: `hides.js`. The body is one skin between a line of the back
+  and a line of the belly, with places (u, v) on it; the masses keep inside the two lines and the marks run from line to line, so they fan
+  where the body turns and none sticks out. Patches are few and broad, one mark each, laid round the body and over the back; a net of thin
+  lines on a dark coat was tried and is drawing, not painting (2026-12-21). A stroke faces the eye, so give it the width the eye has of its place
+  (`tile`), or a body seen from above is as broad as it is deep: a sausage. Look at it from twelve sides and from three heights (the eye often
+  looks down on a herd), also with its neck down, and beside an elephant.
 - Every stroke of an animal gets its own fixed seed (`strokeIndex` in `beasts.js`), or the brush marks crawl from frame to frame.
 - Detail goes by how large it stands on the picture, lens included, in three soft steps (in `beasts.js` `bodyDetail`, `midDetail`, `fineDetail`): never a hard
   threshold, or it pops. Far off, a leg is one line.

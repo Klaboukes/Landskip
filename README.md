@@ -247,6 +247,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/plants/sward.js` | The ground close to the eye, down to the water: short grass and single blades, wet sand and what the water leaves, driftwood, pebbles, old leaves under the trees |
 | `src/plants/seabed.js` | What grows under water and what sits on the floor there (corals, sea fans, sponges, anemones, kelps, sea grass, clams, sea stars): the frame of each growth form, and how it is painted |
 | `src/animals/beasts.js` | The four-legged animals: the frame of each kind, how it walks with its feet on the ground, trots, gallops and swims with its head up, how it is painted |
+| `src/animals/hides.js` | The zebra and the giraffe: their body as one skin from the hock to the poll, with stripes or broad patches laid round it |
 | `src/animals/waders.js` | The waders (cranes, herons, storks, flamingos, ibises, the small waders of the shore) and the big birds that walk the plains: the frame of each kind, how it stalks and feeds, how it is painted |
 | `src/animals/swimmers.js` | The birds on the water (swans, geese, ducks, loons, grebes, coots, pelicans): the frame of each kind, how it paddles, feeds and dives, how it is painted where it meets the water, and the wake it leaves |
 | `src/animals/fliers.js` | Birds in the air (geese, gulls, terns, swifts and starlings in flocks; vultures, eagles, storks and the others that soar): the frame of each kind, its wing and how it beats or is held, the shape a flock keeps, how each is painted |

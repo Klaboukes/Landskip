@@ -7,7 +7,7 @@
 // seabed.js. What is left here paints the boulders and the far forms.
 import * as THREE from 'three';
 import {
-  REGION, REGIONS, AREA_HALF, HALF, TAU, SEA, lerp, smooth, mix3, times, mkRng, woodAt, fieldAt, fbm
+  REGION, REGIONS, AREA_HALF, HALF, TAU, SEA, lerp, smooth, mix3, times, mkRng, woodAt, fieldAt, fbm, reefRoom
 } from '../world/world.js';
 import {STROKE_SIZE, layer, put, lie, more, strokeMesh, strokeMat} from '../paint/brush.js';
 import {tree} from './trees.js';
@@ -17,11 +17,15 @@ import {sward} from './sward.js';
 import {grass as grassP, reed as reedP, flower as flowerP, cushion as cushionP} from './herbs.js';
 import {
   W, startTime, NOW, heightAt, normalAt, lit, sunVis, shadeAt, SUNK, BACK, groundAlb, meadowAlb, snowAt, fieldMask,
-  FIELDS, SUN, SUNH, shadowLength, SURF, colOf, hooks, hang, COMMON, RANKD, keepAt, RANKL, LOWLOD, dropTile, regions,
-  scene
+  FIELDS, SUN, SUNH, shadowLength, SURF, UNDER_THE_SEA, colOf, hooks, hang, COMMON, RANKD, keepAt, RANKL, LOWLOD,
+  dropTile, regions, scene
 } from '../paint/paint.js';
 import {FLORA, LOW} from '../world/nature.js';
 
+/* reefMaterial: for the corals of a reef round the land, which the water colours by their depth (SUNK in brush.js) */
+const reefMaterial = strokeMat(COMMON, ['WORLD', 'LENS 1.', 'RANK', 'CULL', 'SUNK'], {
+  uniforms: {uRank: {value: RANKD}}
+});
 const treeMaterial = strokeMat(COMMON, ['WORLD', 'LENS 1.', 'RANK', 'CULL'], {uniforms: {uRank: {value: RANKD}}}),
   shadeMaterial = strokeMat(COMMON, ['WORLD'], {blend: true, minPx: 2});
 const herbMaterial = strokeMat(COMMON, ['WORLD', 'LENS 1.', 'THIN', 'RANK', 'HERB', 'CULL'], {
@@ -29,7 +33,7 @@ const herbMaterial = strokeMat(COMMON, ['WORLD', 'LENS 1.', 'THIN', 'RANK', 'HER
 });
 /* a brush is built when it is first drawn with, which holds up that frame for .1 to .2 s. A mesh without a stroke has
    these built with the rest, while the canvas is bare (in paint.js that of the finer ground) */
-for (const material of [treeMaterial, herbMaterial]) hang(strokeMesh(layer(1), material), 7);
+for (const material of [treeMaterial, reefMaterial, herbMaterial]) hang(strokeMesh(layer(1), material), 7);
 const SNOW_COLOR = [0.92, 0.92, 0.97];
 
 /* the stroke being put down: into layer strokes, at the second birth, with dice of the plant's own. currentRank: what
@@ -402,8 +406,9 @@ hooks.plants = function* (region, early) {
         ? CELLS
         : 1,
     layers = [],
+    reefLayers = [] /* the corals of a reef round the land, apart: they are painted before the sea (UNDER_THE_SEA) */,
     shadowLayer = layer(Math.max(16, list.length + 8)),
-    layerAt = (x, z) => {
+    layerAt = (x, z, layers) => {
       const cellOf = v => Math.min(pieces - 1, Math.max(0, Math.floor((v / REGION + 0.5) * pieces))),
         index = pieces < 2 ? 0 : cellOf(z - region.cz) * pieces + cellOf(x - region.cx);
       return (
@@ -419,7 +424,7 @@ hooks.plants = function* (region, early) {
     };
   for (const placed of list) {
     if (!(count++ % 8) && count > 1) yield;
-    strokes = layerAt(placed.x, placed.z);
+    strokes = layerAt(placed.x, placed.z, placed.reef ? reefLayers : layers);
     shadowStrokes = shadowLayer;
     random = mkRng(placed.r * 1e9);
     const species = source.flora[placed.species],
@@ -438,6 +443,14 @@ hooks.plants = function* (region, early) {
     const from = strokes.n,
       past = Math.max(Math.abs(placed.x), Math.abs(placed.z)) > HALF + 70;
     currentRank = 1;
+    /* a coral of the reef round an island (world.js: corals), seen from above through the water: painted as on a sea
+       floor, and no higher than the water lets it grow (reefRoom in world.js) */
+    if (placed.reef) {
+      const room = reefRoom(SEA - placed.y);
+      rooted(brush, dice, placed.x, placed.y, placed.z, Math.min(height, room), species, lightShare);
+      ranks(from, true);
+      continue;
+    }
     if (past && (W.under || def.small)) {
       currentRank = 0;
       farForm(
@@ -465,7 +478,7 @@ hooks.plants = function* (region, early) {
   if (!lineupPlants)
     for (const rock of W.boulders) {
       if (Math.abs(rock.x - region.cx) > REGION / 2 || Math.abs(rock.z - region.cz) > REGION / 2) continue;
-      strokes = layerAt(rock.x, rock.z);
+      strokes = layerAt(rock.x, rock.z, layers);
       random = mkRng(rock.r * 1e9);
       birth = Math.max(early ? startTime + 3.5 + random() * 3 : 0, NOW + LATE + random());
       boulder(rock, shadeAt(rock.x, rock.z));
@@ -473,16 +486,18 @@ hooks.plants = function* (region, early) {
     }
   yield;
   const parts = [];
-  for (const cellLayer of layers)
-    if (cellLayer && cellLayer.n) {
-      const rankList = byRank(cellLayer);
-      parts.push({
-        M: strokeMesh(cellLayer, treeMaterial, 8), rk: rankList, box: reach(cellLayer), d: 0, cut: pieces > 1
-      });
-      if (pieces > 1 && !(parts.length % 4)) yield;
-    }
+  for (const cellLayers of [layers, reefLayers])
+    for (const cellLayer of cellLayers)
+      if (cellLayer && cellLayer.n) {
+        const rankList = byRank(cellLayer);
+        parts.push({
+          M: strokeMesh(cellLayer, cellLayers === reefLayers ? reefMaterial : treeMaterial, 8), rk: rankList,
+          box: reach(cellLayer), d: 0, cut: pieces > 1, reef: cellLayers === reefLayers
+        });
+        if (pieces > 1 && !(parts.length % 4)) yield;
+      }
   const shadowMesh = hang(strokeMesh(shadowLayer, shadeMaterial, 4), 4.5);
-  for (const part of parts) hang(part.M, 7);
+  for (const part of parts) hang(part.M, part.reef ? UNDER_THE_SEA : 7);
   return {Ms: [...parts.map(part => part.M), shadowMesh], parts, sm: shadowMesh};
 };
 

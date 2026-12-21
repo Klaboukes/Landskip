@@ -198,6 +198,13 @@ A world also has a shape, and a region has the shapes that suit it:
 | valley | A valley floor with mountains standing round it, snow on the tops |
 | reef, bank | Under water: coral heads on a sandy floor, or a rise of the sea floor |
 
+A coral island of the South Seas is a reef with a little land on it, seen from the air: a few low islands on a wide
+shelf of clear water, corals all over its bed, and now and then a shark, a ray or a turtle passing under the surface.
+The eye goes out over the water there, higher than elsewhere, and looks down into it; and where the shelf under its
+loop is deep enough it goes under once or twice a loop, swims a while over the corals and comes up again (`dives` in
+`world.js`; `DIVED` and `SUNKEN` in `paint.js` for how the same painted world is seen from under its sea). A trial,
+2026-12-21.
+
 In all but the first row the land goes on past what the eye visits, to the horizon. In the Alps a chain of mountains stands there,
 far behind the pastures and the rivers of the foothills.
 

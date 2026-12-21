@@ -64,6 +64,9 @@ export function fbm(x, y, octaves) {
 /* THE SHAPES a world can have. The first five have the sea all round. out: the land goes on past the edge of the map,
    on every side (1) or on one side with the sea on the other (.5). under: the eye is under water, and the land is the
    floor of the sea. reach: how far from the middle the eye may wander. */
+/* how much smaller the land of a reef is than an island's without one, by shape (off its measure of how far inland a
+   place lies) */
+const REEF_LAND = {atoll: 0.1, archipelago: 0.12};
 export const LAYOUTS = {
   island: {}, bay: {}, lakes: {}, archipelago: {}, atoll: {}, coast: {out: 0.5, reach: 112},
   delta: {out: 0.5, reach: 112}, plain: {out: 1, reach: 112}, hills: {out: 1, reach: 112}, river: {out: 1, reach: 112},
@@ -364,6 +367,9 @@ function land(W, R) {
       inland = Math.min(
         inland + (fbm(x * 0.021 + ox * 2, z * 0.021 + oz * 2, 3) - 0.5) * 0.34, cut > 0 ? cut * 0.5 : cut
       );
+      /* a reef with land on it (W.reef): the land is small, a few low islands, and the picture is the water round
+         them (the owner, 2026-12-21) */
+      if (W.reef && !shape.out) inland -= REEF_LAND[layout] || 0.55;
       if (!shape.out) inland = Math.min(inland, (214 - Math.max(Math.abs(x), Math.abs(z))) / 45);
       let height;
       if (inland > 0) {
@@ -380,7 +386,17 @@ function land(W, R) {
           : 1.5 * smooth(0, 0.11, inland) + 2.2 * smooth(0.07, 0.45, inland) + hills + roll;
         if (layout === 'atoll') height = Math.min(height, 2.2 + inland * 5);
       } else if (layout === 'wetland') height = -(1.3 * -inland + 14 * smooth(0.3, 1.3, -inland));
-      else
+      /* and round that land lies a wide shelf, four to seven deep, on which the corals grow: uneven, with heads and
+         hollows, and at its edge (further out round an atoll, whose lagoon is all shelf) the bed drops to the deep */
+      else if (W.reef) {
+        const edge = layout === 'atoll' ? 1.3 : 0.6;
+        height = -(
+          1.5 * smooth(0, 0.06, -inland) +
+          4 * smooth(0.03, 0.2, -inland) +
+          (fbm(x * 0.045 + ox, z * 0.045 + oz, 2) - 0.5) * 2.6 * smooth(0.05, 0.3, -inland) +
+          24 * smooth(edge, edge + 0.45, -inland)
+        );
+      } else
         height =
           -(3.2 * -inland + 26 * smooth(0.1, 1.1, -inland)) +
           (fbm(x * 0.045 + ox, z * 0.045 + oz, 2) - 0.5) * 1.2 * smooth(0, 0.2, -inland);
@@ -430,7 +446,8 @@ function middle(W) {
     for (let i = 0; i < GRID; i += 4)
       if (heights[j * GRID + i] > SEA + 0.5) spread += (i * cell - HALF - midX) ** 2 + (j * cell - HALF - midZ) ** 2;
   W.mid = [midX, midZ];
-  W.ring = Math.min(clamp((count ? Math.sqrt(spread / count) : 100) * 1.02 + 18, 80, 165), W.reach);
+  /* round a reef with a little land on it the loop is wide: the eye goes out over the corals */
+  W.ring = Math.min(clamp((count ? Math.sqrt(spread / count) : 100) * 1.02 + 18, W.reef ? 105 : 80, 165), W.reach);
 }
 
 /* the way the ground faces */
@@ -462,7 +479,8 @@ function plant(W, R) {
   let plants = (W.plants = []);
   W.boulders = [];
   const flora = W.flora,
-    kinds = flora.length;
+    kinds = flora.length,
+    landKinds = flora.filter(entry => !entry.reef).length; /* the corals of a reef round the land come after (corals) */
   if (!kinds) return;
   const place = (x, z, kind, size) => plants.push({x, z, y: groundAt(W, x, z), species: kind, s: size, r: R()});
   for (let pass = 0; pass < 2; pass++) {
@@ -493,7 +511,7 @@ function plant(W, R) {
         for (let kind = 0; kind < kinds; kind++) {
           const entry = flora[kind],
             def = entry.def;
-          if ((def.small || false) !== small) {
+          if (entry.reef || (def.small || false) !== small) {
             weights.push(0);
             continue;
           }
@@ -502,7 +520,7 @@ function plant(W, R) {
           let weight =
             entry.share * smooth(lowest - 0.4, lowest + 0.6, height) * (1 - smooth(highest - 1, highest + 3, height));
           /* each kind has its own part of the stand noise, so that a wood is mostly of one or two kinds */
-          const middle = (kind + 0.5) / kinds,
+          const middle = (kind + 0.5) / landKinds,
             fromMiddle = Math.abs(stand - (0.3 + 0.4 * middle));
           weight *= 0.25 + 1.6 * Math.exp(-fromMiddle * fromMiddle * 90);
           /* in a wood, or alone in the open */
@@ -546,7 +564,8 @@ function plant(W, R) {
     plants = W.plants = plants.filter(plant => plant.r < share);
     for (const plant of plants) plant.r /= share;
   }
-  for (const plant of plants)
+  if (W.reef) corals(W);
+  for (const plant of W.plants)
     byRegion[
       clamp(Math.floor((plant.z + AREA_HALF) / REGION), 0, REGIONS - 1) * REGIONS +
         clamp(Math.floor((plant.x + AREA_HALF) / REGION), 0, REGIONS - 1)
@@ -563,6 +582,84 @@ function plant(W, R) {
       W.boulders.push({x, z, y: hAt(W, x, z), s: lerp(0.6, 2.4, R() * R()), r: R()});
     }
   }
+}
+
+/* THE CORALS OF A REEF ROUND THE LAND (W.reef: an island of the South Seas), seen from above through the water. They
+   stand on the bed where the water is as deep as they grow (W.reef.depth), in patches with bare sand between: thick
+   where a noise of their own is high, as the patch reefs of a lagoon lie. Within a patch one or two kinds lead, as in a
+   wood. Dice of their own: the land and what grows on it stay as the seed had them. reefAt: how much of a reef there
+   is at a place where the water is that deep, 0 to 1 (paint.js gives the bed its colour by it). coralAt: how many
+   corals stand within r */
+const MOST_CORALS = 5200;
+export function reefAt(W, x, z, depth) {
+  const [shallow, deep] = W.reef.depth;
+  if (depth < shallow - 0.6 || depth > deep) return 0;
+  return (
+    smooth(shallow - 0.6, shallow + 0.4, depth) *
+    smooth(deep, deep - 1.5, depth) *
+    (0.12 + 0.88 * smooth(0.43, 0.54, fieldAt(W, x, z, 23)))
+  );
+}
+function corals(W) {
+  const R = mkRng(W.seed * 9173 + 29),
+    flora = W.flora,
+    first = flora.findIndex(entry => entry.reef),
+    kinds = flora.length - first,
+    [shallow, deep] = W.reef.depth,
+    cell = 3.4,
+    n = Math.floor(MAP / cell);
+  let grown = [];
+  for (let j = 0; j < n; j++)
+    for (let i = 0; i < n; i++) {
+      const x = -HALF + (i + R()) * cell,
+        z = -HALF + (j + R()) * cell,
+        roll = R(),
+        rollKind = R(),
+        rollSize = R(),
+        luck = R();
+      const depth = SEA - groundAt(W, x, z);
+      if (depth < shallow || depth > deep || normalAt(W, x, z)[1] < 0.9) continue;
+      if (roll > 0.95 * reefAt(W, x, z, depth)) continue;
+      const stand = standAt(W, x, z);
+      let total = 0;
+      const weights = [];
+      for (let kind = 0; kind < kinds; kind++) {
+        const fromMiddle = Math.abs(stand - (0.3 + (0.4 * (kind + 0.5)) / kinds)),
+          weight = flora[first + kind].share * (0.25 + 1.6 * Math.exp(-fromMiddle * fromMiddle * 90));
+        weights.push(weight);
+        total += weight;
+      }
+      let left = rollKind * total,
+        best = kinds - 1;
+      for (let kind = 0; kind < kinds; kind++) {
+        left -= weights[kind];
+        if (left < 0) {
+          best = kind;
+          break;
+        }
+      }
+      grown.push({
+        x, z, y: SEA - depth, species: first + best, s: lerp(0.62, 1.12, Math.pow(rollSize, 0.8)), r: luck, reef: true
+      });
+    }
+  if (grown.length > MOST_CORALS) {
+    const share = MOST_CORALS / grown.length;
+    grown = grown.filter(coral => coral.r < share);
+    for (const coral of grown) coral.r /= share;
+  }
+  for (const coral of grown) W.plants.push(coral);
+}
+export function coralAt(W, x, z, r) {
+  let n = 0;
+  const fromI = clamp(Math.floor((x - r + AREA_HALF) / REGION), 0, REGIONS - 1),
+    toI = clamp(Math.floor((x + r + AREA_HALF) / REGION), 0, REGIONS - 1),
+    fromJ = clamp(Math.floor((z - r + AREA_HALF) / REGION), 0, REGIONS - 1),
+    toJ = clamp(Math.floor((z + r + AREA_HALF) / REGION), 0, REGIONS - 1);
+  for (let j = fromJ; j <= toJ; j++)
+    for (let i = fromI; i <= toI; i++)
+      for (const plant of W.plantsIn[j * REGIONS + i])
+        if (plant.reef && (plant.x - x) ** 2 + (plant.z - z) ** 2 < r * r) n++;
+  return n;
 }
 
 /* WHAT GROWS WHERE, for the animals that eat it. grownAt: how fully this world's grass grows at a place, 0 to 1,
@@ -599,7 +696,8 @@ export function browseAt(W, x, z, r) {
     toJ = clamp(Math.floor((z + r + AREA_HALF) / REGION), 0, REGIONS - 1);
   for (let j = fromJ; j <= toJ; j++)
     for (let i = fromI; i <= toI; i++)
-      for (const plant of W.plantsIn[j * REGIONS + i]) if ((plant.x - x) ** 2 + (plant.z - z) ** 2 < r * r) n++;
+      for (const plant of W.plantsIn[j * REGIONS + i])
+        if (!plant.reef && (plant.x - x) ** 2 + (plant.z - z) ** 2 < r * r) n++;
   return n;
 }
 /* what an animal on the ground eats: grass (the grazers), browse (the leaves and twigs of trees and shrubs), wood (what
@@ -667,7 +765,7 @@ export function highAt(W, x, z, swell, swell2) {
       ? ground + 8 + 8 * swell + 6 * swell2
       : W.under
         ? Math.min(ground + 3 + 4 * swell + 3 * swell2, W.surf - 3.5)
-        : ground + wood + (9 + 8 * swell + 6 * swell2) * (W.scene ? 0.42 : 1),
+        : ground + wood + (9 + 8 * swell + 6 * swell2) * (W.scene ? 0.42 : 1) + (W.reef ? REEF_HIGH : 0),
     deep
   ];
 } /* at a spectacle it stays low: the sky is the picture */
@@ -679,7 +777,7 @@ export function gazeAt(W, angle) {
   if (scene) return [scene.x + 14 * Math.sin(angle * 2 + path.p2), scene.z + 14 * Math.cos(angle * 3 + path.p4)];
   const out = LAYOUTS[W.layout].out,
     lookAngle = angle + path.dir * ((out ? 2.2 : 0.95) + 0.3 * Math.sin(angle * 3 + path.p4)),
-    lookRadius = W.ring * ((out ? 0.45 : 0.3) + 0.14 * Math.sin(angle * 2 + path.p2));
+    lookRadius = W.ring * ((out ? 0.45 : W.reef ? 0.6 : 0.3) + 0.14 * Math.sin(angle * 2 + path.p2));
   return [W.mid[0] + Math.cos(lookAngle) * lookRadius, W.mid[1] + Math.sin(lookAngle) * lookRadius];
 }
 /* where the eye is at angle of its loop, how high it would be, and the place it looks at: [x, z, height, look x, look
@@ -718,6 +816,10 @@ export function dipAt(W, angle) {
   DIP_HEIGHT = lerp(dip.y[i % n], dip.y[j], part);
   return lerp(dip.w[i % n], dip.w[j], part);
 }
+/* over a reef with a little land on it (W.reef) the eye goes higher and looks at the water before the land, not across
+   to the land's middle: from steep above the water is clear and the corals show, where along the water it mirrors
+   the sky */
+const REEF_HIGH = 10;
 /* no more animals in one world than can be painted with ease; under water there is little else to paint */
 const IN_THE_AIR = {flock: 1, soar: 1, school: 1, glide: 1, jelly: 1},
   MOST = 900,
@@ -941,7 +1043,7 @@ function animals(W, R) {
     (region.season[W.season] || {}).away ||
     []; /* the kinds that are away this season: birds that have flown, animals asleep, whales in other seas */
   /* which ocean an island of the trade winds lies in (dice of its own): the birds of the other are not there */
-  const ocean = region.oceans ? region.oceans[(mkRng(W.seed * 3571 + 9)() * region.oceans.length) | 0] : null;
+  const ocean = W.ocean;
   if (ocean) W.where = ocean.where;
   const kinds = some(
       R,
@@ -1122,6 +1224,77 @@ function animals(W, R) {
       });
     }
   if (!W.under) onLand(W, groups, find, apart);
+  if (W.reef) reefLife(W, groups);
+}
+/* WHAT SWIMS OVER A REEF ROUND THE LAND (W.reef), seen from above: some of the reef's kinds, by dice of their own, so
+   that the animals of the land stay as the seed had them. Each group keeps to one stretch of water, between the middle
+   of the land and the loop of the eye, where it looks: the small fish that hover over a patch of corals, a few larger
+   ones that go round over it, and the turtles and rays in the open water beside it. A place serves when the water is
+   deep enough for the kind there and all round as far as it goes (room): no fish may come up through the sand of the
+   shallows. They swim as they do in a world under water (fishes.js, gliders.js), with the surface of the sea over
+   them. MOST_ON_REEF: no more of them than can be painted with ease beside the land */
+const MOST_ON_REEF = 700,
+  NEAR_THE_SURFACE = 60;
+function reefLife(W, groups) {
+  const R = mkRng(W.seed * 4409 + 31),
+    region = W.biomeDef.reef,
+    deepest = region.depth[1] + 1.5 /* the fish keep to where the corals are: deeper down none is seen from the air */,
+    lim = MAP * 0.44;
+  const room = (x, z, radius, depth) => {
+    if (groundAt(W, x, z) > SEA - depth) return false;
+    for (const ring of [0.55, 1.1])
+      for (let k = 0; k < 8; k++) {
+        const bearing = (k * TAU) / 8;
+        if (groundAt(W, x + Math.cos(bearing) * radius * ring, z + Math.sin(bearing) * radius * ring) > SEA - depth)
+          return false;
+      }
+    return true;
+  };
+  const kinds = [
+    ...some(R, region.fauna, draw(R, region.faunaN)), ...some(R, region.shoals, draw(R, region.shoalN))
+  ];
+  let swimmers = 0;
+  for (const key of kinds) {
+    const def = FAUNA[key],
+      kind = {key, def},
+      size = def.size || def.span || 1,
+      glides = def.form === 'glide',
+      groupCount = def.groups ? draw(R, def.groups) : 1;
+    let placed = 0;
+    for (let made = 0; made < groupCount; made++) {
+      const n = def.n[0] + Math.floor(R() * (def.n[1] - def.n[0] + 1)),
+        radius = def.hover ? lerp(def.rad[0], def.rad[1], R()) : glides ? lerp(26, 44, R()) : lerp(8, 16, R()),
+        /* the large ones pass close under the surface, whatever the depth of the bed (NEAR_THE_SURFACE: higher over
+           it than any water here is deep, and the surface holds them down): there the eye sees them from the air */
+        alt = lerp(def.alt[0], def.alt[1], R()) + (def.hover || size < 1 ? 0 : NEAR_THE_SURFACE),
+        phase = R() * TAU,
+        dir = R() < 0.5 ? 1 : -1,
+        luck = R(),
+        depth = glides ? 4.5 + size * 0.3 : 2.6 + size * 0.7;
+      let place = null;
+      /* first where the eye looks from near by: inside its loop and a little outside it; then anywhere */
+      for (let tries = 0; tries < 400 && !place; tries++) {
+        const [trackX, trackZ] = trackAt(W, R() * TAU),
+          share = lerp(0.3, 1.25, R()),
+          spread = tries < 260 ? 30 : 2 * lim,
+          x = (tries < 260 ? W.mid[0] + (trackX - W.mid[0]) * share : 0) + (R() - 0.5) * spread,
+          z = (tries < 260 ? W.mid[1] + (trackZ - W.mid[1]) * share : 0) + (R() - 0.5) * spread;
+        if (Math.abs(x) > lim || Math.abs(z) > lim) continue;
+        if (!room(x, z, glides ? 6 : radius, depth)) continue;
+        if (!glides && groundAt(W, x, z) < SEA - deepest) continue;
+        if (!glides && coralAt(W, x, z, radius + 4) < 4) continue;
+        if (groups.some(group => group.reef && Math.hypot(group.cx - x, group.cz - z) < (glides ? 30 : 14))) continue;
+        place = [x, z];
+      }
+      if (!place || swimmers + n > MOST_ON_REEF) break;
+      swimmers += n;
+      groups.push({
+        species: kind, n, air: true, reef: true, cx: place[0], cz: place[1], rad: radius, ph: phase, alt, dir, r: luck
+      });
+      placed++;
+    }
+    if (placed) W.fauna.push(kind);
+  }
 }
 /* THE ROOST OF A MURMURATION, and where the eye stands to see it (dice of their own). The bed: the place near the
    middle of the marsh with the most reed about it. The eye: on a small loop some way off, with water between it and the
@@ -1616,7 +1789,9 @@ function begin(W) {
       const ground = groundAt(W, x, z);
       return under
         ? Math.min(ground + group.alt, W.surf - 2)
-        : group.air
+        : group.reef
+          ? Math.min(ground + group.alt, SEA - 1.5)
+          : group.air
           ? Math.max(ground, SEA) * 0.75 + group.alt
           : Math.max(ground, SEA) + group.species.def.size * 0.5;
     },
@@ -1712,6 +1887,103 @@ function begin(W) {
   }
   first(W, largest, sizes);
 }
+/* how high a coral stands at the most on a bed so deep: on the deeper shelf it leaves the water over it free, where the
+   eye swims; in the shallows it grows to near the surface. The painting (flora.js) and the dive go by the same */
+export const reefRoom = depth => Math.max(depth - 3.7, depth * 0.3);
+/* UNDER THE SEA OF A REEF with a little land on it (W.reef). Once or twice on its loop the eye comes down through the
+   surface where the shelf is deep enough, swims a minute over the corals and rises again: laid as the low passes
+   over land are (W.eye.dip: how far down, and how high it is when all the way down), so that the eye follows it the
+   same way. DIVE: how far under the surface it swims (deep), how far over the bed and over a coral it keeps at the
+   least (floor, coral), how near the surface it may be driven by them at the most (top), how many such stretches a
+   loop has (times), how many seconds it is down (stay) and takes to come down or to rise (ramp), and how far apart
+   their middles are (apart). Reckoned, no dice; where the loop finds no such water it stays up */
+export const DIVE = {deep: 2.6, floor: 1.6, coral: 1, top: 1.5, times: 2, stay: 44, ramp: 50, apart: 260};
+function dives(W) {
+  const path = W.eye,
+    seconds = 780,
+    wrap = i => ((i % seconds) + seconds) % seconds,
+    gap = (a, b) => Math.min(wrap(a - b), seconds - wrap(a - b)),
+    CELL = 8,
+    cells = new Map(),
+    key = (x, z) => Math.floor(x / CELL) * 4096 + Math.floor(z / CELL),
+    way = [],
+    least = new Float64Array(seconds);
+  for (const plant of W.plants) {
+    if (!plant.reef) continue;
+    const top = plant.y + Math.min(W.flora[plant.species].def.h[1] * 1.1, reefRoom(SEA - plant.y)),
+      at = key(plant.x, plant.z);
+    if (!cells.has(at)) cells.set(at, []);
+    cells.get(at).push([plant.x, plant.z, top]);
+  }
+  /* what is in its way at each second of the loop, and how many corals lie about it there */
+  const corals = new Float64Array(seconds);
+  for (let i = 0; i < seconds; i++) {
+    const [x, z] = trackAt(W, (path.dir * i * TAU) / seconds);
+    way.push([x, z]);
+    let height = groundAt(W, x, z) + DIVE.floor;
+    for (let k = 0; k < 6; k++)
+      height = Math.max(
+        height, groundAt(W, x + Math.cos((k * TAU) / 6) * 3.5, z + Math.sin((k * TAU) / 6) * 3.5) + DIVE.floor
+      );
+    for (let dx = -3; dx <= 3; dx++)
+      for (let dz = -3; dz <= 3; dz++)
+        for (const coral of cells.get(key(x + dx * CELL, z + dz * CELL)) || []) {
+          const distance = Math.hypot(coral[0] - x, coral[1] - z);
+          if (distance < 4) height = Math.max(height, coral[2] + DIVE.coral);
+          if (distance < 24) corals[i]++;
+        }
+    least[i] = height;
+  }
+  /* how high it would swim: over what comes in the next seconds and what has just been, in a slow line */
+  const over = new Float64Array(seconds),
+    heights = new Float64Array(seconds);
+  for (let i = 0; i < seconds; i++) {
+    let height = SEA - DIVE.deep;
+    for (let k = -9; k <= 9; k++) height = Math.max(height, least[wrap(i + k)]);
+    over[i] = height;
+  }
+  for (let i = 0; i < seconds; i++) {
+    let sum = 0;
+    for (let k = -9; k <= 9; k++) sum += over[wrap(i + k)];
+    heights[i] = sum / 19;
+  }
+  /* a stretch: all of it, and the last of the way down and the first of the way up, where it is near the water
+     already, over water that lets it under */
+  const half = DIVE.stay / 2,
+    reach = half + 4 + DIVE.ramp * 0.3,
+    startSecond = Math.round(path.start * seconds),
+    stretches = [];
+  for (let i = 0; i < seconds; i += 3) {
+    let fits = gap(i, startSecond + 30) > half + DIVE.ramp + 60,
+      score = 0;
+    for (let k = -Math.round(reach); fits && k <= reach; k++) {
+      const at = wrap(i + k);
+      if (heights[at] > SEA - DIVE.top || over[at] > SEA - DIVE.top * 0.8) fits = false;
+      if (Math.abs(k) <= half) score += corals[at];
+    }
+    if (!fits) continue;
+    for (const group of W.groups)
+      if (group.reef) {
+        const [x, z] = way[i];
+        if (Math.hypot(group.cx - x, group.cz - z) < 45 + group.rad) score += 400;
+      }
+    stretches.push({i, score});
+  }
+  const got = [];
+  for (const stretch of stretches.sort((a, b) => b.score - a.score || a.i - b.i))
+    if (got.length < DIVE.times && got.every(other => gap(other.i, stretch.i) >= DIVE.apart)) got.push(stretch);
+  if (!got.length) return;
+  const depths = new Float64Array(seconds),
+    loopHeights = new Float64Array(seconds);
+  for (let i = 0; i < seconds; i++) {
+    let depth = 0;
+    for (const stretch of got) depth = Math.max(depth, 1 - smooth(half + 4, half + 4 + DIVE.ramp, gap(i, stretch.i)));
+    const at = path.dir > 0 ? i : wrap(-i);
+    depths[at] = depth;
+    loopHeights[at] = heights[i];
+  }
+  path.dip = {w: depths, y: loopHeights, at: got.map(stretch => stretch.i), dive: true};
+}
 /* LOW OVER OPEN LAND. Now and then on its loop the eye comes down from where it sees far to where it sees the grass,
    and rises again before the trees. A world opens on the one view or the other (view: 'low' or 'high'), by a die of its
    own; the rest is reckoned. DIP: how many worlds open low, where they have room for it (low), how high over the ground
@@ -1724,7 +1996,10 @@ export const DIP = {low: 0.5, over: 5, times: 3, stay: 50, ramp: 65, apart: 190,
 function dips(W, view) {
   const path = W.eye;
   path.dip = null;
-  if (W.under || W.scene || W.layout === 'valley') return;
+  /* nor over a reef: from low down the water is a mirror, and the corals are seen from steep above. There it goes
+     under instead */
+  if (W.reef) dives(W);
+  if (W.under || W.scene || W.reef || W.layout === 'valley') return;
   const seconds = 780,
     sizes = W.flora.map(kind => [kind.def.h[0], kind.def.h[1], kind.def.w || 0.3]),
     loop = [],
@@ -2224,6 +2499,10 @@ export function makeWorld(seed, opt = {}) {
    */
   W.treeline = layout === 'valley' ? lerp(46, 64, R()) : 1e9;
   W.snowline = layout === 'valley' ? lerp(78, 112, R()) - (W.season === 'summer' ? 0 : 18) : 1e9;
+  /* which ocean an island of the trade winds lies in (dice of its own); and where that sea has a reef whose kinds are
+     painted (nature.js), the world is a reef with a little land on it (W.reef; land, corals and reefLife) */
+  W.ocean = region.oceans ? region.oceans[(mkRng(seed * 3571 + 9)() * region.oceans.length) | 0] : null;
+  W.reef = region.reef && W.ocean && W.ocean.reef && !W.scene ? {depth: region.reef.depth} : null;
   land(W, R);
   middle(W);
   track(W);
@@ -2252,6 +2531,17 @@ export function makeWorld(seed, opt = {}) {
       bloom: (def.bloom && (def.bloom[W.season] || def.bloom.all)) || null
     };
   });
+  /* the corals of a reef round the land, after the plants of the land and by dice of their own */
+  if (W.reef) {
+    const reefDice = mkRng(seed * 5639 + 13);
+    for (const key of some(reefDice, region.reef.trees, draw(reefDice, region.reef.treeN))) {
+      const def = FLORA[key];
+      W.flora.push({
+        key: key, def: def, share: lerp(0.35, 1, reefDice()), leaf: leafOf(def),
+        bloom: (def.bloom && def.bloom.all) || null, reef: true
+      });
+    }
+  }
   const lows = (region.low || []).filter(key => {
       const def = LOW[key];
       return !def.when || def.when.includes(W.season);
@@ -2271,7 +2561,8 @@ export function makeWorld(seed, opt = {}) {
   /* and what covers the ground between them, by dice of its own: it changes nothing else of the world */
   for (const key of floor) W.low.push({key: key, def: LOW[key], k: W.low.length, amount: lerp(0.6, 1, floorDice())});
   W.treeH = 0;
-  for (const kind of W.flora) if (!kind.def.small && !kind.def.solo) W.treeH = Math.max(W.treeH, kind.def.h[1] * 0.9);
+  for (const kind of W.flora)
+    if (!kind.def.small && !kind.def.solo && !kind.reef) W.treeH = Math.max(W.treeH, kind.def.h[1] * 0.9);
   plant(W, R);
   if (W.scene) {
     roost(W);

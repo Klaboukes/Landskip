@@ -12,7 +12,7 @@
 import * as THREE from 'three';
 import {
   MAP, GRID, REGIONS, REGION, REGION_COUNT, HALF, AREA_HALF, TAU, SEA, clamp, lerp, smooth, mix3, times, mkRng,
-  valueNoise, fbm, groundAt, woodAt, fieldAt, LAYOUTS
+  valueNoise, fbm, groundAt, woodAt, fieldAt, reefAt, LAYOUTS
 } from '../world/world.js';
 import {
   STROKE_SIZE, layer, put, lie, more, uniforms, commonGLSL, strokeMesh, strokeMat, plainMat, weather, FINE, fine
@@ -33,6 +33,21 @@ const multiply = (a, b) => [a[0] * b[0], a[1] * b[1], a[2] * b[2]],
 export const canvas = document.getElementById('gl');
 export const cam = {x: 0, y: 46, z: 215, yaw: 0, pitch: -0.2, fov: 50};
 export const viewAhead = [0, 0, -1];
+/* THE EYE UNDER THE SEA OF A WORLD OF THE LAND (a reef with a little land on it: W.reef). DIVED: it is under now. The
+   world is painted once, in the light of the land; what changes as the eye goes through the surface is how it is
+   seen: the water's colours in place of the sky's, the water's haze, the net of light on the bed, no sheet of the sea
+   and no mirror, and the surface a ceiling (uTop in brush.js). lightSets: what the light gives the brush above the
+   water and under it (setLights). THE CROSSING is seen: the eye has a lens of some height (LENS, half of it), and
+   while the surface stands on that lens both sides are painted, the air above the waterline and the water under
+   it, and the line climbs the picture as the eye sinks (SUNKEN: how far the lens is through, 0 to 1). The owner, of
+   a crossing that was one picture dissolving into the other: "it skips over it" (2026-12-21) */
+export let DIVED = false,
+  SUNKEN = 0;
+let lightSets = null,
+  lightAs = null;
+const LENS = 0.45,
+  LENS_CLEAR = 0.06, /* each side is seen from at least so far on its own side of the surface */
+  DAYLIGHT = 1.25; /* how much light a clear day gives (sun and sky together): with less, the water is as much dimmer */
 export let W = null,
   startTime = 0,
   NOW = 0;
@@ -417,12 +432,18 @@ function landHigh() {
   return heights.length ? heights[Math.floor(heights.length * 0.75)] : 0;
 }
 function setLight() {
-  const worldLight = W.light,
+  const worldLight = lightAs || W.light,
     sky = W.sky || {},
     lookA = LOOKS[worldLight.a] || LOOKS.golden,
     lookB = LOOKS[worldLight.b] || lookA,
     look = (LIGHT = mixLook(lookA, lookB, worldLight.t));
   if (UNDER) seaSky(look, sky);
+  /* under the sea of a reef round the land: the water has no more light than there is over it. At night a lagoon in
+     its own light shone */
+  if (lightAs && lightAs.dim < 1) {
+    for (const key of ['sun', 'amb', 'bnc', 'water']) look[key] = times(look[key], lightAs.dim);
+    for (const key of ['sky', 'far']) look[key] = look[key].map(colour => times(colour, lightAs.dim));
+  }
   /* a thin moon gives less light than a full one, and leaves the sky darker */
   else if (sky.moon) {
     const lightFactor = lerp(0.62, 1, sky.moon.lit),
@@ -549,6 +570,57 @@ function setLight() {
   uniforms.uWaterC.value.set(waterColour[0], waterColour[1], waterColour[2]);
   uniforms.uLit.value.set(...lightIn.map(v => Math.max(0.004, level + (v - level) * contrast)));
 }
+/* the light of a world; and of a reef with land on it both lights: the water's first (the clear water of a lagoon,
+   under this world's sky and sun), kept as what it gives the brush, then the land's, which stays: everything is
+   painted in that. Only what differs between the two is kept, and put back as the eye goes through the surface */
+function setLights() {
+  DIVED = false;
+  SUNKEN = 0;
+  lightSets = null;
+  uniforms.uTop.value = 1e9;
+  if (!W.reef) return setLight();
+  const keep = () => {
+    const kept = {};
+    for (const key in uniforms) {
+      const value = uniforms[key].value;
+      if (typeof value === 'number') kept[key] = value;
+      else if (value && !value.isTexture && value.clone && value.equals) kept[key] = value.clone();
+      else if (value && value.BYTES_PER_ELEMENT) kept[key] = value.slice();
+    }
+    return kept;
+  };
+  const same = (a, b) => (typeof a === 'number' ? a === b : a.equals ? a.equals(b) : a.every((v, i) => v === b[i]));
+  setLight();
+  const dim = clamp((luma(LIGHT.sun) + luma(LIGHT.amb)) / DAYLIGHT, 0.02, 1);
+  UNDER = true;
+  lightAs = {...W.light, a: 'lagoon', b: 'blue', t: 0.25, dim};
+  setLight();
+  const water = keep();
+  UNDER = false;
+  lightAs = null;
+  setLight();
+  const air = keep();
+  for (const key in air)
+    if (same(air[key], water[key])) {
+      delete air[key];
+      delete water[key];
+    }
+  air.uUnder = 0;
+  water.uUnder = 1;
+  lightSets = [air, water];
+  uniforms.uTop.value = SEA + 0.02;
+}
+/* the brush is given the light of the air (0) or of the water (1) */
+function lightOf(under) {
+  const set = lightSets[under ? 1 : 0];
+  for (const key in set) {
+    const value = set[key],
+      uniform = uniforms[key];
+    if (typeof value === 'number') uniform.value = value;
+    else if (value.equals) uniform.value.copy(value);
+    else uniform.value.set(value);
+  }
+}
 /* how much of the sun a place gets past the hills between */
 const sunShade = new Float32Array(GRID * GRID);
 export function sunVis(x, y, z) {
@@ -646,7 +718,9 @@ export function normalAt(x, z) {
 export let FIELDS = [],
   BLOOMS = [];
 const SNOW = [0.92, 0.92, 0.97],
-  BED_COLOR = [0.1, 0.15, 0.2];
+  BED_COLOR = [0.1, 0.15, 0.2],
+  REEF_ROCK = [0.17, 0.17, 0.1] /* the rock a reef grows on, with what lives on it, seen from the air */,
+  REEF_CLEAR = 0.5; /* the water over a reef: clear, the eye sees twice as deep in it (uClear in brush.js) */
 export let CANOPY = [
   0.06, 0.12, 0.05
 ]; /* the woods seen from far off, as one tone: what this world's trees have for leaves */
@@ -773,6 +847,13 @@ export function groundAlb(x, z, height, ny) {
     elevation > 0
       ? mix3(ground.sand, colour, smooth(0.5, 2.3, elevation + (n1 - 0.5) * 2))
       : mix3(ground.sand, mix3(ground.sand, ground.bed || BED_COLOR, 0.62), smooth(1, 20, -elevation + (n1 - 0.5) * 8));
+  /* a reef round an island (world.js: corals): where the corals stand, the bed is the dark rock they grow on. That is
+     how a reef shows from the air, the dark in a pale lagoon, and from much further than its corals are seen one by
+     one */
+  if (W.reef && elevation < 0) {
+    const reef = reefAt(W, x, z, -elevation + (n1 - 0.5) * 0.8);
+    if (reef > 0) colour = mix3(colour, REEF_ROCK, 0.62 * reef * (0.8 + 0.4 * n3));
+  }
   {
     const snowAmount = snowOf(elevation, steep, n1, n2, n3, n4);
     if (snowAmount > 0) colour = mix3(colour, SNOW, snowAmount * 0.96);
@@ -812,6 +893,10 @@ export const hang = (mesh, order) => {
   scene.add(mesh);
   return mesh;
 };
+/* when what is under the sea of a world of the land is painted (the corals of a reef round an island, and what swims
+   over them): after the ground and its shadows, before the sheet of the sea and the flecks on it, so that the water
+   lies over it as it lies over the sand. Painted with the plants of the land it stood on the water */
+export const UNDER_THE_SEA = 4.6;
 export {COMMON};
 
 /* the height of the ground as a texture for the brush: the water's edge and the surf follow it */
@@ -894,6 +979,7 @@ const terrainPositions = new Float32Array(TERRAIN_GRID * TERRAIN_GRID * 3),
           in vec3 vW;
           void main() {
             if (uMirror < 0. && vW.y < uSea) discard;
+            if (uUnder > .5 && vW.y > uTop) discard;
             vec3 color = max(vC, 0.) * (.82 + .36 * texture(tNoise, vW.xz * .021).r);
             color = hazed(clouded(color, vW.xz), vW);
             float amount = smoothstep(0., .25, uWash * 1.25 - texture(tNoise, vW.xz * .0031).g);
@@ -1505,7 +1591,7 @@ const seaMesh = hang(
             ruffle *= 1. - iceAmount;
             vec3 color = mix(waterBody(depth) * .7, textureLod(tRefl, screen, 3.).rgb, fresnel * (1. - .6 * ruffle))
                 * (.94 * (1. - .5 * ruffle));
-            float alpha = 1. - (1. - fresnel) * exp(-max(depth, 0.) * mix(.21, .11, shoal(depth))) * .92;
+            float alpha = 1. - (1. - fresnel) * exp(-max(depth, 0.) * uClear * mix(.21, .11, shoal(depth))) * .92;
             /* surf: broken touches of pale paint where the water thins out, sliding in and out with a slow swell */
             vec4 foamNoise = texture(tNoise, (vW.xz - uGale.xy * (uTime * .033)) * .06);
             float lap = .5 + .5 * sin(uTime * .45 + vW.x * .21 + vW.z * .17 + noise.r * 5.),
@@ -1598,8 +1684,10 @@ const targetOptions = {
   minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true
 };
 const picture = new THREE.WebGLRenderTarget(4, 4, targetOptions),
-  mirror = new THREE.WebGLRenderTarget(4, 4, targetOptions);
-uniforms.tRefl.value = mirror.texture;
+  mirror = new THREE.WebGLRenderTarget(4, 4, targetOptions),
+  /* what the eye sees under the water, while the surface of a reef's sea stands on its lens */
+  below = new THREE.WebGLRenderTarget(4, 4, targetOptions),
+  uLine = {value: -1};
 const postScene = new THREE.Scene(),
   postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1),
   uVeil = {value: 0};
@@ -1609,7 +1697,8 @@ postScene.add(
     new THREE.ShaderMaterial({
       glslVersion: THREE.GLSL3,
       uniforms: {
-        tPic: {value: picture.texture}, uRes: uniforms.uRes, uExpo: uniforms.uExpo, uGlow: uniforms.uGlow, uVeil
+        tPic: {value: picture.texture}, uRes: uniforms.uRes, uExpo: uniforms.uExpo, uGlow: uniforms.uGlow, uVeil,
+        tBelow: {value: below.texture}, tNoise: uniforms.tNoise, uLine, uTime: uniforms.uTime
       },
       depthTest: false,
       depthWrite: false,
@@ -1620,9 +1709,9 @@ void main() {
 `,
       fragmentShader: /* glsl */ `
 layout(location = 0) out highp vec4 oCol;
-uniform sampler2D tPic;
+uniform sampler2D tPic, tBelow, tNoise;
 uniform vec2 uRes;
-uniform float uExpo, uGlow, uVeil;
+uniform float uExpo, uGlow, uVeil, uLine, uTime;
 /* a picture, and the light that spreads a little in its varnish: the brightest paint glows into what is next to it */
 vec3 look(sampler2D t, vec2 uv) {
   vec3 glow = (textureLod(t, uv, 3.).rgb + textureLod(t, uv, 4.).rgb + textureLod(t, uv, 5.).rgb
@@ -1632,7 +1721,15 @@ vec3 look(sampler2D t, vec2 uv) {
 void main() {
   vec2 pixel = gl_FragCoord.xy,
     uv = pixel / uRes;
-  vec3 color = look(tPic, uv) * uExpo;
+  vec3 color = look(tPic, uv);
+  /* the surface of a reef's sea on the lens (uLine: how high on the picture, under 0 when it is not there): under it
+     the water, in a line that is a little uneven and slowly moves, as water on glass */
+  if (uLine > -.5) {
+    float edge = uLine + (texture(tNoise, vec2(uv.x * .31 + uTime * .012, .37)).r - .5) * .07
+      + (texture(tNoise, vec2(uv.x * 1.7 - uTime * .02, .71)).g - .5) * .016;
+    color = mix(color, look(tBelow, uv), smoothstep(.01, -.01, uv.y - edge));
+  }
+  color *= uExpo;
   /* roll the brightest paint off without bleaching it: the curve works on the strongest channel and the hue is kept */
   float strongest = max(max(color.r, color.g), max(color.b, 1e-4)),
     mapped = strongest * (2.51 * strongest + .03) / (strongest * (2.43 * strongest + .59) + .14);
@@ -1670,6 +1767,7 @@ export function resize() {
   renderer.setSize(width, height, false);
   renderer.getDrawingBufferSize(size);
   picture.setSize(size.x, size.y);
+  below.setSize(size.x, size.y);
   mirror.setSize(Math.round(size.x / 2.5), Math.round(size.y / 2.5));
   camera.aspect = width / height;
   camera.updateProjectionMatrix();
@@ -1935,6 +2033,7 @@ export function setWorld(world, time) {
   SURF = world.surf || 0;
   attenuation = world.att || 0;
   uniforms.uUnder.value = UNDER ? 1 : 0;
+  uniforms.uClear.value = world.reef ? REEF_CLEAR : 1;
   uniforms.uBed.value = world.bed;
   uniforms.uOut.value.set(world.out.dx, world.out.dz, world.out.off, world.out.base);
   seaMesh.visible = waterMesh.visible = !UNDER;
@@ -1983,7 +2082,7 @@ export function setWorld(world, time) {
     }
     CANOPY = total ? times(sum, 0.8 / total) : [0.06, 0.12, 0.05];
   }
-  setLight();
+  setLights();
   bakeShade();
   uploadHeights();
   paintTerrain();
@@ -2020,14 +2119,23 @@ export function look() {
 }
 export function render(time, dt) {
   NOW = time;
-  const sight = UNDER ? 3.4 / uniforms.uHaze.value : 1e9; /* under water: past this the water has hidden everything */
   look();
+  /* a reef with land on it: how far is the eye's lens through the surface of its sea? Wholly under, and the picture
+     is the water's; with the surface on the lens the picture is the air's, and the water's is painted after it */
+  SUNKEN = lightSets ? clamp((SEA + LENS - cam.y) / (2 * LENS), 0, 1) : 0;
+  const crossing = SUNKEN > 0 && SUNKEN < 1;
+  if (lightSets && DIVED !== SUNKEN >= 1) lightOf((DIVED = SUNKEN >= 1));
+  uLine.value = crossing ? -0.1 + 1.2 * SUNKEN : -1;
+  /* under water: past this the water has hidden everything */
+  const sight = UNDER || DIVED ? 3.4 / uniforms.uHaze.value : 1e9;
   if (camera.fov !== cam.fov) {
     camera.fov = cam.fov;
     camera.updateProjectionMatrix();
   }
-  camera.position.set(cam.x, cam.y, cam.z);
-  camera.lookAt(cam.x + viewAhead[0], cam.y + viewAhead[1], cam.z + viewAhead[2]);
+  /* with the surface on its lens, the air is seen from just over the water */
+  const eyeY = crossing ? Math.max(cam.y, SEA + LENS_CLEAR) : cam.y;
+  camera.position.set(cam.x, eyeY, cam.z);
+  camera.lookAt(cam.x + viewAhead[0], eyeY + viewAhead[1], cam.z + viewAhead[2]);
   camera.updateMatrixWorld();
   uniforms.uTime.value = time;
   uniforms.uGale.value.z = WIND.v * time;
@@ -2114,7 +2222,7 @@ export function render(time, dt) {
   for (const region of regions) if (region.pl) for (const part of region.pl.parts) ranked(part, lensZoom);
   /* the mirror image: the same world upside down, seen with the same eye */
   snowMesh.visible = false;
-  if (!UNDER) {
+  if (!UNDER && !DIVED) {
     uniforms.uMirror.value = -1;
     seaMesh.visible = waterMesh.visible = false;
     uniforms.uRes.value.set(mirror.width, mirror.height);
@@ -2149,7 +2257,8 @@ export function render(time, dt) {
   }
   uniforms.uMirror.value = 1;
   uniforms.uRes.value.set(picture.width, picture.height);
-  snowMesh.visible = snowFalls;
+  seaMesh.visible = waterMesh.visible = !UNDER && !DIVED;
+  snowMesh.visible = snowFalls && !DIVED;
   for (const region of regions) {
     if (region.off) continue;
     const visible = region.d < sight + region.rad && seen(region, false);
@@ -2185,13 +2294,26 @@ export function render(time, dt) {
     }
     for (const t of region.tiles) showTile(t, visible, lensZoom);
   }
+  /* from under a reef's sea no sun, moon or star is seen: they are the last strokes of the sky */
+  if (lightSets) skyMesh.geometry.instanceCount = DIVED ? Math.min(SKY_COUNT, skyStrokes.n) : skyStrokes.n;
   renderer.setRenderTarget(picture);
   renderer.clear();
   renderer.render(scene, camera);
+  if (crossing) {
+    lightOf(true);
+    seaMesh.visible = waterMesh.visible = snowMesh.visible = false;
+    skyMesh.geometry.instanceCount = Math.min(SKY_COUNT, skyStrokes.n);
+    camera.position.y = Math.min(cam.y, SEA - LENS_CLEAR);
+    camera.updateMatrixWorld();
+    renderer.setRenderTarget(below);
+    renderer.clear();
+    renderer.render(scene, camera);
+    lightOf(false);
+  }
   renderer.setRenderTarget(null);
   renderer.render(postScene, postCam);
 }
 export const debug = {
-  renderer, scene, camera, reg: regions, U: uniforms, LOOKS, picture, mirror,
+  renderer, scene, camera, reg: regions, U: uniforms, LOOKS, picture, mirror, below,
   layers: {SKY: skyStrokes, G0: broadStrokes, WATER: waterStrokes, FARL: farStrokes, FLAKES: flakeStrokes}
 };

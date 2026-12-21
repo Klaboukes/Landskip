@@ -22,8 +22,8 @@
 // and where the carrot stands is exactly where the eye will come to rest, which is how it knows beforehand what it
 // would run into.
 import {
-  eyeAt, trackAt, dipAt, DIP, gazeAt, highAt, swellAt, groundAt, SEA, TAU, REGION, REGIONS, AREA_HALF, clamp, lerp,
-  smooth
+  eyeAt, trackAt, dipAt, DIP, gazeAt, highAt, swellAt, groundAt, reefRoom, SEA, TAU, REGION, REGIONS, AREA_HALF, clamp,
+  lerp, smooth
 } from '../world/world.js';
 
 /* how fast: steered over land and under water (nearer the floor, in water one sees less far through), on the way back
@@ -161,7 +161,10 @@ export function enter(world, kelpStand, treePost) {
         x: plant.x, z: plant.z, y: plant.y, h: height, lo: plant.y + kelp[0] * Math.min(height, W.surf - plant.y),
         r0: kelp[2], r1: kelp[1]
       });
-    else if (height > (W.under ? 0.8 : 3.5))
+    else if (plant.reef) {
+      const tall = Math.min(height, reefRoom(SEA - plant.y));
+      bigPlants.push({x: plant.x, z: plant.z, top: plant.y + tall, r: tall * (def.w || 0.3) * 0.5, reef: true});
+    } else if (height > (W.under ? 0.8 : 3.5))
       bigPlants.push({x: plant.x, z: plant.z, top: plant.y + height, r: height * (def.w || 0.3) * 0.5});
     if (treePost && !W.under && height > 3.5 && !def.small) {
       const treeFrame = treePost(plant);
@@ -200,10 +203,9 @@ function high(x, z, swell) {
 /* SENT to a place (goal) with a height of its own (y): over the last r1 units it sinks, or climbs, to that; clear of
    the ground, and of what stands close by. s: how many seconds from now, for a place that moves */
 export const FOOT = under => (under ? 1.2 : 1.5);
-export function lowest(W, x, z, clearance = FOOT(W.under), radius = 2.5) {
-  const ground = groundAt,
-    under = W.under;
-  let height = Math.max(ground(W, x, z), under ? -1e9 : SEA) + clearance;
+export function lowest(W, x, z, clearance = FOOT(W.under), radius = 2.5, dry = !W.under) {
+  const ground = groundAt;
+  let height = Math.max(ground(W, x, z), dry ? SEA : -1e9) + clearance;
   for (let i = 0; i < 6; i++) {
     const angle = (i * TAU) / 6;
     height = Math.max(height, ground(W, x + Math.cos(angle) * radius, z + Math.sin(angle) * radius) + clearance * 0.7);
@@ -221,18 +223,19 @@ function low(x, z, wanted) {
     }
   return under ? Math.min(Math.max(wanted, height), W.surf - 2) : Math.max(wanted, height);
 }
-/* by hand: the least height there */
+/* by hand: the least height there. A hand may take it under the sea of a reef with land on it (W.reef), as the loop
+   does there (dives in world.js): the bed and its corals are its floor then, not the water */
 function least(x, z) {
   const under = W.under,
     clearance = under ? NEAR.sea : NEAR.land;
-  let height = lowest(W, x, z, clearance, 0.8);
-  if (!under) return height;
+  let height = lowest(W, x, z, clearance, 0.8, !under && !W.reef);
+  if (!under && !W.reef) return height;
   for (const plant of nearBy) {
     const distance = Math.hypot(plant.x - x, plant.z - z);
-    if (distance < plant.r + 1.8)
+    if ((under || plant.reef) && distance < plant.r + 1.8)
       height = Math.max(height, lerp(height, plant.top + clearance, smooth(plant.r + 1.8, plant.r + 0.3, distance)));
   }
-  return Math.min(height, W.surf - 0.9);
+  return under ? Math.min(height, W.surf - 0.9) : height;
 }
 function over(x, z, swell, seconds = 0) {
   const goal = eye.goal;
@@ -669,7 +672,7 @@ export function ride(dt, pace = 1) {
     state.vy += (rate * rate * (state.yc - state.y) - 2 * rate * state.vy) * step;
     state.y += state.vy * step;
     if (state.hand) {
-      const floor = lowest(W, loopX + state.px.d, loopZ + state.pz.d, NEAR.least, 0.5);
+      const floor = lowest(W, loopX + state.px.d, loopZ + state.pz.d, NEAR.least, 0.5, !W.under && !W.reef);
       if (state.y < floor) {
         state.y = floor;
         state.vy = Math.max(0, state.vy);

@@ -99,11 +99,13 @@ export function post(plant) {
     const height = Math.min(tall(plant), W.surf - plant.y);
     return [plant.x, plant.z, plant.y, height, kelp[1], plant.y + kelp[0] * height, kelp[2], plant];
   }
+  /* a coral of a reef round the land is one mass from its foot up, as under water, not a crown on a trunk */
   const plantHeight = tall(plant),
-    crownFrame = def.small || W.under ? null : crownFoot(def),
-    crownStart = def.small || W.under ? 0 : crownFrame ? crownFrame[0] : def.low ? 0 : CROWN_START[def.form] || 0;
+    sea = W.under || plant.reef,
+    crownFrame = def.small || sea ? null : crownFoot(def),
+    crownStart = def.small || sea ? 0 : crownFrame ? crownFrame[0] : def.low ? 0 : CROWN_START[def.form] || 0;
   return [
-    plant.x, plant.z, plant.y, plantHeight, Math.max(W.under ? 0.15 : 0.4, plantHeight * (def.w || 0.3) * 0.6),
+    plant.x, plant.z, plant.y, plantHeight, Math.max(sea ? 0.15 : 0.4, plantHeight * (def.w || 0.3) * 0.6),
     plant.y + plantHeight * crownStart,
     crownFrame ? Math.max(0.2, plantHeight * crownFrame[1] * 0.5) : Math.max(0.2, plantHeight * 0.03), plant
   ];

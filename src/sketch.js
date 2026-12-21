@@ -675,13 +675,14 @@ export function sketch(W, entry) {
   markup = '';
   R = seededRandom(entry.name);
   if (entry.kind === 'beast') (isWhale(def) ? whale : BEAST[def.form] || fish)(def, c1, c2);
-  else if (entry.kind === 'plant') {
+  /* what lies low among the corals of a reef round the land is in the list of what is planted, but drawn as low */
+  else if (entry.kind === 'plant' && !def.kind) {
     const record = W.flora.find(item => item.def === def);
     plant(
       def, col(first(record && record.leaf), null), col(first(record && record.bloom), null),
       col(def.trunk, [0.15, 0.11, 0.09])
     );
-  } else low(def, c1, col(W.ground.grassA, [0.12, 0.22, 0.07]), W.under);
+  } else low(def, c1, col(W.ground.grassA, [0.12, 0.22, 0.07]), W.under || entry.kind === 'plant');
   const brush = 'fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#rough)"';
   return `<svg viewBox="0 0 160 84" aria-hidden="true"><g ${brush}>${markup}</g></svg>`;
 }

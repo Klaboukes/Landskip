@@ -4,44 +4,42 @@
 // 1. Every module under src/ and tools/ parses, and the page's own find each other: what one imports, another exports.
 // 2. A seed fixes the world: each is made twice, the second time in the opposite order, so that a world that leans on the one made
 //    before it shows as well. Math.random is taken away the whole time: a world that asks for it fails.
+//    The seeds are shared out over several processes that run side by side (--worlds, --scenes: this file calls itself).
 // 3. Every kind in nature.js has its name, its scientific name and its line in lore.js, and every kind a region names exists.
 // Every fault is printed, and one fault is enough to fail.
-import {spawnSync} from 'node:child_process';
+import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {readdirSync} from 'node:fs';
+import {availableParallelism} from 'node:os';
 import {fileURLToPath} from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const seeds = Number(process.argv[2] || 50);
+/* a part of the worlds, for the process that asked: --worlds <from> <to>, or --scenes <seeds>; it answers in one line of JSON */
+const part = /^--(worlds|scenes)$/.test(process.argv[2]) ? process.argv[2].slice(2) : null;
+const seeds = part ? Number(process.argv.at(-1)) : Number(process.argv[2] || 50);
 if (!(seeds >= 1)) throw new Error('how many seeds? node tools/checks.mjs 50');
-let faults = 0;
-const fault = text => { faults++; console.log('FAULT  ' + text); };
-const node = (...args) => spawnSync(process.execPath, args, {cwd: root, encoding: 'utf8'});
+const found = [];
+const fault = text => { found.push(text); if (!part) console.log('FAULT  ' + text); };
+const node = (...args) => new Promise(done => {
+  const run = spawn(process.execPath, args, {cwd: root}), out = {stdout: '', stderr: ''};
+  for (const pipe of ['stdout', 'stderr']) run[pipe].setEncoding('utf8').on('data', text => { out[pipe] += text; });
+  run.on('error', error => done({...out, status: -1, stderr: String(error)}));
+  run.on('close', status => done({...out, status}));
+});
+
+/* half the machine's cores at the most, and never more than eight: the laptop stays usable */
+const HANDS = Math.max(2, Math.min(8, Math.floor(availableParallelism() / 2)));
+/* the jobs, so many at a time, their answers in the order they were given */
+async function shareOut(jobs) {
+  const answers = [];
+  let next = 0;
+  const hand = async () => { while (next < jobs.length) { const i = next++; answers[i] = await jobs[i](); } };
+  await Promise.all(Array.from({length: HANDS}, hand));
+  return answers;
+}
 
 /* what went wrong and the first places it passed through */
 const where = error => error.stack.split('\n').slice(0, 4).join('\n');
-
-/* 1. the modules */
-const modules = ['src', 'tools'].flatMap(folder => readdirSync(root + folder, {recursive: true})
-  .filter(file => /\.m?js$/.test(file)).map(file => folder + '/' + file.replaceAll('\\', '/')));
-for (const file of modules) {
-  const run = node('--check', file);
-  if (run.status !== 0) fault(`${file} does not parse:\n${run.stderr}`);
-}
-if (!faults) {
-  /* it starts, and every picture the shaders look into is there: an empty one draws black and says nothing (the mirror
-     image of the water was lost so for an afternoon, 2026-12-21) */
-  const pictures = `const U = globalThis.PW.paint.debug.U; PW.run(1, 5);
-    const empty = Object.keys(U).filter(key => /^t[A-Z]/.test(key) && !U[key].value);
-    if (empty.length) { console.error('no picture in ' + empty.join(', ')); process.exit(1); }
-    process.exit(0)`;
-  const run = node('--import', './tools/headless.mjs', '--eval', pictures);
-  if (run.status !== 0) fault(`the page does not start (tools/headless.mjs):\n${run.stderr || run.error}`);
-}
-console.log(`${modules.length} modules read`);
-
-/* 2. the worlds. Math.random goes before world.js is read, so that a copy of it made there is the empty one too */
-Math.random = () => { throw new Error('Math.random was asked for: a seed must fix the world'); };
 
 /* a mark for each part of a world (its land, its plants, its animals ...), so that a fault says where it is. What begins with _ is
    a note a kind keeps of itself once it is asked for (ashore in nature.js), not the world */
@@ -67,70 +65,116 @@ function marks(world) {
   return out;
 }
 
-try {
-  const {makeWorld, kindOf, SCENES} = await import('../src/world/world.js');
-  const {surgeAt} = await import('../src/world/wind.js');
-  const first = new Map(), began = performance.now();
-  /* the wind (wind.js): every world has one; the step it blows on the map is one long; on land it has a speed, under water none */
-  const windOf = (seed, world) => {
-    const wind = world.wind;
-    if (!wind || !(Math.abs(Math.hypot(wind.x, wind.z) - 1) < 1e-9) || !(wind.k >= 0) || wind.under !== world.under || (wind.v > 0) === world.under || !(wind.puff >= 0 && wind.puff <= 1) || (world.under && wind.puff > 0)) {
-      fault(`world ${seed} has no wind that can blow: ${JSON.stringify(wind)}`);
+/* a part of the worlds, in a process of its own. Math.random goes before world.js is read, so that a copy of it made there is the empty one too */
+if (part) {
+  Math.random = () => { throw new Error('Math.random was asked for: a seed must fix the world'); };
+  const first = new Map();
+  try {
+    const {makeWorld, kindOf, SCENES} = await import('../src/world/world.js');
+    const {surgeAt} = await import('../src/world/wind.js');
+    /* the wind (wind.js): every world has one; the step it blows on the map is one long; on land it has a speed, under water none */
+    const windOf = (seed, world) => {
+      const wind = world.wind;
+      if (!wind || !(Math.abs(Math.hypot(wind.x, wind.z) - 1) < 1e-9) || !(wind.k >= 0) || wind.under !== world.under || (wind.v > 0) === world.under || !(wind.puff >= 0 && wind.puff <= 1) || (world.under && wind.puff > 0)) {
+        fault(`world ${seed} has no wind that can blow: ${JSON.stringify(wind)}`);
+      }
+      /* the swell runs the way the wind blows, and carries the water less far the deeper it is */
+      const swell = world.swell;
+      if (!swell || swell.az !== wind.az || !(swell.h > 0) || !(surgeAt(swell, 5) > surgeAt(swell, 60)) || !(surgeAt(swell, 0) < 2)) {
+        fault(`world ${seed} has no swell that can run: ${JSON.stringify(swell)}`);
+      }
+      return wind;
+    };
+    const make = seed => {
+      try {
+        const world = makeWorld(seed);
+        windOf(seed, world);
+        return marks(world);
+      } catch (error) { fault(`world ${seed} cannot be made: ${where(error)}`); return null; }
+    };
+    if (part === 'worlds') {
+      const from = Number(process.argv[3]), to = seeds;
+      for (let seed = from; seed <= to; seed++) first.set(seed, make(seed));
+      for (let seed = to; seed >= from; seed--) {
+        const one = first.get(seed), two = one && make(seed);
+        if (!two) continue;
+        const parts = new Set([...Object.keys(one), ...Object.keys(two)]), differ = [...parts].filter(part => one[part] !== two[part]);
+        if (differ.length) fault(`world ${seed} is not the same the second time: ${differ.join(', ')}`);
+      }
+      /* under another sky the wind blows harder or softer, and the same way: its bearing is the seed's */
+      for (let seed = from; seed <= to; seed++) {
+        if (seed % 5 !== 1) continue;
+        try {
+          const fair = makeWorld(seed, {sky: 'fair'}).wind, other = makeWorld(seed, {sky: 'grey'}).wind;
+          if (fair.az !== other.az) fault(`world ${seed}: the wind blows another way under another sky`);
+        } catch (error) { fault(`world ${seed} cannot be made under another sky: ${where(error)}`); }
+      }
+    } else {
+      /* what happens in some worlds (SCENES in world.js): a seed that gives it of itself gives the same world when it is asked for by name */
+      for (let seed = 1, met = 0; seed <= 6000 && met < 3; seed++) {
+        const scene = kindOf(seed).scene;
+        if (!scene) continue;
+        met++;
+        try {
+          const own = makeWorld(seed), one = marks(own), two = marks(makeWorld(seed, {scene}));
+          if (!own.scene || own.scene.kind !== scene) fault(`world ${seed} should have a ${scene} and has none`);
+          const differ = Object.keys(one).filter(part => one[part] !== two[part]);
+          if (differ.length) fault(`world ${seed} is not the world ${scene}-${seed}: ${differ.join(', ')}`);
+        } catch (error) { fault(`world ${seed} (${scene}) cannot be made: ${where(error)}`); }
+      }
+      /* and asked for by name in any other seed: each made twice as well */
+      for (const scene of Object.keys(SCENES)) for (let seed = 1; seed <= seeds; seed += 10) {
+        try {
+          const world = makeWorld(seed, {scene}), one = marks(world), two = marks(makeWorld(seed, {scene}));
+          windOf(seed, world);
+          if (!world.scene || world.scene.kind !== scene) fault(`world ${scene}-${seed} has no ${scene}`);
+          const differ = Object.keys(one).filter(part => one[part] !== two[part]);
+          if (differ.length) fault(`world ${scene}-${seed} is not the same the second time: ${differ.join(', ')}`);
+        } catch (error) { fault(`world ${scene}-${seed} cannot be made: ${where(error)}`); }
+      }
     }
-    /* the swell runs the way the wind blows, and carries the water less far the deeper it is */
-    const swell = world.swell;
-    if (!swell || swell.az !== wind.az || !(swell.h > 0) || !(surgeAt(swell, 5) > surgeAt(swell, 60)) || !(surgeAt(swell, 0) < 2)) {
-      fault(`world ${seed} has no swell that can run: ${JSON.stringify(swell)}`);
-    }
-    return wind;
-  };
-  const make = seed => {
-    try {
-      const world = makeWorld(seed);
-      windOf(seed, world);
-      return marks(world);
-    } catch (error) { fault(`world ${seed} cannot be made: ${where(error)}`); return null; }
-  };
-  for (let seed = 1; seed <= seeds; seed++) first.set(seed, make(seed));
-  for (let seed = seeds; seed >= 1; seed--) {
-    const one = first.get(seed), two = one && make(seed);
-    if (!two) continue;
-    const parts = new Set([...Object.keys(one), ...Object.keys(two)]), differ = [...parts].filter(part => one[part] !== two[part]);
-    if (differ.length) fault(`world ${seed} is not the same the second time: ${differ.join(', ')}`);
+  } catch (error) { fault(`src/world/world.js cannot be read: ${error.stack}`); }
+  process.stdout.write(JSON.stringify({found, marks: [...first]}), () => process.exit(0));
+  await new Promise(() => {});
+}
+
+/* 1. the modules */
+const modules = ['src', 'tools'].flatMap(folder => readdirSync(root + folder, {recursive: true})
+  .filter(file => /\.m?js$/.test(file)).map(file => folder + '/' + file.replaceAll('\\', '/')));
+const parsed = await shareOut(modules.map(file => () => node('--check', file)));
+parsed.forEach((run, i) => { if (run.status !== 0) fault(`${modules[i]} does not parse:\n${run.stderr}`); });
+if (!found.length) {
+  /* it starts, and every picture the shaders look into is there: an empty one draws black and says nothing (the mirror
+     image of the water was lost so for an afternoon, 2026-12-21) */
+  const pictures = `const U = globalThis.PW.paint.debug.U; PW.run(1, 5);
+    const empty = Object.keys(U).filter(key => /^t[A-Z]/.test(key) && !U[key].value);
+    if (empty.length) { console.error('no picture in ' + empty.join(', ')); process.exit(1); }
+    process.exit(0)`;
+  const run = await node('--import', './tools/headless.mjs', '--eval', pictures);
+  if (run.status !== 0) fault(`the page does not start (tools/headless.mjs):\n${run.stderr || run.error}`);
+}
+console.log(`${modules.length} modules read`);
+
+/* 2. the worlds: each process has a run of seeds and the first one of the next run, so that every world is still made once after the
+   seed before it and once after the seed behind it; what two processes made of the same seed must agree as well */
+const began = performance.now(), size = Math.ceil(seeds / HANDS), runs = [];
+for (let from = 1; from <= seeds; from += size) runs.push(['--worlds', from, Math.min(seeds, from + size)]);
+runs.push(['--scenes', seeds]);
+const all = new Map();
+for (const [i, run] of (await shareOut(runs.map(run => () => node('tools/checks.mjs', ...run.map(String))))).entries()) {
+  let answer;
+  try { answer = JSON.parse(run.stdout); } catch { fault(`${runs[i].join(' ')} gave no answer:\n${run.stderr || run.stdout}`); continue; }
+  answer.found.forEach(fault);
+  for (const [seed, one] of answer.marks) {
+    if (!one) continue;
+    const other = all.get(seed) || one, differ = Object.keys({...one, ...other}).filter(key => one[key] !== other[key]);
+    if (differ.length) fault(`world ${seed} is not the same in another process: ${differ.join(', ')}`);
+    all.set(seed, one);
   }
-  /* under another sky the wind blows harder or softer, and the same way: its bearing is the seed's */
-  for (let seed = 1; seed <= seeds; seed += 5) {
-    try {
-      const fair = makeWorld(seed, {sky: 'fair'}).wind, other = makeWorld(seed, {sky: 'grey'}).wind;
-      if (fair.az !== other.az) fault(`world ${seed}: the wind blows another way under another sky`);
-    } catch (error) { fault(`world ${seed} cannot be made under another sky: ${where(error)}`); }
-  }
-  /* what happens in some worlds (SCENES in world.js): a seed that gives it of itself gives the same world when it is asked for by name */
-  for (let seed = 1, found = 0; seed <= 6000 && found < 3; seed++) {
-    const scene = kindOf(seed).scene;
-    if (!scene) continue;
-    found++;
-    try {
-      const own = makeWorld(seed), one = marks(own), two = marks(makeWorld(seed, {scene}));
-      if (!own.scene || own.scene.kind !== scene) fault(`world ${seed} should have a ${scene} and has none`);
-      const differ = Object.keys(one).filter(part => one[part] !== two[part]);
-      if (differ.length) fault(`world ${seed} is not the world ${scene}-${seed}: ${differ.join(', ')}`);
-    } catch (error) { fault(`world ${seed} (${scene}) cannot be made: ${where(error)}`); }
-  }
-  /* and asked for by name in any other seed: each made twice as well */
-  for (const scene of Object.keys(SCENES)) for (let seed = 1; seed <= seeds; seed += 10) {
-    try {
-      const world = makeWorld(seed, {scene}), one = marks(world), two = marks(makeWorld(seed, {scene}));
-      windOf(seed, world);
-      if (!world.scene || world.scene.kind !== scene) fault(`world ${scene}-${seed} has no ${scene}`);
-      const differ = Object.keys(one).filter(part => one[part] !== two[part]);
-      if (differ.length) fault(`world ${scene}-${seed} is not the same the second time: ${differ.join(', ')}`);
-    } catch (error) { fault(`world ${scene}-${seed} cannot be made: ${where(error)}`); }
-  }
-  const lands = [...first.values()].filter(Boolean).map(one => one.h);
-  if (new Set(lands).size < lands.length) fault('two seeds gave the same land');
-  console.log(`${seeds} worlds made twice in ${((performance.now() - began) / 1000).toFixed(0)} s`);
-} catch (error) { fault(`src/world/world.js cannot be read: ${error.stack}`); }
+}
+if (new Set([...all.values()].map(one => one.h)).size < all.size) fault('two seeds gave the same land');
+if (all.size < seeds) fault(`only ${all.size} of ${seeds} worlds were made`);
+console.log(`${seeds} worlds made twice in ${((performance.now() - began) / 1000).toFixed(0)} s, ${HANDS} at a time`);
 
 /* 3. the kinds */
 try {
@@ -180,5 +224,5 @@ try {
   console.log(`${kinds} kinds in ${Object.keys(BIOMES).length} regions read`);
 } catch (error) { fault(`the lists of kinds cannot be read: ${error.stack}`); }
 
-console.log(faults ? `${faults} fault${faults > 1 ? 's' : ''}` : 'all is well');
-process.exitCode = faults ? 1 : 0;
+console.log(found.length ? `${found.length} fault${found.length > 1 ? 's' : ''}` : 'all is well');
+process.exitCode = found.length ? 1 : 0;

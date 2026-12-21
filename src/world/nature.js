@@ -1165,7 +1165,7 @@ Object.assign(LOW, {
    wint: its coat in winter, where that turns white (the mountain hare).
    mouse: a fox that hunts mice and lemmings by ear: it stands and listens, then leaps and comes down on them nose first
    (beasts.js). In winter: lichen, it scrapes the snow off lichen (the reindeer); bare, it grazes where the wind has
-   blown the ground bare (the muskox). eats: browse (the leaves and twigs of trees and shrubs: a giraffe, a moose, the
+   blown the ground bare (the muskox). eats: browse (the leaves and twigs of trees and shrubs: a moose, the
    chital of the Sundarbans that eat what the monkeys drop of the keora trees) or wood (what lies on the floor of a
    wood: a boar's roots and mast); the rest graze, but for the hunters (hunt) and nograze kinds. A wader: size is its
    height as it stands (a small one's: its length, bill to tail); its frame is in waders.js, by its genus. two: where
@@ -1235,19 +1235,6 @@ export const FAUNA = {
   elephant: quad(
     'African elephant', 'Loxodonta africana', 3.1, [3, 7], 'meadow', rgb(0.19, 0.17, 0.16), rgb(0.26, 0.23, 0.21),
     {len: 1.15, deep: 0.66, leg: 0.44, neck: 0.1, na: 0.15, head: 0.42, trunk: 1, ears: 1, thick: 1, groups: [1, 2]}
-  ),
-  giraffe: quad(
-    'Masai giraffe',
-    'Giraffa tippelskirchi',
-    2.9,
-    [2, 5],
-    'meadow',
-    rgb(0.62, 0.44, 0.22),
-    rgb(0.26, 0.13, 0.06),
-    {
-      len: 0.85, deep: 0.42, leg: 0.64, neck: 0.95, na: 1.15, head: 0.2, nograze: 1, mark: 'patch', groups: [1, 2],
-      eats: 'browse'
-    }
   ),
   zebra: quad('Plains zebra', 'Equus quagga', 1.35, [6, 14], 'meadow', rgb(0.78, 0.76, 0.72), rgb(0.05, 0.05, 0.05), {
     len: 1.1, deep: 0.5, neck: 0.5, na: 0.7, head: 0.42, mane: rgb(0.08, 0.08, 0.08), tail: 1, mark: 'stripe', groups: [1, 2]
@@ -2522,7 +2509,7 @@ export const BIOMES = {
       'devilsthorn', 'tissuepaper', 'pyjamalily'
     ],
     fauna: [
-      'elephant', 'giraffe', 'zebra', 'wildebeest', 'gazelle', 'lesserflamingo', 'vulture', 'crownedcrane',
+      'elephant', 'zebra', 'wildebeest', 'gazelle', 'lesserflamingo', 'vulture', 'crownedcrane',
       'flamingoflight', 'lion', 'impala', 'buffalo', 'warthog', 'hippo', 'cheetah', 'hyena', 'baboon', 'eland',
       'jackal', 'ostrich', 'marabou', 'secretarybird', 'sacredibis', 'quelea', 'cattleegret', 'bateleur', 'fisheagle',
       'egyptiangoose', 'whitepelican'

@@ -11,7 +11,6 @@ Sika deer: In the old city of Nara they were held to be messengers of the gods, 
 Exmoor pony: A pale ring round the eye and a double winter coat keep out the rain. Snow can lie on its back without melting.
 Camargue horse: Its foals are born dark and turn white only after some years. It has lived in the marshes of the Rhône for many centuries.
 African elephant: It hears deep rumbles from kilometres away, partly through the ground with its feet. The oldest cow leads the family, and remembers where water is.
-Masai giraffe: Its long neck has seven bones, as many as yours. It sleeps very little, often just minutes at a time.
 Plains zebra: No two have the same stripes. They seem to confuse biting flies, which have trouble landing on them.
 Blue wildebeest: Most calves are born within the same few weeks, too many at once for the hunters. A calf can run with the herd within a day.
 Thomson's gazelle: When it sees a hunter it often springs high on stiff legs. It seems to say: I am fit, do not bother to chase me.

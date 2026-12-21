@@ -29,7 +29,7 @@ function ours(k,d){const f=d.form,S=d.size||d.span;
  return null}
 
 /* THE TRUE FIGURES: [pace m/s, beats a second], by genus; a kind's own where it differs from its genus */
-const Q={Alces:1.5,Rangifer:1.3,Cervus:1.3,Dama:1.1,Equus:1.5,Loxodonta:1.3,Giraffa:1.3,Connochaetes:1.5,Eudorcas:1.1,Bison:1.5,Antilocapra:1.3,Ovibos:1.1,Ursus:1.3,Vulpes:1,Canis:1.3,Ovis:1.1,
+const Q={Alces:1.5,Rangifer:1.3,Cervus:1.3,Dama:1.1,Equus:1.5,Loxodonta:1.3,Connochaetes:1.5,Eudorcas:1.1,Bison:1.5,Antilocapra:1.3,Ovibos:1.1,Ursus:1.3,Vulpes:1,Canis:1.3,Ovis:1.1,
  Odocoileus:1.2,Capra:1,Lepus:.6,Lynx:1,Capreolus:1,Sus:1.1,Panthera:1.2,Aepyceros:1.2,Syncerus:1.3,Phacochoerus:1.1,Hippopotamus:1,Acinonyx:1.1,Crocuta:1.2,Papio:1,Taurotragus:1.3,Lupulella:1.1,
  Dicotyles:.9,Macaca:.8,Capricornis:1,Nyctereutes:.7,Rupicapra:1,Marmota:.5,Axis:1.1},
  QK={polarbear:1.5,elk:1.5,sika:1.1,kitfox:.9,swiftfox:.9,arcticfox:1,coyote:1.2,goldenjackal:1.1,bobcat:.9};

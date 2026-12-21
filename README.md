@@ -202,7 +202,8 @@ A coral island of the South Seas is a reef with a little land on it, seen from t
 shelf of clear water, corals all over its bed, and now and then a shark, a ray or a turtle passing under the surface.
 The eye goes out over the water there, higher than elsewhere, and looks down into it; and where the shelf under its
 loop is deep enough it goes under once or twice a loop, swims a while over the corals and comes up again (`dives` in
-`world.js`; `DIVED` and `SUNKEN` in `paint.js` for how the same painted world is seen from under its sea). A trial,
+`world.js`; `DIVED` and `SUNKEN` in `paint.js` for how the same painted world is seen from under its sea). Sent to a fish, a ray, a turtle or a jellyfish there,
+or looking closer at one by itself, the eye goes under to it as well (`wet` in `visit.js`). A trial,
 2026-12-21.
 
 In all but the first row the land goes on past what the eye visits, to the horizon. In the Alps a chain of mountains stands there,

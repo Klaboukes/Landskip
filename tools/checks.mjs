@@ -69,12 +69,18 @@ function marks(world) {
 
 try {
   const {makeWorld, kindOf, SCENES} = await import('../src/world/world.js');
+  const {surgeAt} = await import('../src/world/wind.js');
   const first = new Map(), began = performance.now();
   /* the wind (wind.js): every world has one; the step it blows on the map is one long; on land it has a speed, under water none */
   const windOf = (seed, world) => {
     const wind = world.wind;
     if (!wind || !(Math.abs(Math.hypot(wind.x, wind.z) - 1) < 1e-9) || !(wind.k >= 0) || wind.under !== world.under || (wind.v > 0) === world.under || !(wind.puff >= 0 && wind.puff <= 1) || (world.under && wind.puff > 0)) {
       fault(`world ${seed} has no wind that can blow: ${JSON.stringify(wind)}`);
+    }
+    /* the swell runs the way the wind blows, and carries the water less far the deeper it is */
+    const swell = world.swell;
+    if (!swell || swell.az !== wind.az || !(swell.h > 0) || !(surgeAt(swell, 5) > surgeAt(swell, 60)) || !(surgeAt(swell, 0) < 2)) {
+      fault(`world ${seed} has no swell that can run: ${JSON.stringify(swell)}`);
     }
     return wind;
   };
@@ -147,6 +153,11 @@ try {
     named(region, 'shrubs', of.shrubs, FLORA);
     named(region, 'low', of.low, LOW);
     named(region, 'fauna', of.fauna, FAUNA);
+    if (of.gardens) {
+      const {between, garden, host, guest, grazer} = of.gardens;
+      named(region, 'gardens.between', [...between.map(([key]) => key), host], FLORA);
+      named(region, 'gardens.garden', [...garden.flatMap(([keys]) => keys), guest, grazer[0]], FAUNA);
+    }
     for (const [season, its] of Object.entries(of.season)) named(region, `season.${season}.away`, its.away, FAUNA);
     for (const ocean of of.oceans || []) named(region, `oceans (${ocean.where})`, ocean.not, FAUNA);
   }

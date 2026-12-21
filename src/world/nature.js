@@ -800,6 +800,18 @@ Object.assign(FLORA, {
     'Bubble-tip anemone', 'Entacmaea quadricolor', 0.3, 0.6, 1.7, evergreen([rgb(0.36, 0.72, 0.36), rgb(0.86, 0.36, 0.42)]),
     {trunk: rgb(0.5, 0.3, 0.26), solo: 0, cover: 0.3, lush: 1}
   ),
+  /* what the Great Barrier Reef has and the island's reef has not: three that go with the swell */
+  lyrecoral: tree(
+    'Lyre gorgonian', 'Ctenocella pectinata', 'fan', 0.9, 1.9, 1, evergreen([rgb(0.86, 0.34, 0.16), rgb(0.72, 0.2, 0.12)]), rgb(0.5, 0.18, 0.1)
+  ),
+  fingerleather: shrub(
+    'Flexible leather coral', 'Sinularia flexibilis', 0.45, 1, 1.5, evergreen([rgb(0.72, 0.68, 0.42), rgb(0.56, 0.62, 0.4), rgb(0.76, 0.66, 0.54)]),
+    {trunk: rgb(0.6, 0.54, 0.38), solo: 0, cover: 0.3, lush: 1}
+  ),
+  flowerpot: shrub(
+    'Flowerpot coral', 'Goniopora lobata', 0.4, 0.8, 1.5, evergreen([rgb(0.5, 0.62, 0.34), rgb(0.62, 0.5, 0.4), rgb(0.5, 0.56, 0.68)]),
+    {trunk: rgb(0.36, 0.32, 0.22), solo: 0, cover: 0.3, lush: 1}
+  ),
   /* A KELP FOREST of the coast of California */
   giantkelp: tree(
     'Giant kelp', 'Macrocystis pyrifera', 'kelp', 14, 26, 0.12, evergreen(rgb(0.5, 0.42, 0.1)), rgb(0.4, 0.33, 0.1), {cover: 1.5}
@@ -1126,6 +1138,7 @@ Object.assign(LOW, {
   turtlegrass: grass('Pacific turtle grass', 'Thalassia hemprichii', 0.3, 0.7, {col: rgb(0.1, 0.4, 0.12), where: 'field'}),
   tapegrass: grass('Tape seagrass', 'Enhalus acoroides', 0.6, 1.3, {col: rgb(0.12, 0.36, 0.1), where: 'field'}),
   surfgrass: grass('Surfgrass', 'Phyllospadix torreyi', 0.5, 1.1, {col: rgb(0.15, 0.5, 0.15), where: 'field'}),
+  halimeda: cushion('Halimeda', 'Halimeda opuntia', 0.1, 0.24, rgb(0.3, 0.56, 0.16), null, 'field'),
   mushroomcoral: cushion('Mushroom coral', 'Fungia fungites', 0.1, 0.2, rgb(0.62, 0.46, 0.3), null, 'meadow'),
   corallinepink: cushion('Pink coralline alga', 'Porolithon onkodes', 0.05, 0.12, rgb(0.82, 0.5, 0.62), null, 'field'),
   giantclam: flower('Giant clam', 'Tridacna gigas', 0.2, 0.4, rgb(0.15, 0.5, 0.75), null, 'meadow'),
@@ -2248,6 +2261,54 @@ Object.assign(FAUNA, {
   yellowmouth: fish('Yellowmouth barracuda', 'Sphyraena viridensis', 0.8, [60, 140], rgb(0.5, 0.56, 0.6), {
     deep: 0.13, alt: [8, 20], speed: 1
   }),
+  /* what the Great Barrier Reef has and the island's reef has not */
+  potatocod: fish('Potato cod', 'Epinephelus tukula', 1.5, [1, 2], rgb(0.42, 0.39, 0.33), {
+    col2: rgb(0.13, 0.12, 0.11), belly: rgb(0.54, 0.5, 0.43), finc: rgb(0.24, 0.22, 0.2), tail: rgb(0.34, 0.32, 0.29),
+    mk: [['p', 13, 0.17, 0.3, 0.78, -0.62, 0.72], ['p', 7, 0.06, 0.05, 0.26, -0.3, 0.6]], deep: 0.37, alt: [2, 4], speed: 0.7,
+    hover: 1, rad: [6, 12], groups: [1, 2]
+  }),
+  coraltrout: fish('Common coral trout', 'Plectropomus leopardus', 0.6, [1, 3], rgb(0.84, 0.24, 0.12), {
+    col2: rgb(0.32, 0.6, 0.98), belly: rgb(0.92, 0.56, 0.46), finc: rgb(0.7, 0.2, 0.12),
+    mk: [['p', 38, 0.06, 0.03, 0.78, -0.62, 0.85]], deep: 0.28, alt: [1.5, 4], speed: 0.8, hover: 1, rad: [6, 12], groups: [2, 3]
+  }),
+  tuskfish: fish('Harlequin tuskfish', 'Choerodon fasciatus', 0.27, [1, 2], rgb(0.76, 0.84, 0.9), {
+    col2: rgb(0.95, 0.4, 0.06), belly: rgb(0.86, 0.9, 0.92), finc: rgb(0.95, 0.38, 0.1), tail: rgb(0.93, 0.9, 0.86),
+    mk: [
+      ['r', 0.64, rgb(0.1, 0.08, 0.12)], ['b', 0.04, 0.09, 0.02], ['b', 0.14, 0.2, 0.02], ['b', 0.25, 0.31, 0.01], ['b', 0.36, 0.42, 0],
+      ['b', 0.47, 0.53, 0], ['b', 0.58, 0.63, 0]
+    ],
+    deep: 0.42, alt: [1.5, 3], speed: 0.6, hover: 1, rad: [5, 10], groups: [2, 3]
+  }),
+  sweetlips: fish('Diagonal-banded sweetlips', 'Plectorhinchus lineatus', 0.5, [6, 14], rgb(0.86, 0.88, 0.86), {
+    col2: rgb(0.05, 0.05, 0.06), belly: rgb(0.95, 0.95, 0.92), finc: rgb(0.98, 0.82, 0.1), tail: rgb(0.98, 0.82, 0.12),
+    mk: [
+      ['d', 0.06, 0.3, 0.26, 0.9, 0.07], ['d', 0.13, 0.05, 0.42, 0.88, 0.075], ['d', 0.24, -0.1, 0.57, 0.86, 0.075],
+      ['d', 0.38, -0.12, 0.69, 0.82, 0.07], ['d', 0.52, -0.1, 0.78, 0.7, 0.06], ['h', 0.035, rgb(0.98, 0.84, 0.16)]
+    ],
+    deep: 0.36, alt: [1.5, 3], speed: 0.4, hover: 1, rad: [3, 6], groups: [2, 3]
+  }),
+  barrieranemonefish: fish('Barrier Reef anemonefish', 'Amphiprion akindynos', 0.1, [2, 5], rgb(0.62, 0.33, 0.08), {
+    col2: rgb(0.94, 0.95, 0.96), finc: rgb(0.78, 0.46, 0.1), tail: rgb(0.95, 0.94, 0.9), belly: rgb(0.82, 0.52, 0.14), deep: 0.5,
+    mk: [
+      ['b', 0.185, 0.305, 0, rgb(0.05, 0.04, 0.04)], ['b', 0.2, 0.29, 0], ['b', 0.515, 0.625, -0.02, rgb(0.05, 0.04, 0.04)],
+      ['b', 0.53, 0.61, -0.02]
+    ],
+    alt: [0.6, 0.9], speed: 0.4, hover: 1, rad: [0.7, 1.1], groups: [1, 3]
+  }),
+  scribbledangel: fish('Scribbled angelfish', 'Chaetodontoplus duboulayi', 0.25, [1, 2], rgb(0.05, 0.08, 0.24), {
+    col2: rgb(0.99, 0.82, 0.08), tail: rgb(0.99, 0.82, 0.08), belly: rgb(0.08, 0.14, 0.36), finc: rgb(0.07, 0.12, 0.36),
+    mk: [
+      ['b', 0.2, 0.33, 0.02], ['b', 0.1, 0.19, 0.03, rgb(0.06, 0.07, 0.16)], ['h', 0.075], ['s', 0.3, 0.84, 0.86, 0.1],
+      ['s', 0.36, 0.82, 0.42, 0.03, rgb(0.2, 0.42, 0.9)], ['s', 0.36, 0.83, 0.1, 0.03, rgb(0.2, 0.42, 0.9)],
+      ['s', 0.36, 0.82, -0.24, 0.03, rgb(0.2, 0.42, 0.9)]
+    ],
+    deep: 0.54, alt: [1.5, 4], speed: 0.6, hover: 1, rad: [6, 11], groups: [1, 3]
+  }),
+  /* it grazes: it keeps right over the meadow, and goes slowly */
+  dugong: fish('Dugong', 'Dugong dugon', 2.7, [1, 3], rgb(0.3, 0.24, 0.18), {
+    belly: rgb(0.5, 0.41, 0.33), finc: rgb(0.25, 0.2, 0.15), tail: rgb(0.27, 0.22, 0.17), deep: 0.25, alt: [0.9, 1.2], speed: 1.6,
+    hover: 1, rad: [9, 14], groups: [2, 3]
+  }),
   amberjack: fish('Greater amberjack', 'Seriola dumerili', 1.1, [6, 16], rgb(0.5, 0.5, 0.4), {
     col2: rgb(0.8, 0.75, 0.5), belly: rgb(0.82, 0.8, 0.74),
     mk: [['s', 0.06, 0.82, 0.15, 0.1], ['b', 0.02, 0.09, -0.06, rgb(0.2, 0.18, 0.14)]], deep: 0.28, alt: [8, 20], speed: 1.2
@@ -2508,7 +2569,7 @@ export const BIOMES = {
        lagoon and along the shore, and what swims over them. Its kinds are those of the Pacific, so an island of the
        South Seas has it (reef, above) and one of the Caribbean has not, until that sea's own corals and fish are
        painted. depth: how far under the surface the corals grow, from and to. between: what grows only in the
-       gardens (world.js), each with its share; garden: who lives in them (gardenLife), groups of kinds and how many. fauna: the large swimmers, which the eye
+       gardens (world.js), each with its share; meadow: the sea grass that stands there on the sand; garden: who lives in them (gardenLife), groups of kinds and how many. fauna: the large swimmers, which the eye
        sees from the air as they pass under the surface; shoals: the small fish that keep to the corals, of which it
        sees a glint at most */
     reef: {
@@ -2519,10 +2580,11 @@ export const BIOMES = {
       ],
       treeN: [5, 7],
       between: [
-        ['purpleacropora', 1.5], ['hoodcoral', 1.1], ['seafan', 0.4], ['knotfan', 0.35], ['barrelsponge', 0.1], ['seawhip', 0.2],
-        ['carnation', 0.6], ['anemone', 0.45], ['bubbletip', 0.4], ['corallinepink', 1.2], ['mushroomcoral', 0.5],
-        ['featherstar', 0.35], ['bluestar', 0.15], ['giantclam', 0.12]
+        ['purpleacropora', 1.5], ['hoodcoral', 1.1], ['seafan', 0.7], ['knotfan', 0.5], ['barrelsponge', 0.1], ['seawhip', 0.5],
+        ['carnation', 0.95], ['anemone', 0.5], ['bubbletip', 0.5], ['corallinepink', 1.2], ['mushroomcoral', 0.5],
+        ['featherstar', 0.5], ['bluestar', 0.15], ['giantclam', 0.12]
       ],
+      meadow: 'turtlegrass',
       fauna: ['blacktip', 'greenturtle', 'eagleray', 'manta', 'humphead'],
       faunaN: [3, 5],
       shoals: [
@@ -2867,7 +2929,7 @@ export const BIOMES = {
   },
   reef: {
     title: 'Coral reef',
-    where: 'the Coral Triangle',
+    where: 'the Great Barrier Reef',
     seasons: {summer: 1},
     season: {summer: {name: 'calm sea'}},
     layouts: {reef: 2, bank: 1},
@@ -2886,19 +2948,36 @@ export const BIOMES = {
     wind: 0.5,
     trees: [
       'staghorn', 'tablecoral', 'braincoral', 'lobecoral', 'cauliflower', 'bluecoral', 'organpipecoral', 'leathercoral',
-      'seafan', 'knotfan', 'barrelsponge', 'seawhip', 'purpleacropora', 'scrollcoral', 'hoodcoral'
+      'seafan', 'knotfan', 'barrelsponge', 'seawhip', 'purpleacropora', 'scrollcoral', 'hoodcoral', 'lyrecoral'
     ],
     treeN: [8, 11],
-    shrubs: ['carnation', 'anemone', 'bubbletip'],
-    shrubN: [2, 3],
-    low: ['turtlegrass', 'tapegrass', 'mushroomcoral', 'corallinepink', 'giantclam', 'featherstar', 'bluestar'],
+    shrubs: ['carnation', 'anemone', 'bubbletip', 'fingerleather', 'flowerpot'],
+    shrubN: [3, 4],
+    low: ['turtlegrass', 'tapegrass', 'halimeda', 'mushroomcoral', 'corallinepink', 'giantclam', 'featherstar', 'bluestar'],
     flowerN: [3, 5],
     fauna: [
-      'fusilier', 'chromis', 'anthias', 'bluetang', 'yellowtang', 'moorishidol', 'bannerfish', 'butterflyfish',
-      'trevally', 'barracuda', 'parrotfish', 'batfish', 'humphead', 'blacktip', 'greenturtle', 'manta', 'eagleray',
-      'moonjelly', 'emperor', 'clowntrigger', 'lionfish', 'snapper', 'sergeant', 'longnose', 'cuttlefish', 'hawksbill'
+      'fusilier', 'chromis', 'anthias', 'bluetang', 'moorishidol', 'bannerfish', 'butterflyfish', 'trevally', 'barracuda',
+      'parrotfish', 'batfish', 'humphead', 'blacktip', 'greenturtle', 'manta', 'eagleray', 'moonjelly', 'emperor', 'lionfish',
+      'snapper', 'sergeant', 'longnose', 'cuttlefish', 'potatocod', 'coraltrout', 'tuskfish', 'sweetlips', 'scribbledangel'
     ],
-    faunaN: [12, 16]
+    faunaN: [12, 16],
+    /* THE GARDENS along the loop of the eye (world.js: gardens, gardenLife), as on the reef round an island and with what is
+       this reef's own to the fore. between: what every garden here has, whether or not it is among the kinds drawn for
+       the world, each with its share; garden: who lives in them, groups of kinds and how many of them a garden has; host and
+       guest: the anemone and its fish; grazer: who keeps to the meadows between the gardens, and how many groups */
+    gardens: {
+      between: [
+        ['staghorn', 0.9], ['purpleacropora', 1.3], ['hoodcoral', 0.8], ['cauliflower', 0.7], ['lyrecoral', 0.6], ['fingerleather', 1.1],
+        ['flowerpot', 0.8], ['carnation', 0.6], ['seafan', 0.4], ['seawhip', 0.4], ['bubbletip', 0.6], ['leathercoral', 0.4]
+      ],
+      garden: [
+        [['chromis', 'anthias', 'sergeant'], [6, 8]], [['sweetlips'], [3, 4]], [['snapper'], [1, 1]], [['potatocod'], [1, 2]],
+        [['coraltrout', 'tuskfish', 'scribbledangel', 'butterflyfish'], [9, 11]],
+        [['bluetang', 'longnose', 'emperor', 'lionfish', 'parrotfish', 'cuttlefish'], [6, 8]],
+        [['humphead', 'blacktip', 'greenturtle', 'eagleray'], [1, 2]]
+      ],
+      host: 'bubbletip', guest: 'barrieranemonefish', grazer: ['dugong', [2, 3]]
+    }
   },
   kelp: {
     title: 'Kelp forest',

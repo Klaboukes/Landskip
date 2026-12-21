@@ -125,6 +125,8 @@ palm shore 168 from 7 units up, fronds and grass against the sky, fair 19911 / 1
 mist 17936 / 9454 / 194 (still: the wind's sway, and a storm has more wind). Toward the sun or the moon while turning: night 3570, a golden sun 3439, storm 2892; stars add nothing (no red on them in a picture
 of the pixels that count), and with the eye still the night sky has 25. Falling snow adds 10 to 40 (prairie 28: 1629 / 8843 / 665 with flakes, 1585 / 8827 / 656 without, 2247 / 13805 / 857 in fair weather).
 
+Under water the net of light on the floor moves as well: to measure what sways, set `PW.paint.debug.U.uShadow.value=0` first (2026-12-21).
+
 An animal that moves counts too, in proportion to how fast it goes: paint that moves is not flicker, but the count cannot tell them apart. On 2026-12-16 (step 25), eye still, ten
 four-legged animals walking past at 30 m gave 2186 at half their true pace and 3838 at the true one (some 2900 pixels for each metre a second, both times); sixteen large birds
 beating on the spot at 30 m, 120 at three beats a second and 262 at their true four to five; ten small birds 43 and 57, their beat unchanged. So compare views with animals only at

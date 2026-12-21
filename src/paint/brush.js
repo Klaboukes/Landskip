@@ -170,8 +170,8 @@ export const uniforms = {
      (below zero: a low sun, that far).
      uGlint: what wet paint shines with, the light's own. uSnow: falling snow: the wind (x, z), how many of the flakes
      fall, how fast. uFlake: a flake's colour in this light. uWind: how hard the wind blows. uGale: the way it blows (x,
-     z), how far it has blown since time 0, how much of it comes in gusts. uPuff: how much its puffs do (wind.js;
-     paint.js sets them) */
+     z), how far it has blown since time 0, how much of it comes in gusts. uPuff: how much its puffs do. uSwell: the
+     way the swell runs under water, uSurge: where its waves are now (wind.js; paint.js sets them) */
   uIce: {value: 0},
   uIceS: {value: new THREE.Vector3(0.8, 0.8, 0.85)},
   uIceB: {value: new THREE.Vector3(0.3, 0.36, 0.4)},
@@ -183,6 +183,8 @@ export const uniforms = {
   uWind: {value: 1},
   uGale: {value: new THREE.Vector4(1, 0, 0, 0)},
   uPuff: {value: 0},
+  uSwell: {value: new THREE.Vector2(1, 0)},
+  uSurge: {value: new THREE.Vector3()},
   uShadow: {value: 0.7},
   uBack: {value: 0},
   uRipple: {value: 0.8},
@@ -203,8 +205,8 @@ export const commonGLSL = (mapSize, gridSize) => /* glsl */ `
 uniform float uIce;
 uniform vec3 uIceS, uIceB;
 uniform float uTime, uT0, uMirror, uWash, uTone, uHaze, uSea, uCloud, uCloudS, uWind, uPuff, uShadow, uBack, uExpo;
-uniform vec2 uRes;
-uniform vec3 uSun, uWaterC, uLit, uTint, uPale, uGlint, uFlake, uSky[11];
+uniform vec2 uRes, uSwell;
+uniform vec3 uSurge, uSun, uWaterC, uLit, uTint, uPale, uGlint, uFlake, uSky[11];
 uniform float uBed, uUnder, uClear, uTop;
 uniform vec4 uOut, uBank, uMist, uSnow, uGale;
 uniform sampler2D tNoise, tH;
@@ -765,21 +767,47 @@ void main() {
      few seconds, so a field waves and a tree rocks) and far over as a gust passes (gustAt), and trembles about that by
      a beat of its own place, more along the wind than across it. LEANFAR: how far, times what the mark was given (a6):
      the first measure, a third of this, the owner could hardly see (2026-12-20); a tree at the field's measure and more
-     slid its crown to and fro over a stiff trunk, so a tree has less. Under water there is no wind: what
-     grows there sways to and fro with the swell, as it did; so does what stands wholly under the sea of a world of
-     the land (the corals round an island) */
-  float phase = start.x * .031 + start.z * .023;
-  vec2 fl = vec2(sin(uTime * .7 + phase), cos(uTime * .53 + phase * 1.3)) * (.55 + .45 * sin(uTime * .19 + phase * .5)),
-    sway = fl * uWind;
-  if (uUnder < .5 && max(start.y, end.y) > uSea - .3) {
-    gust = gustAt(start.xz);
-    puff = puffAt(start.xz, PUFFFINE, lee);
-    sway = (uGale.xy * (.25 + .75 * gust + puff * (.7 + .8 * gust) + fl.x * (.16 + .1 * gust))
-        + vec2(-uGale.y, uGale.x) * (fl.y * (.1 + .06 * gust))) * (uWind * LEANFAR);
+     slid its crown to and fro over a stiff trunk, so a tree has less. The foot of a reed, wholly under water, only
+     trembles */
+#ifdef SUNK
+#define INSWELL true
+#else
+#define INSWELL (uUnder > .5 && uTop > 1e8)
+#endif
+  /* under water, in a world of the sea and among the corals round an island, there is no wind. What grows there goes
+     to and fro with the swell (swellAt), as far as it is given in metres (a6, seabed.js). Reckoned at each end of a
+     mark by itself, from its place and how far it goes: so marks that meet in a point still meet there, and what goes
+     further comes later, as a whip does. And it dips as it bends: a blade of the meadow, which leans with the swell
+     already, more as it goes on over, and it rises again as it comes back */
+  if (INSWELL) {
+    if (a6.x + a6.y > 0.) {
+      vec2 s = swellAt(start.xz, a6.x * .8),
+        e = swellAt(end.xz, a6.y * .8);
+#ifdef HERB
+      vec2 dip = vec2(dot(s, uSwell) * .4 + dot(s, s) * .25, dot(e, uSwell) * .4 + dot(e, e) * .25);
+#else
+      vec2 dip = vec2(dot(s, s), dot(e, e)) * .1;
+#endif
+      vec3 goS = vec3(s.x, -dip.x, s.y) * a6.x,
+        goE = vec3(e.x, -dip.y, e.y) * a6.y;
+      start += goS;
+      end += goE;
+      middle += (goS + goE) * .5;
+    }
+  } else {
+    float phase = start.x * .031 + start.z * .023;
+    vec2 fl = vec2(sin(uTime * .7 + phase), cos(uTime * .53 + phase * 1.3)) * (.55 + .45 * sin(uTime * .19 + phase * .5)),
+      sway = fl * uWind;
+    if (max(start.y, end.y) > uSea - .3) {
+      gust = gustAt(start.xz);
+      puff = puffAt(start.xz, PUFFFINE, lee);
+      sway = (uGale.xy * (.25 + .75 * gust + puff * (.7 + .8 * gust) + fl.x * (.16 + .1 * gust))
+          + vec2(-uGale.y, uGale.x) * (fl.y * (.1 + .06 * gust))) * (uWind * LEANFAR);
+    }
+    start.xz += sway * a6.x;
+    end.xz += sway * a6.y;
+    middle.xz += sway * (a6.x + a6.y) * .5;
   }
-  start.xz += sway * a6.x;
-  end.xz += sway * a6.y;
-  middle.xz += sway * (a6.x + a6.y) * .5;
 #ifndef HERB
   /* and the leaves of a crown stir as a puff or a gust goes through it: every mark by a beat of its own, to and fro
      along the wind and a little up and down, further the higher it hangs (the limbs do not: they must stay joined).

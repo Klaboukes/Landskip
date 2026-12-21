@@ -17,6 +17,9 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
 - (→ 69) Cranes that pass: a V that crosses the sky once in a while and is gone, by day, in place of a flock that flies its rounds over the world all season (step 28).
 - A flock that has come down (geese, cranes: `g.land` in `fliers.js`) stands the way its loop heads, and comes down and goes up along that loop: not facing the wind, nor into it. The birds that rest
   on the ground and on the water do turn to it (step 63).
+- The swell (2026-12-21, step 63) carries what grows on the bed and nothing that swims: small fish that hover over a coral, and a jellyfish, go to and fro with the water in life. `swellAt` is in the brush alone; the scripts would need
+  the same sum (`SWELL` in `wind.js` has the numbers), and room to a coral of some half a metre.
+- The Great Barrier Reef (2026-12-21) could have dwarf minke whales that come in to look in June and July (its one season is a summer), an olive sea snake (a new family) and an epaulette shark that walks on its fins.
 - A bird that soars hangs into the wind on a circle that stays where it is: it does not drift off with the wind as it climbs, and its bank goes by its speed over the ground (step 63).
 - A feather edge for the wing: the long feathers of a soaring bird end square, and a small bird's arm is two or three blocks; a stroke with one slanted end would give both a clean back edge (step 28).
 - What a wader shows from before: a breast and a face across, as the birds on the water have since step 28 (`fr` in `swimmers.js`).

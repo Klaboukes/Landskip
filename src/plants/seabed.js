@@ -11,9 +11,10 @@
 // `rooted` paints what stands (FLORA in nature.js), `floor` what is low (LOW): that at two levels, as herbs.js does: 0
 // from where the eye
 // drifts, 1 the fine touches, only where the lens comes near.
-import {TAU, lerp, clamp, times, mix3, mkRng} from '../world/world.js';
+import {TAU, SEA, lerp, clamp, times, mix3, mkRng} from '../world/world.js';
 import {W, SURF, lit, SUN, SUNH, norm, GLINT} from '../paint/paint.js';
 import {leafage} from '../paint/brush.js';
+import {surgeAt} from '../world/wind.js';
 
 /* the brush that flora.js lends: lentBrush(rank, start, middle, end, width, colour, colour 2, shape, dry, sway of
    start, of end, light through, glow, normal: the way the surface faces that it lies on, none: it faces the eye,
@@ -25,11 +26,23 @@ let lentBrush = null,
   plantHeight = 1,
   swellSway = 0,
   swellBearing = 0,
-  swellWorld = null;
+  fringeSway = 0,
+  fringeFrom = 0,
+  fringeLength = 1;
 const between = (a, b) => a + (b - a) * R();
 /* how far a point goes with the swell: nothing at the foot, most at the top, and in between by its height, so that what
-   hangs on a stem stays on it */
-const sway = point => swellSway * clamp((point[1] - floorY) / plantHeight, 0, 1.1);
+   hangs on a stem stays on it. fringe: what sits on top of it and is softer (the fingers of an anemone) goes further by
+   itself, from fringeFrom up, fringeLength high */
+const sway = point =>
+  swellSway * clamp((point[1] - floorY) / plantHeight, 0, 1.1) +
+  (fringeSway && fringeSway * clamp((point[1] - fringeFrom) / fringeLength, 0, 1));
+/* how far, in metres, a thing whose top is at height topY goes in the highest waves, if it would give by so many metres
+   in water that went on and on: never as far as the water itself (surgeAt in wind.js), and a small soft thing nearly as
+   far as it gives */
+const gives = (metres, topY) => {
+  const water = surgeAt(W.swell, (W.under ? SURF : SEA) - topY);
+  return (water * metres) / (water + metres);
+};
 const stroke = (
   rank, start, middle, end, width, c1, c2, shape, dry, translucent = 0, glow = 0, normal = null, loose = 0, opacity = 0
 ) =>
@@ -205,8 +218,8 @@ function branch(start, direction, length, width, generations, options, albedo, r
   }
 }
 
-/* THE FRAMES, by growth form. how: the painter; sw: how far its top goes with the swell (of its height); the rest is
-   said with each painter */
+/* THE FRAMES, by growth form. how: the painter; sw: how far its top gives to the swell (of its height; see gives): a
+   whip lies over with it, a fan nods, what is of stone stands still; the rest is said with each painter */
 const FORM = {
   thicket: {how: thicket, stems: 12, k: 1, n: 3, an: 0.62, sk: 0.62, th: 0.82, w: 0.05, spread: 0.75},
   twiglets: {how: thicket, stems: 9, k: 2, n: 2, an: 0.5, sk: 0.68, th: 0.75, w: 0.055, spread: 0.85, tip: 1},
@@ -216,36 +229,39 @@ const FORM = {
   stubs: {how: stubs},
   blades: {how: blades},
   pipes: {how: pipes},
-  toadstool: {how: toadstool},
-  posy: {how: posy, sw: 0.03},
-  net: {how: fan, ribs: 7, k: 3, n: 2, an: 0.36, sk: 0.74, th: 0.68, w: 0.026, veil: 1, up: 0.1, sw: 0.035},
+  toadstool: {how: toadstool, sw: 0.16},
+  posy: {how: posy, sw: 0.55},
+  net: {how: fan, ribs: 7, k: 3, n: 2, an: 0.36, sk: 0.74, th: 0.68, w: 0.026, veil: 1, up: 0.1, sw: 0.7},
   knots: {
-    how: fan, ribs: 5, k: 3, n: 2, an: 0.45, sk: 0.72, th: 0.76, w: 0.036, veil: 0.6, knot: 1, up: 0.1, sw: 0.015
+    how: fan, ribs: 5, k: 3, n: 2, an: 0.45, sk: 0.72, th: 0.76, w: 0.036, veil: 0.6, knot: 1, up: 0.1, sw: 0.5
   },
   rods: {
-    how: fan, ribs: 4, k: 2, n: 2, an: 0.34, sk: 0.85, th: 0.8, w: 0.02, veil: 0, thin: 1, polyps: 1, up: 0.1, sw: 0.06
+    how: fan, ribs: 4, k: 2, n: 2, an: 0.34, sk: 0.85, th: 0.8, w: 0.02, veil: 0, thin: 1, polyps: 1, up: 0.1, sw: 0.7
   },
   candle: {
-    how: fan, ribs: 5, k: 2, n: 2, an: 0.5, sk: 0.62, th: 0.85, w: 0.034, veil: 0, up: 0.45, polyps: 2, sw: 0.03
+    how: fan, ribs: 5, k: 2, n: 2, an: 0.5, sk: 0.62, th: 0.85, w: 0.034, veil: 0, up: 0.45, polyps: 2, sw: 0.5
   },
   meteor: {
-    how: fan, ribs: 5, k: 3, n: 2, an: 0.34, sk: 0.74, th: 0.75, w: 0.028, veil: 0.7, polyps: 2, up: 0.14, sw: 0.03
+    how: fan, ribs: 5, k: 3, n: 2, an: 0.34, sk: 0.74, th: 0.75, w: 0.028, veil: 0.7, polyps: 2, up: 0.14, sw: 0.65
   },
   lace: {how: fan, ribs: 5, k: 2, n: 3, an: 0.55, sk: 0.62, th: 0.72, w: 0.055, veil: 0.5, up: 0.1, sw: 0},
-  feather: {how: feather, sw: 0.05},
-  whips: {how: whips, n: 8, w: 0.018, bow: 0.22, curl: 0, sw: 0.06},
-  whip: {how: whips, n: 3, w: 0.022, bow: 0.35, curl: 1, sw: 0.07},
-  plume: {how: plume, sw: 0.05},
+  feather: {how: feather, sw: 0.7},
+  whips: {how: whips, n: 8, w: 0.018, bow: 0.22, curl: 0, sw: 1.4},
+  whip: {how: whips, n: 3, w: 0.022, bow: 0.35, curl: 1, sw: 1.4},
+  plume: {how: plume, sw: 0.6},
   barrel: {how: barrel},
   nest: {how: barrel, cup: 1},
   puff: {how: puff},
-  carpet: {how: tentacles, n: 26, len: 0.5, column: 0.55, sw: 0.06},
-  rosette: {how: tentacles, n: 20, len: 0.42, column: 0.35, disc: 1, plain: 0.8, sw: 0.04},
-  ropes: {how: giant, plain: 0.84, sw: 0.055},
-  float: {how: bull, plain: 0.9, sw: 0.07},
-  boa: {how: boa, plain: 1, sw: 0.09},
-  hand: {how: handKelp, plain: 0.95, sw: 0.05},
-  palm: {how: seaPalm, plain: 1, sw: 0.04}
+  carpet: {how: tentacles, n: 26, len: 0.5, column: 0.55, sw: 0.12},
+  rosette: {how: tentacles, n: 20, len: 0.42, column: 0.35, disc: 1, plain: 0.8, sw: 0.06},
+  ropes: {how: giant, plain: 0.84},
+  float: {how: bull, plain: 0.9},
+  boa: {how: boa, plain: 1, sw: 0.8},
+  hand: {how: handKelp, plain: 0.95, sw: 0.5},
+  palm: {how: seaPalm, plain: 1, sw: 0.35},
+  lyre: {how: lyre, w: 0.022, sw: 0.7},
+  fingers: {how: fingers, sw: 0.14},
+  flowerpot: {how: flowerpot}
 };
 const KIND = {
   Acropora: 'thicket', 'Acropora hyacinthus': 'plates', Platygyra: 'brain', Porites: 'lobes', Pocillopora: 'stubs',
@@ -254,7 +270,8 @@ const KIND = {
   Melithaea: 'knots', Xestospongia: 'barrel', Junceella: 'whips', Heteractis: 'carpet', Anthopleura: 'rosette',
   Macrocystis: 'ropes', Nereocystis: 'float', Egregia: 'boa', Laminaria: 'hand', Eisenia: 'palm', Leptogorgia: 'rods',
   Muricea: 'candle', Stylaster: 'twiglets', Tethya: 'puff', Antipathella: 'plume', Viminella: 'whip',
-  Dentomuricea: 'meteor', Callogorgia: 'feather', Errina: 'lace', Pheronema: 'nest'
+  Dentomuricea: 'meteor', Callogorgia: 'feather', Errina: 'lace', Pheronema: 'nest',
+  Ctenocella: 'lyre', Sinularia: 'fingers', Goniopora: 'flowerpot'
 };
 const frames = new Map();
 /* the frame of a kind that stands on the sea floor, or null where this file does not paint it */
@@ -287,13 +304,14 @@ export function stand(def) {
 export function rooted(brush, dice, x, y, z, height, entry, seenValue) {
   const build = frame(entry.def);
   if (!build) return false;
-  swell();
+  swellBearing = W.swell.az;
   lentBrush = brush;
   R = dice;
   seen = seenValue;
   floorY = y;
   plantHeight = height;
-  swellSway = height * (build.sw || 0);
+  swellSway = build.sw ? gives(height * build.sw, y + height) : 0;
+  fringeSway = 0;
   const bloomColours = oneOf(entry.bloom),
     leafColours = oneOf(entry.leaf);
   build.how(
@@ -308,12 +326,6 @@ const rich = (colour, boost = 1.22) => {
   const grey = colour[0] * 0.3 + colour[1] * 0.5 + colour[2] * 0.2;
   return colour.map(channel => Math.max(0.004, grey + (channel - grey) * boost));
 };
-const swell = () => {
-  if (swellWorld !== W) {
-    swellWorld = W;
-    swellBearing = mkRng(W.seed * 5 + 2)() * TAU;
-  }
-}; /* which way the swell carries what floats and hangs, the same all over a world */
 
 /* STAGHORN, and the hydrocorals: stems that lean out from one foot and part into antlers, each with a pale growing tip;
    a dark heart in the thicket */
@@ -728,7 +740,6 @@ function toadstool(x, y, z, height, def, albedo) {
       0.15
     );
   }
-  swellSway = height * 0.03;
   for (let i = 0; i < 46; i++) {
     const angle = i * 2.4,
       reach = Math.sqrt((i + 0.5) / 46) * 0.98,
@@ -740,8 +751,9 @@ function toadstool(x, y, z, height, def, albedo) {
       length = height * between(0.045, 0.075),
       colour = shade(pale(tintedAlbedo, 0.5), [0, 0.9, 0], point[1], between(0.95, 1.12));
     stroke(
-      i % 4 ? 3 : 2, offset(point, [between(-0.2, 0.2), 1, between(-0.2, 0.2)], length),
-      offset(point, UP_NORMAL, length * 0.5), point, height * 0.018, colour, light(colour), 0, 0.1, 0.3
+      i % 4 ? 3 : 2, point, offset(point, UP_NORMAL, length * 0.5),
+      offset(point, [between(-0.2, 0.2), 1, between(-0.2, 0.2)], length), height * 0.018, colour, light(colour), 0, 0.1,
+      0.3, 0, null, length * 0.5
     );
   }
 }
@@ -1000,6 +1012,122 @@ function whips(x, y, z, height, def, albedo, build) {
     }
   }
 }
+/* A LYRE GORGONIAN: a short stem that parts into two arms, which bow out and up as the arms of a lyre, and on them, side
+   by side and in one plane across the swell, straight upright rods like the teeth of a comb */
+function lyre(x, y, z, height, def, albedo, build) {
+  const angle = swellBearing + between(-0.3, 0.3),
+    side3 = [-Math.sin(angle), 0, Math.cos(angle)],
+    halfWidth = height * def.w * 0.5,
+    tintedAlbedo = vary(albedo, 0.12),
+    width = height * build.w,
+    foot = [x, y - 0.05, z],
+    crotch = [x, y + height * 0.13, z],
+    at = (out, up) => [x + side3[0] * out * halfWidth, y + up * height, z + side3[2] * out * halfWidth],
+    colour = shade(mix3(tintedAlbedo, def.trunk, 0.4), side([Math.cos(angle), 0, Math.sin(angle)]), y + height * 0.15, 0.9);
+  finger(0, crotch, toward(crotch, foot, 0.5), foot, width * 1.7, colour);
+  for (let half = -1; half < 2; half += 2) {
+    const tip = at(half, 0.5),
+      bow = at(half * 0.6, 0.11),
+      rods = 7;
+    finger(0, tip, bow, crotch, width * 1.35, vary(colour, 0.1));
+    for (let i = 0; i < rods; i++) {
+      const share = (i + 0.7) / rods,
+        base = along(crotch, bow, tip, share),
+        top = y + height * (0.98 - 0.3 * share * share) * between(0.93, 1.04),
+        end = [base[0] + side3[0] * half * height * 0.02, top, base[2] + side3[2] * half * height * 0.02],
+        rodColour = shade(
+          vary(tintedAlbedo, 0.16), side([Math.cos(angle), 0, Math.sin(angle)]), (base[1] + top) / 2, between(0.88, 1.12)
+        );
+      finger(i % 3 === 0 ? 0 : i % 3 === 1 ? 0.5 : 1, end, toward(base, end, 0.5), base, width * between(0.85, 1.05), rodColour, {tr: 0.25});
+      /* near by, its open polyps: a pale fur along it */
+      const polyps = shade(pale(tintedAlbedo, 0.6), [0, 0.8, 0], top, 1.05);
+      stroke(3, toward(base, end, 0.12), toward(base, end, 0.55), end, width * 1.2, polyps, light(polyps), 0, 0.96, 0.3);
+    }
+  }
+  /* the middle rod, on the crotch itself */
+  const top = [x, y + height, z],
+    middleColour = shade(vary(tintedAlbedo, 0.1), [0, 0.7, 0], y + height * 0.6);
+  finger(0.5, top, toward(crotch, top, 0.5), crotch, width, middleColour, {tr: 0.25});
+}
+/* A FLEXIBLE LEATHER CORAL: a low spreading foot, and from it a mop of long limp fingers that hang over at their ends
+   and stream with every wave */
+function fingers(x, y, z, height, def, albedo) {
+  const halfWidth = height * def.w * 0.5,
+    footY = y + height * 0.26,
+    count = 40,
+    startAngle = R() * TAU,
+    tintedAlbedo = vary(albedo, 0.12);
+  heart(x, y - height * 0.1, y + height * 0.42, z, halfWidth * 1.1, def.trunk, 0.6);
+  hide([x, y + height * 0.02, z], halfWidth * 0.62, height * 0.32, 9, def.trunk, {ao: 0.4, low: 0.1});
+  fringeFrom = footY;
+  fringeLength = height * 0.62;
+  fringeSway = gives(height * 0.9, y + height * 0.7);
+  for (let i = 0; i < count; i++) {
+    const reach = Math.sqrt((i + 0.4) / count),
+      angle = startAngle + i * 2.4,
+      cosAngle = Math.cos(angle),
+      sinAngle = Math.sin(angle),
+      root = [
+        x + cosAngle * halfWidth * 0.5 * reach, footY - height * 0.16 * reach * reach, z + sinAngle * halfWidth * 0.5 * reach
+      ],
+      rise = height * (0.76 - 0.42 * reach * reach) * between(0.85, 1.1),
+      out = halfWidth * (0.12 + 0.6 * reach) * between(0.8, 1.2),
+      crest = [root[0] + cosAngle * out * 0.5, root[1] + rise * 0.98, root[2] + sinAngle * out * 0.5],
+      tip = [root[0] + cosAngle * out, root[1] + rise * 0.8, root[2] + sinAngle * out],
+      colour = shade(
+        vary(tintedAlbedo, 0.16), norm([cosAngle * reach * 0.6, 0.7, sinAngle * reach * 0.6]), crest[1],
+        between(0.86, 1.1) * lerp(1.04, 0.88, reach)
+      );
+    finger(i % 3 === 0 ? 0 : i % 3 === 1 ? 0.5 : 1, tip, crest, root, height * between(0.06, 0.08), colour, {tr: 0.35});
+    if (i % 2) {
+      const tipColour = shade(pale(tintedAlbedo, 0.35), [0, 0.9, 0], tip[1], 1.06);
+      dab(i % 4 === 1 ? 2 : 3, tip, height * 0.034, tipColour, light(tipColour), 0.4, 0.05);
+    }
+  }
+}
+/* A FLOWERPOT CORAL: a hill of stone that is seldom seen, for by day its polyps stand far out of it on long stalks, side
+   by side like a bed of daisies: each a round disc in a ring of short arms */
+function flowerpot(x, y, z, height, def, albedo) {
+  const halfWidth = height * def.w * 0.5,
+    stoneHeight = height * 0.62,
+    count = 72,
+    tintedAlbedo = vary(albedo, 0.1);
+  heart(x, y - height * 0.15, y + stoneHeight * 0.9, z, halfWidth * 1.2, def.trunk, 0.6);
+  hide([x, y, z], halfWidth * 0.78, stoneHeight, 14, def.trunk, {ao: 0.45, low: 0.15});
+  const reachOut = height * 0.34,
+    goes = gives(reachOut * 0.9, y + height);
+  for (let i = 0; i < count; i++) {
+    const u = 1 - ((i + 0.5) / count) * 0.92,
+      ring = Math.sqrt(1 - u * u),
+      angle = i * 2.4 + between(-0.2, 0.2),
+      direction = norm([Math.cos(angle) * ring, u * 0.9 + 0.25, Math.sin(angle) * ring]),
+      root = [
+        x + Math.cos(angle) * ring * halfWidth * 0.74, y + u * stoneHeight * 0.96, z + Math.sin(angle) * ring * halfWidth * 0.74
+      ],
+      length = reachOut * between(0.75, 1.15),
+      head = offset(root, direction, length),
+      radius = height * between(0.1, 0.125),
+      /* the stalk stands on the stone, which is still, and its head goes with the water: stalk and head as one */
+      stalkColour = shade(dark(tintedAlbedo, 0.8), side(direction), root[1], between(0.8, 1)),
+      discColour = shade(vary(tintedAlbedo, 0.14), norm([direction[0] * 0.5, 0.8, direction[2] * 0.5]), head[1], between(0.92, 1.1)),
+      eyeColour = shade(pale(tintedAlbedo, 0.6), [0, 0.9, 0], head[1], 1.06);
+    swellSway = 0;
+    stroke(
+      i % 2 ? 1 : 0.5, root, toward(root, head, 0.5), head, height * 0.03, stalkColour, light(stalkColour), 0, 0.1, 0.3, 0, null,
+      goes
+    );
+    /* the head: a ring of arms as one round touch with a ragged edge, and its pale mouth */
+    fringeSway = goes;
+    fringeFrom = -1e6;
+    const across = perpendicular(direction, null, 0);
+    stroke(
+      i % 2 ? 0.7 : 0.3, offset(head, across, -radius), offset(head, direction, radius * 0.2), offset(head, across, radius), radius * 2,
+      discColour, light(discColour), leafage(3, radius * 2, radius * 0.5), 0.2, 0.35, 0.05
+    );
+    dab(i % 2 ? 2 : 1, offset(head, direction, radius * 0.25), radius * 0.27, eyeColour, light(eyeColour), 0.2, 0.1);
+    fringeSway = 0;
+  }
+}
 /* BLACK CORAL: a bush of fine plumes, white where it lives: branches that part, and on each end a soft feather */
 function plume(x, y, z, height, def, albedo) {
   const startAngle = R() * TAU,
@@ -1222,8 +1350,9 @@ function tentacles(x, y, z, height, def, albedo, build) {
       );
     }
   }
-  const savedSway = swellSway;
-  swellSway = height * (build.disc ? 0.05 : 0.11);
+  fringeLength = height * build.len;
+  fringeFrom = discY + height * 0.05;
+  fringeSway = gives(fringeLength * (build.disc ? 0.7 : 1.5), discY);
   for (let i = 0; i < count; i++) {
     const reach = build.disc ? lerp(0.68, 1, (i % 3) / 2) : Math.sqrt((i + 0.5) / count),
       angle = i * 2.4,
@@ -1261,7 +1390,6 @@ function tentacles(x, y, z, height, def, albedo, build) {
       );
     }
   }
-  swellSway = savedSway;
 }
 
 /* THE KELPS. The brown leaf lets the day through (tr). A blade leaves its stem at foot, goes out the way angle, length
@@ -1307,7 +1435,7 @@ function giant(x, y, z, height, def, albedo) {
     startAngle = R() * TAU,
     twist = between(1.5, 3) * (R() < 0.5 ? 1 : -1);
   plantHeight = usedHeight;
-  swellSway = usedHeight * 0.055;
+  swellSway = gives(usedHeight * 0.12, y + usedHeight);
   holdfast(x, y, z, 0.45, def.trunk);
   for (let rope = 0; rope < ropeCount; rope++) {
     const ropeHeight = usedHeight * (rope ? between(0.55, 0.96) : 1),
@@ -1340,7 +1468,7 @@ function giant(x, y, z, height, def, albedo) {
         length = bladeLength * between(0.75, 1.2) * (t < 0.15 ? 0.7 : 1);
       blade(
         i % 3 === 0 ? 0.5 : i % 3 === 1 ? 1 : 2, point, angle, length, length * 0.23, between(0.05, 0.4), albedo,
-        lerp(0.85, 1.06, t), 0.12, between(0.04, 0.16)
+        lerp(0.85, 1.06, t), 0.3, between(0.04, 0.16)
       );
       if (i % 2) {
         const floatColour = shade(light(albedo), [0, 0.8, 0], point[1], 1.1),
@@ -1368,7 +1496,7 @@ function giant(x, y, z, height, def, albedo) {
           length = bladeLength * between(0.7, 1.1);
         blade(
           i % 2 ? 1 : 0.5, point, swellBearing + fan + (i % 2 ? 1 : -1) * between(0.3, 1.1), length, length * 0.24,
-          between(0.1, 0.4), albedo, 1.1, 0.3, 0
+          between(0.1, 0.4), albedo, 1.1, 0.4, 0
         );
       }
     }
@@ -1385,7 +1513,7 @@ function bull(x, y, z, height, def, albedo) {
     wobbleAngle = R() * TAU,
     wobble = usedHeight * between(0.01, 0.03);
   plantHeight = usedHeight;
-  swellSway = usedHeight * 0.07;
+  swellSway = gives(usedHeight * 0.15, y + usedHeight);
   holdfast(x, y, z, 0.3, def.trunk);
   const stemAt = t => [
     x + swellX * lean * t * t + Math.cos(wobbleAngle) * wobble * Math.sin(t * 3.1), y + usedHeight * t,
@@ -1439,11 +1567,11 @@ function bull(x, y, z, height, def, albedo) {
       vary(albedo, 0.22), norm([cosAngle * 0.4, 0.75, sinAngle * 0.4]), ribbonFoot[1], between(0.85, 1.18)
     ),
       width = 0.16 + height * 0.006;
-    stroke(i % 2 ? 1 : 0.5, ribbonFoot, middle, tip, width, colour, light(colour), 2, 0.08, 0.75, 0, null, 0.15);
+    stroke(i % 2 ? 1 : 0.5, ribbonFoot, middle, tip, width, colour, light(colour), 2, 0.08, 0.75);
     const point = along(ribbonFoot, middle, tip, 0.72);
     stroke(
       i % 2 ? 1 : 0.5, point, toward(point, farMiddle, 0.75), farTip, width * 0.95, colour, light(colour), 2, 0.2, 0.75,
-      0, null, 0.5
+      0, null, 0.7
     );
   }
 }
@@ -1509,7 +1637,7 @@ function boa(x, y, z, height, def, albedo) {
         0.7,
         0,
         null,
-        0.06
+        length * 0.5
       );
       if (k % 7 === 3) {
         const floatColour = shade(light(albedo), [0, 0.8, 0], point[1], 1.1);
@@ -1546,7 +1674,7 @@ function handKelp(x, y, z, height, def, albedo) {
       ],
       colour = shade(vary(albedo, 0.18), norm([cosAngle * 0.4, 0.7, sinAngle * 0.4]), middle[1], between(0.88, 1.14));
     stroke(
-      i % 2 ? 0.5 : 0, top, middle, tip, height * 0.072, colour, light(colour), 2, 0.15, 0.75, 0, null, height * 0.03
+      i % 2 ? 0.5 : 0, top, middle, tip, height * 0.072, colour, light(colour), 2, 0.15, 0.75, 0, null, height * 0.1
     );
   }
   const goldColour = shade(gold, [0, 0.8, 0], top[1] + height * 0.08, 1.08);
@@ -1612,12 +1740,12 @@ function seaPalm(x, y, z, height, def, albedo) {
         );
       stroke(
         i % 2 ? 1 : 0.5, armTop, middle, tip, length * 0.15, colour, light(colour), 2, 0.15, 0.7, 0, null,
-        height * 0.025
+        length * 0.3
       );
       const lightColour = shade(pale(albedo, 0.2), [cosAngle * 0.3, 0.9, sinAngle * 0.3], middle[1], 1.05);
       stroke(
         3, toward(armTop, middle, 0.3), offset(middle, UP_NORMAL, length * 0.012), toward(middle, tip, 0.8),
-        length * 0.03, lightColour, light(lightColour), 1, 0.2, 0.5
+        length * 0.03, lightColour, light(lightColour), 1, 0.2, 0.5, 0, null, length * 0.2
       );
     }
   }
@@ -1665,6 +1793,7 @@ const LOW_FORMS = {
   Patiria: {how: star, r: 1.5, w: 1.1, web: 1, skin: 1, few: 0.5},
   Corynactis: {how: polyps, n: 18, r: 0.036, tent: 6, tip: [0.96, 0.9, 0.92]},
   Parazoanthus: {how: polyps, n: 17, r: 0.036, tent: 7, stalk: 1}, Calliarthron: {how: joints},
+  Halimeda: {how: joints, plate: 1},
   'Strongylocentrotus purpuratus': {how: urchin, species: 0.5, n: 26}, Mesocentrotus: {how: urchin, species: 1, n: 26},
   Centrostephanus: {how: urchin, species: 1.9, n: 24, thin: 1}
 };
@@ -1674,7 +1803,7 @@ const lows = new Map();
 export function floor(brush, closeUp, seed, def, x, z, height, baseColour, normal, seenValue, groundAt) {
   let build = lows.get(def);
   if (!build) lows.set(def, (build = LOW_FORMS[def.latin] || LOW_FORMS[def.latin.split(' ')[0]] || {how: crust}));
-  swell();
+  swellBearing = W.swell.az;
   lentFloorBrush = brush;
   level = closeUp;
   seen = seenValue;
@@ -1700,7 +1829,7 @@ function seagrass(x, y, z, height, baseColour, normal, build, groundAt) {
       floorStroke(
         rank, [markX, markY - thickness * 0.5, markZ], [markX + between(-0.1, 0.1), markY, markZ + between(-0.1, 0.1)],
         [markX, markY + thickness * 0.5, markZ], width, times(colour, 0.93), colour,
-        leafage(2, width, 0.03 + height * 0.04), 0.3, 0, thickness * 0.2, 0.2, 0, null, 0.25, 1
+        leafage(2, width, 0.03 + height * 0.04), 0.3, 0, gives(thickness * 0.35, y), 0.2, 0, null, 0.25, 1
       );
     };
     const thickness = clamp(height * 1.1, 0.4, 0.9),
@@ -1722,6 +1851,7 @@ function seagrass(x, y, z, height, baseColour, normal, build, groundAt) {
     for (let k = 0; k < strapCount; k++) {
       const angle = shootAngle + k * 2.4 + between(-0.3, 0.3),
         length = shootHeight * between(0.75, 1.08),
+        tipSway = gives(length * 0.9, y + length),
         lean = length * build.lean * between(0.35, 1),
         leanX = swellX * lean + Math.cos(angle) * length * build.fan * 0.5,
         leanZ = swellZ * lean + Math.sin(angle) * length * build.fan * 0.5,
@@ -1735,21 +1865,21 @@ function seagrass(x, y, z, height, baseColour, normal, build, groundAt) {
       floorStroke(
         level ? FINE : 0.02 + 0.6 * ((i * 0.618 + k * 0.37) % 1), [shootX, shootY, shootZ], middle, top,
         (build.w + height * 0.014) * (level ? 0.7 : 1.2), colour, light(light(colour)), level ? 0 : 1, 0.15, 0,
-        length * 0.42, 0.45, 0, null, 0.9, 1.5
+        tipSway, 0.45, 0, null, 0.9, 1.5
       );
       if (level && build.tip && k === 0) {
         const tipColour = shade(build.tip, upNormal, top[1], 1),
           point = along([shootX, shootY, shootZ], middle, top, 0.82);
         floorStroke(
-          FINE, top, toward(top, point, 0.5), point, build.w * 0.9, tipColour, light(tipColour), 0, 0.4, length * 0.42,
-          length * 0.36, 0.3
+          FINE, top, toward(top, point, 0.5), point, build.w * 0.9, tipColour, light(tipColour), 0, 0.4, tipSway,
+          tipSway * 0.86, 0.3
         );
       }
       if (level && build.tall && k === 0) {
         const tip = [top[0] + swellX * length * 0.2, top[1] - length * 0.02, top[2] + swellZ * length * 0.2];
         floorStroke(
           FINE, along([shootX, shootY, shootZ], middle, top, 0.9), top, tip, build.w * 0.9, colour, light(colour), 0,
-          0.2, length * 0.38, length * 0.5, 0.45
+          0.2, tipSway * 0.93, tipSway * 1.15, 0.45
         );
       }
     }
@@ -1939,6 +2069,7 @@ function clam(x, y, z, height, baseColour, normal, build) {
  */
 function feathers(x, y, z, height, baseColour, normal, build) {
   const armCount = 13,
+    armSway = gives(height * 0.5, y + height),
     startAngle = plantDice() * TAU,
     centre = [x, y + height * 0.2, z];
   for (let i = 0; i < armCount; i++) {
@@ -1957,7 +2088,7 @@ function feathers(x, y, z, height, baseColour, normal, build) {
         vary(armColour, 0.14), norm([cosAngle * u * 0.6, 0.7, sinAngle * u * 0.6]), middle[1], between(0.88, 1.12)
       );
       floorStroke(
-        0.05 + 0.045 * i, centre, middle, tip, height * 0.12, colour, light(colour), 2, 0.5, 0, height * 0.07, 0.4, 0.1,
+        0.05 + 0.045 * i, centre, middle, tip, height * 0.12, colour, light(colour), 2, 0.5, 0, armSway, 0.4, 0.1,
         null, 0.6
       );
     } else {
@@ -1971,7 +2102,7 @@ function feathers(x, y, z, height, baseColour, normal, build) {
             point[0] + across[0] * sign * height * 0.075, point[1] + height * 0.05,
             point[2] + across[2] * sign * height * 0.075
           ],
-          swayAmount = height * 0.07 * t;
+          swayAmount = armSway * t;
         floorStroke(
           FINE, point, toward(point, barbTip, 0.5), barbTip, height * 0.02, colour, light(colour), 1, 0.2, swayAmount,
           swayAmount, 0.4, 0.1
@@ -1981,7 +2112,7 @@ function feathers(x, y, z, height, baseColour, normal, build) {
       floorStroke(
         FINE, tip, [tip[0] - cosAngle * height * 0.07, tip[1] + height * 0.03, tip[2] - sinAngle * height * 0.07],
         [tip[0] - cosAngle * height * 0.1, tip[1] - height * 0.05, tip[2] - sinAngle * height * 0.1], height * 0.035,
-        curlColour, light(curlColour), 1, 0.2, height * 0.07, height * 0.07, 0.4, 0.1
+        curlColour, light(curlColour), 1, 0.2, armSway, armSway, 0.4, 0.1
       );
     }
   }
@@ -2096,7 +2227,7 @@ function polyps(x, y, z, height, baseColour, normal, build, groundAt) {
           build.stalk ? 1 : 0,
           0.1,
           0,
-          0.004,
+          0.015,
           0.4,
           0.1
         );
@@ -2105,7 +2236,8 @@ function polyps(x, y, z, height, baseColour, normal, build, groundAt) {
     }
   }
 }
-/* CORALLINE ALGA: a tuft of small stiff fans, made of joints with white between them */
+/* CORALLINE ALGA: a tuft of small stiff fans, made of joints with white between them; plate: Halimeda, whose joints are
+   green plates of chalk, one growing from the edge of the other, with no white */
 function joints(x, y, z, height, baseColour, normal, build, groundAt) {
   const count = 15;
   for (let i = 0; i < count; i++) {
@@ -2125,7 +2257,7 @@ function joints(x, y, z, height, baseColour, normal, build, groundAt) {
         vary(baseColour, 0.2), norm([Math.cos(angle) * 0.4, 0.8, Math.sin(angle) * 0.4]), y, between(0.82, 1.12)
       );
       floorStroke(
-        0.06 + 0.04 * i, top, middle, foot, jointHeight * 0.75, colour, light(colour), 0, 0.45, 0, height * 0.06, 0.2,
+        0.06 + 0.04 * i, top, middle, foot, jointHeight * 0.75, colour, light(colour), 0, 0.45, 0, height * 0.15, 0.2,
         0, null, 0.6
       );
     } else
@@ -2136,13 +2268,13 @@ function joints(x, y, z, height, baseColour, normal, build, groundAt) {
             middle[2] + Math.sin(fanAngle) * jointHeight * 0.4
           ],
           colour = shade(vary(light(baseColour), 0.2), [0, 0.8, 0], y, between(0.95, 1.1)),
-          whiteColour = shade([0.94, 0.9, 0.9], [0, 0.9, 0], y, 1.05);
+          whiteColour = shade(build.plate ? pale(vary(baseColour, 0.2), 0.12) : [0.94, 0.9, 0.9], [0, 0.9, 0], y, 1.05);
         floorStroke(
-          FINE, tip, toward(middle, tip, 0.5), middle, height * 0.09, colour, light(colour), 0, 0.05, 0, height * 0.06,
+          FINE, tip, toward(middle, tip, 0.5), middle, height * 0.09, colour, light(colour), 0, 0.05, 0, height * 0.15,
           0.2
         );
-        floorDab(FINE, tip, height * 0.05, whiteColour, whiteColour, {sw: height * 0.06, grow: 0});
-        floorDab(FINE, toward(middle, tip, 0.5), height * 0.03, whiteColour, whiteColour, {sw: height * 0.03, grow: 0});
+        floorDab(FINE, tip, height * (build.plate ? 0.13 : 0.05), whiteColour, whiteColour, {sw: height * 0.15, grow: 0});
+        floorDab(FINE, toward(middle, tip, 0.5), height * (build.plate ? 0.12 : 0.03), whiteColour, whiteColour, {sw: height * 0.08, grow: 0});
       }
   }
 }

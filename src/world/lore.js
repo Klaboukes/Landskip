@@ -204,6 +204,13 @@ Blue-green chromis: At the first sign of danger the whole cloud drops into one c
 Sea goldie: All are born female. When the male of a group is lost, the strongest female turns into a male within weeks.
 Blue tang: A sharp blade sits folded at the root of its tail. The young are bright yellow.
 Orange clownfish: A family keeps to one anemone, whose stings do it no harm. The largest is the mother; if she dies, her mate turns female.
+Barrier Reef anemonefish: It lays its eggs beside its anemone, and the male fans and guards them until they hatch by night.
+Potato cod: It is named for its dark blotches. The great ones at the Cod Hole, on the Ribbon Reefs, swim up to divers and look them over.
+Common coral trout: It hunts at dawn and dusk. It has been seen to show an octopus or an eel where a fish hides, so that they flush it out together.
+Harlequin tuskfish: Its teeth are bright blue. With them it lifts stones and cracks crabs and shellfish.
+Diagonal-banded sweetlips: It rests by day in the shade of a coral with others of its kind, and goes off alone at night to feed on the sand.
+Scribbled angelfish: The fine blue lines on its side look like writing. The young are black, with one white and yellow band.
+Dugong: Its nearest relative on land is the elephant. It pulls up sea grass roots and all, and leaves winding paths through the meadow.
 Emperor angelfish: The young wear white rings on blue-black, so unlike their parents that they were once taken for another kind.
 Clown triggerfish: It locks the first spine of its back upright, and then nothing can pull it out of its crack.
 Red lionfish: It spreads its fins like a net and drives small fish into a corner. The spines on its back are venomous.
@@ -442,6 +449,9 @@ Giant sea fan: It grows across the current, to sift it. Seahorses smaller than a
 Knotted fan coral: The knots in its branches are soft joints that let it bend in the current without breaking.
 Giant barrel sponge: The largest may be many centuries old. It sifts many times its own volume of water every hour.
 Sea whip: One unbranched stem, it bends with every swell. Tiny gobies spend their whole lives on it.
+Lyre gorgonian: Its rods stand side by side on two arms, like the strings of a lyre. It is a colony of thousands of tiny animals.
+Flexible leather coral: It has no skeleton to hold it up, and leans the way the water goes. It keeps other corals off with substances it gives to the water.
+Flowerpot coral: Most stony corals open at night, but this one has its long polyps out by day. At a touch they are gone into the stone.
 Magnificent sea anemone: Clownfish live safely among its stinging arms. They drive off fish that would nibble at it.
 Giant kelp: It can grow half a metre in a day, among the fastest of living things. Small bladders of gas hold it up.
 Bull kelp: It grows from a spore to the height of a tree in one summer. Coastal peoples made fishing line from its stem.
@@ -604,6 +614,7 @@ Giant clam: It can weigh more than two hundred kilos. It lives on sunlight, with
 Feather star: It walks, and some can swim by waving their arms. Its kin, the sea lilies, are older than the dinosaurs.
 Blue sea star: A single arm that breaks off can grow into a whole new star, with a comet's tail of one long arm at first.
 Strawberry anemone: It divides itself in two, over and over, so that a whole wall may be one animal's copies.
+Halimeda: When it dies it falls apart into flakes of chalk, which make much of the white sand. Its old meadows lie metres thick behind the reef.
 Coralline alga: It is a seaweed with limbs of chalk, jointed so that it can bend in the waves.
 Purple sea urchin: It walks on hundreds of tiny tube feet and sees a little with its whole skin. Where otters are gone it eats the kelp bare.
 Red sea urchin: It can live for a hundred years, perhaps two hundred, with hardly a sign of age.

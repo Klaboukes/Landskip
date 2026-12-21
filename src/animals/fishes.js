@@ -56,16 +56,16 @@ const capped = colour => {
    body all along it (the round fish of the reef), and a band across the body ends in a point inside its outline;
    fan: a lionfish's, how many rays stand free on its back and in each breast fin; skirt: a cuttlefish's fin, a hem
    along both sides of its body that runs in waves; round: the body is one round mass (how deep, in shares of its depth); jowl: a grouper's heavy lower jaw, lip and gill
-   cover; muz: a sea lion's long muzzle. How it swims: amp, how far the tail goes to the side (in shares of the
+   cover; muz: a sea lion's long muzzle; grazer: a dugong's, its broad upper lip turned down to the grass. How it swims: amp, how far the tail goes to the side (in shares of the
    length); bp, how much of the body bends (more: only the tail); h0, how far the head goes along; kw, how far the wave
    falls behind from head to tail (radians); stride, how far it goes on one beat (in lengths); idle, how fast its fins
-   go on when it hangs still; row, how far the breast fins row (they swim, and the tail is held). Of the frames whale
+   go on when it hangs still; low: how near the floor its middle may come (in lengths); barrel: as thick as deep; row, how far the breast fins row (they swim, and the tail is held). Of the frames whale
    and dolphin only how they swim counts here: whales and dolphins are painted in whales.js. */
 const FISH = {
   plane: 0, eye: 0.05, wd: 0.45, mx: 0.36, tl: 0.2, ped: 0.12, hd: '', sn: 0, hu: 0, tail: 'fork', tsp: 0.55, tw: 0.32,
   dor: [[0.28, 0.72, 0.25, 0]], anal: [[0.58, 0.76, 0.22, 0]], pen: 0, fil: 0, thr: 0, fins: 0, scute: 0, gill: 0,
   pec: [0.25, 0.15, 0, ''], fan: 0, skirt: 0, swing: 0, web: 0, round: 0, jowl: 0, muz: 0, amp: 0.07, bp: 2, h0: 0.05, kw: 3.5,
-  stride: 0.8, idle: 0.3, row: 0
+  stride: 0.8, idle: 0.3, row: 0, low: 1.2, barrel: 0
 };
 const damsel = {
   mx: 0.38, wd: 0.38, dor: [[0.26, 0.76, 0.32, 0.04]], anal: [[0.58, 0.78, 0.32, 0.04]], tail: 'fork', tsp: 0.5,
@@ -146,6 +146,10 @@ const BUILD = {
     eye: 0.035, mx: 0.4, wd: 0.95, hd: 'seal', muz: 1, tail: 'flip', tl: 0.14, tsp: 0.25, tw: 0.35, dor: [], anal: [],
     row: 1.3, amp: 0.025, bp: 3, stride: 1, pec: [0.28, 0.24, 1.3, 'flip']
   },
+  dugong: {
+    eye: 0.012, plane: 1, mx: 0.42, wd: 0.95, hd: 'grazer', tail: 'fluke', tl: 0.14, tsp: 1, tw: 0.6, ped: 0.2, dor: [], anal: [],
+    amp: 0.06, bp: 2.2, h0: 0.02, kw: 2.2, stride: 0.6, idle: 0.12, pec: [0.27, 0.17, 0, 'flip'], low: 0.32, barrel: 1
+  },
   whale: {
     eye: 0.01, plane: 1, mx: 0.33, wd: 0.95, hd: 'rostrum', tail: 'fluke', tl: 0.13, tsp: 1, tw: 0.35,
     dor: [[0.66, 0.71, 0.18, 0.02]], anal: [], amp: 0.06, bp: 2.5, h0: 0.03, kw: 2.5, stride: 1,
@@ -198,6 +202,11 @@ const KIND = {
   Rhincodon: 'shark',
   Mola: 'mola',
   Phoca: 'seal',
+  Dugong: 'dugong',
+  Plectropomus: 'bass',
+  Plectorhinchus: 'bass',
+  Choerodon: 'wrasse',
+  Chaetodontoplus: 'angel',
   Zalophus: 'sealion',
   Physeter: 'whale',
   Balaenoptera: 'whale',
@@ -238,6 +247,13 @@ const GENERA = {
     anal: [[0.62, 0.8, 0.26, 0.02]]
   },
   Paralabrax: {tail: 'trunc'},
+  Plectropomus: {
+    mx: 0.36, wd: 0.6, tail: 'trunc', dor: [[0.3, 0.56, 0.12, 0], [0.57, 0.79, 0.24, 0.02]], anal: [[0.62, 0.77, 0.24, 0.02]]
+  },
+  Plectorhinchus: {
+    mx: 0.3, hu: 0.14, tail: 'trunc', dor: [[0.24, 0.56, 0.2, 0.01], [0.57, 0.81, 0.17, 0.01]], anal: [[0.64, 0.76, 0.24, 0.02]]
+  },
+  Choerodon: {hd: 'big', hu: 0.08, tail: 'trunc', wd: 0.4},
   Rhincodon: {
     hd: 'flat', wd: 1.1, dor: [[0.38, 0.5, 0.6, 0.04], [0.7, 0.74, 0.2, 0.01]], anal: [[0.72, 0.75, 0.18, 0.01]],
     amp: 0.06, bp: 2, stride: 0.45, pec: [0.27, 0.18, 0, 'wing'], lo: 0.7
@@ -473,7 +489,7 @@ function hover(group, animal, def, build, size, dt, time, fresh) {
       animal.ft = 0.6 + animal.r * 0.4;
       animal.fy = heightAt(animal.x, animal.z);
     }
-    targetY = Math.max(targetY, animal.fy + size * 1.2);
+    targetY = Math.max(targetY, animal.fy + size * build.low);
   }
   targetY = Math.min(targetY, SURF - 1.2 - size * 0.3);
   if (animal.y === null || animal.y === undefined) {
@@ -859,7 +875,25 @@ export function fish(layer, opacity, birth, animal, def, time, quality = 1) {
     layAcross(
       stroke(
         deepest, -0.47, 0, deepest - 0.02, 0, 0, deepest, 0.47 + brow * 0.4, 0, thickness * 1.05, blendColour,
-        sideColour, 2, 0.3, 0.005, levelBody * smooth(0.5, 0.85, aheadSeen)
+        sideColour, 2, 0.3, 0.005, build.barrel ? 0 : levelBody * smooth(0.5, 0.85, aheadSeen)
+      ),
+      deepest
+    );
+  }
+  /* a dugong is a barrel, as deep as it is thick: one mass that faces the eye from wherever it is seen, and a paler
+     belly low on it. Its side and its back in planes of their own stood out of each other with square ends */
+  if (build.barrel) {
+    const flank = mix3(sideColour, topColour, 0.6 * upSeen);
+    strokeIndex = 6;
+    stroke(
+      0.06, 0, 0, deepest, 0.03, 0, tailStart, 0, 0, depth * 1.02, flank, mix3(flank, topColour, 0.3), 2, 0.2, 0.0055,
+      levelBody
+    );
+    strokeIndex = 98;
+    laySide(
+      stroke(
+        0.18, -0.26, 0, deepest, -0.34, 0, tailStart - 0.08, -0.14, 0, depth * 0.3, mix3(sideColour, bellyColour, 0.6), sideColour,
+        2, 0.4, 0.007, levelBody * (1 - smooth(0.2, 0.6, upSeen))
       ),
       deepest
     );
@@ -971,7 +1005,9 @@ export function fish(layer, opacity, birth, animal, def, time, quality = 1) {
     }
   }
   {
-    const eyeU =
+    /* (a dugong's head is narrower than its body) */
+    const eyeOut = thickness * (build.barrel ? 0.55 : 1),
+      eyeU =
         build.hd === 'point'
           ? 0.07 + build.sn * 0.6
           : build.hd === 'blunt'
@@ -990,8 +1026,8 @@ export function fish(layer, opacity, birth, animal, def, time, quality = 1) {
     strokeIndex = 63;
     laySide(
       stroke(
-        eyeU - eyeHalf, eyeV, rightSign * thickness * 0.48, eyeU, eyeV, rightSign * thickness * 0.5, eyeU + eyeHalf,
-        eyeV, rightSign * thickness * 0.48, eyeRadius * 1.4, mix3(sideColour, bellyColour, 0.6),
+        eyeU - eyeHalf, eyeV, rightSign * eyeOut * 0.48, eyeU, eyeV, rightSign * eyeOut * 0.5, eyeU + eyeHalf,
+        eyeV, rightSign * eyeOut * 0.48, eyeRadius * 1.4, mix3(sideColour, bellyColour, 0.6),
         mix3(sideColour, bellyColour, 0.5), 3, 0.3, 0.008, visible * levelDetail
       ),
       eyeU
@@ -999,8 +1035,8 @@ export function fish(layer, opacity, birth, animal, def, time, quality = 1) {
     strokeIndex = 64;
     laySide(
       stroke(
-        eyeU - eyeHalf * 0.65, eyeV, rightSign * thickness * 0.5, eyeU, eyeV, rightSign * thickness * 0.52,
-        eyeU + eyeHalf * 0.65, eyeV, rightSign * thickness * 0.5, eyeRadius * 0.9, times(sideColour, 0.15),
+        eyeU - eyeHalf * 0.65, eyeV, rightSign * eyeOut * 0.5, eyeU, eyeV, rightSign * eyeOut * 0.52,
+        eyeU + eyeHalf * 0.65, eyeV, rightSign * eyeOut * 0.5, eyeRadius * 0.9, times(sideColour, 0.15),
         times(sideColour, 0.12), 3, 0.3, 0.01, visible
       ),
       eyeU
@@ -1173,6 +1209,41 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
         levelFins * smooth(0.5, 0.8, Math.abs(setNormal(1, 0, 0)))
       ),
       0
+    );
+  } else if (headKind === 'grazer') {
+    /* a dugong's: small for the body and run into it with no neck, bent down to a broad flat upper lip, the nostrils on
+       top of it */
+    strokeIndex = 18;
+    laySide(
+      stroke(
+        0.0, -0.08, 0, 0.1, 0.03, 0, 0.29, 0.05, 0, depth * 0.72, sideColour, blendColour, 2, 0.3, 0.002, levelBody
+      ),
+      0.1
+    );
+    strokeIndex = 19;
+    laySide(
+      stroke(
+        0.085, -0.02, 0, 0.03, -0.15, 0, 0.012, -0.32, 0, depth * 0.42, mix3(sideColour, bellyColour, 0.45),
+        mix3(sideColour, bellyColour, 0.2), 0, 0.15, 0.004, levelBody
+      ),
+      0.02
+    );
+    strokeIndex = 17;
+    laySide(
+      stroke(
+        0.085, -0.31, 0, 0.065, -0.27, 0, 0.04, -0.25, 0, size * 0.01, dark, dark, 1, 0.3, 0.006, levelFins
+      ),
+      0.05
+    );
+    /* from before: the lip across, wider than high */
+    strokeIndex = 16;
+    layAcross(
+      stroke(
+        0.01, -0.24, -thickness * 0.27, -0.004, -0.2, 0, 0.01, -0.24, thickness * 0.27, depth * 0.32,
+        mix3(sideColour, bellyColour, 0.45), sideColour, 2, 0.25, 0.005,
+        levelBody * smooth(0.45, 0.8, Math.abs(setNormal(1, 0, 0)))
+      ),
+      0.0
     );
   } else if (headKind === 'seal') {
     /* a seal's: round, with no neck: a mass that runs into the body, the short muzzle low on it and the dark nose; a
@@ -1408,6 +1479,28 @@ function tail(build, size, depth, colour, finColour, tailSeen) {
   } else if (form === 'het') {
     lobe(0.62, 1.25, lobeWidth * 0.75, 10, 1, 0.1);
     lobe(-0.75, (build.lo || 0.45) * 1.1, lobeWidth * 0.8, 11, 1, 0.1);
+  } else if (form === 'fluke') {
+    /* lying flat: each half runs out and back from the stalk to its tip, and the hind edge between them is notched; seen
+       from the side it is a thin blade, laid as such, or the animal would end in a point */
+    const reach = spread * tailLength * size * 1.15;
+    for (let half = -1; half < 2; half += 2) {
+      strokeIndex = 10 + (half + 1) / 2;
+      layFlat(
+        stroke(
+          tailStart - 0.03, 0, 0, tailStart + tailLength * 0.5, 0, half * reach * 0.42, tailStart + tailLength * 0.98, 0,
+          half * reach, lobeWidth, colour, mix3(colour, finColour, 0.3), 2, 0.25, 0, levelBody
+        ),
+        tailStart + tailLength * 0.5
+      );
+    }
+    strokeIndex = 12;
+    laySide(
+      stroke(
+        tailStart - 0.05, 0, 0, tailStart + tailLength * 0.4, 0, 0, tailStart + tailLength * 0.95, 0, 0, depth * 0.16, colour,
+        colour, 1, 0.3, 0, levelBody
+      ),
+      tailStart
+    );
   } else if (form === 'flip') {
     lobe(spread, 1, lobeWidth, 10, 2, 0.05);
     lobe(-spread, 1, lobeWidth, 11, 2, 0.05);
@@ -1449,8 +1542,8 @@ function pecs(build, size, depth, colour, rightSign, time) {
     const reachAlong = -Math.cos(psi) * Math.cos(phi),
       reachOut = Math.sin(psi) * Math.cos(phi) * sign,
       reachUp = Math.sin(phi),
-      v0 = build.plane ? -0.25 : -0.12,
-      w0 = sign * thickness * 0.3;
+      v0 = build.barrel ? -0.1 : build.plane ? -0.25 : -0.12,
+      w0 = sign * thickness * (build.barrel ? 0.2 : 0.3);
     const tipU = u0 - (reachAlong * finLength) / size,
       tipV = v0 + (reachUp * finLength) / fishDepth,
       tipW = w0 + reachOut * finLength,
@@ -1478,7 +1571,7 @@ function pecs(build, size, depth, colour, rightSign, time) {
 }
 /* THE MARKS, from nature.js: b a band across (from, to, how far its top lies behind its foot), v bars on the back
    (how many, from, to), s a stripe along (from, to, how high in shares of the half depth, how broad in shares of the
-   depth), p spots (how many, how large, from, to, how high from and to), r the body behind u in the colour, h the head
+   depth), d a stripe aslant (from: where, how high; to: where, how high; how broad), p spots (how many, how large, from, to, how high from and to), r the body behind u in the colour, h the head
    before u, t the tips of the fins. The colour last, else col2 */
 function marks(animal, def, build, size, depth, sideLight, sideColour, rightSeen, time) {
   const list = build.mk;
@@ -1537,6 +1630,16 @@ function marks(animal, def, build, size, depth, sideLight, sideColour, rightSeen
           mark[1], height * halfDepthAt(mark[1]), 0, u, height * halfDepthAt(u), 0, mark[2],
           height * halfDepthAt(mark[2]), 0, breadth * depth, colour, times(colour, 1.06), 1, 0.35, 0.006 + over,
           levelBody * visible
+        ),
+        u
+      );
+    } else if (kind === 'd') {
+      const u = (mark[1] + mark[3]) / 2,
+        v = ((mark[2] + mark[4]) / 2) * halfDepthAt(u) + 0.03;
+      laySide(
+        stroke(
+          mark[1], mark[2] * halfDepthAt(mark[1]), 0, u, v, 0, mark[3], mark[4] * halfDepthAt(mark[3]), 0, mark[5] * depth,
+          colour, times(colour, 1.06), 1, 0.25, 0.006 + over, levelBody * visible
         ),
         u
       );

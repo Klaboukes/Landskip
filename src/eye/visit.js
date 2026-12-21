@@ -1593,6 +1593,11 @@ function attend(plan, dt) {
        again unless it has lost them */
     if (near) plan.met = true;
     else if (state.ph !== 'look' && distance > plan.d * 4) plan.met = false;
+    /* and under the sea round the land it stays under while they slip ahead, and does not rise to fly after them */
+    if (plan.wet) {
+      goal.r0 = plan.met ? 30 : undefined;
+      goal.r1 = plan.met ? 50 : plan.r1;
+    }
     if ((beside && plan.met) || !future) {
       if (beside) {
         const blend = state.ph === 'look' ? 0 : smooth(1, 4, remaining),
@@ -1623,9 +1628,14 @@ function attend(plan, dt) {
     goal.run = state.ph === 'look' || plan.def.speed > 2.4 || Math.hypot(goal.x - eye.x, goal.z - eye.z) < plan.d;
   }
   error = Math.hypot(wrapAngle(eye.gaze.yaw - eye.gy.d) * Math.cos(eye.gp.d), eye.gaze.pitch - eye.gp.d);
+  /* a sea lion that circles its home round the land goes faster than the eye can keep its place beside it: there it is
+     enough to have come near the animal itself */
+  const nearRacer =
+    plan.wet && plan.mode === 'along' && plan.met && plan.def.speed > 2.4 &&
+    Math.hypot(plan.a.px - eye.x, plan.a.pz - eye.z) < plan.d * 1.6;
   const arrived =
     plan.mode === 'along' || plan.ride
-      ? Math.hypot(goal.x - eye.x, goal.z - eye.z) < Math.max(3, plan.d * 0.35)
+      ? nearRacer || Math.hypot(goal.x - eye.x, goal.z - eye.z) < Math.max(3, plan.d * 0.35)
       : (Math.hypot(goal.x - eye.x, goal.z - eye.z) < (under() ? 1 : Math.max(1.5, plan.d * 0.12)) &&
           Math.abs(eye.y - goal.y) < (under() ? 1 : Math.max(1, plan.d * 0.1))) ||
         (goal.there && Math.abs(eye.y - goal.y) < 3),

@@ -2424,8 +2424,25 @@ export const BIOMES = {
        not live there */
     oceans: [
       {where: 'the Caribbean', not: ['whitetern', 'reefheron', 'goldenplover']},
-      {where: 'the South Seas', not: ['pelican', 'frigatebird', 'amflamingo', 'egret']}
-    ]
+      {where: 'the South Seas', not: ['pelican', 'frigatebird', 'amflamingo', 'egret'], reef: 1}
+    ],
+    /* THE REEF ROUND THE ISLAND, seen from above through the water: corals that stand in patches on the bed of the
+       lagoon and along the shore, and what swims over them. Its kinds are those of the Pacific, so an island of the
+       South Seas has it (reef, above) and one of the Caribbean has not, until that sea's own corals and fish are
+       painted. depth: how far under the surface the corals grow, from and to. fauna: the large swimmers, which the eye
+       sees from the air as they pass under the surface; shoals: the small fish that keep to the corals, of which it
+       sees a glint at most */
+    reef: {
+      depth: [1.6, 9],
+      trees: [
+        'staghorn', 'tablecoral', 'braincoral', 'lobecoral', 'cauliflower', 'bluecoral', 'organpipecoral', 'leathercoral'
+      ],
+      treeN: [3, 5],
+      fauna: ['blacktip', 'greenturtle', 'eagleray', 'manta', 'humphead'],
+      faunaN: [3, 5],
+      shoals: ['parrotfish', 'bluetang', 'yellowtang', 'chromis', 'anthias', 'butterflyfish', 'moorishidol'],
+      shoalN: [2, 4]
+    }
   },
   mediterranean: {
     title: 'Cypress and olive shore',

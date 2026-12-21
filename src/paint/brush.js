@@ -157,6 +157,8 @@ export const uniforms = {
   uWaterC: {value: new THREE.Vector3(0.012, 0.045, 0.065)},
   uLit: {value: new THREE.Vector3(0.1, 0.2, 0.25)},
   uBed: {value: -30},
+  uClear: {value: 1},
+  uTop: {value: 1e9},
   uOut: {value: new THREE.Vector4(0, 0, 1e6, 3.7)},
   uUnder: {value: 0},
   uHaze: {value: 0.0019},
@@ -203,7 +205,7 @@ uniform vec3 uIceS, uIceB;
 uniform float uTime, uT0, uMirror, uWash, uTone, uHaze, uSea, uCloud, uCloudS, uWind, uPuff, uShadow, uBack, uExpo;
 uniform vec2 uRes;
 uniform vec3 uSun, uWaterC, uLit, uTint, uPale, uGlint, uFlake, uSky[11];
-uniform float uBed, uUnder;
+uniform float uBed, uUnder, uClear, uTop;
 uniform vec4 uOut, uBank, uMist, uSnow, uGale;
 uniform sampler2D tNoise, tH;
 float sq(float x) {
@@ -354,10 +356,12 @@ vec3 skyCol(vec3 d, float t) {
   vec3 bright = mix(uSky[6], uSky[10], pow(sunCos, 2.5) * (1. - even));
   return uUnder > .5 ? below : mix(color, mix(dark, bright, lift * lift), cover * .94);
 }
+/* uClear: how fast the water hides what is under it, against the water of most worlds (1): the lagoon of a reef is
+   clear, and the eye sees its bed twice as deep (paint.js sets it) */
 /* the water's own colour seen from above: over the shallows the light that comes up again from the sand, over the deep
    the dark of it. shoal: 1 at the shore, 0 over the deep */
 float shoal(float depth) {
-  return exp(-sq(max(depth, 0.) / 6.5));
+  return exp(-sq(max(depth, 0.) * uClear / 6.5));
 }
 /* ICE on the lakes in a hard winter (uIce: out to where the water is that deep; 0: none): snow lying on it in drifts,
    grey-blue ice between, under the light of the world (uIceS, uIceB) and the shadows of the clouds */
@@ -389,7 +393,7 @@ void hazeOf(vec3 p, out vec3 keep, out vec3 added) {
     return;
   }
   float depth = max(uSea - p.y, 0.),
-    waterFog = 1. - exp(-depth * .12),
+    waterFog = 1. - exp(-depth * .12 * uClear),
     airFog = 1. - exp(-dist * uHaze * (.3 + .7 * exp(-abs(p.y - uSea) * .022)));
   float keepAir = (1. - waterFog) * (1. - airFog);
   vec3 addAir = waterBody(depth) * (waterFog * (1. - airFog)) + air * (.92 * airFog);
@@ -753,11 +757,12 @@ void main() {
      a beat of its own place, more along the wind than across it. LEANFAR: how far, times what the mark was given (a6):
      the first measure, a third of this, the owner could hardly see (2026-12-20); a tree at the field's measure and more
      slid its crown to and fro over a stiff trunk, so a tree has less. Under water there is no wind: what
-     grows there sways to and fro with the swell, as it did */
+     grows there sways to and fro with the swell, as it did; so does what stands wholly under the sea of a world of
+     the land (the corals round an island) */
   float phase = start.x * .031 + start.z * .023;
   vec2 fl = vec2(sin(uTime * .7 + phase), cos(uTime * .53 + phase * 1.3)) * (.55 + .45 * sin(uTime * .19 + phase * .5)),
     sway = fl * uWind;
-  if (uUnder < .5) {
+  if (uUnder < .5 && max(start.y, end.y) > uSea - .3) {
     gust = gustAt(start.xz);
     puff = puffAt(start.xz, PUFFFINE, lee);
     sway = (uGale.xy * (.25 + .75 * gust + puff * (.7 + .8 * gust) + fl.x * (.16 + .1 * gust))
@@ -772,7 +777,7 @@ void main() {
      A few fingers, a hand's breadth in a gale, and no more: a mark of leaf is a whole mass of the crown, and tossed a metre, as
      it first was, the masses slid off their limbs and hung beside the trunk (the owner, 2026-12-20). The crown's
      rocking is the lean above, which limb and leaf share. When the puff has passed the crown comes to rest */
-  if (uUnder < .5 && shape < 2.5 && fract(shape) > .004) {
+  if (uUnder < .5 && max(start.y, end.y) > uSea - .3 && shape < 2.5 && fract(shape) > .004) {
     vec2 toss = vec2(sin(uTime * 2.1 + seed * 50.), cos(uTime * 1.7 + seed * 31.))
         * ((.1 + puff * (.6 + .6 * gust) + .5 * gust) * uWind * min(.05, (a6.x + a6.y) * .3));
     vec3 tossVec = vec3(uGale.x * toss.x, .35 * toss.y, uGale.y * toss.x);
@@ -783,6 +788,19 @@ void main() {
 #endif
   vec3 centre = start * .25 + middle * .5 + end * .25,
     viewDir = normalize(centre - cameraPosition);
+#ifdef SUNK
+  /* what stands under the sea of a world of the land (the corals round an island): the water keeps the red of the
+     light first, then the green, by the way the light goes through it. Seen from the air that is down to the thing
+     and up again, and the thing is darker than its colours here, which are those it has in the dim light of a world
+     under water; seen from under the water it is the way down alone. In the full light of the land a patch of corals
+     lay on the lagoon as a bed of lettuce, where from the air a reef is the dark in pale water */
+  {
+    float way = max(uSea - centre.y, 0.) * (uUnder > .5 ? 1. : 2.);
+    vec3 keeps = (uUnder > .5 ? 1. : .7) * exp(-vec3(.14, .05, .035) * way);
+    c1 *= keeps;
+    c2 *= keeps;
+  }
+#endif
 #ifdef CULL
   /* a mark that lies outside the picture is let go before anything is reckoned for it: through a long lens most of a
      tile does, and of the plants that stand round the eye. In the mirror it is the mark upside down that counts */
@@ -1143,9 +1161,17 @@ float bodyAt(float u, float v, vec2 offset) {
 #endif
 void main() {
   if (uMirror < 0. && vY < uSea) discard;
+#if !defined(SKY) && !defined(BREACH)
+  /* from under the sea of a world of the land (uTop: where its surface lies; in a world under water nothing is cut)
+     the surface is a ceiling: nothing shows over it. But a whale's back (BREACH): an animal cut along the water was a
+     sliver of belly from below, and it is seen whole through the surface */
+  if (uUnder > .5 && vY > uTop) discard;
+#endif
 #ifdef FLOAT
-  /* a bird on the water: what lies under the surface is not seen, so its body meets the water in one line */
-  if (uMirror > 0. && vY < uSea) discard;
+  /* a bird on the water: what lies under the surface is not seen, so its body meets the water in one line. To an eye
+     under the sea of a reef it is the other part that shows (uTop above): the owner, of dolphins seen from below,
+     "they seem to be only painted above the surface" (2026-12-21) */
+  if (uMirror > 0. && vY < uSea && uUnder < .5) discard;
 #endif
   float u = clamp(vUV.x / max(vPf, 1e-3), -8., 8.),
     v = vUV.y,

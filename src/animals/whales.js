@@ -20,7 +20,7 @@
 // painted whole here.
 import {TAU, SEA, lerp, smooth, times, mix3} from '../world/world.js';
 import {put, lie, uniforms as UNI} from '../paint/brush.js';
-import {heightAt, lit, cam, LIGHT, SUNH, UNDER, GLINT, WIND} from '../paint/paint.js';
+import {heightAt, lit, cam, LIGHT, SUNH, UNDER, SUNKEN, GLINT, WIND} from '../paint/paint.js';
 import {fishFrame} from './fishes.js';
 
 const random = Math.random,
@@ -557,6 +557,20 @@ function follow(group, animal, def, build, length, time) {
       }
     }
   }
+  /* over the bed: where the water is shallower than its dive is deep (the shelf of a reef), it goes along over the
+     bottom with room for its belly and flippers, and no higher for that than where it cruises. From the air nobody saw
+     that it swam through the sand; an eye under the sea does (the owner, 2026-12-21) */
+  const room = build.deep * length * 0.9 + 0.5,
+    cruise = SEA - (build.deep * length * 0.5 + 0.5 + 0.05 * length);
+  for (let i = 0; i <= SEGMENTS; i++) {
+    const index = i * 3,
+      lowest = Math.min(heightAt(points[index], points[index + 2]) + room, cruise);
+    if (points[index + 1] < lowest + 1) {
+      /* eased over the last metre, so that its way has no kink where it meets the bed */
+      const over = Math.max(points[index + 1] - lowest, 0);
+      points[index + 1] = lowest + 0.5 * (over * over + 1);
+    }
+  }
   frames(animal, build, length);
   /* a spinner dolphin turns over in the air */
   if (build.spin && animal.lp > 0) {
@@ -823,7 +837,8 @@ export function cetacean(layer, op, birthTime, animal, def, time) {
   bodyLength = size;
   bodyDepth = depth;
   paintedBuild = build;
-  hideBelowWater = !UNDER;
+  /* to an eye that is under the sea of a reef, or going through its surface, the whole animal is there */
+  hideBelowWater = !UNDER && SUNKEN <= 0;
   const mid = 5 * 3,
     vx = cam.x - animal.P[mid],
     vy = cam.y - animal.P[mid + 1],

@@ -9,8 +9,8 @@ import {TAU, SEA, MAP, lerp, smooth, times, mix3, mkRng, grownAt, diet} from '..
 import {layer, put, lie, strokeMesh, strokeMat, uniforms} from '../paint/brush.js';
 import {crownFoot} from '../plants/trees.js';
 import {
-  W, startTime, heightAt, normalAt, lit, shadeAt, groundAlb, snowAt, SUNH, shadowLength, UNDER, SURF, cam, viewAhead,
-  hooks, hang, COMMON, LIGHT, WIND
+  W, startTime, heightAt, normalAt, lit, shadeAt, groundAlb, snowAt, SUNH, shadowLength, UNDER, DIVED, SUNKEN, SURF,
+  cam, viewAhead, hooks, hang, COMMON, LIGHT, WIND
 } from '../paint/paint.js';
 import {FAUNA, ashore} from '../world/nature.js';
 import {amble, beast, feed, mouth, reachTop, travel} from './beasts.js';
@@ -54,7 +54,7 @@ const wingLayer = layer(2000),
   wingMesh = hang(strokeMesh(wingLayer, strokeMat(COMMON, ['WORLD']), 6), 7.2);
 /* whales and dolphins at the surface, cut where they meet the water (whales.js); their blows are soft, in blowLayer */
 const whaleLayer = layer(1500),
-  whaleMesh = hang(strokeMesh(whaleLayer, strokeMat(COMMON, ['WORLD', 'FORM', 'FLOAT']), 8), 7.2);
+  whaleMesh = hang(strokeMesh(whaleLayer, strokeMat(COMMON, ['WORLD', 'FORM', 'FLOAT', 'BREACH']), 8), 7.2);
 const random = Math.random,
   clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
 const capped = colour => {
@@ -228,6 +228,10 @@ hooks.world = world => {
   }
   /* in snow: the ground the wind has blown bare where the muskoxen are, and the patches that those of a herd that graze
      stand at */
+  /* what swims: in a world under water painted with the other animals; over a reef round the land, seen from the air,
+     after the sheet of the sea and before the flecks on it, which so lie over it (and see throughWater) */
+  fishMesh.renderOrder = glideMesh.renderOrder = world.under ? 7.2 : 5.5;
+  jellyMesh.renderOrder = world.under ? 7.25 : 5.55;
   FOOD.on = !world.under && (!!world.snow || world.snowline < 1e8);
   if (FOOD.on)
     for (const group of allGroups) {
@@ -905,7 +909,11 @@ function cetaceans(group, def, time, dt, cosView) {
   for (const animal of group.list) {
     const x = animal.P[15],
       z = animal.P[17];
-    if (animal.top <= SEA - SHOWS && !animal.blows.length && !animal.marks.length && !animal.spl.length) continue;
+    /* fromBelow: the eye is under the sea of a reef, or its lens is in the surface: the animal is painted whole and
+       at any depth, not only where it breaks the surface (the owner, 2026-12-21: "not fully drawn under water") */
+    const fromBelow = SUNKEN > 0;
+    if (!fromBelow && animal.top <= SEA - SHOWS && !animal.blows.length && !animal.marks.length && !animal.spl.length)
+      continue;
     const deep = smooth(-1, -group.rt.need, heightAt(x, z) - SEA);
     if (deep <= 0) continue;
     if (animal.blows.length && visible(x, SEA + build.bh * 0.5, z, 600, cosView - 0.1))
@@ -926,7 +934,7 @@ function cetaceans(group, def, time, dt, cosView) {
       if (animal.spl.length)
         splash(blowLayer, dist < 260 ? waterLayer : null, shownOpacity, birth, animal, def, time, horizon, group.list);
     }
-    if (animal.top <= SEA) continue;
+    if (animal.top <= SEA && !fromBelow) continue;
     mark(x, SEA, z, length, length * build.deep * 2);
     cetacean(whaleLayer, shownOpacity, birth, animal, def, time);
   }
@@ -940,6 +948,21 @@ function cetaceans(group, def, time, dt, cosView) {
    further than the map is wide, and thousands of fish no larger than a point each took their time of every frame */
 const schoolCentre = [0, 0, 0],
   FAINT = [0.001, 0.0018];
+/* SEEN FROM THE AIR, through the surface of the sea (the fish of a reef round the land): how much of a swimmer shows.
+   Most from straight above, where the water mirrors least of the sky, and near the surface; less the deeper it swims,
+   and nothing where the eye looks along the water, which is all mirror there. The same sums as the sheet of the sea
+   has for the sand under it (paint.js). In a world under water all of it shows, as
+   it does to an eye that has gone under; and more of it the further the eye is through the surface, so that nothing
+   comes up at once when it is through */
+function throughWater(animal) {
+  if (UNDER || SUNKEN >= 1) return 1;
+  const dx = animal.x - cam.x,
+    dy = animal.y - cam.y,
+    dz = animal.z - cam.z,
+    down = clamp(-dy / (Math.hypot(dx, dy, dz) || 1), 0, 1),
+    mirror = lerp(0.34, 1, Math.pow(1 - down, 4));
+  return lerp(clamp(1.5 * (1 - mirror) * Math.exp(-Math.max(SEA - animal.y, 0) * 0.12), 0, 1), 1, SUNKEN);
+}
 function schools(group, def, time, dt, cosView) {
   school(group, def, time, dt, schoolCentre);
   if (
@@ -979,7 +1002,10 @@ function schools(group, def, time, dt, cosView) {
     if (group.wh) {
       underSpine(animal, def);
       cetacean(fishLayer, opacity, birth, animal, def, time);
-    } else fish(fishLayer, opacity * smooth(FAINT[0], FAINT[1], screenSize), birth, animal, def, time, group.q);
+    } else {
+      const shows = opacity * smooth(FAINT[0], FAINT[1], screenSize) * throughWater(animal);
+      if (shows > 0.02) fish(fishLayer, shows, birth, animal, def, time, group.q);
+    }
   }
 }
 /* RAYS AND TURTLES: the group here; how each swims and how it is painted is in gliders.js */
@@ -993,7 +1019,7 @@ function glides(group, def, time, dt, cosView) {
     if (!visible(animal.x, animal.y, animal.z, sightRange, cosView)) continue;
     const size = def.span * animal.s;
     mark(animal.x, animal.y, animal.z, size, size * 0.5);
-    glider(glideLayer, opacity, birth, animal, def, time);
+    glider(glideLayer, opacity * throughWater(animal), birth, animal, def, time);
   }
 }
 /* JELLYFISH: the group here; how each pulses and drifts and how it is painted is in gliders.js */
@@ -1008,7 +1034,7 @@ function jellies(group, def, time, dt, cosView) {
     animal.pz = animal.z;
     if (!near) continue;
     mark(animal.x, animal.y, animal.z, def.size * animal.s);
-    jelly(jellyLayer, opacity, birth, animal, def, time);
+    jelly(jellyLayer, opacity * throughWater(animal), birth, animal, def, time);
   }
 }
 
@@ -1037,7 +1063,7 @@ hooks.step = (dt, time, cosView) => {
   /* the animals come last, when the land has been painted */
   opacity = smooth(startTime + 9.5, startTime + 13.5, time);
   birth = time - 60;
-  sightRange = UNDER ? 3.2 / uniforms.uHaze.value : 1e9;
+  sightRange = UNDER || DIVED ? 3.2 / uniforms.uHaze.value : 1e9;
   if (FOOD.on && !census.food.off)
     for (const group of allGroups) upkeep(group, dt, cosView); /* off: to measure what the patches cost */
   /* their own time runs from the moment the world opened, so that flocks and schools too are where the seed has them,

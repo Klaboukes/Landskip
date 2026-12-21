@@ -45,7 +45,7 @@ const capped = colour => {
    shares of its depth; mx: where it is deepest; tl: how long the tail fin is; ped: how deep the tail stalk is;
    hd: its head (point: a small pointed snout, sn long; jaw: a barracuda's; hump: a humphead wrasse's brow;
    beak: a parrotfish's; mouth: a bass's wide mouth; big: a sheephead's; snout: a shark's; flat: a whale shark's
-   broad head; seal; blunt: a sperm whale's; melon: a dolphin's; rostrum: a rorqual's); hu: how high the brow rises;
+   broad head; arms: a cuttlefish's, held together before it; seal; blunt: a sperm whale's; melon: a dolphin's; rostrum: a rorqual's); hu: how high the brow rises;
    tail: fork, lunate, lyre, round, trunc, het (a shark's), fluke (a whale's, lying flat), flip (a seal's hind
    flippers), clavus (a sunfish's); tsp: how far its lobes spread (radians), tw: how broad they are; dor, anal: the fins
    on the back and the belly, each [from, to, height, how far behind its base the tip lies]; pen: a pennant (the long
@@ -54,7 +54,8 @@ const capped = colour => {
    breast fins [where, how long, how far they row; form: sickle, wing, flip]; swing: the fins on the back and the belly
    beat from side to side (a sunfish); web: the fins on the back and the belly are a membrane that runs out of the
    body all along it (the round fish of the reef), and a band across the body ends in a point inside its outline;
-   round: the body is one round mass (how deep, in shares of its depth); jowl: a grouper's heavy lower jaw, lip and gill
+   fan: a lionfish's, how many rays stand free on its back and in each breast fin; skirt: a cuttlefish's fin, a hem
+   along both sides of its body that runs in waves; round: the body is one round mass (how deep, in shares of its depth); jowl: a grouper's heavy lower jaw, lip and gill
    cover; muz: a sea lion's long muzzle. How it swims: amp, how far the tail goes to the side (in shares of the
    length); bp, how much of the body bends (more: only the tail); h0, how far the head goes along; kw, how far the wave
    falls behind from head to tail (radians); stride, how far it goes on one beat (in lengths); idle, how fast its fins
@@ -63,7 +64,7 @@ const capped = colour => {
 const FISH = {
   plane: 0, eye: 0.05, wd: 0.45, mx: 0.36, tl: 0.2, ped: 0.12, hd: '', sn: 0, hu: 0, tail: 'fork', tsp: 0.55, tw: 0.32,
   dor: [[0.28, 0.72, 0.25, 0]], anal: [[0.58, 0.76, 0.22, 0]], pen: 0, fil: 0, thr: 0, fins: 0, scute: 0, gill: 0,
-  pec: [0.25, 0.15, 0, ''], swing: 0, web: 0, round: 0, jowl: 0, muz: 0, amp: 0.07, bp: 2, h0: 0.05, kw: 3.5,
+  pec: [0.25, 0.15, 0, ''], fan: 0, skirt: 0, swing: 0, web: 0, round: 0, jowl: 0, muz: 0, amp: 0.07, bp: 2, h0: 0.05, kw: 3.5,
   stride: 0.8, idle: 0.3, row: 0
 };
 const damsel = {
@@ -118,6 +119,21 @@ const BUILD = {
     anal: [[0.7, 0.74, 0.25, 0.02]], tail: 'het', tl: 0.26, tw: 0.28, amp: 0.09, bp: 1.4, h0: 0.08, kw: 4, gill: 1,
     pec: [0.27, 0.2, 0, 'wing']
   },
+  angel: {
+    ...disc, dor: [[0.22, 0.9, 0.1, 0.05]], anal: [[0.5, 0.9, 0.12, 0.05]], tail: 'round', tl: 0.16, sn: 0.02
+  },
+  trigger: {
+    ...disc, mx: 0.4, wd: 0.34, hd: 'point', sn: 0.02, eye: 0.04, dor: [[0.58, 0.88, 0.16, 0.02]], anal: [[0.6, 0.88, 0.16, 0.02]],
+    tail: 'round', tl: 0.17, swing: 1, amp: 0.025
+  },
+  lion: {
+    mx: 0.32, wd: 0.6, hd: 'mouth', dor: [[0.62, 0.78, 0.5, 0.04]], anal: [[0.62, 0.76, 0.45, 0.04]], tail: 'round', tl: 0.22,
+    fan: 9, amp: 0.03, bp: 2.5, stride: 0.5, idle: 0.4, pec: [0.28, 0, 0, '']
+  },
+  cuttle: {
+    eye: 0.045, mx: 0.62, wd: 1.3, hd: 'arms', dor: [], anal: [], tail: '', tl: 0.03, ped: 0.5, skirt: 1, amp: 0, stride: 0.35,
+    idle: 0.8, pec: [0.3, 0, 0, '']
+  },
   mola: {
     eye: 0.035, mx: 0.5, wd: 0.3, tl: 0.07, round: 0.8, tail: 'clavus', dor: [[0.56, 0.7, 0.5, 0.07]],
     anal: [[0.56, 0.7, 0.5, 0.07]], swing: 1, amp: 0, stride: 0.5, idle: 0.7, pec: [0.36, 0.08, 0.6, '']
@@ -150,6 +166,14 @@ const KIND = {
   Paracanthurus: 'tang',
   Zebrasoma: 'tang',
   Zanclus: 'banner',
+  Amphiprion: 'damsel',
+  Abudefduf: 'damsel',
+  Pomacanthus: 'angel',
+  Balistoides: 'trigger',
+  Pterois: 'lion',
+  Lutjanus: 'chub',
+  Forcipiger: 'butterfly',
+  Sepia: 'cuttle',
   Heniochus: 'banner',
   Chaetodon: 'butterfly',
   Caranx: 'jack',
@@ -193,6 +217,11 @@ const KIND = {
 const GENERA = {
   Zanclus: {sn: 0.13, tail: 'lunate', tsp: 0.75, tw: 0.22},
   Hypsypops: {tsp: 0.32, tw: 0.45},
+  Amphiprion: {tail: 'round', tl: 0.18, wd: 0.42, dor: [[0.24, 0.8, 0.26, 0.02]]},
+  Lutjanus: {mx: 0.34, hd: 'mouth', tsp: 0.4, dor: [[0.27, 0.8, 0.2, 0]], anal: [[0.6, 0.77, 0.24, 0.01]]},
+  Forcipiger: {
+    sn: 0.2, thr: 0, tl: 0.13, dor: [[0.24, 0.85, 0.16, 0.02]], anal: [[0.54, 0.85, 0.18, 0.02]]
+  },
   Zebrasoma: {tail: 'trunc', sn: 0.06, dor: [[0.2, 0.86, 0.36, 0]], anal: [[0.46, 0.86, 0.32, 0]]},
   Caranx: {hu: 0.08, pec: [0.27, 0.26, 0, 'sickle']},
   Trachurus: {mx: 0.38, dor: [[0.3, 0.42, 0.2, 0], [0.46, 0.84, 0.12, 0]], anal: [[0.58, 0.84, 0.11, 0]]},
@@ -710,7 +739,7 @@ export function fish(layer, opacity, birth, animal, def, time, quality = 1) {
       mix3(sideColour, shade(build.belly, sideLight, 0.85), 0.3), sideColour, 2, 0.3, 0, 1 - levelBody
     );
     strokeIndex = 1;
-    if (screenShare > 0.005 && build.tail !== 'clavus')
+    if (screenShare > 0.005 && build.tail && build.tail !== 'clavus')
       stroke(
         tailStart - 0.04, 0, 0, tailStart + build.tl * 0.5, 0, 0, 1, 0, 0, build.tl * size * (build.plane ? 0.5 : 0.9),
         tailColour, tailColour, 1, 0.35, 0, (1 - levelBody) * smooth(0.005, 0.008, screenShare)
@@ -854,6 +883,8 @@ export function fish(layer, opacity, birth, animal, def, time, quality = 1) {
     strokeIndex = 26 + k * 2;
     fin(build.anal[k], -1, finColour, k);
   }
+  if (build.fan) rays(build, size, depth, finColour, shade(def.col2, sideLight), rightSign, time);
+  if (build.skirt) hem(size, depth, thickness, finColour, rightSign, time, animal);
   if (build.pen) {
     const ridge = halfDepthAt(0.33) * 0.8;
     strokeIndex = 30;
@@ -945,6 +976,8 @@ export function fish(layer, opacity, birth, animal, def, time, quality = 1) {
           ? 0.07 + build.sn * 0.6
           : build.hd === 'blunt'
             ? 0.12
+            : build.hd === 'arms'
+              ? 0.24
             : build.plane
               ? 0.11
               : build.kind === 'seal' || build.kind === 'sealion'
@@ -1046,6 +1079,26 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
       ),
       0.03
     );
+  } else if (headKind === 'arms') {
+    /* a cuttlefish's: the head a mass of its own before the mantle, and from it the arms, held together to a blunt
+       point that droops a little */
+    strokeIndex = 18;
+    laySide(
+      stroke(
+        0.17, 0.02, 0, 0.26, 0.06, 0, 0.36, 0.02, 0, depth * 0.72, sideColour, blendColour, 3, 0.25, 0.003, levelBody
+      ),
+      0.26
+    );
+    for (let k = 0; k < 5; k++) {
+      const spread = (k - 2) / 2,
+        colour = k % 2 ? mix3(sideColour, bellyColour, 0.35) : blendColour;
+      strokeIndex = 11 + k;
+      stroke(
+        0.26, spread * 0.22 - 0.02, spread * thickness * 0.2, 0.12, spread * 0.24 - 0.08, spread * thickness * 0.24,
+        0.0 + Math.abs(spread) * 0.03, spread * 0.1 - 0.24, spread * thickness * 0.1, depth * 0.24, colour, sideColour, 1,
+        0.3, 0.004 + k * 0.0005, levelBody
+      );
+    }
   } else if (headKind === 'beak') {
     strokeIndex = 18;
     laySide(
@@ -1232,6 +1285,62 @@ function fin(span, direction, colour, index) {
     laySide(index, middle);
   }
 }
+/* A LIONFISH'S RAYS: on its back a row of tall spines, each with a scrap of skin, and on each side the breast fin, a fan of
+   long rays spread out and back that hardly stirs. They are what the fish is seen by, so they come with its body */
+function rays(build, size, depth, colour, pale, rightSign, time) {
+  const count = build.fan,
+    stir = Math.sin(time * 0.9 + strokeSeed * 9) * 0.05;
+  for (let k = 0; k < count; k++) {
+    const t = k / (count - 1),
+      u = lerp(0.24, 0.58, t),
+      top = halfDepthAt(u) * 0.8,
+      tall = 0.95 * Math.sin(PI * lerp(0.28, 0.85, t));
+    strokeIndex = 400 + k;
+    laySide(
+      stroke(
+        u, top, 0, u + 0.02, top + tall * 0.55, 0, u + 0.06 + stir * 0.3, top + tall, 0, size * 0.026, k % 2 ? pale : colour,
+        mix3(colour, pale, 0.5), 1, 0.35, 0.001, levelBody
+      ),
+      u
+    );
+  }
+  for (let side = 0; side < 2; side++) {
+    const sign = side ? rightSign : -rightSign;
+    for (let k = 0; k < count; k++) {
+      const t = k / (count - 1),
+        angle = lerp(1.0, -1.15, t) + stir,
+        reach = 0.4 * (1 - 0.25 * Math.abs(t - 0.4)),
+        back = Math.cos(angle) * reach * 0.8,
+        up = (Math.sin(angle) * reach * size) / depth,
+        out = sign * size * reach * 0.62;
+      strokeIndex = 420 + side * 20 + k;
+      stroke(
+        0.27, -0.1, sign * build.wd * depth * 0.4, 0.27 + back * 0.5, -0.1 + up * 0.55, out * 0.65, 0.27 + back, -0.1 + up, out,
+        size * 0.036, times(k % 2 ? pale : colour, side ? 1 : 0.8), times(mix3(colour, pale, 0.4), side ? 1 : 0.8), 1, 0.3,
+        side ? 0.009 : -0.004, levelBody
+      );
+    }
+  }
+}
+/* A CUTTLEFISH'S HEM: the thin fin along each side of the mantle, that runs in waves from front to back */
+function hem(size, depth, thickness, colour, rightSign, time, animal) {
+  const PARTS = 5;
+  for (let side = 0; side < 2; side++) {
+    const sign = side ? rightSign : -rightSign,
+      wide = (u, k) => sign * (thickness * 0.5 * Math.sqrt(Math.max(Math.sin(PI * clamp((u - 0.3) / 0.72, 0, 1)), 0)) + size * 0.045 * k),
+      lifted = u => -0.14 + 0.07 * Math.sin(TAU * animal.cycle * 0.5 - u * 16);
+    for (let k = 0; k < PARTS; k++) {
+      const u0 = lerp(0.36, 0.86, k / PARTS),
+        u2 = lerp(0.36, 1.0, (k + 1.25) / (PARTS + 0.25)),
+        u1 = (u0 + u2) / 2;
+      strokeIndex = 460 + side * 8 + k;
+      stroke(
+        u0, lifted(u0), wide(u0, 0.9), u1, lifted(u1), wide(u1, 1), u2, lifted(u2), wide(u2, 0.9), size * 0.06, colour,
+        times(colour, side ? 1.06 : 0.85), 2, 0.3, side ? 0.007 : -0.002, levelBody
+      );
+    }
+  }
+}
 /* THE TAIL, at the end of the bent spine: two lobes, a crescent, a fan, a square, a shark's upper lobe and its small
    lower one, a whale's flukes lying flat, a seal's hind flippers held together, a sunfish's clavus */
 function tail(build, size, depth, colour, finColour, tailSeen) {
@@ -1380,7 +1489,9 @@ function marks(animal, def, build, size, depth, sideLight, sideColour, rightSeen
     const mark = list[j],
       last = mark[mark.length - 1],
       colour = shade(Array.isArray(last) ? last : def.col2 || times(def.col, 0.4), sideLight),
-      kind = mark[0];
+      kind = mark[0],
+      /* each mark lies a hair over the one before it: a white band on a black one at the same place fought with it */
+      over = j * 0.0007;
     strokeIndex = 70 + j * 8;
     if (kind === 'b') {
       const u = (mark[1] + mark[2]) / 2,
@@ -1390,7 +1501,7 @@ function marks(animal, def, build, size, depth, sideLight, sideColour, rightSeen
         laySide(
           stroke(
             u - slant / 2, -halfDepth * 1.04, 0, u, 0, 0, u + slant / 2, halfDepth * 1.04, 0,
-            (mark[2] - mark[1]) * size * 1.3, colour, times(colour, 1.05), 2, 0.12, 0.006, levelBody * visible
+            (mark[2] - mark[1]) * size * 1.3, colour, times(colour, 1.05), 2, 0.12, 0.006 + over, levelBody * visible
           ),
           u
         );
@@ -1398,7 +1509,7 @@ function marks(animal, def, build, size, depth, sideLight, sideColour, rightSeen
         laySide(
           stroke(
             u - slant / 2, -halfDepth, 0, u, 0, 0, u + slant / 2, halfDepth, 0, (mark[2] - mark[1]) * size, colour,
-            times(colour, 1.05), 0, 0.12, 0.006, levelBody * visible
+            times(colour, 1.05), 0, 0.12, 0.006 + over, levelBody * visible
           ),
           u
         );
@@ -1412,7 +1523,7 @@ function marks(animal, def, build, size, depth, sideLight, sideColour, rightSeen
         laySide(
           stroke(
             u + 0.015, halfDepth * 0.95, 0, u - 0.004, halfDepth * 0.4, 0, u - 0.012, -halfDepth * 0.1, 0, size * 0.022,
-            colour, colour, 1, 0.4, 0.006, levelFins * visible
+            colour, colour, 1, 0.4, 0.006 + over, levelFins * visible
           ),
           u
         );
@@ -1424,7 +1535,7 @@ function marks(animal, def, build, size, depth, sideLight, sideColour, rightSeen
       laySide(
         stroke(
           mark[1], height * halfDepthAt(mark[1]), 0, u, height * halfDepthAt(u), 0, mark[2],
-          height * halfDepthAt(mark[2]), 0, breadth * depth, colour, times(colour, 1.06), 1, 0.35, 0.006,
+          height * halfDepthAt(mark[2]), 0, breadth * depth, colour, times(colour, 1.06), 1, 0.35, 0.006 + over,
           levelBody * visible
         ),
         u
@@ -1439,7 +1550,7 @@ function marks(animal, def, build, size, depth, sideLight, sideColour, rightSeen
         const half = (r / size) * 0.5;
         laySide(
           stroke(
-            u - half, v, 0, u, v, 0, u + half, v, 0, r * 0.9, colour, times(colour, 1.08), 3, 0.3, 0.007,
+            u - half, v, 0, u, v, 0, u + half, v, 0, r * 0.9, colour, times(colour, 1.08), 3, 0.3, 0.007 + over,
             levelFins * visible
           ),
           u
@@ -1451,7 +1562,7 @@ function marks(animal, def, build, size, depth, sideLight, sideColour, rightSeen
       laySide(
         stroke(
           u, 0, 0, (u + tailStart) / 2, 0, 0, tailStart + 0.01, 0, 0, halfDepth * depth * 1.95, colour,
-          times(colour, 1.04), 1, 0.3, 0.0045, levelBody * visible
+          times(colour, 1.04), 1, 0.3, 0.0045 + over, levelBody * visible
         ),
         (u + tailStart) / 2
       );
@@ -1460,7 +1571,7 @@ function marks(animal, def, build, size, depth, sideLight, sideColour, rightSeen
       laySide(
         stroke(
           0, 0, 0, u * 0.55, 0.02, 0, u, 0, 0, halfDepthAt(u * 0.55) * 1.95 * depth, colour, times(colour, 1.04), 2,
-          0.3, 0.0045, levelBody * visible
+          0.3, 0.0045 + over, levelBody * visible
         ),
         u * 0.5
       );

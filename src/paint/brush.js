@@ -313,6 +313,11 @@ vec3 dapple(vec2 p) {
   return uUnder > .5 ? vec3(1. + (caust(p) - .3) * uShadow)
       : mix(vec3(1.), vec3(.58, .64, .78), 1. - (1. - cloudSh(p)) * (1. - bankSh(p)));
 }
+/* the bed of a reef's sea is painted once, in the light it has from the air: without its red and too blue (lightOn in
+   paint.js). To an eye that is under with it (uTop: only there) it gets its own colour back: pale sand, brown rock */
+vec3 bedCol(vec3 color) {
+  return uUnder > .5 && uTop < 1e8 ? color * vec3(1.5, 1., .84) : color;
+}
 vec3 clouded(vec3 color, vec2 p) {
   return color * dapple(p);
 }
@@ -389,6 +394,10 @@ void hazeOf(vec3 p, out vec3 keep, out vec3 added) {
   if (uUnder > .5) {
     float underFog = 1. - exp(-dist * uHaze);
     keep = mix(vec3(1.), vec3(.5, .86, 1.), underFog) * (1. - underFog);
+    /* over a reef round the land (uTop: only there) the way through the water takes the colour itself, the red first:
+       a coral at arm's length is warm, and one thirty metres off is a shape in blue. Before, near and far were as
+       bright as each other (the owner, 2026-12-21: "a bit too crisp for an underwater look") */
+    if (uTop < 1e8) keep *= exp(-vec3(.032, .012, .004) * dist);
     added = air * underFog;
     return;
   }
@@ -792,11 +801,13 @@ void main() {
   /* what stands under the sea of a world of the land (the corals round an island): the water keeps the red of the
      light first, then the green, by the way the light goes through it. Seen from the air that is down to the thing
      and up again, and the thing is darker than its colours here, which are those it has in the dim light of a world
-     under water; seen from under the water it is the way down alone. In the full light of the land a patch of corals
+     under water; seen from under the water it is less than the way down alone (keeps). In the full light of the land a patch of corals
      lay on the lagoon as a bed of lettuce, where from the air a reef is the dark in pale water */
   {
     float way = max(uSea - centre.y, 0.) * (uUnder > .5 ? 1. : 2.);
-    vec3 keeps = (uUnder > .5 ? 1. : .7) * exp(-vec3(.14, .05, .035) * way);
+    /* to an eye among them they keep more of their warmth than the measure gives: with all of it taken, a garden of
+       every colour was one green (2026-12-21), and a diver's eye makes up for the water too */
+    vec3 keeps = uUnder > .5 ? .92 * exp(-vec3(.04, .026, .014) * way) : vec3(.25, .44, .6) * exp(-vec3(.14, .05, .035) * way);
     c1 *= keeps;
     c2 *= keeps;
   }
@@ -898,6 +909,9 @@ void main() {
 #define PALEMOST .1
 #define LEEMOST .09
   vec3 thru = (1. + a6.z * pow(max(dot(viewDir, uSun), 0.), 3.) * vec3(1.5, 1.2, .4) * uTint) * dapple(centre.xz);
+#ifdef GRASS
+  thru = bedCol(thru);
+#endif
   c1 *= thru;
   c2 *= thru;
 #endif

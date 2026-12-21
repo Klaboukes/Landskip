@@ -18,9 +18,9 @@
 // seen (FLOAT in
 // brush.js): the body meets the water in one line. Under water (the deep) the same animals swim with fishes.js and are
 // painted whole here.
-import {TAU, SEA, lerp, smooth, times, mix3} from '../world/world.js';
+import {TAU, SEA, WHALE_DEPTH, lerp, smooth, times, mix3} from '../world/world.js';
 import {put, lie, uniforms as UNI} from '../paint/brush.js';
-import {heightAt, lit, cam, LIGHT, SUNH, UNDER, SUNKEN, GLINT, WIND} from '../paint/paint.js';
+import {W, heightAt, lit, cam, LIGHT, SUNH, UNDER, SUNKEN, GLINT, WIND} from '../paint/paint.js';
 import {fishFrame} from './fishes.js';
 
 const random = Math.random,
@@ -162,7 +162,8 @@ const halfWidth = (build, u, depth) =>
    the world put the group), each animal of a group at its own place along it and a little to the side, one following
    the other */
 function ring(group, def, build, length) {
-  const needDepth = def.hab === 'channel' ? 1.6 : length >= 5 ? 4 : 2.5,
+  const needDepth =
+      def.hab === 'channel' ? 1.6 : length >= 5 ? (W.reef && def.form === 'whale' ? WHALE_DEPTH : 4) : 2.5,
     baseRadius = def.hab === 'channel' ? 14 : length >= 5 ? lerp(45, 70, random()) : lerp(30, 50, random());
   const fit = (cx, cz, radius) => {
     let inside = 0;

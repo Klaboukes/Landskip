@@ -7,7 +7,7 @@
 // seabed.js. What is left here paints the boulders and the far forms.
 import * as THREE from 'three';
 import {
-  REGION, REGIONS, AREA_HALF, HALF, TAU, SEA, lerp, smooth, mix3, times, mkRng, woodAt, fieldAt, fbm, reefRoom
+  REGION, REGIONS, AREA_HALF, HALF, TAU, SEA, lerp, smooth, mix3, times, mkRng, woodAt, fieldAt, fbm
 } from '../world/world.js';
 import {STROKE_SIZE, layer, put, lie, more, strokeMesh, strokeMat} from '../paint/brush.js';
 import {tree} from './trees.js';
@@ -17,14 +17,14 @@ import {sward} from './sward.js';
 import {grass as grassP, reed as reedP, flower as flowerP, cushion as cushionP} from './herbs.js';
 import {
   W, startTime, NOW, heightAt, normalAt, lit, sunVis, shadeAt, SUNK, BACK, groundAlb, meadowAlb, snowAt, fieldMask,
-  FIELDS, SUN, SUNH, shadowLength, SURF, UNDER_THE_SEA, colOf, hooks, hang, COMMON, RANKD, keepAt, RANKL, LOWLOD,
+  FIELDS, SUN, SUNH, shadowLength, SURF, UNDER_THE_SEA, colOf, hooks, hang, COMMON, lightReef, RANKD, RANKC, keepAt, RANKL, LOWLOD,
   dropTile, regions, scene
 } from '../paint/paint.js';
 import {FLORA, LOW} from '../world/nature.js';
 
 /* reefMaterial: for the corals of a reef round the land, which the water colours by their depth (SUNK in brush.js) */
 const reefMaterial = strokeMat(COMMON, ['WORLD', 'LENS 1.', 'RANK', 'CULL', 'SUNK'], {
-  uniforms: {uRank: {value: RANKD}}
+  uniforms: {uRank: {value: RANKC}}
 });
 const treeMaterial = strokeMat(COMMON, ['WORLD', 'LENS 1.', 'RANK', 'CULL'], {uniforms: {uRank: {value: RANKD}}}),
   shadeMaterial = strokeMat(COMMON, ['WORLD'], {blend: true, minPx: 2});
@@ -60,6 +60,11 @@ const brush = (
     return i;
   },
   dice = () => random();
+/* the brush of the low growth (floor in seabed.js), for what lies between the corals of a reef round the land: how it
+   grows with the distance is that of the corals */
+const reefFloor = (
+  rank, start, middle, end, width, c1, c2, shape, dry, swayStart, swayEnd, translucent, glow, grow, from, reach, normal
+) => brush(rank, start, middle, end, width, c1, c2, shape, dry, swayStart, swayEnd, translucent, glow, normal);
 const capped = colour => {
   const peak = Math.max(colour[0], colour[1], colour[2]);
   if (peak > 1.15) {
@@ -93,7 +98,8 @@ function stroke(p0, p1, p2, width, c1, c2, shape, dry, swayStart, swayEnd, trans
    grow broader as the others go (not the body: a conifer would grow fat) */
 const TREE_KEPT = 16,
   SHRUB_KEPT = 10,
-  CORAL_KEPT = 9;
+  CORAL_KEPT = 9,
+  IN_FULL = RANKC.clone();
 function ranks(from, small) {
   const data = strokes.a,
     count = strokes.n - from,
@@ -132,11 +138,11 @@ function ranks(from, small) {
 /* a coral has many strokes that show only near by, and a world under water some 13000 plants: where the eye never comes
    near one (its loop wanders no further out than 1.36 times W.ring, nor can it be steered: maxReach in eye.js) the
    strokes that it would never be seen to keep are not kept in memory either */
-function prune(from, x, z) {
+function prune(from, x, z, range = RANKD) {
   const far = Math.hypot(x - W.mid[0], z - W.mid[1]) - W.ring * 1.36;
-  if (far < RANKD.x) return;
+  if (far < range.x) return;
   const data = strokes.a,
-    limit = keepAt(far) + 0.03;
+    limit = keepAt(far, range) + 0.03;
   let j = from;
   for (let i = from; i < strokes.n; i++)
     if (data[i * STROKE_SIZE + 28] <= limit) {
@@ -444,11 +450,21 @@ hooks.plants = function* (region, early) {
       past = Math.max(Math.abs(placed.x), Math.abs(placed.z)) > HALF + 70;
     currentRank = 1;
     /* a coral of the reef round an island (world.js: corals), seen from above through the water: painted as on a sea
-       floor, and no higher than the water lets it grow (reefRoom in world.js) */
+       floor, and no higher than the water and the way of the eye let it grow (room: world.js). What lies low between
+       them (gardens) is painted as the floor of a world under water is near by, with the brush of the corals */
     if (placed.reef) {
-      const room = reefRoom(SEA - placed.y);
-      rooted(brush, dice, placed.x, placed.y, placed.z, Math.min(height, room), species, lightShare);
+      const tall = Math.min(height, placed.room);
+      lightReef(1);
+      if (def.kind)
+        for (const closeUp of [0, 1])
+          floorP(
+            reefFloor, closeUp, Math.floor(placed.r * 1e9) + 1, def, placed.x, placed.z, tall, colOf(def),
+            normalAt(placed.x, placed.z), lightShare, heightAt
+          );
+      else rooted(brush, dice, placed.x, placed.y, placed.z, tall, species, lightShare);
+      lightReef(0);
       ranks(from, true);
+      prune(from, placed.x, placed.z, IN_FULL); /* wherever the eye is while it is painted */
       continue;
     }
     if (past && (W.under || def.small)) {

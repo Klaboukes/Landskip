@@ -90,7 +90,7 @@ export function through(footX, footZ, footY, eyeX, eyeY, eyeZ) {
 const CROWN_START = {round: 0.3, birch: 0.4, pine: 0.5, baobab: 0.55, umbrella: 0.75, palm: 0.6};
 export const tall = plant => {
   const def = W.flora[plant.species].def;
-  return lerp(def.h[0], def.h[1], plant.s > 0.5 ? Math.min(1, (plant.s - 0.5) * 1.6) : 0);
+  return Math.min(lerp(def.h[0], def.h[1], plant.s > 0.5 ? Math.min(1, (plant.s - 0.5) * 1.6) : 0), plant.room || 1e9);
 };
 export function post(plant) {
   const def = W.flora[plant.species].def,

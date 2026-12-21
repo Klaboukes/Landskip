@@ -9,6 +9,9 @@ A row of "Weakest, to rework" belongs to the step that its file does: `beasts.js
 
 | What | What is wrong | Step | File |
 | --- | --- | --- | --- |
+| Table coral, yellow scroll coral | New in the gardens of the reef island (2026-12-21) in numbers: many together, their round plates on a stout foot look like a room of small tables; the rim is a pale ring of strokes | 32 | `seabed.js` (`plates`) |
+| Broadclub cuttlefish | New on 2026-12-21 on a frame of its own (arms before it, a hem along its sides): from before a lump, the hem a pale band, its skin does not change | 29 | `fishes.js` |
+| Fish close to the lens | Faded right before it since 2026-12-21: halfway through, one shows the separate masses it is built of | 29 | `fauna.js` (`schools`) |
 | The starlings' cloud in motion | Built from stills: whether it flows or crawls is not known. A far bird is a dash four frames of flight long (1.5 m for a bird of 0.39 m) so that the cloud is no jumping grain; still 13,860 of 1.23 million pixels go up and down each frame against 727 without it. The birds fly 0.7 m apart, closer than starlings do, to be dark enough | 46 | `swarm.js` (`SOFT`, `DASH`, `WIDE`, `THICK`, `DARK`), `brush.js` (`SWARM`) |
 | The peregrine at the murmuration | A bird of a metre 200 m off: its dive is seen by the hole it makes, hardly as a falcon | 46 | `swarm.js` (`hawkAt`) |
 | Black-crowned night heron | Added for the firefly scene (removed on 2026-12-20: it is in no world until step 34 puts it into Japan's own) on the heron's frame with a build of its own (`Nycticorax` in `waders.js`): stocky, the head on the shoulders, a dark cap. Its black back hardly shows (`two: 'back'`), so from the side it is a pale grey bird; looked at on one sheet by day only, never by night where it lives | 51 | `nature.js` (`nightheron`), `waders.js` (`GENERA`) |

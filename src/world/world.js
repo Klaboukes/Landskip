@@ -590,22 +590,38 @@ function plant(W, R) {
    wood. Dice of their own: the land and what grows on it stay as the seed had them. reefAt: how much of a reef there
    is at a place where the water is that deep, 0 to 1 (paint.js gives the bed its colour by it). coralAt: how many
    corals stand within r */
-const MOST_CORALS = 5200;
+const MOST_CORALS = 6500;
+/* DOWN THE SLOPE at the edge of the shelf the reef goes on, thinner as the light goes, and is gone at SLOPE.foot: it
+   used to stop in one line where the shelf ends (the owner, 2026-12-21: "the ground cover suddenly stops when the water
+   gets deeper"). downSlope: how much of it is left at a depth, 0 to 1. Further down it is other kinds: DEEP_KINDS, how
+   well each does there against the shelf; the rest, that live by the sun, less and less. SLOPE.level: how steep the
+   ground may be (the upward part of its normal) */
+const SLOPE = {from: 7.5, foot: 27, level: 0.55},
+  DEEP_KINDS = {
+    seafan: 3, knotfan: 2.6, seawhip: 2.6, barrelsponge: 2.2, carnation: 2.2, scrollcoral: 1.5, tablecoral: 1.1,
+    corallinepink: 1.2, featherstar: 1.5
+  };
+const downSlope = depth => 1 - smooth(SLOPE.from, SLOPE.foot, depth),
+  /* a coral is painted on a level foot: on a slope a mound (dome) is set in by as much as the ground falls away under
+     half its width, or its lower side hung in the water; one on a stem hardly */
+  setIn = (def, level, half) =>
+    Math.min(half * (Math.sqrt(1 - level * level) / level) * (def.form === 'dome' || def.form === 'shrub' ? 0.95 : 0.25), 1.1),
+  likesDepth = (key, depth) => lerp(1, DEEP_KINDS[key] || 0.35, smooth(8, 16, depth));
 export function reefAt(W, x, z, depth) {
-  const [shallow, deep] = W.reef.depth;
-  if (depth < shallow - 0.6 || depth > deep) return 0;
+  const [shallow] = W.reef.depth;
+  if (depth < shallow - 0.6 || depth > SLOPE.foot) return 0;
   return (
     smooth(shallow - 0.6, shallow + 0.4, depth) *
-    smooth(deep, deep - 1.5, depth) *
-    (0.12 + 0.88 * smooth(0.43, 0.54, fieldAt(W, x, z, 23)))
+    downSlope(depth) *
+    Math.max(0.12 + 0.88 * smooth(0.43, 0.54, fieldAt(W, x, z, 23)), gardenAt(W, x, z))
   );
 }
 function corals(W) {
   const R = mkRng(W.seed * 9173 + 29),
     flora = W.flora,
     first = flora.findIndex(entry => entry.reef),
-    kinds = flora.length - first,
-    [shallow, deep] = W.reef.depth,
+    kinds = flora.filter(entry => entry.reef && !entry.garden).length /* those of the gardens alone come after */,
+    [shallow] = W.reef.depth,
     cell = 3.4,
     n = Math.floor(MAP / cell);
   let grown = [];
@@ -618,14 +634,18 @@ function corals(W) {
         rollSize = R(),
         luck = R();
       const depth = SEA - groundAt(W, x, z);
-      if (depth < shallow || depth > deep || normalAt(W, x, z)[1] < 0.9) continue;
+      const level = normalAt(W, x, z)[1];
+      if (depth < shallow || depth > SLOPE.foot || level < SLOPE.level) continue;
       if (roll > 0.95 * reefAt(W, x, z, depth)) continue;
       const stand = standAt(W, x, z);
       let total = 0;
       const weights = [];
       for (let kind = 0; kind < kinds; kind++) {
         const fromMiddle = Math.abs(stand - (0.3 + (0.4 * (kind + 0.5)) / kinds)),
-          weight = flora[first + kind].share * (0.25 + 1.6 * Math.exp(-fromMiddle * fromMiddle * 90));
+          weight =
+            flora[first + kind].share *
+            (0.25 + 1.6 * Math.exp(-fromMiddle * fromMiddle * 90)) *
+            likesDepth(flora[first + kind].key, depth);
         weights.push(weight);
         total += weight;
       }
@@ -638,8 +658,10 @@ function corals(W) {
           break;
         }
       }
+      const grownDef = flora[first + best].def;
       grown.push({
-        x, z, y: SEA - depth, species: first + best, s: lerp(0.62, 1.12, Math.pow(rollSize, 0.8)), r: luck, reef: true
+        x, z, y: SEA - depth - setIn(grownDef, level, grownDef.h[1] * (grownDef.w || 0.3) * 0.4), species: first + best, s: lerp(0.62, 1.12, Math.pow(rollSize, 0.8)), r: luck, reef: true,
+        room: reefRoom(depth)
       });
     }
   if (grown.length > MOST_CORALS) {
@@ -1224,7 +1246,45 @@ function animals(W, R) {
       });
     }
   if (!W.under) onLand(W, groups, find, apart);
-  if (W.reef) reefLife(W, groups);
+  if (W.reef) {
+    offTheReef(W, groups);
+    reefLife(W, groups);
+  }
+}
+/* THE GREAT WHALES keep off the reef. A humpback comes to such islands to calve, and rests close by, but in the deep
+   water past the edge of the shelf: in four to seven metres over the corals, where its round used to take it, it could
+   not dive (the owner, 2026-12-21: "are humpback whales really swimming in shallow coral reefs?"). So its round is laid
+   where the sea is WHALE_DEPTH deep or more all along it, as near the way of the eye as there is such water; where there
+   is none, there are no whales. The dolphins stay: spinners do rest in a lagoon by day. Reckoned, no dice */
+export const WHALE_DEPTH = 16;
+function offTheReef(W, groups) {
+  const loop = [];
+  for (let i = 0; i < 90; i++) loop.push(trackAt(W, (i / 90) * TAU));
+  const deepRound = (x, z) => {
+    for (const radius of [21, 28, 36])
+      for (let k = 0; k < 20; k++)
+        if (SEA - groundAt(W, x + Math.cos((k * TAU) / 20) * radius, z + Math.sin((k * TAU) / 20) * radius) < WHALE_DEPTH)
+          return false;
+    return true;
+  };
+  const places = [];
+  for (let x = -230; x <= 230; x += 10)
+    for (let z = -230; z <= 230; z += 10)
+      if (SEA - groundAt(W, x, z) >= WHALE_DEPTH && deepRound(x, z)) {
+        let near = 1e9;
+        for (const at of loop) near = Math.min(near, Math.hypot(at[0] - x, at[1] - z));
+        places.push([x, z, near]);
+      }
+  places.sort((a, b) => a[2] - b[2] || a[0] - b[0] || a[1] - b[1]);
+  for (let i = groups.length - 1; i >= 0; i--) {
+    const group = groups[i];
+    if (group.species.def.form !== 'whale') continue;
+    if (places.length) [group.x, group.z] = places[0];
+    else {
+      groups.splice(i, 1);
+      if (!groups.some(other => other.species === group.species)) W.fauna = W.fauna.filter(kind => kind !== group.species);
+    }
+  }
 }
 /* WHAT SWIMS OVER A REEF ROUND THE LAND (W.reef), seen from above: some of the reef's kinds, by dice of their own, so
    that the animals of the land stay as the seed had them. Each group keeps to one stretch of water, between the middle
@@ -1233,7 +1293,7 @@ function animals(W, R) {
    deep enough for the kind there and all round as far as it goes (room): no fish may come up through the sand of the
    shallows. They swim as they do in a world under water (fishes.js, gliders.js), with the surface of the sea over
    them. MOST_ON_REEF: no more of them than can be painted with ease beside the land */
-const MOST_ON_REEF = 700,
+const MOST_ON_REEF = 1500,
   NEAR_THE_SURFACE = 60;
 function reefLife(W, groups) {
   const R = mkRng(W.seed * 4409 + 31),
@@ -1897,7 +1957,7 @@ export const reefRoom = depth => Math.max(depth - 3.7, depth * 0.3);
    least (floor, coral), how near the surface it may be driven by them at the most (top), how many such stretches a
    loop has (times), how many seconds it is down (stay) and takes to come down or to rise (ramp), and how far apart
    their middles are (apart). Reckoned, no dice; where the loop finds no such water it stays up */
-export const DIVE = {deep: 2.6, floor: 1.6, coral: 1, top: 1.5, times: 2, stay: 44, ramp: 50, apart: 260};
+export const DIVE = {deep: 2.6, floor: 1.6, coral: 1, top: 1.5, times: 2, stay: 44, ramp: 50, apart: 200};
 function dives(W) {
   const path = W.eye,
     seconds = 780,
@@ -1910,13 +1970,14 @@ function dives(W) {
     least = new Float64Array(seconds);
   for (const plant of W.plants) {
     if (!plant.reef) continue;
-    const top = plant.y + Math.min(W.flora[plant.species].def.h[1] * 1.1, reefRoom(SEA - plant.y)),
-      at = key(plant.x, plant.z);
+    const at = key(plant.x, plant.z);
     if (!cells.has(at)) cells.set(at, []);
-    cells.get(at).push([plant.x, plant.z, top]);
+    cells.get(at).push(plant);
   }
-  /* what is in its way at each second of the loop, and how many corals lie about it there */
-  const corals = new Float64Array(seconds);
+  /* the bed in its way at each second of the loop, and how many corals lie about it there. The corals are not in its
+     way: those under it grow no higher than it leaves them (room, below) */
+  const corals = new Float64Array(seconds),
+    fertile = new Float64Array(seconds);
   for (let i = 0; i < seconds; i++) {
     const [x, z] = trackAt(W, (path.dir * i * TAU) / seconds);
     way.push([x, z]);
@@ -1928,10 +1989,18 @@ function dives(W) {
     for (let dx = -3; dx <= 3; dx++)
       for (let dz = -3; dz <= 3; dz++)
         for (const coral of cells.get(key(x + dx * CELL, z + dz * CELL)) || []) {
-          const distance = Math.hypot(coral[0] - x, coral[1] - z);
-          if (distance < 4) height = Math.max(height, coral[2] + DIVE.coral);
-          if (distance < 24) corals[i]++;
+          if (Math.hypot(coral.x - x, coral.z - z) < 24) corals[i]++;
         }
+    /* how much of the bed on the side it looks to lies where corals grow (gardens) */
+    const [lookX, lookZ] = gazeAt(W, (path.dir * i * TAU) / seconds),
+      far = Math.hypot(lookX - x, lookZ - z) || 1;
+    for (const ahead of [2, 9, 16, 23])
+      for (const aside of [-7, 0, 7]) {
+        const toX = (lookX - x) / far,
+          toZ = (lookZ - z) / far,
+          depth = SEA - groundAt(W, x + toX * ahead - toZ * aside, z + toZ * ahead + toX * aside);
+        if (depth > W.reef.depth[0] + 1 && depth < W.reef.depth[1] - 0.8) fertile[i] += 1 / 12;
+      }
     least[i] = height;
   }
   /* how high it would swim: over what comes in the next seconds and what has just been, in a slow line */
@@ -1949,29 +2018,47 @@ function dives(W) {
   }
   /* a stretch: all of it, and the last of the way down and the first of the way up, where it is near the water
      already, over water that lets it under */
-  const half = DIVE.stay / 2,
-    reach = half + 4 + DIVE.ramp * 0.3,
-    startSecond = Math.round(path.start * seconds),
-    stretches = [];
-  for (let i = 0; i < seconds; i += 3) {
-    let fits = gap(i, startSecond + 30) > half + DIVE.ramp + 60,
-      score = 0;
-    for (let k = -Math.round(reach); fits && k <= reach; k++) {
-      const at = wrap(i + k);
-      if (heights[at] > SEA - DIVE.top || over[at] > SEA - DIVE.top * 0.8) fits = false;
-      if (Math.abs(k) <= half) score += corals[at];
-    }
-    if (!fits) continue;
-    for (const group of W.groups)
-      if (group.reef) {
-        const [x, z] = way[i];
-        if (Math.hypot(group.cx - x, group.cz - z) < 45 + group.rad) score += 400;
+  const startSecond = Math.round(path.start * seconds);
+  const stretchesOf = (half, later) => {
+    const reach = half + 4 + DIVE.ramp * 0.3,
+      stretches = [];
+    for (let i = 0; i < seconds; i += 3) {
+      let fits = gap(i, startSecond + 30) > half + DIVE.ramp + later,
+        score = 0;
+      for (let k = -Math.round(reach); fits && k <= reach; k++) {
+        const at = wrap(i + k);
+        if (heights[at] > SEA - DIVE.top || over[at] > SEA - DIVE.top * 0.8) fits = false;
+        /* corals and homes of fish count, and most of all that the bed can bear a garden */
+        if (Math.abs(k) <= half) score += corals[at] * 0.2 + 60 * fertile[at];
       }
-    stretches.push({i, score});
+      if (!fits) continue;
+      for (const group of W.groups)
+        if (group.reef) {
+          const [x, z] = way[i];
+          if (Math.hypot(group.cx - x, group.cz - z) < 45 + group.rad) score += 200;
+        }
+      stretches.push({i, score});
+    }
+    return stretches;
+  };
+  let half = 0,
+    stretches = [];
+  /* not in the first minute; and where the loop has no such water for so long, a shorter dive, or one that comes sooner
+     (later: how many seconds after the beginning it starts down at the least) */
+  for (const [share, later] of [[1, 60], [0.6, 60], [0.3, 60], [0.6, 10], [0.3, 10]]) {
+    half = (DIVE.stay * share) / 2;
+    stretches = stretchesOf(half, later);
+    if (stretches.length) break;
   }
   const got = [];
+  const best = stretches.reduce((most, stretch) => Math.max(most, stretch.score), 0);
   for (const stretch of stretches.sort((a, b) => b.score - a.score || a.i - b.i))
-    if (got.length < DIVE.times && got.every(other => gap(other.i, stretch.i) >= DIVE.apart)) got.push(stretch);
+    if (
+      stretch.score > best * 0.45 &&
+      got.length < DIVE.times &&
+      got.every(other => gap(other.i, stretch.i) >= DIVE.apart)
+    )
+      got.push(stretch);
   if (!got.length) return;
   const depths = new Float64Array(seconds),
     loopHeights = new Float64Array(seconds);
@@ -1983,6 +2070,259 @@ function dives(W) {
     loopHeights[at] = heights[i];
   }
   path.dip = {w: depths, y: loopHeights, at: got.map(stretch => stretch.i), dive: true};
+  /* the way it swims, second by second, with the ends where it still comes down or rises: [x, z, how high, the way it
+     looks]; and what stands under it is kept low */
+  W.reef.ways = got.map(stretch => {
+    const swum = [];
+    for (let k = -Math.round(half + DIVE.ramp * 0.6); k <= half + DIVE.ramp * 0.6; k++) {
+      const at = wrap(stretch.i + k),
+        [x, z] = way[at],
+        [lookX, lookZ] = gazeAt(W, (path.dir * at * TAU) / seconds),
+        far = Math.hypot(lookX - x, lookZ - z) || 1;
+      swum.push([x, z, heights[at], (lookX - x) / far, (lookZ - z) / far]);
+    }
+    return swum;
+  });
+  for (const plant of W.plants) if (plant.reef) plant.room = Math.min(plant.room, underWay(W, plant.x, plant.z) - plant.y);
+}
+/* how high a coral may stand at a place for the eye that swims by there (dives): far from its way as high as it will */
+function underWay(W, x, z) {
+  let top = 1e9;
+  for (const swum of W.reef.ways)
+    for (const [wayX, wayZ, height] of swum) {
+      const apart = Math.hypot(wayX - x, wayZ - z);
+      if (apart < 9) top = Math.min(top, height - DIVE.coral + 1.6 * smooth(4.5, 9, apart));
+    }
+  return top;
+}
+/* THE GARDENS OF THE REEF. Seen from the air a reef is a few thousand corals wide apart on the sand, and that is enough
+   there; to an eye that swims among them it was an empty floor (the owner, 2026-12-21: "very empty and sparse"). So
+   where the eye goes under (dives), and about the homes of the fish, which it is sent to, the bed is grown over as a
+   living reef is: great corals side by side, smaller ones, fans, anemones and crusts between them, and here and there
+   a bare patch of sand. Each kind has its own drifts, as the plants of a border have. Dice of their own, after all the
+   rest of the world. GARDEN: how far it reaches about the way of the eye and about a home of fish (way, home), how far
+   on before the eye its middle lies (ahead), the steps of the great and of the small (cells), no more than most of
+   them. gardenAt: how much of a garden there is at a place, 0 to 1 */
+const GARDEN = {way: 31, ahead: 11, home: 15, cells: [2.5, 1.3], most: 10000, step: 2};
+const GARDEN_SIDE = MAP / GARDEN.step;
+export function gardenAt(W, x, z) {
+  const beds = W.reef.beds;
+  if (!beds) return 0;
+  const u = (x + HALF) / GARDEN.step - 0.5,
+    v = (z + HALF) / GARDEN.step - 0.5,
+    i = Math.floor(u),
+    j = Math.floor(v);
+  if (i < 0 || j < 0 || i >= GARDEN_SIDE - 1 || j >= GARDEN_SIDE - 1) return 0;
+  const at = j * GARDEN_SIDE + i;
+  return lerp(
+    lerp(beds[at], beds[at + 1], u - i), lerp(beds[at + GARDEN_SIDE], beds[at + GARDEN_SIDE + 1], u - i), v - j
+  );
+}
+function gardens(W) {
+  const R = mkRng(W.seed * 7043 + 37),
+    flora = W.flora,
+    [shallow] = W.reef.depth,
+    beds = new Float32Array(GARDEN_SIDE * GARDEN_SIDE),
+    spots = [];
+  W.reef.ways = W.reef.ways || [];
+  for (const swum of W.reef.ways)
+    for (let i = 0; i < swum.length; i += 5) {
+      const [x, z, , lookX, lookZ] = swum[i];
+      spots.push([x + lookX * GARDEN.ahead, z + lookZ * GARDEN.ahead, GARDEN.way]);
+    }
+  for (const group of W.groups)
+    if (group.reef && group.species.def.form === 'school')
+      spots.push([group.cx, group.cz, Math.min(group.rad, 14) + GARDEN.home]);
+  for (const [spotX, spotZ, reach] of spots) {
+    const from = v => clamp(Math.floor((v - reach * 1.45 + HALF) / GARDEN.step), 0, GARDEN_SIDE - 1),
+      to = v => clamp(Math.ceil((v + reach * 1.45 + HALF) / GARDEN.step), 0, GARDEN_SIDE - 1);
+    for (let j = from(spotZ); j <= to(spotZ); j++)
+      for (let i = from(spotX); i <= to(spotX); i++) {
+        const x = -HALF + (i + 0.5) * GARDEN.step,
+          z = -HALF + (j + 0.5) * GARDEN.step,
+          apart = Math.hypot(x - spotX, z - spotZ),
+          /* the slope falls away before the eye and is seen from further than the level bed */
+          wide = groundAt(W, x, z) < SEA - SLOPE.from ? 1.45 : 1,
+          near = 1 - smooth(reach * 0.55 * wide, reach * wide, apart),
+          at = j * GARDEN_SIDE + i;
+        if (near > beds[at]) beds[at] = near;
+      }
+  }
+  /* the bare sand in it: patches some five metres wide */
+  for (let j = 0; j < GARDEN_SIDE; j++)
+    for (let i = 0; i < GARDEN_SIDE; i++) {
+      const at = j * GARDEN_SIDE + i;
+      if (!beds[at]) continue;
+      const x = -HALF + (i + 0.5) * GARDEN.step,
+        z = -HALF + (j + 0.5) * GARDEN.step;
+      beds[at] *= smooth(0.27, 0.36, fbm(x * 0.12 + W.nz * 1.3, z * 0.12 + W.nx * 1.7, 2));
+    }
+  W.reef.beds = beds;
+  const kindsOf = pass =>
+    flora
+      .map((entry, index) => ({entry, index, def: entry.def}))
+      .filter(({entry, def}) => entry.reef && (pass === 0 ? !entry.garden && def.h[1] >= 1.3 : !!entry.garden || def.h[1] < 1.7));
+  const CELL = 4,
+    great = new Map(),
+    key = (x, z) => Math.floor(x / CELL) * 4096 + Math.floor(z / CELL);
+  /* does a great coral stand there already? */
+  const taken = (x, z, r) => {
+    for (let dx = -1; dx <= 1; dx++)
+      for (let dz = -1; dz <= 1; dz++)
+        for (const other of great.get(key(x + dx * CELL, z + dz * CELL)) || [])
+          if (Math.hypot(other[0] - x, other[1] - z) < other[2] + r) return true;
+    return false;
+  };
+  const stands = (x, z, r) => {
+    const at = key(x, z);
+    if (!great.has(at)) great.set(at, []);
+    great.get(at).push([x, z, r]);
+  };
+  const widthOf = (def, s, room) =>
+    Math.min(lerp(def.h[0], def.h[1], clamp((s - 0.5) * 1.6, 0, 1)), room) * (def.w || 0.3) * 0.5;
+  for (const plant of W.plants)
+    if (plant.reef) stands(plant.x, plant.z, 0.7 * widthOf(flora[plant.species].def, plant.s, plant.room));
+  let grown = [];
+  for (let pass = 0; pass < 2; pass++) {
+    const cell = GARDEN.cells[pass],
+      n = Math.floor(MAP / cell),
+      kinds = kindsOf(pass);
+    if (!kinds.length) continue;
+    for (let j = 0; j < n; j++)
+      for (let i = 0; i < n; i++) {
+        const x = -HALF + (i + 0.5) * cell + (R() - 0.5) * cell,
+          z = -HALF + (j + 0.5) * cell + (R() - 0.5) * cell,
+          roll = R(),
+          rollKind = R(),
+          rollSize = R(),
+          luck = R(),
+          bed = gardenAt(W, x, z);
+        if (bed <= 0 || roll > bed * 0.96) continue;
+        const depth = SEA - groundAt(W, x, z),
+          level = normalAt(W, x, z)[1];
+        if (depth < shallow || roll > bed * 0.96 * downSlope(depth) || level < SLOPE.level) continue;
+        let total = 0;
+        const weights = kinds.map(({entry, index}) => {
+          const drift = smooth(0.46, 0.64, fbm(x * 0.13 + index * 17.3 + W.nx, z * 0.13 - index * 11.9 + W.nz, 2)),
+            /* plates shade what grows under them: fewer of those, or a garden is a room full of tables */
+            weight = entry.share * (0.06 + drift) * (entry.def.form === 'umbrella' ? 0.4 : 1) * likesDepth(entry.key, depth);
+          total += weight;
+          return weight;
+        });
+        let left = rollKind * total,
+          best = kinds.length - 1;
+        for (let k = 0; k < kinds.length; k++) {
+          left -= weights[k];
+          if (left < 0) {
+            best = k;
+            break;
+          }
+        }
+        const {index, def} = kinds[best],
+          s = lerp(0.55, 1.12, Math.pow(rollSize, pass ? 1 : 1.3)),
+          sunk = setIn(def, level, widthOf(def, s, 9)),
+          y = SEA - depth - sunk,
+          room = Math.min(Math.max(depth - 2.3, reefRoom(depth)) + sunk, underWay(W, x, z) - y),
+          r = widthOf(def, s, room);
+        if (room < 0.3 || taken(x, z, r * (pass ? 0.35 : 0.7))) continue;
+        if (!pass) stands(x, z, r * 0.7);
+        grown.push({x, z, y, species: index, s, r: luck, reef: true, room});
+      }
+  }
+  if (grown.length > GARDEN.most) {
+    const share = GARDEN.most / grown.length;
+    grown = grown.filter(coral => coral.r < share);
+    for (const coral of grown) coral.r /= share;
+  }
+  for (const coral of grown) {
+    W.plants.push(coral);
+    W.plantsIn[
+      clamp(Math.floor((coral.z + AREA_HALF) / REGION), 0, REGIONS - 1) * REGIONS +
+        clamp(Math.floor((coral.x + AREA_HALF) / REGION), 0, REGIONS - 1)
+    ].push(coral);
+  }
+}
+/* WHO LIVES IN THE GARDENS, by dice of their own: along each way the eye swims, on the side it looks to and out as far
+   as the water is clear, clouds of small fish over the coral heads, schools, and by ones and twos the large and the
+   strange (nature.js: garden, each [the kinds, how many groups of them a way has]); and clownfish, each family in its own
+   anemone. No fish has its home where the eye comes through. MOST_IN_GARDENS: no more of them in all */
+const MOST_IN_GARDENS = 6400;
+function gardenLife(W) {
+  const R = mkRng(W.seed * 6473 + 53),
+    region = W.biomeDef.reef,
+    lists = region.garden,
+    anemone = W.flora.findIndex(entry => entry.reef && entry.key === 'anemone');
+  let count = 0,
+    most = MOST_IN_GARDENS;
+  const settle = (key, x, z, n, radius, alt, more = {}) => {
+    if (count + n > most) return;
+    count += n;
+    let kind = W.fauna.find(entry => entry.key === key);
+    if (!kind) W.fauna.push((kind = {key, def: FAUNA[key]}));
+    W.groups.push({
+      species: kind, n, air: true, reef: true, cx: x, cz: z, rad: radius, ph: R() * TAU, alt, dir: R() < 0.5 ? 1 : -1,
+      r: R(), ...more
+    });
+  };
+  const wayFrom = (x, z) => {
+    let least = 1e9;
+    for (const swum of W.reef.ways) for (const at of swum) least = Math.min(least, Math.hypot(at[0] - x, at[1] - z));
+    return least;
+  };
+  W.reef.ways.forEach((swum, way) => {
+    /* each way has its share */
+    most = (MOST_IN_GARDENS * (way + 1)) / W.reef.ways.length;
+    const homes = [],
+      phase = R();
+    let placed = 0;
+    for (const [keys, [least, most]] of lists) {
+      const groups = least + Math.floor(R() * (most - least + 1)),
+        order = some(R, keys, keys.length);
+      for (let made = 0; made < groups; made++) {
+        const key = order[made % order.length],
+          def = FAUNA[key],
+          size = def.size || def.span,
+          school = def.n[1] >= 12,
+          n = def.n[0] + Math.floor(R() * (def.n[1] - def.n[0] + 1)),
+          radius = def.form === 'glide' ? lerp(14, 22, R()) : def.hover ? lerp(def.rad[0], def.rad[1], R()) * (school ? 0.36 : 0.5) : lerp(6, 11, R()),
+          clear = def.hover ? radius + 1.2 : 2;
+        /* spread evenly along the way, not by chance, or for half a minute there are none to be seen */
+        const along = (phase + placed++ * 0.618) % 1;
+        for (let tries = 0; tries < 60; tries++) {
+          const [x0, z0, , lookX, lookZ] =
+              swum[clamp(Math.floor((along + (R() - 0.5) * (0.04 + tries * 0.01)) * swum.length), 0, swum.length - 1)],
+            /* the small by themselves are seen only from near by */
+            far = clear + 0.5 + (school || size > 0.6 ? 14 : 6) * Math.pow(R(), 1.8),
+            aside = (R() - 0.5) * 10,
+            x = x0 + lookX * far - lookZ * aside,
+            z = z0 + lookZ * far + lookX * aside,
+            depth = SEA - groundAt(W, x, z);
+          if (depth < 3.4 || depth > 11 || wayFrom(x, z) < clear) continue;
+          /* the clouds stand apart; one or two fish by themselves go about among them */
+          const reach = school ? Math.min(radius, 5) : 0;
+          if (homes.some(home => Math.hypot(home[0] - x, home[1] - z) < 3 + (home[2] && reach ? (home[2] + reach) * 0.6 : 0)))
+            continue;
+          homes.push([x, z, reach]);
+          settle(key, x, z, n, radius, Math.max(depth - lerp(1.7, school ? 2.7 : 3.6, R()) - size * 0.5, 0.8));
+          break;
+        }
+      }
+    }
+    /* the clownfish: in the anemones nearest the way */
+    if (anemone < 0) return;
+    const near = W.plants
+      .filter(plant => plant.species === anemone)
+      .map(plant => [plant, wayFrom(plant.x, plant.z)])
+      .filter(entry => entry[1] < 16)
+      .sort((a, b) => a[1] - b[1] || a[0].x - b[0].x);
+    const kept = [];
+    for (const [plant] of near) {
+      if (kept.length >= 6 || kept.some(other => Math.hypot(other.x - plant.x, other.z - plant.z) < 3)) continue;
+      kept.push(plant);
+      const def = FAUNA.clownfish;
+      settle('clownfish', plant.x, plant.z, def.n[0] + Math.floor(R() * (def.n[1] - def.n[0] + 1)), 0.75, 0.75);
+    }
+  });
 }
 /* LOW OVER OPEN LAND. Now and then on its loop the eye comes down from where it sees far to where it sees the grass,
    and rises again before the trees. A world opens on the one view or the other (view: 'low' or 'high'), by a die of its
@@ -2534,13 +2874,17 @@ export function makeWorld(seed, opt = {}) {
   /* the corals of a reef round the land, after the plants of the land and by dice of their own */
   if (W.reef) {
     const reefDice = mkRng(seed * 5639 + 13);
-    for (const key of some(reefDice, region.reef.trees, draw(reefDice, region.reef.treeN))) {
-      const def = FLORA[key];
+    const grow = (key, share, garden) => {
+      const def = FLORA[key] || LOW[key];
       W.flora.push({
-        key: key, def: def, share: lerp(0.35, 1, reefDice()), leaf: leafOf(def),
-        bloom: (def.bloom && def.bloom.all) || null, reef: true
+        key: key, def: def, share, leaf: def.col || leafOf(def), bloom: (def.bloom && def.bloom.all) || null, reef: true,
+        garden
       });
-    }
+    };
+    for (const key of some(reefDice, region.reef.trees, draw(reefDice, region.reef.treeN)))
+      grow(key, lerp(0.35, 1, reefDice()), false);
+    /* and what grows between them, in the gardens alone (gardens): softer corals, fans, sponges, what lies on the bed */
+    for (const [key, share] of region.reef.between) grow(key, share * lerp(0.7, 1.3, reefDice()), true);
   }
   const lows = (region.low || []).filter(key => {
       const def = LOW[key];
@@ -2581,6 +2925,10 @@ export function makeWorld(seed, opt = {}) {
   animals(W, R);
   begin(W);
   dips(W, opt.view === 'low' || opt.view === 'high' ? opt.view : mkRng(seed * 4271 + 23)() < DIP.low ? 'low' : 'high');
+  if (W.reef) {
+    gardens(W);
+    gardenLife(W);
+  }
   skyOf(W, opt.sky);
   /* the wind: which way it blows is the seed's (dice of its own, so under another sky it blows the same way); how hard,
      the sky has said by now */

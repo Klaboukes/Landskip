@@ -22,7 +22,7 @@
 // and where the carrot stands is exactly where the eye will come to rest, which is how it knows beforehand what it
 // would run into.
 import {
-  eyeAt, trackAt, dipAt, DIP, gazeAt, highAt, swellAt, groundAt, reefRoom, SEA, TAU, REGION, REGIONS, AREA_HALF, clamp,
+  eyeAt, trackAt, dipAt, DIP, gazeAt, highAt, swellAt, groundAt, SEA, TAU, REGION, REGIONS, AREA_HALF, clamp,
   lerp, smooth
 } from '../world/world.js';
 
@@ -162,7 +162,8 @@ export function enter(world, kelpStand, treePost) {
         r0: kelp[2], r1: kelp[1]
       });
     else if (plant.reef) {
-      const tall = Math.min(height, reefRoom(SEA - plant.y));
+      const tall = Math.min(height, plant.room);
+      if (tall < 0.45) continue; /* what lies on the bed is in nobody's way */
       bigPlants.push({x: plant.x, z: plant.z, top: plant.y + tall, r: tall * (def.w || 0.3) * 0.5, reef: true});
     } else if (height > (W.under ? 0.8 : 3.5))
       bigPlants.push({x: plant.x, z: plant.z, top: plant.y + height, r: height * (def.w || 0.3) * 0.5});

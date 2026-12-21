@@ -43,6 +43,11 @@ const SEABED = [
   ['Kelp', def => def.form === 'kelp'], ['Corals and sponges', def => !low(def)],
   ['Sea grass', def => def.kind === 'grass'], ['Small life on the floor', () => true]
 ];
+/* round an island with a reef, what grows under its sea has a list of its own, before the trees */
+const REEF_PLANTS = W => {
+  const reef = new Set(W.flora.filter(entry => entry.reef).map(entry => entry.def));
+  return [['Corals and life on the reef', def => reef.has(def)], ...PLANTS];
+};
 const dab = (W, entry) => {
   const [c1, c2] = pair(W, entry),
     touches = [c1, c1.map(v => v * 0.6), c2].map(colour => `<i style="background:${css(colour)}"></i>`);
@@ -69,7 +74,7 @@ export function fill(id, list, W, pick) {
   const box = byId(id);
   let strip = rows.get(id);
   if (strip?.L !== list) {
-    const headings = id === 'fauna' ? BEASTS : W.under ? SEABED : PLANTS,
+    const headings = id === 'fauna' ? BEASTS : W.under ? SEABED : W.reef ? REEF_PLANTS(W) : PLANTS,
       groups = headings.map(() => []);
     for (const entry of list) groups[headings.findIndex(heading => heading[1](entry.defs[0]))].push(entry);
     const entries = groups.flat();

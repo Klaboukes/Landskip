@@ -85,10 +85,14 @@ const BUILD = {
 };
 /* which frame a kind is built on, by its genus; and what a genus has besides */
 const KIND = {
-  Chelonia: 'turtle', Caretta: 'turtle', Mobula: 'manta', Aetobatus: 'eagle', Myliobatis: 'batray', Aurelia: 'moon',
+  Chelonia: 'turtle', Caretta: 'turtle', Eretmochelys: 'turtle', Mobula: 'manta', Aetobatus: 'eagle', Myliobatis: 'batray', Aurelia: 'moon',
   Chrysaora: 'nettle', Pelagia: 'pelagia'
 };
-const GENERA = {Caretta: {hl: 0.155, hw: 0.085, taper: 0.35, sh: 0.11, sw: 0.2}};
+const GENERA = {
+  /* a hawksbill's narrow head and pointed beak, its shell drawn out behind */
+  Eretmochelys: {hl: 0.14, hw: 0.045, taper: 0.28, sw: 0.2},
+  Caretta: {hl: 0.155, hw: 0.085, taper: 0.35, sh: 0.11, sw: 0.2}
+};
 function makeBuild(def) {
   const genus = def.latin.split(' ')[0],
     kind = KIND[genus] || (def.form === 'jelly' ? 'moon' : def.shell ? 'turtle' : 'manta'),

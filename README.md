@@ -205,6 +205,11 @@ loop is deep enough it goes under once or twice a loop, swims a while over the c
 `world.js`; `DIVED` and `SUNKEN` in `paint.js` for how the same painted world is seen from under its sea). Sent to a fish, a ray, a turtle or a jellyfish there,
 or looking closer at one by itself, the eye goes under to it as well (`wet` in `visit.js`). A trial,
 2026-12-21.
+Where it goes under, and about the homes of the fish, the bed is grown over as a garden: great corals side by side, soft corals,
+fans, sponges, anemones and crusts between them, a few thousand fish in clouds and schools, clownfish in their anemones, and by
+ones and twos an emperor angelfish, a clown triggerfish, a lionfish, a cuttlefish or a hawksbill turtle (`gardens` and
+`gardenLife` in `world.js`; what grows and lives there: `between` and `garden` of the reef in `nature.js`). Humpback whales keep to the
+deep water off the edge of the shelf (`offTheReef`); the dolphins come into the lagoon.
 
 In all but the first row the land goes on past what the eye visits, to the horizon. In the Alps a chain of mountains stands there,
 far behind the pastures and the rivers of the foothills.

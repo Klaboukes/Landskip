@@ -426,7 +426,11 @@ vec3 skyCol(vec3 d, float t) {
   /* a bank is darker than the clouds of a fair day, and its light side is low: the sun does not reach into it. A snow
      sky (a bank all round: uBank.w under -1) is one even grey: its cloud has hardly a light and a dark side, and no
      warmth where the sun stands behind it */
+#ifdef DAY
+  float even = uBank.w < -1.5 ? .86 * min(uBank.z / .7, 1.) : 0.;
+#else
   float even = uBank.w < -1.5 ? .86 : 0.;
+#endif
   float lift = clamp((density - densityNear) * 7. * (1. - even) + .42, 0., 1.) * (1. - .55 * bank);
   vec3 dark = mix(uSky[5], uSky[9], pow(sunCos, 2.5) * (1. - even)) * (1. - .3 * bank);
   vec3 bright = mix(uSky[6], uSky[10], pow(sunCos, 2.5) * (1. - even));
@@ -777,7 +781,12 @@ void main() {
     q += floor((cameraPosition - q) / tile + .5) * tile;
     float eyeDist = distance(q, cameraPosition);
     op *= smoothstep(a2.y * .6, a2.y, eyeDist) * (1. - smoothstep(a2.z * .75, a2.z, eyeDist))
-        * smoothstep(uSea, uSea + .5, q.y) * smoothstep(4., 12., uTime - uT0) * step(fract(seed * 3.37), uSnow.z);
+        * smoothstep(uSea, uSea + .5, q.y) * smoothstep(4., 12., uTime - uT0) * 
+#ifdef DAY
+        clamp((uSnow.z * 1.05 - fract(seed * 3.37)) / .05, 0., 1.);
+#else
+        step(fract(seed * 3.37), uSnow.z);
+#endif
     vec3 fallDir = normalize(vec3(uSnow.x + cos(uTime * .5 + a1.y) * .5 * a1.x, -a1.z * uSnow.w,
         uSnow.y - sin(uTime * .37 + a1.y * 1.7) * .37 * a1.x));
     start = q - fallDir * width * .9;

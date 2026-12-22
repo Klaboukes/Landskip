@@ -19,7 +19,7 @@ import {
   STROKE_SIZE, layer, put, lie, more, uniforms, commonGLSL, strokeMesh, strokeMat, plainMat, weather, passing, FINE, fine
 } from './brush.js';
 import {paintPeaks} from './peaks.js';
-import {dayOf, dayAt, wayTo, underWater, hourOf, wordsAt} from '../world/day.js';
+import {dayOf, dayAt, wayTo, underWater, hourOf, wordsAt, weatherOf} from '../world/day.js';
 import {palettes, lightAt, throws} from './daylight.js';
 
 export const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
@@ -548,7 +548,7 @@ function setLight(given) {
        the water as the moon is */
     uniforms.uMist.value.set(
       UNDER ? 0 : mist * 0.042,
-      mist > 0 && !UNDER ? Math.max(sky.mistH, (given ? given.high : landHigh()) + 0.4 * sky.mistH) : 4,
+      (mist > 0 || given) && !UNDER ? Math.max(sky.mistH, (given ? given.high : landHigh()) + 0.4 * sky.mistH) : 4,
       UNDER ? 0 : Math.min(1, mist * 0.95),
       UNDER
         ? 0
@@ -671,12 +671,13 @@ let dayAsked = false,
   dayAhead = 0 /* so much later in its day than it has been open: for looking at an hour */,
   home = null,
   palette = null,
-  daySky = null,
+  drift = null /* the weather that drifts (day.js) */,
   waterHeight = 0,
   landTop = 0,
   isHome = false;
 export let hourNow = null /* the hour of hours.js, in a day that passes */,
-  hourWords = '';
+  hourWords = '',
+  skyNow = null /* what W.sky says, as it is now */;
 export const letDayPass = on => {
   dayAsked = on;
 };
@@ -708,7 +709,7 @@ const lampsOf = uniform => {
 };
 /* the light has been set for the world as it opens (setLights): from here its day goes on */
 function beginDay() {
-  day = null;
+  day = skyNow = null;
   dayAhead = 0;
   hourNow = null;
   isHome = false;
@@ -725,8 +726,9 @@ function beginDay() {
     return look;
   };
   palette = palettes(LOOKS, LIGHT, day, {under: UNDER, sea});
-  const closed = {grey: 1, snow: 1, rain: 0.25};
-  daySky = {...W.sky, storm: W.sky.kind === 'storm' ? 1 : 0, grey: closed[W.sky.kind] || 0};
+  drift = weatherOf(W, day);
+  weather(drift.mists);
+  skyNow = drift.at(0, dayAt(day, 0));
   lampsOf(uniforms.uLit0);
   lampsOf(uniforms.uLit1);
   uniforms.uDeep.value.set(SURF, attenuation, bedFall);
@@ -735,14 +737,16 @@ function beginDay() {
 function passDay(time) {
   const since = time - startTime + dayAhead,
     at = dayAt(day, since),
-    {look, moonlit, straight, az, el} = lightAt(palette, at, daySky, {under: UNDER, night: day.night}),
+    sky = (skyNow = drift.at(since, at)),
+    {look, moonlit, straight, az, el} = lightAt(palette, at, sky, {under: UNDER, night: day.night}),
     given = {
-      look, light: {...W.light, az}, el: UNDER ? lerp(el, home.SUNEL, at.own) : el, sky: daySky, swap: at.swap, moonlit,
+      look, light: {...W.light, az, cloud: sky.cloud}, el: UNDER ? lerp(el, home.SUNEL, at.own) : el, sky,
+      swap: at.swap, moonlit,
       direct: at.swap ? moonlit : straight, high: landTop, own: at.own
     };
   setLights(given);
   hourNow = hourOf(at.sun);
-  hourWords = wordsAt(W, day, at);
+  hourWords = wordsAt(W, day, at, sky);
   lampsOf(uniforms.uLit1);
   shadeNow(since);
   const open = smooth(-0.25, -0.205, given.light.cloud) /* a closed sky hides its sun and its moon */;
@@ -752,11 +756,15 @@ function passDay(time) {
   uniforms.uStars.value = smooth(-6, -14, at.sun);
   uniforms.uFar.value.set(look.far[0], 0);
   uniforms.uFar.value.set(look.far[1], 3);
-  uniforms.uVeils.value = daySky.rain ? 1 : 0;
+  uniforms.uVeils.value = sky.veils;
+  if (sky.rain && !UNDER && rainOf !== sky.spell) {
+    rainOf = sky.spell;
+    hangRain(sky);
+  }
   renewSky(time - startTime);
   if (!UNDER)
     layDiscs(
-      open * smooth(-4, -1.5, at.sun), open * (1 - daySky.storm) * smooth(3, -7, at.sun) * smooth(-3, 0, at.moon)
+      open * smooth(-4, -1.5, at.sun), open * (1 - sky.storm) * smooth(3, -7, at.sun) * smooth(-3, 0, at.moon)
     );
 }
 const MOON = [0, -1, 0];
@@ -1770,11 +1778,24 @@ function paintStars() {
 /* RAIN THAT FALLS FAR OFF: under the bank a few veils hang from the cloud to the horizon, each a handful of long
    soft strokes that lean one way, in the colour of the cloud's foot thinned with that of the low sky. They are drawn
    from the cloud downward, and then stay */
-function paintRain() {
-  const bank = W.sky.bank,
+/* sky: W.sky, or in a day that passes the sky of the moment: there the rain has its own places among the strokes, and is
+   hung in them anew, still unseen, when the next comes (rainOf: for which spell of the weather they hang) */
+const RAIN_ROOM = 60;
+let rainFrom = 0,
+  rainOf = 0;
+function hangRain(sky) {
+  const count = skyStrokes.n;
+  for (let i = 0; i < RAIN_ROOM; i++) skyStrokes.a[(rainFrom + i) * STROKE_SIZE + 23] = 0;
+  skyStrokes.n = rainFrom;
+  if (sky.rain) paintRain(sky);
+  skyStrokes.n = count;
+  skyMesh.sync(rainFrom, RAIN_ROOM);
+}
+function paintRain(sky = W.sky) {
+  const bank = sky.bank,
     R = mkRng(W.seed * 53 + 11),
     skyColours = LIGHT.sky,
-    count = 2 + Math.round(W.sky.rain * 3),
+    count = 2 + Math.round(sky.rain * 3),
     /* the streaks lean with the wind: by as much of it as blows across the way the eye looks at them (toward the right
        there: across), their feet left behind */
     across = WIND.x * Math.cos(bank.az) + WIND.z * Math.sin(bank.az),
@@ -1842,7 +1863,14 @@ function paintSky() {
     paintMoon(R, e1, e2);
     paintStars();
   } else if (W.light.cloud > -0.21) paintSun(R);
-  if (!UNDER && worldSky.rain && worldSky.bank) paintRain();
+  if (day) {
+    rainFrom = skyStrokes.n;
+    rainOf = 0;
+    if (!UNDER) {
+      skyStrokes.n += RAIN_ROOM;
+      hangRain(worldSky);
+    }
+  } else if (!UNDER && worldSky.rain && worldSky.bank) paintRain();
   discsFrom = skyStrokes.n;
   skyMesh.sync();
 }

@@ -2,7 +2,7 @@
 // world opens under its own sky, as it always has (W.light and W.sky): that is the moment its day begins, and from there
 // the day goes on, round and round. This file only says where things stand; what light that gives is in daylight.js,
 // what an animal does then in hours.js. It throws dice of its own and changes nothing in the world.
-import {TAU, clamp, lerp, smooth, mkRng} from './world.js';
+import {TAU, SKIES, clamp, lerp, smooth, mkRng} from './world.js';
 
 /* a whole day, in seconds. Around dawn and dusk the sun goes slower than a clock would have it (LINGER), or the best
    light were gone in half a minute; the night goes a little faster */
@@ -113,7 +113,7 @@ export function dayAt(day, since) {
   };
 }
 /* the few words for the hour (those of hour in world.js are for the light a world opens with) */
-export function wordsAt(W, day, at) {
+export function wordsAt(W, day, at, weather) {
   if (at.own > 0.5) return W.sub;
   const {sun} = at,
     early = at.morning > 0.5,
@@ -129,11 +129,133 @@ export function wordsAt(W, day, at) {
               ? early ? 'early morning' : 'evening'
               : sun < 50 && sun < day.top - 4
                 ? early ? 'morning' : 'afternoon'
-                : 'the middle of the day';
-  return (W.biomeDef.season[W.season].name || W.season) + ', ' + hour + (W.under ? ' above' : '');
+                : 'the middle of the day',
+    says = {
+      storm: ', before the storm', snow: ', falling snow', rain: ', rain far off', mist: ', mist in the low ground',
+      grey: ', a grey sky'
+    };
+  return (
+    (W.biomeDef.season[W.season].name || W.season) + ', ' + hour + (says[weather.kind] || '') +
+    (W.under ? ' above' : '')
+  );
 }
 /* the hour of hours.js */
 export const hourOf = sun => (sun < -5 ? 'night' : sun < 10 ? 'low' : 'day');
+
+/* THE WEATHER DRIFTS. One spell follows another, each some minutes long, by dice of their own: the first is the weather
+   the world opened with, the others are drawn as a world's sky is (SKIES in world.js, more or less often by region and
+   season). From one to the next everything goes over in TURNS seconds; a bank of cloud first goes and then the next one
+   comes up, so that none ever stands in one place and then in another. Mist is not a spell: it lies in the low ground
+   on some mornings, from before dawn until the sun has burnt it off. The wind stays the world's own */
+const TURNS = 100;
+export function weatherOf(W, day) {
+  const sky = W.sky,
+    region = W.biomeDef,
+    season = region.season[W.season] || {},
+    under = !!W.under,
+    often = kind =>
+      SKIES[kind] *
+      [region.sky, season.sky].reduce((share, more) => (more && more[kind] !== undefined ? share * more[kind] : share), 1),
+    chances = {
+      fair: 4.5, grey: often('grey') * 1.3, rain: under ? 0 : often('rain'), storm: under ? 0 : often('storm'),
+      snow: under || !W.snow ? 0 : often('snow')
+    },
+    R = mkRng(W.seed * 3371 + 59),
+    mistier = Math.min(1.6, often('mist') / SKIES.mist),
+    misty = !under && R() < 0.5 * mistier && W.light.wind < 1.1 ? lerp(0.45, 0.85, R()) : 0,
+    mistHigh = sky.mist ? sky.mistH : lerp(2.6, 5, R()),
+    spells = [
+      {
+        kind: {grey: 'grey', rain: 'rain', storm: 'storm', snow: 'snow'}[sky.kind] || 'fair', from: 0,
+        to: lerp(210, 380, R()), grey: {grey: 1, snow: 1, rain: 0.25}[sky.kind] || 0, storm: sky.kind === 'storm' ? 1 : 0,
+        rain: sky.rain, snow: sky.snow, thick: sky.thick, cloud: W.light.cloud, mist: sky.mist, bank: sky.bank
+      }
+    ];
+  const spell = k => {
+    while (spells.length <= k) {
+      const last = spells[spells.length - 1],
+        dice = mkRng(W.seed * 3371 + spells.length * 977 + 61),
+        from = last.to,
+        to = from + lerp(230, 420, dice()),
+        middle = dayAt(day, (from + to) / 2),
+        may = {...chances, [last.kind]: last.kind === 'fair' ? chances.fair * 0.5 : 0};
+      /* the wall of a storm is seen by a low sun that stands over against it; else it is rain far off */
+      if (middle.sun < 4 || middle.sun > 34) {
+        may.rain += may.storm;
+        may.storm = 0;
+      }
+      let roll = dice() * Object.values(may).reduce((sum, share) => sum + share, 0),
+        kind = 'fair';
+      for (const name in may) {
+        if (roll < may[name]) {
+          kind = name;
+          break;
+        }
+        roll -= may[name];
+      }
+      const next = {kind, from, to, grey: 0, storm: 0, rain: 0, snow: 0, thick: 1, cloud: 0, mist: 0, bank: null},
+        a = dice(),
+        b = dice(),
+        c = dice();
+      if (kind === 'fair') next.cloud = lerp(-0.08, 0.09, a);
+      else if (kind === 'grey') Object.assign(next, {grey: 1, cloud: lerp(-0.36, -0.25, a)});
+      else if (kind === 'rain')
+        Object.assign(next, {
+          grey: 0.25, cloud: lerp(-0.08, 0, a), rain: lerp(0.6, 1, b),
+          bank: {az: c * TAU, wide: lerp(0.5, 0.8, dice()), amt: 1}
+        });
+      else if (kind === 'storm')
+        Object.assign(next, {
+          storm: 1, cloud: lerp(-0.2, -0.1, a), bank: {az: middle.sunAz + Math.PI, wide: lerp(1.9, 2.3, b), amt: 1}
+        });
+      else
+        Object.assign(next, {
+          grey: 1, cloud: lerp(-0.46, -0.34, a), snow: lerp(0.5, 0.95, b), thick: lerp(1.8, 2.8, c),
+          bank: {az: 0, wide: 3.2, amt: 0.7}
+        });
+      spells.push(next);
+    }
+    return spells[k];
+  };
+  const none = {az: 0, wide: 1, amt: 0};
+  let k = 0;
+  return {
+    mists: !under && (misty > 0 || sky.mist > 0),
+    /* out: what the light, the sky and the sound ask of W.sky, as it is since seconds after the world opened; at: dayAt */
+    at(since, at) {
+      while (since >= spell(k).to) k++;
+      while (k && since < spells[k].from) k--;
+      const now = spells[k],
+        next = spell(k + 1),
+        turn = clamp((since - now.to + TURNS) / TURNS, 0, 1),
+        over = smooth(0, 1, turn),
+        goes = turn < 0.5,
+        stands = goes ? 1 - smooth(0, 0.5, turn) : smooth(0.5, 1, turn),
+        holder = goes ? now : next,
+        bank = holder.bank || none,
+        dawn = misty * at.morning * smooth(-14, -4, at.sun) * (1 - smooth(10, 26, at.sun)),
+        out = {...sky, spell: goes ? k : k + 1, veils: holder.rain ? stands * stands : 0, mistH: mistHigh};
+      for (const key of ['grey', 'storm', 'snow', 'thick', 'cloud']) out[key] = lerp(now[key], next[key], over);
+      out.rain = holder.rain;
+      out.bank = {az: bank.az, wide: bank.wide, amt: bank.amt * stands};
+      out.mist = Math.min(1, lerp(now.mist, next.mist, over) + dawn * (1 - out.snow));
+      out.kind =
+        out.storm > 0.5
+          ? 'storm'
+          : out.snow > 0.25
+            ? 'snow'
+            : out.veils > 0.4
+              ? 'rain'
+              : out.grey > 0.5
+                ? 'grey'
+                : out.mist > 0.4
+                  ? 'mist'
+                  : 'fair';
+      return out;
+    },
+    spell
+  };
+}
 
 /* the way to a light that stands so high (degrees) on such a bearing: a step on the map */
 export const wayTo = (height, bearing, out = [0, 0, 0]) => {

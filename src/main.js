@@ -628,7 +628,7 @@ function step(dt) {
   place(dt);
   countRound();
   if (PW.chase) PW.chase(cam);
-  sound.listen(cam, now);
+  sound.listen(cam, now, paint.day ? paint.skyNow : null);
   paint.render(now, dt);
   if (paint.day && now - tonedAt > 2) {
     tonedAt = now;

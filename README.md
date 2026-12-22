@@ -23,7 +23,8 @@ swing, the fingers of an anemone stream one way and then the other, each as far 
 
 The light of a world stands still: a seed's evening stays an evening. Press T, and its day goes by instead. The world opens under its own sky, and from there the sun goes on: down,
 through dusk into a night with a moon and stars, and up again, a whole day in twenty minutes; in summer on the tundra it only sinks to the skyline. Shadows turn and lengthen, the hills' shade goes round
-the valley, and under water the light comes and goes with the day above.
+the valley, and under water the light comes and goes with the day above. The weather drifts with it, a spell of some minutes at a time and as often as the region and the season have it: the sky closes
+and opens, rain hangs far off, a storm's wall stands over against a low sun, snow falls where snow lies, and on some mornings mist fills the low ground until the sun has burnt it off.
 
 A world can be heard as well (V, or the button "Sound"). The page makes the sound itself, as roughly as its strokes; nothing in it is a recording. The wind is the one that is seen:
 a gust that bends the grass is heard to come over and pass, high and fine in grass, lower and dry in reeds and palms, a rush in a crown of leaves, a sough in needles. Where the eye passes

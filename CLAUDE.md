@@ -38,12 +38,17 @@ The game this grew from (evolution, stories, saves) was dropped on 2026-12-14 an
 
 ## Working here
 
+- **One worktree per session that changes files**, on a branch of its own: the owner often has several sessions running. The main
+  folder stays on `main`, clean, for reading and landing. `POSTS.md`, `clips/` and `compare/` are not in git and stand only in
+  the main folder. Bring in `main` before landing. Once it has landed the worktree goes, after a look for uncommitted and
+  ignored files in it.
 - `python tools/serve.py` serves the folder without caching (port 8765, or the one in `PORT`); a plain server keeps running old
-  modules for minutes. `.claude/launch.json` does this for the preview pane.
+  modules for minutes. `.claude/launch.json` does this for the preview pane. One server for each worktree, on a port of its
+  own, with a folder of its own for pictures (`SHOTS`). Stop only the server you started: another may belong to a session at work.
 - **Showing a change:** when it is ready to be looked at, open it in Firefox without being asked:
-  `Start-Process firefox 'http://localhost:8765/'` (on the port the server has). The pane is for measuring; the owner looks in
-  Firefox. First make sure nothing can show old code: one server only, run from this checkout. Stop a server left from an
-  earlier session of this project; leave other projects' servers alone.
+  `Start-Process firefox 'http://localhost:<port>/'`, on the port of your own server, and name the branch. The pane is for
+  measuring; the owner looks in Firefox. First make sure that port serves your worktree, or it shows another session's code.
+- **One bench at a time**, over all sessions: they share one graphics card, and another that paints spoils the numbers.
 - Test a change with `/check`. The owner judges by eye, in motion: when they send a screen recording, `/recording` reads it.
 - Adding a plant or an animal, or reworking how one is painted or moves, goes by `/kind`: one standard for all of them, so
   that no session invents its own. `beasts.js` is the example.

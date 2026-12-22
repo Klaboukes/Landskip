@@ -7,10 +7,14 @@ const PW=globalThis.PW,E=PW.eye,c=PW.cam,V=PW.visit,D=180/Math.PI,arg={},seeds=[
 for(const a of process.argv.slice(2)){const [k,v]=a.split('=');if(v!==undefined&&!a.includes(':'))arg[k]=v;else seeds.push(a)}
 const fps=+(arg.fps||10),worst={},count={names:0,links:0,small:0},no=[],turnTo=a=>Math.atan2(Math.sin(a),Math.cos(a));
 let dice=+(arg.dice||3);Math.random=()=>{dice=dice*16807%2147483647;return dice/2147483647};   /* what the painting and the animals throw: the same each time */
-/* the px that the strokes of the animal at A really take, what is under the water left out */
+/* the px that the strokes of the animal at A really take, what is under the water left out. What crawls is drawn CLEAR metres (crawlers.js) nearer to the eye than it is, on the same lines of sight:
+   its strokes are put back as far off as the animal before they are asked whether they are its own */
+const CLEAR=.3;
 const layers=()=>PW.paint.scene.children.filter(m=>m.userData.arr&&[7.2,7.25].includes(m.renderOrder));
-function painted(A,S,Z){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const cy=Math.cos(c.yaw),sy=Math.sin(c.yaw),cp=Math.cos(c.pitch),sp=Math.sin(c.pitch),k=823.5*Z,R=S*.75;
- for(const m of layers()){const u=m.userData.arr,n=m.geometry.instanceCount;for(let i=0;i<n;i++){const o=i*32;if(Math.hypot((u[o]+u[o+8])/2-A[0],(u[o+1]+u[o+9])/2-A[1],(u[o+2]+u[o+10])/2-A[2])>R)continue;
+function painted(A,S,Z){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const cy=Math.cos(c.yaw),sy=Math.sin(c.yaw),cp=Math.cos(c.pitch),sp=Math.sin(c.pitch),k=823.5*Z,R=S*.75,off=Math.hypot(A[0]-c.x,A[1]-c.y,A[2]-c.z);
+ for(const m of layers()){const u=m.userData.arr,n=m.geometry.instanceCount;for(let i=0;i<n;i++){const o=i*32;const mx=(u[o]+u[o+8])/2-c.x,my=(u[o+1]+u[o+9])/2-c.y,mz=(u[o+2]+u[o+10])/2-c.z,near=off-Math.hypot(mx,my,mz),
+   back=S<.3&&near>CLEAR*.6&&near<CLEAR*1.4?off/(off-near):1;
+  if(Math.hypot(mx*back+c.x-A[0],my*back+c.y-A[1],mz*back+c.z-A[2])>R)continue;
   if(!PW.W.under&&Math.max(u[o+1],u[o+9],u[o+5]/2+(u[o+1]+u[o+9])/4)<-.05)continue;for(const q of [0,8]){const dx=u[o+q]-c.x,dy=u[o+q+1]-c.y,dz=u[o+q+2]-c.z,f=dx*sy-dz*cy,r=dx*cy+dz*sy,far=f*cp+dy*sp,up=dy*cp-f*sp;if(far<.5)continue;
    x0=Math.min(x0,r/far*k);x1=Math.max(x1,r/far*k);y0=Math.min(y0,up/far*k);y1=Math.max(y1,up/far*k)}}}return x1>x0&&Math.abs(x0+x1)<1300&&Math.abs(y0+y1)<720?Math.max(x1-x0,y1-y0):0}   /* its middle is in the picture */
 PW.run(1.3,10);

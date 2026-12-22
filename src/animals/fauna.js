@@ -17,6 +17,7 @@ import {FAUNA, ashore} from '../world/nature.js';
 import {amble, beast, feed, mouth, reachTop, travel} from './beasts.js';
 import {wade, wader} from './waders.js';
 import {paddle, swimmer} from './swimmers.js';
+import {crawl, crawler} from './crawlers.js';
 import {glide, glider, pulse, jelly, glideSpeed} from './gliders.js';
 import {school, swim, fish, fishSpeed, crowded} from './fishes.js';
 import {fly, flier, heading, lead, stops} from './fliers.js';
@@ -56,6 +57,10 @@ const wingLayer = layer(2000),
 /* whales and dolphins at the surface, cut where they meet the water (whales.js); their blows are soft, in blowLayer */
 const whaleLayer = layer(1500),
   whaleMesh = hang(strokeMesh(whaleLayer, strokeMat(COMMON, ['WORLD', 'FORM', 'FLOAT', 'BREACH']), 8), 7.2);
+/* crabs and mudskippers (crawlers.js), in a layer of their own: a crowd of them is there or not at all; their shadows and burrows
+   lie on the ground with the other shadows */
+const crawlLayer = layer(1200),
+  crawlMesh = hang(strokeMesh(crawlLayer, bodyMaterial, 6), 7.2);
 const random = Math.random,
   clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
 const capped = colour => {
@@ -151,6 +156,8 @@ function fits(def, x, z) {
       (def.hab === 'shore' ? above > 0.35 && above < 4.5 : def.hab === 'crag' ? above > 8 : above > 0.9) &&
       normalAt(x, z)[1] > (def.hab === 'crag' ? 0.7 : 0.92)
     );
+  /* what lives on the shore (shore.js) keeps to its band of it */
+  if (def.band) return above > def.band[0] && above < def.band[1];
   /* a wader in the shallows stands where the water is no deeper than its legs carry it clear; a small one also on the
      wet shore */
   if (form === 'wader')
@@ -912,6 +919,24 @@ function waders(group, def, time, dt, cosView) {
   }
 }
 
+/* WHAT CRAWLS OVER SAND AND MUD: the group here; what each does, how it walks and how it is painted is in crawlers.js. They
+   go on living only within 130 of the eye: further off none is a pixel long, but through the lens */
+function crawlers(group, def, time, dt, cosView) {
+  const far = Math.max(130, 90 * zoom);
+  if (!group.show && !visible(group.x, heightAt(group.x, group.z), group.z, far + group.rad, -1)) return;
+  for (const animal of group.list) {
+    crawl(group, animal, def, dt, group.show ? anywhere : fits, time);
+    if (!visible(animal.x, animal.y, animal.z, far, cosView)) continue;
+    const size = def.size * animal.s;
+    mark(animal.x, animal.y, animal.z, size);
+    if (!animal.shadeAt || Math.hypot(animal.x - animal.shadeAt[0], animal.z - animal.shadeAt[1]) > 0.4) {
+      animal.sv = shadeAt(animal.x, animal.z);
+      animal.shadeAt = [animal.x, animal.z];
+    }
+    crawler(crawlLayer, shadowLayer, opacity, birth, animal, def, time);
+  }
+}
+
 /* THE BIRDS ON THE WATER: the group here; how each paddles and feeds and how it is painted is in swimmers.js. Its wake
    is painted out to 150 */
 function swims(group, def, time, dt, cosView) {
@@ -1257,7 +1282,7 @@ function toDrink(group, def) {
 }
 
 const PAINTERS = {
-  quad: quads, flock, soar, wader: waders, swim: swims, whale: cetaceans, dolphin: cetaceans, school: schools,
+  quad: quads, flock, soar, wader: waders, crawl: crawlers, swim: swims, whale: cetaceans, dolphin: cetaceans, school: schools,
   glide: glides, jelly: jellies
 };
 hooks.step = (dt, time, cosView) => {
@@ -1273,6 +1298,7 @@ hooks.step = (dt, time, cosView) => {
   fishLayer.n = 0;
   wingLayer.n = 0;
   whaleLayer.n = 0;
+  crawlLayer.n = 0;
   seen.fill(0);
   frameCos = cosView;
   zoom = 0.4663 / Math.tan((cam.fov * Math.PI) / 360);
@@ -1323,6 +1349,7 @@ hooks.step = (dt, time, cosView) => {
   fishMesh.sync();
   wingMesh.sync();
   whaleMesh.sync();
+  crawlMesh.sync();
 };
 /* for the eye, which looks closer at a herd now and then: in each group of the ground and the water, and under water
    each school, the animals that are closest together (members), where they are at this moment, how wide, how large
@@ -1331,7 +1358,7 @@ hooks.step = (dt, time, cosView) => {
    (vx, vz). With a group and its animals given: where those are now. A school that is out of sight is not moved, and is
    stale */
 const SEA_FORMS = {school: 1, glide: 1, jelly: 1},
-  LAND_FORMS = {quad: 1, wader: 1, swim: 1};
+  LAND_FORMS = {quad: 1, wader: 1, swim: 1, crawl: 1};
 export function herds(only, mem) {
   const found = [];
   for (const group of allGroups) {
@@ -1658,10 +1685,10 @@ census.parade = (keys, x, z, options = {}) => {
       x += half + (options.gap || length * 0.3);
       continue;
     }
-    if (def.form !== 'quad' && def.form !== 'wader' && def.form !== 'swim') continue;
+    if (def.form !== 'quad' && def.form !== 'wader' && def.form !== 'swim' && def.form !== 'crawl') continue;
     const isWader = def.form === 'wader',
       isSwimmer = def.form === 'swim',
-      half = isWader ? def.size * 0.35 : isSwimmer ? def.size * 0.5 : def.size * def.len * 0.6;
+      half = isWader ? def.size * 0.35 : isSwimmer || def.form === 'crawl' ? def.size * 0.5 : def.size * def.len * 0.6;
     x += half;
     let placeZ = z;
     if (isSwimmer) {

@@ -26,6 +26,7 @@ function mid(a,d,hi,az){const f=d.form,S=(d.size||d.span)*(a.s||1),c=Math.cos(a.
  if(f==='flock'||f==='soar')return[S,a.x,a.y+S*(hi||0),a.z];
  if(f==='swim')return[S,a.x,SEA+S*(.1+(hi||0)),a.z];
  if(f==='wader')return[S,a.x+c*S*.05,a.by+S*(.45+(hi||0)),a.z+s*S*.05];
+ if(f==='crawl')return[S,a.x,a.y+S*(.17+(hi||0)),a.z];   /* px: across its legs */
  const L=(d.len||1)*S;return[S,a.x+c*(L*.1+S*.1),(a.by!==undefined?a.by:a.y)+S*(.52+(hi||0)),a.z+s*(L*.1+S*.1)]}
 /* the eye before one animal: az from its heading (0 from before, PI/2 from its side, on the sunny one), up above level (less than 0: from below), so far off that it stands px high */
 function aim(a,d,az,up,px,lens,hi){const [S,tx,ty,tz]=mid(a,d,hi,az),sun=PW.paint.SUNH,c=Math.cos(a.h),s=Math.sin(a.h),sg=(-s*sun[0]+c*sun[2])>=0?1:-1,an=a.h+sg*az,

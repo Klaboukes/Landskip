@@ -22,7 +22,7 @@ const HOURS = {day: 0, low: 1, night: 2};
 /* what a family does, unless a list below says otherwise */
 export const FAMILY = {
   quad: 'day', flock: 'dayhid', soar: 'dayhid', wader: 'day', swim: 'day', whale: 'both', dolphin: 'both', school: 'day',
-  glide: 'both', jelly: 'both'
+  glide: 'both', jelly: 'both', crawl: 'both'
 };
 
 /* THE EXCEPTIONS, by habit. Under water: the small fish of the open water over a reef sleep in it, out of sight, and so
@@ -34,12 +34,12 @@ export const KEEPS = {
     'moose', 'reindeer', 'caribou', 'reddeer', 'fallow', 'sika', 'roe', 'elk', 'muledeer', 'whitetail', 'chital', 'serow',
     'krikri', 'mouflon', 'pronghorn', 'pony', 'camargue', 'elephant', 'buffalo', 'eland', 'wildebeest', 'zebra', 'muskox',
     'boar', 'javelina', 'polarbear', 'brownbear', 'blackbear', 'wolf', 'arcticwolf', 'coyote', 'jackal', 'goldenjackal',
-    'redfox', 'arcticfox', 'arctichare', 'lynx', 'bobcat', 'tiger',
+    'redfox', 'arcticfox', 'islandfox', 'arctichare', 'lynx', 'bobcat', 'tiger',
     /* birds that feed by the tide, or by touch, whatever the hour; ducks, that feed at night as much as by day; and
        two that stay on the wing over the sea */
     'flamingo', 'lesserflamingo', 'amflamingo', 'heron', 'greatblue', 'reefheron', 'spoonbill', 'roseate', 'oystercatcher',
     'blackoyster', 'curlew', 'longbilled', 'dunlin', 'goldenplover', 'stilt', 'avocet', 'mallard', 'spotbill', 'teal', 'pintail',
-    'tuftedduck', 'mandarin', 'snowyowl', 'sootytern', 'shearwater',
+    'tuftedduck', 'mandarin', 'snowyowl', 'sootytern', 'shearwater', 'sanderling',
     /* under water */
     'snapper', 'schoolmaster', 'yellowsnapper', 'frenchgrunt', 'bluegrunt', 'sweetlips', 'panamicporkfish', 'brownmeagre',
     'trevally', 'horseeye', 'barracuda', 'yellowmouth', 'greatbarracuda', 'amberjack', 'jackmackerel', 'bluejack',
@@ -47,13 +47,15 @@ export const KEEPS = {
     'lingcod', 'leopardgrouper', 'lionfish', 'cuttlefish', 'medcuttle', 'reefsquid', 'blacktip', 'caribreefshark', 'leopardshark',
     'blueshark', 'whaleshark', 'sunfish', 'harborseal', 'sealion', 'monkseal', 'dugong', 'spermwhale', 'finwhaledeep', 'commondolphin'
   ],
-  day: ['hawksbill', 'greenturtle', 'loggerhead'],
+  day: ['hawksbill', 'greenturtle', 'loggerhead', 'youngloggerhead'],
   dayhid: [
     /* to a burrow, a tree or a cliff for the night */
     'warthog', 'marmot', 'baboon', 'macaque', 'rhesus',
     /* birds of the ground and the water that go up into a tree or a reed bed to sleep */
     'egret', 'littleegret', 'snowyegret', 'reddishegret', 'tricolored', 'purpleheron', 'whitestork', 'marabou', 'adjutant',
     'openbill', 'sacredibis', 'glossyibis', 'blackheadedibis', 'toki', 'secretarybird', 'roadrunner', 'crownedcrane',
+    /* that eat by the light of the ebb, and shut themselves in their burrows for the night */
+    'rosefiddler', 'mexicanfiddler', 'mudskipper',
     /* it rests in the bays by day, and goes far out to feed at night */
     'spinner',
     'fusilier', 'chromis', 'anthias', 'sergeant', 'bluechromis', 'creolewrasse', 'brownchromis', 'sergeantmajor', 'bluehead',
@@ -63,7 +65,9 @@ export const KEEPS = {
     'queentrigger', 'yellowtailsnapper'
   ],
   night: [
-    'lion', 'hyena', 'hippo', 'mountainhare', 'brownhare', 'jackrabbit', 'whistlingduck', 'nurseshark', 'hornshark', 'treefish'
+    'lion', 'hyena', 'hippo', 'mountainhare', 'brownhare', 'jackrabbit', 'whistlingduck', 'nurseshark', 'hornshark', 'treefish',
+    /* by day it keeps to the door of its burrow, or draws itself into its shell */
+    'atlanticghost', 'hornedghost', 'pinkghost', 'stimpsonghost', 'caribbeanhermit'
   ],
   nighthid: [
     'kitfox', 'swiftfox', 'tanuki', 'nightheron', 'barnowl', 'ambarnowl', 'tawnyowl', 'uralowl', 'soldierfish', 'sabresquirrel',
@@ -77,7 +81,7 @@ export const KEEPS = {
 /* FLOCKS THAT ROOST ON THE WATER'S EDGE. A flock of these on the wing by day stands in the shallows at night (roosting
    in nature.js): habit day, and what rests is painted as birds that stand */
 KEEPS.day.push(
-  'greylag', 'beangoose', 'canadagoose', 'snowgoose', 'brant', 'whitefront', 'craneflight', 'sandhillflight',
+  'greylag', 'beangoose', 'canadagoose', 'snowgoose', 'brant', 'whitefront', 'pinkfoot', 'barnacle', 'craneflight', 'sandhillflight',
   'whitenapedflight'
 );
 

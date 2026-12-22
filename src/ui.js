@@ -28,7 +28,7 @@ export function tone(sky) {
 const mammal = def => /(seal|sea lion|whale|dolphin)$/i.test(def.name);
 const BEASTS = [
   ['On the land', def => def.form === 'quad' || (def.form === 'wader' && def.hab === 'meadow')],
-  ['At the water’s edge', def => def.form === 'wader'], ['On the water', def => def.form === 'swim'],
+  ['At the water’s edge', def => def.form === 'wader' || def.form === 'crawl'], ['On the water', def => def.form === 'swim'],
   ['In the air', def => def.form === 'flock' || def.form === 'soar'],
   ['At sea', def => def.form === 'whale' || def.form === 'dolphin'], ['Whales and seals', mammal],
   ['Turtles and rays', def => def.form === 'glide'], ['Jellyfish', def => def.form === 'jelly'], ['Fish', () => true]

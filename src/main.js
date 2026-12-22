@@ -270,8 +270,8 @@ function freshSeed() {
   }
   return {seed: roll()};
 }
-/* opt may name a biome, a layout or a season to have in that world, for looking at one kind:
-   PW.another(7,{biome:'reef',layout:'bank'}) */
+/* opt may name a biome, a layout, a season or a part of the region (parts.js) to have in that world, for looking at one
+   kind: PW.another(7,{biome:'reef',layout:'bank'}), PW.another(7,{biome:'japan',part:'sado'}) */
 let nextOptions = {};
 /* ON BY ITSELF: once the eye has gone its loop round (eye.period, counted only while it goes along it), another
    world is painted, when the eye is back on its loop and nobody is looking at the page's own things or steering. The
@@ -761,7 +761,7 @@ function portrait(name, options = {}) {
 /* for the console: PW.chase=cam=>{...} sets the eye anew before every frame, to keep beside an animal that runs (with
    PW.look first, which holds the eye); PW.run(seconds) paints that much time at once, PW.drift(seconds) only moves the
    eye (for measuring it), PW.live(seconds) the eye and the animals, without painting, PW.send('Moose') is a click on a
-   name, PW.another(n) opens world n, PW.another(n,{biome,layout,season,sky}) that world as another kind, PW.sky(kind)
+   name, PW.another(n) opens world n, PW.another(n,{biome,part,layout,season,sky}) that world as another kind, PW.sky(kind)
    this world under another sky */
 window.PW = {
   chase: null,
@@ -776,7 +776,8 @@ window.PW = {
   portrait,
   sky(kind) {
     another(W.seed, {
-      biome: W.biome, layout: W.layout, season: W.season, scene: W.scene ? W.scene.kind : undefined, sky: kind || 'fair'
+      biome: W.biome, layout: W.layout, season: W.season, part: W.part ? W.part.key : undefined,
+      scene: W.scene ? W.scene.kind : undefined, sky: kind || 'fair'
     });
   },
   seeing: {through, hidden, spot, clear},

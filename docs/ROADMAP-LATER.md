@@ -44,6 +44,11 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
   surface; a dark shape under the water before it does would be true. A humpback that breaches or slaps its flippers. Found 2026-12-15,
   in step 15.
 
+- The wash of a wave that runs up the sand and back (`SWASH` in `waders.js` has the clock the sanderlings run by): the sea's edge lies still as they run after it. Found 2026-12-22, in step 57.
+- More of the shore: sandhoppers (Talitrus saltator) in the weed, 1.5 cm and out by night, too small to be seen; crabs of bare rock (Pachygrapsus marmoratus, Grapsus grapsus), once a shore has bare rock at the
+  water's edge; the sanderling on the tundra in its rusty breeding dress. Left out of step 57.
+- The tide: fiddler crabs and mudskippers are out at low water and gone at high; now they keep the hour of the day only (step 57).
+
 ## Sky and weather
 
 - **What an hour does not change yet** (step 34, 2026-12-22): a flock that comes in to its roost, or leaves it, as the starlings do; the eyes of a fox or a cat that shine; an owl on a branch by day; a hippo that walks out to graze
@@ -94,3 +99,7 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
   its own, and the tools and the skills speak of some of them (`PW.near.G.d`).
 - `fauna.js` still asks for a herd that crosses a river (`group.g.cross`) and would call `herd`, which went with that scene on 2026-12-17: it is never asked for, and can go (found in step 66).
 - `closer.mjs` and `steered.mjs` fix `Math.random` after the modules have kept the real one, so two runs differ a little; fixed first, they give the same every time (found in step 66).
+- What `RANGES.md` leaves open (step 68): 702 of its lines rest on counted sightings alone; how deep the corals of the reefs grow and the months the flowers bloom were not checked kind by kind.
+- A soda lake has lesser flamingos only when the dice take them (12 of 17 such lakes in the first 1500 seeds): a part of a region could name a kind that is always there (step 72 wants it).
+- The humpbacks of the coral islands are there all through the one season those worlds have; really from winter to spring (step 68).
+- Painters no kind uses since step 68: `Viminella`, `Dentomuricea`, `Callogorgia`, `Errina`, `Pheronema` and `Enhalus` in `seabed.js`, `Kniphofia` in `herbs.js`, `Ginkgo` in `trees.js`.

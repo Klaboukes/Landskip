@@ -9,6 +9,10 @@ A row of "Weakest, to rework" belongs to the step that its file does: `beasts.js
 
 | What | What is wrong | Step | File |
 | --- | --- | --- | --- |
+| Hermit crabs | New in step 57: the shell is a stack of bands, more a beehive than a snail's shell, and its winding does not show; every one of a kind has a shell of one of two colours | 57 | `crawlers.js` |
+| Mudskipper | New in step 57: from the side its breast fins, the arms it rows with, are two thin strokes; it never leaps, and two never face each other with their fins up | 57 | `crawlers.js` |
+| Fiddler crabs | New in step 57, at their true size (a back of 2 to 3 cm): beside the fallen leaves of the mangrove, painted far larger than a leaf is, they are specks until the lens is in | 57 | `crawlers.js`, `sward.js` |
+| Sanderling | New in step 57 on the frame of the small waders: it runs down and up by a clock of ten seconds for the whole flock, with no wash of a wave painted on the sand for it to run from | 57 | `waders.js` |
 | Table coral, yellow scroll coral | New in the gardens of the reef island (2026-12-21) in numbers: many together, their round plates on a stout foot look like a room of small tables; the rim is a pale ring of strokes | 32 | `seabed.js` (`plates`) |
 | Coralline rock, pink coralline crust, sandcastle worm | New on 2026-12-21 (the seas of the Mediterranean and California): painted as a lobe coral in another colour; a boulder with a pink skin, no holes, no comb of the worms' tubes | 32 | `seabed.js` (`lobes`) |
 | Elkhorn coral, blade fire coral, tube sponges | New on 2026-12-21 (the Caribbean): the elkhorn's palms are fingers side by side, not one broad plate; fire coral and tubes side by side read as a row of planks from some way off | 32 | `seabed.js` (`elkhorn`, `blades`, `columns`) |
@@ -21,6 +25,10 @@ A row of "Weakest, to rework" belongs to the step that its file does: `beasts.js
 | The peregrine at the murmuration | A bird of a metre 200 m off: its dive is seen by the hole it makes, hardly as a falcon | 46 | `swarm.js` (`hawkAt`) |
 | Black-crowned night heron | Since step 34 (2026-12-22) in Japan, the Mediterranean and the mangrove, with a low sun and at night; on the heron's frame with a build of its own (`Nycticorax` in `waders.js`): stocky, the head on the shoulders, a dark cap. Its black back hardly shows (`two: 'back'`), so from the side it is a pale grey bird; looked at on one sheet by day only, never close by night where it lives | 34, 51 | `nature.js` (`nightheron`), `waders.js` (`GENERA`) |
 | Owls, nightjars, nighthawks | New on 2026-12-22, on the frames of the birds in the air: a good outline from below (broad wings, a great head; the nightjar's long tail), but from the side an owl's face disc hardly shows, and none glides in to pounce or sits | 34 | `fliers.js` |
+| Island fox | New on 2026-12-22 on the dog's frame: the coat is two colours laid side by side, where the real one is grey with rust only on its neck, ears and legs | 68 | `kelpcoast.js`, `beasts.js` |
+| Bishop pine, Jezo spruce, Sakhalin fir | New on 2026-12-22 on the frames of the black pine, the spruce and the fir: the pine is smooth plates from 15 m, as all pines are; the spruce and the fir are told apart by little but their boughs | 68 | `trees.js` |
+| Young loggerhead, great frigatebird | New on 2026-12-22: the small turtle has the build of a grown one; the frigatebirds are all dark, without the hen's white breast | 68 | `nature.js` |
+| New low growth: aloe, thatching grass, ivy-leaved cyclamen, sword fern, bay bean, paddle weed, fern seagrass | New on 2026-12-22 and not looked at from near | 68 | `herbs.js`, `seabed.js` |
 | Bats | New on 2026-12-22: small ones and fruit bats have one wing, black and whole, without the fingers in it; from the side the small one is a dark sail on a body. Their beat is a bird's | 34 | `fliers.js` |
 | Birds asleep on the water | New on 2026-12-22 (`tucked`): the swan's neck makes an open loop from the side; the pelican is a heap with a yellow ball; the duck's green head lies on its back rather than in its feathers | 34 | `swimmers.js` |
 | Herds lying down | New on 2026-12-22 (`foldUnder`): the folded legs are short lozenges, the lion's haunch a disc; the back end and the front rise at once, where a cow gets up from behind | 34 | `beasts.js` |

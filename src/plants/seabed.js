@@ -286,7 +286,7 @@ const KIND = {
   Turbinaria: 'plates', Stylophora: 'stubs', Entacmaea: 'carpet',
   Melithaea: 'knots', Xestospongia: 'barrel', Junceella: 'whips', Heteractis: 'carpet', Anthopleura: 'rosette',
   Macrocystis: 'ropes', Nereocystis: 'float', Egregia: 'boa', Laminaria: 'hand', Eisenia: 'palm', Leptogorgia: 'rods',
-  Muricea: 'candle', Stylaster: 'twiglets', Tethya: 'puff', Antipathella: 'plume', Viminella: 'whip',
+  Muricea: 'candle', Stylaster: 'twiglets', Tethya: 'puff', Antipathella: 'plume', 'Antipathella subpinnata': 'feather', Viminella: 'whip',
   Dentomuricea: 'meteor', Callogorgia: 'feather', Errina: 'lace', Pheronema: 'nest',
   Ctenocella: 'lyre', Sinularia: 'fingers', Goniopora: 'flowerpot',
   /* the Caribbean */
@@ -2033,6 +2033,9 @@ export const scarce = def => (LOW_FORMS[def.latin.split(' ')[0]] || {}).few || 1
 const LOW_FORMS = {
   Thalassia: {how: seagrass, shoots: 9, leaf: 3, w: 0.034, lean: 0.55, fan: 0.5, tip: [0.5, 0.42, 0.2]},
   Enhalus: {how: seagrass, shoots: 8, leaf: 3, w: 0.04, lean: 0.5, fan: 0.25, tall: 1},
+  /* small, and deeper down than the others: pairs of paddles, and shoots like a fern */
+  'Halophila ovalis': {how: seagrass, shoots: 8, leaf: 2, w: 0.05, lean: 0.35, fan: 0.75, tip: [0.4, 0.5, 0.22]},
+  'Halophila spinulosa': {how: seagrass, shoots: 10, leaf: 3, w: 0.04, lean: 0.3, fan: 0.3},
   Phyllospadix: {how: seagrass, shoots: 9, leaf: 4, w: 0.022, lean: 0.85, fan: 0.3}, Fungia: {how: mushroom, few: 0.6},
   Porolithon: {how: crust}, Tridacna: {how: clam, few: 0.07}, Comaster: {how: feathers, few: 0.3},
   Linckia: {how: star, r: 1.9, w: 0.36, skin: 0, few: 0.35},

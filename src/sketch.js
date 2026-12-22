@@ -8,6 +8,7 @@
 // touches the world; the same kind gives the same strokes every time (its name is the seed).
 import {beastFrame} from './animals/beasts.js';
 import {wadeFrame} from './animals/waders.js';
+import {crawlFrame} from './animals/crawlers.js';
 import {swimFrame} from './animals/swimmers.js';
 import {glideFrame} from './animals/gliders.js';
 import {whaleFrame, isWhale} from './animals/whales.js';
@@ -279,6 +280,55 @@ function wader(def, c1) {
   );
 }
 
+/* A CRAB, seen from before, by the frame crawlers.js has: its legs, its back, its eyes and claws; a hermit in its shell, and a
+   mudskipper from the side */
+function crawl(def, c1) {
+  const build = crawlFrame(def),
+    marks = col(def.back2, mul(c1, 0.6)),
+    legColour = col(def.legs, c1),
+    clawColour = col(def.claw, c1),
+    scale = 96,
+    cx = 80,
+    cy = GY - build.cy * scale * 1.05;
+  ground();
+  if (build.fish) {
+    stroke([124, GY - 5], [90, GY - 9], [52, GY - 13], 11, c1);
+    line([56, GY - 14], [50, GY - 13], 17, c1);
+    line([70, GY - 9], [64, GY - 1], 5, legColour);
+    for (let i = 0; i < 4; i++) line([74 + i * 5, GY - 17], [78 + i * 7, GY - 34 + i * 3], 4,
+      i % 2 ? def.blue : clawColour);
+    dot([52, GY - 24], 6, DARK);
+    for (let i = 0; i < 6; i++) dot([60 + i * 9, GY - 10 + (i % 2) * 3], 2.4, def.blue);
+    return;
+  }
+  for (const side of [-1, 1])
+    for (let leg = 0; leg < build.pairs; leg++) {
+      const out = 0.5 - leg * 0.05,
+        knee = [cx + side * (out * 0.72 + 0.02) * scale, GY - (build.knee + leg * 0.03) * scale];
+      stroke([cx + side * build.cw * scale * 0.8, cy], knee, [cx + side * (out + 0.03) * scale, GY - leg * 1.5], 3,
+        legColour);
+    }
+  if (build.house) {
+    const [shell, band] = def.shell[0];
+    dot([cx + 14, GY - 46], 24, mul(shell, 0.85));
+    dot([cx + 2, GY - 32], 46, shell);
+    for (let i = 0; i < 3; i++) stroke([cx - 17, GY - 26 - i * 9], [cx + 4, GY - 32 - i * 9], [cx + 22,
+      GY - 26 - i * 9], 2.6, band);
+    dot([cx - 4, GY - 14], 20, DARK);
+  }
+  line([cx - build.cw * scale * 0.8, cy], [cx + build.cw * scale * 0.8, cy], build.ch * scale * 1.15, c1);
+  line([cx - build.cw * scale * 0.4, cy - 3], [cx + build.cw * scale * 0.4, cy - 3], 2.4, marks);
+  for (const side of [-1, 1]) {
+    const eye = [cx + side * build.gap * scale * 1.3, cy - (build.ch * 0.5 + build.stalk) * scale - 2];
+    line([cx + side * build.gap * scale, cy - 3], eye, 2, clawColour);
+    dot(eye, 4.6, DARK);
+    /* the one claw of a male fiddler, held up */
+    if (build.boast && side > 0) stroke([cx + 20, cy], [cx + 34, cy - 14], [cx + 28, cy - 36], 12, clawColour);
+    else stroke([cx + side * build.cw * scale * 0.7, cy + 3], [cx + side * 16, GY - 9], [cx + side * 7, GY - 3], 5.5,
+      clawColour);
+  }
+}
+
 /* A BIRD ON THE WATER, by the frame swimmers.js has */
 function swim(def, c1) {
   const build = swimFrame(def),
@@ -415,7 +465,7 @@ function jelly(def, c1) {
   stroke([54, 36], [80, -2], [106, 36], 15, c1, 0.9);
   stroke([58, 37], [80, 42], [102, 37], 4, ringColour, 0.8);
 }
-const BEAST = {quad, wader, swim, flock: bird, soar: bird, whale, dolphin: whale, school: fish, glide, jelly};
+const BEAST = {quad, wader, crawl, swim, flock: bird, soar: bird, whale, dolphin: whale, school: fish, glide, jelly};
 
 /* a crown, or a bush: dabs of leaf about a middle, the dark ones under, the light ones high */
 function dabs(cx, cy, halfWidth, halfHeight, leaf, count, width) {

@@ -205,6 +205,10 @@ over the tundra, which has no night in its summer and a long one in its winter. 
 surface, each a picture of its own: gold-green water and a warm floor under a low sun, dull water without a net of light under a grey sky, and at night
 water that is nearly black, with the reef in the moon's silver before it.
 
+Who is about goes by the hour and the weather. At night the vultures, swifts and gulls are gone; deer, elephants and boar go on feeding, gazelles and bison lie down, geese and cranes stand asleep in the shallows and swans
+float with the head laid back. A barn owl goes low over the meadow, bats fly round the trees or over in a stream, and on a reef the parrotfish sleep on the floor while red soldierfish come out. Lions lie by day. No bird that
+sails on warm air is up under a closed sky, in rain or snow, or before a storm.
+
 A world also has a shape, and a region has the shapes that suit it:
 
 | Shape | What it is |
@@ -257,6 +261,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/world/world.js` | A world from a seed: its shape, land, light, season, where each plant and animal is, the loop the eye goes and where on it the eye begins, and its sky (the weather, where the sun stands, or a night) |
 | `src/world/nature.js` | The regions, the shapes their worlds can have, their weather, and their plants and animals |
 | `src/world/lore.js` | Something worth knowing of every kind, a line each, for its card |
+| `src/world/hours.js` | Who is about: what each kind does by day, with a low sun and at night, and in what weather a bird flies |
 | `src/world/wind.js` | The wind: which way it blows and how hard, and the gusts and the puffs that travel through it, as one sum for the brush, the weather and the animals; and the swell under water |
 | `src/sound/ear.js`, `src/sound/voices.js`, `src/sound/sound.js` | What can be heard from where the eye is, in numbers; the sound of it, made of noise; and when it is on |
 | `src/paint/brush.js` | The brush: every mark is one stroke, drawn by one shader |

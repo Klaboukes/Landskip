@@ -66,6 +66,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 66 | Source that reads | done | |
 | 56 | Animals that stand large | done | |
 | 33 | The weakest skies | done | |
+| 34 | Who is about at night, and in bad weather | done | |
 | 55 | Fuller woods in the middle distance | done | |
 | 62 | The world is heard | done | |
 | 51 | Fireflies in a forest at night | removed (the owner, 2026-12-20: not good enough; the code is at tag `fireflies-2026-12-20`) | |
@@ -2745,6 +2746,34 @@ same numbers: they thin from some 80 to 190 where it was 50 to 130. Under water 
 - **Tree strokes where the world begins**: palm shore 104 52,700 and 75,700; the mangrove 29 62,400 and 77,600; palm shore 168 42,800 and 55,300.
 - **The frame** (Firefox, `tools/bench.ps1`, `mp=2.07`, still, on mains, old and new in turn, no other page painting): palm shore 104 12.9 and 14.2 ms, again 13.2 and 14.3; the mangrove 29 11.6 and 12.6; palm shore 168 9.1 and 9.9. So 1.0 to 1.2 ms of the 3 it was given, and 104 has 6.7 ms left under its 21. Runs made while another window of the page was painting (and the first on the battery) read two to three times too high and are left out. There is room to keep more still (begin later, or a higher `TREE_KEPT` past 280) if the owner finds the woods thin yet.
 - `node tools/checks.mjs` passes. Not run: the scan and the black light (no shader and no colour was touched).
+
+## 34. Who is about at night, and in bad weather
+
+A night has the day's animals: vultures circle on warm air that is not there. Who sleeps is away or lies down, waders roost, and the kinds of the night come by `/kind`: an owl, a nightjar, bats; on a reef at night soldierfish out and parrotfish asleep. No bird soars under a closed sky or
+before a storm. What it takes is in `ROADMAP-LATER.md`.
+
+Done when: over 300 seeds no kind is about at an hour or in a weather in which it would not be; a night still has at least one group of animals in view at the beginning.
+
+**Built on 2026-12-22: `done`. Not yet watched by the owner.** `hours.js` is new and holds it all: six habits (what a kind does by day, with a low sun and at night: about, resting or gone), one for each family, and lists of the kinds that
+differ. `doing(def, {hour, weather})` is the one question; the world asks it as it lays its animals, the check asks it of every group, a painter may ask it for another hour (step 59). It throws no dice. The kind of sky is thrown before the
+animals are laid now (`skyKind` in `world.js`), by the dice it always had, so each seed keeps its sky; a world whose sky is a night, or closed, has other animals than before.
+
+- **At night** soarers, swifts, gulls and the day's small reef fish are gone; deer, elephants, wildebeest, boar and the hunters are about; gazelles, bison and the like lie down; waders sleep on one leg, geese and cranes stand in the shallows
+  instead of flying, swans, ducks and pelicans float with the head laid back; parrotfish, butterflyfish and turtles lie on the floor. **By day** lions, hyenas and hares rest, and the night heron, the kit fox and the tanuki are away.
+- **In bad weather** no bird that sails on warm air, no swift and no bee-eater is up under a closed sky, in rain or snow or before a storm; swallows, owls and bats fly under a grey sky but not in rain.
+- **New kinds**, each only where and when it lives: Western and American barn owl, tawny and Ural owl, European and large-tailed nightjar, common and lesser nighthawk, common and Japanese pipistrelle, Mexican free-tailed bat, straw-coloured
+  fruit bat, Indian and Pacific flying fox, greater bulldog bat; crimson and blackbar soldierfish, sabre and longspine squirrelfish. The night heron and the boar are in Japan. The snowy owl no longer circles like an eagle: it goes low over the land.
+- **How a night begins:** what stands only just large enough by day, and what is under water most of the time, does not count at night (`begin`); if nobody is in view then, a flock or an owl that is out passes before the eye (`overhead`).
+
+**Measured.** Over 300 seeds, 1082 groups of 15417 were there at an hour or in a weather in which they would not be, in 109 worlds (33 of 35 nights); now 0 of 15310. The check has it (`--about` in `tools/checks.mjs`), with a short list of its own by
+genus beside `hours.js`; it takes 42 s where it took 19. Beginnings, seeds 1 to 100 made a night (`tools/begins.mjs sky=night`): 4 began with no group in view, now none; 98 meet all three demands (92 before; 53 has two plants in view, 88 much water).
+By day, seeds 1 to 50: 48 before (not 9 and 35), 49 now (not 35, which has no group in view). Sent to a name (`tools/visits.mjs`, 57 names in worlds 14 at night, 18, 23, 30, 66): 56 could be clicked (not the tiger in 18), 54 stood at 60 px or more; not a dolphin and one sleeping butterflyfish, which was found
+in five other tries; speed 7.7, acceleration 3.1, turn 7.1 at the most, within the limits. Scan of 72 views (30, 66, 14 at night): nothing under 0 or over 4, the most 1.54; black light (30, 66, 14 at night, 18): .001 at the most and no stroke with a
+colour of its own. Firefox, the eye where the world begins, main and this: mangrove 29 12.4 and 12.6 ms, then 12.5 and 12.4; savanna night 30 7.7, then 7.8; reef 14 at night 12.7, then 10.4 and 10.2 (fewer fish). Flicker, a lion, a gazelle, a bison and a crane near the eye, eye still / moved / turned:
+awake 26 / 3886 / 2026 by day and 23 / 3182 / 1648 at night, at rest 13 / 2388 / 1511 and 13 / 1846 / 1263. **Open:** `checks.mjs` gave one fault once on the finished code, its text not kept; 16 runs after it, two of them side by side, gave none.
+
+**To look for:** 30 and 66 (nights on land), 18 (flying foxes over the mangrove), 23 (lions asleep by day under a grey sky), 14 with `?sky=night` (the reef). Whether a night is still worth watching with fewer animals; whether the owl's low round looks
+like hunting; whether a herd that lies reads as animals and not as stones; a herd that rises as the eye watches.
 
 ## 62. The world is heard
 

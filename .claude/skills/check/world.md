@@ -7,7 +7,7 @@ node tools/checks.mjs
 ```
 
 It makes seeds 1 to 50 twice, in two orders and with `Math.random` taken away, and names the part of a world that differs (`node tools/checks.mjs 300` for more). It also reads every module and every kind
-(its name, scientific name and lore, and the kinds the regions name). 19 s on 2026-12-22, the seeds shared out over several processes; 41 before. GitHub runs the same on every pull request (`.github/workflows/checks.yml`).
+(its name, scientific name and lore, and the kinds the regions name). 42 s since step 34 (2026-12-22), which asks who is about in 300 seeds and not 50 (`--about`); 19 s before it, the seeds shared out over several processes. GitHub runs the same on every pull request (`.github/workflows/checks.yml`).
 
 Over 300 seeds every region and every shape (`LAYOUTS`) should turn up. Seeds for the kinds of world, as of 2026-12-14: island 3,
 bay 20, hills 2 and 118, plain 8 and 23, coast 34, delta 30 and 70, river 223 and 113, wetland 29, valley 15 and 4, reef 14, coral bank 10,

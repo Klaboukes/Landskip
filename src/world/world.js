@@ -1,7 +1,8 @@
 // The world: everything that a number decides. makeWorld(seed) gives the same land, the same light, the same
 // plants in the same places and the same animals every time, and another world for another number.
 // Nothing here draws anything; paint.js paints what this file describes.
-import {BIOMES, FLORA, LOW, FAUNA, flightPace, ashore} from './nature.js';
+import {BIOMES, FLORA, LOW, FAUNA, flightPace, ashore, roosting, asleep} from './nature.js';
+import {doing, whenOf} from './hours.js';
 import {windOf, swellOf} from './wind.js';
 
 /* the map is MAP wide and has its heights on a grid; the ground that is painted (AREA, in regions of REGION) reaches
@@ -964,6 +965,48 @@ function seaOf(W) {
       clamp(Math.round((z + HALF) / cell), 0, GRID - 1) * GRID + clamp(Math.round((x + HALF) / cell), 0, GRID - 1)
     ] === 1;
 }
+/* WHO IS ABOUT under the sky of this world (doing in hours.js). hidden: a kind that nobody would see now. asNow: what
+   the kind is painted as: a flock that roosts stands in the shallows, a fish that sleeps lies low over the bed; the others
+   rest as they are (group.rest: they lie down, or tuck in their bill) */
+const hidden = (W, def) => doing(def, W.when) === 'gone' || (def.form === 'flock' && resting(W, def) && !roosting(def)),
+  resting = (W, def) => doing(def, W.when) === 'rest',
+  asNow = (W, def) =>
+    !resting(W, def) ? def : def.form === 'flock' ? roosting(def) : def.form === 'school' ? asleep(def) : def;
+/* A HUNTER THAT QUARTERS THE GROUND (def.quarters: an owl, a nightjar): it flies low, so its round is laid over open
+   and even land, clear of trees and off the water, near where the eye goes. Of many rounds the best, by dice of its own */
+function overOpen(W, group) {
+  const R = mkRng(W.seed * 6841 + 17 + W.groups.length * 7),
+    [midX, midZ] = W.mid;
+  let best = null,
+    bestScore = -1e9;
+  for (let tries = 0; tries < 48; tries++) {
+    const bearing = R() * TAU,
+      off = W.ring * lerp(0.1, 0.9, R()),
+      x = midX + Math.cos(bearing) * off,
+      z = midZ + Math.sin(bearing) * off;
+    let trees = 0,
+      wet = 0,
+      low = 1e9,
+      high = -1e9;
+    for (let k = 0; k < 20; k++) {
+      const angle = (k * TAU) / 20,
+        radius = group.rad * (1 + 0.12 * Math.sin(angle * 2 + group.r * 6) + 0.05 * Math.cos(angle * 3 + group.r * 9)),
+        px = x + Math.cos(angle) * radius,
+        pz = z + Math.sin(angle) * radius,
+        height = groundAt(W, px, pz);
+      trees += Math.min(3, browseAt(W, px, pz, 4));
+      wet += height < SEA ? 1 : 0;
+      low = Math.min(low, Math.max(height, SEA));
+      high = Math.max(high, height);
+    }
+    const score = -trees - wet * 0.7 - Math.max(0, high - low - 3) * 0.8 - (off / W.ring) * 2;
+    if (score > bestScore) {
+      bestScore = score;
+      best = [x, z];
+    }
+  }
+  [group.cx, group.cz] = best;
+}
 function animals(W, R) {
   const worldDice = R,
     foodDice = mkRng(W.seed * 131 + 17),
@@ -1099,6 +1142,7 @@ function animals(W, R) {
         return (
           (!def.when || def.when.includes(W.season)) &&
           !gone.includes(key) &&
+          !hidden(W, def) &&
           !(ocean && ocean.not.includes(key)) &&
           !(scene && scene.cast.includes(key))
         );
@@ -1108,10 +1152,14 @@ function animals(W, R) {
     want = draw(R, region.faunaN);
   for (const key of kinds) {
     if (W.fauna.length >= want) break;
-    const def = FAUNA[key],
+    const awake = FAUNA[key],
+      def = asNow(W, awake),
+      rest = resting(W, awake),
       kind = {key, def: def},
       air = IN_THE_AIR[def.form];
-    if (def.needs && !can(def.needs)) continue;
+    if (awake.needs && !can(awake.needs)) continue;
+    /* cranes that fly by day and cranes that stand are the same birds on their roost */
+    if (rest && def.form === 'wader' && W.fauna.some(other => other.def.latin === def.latin)) continue;
     const walks = def.form === 'quad',
       thin = walks ? lean : 0,
       groupCount = (def.groups ? draw(R, def.groups) : 1) + Math.round(draw(R, more(def)) * (1 - 0.8 * thin)),
@@ -1165,9 +1213,11 @@ function animals(W, R) {
         }
         groups.push({
           species: kind, n, air: true, cx, cz, rad: radius, ph: phase,
-          alt: def.alt ? lerp(def.alt[0], def.alt[1], R()) : lerp(18, 40, R()), dir: R() < 0.5 ? 1 : -1, r: R()
+          alt: def.alt ? lerp(def.alt[0], def.alt[1], R()) : lerp(18, 40, R()), dir: R() < 0.5 ? 1 : -1, r: R(),
+          ...(rest ? {rest} : {})
         });
         placed++;
+        if (def.quarters) overOpen(W, groups.at(-1));
         continue;
       }
       /* of some places the one furthest from the other sort; a group that finds none clear of it is not there */
@@ -1254,7 +1304,8 @@ function animals(W, R) {
       }
       groups.push({
         species: kind, n, x: place[0], z: place[1],
-        rad: def.form === 'whale' ? 40 : Math.max(5, Math.sqrt(n) * lerp(3.4, 5.5, R()) * (def.spread || 1)), r: R()
+        rad: def.form === 'whale' ? 40 : Math.max(5, Math.sqrt(n) * lerp(3.4, 5.5, R()) * (def.spread || 1)), r: R(),
+        ...(rest ? {rest} : {})
       });
       placed++;
     }
@@ -1335,12 +1386,14 @@ function reefLife(W, groups) {
       }
     return true;
   };
-  const kinds = [
-    ...some(R, region.fauna, draw(R, region.faunaN)), ...some(R, region.shoals, draw(R, region.shoalN))
-  ];
+  const shown = keys => keys.filter(key => !hidden(W, FAUNA[key])),
+    kinds = [
+      ...some(R, shown(region.fauna), draw(R, region.faunaN)), ...some(R, shown(region.shoals), draw(R, region.shoalN))
+    ];
   let swimmers = 0;
   for (const key of kinds) {
-    const def = FAUNA[key],
+    const def = asNow(W, FAUNA[key]),
+      rest = resting(W, FAUNA[key]),
       kind = {key, def},
       size = def.size || def.span || 1,
       glides = def.form === 'glide',
@@ -1374,7 +1427,8 @@ function reefLife(W, groups) {
       if (!place || swimmers + n > MOST_ON_REEF) break;
       swimmers += n;
       groups.push({
-        species: kind, n, air: true, reef: true, cx: place[0], cz: place[1], rad: radius, ph: phase, alt, dir, r: luck
+        species: kind, n, air: true, reef: true, cx: place[0], cz: place[1], rad: radius, ph: phase, alt, dir, r: luck,
+        ...(rest ? {rest} : {})
       });
       placed++;
     }
@@ -1960,6 +2014,10 @@ function begin(W) {
   /* how large the largest animal on the ground or the water stands in view when the picture is first whole, as a share
      of the picture's height times 2 LENS_HEIGHT (.012: some 10 px of 768). Birds in the sky do not count: they are soon
      gone, and not always where they were reckoned */
+  /* At night, when fewer are about to make up for it, a whale or a dolphin does not count either (it is under water most
+     of the time), nor a ray or a turtle seen through the surface */
+  const night = W.when.hour === 'night' && !under,
+    unsure = {whale: 1, dolphin: 1, glide: 1, school: 1};
   const firstView = stops[(Math.round(W.eye.start * STOPS) + 1) % STOPS];
   let largest = 0;
   for (const group of W.groups) {
@@ -1968,9 +2026,54 @@ function begin(W) {
         ? there(group, 10)
         : [group.air ? group.cx : group.x, group.air ? group.cz : group.z],
       large = firstView.sees(place[0], height(group, place[0], place[1]), place[1]) * (def.size || def.span || 1);
-    if (!group.air || under) largest = Math.max(largest, large);
+    if ((!group.air || under) && !(night && unsure[def.form])) largest = Math.max(largest, large);
   }
+  /* and one that is only just large enough is not enough by moonlight */
+  if (night) largest *= 0.75;
+  W.eye.sought = night && largest < FIRST.under;
   first(W, largest, sizes);
+  if (W.eye.sought && !W.eye.first) overhead(W, firstView);
+}
+/* A NIGHT THAT BEGINS WITH NOBODY IN VIEW, on the loop or off it (a coral island, whose gulls are on their roost): one
+   of the flocks that are out then goes over just as the picture is whole. Its round keeps its size and is laid so that
+   it passes before the eye, no further from the middle of the world than such rounds are. Of many ways to lay it the
+   one that keeps it longest in view, not too small. Reckoned, no dice */
+function overhead(W, view) {
+  let best = null,
+    bestScore = 0;
+  for (const group of W.groups) {
+    const def = group.species.def;
+    if (def.form !== 'flock' || !group.n || group.land) continue;
+    const was = [group.cx, group.cz, group.ph],
+      far = clamp(def.span / 0.022, 16, 60);
+    for (let k = 0; k < 144; k++) {
+      const off = far * [1, 0.75, 0.55][k % 3];
+      group.ph = (k / 144) * TAU;
+      group.cx = group.cz = 0;
+      const [x, z] = there(group, 13);
+      group.cx = view.x + view.fx * off - x;
+      group.cz = view.z + view.fz * off - z;
+      if (Math.hypot(group.cx - W.mid[0], group.cz - W.mid[1]) > Math.max(80, W.ring)) continue;
+      let score = 0,
+        crowns = 0;
+      for (let second = 10; second <= 22; second += 2) {
+        const place = there(group, second),
+          height = Math.max(groundAt(W, place[0], place[1]), SEA) * (def.quarters ? 1 : 0.8) + group.alt;
+        score += smooth(0.008, 0.016, view.sees(place[0], height, place[1]) * def.span) * (second < 15 ? 2 : 1);
+      }
+      /* one that flies low keeps clear of the trees, all the way round */
+      for (let second = 0; def.quarters && second < 48; second += 2) {
+        const place = there(group, second);
+        crowns += Math.min(3, browseAt(W, place[0], place[1], 4));
+      }
+      if (score - crowns * 0.5 > bestScore) {
+        bestScore = score - crowns * 0.5;
+        best = [group, group.cx, group.cz, group.ph];
+      }
+    }
+    [group.cx, group.cz, group.ph] = was;
+  }
+  if (best) [best[0].cx, best[0].cz, best[0].ph] = best.slice(1);
 }
 /* how high a coral stands at the most on a bed so deep: on the deeper shelf it leaves the water over it free, where the
    eye swims; in the shallows it grows to near the surface. The painting (flora.js) and the dive go by the same */
@@ -2399,7 +2502,10 @@ function gardenLife(W) {
     under = W.under,
     reef = reefOf(W),
     region = under ? W.biomeDef.gardens : reef.sea,
-    lists = region.garden,
+    /* those that are about: a list none of whose kinds is, falls away */
+    lists = region.garden
+      .map(([keys, many]) => [keys.filter(key => !hidden(W, FAUNA[key])), many])
+      .filter(([keys]) => keys.length),
     /* host and guest: an anemone and the fish that live in it, where the sea has such */
     guest = region.guest,
     anemone = guest ? W.flora.findIndex(entry => (under || entry.reef) && entry.key === region.host) : -1,
@@ -2412,10 +2518,10 @@ function gardenLife(W) {
     if (count + n > most && key !== guest) return; /* a handful, and they come last: they are always there */
     count += n;
     let kind = W.fauna.find(entry => entry.key === key);
-    if (!kind) W.fauna.push((kind = {key, def: FAUNA[key]}));
+    if (!kind) W.fauna.push((kind = {key, def: asNow(W, FAUNA[key])}));
     W.groups.push({
       species: kind, n, air: true, ...(under ? {} : {reef: true}), cx: x, cz: z, rad: radius, ph: R() * TAU, alt,
-      dir: R() < 0.5 ? 1 : -1, r: R(), ...more
+      dir: R() < 0.5 ? 1 : -1, r: R(), ...(resting(W, FAUNA[key]) ? {rest: true} : {}), ...more
     });
   };
   const wayFrom = (x, z) => {
@@ -2434,7 +2540,7 @@ function gardenLife(W) {
         order = some(R, keys, keys.length);
       for (let made = 0; made < groups; made++) {
         const key = order[made % order.length],
-          def = FAUNA[key],
+          def = asNow(W, FAUNA[key]),
           size = def.size || def.span,
           school = def.n[1] >= 12,
           n = def.n[0] + Math.floor(R() * (def.n[1] - def.n[0] + 1)),
@@ -2460,7 +2566,8 @@ function gardenLife(W) {
           /* under the sea of an island they hang by its surface; on a reef that lies deeper, as high over it as the kind does */
           const down = lerp(1.7, school ? 2.7 : 3.6, R()) + size * 0.5 + (lower ? lower * lerp(0.4, 1.3, R()) : 0),
             low = Math.min((def.alt || [2, 5])[0], 5);
-          settle(key, x, z, n, radius, Math.max(under ? lerp(low, Math.min((def.alt || [2, 5])[1], 8), R()) : depth - down, 0.8));
+          if (def.asleep) settle(key, x, z, n, radius, def.alt[0]);
+          else settle(key, x, z, n, radius, Math.max(under ? lerp(low, Math.min((def.alt || [2, 5])[1], 8), R()) : depth - down, 0.8));
           break;
         }
       }
@@ -2486,7 +2593,7 @@ function gardenLife(W) {
 function grazers(W) {
   const [key, [least, most]] = W.biomeDef.gardens.grazer,
     R = mkRng(W.seed * 2659 + 83),
-    def = FAUNA[key],
+    def = asNow(W, FAUNA[key]),
     fields = W.low.filter(low => low.def.kind === 'grass'),
     homes = [];
   if (!fields.length) return;
@@ -2768,13 +2875,14 @@ export const NIGHT = 1,
 const LOWSUN = ['golden', 'rose', 'ember', 'jade'],
   SOFT = ['rose', 'silver', 'golden', 'jade'],
   MOONS = {crescent: 0.17, half: 0.5, gibbous: 0.8, full: 1};
-function skyOf(W, ask) {
+/* which kind it is, thrown before anything of the world is laid that hangs on it: who is about (hours.js). The rest of
+   the sky (skyOf) waits for the place where the eye begins */
+function skyKind(W, ask) {
   let askMoon;
   const skyDice = mkRng(W.seed * 4817 + 29),
     region = W.biomeDef,
     season = region.season[W.season] || {},
     under = W.under,
-    light = W.light,
     valley = W.layout === 'valley',
     rolls = [];
   for (let i = 0; i < 24; i++) rolls.push(skyDice());
@@ -2803,6 +2911,14 @@ function skyOf(W, ask) {
         : ask;
     if (meant in weights) kind = meant;
   }
+  return {kind, askMoon, rolls};
+}
+function skyOf(W, {kind, askMoon, rolls}) {
+  const region = W.biomeDef,
+    season = region.season[W.season] || {},
+    under = W.under,
+    light = W.light,
+    valley = W.layout === 'valley';
   const sky = (W.sky = {
     kind, sun: under ? 'high' : 'side', mist: 0, mistH: 6, bank: null, rain: 0, snow: 0, moon: null, stars: 0, thick: 1
   });
@@ -3149,6 +3265,8 @@ export function makeWorld(seed, opt = {}) {
       snow: lerp(330, 390, peakDice()) - (W.season === 'summer' ? 0 : 90)
     };
   }
+  const drawnSky = skyKind(W, opt.sky);
+  W.when = whenOf(drawnSky.kind);
   animals(W, R);
   if (region.gardens) {
     W.garden = {ways: stretches(W)};
@@ -3157,12 +3275,14 @@ export function makeWorld(seed, opt = {}) {
     if (region.gardens.grazer) grazers(W);
   }
   begin(W);
-  dips(W, opt.view === 'low' || opt.view === 'high' ? opt.view : mkRng(seed * 4271 + 23)() < DIP.low ? 'low' : 'high');
+  /* low over the land or high; but a night whose beginning was laid where somebody is about keeps that (begin) */
+  const low = mkRng(seed * 4271 + 23)() < DIP.low && !(W.when.hour === 'night' && W.eye.sought);
+  dips(W, opt.view === 'low' || opt.view === 'high' ? opt.view : low ? 'low' : 'high');
   if (W.reef) {
     gardens(W);
     gardenLife(W);
   }
-  skyOf(W, opt.sky);
+  skyOf(W, drawnSky);
   /* the wind: which way it blows is the seed's (dice of its own, so under another sky it blows the same way); how hard,
      the sky has said by now */
   W.wind = windOf(mkRng(seed * 8123 + 61)(), W.light.wind, W.under);

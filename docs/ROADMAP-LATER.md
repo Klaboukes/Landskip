@@ -46,12 +46,10 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
 
 ## Sky and weather
 
-- (→ 34) The black-crowned night heron (`nightheron` in `nature.js`, `Nycticorax` in `waders.js`) was added for the firefly scene, which was removed on 2026-12-20 (tag `fireflies-2026-12-20`): no region names it now, so it is in no world. It fishes by night: it goes into Japan's own kinds, and the boar with it, once every kind knows when it is about.
-- (→ 34) **Who is about at night** (step 10's matter; found 2026-12-15, in step 20). A night has the day's animals now: vultures and storks circle on warm air that is not there, swifts hunt, herds graze.
-  What it would take: the sky is drawn before the animals (its dice are its own, so it can be; only `before` and `behind` need the eye's start, which comes after them), a kind says in
-  `nature.js` whether it is about by night, by day or both (`when` does it for seasons), `animals()` leaves out or lays down the day's kinds (the four-legged ones can rest: `beasts.js`),
-  waders roost, and the kinds of the night are added by `/kind` (an owl, a nightjar, bats; under water the parrotfish sleep and squirrelfish come out). `begin` then reckons with who shows.
-  The same for weather: no bird soars under a closed sky or before a storm.
+- **What an hour does not change yet** (step 34, 2026-12-22): a flock that comes in to its roost, or leaves it, as the starlings do; the eyes of a fox or a cat that shine; an owl on a branch by day; a hippo that walks out to graze
+  (it is awake at night, but stays in the water); the red soldierfish by day under a ledge, seen from low; the short-eared owl over a winter marsh by day (its dates were not looked up, so it was left out).
+- (→ 59) A day that passes can ask `doing(def, {hour, weather})` in `hours.js` at any moment. What it still needs: how a kind goes over from one state to the next (a flock that comes down, a herd that rises: `lies` in `beasts.js` is eased already;
+  `roosting` and `asleep` in `nature.js` give a kind another body, which must not pop).
 - (step 61, dropped: if a herd under its dust comes back) Dust goes with the wind and is lifted by a gust: `WIND` and `gustAt` (`wind.js`, step 63).
 - Under a gust or a puff the water is darker, mirrors less and its flecks are shorter, but the mirror image in it is not broken up, and a hard wind raises no white caps (step 63).
 - Sound (step 62): rain on the leaves and the water where it falls, once a shower crosses the land (→ 70); the wing beat of a flock that rises (→ 71); a river that runs where it is narrow (`survey` in `ear.js`

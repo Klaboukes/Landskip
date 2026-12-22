@@ -73,9 +73,9 @@ const BASE = {
   bb: 0.13, bf: 0.07, bd: 0.05, bw: 0.045, nl: 0.04, na: 0, nw: 0.035, tuck: 0, hl: 0.05, hd: 0.035, bk: 0.03,
   bkw: 0.012, bc: 0, bill: 'spear', tl: 0.12, tw: 0.05, tail: 'square', pin: 0, lg: 0, rw: 0.04, ar: 0.42, c0: 0.2,
   c1: 0.19, c2: 0.08, fing: 0, fl: 0, af: 0.08, hb: 0.2, hold: [0.04, -0.02], mid: 0.08, amp: 0.5, hamp: 0.25, lag: 0.1,
-  fold: 0.3, down: 0.6, fq: 4, mode: 'row', gl: 0, fg: 0.35, rock: 0, form: ''
+  fold: 0.3, down: 0.6, fq: 4, mode: 'row', gl: 0, fg: 0.35, rock: 0, form: '', ears: 0
 },
-  SMALL = {small: 1, swift: 1, swallow: 1, beeeater: 1, dove: 1, parakeet: 1};
+  SMALL = {small: 1, swift: 1, swallow: 1, beeeater: 1, dove: 1, parakeet: 1, nightjar: 1, bat: 1};
 const BUILD = {
   small: {c0: 0.2, c1: 0.18, c2: 0.06, af: 0.15, hb: 0.32, tl: 0.13, amp: 0.55, fq: 3},
   goose: {
@@ -161,7 +161,7 @@ const BUILD = {
     fl: 0.055, af: 0.04, hb: 0.08, hold: [0.03, -0.03], amp: 0.5, hamp: 0.25, fq: 3.9
   },
   owl: {
-    bb: 0.12, bf: 0.08, bd: 0.07, bw: 0.07, nl: 0, hl: 0.07, hd: 0.07, bk: 0.015, bkw: 0.015, bill: 'hook', tl: 0.11,
+    bb: 0.12, bf: 0.08, bd: 0.07, bw: 0.07, nl: 0.02, nw: 0.1, hl: 0.07, hd: 0.07, bk: 0.015, bkw: 0.015, bill: 'hook', tl: 0.11,
     tw: 0.07, c0: 0.25, c1: 0.26, c2: 0.15, fing: 4, fl: 0.035, af: 0.04, hb: 0.12, hold: [0.02, -0.02], amp: 0.5,
     fq: 3.5, mode: 'flap', gl: 0.4, fg: 0.3
   },
@@ -197,6 +197,24 @@ const BUILD = {
     c0: 0.18, c1: 0.16, c2: 0.04, af: 0.15, hb: 0.4, tl: 0.28, tw: 0.03, tail: 'wedge', bk: 0.02, bkw: 0.018,
     bill: 'hook', amp: 0.45, fq: 3
   },
+  /* a nightjar: long wings and a long tail, a large flat head with hardly a bill; it beats slowly and sails, silent */
+  nightjar: {
+    bb: 0.13, bf: 0.07, bd: 0.045, bw: 0.045, nl: 0, hl: 0.07, hd: 0.045, bk: 0.01, bkw: 0.01, tl: 0.2, tw: 0.055,
+    tail: 'fan', ar: 0.38, c0: 0.16, c1: 0.15, c2: 0.035, af: 0.22, hb: 0.5, hold: [0.2, 0.02], mid: 0.12, amp: 0.55,
+    hamp: 0.2, fold: 0.3, fq: 3, mode: 'flap', gl: 0.4, fg: 0.6
+  },
+  /* a bat: the wing is skin, broad from the body to the wrist and bent there, its back edge drawn in to the feet; no
+     neck, no bill, hardly a tail, and two ears. It never sails. A great fruit bat (fruitbat) rows on like a crow */
+  bat: {
+    bb: 0.11, bf: 0.05, bd: 0.05, bw: 0.045, nl: 0, hl: 0.06, hd: 0.05, bk: 0.008, bkw: 0.012, tl: 0.05, tw: 0.03,
+    tail: 'wedge', ar: 0.42, c0: 0.25, c1: 0.27, c2: 0.03, af: 0.2, hb: 0.4, amp: 0.65, hamp: 0.3, fold: 0.5, fq: 3,
+    ears: 0.05
+  },
+  fruitbat: {
+    bb: 0.12, bf: 0.06, bd: 0.05, bw: 0.05, nl: 0.02, nw: 0.045, hl: 0.06, hd: 0.04, bk: 0.02, bkw: 0.016, tl: 0.02,
+    tw: 0.02, tail: 'wedge', ar: 0.44, c0: 0.24, c1: 0.27, c2: 0.05, af: 0.18, hb: 0.38, amp: 0.55, hamp: 0.25,
+    fold: 0.4, fq: 3, ears: 0.022
+  },
   lapwing: {c0: 0.2, c1: 0.25, c2: 0.22, af: 0.04, hb: 0.08, ar: 0.4, tl: 0.08, tw: 0.05, amp: 0.7, hamp: 0.4, fq: 3.3}
 };
 /* which frame a kind is built on, by its genus; and what a genus has besides */
@@ -209,7 +227,10 @@ const KIND = {
   Falco: 'falcon', Fregata: 'frigate', Morus: 'booby', Sula: 'booby', Pelecanus: 'pelican', Phalacrocorax: 'cormorant',
   Corvus: 'corvid', Pyrrhocorax: 'corvid', Bubo: 'owl', Stercorarius: 'skua', Calonectris: 'shearwater',
   Phaethon: 'tropicbird', Apus: 'swift', Tachymarptis: 'swift', Hirundo: 'swallow', Merops: 'beeeater', Zenaida: 'dove',
-  Psittacula: 'parakeet', Vanellus: 'lapwing', Thalasseus: 'tern', Gymnogyps: 'vulture', Urile: 'cormorant'
+  Psittacula: 'parakeet', Vanellus: 'lapwing', Thalasseus: 'tern', Gymnogyps: 'vulture', Urile: 'cormorant',
+  /* what flies at night (hours.js) */
+  Tyto: 'owl', Strix: 'owl', Caprimulgus: 'nightjar', Chordeiles: 'nightjar', Pipistrellus: 'bat', Tadarida: 'bat',
+  Noctilio: 'bat', Eidolon: 'fruitbat', Pteropus: 'fruitbat'
 };
 const GENERA = {
   Ciconia: {nl: 0.15, mode: 'soar', gl: 0.95, fg: 0.12},
@@ -241,6 +262,11 @@ const GENERA = {
     ar: 0.42, tl: 0.1, tw: 0.045, hold: [0.1, -0.17], fq: 3.4
   },
   Gygis: {tail: 'fork', tl: 0.12},
+  /* a barn owl: slighter, its wings longer and narrower than those of an owl of the woods, its tail short */
+  Tyto: {bd: 0.06, bw: 0.06, hl: 0.065, hd: 0.075, c0: 0.22, c1: 0.23, c2: 0.13, tl: 0.09, gl: 0.45},
+  Strix: {c0: 0.27, c1: 0.28, c2: 0.17, fing: 5, tl: 0.13, hl: 0.08, hd: 0.08},
+  Chordeiles: {tl: 0.15, tail: 'fork', hb: 0.62, c2: 0.025},
+  Tadarida: {c0: 0.2, c1: 0.2, hb: 0.5, tl: 0.09},
   Anous: {tail: 'wedge', tl: 0.14, tw: 0.04},
   /* a chough: the wing broadest at the wrist, its tip deeply fingered, a small head with a thin bill; it sails and
      tumbles more than a crow */
@@ -888,7 +914,8 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
           : mix3(lit(FULL_LIGHT, [-normal[0], -normal[1], -normal[2]], 1, originY), sideLight, 0.6),
       upperShown = wingFacing >= 0,
       wingDim = k ? 1 : 0.86;
-    const foreColour = shade(upperShown ? colours.fore : colours.und, wingLight, wingDim),
+    /* a bat's wing is one skin (build.ears: a bat) */
+    const foreColour = shade(build.ears ? colours.fl : upperShown ? colours.fore : colours.und, wingLight, wingDim),
       flightColour = shade(upperShown ? colours.fl : colours.flu, wingLight, wingDim),
       handColour = shade(upperShown ? colours.hand : colours.handu, wingLight, wingDim),
       tipColour = colours.tip ? shade(colours.tip, wingLight, wingDim) : handColour,
@@ -1226,6 +1253,20 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
     }
   }
   if (levelFins <= 0) return;
+  /* the ears of a bat */
+  if (build.ears) {
+    const earColour = shade(times(colours.hd, 0.7), sideLight),
+      earLength = build.ears * size;
+    for (let sign = -1; sign <= 1; sign += 2) {
+      strokeIndex = 83 + sign;
+      stroke(
+        headX - headLength * 0.1, headY + headDepth * 0.25, sign * headDepth * 0.3, headX - headLength * 0.12,
+        headY + headDepth * 0.4 + earLength * 0.5, sign * headDepth * 0.45, headX - headLength * 0.2,
+        headY + headDepth * 0.4 + earLength, sign * headDepth * 0.5, headDepth * 0.4, earColour, earColour, 1, 0.3, 0.036,
+        levelFins
+      );
+    }
+  }
   /* the eye, and a bare face of its own colour (a turkey vulture's red head) */
   if (colours.face) {
     const faceColour = shade(colours.face, sideLight);

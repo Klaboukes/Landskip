@@ -350,12 +350,12 @@ function stand(animal, def, size, build) {
   animal.ol = animal.ol1 = 0;
   animal.one = 0;
   let sumY = 0;
-  /* of a flock of flamingos some are asleep already */
-  if (build.kind === 'flamingo' && groupHidden && hash(animal.seed, 77) < 0.4) {
+  /* of a flock of flamingos some are asleep already; of any flock that rests (hours.js) nearly all */
+  if ((groupHidden || groupRests) && hash(animal.seed, 77) < (groupRests ? 0.85 : build.kind === 'flamingo' ? 0.4 : 0)) {
     animal.grazes = 0;
     animal.al = animal.al1 = animal.alertShown = 0;
     animal.one = animal.ol = animal.ol1 = 1;
-    animal.t = 15 + 60 * hash(animal.seed, 78);
+    animal.t = (groupRests ? 60 : 15) + (groupRests ? 240 : 60) * hash(animal.seed, 78);
   }
   const spread = (hash(animal.seed, 70) - 0.5) * 0.36 * (build.tib + build.tar) * size;
   for (let i = 0; i < 2; i++) {
@@ -425,11 +425,15 @@ function step(animal, size, build, dt, cruise, stride) {
    another place on its group's ground. It starts and stops slowly, and turns no faster than it walks. fits(def, x, z)
    says whether its kind may stand there. In snow (food) a bird that feeds on the land feeds only where the ground is
    bare: food (fauna.js) holds those stretches */
+/* a flock that sleeps through this hour, each on one leg; an ostrich does not stand so */
+const rests = (group, def) => !!group.g.rest && !def.latin.startsWith('Struthio');
+let groupRests = false;
 export function wade(group, animal, def, dt, fits, food, time) {
   const size = def.size * animal.s,
     build = frame(def);
   if (!animal.ft) {
     groupHidden = !group.show;
+    groupRests = rests(group, def);
     stand(animal, def, size, build);
   }
   const cruise = build.pace * Math.sqrt(size),
@@ -449,12 +453,13 @@ export function wade(group, animal, def, dt, fits, food, time) {
         animal.t = animal.grazes ? 3 + random() * 8 : 8 + random() * 30;
         animal.al = animal.grazes || random() < 0.6 ? 1 : 0;
         /* a flamingo that has fed enough sleeps where it stands, on one leg */
-        if (build.kind === 'flamingo' && random() < 0.35) {
+        const resting = rests(group, def);
+        if (random() < (resting ? 0.85 : build.kind === 'flamingo' ? 0.35 : 0)) {
           animal.grazes = 0;
           animal.cr = 0;
           animal.al = 0;
           animal.one = 1;
-          animal.t = 35 + random() * 70;
+          animal.t = resting ? 90 + random() * 240 : 35 + random() * 70;
         }
       } else animal.t = animal.cr > 0 ? 3 + random() * 7 : 6 + random() * 20;
       animal.st = 0;

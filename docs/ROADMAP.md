@@ -4,7 +4,6 @@ What is still to be done, in the order it is best done. Begun on 2026-12-14. A s
 
 | # | Step | Status | After | Section in |
 | --- | --- | --- | --- | --- |
-| 34 | Who is about at night, and in bad weather | to do | | `LAND` |
 | 68 | Every kind where it really lives | to do | | `LAND` |
 | 59 | A day that passes | to do | 33, 34 | `TIME` |
 | 57 | Who lives on the shore | to do | | `LAND` |

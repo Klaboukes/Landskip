@@ -18,7 +18,7 @@ What needs no browser is in `tools/checks.mjs`; the rest is measured by hand. Th
 | `index.html`, `ui.js` | Page |
 | `ear.js`, `voices.js`, `sound.js`, `wind.js` | Sound |
 
-Always first: `node tools/checks.mjs` (some 20 seconds, on half of the cores): every module parses and finds the others, a seed fixes its world, every kind has its names and its lore. GitHub runs it on every pull request too.
+Always first: `node tools/checks.mjs` (some 40 seconds, on half of the cores): every module parses and finds the others, a seed fixes its world, every kind has its names and its lore. GitHub runs it on every pull request too.
 
 ## The browser
 
@@ -30,8 +30,8 @@ Use the preview pane (`.claude/launch.json`, server `painted-world`). If this se
 - `PW.another(seed, {biome, layout, season, sky})` opens that seed as another kind of world, for looking at one kind without hunting
   for a seed: `PW.another(7, {biome:'reef', layout:'bank'})`. Follow it with `PW.run(3)`: the canvas goes bare first.
 - `PW.sky('night')` opens the world on the easel again under that sky (`SKIES` in `world.js`; `'night:half'` also names the moon), and
-  `?sky=mist` in the address gives it to every world of the visit. Neither shows on the page. The land, the plants, the animals and the eye's
-  loop stay the seed's: only the light, the sun's bearing and the weather change.
+  `?sky=mist` in the address gives it to every world of the visit. Neither shows on the page. The land, the plants and the
+  eye's loop stay the seed's: the light, the sun's bearing and the weather change, and with the hour and the weather who is about (`hours.js`).
 - A call that runs longer than half a minute fails with "Internal error": keep each `PW.run` to 20 seconds or so.
 - After a `PW.run`, wait two or three seconds before a screenshot, so that the pane shows the last frame.
 - No errors in the console, at any point.

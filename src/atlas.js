@@ -243,6 +243,9 @@ export function open(lastWorld) {
   document.title = 'Landskip';
   setRows(true);
   makeRoom();
+  /* its first picture is painted here, before the frames begin: with it the brush is made ready, which takes a tenth of a
+     second */
+  before(0, 0);
 }
 /* the world to go back to, on its button and in a ring on the globe */
 function mind(world) {

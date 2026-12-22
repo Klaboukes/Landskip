@@ -28,8 +28,15 @@ export const clamp = (x, a, b) => (x < a ? a : x > b ? b : x),
     const t = clamp((x - a) / (b - a), 0, 1);
     return t * t * (3 - 2 * t);
   };
-export const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t],
-  times = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+/* a colour that was painted in a day that passes has a fourth number (tagOf in paint.js), which goes with it */
+export const handOn = (colour, from, other) => {
+  if (from.length > 3) colour[3] = from[3];
+  else if (other && other.length > 3) colour[3] = other[3];
+  return colour;
+};
+export const mix3 = (a, b, t) =>
+    handOn([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], a, b),
+  times = (a, k) => handOn([a[0] * k, a[1] * k, a[2] * k], a);
 export function mkRng(state) {
   state = state | 0 || 1;
   return () => {
@@ -1370,9 +1377,10 @@ function offTheReef(W, groups) {
    that the land, the other animals and the eye's loop are what the seed gave without them. They are small, so each
    group lies as near the loop of the eye as its kind of shore comes, and sooner where the eye comes down low (dips);
    never two on one place, nor under trees. A kind of the sea's shore stands only where the ground goes down to the
-   open sea (toSea); the Sundarbans are a forest in the tide, and there any water's edge will do */
+   open sea (toSea); the Sundarbans are a forest in the tide, and there any water's edge will do. others: groups that are
+   there already, whose places are taken */
 const SHORE = {step: 3, apart: 9, down: [6, 14, 26, 45, 70, 100], near: 26};
-function shoreLife(W, groups) {
+function shoreLife(W, groups, others = []) {
   const kinds = W.under || W.scene || W.ice ? null : W.biomeDef.shore;
   if (!kinds) return;
   const R = mkRng(W.seed * 6967 + 11),
@@ -1403,7 +1411,7 @@ function shoreLife(W, groups) {
         nearest = Math.min(nearest, Math.abs(Math.hypot(trackX - x, trackZ - z) - SHORE.near * 0.5) - 25 * dip);
       places.push({x, z, height, slope, nearest});
     }
-  const taken = [];
+  const taken = others.filter(group => group.species.def.band).map(group => [group.x, group.z]);
   for (const [key, seasons] of kinds) {
     if (seasons && !seasons.includes(W.season)) continue;
     const def = FAUNA[key];
@@ -3152,6 +3160,45 @@ function hour(W) {
           : name + (sky.mist ? ', mist' : '');
 }
 
+/* WHO ELSE IS THERE AT ANOTHER HOUR of a day that passes (day.js), or in other weather. The groups this world would have
+   had under a sky of that kind, laid on its land by dice of their own; and of those the ones that cannot be there under
+   its own sky: what is out only at night, a goose that stands in the shallows, a parrotfish asleep. A herd among the
+   world's own herds, or a hunter near them, is left out, and so is one on the ground of a crowd that rests there
+   (crowds.js). Where the world has a crowd, a band of flamingos or a great school, no others of that kind come: they are
+   all in it. It changes nothing in the world */
+export function guestsAt(W, sky) {
+  const other = {...W, when: whenOf(sky)};
+  animals(other, mkRng(W.seed * 9341 + (sky === 'night' ? 7 : 3)));
+  shoreLife(other, other.groups, W.groups);
+  if (W.garden || W.reef) gardenLife(other);
+  if (W.biomeDef.gardens && W.biomeDef.gardens.grazer) grazers(other);
+  const herds = W.groups.filter(group => group.species.def.form === 'quad'),
+    masses = W.groups.filter(group => group.crowd || group.band || group.great),
+    among = group =>
+      masses.some(
+        ({species, crowd, cx, cz, rad}) =>
+          species.def.latin === group.species.def.latin ||
+          (crowd && group.species.def.form === 'quad' && Math.hypot(cx - group.x, cz - group.z) < rad + group.rad + 5)
+      ),
+    crowds = group =>
+      group.species.def.form === 'quad' &&
+      herds.some(herd => {
+        const apart = Math.hypot(herd.x - group.x, herd.z - group.z),
+          hunted = !herd.species.def.hunt !== !group.species.def.hunt;
+        return apart < (hunted ? 90 : herd.rad + group.rad);
+      });
+  return other.groups.filter(
+    group => !isAbout(FAUNA[group.species.key], group.species.def, W.when) && !crowds(group) && !among(group)
+  );
+}
+/* is a group of this kind, painted as shown, there at that hour in that weather? A flock that roosts is another group
+   than the flock on the wing, and a school asleep another than the one that swims (asNow); a goose painted as one that
+   walks is there whenever its kind is */
+export function isAbout(def, shown, when) {
+  if (hidden({when}, def)) return false;
+  const bodies = [def, def.form === 'flock' && roosting(def), def.form === 'school' && asleep(def)];
+  return asNow({when}, def) === shown || !bodies.includes(shown);
+}
 /* one world from one number. opt may name a biome, a layout, a season or a part of the region (parts.js) to have instead of
    the one the dice gave, or a sky (SKIES): for looking at a kind of world */
 /* the first throws of a seed: its region, season and shape. kindOf gives them without making the world, for choosing a

@@ -7,7 +7,7 @@
 // seabed.js. What is left here paints the boulders and the far forms.
 import * as THREE from 'three';
 import {
-  REGION, REGIONS, AREA_HALF, HALF, TAU, SEA, lerp, smooth, mix3, times, mkRng, woodAt, fieldAt, fbm
+  REGION, REGIONS, AREA_HALF, HALF, TAU, SEA, lerp, smooth, mix3, times, mkRng, woodAt, fieldAt, fbm, handOn
 } from '../world/world.js';
 import {STROKE_SIZE, layer, put, lie, more, strokeMesh, strokeMat} from '../paint/brush.js';
 import {tree} from './trees.js';
@@ -17,18 +17,20 @@ import {sward} from './sward.js';
 import {grass as grassP, reed as reedP, flower as flowerP, cushion as cushionP} from './herbs.js';
 import {
   W, startTime, NOW, heightAt, normalAt, lit, sunVis, shadeAt, SUNK, BACK, groundAlb, meadowAlb, snowAt, fieldMask,
-  FIELDS, SUN, SUNH, shadowLength, SURF, UNDER_THE_SEA, colOf, hooks, hang, COMMON, lightReef, RANKD, RANKC, keepAt, RANKL, LOWLOD,
-  dropTile, regions, scene
+  FIELDS, SUN, SUNH, shadowLength, glowOf, faces, HEART, day, SURF, UNDER_THE_SEA, colOf, hooks, hang, COMMON,
+  lightReef, RANKD, RANKC, keepAt, RANKL, LOWLOD, dropTile, regions, scene
 } from '../paint/paint.js';
 import {FLORA, LOW} from '../world/nature.js';
 
 /* reefMaterial: for the corals of a reef round the land, which the water colours by their depth (SUNK in brush.js) */
-const reefMaterial = strokeMat(COMMON, ['WORLD', 'LENS 1.', 'RANK', 'CULL', 'SUNK'], {
+const reefMaterial = strokeMat(COMMON, ['WORLD', 'LENS 1.', 'RANK', 'CULL', 'SUNK', 'RELIT 2'], {
   uniforms: {uRank: {value: RANKC}}
 });
-const treeMaterial = strokeMat(COMMON, ['WORLD', 'LENS 1.', 'RANK', 'CULL'], {uniforms: {uRank: {value: RANKD}}}),
-  shadeMaterial = strokeMat(COMMON, ['WORLD'], {blend: true, minPx: 2});
-const herbMaterial = strokeMat(COMMON, ['WORLD', 'LENS 1.', 'THIN', 'RANK', 'HERB', 'CULL'], {
+const treeMaterial = strokeMat(COMMON, ['WORLD', 'LENS 1.', 'RANK', 'CULL', 'RELIT 2'], {
+    uniforms: {uRank: {value: RANKD}}
+  }),
+  shadeMaterial = strokeMat(COMMON, ['WORLD', 'CAST', 'RELIT 3'], {blend: true, minPx: 2});
+const herbMaterial = strokeMat(COMMON, ['WORLD', 'LENS 1.', 'THIN', 'RANK', 'HERB', 'CULL', 'RELIT 2'], {
   blend: true, minPx: 2, uniforms: {uLod: {value: LOWLOD}, uRank: {value: RANKL}}
 });
 /* a brush is built when it is first drawn with, which holds up that frame for .1 to .2 s. A mesh without a stroke has
@@ -80,7 +82,7 @@ function stroke(p0, p1, p2, width, c1, c2, shape, dry, swayStart, swayEnd, trans
     strokes, p0[0], p0[1], p0[2], p1[0], p1[1], p1[2], p2[0], p2[1], p2[2], width, capped(c1), capped(c2), shape, birth,
     dry, 1, random()
   );
-  more(strokes, i, swayStart || 0, swayEnd || 0, translucent || 0, glow || 0);
+  more(strokes, i, swayStart || 0, swayEnd || 0, translucent || 0, glowOf(c1, glow));
   strokes.a[i + 28] = currentRank;
   birth += 0.014;
   return i;
@@ -207,7 +209,7 @@ function reach(strokeLayer) {
 const vary = (colour, amount) => {
   const gain = 1 + (random() - 0.5) * amount,
     shift = (random() - 0.5) * amount * 0.5;
-  return [colour[0] * gain * (1 + shift), colour[1] * gain, colour[2] * gain * (1 - shift)];
+  return handOn([colour[0] * gain * (1 + shift), colour[1] * gain, colour[2] * gain * (1 - shift)], colour);
 };
 const oneOf = choice =>
   choice ? (Array.isArray(choice[0]) ? choice[Math.floor(random() * choice.length)] : choice) : null;
@@ -239,9 +241,10 @@ function boulder(rock, lightShare) {
   }
 }
 /* the shadow a thing throws: a soft dark stroke on the ground, away from the sun, in the colour the ground has in the
-   shade */
-function castShade(x, z, length, width, opacity) {
-  if (shadeAt(x, z) < 0.35) return;
+   shade. tall, longest: how tall the thing is, and the longest its shadow gets (none: one that does not change): in a
+   day that passes the light goes round, and the brush lays the shadow by where it stands (CAST) */
+function castShade(x, z, length, width, opacity, tall, longest) {
+  if (!day && shadeAt(x, z) < 0.35) return;
   const startX = x + SUNH[0] * length * 0.12,
     startZ = z + SUNH[2] * length * 0.12,
     endX = x - SUNH[0] * length,
@@ -249,7 +252,7 @@ function castShade(x, z, length, width, opacity) {
     midX = (startX + endX) / 2,
     midZ = (startZ + endZ) / 2,
     midHeight = heightAt(midX, midZ);
-  if (midHeight < SEA + 0.15) return;
+  if (day ? heightAt(x, z) < SEA - 1 : midHeight < SEA + 0.15) return;
   const normal = normalAt(midX, midZ),
     colour = lit(groundAlb(midX, midZ, midHeight, normal[1]), normal, 0, midHeight, 0.8),
     index = put(
@@ -258,6 +261,7 @@ function castShade(x, z, length, width, opacity) {
       opacity, random()
     );
   lie(shadowStrokes, index, normal);
+  if (day) shadowStrokes.a.set([x, heightAt(x, z), z, width, tall || 0, longest || 0, tall ? 0 : length], index);
 }
 
 /* a plant far off, past the edge of the map where the eye never comes: its dark body and the light on it, two or three
@@ -268,7 +272,10 @@ function farForm(x, y, z, height, species, lightShare) {
     bare = !species.leaf,
     sway = height * 0.012,
     width = def.w || 0.3;
-  const darkColour = lit(leaf, [-SUNH[0] * 0.5, 0.25, -SUNH[2] * 0.5], lightShare * 0.55, y + height * 0.5, 0.82),
+  const darkColour = faces(
+      lit(leaf, [-SUNH[0] * 0.5, 0.25, -SUNH[2] * 0.5], lightShare * 0.55, y + height * 0.5, 0.82), HEART,
+      lightShare * 0.55
+    ),
     lightColour = lit(leaf, [SUNH[0] * 0.6, 0.7, SUNH[2] * 0.6], lightShare, y + height * 0.7, 1.08),
     dry = bare ? 0.85 : 0.35;
   if (
@@ -330,7 +337,22 @@ const wideOf = (def, height) =>
       : def.form === 'shrub' || def.form === 'dome'
         ? height * def.w * 0.9
         : height * def.w * 1.7;
-const longOf = (def, height) => Math.min(height * shadowLength, 46) * (def.form === 'shrub' ? 1.1 : 0.95);
+const longer = def => (def.form === 'shrub' ? 1.1 : 0.95),
+  longOf = (def, height) => Math.min(height * shadowLength, 46) * longer(def);
+/* what throws a shadow on the land, for a light that goes round (paint.js): each its place, how tall, the longest its
+   shadow gets, half how wide it is, how deep */
+hooks.throwing = () =>
+  W.under
+    ? []
+    : W.plants.flatMap(plant => {
+      if (plant.reef) return [];
+      const def = W.flora[plant.species].def,
+        height = highOf(plant, def, mkRng(plant.r * 1e9)());
+      return [[
+        plant.x, plant.z, height * longer(def), 46 * longer(def), Math.max(wideOf(def, height), 0.5) / 2,
+        def.form === 'shrub' ? 0.6 : 0.74
+      ]];
+    });
 /* the shadows of the plants that fall within r of (cx, cz), as castShade lays them: shade(x, z) is how deep they lie at
    a place, 0 to 1. What is painted on the ground there after the shadow (sward.js) must take its light from this, or it
    lies lit in the shade */
@@ -486,7 +508,11 @@ hooks.plants = function* (region, early) {
     /* under water the sun stands high and its light is spread: a coral has its shade about its foot */
     if (W.under && def.form !== 'kelp')
       castShade(placed.x, placed.z, height * def.w * 0.75 + 0.1, height * def.w * 1.3 + 0.1, 0.62);
-    else castShade(placed.x, placed.z, longOf(def, height), Math.max(wide, 0.5), def.form === 'shrub' ? 0.6 : 0.74);
+    else
+      castShade(
+        placed.x, placed.z, longOf(def, height), Math.max(wide, 0.5), def.form === 'shrub' ? 0.6 : 0.74,
+        height * longer(def), 46 * longer(def)
+      );
   }
   yield;
   shadowStrokes = shadowLayer;
@@ -498,7 +524,7 @@ hooks.plants = function* (region, early) {
       random = mkRng(rock.r * 1e9);
       birth = Math.max(early ? startTime + 3.5 + random() * 3 : 0, NOW + LATE + random());
       boulder(rock, shadeAt(rock.x, rock.z));
-      castShade(rock.x, rock.z, Math.min(rock.s * 0.9 * shadowLength, 8), rock.s * 1.3, 0.7);
+      castShade(rock.x, rock.z, Math.min(rock.s * 0.9 * shadowLength, 8), rock.s * 1.3, 0.7, rock.s * 0.9, 8);
     }
   yield;
   const parts = [];
@@ -627,7 +653,7 @@ const layOn = (
     dry, 1, random()
   ),
     data = strokes.a;
-  more(strokes, i, swayStart, swayEnd, translucent, glow);
+  more(strokes, i, swayStart, swayEnd, translucent, glowOf(c1, glow));
   if (normal) lie(strokes, i, normal);
   data[i + 28] = rank;
   data[i + 29] = grow;

@@ -15,7 +15,7 @@ import * as THREE from 'three';
 import {TAU, clamp, lerp, smooth, mkRng, groundAt, WAY_AT} from '../world/world.js';
 import {GREAT, courseOf} from '../world/school.js';
 import {layer, STROKE_SIZE, strokeMesh, strokeMat, uniforms} from '../paint/brush.js';
-import {COMMON, hang, lit, SURF, cam} from '../paint/paint.js';
+import {COMMON, day, hang, lit, SURF, cam} from '../paint/paint.js';
 import {FAUNA} from '../world/nature.js';
 import {fishFrame} from './fishes.js';
 
@@ -63,6 +63,8 @@ let great = null,
   shoalOf = null,
   course = null,
   round = null,
+  depth = 0,
+  away = false,
   now = 0;
 const LION_ANIMAL = {x: 0, y: 1e4, z: 0, h: 0, pitch: 0, k: 0, cycle: 0, am: 1, seed: 0.37, s: 1, v: 0, vy: 0};
 
@@ -71,6 +73,7 @@ export function shoalWorld(world) {
   great = group ? group.great : null;
   shoalOf = world;
   now = 0;
+  away = false;
   afar.visible = !!great;
   for (const mesh of near) mesh.visible = false;
   if (!great) {
@@ -110,13 +113,25 @@ export function shoalWorld(world) {
   COURSE_TEXTURE.image.data.set(course.at);
   COURSE_TEXTURE.needsUpdate = true;
   round = lionRound(mkRng(world.seed * 929 + 13));
-  /* a sardine in the light it swims in: its flank as lit from beside, its back, its belly, the dark of its spots */
-  let height = 0;
-  for (let i = 1; i < PLACES * 4; i += 4 * 64) height += course.at[i] / (PLACES / 64);
-  UNIFORMS.uShT.value.set(...lit(sardine.col, [0.94, 0.34, 0], 1, height));
-  UNIFORMS.uShB.value.set(...lit([0.1, 0.2, 0.25], [0, 1, 0], 1, height));
-  UNIFORMS.uShW2.value.set(...lit(sardine.col2, [0.8, -0.6, 0], 1, height));
-  UNIFORMS.uShD.value.set(...lit([0.05, 0.06, 0.08], [0.94, 0.34, 0], 1, height));
+  depth = 0;
+  for (let i = 1; i < PLACES * 4; i += 4 * 64) depth += course.at[i] / (PLACES / 64);
+  dye();
+}
+/* a sardine in the light it swims in, half way up its course (depth): its flank as lit from beside, its back, its belly,
+   the dark of its spots */
+function dye() {
+  UNIFORMS.uShT.value.set(...lit(sardine.col, [0.94, 0.34, 0], 1, depth));
+  UNIFORMS.uShB.value.set(...lit([0.1, 0.2, 0.25], [0, 1, 0], 1, depth));
+  UNIFORMS.uShW2.value.set(...lit(sardine.col2, [0.8, -0.6, 0], 1, depth));
+  UNIFORMS.uShD.value.set(...lit([0.05, 0.06, 0.08], [0.94, 0.34, 0], 1, depth));
+}
+/* in a day that passes the school is not there by night (fauna.js: WHO COMES AND GOES): nothing of it is drawn, and it
+   swims on along its course, so that it is where it would have been when it is back */
+export function shoalAway() {
+  if (!great || away) return;
+  away = true;
+  afar.visible = false;
+  for (const mesh of near) mesh.visible = false;
 }
 
 /* THE FISH THAT ARE NEAR. The body of the school is divided into boxes, and the layer is put in their order (but for the
@@ -386,6 +401,11 @@ const before = [0, 0, 0],
 export function shoalStep(group, world, t, dt, opacity, zoom) {
   if (!great) return null;
   now = t;
+  if (day) {
+    away = false;
+    afar.visible = true;
+    dye();
+  }
   const place = placeOf(t),
     lie = lieAt(t),
     lieLater = lieAt(t + 0.2);
@@ -437,7 +457,7 @@ export function shoalStep(group, world, t, dt, opacity, zoom) {
    another kind (main.js: wander) */
 const BY = 45;
 export function shoalBy() {
-  if (!great) return false;
+  if (!great || away) return false;
   const place = placeOf(now);
   return Math.hypot(courseAt(place, 0) - cam.x, courseAt(place, 1) - cam.y, courseAt(place, 2) - cam.z) < BY;
 }

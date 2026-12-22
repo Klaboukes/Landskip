@@ -12,8 +12,8 @@
 // Bare in winter, the limbs and the twigs at their ends are the tree. Every point sways by its height in the tree, so
 // what joins moves
 // together. flora.js lends the brush (each stroke gets a rank there: the trunk first, what is hidden in a crown last).
-import {TAU, lerp, times, mix3, clamp} from '../world/world.js';
-import {W, lit, shady, SUN, SUNH, add, norm} from '../paint/paint.js';
+import {TAU, lerp, times, mix3, clamp, handOn} from '../world/world.js';
+import {W, lit, shady, SUN, SUNH, add, norm, faces, HEART} from '../paint/paint.js';
 import {leafage} from '../paint/brush.js';
 
 /* THE FRAMES. In shares of the tree's height h; the crown's half-width is h times the kind's own w (nature.js) times
@@ -224,7 +224,7 @@ const stroke = (rank, start, middle, end, width, c1, c2, shape, dry, translucent
 const vary = (colour, amount) => {
   const scale = 1 + (R() - 0.5) * amount,
     tilt = (R() - 0.5) * amount * 0.5;
-  return [colour[0] * scale * (1 + tilt), colour[1] * scale, colour[2] * scale * (1 - tilt)];
+  return handOn([colour[0] * scale * (1 + tilt), colour[1] * scale, colour[2] * scale * (1 - tilt)], colour);
 };
 const oneOf = colours =>
   colours ? (Array.isArray(colours[0]) ? colours[Math.floor(R() * colours.length)] : colours) : null;
@@ -236,7 +236,7 @@ const SNOW_COLOUR = [0.92, 0.92, 0.97];
 const lighter = (colour, silver) =>
   silver
     ? mix3([colour[0] * 1.12 + 0.015, colour[1] * 1.1 + 0.015, colour[2] * 1.02], [0.36, 0.4, 0.36], 0.45)
-    : [colour[0] * 1.12 + 0.015, colour[1] * 1.1 + 0.015, colour[2] * 1.02];
+    : handOn([colour[0] * 1.12 + 0.015, colour[1] * 1.1 + 0.015, colour[2] * 1.02], colour);
 
 /* wood: a trunk, a limb or a bough from start through middle to end, width wide at start: its shaded body, and on a
    thick one the side the sun is on */
@@ -362,13 +362,16 @@ function lump(centre, halfWidth, halfHeight, facing, albedo, sunlight, build, bl
   const touchSize = Math.min(halfWidth * 0.66, halfHeight * 1.05),
     sunFacing = facing[0] * SUN[0] + facing[1] * SUN[1] + facing[2] * SUN[2];
   if (build.core) {
-    const dark = mix3(
-      lit(
-        albedo, norm([facing[0] * 0.4 - SUNH[0] * 0.6, 0.25, facing[2] * 0.4 - SUNH[2] * 0.6]), sunlight * 0.5,
-        centre[1], 0.95
+    const dark = faces(
+      mix3(
+        lit(
+          albedo, norm([facing[0] * 0.4 - SUNH[0] * 0.6, 0.25, facing[2] * 0.4 - SUNH[2] * 0.6]), sunlight * 0.5,
+          centre[1], 0.95
+        ),
+        lit(albedo, facing, sunlight, centre[1], 0.9),
+        0.4 + 0.45 * clamp(sunFacing, 0, 1)
       ),
-      lit(albedo, facing, sunlight, centre[1], 0.9),
-      0.4 + 0.45 * clamp(sunFacing, 0, 1)
+      [facing[0] * 0.4, 0.3, facing[2] * 0.4], sunlight * 0.6
     );
     const angle = R() * TAU,
       tilt = between(0.1, 0.45) * Math.min(1, halfHeight / halfWidth) ** 2,
@@ -432,7 +435,10 @@ function lump(centre, halfWidth, halfHeight, facing, albedo, sunlight, build, bl
           centre[1] + outward[1] * halfHeight * between(0.65, 0.92),
           centre[2] + outward[2] * halfWidth * between(0.65, 0.92)
         ];
-      const colour = lit(lighter(albedo, silver), SUN, sunlight, point[1], between(0.98, 1.1));
+      const colour = faces(
+        lit(lighter(albedo, silver), SUN, sunlight, point[1], between(0.98, 1.1)),
+        [outward[0] * 0.5, 0.8, outward[2] * 0.5], sunlight
+      );
       touch(point, outward, touchSize * between(0.45, 0.65), colour, times(colour, 1.1), build.droop * 0.5);
     }
   if (bloom)
@@ -697,9 +703,12 @@ function broad(x, y, z, height, plant, sunlight, density, build) {
         ],
         width = crownRadius * crownEdge(outline, t) * 1.05,
         half = crownDepth * 0.24;
-      const dark = lit(
-        leaf, [-SUNH[0] * 0.5 + Math.cos(angle) * 0.3, 0.2, -SUNH[2] * 0.5 + Math.sin(angle) * 0.3], shadedSun(t) * 0.6,
-        centre[1], 0.88
+      const dark = faces(
+        lit(
+          leaf, [-SUNH[0] * 0.5 + Math.cos(angle) * 0.3, 0.2, -SUNH[2] * 0.5 + Math.sin(angle) * 0.3],
+          shadedSun(t) * 0.6, centre[1], 0.88
+        ),
+        HEART, shadedSun(t) * 0.6
       );
       stroke(
         1, raise(centre, -half), raise(centre, half * 0.05), raise(centre, half), width * 1.6, dark,
@@ -831,9 +840,10 @@ function spire(x, y, z, height, plant, sunlight, density, build) {
   /* the body: one dark stroke, broad at the foot and pointed at the top (a dome's is widest above its foot); its rim is
      broken, as needles are */
   {
-    const dark = lit(
-      shady(leaf), [-SUNH[0] * 0.5, 0.25, -SUNH[2] * 0.5], sunlight * (0.55 - 0.2 * density), y + height * 0.5, 0.8
-    ),
+    const shaded = sunlight * (0.55 - 0.2 * density),
+      dark = faces(
+        lit(shady(leaf), [-SUNH[0] * 0.5, 0.25, -SUNH[2] * 0.5], shaded, y + height * 0.5, 0.8), HEART, shaded
+      ),
       width = crownRadius * (build.airy ? 1 : build.dome ? 1.75 : 1.6);
     stroke(
       0, [x, y + height * (build.foot - (build.dome ? 0.06 : 0)), z], [x, y + height * (0.5 + build.foot * 0.4), z],

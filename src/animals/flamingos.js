@@ -9,9 +9,9 @@ import * as THREE from 'three';
 import {SEA, TAU, clamp, lerp, mix3, mkRng, smooth, times} from '../world/world.js';
 import {FAUNA} from '../world/nature.js';
 import {STROKE_SIZE, layer, strokeMat, strokeMesh} from '../paint/brush.js';
-import {COMMON, SUNH, hang, heightAt, lit} from '../paint/paint.js';
+import {COMMON, SUNH, day, hang, heightAt, lit} from '../paint/paint.js';
 import {flyFrame} from './fliers.js';
-import {sinceAlarm, waysOf} from './rising.js';
+import {lastRise, sinceAlarm, waysOf} from './rising.js';
 
 /* WAVE: seconds by which a bird a metre further along turns back later; SHARP: how suddenly the band turns back (1: at
    once). STRIDE: metres of two steps, in heights of the bird. HIP: how high the middle of its body is as it stands (the
@@ -40,7 +40,7 @@ const UNIFORMS = {
   uBnW: {value: pathTexture}, uBnF: {value: wayTexture}, uBnA: {value: new THREE.Vector4()},
   uBnT: {value: new THREE.Vector4()}, uBnS: {value: new THREE.Vector4()}, uBnC: {value: new THREE.Vector4()},
   uBnK: {value: new THREE.Vector4()}, uBnUp: {value: new THREE.Vector3()}, uBnLow: {value: new THREE.Vector3()},
-  uBnTip: {value: new THREE.Vector3()}
+  uBnTip: {value: new THREE.Vector3()}, uBnLit: {value: new THREE.Vector3(1, 1, 1)}
 };
 const strokes = layer(16),
   mesh = hang(
@@ -68,6 +68,7 @@ let band = null,
   birds = [],
   ways = null,
   chosen = null,
+  dye = null,
   size = 1,
   sheet = null;
 
@@ -116,11 +117,10 @@ export function bandWorld(world) {
       lateOf.set(i, Math.hypot(at[0] - fromX, at[1] - fromZ) / FLAMINGO.ALARM + 0.7);
     }
   }
-  /* its colours, by the light there is: a bird is round, so the light is taken as it falls on a back, and under it */
-  const back = [SUNH[0] * 0.35, 0.75, SUNH[2] * 0.35],
-    y = SEA + size * 0.6,
-    paint = (albedo, normal = back) => lit(albedo, normal, 1, y),
-    under = [-SUNH[0] * 0.5, -0.2, -SUNH[2] * 0.5],
+  /* its colours, by the light there is: a bird is round, so the light is taken as it falls on a back, and under it. Three
+     numbers of a colour: in a day that passes lit gives a fourth */
+  const y = SEA + size * 0.6,
+    paint = (albedo, way = 0.35, high = 0.75) => lit(albedo, [SUNH[0] * way, high, SUNH[2] * way], 1, y).slice(0, 3),
     deep = def.col2 || def.col,
     /* a body is the kind's own pink, or paler: a band is of birds of every age and state (PALE: the palest) */
     PALE = [0.95, 0.83, 0.82],
@@ -135,10 +135,17 @@ export function bandWorld(world) {
       ];
     },
     flight = FAUNA.flamingoflight,
-    none = [0, 0, 0];
-  UNIFORMS.uBnUp.value.set(...paint(mix3(def.col, deep, 0.5)));
-  UNIFORMS.uBnLow.value.set(...paint(flight.under, under));
-  UNIFORMS.uBnTip.value.set(...paint(def.prim));
+    none = [0, 0, 0],
+    opened = paint([1, 1, 1]);
+  /* a bird's own strokes keep the light they were laid in; in a day that passes the brush gives them the light there is
+     over that one (uBnLit) */
+  dye = () => {
+    UNIFORMS.uBnUp.value.set(...paint(mix3(def.col, deep, 0.5)));
+    UNIFORMS.uBnLow.value.set(...paint(flight.under, -0.5, -0.2));
+    UNIFORMS.uBnTip.value.set(...paint(def.prim));
+    UNIFORMS.uBnLit.value.set(...paint([1, 1, 1]).map((now, i) => now / Math.max(opened[i], 1e-4)));
+  };
+  dye();
   const count = Math.min(band.spots.length, MOST_BIRDS),
     most = count * (STROKES + 1) + (sheet ? sheet.birds.length * WING_STROKES : 0);
   if (strokes.max < most) {
@@ -256,22 +263,15 @@ function curve(list, pos) {
 }
 /* which rising was the last one, by its number */
 function riseAt(time) {
-  let last = 0,
-    least = 1e9;
-  band.rises.forEach((at, i) => {
-    const ago = time < at ? 1e9 : (time - at) % band.period;
-    if (ago < least) {
-      least = ago;
-      last = i;
-    }
-  });
-  return last;
+  sinceAlarm(band, time);
+  return lastRise;
 }
 
 /* each frame: the time, how far the animals have come onto the picture. The birds the eye can be sent to (group.list,
    those in the middle of the band that never go up) are put where they are. Gives nothing */
 export function paintBand(group, time, opacity) {
   if (!band) return;
+  if (day) dye();
   mesh.visible = opacity > 0 && strokes.n > 0;
   const since = band.rises.length ? sinceAlarm(band, time) : 1e9,
     rise = since < 1e8 ? riseAt(time) : 0;

@@ -70,6 +70,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 57 | Who lives on the shore | done | |
 | 55 | Fuller woods in the middle distance | done | |
 | 62 | The world is heard | done | |
+| 69 | Geese that pass over in a line | done | |
 | 51 | Fireflies in a forest at night | removed (the owner, 2026-12-20: not good enough; the code is at tag `fireflies-2026-12-20`) | |
 | 47 | Monarchs on their wintering firs | dropped (the owner, 2026-12-20; the code is at tag `monarchs-2026-12-20`, the record below) | |
 | 48 | Flamingos on a soda lake | dropped (the owner, 2026-12-20, when the spectacles were closed; back as 72, in a world the seed gives) | |
@@ -2846,6 +2847,34 @@ and then begins at the first click or key of a visit. `src/sound/`: `ear.js` say
 
 **To look for** (or rather to listen for): shore 35, the plain 102, the wood 17, the rain 64, under water 38; 40 and 3, where the eye goes under. A world with the sea on all sides is led by its surf nearly all the way round (`FULL.surf` in `ear.js`
 if that is too much); on a day without wind an inland world is mostly soft air and lapping. Rain in a winter world sounds like rain. Not tried on a phone, nor in Safari.
+
+## 69. Geese that pass over in a line
+
+A skein of geese or cranes crosses the sky once in a while, high, in a V or a long wavering line, calling range apart, and is gone: by day, in the seasons the kind migrates, in the regions it really passes over (snow geese and sandhill
+cranes over the prairie, greylags and common cranes over the temperate land, brant along a coast). In place of a flock that flies its rounds over the world all season (the entry "Cranes that pass" in `ROADMAP-LATER.md`). The line is the
+picture: it bends, one arm grows as the other shortens, birds change places at the point. With the wind they drift (`W.wind`). Its own: when one comes by (dice of the world, so the same seed has the same passages), from which side, and
+that the eye need not be looking: it is found, not shown.
+
+Done when: in three worlds of different regions a line passes that the owner takes for geese or cranes at once; the birds fly at their kind's pace; nothing pops in or out at the edge of the sky.
+
+**Built on 2026-12-22: `done`. Not yet watched by the owner.** `passage.js` in `world/` is new: which kinds pass, when and from where. `skeins.js` in `animals/` is new: how a line holds together, where each bird of it is, and how it is painted.
+
+- **Which kinds:** greylags and bean geese, white-fronts, Canada geese and snow geese, common, sandhill and white-naped cranes, each in the regions and seasons `nature.js` has it on its way (spring and autumn; the white-naped crane in Japan in autumn only). By day, in fair or
+  grey weather, not over a valley, under water or in a world that has the starlings. The cranes no longer fly rounds over a world all season, nor do geese that found no place in it to come down. Brant were left out: they are said to fly in loose swarms, not in a line.
+- **When:** the first two to four and a half minutes after a world opens, the next every four to eight, ten to a round of about an hour that then repeats. It goes at most some 60 degrees off the way the wind blows. The eye does not turn to it, and the name in the list stays plain text;
+  but of six ways past the world the line takes the one the eye on its loop has longest before it. Before that choice half the lines went by behind its back.
+- **The line** is a string of birds bent about its point. The point goes slowly to and fro along the string: one arm grows as the other shortens, and birds come up to the point, lead, and go over into the other arm. Waves run down the arms. Over 38 birds fly as two strings or three.
+- **Against the sky** a bird is painted dark, as it looks (`DARK`): with its own light a crane was hardly seen, and a snow goose exactly as pale as the sky over the horizon. Far off its lines are laid on bolder than their fraction of a pixel (`BOLD`).
+
+**Measured.** 63 (Mediterranean plain, autumn, 53 common cranes, nearest at 2.2 minutes), 43 (northern mire, autumn, 40 common cranes, 3.6), 2 (prairie hills, autumn, 78 snow geese, 3.2).
+Flown through the air, the mean of every bird through the whole passage: cranes 15.0 m/s in 63 and 43, snow geese 17.0 in 2, each its kind's (`flightPace`); single birds up to 1.6 faster or slower as the line shifts; over the ground 24 to 25 with the wind.
+The count is the same throughout. No bird jumps: at thirty frames a second the largest step is .9 m, the largest change of speed .44 m/s2. The point goes from bird 16 to 23 of 38 in 63, from 18 to 10 in 43. Over 400 seeds 61 worlds have passages.
+Picture of 1366x768, the eye drifting, each frame painted with the line and without it: pixels that flicker 1339 and 878 in 63, 2753 and 2660 in 43, 1327 and 867 in 2; beside the birds' own strokes 876, 2659 and 867, so no more than without. The largest change of a pixel
+from one frame to the next is the same with and without (139, 108, 116 levels). The ends: in 43 and 2 the line comes on from 1 level of 255 at 1800 m to 5 after half a minute, 28 when near; in 63 it goes from 20 to 1 in half a minute; a bird's paint changes
+by less than .002 of itself a frame. The page's own reckoning of the animals takes 0.8 ms more with 78 birds near (2.0 and 2.8 ms). Not run in Firefox.
+
+**To look for:** 63, 43, 2, and 72 (Japan, white-fronts and white-naped cranes), 49 and 116 (cranes in spring), 56 (Canada geese), 86 (greylags). Whether one takes them for geese or cranes at once; whether the line is seen at all when nobody says so; whether once in some six minutes is
+too seldom or too often. They are not mirrored in the water, and make no sound.
 
 ## 51. Fireflies in a forest at night (removed)
 

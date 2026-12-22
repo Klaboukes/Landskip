@@ -14,7 +14,7 @@ Sado and Kyushu, and the firefly scene only left them out by a list of its own (
 Done when: for every kind in every region's list a line says where it was checked against (a range map, a field guide), no kind is left in a world of a place or season where it does not live, `node tools/checks.mjs` passes, and the
 owner has the list of what was taken out, moved and added.
 
-## What happens in a world (69 to 73)
+## What happens in a world (70 to 73; 69, the geese, is built: `ROADMAP-ARCHIVE.md`)
 
 Set on 2026-12-20, when the owner closed the spectacles (`ROADMAP-ARCHIVE.md`): "only the Starlings are really worth keeping ... the Starlings are set in the sky of a world that this project was created for, while the rest need
 it's own scenes and worlds". **The rule: something that happens is welcome only if it can happen in a world as the seed lays it, with nothing built for it.** No region, shape, light or loop of the eye is made for it; the landscape stays
@@ -25,15 +25,6 @@ it good, within the budget of that world.
 
 The owner named the first three on 2026-12-20, and asked whether some of the dropped spectacles could come back this way: the flamingos (48), the snow geese (49) and the sardines (60) can, as 72, 71 and 73. Not the bats (50: they need a
 cave) and not yet the herd under its dust (61: large animals in tens of thousands, against "few large animals"; it could come back as dust over a herd the land can feed).
-
-## 69. Geese that pass over in a line
-
-A skein of geese or cranes crosses the sky once in a while, high, in a V or a long wavering line, calling range apart, and is gone: by day, in the seasons the kind migrates, in the regions it really passes over (snow geese and sandhill
-cranes over the prairie, greylags and common cranes over the temperate land, brant along a coast). In place of a flock that flies its rounds over the world all season (the entry "Cranes that pass" in `ROADMAP-LATER.md`). The line is the
-picture: it bends, one arm grows as the other shortens, birds change places at the point. With the wind they drift (`W.wind`). Its own: when one comes by (dice of the world, so the same seed has the same passages), from which side, and
-that the eye need not be looking: it is found, not shown.
-
-Done when: in three worlds of different regions a line passes that the owner takes for geese or cranes at once; the birds fly at their kind's pace; nothing pops in or out at the edge of the sky.
 
 ## 71. A flock that rises from the marsh
 

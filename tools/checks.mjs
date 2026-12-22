@@ -13,7 +13,7 @@
 // Every fault is printed, and one fault is enough to fail.
 import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {readdirSync} from 'node:fs';
+import {readdirSync, readFileSync} from 'node:fs';
 import {availableParallelism} from 'node:os';
 import {fileURLToPath} from 'node:url';
 
@@ -93,7 +93,7 @@ if (part) {
       return wind;
     };
     /* who is about. PLAIN: what nobody doubts, by the genus: not seen on the wing or on its feet by night, and not by day */
-    const {doing} = await import('../src/world/hours.js'), {FAUNA} = await import('../src/world/nature.js');
+    const {doing} = await import('../src/world/hours.js'), {FAUNA, BIOMES} = await import('../src/world/nature.js'), {partsFor} = await import('../src/world/parts.js');
     const PLAIN = {
       night: ['Gyps', 'Aquila', 'Buteo', 'Falco', 'Apus', 'Tachymarptis', 'Hirundo', 'Merops', 'Larus', 'Sturnus', 'Corvus', 'Psittacula', 'Papio', 'Phacochoerus', 'Marmota', 'Chromis', 'Pseudanthias'],
       day: ['Tyto', 'Strix', 'Caprimulgus', 'Chordeiles', 'Pipistrellus', 'Tadarida', 'Eidolon', 'Pteropus', 'Noctilio', 'Myripristis', 'Sargocentron', 'Holocentrus']
@@ -108,6 +108,19 @@ if (part) {
         if ((does === 'rest') !== !!group.rest) fault(`${at}: ${def.name} should ${does === 'rest' ? 'rest' : 'be about'}`);
         if ((PLAIN[when.hour] || []).includes(def.latin.split(' ')[0])) fault(`${at}: ${def.name}, of all animals`);
       }
+    };
+    /* every kind lives in the part of the region the world lies in (parts.js), and that part has worlds of this shape, in
+       this season */
+    const atHome = (seed, world) => {
+      const {biome, part, layout, season} = world, region = BIOMES[biome];
+      if (!part) return;
+      const at = `world ${seed} (${biome}, ${part.key})`, off = part.not.concat(...[(part.away || {})[season] || []]);
+      if (!partsFor(biome, layout, season).includes(part)) fault(`${at} is a ${layout} in ${season}`);
+      const there = new Set([...world.flora, ...world.low].map(kind => kind.key));
+      for (const group of world.groups) there.add(group.species.key);
+      for (const key of there) if (off.includes(key)) fault(`${at} has "${key}", which does not live there`);
+      if (part.own) return;
+      for (const kind of world.low) if (!region.low.includes(kind.key)) fault(`${at} has "${kind.key}", which its region has not`);
     };
     const listenTo = (seed, world) => {
       const steps = survey(world);
@@ -129,6 +142,7 @@ if (part) {
         windOf(seed, world);
         if (listen) listenTo(seed, world);
         aboutIn(seed, world);
+        atHome(seed, world);
         return marks(world);
       } catch (error) { fault(`world ${seed} cannot be made: ${where(error)}`); return null; }
     };
@@ -156,6 +170,7 @@ if (part) {
           const world = makeWorld(seed, {sky});
           if (sky && world.when.hour !== 'night') fault(`world ${seed} at night has the hour ${world.when.hour}`);
           aboutIn(seed, world);
+          atHome(seed, world);
         } catch (error) { fault(`world ${seed} cannot be made (${sky || 'its own sky'}): ${where(error)}`); }
       }
     } else {
@@ -232,6 +247,18 @@ console.log(`${seeds} worlds made twice in ${((performance.now() - began) / 1000
 try {
   const {FLORA, LOW, FAUNA, BIOMES} = await import('../src/world/nature.js');
   const {LORE} = await import('../src/world/lore.js');
+  const {PARTS, partsFor} = await import('../src/world/parts.js');
+  const ranges = readFileSync(new URL('../docs/RANGES.md', import.meta.url), 'utf8').replaceAll('\r', '');
+  /* every kind that the lists of a region name, on its land, in its sea and in its gardens */
+  const kindsOf = of => {
+    const keys = [...(of.trees || []), ...(of.shrubs || []), ...(of.low || []), ...(of.fauna || [])];
+    for (const sea of [of.reef, of.gardens]) if (sea) {
+      keys.push(...(sea.trees || []), ...(sea.fauna || []), ...(sea.shoals || []), ...sea.garden.flatMap(([kinds]) => kinds));
+      keys.push(...[...(sea.lead || []), ...sea.between, ...(sea.forest ? sea.forest.kelps : [])].map(([key]) => key));
+      keys.push(...[sea.meadow, sea.host, sea.guest, sea.grazer && sea.grazer[0]].filter(Boolean));
+    }
+    return new Set(keys);
+  };
   const tables = {FLORA, LOW, FAUNA};
   let kinds = 0;
   /* the lists of hours.js name kinds that exist, each once */
@@ -261,17 +288,29 @@ try {
       named(region, 'gardens.garden', [...garden.flatMap(([keys]) => keys), guest, grazer && grazer[0]].filter(Boolean), FAUNA);
     }
     for (const [season, its] of Object.entries(of.season)) named(region, `season.${season}.away`, its.away, FAUNA);
-    for (const ocean of of.oceans || []) {
-      named(region, `oceans (${ocean.where})`, ocean.not, FAUNA);
-      const own = ocean.own || {};
-      named(region, `${ocean.key}.trees`, own.trees, FLORA);
-      named(region, `${ocean.key}.shrubs`, own.shrubs, FLORA);
-      named(region, `${ocean.key}.low`, own.low, LOW);
-      named(region, `${ocean.key}.fauna`, own.fauna, FAUNA);
+    /* the parts of a region (parts.js): each names kinds that its region has, and shapes and seasons of it, and there is one
+       for every shape in every season */
+    const parts = PARTS[region] || [], everywhere = kindsOf(of);
+    for (const part of parts) {
+      const own = part.own || {};
+      named(region, `${part.key}.trees`, own.trees, FLORA);
+      named(region, `${part.key}.shrubs`, own.shrubs, FLORA);
+      named(region, `${part.key}.low`, own.low, LOW);
+      named(region, `${part.key}.fauna`, own.fauna, FAUNA);
+      for (const key of [...part.not, ...Object.values(part.away || {}).flat()]) if (!everywhere.has(key)) fault(`${region}, ${part.key}: "${key}" is not on the lists of the region`);
+      for (const layout of part.layouts || []) if (!(layout in of.layouts)) fault(`${region}, ${part.key}: the region has no ${layout}`);
+      for (const season of [...(part.seasons || []), ...Object.keys(part.away || {})]) if (!(season in of.seasons)) fault(`${region}, ${part.key}: the region has no ${season}`);
     }
+    if (parts.length) for (const layout of Object.keys(of.layouts)) for (const season of Object.keys(of.seasons)) if (!partsFor(region, layout, season).length) fault(`${region}: no part has a ${layout} in ${season}`);
+    /* where each was looked up (docs/RANGES.md): a line for every kind of every region, and no line for one that is not there */
+    const written = new Set((ranges.split(`\n## ${region}\n`)[1] || '').split('\n## ')[0].split('\n').map(line => (/^\| ([a-z]+) \|/.exec(line) || [])[1]).filter(Boolean)),
+      all = new Set([...everywhere, ...parts.filter(part => part.own).flatMap(part => [...kindsOf(part.own)])]);
+    written.delete('key');
+    for (const key of all) if (!written.has(key)) fault(`docs/RANGES.md has no line for "${key}" under ${region}`);
+    for (const key of written) if (!all.has(key)) fault(`docs/RANGES.md has "${key}" under ${region}, which that region has not`);
     /* the seas round the land: what grows there may be of either table of plants */
     const plants = {...FLORA, ...LOW};
-    for (const sea of [of.reef, ...(of.oceans || []).map(ocean => ocean.reef)]) {
+    for (const sea of [of.reef, ...parts.map(part => part.own && part.own.reef)]) {
       if (!sea) continue;
       const grown = [...(sea.lead || []), ...sea.between, ...(sea.forest ? sea.forest.kelps : [])].map(([key]) => key);
       named(region, 'reef (plants)', [...sea.trees, ...grown, sea.meadow, sea.host].filter(Boolean), plants);

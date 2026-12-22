@@ -14,7 +14,7 @@
 // near by comes on top of that, the larger the bird stands on the picture.
 import {TAU, SEA, lerp, smooth, times, mix3} from '../world/world.js';
 import {put, lie} from '../paint/brush.js';
-import {heightAt, lit, SUNH, cam, WIND} from '../paint/paint.js';
+import {heightAt, normalAt, lit, SUNH, cam, WIND} from '../paint/paint.js';
 
 const random = Math.random,
   PI = Math.PI,
@@ -60,13 +60,14 @@ const hash = (seed, index) => {
    secretarybird's), shag (a roadrunner's, raised when it stands); bald: head and neck bare (a marabou). The small
    waders and the roadrunner keep the slow pace they had: at their true one their legs would go fifteen steps a second,
    which is a blur (the owner, 2026-12-16: the true pace is meant for the larger animals). Every frame has every number
-   (BASE names them all): a frame that lacks one costs Firefox time each time it is asked for (beasts.js, step 27) */
+   (BASE names them all; brisk: how fast it gathers speed and turns): a frame that lacks one costs Firefox time each
+   time it is asked for (beasts.js, step 27) */
 const BASE = {
   tib: 0.21, tar: 0.2, kh: 0.95, kx: 0.05, bl: 0.42, bd: 0.17, bw: 0.07, tilt: 0.45, lean: 0.5, drop: 0.05, nbf: 0.42,
   nbu: 0.2, nl: 0.5, nw: 0.05, nt: 0.032, up: [0.06, 0.3], rest: [0.02, 0.1], bow: 0.75, kink: 0.12, hl: 0.07, hd: 0.04,
   bk: 0.13, bkw: 0.02, bc: 0, bill: 'spear', face: -0.1, feed: -1.3, fth: 0.35, tw: 0.016, toe: 0.075, lat: 0.04,
   lift: 0.05, pace: 0.32, turn: 0.8, bob: 0.9, hk: 4, pr: 2.2, mode: 'stalk', tail: 'short', tln: 0.7, tup: 0, run: 0,
-  str: 1.05, thw: 2.6, head: '', crest: '', bald: 0
+  str: 1.05, thw: 2.6, head: '', crest: '', bald: 0, brisk: 2
 };
 const BUILD = {
   heron: {str: 1.33},
@@ -179,10 +180,18 @@ const GENERA = {
     hl: 0.1, hd: 0.075, bk: 0.17, bkw: 0.022, bc: 0.4, bill: 'curve'
   }
 };
+/* and what one kind has unlike the others of its genus. A sanderling: a short straight bill, and it runs. At a full run
+   its legs would be a blur as well: it goes half a metre a second, with some nine steps */
+const SPECIES = {
+  'Calidris alba': {
+    str: 2.6, nl: 0.085, nw: 0.135, up: [0.07, 0.075], bk: 0.125, bkw: 0.026, bc: 0, bill: 'spear', pace: 1.2,
+    turn: 3.4, hk: 5, pr: 9, mode: 'surf', brisk: 6
+  }
+};
 function makeBuild(def) {
   const genus = def.latin.split(' ')[0],
     kind = KIND[genus] || 'heron',
-    build = {...BASE, ...BUILD[kind], ...(GENERA[genus] || {}), kind, genus: genus};
+    build = {...BASE, ...BUILD[kind], ...(GENERA[genus] || {}), ...(SPECIES[def.latin] || {}), kind, genus: genus};
   build.pl = plumage(def, build, false);
   build.plf = def.fem ? plumage(def, build, true) : null;
   /* where the bill comes down when it feeds on level ground, and how far that is from where it stands */
@@ -419,6 +428,67 @@ function step(animal, size, build, dt, cruise, stride) {
   animal.y = animal.by;
 }
 
+/* A SANDERLING RUNS WITH THE WAVES: down after the water as it draws back, there it picks along the edge, and up again
+   before the next. The whole flock goes by one wave, each a moment earlier or later. every: seconds from wave to wave;
+   up: from what part of that the water comes; run: how far up the sand they go, in metres */
+const SWASH = {every: 10, up: 0.6, run: [0.6, 1.4]};
+/* the place nearest x, z that lies height above the water; downX, downZ: the way down from there */
+let shoreX = 0,
+  shoreZ = 0,
+  downX = 0,
+  downZ = 0;
+function shoreAt(x, z, height) {
+  for (let i = 0; i < 6; i++) {
+    const normal = normalAt(x, z),
+      slope = Math.hypot(normal[0], normal[2]) || 1e-6;
+    downX = normal[0] / slope;
+    downZ = normal[2] / slope;
+    const off = clamp((heightAt(x, z) - SEA - height) / Math.max(slope, 0.02), -0.6, 0.6);
+    x += downX * off;
+    z += downZ * off;
+  }
+  shoreX = x;
+  shoreZ = z;
+}
+function runWithWaves(group, animal, def, size, time, fits) {
+  if (animal.beat === undefined) animal.beat = (animal.x + animal.z) * 0.03 + animal.r * 0.07;
+  const wave = time / SWASH.every + animal.beat,
+    comes = wave - Math.floor(wave) > SWASH.up ? 1 : 0,
+    turned = comes !== animal.comes;
+  if (!turned && (animal.st || animal.t > 0)) return;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const angle = random() * TAU,
+      off = (turned ? 0.7 : 0.35) * random();
+    let x = animal.x + Math.cos(angle) * off,
+      z = animal.z + Math.sin(angle) * off;
+    /* one that has strayed comes back to its flock */
+    const strayed = smooth(group.rad * 0.7, group.rad * 1.3, Math.hypot(x - group.x, z - group.z)) * 0.3;
+    x = lerp(x, group.x, strayed);
+    z = lerp(z, group.z, strayed);
+    shoreAt(x, z, 0.012 + 0.03 * animal.r);
+    const up = comes ? lerp(SWASH.run[0], SWASH.run[1], animal.r) : 0;
+    x = shoreX - downX * up;
+    z = shoreZ - downZ * up;
+    if (!fits(def, x, z)) continue;
+    if (
+      group.list.some(other => {
+        const [otherX, otherZ] = other.st ? [other.targetX, other.targetZ] : [other.x, other.z];
+        return other !== animal && Math.hypot(otherX - x, otherZ - z) < size * 1.2;
+      })
+    )
+      continue;
+    animal.targetX = x;
+    animal.targetZ = z;
+    animal.st = turned ? 1 : 2;
+    break;
+  }
+  animal.comes = comes;
+  animal.grazes = 1;
+  animal.cr = 0;
+  animal.al = 1;
+  animal.t = animal.st ? 0 : 0.6;
+}
+
 /* WHAT IT DOES: it stands and looks about, or rests; it feeds, as its kind does: a heron stands still over the water
    with its neck drawn forward and now and then strikes; a crane or a stork pecks, an ibis or a small wader probes, a
    flamingo or a spoonbill sweeps its bill through the water; between, it walks on a few steps. Then it stalks to
@@ -442,12 +512,14 @@ export function wade(group, animal, def, dt, fits, food, time) {
     snow = !!(food && food.on && land);
   let wantSpeed = 0;
   animal.t -= dt;
+  if (build.mode === 'surf' && !group.show) runWithWaves(group, animal, def, size, time, fits);
   if (animal.st) {
     const toX = animal.targetX - animal.x,
       toZ = animal.targetZ - animal.z,
       distance = Math.hypot(toX, toZ);
     if (distance < 0.15 * size || animal.t < -60) {
-      if (animal.st === 1) {
+      if (build.mode === 'surf') animal.t = 0.7 + random() * 1.6;
+      else if (animal.st === 1) {
         animal.grazes = def.nograze ? 0 : random() < 0.8 ? 1 : 0;
         animal.cr = animal.grazes ? 1 + ((random() * 5) | 0) : 0;
         animal.t = animal.grazes ? 3 + random() * 8 : 8 + random() * 30;
@@ -467,7 +539,8 @@ export function wade(group, animal, def, dt, fits, food, time) {
     } else {
       let turnNeeded = Math.atan2(toZ, toX) - animal.h;
       turnNeeded = Math.atan2(Math.sin(turnNeeded), Math.cos(turnNeeded));
-      animal.w += (clamp(turnNeeded * 1.2, -build.turn, build.turn) - animal.w) * Math.min(1, dt * 2);
+      const wantTurn = clamp(turnNeeded * 0.6 * build.brisk, -build.turn, build.turn);
+      animal.w += (wantTurn - animal.w) * Math.min(1, dt * build.brisk);
       wantSpeed =
         cruise *
         (animal.st === 2 ? (build.mode === 'run' ? 1.2 : 0.5) : 1) *
@@ -475,7 +548,7 @@ export function wade(group, animal, def, dt, fits, food, time) {
         Math.min(1, 0.2 + distance / (1.2 * size));
       if ((animal.lookTimer -= dt) <= 0) {
         animal.lookTimer = 0.4;
-        const lookAhead = animal.v * 1.8 + 0.3 * size;
+        const lookAhead = (animal.v * 3.6) / build.brisk + 0.3 * size;
         if (!fits(def, animal.x + Math.cos(animal.h) * lookAhead, animal.z + Math.sin(animal.h) * lookAhead)) {
           animal.st = 0;
           animal.t = 3 + random() * 6;
@@ -562,8 +635,8 @@ export function wade(group, animal, def, dt, fits, food, time) {
     animal.w += (windTurn - animal.w) * Math.min(1, dt * 2.5);
   }
   animal.h += animal.w * dt;
-  animal.v1 += (wantSpeed - animal.v1) * Math.min(1, dt * 2);
-  animal.v += (animal.v1 - animal.v) * Math.min(1, dt * 2);
+  animal.v1 += (wantSpeed - animal.v1) * Math.min(1, dt * build.brisk);
+  animal.v += (animal.v1 - animal.v) * Math.min(1, dt * build.brisk);
   const moved = animal.v * dt;
   animal.x += Math.cos(animal.h) * moved;
   animal.z += Math.sin(animal.h) * moved;
@@ -615,6 +688,7 @@ export function wade(group, animal, def, dt, fits, food, time) {
     else if (mode === 'peck') wantReach = animal.st ? (snow ? 0 : 0.6) : switchReach([4, 6], [1.6, 0.5]) ? 1 : 0.25;
     else if (mode === 'graze') wantReach = animal.st ? 0.96 : switchReach([8, 12], [1.8, 2.4]) ? 1 : 0.02;
     else if (mode === 'run') wantReach = animal.st ? 0 : switchReach([1.4, 0.4], [2, 3]) ? 1 : 0.05;
+    else if (mode === 'surf') wantReach = animal.st ? 0.3 : 0.86 + 0.14 * Math.sin(time * build.pr + animal.ph * 5);
     else if (mode === 'probe') wantReach = animal.st ? 0.85 : 0.88 + 0.12 * Math.sin(time * build.pr + animal.ph * 5);
     else wantReach = 1;
   }

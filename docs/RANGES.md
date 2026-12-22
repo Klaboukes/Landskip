@@ -206,6 +206,8 @@ One land, the Atlantic side of Europe.
 | barnowl | Western barn owl, *Tyto alba* | there | sightings only (GBIF 104715) | lives there |
 | nightjar | European nightjar, *Caprimulgus europaeus* | there | sightings only (GBIF 17562) | lives there |
 | pipistrelle | Common pipistrelle, *Pipistrellus pipistrellus* | there | sightings only (GBIF 160752) | lives there |
+| shorecrab | Common shore crab, *Carcinus maenas* | there | sightings only (GBIF 139000) | lives there, spring to autumn (step 57) |
+| sanderling | Sanderling, *Calidris alba* | there | sightings only (GBIF 275000) | lives there, not in summer (step 57) |
 
 ## savanna
 
@@ -268,6 +270,8 @@ Parts: `sodalakes` the Rift Valley of East Africa; `plains` the plains of East A
 | barnowl | Western barn owl, *Tyto alba* | all | sightings only (GBIF 1151) | lives there |
 | strawbat | Straw-coloured fruit bat, *Eidolon helvum* | all | sightings only (GBIF 107) | lives there |
 | papyrus | Papyrus, *Cyperus papyrus* | plains, saadani | papyrus dies in salt water and the soda lakes are salt (a search's summary); GBIF 103 | in those parts only |
+| pinkghost | Pink ghost crab, *Ocypode ryderi* | saadani | sightings only (GBIF 169) | in that part only (step 57) |
+| sanderling | Sanderling, *Calidris alba* | saadani | sightings only (GBIF 2250) | in that part only (step 57) |
 
 ## tropical
 
@@ -434,6 +438,11 @@ Parts: `caribbean` the Caribbean; `southseas` the Solomon Islands and Vanuatu.
 | giantclam | Giant clam, *Tridacna gigas* | southseas | Wikipedia; FAO giant clams; GBIF, Solomon Islands and Vanuatu 33 | lives there |
 | turtlegrass | Pacific turtle grass, *Thalassia hemprichii* | southseas | WCVP; Seagrasses of Fiji 2007; GBIF, Solomon Islands and Vanuatu 56 | lives there |
 | clownfish | Orange clownfish, *Amphiprion percula* | southseas | Wikipedia; FishBase A. percula; GBIF, Solomon Islands and Vanuatu 121 | lives there |
+| atlanticghost | Atlantic ghost crab, *Ocypode quadrata* | caribbean | sightings only (GBIF 2600) | in that part only (step 57) |
+| caribbeanhermit | Caribbean hermit crab, *Coenobita clypeatus* | caribbean | sightings only (GBIF 5800) | in that part only (step 57) |
+| sanderling | Sanderling, *Calidris alba* | caribbean | sightings only (GBIF 21600) | in that part only (step 57) |
+| hornedghost | Horned ghost crab, *Ocypode ceratophthalmus* | southseas | sightings only (GBIF 164) | in that part only (step 57) |
+| strawberryhermit | Strawberry hermit crab, *Coenobita perlatus* | southseas | sightings only (GBIF 365) | in that part only (step 57) |
 
 ## mediterranean
 
@@ -557,6 +566,8 @@ Parts: `west` the western Mediterranean; `camargue` the Camargue, where the Rhon
 | krikri | Wild goat, *Capra aegagrus* | east | Wikipedia; GBIF 370 | in that part only |
 | goldenjackal | Golden jackal, *Canis aureus* | east | Wikipedia; GBIF 12974 | in that part only |
 | monkseal | Mediterranean monk seal, *Monachus monachus* | east | Wikipedia; GBIF 285 | in that part only |
+| medshorecrab | Mediterranean shore crab, *Carcinus aestuarii* | all | sightings only (GBIF 1476) | lives there (step 57) |
+| sanderling | Sanderling, *Calidris alba* | all | sightings only (GBIF 22800) | lives there, spring and autumn (step 57) |
 
 ## desert
 
@@ -659,6 +670,8 @@ Parts: `sonora` the Sonoran Desert; `baja` Baja California.
 | rhodolith | Rhodolith, *Lithophyllum margaritae* | all | sightings only (GBIF 126) | lives there |
 | boojum | Boojum tree, *Fouquieria columnaris* | baja | Wikipedia; WCVP; GBIF 2844 | in that part only |
 | fanpalm | California fan palm, *Washingtonia filifera* | baja | Wikipedia; WCVP; GBIF 4773 | in that part only |
+| mexicanfiddler | Mexican fiddler crab, *Leptuca crenulata* | all | sightings only (GBIF 153) | lives there (step 57) |
+| sanderling | Sanderling, *Calidris alba* | all | sightings only (GBIF 3900) | lives there, spring (step 57) |
 
 ## tundra
 
@@ -799,6 +812,8 @@ Parts: `hokkaido` Hokkaido, in the north of Japan; `honshu` Honshu, in Japan; `k
 | whitenaped | White-naped crane, *Antigone vipio* | kyushu | Japan Gov Online cranes / MLIT (a search's summary); GBIF 1915 | in that part only |
 | whitenapedflight | White-naped crane, *Antigone vipio* | kyushu | Japan Gov Online cranes / MLIT (a search's summary); GBIF 1915 | in that part only |
 | toki | Crested ibis, *Nipponia nippon* | sado | nippon.com / The Star on crested ibis (a search's summary); GBIF 333 | in that part only; since 2026 also let out in Noto, on Honshu |
+| stimpsonghost | Stimpson’s ghost crab, *Ocypode stimpsoni* | honshu, kyushu, sado | sightings only (GBIF 133) | lives there, summer and autumn (step 57) |
+| sanderling | Sanderling, *Calidris alba* | all | sightings only (GBIF 3765) | lives there, spring and autumn (step 57) |
 
 ## prairie
 
@@ -984,6 +999,8 @@ One land, the Sundarbans.
 | largetailed | Large-tailed nightjar, *Caprimulgus macrurus* | there | sightings only (GBIF 906) | lives there |
 | flyingfox | Indian flying fox, *Pteropus medius* | there | sightings only (GBIF 24) | lives there |
 | nightheron | Black-crowned night heron, *Nycticorax nycticorax* | there | sightings only (GBIF 5936) | lives there |
+| rosefiddler | Rose fiddler crab, *Tubuca rosea* | there | sightings only (GBIF 224) | lives there (step 57) |
+| mudskipper | Blue-spotted mudskipper, *Boleophthalmus boddarti* | there | sightings only (GBIF 143) | lives there (step 57) |
 
 ## reef
 

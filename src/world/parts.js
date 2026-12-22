@@ -10,9 +10,12 @@
 //            has, in each season, there is a part (tools/checks.mjs looks)
 //   not      the kinds of the region that are not there: on its land, in its sea and in the gardens under water
 //   away     who is not there in a season, besides those the region says are away
+//   inland   no sea is near: whatever water runs on to the edge of the map is a lake. Nothing of the sea's shore is there
+//            (seaOf in world.js); a region may have the same word (nature.js)
 //   titles   what its worlds are called, where the region's own names do not fit
 //   own      what it has in place of the lists of the region (the Caribbean, which shares little with the South Seas)
 import * as caribbean from './caribbean.js';
+import {SHORES} from './shore.js';
 
 /* the sea of California: what is of the cool water north of Point Conception, and what of the warm water south of it */
 const SOUTHERN_SEA = ['goldengorgonian', 'redgorgonian', 'garibaldi', 'giantseabass', 'hornshark'],
@@ -28,12 +31,12 @@ export const PARTS = {
   savanna: [
     /* the lesser flamingo lives on the soda lakes, where no papyrus stands */
     {
-      key: 'sodalakes', where: 'the Rift Valley of East Africa', weight: 2, layouts: ['lakes'], not: ['papyrus'],
+      key: 'sodalakes', where: 'the Rift Valley of East Africa', weight: 2, layouts: ['lakes'], inland: 1, not: ['papyrus'],
       titles: {lakes: 'Soda lake'}
     },
     {
       key: 'plains', where: 'the plains of East Africa', layouts: ['lakes', 'plain', 'hills', 'river', 'delta', 'wetland'],
-      not: ['lesserflamingo', 'flamingoflight']
+      inland: 1, not: ['lesserflamingo', 'flamingoflight']
     },
     /* the one place where the great animals of the savanna come down to the sea */
     {
@@ -42,8 +45,8 @@ export const PARTS = {
     }
   ],
   tropical: [
-    {key: 'caribbean', where: 'the Caribbean', not: [], own: {...caribbean.OWN, reef: caribbean.REEF}},
-    {key: 'southseas', where: 'the Solomon Islands and Vanuatu', not: []}
+    {key: 'caribbean', where: 'the Caribbean', not: [], own: {...caribbean.OWN, reef: caribbean.REEF, shore: SHORES.caribbean}},
+    {key: 'southseas', where: 'the Solomon Islands and Vanuatu', not: [], own: {shore: SHORES.southseas}}
   ],
   mediterranean: [
     {
@@ -86,7 +89,7 @@ export const PARTS = {
       not: [
         'cherry', 'blackpine', 'sugi', 'bamboo', 'hinoki', 'redpine', 'zelkova', 'camphor', 'kaki', 'camellia', 'hydrangea',
         'nandina', 'enkianthus', 'spiderlily', 'nogiku', 'macaque', 'serow', 'moonbear', 'boar', 'toki', 'whitenaped',
-        'whitenapedflight', 'littleegret'
+        'whitenapedflight', 'littleegret', 'stimpsonghost'
       ],
       away: {winter: ['whitefront', 'beangoose', 'heron', 'osprey']}
     },
@@ -194,8 +197,10 @@ export function inPart(region, part) {
   if (made.has(part)) return made.get(part);
   const whole = {...region, ...(part.own || {})},
     keep = key => !part.not.includes(key),
-    here = {...whole, where: part.where, titles: {...whole.titles, ...(part.titles || {})}};
+    here = {...whole, where: part.where, titles: {...whole.titles, ...(part.titles || {})},
+      inland: whole.inland || part.inland};
   for (const list of ['trees', 'shrubs', 'low', 'fauna']) if (whole[list]) here[list] = whole[list].filter(keep);
+  if (whole.shore) here.shore = whole.shore.filter(([key]) => keep(key));
   for (const sea of ['reef', 'gardens']) if (whole[sea]) here[sea] = lifeOf(whole[sea], keep);
   if (part.away) {
     here.season = {...whole.season};

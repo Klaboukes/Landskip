@@ -67,6 +67,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 56 | Animals that stand large | done | |
 | 33 | The weakest skies | done | |
 | 34 | Who is about at night, and in bad weather | done | |
+| 57 | Who lives on the shore | done | |
 | 55 | Fuller woods in the middle distance | done | |
 | 62 | The world is heard | done | |
 | 68 | Every kind where it really lives | done | |
@@ -2824,6 +2825,37 @@ The kelp coast is a little poorer: its islands have no deer, elk, coyote or bobc
 **Not measured**: the time of a frame (no new painter; the kinds are on frames there were), and the flicker. One picture of a world of each part was looked at. The new grasses, flowers and fish were not looked at from near.
 
 To look for: seeds 32 (Hokkaido), 4 (Honshu), 62 (Kyushu), 122 (Sado), 189 (soda lake), 91 (Saadani), 376 (the Camargue), 1 (Svalbard), 87 (Greenland), 56 (tallgrass), 109 (the Rockies), 19 (the taiga beyond the Urals), 169 (Channel Islands).
+
+## 57. Who lives on the shore
+
+Asked for on 2026-12-18, when the shore got its weed, shells and driftwood (step 53): "maybe ... or even crabs", then "the crabs and other shore dwellers". Small animals of the water's edge, by `/kind`, as a new family with a file of its own:
+they do not walk as the four-legged ones do. Real kinds only, where they really live, and only on a shore of the open sea (`W.toSea` in `world.js`; `salt` in `flora.js`), unless the kind lives on fresh water. To choose from: fiddler crabs, a crowd on the mud of
+the mangrove, the male waving its one large claw; a ghost crab on the sand of the coral island; a shore crab and sandhoppers in the weed of the temperate coast; hermit crabs; mudskippers in the mangrove; small waders that run with the waves
+(sanderlings), which belong to the waders' file. At their true size and pace: they are a few centimetres, so they are seen only by an eye that is low and near, and the step must say how they are found (a closer look, or only when the eye comes down).
+A crab walks sideways, stops, and runs for its burrow: its feet do not slide and every change of speed is eased. No share of the frame was set aside: few are near enough to be painted at once.
+
+Done when: on a warm sea shore from low down something small is alive at the water's edge, the kinds can be told apart on one sheet, no kind stands where it does not live, and the heaviest world that has them stays under 25 ms.
+
+**Built on 2026-12-22: `done`. Not yet watched by the owner.** `crawlers.js` is new, a family of its own: a crab on eight feet, a hermit crab with its shell, a mudskipper that rows on its breast fins. `shore.js` is new: the kinds, and on which coast and in
+which season each lives, by what has been recorded there (GBIF). The sanderling is in `waders.js`. The world lays them last (`shoreLife` in `world.js`), by dice of their own, so that nothing else in a seed changes.
+
+- **Who, and where:** ghost crabs on the sand of the warm coasts (Atlantic in the Caribbean, horned in the South Seas, pink in East Africa, Stimpson's in Japan); rose fiddler crabs and blue-spotted mudskippers on the mud of the mangrove, Mexican fiddler
+  crabs in the Gulf of California; the common shore crab on the temperate coast, its Mediterranean sister there; strawberry hermit crabs in the South Seas and Caribbean ones there; sanderlings on six coasts outside the breeding season.
+- **How they go:** a crab walks sideways on two sets of four feet that take turns, stops, picks at the sand, runs for its burrow and comes out again; a male fiddler waves his claw; sanderlings run down for some seconds and up again, half a metre a second.
+- **When** (`hours.js`): ghost crabs and the Caribbean hermit go about at night and with a low sun, and by day keep near the burrow or in the shell; fiddlers and mudskippers are gone at night; shore crabs, the strawberry hermit and the sanderling are about at any hour.
+- **How they are found:** at their true size they are specks from the height the eye goes at. A click on the name brings the eye to 3 to 12 m with the lens far in; the eye goes to one now and then by itself; an eye steered down low sees them.
+- **Two faults found at the end:** the metres-long strokes of the beach lay over a crab like a wash, so all of it is drawn 30 cm nearer to the eye on the same lines of sight (`CLEAR`); and a click on the name of a plant threw an error, because a plan for a
+  plant has no animal to ask whether it is in its burrow.
+
+**Measured.** Over 300 seeds 102 worlds have them, 384 groups: none in a region, season, hour or height where it does not live, none on fresh water; nothing else in any of the 300 changed. A planted foot moves 0.00000 m (worlds 104, 29, 60, 3, 21, 34).
+Sent to the name, in 12 worlds: every kind painted at 57 to 124 px (the middle of the look), the least a horned ghost crab in 7 that went down its burrow; in one more try in 9 the crab was down for most of the look. Speed 7.6, acceleration 2.9, turn 7.0 at the
+most; every name in 34 and 29 can be clicked. By itself, 700 s in 104, 29, 3 and 59: a horned ghost crab, two mudskippers and a Caribbean hermit were chosen; speed 3.50, acceleration 1.31, turn times the lens 7.09 (main 3.59, 1.93, 6.61). Scan of 48 views
+(104, 29, 59): nothing under 0 or over 4, the most 2.13; black light .001 at the most. Flicker with them and without, eye still: no difference within the spread of the measure (in 29 on average 651 and 853 pixels of 1.2 million at 50 degrees, 322 and 279
+through the lens). Firefox, the eye where the world begins, main and this: 29 12.4 and 12.6 ms, 104 14.1 and 14.3. World 34 gave figures that jumped, in turn main 12.6, this 16.8, 15.3, main 23.1, this 12.6, main 13.2: the machine was busy with something
+else; the best of each is the same. Paces of walking are estimates but for two: the shore crab's walk and the horned ghost crab's run.
+
+**To look for:** 104, 9 and 6 (ghost crabs and hermits on the South Seas), 3 (the Caribbean, at night), 29 (fiddlers and mudskippers; click their names), 34 and 59 (shore crabs; sanderlings in 59), 60 (Gulf of California). Whether something a few
+centimetres long is worth the way there; whether the fiddlers' waving reads; whether the sanderlings seem to run from a wave, as none is painted. What is weak is in `ROADMAP-WEAKEST.md`.
 
 ## 62. The world is heard
 

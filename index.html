@@ -161,7 +161,7 @@ body.touch #keys kbd{display:none}
 <div id="meter"></div>
 <div id="cap" aria-live="polite"></div>
 <div id="tip" class="ui" role="tooltip"><div id="tipbody"></div></div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough" filterUnits="userSpaceOnUse" x="0" y="0" width="160" height="84"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></svg>
 <div id="err">This picture needs WebGL 2, and it has to be opened through a web server (python tools/serve.py), not as a file.</div>
 <script type="module" src="src/main.js"></script>
 </body>

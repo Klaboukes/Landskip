@@ -120,9 +120,9 @@ Fifteen regions: boreal lake country, temperate woodland, savanna, coral island,
 of California, Arctic tundra, the hills of Japan, prairie, the Alps, the mangroves of the Sundarbans, and three under water: the
 Great Barrier Reef, a kelp forest off California, and the blue deep over a seamount of the Azores. Each has its seasons, its own
 trees, shrubs, grasses and flowers, and its own animals: herds that graze, birds in flight, waders in the shallows, swans and
-ducks on the water, whales and dolphins out at sea; under water corals, sea fans and kelp, schools of fish, rays, turtles and
-jellyfish. All of them are real species; `src/world/nature.js` is the list, with those of four seas in files of their own beside it
-(`caribbean.js`, `midsea.js`, `cortez.js`, `kelpcoast.js`).
+ducks on the water, crabs and sanderlings along the sea, whales and dolphins out on it; under water corals, sea fans and
+kelp, schools of fish, rays, turtles and jellyfish. All of them are real species; `src/world/nature.js` is the list, with
+those of four seas, and of the shore, in files of their own beside it (`caribbean.js`, `midsea.js`, `cortez.js`, `kelpcoast.js`, `shore.js`).
 
 **Trees and shrubs.** A tree grows as its kind does: an oak's broad crown on crooked limbs, a beech's tall
 egg, a birch's white trunk under leaf that hangs, a Scots pine's clouds of needles high on a bare trunk, a stone pine's dome, a spruce's
@@ -213,6 +213,10 @@ Who is about goes by the hour and the weather. At night the vultures, swifts and
 float with the head laid back. A barn owl goes low over the meadow, bats fly round the trees or over in a stream, and on a reef the parrotfish sleep on the floor while red soldierfish come out. Lions lie by day. No bird that
 sails on warm air is up under a closed sky, in rain or snow, or before a storm.
 
+On the sand and the mud by the sea live small ones, a few centimetres across, each on its own coast: ghost crabs that run sideways for their burrow, fiddler crabs in crowds on the mangrove's mud, the
+males waving their one large claw, mudskippers, hermit crabs in the shell of a snail, green shore crabs on the temperate coasts, and flocks of sanderlings that run down the beach after a wave and up again before
+the next. They are painted no larger than they are: a click on the name brings the eye near, now and then it goes by itself, and an eye steered down to the beach finds them.
+
 A world also has a shape, and a region has the shapes that suit it:
 
 | Shape | What it is |
@@ -266,6 +270,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/world/nature.js` | The regions, the shapes their worlds can have, their weather, and their plants and animals |
 | `src/world/parts.js` | The parts of a region, which are lands or seas of their own: where each lies, and which of the region's kinds, shapes and seasons it has |
 | `src/world/lore.js` | Something worth knowing of every kind, a line each, for its card |
+| `src/world/shore.js` | The small animals of the sea's shore, and on which coast and in which season each lives |
 | `src/world/hours.js` | Who is about: what each kind does by day, with a low sun and at night, and in what weather a bird flies |
 | `src/world/wind.js` | The wind: which way it blows and how hard, and the gusts and the puffs that travel through it, as one sum for the brush, the weather and the animals; and the swell under water |
 | `src/sound/ear.js`, `src/sound/voices.js`, `src/sound/sound.js` | What can be heard from where the eye is, in numbers; the sound of it, made of noise; and when it is on |
@@ -281,6 +286,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/animals/beasts.js` | The four-legged animals: the frame of each kind, how it walks with its feet on the ground, trots, gallops and swims with its head up, how it is painted |
 | `src/animals/hides.js` | The zebra, the tiger and the cheetah: their body as one skin from the hock to the poll, with stripes or spots laid round it |
 | `src/animals/waders.js` | The waders (cranes, herons, storks, flamingos, ibises, the small waders of the shore) and the big birds that walk the plains: the frame of each kind, how it stalks and feeds, how it is painted |
+| `src/animals/crawlers.js` | Crabs, hermit crabs and mudskippers: the frame of each, how it walks sideways, waves, or rows on its fins, runs for its burrow and comes out again, how it is painted |
 | `src/animals/swimmers.js` | The birds on the water (swans, geese, ducks, loons, grebes, coots, pelicans): the frame of each kind, how it paddles, feeds and dives, how it is painted where it meets the water, and the wake it leaves |
 | `src/animals/fliers.js` | Birds in the air (geese, gulls, terns, swifts and starlings in flocks; vultures, eagles, storks and the others that soar): the frame of each kind, its wing and how it beats or is held, the shape a flock keeps, how each is painted |
 | `src/animals/swarm.js` | A crowd that moves as one (the starlings of the murmuration, tens of thousands, a stroke each): the track a flock flies, laid out by distance so that every bird keeps its pace, the round of a flock from coming in to falling into the reeds, and the falcon that goes at it. The brush puts each bird in its place (`SWARM` in `brush.js`) |

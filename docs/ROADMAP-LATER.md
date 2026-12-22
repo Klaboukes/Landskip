@@ -44,6 +44,11 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
   surface; a dark shape under the water before it does would be true. A humpback that breaches or slaps its flippers. Found 2026-12-15,
   in step 15.
 
+- The wash of a wave that runs up the sand and back (`SWASH` in `waders.js` has the clock the sanderlings run by): the sea's edge lies still as they run after it. Found 2026-12-22, in step 57.
+- More of the shore: sandhoppers (Talitrus saltator) in the weed, 1.5 cm and out by night, too small to be seen; crabs of bare rock (Pachygrapsus marmoratus, Grapsus grapsus), once a shore has bare rock at the
+  water's edge; the sanderling on the tundra in its rusty breeding dress. Left out of step 57.
+- The tide: fiddler crabs and mudskippers are out at low water and gone at high; now they keep the hour of the day only (step 57).
+
 ## Sky and weather
 
 - **What an hour does not change yet** (step 34, 2026-12-22): a flock that comes in to its roost, or leaves it, as the starlings do; the eyes of a fox or a cat that shine; an owl on a branch by day; a hippo that walks out to graze

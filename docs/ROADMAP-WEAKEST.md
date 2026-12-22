@@ -9,6 +9,10 @@ A row of "Weakest, to rework" belongs to the step that its file does: `beasts.js
 
 | What | What is wrong | Step | File |
 | --- | --- | --- | --- |
+| Hermit crabs | New in step 57: the shell is a stack of bands, more a beehive than a snail's shell, and its winding does not show; every one of a kind has a shell of one of two colours | 57 | `crawlers.js` |
+| Mudskipper | New in step 57: from the side its breast fins, the arms it rows with, are two thin strokes; it never leaps, and two never face each other with their fins up | 57 | `crawlers.js` |
+| Fiddler crabs | New in step 57, at their true size (a back of 2 to 3 cm): beside the fallen leaves of the mangrove, painted far larger than a leaf is, they are specks until the lens is in | 57 | `crawlers.js`, `sward.js` |
+| Sanderling | New in step 57 on the frame of the small waders: it runs down and up by a clock of ten seconds for the whole flock, with no wash of a wave painted on the sand for it to run from | 57 | `waders.js` |
 | Table coral, yellow scroll coral | New in the gardens of the reef island (2026-12-21) in numbers: many together, their round plates on a stout foot look like a room of small tables; the rim is a pale ring of strokes | 32 | `seabed.js` (`plates`) |
 | Coralline rock, pink coralline crust, sandcastle worm | New on 2026-12-21 (the seas of the Mediterranean and California): painted as a lobe coral in another colour; a boulder with a pink skin, no holes, no comb of the worms' tubes | 32 | `seabed.js` (`lobes`) |
 | Elkhorn coral, blade fire coral, tube sponges | New on 2026-12-21 (the Caribbean): the elkhorn's palms are fingers side by side, not one broad plate; fire coral and tubes side by side read as a row of planks from some way off | 32 | `seabed.js` (`elkhorn`, `blades`, `columns`) |

@@ -28,6 +28,7 @@ import * as caribbean from './caribbean.js';
 import * as midsea from './midsea.js';
 import * as cortez from './cortez.js';
 import * as kelpcoast from './kelpcoast.js';
+import * as shore from './shore.js';
 
 export const FLORA = {
   /* conifers */
@@ -2352,10 +2353,10 @@ Object.assign(FAUNA, {
 });
 /* THE SEAS that have a file of their own, with all that lives in and by them: the Caribbean, the Mediterranean under the
    surface, the Gulf of California and the kelp coast of California. Each gives its kinds here, and its sea (REEF) and
-   what else it has to its region (BIOMES, below) */
-for (const sea of [caribbean, midsea, cortez, kelpcoast]) {
+   what else it has to its region (BIOMES, below). shore.js: the small animals of the water's edge in all of them */
+for (const sea of [caribbean, midsea, cortez, kelpcoast, shore]) {
   /* a key that is there already would take the other kind's place without a word: Japan's red spider lily went so for a day */
-  for (const [table, own] of [[FLORA, sea.FLORA], [LOW, sea.LOW], [FAUNA, sea.FAUNA]]) {
+  for (const [table, own] of [[FLORA, sea.FLORA || {}], [LOW, sea.LOW || {}], [FAUNA, sea.FAUNA]]) {
     const twice = Object.keys(own).filter(key => Object.hasOwn(table, key));
     if (twice.length) throw new Error(`two kinds have the same key: ${twice.join(', ')}`);
     Object.assign(table, own);
@@ -2376,7 +2377,7 @@ for (const [k, n] of Object.entries({
    floor the surface lies, and how fast the light goes out. ice, in a season: the lakes are frozen, out to where the
    water is that deep: 99 is all of them; less leaves the middle of a river or a deep lake open. sky: its weather: how
    much more or less often than elsewhere each kind of sky comes (SKIES in world.js: noon, grey, mist, rain, storm,
-   snow, night ...; 0 for never), for the region and again for a season. sunTop: the highest the sun stands there, in
+   snow, night ...; 0 for never), for the region and again for a season. inland: far from any sea (parts.js). sunTop: the highest the sun stands there, in
    degrees. */
 /* the hunters: they keep away from the herds, and the herds from them (hunt) */
 for (const k of [
@@ -2847,7 +2848,7 @@ export const BIOMES = {
   },
   prairie: {
     title: 'Prairie and aspen parkland',
-    where: 'the Great Plains',
+    where: 'the Great Plains', inland: 1,
     seasons: {spring: 2, summer: 2.5, autumn: 3, winter: 1.2},
     season: {
       spring: {name: 'spring', ground: {grassA: rgb(0.3, 0.4, 0.11), grassB: rgb(0.4, 0.42, 0.14)}},
@@ -3106,3 +3107,5 @@ export const BIOMES = {
     faunaN: [8, 11]
   }
 };
+/* who lives on the shore, by region (shore.js); on the trade-wind islands by ocean: parts.js */
+for (const [place, kinds] of Object.entries(shore.SHORES)) if (BIOMES[place]) BIOMES[place].shore = kinds;

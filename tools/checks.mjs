@@ -104,6 +104,8 @@ if (part) {
       for (const group of world.groups) {
         if (group.cast) continue; /* a spectacle has the sky it asks for */
         const def = FAUNA[group.species.key], does = doing(def, when);
+        /* far from any sea nothing lives that needs one */
+        if (world.biomeDef.inland && (def.form === 'crawl' || def.hab === 'swash' || def.needs === 'sea')) fault(`${at}: ${def.name}, far from any sea`);
         if (does === 'gone') fault(`${at}: ${def.name} would not be there`);
         if ((does === 'rest') !== !!group.rest) fault(`${at}: ${def.name} should ${does === 'rest' ? 'rest' : 'be about'}`);
         if ((PLAIN[when.hour] || []).includes(def.latin.split(' ')[0])) fault(`${at}: ${def.name}, of all animals`);
@@ -251,7 +253,7 @@ try {
   const ranges = readFileSync(new URL('../docs/RANGES.md', import.meta.url), 'utf8').replaceAll('\r', '');
   /* every kind that the lists of a region name, on its land, in its sea and in its gardens */
   const kindsOf = of => {
-    const keys = [...(of.trees || []), ...(of.shrubs || []), ...(of.low || []), ...(of.fauna || [])];
+    const keys = [...(of.trees || []), ...(of.shrubs || []), ...(of.low || []), ...(of.fauna || []), ...(of.shore || []).map(([key]) => key)];
     for (const sea of [of.reef, of.gardens]) if (sea) {
       keys.push(...(sea.trees || []), ...(sea.fauna || []), ...(sea.shoals || []), ...sea.garden.flatMap(([kinds]) => kinds));
       keys.push(...[...(sea.lead || []), ...sea.between, ...(sea.forest ? sea.forest.kelps : [])].map(([key]) => key));
@@ -282,6 +284,8 @@ try {
     named(region, 'shrubs', of.shrubs, FLORA);
     named(region, 'low', of.low, LOW);
     named(region, 'fauna', of.fauna, FAUNA);
+    for (const place of [of, ...(PARTS[region] || []).map(part => part.own || {})])
+      named(region, 'shore', (place.shore || []).map(([key]) => key), FAUNA);
     if (of.gardens) {
       const {between, garden, host, guest, grazer} = of.gardens;
       named(region, 'gardens.between', [...between.map(([key]) => key), host].filter(Boolean), {...FLORA, ...LOW});

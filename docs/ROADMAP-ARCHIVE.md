@@ -72,6 +72,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 62 | The world is heard | done | |
 | 68 | Every kind where it really lives | done | |
 | 59 | A day that passes | done, behind a switch that is off | |
+| 64 | The Earth to choose a world from | done | |
 | 69 | Geese that pass over in a line | done | |
 | 71 | A flock that rises from the marsh | done | |
 | 72 | A band of flamingos along a lake | done | |
@@ -79,6 +80,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 51 | Fireflies in a forest at night | removed (the owner, 2026-12-20: not good enough; the code is at tag `fireflies-2026-12-20`) | |
 | 47 | Monarchs on their wintering firs | dropped (the owner, 2026-12-20; the code is at tag `monarchs-2026-12-20`, the record below) | |
 | 48 | Flamingos on a soda lake | dropped (the owner, 2026-12-20, when the spectacles were closed; back as 72, in a world the seed gives) | |
+| 39 | A newcomer begins in a chosen world | fallen away (2026-12-22, with 64: its worlds are those the globe offers first) | |
 | 49 | Snow geese lifting off a marsh | dropped (the owner, 2026-12-20, when the spectacles were closed; back as 71, in a world the seed gives) | |
 | 50 | Bats leaving a cave at dusk | dropped (the owner, 2026-12-20, when the spectacles were closed; not begun) | |
 | 60 | A bait ball of sardines | dropped (the owner, 2026-12-20, when the spectacles were closed; back as 73, in a world the seed gives) | |
@@ -2830,6 +2832,74 @@ stays under 25 ms at every hour, and no single frame jolts when the light is bro
 Whether twenty minutes is the right length; whether the night, which darkens and brightens as clouds cross the moon, is worth its six minutes; whether one misses the flock that flies in to its roost: it is there once one looks again. For measuring: `PW.paint.moveDay(300)` goes five minutes on, `&day=20,300`
 in `tools/bench.html` measures at those seconds and `&day=no` beside it, `PW.paint.debug.dark()` is the black light in a passing day; it stays until the page is loaded again.
 
+## 64. The Earth to choose a world from
+
+Offered on 2026-12-18 and taken by the owner: "the globe would be a good opening screen, instead of opening in a random world". Nothing says now that the fourteen regions are places on the Earth. A small painted globe, a few strokes of
+the project's own brush for land and sea, with the regions marked where they lie. It turns; a click on a region gives a world of it, in a season one may choose where there are several. The globe then goes away softly and the world is painted
+on as every world is: no flight down.
+
+**It is the opening screen.** Now the page opens in a world at once: the number in the address, else the last world, else a new one (`main.js`). With this step an address without a number opens on the globe. It is the one thing that stands
+before the picture, by the owner's word, and `CLAUDE.md` gets a line for it; so it is a picture itself: painted on, turning slowly, nothing that flickers or pops. Inside a world it is also a panel like the lists: hidden until the mouse
+moves, opened by a button and a key, the region one is in marked.
+
+**Beside the globe** (the owner: "some UI clutter, like the keys explanation and anything else you think fits there"), in the light glass of the panels, on one screen of 1366x768 and of a phone:
+
+- the name and the logo, and one line of what this is;
+- the keys, as H gives them;
+- what is remembered: 30 or 60 frames (R), go on by itself or stay (O), later the sound (62) and how rich the picture is (65);
+- the region under the mouse: its name, where it lies, its seasons, a kind or two that live there;
+- small, at the foot: the source on GitHub and the licence.
+
+Nothing moves but the globe, and nothing has to be read before one may go on.
+
+**To settle with the owner when it is built:**
+
+- A link with a number goes straight to its world, as now: the pictures in `README.md` and every link passed on depend on it.
+- A later visit: the globe again, with the last world marked and one click away, or the last world at once as now.
+- Someone who does not choose: after a while the globe picks a region itself, so that a page left open still becomes a picture.
+- Step 39 falls away, or its ten worlds become what the globe offers first. It is not dropped until this is built.
+
+It needs: where each region lies (`nature.js`; an underwater world lies in its sea), and a seed for a region and a season, found by trying numbers (`dice` in `world.js` says both without making the world), with the rule of N for the shape.
+The address keeps a plain number, so the seed still fixes the world. If a globe does not read well, a flat painted map does the same.
+
+Done when: a browser that opens the page without a number sees the globe, ten times out of ten, and a link with a number its world; every region is reached in two clicks, and the world that comes is of that region and season, 50 times
+out of 50; it fits 1366x768 without scrolling and works by touch; opening and closing it costs no frame over 33 ms and nothing pops; the owner finds the globe by the same hand as the picture.
+
+**Built on 2026-12-22: `done` as built and measured. Not yet watched by the owner**: whether the globe is by the same hand as the picture, only they can say.
+
+- **What one sees:** the Earth as a ball of some two thousand strokes of the project's own brush, painted on in three seconds, turning at 2.2 degrees a second in a pale blue air of wide strokes; a dab of warm paint where each region lies. At
+  the left the fifteen regions by name and a card (where it lies, a kind or two, its seasons as buttons), the last world, "Anywhere", the source and the licence; at the right the keys, and under them what is remembered. On a narrow screen the
+  keys go behind "More". Inside a world the globe stands beside its panel (the button "The Earth", or C), with a ring round the place one is in.
+- **Two clicks:** a mark or a name, then a season; or the mark or the name again, for any season. The world is painted as every world is, on the bare canvas; no flight down.
+- **How:** `globe.js` paints the ball once and then only turns it, on the canvas of the picture and after it, so there is one WebGL context and nothing on the ball can flicker. `atlas.js` is the page round it, `places.js` says where each region
+  lies and finds the number (`kindOf` tells the part of a region too, without making the world), `coasts.js` has the coasts: some seven hundred points put down by hand, so there is no licence on them but the project's.
+- **Fifteen regions, twenty marks:** a region whose parts lie far apart has several (the Arctic three, the taiga, the islands of the trade winds and the Mediterranean two each), and a mark gives a world of the part that lies there.
+- **A setting that is remembered** stands on the opening by the word `data-kept` on its row of the keys in `index.html`: R, O, V and T do; that of step 65 needs no more.
+- **What was tried and left:** a ground of rings round the globe (it read as a tunnel), clouds on the ball (thin ones were scratches, soft ones hid the coasts).
+
+**The questions to the owner, answered so while they were away; each a constant and a commit of its own:** a link with a number goes straight to its world; a later visit opens on the globe as well, the last world marked and one click away (`ALWAYS` in
+`atlas.js`); left alone for 40 seconds the globe picks a region by itself (`LEFT_ALONE`); step 39 falls away, and its idea is that the first world asked of a region or a season is one of twenty known to be good, those `README.md` shows or names
+(`GOOD_FIRST`, and `GOOD` in `places.js`: to be looked through after a change that gives numbers other worlds).
+
+| "Done when" | Before | Now |
+| --- | --- | --- |
+| Opened without a number: the globe | the last world, or any | 10 of 10 |
+| A link with a number: its world | yes | 5 of 5, a starling world and one with `?sky=night` too |
+| The world that comes is of that region, part and season (`tools/checks.mjs`, each made) | | 50 of 50, over all 49 pairs of a mark and a season; the slowest search 5 ms |
+| 1366x768, 375x812 and seven more, by mouse and by touch | | nothing outside the screen, nothing scrolls |
+| Firefox, 2.07 million pixels: one frame of the globe | | 1.9 ms |
+| Longest frame while it turns, turns to a region, or the panel opens, stands and closes | 42 ms in a world with nothing on it | 42 ms, the middle 33 and 99 in 100 at 33: the same |
+| Longest frame while it is painted on, and while it goes | | 42 ms, 33 ms |
+| A bare, still canvas before the first world of a visit | the page's start, below | 3.8 and 3.9 s |
+| From the first line of the page to a link's world 873949, in turn | 4.80, 4.97 s | 5.02, 5.07 s |
+
+**The one still.** No world is made while the globe turns. It goes away first (1.3 s), and on the bare canvas the world is made and its shaders are built: nearly four seconds in Firefox in which nothing moves, once in a visit. Main has the same
+wait at its start, before anything is seen. The very first run in that browser, before step 59 was merged, gave 8.2 s; why is not known. A page with a number begins some 0.15 s later than on main (the coasts and the strokes of the globe are laid when the page loads).
+
+The first pictures of the globe had one frame of 125 ms, its brush being built; it is now painted once before the frames begin. Twenty seeds give the same worlds as main, byte for byte (before step 59 was merged).
+
+**To look for:** whether the ground is calm enough behind the panels; whether 40 seconds is right; whether the ball in a night world is too bright; the names of the regions ("Atlantic Europe", "Trade-wind isles").
+
 ## 68. Every kind where it really lives
 
 Asked for by the owner on 2026-12-20, after the firefly scene (step 51) showed a red-crowned crane and a crested ibis on a stream in the hills of Honshu: the one breeds in Hokkaido, the other lives on Sado. A region here is wide
@@ -3251,6 +3321,15 @@ Each is done when: it is seen in its own world, at 30 frames a second within the
 Lesser flamingos (*Phoeniconaias minor*; in `nature.js` already, standing and flying) on a soda lake of the Rift Valley (Bogoria, Nakuru, Natron): a pink band of hundreds of thousands along the
 shore of still, pale water, feeding in step, and a sheet of them that runs over the water and takes off. The world: a flat lake under bare hills, steam from hot springs, the birds mirrored. Its own:
 the band far off as a mass of colour that becomes birds as the eye comes near; the run before the take-off.
+
+## 39. A newcomer begins in a chosen world (fallen away)
+
+Who opens the site for the first time gets any world there is, the plainest too. Let the first visit begin in one of some ten that the owner picked; the button, N and every later visit go as they do now, and a link with a number goes before
+all. A change to `world.js` gives these numbers other worlds: the list is then looked through again, and so are the pictures in `README.md`, each of which is a link to its world.
+
+Done when: a browser that has never seen the page begins in a world of the list, ten times out of ten; a link and a second visit do as before.
+
+**Fell away on 2026-12-22 with step 64:** the page opens on the globe, and the worlds it offers first are the list this step asked for.
 
 ## 49. Snow geese lifting off a marsh (dropped)
 

@@ -8,10 +8,8 @@ What is still to be done, in the order it is best done. Begun on 2026-12-14. A s
 | 65 | The picture a machine can carry, and a photograph | to do | | `PUBLIC` |
 | 37 | It runs on a real phone | to do | 65 | `PUBLIC` |
 | 38 | Clips | to do | | `PUBLIC` |
-| 64 | The Earth to choose a world from: a globe as the opening screen | to do | | `PUBLIC` |
-| 39 | A newcomer begins in a chosen world (falls away with 64) | to do | | `PUBLIC` |
 | 40 | The picture on GitHub | to do (the owner) | | `PUBLIC` |
-| 41 | The first posts | to do (the owner) | 37 to 40 | `PUBLIC` |
+| 41 | The first posts | to do (the owner) | 37, 38, 40 | `PUBLIC` |
 | 42 | Nature lovers | to do (the owner) | 34, 41 | `PUBLIC` |
 | 43 | Something to come back for | to do (the owner) | 41 | `PUBLIC` |
 
@@ -23,7 +21,7 @@ steps (40 to 43) wait for the owner's word, not for their place in the table. **
 | --- | --- |
 | `ROADMAP-LAND.md` | step 70: the picture itself, and what happens in it |
 | `ROADMAP-TIME.md` | nothing now: the wind, the sound and the day are built |
-| `ROADMAP-PUBLIC.md` | steps 37 to 43, 64, 65: out into the world |
+| `ROADMAP-PUBLIC.md` | steps 37, 38, 40 to 43, 65: out into the world |
 | `ROADMAP-SWEEP.md` | what the sweep of 2026-12-15 to 17 left to do or to look at |
 | `ROADMAP-WEAKEST.md` | kinds and pictures that are weak, a row each: search it for the kind or the source file |
 | `ROADMAP-LATER.md` | ideas and faults found on the way; `(→ 34)` says which step takes one up |

@@ -7,3 +7,7 @@ Other screens: 360x633, 320x568 and 412x915 (a phone), 740x333 (on its side), 76
 The glass blurs the picture behind it every frame. In Firefox, 1920x995, asked for 60 frames a second, with the list of plants open against nothing shown: world 29 50.8 against 53.2 a second, world 168 60.0 and 60.0 (2026-12-15).
 
 N opens another world, the address and `localStorage` take its seed, Space holds the eye, W, A, S, D and the arrows steer it, also on another keyboard (by `code`), and let go when the window loses the keyboard; with Ctrl, Alt or the Windows key nothing happens. R switches 30 and 60 frames a second (the panel of the keys says which, and the line under the world's name when it is not 30; a reload keeps it), and the name and buttons go away when the mouse rests.
+
+**The opening** (step 64). An address without a number opens on the globe (`html.opening`), one with a number never. At the sizes above, and with `awake` and `touch` on the body and without: `#earth` and `#keys` inside the screen, the rows with
+`data-kept` under "What is remembered"; `awake` matters, for the rules of `index.html` for a panel change with it. `PW.run(45, 5)` without a touch: it has picked a world by itself. In a hidden pane the page's own fades stand still:
+`document.getAnimations().forEach(a => a.finish())` before a picture. That a click gives the region and the season it names is in `tools/checks.mjs`; what it costs, `pwsh tools/bench.ps1 '1&globe=1'`.

@@ -1,6 +1,6 @@
 # Roadmap: out into the world
 
-Steps 37 to 43, 64 and 65. Their status and their order are in the table of `ROADMAP.md`.
+Steps 37, 38, 40 to 43 and 65. Their status and their order are in the table of `ROADMAP.md`.
 
 Asked for by the owner on 2026-12-15: to draw some public attention to the project, as open source. The link preview, the pictures in `README.md`, the licence (GPL-3.0) and the repository's description and
 topics are there since that day. What follows is left. Posting is the owner's own, at their word that the project is ready; the sweep does not have to be finished for it, save where a step says so.
@@ -20,15 +20,6 @@ Four to six, silent, of 15 to 30 seconds: that the picture moves and does not fl
 itself at the screen's size and a steady 30 frames a second, with nothing on the picture, and begun once the world is painted, or with the painting itself as the beginning. They stay out of the repository, or it grows with every one.
 
 Done when: the owner finds each good enough to post; none drops a frame; each is small enough for the places of step 41.
-
-## 39. A newcomer begins in a chosen world
-
-Who opens the site for the first time gets any world there is, the plainest too. Let the first visit begin in one of some ten that the owner picked; the button, N and every later visit go as they do now, and a link with a number goes before
-all. A change to `world.js` gives these numbers other worlds: the list is then looked through again, and so are the pictures in `README.md`, each of which is a link to its world.
-
-Done when: a browser that has never seen the page begins in a world of the list, ten times out of ten; a link and a second visit do as before.
-
-With the globe of step 64 as the opening screen this step falls away, or becomes the worlds the globe offers first.
 
 ## 40. The picture on GitHub
 
@@ -55,39 +46,6 @@ The owner's, with help where wanted: one world a week, with its number, a clip a
 project itself.
 
 Done when: the article is out, and the weekly world has run for a month, or is struck out here because it was no pleasure.
-
-## 64. The Earth to choose a world from
-
-Offered on 2026-12-18 and taken by the owner: "the globe would be a good opening screen, instead of opening in a random world". Nothing says now that the fourteen regions are places on the Earth. A small painted globe, a few strokes of
-the project's own brush for land and sea, with the regions marked where they lie. It turns; a click on a region gives a world of it, in a season one may choose where there are several. The globe then goes away softly and the world is painted
-on as every world is: no flight down.
-
-**It is the opening screen.** Now the page opens in a world at once: the number in the address, else the last world, else a new one (`main.js`). With this step an address without a number opens on the globe. It is the one thing that stands
-before the picture, by the owner's word, and `CLAUDE.md` gets a line for it; so it is a picture itself: painted on, turning slowly, nothing that flickers or pops. Inside a world it is also a panel like the lists: hidden until the mouse
-moves, opened by a button and a key, the region one is in marked.
-
-**Beside the globe** (the owner: "some UI clutter, like the keys explanation and anything else you think fits there"), in the light glass of the panels, on one screen of 1366x768 and of a phone:
-
-- the name and the logo, and one line of what this is;
-- the keys, as H gives them;
-- what is remembered: 30 or 60 frames (R), go on by itself or stay (O), later the sound (62) and how rich the picture is (65);
-- the region under the mouse: its name, where it lies, its seasons, a kind or two that live there;
-- small, at the foot: the source on GitHub and the licence.
-
-Nothing moves but the globe, and nothing has to be read before one may go on.
-
-**To settle with the owner when it is built:**
-
-- A link with a number goes straight to its world, as now: the pictures in `README.md` and every link passed on depend on it.
-- A later visit: the globe again, with the last world marked and one click away, or the last world at once as now.
-- Someone who does not choose: after a while the globe picks a region itself, so that a page left open still becomes a picture.
-- Step 39 falls away, or its ten worlds become what the globe offers first. It is not dropped until this is built.
-
-It needs: where each region lies (`nature.js`; an underwater world lies in its sea), and a seed for a region and a season, found by trying numbers (`dice` in `world.js` says both without making the world), with the rule of N for the shape.
-The address keeps a plain number, so the seed still fixes the world. If a globe does not read well, a flat painted map does the same.
-
-Done when: a browser that opens the page without a number sees the globe, ten times out of ten, and a link with a number its world; every region is reached in two clicks, and the world that comes is of that region and season, 50 times
-out of 50; it fits 1366x768 without scrolling and works by touch; opening and closing it costs no frame over 33 ms and nothing pops; the owner finds the globe by the same hand as the picture.
 
 ## 65. The picture a machine can carry, and a photograph
 

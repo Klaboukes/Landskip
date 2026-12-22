@@ -87,6 +87,9 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
 - A dark blob with white marks in the owner's picture of the tundra (world 926299) was never explained. Likely a boulder
   with snow on its top, seen from above: in tundra 129 in winter they look just so (found 2026-12-15, in step 4).
 
+- The globe (step 64): night on the side the sun has left; the season of today offered first; the worlds one has seen as small dabs on it; a word for the region in the address (`#japan`).
+- The canvas stays bare and still while a world is made and its shaders are built, longest for the first world of a visit (step 64 has the figures). A world made in a worker would let the globe turn on meanwhile; the shaders are built on the page's own card all the same.
+
 ## Tools and measures
 
 - **The bench reads what else the card does** (found in step 59, 2026-12-22): in the mangrove 29 the same frame reads some 12.5 ms on a quiet machine and 21 to 22.5 for minutes on end when the graphics card has set its own clock to 855 MHz in place of 1350 and more; with other work on the card it read 30 at a full clock. Two figures

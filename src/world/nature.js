@@ -23,6 +23,7 @@
 import {
   rgb, tree, shrub, evergreen, deciduous, flower, cushion, grass, quad, flock, soarer, wader, swimmer, fish, glider, jelly
 } from './kinds.js';
+import {setHabits} from './hours.js';
 import * as caribbean from './caribbean.js';
 import * as midsea from './midsea.js';
 import * as cortez from './cortez.js';
@@ -2341,6 +2342,24 @@ export function ashore(def) {
   if (o) o.grazer = 1;
   return (def._ash = o);
 }
+/* A FLOCK THAT RESTS (hours.js) is not on the wing: the same birds standing in the shallows, where geese and cranes spend
+   the night out of a fox's reach; null for a kind that does not come to the ground */
+export function roosting(def) {
+  if (def._roost !== undefined) return def._roost;
+  const standing = ashore(def);
+  return (def._roost = standing && {...standing, hab: 'shallows', _w: undefined, _ash: undefined, _roost: undefined});
+}
+/* A FISH THAT RESTS (hours.js): the same fish asleep, each on its own place low over the bed, hardly moving */
+export function asleep(def) {
+  return (
+    def._asleep ||
+    (def._asleep = {
+      ...def, hover: 1, asleep: 1, speed: 0.04, alt: [0.3, 0.6], rad: [3 + def.size * 4, 6 + def.size * 8], _f: undefined, _w: undefined
+    })
+  );
+}
+/* when each kind is about, and in what weather: hours.js */
+setHabits(FAUNA);
 /* lean: how little grows in a region, 0 to 1. Lean land feeds few animals; so does any land under snow */
 export const BIOMES = {
   boreal: {

@@ -4,7 +4,9 @@
 // 1. Every module under src/ and tools/ parses, and the page's own find each other: what one imports, another exports.
 // 2. A seed fixes the world: each is made twice, the second time in the opposite order, so that a world that leans on the one made
 //    before it shows as well. Math.random is taken away the whole time: a world that asks for it fails.
-//    The seeds are shared out over several processes that run side by side (--worlds, --scenes: this file calls itself).
+//    And in 300 of them, and in some of those made a night, no group is there at an hour or in a weather in which its kind would not be
+//    (hours.js; --about), and no kind of PLAIN, a short list kept here apart from hours.js so that a slip there shows.
+//    The seeds are shared out over several processes that run side by side (--worlds, --about, --scenes: this file calls itself).
 // 3. Every kind in nature.js has its name, its scientific name and its line in lore.js, and every kind a region names exists.
 // Every fault is printed, and one fault is enough to fail.
 import {spawn} from 'node:child_process';
@@ -14,9 +16,11 @@ import {availableParallelism} from 'node:os';
 import {fileURLToPath} from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-/* a part of the worlds, for the process that asked: --worlds <from> <to>, or --scenes <seeds>; it answers in one line of JSON */
-const part = /^--(worlds|scenes)$/.test(process.argv[2]) ? process.argv[2].slice(2) : null;
-const seeds = part ? Number(process.argv.at(-1)) : Number(process.argv[2] || 50);
+/* a part of the worlds, for the process that asked: --worlds <from> <to>, --about <from> <to> <made>, or --scenes <seeds>; it answers in one line of JSON */
+const part = /^--(worlds|about|scenes)$/.test(process.argv[2]) ? process.argv[2].slice(2) : null;
+/* --about: the seeds up to this one have been looked at as they were made twice, and are made a night here */
+const made = Number(process.argv[5] || 0);
+const seeds = part === 'about' ? Number(process.argv[4]) : part ? Number(process.argv.at(-1)) : Number(process.argv[2] || 50);
 if (!(seeds >= 1)) throw new Error('how many seeds? node tools/checks.mjs 50');
 const found = [];
 const fault = text => { found.push(text); if (!part) console.log('FAULT  ' + text); };
@@ -85,10 +89,28 @@ if (part) {
       }
       return wind;
     };
+    /* who is about. PLAIN: what nobody doubts, by the genus: not seen on the wing or on its feet by night, and not by day */
+    const {doing} = await import('../src/world/hours.js'), {FAUNA} = await import('../src/world/nature.js');
+    const PLAIN = {
+      night: ['Gyps', 'Aquila', 'Buteo', 'Falco', 'Apus', 'Tachymarptis', 'Hirundo', 'Merops', 'Larus', 'Sturnus', 'Corvus', 'Psittacula', 'Papio', 'Phacochoerus', 'Marmota', 'Chromis', 'Pseudanthias'],
+      day: ['Tyto', 'Strix', 'Caprimulgus', 'Chordeiles', 'Pipistrellus', 'Tadarida', 'Eidolon', 'Pteropus', 'Noctilio', 'Myripristis', 'Sargocentron', 'Holocentrus']
+    };
+    const aboutIn = (seed, world) => {
+      const {when} = world, at = `world ${seed} (${when.hour}, ${when.weather})`;
+      if ((world.sky.kind === 'night') !== (when.hour === 'night')) fault(`${at} has the sky ${world.sky.kind}`);
+      for (const group of world.groups) {
+        if (group.cast) continue; /* a spectacle has the sky it asks for */
+        const def = FAUNA[group.species.key], does = doing(def, when);
+        if (does === 'gone') fault(`${at}: ${def.name} would not be there`);
+        if ((does === 'rest') !== !!group.rest) fault(`${at}: ${def.name} should ${does === 'rest' ? 'rest' : 'be about'}`);
+        if ((PLAIN[when.hour] || []).includes(def.latin.split(' ')[0])) fault(`${at}: ${def.name}, of all animals`);
+      }
+    };
     const make = seed => {
       try {
         const world = makeWorld(seed);
         windOf(seed, world);
+        aboutIn(seed, world);
         return marks(world);
       } catch (error) { fault(`world ${seed} cannot be made: ${where(error)}`); return null; }
     };
@@ -108,6 +130,15 @@ if (part) {
           const fair = makeWorld(seed, {sky: 'fair'}).wind, other = makeWorld(seed, {sky: 'grey'}).wind;
           if (fair.az !== other.az) fault(`world ${seed}: the wind blows another way under another sky`);
         } catch (error) { fault(`world ${seed} cannot be made under another sky: ${where(error)}`); }
+      }
+    } else if (part === 'about') {
+      for (let seed = Number(process.argv[3]); seed <= seeds; seed++) for (const sky of seed <= made ? ['night'] : [undefined]) {
+        if (sky && seed % 6) continue;
+        try {
+          const world = makeWorld(seed, {sky});
+          if (sky && world.when.hour !== 'night') fault(`world ${seed} at night has the hour ${world.when.hour}`);
+          aboutIn(seed, world);
+        } catch (error) { fault(`world ${seed} cannot be made (${sky || 'its own sky'}): ${where(error)}`); }
       }
     } else {
       /* what happens in some worlds (SCENES in world.js): a seed that gives it of itself gives the same world when it is asked for by name */
@@ -160,6 +191,9 @@ console.log(`${modules.length} modules read`);
 const began = performance.now(), size = Math.ceil(seeds / HANDS), runs = [];
 for (let from = 1; from <= seeds; from += size) runs.push(['--worlds', from, Math.min(seeds, from + size)]);
 runs.push(['--scenes', seeds]);
+/* who is about: always over 300 seeds or more, in smaller parts so that no process waits long for the last */
+const lived = Math.max(300, seeds);
+for (let from = 1; from <= lived; from += 25) runs.push(['--about', from, Math.min(lived, from + 24), seeds]);
 const all = new Map();
 for (const [i, run] of (await shareOut(runs.map(run => () => node('tools/checks.mjs', ...run.map(String))))).entries()) {
   let answer;
@@ -182,6 +216,12 @@ try {
   const {LORE} = await import('../src/world/lore.js');
   const tables = {FLORA, LOW, FAUNA};
   let kinds = 0;
+  /* the lists of hours.js name kinds that exist, each once */
+  const {KEEPS, SKY, HABITS} = await import('../src/world/hours.js');
+  const kept = Object.values(KEEPS).flat();
+  for (const key of [...kept, ...Object.values(SKY).flat()]) if (!Object.hasOwn(FAUNA, key)) fault(`hours.js names "${key}", which is not in nature.js`);
+  for (const key of new Set(kept.filter((key, i) => kept.indexOf(key) !== i))) fault(`hours.js names "${key}" twice`);
+  for (const [key, def] of Object.entries(FAUNA)) if (!HABITS[def.habit]) fault(`FAUNA.${key} has no hour (hours.js)`);
   for (const [table, list] of Object.entries(tables)) for (const [key, kind] of Object.entries(list)) {
     kinds++;
     if (!kind.name) fault(`${table}.${key} has no name`);

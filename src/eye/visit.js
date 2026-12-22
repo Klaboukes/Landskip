@@ -958,7 +958,7 @@ function* along(groups) {
       next.s > 0.8 && (current.s <= 0.8 || Math.abs(next.r2 - 0.5) > Math.abs(current.r2 - 0.5)) ? next : current
     );
     const baseDistance = great ? GREAT.wide + 9 : clamp(3.2 + 4.2 * size, 4.5, seeingRange() * 0.34),
-      portion = great ? 0.65 : clamp(0.17 + size * 0.11, 0.2, 0.5);
+      portion = great ? 0.48 : clamp(0.17 + size * 0.11, 0.2, 0.5);
     /* from where it is now, and some seconds on: the first place the eye can be at as soon as the school */
     let seconds = 0,
       x = 0,

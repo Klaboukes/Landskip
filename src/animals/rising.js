@@ -10,6 +10,7 @@
 // one kind in a flock's form (step 72, the flamingos, can use it): it wants a group with crowd in it.
 import {SEA, TAU, browseAt, clamp, eyeAt, lerp, mix3, mkRng, smooth, times} from '../world/world.js';
 import {flightPace} from '../world/nature.js';
+import {TURN} from '../world/crowds.js';
 import {layer, put, lie, strokeMesh, strokeMat} from '../paint/brush.js';
 import {W, COMMON, SUNH, cam, hang, heightAt, lit, shadeAt, startTime} from '../paint/paint.js';
 import {flier, flyFrame} from './fliers.js';
@@ -17,8 +18,8 @@ import {flier, flyFrame} from './fliers.js';
 /* seconds: OFF, how long a bird takes to come to its pace, DOWN, how long it slows down before it stands; CLIMB, SINK:
    how long the flock takes to get up to its height and to come down from it. HIGH: metres over the ground of its place,
    lower than the eye, which sees them against the land and the water; OVER_TREES: over the ground where trees stand
-   under its way. WAVE: how fast the alarm runs through the crowd, metres a second. TURN: how tight it wheels, as
-   seconds of flight on the radius (2.7 s: a goose banks some 33 degrees, more down the wind). WIDER: how much further
+   under its way. WAVE: how fast the alarm runs through the crowd, metres a second (TURN, how tight it
+   wheels, is in crowds.js: 2.7 s, and a goose banks some 33 degrees, more down the wind). WIDER: how much further
    apart they are in the air. LEAN: how steep the sheet leans. LOW_WIND: how much of the world's wind blows so near the
    ground; and it never takes more than half a bird's pace */
 const OFF = 4.5,
@@ -28,7 +29,6 @@ const OFF = 4.5,
   HIGH = 21,
   OVER_TREES = 27,
   WAVE = 21,
-  TURN = 2.7,
   WIDER = 1.5,
   LEAN = 0.34,
   LOW_WIND = 0.65;
@@ -41,17 +41,23 @@ const GONE = 900,
   WHOLE = [44, 66];
 /* the way they fly, in turns of TURN: against the wind and to one side. Up into the wind, round to the one side,
    across, round the other way, down the wind, round and in against the wind */
-const WAY = [
+const EIGHT = [
   [-0.55, 0], [0, 0], [0.55, 0], [1.2, 0.08], [2, 0.5], [2.35, 1.3], [1.85, 2.1], [0.85, 2.25], [0.1, 1.65],
-  [0.2, 0.75], [0.85, -0.05], [1.45, -0.8], [1.45, -1.7], [0.7, -2.25], [-0.3, -2.2], [-1.3, -2.1], [-2.2, -1.6], [-2.5, -0.8],
-  [-2.05, -0.12], [-1.2, 0], [-0.55, 0], [0, 0], [0.55, 0]
+  [0.2, 0.75], [0.85, -0.05], [1.45, -0.8], [1.45, -1.7], [0.7, -2.25], [-0.3, -2.2], [-1.3, -2.1], [-2.2, -1.6],
+  [-2.5, -0.8], [-2.05, -0.12], [-1.2, 0], [-0.55, 0], [0, 0], [0.55, 0]
+];
+/* or twice round to the same side, for when the eye is on the other */
+const TWICE = [
+  [-0.55, 0], [0, 0], [0.55, 0], [1.2, 0.08], [2, 0.5], [2.35, 1.3], [1.85, 2.1], [0.85, 2.3], [-0.2, 2.25],
+  [-1.15, 1.95], [-1.5, 1.2], [-1, 0.5], [-0.1, 0.3], [0.85, 0.55], [1.45, 1.3], [1.2, 2.15], [0.35, 2.55],
+  [-0.65, 2.55], [-1.65, 2.25], [-2.35, 1.5], [-2.35, 0.6], [-1.8, 0.08], [-1.2, 0], [-0.55, 0], [0, 0], [0.55, 0]
 ];
 const TICK = 0.1; /* seconds from one line of the table of a way to the next */
 
 /* the way of a crowd, as a table: at each tick where the flock is from where it stood (x, z), how fast that changes
    (vx, vz), which way it heads through the air (h, never leaping by a whole turn), how it banks (roll), how fast it
    flies through the air (v) */
-function wayOf(group, def, dir) {
+function wayOf(group, def, shape, dir) {
   const {crowd} = group.g,
     R = mkRng(Math.floor(crowd.own * 1e6) + 3),
     pace = flightPace(def),
@@ -59,8 +65,8 @@ function wayOf(group, def, dir) {
     wind = Math.min(crowd.wind.v * LOW_WIND, pace * 0.5),
     ux = -crowd.wind.x,
     uz = -crowd.wind.z;
-  const knots = WAY.map(([up, side], i) => {
-    const loose = i > 3 && i < WAY.length - 5 ? 0.16 : 0,
+  const knots = shape.map(([up, side], i) => {
+    const loose = i > 3 && i < shape.length - 5 ? 0.16 : 0,
       along = (up + (R() - 0.5) * loose) * radius,
       across = (side + (R() - 0.5) * loose) * radius * dir;
     return [ux * along - uz * across, uz * along + ux * across];
@@ -187,7 +193,7 @@ const known = new WeakMap();
 function planOf(group, def) {
   if (known.has(group.g)) return known.get(group.g);
   const {crowd, cx, cz, rad} = group.g,
-    ways = [wayOf(group, def, 1), wayOf(group, def, -1)],
+    ways = [EIGHT, TWICE].flatMap(shape => [1, -1].map(dir => wayOf(group, def, shape, dir))),
     base = Math.max(heightAt(cx, cz), SEA),
     size = def.span,
     fromX = cx + Math.cos(crowd.alarm) * rad,
@@ -209,21 +215,28 @@ function planOf(group, def) {
       way.high = Math.max(way.high, heightAt(x, z) - base + (browseAt(W, x, z, 12) ? OVER_TREES : HIGH * 0.8));
     }
   }
-  /* to which side it goes round, each time: to the side that keeps it out of the face of the eye, where that will be on
-     its own way (LOOP: seconds a round) */
+  /* which of its ways it goes, each time: the one where the eye, left alone on its own way (LOOP: seconds a round), has
+     it longest in the picture, but not in its face (FACE: metres) */
   const LOOP = 780,
-    sides = crowd.rises.map(at => {
-      const clear = ways.map(way => {
-        let nearest = 1e9;
+    FACE = 40,
+    chosen = crowd.rises.map(at => {
+      const worth = ways.map(way => {
+        let sum = 0;
         for (let i = 0; i < way.count; i += 10) {
-          const [x, z] = eyeAt(W, W.eye.dir * TAU * (W.eye.start + (at + i * TICK + 1.5) / LOOP));
-          nearest = Math.min(nearest, Math.hypot(cx + way.x[i] - x, cz + way.z[i] - z));
+          const [x, z, , lookX, lookZ] = eyeAt(W, W.eye.dir * TAU * (W.eye.start + (at + i * TICK + 1.5) / LOOP)),
+            far = Math.hypot(lookX - x, lookZ - z) || 1,
+            toX = cx + way.x[i] - x,
+            toZ = cz + way.z[i] - z,
+            ahead = (toX * (lookX - x) + toZ * (lookZ - z)) / far,
+            across = Math.abs(toX * (lookZ - z) - toZ * (lookX - x)) / far;
+          sum += smooth(0.95, 0.65, across / Math.max(ahead, 1)) * smooth(400, 200, ahead);
+          if (Math.hypot(toX, toZ) < FACE) sum -= 100;
         }
-        return nearest;
+        return sum;
       });
-      return clear[0] >= clear[1] ? 0 : 1;
+      return worth.indexOf(Math.max(...worth));
     });
-  const plan = {ways, sides, birds, base, turn: crowd.own * TAU};
+  const plan = {ways, chosen, birds, base, turn: crowd.own * TAU};
   known.set(group.g, plan);
   return plan;
 }
@@ -247,10 +260,10 @@ export function sinceAlarm(crowd, time) {
    it heads (h), how it banks (ro) and pitches, how fast it flies (v), its beat (cycle, am), and how much it flies
    (aloft: 0 it stands, 1 its wings are out). Gives how many are up */
 export function crowdAt(group, def, time) {
-  const {ways, sides, birds, base, turn} = planOf(group, def),
+  const {ways, chosen, birds, base, turn} = planOf(group, def),
     {crowd} = group.g,
     since = sinceAlarm(crowd, time),
-    way = ways[sides[lastRise]],
+    way = ways[chosen[lastRise]],
     high = way.high,
     build = flyFrame(def),
     size = def.span,
@@ -297,7 +310,8 @@ export function crowdAt(group, def, time) {
     bird.x = own.x + flownX + own.dx * breath + swayX;
     bird.z = own.z + flownZ + own.dz * breath + swayZ;
     bird.y =
-      lerp(own.ground, base, opened) + (high + 2.5 * Math.sin(t * 0.13 + turn) * opened) * climbed + lean * opened + swayY;
+      lerp(own.ground, base, opened) + (high + 2.5 * Math.sin(t * 0.13 + turn) * opened) * climbed +
+      lean * opened + swayY;
     /* its wings are out before it leaves the ground, and folded when it stands */
     bird.aloft = smooth(0, 0.7, t) * smooth(0, 0.9, left);
     const stands = 1 - smooth(0, 2, t) * smooth(0, 2.5, left);

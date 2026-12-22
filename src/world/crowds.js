@@ -2,15 +2,16 @@
 // was (rising.js moves and paints it). Only birds that do so in such numbers, in the seasons they rest there: snow
 // geese on the prairie marshes on their way north and south (nearly all of a flock goes up when an eagle comes over:
 // DeSoto Lake, Iowa, J. Raptor Res.), lapwings on the estuaries and wet fields of western Europe from autumn to spring
-// (400 to 800 on the Stour from November to March). By day, in any weather but a storm.
+// (400 to 800 on the Stour from November to March). By day, but not in a storm, nor in mist, that would hide them.
 // Nothing is made for it: a world that has a place for them has them. The place is open and nearly level, partly in
 // shallow water, away from trees, reeds and other animals, and of all such places the one that the eye on its loop has
-// longest before it, not too near. Each bird has a spot of its own there. When they go up is fixed with the world too:
-// at moments when the eye, left alone, has them in the picture, with minutes of rest between.
+// longest before it, not too near, for in the air they need room, and not behind trees. Each bird has a spot of its own
+// there. When they go up is fixed with the world too: at moments when the eye, left alone, has them in the picture,
+// with minutes of rest between.
 import {
   MAP, SEA, TAU, browseAt, draw, eyeAt, fbm, hAt, hidden, mkRng, normalAt, smooth, trackAt
 } from './world.js';
-import {FAUNA} from './nature.js';
+import {FAUNA, flightPace} from './nature.js';
 
 /* CROWDS, by kind. in: the region; seasons; n: how many, from and to; room: metres from one bird to the next; height:
    of the ground over the water it rests on, from and to (geese also rest on the open water of a lake) */
@@ -18,30 +19,63 @@ export const CROWDS = {
   snowgoose: {in: 'prairie', seasons: ['spring', 'autumn'], n: [260, 760], room: 1.7, height: [-9, 1.5]},
   lapwing: {in: 'temperate', seasons: ['autumn', 'winter', 'spring'], n: [220, 620], room: 1.5, height: [0.04, 2.2]}
 };
+/* how tight they wheel, as seconds of flight on the radius (rising.js flies it) */
+export const TURN = 2.7;
 /* LOOP: seconds the eye takes for a round (eye.js). near: how far from the way of the eye the middle of a crowd is at
-   least, in metres, besides its own size; wet: a part of its place, or of the ground this far round it, is water;
-   aloft: about how long they are up; rest: the least from one rising to the next; soonest: when the first may be; open:
-   how much of the ground there must do */
+   least, in metres, besides its own size; least: how long it must show, in steps (STEP); wet: a part of its place, or
+   of the ground this far round it, is water; open: how much of the ground there must do; clear: how far from the eye
+   the edge of the flock stays, in metres; aloft: about how long they are up; rest: the least from one rising to the
+   next; soonest: when the first may be; most: how many in a round; looks: of how many places it is asked whether trees
+   hide them, apart: how far those are from each other at least */
+const UNSEEN = ['storm', 'mist'];
 const LOOP = 780,
-  PLACE = {near: 24, step: 8, wet: 30, open: 0.6, aloft: 60, rest: 190, soonest: 40, most: 4};
+  PLACE = {
+    near: 24, least: 5, step: 8, wet: 30, open: 0.6, clear: 30, aloft: 70, rest: 190, soonest: 40, most: 4, looks: 14,
+    apart: 40
+  };
 
-/* how well a place shows in the picture at each moment of the round, STEP seconds apart */
+/* how well a place shows in the picture at each moment of the round, STEP seconds apart: ahead, and as far off as they
+   need to wheel in the picture (turn: the radius they do it on, in metres), but small birds not so far as large ones */
 const STEP = 5;
-function shownAt(views, x, z, height) {
+function shownAt(views, x, z, height, turn) {
   return views.map(([eyeX, eyeZ, eyeY, lookX, lookZ, lookY]) => {
     const dx = x - eyeX,
       dz = z - eyeZ,
       far = Math.hypot(lookX - eyeX, lookZ - eyeZ) || 1,
       ahead = (dx * (lookX - eyeX) + dz * (lookZ - eyeZ)) / far,
       across = Math.abs(dx * (lookZ - eyeZ) - dz * (lookX - eyeX)) / far;
-    if (ahead < 40 || across > ahead * 0.55) return 0;
+    if (ahead < turn || across > ahead * 0.55) return 0;
     const up = Math.atan2(height + 8 - eyeY, ahead) - Math.atan2(lookY - eyeY, far);
-    return Math.abs(up) < 0.36 ? smooth(330, 90, ahead) : 0;
+    return Math.abs(up) < 0.36 ? smooth(turn, turn * 2.3, ahead) * smooth(turn * 7.2, turn * 3.2, ahead) : 0;
+  });
+}
+/* the same with the trees that stand before it (posts: x, z, how high the top is, how wide it is): three lines from the
+   eye, to the middle of the place and to both its sides. Once they are up they show over the trees, so a hidden place
+   is still worth something */
+const OVER = 0.25;
+function pastTrees(views, shown, posts, x, z, height, radius) {
+  return shown.map((share, i) => {
+    if (!share) return 0;
+    const [eyeX, eyeZ, eyeY] = views[i],
+      far = Math.hypot(x - eyeX, z - eyeZ),
+      ux = (x - eyeX) / far,
+      uz = (z - eyeZ) / far;
+    let open = 3;
+    for (const side of [-0.6, 0, 0.6])
+      for (const [postX, postZ, top, wide] of posts) {
+        const along = (postX - eyeX) * ux + (postZ - eyeZ) * uz;
+        if (along < 1 || along > far) continue;
+        const across = (postZ - eyeZ) * ux - (postX - eyeX) * uz - (side * radius * along) / far;
+        if (Math.abs(across) > wide || top < eyeY + ((height - eyeY) * along) / far) continue;
+        open--;
+        break;
+      }
+    return share * (OVER + ((1 - OVER) * open) / 3);
   });
 }
 
 export function crowds(W) {
-  if (W.under || W.scene || W.ocean || W.when.hour === 'night' || W.when.weather === 'storm') return;
+  if (W.under || W.scene || W.ocean || W.when.hour === 'night' || UNSEEN.includes(W.when.weather)) return;
   const key = Object.keys(CROWDS).find(key => CROWDS[key].in === W.biome && CROWDS[key].seasons.includes(W.season));
   if (!key || !W.biomeDef.fauna.includes(key) || hidden(W, FAUNA[key])) return;
   if (((W.biomeDef.season[W.season] || {}).away || []).includes(key)) return;
@@ -51,6 +85,7 @@ export function crowds(W) {
   const R = mkRng(W.seed * 5381 + 47),
     n = draw(R, crowd.n),
     radius = crowd.room * Math.sqrt(n / Math.PI) * 1.12,
+    turn = flightPace(FAUNA[key]) * TURN,
     limit = MAP * 0.44 - radius,
     reeds = (x, z) => fbm(x * 0.05 + W.nx, z * 0.05 + W.nz, 2) > (W.reedy || 0.52) - 0.02,
     fits = (x, z) => {
@@ -68,8 +103,7 @@ export function crowds(W) {
       ring.push([Math.cos((k * TAU) / 8 + share) * radius * share, Math.sin((k * TAU) / 8 + share) * radius * share]);
   for (let i = 0; i < 120; i++) track.push(trackAt(W, (i / 120) * TAU));
   for (let t = 0; t < LOOP; t += STEP) views.push(eyeAt(W, W.eye.dir * TAU * (W.eye.start + t / LOOP)));
-  let best = null,
-    most = 5;
+  const places = [];
   for (let x = -limit; x <= limit; x += PLACE.step)
     for (let z = -limit; z <= limit; z += PLACE.step) {
       if (!fits(x, z) || track.some(at => Math.hypot(at[0] - x, at[1] - z) < PLACE.near + radius)) continue;
@@ -85,13 +119,30 @@ export function crowds(W) {
       const herd = other => !other.air && other.species.def.form === 'quad';
       if (W.groups.some(other => herd(other) && Math.hypot(other.x - x, other.z - z) < radius + (other.rad || 0) +
         5)) continue;
-      const shown = shownAt(views, x, z, Math.max(height, 0) + SEA),
+      const shown = shownAt(views, x, z, Math.max(height, 0) + SEA, turn),
         sum = shown.reduce((a, b) => a + b, 0);
-      if (sum > most) {
-        most = sum;
-        best = {x, z, shown};
-      }
+      if (sum > PLACE.least) places.push({x, z, shown, sum, height: Math.max(height, 0) + SEA});
     }
+  /* the best of them, some way from each other, are looked at again, with the trees */
+  places.sort((a, b) => b.sum - a.sum);
+  const posts = W.plants.filter(plant => !plant.reef).map(plant => {
+      const tall = W.flora[plant.species].def.h[1] * (plant.s || 1);
+      return [plant.x, plant.z, plant.y + tall, Math.max(0.8, tall * 0.3)];
+    }),
+    looked = [];
+  let best = null,
+    most = PLACE.least;
+  for (const place of places) {
+    if (looked.length >= PLACE.looks) break;
+    if (looked.some(other => Math.hypot(other.x - place.x, other.z - place.z) < PLACE.apart)) continue;
+    looked.push(place);
+    place.shown = pastTrees(views, place.shown, posts, place.x, place.z, place.height, radius);
+    const sum = place.shown.reduce((a, b) => a + b, 0);
+    if (sum > most) {
+      most = sum;
+      best = place;
+    }
+  }
   if (!best) return;
   const {x, z, shown} = best;
   /* a spot for each: on a net of triangles, each a little off its knot, the nearest to the middle first; the edge of
@@ -110,11 +161,27 @@ export function crowds(W) {
   spots.sort((a, b) => a[2] - b[2]);
   spots.length = Math.min(spots.length, n);
   if (spots.length < crowd.n[0]) return;
-  /* when they go up: while the eye has them before it, as long as they are up */
+  /* when they go up: while the eye has them before it, as long as they are up, and is not so near that they would fly
+     into its face */
+  const room = radius * 1.5 + PLACE.clear;
   const worth = shown.map((_, i) => {
-      let sum = 0;
-      for (let k = -1; k < PLACE.aloft / STEP; k++) sum += shown[(i + k + shown.length) % shown.length];
-      return sum;
+      let sum = 0,
+        left = true,
+        right = true;
+      for (let k = -1; k < PLACE.aloft / STEP; k++) {
+        const then = (i + k + shown.length) % shown.length,
+          dx = views[then][0] - x,
+          dz = views[then][1] - z,
+          across = -dx * W.wind.z + dz * W.wind.x;
+        /* the ground they wheel over, to the one side of the wind or to the other: 2.4 turns up and
+           down it, 2.5 across */
+        if (Math.abs(dx * W.wind.x + dz * W.wind.z) < 2.4 * turn + room) {
+          if (across > -room && across < 2.5 * turn + room) left = false;
+          if (across < room && across > -2.5 * turn - room) right = false;
+        }
+        sum += shown[then];
+      }
+      return left || right ? sum : 0;
     }),
     rises = [],
     apart = (a, b) => Math.min(Math.abs(a - b), LOOP - Math.abs(a - b));

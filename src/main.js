@@ -7,6 +7,7 @@ import {lineup} from './plants/flora.js';
 import {stand} from './plants/seabed.js';
 import {TAN25, clear, through, hidden, sightOf, post} from './eye/sight.js';
 import {census, herds, groups} from './animals/fauna.js';
+import {shoalBy} from './animals/shoal.js';
 import {visit, visitOf, names, send, tend, space, OWN, ponder, pondering, drop, wheel} from './eye/visit.js';
 import {fill, mark, rest, tone, caption} from './ui.js';
 import {uniforms} from './paint/brush.js';
@@ -106,7 +107,8 @@ function wander(dt) {
   if (lookState.off && (lookState.on || pondering())) drop('off');
   if (!eye.calm) lookState.first = null;
   if (state.ph || state.want || pondering()) return;
-  const mayLook = () => !lookState.off && !nextWorld && !W.scene; /* at a spectacle it stays with that */
+  /* at a spectacle it stays with that, and by the great school of a kelp forest (shoal.js) as long as that is near */
+  const mayLook = () => !lookState.off && !nextWorld && !W.scene && !shoalBy();
   if (eye.calm) {
     /* out by itself: where the world began, or on its way back, calmly until it is all the way back */
     if (lookState.first && lookState.off)

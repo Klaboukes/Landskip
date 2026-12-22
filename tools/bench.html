@@ -46,7 +46,7 @@ function hold(w){const on=new Set();return t=>{const want=new Set(['KeyW']);if(t
    five, in turn), and the page left to run through a whole rising and through a rest: frames a second, the time between two: the middle, the slowest 1%, the longest */
 async function rising(w){const P=w.PW,q=P.census.crowds()[0],c=q.g.crowd,x=q.g.cx,since=()=>P.now-P.paint.startTime,mid=a=>a.sort((m,n)=>m-n)[a.length>>1];let r='n'+q.list.length;
  for(const at of [-1,2,12,25,45]){const on=[],off=[];for(let i=0;i<5;i++){c.rises=[at<0?1e8:since()-at];on.push(thr(w,40));q.g.cx=1e6;off.push(thr(w,40));q.g.cx=x;await sleep(100)}r+=' '+(at<0?'rest':at+'s')+' '+mid(on).toFixed(1)+'/'+mid(off).toFixed(1)}
- c.rises=[1e8];const a=await keep(w,65);c.rises=[since()+2];const b=await keep(w,65);return r+' keep rest '+a+' rising '+b}
+ c.rises=[1e8];const a=await keep(w,30);c.rises=[since()+2];const b=await keep(w,65);return r+' keep rest '+a+' rising '+b}
 (async()=>{for(const s of seeds){say('world '+s+' painting on');const [sd,sk]=s.split(':');const old=same&&f.contentWindow&&f.contentWindow.PW;
   if(old){old.eye.pause=false;old.another(+sd,sk?{sky:sk}:null);for(let i=0;i<150&&old.W.seed!==+sd;i++)await sleep(200)}else{if(out.length){gone();await sleep(1500)}f.src='../index.html?b='+sd+'.'+out.length+(sk?'&sky='+sk:'')+(sound?'&sound=silent':'')+(view?'&view='+view:'')+'#'+sd;await new Promise(r=>f.onload=r)}
   const w=f.contentWindow;if(at||rise){for(let i=0;i<100&&!w.PW.W;i++)await sleep(100);w.PW.near.off=true;w.PW.drift(rise?w.PW.census.crowds()[0].g.crowd.rises[0]+15:at)}if(still){w.PW.near.off=true;w.PW.eye.pause=true}await sleep(40000);const d=w.PW.paint.debug;

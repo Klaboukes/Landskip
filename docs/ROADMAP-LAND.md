@@ -1,13 +1,6 @@
 # Roadmap: the land, its skies and its animals
 
-Steps 34, 57 and 68 to 73: the picture itself, and what happens in it (33, 55, 56 and 58 are built: `ROADMAP-ARCHIVE.md`). Their status and their order are in the table of `ROADMAP.md`; what a frame may cost is under "The budget" there.
-
-## 34. Who is about at night, and in bad weather
-
-A night has the day's animals: vultures circle on warm air that is not there. Who sleeps is away or lies down, waders roost, and the kinds of the night come by `/kind`: an owl, a nightjar, bats; on a reef at night soldierfish out and parrotfish asleep. No bird soars under a closed sky or
-before a storm. What it takes is in `ROADMAP-LATER.md`.
-
-Done when: over 300 seeds no kind is about at an hour or in a weather in which it would not be; a night still has at least one group of animals in view at the beginning.
+Steps 57 and 68 to 73: the picture itself, and what happens in it (33, 34, 55, 56 and 58 are built: `ROADMAP-ARCHIVE.md`). Their status and their order are in the table of `ROADMAP.md`; what a frame may cost is under "The budget" there.
 
 ## 68. Every kind where it really lives
 
@@ -75,7 +68,7 @@ Done when: in a seeded savanna world with a lake the band is seen from afar as o
 Weather that happens, not weather that is: over open land (a plain, a prairie, a savanna) a shower comes up on the wind as a grey curtain under a dark-based cloud, crosses the land in some minutes, and goes; the land under it darkens,
 the far side is veiled, and behind it the light comes back, with a wet shine on the ground while it lasts. It goes the way the wind blows and as fast (`W.wind`), with a gust before it. A sky of the seed (`SKIES`): which worlds have one, and when it
 comes by, are fixed by it. After 33: the rain and the cloud bank it is made of are mended there. Its own: a curtain of rain as a mass of the world's light (no number of its own in a shader), which is painted on and off softly; animals
-need not answer to it (step 34 says who is about in bad weather).
+need not answer to it (`doing` in `hours.js` says who is about in bad weather: step 34).
 
 Done when: on a seeded plain the shower is seen coming, passing and gone, the eye still or moving, with the flicker count of `/check` no higher than the same view without it.
 

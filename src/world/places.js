@@ -6,22 +6,22 @@ import {PARTS, inPart} from './parts.js';
 import {kindOf} from './world.js';
 
 /* A MARK ON THE GLOBE. biome: the region; parts: which of its parts (parts.js) lie there, by their keys; none: the
-   region is one land. at: latitude and longitude. A region whose parts lie far from each other has a mark for each.
-   One under water lies in its sea */
+   region is one land. at: latitude and longitude. A region whose parts lie far from each other has a mark for each,
+   and each of those a name of its own, or they all look like the same place. One under water lies in its sea */
 export const PLACES = [
-  {biome: 'boreal', parts: ['fennoscandia'], at: [64, 16]},
-  {biome: 'boreal', parts: ['russia'], at: [61, 74]},
+  {biome: 'boreal', name: 'Scandinavia', parts: ['fennoscandia'], at: [64, 16]},
+  {biome: 'boreal', name: 'Western Siberia', parts: ['russia'], at: [61, 74]},
   {biome: 'temperate', at: [51, -2]},
   /* the Serengeti, between Nakuru (0.4 S, 36.1 E) and Saadani (6 S, 38.8 E) */
   {biome: 'savanna', parts: ['sodalakes', 'plains', 'saadani'], at: [-2.6, 35.8]},
-  {biome: 'tropical', parts: ['caribbean'], at: [18, -69]},
-  {biome: 'tropical', parts: ['southseas'], at: [-12, 163]},
-  {biome: 'mediterranean', parts: ['west', 'camargue'], at: [40, 4]},
-  {biome: 'mediterranean', parts: ['east'], at: [36, 26]},
+  {biome: 'tropical', name: 'The Caribbean', parts: ['caribbean'], at: [18, -69]},
+  {biome: 'tropical', name: 'Melanesia', parts: ['southseas'], at: [-12, 163]},
+  {biome: 'mediterranean', name: 'Western Mediterranean', parts: ['west', 'camargue'], at: [40, 4]},
+  {biome: 'mediterranean', name: 'Eastern Mediterranean', parts: ['east'], at: [36, 26]},
   {biome: 'desert', parts: ['sonora', 'baja'], at: [29.5, -112]},
-  {biome: 'tundra', parts: ['canada'], at: [68, -103]},
-  {biome: 'tundra', parts: ['greenland'], at: [70, -46]},
-  {biome: 'tundra', parts: ['svalbard'], at: [78.5, 17]},
+  {biome: 'tundra', name: 'Arctic Canada', parts: ['canada'], at: [68, -103]},
+  {biome: 'tundra', name: 'Greenland', parts: ['greenland'], at: [70, -46]},
+  {biome: 'tundra', name: 'Svalbard', parts: ['svalbard'], at: [78.5, 17]},
   {biome: 'japan', parts: ['hokkaido', 'honshu', 'kyushu', 'sado'], at: [37, 138.5]},
   {biome: 'prairie', parts: ['parkland', 'shortgrass', 'tallgrass', 'rockies'], at: [44, -103]},
   {biome: 'alpine', parts: ['alps', 'trentino'], at: [46.5, 10]},
@@ -54,6 +54,26 @@ export const placesOf = biome => PLACES.filter(place => place.biome === biome);
 export const placeOf = kind =>
   PLACES.find(place => place.biome === kind.biome && (!place.parts || place.parts.includes(kind.part)));
 
+/* what a choice on the globe is called: the mark by its own name, if it has one; else the region */
+export const nameOf = (biome, place) => (place && place.name) || NAMES[biome];
+/* and its picture in pictures/places: a mark with a name of its own has one of its own, tundra-svalbard */
+export const pictureOf = (biome, place) => (place && place.name ? `${biome}-${place.parts[0]}` : biome) + '.jpg';
+
+/* where a mark with a name of its own lies: in which region, and what its name does not say yet */
+const bare = text => text.toLowerCase().replace(/^the /, '');
+function whereOf(place) {
+  const region = NAMES[place.biome],
+    lands = partsAt(place).map(part => part.where).filter(where => bare(where) !== bare(place.name));
+  return lands.some(where => bare(where).startsWith(bare(region))) ? lands : [region, ...lands];
+}
+/* the animals there, those first that the fewest of the region's other marks have: they set the place apart */
+function animalsOf(place) {
+  const faunaAt = each => partsAt(each).flatMap(part => inPart(BIOMES[each.biome], part).fauna),
+    others = placesOf(place.biome).filter(each => each !== place).map(faunaAt),
+    shared = key => others.filter(fauna => fauna.includes(key)).length;
+  return faunaAt(place).sort((a, b) => shared(a) - shared(b));
+}
+
 /* what the globe tells of a region, at one of its marks or, without a place, at all of them: where it lies, the
    seasons it can be seen in (key and name) and some of the animals that live there */
 export function about(biome, place) {
@@ -63,12 +83,14 @@ export function about(biome, place) {
     seasons = Object.keys(region.seasons).filter(
       season => !parts.length || parts.some(part => !part.seasons || part.seasons.includes(season))
     ),
-    animals = (parts.length ? parts : [null]).flatMap(part => inPart(region, part).fauna.slice(0, 2));
+    named = !!place && !!place.name,
+    animals = named ? animalsOf(place)
+      : (parts.length ? parts : [null]).flatMap(part => inPart(region, part).fauna.slice(0, 2));
   return {
-    name: NAMES[biome],
-    where: parts.length ? [...new Set(parts.map(part => part.where))] : [region.where],
+    name: nameOf(biome, place),
+    where: named ? whereOf(place) : parts.length ? [...new Set(parts.map(part => part.where))] : [region.where],
     seasons: seasons.map(key => ({key, name: region.season[key].name})),
-    animals: [...new Set(animals)].slice(0, 3).map(key => FAUNA[key].name)
+    animals: [...new Set(animals.map(key => FAUNA[key].name))].slice(0, 3)
   };
 }
 

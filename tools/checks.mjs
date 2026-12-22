@@ -366,13 +366,15 @@ try {
 /* 4. the globe: what a click on it asks for is what comes. The numbers are thrown with dice of their own, so that a fault can be found
    again. A mark lies in the sea if its region does, else on land or, for an island too small for an outline (coasts.js), near an isle */
 try {
-  const {PLACES, NAMES, GOOD, about, placeOf, placesOf, seedFor} = await import('../src/world/places.js');
+  const {PLACES, NAMES, GOOD, about, pictureOf, placeOf, placesOf, seedFor} = await import('../src/world/places.js');
   const {BIOMES} = await import('../src/world/nature.js'), {PARTS} = await import('../src/world/parts.js');
   const {ISLES, isLand} = await import('../src/world/coasts.js'), {makeWorld, kindOf, mkRng} = await import('../src/world/world.js');
   const pictures = new Set(readdirSync(new URL('../pictures/places/', import.meta.url)));
   for (const region of Object.keys(BIOMES)) {
     if (!NAMES[region] || !placesOf(region).length) fault(`the globe has no name or no mark for ${region} (places.js)`);
-    if (!pictures.has(region + '.jpg')) fault(`the card of ${region} has no picture (pictures/places)`);
+    const marks = placesOf(region), called = new Set(marks.map(place => place.name));
+    if (marks.length > 1 && (called.size < marks.length || called.has(undefined))) fault(`the marks of ${region} need a name each (places.js)`);
+    for (const place of [null, ...marks]) if (!pictures.has(pictureOf(region, place))) fault(`a card of ${region} lacks its picture, ${pictureOf(region, place)} (pictures/places)`);
     for (const {key} of PARTS[region] || []) {
       const at = placesOf(region).filter(place => (place.parts || []).includes(key)).length;
       if (at !== 1) fault(`the globe has ${at} marks for ${region}, ${key} (places.js)`);

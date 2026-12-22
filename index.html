@@ -133,7 +133,10 @@ body.touch #keys kbd{display:none}
  body .strip.wide,body.touch .strip.wide{width:calc(100vw - 48px);grid-template-columns:minmax(0,1fr) 190px}.strip.tight .cols{grid-template-columns:repeat(3,1fr)}.strip.tight .cols ul{columns:3}
  .panel.tight .cols li button,.panel.tight .fold{font-size:13px;gap:6px;padding-left:5px;padding-right:5px}
  body:not(.touch) #keys{width:min(760px,calc(100vw - 48px));display:grid;grid-template-columns:1fr 1fr;align-items:start}#keys h2{grid-column:1/-1}}
-#err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px}
+/* when it cannot be painted (sayWhy, below) */
+#err{position:fixed;inset:0;z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;box-sizing:border-box;padding:24px;text-align:center;background:#a9c0ce;color:#1c2c39;font-size:17px;line-height:1.45}
+#err p{margin:0;max-width:34em}#err img{display:block;max-width:min(640px,100%);max-height:52vh;border-radius:12px}
+#err button{padding:11px 20px;border-radius:22px;background:rgba(247,249,251,.75);color:inherit}
 </style>
 <!-- the globe that stands before the first world (atlas.js). A visit without a number opens on it: its ground is there at once -->
 <link rel="stylesheet" href="src/atlas.css">
@@ -167,7 +170,26 @@ body.touch #keys kbd{display:none}
 <div id="cap" aria-live="polite"></div>
 <div id="tip" class="ui" role="tooltip"><div id="tipbody"></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough" filterUnits="userSpaceOnUse" x="0" y="0" width="160" height="84"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></svg>
-<div id="err">This picture needs WebGL 2, and it has to be opened through a web server (python tools/serve.py), not as a file.</div>
+<div id="err" role="alert"></div>
+<!-- WHY THERE IS NO PICTURE, in words for whoever opened the page. A script of the old kind, for what fails here is often that the others are
+     not read at all: a browser without WebGL 2 stops them in their first lines, and so does a page opened as a file -->
+<script>
+function sayWhy(lost) {
+  var box = document.getElementById('err'), again = '', canvas = document.createElement('canvas'), words;
+  if (box.style.display === 'flex') return;
+  if (location.protocol === 'file:') words = 'This page cannot be opened as a file. Start python tools/serve.py in its folder and open the address it prints.';
+  else if (lost) words = 'The picture was lost: this device needed its memory for something else.', again = 'Paint it again';
+  else if (!canvas.getContext('webgl2')) words = 'This browser cannot paint the picture. A newer browser may, and it is at its best on a computer. This is one of its worlds:';
+  else words = 'Something went wrong, and there is no picture.', again = 'Try again';
+  box.innerHTML = '<p></p>' + (again ? '<button type="button"></button>' : location.protocol === 'file:' ? '' : '<img src="pictures/tundra-summer.jpg" alt="Caribou among the flowers of the tundra, in brush strokes">');
+  box.firstChild.textContent = words;
+  if (again) { box.lastChild.textContent = again; box.lastChild.onclick = function () { location.reload(); }; }
+  box.style.display = 'flex';
+}
+/* until main.js has been read to its end (PW), every fault is one that leaves no picture */
+addEventListener('error', function (event) { if (!window.PW && (event.target === window || event.target.nodeName === 'SCRIPT')) sayWhy(); }, true);
+</script>
+<script nomodule>sayWhy();</script>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>

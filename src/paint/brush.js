@@ -822,6 +822,24 @@ void main() {
     vec4 own = vec4(a1.xyz, phase);   /* a1.w is the stroke's own seed */
     vec2 tangent;
     vec4 stand = bnAt(t, a0.xy, own, tangent);
+    float since = uBnT.z - a2.y,
+      left = uBnS.x - since;
+    bool isUp = a2.y >= 0. && since > 0. && left > 0.;
+    /* most strokes of most birds are not to be seen: too small from here, or out of the picture. They go no further, and
+       cost next to nothing (without this the band took 4.5 ms a frame, seen whole from afar). A bird that is up is
+       elsewhere: it is reckoned in full */
+    if (!isUp) {
+      vec3 about = vec3(stand.x, uSea + .4, stand.y);
+      vec4 clip = projectionMatrix * viewMatrix * vec4(about, 1.);
+      float high = uRes.y * .5 * projectionMatrix[1][1] * size / max(distance(about, cameraPosition), .1),
+        edge = clip.w + 6. * projectionMatrix[0][0];
+      bool small = part > .5 && part < 1.5 ? high < 7. : part > 3.5 && part < 6.5 ? high < 8. : part > 10.5
+          ? high > 14. : part > 6.5;
+      if (small || clip.w < -6. || abs(clip.x) > edge) {
+        gl_Position = vec4(2., 2., 2., 1.);
+        return;
+      }
+    }
     float floorY = groundH(stand.xy),
       hip = uBnK.y * size,
       deepest = uSea + uBnK.z * size,
@@ -840,9 +858,7 @@ void main() {
       runs = 0.;
     vec2 at = stand.xy;
     /* one of the sheet, while it is up: it runs, and flies the way of the flock from its own place (rising.js) */
-    float since = uBnT.z - a2.y,
-      left = uBnS.x - since;
-    if (a2.y >= 0. && since > 0. && left > 0.) {
+    if (isUp) {
       int row = int(uBnT.w) * 2;
       vec4 way = bnWay(since, row);
       vec2 rel = stand.xy - uBnC.xy;

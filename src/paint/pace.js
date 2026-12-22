@@ -21,17 +21,27 @@ const RUNGS = [
     {strokes: 0.2, pixels: 0.5, cost: 0.5}
   ],
   STANDARD = RUNGS[2],
+  /* The rungs above the standard on a screen with more pixels than the standard picture has (finer: how many in the
+     place of one, side by side). There finer pixels come before strokes: at 3840x2160 1.5 cost as much as all the
+     strokes, and were seen in every edge, where the strokes were hardly seen (2026-12-22) */
+  LARGER = [
+    {strokes: 4, pixels: 1, finer: 2, cost: 2.2},
+    {strokes: 1, pixels: 1, finer: 2, cost: 1.85},
+    {strokes: 1, pixels: 1, finer: 1.5, cost: 1.3}
+  ],
   /* what strokes alone make of the cost, in a world that has its pixels already */
   STROKES = [[4, 1.42], [2, 1.22], [1, 1], [0.6, 0.88], [0.35, 0.8], [0.2, 0.74]];
 /* In milliseconds, of the 33 a frame has at thirty a second. ROOM: what a rung may be expected to take, to be chosen */
 const ROOM = 20;
+/* from the richest to the poorest, on this screen */
+const ladder = () => (paint.finerScreen() > 1.2 ? [...LARGER, ...RUNGS.slice(2)] : RUNGS);
 /* what the watcher chose with the key: null is what the machine carries. words: what the panel says of it */
 export const CHOICES = [
-  {name: 'auto', rung: null, words: 'As many strokes as this machine carries'},
-  {name: 'standard', rung: STANDARD, words: 'Strokes: the standard'},
-  {name: 'more', rung: RUNGS[1], words: 'Strokes: more far off'},
-  {name: 'all', rung: RUNGS[0], words: 'Strokes: all of them'},
-  {name: 'fewer', rung: RUNGS[6], words: 'Strokes: fewer, for a slow machine'}
+  {name: 'auto', rung: null, words: 'As rich a picture as this machine carries'},
+  {name: 'standard', rung: () => STANDARD, words: 'The standard picture'},
+  {name: 'more', rung: () => ladder()[1], words: 'A richer picture'},
+  {name: 'all', rung: () => ladder()[0], words: 'The richest picture'},
+  {name: 'fewer', rung: () => RUNGS[6], words: 'A lighter picture, for a slow machine'}
 ];
 const CHOICE_KEY = 'paintedworld.strokes',
   COST_KEY = 'paintedworld.cost';
@@ -76,13 +86,15 @@ const share = () => (rung.cost * costOfStrokes(aim)) / costOfStrokes(rung.stroke
    would take the time the frames need */
 function carried() {
   /* nor on a guess */
-  const from = sixty || !costs.length ? RUNGS.indexOf(STANDARD) : 0;
-  return RUNGS.slice(from).find(entry => entry.cost * known() <= ROOM) || RUNGS[RUNGS.length - 1];
+  const rungs = ladder(),
+    from = sixty || !costs.length ? rungs.indexOf(STANDARD) : 0;
+  return rungs.slice(from).find(entry => entry.cost * known() <= ROOM) || rungs[rungs.length - 1];
 }
+const wanted = () => (choice.rung ? choice.rung() : carried());
 function paintWith(next) {
   rung = next;
   aim = next.strokes;
-  paint.setQuality(next.pixels);
+  paint.setPixels(next.pixels, next.finer);
   paint.setScale(aim);
 }
 /* what a frame of the standard takes: of three worlds the second dearest, for worlds differ, and once in a while the
@@ -138,7 +150,7 @@ export function opens(wishSixty) {
     paint.setScale(fixed);
     return;
   }
-  paintWith(choice.rung || carried());
+  paintWith(wanted());
   bare = !choice.rung && !costs.length;
 }
 /* A machine never measured is asked what the bare ground and the sky take, before anything is seen of its first world:
@@ -194,11 +206,11 @@ export function move(dt) {
 export function choose() {
   choice = CHOICES[(CHOICES.indexOf(choice) + 1) % CHOICES.length];
   remember(CHOICE_KEY, choice.name);
-  aim = (choice.rung || carried()).strokes;
+  aim = wanted().strokes;
   probe = null;
 }
 export const words = () => choice.words;
 /* for the counter, and for the console */
 export const state = () => ({
-  choice: choice.name, strokes: +paint.scale.toFixed(2), aim, pixels: rung.pixels, known: +known().toFixed(1), found
+  choice: choice.name, strokes: +paint.scale.toFixed(2), aim, pixels: rung.pixels * (rung.finer || 1), known: +known().toFixed(1), found
 });

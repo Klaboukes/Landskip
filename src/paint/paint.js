@@ -2205,11 +2205,20 @@ let quality = 1,
    strokes are painted so that it can be (FINE). STRETCH: how many times as wide as its own a pixel of the picture may
    stand on the screen before that is done. A 1920x1080 screen has 1 */
 const STRETCH = 1.4;
-export function resize() {
+function standardOf() {
   const width = Math.max(320, innerWidth),
     height = Math.max(240, innerHeight),
-    dpr = Math.min(devicePixelRatio || 1, 1.5),
-    standard = dpr * Math.min(1, Math.sqrt(PIXELS / (width * height * dpr * dpr)));
+    dpr = Math.min(devicePixelRatio || 1, 1.5);
+  return {width, height, standard: dpr * Math.min(1, Math.sqrt(PIXELS / (width * height * dpr * dpr)))};
+}
+/* how many pixels the screen has, side by side, in the place of one of the standard picture. A phone counts as having
+   no more: its picture is made for its own screen already (FINE) */
+export function finerScreen() {
+  const {width, height, standard} = standardOf();
+  return width * height < 7e5 ? 1 : (devicePixelRatio || 1) / standard;
+}
+export function resize() {
+  const {width, height, standard} = standardOf();
   finer = Math.max(1, Math.min(finerWished, (devicePixelRatio || 1) / standard));
   fine(devicePixelRatio > standard * finer * STRETCH);
   renderer.setPixelRatio(standard * finer * quality);
@@ -2227,6 +2236,13 @@ export function setQuality(value) {
 }
 export function setFiner(value) {
   finerWished = value;
+  resize();
+}
+/* both at once, and nothing done when they are so already: the canvas goes empty when its size is set */
+export function setPixels(share, finerTo = 1) {
+  if (share === quality && finerTo === finerWished) return;
+  quality = share;
+  finerWished = finerTo;
   resize();
 }
 export function setVeil(amount) {

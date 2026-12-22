@@ -105,7 +105,8 @@ const BROAD = {
 const KIND = {
   Quercus: 'oak', 'Quercus ilex': 'holm', Fagus: 'beech', Carpinus: 'beech', Tilia: 'lime', 'Prunus avium': 'lime',
   Cercidiphyllum: 'lime', Fraxinus: 'ash', Sorbus: 'ash', Alnus: 'alder', Salix: 'willow', Populus: 'poplar',
-  'Prunus × yedoensis': 'cherry', Prunus: 'fruit', Malus: 'fruit', Crataegus: 'fruit', Amelanchier: 'fruit',
+  'Prunus jamasakura': 'cherry', 'Prunus sargentii': 'cherry', Prunus: 'fruit', Lyonothamnus: 'lime',
+  Malus: 'fruit', Crataegus: 'fruit', Amelanchier: 'fruit',
   Diospyros: 'fruit', Arbutus: 'fruit', Cercis: 'fruit', Magnolia: 'dense', 'Acer palmatum': 'tiered',
   Terminalia: 'tiered', Acer: 'maple', Ginkgo: 'ginkgo', Olea: 'olive', 'Ficus sycomorus': 'fig', Cinnamomum: 'fig',
   Pisonia: 'fig', 'Ficus carica': 'low', Punica: 'low', Heliotropium: 'thorn', Platanus: 'plane', Zelkova: 'vase',
@@ -146,7 +147,8 @@ const PINE = {
 };
 const PKIND = {
   'Pinus sylvestris': 'sylv', 'Pinus ponderosa': 'ponderosa', 'Pinus thunbergii': 'black', 'Pinus halepensis': 'aleppo',
-  'Pinus radiata': 'aleppo', 'Pinus torreyana': 'ponderosa', 'Pinus densiflora': 'red', 'Pinus contorta': 'lodge', 'Pinus cembra': 'arolla', Casuarina: 'shoak'
+  'Pinus radiata': 'aleppo', 'Pinus torreyana': 'ponderosa', 'Pinus muricata': 'black', 'Pinus densiflora': 'red',
+  'Pinus contorta': 'lodge', 'Pinus cembra': 'arolla', Casuarina: 'shoak'
 };
 
 /* the spruces, firs, larches and cedars: boughs tier on tier round one straight leader, and the outline is theirs: the

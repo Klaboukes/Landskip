@@ -39,7 +39,7 @@ export const FLORA = {
   spiralworm: shrub('Spiral fan worm', 'Sabella spallanzanii', 0.25, 0.45, 1.2, evergreen([rgb(0.93, 0.82, 0.62), rgb(0.86, 0.6, 0.4)]), {
     trunk: rgb(0.56, 0.48, 0.36), solo: 0, cover: 0.3, lush: 1
   }),
-  penshell: tree('Noble pen shell', 'Pinna nobilis', 'dome', 0.4, 0.8, 0.5, evergreen([rgb(0.56, 0.42, 0.28), rgb(0.46, 0.36, 0.28)]),
+  penshell: tree('Rough pen shell', 'Pinna rudis', 'dome', 0.2, 0.32, 0.55, evergreen([rgb(0.56, 0.42, 0.28), rgb(0.46, 0.36, 0.28)]),
     rgb(0.4, 0.3, 0.2)
   )
 };
@@ -203,7 +203,7 @@ Bath sponge: Greek divers went down for it with a flat stone in their arms. Home
 Golden sponge: It turns from yellow to black in the air within minutes. It keeps bacteria that help defend it.
 Snakelocks anemone: It hardly ever pulls in its arms. A small crab and a goby live among them unharmed.
 Spiral fan worm: A shadow is enough, and the whole crown is gone into its tube. It strains its food from the water.
-Noble pen shell: It anchors itself with golden threads, once woven into sea silk. A disease has killed most of them since 2016.
+Rough pen shell: It stands on its point, held by silky threads, and its shell is set with rows of scales. Its great cousin, the noble pen shell, has nearly died out since 2016.
 Neptune grass: It is no seaweed but a plant with flowers and fruit. One meadow off Formentera may be a hundred thousand years old.
 Peacock's tail: It is one of the few brown seaweeds with chalk in it. It curls like a paper cone.
 Red encrusting alga: It lives where other weeds have too little light. It helps to build the coralline rock of this sea.

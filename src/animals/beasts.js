@@ -384,7 +384,7 @@ const FRAME_OF_GENUS = {
   Bison: 'bison', Ovibos: 'muskox', Syncerus: 'ox', Taurotragus: 'ox', Connochaetes: 'gnu', Alces: 'moose',
   Equus: 'horse', Loxodonta: 'elephant', Eudorcas: 'antelope', Aepyceros: 'antelope',
   Antilocapra: 'antelope', Ovis: 'goat', Capra: 'goat', Rupicapra: 'goat', Capricornis: 'goat', Ursus: 'bear',
-  Vulpes: 'dog', Canis: 'dog', Lupulella: 'dog', Nyctereutes: 'tanuki', Crocuta: 'hyena', Lynx: 'lynx', Panthera: 'cat',
+  Vulpes: 'dog', Urocyon: 'dog', Canis: 'dog', Lupulella: 'dog', Nyctereutes: 'tanuki', Crocuta: 'hyena', Lynx: 'lynx', Panthera: 'cat',
   Acinonyx: 'cheetah', Sus: 'pig', Phacochoerus: 'pig', Dicotyles: 'pig', Hippopotamus: 'hippo', Lepus: 'hare',
   Marmota: 'marmot', Papio: 'baboon', Macaca: 'monkey'
 };

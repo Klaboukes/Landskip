@@ -214,7 +214,10 @@ American white pelican: It does not dive like the brown pelican but scoops from 
 Blue-winged teal: It is one of the last ducks to come north in spring, and one of the first to leave. Some fly on to South America.
 Northern pintail: With its long neck it reaches food on the bottom that other ducks cannot. One flew from Alaska to Hawaii without a stop.
 Lesser whistling duck: It whistles with every flight, and rests in trees. Both parents raise the young, which is rare among ducks.
-Spot-billed pelican: In southern India it has nested for centuries in the middle of villages, where people take pride in it.
+Little cormorant: It fishes in shallow water, often in a group. Then it stands with its wings held out to dry.
+Pink-footed goose: Those of Svalbard winter round the North Sea. Its feet are pink, and so is the band on its bill.
+Barnacle goose: Its goslings leap from the cliff where they hatched. People once thought that it grew from barnacles.
+Great frigatebird: It can stay in the air for weeks. It sleeps on the wing, some seconds at a time.
 Harbour porpoise: It has to eat nearly all day and night to stay warm. Its English name comes from the Latin for pig fish.
 Common minke whale: It is curious, and often comes to look at a boat. Its breath is hard to see, so it can pass quite unnoticed.
 Fin whale: Only the blue whale is larger. Its right jaw is white and its left one dark.
@@ -242,7 +245,6 @@ Indo-Pacific sergeant: The male scrapes a patch of rock clean for the eggs, turn
 Longnose butterflyfish: Its snout is a pair of tweezers, with which it picks tube feet from urchins and worms from cracks.
 Broadclub cuttlefish: It can send bands of dark and light running over its skin, and holds its prey spellbound with them.
 Hawksbill turtle: It lives on sponges, glass needles and all. Its narrow beak reaches into cracks where no other turtle can feed.
-Yellow tang: It nibbles algae off the shells of sea turtles, and keeps them clean. At night its colour fades.
 Moorish idol: It is the only one of its family. With its long snout it picks sponges out of cracks in the reef.
 Schooling bannerfish: It looks like the Moorish idol, but belongs to the butterflyfish. The young clean other fish of their parasites.
 Threadfin butterflyfish: A dark band hides its eye, and a false eye near the tail draws the bite to the wrong end. It mostly swims in pairs.
@@ -303,9 +305,13 @@ Quaking aspen: A whole wood can be one tree: in Utah one has over forty thousand
 Plains cottonwood: Its seeds fly on white fluff like summer snow. On the dry plains it told travellers where there was water.
 Rowan: It was planted by the door to keep off witches. Thrushes and waxwings strip its berries in autumn.
 Hawthorn: It is also called may, after the month it flowers. Old hedges of it have fenced the fields of Europe since Roman times.
-Yoshino cherry: Nearly all of them are copies of one tree, grown from cuttings, and so they all flower at once.
+Japanese hill cherry: It grows wild in the hills, and its bronze young leaves open with its flowers. Poets praised it long before gardeners bred the cherries of the parks.
+Sargent's cherry: It is the wild cherry of the north and of the high hills. In autumn it is among the first trees to turn red.
 Japanese maple: The Japanese travel to see its autumn colour, as they do for the cherry in spring. Gardeners have raised over a thousand forms.
-Ginkgo: Its relatives died out long ago; leaves like these are found beside dinosaurs. Six of them lived through the bomb on Hiroshima.
+Mizunara oak: Its name means water oak: the wood holds so much water that it hardly burns. Whisky is aged in casks of it.
+Jezo spruce: Its seedlings do best on the trunks of fallen trees. Long after, the old ones still stand in a row.
+Sakhalin fir: It is the common fir of Hokkaido. Its boughs carry snow for months.
+Siberian spruce: It follows the rivers of Siberia far to the north. Where it meets the Norway spruce the two cross.
 Olive: Some trees in the Mediterranean have borne fruit for two thousand years. If the trunk dies, the root sends up a new one.
 Holm oak: It keeps its leaves all year. The lower ones have spines like holly, out of reach of which the leaves are smooth.
 Almond: It flowers before its leaves come, often as early as January. The nuts of the wild tree are bitter, and poisonous.
@@ -327,14 +333,13 @@ Gorse: Its flowers smell of coconut, and some are open in every month. When it i
 Dwarf birch: A full-grown one may reach no higher than your knee. After the Ice Age it covered much of Europe.
 Arctic willow: It is among the trees that grow farthest north. It creeps along the ground, and can live for over two hundred years.
 Whistling thorn: The wind whistles over the holes in its swollen thorns. Ants live in those, and rush out at anything that bites the tree.
-Red mangrove: It stands in the sea on arching roots. Its seeds sprout on the branch, then drop and drift until they touch the bottom.
+Spotted mangrove: It stands in the sea on arching roots. Its seeds sprout on the branch, then drop and drift until they touch the bottom.
 Sea hibiscus: Its flower opens yellow in the morning and falls red at night. Polynesians made rope from its bark.
-Bougainvillea: The colour is in paper-thin leaves round a tiny white flower. Jeanne Baret, the first woman known to sail round the world, may have found it.
 Spanish broom: It has hardly any leaves: the green stems do the work. The Romans wove cloth and sails from its fibres.
 Oleander: Every part of it is poisonous. It grew in the gardens of Pompeii, and is painted on the walls there.
 Creosote bush: The smell of desert rain is the smell of this bush. One ring of it in the Mojave has grown from one seed for over eleven thousand years.
 Brittlebush: Pale hairs on its leaves throw back the sun. Its resin was burned as incense in the old missions.
-Azalea: It has been grown in Japan for centuries: a book of 1692 already lists hundreds of forms.
+Torch azalea: In May it sets whole hillsides alight with orange and red. Many garden azaleas come from it.
 Camellia: Its flowers drop whole, all at once. Oil from its seeds has cared for Japanese hair and swords for centuries. Tea is its close cousin.
 Big sagebrush: Its bitter scent fills the air of the high plains after rain. One grouse lives on almost nothing else in winter.
 European aspen: Its leaves hang on flattened stalks, so they tremble when you feel no wind at all.
@@ -385,7 +390,6 @@ Hinoki cypress: The oldest wooden buildings in the world, at Horyu-ji in Japan, 
 Japanese red pine: The costly matsutake mushroom grows at its roots. In Japanese painting it stands for long life.
 Japanese zelkova: It lines the avenues of many Japanese cities. Its fine-grained wood makes drums and temple pillars.
 Katsura: In autumn its fallen leaves smell of caramel. With one close cousin it is all that is left of a family that once grew all over the north.
-Japanese apricot: It flowers in the cold of late winter, sometimes in snow. Before the cherry it was Japan's most beloved blossom.
 Kobushi magnolia: Farmers sowed their rice when it bloomed. Magnolias are older than bees, and are still visited by beetles.
 Camphor tree: Its wood smells of camphor and keeps moths from the linen. In Japan huge old ones are honoured as homes of the gods.
 Persimmon: The orange fruits hang on after the leaves have gone. Strings of them are hung out to dry under the eaves.
@@ -492,7 +496,7 @@ Golden kelp: It likes warmer water than other kelps. In the clear sea of the Azo
 
 const LOW = `
 Meadow grass: It is the Kentucky bluegrass of American lawns, but it came from Europe. It can set seed without being pollinated.
-Red fescue: It can live for centuries by creeping: one plant was found to be over two hundred metres wide.
+Thatching grass: Roofs have been covered with it. Its heads stand in pairs, and it stays green far into the dry summer.
 Red oat grass: It feeds the great herds of East Africa. Its seeds have a twisted tail that screws them into the soil.
 Big bluestem: Its roots go down as deep as it stands high, or deeper. It made the tall prairie, and its dark soil.
 Bigelow's sedge: Its shoots creep on from the same root for hundreds, perhaps thousands of years.
@@ -557,7 +561,7 @@ Red clover: It feeds the soil with nitrogen. It takes a long tongue, such as a b
 Cuckooflower: It comes out when the cuckoo starts to call. The orange-tip butterfly lays its eggs on it, one to a flower.
 Yellow iris: It may be the flower behind the lily of the French kings. Its roots help to clean water.
 Field scabious: It was used against scabies, which gave it its name. Bees and burnet moths crowd on it in late summer.
-Red-hot poker: Sunbirds drink from its tubes, and leave with pollen on their heads.
+Aloe: Its thick leaves hold water for the dry months. Sunbirds drink from its flowers.
 Lion's ear: Its orange balls sit on the stem one above the other. Sunbirds cling to them to drink.
 Fireball lily: One ball can hold two hundred flowers. It shoots up out of bare ground with the first rains.
 Devil's thorn: Its fruits have spines that always point up. They stick to hooves, and to sandals.
@@ -566,7 +570,9 @@ Pyjama lily: It is named for the pink stripes on its white flowers. They open at
 Beach daisy: It creeps along the top of the beach, and roots wherever it touches the sand.
 Beach pea: Its seeds float, and have settled it on tropical beaches all round the world.
 Giant crinum lily: Its corky seeds drift over the sea. Its flowers smell strongest at night.
-Nohu: Its seed pods have sharp spines that sailors and seabirds have carried about. On Hawaii it lights up the bare dunes.
+Ivy-leaved cyclamen: Its flowers come in autumn, before its leaves. When the seed is set, the stalk coils up and draws it down to the ground.
+Entire-leaved avens: Its flowers turn with the sun, and insects warm themselves in their bowls.
+Scheuchzer's cotton grass: Each stem bears one white tuft; the common cotton grass has several.
 Crown daisy: The Greeks wove wreaths from it. In Japan and China its young leaves are eaten, as shungiku.
 Branched asphodel: In the Greek tales the dead walk through meadows of it. Goats will not touch it.
 Sea daffodil: It flowers on the hottest beaches in August. It may be the lily on the walls of Minoan Crete.

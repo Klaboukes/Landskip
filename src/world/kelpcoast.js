@@ -1,7 +1,7 @@
 // THE KELP COAST OF CALIFORNIA: a region of its own (REGION), green in spring and golden in summer, with cypress, pine and
 // oak, poppies and lupine on its bluffs, and off its beaches a forest of kelp. nature.js takes its kinds up into the
 // catalogue and gives GARDENS to the kelp forest that lies wholly under water (kelp).
-import {rgb, tree, shrub, evergreen, flower, cushion, grass, flock, soarer, wader, fish} from './kinds.js';
+import {rgb, tree, shrub, evergreen, flower, cushion, grass, quad, flock, soarer, wader, fish} from './kinds.js';
 
 const SPRING = ['spring'],
   BOTH = ['spring', 'summer'];
@@ -12,6 +12,10 @@ export const FLORA = {
   }),
   montereypine: tree('Monterey pine', 'Pinus radiata', 'pine', 11, 19, 0.42, evergreen(rgb(0.045, 0.11, 0.04)), rgb(0.17, 0.12, 0.09)),
   torreypine: tree('Torrey pine', 'Pinus torreyana', 'pine', 8, 14, 0.5, evergreen(rgb(0.12, 0.2, 0.1)), rgb(0.3, 0.2, 0.14)),
+  bishoppine: tree('Bishop pine', 'Pinus muricata', 'pine', 8, 15, 0.55, evergreen(rgb(0.05, 0.12, 0.045)), rgb(0.2, 0.15, 0.12)),
+  islandironwood: tree('Island ironwood', 'Lyonothamnus floribundus', 'round', 7, 13, 0.36, evergreen(rgb(0.07, 0.15, 0.05)), rgb(0.36, 0.2, 0.13), {
+    bloom: {summer: rgb(0.95, 0.93, 0.86)}
+  }),
   liveoak: tree('Coast live oak', 'Quercus agrifolia', 'round', 7, 13, 0.68, evergreen(rgb(0.06, 0.12, 0.04)), rgb(0.2, 0.17, 0.14)),
   buckeye: tree('California buckeye', 'Aesculus californica', 'round', 4.5, 8, 0.8, evergreen([rgb(0.14, 0.27, 0.08), rgb(0.2, 0.28, 0.1)]),
     rgb(0.5, 0.48, 0.44), {bloom: {summer: rgb(0.96, 0.9, 0.84)}}
@@ -68,6 +72,9 @@ export const FAUNA = {
     under: rgb(0.93, 0.93, 0.92), head: rgb(0.95, 0.95, 0.94), tailc: rgb(0.95, 0.95, 0.94), bill: rgb(0.95, 0.78, 0.16), tip: rgb(0.08, 0.08, 0.09),
     glide: 0.55, groups: [1, 2]
   }),
+  islandfox: quad('Island fox', 'Urocyon littoralis', 0.15, [1, 2], 'meadow', rgb(0.36, 0.34, 0.31), rgb(0.5, 0.4, 0.31), {
+    len: 1.9, deep: 0.46, leg: 0.5, neck: 0.3, na: 0.35, head: 0.4, brush: 1, nograze: 1, groups: [2, 3]
+  }),
   condor: soarer('California condor', 'Gymnogyps californianus', 2.9, rgb(0.05, 0.05, 0.05), {
     head: rgb(0.86, 0.42, 0.26), under: rgb(0.1, 0.1, 0.1), n: [1, 2]
   }),
@@ -87,6 +94,11 @@ export const FAUNA = {
   bluerockfish: fish('Blue rockfish', 'Sebastes mystinus', 0.35, [50, 130], rgb(0.24, 0.32, 0.44), {
     col2: rgb(0.14, 0.18, 0.26), belly: rgb(0.52, 0.6, 0.68), finc: rgb(0.16, 0.2, 0.28), mk: [['p', 12, 0.14, 0.2, 0.75, 0, 0.8]], deep: 0.38,
     alt: [3, 8], speed: 0.4, hover: 1, rad: [6, 11], groups: [1, 2]
+  }),
+  /* where the water is cool, in the place of the garibaldi */
+  blackrockfish: fish('Black rockfish', 'Sebastes melanops', 0.42, [6, 16], rgb(0.2, 0.22, 0.23), {
+    col2: rgb(0.08, 0.09, 0.1), belly: rgb(0.66, 0.67, 0.64), finc: rgb(0.12, 0.13, 0.14), mk: [['p', 14, 0.12, 0.18, 0.78, 0.05, 0.9]], deep: 0.36,
+    alt: [2, 6], speed: 0.4, hover: 1, rad: [4, 8], groups: [1, 2]
   }),
   kelprockfish: fish('Kelp rockfish', 'Sebastes atrovirens', 0.34, [1, 3], rgb(0.62, 0.46, 0.28), {
     col2: rgb(0.36, 0.25, 0.14), belly: rgb(0.8, 0.68, 0.5), mk: [['p', 13, 0.14, 0.15, 0.8, -0.4, 0.75]], deep: 0.38, alt: [2, 7], speed: 0.3, hover: 1,
@@ -137,7 +149,7 @@ export const REEF = {
   lead: [['pinkrock', 1.8], ['sandcastle', 0.5], ['turkishtowel', 0.9]],
   high: 7,
   deep: {redgorgonian: 1.8, goldengorgonian: 1.5, plumose: 1.4},
-  trees: ['seapalm', 'redgorgonian', 'goldengorgonian', 'featherboa', 'bladderchain', 'walkingkelp', 'splitkelp'],
+  trees: ['seapalm', 'redgorgonian', 'goldengorgonian', 'featherboa', 'bladderchain', 'walkingkelp', 'splitkelp', 'plumose', 'hydrocoral'],
   treeN: [6, 7],
   between: [
     ['redgorgonian', 1.1], ['goldengorgonian', 1], ['hydrocoral', 0.9], ['puffball', 0.4], ['greenanemone', 0.6], ['fisheater', 0.5], ['plumose', 0.8],
@@ -152,7 +164,7 @@ export const REEF = {
   shoalN: [4, 6],
   garden: [
     [['blacksmith', 'bluerockfish'], [4, 5]], [['topsmelt'], [1, 1]], [['senorita', 'opaleye', 'halfmoon'], [6, 8]],
-    [['garibaldi'], [5, 6]], [['kelprockfish', 'kelpbass', 'sheephead', 'copperrockfish', 'treefish'], [10, 12]],
+    [['garibaldi', 'blackrockfish'], [5, 6]], [['kelprockfish', 'kelpbass', 'sheephead', 'copperrockfish', 'treefish'], [10, 12]],
     [['stripedperch', 'pileperch'], [4, 5]], [['sealion', 'harborseal'], [2, 3]], [['leopardshark', 'giantseabass', 'hornshark', 'batray', 'lingcod'], [3, 4]]
   ]
 };
@@ -163,7 +175,7 @@ export const GARDENS = {
     ['turkishtowel', 1.5], ['bladderchain', 1], ['splitkelp', 0.8], ['strawberryanemone', 1.3], ['calliarthron', 0.8]
   ],
   garden: [
-    [['blacksmith', 'bluerockfish'], [2, 3]], [['senorita', 'opaleye', 'halfmoon'], [3, 4]], [['garibaldi'], [2, 3]],
+    [['blacksmith', 'bluerockfish'], [2, 3]], [['senorita', 'opaleye', 'halfmoon'], [3, 4]], [['garibaldi', 'blackrockfish'], [2, 3]],
     [['kelprockfish', 'kelpbass', 'sheephead', 'copperrockfish', 'treefish'], [5, 6]], [['stripedperch', 'pileperch'], [2, 3]],
     [['harborseal', 'leopardshark', 'hornshark', 'lingcod'], [1, 2]]
   ]
@@ -192,14 +204,14 @@ export const REGION = {
   cover: 0.7,
   woodAt: 0.48,
   boulders: 50,
-  trees: ['montereycypress', 'montereypine', 'torreypine', 'liveoak', 'buckeye'],
+  trees: ['montereycypress', 'montereypine', 'torreypine', 'liveoak', 'buckeye', 'bishoppine', 'islandironwood'],
   treeN: [3, 5],
   shrubs: ['ceanothus', 'toyon', 'coyotebrush', 'californiasage', 'bushlupine', 'monkeyflower', 'giantcoreopsis'],
-  low: ['needlegrass', 'californiapoppy', 'skylupine', 'goldfields', 'seasidedaisy', 'farewell', 'redsandverbena', 'beachstrawberry'],
+  low: ['needlegrass', 'californiapoppy', 'skylupine', 'goldfields', 'seasidedaisy', 'farewell', 'redsandverbena', 'beachstrawberry', 'thrift'],
   flowerN: [5, 7],
   fauna: [
     'pelican', 'westerngull', 'heermann', 'brandt', 'graywhale', 'humpback', 'whitesided', 'muledeer', 'elk', 'coyote', 'bobcat', 'redtail',
-    'turkeyvulture', 'condor', 'osprey', 'greatblue', 'snowyegret', 'blackoyster', 'longbilled'
+    'turkeyvulture', 'condor', 'osprey', 'greatblue', 'snowyegret', 'blackoyster', 'longbilled', 'baldeagle', 'islandfox'
   ],
   faunaN: [9, 12],
   reef: REEF
@@ -208,6 +220,8 @@ export const LORE = `
 Monterey cypress: In the wild it grows on two headlands only. The sea wind combs its crown flat.
 Monterey pine: Its cones stay shut for years until a fire or a hot day opens them. Monarch butterflies winter in its groves.
 Torrey pine: It is the rarest pine of America. Its long grey needles catch the fog and drip it on its roots.
+Bishop pine: Its cones stay shut for years, until a fire opens them. The wind off the sea presses its crown flat.
+Island ironwood: It grows wild on the Channel Islands and nowhere else. Its red bark peels off in long strips.
 Coast live oak: It can live for more than two hundred years. Its acorns fed whole villages.
 California buckeye: It drops its leaves in the summer drought and stands bare till winter. Its nectar is bad for honeybees.
 Blueblossom: In spring it lays whole hillsides under blue. Its flowers lather like soap when rubbed in water.
@@ -235,12 +249,14 @@ Red sand verbena: Its sticky leaves catch a coat of sand that protects it. It li
 Beach strawberry: It is a parent of every garden strawberry. Birds carried it as far as Hawaii.
 Giant spined star: Each white spine stands in a ring of blue. It pulls mussels open with its many feet.
 Western gull: It nests on the islands and lives by the sea all its life. A pair stays together for years.
+Island fox: It lives on six of the Channel Islands and nowhere else. It is no larger than a house cat.
 California condor: In 1982 only 22 were left. All that fly now come from those few.
 Black oystercatcher: It prises limpets from the rock with a bill like a chisel. A pair keeps the same stretch of shore for life.
 Long-billed curlew: It has the longest bill of any shorebird here. It reaches down into the burrows of shrimps.
 Snowy egret: It stirs the mud with its yellow feet to scare up its food.
 Topsmelt: Its silver schools hang right under the canopy. It lays its eggs in the kelp.
 Blue rockfish: It hangs in schools in the kelp and picks jellyfish. It may live more than forty years.
+Black rockfish: It gathers in schools above the rocks, often among blue rockfish. It may live for fifty years.
 Kelp rockfish: It rests against the kelp, often upside down, and is hard to see there.
 Treefish: Its bright pink lips warn others off its hole. It lives alone.
 Copper rockfish: It stays by the same few rocks for years. It bears live young, thousands at once.

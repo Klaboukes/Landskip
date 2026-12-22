@@ -1,5 +1,5 @@
 // THE CARIBBEAN: what lives on and round a coral island of that sea, and not in the Pacific. nature.js takes its kinds up
-// into the catalogue, and gives OWN and REEF to the islands of that ocean (oceans, under tropical).
+// into the catalogue, and parts.js gives OWN and REEF to the islands of that ocean.
 import {rgb, tree, shrub, evergreen, grass, cushion, flower, flock, wader, fish, glider} from './kinds.js';
 
 export const FLORA = {
@@ -84,7 +84,9 @@ export const FLORA = {
   )
 };
 export const LOW = {
-  beachspiderlily: flower('Beach spider lily', 'Hymenocallis littoralis', 0.4, 0.75, rgb(0.97, 0.97, 0.94), null, 'shore'),
+  giantswordfern: grass('Giant sword fern', 'Nephrolepis biserrata', 0.7, 1.4),
+  baybean: cushion('Bay bean', 'Canavalia rosea', 0.12, 0.26, rgb(0.82, 0.36, 0.62), null, 'shore'),
+  beachspiderlily: flower('Beach spider lily', 'Hymenocallis latifolia', 0.4, 0.75, rgb(0.97, 0.97, 0.94), null, 'shore'),
   goldenrodsea: flower('Seaside goldenrod', 'Solidago sempervirens', 0.5, 1.1, rgb(0.95, 0.76, 0.1), null, 'shore', {spike: 1}),
   railroadvine: cushion('Railroad vine', 'Ipomoea pes-caprae', 0.12, 0.24, rgb(0.86, 0.34, 0.7), null, 'shore'),
   caribturtlegrass: grass('Turtle grass', 'Thalassia testudinum', 0.3, 0.65, {col: rgb(0.13, 0.4, 0.1), where: 'field'}),
@@ -233,8 +235,8 @@ export const OWN = {
   titles: {coast: 'Palm shore', island: 'Caribbean island', bay: 'Caribbean bay', archipelago: 'Caribbean cays'},
   trees: ['coconut', 'royalpalm', 'thatchpalm', 'seagrape', 'gumbolimbo', 'geiger', 'pinktrumpet', 'lignumvitae'],
   treeN: [5, 7],
-  shrubs: ['redmangrove', 'hibiscus', 'bougainvillea', 'frangipani', 'cocoplum'],
-  low: ['beachgrass', 'swordfern', 'railroadvine', 'beachspiderlily', 'goldenrodsea', 'beachpea'],
+  shrubs: ['redmangrove', 'hibiscus', 'frangipani', 'cocoplum'],
+  low: ['beachgrass', 'giantswordfern', 'railroadvine', 'beachspiderlily', 'goldenrodsea', 'baybean'],
   fauna: [
     'pelican', 'frigatebird', 'amflamingo', 'egret', 'dolphin', 'humpback', 'brownbooby', 'royaltern', 'whitetailtropic', 'sootytern',
     'noddy', 'roseate', 'tricolored', 'osprey', 'spinner', 'bulldogbat'
@@ -299,6 +301,8 @@ Purple rope sponge: Tiny yellow anemones often live in its skin. Storms break it
 Azure vase sponge: It glows a pale blue in the light of the depths. No one is quite sure why.
 Caribbean barrel sponge: The largest are thought to be over two thousand years old. They are called the redwoods of the reef.
 Giant Caribbean anemone: Cleaner shrimps live among its arms and wave to passing fish. It can creep slowly to a better place.
+Giant sword fern: It hangs from palm trunks and fills wet hollows. A frond may be longer than a man is tall.
+Bay bean: Its seeds drift across oceans and sprout where they strand. It holds the sand of beaches all round the tropics.
 Beach spider lily: The flower opens at dusk and smells of vanilla. A web of white joins its long narrow petals.
 Seaside goldenrod: It stands spray and sand that kill other flowers. Migrating butterflies fill up on it in autumn.
 Railroad vine: One runner can cross thirty metres of beach. Its seeds float across oceans.

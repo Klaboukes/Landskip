@@ -118,7 +118,6 @@ export const FAUNA = {
 
 /* THE SEA: as `reef` of tropical in nature.js, where every name in it is said */
 export const REEF = {
-  where: 'the Gulf of California',
   layouts: ['bay', 'island', 'archipelago', 'coast'],
   less: 0.35,
   land: {island: 0.55},
@@ -134,7 +133,7 @@ export const REEF = {
   lead: [['gulfweed', 1.1]],
   between: [
     ['pacificfan', 1.6], ['browngorgonian', 1.3], ['whitegorgonian', 0.9], ['yellowblack', 0.5], ['orangecup', 1], ['elegantcoral', 0.8],
-    ['gulfweed', 0.6], ['corallinepink', 0.8], ['tanstar', 0.3], ['panamicstar', 0.25], ['chocolatestar', 0.25], ['pencilurchin', 0.35],
+    ['gulfweed', 0.6], ['tanstar', 0.3], ['panamicstar', 0.25], ['chocolatestar', 0.25], ['pencilurchin', 0.35],
     ['crownurchin', 0.3]
   ],
   meadow: 'rhodolith',

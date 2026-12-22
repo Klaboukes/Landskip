@@ -2,6 +2,7 @@
 // plants in the same places and the same animals every time, and another world for another number.
 // Nothing here draws anything; paint.js paints what this file describes.
 import {BIOMES, FLORA, LOW, FAUNA, flightPace, ashore, roosting, asleep} from './nature.js';
+import {PARTS, partsFor, partOf, inPart} from './parts.js';
 import {doing, whenOf} from './hours.js';
 import {windOf, swellOf} from './wind.js';
 
@@ -1132,9 +1133,6 @@ function animals(W, R) {
   const gone =
     (region.season[W.season] || {}).away ||
     []; /* the kinds that are away this season: birds that have flown, animals asleep, whales in other seas */
-  /* which ocean an island of the trade winds lies in (dice of its own): the birds of the other are not there */
-  const ocean = W.ocean;
-  if (ocean) W.where = ocean.where;
   const kinds = some(
       R,
       region.fauna.filter(key => {
@@ -1143,7 +1141,6 @@ function animals(W, R) {
           (!def.when || def.when.includes(W.season)) &&
           !gone.includes(key) &&
           !hidden(W, def) &&
-          !(ocean && ocean.not.includes(key)) &&
           !(scene && scene.cast.includes(key))
         );
       }),
@@ -3086,8 +3083,8 @@ function hour(W) {
           : name + (sky.mist ? ', mist' : '');
 }
 
-/* one world from one number. opt may name a biome, a layout or a season to have instead of the one the dice gave, or a
-   sky (SKIES): for looking at a kind of world */
+/* one world from one number. opt may name a biome, a layout, a season or a part of the region (parts.js) to have instead of
+   the one the dice gave, or a sky (SKIES): for looking at a kind of world */
 /* the first throws of a seed: its region, season and shape. kindOf gives them without making the world, for choosing a
    seed unlike the worlds seen last (freshSeed in main.js) */
 function dice(seed, opt = {}) {
@@ -3097,11 +3094,15 @@ function dice(seed, opt = {}) {
   drawn.biome = pick(R, Object.fromEntries(Object.entries(BIOMES).map(([key, region]) => [key, region.weight || 1])));
   if (BIOMES[opt.biome]) drawn.biome = opt.biome;
   if (asked) drawn.biome = asked.biome;
-  const region = BIOMES[drawn.biome];
-  drawn.season = pick(R, region.seasons);
+  const region = BIOMES[drawn.biome],
+    /* a part that is asked for has its own shapes and seasons */
+    askedPart = (PARTS[drawn.biome] || []).find(part => part.key === opt.part),
+    only = (weights, keys) =>
+      askedPart && keys ? Object.fromEntries(Object.entries(weights).filter(([key]) => keys.includes(key))) : weights;
+  drawn.season = pick(R, only(region.seasons, askedPart && askedPart.seasons));
   if (asked && !(drawn.season in asked.seasons)) drawn.season = pick(mkRng(seed * 5273 + 41), asked.seasons);
   if (opt.season in region.seasons) drawn.season = opt.season;
-  drawn.layout = pick(R, region.layouts);
+  drawn.layout = pick(R, only(region.layouts, askedPart && askedPart.layouts));
   if (LAYOUTS[opt.layout]) drawn.layout = opt.layout;
   if (asked) drawn.layout = asked.layout;
   /* what happens there (SCENES): what was asked for by name, or what this region, shape and season have of themselves */
@@ -3122,18 +3123,13 @@ export function makeWorld(seed, opt = {}) {
     R = drawn.R,
     W = {seed, nx: drawn.nx, nz: drawn.nz};
   W.biome = drawn.biome;
-  /* which ocean an island of the trade winds lies in (dice of its own): it may have plants and birds of its own (own) */
-  const oceans = BIOMES[drawn.biome].oceans;
-  W.ocean = null;
-  if (oceans) {
-    const drawn = oceans[(mkRng(seed * 3571 + 9)() * oceans.length) | 0];
-    W.ocean = oceans.find(ocean => ocean.key === opt.ocean) || drawn;
-  }
-  const region = (W.biomeDef = drawn.scene
-    ? {...BIOMES[drawn.biome], woodAt: BIOMES[drawn.biome].woodAt + SCENES[drawn.scene].open}
-    : W.ocean && W.ocean.own
-      ? {...BIOMES[drawn.biome], ...W.ocean.own}
-      : BIOMES[W.biome]);
+  /* in which part of its region it lies (dice of its own): a part has some of the kinds of the region and not the others
+     (parts.js) */
+  W.part =
+    partsFor(drawn.biome, drawn.layout, drawn.season).find(part => part.key === opt.part) ||
+    partOf(drawn.biome, drawn.layout, drawn.season, mkRng(seed * 3571 + 9)());
+  const here = inPart(BIOMES[drawn.biome], W.part),
+    region = (W.biomeDef = drawn.scene ? {...here, woodAt: here.woodAt + SCENES[drawn.scene].open} : here);
   W.season = drawn.season;
   const season = region.season[W.season] || {};
   W.layout = drawn.layout;
@@ -3166,10 +3162,9 @@ export function makeWorld(seed, opt = {}) {
    */
   W.treeline = layout === 'valley' ? lerp(46, 64, R()) : 1e9;
   W.snowline = layout === 'valley' ? lerp(78, 112, R()) - (W.season === 'summer' ? 0 : 18) : 1e9;
-  /* where the life of a region's sea is painted (reef, in nature.js; an ocean has its own), the world is that sea with its
-     land in it (W.reef; land, corals and reefLife): in the shapes that lie by the sea (its layouts) */
-  const sea = (W.ocean && W.ocean.reef) || region.reef;
-  if (sea && sea.where && (!sea.layouts || sea.layouts.includes(layout))) W.where = sea.where;
+  /* where the life of a region's sea is painted (reef, in nature.js), the world is that sea with its land in it (W.reef;
+     land, corals and reefLife): in the shapes that lie by the sea (its layouts) */
+  const sea = region.reef;
   W.reef = sea && !W.scene && (!sea.layouts || sea.layouts.includes(layout)) ? {depth: sea.depth, sea} : null;
   land(W, R);
   middle(W);
@@ -3289,7 +3284,7 @@ export function makeWorld(seed, opt = {}) {
   W.swell = swellOf(W.wind);
   W.title = (region.titles && region.titles[layout]) || region.title;
   W.sub = [season.name || W.season, hour(W)].join(', ');
-  if (!W.where) W.where = region.where;
+  W.where = (W.reef && W.part && W.part.shore) || region.where;
   if (W.scene) {
     W.title = SCENES[W.scene.kind].title;
     W.where = SCENES[W.scene.kind].where;

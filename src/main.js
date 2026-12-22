@@ -475,7 +475,7 @@ const KEYS = {
   n: () => another(),
   l: () => togglePanel('who'),
   g: () => togglePanel('grows'),
-  h: () => togglePanel('keys'),
+  h: () => (atlas.isOpening() ? atlas.more() : togglePanel('keys')),
   c: () => togglePanel('earth'),
   escape: () => {
     if (atlas.isOpening()) atlas.escape();

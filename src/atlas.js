@@ -47,13 +47,17 @@ const sizes = PLACES.map(() => 1),
 
 const PARTS = `
 <div id="brand"><img src="pictures/logo.png" width="64" height="64" alt=""><div><h1>Landskip</h1>
-<p>A painted world to leave open and look at.</p></div><button type="button" id="more">More</button></div>
+<p>A painted world to leave open and look at.</p></div>
+<button type="button" id="more" aria-expanded="false" aria-controls="keys"><span class="roomy">Keys and settings</span>
+<span class="tight">More</span></button></div>
 <div id="ball" class="ui live"><span id="tag"></span></div>
-<div id="earth" class="ui live panel" role="region" aria-label="Choose a place on the Earth">
+<div id="earth" class="ui live panel none" role="region" aria-label="Choose a place on the Earth">
 <ul class="places">${Object.entries(NAMES)
   .map(([biome, name]) => `<li><button type="button" data-biome="${biome}">${name}</button></li>`)
   .join('')}</ul>
-<div class="place"><h2></h2><p class="where"></p><p class="who"></p><div class="seasons"></div></div>
+<div class="ask"><h2>Where shall it be?</h2><p>Every mark is a real place, with the plants and animals that live there.
+Choose one, and a season.</p></div>
+<div class="place"><div class="view"></div><h2></h2><p class="where"></p><p class="who"></p><div class="seasons"></div></div>
 <div class="ways"><button type="button" id="again"></button><button type="button" id="anywhere">Anywhere</button></div>
 <p class="foot"><a href="https://github.com/Klaboukes/Landskip" target="_blank" rel="noopener">Source on GitHub</a>
 <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GPL-3.0 licence</a></p></div>`;
@@ -77,9 +81,10 @@ export function setUp(main) {
   byId('again').onclick = () => go(last.seed, last.scene);
   byId('more').onclick = event => {
     event.stopPropagation();
-    root.classList.toggle('more');
+    more();
   };
-  addEventListener('click', () => root.classList.remove('more'));
+  /* a setting may be changed there, and is then read there: a click in it leaves it open */
+  addEventListener('click', event => !event.target.closest?.('#keys') && more(false));
   for (const type of ['pointerdown', 'pointermove', 'keydown', 'wheel'])
     addEventListener(type, () => (idle = 0), {passive: true});
   hand();
@@ -196,7 +201,30 @@ function find(choice, season) {
 function go(seed, scene) {
   if (seed && stage !== 'leaving') page.choose(seed, scene);
 }
-const WELCOME = 'Every mark is a real place, with the plants and animals that live there. Choose one, and a season.';
+/* THE PICTURE ON THE CARD, one of each region, of a world of it as this page paints them (pictures/places). A new one
+   comes up over the one before it */
+const pictureOf = biome => `pictures/places/${biome}.jpg`;
+let hung = '';
+function hang(biome) {
+  const frame = earth.querySelector('.view');
+  if (hung === biome || !frame.offsetWidth) return; /* no room for it on this screen: then it is not fetched either */
+  hung = biome;
+  const picture = new Image();
+  picture.alt = '';
+  picture.src = pictureOf(biome);
+  const show = () => {
+    if (hung !== biome) return;
+    const before = [...frame.children];
+    frame.append(picture);
+    picture.animate({opacity: [0, 1]}, {duration: 450, easing: 'ease'}).onfinish = () =>
+      before.forEach(old => old.remove());
+  };
+  picture.decode().then(show, () => {});
+}
+/* fetched beforehand, so that a card does not wait for its picture */
+const fetchPictures = () => {
+  if (earth.querySelector('.view').offsetWidth) for (const biome in NAMES) new Image().src = pictureOf(biome);
+};
 let told = null;
 function tell() {
   const choice = pointed || picked,
@@ -209,12 +237,15 @@ function tell() {
   }
   if (told && same(told.choice, choice)) return;
   told = {choice};
-  card.classList.toggle('none', !choice);
-  head.textContent = text ? text.name : 'Where shall it be?';
-  where.textContent = text ? text.where.map(capital).join(' · ') : WELCOME;
-  who.textContent = text ? text.animals.join(', ') : '';
+  earth.classList.toggle('none', !choice);
+  /* a card that goes keeps its words while it fades */
+  if (!text) return;
+  hang(choice.biome);
+  head.textContent = text.name;
+  where.textContent = text.where.map(capital).join(' · ');
+  who.textContent = text.animals.join(', ');
   seasons.replaceChildren(
-    ...(text ? text.seasons : []).map(({key, name}) => {
+    ...text.seasons.map(({key, name}) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = capital(name);
@@ -226,11 +257,17 @@ function tell() {
 
 /* the rows of the keys (index.html) that do something before there is a world: what is remembered (data-kept: a new
    setting needs no more than that word on its row) and a few more. The others can be read, not clicked */
-const EARLY = ['n', 'f', 'm', 'escape'];
+const EARLY = ['n', 'f', 'm', 'h', 'escape'];
 export const allows = key => EARLY.includes(key) || !!document.querySelector(`#keys [data-press="${key}"][data-kept]`);
 const setRows = open => {
   for (const row of document.querySelectorAll('#keys [data-press]')) row.inert = open && !allows(row.dataset.press);
 };
+
+/* the keys and what is remembered: on the opening they stand behind a button (H does the same) */
+export function more(open = !root.classList.contains('more')) {
+  root.classList.toggle('more', open);
+  byId('more').ariaExpanded = String(open);
+}
 
 /* THE OPENING. lastWorld: that of an earlier visit, or null */
 export const isOpening = () => stage !== '';
@@ -243,6 +280,7 @@ export function open(lastWorld) {
   document.title = 'Landskip';
   setRows(true);
   makeRoom();
+  setTimeout(fetchPictures, 3000);
   /* its first picture is painted here, before the frames begin: with it the brush is made ready, which takes a tenth of a
      second */
   before(0, 0);
@@ -259,7 +297,7 @@ function mind(world) {
   byId('again').textContent = `Last world: ${NAMES[kind.biome]}, ${season ? season.name : kind.season}`;
   view.lon = place.at[1] + 25;
 }
-export const escape = () => pick(null);
+export const escape = () => (root.classList.contains('more') ? more(false) : pick(null));
 
 /* ITS TURN IN A FRAME, before the picture's. While it stands before any world it paints the whole canvas, and says so
    (true). waits: a world has been asked for: the globe goes, softly, and when nothing is left of it but the bare
@@ -271,7 +309,7 @@ export function before(dt, waits) {
   if (waits && stage === 'open') {
     stage = 'leaving';
     root.classList.add('leaving');
-    root.classList.remove('more');
+    more(false);
   }
   if (stage === 'leaving') {
     if (leaving >= 1) {
@@ -308,6 +346,7 @@ function turnBall(dt) {
   if (idle < LEFT_ALONE) alonePick = 0;
   /* it stands still under a mouse that points at a mark, and where it has been asked to show one */
   view.still = !!pointed && !!pointed.place;
+  ball.classList.toggle('mark', view.still);
   turn(dt);
   /* the name beside the mark that is pointed at, or chosen */
   const choice = pointed || picked,

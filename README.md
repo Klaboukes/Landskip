@@ -21,6 +21,12 @@ Under water, and on the reef of a coral island, the swell does what the wind doe
 the water goes to and fro under it, in sets of higher and lower waves. The sea grass lies over and comes up again, sea fans nod, whips and kelp
 swing, the fingers of an anemone stream one way and then the other, each as far as it gives; the corals of stone stand still. In the deep little of it is left.
 
+A world can be heard as well (V, or the button "Sound"). The page makes the sound itself, as roughly as its strokes; nothing in it is a recording. The wind is the one that is seen:
+a gust that bends the grass is heard to come over and pass, high and fine in grass, lower and dry in reeds and palms, a rush in a crown of leaves, a sough in needles. Where the eye passes
+a sea shore the waves come in and run out, in sets of higher and lower ones; a pond laps; rain that falls far off is a soft hush from where it stands. Under water all of that is
+a dull murmur that swells as a wave goes over. No animal calls. Nothing begins at once: it comes up over some seconds, goes over slowly from one world into the next, and sinks away when the
+page is hidden or the sound turned off.
+
 In some worlds something happens. Where a seed gives a reed marsh of the temperate land in autumn or winter, it is seen at the hour the starlings come in to roost. Over the marsh,
 toward a low evening sun, some ninety thousand common starlings (*Sturnus vulgaris*) come in from far off, wheel over the reeds as one
 dark cloud that folds, stretches and pours, and at last fall into the reed bed; the sky is empty for half a minute, and the next flock
@@ -86,10 +92,11 @@ Move the mouse to see the name of the world and the buttons; they go away again 
 | F | Full screen |
 | R | 30 or 60 frames a second; 30 is the standard, 60 is for a machine with power to spare, and it is remembered; the rate stands in the panel of the keys, and under the world's name when it is not 30. `?fps=60` in the address sets it for one visit |
 | M | The frames really painted in the last second, in small under the buttons, bottom right: 30 or 60 when the machine keeps up, fewer when it does not; it stays until M again and is not remembered |
+| V | Hear the world, or silence (the button "Sound" does the same). Off until you turn it on, and remembered: a browser gives no sound before a click or a key, so one that was left on begins at your first |
 | Drag | Look round; the eye finds its own way back after a few seconds. While it looks closer at something by itself, dragging takes it over where it is |
 
 On a phone or a tablet a tap shows the buttons and dragging looks round. A click or a tap on a name sends the eye, puts the list away and shows the card of that kind over the buttons. "More" holds
-what the keys do elsewhere: hold the eye, full screen, 30 or 60 frames a second.
+what the keys do elsewhere: hold the eye, the sound, full screen, 30 or 60 frames a second.
 
 The keys that steer are meant by their place on the keyboard: on a French one W, A, S, D and Q are Z, Q, S, D and A.
 
@@ -251,6 +258,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/world/nature.js` | The regions, the shapes their worlds can have, their weather, and their plants and animals |
 | `src/world/lore.js` | Something worth knowing of every kind, a line each, for its card |
 | `src/world/wind.js` | The wind: which way it blows and how hard, and the gusts and the puffs that travel through it, as one sum for the brush, the weather and the animals; and the swell under water |
+| `src/sound/ear.js`, `src/sound/voices.js`, `src/sound/sound.js` | What can be heard from where the eye is, in numbers; the sound of it, made of noise; and when it is on |
 | `src/paint/brush.js` | The brush: every mark is one stroke, drawn by one shader |
 | `src/paint/paint.js` | Sky, land, water, light, the weather (the moon and the stars, rain far off, falling snow), and the picture as a whole |
 | `src/paint/peaks.js` | The mountains far off round the gentle land of the Alps |

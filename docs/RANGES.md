@@ -208,7 +208,7 @@ One land, the Atlantic side of Europe.
 | pipistrelle | Common pipistrelle, *Pipistrellus pipistrellus* | there | sightings only (GBIF 160752) | lives there |
 | shorecrab | Common shore crab, *Carcinus maenas* | there | sightings only (GBIF 139000) | lives there, spring to autumn (step 57) |
 | sanderling | Sanderling, *Calidris alba* | there | sightings only (GBIF 275000) | lives there, not in summer (step 57) |
-| craneflight | Common crane, *Grus grus* | there | Wikipedia; GBIF 610 | passes over, spring and autumn (step 69) |
+| craneflight | Common crane, *Grus grus* | there | Wikipedia; GBIF 387027 | passes over, spring and autumn (step 69) |
 
 ## savanna
 

@@ -66,7 +66,8 @@ export const KEEPS = {
     'lion', 'hyena', 'hippo', 'mountainhare', 'brownhare', 'jackrabbit', 'whistlingduck', 'nurseshark', 'hornshark', 'treefish'
   ],
   nighthid: [
-    'kitfox', 'swiftfox', 'tanuki', 'nightheron', 'barnowl', 'ambarnowl', 'tawnyowl', 'uralowl'
+    'kitfox', 'swiftfox', 'tanuki', 'nightheron', 'barnowl', 'ambarnowl', 'tawnyowl', 'uralowl', 'soldierfish', 'sabresquirrel',
+    'blackbarsoldier', 'longspinesquirrel'
   ],
   dark: [
     'nightjar', 'nighthawk', 'lessernighthawk', 'largetailed', 'pipistrelle', 'jpipistrelle', 'freetail', 'strawbat', 'flyingfox',

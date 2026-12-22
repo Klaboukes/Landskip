@@ -2286,7 +2286,8 @@ Object.assign(FAUNA, {
 });
 /* THE KINDS OF THE NIGHT (hours.js says when each is out). An owl or a nightjar flies low over open ground, back and forth
    (quarters: world.js lays its round there); bats hunt insects in a loose cloud, and the great fruit bats go over in a
-   stream to the trees that bear. face: an owl's pale disc. */
+   stream to the trees that bear. face: an owl's pale disc. The soldierfish and squirrelfish hang under the ledges by
+   day and come out over the reef at dark */
 Object.assign(FAUNA, {
   barnowl: flock('Western barn owl', 'Tyto alba', 0.9, [1, 1], rgb(0.72, 0.52, 0.28), {
     under: rgb(0.95, 0.94, 0.9), flight: rgb(0.7, 0.54, 0.33), flightu: rgb(0.93, 0.92, 0.88), head: rgb(0.94, 0.92, 0.87),
@@ -2336,6 +2337,23 @@ Object.assign(FAUNA, {
   }),
   bulldogbat: flock('Greater bulldog bat', 'Noctilio leporinus', 0.6, [3, 8], rgb(0.5, 0.27, 0.11), {
     flight: rgb(0.14, 0.09, 0.06), swirl: 1, alt: [3, 6], needs: 'water'
+  }),
+  soldierfish: fish('Crimson soldierfish', 'Myripristis murdjan', 0.22, [12, 26], rgb(0.8, 0.16, 0.12), {
+    col2: rgb(0.32, 0.04, 0.05), belly: rgb(0.9, 0.5, 0.46), finc: rgb(0.85, 0.12, 0.1), mk: [['d', 0.29, 0.85, 0.27, -0.6, 0.05]], deep: 0.42,
+    alt: [1, 3], speed: 0.6, hover: 1, rad: [4, 8], groups: [1, 2]
+  }),
+  sabresquirrel: fish('Sabre squirrelfish', 'Sargocentron spiniferum', 0.35, [2, 6], rgb(0.8, 0.12, 0.08), {
+    col2: rgb(0.95, 0.75, 0.7), belly: rgb(0.86, 0.36, 0.3), finc: rgb(0.92, 0.5, 0.14), deep: 0.42, alt: [1, 3], speed: 0.6, hover: 1,
+    rad: [4, 9]
+  }),
+  blackbarsoldier: fish('Blackbar soldierfish', 'Myripristis jacobus', 0.2, [10, 24], rgb(0.84, 0.17, 0.1), {
+    col2: rgb(0.1, 0.03, 0.03), belly: rgb(0.92, 0.55, 0.48), finc: rgb(0.88, 0.2, 0.14), mk: [['d', 0.3, 0.85, 0.28, -0.6, 0.06]], deep: 0.4,
+    alt: [1, 3], speed: 0.6, hover: 1, rad: [4, 8], groups: [1, 2]
+  }),
+  longspinesquirrel: fish('Longspine squirrelfish', 'Holocentrus rufus', 0.2, [3, 8], rgb(0.84, 0.28, 0.2), {
+    col2: rgb(0.95, 0.8, 0.76), belly: rgb(0.93, 0.7, 0.64), finc: rgb(0.9, 0.62, 0.5),
+    mk: [['s', 0.2, 0.82, 0.4, 0.06], ['s', 0.2, 0.82, 0, 0.06], ['s', 0.2, 0.8, -0.35, 0.06]], deep: 0.33, alt: [1, 3], speed: 0.6, hover: 1,
+    rad: [4, 8]
   })
 });
 /* THE SEAS that have a file of their own, with all that lives in and by them: the Caribbean, the Mediterranean under the
@@ -2639,7 +2657,7 @@ export const BIOMES = {
         [['trevally', 'barracuda'], [0, 1]],
         [['butterflyfish', 'longnose', 'moorishidol', 'yellowtang', 'bluetang'], [9, 11]],
         [['emperor', 'clowntrigger', 'lionfish', 'cuttlefish', 'parrotfish', 'batfish'], [10, 13]],
-        [['hawksbill', 'humphead', 'blacktip', 'eagleray'], [2, 3]]
+        [['hawksbill', 'humphead', 'blacktip', 'eagleray'], [2, 3]], [['soldierfish', 'sabresquirrel'], [5, 7]]
       ]
     }
   },
@@ -3004,7 +3022,8 @@ export const BIOMES = {
     fauna: [
       'fusilier', 'chromis', 'anthias', 'bluetang', 'moorishidol', 'bannerfish', 'butterflyfish', 'trevally', 'barracuda',
       'parrotfish', 'batfish', 'humphead', 'blacktip', 'greenturtle', 'manta', 'eagleray', 'moonjelly', 'emperor', 'lionfish',
-      'snapper', 'sergeant', 'longnose', 'cuttlefish', 'potatocod', 'coraltrout', 'tuskfish', 'sweetlips', 'scribbledangel'
+      'snapper', 'sergeant', 'longnose', 'cuttlefish', 'potatocod', 'coraltrout', 'tuskfish', 'sweetlips', 'scribbledangel',
+      'soldierfish', 'sabresquirrel'
     ],
     faunaN: [12, 16],
     /* THE GARDENS along the loop of the eye (world.js: gardens, gardenLife), as on the reef round an island and with what is
@@ -3020,7 +3039,7 @@ export const BIOMES = {
         [['chromis', 'anthias', 'sergeant'], [6, 8]], [['sweetlips'], [3, 4]], [['snapper'], [1, 1]], [['potatocod'], [1, 2]],
         [['coraltrout', 'tuskfish', 'scribbledangel', 'butterflyfish'], [9, 11]],
         [['bluetang', 'longnose', 'emperor', 'lionfish', 'parrotfish', 'cuttlefish'], [6, 8]],
-        [['humphead', 'blacktip', 'greenturtle', 'eagleray'], [1, 2]]
+        [['humphead', 'blacktip', 'greenturtle', 'eagleray'], [1, 2]], [['soldierfish', 'sabresquirrel'], [5, 7]]
       ],
       host: 'bubbletip', guest: 'barrieranemonefish', grazer: ['dugong', [2, 3]]
     }

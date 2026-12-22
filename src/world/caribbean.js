@@ -266,7 +266,8 @@ export const REEF = {
     [['sergeantmajor', 'yellowtailsnapper', 'horseeye'], [2, 3]], [['atlanticbluetang', 'reefsquid'], [2, 3]],
     [['queenangel', 'frenchangel', 'rockbeauty', 'foureye', 'spanishhogfish'], [10, 12]],
     [['stoplight', 'queentrigger', 'nassau', 'midnightparrot'], [7, 9]],
-    [['hawksbill', 'nurseshark', 'southernstingray', 'whitespotted', 'greatbarracuda'], [3, 4]]
+    [['hawksbill', 'nurseshark', 'southernstingray', 'whitespotted', 'greatbarracuda'], [3, 4]],
+    [['blackbarsoldier', 'longspinesquirrel'], [6, 8]]
   ]
 };
 export const LORE = `

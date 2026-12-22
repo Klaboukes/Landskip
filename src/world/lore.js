@@ -41,6 +41,10 @@ Straw-coloured fruit bat: Great numbers fly out at dusk to trees in fruit or flo
 Indian flying fox: It hangs by day in tall trees in noisy camps, often close to a village. It finds fruit by sight and smell, not by echo.
 Pacific flying fox: On many islands there were no land mammals but bats before people came. It carries pollen and seeds from one forest to another.
 Greater bulldog bat: It catches fish: its echo finds the ripple, and its long claws rake the water. The catch is eaten on the wing or on a perch.
+Crimson soldierfish: By day it hangs under ledges with its fellows, and at dark it comes out to feed. Its large eyes gather what little light there is.
+Sabre squirrelfish: A long sharp spine on its cheek gives it its name. It hides in a cave by day and hunts crabs and small fish at night.
+Blackbar soldierfish: It often swims upside down under the roof of its cave. Red looks black in deep or dim water, so it is hard to see.
+Longspine squirrelfish: By day it guards a crack in the reef, and grunts at whoever comes near. At night it goes out over the sand and the sea grass.
 Coyote: It sometimes hunts together with a badger: one digs, the other catches what runs. It lives in the middle of large cities too.
 Desert bighorn sheep: It can go for days without water, then drink its fill in minutes. Rams crash head on, their skulls built to take the blow.
 Mule deer: It flees in great bounces, all four feet landing at once. Its large ears turn each on its own.

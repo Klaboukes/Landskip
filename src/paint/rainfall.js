@@ -50,17 +50,22 @@ float wetAt(vec2 p) {
 /* wet ground is darker and deeper in its colour, and shines with the low sky before the eye, most toward the light and
    where it is seen flat: there the glow round the sun lies on it, drawn out as on water. Under the cloud there is
    little to shine with. Where the ground holds the water it shines, beside that it is only dark: shining all over it was
-   no lighter and no darker than dry ground, and nobody saw it. shine: how much of that this mark has */
+   no lighter and no darker than dry ground, and nobody saw it. Looked down on, the pools between show the sky higher up
+   and a cloud in it, a little of it still. shine: how much of that this mark has: 1 the ground; what stands on it holds no pools and is darkened less */
 vec3 wetted(vec3 color, vec3 p, float shine) {
-  float wet = wetAt(p.xz);
+  float wet = wetAt(p.xz) * smoothstep(uSea - .2, uSea + .1, p.y); /* the bed of a lake is wet as it is */
   if (wet <= .002) return color;
   vec3 ray = normalize(p - cameraPosition);
   float flat1 = 1. - clamp(-ray.y, 0., 1.),
-    holds = smoothstep(.46, .72, textureLod(tNoise, p.xz * .0113 + .19, 0.).b),
-    sheen = shine * wet * (.1 + 1.1 * holds) * (.1 + .6 * flat1 * flat1 * flat1 * flat1) * (1. - .75 * showerSh(p.xz)),
+    ground = step(.9, shine),
+    holds = ground * smoothstep(.5, .62, textureLod(tNoise, p.xz * .0113 + .19, 0.).b),
+    sheen = shine * wet * mix(.16, .05 + 1.15 * holds, ground) * (.24 + .56 * flat1 * flat1 * flat1 * flat1)
+        * (1. - .75 * showerSh(p.xz)),
     toSun = max(dot(normalize(ray.xz + vec2(1e-5)), normalize(uSun.xz + vec2(1e-5))), 0.);
-  color *= mix(vec3(1.), vec3(.6, .63, .61), wet);
-  return color + (airCol(vec3(ray.x, .035, ray.z)) + uSky[7] * (.5 * pow(toSun, 14.))) * sheen;
+  color = max(mix(vec3(dot(color, vec3(.3, .5, .2))), color, 1. + .3 * wet), 0.)
+      * mix(vec3(1.), mix(vec3(.64, .67, .65), vec3(.46, .51, .5), ground), wet);
+  vec3 above = mix(airCol(vec3(ray.x, .035, ray.z)), mix(uSky[2], uSky[6], .45), smoothstep(.1, .5, -ray.y));
+  return color + (above + uSky[7] * (.5 * pow(toSun, 14.))) * sheen;
 }
 /* the share of a line that lies to one side of a place, for something that is thick in its middle and thins outward */
 float passed(float x) {
@@ -89,13 +94,23 @@ vec3 footCol(vec2 way) {
   float toSun = max(dot(way, normalize(uSun.xz + vec2(1e-5))), 0.);
   return mix(uSky[5], uSky[9], toSun * toSun * .35) * .48;
 }
-/* the grey of the rain, seen on a way: the dark of a cloud thinned with the low sky behind it; and as it is seen from
-   so far off, through the air before it */
+/* a colour gone to grey, as light as it was: the grey of this light, with a breath of the sky that lies away from the
+   sun. Falling water scatters every colour alike: a shower stands grey before a red sky, and only its rims, where it is
+   thin, let the red through */
+vec3 greyed(vec3 color, float amount) {
+  const vec3 LUMA = vec3(.3, .5, .2);
+  vec3 cool = mix(uSky[5], uSky[0], .45);
+  return mix(color, dot(color, LUMA) * mix(vec3(1.), cool / max(dot(cool, LUMA), 1e-4), .35), amount);
+}
+/* the grey of the rain, seen on a way: the dark of a cloud thinned with the low sky behind it */
+vec3 rainGrey(vec2 way) {
+  float side = clamp(.5 + .5 * dot(way, normalize(uSun.xz + vec2(1e-5))), 0., 1.);
+  return greyed(mix(uSky[5] * .54, mix(uSky[0], uSky[1], pow(side, 1.6)), .13), .85);
+}
+/* and as it is seen from so far off, through the air before it */
 vec3 rainCol(vec2 way, float ahead) {
-  float side = clamp(.5 + .5 * dot(way, normalize(uSun.xz + vec2(1e-5))), 0., 1.),
-    air = 1. - exp(-max(ahead - uShower.z, 0.) * uHaze * .28);
-  vec3 low = mix(uSky[0], uSky[1], pow(side, 1.6));
-  return mix(mix(uSky[5] * .54, low, .13), airCol(vec3(way.x, .03, way.y)), air);
+  float air = 1. - exp(-max(ahead - uShower.z, 0.) * uHaze * .28);
+  return mix(rainGrey(way), greyed(airCol(vec3(way.x, .03, way.y)), .45), air);
 }
 #endif
 `;
@@ -161,10 +176,9 @@ export const curtainGLSL = /* glsl */ `
     vec3 dark = footCol(way),
       bright = mix(uSky[6], uSky[10], toSun * toSun);
     float lit = clamp(a3.y * (.55 + .45 * dot(normalize(out2 + vec2(1e-4)), sun)), 0., 1.);
-    c1 = (kind > 1.5 ? mix(uSky[5] * .54, mix(uSky[0], uSky[1], pow(clamp(.5 + .5 * dot(way, sun), 0., 1.), 1.6)), .13)
-        : mix(dark, bright, lit)) * a3.x;
+    c1 = (kind > 1.5 ? rainGrey(way) : mix(dark, bright, lit)) * a3.x;
     float air = 1. - exp(-eyeDist * uHaze * (.3 + .7 * exp(-max(q.y, .1) * uShowers.x * .022)));
-    c1 = mix(c1, airCol(vec3(way.x, .03, way.y)), air * .92);
+    c1 = mix(c1, greyed(airCol(vec3(way.x, .03, way.y)), kind > 1.5 ? .45 : 0.), air * .92);
     c2 = c1 * 1.06;
   }
 `;

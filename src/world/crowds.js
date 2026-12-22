@@ -75,7 +75,7 @@ function pastTrees(views, shown, posts, x, z, height, radius) {
 }
 
 export function crowds(W) {
-  if (W.under || W.scene || W.ocean || W.when.hour === 'night' || UNSEEN.includes(W.when.weather)) return;
+  if (W.under || W.scene || W.when.hour === 'night' || UNSEEN.includes(W.when.weather)) return;
   const key = Object.keys(CROWDS).find(key => CROWDS[key].in === W.biome && CROWDS[key].seasons.includes(W.season));
   if (!key || !W.biomeDef.fauna.includes(key) || hidden(W, FAUNA[key])) return;
   if (((W.biomeDef.season[W.season] || {}).away || []).includes(key)) return;

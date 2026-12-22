@@ -246,6 +246,7 @@ function planOf(group, def) {
 let lastRise = 0;
 export function sinceAlarm(crowd, time) {
   let since = 1e9;
+  lastRise = 0; /* also in a world whose flock has not risen yet, after one with more risings */
   crowd.rises.forEach((at, i) => {
     const ago = time < at ? 1e9 : (time - at) % crowd.period;
     if (ago < since) {

@@ -2547,7 +2547,7 @@ export const BIOMES = {
       }
     },
     layouts: {
-      lakes: 1.4, bay: 0.5, island: 0.3, plain: 2.5, hills: 1, river: 1.5, delta: 1.2, wetland: 0.8, coast: 0.4
+      lakes: 1.4, bay: 0.5, plain: 2.5, hills: 1, river: 1.5, delta: 1.2, wetland: 0.8, coast: 0.4
     },
     titles: {
       plain: 'Grass plains', hills: 'Savanna hills', river: 'River in the savanna', delta: 'Delta in the grasslands',

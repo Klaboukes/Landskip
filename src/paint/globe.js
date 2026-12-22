@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import {layer, put, lie, uniforms, commonGLSL, strokeMesh, strokeMat} from './brush.js';
 import {debug} from './paint.js';
-import {LANDS, ISLES, isLand} from '../world/coasts.js';
+import {LANDS, ISLES, LAKES, isLand} from '../world/coasts.js';
 import {mkRng, clamp, lerp, smooth, TAU} from '../world/world.js';
 
 const DEG = Math.PI / 180,
@@ -73,7 +73,7 @@ function seaColour(lat, share) {
 }
 
 /* THE STROKES. Each through three places, as wide as it is told in degrees; birth: the second it is put down in */
-const strokes = layer(2600),
+const strokes = layer(5200),
   R = mkRng(64),
   between = (a, b) => a + (b - a) * R();
 function stroke([from, over, to], width, colour, {shape = 0, birth = 0, dry = 0.35, opacity = 1, turn = 0.09} = {}) {
@@ -144,6 +144,15 @@ function paintBall() {
       {birth: between(0.9, 1.6), dry: 0.55, opacity: 0.8}
     );
   }
+  /* under the land near its coasts, where the strokes above leave gaps: small ones, close together */
+  for (const [lat, lon] of shuffled(spread(6500))) {
+    if (!isLand(lat, lon)) continue;
+    const coast = coastAt(lat, lon, true);
+    if (coast.far > (lat > 0 && icy(lat, lon) ? 7 : 4.5)) continue;
+    stroke(through(lat, lon, coast.angle, between(0.9, 1.7)), between(1.5, 2.2), landColour(lat, lon), {
+      birth: between(1.3, 1.9), dry: 0.2, turn: 0.1
+    });
+  }
   /* the land: broad in its middle, narrower toward the sea and along it; no stroke runs out over the water */
   for (const [lat, lon] of shuffled(spread(3400))) {
     if (!isLand(lat, lon)) continue;
@@ -168,7 +177,16 @@ function paintBall() {
     stroke(way, width, landColour(midLat, midLon), {birth: between(1.4, 2.4), dry: 0.25, turn: 0.11});
   }
   /* the coasts: a narrower stroke that goes along every outline, just inside it */
-  for (const outline of LANDS) paintCoast(outline);
+  for (const outline of LANDS) {
+    const narrow = areaOf(outline) < NARROW;
+    if (narrow) fillNarrow(outline);
+    paintCoast(outline, narrow ? 0.5 : 1);
+  }
+  /* the lakes that are narrower than the map's squares */
+  for (const [latA, lonA, lat, lon, latB, lonB, wide] of LAKES)
+    stroke([[latA, lonA], [lat, lon], [latB, lonB]], wide, mix(seaColour(lat, 0.5), PAINT.shallow, 0.15), {
+      shape: 2, birth: between(2.4, 2.9), dry: 0.15, turn: 0.05
+    });
   /* and the mountains, a few dark strokes with a light one on them */
   for (const [lat, lon, angle] of [
     [50, -117, -1], [43, -110, -1.15], [36, -106, -1.4], [57, -126, -0.8], [62, -146, -0.2], [2, -77, 1.1], [-10, -76, -1], [-19, -68, -1],
@@ -190,12 +208,39 @@ function paintBall() {
     });
   }
 }
-function paintCoast(outline) {
+/* A NARROW LAND (Great Britain, Japan, New Zealand) would be three of the broad strokes and no shape: it is filled with
+   small ones, and its coast is painted half as wide. areaOf: in square degrees */
+const NARROW = 90;
+function areaOf(outline) {
+  let sum = 0,
+    lat = 0;
+  for (let i = 0; i < outline.length; i += 2) {
+    const j = (i + 2) % outline.length;
+    sum += outline[i] * outline[j + 1] - outline[j] * outline[i + 1];
+    lat += outline[i + 1] / (outline.length / 2);
+  }
+  return (Math.abs(sum) / 2) * Math.cos(lat * DEG);
+}
+function fillNarrow(outline) {
+  const lons = outline.filter((_, i) => i % 2 === 0),
+    lats = outline.filter((_, i) => i % 2),
+    step = 1.15;
+  for (let lat = Math.min(...lats); lat < Math.max(...lats); lat += step)
+    for (let lon = Math.min(...lons); lon < Math.max(...lons); lon += step / Math.cos(lat * DEG)) {
+      const at = beside(lat, lon, between(-0.35, 0.35), between(-0.35, 0.35));
+      if (!isLand(...at)) continue;
+      const {angle} = coastAt(...at, true);
+      stroke(through(...at, angle, between(0.7, 1.15)), between(0.95, 1.4), landColour(...at), {
+        birth: between(1.7, 2.4), dry: 0.2, turn: 0.13
+      });
+    }
+}
+function paintCoast(outline, scale = 1) {
   const points = [];
   for (let i = 0; i < outline.length; i += 2) {
     const j = (i + 2) % outline.length,
       [lonA, latA, lonB, latB] = [outline[i], outline[i + 1], outline[j], outline[j + 1]],
-      steps = Math.max(1, Math.round(Math.hypot((lonB - lonA) * Math.cos(latA * DEG), latB - latA) / 1.4));
+      steps = Math.max(1, Math.round(Math.hypot((lonB - lonA) * Math.cos(latA * DEG), latB - latA) / (1.4 * scale)));
     if (latA < -84 || latB < -84) continue;
     for (let k = 0; k < steps; k++) points.push([lerp(latA, latB, k / steps), lerp(lonA, lonB, k / steps)]);
   }
@@ -206,7 +251,7 @@ function paintCoast(outline) {
       north = after[0] - before[0],
       east = (after[1] - before[1]) * Math.cos(lat * DEG),
       len = Math.hypot(north, east) || 1,
-      [a, b] = [0.75, -0.75].map(way => beside(lat, lon, (east / len) * way, (-north / len) * way));
+      [a, b] = [0.75 * scale, -0.75 * scale].map(way => beside(lat, lon, (east / len) * way, (-north / len) * way));
     return isLand(...a) ? a : isLand(...b) ? b : [lat, lon];
   });
   const SPAN = 4;
@@ -214,7 +259,9 @@ function paintCoast(outline) {
     const at = k => inside[(i + k) % inside.length],
       [from, over, to] = [at(0), at(SPAN / 2), at(SPAN)];
     if (Math.abs(from[1] - to[1]) > 60) continue;
-    stroke([from, over, to], between(1.5, 2.1), landColour(...over), {birth: between(2, 2.7), dry: 0.15, turn: 0.12});
+    stroke([from, over, to], between(1.5, 2.1) * scale, landColour(...over), {
+      birth: between(2, 2.7), dry: 0.15, turn: 0.12
+    });
   }
 }
 paintBall();
@@ -477,10 +524,14 @@ function layMarks(list, radius, time) {
   const unit = Math.max(6.2, radius * 0.0235) / radius,
     come = smooth(2.4, 3.4, time);
   for (const {at, size, ring, n} of list) {
-    const [x, y, z] = facing(at),
+    const [xAt, yAt, z] = facing(at),
       seen = smooth(0.05, 0.28, z) * come;
     if (seen <= 0) continue;
-    const r = unit * size,
+    /* toward the edge of the ball it is smaller, and drawn in so far that none of it stands out over the edge */
+    const r = unit * size * (0.62 + 0.38 * smooth(0, 0.45, z)),
+      inside = Math.min(1, (1 - r * (ring > 0 ? 2.5 : 1.7)) / Math.hypot(xAt, yAt, 1e-6)),
+      x = xAt * inside,
+      y = yAt * inside,
       dab = (wide, colour, second, seed) =>
         flat(
           marks, x - wide, y + wide * 0.12, x, y, x + wide, y - wide * 0.12, wide * 2, colour, second, 3, -99, 0, seen, seed

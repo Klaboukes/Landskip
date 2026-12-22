@@ -14,6 +14,7 @@ import {goesUp} from './animals/rising.js';
 import {comesOver} from './animals/skeins.js';
 import {visit, visitOf, meet, names, send, tend, space, OWN, ponder, pondering, drop, wheel} from './eye/visit.js';
 import {fill, mark, rest, tone, caption} from './ui.js';
+import * as atlas from './atlas.js';
 import {uniforms} from './paint/brush.js';
 import {nears, shower} from './paint/curtain.js';
 import * as sound from './sound/sound.js';
@@ -372,7 +373,7 @@ function another(seed, opt) {
    is read with the mouse at rest, some nine (a finger does not move over the page: six, and twenty). An
    open list that has gone shows again with the rest */
 let wakeTimer = 0;
-const PANELS = ['who', 'grows', 'keys'],
+const PANELS = ['who', 'grows', 'earth', 'keys'],
   isOpen = () => PANELS.some(panel => $(panel).classList.contains('open')),
   isAwake = () => document.body.classList.contains('awake');
 const isTouch = () => document.body.classList.contains('touch');
@@ -438,6 +439,7 @@ $('bnew').onclick = () => {
 $('bwho').onclick = () => togglePanel('who');
 $('bgrows').onclick = () => togglePanel('grows');
 $('bkeys').onclick = () => togglePanel('keys');
+$('bearth').onclick = () => togglePanel('earth');
 $('bsound').onclick = toggleSound;
 $('bphoto').onclick = () => takePhoto();
 /* THE KEYS. Those that steer go by their place on the keyboard (code), so that they lie the same under the hand where
@@ -474,8 +476,10 @@ const KEYS = {
   l: () => togglePanel('who'),
   g: () => togglePanel('grows'),
   h: () => togglePanel('keys'),
+  c: () => togglePanel('earth'),
   escape: () => {
-    if (isOpen()) togglePanel();
+    if (atlas.isOpening()) atlas.escape();
+    else if (isOpen()) togglePanel();
   },
   r: () => {
     setFps(wished > 30 ? 30 : 60);
@@ -518,13 +522,14 @@ addEventListener('keydown', e => {
     letAllGo();
     return;
   }
+  const key = e.key.length > 1 || /[ a-z]/i.test(e.key) ? e.key.toLowerCase() : e.code.slice(3).toLowerCase();
+  if (atlas.isOpening() && !atlas.allows(key)) return;
   if (STEER[e.code]) {
     keysDown.add(e.code);
     steer();
     e.preventDefault();
     return;
   }
-  const key = e.key.length > 1 || /[ a-z]/i.test(e.key) ? e.key.toLowerCase() : e.code.slice(3).toLowerCase();
   if (KEYS[key] && !e.repeat) KEYS[key]();
   if (key === ' ') e.preventDefault();
 });
@@ -594,7 +599,7 @@ addEventListener('resize', () => {
 let still = false,
   resized = false;
 async function takePhoto() {
-  if (still || nextWorld || veil > 0) return;
+  if (still || !W || nextWorld || veil > 0) return;
   still = true;
   $('bphoto').disabled = true;
   try {
@@ -723,20 +728,35 @@ function frame(stamp) {
   const gap = lastPainted ? stamp - lastPainted : 0,
     late = isLate(gap);
   lastPainted = stamp;
+  if (!W || nextWorld) return;
   holdsRate(gap, late);
   /* strokes go before sixty frames: while more than thirty are asked for, late ones cost the rate and no strokes */
-  if (!nextWorld) pace.painted(gap, late && fps <= 30, began, paintAgain);
+  pace.painted(gap, late && fps <= 30, began, paintAgain);
 }
 const paintAgain = () => paint.render(now, 0, true, true);
 let tonedAt = 0,
   openedNow = 0;
+/* THE GLOBE (atlas.js) stands before the first world of a visit without a number, and has the canvas until one is chosen;
+   later it is a panel, painted over the picture */
+atlas.setUp({
+  choose(seed, scene) {
+    if (isOpen()) togglePanel();
+    another(seed, scene ? {scene} : null);
+  },
+  fresh: () => freshSeed().seed,
+  shapes: () => worldsSeen.slice(0, SHAPES_AVOIDED).map(x => x[1]),
+  here: () => ({biome: W.biome, part: W.part ? W.part.key : null}),
+  shown: () => !nextWorld && isAwake() && $('earth').classList.contains('open')
+});
 function step(dt) {
   now += dt;
+  if (atlas.before(dt, nextWorld)) return;
   pace.move(dt);
   /* another world: the canvas goes bare, the new world is laid on it */
   if (nextWorld) {
     veil = Math.min(1, veil + dt / 1.1);
     if (veil >= 1) {
+      if (!W) atlas.warm();
       openWorld(nextWorld);
       nextWorld = 0;
     }
@@ -754,6 +774,7 @@ function step(dt) {
     if ($('sub').textContent !== said) $('sub').textContent = said;
     if (!isOpen() && meet()) lists(); /* not while somebody reads them */
   }
+  atlas.after(dt);
   mark(visit.ph && visit.ph !== 'out' ? visit.e : null, visit.ph);
   caption(nextWorld ? null : visit.e, visit.ph, now);
   showHold();
@@ -767,8 +788,13 @@ showSound();
 try {
   paint.resize();
   {
-    const a = fromHash() || readAddress(store.get());
-    another(a && a.seed, a && a.scene ? {scene: a.scene} : null);
+    const asked = fromHash(),
+      was = readAddress(store.get()),
+      a = asked || (atlas.ALWAYS ? null : was);
+    /* index.html has laid the ground of the globe already if the address has no number */
+    document.documentElement.classList.toggle('opening', !a);
+    if (a) another(a.seed, a.scene ? {scene: a.scene} : null);
+    else atlas.open(was);
   }
   requestAnimationFrame(frame);
 } catch (e) {

@@ -107,7 +107,11 @@ Then open http://localhost:8765/ in a browser.
 
 ## Using it
 
-Move the mouse to see the name of the world and the buttons; they go away again when the mouse rests.
+The page opens on a painted globe, with a mark where each of the fifteen regions lies. It turns by itself, or under your hand. A click on a mark or on a name says where that is, in which seasons it can be seen and who lives there; a click on
+a season paints a world of it, and a second click on the mark or the name one in any season. "Anywhere" gives a world as N does, and the last world of an earlier visit is marked with a ring and has a button. If nobody touches
+anything, the globe picks a place by itself after 40 seconds. An address with a number goes straight to its world.
+
+Inside a world, move the mouse to see its name and the buttons; they go away again when the mouse rests.
 
 | Key or action | What it does |
 | --- | --- |
@@ -118,6 +122,7 @@ Move the mouse to see the name of the world and the buttons; they go away again 
 | Scroll wheel | Draw the lens in, up to ten times, or open it. While the eye looks at a kind whose name was clicked, or at one of its own choice, it goes on looking; else it stays where it is, as after the other keys |
 | Arrow keys | Turn the head: left, right, up and down |
 | L | Who lives here: the animals of this world |
+| C | The globe again, beside the picture: choose another place on the Earth. The world you are in has a ring |
 | G | What grows here: its plants (under water its corals, sponges and sea grass too, and what sits on the floor among them) |
 | A click on a name in either list | The eye goes to one of them for a closer look, and then back to its loop. A click on the same name while it looks takes it on to another of that kind |
 | The mouse on a name | A card beside the list: its scientific name, something worth knowing of the kind, and whether the eye can go to it |
@@ -144,7 +149,7 @@ it there instead. Space stops it on the way, and goes on; pressed while it looks
 when the name was clicked goes there and is held there. The mouse and the arrow keys look round meanwhile; after a moment the eye turns back to what it was sent to. A pale name cannot
 be clicked: no place was found from which one of that kind shows well (it is tried in the first seconds of a world). The kind the eye is at, or on its way to, is marked in its list.
 
-The seed is in the address after `#`, so a world can be kept or passed on as a link. The last world opens again next time.
+The seed is in the address after `#`, so a world can be kept or passed on as a link. An address without a number opens on the globe, from where the last world is one click away.
 The starlings can be asked for in any world by their name before the seed (`#murmuration-57`; `#murmuration` alone is world 1): that world is then made a temperate reed marsh in autumn or winter.
 
 A world's sky comes from its seed. To look at one sky on any world, `?sky=night` in the address (before the `#`) gives every world of that
@@ -298,6 +303,7 @@ far behind the pastures and the rivers of the foothills.
 | File | What it holds |
 | --- | --- |
 | `index.html`, `src/main.js` | The page and its style, the keys, and when the eye looks closer by itself |
+| `src/atlas.js`, `src/atlas.css` | The opening screen, and the globe as a panel inside a world: what a click on a mark, a name or a season does, and what happens when nobody chooses |
 | `src/ui.js` | What lies over the picture: the light glass of the buttons and panels (dimmer in a night world), the two lists as a strip at the side, each with the label of one kind on top, and the card of a name that was clicked |
 | `src/sketch.js` | A kind's portrait for its label: a few strokes on the page, from the kind's own build and pigments |
 | `src/eye/eye.js` | The eye: the loop it goes, how it is steered off it, keeps its height and clear of what stands in its way, and finds its way back; and how it goes to a place it is sent to |
@@ -306,6 +312,8 @@ far behind the pastures and the rivers of the foothills.
 | `src/world/world.js` | A world from a seed: its shape, land, light, season, where each plant and animal is, the loop the eye goes and where on it the eye begins, and its sky (the weather, where the sun stands, or a night) |
 | `src/world/nature.js` | The regions, the shapes their worlds can have, their weather, and their plants and animals |
 | `src/world/parts.js` | The parts of a region, which are lands or seas of their own: where each lies, and which of the region's kinds, shapes and seasons it has |
+| `src/world/places.js` | Where on the globe each region lies and what it is called there, and how a number for a region and a season is found; the worlds known to be good, which come first |
+| `src/world/coasts.js` | The coasts of the Earth in some seven hundred points, put down by hand |
 | `src/world/lore.js` | Something worth knowing of every kind, a line each, for its card |
 | `src/world/shore.js` | The small animals of the sea's shore, and on which coast and in which season each lives |
 | `src/world/passage.js` | Who passes over on the way elsewhere (geese, cranes): which kinds, how many, when, and from which side |
@@ -320,6 +328,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/paint/pace.js` | The picture a machine can carry: how long a frame takes here, and how many strokes and pixels are painted for it (B) |
 | `src/paint/photo.js` | The photograph: how large, in which pieces it is painted and joined, and the file |
 | `src/paint/paint.js` | Sky, land, water, light, the weather (the moon and the stars, rain far off, falling snow), and the picture as a whole |
+| `src/paint/globe.js` | The globe: its strokes, how it turns, its marks, and the pale air it stands in before there is a world |
 | `src/paint/peaks.js` | The mountains far off round the gentle land of the Alps |
 | `src/paint/rainfall.js`, `src/paint/curtain.js` | The shower as the brush sees it (its rain, its shade, the wet it leaves), and the painting of its cloud and its curtain |
 | `src/plants/flora.js`, `src/animals/fauna.js` | Where the plants are painted and how far off they let their strokes go; how the animals are moved and painted |

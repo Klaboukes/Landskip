@@ -1,0 +1,96 @@
+// WHERE ON THE EARTH the regions of nature.js lie, for the globe (globe.js, atlas.js), and a number for a world of
+// one: what a click on the globe asks for. Nothing here makes a world or changes one: a number is only looked for,
+// and gives the world it always gives.
+import {BIOMES, FAUNA} from './nature.js';
+import {PARTS, inPart} from './parts.js';
+import {kindOf} from './world.js';
+
+/* A MARK ON THE GLOBE. biome: the region; parts: which of its parts (parts.js) lie there, by their keys; none: the
+   region is one land. at: latitude and longitude. A region whose parts lie far from each other has a mark for each.
+   One under water lies in its sea */
+export const PLACES = [
+  {biome: 'boreal', parts: ['fennoscandia'], at: [64, 16]},
+  {biome: 'boreal', parts: ['russia'], at: [61, 74]},
+  {biome: 'temperate', at: [51, -2]},
+  /* the Serengeti, between Nakuru (0.4 S, 36.1 E) and Saadani (6 S, 38.8 E) */
+  {biome: 'savanna', parts: ['sodalakes', 'plains', 'saadani'], at: [-2.6, 35.8]},
+  {biome: 'tropical', parts: ['caribbean'], at: [18, -69]},
+  {biome: 'tropical', parts: ['southseas'], at: [-12, 163]},
+  {biome: 'mediterranean', parts: ['west', 'camargue'], at: [40, 4]},
+  {biome: 'mediterranean', parts: ['east'], at: [36, 26]},
+  {biome: 'desert', parts: ['sonora', 'baja'], at: [29.5, -112]},
+  {biome: 'tundra', parts: ['canada'], at: [68, -103]},
+  {biome: 'tundra', parts: ['greenland'], at: [70, -46]},
+  {biome: 'tundra', parts: ['svalbard'], at: [78.5, 17]},
+  {biome: 'japan', parts: ['hokkaido', 'honshu', 'kyushu', 'sado'], at: [37, 138.5]},
+  {biome: 'prairie', parts: ['parkland', 'shortgrass', 'tallgrass', 'rockies'], at: [44, -103]},
+  {biome: 'alpine', parts: ['alps', 'trentino'], at: [46.5, 10]},
+  {biome: 'mangrove', at: [22, 89.2]},
+  {biome: 'reef', at: [-17.5, 147]},
+  /* Monterey Bay (36.8 N, 121.9 W) and the Channel Islands (34 N, 119.7 W): the forest out in the sea, the coast on
+     land */
+  {biome: 'kelp', parts: ['central', 'channel'], at: [33, -122.5]},
+  {biome: 'kelpcoast', parts: ['central', 'channel'], at: [38, -121]},
+  /* Princess Alice Bank, south-west of Pico and Faial */
+  {biome: 'deep', at: [38, -29.3]}
+];
+/* what a region is called on the globe: short, a place rather than a kind of land */
+export const NAMES = {
+  boreal: 'The taiga', temperate: 'Atlantic Europe', savanna: 'East Africa', tropical: 'Trade-wind isles',
+  mediterranean: 'Mediterranean',
+  desert: 'Sonoran Desert', tundra: 'The Arctic', japan: 'Japan', prairie: 'Great Plains',
+  alpine: 'The Alps', mangrove: 'Sundarbans', reef: 'Great Barrier Reef', kelp: 'Kelp forest', kelpcoast: 'California',
+  deep: 'Azores seamount'
+};
+/* WORLDS KNOWN TO BE GOOD: those README.md shows or names, each looked at. Who asks for a region or a season for the
+   first time gets such a one, where there is one. By their numbers alone: where they lie is asked of kindOf, so a
+   number that a change to world.js sends to another region is simply offered there. Look the list through after such
+   a change */
+export const GOOD = [21, 26, 102, 30, 38, 20, 12, 314, 470, 590, 609, 89, 291, 389, 478, 595, 1205, 124, 2, 63];
+
+const partsAt = place => (place.parts || []).map(key => PARTS[place.biome].find(part => part.key === key));
+export const placesOf = biome => PLACES.filter(place => place.biome === biome);
+/* the mark a world lies at; kind: what kindOf says of its number */
+export const placeOf = kind =>
+  PLACES.find(place => place.biome === kind.biome && (!place.parts || place.parts.includes(kind.part)));
+
+/* what the globe tells of a region, at one of its marks or, without a place, at all of them: where it lies, the
+   seasons it can be seen in (key and name) and some of the animals that live there */
+export function about(biome, place) {
+  const places = place ? [place] : placesOf(biome),
+    region = BIOMES[biome],
+    parts = places.flatMap(partsAt),
+    seasons = Object.keys(region.seasons).filter(
+      season => !parts.length || parts.some(part => !part.seasons || part.seasons.includes(season))
+    ),
+    animals = (parts.length ? parts : [null]).flatMap(part => inPart(region, part).fauna.slice(0, 2));
+  return {
+    name: NAMES[biome],
+    where: parts.length ? [...new Set(parts.map(part => part.where))] : [region.where],
+    seasons: seasons.map(key => ({key, name: region.season[key].name})),
+    animals: [...new Set(animals)].slice(0, 3).map(key => FAUNA[key].name)
+  };
+}
+
+/* A NUMBER whose world lies there: numbers are thrown until kindOf says so, which makes no world. ask: {biome, place,
+   season}, of which place and season may be left out; seen: the shapes to keep away from (as N does, main.js), let go
+   after half of the throws; given: the good ones that have been shown before. Null if none came up */
+const MOST = 40000;
+export function seedFor(ask, {shapes = [], given = [], random = Math.random} = {}) {
+  const fits = seed => {
+    const kind = kindOf(seed);
+    return kind.biome === ask.biome && (!ask.season || kind.season === ask.season) &&
+      (!ask.place || placeOf(kind) === ask.place) ? kind : null;
+  };
+  const good = GOOD.filter(seed => !given.includes(seed) && fits(seed));
+  if (good.length) return good[Math.floor(random() * good.length)];
+  let last = null;
+  for (let i = 0; i < MOST; i++) {
+    const seed = 1 + Math.floor(random() * 999983),
+      kind = fits(seed);
+    if (!kind) continue;
+    if (i > MOST / 2 || !shapes.includes(kind.layout)) return seed;
+    last = seed;
+  }
+  return last;
+}

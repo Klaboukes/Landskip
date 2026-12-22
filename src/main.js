@@ -663,6 +663,17 @@ function countTick(gap) {
   ticks.length = 0;
 }
 const isLate = gap => gap > Math.ceil((frameMs - 1) / tick - 0.05) * tick * 1.1 + 0.5;
+/* more than thirty asked for: one in eight late over four seconds, once the world is painted on, and it is not to be */
+const SETTLED = 9;
+function holdsRate(gap, late) {
+  if (fps <= 30 || now - openedNow < SETTLED || gap > 240) return;
+  gaps.push(late);
+  if (gaps.length > fps * 4) gaps.shift();
+  if (gaps.length >= fps * 3 && gaps.filter(Boolean).length > gaps.length / 8) {
+    tried = true;
+    setRate(30);
+  }
+}
 const showStrokes = () => ($('strokes').textContent = pace.words());
 /* THE COUNTER (M): the frames really painted in the last second, as a game shows them: 30 (or 60) when the machine
    keeps up, fewer when it does not. It says nothing of what the machine could do beyond that: that is the bench's
@@ -710,6 +721,7 @@ function frame(stamp) {
   const gap = lastPainted ? stamp - lastPainted : 0,
     late = isLate(gap);
   lastPainted = stamp;
+  holdsRate(gap, late);
   if (!nextWorld) pace.painted(gap, late, began, paintAgain);
 }
 const paintAgain = () => paint.render(now, 0, true, true);

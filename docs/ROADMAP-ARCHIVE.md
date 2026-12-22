@@ -68,6 +68,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 33 | The weakest skies | done | |
 | 34 | Who is about at night, and in bad weather | done | |
 | 55 | Fuller woods in the middle distance | done | |
+| 62 | The world is heard | done | |
 | 51 | Fireflies in a forest at night | removed (the owner, 2026-12-20: not good enough; the code is at tag `fireflies-2026-12-20`) | |
 | 47 | Monarchs on their wintering firs | dropped (the owner, 2026-12-20; the code is at tag `monarchs-2026-12-20`, the record below) | |
 | 48 | Flamingos on a soda lake | dropped (the owner, 2026-12-20, when the spectacles were closed; back as 72, in a world the seed gives) | |
@@ -2773,6 +2774,46 @@ awake 26 / 3886 / 2026 by day and 23 / 3182 / 1648 at night, at rest 13 / 2388 /
 
 **To look for:** 30 and 66 (nights on land), 18 (flying foxes over the mangrove), 23 (lions asleep by day under a grey sky), 14 with `?sky=night` (the reef). Whether a night is still worth watching with fewer animals; whether the owl's low round looks
 like hunting; whether a herd that lies reads as animals and not as stones; a herd that rises as the eye watches.
+
+## 62. The world is heard
+
+Offered and taken with step 59. The picture is silent. Sound made by the page itself (Web Audio), no recordings: wind that follows the weather and what it blows through (grass, leaves, reeds), surf that follows the shore the eye passes, rain, the
+muffled world under water. As rough as the strokes: an impression, no voices of animals at first (a call that is wrong for its kind is worse than none; real calls would need recordings and their licences). It changes as slowly as the eye moves, and
+nothing clicks or begins at once: that is the flicker of sound. A browser gives no sound before a click, so it is off until the owner turns it on, with a control that is hidden like the rest. The sound comes from the seed and from where the eye is,
+and changes nothing in the world. It does not run on the thread that paints.
+
+Done when: in five worlds (a shore, a plain in wind, a wood, rain, under water) the owner can tell with closed eyes which is which and finds it restful for ten minutes; no click or jump in loudness is heard or measured over a loop and from one
+world to the next; a frame costs no more than 0.5 ms more with the sound on.
+
+2026-12-22, built and measured; **not yet heard by the owner**. Whether it is restful for ten minutes, and told apart with closed eyes, only their ears can say. V, the button "Sound" or a line in the panel of the keys turns it on; it is remembered,
+and then begins at the first click or key of a visit. `src/sound/`: `ear.js` says in numbers what can be heard from where the eye is, `voices.js` makes the sound, `sound.js` says when.
+
+- **What sounds.** Moving air, by `gustAt` and `puffAt` to the left and right of the eye, so that a gust is heard to pass; leaves, needles, grass, and what knocks dry (reeds, palms, bamboo), by what grows round the eye (a map of squares of 24 m);
+  the sea on a shore open for some 50 to 160 m of water, by the two trains of the world's own swell; a pond that laps; rain as a hush from where its bank stands, for in the picture it falls far off; under the surface a murmur that swells with the
+  waves, and what sounds above it dulled. Frozen water is silent, a bare tree too. No animals.
+- **How.** Four loops of noise (9 to 13 s, made in the first two seconds, 4 ms a frame), eleven voices through filters. Ten times a second the page sets levels, which may go no faster than 5 dB a second, also from world to world.
+  Half of what goes over -23 or under -32 dB is taken off, so that a storm and a still day need no other setting of the speakers. A hidden page sinks into silence in some three seconds, and the browser then stops making it.
+- **The measure** is `tools/listen.html`, which plays nothing (the check skill, "Sound"). Three minutes along the loop. Limit for a jump: 3 dB between neighbouring windows of 0.4 s (the ear's window for loudness; 3 dB is about the least that is plainly heard as louder).
+
+| | Loud, LUFS (quiet to loud seconds) | Largest jump, dB | Largest step, of the usual one there | Peak | Centre, Hz | Octaves 63 to 8000 Hz, dB of the whole | Sways by, in a rhythm of |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Shore, 35 | -27.7 (-34.0 to -23.6) | 2.7 | 4.9 | 0.33 | 572 | -8 -7 -7 -9 -9 -10 -17 -25 | 3.8 dB, 8.5 s |
+| Plain in wind, 102 | -25.7 (-28.4 to -23.7) | 1.5 | 4.8 | 0.23 | 890 | -8 -7 -7 -7 -13 -15 -13 -14 | 1.8 dB, 4 s |
+| Wood in the same wind, 17 | -26.3 (-29.0 to -24.2) | 1.8 | 6.1 | 0.26 | 1685 | -19 -17 -14 -9 -5 -5 -10 -17 | 1.9 dB, 3.5 s |
+| Rain far off, 64 | -27.1 (-28.7 to -25.5) | 0.8 | 7.0 | 0.23 | 3485 | -21 -20 -17 -14 -10 -6 -4 -8 | 1.2 dB, none |
+| Under water, 38 | -26.6 (-28.7 to -24.9) | 2.1 | 4.6 | 0.26 | 95 | -4 -5 -10 -22 -31 -38 -45 -53 | 1.4 dB, 8.5 s |
+
+- **The whole loop** of these five, in four parts: no jump over 2.7, no step over 7.0, the highest peak 0.51 (the shore). A false sample of 0.25 put in on purpose stands out at 9 to 47, a jump of 6 dB is found as 5.0 to 6.4.
+- **From world to world**, half a minute each, shore, plain, wood, rain, under water, shore, with the switch on, off, on again halfway and off: the largest jump 2.8, step 7.0. The sound sinks for a breath between two. An eye that dives and comes up (40): 1.6.
+- **How far apart**: the octaves of two worlds differ by 3.3 dB on the average (shore and plain, the nearest: there the rhythm tells them apart) to 23 (rain and under water); wood and rain by 4.3.
+- **100 worlds** (seeds 1 to 100, the whole loop, the numbers only): the steepest 2.0 dB in 0.4 s, every number one that can be played. Every world of `node tools/checks.mjs` is listened to, and is the same world afterwards.
+- **The frame** (Firefox, `mp=2.07`, still; 24 times 60 frames with the sound and 60 without, in turn on one picture, the middle and half the width between the quarters): the mangrove 29 -0.01 ms ±0.03, the palm shore 168 0.03 ±0.37 and again 0.00 ±0.05, the shore 35 0.32 ±0.65
+  (a run in which something else held the machine up: 47 frames a second where the next had 60) and again -0.04 ±0.11. So nothing that can be measured, of the 0.5 allowed. Two windows after each other
+  differed by up to 5 ms that night, with or without sound, so whole runs say nothing here.
+- **The page**: H, and the bar with one button more, fit 1366x768, 360x633, 320x568, 412x915, 740x333 and 844x390, for a mouse and for a finger. The panel stood 42 px over the top at 740x333 with a mouse before; there it has two columns now.
+
+**To look for** (or rather to listen for): shore 35, the plain 102, the wood 17, the rain 64, under water 38; 40 and 3, where the eye goes under. A world with the sea on all sides is led by its surf nearly all the way round (`FULL.surf` in `ear.js`
+if that is too much); on a day without wind an inland world is mostly soft air and lapping. Rain in a winter world sounds like rain. Not tried on a phone, nor in Safari.
 
 ## 51. Fireflies in a forest at night (removed)
 

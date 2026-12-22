@@ -84,7 +84,7 @@ export const FLORA = {
   )
 };
 export const LOW = {
-  spiderlily: flower('Beach spider lily', 'Hymenocallis littoralis', 0.4, 0.75, rgb(0.97, 0.97, 0.94), null, 'shore'),
+  beachspiderlily: flower('Beach spider lily', 'Hymenocallis littoralis', 0.4, 0.75, rgb(0.97, 0.97, 0.94), null, 'shore'),
   goldenrodsea: flower('Seaside goldenrod', 'Solidago sempervirens', 0.5, 1.1, rgb(0.95, 0.76, 0.1), null, 'shore', {spike: 1}),
   railroadvine: cushion('Railroad vine', 'Ipomoea pes-caprae', 0.12, 0.24, rgb(0.86, 0.34, 0.7), null, 'shore'),
   caribturtlegrass: grass('Turtle grass', 'Thalassia testudinum', 0.3, 0.65, {col: rgb(0.13, 0.4, 0.1), where: 'field'}),
@@ -234,7 +234,7 @@ export const OWN = {
   trees: ['coconut', 'royalpalm', 'thatchpalm', 'seagrape', 'gumbolimbo', 'geiger', 'pinktrumpet', 'lignumvitae'],
   treeN: [5, 7],
   shrubs: ['redmangrove', 'hibiscus', 'bougainvillea', 'frangipani', 'cocoplum'],
-  low: ['beachgrass', 'swordfern', 'railroadvine', 'spiderlily', 'goldenrodsea', 'beachpea'],
+  low: ['beachgrass', 'swordfern', 'railroadvine', 'beachspiderlily', 'goldenrodsea', 'beachpea'],
   fauna: [
     'pelican', 'frigatebird', 'amflamingo', 'egret', 'dolphin', 'humpback', 'brownbooby', 'royaltern', 'whitetailtropic', 'sootytern',
     'noddy', 'roseate', 'tricolored', 'osprey', 'spinner', 'bulldogbat'

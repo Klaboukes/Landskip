@@ -4,6 +4,8 @@
 // 1. Every module under src/ and tools/ parses, and the page's own find each other: what one imports, another exports.
 // 2. A seed fixes the world: each is made twice, the second time in the opposite order, so that a world that leans on the one made
 //    before it shows as well. Math.random is taken away the whole time: a world that asks for it fails.
+//    The first time it is listened to as well (src/sound/ear.js): every voice has a level that can be played, and the world is the same as one
+//    nobody listened to.
 //    And in 300 of them, and in some of those made a night, no group is there at an hour or in a weather in which its kind would not be
 //    (hours.js; --about), and no kind of PLAIN, a short list kept here apart from hours.js so that a slip there shows.
 //    The seeds are shared out over several processes that run side by side (--worlds, --about, --scenes: this file calls itself).
@@ -74,7 +76,8 @@ if (part) {
   Math.random = () => { throw new Error('Math.random was asked for: a seed must fix the world'); };
   const first = new Map();
   try {
-    const {makeWorld, kindOf, SCENES} = await import('../src/world/world.js');
+    const {makeWorld, kindOf, eyeAt, SCENES} = await import('../src/world/world.js');
+    const {survey, heard, calm} = await import('../src/sound/ear.js');
     const {surgeAt} = await import('../src/world/wind.js');
     /* the wind (wind.js): every world has one; the step it blows on the map is one long; on land it has a speed, under water none */
     const windOf = (seed, world) => {
@@ -106,17 +109,32 @@ if (part) {
         if ((PLAIN[when.hour] || []).includes(def.latin.split(' ')[0])) fault(`${at}: ${def.name}, of all animals`);
       }
     };
-    const make = seed => {
+    const listenTo = (seed, world) => {
+      const steps = survey(world);
+      let step, was = null;
+      do step = steps.next(); while (!step.done);
+      for (let k = 0; k < 12; k++) {
+        const [x, z, y, lookX, lookZ] = eyeAt(world, k * 0.52);
+        was = calm(was, heard(step.value, {x, y, z, yaw: Math.atan2(lookX - x, z - lookZ)}, k * 7), 0.1);
+        const {level, side, tone, dull} = was;
+        if (!Object.values(level).every(value => value >= -120 && value < 0) || !Object.values(side).every(value => Math.abs(value) <= 1) || ![dull, ...Object.values(tone)].every(value => value > 20 && value < 20000)) {
+          fault(`world ${seed} cannot be played: ${JSON.stringify(was)}`);
+          return;
+        }
+      }
+    };
+    const make = (seed, listen) => {
       try {
         const world = makeWorld(seed);
         windOf(seed, world);
+        if (listen) listenTo(seed, world);
         aboutIn(seed, world);
         return marks(world);
       } catch (error) { fault(`world ${seed} cannot be made: ${where(error)}`); return null; }
     };
     if (part === 'worlds') {
       const from = Number(process.argv[3]), to = seeds;
-      for (let seed = from; seed <= to; seed++) first.set(seed, make(seed));
+      for (let seed = from; seed <= to; seed++) first.set(seed, make(seed, true));
       for (let seed = to; seed >= from; seed--) {
         const one = first.get(seed), two = one && make(seed);
         if (!two) continue;

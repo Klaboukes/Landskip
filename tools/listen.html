@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>listen: starting</title><style>body{font:14px/1.5 monospace;margin:20px;white-space:pre}</style></head>
+<body><script type="module">
+/* THE SOUND, MEASURED IN SILENCE (step 62; the check skill, "Sound"). The page's own ear and voices (src/sound/) go along the loop of a world and are written into an
+   OfflineAudioContext, which plays nothing: many times faster than time, the worlds side by side.
+     ?seeds=35,25,37,81,38 (&secs=180 &from=0)   each world by itself; 81:storm gives it that sky
+     &change=1   all of them one after the other in one sound, with the second the page needs to make a world, and the switch: on, off, on again halfway, off
+   The answer stands on the page and in window.done. &wav=1 sends 20 seconds of each to the server as PW.shot does (it is named .jpg there: rename it to .wav). &fault=1 puts a click
+   and a jump of 6 dB in, to see that the measures find them.
+   For each: loud, LUFS (as the ear weighs it: ITU-R BS.1770, without its gate): the whole, and the quietest and loudest tenth of the seconds; jump: the largest difference between two
+   neighbouring windows of 0.4 s (dB), and how many are over 3; onset: the largest rise from one 0.05 s to the 0.05 s after the next; step: the largest step from one sample to the next
+   against the usual step of the 0.05 s around it (a click stands out: noise itself stays under some 6, small touches under 12), and against the level there; peak: of full scale 1;
+   centre: Hz, the middle of the power; bands: dB in each octave against the whole; sway: how far the loudness of a second wanders (its standard deviation, dB), and in which rhythm */
+import {makeWorld, eyeAt, TAU} from '../src/world/world.js';
+import {survey, heard, calm} from '../src/sound/ear.js';
+import {makeLoops, makeVoices} from '../src/sound/voices.js';
+const Q = new URLSearchParams(location.search), RATE = 48000, TICK = 0.1, PERIOD = 780;   /* PERIOD: as eye.period */
+const say = text => { document.title = 'listen: ' + text.slice(0, 80); };
+const all = steps => { for (;;) { const step = steps.next(); if (step.done) return step.value; } };
+const open = text => { const [seed, sky] = text.split(':'), W = makeWorld(+seed, sky ? {sky} : {}); return {text, W, place: all(survey(W))}; };
+const eyeOf = (W, t) => { const [x, z, y, lookX, lookZ] = eyeAt(W, W.eye.start * TAU + W.eye.dir * t * TAU / PERIOD); return {x, y, z, yaw: Math.atan2(lookX - x, -(lookZ - z))}; };
+
+/* the parts: [world, its seconds] one after the other */
+async function render(parts, from, turns) {
+  const secs = parts.reduce((sum, part) => sum + part[1], 0), context = new OfflineAudioContext(2, secs * RATE, RATE);
+  const out = context.createGain(); out.connect(context.destination);
+  const voices = makeVoices(context, all(makeLoops(context)), out);
+  let was = null, last = 0, begun = 0; const doors = [...(turns || [])]; if (!turns) voices.open(-9);
+  for (const [world, long] of parts) {
+    for (let t = begun ? 1 : 0; t < long - 1e-6; t += TICK) {
+      const when = begun + t;
+      was = calm(was, heard(world.place, eyeOf(world.W, from + t), from + when), when - last); last = when;
+      while (doors.length && doors[0][0] <= when) doors.shift()[1] ? voices.open(when) : voices.shut(when);
+      voices.set(was, when);
+    }
+    begun += long;
+  }
+  if (Q.get('fault')) { out.gain.setValueAtTime(2, secs * 0.4); out.gain.setValueAtTime(1, secs * 0.7); }
+  const buffer = await context.startRendering(), pair = [buffer.getChannelData(0), buffer.getChannelData(1)];
+  if (Q.get('fault')) pair[0][Math.round(secs * 0.55 * RATE)] += 0.25;
+  return pair;
+}
+
+const biquad = (x, [b0, b1, b2, a1, a2]) => { const y = new Float32Array(x.length); let x1 = 0, x2 = 0, y1 = 0, y2 = 0; for (let i = 0; i < x.length; i++) { const v = b0 * x[i] + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = x[i]; y2 = y1; y1 = v; y[i] = v; } return y; };
+const weigh = x => biquad(biquad(x, [1.53512485958697, -2.69169618940638, 1.19839281085285, -1.69065929318241, 0.73248077421585]), [1, -2, 1, -1.99004745483398, 0.99007225036621]);
+/* the loudness of windows of so many seconds; ROOM: what a quiet room has of itself, some 20 dB under the sound (-48 LUFS), added so
+   that a fade from nothing is not a jump without end */
+const ROOM = 10 ** -4.8, windows = (pair, long) => { const n = Math.round(long * RATE), out = []; for (let i = 0; i + n <= pair[0].length; i += n) { let sum = 0; for (const x of pair) for (let k = i; k < i + n; k++) sum += x[k] * x[k]; out.push(-0.691 + 10 * Math.log10(sum / n + ROOM)); } return out; };
+function fft(re, im) { const n = re.length; for (let i = 1, j = 0; i < n; i++) { let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+  for (let len = 2; len <= n; len <<= 1) { const cr = Math.cos(-TAU / len), ci = Math.sin(-TAU / len); for (let i = 0; i < n; i += len) { let wr = 1, wi = 0; for (let k = 0; k < len / 2; k++) { const a = i + k, b = a + len / 2, r = re[b] * wr - im[b] * wi, m = re[b] * wi + im[b] * wr; re[b] = re[a] - r; im[b] = im[a] - m; re[a] += r; im[a] += m; const w = wr * cr - wi * ci; wi = wr * ci + wi * cr; wr = w; } } } }
+function measure(pair) {
+  const round = (v, d = 1) => +v.toFixed(d), weighed = pair.map(weigh), n = pair[0].length;
+  const second = windows(weighed, 1), short = windows(weighed, 0.4), quick = windows(weighed, 0.05), sorted = [...second].sort((a, b) => a - b);
+  const jumps = short.slice(1).map((v, i) => Math.abs(v - short[i])), onset = Math.max(...quick.slice(2).map((v, i) => v - quick[i]));
+  let peak = 0, click = 0, against = 0, clickAt = 0;
+  const W = Math.round(0.05 * RATE);
+  for (const x of pair) for (let i = 1; i + W < n; i += W) {
+    let steps = 0, power = 0, most = 0, at = 0;
+    for (let k = i; k < i + W; k++) { const d = Math.abs(x[k] - x[k - 1]); steps += d * d; power += x[k] * x[k]; if (d > most) { most = d; at = k; } peak = Math.max(peak, Math.abs(x[k])); }
+    if (power / W < 1e-9) continue;
+    if (most / Math.sqrt(steps / W) > click) { click = most / Math.sqrt(steps / W); clickAt = at / RATE; } against = Math.max(against, most / Math.sqrt(power / W));
+  }
+  /* the spectrum: windows of 4096 all through, both sides */
+  const N = 4096, sum = new Float64Array(N / 2);
+  for (const x of pair) for (let i = 0; i + N <= n; i += N * 2) { const re = new Float64Array(N), im = new Float64Array(N); for (let k = 0; k < N; k++) re[k] = x[i + k] * (0.5 - 0.5 * Math.cos(TAU * k / N)); fft(re, im); for (let k = 1; k < N / 2; k++) sum[k] += re[k] * re[k] + im[k] * im[k]; }
+  let total = 0, centre = 0; for (let k = 1; k < N / 2; k++) { total += sum[k]; centre += sum[k] * k * RATE / N; }
+  const bands = {}; for (const f of [63, 125, 250, 500, 1000, 2000, 4000, 8000]) { let s = 0; for (let k = 1; k < N / 2; k++) { const hz = k * RATE / N; if (hz >= f / Math.SQRT2 && hz < f * Math.SQRT2) s += sum[k]; } bands[f] = round(10 * Math.log10(s / total + 1e-9), 0); }
+  /* the rhythm: after how long the loudness of half seconds is most like itself again */
+  const half = windows(weighed, 0.5), mean = half.reduce((a, b) => a + b, 0) / half.length, off = half.map(v => v - mean), like = lag => { let s = 0; for (let i = lag; i < off.length; i++) s += off[i] * off[i - lag]; return s / (off.length - lag); }, self = like(0);
+  let best = [0, 0]; for (let lag = 5; lag < Math.min(120, off.length / 3); lag++) { const r = like(lag) / self; if (r > best[1] && like(lag) >= like(lag - 1) && like(lag) >= like(lag + 1)) best = [lag / 2, r]; }
+  const secondMean = second.reduce((a, b) => a + b, 0) / second.length;
+  return {loud: round(10 * Math.log10(second.reduce((s, v) => s + 10 ** (v / 10), 0) / second.length)), low: round(sorted[Math.floor(sorted.length * 0.1)]), high: round(sorted[Math.floor(sorted.length * 0.9)]),
+    jump: round(Math.max(...jumps), 2), over3: jumps.filter(j => j > 3).length, over2at: jumps.map((j, i) => [round((i + 1) * 0.4), round(j)]).filter(([, j]) => j > 2).slice(0, 30).join(' '), jumpAt: round((jumps.indexOf(Math.max(...jumps)) + 1) * 0.4), onset: round(onset, 1), step: round(click, 1), stepAt: round(clickAt), against: round(against, 2), peak: round(peak, 3),
+    centre: Math.round(centre / total), bands, sway: round(Math.sqrt(second.reduce((s, v) => s + (v - secondMean) ** 2, 0) / second.length)), rhythm: best[0] + ' s (' + round(best[1], 2) + ')'};
+}
+function wav(pair) {
+  const n = pair[0].length, view = new DataView(new ArrayBuffer(44 + n * 4)), text = (at, s) => [...s].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
+  text(0, 'RIFF'); view.setUint32(4, 36 + n * 4, true); text(8, 'WAVEfmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 2, true); view.setUint32(24, RATE, true); view.setUint32(28, RATE * 4, true); view.setUint16(32, 4, true); view.setUint16(34, 16, true); text(36, 'data'); view.setUint32(40, n * 4, true);
+  for (let i = 0; i < n; i++) for (let c = 0; c < 2; c++) view.setInt16(44 + i * 4 + c * 2, Math.max(-1, Math.min(1, pair[c][i])) * 32767, true);
+  return view.buffer;
+}
+window.wav = wav; window.lab = {open, render, measure, eyeOf, heard, calm};
+if (Q.get('seeds')) (async () => {
+  say('rendering');
+  const secs = +(Q.get('secs') || 180), from = +(Q.get('from') || 0), worlds = Q.get('seeds').split(',').map(open), out = {};
+  if (Q.get('change')) {
+    const long = worlds.length * secs, pair = await render(worlds.map(world => [world, secs]), from, [[0.5, 1], [long - 17, 0], [long - 15.5, 1], [long - 8, 0]]);
+    out.change = measure(pair);
+  } else {
+    const pairs = await Promise.all(worlds.map(world => render([[world, secs + 6]], from)));
+    for (let i = 0; i < worlds.length; i++) { const {W, text} = worlds[i]; if (!Q.get('all')) pairs[i] = pairs[i].map(x => x.slice(6 * RATE));   /* the first seconds, in which it comes on, are the switch's matter (change=1) */
+      out[text] = {what: [W.biome, W.season, W.layout, W.sky.kind, 'wind ' + W.wind.k.toFixed(2)].join(' '), ...measure(pairs[i])};
+      if (Q.get('wav')) { const at = Math.round(20 * RATE), cut = pairs[i].map(x => { const part = x.slice(at, at + 20 * RATE), fade = RATE; for (let k = 0; k < fade; k++) { part[k] *= k / fade; part[part.length - 1 - k] *= k / fade; } return part; }); out[text].file = await (await fetch('/shot?name=sound-' + text.replace(':', '-'), {method: 'POST', body: wav(cut)})).text(); } }
+  }
+  /* how far the worlds are from each other: the mean difference of their bands, dB */
+  const names = Object.keys(out); if (names.length > 1) out.apart = Object.fromEntries(names.flatMap((a, i) => names.slice(i + 1).map(b => [a + '/' + b, +(Object.keys(out[a].bands).reduce((s, f) => s + Math.abs(out[a].bands[f] - out[b].bands[f]), 0) / 8).toFixed(1)])));
+  window.done = out; document.body.textContent = JSON.stringify(out, null, 1).replace(/\n  +"(\d+)"/g, ' $1').replace(/\n {3}/g, ' '); say('done');
+})();
+</script></body></html>

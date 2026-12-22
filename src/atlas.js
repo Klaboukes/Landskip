@@ -14,7 +14,7 @@ import {clamp, kindOf} from './world/world.js';
    world known to be good (GOOD in places.js), where there is one */
 export const LEFT_ALONE = 40,
   ALWAYS = true;
-const GOOD_FIRST = false;
+const GOOD_FIRST = true;
 
 /* tools/headless.mjs runs the page without a page: then there is no globe */
 const real = typeof document.createElement === 'function',

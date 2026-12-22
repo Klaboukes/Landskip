@@ -112,6 +112,7 @@ export function* survey(W) {
    what a carpet all round comes to for an ear 8 metres over it, so that it counts as 1 */
 const near = (square, reach) => Math.exp(-Math.sqrt(square) / reach) / (square + 40),
   LAND_REACH = 60,
+  SHOWER_REACH = 210 /* from its edge: so far off it is half as loud, and soon next to nothing */,
   SHORE_REACH = 90,
   ROUND = (() => {
     let sum = 0;
@@ -135,7 +136,7 @@ function breaker(phase) {
 /* WHAT IS HEARD at a moment t of the page's time by an ear at the eye {x, y, z, yaw}: for each voice its level (dB),
    its side (-1 left to 1 right) and its tone (Hz: what its filter is set to); dull: how high the sound reaches that
    comes through the water. It is what it should be; calm (below) sees to it that it gets there slowly */
-export function heard(place, eye, t, skyNow) {
+export function heard(place, eye, t, skyNow, shower) {
   const {W} = place,
     sky = skyNow || W.sky /* skyNow: in a day that passes, as the weather is by now */,
     wind = W.wind,
@@ -248,6 +249,23 @@ export function heard(place, eye, t, skyNow) {
       level.rain = FULL.rain + 6 * (sky.rain - 1) + 1.5 * Math.cos(bearing) + 1.5 * (blow - 0.6) + curtains;
       if (skyNow) level.rain += decibels(sky.veils + 1e-3); /* it comes and goes */
       side.rain = 0.45 * Math.sin(bearing);
+    }
+    /* a shower that crosses the land (shower: where it is, how wide, how much of it there is): the same hush, that comes
+       up with it and goes off with it. Under it it is as loud as far rain is at its loudest, and no louder; where it
+       rains far off as well, the louder of the two is heard */
+    if (shower && shower.rain > 0) {
+      const dx = shower.x - eye.x,
+        dz = shower.z - eye.z,
+        far = Math.hypot(dx, dz) + 1,
+        off = Math.max(far - shower.radius * 0.6, 0) / SHOWER_REACH,
+        toRight = (dx * rightX + dz * rightZ) / far,
+        ahead = (dx * rightZ - dz * rightX) / far,
+        hush =
+          FULL.rain + 1.5 * ahead + 1.5 * (blow - 0.6) + 1.3 * Math.sin(t * 0.19) + 1.1 * Math.sin(t * 0.083 + 2) +
+          decibels(shower.rain ** 2 / (1 + off * off * off));
+      const share = smooth(-6, 6, hush - level.rain);
+      side.rain = lerp(side.rain, 0.45 * toRight * Math.min(1, far / shower.radius), share);
+      level.rain = Math.max(level.rain, hush, SILENT);
     }
   }
   /* UNDER THE SURFACE: a low murmur that swells as each wave goes over, darker the deeper; and a stir in the water.

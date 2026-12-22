@@ -1038,7 +1038,7 @@ Object.assign(LOW, {
   /* warm islands */
   beachdaisy: cushion('Beach daisy', 'Wollastonia biflora', 0.3, 0.6, rgb(0.97, 0.82, 0.08), null, 'shore'),
   beachpea: cushion('Beach pea', 'Vigna marina', 0.1, 0.22, rgb(0.95, 0.85, 0.2), null, 'shore'),
-  beachlily: flower('Beach spider lily', 'Crinum asiaticum', 0.6, 1, rgb(0.97, 0.97, 0.95), null, 'shore'),
+  beachlily: flower('Giant crinum lily', 'Crinum asiaticum', 0.6, 1, rgb(0.97, 0.97, 0.95), null, 'shore'),
   nohu: cushion('Nohu', 'Tribulus cistoides', 0.08, 0.18, rgb(0.98, 0.85, 0.1), null, 'field'),
   /* the Mediterranean */
   crowndaisy: flower('Crown daisy', 'Glebionis coronaria', 0.4, 0.8, rgb(0.98, 0.85, 0.15), ['spring'], 'field'),
@@ -2284,9 +2284,12 @@ Object.assign(FAUNA, {
    surface, the Gulf of California and the kelp coast of California. Each gives its kinds here, and its sea (REEF) and
    what else it has to its region (BIOMES, below) */
 for (const sea of [caribbean, midsea, cortez, kelpcoast]) {
-  Object.assign(FLORA, sea.FLORA);
-  Object.assign(LOW, sea.LOW);
-  Object.assign(FAUNA, sea.FAUNA);
+  /* a key that is there already would take the other kind's place without a word: Japan's red spider lily went so for a day */
+  for (const [table, own] of [[FLORA, sea.FLORA], [LOW, sea.LOW], [FAUNA, sea.FAUNA]]) {
+    const twice = Object.keys(own).filter(key => Object.hasOwn(table, key));
+    if (twice.length) throw new Error(`two kinds have the same key: ${twice.join(', ')}`);
+    Object.assign(table, own);
+  }
 }
 /* birds of the air that keep to the water */
 for (const [k, n] of Object.entries({

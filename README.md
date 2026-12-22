@@ -353,7 +353,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/animals/whales.js` | Whales and dolphins: the frame of each kind, how it comes up to breathe, rolls, blows, leaps and dives, and how it is painted above the water and under it |
 | `src/animals/fishes.js` | Fish, and the seals and sea lions: the frame of each family, where it bends as it swims, how a school weaves, how each is painted with its marks |
 | `pictures/logo.png`, `pictures/favicon.png` | The logo, and the same cut closer for the browser tab; `tools/logo.html` paints it with the project's own brush |
-| `pictures/places/` | One painted picture of each region, for the card of a place on the opening screen (`hang` in `atlas.js`); a new region needs one, 640x360, by its key in `nature.js` |
+| `pictures/places/` | One painted picture of each region, for the card of a place on the opening screen (`hang` in `atlas.js`); a new region needs one, 640x360, by its key in `nature.js`. A mark with a name of its own (`places.js`) has its own as well, by the region and its first part: `tundra-svalbard` |
 | `pictures/` | The pictures in this file, and `preview.jpg`, which a shared link shows (`index.html` names it) |
 | `tools/checks.mjs` | What is checked without a browser, by hand or by GitHub on every pull request: the modules, that a seed fixes its world, the names and lore of every kind |
 | `vendor/` | three.js and two fonts |

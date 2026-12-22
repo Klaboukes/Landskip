@@ -5,7 +5,7 @@
 // one is in. How it looks is in atlas.css. main.js opens it, gives it its turn in every frame, and paints the world
 // it asks for; nothing here makes one.
 import {drawGlobe, facing, push, turn, view} from './paint/globe.js';
-import {GOOD, NAMES, PLACES, about, placeOf, placesOf, seedFor} from './world/places.js';
+import {GOOD, NAMES, PLACES, about, nameOf, pictureOf, placeOf, placesOf, seedFor} from './world/places.js';
 import {clamp, kindOf} from './world/world.js';
 
 /* WHAT THE OWNER MAY WANT OTHERWISE. LEFT_ALONE: seconds after which the globe picks a region by itself, if nobody has
@@ -201,19 +201,19 @@ function find(choice, season) {
 function go(seed, scene) {
   if (seed && stage !== 'leaving') page.choose(seed, scene);
 }
-/* THE PICTURE ON THE CARD, one of each region, of a world of it as this page paints them (pictures/places). A new one
-   comes up over the one before it */
-const pictureOf = biome => `pictures/places/${biome}.jpg`;
+/* THE PICTURE ON THE CARD, of a world that lies there, as this page paints them (pictures/places): one of each region,
+   and one of each mark with a name of its own. A new one comes up over the one before it */
+const FOLDER = 'pictures/places/';
 let hung = '';
-function hang(biome) {
+function hang(file) {
   const frame = earth.querySelector('.view');
-  if (hung === biome || !frame.offsetWidth) return; /* no room for it on this screen: then it is not fetched either */
-  hung = biome;
+  if (hung === file || !frame.offsetWidth) return; /* no room for it on this screen: then it is not fetched either */
+  hung = file;
   const picture = new Image();
   picture.alt = '';
-  picture.src = pictureOf(biome);
+  picture.src = FOLDER + file;
   const show = () => {
-    if (hung !== biome) return;
+    if (hung !== file) return;
     const before = [...frame.children];
     frame.append(picture);
     picture.animate({opacity: [0, 1]}, {duration: 450, easing: 'ease'}).onfinish = () =>
@@ -223,7 +223,9 @@ function hang(biome) {
 }
 /* fetched beforehand, so that a card does not wait for its picture */
 const fetchPictures = () => {
-  if (earth.querySelector('.view').offsetWidth) for (const biome in NAMES) new Image().src = pictureOf(biome);
+  if (!earth.querySelector('.view').offsetWidth) return;
+  const files = [...Object.keys(NAMES).map(biome => pictureOf(biome)), ...PLACES.map(place => pictureOf(place.biome, place))];
+  for (const file of new Set(files)) new Image().src = FOLDER + file;
 };
 let told = null;
 function tell() {
@@ -240,7 +242,7 @@ function tell() {
   earth.classList.toggle('none', !choice);
   /* a card that goes keeps its words while it fades */
   if (!text) return;
-  hang(choice.biome);
+  hang(pictureOf(choice.biome, choice.place));
   head.textContent = text.name;
   where.textContent = text.where.map(capital).join(' · ');
   who.textContent = text.animals.join(', ');
@@ -292,9 +294,9 @@ function mind(world) {
     place = (lastPlace = kind && placeOf(kind));
   byId('again').hidden = !kind;
   if (!kind) return;
-  const {seasons} = about(kind.biome, place),
+  const {name, seasons} = about(kind.biome, place),
     season = seasons.find(({key}) => key === kind.season);
-  byId('again').textContent = `Last world: ${NAMES[kind.biome]}, ${season ? season.name : kind.season}`;
+  byId('again').textContent = `Last world: ${name}, ${season ? season.name : kind.season}`;
   view.lon = place.at[1] + 25;
 }
 export const escape = () => (root.classList.contains('more') ? more(false) : pick(null));
@@ -355,7 +357,7 @@ function turnBall(dt) {
     rect = ball.getBoundingClientRect();
   tag.classList.toggle('on', !!spot && spot.z > 0.15);
   if (spot) {
-    tag.textContent = NAMES[choice.biome];
+    tag.textContent = nameOf(choice.biome, choice.place);
     tag.style.transform = `translate(${(spot.x - rect.left).toFixed(1)}px, ${(spot.y - rect.top).toFixed(1)}px)`;
   }
   PLACES.forEach((place, i) => {

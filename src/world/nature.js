@@ -843,22 +843,11 @@ Object.assign(FLORA, {
     'Black coral', 'Antipathella wollastoni', 'wands', 0.8, 1.8, 0.8, evergreen(rgb(0.75, 0.75, 0.7)), rgb(0.78, 0.76, 0.7),
     {twigs: 9, thick: 1.3}
   ),
-  whipcoral: tree(
-    'Whip coral', 'Viminella flagellum', 'wands', 1.5, 3, 0.25, evergreen(rgb(0.9, 0.85, 0.6)), rgb(0.92, 0.86, 0.6), {twigs: 4, thick: 1.2}
-  ),
-  meteorfan: tree('Seamount gorgonian', 'Dentomuricea meteor', 'fan', 0.8, 1.8, 1.1, evergreen(rgb(0.92, 0.76, 0.2)), rgb(0.6, 0.5, 0.15)),
-  callogorgia: tree(
-    'Bottlebrush coral', 'Callogorgia verticillata', 'fan', 1, 2.5, 0.9, evergreen(rgb(0.86, 0.8, 0.7)), rgb(0.6, 0.56, 0.5)
-  ),
   goldenkelp: tree(
     'Golden kelp', 'Laminaria ochroleuca', 'kelp', 2.5, 5, 0.12, evergreen(rgb(0.6, 0.45, 0.12)), rgb(0.45, 0.34, 0.1), {stray: 2}
   ),
-  lacecoral: tree(
-    'Azorean lace coral', 'Errina dabneyi', 'dome', 0.3, 0.8, 1.4, evergreen(rgb(0.92, 0.9, 0.86)), rgb(0.7, 0.68, 0.64),
-    {knobs: 1, stray: 2}
-  ),
-  nestsponge: tree(
-    "Bird's nest sponge", 'Pheronema carpenteri', 'dome', 0.3, 0.7, 1.2, evergreen(rgb(0.8, 0.78, 0.7)), rgb(0.6, 0.58, 0.5), {stray: 2}
+  bushyblack: tree(
+    'Bushy black coral', 'Antipathella subpinnata', 'wands', 0.6, 1.4, 1, evergreen(rgb(0.9, 0.86, 0.8)), rgb(0.5, 0.42, 0.36), {twigs: 12, thick: 1}
   )
 });
 
@@ -2281,6 +2270,10 @@ Object.assign(FAUNA, {
     shell: rgb(0.42, 0.24, 0.11), belly: rgb(0.82, 0.68, 0.4), mark: rgb(0.3, 0.15, 0.07), pale: rgb(0.76, 0.6, 0.34), alt: [20, 40]
   }),
   mauvestinger: jelly('Mauve stinger', 'Pelagia noctiluca', 0.1, [14, 34], rgb(0.8, 0.45, 0.7), {
+  /* the young ones, that feed round the Azores for years before they go back to the beach where they hatched */
+  youngloggerhead: glider('Loggerhead sea turtle', 'Caretta caretta', 0.5, [1, 2], rgb(0.42, 0.28, 0.16), {
+    shell: rgb(0.44, 0.27, 0.13), belly: rgb(0.82, 0.68, 0.4), mark: rgb(0.32, 0.17, 0.08), pale: rgb(0.76, 0.6, 0.34), alt: [20, 40]
+  }),
     wart: rgb(0.92, 0.66, 0.86), tent: rgb(0.72, 0.36, 0.62), arm: rgb(0.86, 0.52, 0.76), alt: [10, 35], long: 1
   })
 });
@@ -3103,15 +3096,15 @@ export const BIOMES = {
     woodAt: 0.44,
     boulders: 90,
     wind: 0.5,
-    trees: ['blackcoral', 'whipcoral', 'meteorfan', 'callogorgia', 'goldenkelp', 'lacecoral', 'nestsponge'],
-    treeN: [4, 6],
+    trees: ['blackcoral', 'bushyblack', 'goldenkelp'],
+    treeN: [3, 3],
     shrubs: [],
     shrubN: [0, 0],
     low: ['yellowzoanthid', 'purplestar', 'longspine'],
     flowerN: [2, 3],
     fauna: [
       'spermwhale', 'finwhaledeep', 'blueshark', 'whaleshark', 'bluefin', 'bluejack', 'commondolphin', 'sunfish',
-      'yellowmouth', 'amberjack', 'grouper', 'devilray', 'loggerhead', 'mauvestinger'
+      'yellowmouth', 'amberjack', 'grouper', 'devilray', 'youngloggerhead', 'mauvestinger'
     ],
     faunaN: [8, 11]
   }

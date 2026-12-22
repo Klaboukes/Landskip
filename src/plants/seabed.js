@@ -286,7 +286,7 @@ const KIND = {
   Turbinaria: 'plates', Stylophora: 'stubs', Entacmaea: 'carpet',
   Melithaea: 'knots', Xestospongia: 'barrel', Junceella: 'whips', Heteractis: 'carpet', Anthopleura: 'rosette',
   Macrocystis: 'ropes', Nereocystis: 'float', Egregia: 'boa', Laminaria: 'hand', Eisenia: 'palm', Leptogorgia: 'rods',
-  Muricea: 'candle', Stylaster: 'twiglets', Tethya: 'puff', Antipathella: 'plume', Viminella: 'whip',
+  Muricea: 'candle', Stylaster: 'twiglets', Tethya: 'puff', Antipathella: 'plume', 'Antipathella subpinnata': 'feather', Viminella: 'whip',
   Dentomuricea: 'meteor', Callogorgia: 'feather', Errina: 'lace', Pheronema: 'nest',
   Ctenocella: 'lyre', Sinularia: 'fingers', Goniopora: 'flowerpot',
   /* the Caribbean */

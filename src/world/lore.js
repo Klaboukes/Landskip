@@ -486,12 +486,8 @@ California hydrocoral: It is kin to jellyfish rather than to true corals. It gro
 Orange puffball sponge: It is round as an orange. When it is touched or short of food it can slowly shrink, and some sponges like it creep.
 Giant green anemone: Part of its green comes from tiny algae that live inside it. One may live for many decades.
 Black coral: Only its skeleton is black; alive it looks white or golden. Some deep-sea kin of it are over four thousand years old.
-Whip coral: It stands in the dark on seamounts, a single long whip with hundreds of small mouths.
-Seamount gorgonian: Science knows it only from this part of the Atlantic. Its fans make a forest where young fish shelter.
-Bottlebrush coral: It forms gardens in the twilight depths, where deep-sea sharks come to lay their eggs.
+Bushy black coral: It makes small forests on rock where little light comes. Each branch is feathered with fine twigs.
 Golden kelp: It likes warmer water than other kelps. In the clear sea of the Azores it grows far deeper than most.
-Azorean lace coral: It is found only round the Azores. It looks like lace, and is as hard as china.
-Bird's nest sponge: Its skeleton is made of glass. It stands in deep mud on a beard of fine glass threads.
 `;
 
 const LOW = `

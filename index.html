@@ -49,7 +49,7 @@ button:focus-visible{outline:2px solid #3d6b8c;outline-offset:1px}
 #bar button,.cols li button,button.row{transition:background-color .3s,color .6s}
 #bar button{padding:8px 15px;border-radius:19px;white-space:nowrap}
 #bar button:hover,.cols li button:hover,button.row:hover{background:rgba(31,55,75,.09)}
-#bsound svg,#bearth svg{display:block;width:22px;height:17px;margin:2px 0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#bsound svg,#bearth svg,#bphoto svg{display:block;width:22px;height:17px;margin:2px 0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #bar button[aria-expanded=true],#bar button[aria-pressed=true]{background:rgba(31,55,75,.15)}
 .panel{right:24px;bottom:84px;width:min(500px,calc(100vw - 48px));box-sizing:border-box;padding:18px 16px 16px}
 body.awake .panel:not(.open){opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility 0s .3s}
@@ -119,20 +119,23 @@ body.touch #keys .row{display:block;padding:11px 10px}
 body.touch #keys kbd{display:none}
 @media (max-width:1000px){#name{bottom:96px}body:has(.panel.open) #name,body:has(#tip.kind.open) #name{opacity:0}}
 @media (max-height:640px) and (min-width:681px){.panel{padding:12px 12px 10px}.panel h2{font-size:21px;margin-bottom:5px}.cols li button,.fold,body.touch .cols li button,body.touch .fold{font-size:13px;line-height:1.15;padding:2px 8px}}
-/* a phone held upright */
+/* the keys in two columns where the window is too low for one */
+@media (max-height:767px) and (min-width:681px){body:not(.touch) #keys{width:min(860px,calc(100vw - 48px));display:grid;grid-template-columns:1fr 1fr;align-items:start}#keys h2{grid-column:1/-1}}
+/* a phone held upright: there the photograph is taken from the panel, the buttons have no room for one more */
+@media (max-width:719px) and (min-height:481px){#bphoto{display:none}}
 @media (max-width:680px){#meter{right:30px;bottom:1px;font-size:11px}.long{display:none!important}.short{display:inline!important}#bar{left:12px;right:12px;bottom:14px;justify-content:space-between;gap:0}#bar button,body.touch #bar button{padding:12px 8px}
  #name{left:24px;bottom:84px;max-width:calc(100vw - 48px)}#name h1{font-size:31px}
  .panel,body.touch .panel,body.touch #keys{left:12px;right:12px;width:auto;bottom:78px;padding:14px 8px 10px}
  .panel h2{margin-left:8px}.strip,body.touch .strip{padding:10px 10px 8px}}
 @media (max-width:680px) and (max-height:700px){.panel h2{margin-bottom:6px}body.touch .cols li button,body.touch .fold{padding-top:5px;padding-bottom:5px}}
 @media (max-width:350px){#bar button,body.touch #bar button{padding-left:4px;padding-right:4px;font-size:13.5px}}
-@media (max-width:680px) and (max-height:690px){body:not(.touch) #keys .row{font-size:13px;padding:1px 10px}#keys kbd{padding:3px 5px}}
+@media (max-width:680px) and (max-height:767px){body:not(.touch) #keys .row{font-size:13px;padding:1px 10px}#keys kbd{padding:3px 5px}}
 /* and on its side */
 @media (max-height:480px){#meter{bottom:1px;font-size:11px}.panel,body.touch .panel{left:24px;width:auto;bottom:72px;padding:10px 12px 8px}#bar,body.touch #bar{bottom:14px}#keys,body.touch #keys{left:auto;width:min(460px,calc(100vw - 48px))}.strip,body.touch .strip{left:auto;width:min(540px,calc(100vw - 48px))}
  #keys .row{font-size:13px;padding:1px 10px}body.touch #keys .row{padding:5px 10px}#keys kbd{padding:2px 5px}#bar button,body.touch #bar button{padding:8px 13px}
  body .strip.wide,body.touch .strip.wide{width:calc(100vw - 48px);grid-template-columns:minmax(0,1fr) 190px}.strip.tight .cols{grid-template-columns:repeat(3,1fr)}.strip.tight .cols ul{columns:3}
  .panel.tight .cols li button,.panel.tight .fold{font-size:13px;gap:6px;padding-left:5px;padding-right:5px}
- body:not(.touch) #keys{width:min(760px,calc(100vw - 48px));display:grid;grid-template-columns:1fr 1fr;align-items:start}#keys h2{grid-column:1/-1}}
+ body #keys,body.touch #keys{width:min(760px,calc(100vw - 48px));display:grid;grid-template-columns:1fr 1fr;align-items:start}#keys h2{grid-column:1/-1}}
 /* when it cannot be painted (sayWhy, below) */
 #err{position:fixed;inset:0;z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;box-sizing:border-box;padding:24px;text-align:center;background:#a9c0ce;color:#1c2c39;font-size:17px;line-height:1.45}
 #err p{margin:0;max-width:34em}#err img{display:block;max-width:min(640px,100%);max-height:52vh;border-radius:12px}
@@ -161,11 +164,13 @@ body.touch #keys kbd{display:none}
 <button type="button" class="row m" data-press="o" data-kept><span><kbd>O</kbd></span><span id="onward"></span></button>
 <button type="button" class="row" data-press="t" data-kept><span><kbd>T</kbd></span><span id="passing"></span></button>
 <button type="button" class="row" data-press="v" data-kept><span><kbd>V</kbd></span><span id="hush"></span></button>
+<button type="button" class="row" data-press="p"><span><kbd>P</kbd></span><span>Take a photograph of this moment</span></button>
 <button type="button" class="row" data-press="f"><span><kbd>F</kbd></span><span>Full screen</span></button>
 <button type="button" class="row" data-press="r" data-kept><span><kbd>R</kbd></span><span id="pace"></span></button>
+<button type="button" class="row" data-press="b" data-kept><span><kbd>B</kbd></span><span id="strokes"></span></button>
 <button type="button" class="row" data-press="m"><span><kbd>M</kbd></span><span id="measure">Show the frames a second</span></button>
 <div class="row m"><span><kbd>H</kbd> <kbd>Esc</kbd></span>Open this panel, or close it</div></div>
-<div id="bar" class="ui live"><button type="button" id="bwho" aria-expanded="false" aria-controls="who"><span class="long">Who lives here</span><span class="short">Animals</span></button><button type="button" id="bgrows" aria-expanded="false" aria-controls="grows"><span class="long">What grows here</span><span class="short">Plants</span></button><button type="button" id="bnew"><span>New world</span></button><button type="button" id="bearth" aria-expanded="false" aria-controls="earth" aria-label="The Earth"><span class="long">The Earth</span><span class="short"><svg viewBox="0 0 22 17" aria-hidden="true"><path d="M11 1.2Q18.4 1.4 18.3 8.5Q18 15.7 11 15.8Q3.8 15.6 3.7 8.5Q3.8 1.4 11 1.2M4 8.6Q11 9.6 18 8.4M11 1.4Q6.6 8 11 15.6M11 1.4Q15.4 8.2 11 15.6"/></svg></span></button><button type="button" id="bsound" aria-pressed="false" aria-label="Sound"><span class="long">Sound</span><span class="short"><svg viewBox="0 0 22 17" aria-hidden="true"><path d="M2 6.4Q4 6.2 5.6 6L10 2.4Q10.5 8 10.2 14.4L5.8 11Q4 10.8 2.2 10.9Q1.8 8.6 2 6.4M13.4 5.6Q15 8.4 13.5 11.4M16.4 3.4Q19.4 8.4 16.6 13.6"/></svg></span></button><button type="button" id="bkeys" aria-expanded="false" aria-controls="keys"><span class="m">Keys</span><span class="t">More</span></button></div>
+<div id="bar" class="ui live"><button type="button" id="bwho" aria-expanded="false" aria-controls="who"><span class="long">Who lives here</span><span class="short">Animals</span></button><button type="button" id="bgrows" aria-expanded="false" aria-controls="grows"><span class="long">What grows here</span><span class="short">Plants</span></button><button type="button" id="bnew"><span>New world</span></button><button type="button" id="bearth" aria-expanded="false" aria-controls="earth" aria-label="The Earth"><span class="long">The Earth</span><span class="short"><svg viewBox="0 0 22 17" aria-hidden="true"><path d="M11 1.2Q18.4 1.4 18.3 8.5Q18 15.7 11 15.8Q3.8 15.6 3.7 8.5Q3.8 1.4 11 1.2M4 8.6Q11 9.6 18 8.4M11 1.4Q6.6 8 11 15.6M11 1.4Q15.4 8.2 11 15.6"/></svg></span></button><button type="button" id="bsound" aria-pressed="false" aria-label="Sound"><span class="long">Sound</span><span class="short"><svg viewBox="0 0 22 17" aria-hidden="true"><path d="M2 6.4Q4 6.2 5.6 6L10 2.4Q10.5 8 10.2 14.4L5.8 11Q4 10.8 2.2 10.9Q1.8 8.6 2 6.4M13.4 5.6Q15 8.4 13.5 11.4M16.4 3.4Q19.4 8.4 16.6 13.6"/></svg></span></button><button type="button" id="bphoto" aria-label="Take a photograph"><span class="long">Photograph</span><span class="short"><svg viewBox="0 0 22 17" aria-hidden="true"><path d="M2.3 5Q2 9.6 2.5 14.6Q10.6 15.3 19.6 14.6Q20.1 9.6 19.7 4.9L15.4 4.6L13.8 2.2L8.3 2.3L6.7 4.7ZM11 6.7A2.9 2.9 0 1 0 11.1 6.7"/></svg></span></button><button type="button" id="bkeys" aria-expanded="false" aria-controls="keys"><span class="m">Keys</span><span class="t">More</span></button></div>
 <div id="meter"></div>
 <div id="cap" aria-live="polite"></div>
 <div id="tip" class="ui" role="tooltip"><div id="tipbody"></div></div>

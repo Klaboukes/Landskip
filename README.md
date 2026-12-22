@@ -27,6 +27,10 @@ the valley, and under water the light comes and goes with the day above. The wea
 and opens, rain hangs far off, a storm's wall stands over against a low sun, snow falls where snow lies, and on some mornings mist fills the low ground until the sun has burnt it off. The animals go by it: herds move to the water at dusk, some lie down for the night, the birds of the day go and those of the night
 come, and so do the fish of a reef; none comes or goes where the eye would see it happen from near by. The list of names has those that are there at the time.
 
+The picture goes by the machine it is painted on. What grows far off is painted with fewer strokes than what is near; a strong machine paints more of them (or finer pixels, on a screen larger than 1920x1080), a weak one fewer, and with fewer pixels. The page finds out
+by itself, by measuring how long a frame takes at the moment between two worlds when the canvas is bare; if frames come late all the same, strokes far off fade until they do not. It is one picture all the way: a poorer one is the richer
+one with strokes left out, and the animals keep their shape and their number. B sets it by hand.
+
 A world can be heard as well (V, or the button "Sound"). The page makes the sound itself, as roughly as its strokes; nothing in it is a recording. The wind is the one that is seen:
 a gust that bends the grass is heard to come over and pass, high and fine in grass, lower and dry in reeds and palms, a rush in a crown of leaves, a sough in needles. Where the eye passes
 a sea shore the waves come in and run out, in sets of higher and lower ones; a pond laps; rain that falls far off is a soft hush from where it stands. Under water all of that is
@@ -125,8 +129,10 @@ Inside a world, move the mouse to see its name and the buttons; they go away aga
 | H | The keys, in a panel; a line in it can be clicked instead. A click anywhere, or Esc, puts an open panel away |
 | Space | Hold the eye still, or let it drift again. An eye that is held can still be steered, and stays where it is left |
 | F | Full screen |
-| R | 30 or 60 frames a second; 30 is the standard, 60 is for a machine with power to spare, and it is remembered; the rate stands in the panel of the keys, and under the world's name when it is not 30. `?fps=60` in the address sets it for one visit |
-| M | The frames really painted in the last second, in small under the buttons, bottom right: 30 or 60 when the machine keeps up, fewer when it does not; it stays until M again and is not remembered |
+| R | 30 or 60 frames a second; 30 is the standard, 60 is for a machine with power to spare, and it is remembered. Where the sixty do not come for some seconds the world goes on at thirty, and the next world is tried at sixty again. The rate stands in the panel of the keys, and under the world's name when it is not 30. `?fps=60` in the address sets it for one visit |
+| B | How rich the picture is painted: as this machine carries it (so until you choose), the standard, richer, the richest, or lighter for a slow machine. The strokes go there softly, the pixels with the next world, and it is remembered. `?scale=1` in the address paints at the standard for one visit |
+| M | The frames really painted in the last second, in small under the buttons, bottom right: 30 or 60 when the machine keeps up, fewer when it does not, and beside them how many strokes and pixels are painted when it is not the standard; it stays until M again and is not remembered |
+| P | A photograph of this moment, from where the eye stands (the button "Photograph" does the same): painted once more, four times as fine and with every stroke there is, and saved as a file by the browser, 7680x4320 in a window of that shape. The picture stands still for two or three seconds and then goes on. The file's name says which world it is and where on the Earth |
 | T | Let the day go by, or let the sun stand still. Off until you turn it on, and remembered; `?day=1` in the address asks for it for one visit |
 | V | Hear the world, or silence (the button "Sound" does the same). Off until you turn it on, and remembered: a browser gives no sound before a click or a key, so one that was left on begins at your first |
 | Drag | Look round; the eye finds its own way back after a few seconds. While it looks closer at something by itself, dragging takes it over where it is |
@@ -319,6 +325,8 @@ far behind the pastures and the rivers of the foothills.
 | `src/world/wind.js` | The wind: which way it blows and how hard, and the gusts and the puffs that travel through it, as one sum for the brush, the weather and the animals; and the swell under water |
 | `src/sound/ear.js`, `src/sound/voices.js`, `src/sound/sound.js` | What can be heard from where the eye is, in numbers; the sound of it, made of noise; and when it is on |
 | `src/paint/brush.js` | The brush: every mark is one stroke, drawn by one shader |
+| `src/paint/pace.js` | The picture a machine can carry: how long a frame takes here, and how many strokes and pixels are painted for it (B) |
+| `src/paint/photo.js` | The photograph: how large, in which pieces it is painted and joined, and the file |
 | `src/paint/paint.js` | Sky, land, water, light, the weather (the moon and the stars, rain far off, falling snow), and the picture as a whole |
 | `src/paint/globe.js` | The globe: its strokes, how it turns, its marks, and the pale air it stands in before there is a world |
 | `src/paint/peaks.js` | The mountains far off round the gentle land of the Alps |

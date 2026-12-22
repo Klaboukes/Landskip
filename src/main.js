@@ -3,6 +3,8 @@
 import {makeWorld, kindOf, SCENES, SEA, TAU, clamp, lerp, smooth} from './world/world.js';
 import {eye, spot, enter, ride, head, drag, back, park} from './eye/eye.js';
 import * as paint from './paint/paint.js';
+import {photograph, save} from './paint/photo.js';
+import * as pace from './paint/pace.js';
 import {lineup} from './plants/flora.js';
 import {stand} from './plants/seabed.js';
 import {TAN25, clear, through, hidden, sightOf, post} from './eye/sight.js';
@@ -248,6 +250,9 @@ function openWorld(seed) {
   if (location.hash.slice(1) !== worldTag(W)) history.replaceState(null, '', '#' + worldTag(W));
   paint.letDayPass(dayPasses);
   paint.setWorld(W, now);
+  openedNow = now;
+  if (tried) setFps(wished, false);
+  pace.opens(wished > 30);
   setEye();
   words();
   tone(uniforms.uSky.value);
@@ -436,6 +441,7 @@ $('bgrows').onclick = () => togglePanel('grows');
 $('bkeys').onclick = () => togglePanel('keys');
 $('bearth').onclick = () => togglePanel('earth');
 $('bsound').onclick = toggleSound;
+$('bphoto').onclick = () => takePhoto();
 /* THE KEYS. Those that steer go by their place on the keyboard (code), so that they lie the same under the hand where
    the letters do not; the others by their letter, or by their place where the keyboard writes no Latin ones. With Ctrl,
    Alt or the Windows key a key is the browser's. keysDown: those held now */
@@ -476,7 +482,12 @@ const KEYS = {
     else if (isOpen()) togglePanel();
   },
   r: () => {
-    setFps(fps > 30 ? 30 : 60);
+    setFps(wished > 30 ? 30 : 60);
+    awake();
+  },
+  b: () => {
+    pace.choose();
+    showStrokes();
     awake();
   },
   o: () => {
@@ -495,6 +506,7 @@ const KEYS = {
     setDay(!dayPasses);
     awake();
   },
+  p: () => takePhoto(),
   v: () => {
     toggleSound();
     awake();
@@ -577,15 +589,42 @@ paint.canvas.addEventListener(
   },
   {passive: false}
 );
-addEventListener('resize', paint.resize);
+addEventListener('resize', () => {
+  if (still) resized = true;
+  else paint.resize();
+});
+/* A PHOTOGRAPH (P, or the button; photo.js): the moment that is on the canvas, painted finer and saved as a file, whose
+   name says which world it is. The picture stands still for the seconds that takes (still), and then goes on as if no
+   time had passed: no step of the eye is longer for it. resized: the window was, meanwhile */
+let still = false,
+  resized = false;
+async function takePhoto() {
+  if (still || !W || nextWorld || veil > 0) return;
+  still = true;
+  $('bphoto').disabled = true;
+  try {
+    const sheet = await photograph();
+    if (sheet)
+      await save(sheet, `Landskip world ${worldTag(W)}, ${W.title}, ${W.where}.jpg`.replace(/[\\/:*?"<>|]+/g, ' '));
+  } catch (error) {
+    console.error(error);
+  } finally {
+    still = false;
+    previousStamp = accumulated = lastPainted = 0;
+    $('bphoto').disabled = false;
+    if (resized) paint.resize();
+    resized = false;
+  }
+}
 
 /* THE FRAMES: thirty a second is enough for a slow picture, and leaves the machine to other work. Time is counted while
    the page is shown; a hidden page stands still. A machine with power to spare can be given sixty (the button, or R),
-   which it keeps; ?fps=60 in the address asks for a rate for that visit alone. */
+   which it keeps where they come (wished): if too many are late for some seconds the world goes on at thirty (tried),
+   and the next one is tried at sixty again. ?fps=60 in the address asks for a rate for that visit alone. */
 const FPS_KEY = 'paintedworld.fps',
   fpsOf = v => Math.min(120, Math.max(10, +v || 30)),
   askFps = new URLSearchParams(location.search).get('fps');
-let fps = fpsOf(
+let wished = fpsOf(
     askFps ||
       (() => {
         try {
@@ -595,20 +634,54 @@ let fps = fpsOf(
         }
       })()
   ),
+  fps = wished,
   frameMs = 1000 / fps,
   accumulated = 0,
-  previousStamp = 0;
+  previousStamp = 0,
+  tried = false;
 function setFps(rate, keep = true) {
-  fps = fpsOf(rate);
-  frameMs = 1000 / fps;
-  accumulated = 0;
-  showSeed();
-  $('pace').textContent = fps + ' frames a second';
+  wished = fpsOf(rate);
+  tried = false;
+  setRate(wished);
   if (keep)
     try {
-      localStorage.setItem(FPS_KEY, String(fps));
+      localStorage.setItem(FPS_KEY, String(wished));
     } catch (e) {}
 }
+function setRate(rate) {
+  fps = rate;
+  frameMs = 1000 / fps;
+  accumulated = 0;
+  gaps.length = 0;
+  showSeed();
+  $('pace').textContent =
+    wished === fps ? fps + ' frames a second' : wished + ' frames a second where they come: here ' + fps;
+}
+/* does the frame that is painted now come late? tick: how often the screen asks for one, the quickest it has been seen
+   to; a frame can only come on a tick. lastPainted: when the one before it came */
+let tick = 40,
+  lastPainted = 0;
+const ticks = [],
+  gaps = [];
+function countTick(gap) {
+  ticks.push(gap);
+  if (ticks.length < 31) return;
+  tick = clamp(Math.min(tick, ticks.sort((a, b) => a - b)[15]), 4, 40);
+  ticks.length = 0;
+}
+const isLate = gap => gap > Math.ceil((frameMs - 1) / tick - 0.05) * tick * 1.1 + 0.5;
+/* more than thirty asked for: one in eight late over four seconds, once the world is painted on, and it is not to be */
+const SETTLED = 9;
+function holdsRate(gap, late) {
+  if (fps <= 30 || now - openedNow < SETTLED || gap > 240) return;
+  gaps.push(late);
+  if (gaps.length > fps * 4) gaps.shift();
+  if (gaps.length >= fps * 3 && gaps.filter(Boolean).length > gaps.length / 8) {
+    tried = true;
+    setRate(30);
+  }
+}
+const showStrokes = () => ($('strokes').textContent = pace.words());
 /* THE COUNTER (M): the frames really painted in the last second, as a game shows them: 30 (or 60) when the machine
    keeps up, fewer when it does not. It says nothing of what the machine could do beyond that: that is the bench's
    (tools/bench.html). A measure of it here, each frame timed with the card waited for, was tried on 2026-12-19 and
@@ -627,8 +700,10 @@ function setMeter(on) {
 }
 function frame(stamp) {
   requestAnimationFrame(frame);
+  if (still) return;
   if (!previousStamp) previousStamp = stamp;
   const elapsed = Math.min(stamp - previousStamp, 250);
+  if (elapsed) countTick(elapsed);
   previousStamp = stamp;
   accumulated += elapsed;
   if (accumulated < frameMs - 1) return;
@@ -637,14 +712,30 @@ function frame(stamp) {
   if (meter) {
     if (!counterStart) counterStart = stamp;
     else if (++framesCounted && stamp - counterStart >= 1000) {
-      $('meter').textContent = Math.round((framesCounted * 1000) / (stamp - counterStart)) + ' fps';
+      const {strokes, pixels} = pace.state();
+      $('meter').textContent =
+        Math.round((framesCounted * 1000) / (stamp - counterStart)) + ' fps' +
+        (strokes === 1 ? '' : ' · strokes × ' + strokes) + (pixels === 1 ? '' : ' · pixels × ' + pixels);
       framesCounted = 0;
       counterStart = stamp;
     }
   }
+  /* the canvas is bare: what a frame takes here is measured, of the world that is left, or of one just laid on */
+  if (nextWorld && W && veil + dt / 1.1 >= 1) pace.leaves(paintAgain);
+  if (pace.holdsCanvas()) pace.asks(veil > 0.9 ? paintAgain : null);
+  const began = performance.now();
   step(dt);
+  const gap = lastPainted ? stamp - lastPainted : 0,
+    late = isLate(gap);
+  lastPainted = stamp;
+  if (!W || nextWorld) return;
+  holdsRate(gap, late);
+  /* strokes go before sixty frames: while more than thirty are asked for, late ones cost the rate and no strokes */
+  pace.painted(gap, late && fps <= 30, began, paintAgain);
 }
-let tonedAt = 0;
+const paintAgain = () => paint.render(now, 0, true, true);
+let tonedAt = 0,
+  openedNow = 0;
 /* THE GLOBE (atlas.js) stands before the first world of a visit without a number, and has the canvas until one is chosen;
    later it is a panel, painted over the picture */
 atlas.setUp({
@@ -660,6 +751,7 @@ atlas.setUp({
 function step(dt) {
   now += dt;
   if (atlas.before(dt, nextWorld)) return;
+  pace.move(dt);
   /* another world: the canvas goes bare, the new world is laid on it */
   if (nextWorld) {
     veil = Math.min(1, veil + dt / 1.1);
@@ -687,7 +779,8 @@ function step(dt) {
   caption(nextWorld ? null : visit.e, visit.ph, now);
   showHold();
 }
-setFps(fps, false);
+setFps(wished, false);
+showStrokes();
 showOnward();
 showDay();
 sound.onChange(showSound);
@@ -848,6 +941,7 @@ window.PW = {
     cam.fov = 50;
   },
   paint,
+  pace,
   sound,
   eye,
   cam,

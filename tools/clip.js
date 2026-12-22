@@ -3,6 +3,7 @@
 // is dropped. Nothing of the page is on it: only the canvas is taken. In the page, with tools/clip.py running:
 //   const {clip} = await import('/tools/clip.js');
 //   await clip('maple', {seed: 21, seconds: 25, from: 0});
+// The page is opened with ?scale=1 in its address: a clip shows the standard picture, not what this machine carries (65).
 // The canvas must be 1920x1080: 1536x864 on a screen of 1.25 pixels to one, 1920x1080 on one of 1.
 const TO = 'http://localhost:8790/',
   RATE = 30;
@@ -19,6 +20,7 @@ export async function clip(name, {seed, seconds = 20, from = 18, skip = 0, own =
   /* the page's own frames stand still: a second of the film is a second of the world */
   window.requestAnimationFrame = () => 0;
   if (canvas.width !== 1920 || canvas.height !== 1080) throw new Error(`the canvas is ${canvas.width}x${canvas.height}`);
+  if (PW.pace.state().fixed !== 1) throw new Error('open the page with ?scale=1');
   PW.near.off = !own;
   PW.another(seed);
   while (!PW.W || PW.W.seed !== seed) PW.run(1 / RATE, RATE);

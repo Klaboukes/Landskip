@@ -18,7 +18,7 @@ import {grass as grassP, reed as reedP, flower as flowerP, cushion as cushionP} 
 import {
   W, startTime, NOW, heightAt, normalAt, lit, sunVis, shadeAt, SUNK, BACK, groundAlb, meadowAlb, snowAt, fieldMask,
   FIELDS, SUN, SUNH, shadowLength, glowOf, faces, HEART, day, SURF, UNDER_THE_SEA, colOf, hooks, hang, COMMON,
-  lightReef, RANKD, RANKC, keepAt, RANKL, LOWLOD, dropTile, regions, scene
+  lightReef, RANKD, RANKC, keepAt, builtFor, RANKL, LOWLOD, dropTile, regions, scene
 } from '../paint/paint.js';
 import {FLORA, LOW} from '../world/nature.js';
 
@@ -100,8 +100,7 @@ function stroke(p0, p1, p2, width, c1, c2, shape, dry, swayStart, swayEnd, trans
    grow broader as the others go (not the body: a conifer would grow fat) */
 const TREE_KEPT = 16,
   SHRUB_KEPT = 10,
-  CORAL_KEPT = 9,
-  IN_FULL = RANKC.clone();
+  CORAL_KEPT = 9;
 function ranks(from, small) {
   const data = strokes.a,
     count = strokes.n - from,
@@ -139,36 +138,38 @@ function ranks(from, small) {
 }
 /* a coral has many strokes that show only near by, and a world under water some 13000 plants: where the eye never comes
    near one (its loop wanders no further out than 1.36 times W.ring, nor can it be steered: maxReach in eye.js) the
-   strokes that it would never be seen to keep are not kept in memory either */
-function prune(from, x, z, range = RANKD) {
-  const far = Math.hypot(x - W.mid[0], z - W.mid[1]) - W.ring * 1.36;
-  if (far < range.x) return;
-  const data = strokes.a,
-    limit = keepAt(far, range) + 0.03;
+   strokes that it would never be seen to keep are not kept in memory either, on the scale the region is built for
+   (builtFor in paint.js). reef: the coral stands round an island */
+const farFrom = (x, z) => Math.hypot(x - W.mid[0], z - W.mid[1]) - W.ring * 1.36;
+function prune(from, x, z, reef) {
+  const far = farFrom(x, z) / builtFor.scale,
+    range = reef ? builtFor.reef : builtFor.plants;
+  if (far >= range.x) keepFirst(from, keepAt(far, range) + 0.03);
+}
+/* of the strokes of one plant, from..strokes.n, only those up to a rank */
+function keepFirst(from, limit) {
+  const data = strokes.a;
   let j = from;
   for (let i = from; i < strokes.n; i++)
     if (data[i * STROKE_SIZE + 28] <= limit) {
       if (i > j) data.copyWithin(j * STROKE_SIZE, i * STROKE_SIZE, i * STROKE_SIZE + STROKE_SIZE);
       j++;
     }
+  if (j < strokes.n) leftOut = true;
   strokes.n = j;
 }
 /* a tree on land past the edge of the map is never nearer than some 160 units, and most are far further: of what a tree
    keeps at that distance (the ranks up to RANKD.z: TREE_KEPT strokes) it keeps the first FAR_SHARE, its stem, its body
    and the masses of its crown. There are thousands of them, and each stroke of theirs is drawn in every frame that
-   looks their way */
+   looks their way. Above the standard scale it goes over into what a tree keeps at its distance: all of that at 2 */
 const FAR_SHARE = 0.5;
-function keepFar(from) {
-  const data = strokes.a,
-    limit = RANKD.z * FAR_SHARE;
-  let j = from;
-  for (let i = from; i < strokes.n; i++)
-    if (data[i * STROKE_SIZE + 28] <= limit) {
-      if (i > j) data.copyWithin(j * STROKE_SIZE, i * STROKE_SIZE, i * STROKE_SIZE + STROKE_SIZE);
-      j++;
-    }
-  strokes.n = j;
+function keepFar(from, x, z) {
+  const least = RANKD.z * FAR_SHARE,
+    {scale, plants} = builtFor;
+  keepFirst(from, scale > 1 ? lerp(least, keepAt(farFrom(x, z) / scale, plants) + 0.03, Math.min(1, scale - 1)) : least);
 }
+/* did a plant of the region that is being painted leave strokes out of memory */
+let leftOut = false;
 /* a region's strokes in order of rank, so that it can draw only the first of them; the ranks, sorted, go with the mesh
  */
 function byRank(strokeLayer) {
@@ -422,7 +423,8 @@ hooks.plants = function* (region, early) {
   const source = lineupPlants || W,
     list = source.plantsIn[region.k],
     biome = W.biomeDef;
-  let count = 0;
+  let count = 0,
+    thinned = false;
   /* under water, where the eye comes near, a region is cut in CELLS by CELLS pieces: all stand close by there and have
      many strokes, and each piece draws only those that its own nearest plant still keeps. On land too (step 36), where
      the eye can come within the 200 units in which a tree lets its strokes go: a piece is also left out when it is not
@@ -454,6 +456,7 @@ hooks.plants = function* (region, early) {
     if (!(count++ % 8) && count > 1) yield;
     strokes = layerAt(placed.x, placed.z, placed.reef ? reefLayers : layers);
     shadowStrokes = shadowLayer;
+    leftOut = false;
     random = mkRng(placed.r * 1e9);
     const species = source.flora[placed.species],
       def = species.def,
@@ -486,7 +489,8 @@ hooks.plants = function* (region, early) {
       else rooted(brush, dice, placed.x, placed.y, placed.z, tall, species, lightShare);
       lightReef(0);
       ranks(from, def.form !== 'kelp');
-      prune(from, placed.x, placed.z, IN_FULL); /* wherever the eye is while it is painted */
+      prune(from, placed.x, placed.z, true);
+      thinned ||= leftOut;
       continue;
     }
     if (past && (W.under || def.small)) {
@@ -502,8 +506,9 @@ hooks.plants = function* (region, early) {
       if (!W.under) crowded(from, placed.y, height, density, def.small);
       ranks(from, W.under ? def.form !== 'kelp' : def.small);
       if (W.under) prune(from, placed.x, placed.z);
-      else if (past) keepFar(from);
+      else if (past) keepFar(from, placed.x, placed.z);
     }
+    thinned ||= leftOut;
     const wide = wideOf(def, height);
     /* under water the sun stands high and its light is spread: a coral has its shade about its foot */
     if (W.under && def.form !== 'kelp')
@@ -540,7 +545,8 @@ hooks.plants = function* (region, early) {
       }
   const shadowMesh = hang(strokeMesh(shadowLayer, shadeMaterial, 4), 4.5);
   for (const part of parts) hang(part.M, part.reef ? UNDER_THE_SEA : 7);
-  return {Ms: [...parts.map(part => part.M), shadowMesh], parts, sm: shadowMesh};
+  /* thinned: on a higher scale it would have more strokes in memory */
+  return {Ms: [...parts.map(part => part.M), shadowMesh], parts, sm: shadowMesh, thinned};
 };
 
 /* THE LINE-UP (the kind skill): the named kinds (keys of FLORA) in a row from (x, z) along x (or options.a: the way the

@@ -79,6 +79,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 72 | A band of flamingos along a lake | done | |
 | 73 | A great school that turns as one | done | |
 | 70 | A shower that crosses the plain | done | |
+| 65 | The picture a machine can carry, and a photograph | busy: built, not yet tried on a card that is really weak | |
 | 51 | Fireflies in a forest at night | removed (the owner, 2026-12-20: not good enough; the code is at tag `fireflies-2026-12-20`) | |
 | 47 | Monarchs on their wintering firs | dropped (the owner, 2026-12-20; the code is at tag `monarchs-2026-12-20`, the record below) | |
 | 48 | Flamingos on a soda lake | dropped (the owner, 2026-12-20, when the spectacles were closed; back as 72, in a world the seed gives) | |
@@ -3391,6 +3392,86 @@ Each is done when: it is seen in its own world, at 30 frames a second within the
 Lesser flamingos (*Phoeniconaias minor*; in `nature.js` already, standing and flying) on a soda lake of the Rift Valley (Bogoria, Nakuru, Natron): a pink band of hundreds of thousands along the
 shore of still, pale water, feeding in step, and a sheet of them that runs over the water and takes off. The world: a flat lake under bare hills, steam from hot springs, the birds mirrored. Its own:
 the band far off as a mass of colour that becomes birds as the eye comes near; the run before the take-off.
+
+## 65. The picture a machine can carry, and a photograph
+
+Offered on 2026-12-18 and shaped by the owner: a photograph from where the eye stands, which may be richer than the live picture, "as long as we ourselves never advertise it as something you can see in the live version (or maybe a really
+high end machine could?)". It can: one scale of richness, of which the live picture takes what the machine can pay and the photograph takes all.
+
+Widened on 2026-12-19, at the owner's question whether the budget should go by the machine one has. It should, and downwards too: the owner's laptop has a graphics card of its own, many who follow a link have none, and they get dropped
+frames now. The 25 ms stays the measure for building (`ROADMAP.md`, "The budget"); this step is what a viewer gets.
+
+- **The scale.** The live picture drops strokes with distance to stay within its frame (`RANKD` in `paint.js`, `uLod` in `brush.js`): a budget, not a law. One number sets how many are kept and how fine they are: 1 is the standard, what the
+  owner's laptop shows now, and it goes below 1 as well as above. Where strokes go, a lower picture is the higher one with strokes left out, never other strokes, so that they agree in every mass and colour. It is painting alone: a seed gives
+  the same world at every scale. All that is painted now is the picture at 1, and none of it is redone for this step.
+- **Above 1: what is painted already.** Only what grows has an order in which its strokes go (`RANK` in `brush.js`: trees, shrubs, corals, low growth), so only that gets richer: in one view of world 21 88,700 of 130,100 tree strokes are
+  drawn (step 55), half as many again at the most. Near trees, animals, sky and water stay as they are. No second, richer set of artwork is painted for strong machines: more strokes on large animals (step 56) were a modest gain, for what is
+  wrong there is the shape of the masses. Detail that is ever added for above 1 comes last in the order and has dice of its own, so that the picture at 1 does not change.
+- **Below 1: strokes alone will not do.** On battery the owner's laptop took 3.5 times as long for a frame (838147, below); at that rate the palm shore 104 goes from 14 ms to some 50, and trees were only 45% of a frame in the mangrove
+  (step 24). What gives way, in this order: the pixels (`setQuality` in `paint.js`, which only the bench uses now) and the mirror; the strokes of far trees and shrubs; the low growth. Animals keep their shape and their number. How much
+  each gives back is to be measured on the weak card first: the order is a proposal until then.
+- **Found by itself, by measuring.** Not by the machine's name: a browser gives the card's name roughly or not at all, and a name says nothing of the battery, the heat, or which of a laptop's two cards runs the page. The catch: at a fixed
+  30 a frame of 8 ms and one of 20 look alike from outside; missed frames say that it is too heavy, never how much room is left. To be tried, in this order: timing some frames with the card made to finish each one, while a world is
+  painted on; the card's own timer (`EXT_disjoint_timer_query_webgl2`) where the browser has it, which is not checked for Firefox; one level up, and back if frames are missed. Some 4 ms stay spare, as in the budget. A key like R sets the
+  scale by hand, remembered; set by hand it still falls back if the frames do not hold.
+- **Nothing pops when it changes.** The scale has two parts. Where strokes fade with distance (`uLod`) is a number in the shader and may move softly at any time. How many are kept (`RANKD`, `prune` in `flora.js`) is settled when a tile is
+  built. So it goes up only as a new world is painted on, and down softly at any time, by the fade first. Never up and down by turns: after a fall it stays down for that world.
+  The pixels and the mirror cannot go softly: another size shows at once. They are set as a world is painted on; if the frames fail in the middle of one, its strokes give way, and the next world begins with fewer pixels.
+- **Fewer strokes must still read.** The first strokes in the order carry the plant: with the wrong ones kept the far woods were 10% darker (step 24). Each family is looked at at the bottom of the scale beside the standard, for its form
+  and its tone; from this step on that is one of the measures of `/kind` for every new plant.
+- **The photograph.** A key, and a button hidden like the rest: this moment, from where the eye stands and through its lens, at the top of the scale and at 7680x4320, saved as a file. The world's name, number and place go in a corner or in
+  the file's name: the owner chooses. The live picture stands still for the second it takes and goes on without a jolt in the eye's path.
+- **Its own.** It may not fit the card's memory at once (4 GB on the owner's): painted in tiles and joined, with no seam. The glow, the mirror and a stroke's width are reckoned in pixels of the screen and must be scaled, or the photograph
+  is a thinner picture and not a finer one.
+- **What is said of it.** A photograph is never shown as what the page looks like: the pictures in `README.md` and in posts stay live frames at the standard, or say that they are photographs.
+
+**Settled with the owner on 2026-12-21:** what is made is designed, measured and judged at 1. The owner's laptop stays at 1, in light worlds too (the page cannot know whose machine it is: there the key is set to 1, and remembered), and goes
+higher only by the key. The time that is free in open land (17 to 20 ms, of which the budget allows up to 10) is spent on the standard picture, so that everyone whose machine holds the standard sees it, and not on a scale above it.
+
+**To settle with the owner when it is built:**
+
+- What a stronger machine gets first: more strokes, or 60 frames (R). They spend the same spare time. Proposed: strokes, since beauty goes first.
+- R as "60 where it holds", offered on 2026-12-19 in place of a sign that tells the user whether 60 would do: it cannot be known without trying (a frame timed at 30 read 50 a second where frames back to back made 118), it differs by
+  world (that day on the owner's laptop, on mains: world 838147 8.5 ms a frame, world 12 with its mist 24.3) and it turns when the charger is pulled (838147 on battery: 29.6 ms). So R stays the user's wish, remembered; at 60 the page
+  counts the frames that really come, goes back to 30 for that world if too many are late over some seconds, and tries again in the next world. It never tries 60 unasked. The counter (M) shows which one it got.
+- A screen with more pixels than the picture has now (2.1 million, `PIXELS` in `paint.js`): finer pixels first, or more strokes. To be looked at side by side.
+
+Done when: a photograph of five worlds (a wood, open land, a shore, under water, a night) shows no seam, blob or box, and agrees in every mass and colour with the live frame of the same moment; the owner finds it good on the screen at its
+full size; on the owner's laptop at scale 1 the standard is unchanged (the same frames, within the measure's spread); live at the top of the scale, on a machine that holds it, the picture agrees with the photograph; on a weaker card (the
+laptop's built-in one, which Windows can give to Firefox) the heaviest world finds its scale by itself and drifts for two minutes with no frame over 33 ms, and three loads of it find the same scale; at the
+bottom of the scale each family of plants still reads as its form, and the woods keep their tone (mean brightness within 7% of the standard, as in step 24); a change of scale, by itself or by the key, is recorded and shows no pop.
+
+**Built on 2026-12-22: `busy`: all of it stands, two points below are not met as they were written, and it is not yet watched by the owner.** Code: `photo.js`, `pace.js`, and in `paint.js` `setScale`, `setFiner`, `paintRich` and `paintPiece`.
+
+*What the watcher has.* P, or the button, takes a photograph. B sets how rich the picture is: as the machine carries it (so until one chooses), the standard, richer, the richest, lighter. R is a wish for sixty. M says what is painted when it is not the
+standard. **On the owner's laptop B is pressed once, and the picture stays at 1 there**; left alone it goes above the standard from the second world on. `?scale=1` asks for the standard for one visit.
+
+*How it is found.* Between two worlds the canvas is bare for a moment. There the world that is left is painted sixteen times unseen, the card is waited for once at the end, and what a frame of it took decides what the next world gets: 20 ms may
+be expected of the 33. Of the last three worlds the second dearest counts, so that one moment of a busy machine does no lasting harm. A machine never measured gets a rough guess from the bare ground. In a world only frames that really come late
+count (8 in three seconds): then strokes far off fade, a step at a time, and do not come back in that world. Tried and left: a single frame waited for reads the processor and the card one after the other (24 ms for the mangrove's 10),
+also with the card kept busy meanwhile. The card's own timer is there in Chromium; for Firefox it was not looked up.
+
+*What gives way.* Time of a frame on the card, of the standard's: the palm shore 104, the mangrove 29, the maples 21: 0.8 of the pixels to a side 0.81 to 0.89, 0.65 0.73 to 0.82, 0.5 0.64 to 0.75; strokes at 0.6 0.84 to 0.90, 0.35
+0.76 to 0.87, 0.2 0.70 to 0.85; all strokes 1.1 to 1.41. The mirror (0.3 to 0.6 ms) and the low growth (0.3 to 0.8 ms) give next to nothing, and without its grass a meadow is a poor picture: both are left alone, against the order
+proposed above. (The figures of the bottom of the scale below were taken with the low growth still giving way: they are the worse case.) The whole ladder makes a frame about half as dear, no more.
+
+*Measured.*
+
+| Done when | Found |
+| --- | --- |
+| Photographs without a seam, agreeing with the live frame | 21 (wood), 8 (open land), 104 (shore), 609 (under water), 8 at night, and 29, 3 with the day on, 3 with the surface on the lens: and 748 under its shower: brightness within 0.6%, the worst of 96 blocks 3.6 levels off. Of 10 joints in each a few stand up to 4% above the steps beside them; pieces laid over two such joints were the same picture there as anywhere. About a second to paint, the picture stands still for two with the file (7 MB) |
+| At scale 1 the standard | strokes, uniforms and eye the same in 29, 21, 14 and 470; the picture in all five, 609 too, as near main's (at most 624 of 8.3 million values off, by 1 or 2 of 255) as main's is to itself. In Firefox, main and this in turn: 29 12.6, 12.5 and 12.5, 12.6 ms; 104 14.2 and 14.2; 21 12.8 and 12.6. A first version was 0.3 ms dearer: a sine in the shader for the grain of a photograph, reckoned also where it was not used |
+| Live at the top agrees with the photograph | 21, 29 and 104 at the top: brightness within 0.2%, the worst block 2.2 levels off |
+| A weaker card | **the laptop's built-in card was not tried: Windows does not show it.** A slow machine was made instead by painting every frame twice (`?slow=1`): the mangrove found 0.6 of the strokes with 0.65 of the pixels, in four loads the same, twice over. **No frame over 33 ms is not met as written**: in two minutes 27 of 3750 came one tick of the screen late, 42 ms, 0.7%; the page before this step has 13 of 1800 on the full card, also 0.7%. |
+| The bottom of the scale | 21, taiga 12, 104, 29, 221, 30, 272, 14, 609 at 0.2: brightness from -2.6% to +6.0% (the pine shore 221) of the standard. Maple, birch, spruce, pine, cypress and shrub looked at: all read as their form. The rest by numbers only |
+| A change of scale | frame by frame, all else standing still: from 1 to 0.35 at most 0.21% of the pixels change by more than 12 levels in one frame, from 1 to 4 0.04%, on the reef 14 0.20%; the drifting eye alone changes 3 to 6% |
+
+*What was settled, as the owner had left it.* A stronger machine gets strokes before sixty frames; with sixty wished it gets nothing above the standard, and late frames cost the rate and no strokes. R falls back to thirty for a world where one frame in
+eight is late over four seconds, and tries again in the next. On a screen with more pixels than the standard has, finer pixels come first: at 3840x2160 1.5 as many to a side cost what all the strokes do (29 19.3 and 23.8 ms on the card, 21 20.2 and
+19.6) and are seen in every edge. Phones are left at the standard at the most. The name, the number and the place go into the file's name.
+
+*Not checked.* A card that is really weak, a laptop on battery, a phone, a real screen of 3840x2160 (it was imitated in the pane), any browser but Firefox and the pane's Chromium. The fall to a smaller photograph was tried by pretending (5760x3240, 3840x2160).
+A window that is not 16:9 gives a photograph of its own shape, 7680 or 4320 at the most to a side.
 
 ## 39. A newcomer begins in a chosen world (fallen away)
 

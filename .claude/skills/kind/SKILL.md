@@ -22,6 +22,8 @@ each). Cure the fault that was named, look at it on one sheet, take the measures
 - It is painted as masses with edges, lit by `lit`, with detail in soft steps by its size on the picture. Nothing pops.
 - Where it touches the world it holds: a planted foot does not slide; nothing turns faster than it travels.
 - It moves as fast as the real one (section 5).
+- A plant still reads at the bottom of the scale (step 65: `PW.paint.setScale(.2)`, with `?scale=1` in the address): beside the standard, at one moment, it has its form, and a wood of it the tone it had (mean brightness within 7%).
+  The strokes that carry it come first in its order (`RANK` in `brush.js`).
 - It was looked at on a sheet beside its relatives and an untouched kind, and the weakest kinds were named to the owner.
 
 ## 1. Say what is wrong, in the animal's own terms

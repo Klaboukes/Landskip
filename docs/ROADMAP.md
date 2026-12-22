@@ -4,7 +4,7 @@ What is still to be done, in the order it is best done. Begun on 2026-12-14. A s
 
 | # | Step | Status | After | Section in |
 | --- | --- | --- | --- | --- |
-| 65 | The picture a machine can carry, and a photograph | to do | | `PUBLIC` |
+| 65 | The picture a machine can carry, and a photograph | busy: built on 2026-12-22; left are a card that is really weak and the owner's eye | | `ARCHIVE` |
 | 37 | It runs on a real phone | to do | 65 | `PUBLIC` |
 | 40 | The picture on GitHub | to do (the owner) | | `PUBLIC` |
 | 41 | The first posts | to do (the owner) | 37, 40 | `PUBLIC` |
@@ -19,7 +19,7 @@ steps (40 to 43) wait for the owner's word, not for their place in the table. **
 | --- | --- |
 | `ROADMAP-LAND.md` | nothing now but the rule for what happens in a world: the picture, and what happens in it, are built |
 | `ROADMAP-TIME.md` | nothing now: the wind, the sound and the day are built |
-| `ROADMAP-PUBLIC.md` | steps 37, 40 to 43, 65: out into the world |
+| `ROADMAP-PUBLIC.md` | steps 37 and 40 to 43: out into the world |
 | `ROADMAP-SWEEP.md` | what the sweep of 2026-12-15 to 17 left to do or to look at |
 | `ROADMAP-WEAKEST.md` | kinds and pictures that are weak, a row each: search it for the kind or the source file |
 | `ROADMAP-LATER.md` | ideas and faults found on the way; `(→ 34)` says which step takes one up |
@@ -31,7 +31,7 @@ steps (40 to 43) wait for the owner's word, not for their place in the table. **
 
 The rule is in `CLAUDE.md`: 30 frames a second, and the heaviest world under 25 ms a frame in Firefox on the owner's laptop. It is a measure for building, not what every viewer gets (set on 2026-12-19): it holds on that one
 machine, so that a step's share means the same from one day to the next, and the picture that fits it is the standard. What another machine is given of that picture, less or more, is the scale of step 65, found there by measuring its
-frames; the bench measures at the standard. Until step 65 is built nothing gives way on a weaker machine but the pixels (`resize` in `paint.js`): it drops frames.
+frames; the bench measures at the standard. Step 65 is built (2026-12-22): `pace.js`, and the bench opens every page at the standard (`?scale=1`).
 
 The shares given out on 2026-12-14 are spent: those steps are built. What is left was shared out anew on 2026-12-17, with the river crossing dropped and the spectacles (46 to 51) not counted. Frames at the pixels of a 1920x1080 screen (`tools/bench.html`, `mp=2.07`), as measured up to that day:
 

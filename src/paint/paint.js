@@ -2008,7 +2008,7 @@ const seaMesh = hang(
           uniform sampler2D tRefl;
           in vec3 vW;
           void main() {
-            vec2 screen = gl_FragCoord.xy / uRes;
+            vec2 screen = (gl_FragCoord.xy + uPiece.xy) / (uRes * uPiece.z);
             vec3 viewDir = normalize(vW - cameraPosition);
             float depth = uSea - groundH(vW.xz);
             vec4 noise = texture(tNoise, (vW.xz - uGale.xy * (uTime * .23)) * .013);
@@ -2120,7 +2120,14 @@ const picture = new THREE.WebGLRenderTarget(4, 4, targetOptions),
   mirror = new THREE.WebGLRenderTarget(4, 4, targetOptions),
   /* what the eye sees under the water, while the surface of a reef's sea stands on its lens */
   below = new THREE.WebGLRenderTarget(4, 4, targetOptions),
-  uLine = {value: -1};
+  uLine = {value: -1},
+  /* the last pass: what it varnishes (tPic, and tBelow under the water), where it takes the light from that spreads in
+     the varnish (the same picture, but the whole one where a piece of a photograph is varnished: glowFrom, how many
+     times as fine that is as the standard), which piece this is (its left and lower edge, the size of the whole) */
+  varnish = {
+    tPic: {value: picture.texture}, tBelow: {value: below.texture}, tGlow: {value: picture.texture},
+    tGlowBelow: {value: below.texture}, uGlowLod: {value: 0}, uWhole: {value: new THREE.Vector4(0, 0, 4, 4)}
+  };
 /* the water takes the mirror image from here. Without this line no water mirrors, and nothing complains: from the
    coral island of 2026-12-21 until later that day every lake and sea was nearly black */
 uniforms.tRefl.value = mirror.texture;
@@ -2133,8 +2140,8 @@ postScene.add(
     new THREE.ShaderMaterial({
       glslVersion: THREE.GLSL3,
       uniforms: {
-        tPic: {value: picture.texture}, uRes: uniforms.uRes, uExpo: uniforms.uExpo, uGlow: uniforms.uGlow, uVeil,
-        tBelow: {value: below.texture}, tNoise: uniforms.tNoise, uLine, uTime: uniforms.uTime
+        ...varnish, uExpo: uniforms.uExpo, uGlow: uniforms.uGlow, uVeil, tNoise: uniforms.tNoise, uLine,
+        uTime: uniforms.uTime
       },
       depthTest: false,
       depthWrite: false,
@@ -2145,25 +2152,25 @@ void main() {
 `,
       fragmentShader: /* glsl */ `
 layout(location = 0) out highp vec4 oCol;
-uniform sampler2D tPic, tBelow, tNoise;
-uniform vec2 uRes;
-uniform float uExpo, uGlow, uVeil, uLine, uTime;
+uniform sampler2D tPic, tBelow, tGlow, tGlowBelow, tNoise;
+uniform vec4 uWhole;
+uniform float uGlowLod, uExpo, uGlow, uVeil, uLine, uTime;
 /* a picture, and the light that spreads a little in its varnish: the brightest paint glows into what is next to it */
-vec3 look(sampler2D t, vec2 uv) {
-  vec3 glow = (textureLod(t, uv, 3.).rgb + textureLod(t, uv, 4.).rgb + textureLod(t, uv, 5.).rgb
-      + textureLod(t, uv, 6.5).rgb) * .25;
-  return textureLod(t, uv, 0.).rgb + max(glow - .42, 0.) * uGlow;
+vec3 look(sampler2D t, sampler2D whole, vec2 uv) {
+  vec3 glow = (textureLod(whole, uv, uGlowLod + 3.).rgb + textureLod(whole, uv, uGlowLod + 4.).rgb
+      + textureLod(whole, uv, uGlowLod + 5.).rgb + textureLod(whole, uv, uGlowLod + 6.5).rgb) * .25;
+  return textureLod(t, gl_FragCoord.xy / vec2(textureSize(t, 0)), 0.).rgb + max(glow - .42, 0.) * uGlow;
 }
 void main() {
-  vec2 pixel = gl_FragCoord.xy,
-    uv = pixel / uRes;
-  vec3 color = look(tPic, uv);
+  vec2 pixel = gl_FragCoord.xy + uWhole.xy,
+    uv = pixel / uWhole.zw;
+  vec3 color = look(tPic, tGlow, uv);
   /* the surface of a reef's sea on the lens (uLine: how high on the picture, under 0 when it is not there): under it
      the water, in a line that is a little uneven and slowly moves, as water on glass */
   if (uLine > -.5) {
     float edge = uLine + (texture(tNoise, vec2(uv.x * .31 + uTime * .012, .37)).r - .5) * .07
       + (texture(tNoise, vec2(uv.x * 1.7 - uTime * .02, .71)).g - .5) * .016;
-    color = mix(color, look(tBelow, uv), smoothstep(.01, -.01, uv.y - edge));
+    color = mix(color, look(tBelow, tGlowBelow, uv), smoothstep(.01, -.01, uv.y - edge));
   }
   color *= uExpo;
   /* roll the brightest paint off without bleaching it: the curve works on the strongest channel and the hue is kept */
@@ -2188,28 +2195,54 @@ void main() {
    was held to 1.5 megapixels until 2026-12-15, 85% of such a screen */
 const size = new THREE.Vector2(),
   PIXELS = 2.1e6;
-let quality = 1;
+/* quality: how many of those pixels, side by side, a machine is spared (below 1: setQuality). finer: how many pixels
+   stand in the place of one of them, side by side, on a screen that has them (setFiner): the same picture, more finely
+   painted, for the brush goes on counting in the standard's (uPiece in brush.js) */
+let quality = 1,
+  finerWished = 1,
+  finer = 1;
 /* a phone has three pixels where the picture has one and a half: every pixel of the picture is seen there, and the
    strokes are painted so that it can be (FINE). STRETCH: how many times as wide as its own a pixel of the picture may
    stand on the screen before that is done. A 1920x1080 screen has 1 */
 const STRETCH = 1.4;
-export function resize() {
+function standardOf() {
   const width = Math.max(320, innerWidth),
     height = Math.max(240, innerHeight),
-    dpr = Math.min(devicePixelRatio || 1, 1.5),
-    scale = Math.min(1, Math.sqrt(PIXELS / (width * height * dpr * dpr))) * quality;
-  fine(devicePixelRatio * quality > dpr * scale * STRETCH);
-  renderer.setPixelRatio(dpr * scale);
+    dpr = Math.min(devicePixelRatio || 1, 1.5);
+  return {width, height, standard: dpr * Math.min(1, Math.sqrt(PIXELS / (width * height * dpr * dpr)))};
+}
+/* how many pixels the screen has, side by side, in the place of one of the standard picture. A phone counts as having
+   no more: its picture is made for its own screen already (FINE) */
+export function finerScreen() {
+  const {width, height, standard} = standardOf();
+  return width * height < 7e5 ? 1 : (devicePixelRatio || 1) / standard;
+}
+export function resize() {
+  const {width, height, standard} = standardOf();
+  finer = Math.max(1, Math.min(finerWished, (devicePixelRatio || 1) / standard));
+  fine(devicePixelRatio > standard * finer * STRETCH);
+  renderer.setPixelRatio(standard * finer * quality);
   renderer.setSize(width, height, false);
   renderer.getDrawingBufferSize(size);
   picture.setSize(size.x, size.y);
   below.setSize(size.x, size.y);
-  mirror.setSize(Math.round(size.x / 2.5), Math.round(size.y / 2.5));
+  mirror.setSize(Math.round(size.x / 2.5 / finer), Math.round(size.y / 2.5 / finer));
   camera.aspect = width / height;
   camera.updateProjectionMatrix();
 }
 export function setQuality(value) {
   quality = value;
+  resize();
+}
+export function setFiner(value) {
+  finerWished = value;
+  resize();
+}
+/* both at once, and nothing done when they are so already: the canvas goes empty when its size is set */
+export function setPixels(share, finerTo = 1) {
+  if (share === quality && finerTo === finerWished) return;
+  quality = share;
+  finerWished = finerTo;
   resize();
 }
 export function setVeil(amount) {
@@ -2227,6 +2260,20 @@ export const hooks = {plants: null, herbs: null, step: null, world: null, mirror
    Until 2026-12-21 it went from 40 to 200, and a wood at 80 to 180 stood thin: at 130 a tree kept six strokes in ten,
    now nearly nine */
 export const RANKD = new THREE.Vector4(70, 280, 1 / 3, 0.5);
+/* THE SCALE: how far off what grows lets its strokes go, as one number (step 65). 1 is the standard, which is what
+   all is made and judged at; at 2 a plant 200 units off has the strokes it has at 100 at the standard; at TOP nearly
+   none on the map lets any go; below 1 they go sooner (trees, shrubs and corals only). A lower picture is the higher
+   one with strokes left out, never with other strokes. It is painting alone: the world is the same. It may move
+   softly at any time (setScale): the strokes fade. builtFor: the scale it is on its way to in this world, by which
+   strokes that will never be seen are left out of memory (flora.js) and what the standard is for the trees and for
+   the reef round an island; it never builds for less than the standard */
+export const TOP = 4;
+export let scale = 1;
+export const builtFor = {scale: 1, plants: new THREE.Vector4(), reef: new THREE.Vector4(9, 60, 1 / 3, 0.8)};
+export function setScale(value, aim = value) {
+  scale = clamp(value, 0.1, TOP);
+  builtFor.scale = clamp(aim, 1, TOP);
+}
 /* the same for the corals of a reef round the land (W.reef): a metre high, and thousands stand near the eye when it
    swims among them, so theirs go sooner, as under water */
 export const RANKC = new THREE.Vector4(9, 60, 1 / 3, 0.8);
@@ -2235,9 +2282,10 @@ export const RANKC = new THREE.Vector4(9, 60, 1 / 3, 0.8);
    less than nothing when it is under and sees them in full */
 const reefRanks = height => {
   const low = height > 0 ? 1 - smooth(1.5, 10, height) : 0;
-  RANKC.set(lerp(9, 2, low), lerp(60, 16, low), lerp(1 / 3, 0.1, low), lerp(0.8, 1.1, low));
+  RANKC.set(lerp(9, 2, low) * scale, lerp(60, 16, low) * scale, lerp(1 / 3, 0.1, low), lerp(0.8, 1.1, low));
 };
-/* under water the water hides what is far, and a coral is a metre high: there the strokes go sooner */
+/* under water the water hides what is far, and a coral is a metre high: there the strokes go sooner. RANKN, uStand: the
+   low growth's near tiles, and what stands for them beyond, never go further than the standard (HERB in brush.js) */
 const rankIn = under => {
   if (under) {
     RANKD.set(14, 90, 0.2, 0.7);
@@ -2246,6 +2294,14 @@ const rankIn = under => {
     RANKD.set(70, 280, 1 / 3, 0.5);
     RANKL.set(5, 70, 0.25, 2.6);
   }
+  builtFor.plants.copy(RANKD);
+  RANKN.copy(RANKL);
+  RANKD.x *= scale;
+  RANKD.y *= scale;
+  /* the low growth never gives way: that saves a frame 0.3 to 0.8 ms, and costs a meadow its grass */
+  RANKL.x *= Math.max(1, scale);
+  RANKL.y *= Math.max(1, scale);
+  uniforms.uStand.value.set(RANKN.x, RANKN.y);
 };
 export const keepAt = (dist, range = RANKD) => 1 - (1 - range.z) * smooth(range.x, range.y, dist);
 function ranked(part, lensZoom) {
@@ -2284,6 +2340,7 @@ const frustum = new THREE.Frustum(),
    the lens draws in. A tile is painted a piece at a time (WORKLOW ms a frame), so that a rich one never holds up a
    frame */
 export const RANKL = new THREE.Vector4(5, 70, 0.25, 2.6),
+  RANKN = RANKL.clone(),
   LOWLOD = new THREE.Vector2(LOWREACH * 0.6, LOWREACH * 0.95);
 /* is a tile of fine touches (level: its level) near enough to be painted, at dist through the lens lensZoom. Level 2 is
    the ground close to the eye (sward.js; not under water): it shows to 30, and through a long lens no further than its
@@ -2440,8 +2497,9 @@ function paintPlants(region, early) {
     return true;
   }
 }
-/* a tile in this frame: how many of its strokes are drawn, the nearer tiles over the further ones */
-function showTile(piece, visible, lensZoom, order = 7.5 + 0.3 * Math.max(0, 1 - tileDist(piece) / 260)) {
+/* a tile in this frame: how many of its strokes are drawn, the nearer tiles over the further ones. whole: each stroke in
+   all its pieces */
+function showTile(piece, visible, lensZoom, whole = false, order = 7.5 + 0.3 * Math.max(0, 1 - tileDist(piece) / 260)) {
   const built = piece.o,
     dist = (piece.d = tileDist(piece)),
     wholeDist = tileDist(piece, true);
@@ -2453,7 +2511,7 @@ function showTile(piece, visible, lensZoom, order = 7.5 + 0.3 * Math.max(0, 1 - 
   if (built.M) {
     const mesh = built.M,
       ranks = built.rk,
-      keepShare = keepAt(dist * lensZoom, RANKL);
+      keepShare = keepAt(dist * lensZoom, piece.k ? RANKN : RANKL);
     visible = visible && dist < lowFar * 1.5 && tileSeen(piece);
     let lo = 0,
       hi = ranks.length;
@@ -2464,10 +2522,10 @@ function showTile(piece, visible, lensZoom, order = 7.5 + 0.3 * Math.max(0, 1 - 
     }
     mesh.visible = visible && lo > 0;
     mesh.geometry.instanceCount = lo;
-    mesh.coarse(dist * lensZoom < (piece.k ? 8 : 16) ? 0 : 1);
+    mesh.coarse(whole || dist * lensZoom < (piece.k ? 8 : 16) ? 0 : 1);
     mesh.renderOrder = order;
   }
-  for (const sub of piece.sub) showTile(sub, visible, lensZoom, order + (sub.k > 1 ? -1e-4 : 1e-4));
+  for (const sub of piece.sub) showTile(sub, visible, lensZoom, whole, order + (sub.k > 1 ? -1e-4 : 1e-4));
 } /* the ground under what stands on it */
 
 /* a new world on the easel: the light, the land, the sky; the rest is painted region by region in the frames that
@@ -2572,8 +2630,11 @@ export function look() {
   viewAhead[1] = sinPitch;
   viewAhead[2] = -Math.cos(cam.yaw) * cosPitch;
 }
-export function render(time, dt) {
+/* shown: onto the canvas; a photograph is painted behind it. again: what is there already, once more, to measure what
+   it takes (pace.js); no work that is still owed is done for it */
+export function render(time, dt, shown = true, again = false) {
   NOW = time;
+  rankIn(UNDER);
   look();
   if (day) passDay(time);
   /* a reef with land on it: how far is the eye's lens through the surface of its sea? Wholly under, and the picture
@@ -2630,7 +2691,7 @@ export function render(time, dt) {
         }
       }
     }
-    for (let pass = 0; pass < 24 && performance.now() - startMs < 5; pass++) {
+    for (let pass = again ? 24 : 0; pass < 24 && performance.now() - startMs < 5; pass++) {
       let best = null,
         bestDist = 1e9,
         what = 0;
@@ -2684,17 +2745,35 @@ export function render(time, dt) {
   }
   projView.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
   frustum.setFromProjectionMatrix(projView);
+  view = {sight, lensZoom, crossing, eyeY};
+  ranksFrom();
+  paintMirror();
+  paintPicture(picture, below);
+  if (!shown) return;
+  varnish.uGlowLod.value = Math.log2(finer);
+  varnish.uWhole.value.set(0, 0, picture.width, picture.height);
+  renderer.setRenderTarget(null);
+  renderer.render(postScene, postCam);
+}
+/* how the frame is seen: how far the water lets the eye see, how much closer than its own lens the lens is, whether the
+   surface of a reef's sea stands on it, and how high it is for what is over that */
+let view = null;
+/* what is drawn of each plant from here */
+function ranksFrom() {
   /* a plant far off is a few pixels: half the pieces to a stroke will do, then a quarter, and fewer strokes (ranked). A
      narrow lens brings it nearer. Of a quarter a pointed stroke is a bare diamond: on a stretched picture (FINE) that
      is large enough to see, and it stays at half */
   if (W.reef) reefRanks(DIVED ? -1 : Math.max(cam.y - SEA, 0.01));
-  for (const region of regions) if (region.pl) for (const part of region.pl.parts) ranked(part, lensZoom);
+  for (const region of regions) if (region.pl) for (const part of region.pl.parts) ranked(part, view.lensZoom);
+}
+function paintMirror() {
   /* the mirror image: the same world upside down, seen with the same eye */
   snowMesh.visible = false;
   if (!UNDER && !DIVED) {
     uniforms.uMirror.value = -1;
     seaMesh.visible = waterMesh.visible = false;
     uniforms.uRes.value.set(mirror.width, mirror.height);
+    uniforms.uPiece.value.set(0, 0, 1);
     broadMesh.coarse(1);
     if (hooks.mirror) hooks.mirror(true);
     for (const region of regions) {
@@ -2725,8 +2804,25 @@ export function render(time, dt) {
     broadMesh.coarse(0);
     if (hooks.mirror) hooks.mirror(false);
   }
+}
+/* THE PICTURE, as the eye stands, onto the canvases air and, while the surface of a reef's sea stands on the lens, water:
+   the live ones, or for a photograph (photo.js) one piece of a finer picture after the other (piece: how far from its
+   left and lower edge, and how many of its pixels stand in one of the standard's, side by side). A piece is painted as
+   the whole is, and only what falls on it is kept (the canvas's viewport), so that no seam can show; and every stroke
+   in all its pieces, however small it is */
+function paintPicture(air, water, piece = null) {
+  const {sight, lensZoom, crossing, eyeY} = view,
+    pieces = level => (piece ? 0 : level);
+  if (piece && crossing) {
+    camera.position.y = eyeY;
+    camera.updateMatrixWorld();
+    ranksFrom();
+  }
   uniforms.uMirror.value = 1;
-  uniforms.uRes.value.set(picture.width, picture.height);
+  uniforms.uRes.value.set(picture.width / finer, picture.height / finer);
+  if (piece) uniforms.uPiece.value.copy(piece);
+  else uniforms.uPiece.value.set(0, 0, finer);
+  uniforms.uGrain.value = uniforms.uPiece.value.z > 1 ? 0.13 : 0;
   seaMesh.visible = waterMesh.visible = !UNDER && !DIVED;
   snowMesh.visible = snowFalls && !DIVED;
   for (const region of regions) {
@@ -2741,36 +2837,38 @@ export function render(time, dt) {
       for (const part of region.pl.parts) {
         part.M.visible = visible && part.M.geometry.instanceCount > 0 && (!part.cut || pieceSeen(part));
         part.M.coarse(
-          part.reef || (part.cut && UNDER)
-            ? part.d * lensZoom < 12
-              ? 0
-              : part.d * lensZoom < 45
-                ? 1
-                : 2
-            : part.cut
-              ? part.d * lensZoom < 75
+          pieces(
+            part.reef || (part.cut && UNDER)
+              ? part.d * lensZoom < 12
                 ? 0
-                : part.d * lensZoom < 180 || FINE
+                : part.d * lensZoom < 45
                   ? 1
                   : 2
-              : region.d * lensZoom < 85
-                ? 0
-                : region.d * lensZoom < 190 || FINE
-                  ? 1
-                  : 2
+              : part.cut
+                ? part.d * lensZoom < 75
+                  ? 0
+                  : part.d * lensZoom < 180 || FINE
+                    ? 1
+                    : 2
+                : region.d * lensZoom < 85
+                  ? 0
+                  : region.d * lensZoom < 190 || FINE
+                    ? 1
+                    : 2
+          )
         );
       }
       if (region.pl.sm) region.pl.sm.visible = visible && region.d < 330;
     }
-    for (const t of region.tiles) showTile(t, visible, lensZoom);
+    for (const t of region.tiles) showTile(t, visible, lensZoom, piece);
   }
   /* from under a reef's sea no sun, moon or star is seen: they are the last strokes of the sky */
   if (lightSets) skyMesh.geometry.instanceCount = DIVED ? Math.min(SKY_COUNT, skyStrokes.n) : skyStrokes.n;
-  renderer.setRenderTarget(picture);
+  renderer.setRenderTarget(air);
   renderer.clear();
-  if (crossing) onlyRows(picture, uLine.value - EDGE, 1);
+  if (crossing && !piece) onlyRows(air, uLine.value - EDGE, 1);
   renderer.render(scene, camera);
-  picture.scissorTest = false;
+  air.scissorTest = false;
   if (crossing) {
     /* nothing of the land is seen from under the water, and the corals in full */
     reefRanks(-1);
@@ -2789,15 +2887,13 @@ export function render(time, dt) {
     skyMesh.geometry.instanceCount = Math.min(SKY_COUNT, skyStrokes.n);
     camera.position.y = Math.min(cam.y, SEA - LENS_CLEAR);
     camera.updateMatrixWorld();
-    renderer.setRenderTarget(below);
+    renderer.setRenderTarget(water);
     renderer.clear();
-    onlyRows(below, 0, uLine.value + EDGE);
+    if (!piece) onlyRows(water, 0, uLine.value + EDGE);
     renderer.render(scene, camera);
-    below.scissorTest = false;
+    water.scissorTest = false;
     lightOf(false);
   }
-  renderer.setRenderTarget(null);
-  renderer.render(postScene, postCam);
 }
 /* in the crossing each side of the surface is painted only as far as it is seen, up to the waterline or down to it: both
    whole were 43 ms a frame over a dense reef. EDGE: so much further, for the line is uneven and the glow reaches over it */
@@ -2808,6 +2904,61 @@ function onlyRows(target, from, to) {
   target.scissor.set(0, low, target.width, Math.max(high - low, 1));
   target.scissorTest = true;
   renderer.setRenderTarget(target);
+}
+/* FOR A PHOTOGRAPH (photo.js): the frame that is on the canvas, painted again behind it at the top of the scale. The light
+   that spreads in the varnish and the mirror image are taken from that whole frame, at the size they have there; the
+   rest is painted anew, piece by piece (paintPiece). Plants that left strokes out of memory (thinned, flora.js) are
+   painted again with all of them, dry, in place of the others. A generator, which lets go now and then; it gives what
+   puts everything back */
+const DRY = 1000;
+export function* paintRich() {
+  const was = [scale, builtFor.scale],
+    swapped = [];
+  const back = () => {
+    for (const [region, own] of swapped) {
+      for (const mesh of region.pl.Ms) {
+        scene.remove(mesh);
+        mesh.geometry.dispose();
+      }
+      region.pl = own;
+    }
+    setScale(...was);
+  };
+  setScale(TOP);
+  /* not while the world is still being painted on: some of those strokes are yet to come */
+  if (NOW - startTime > 25)
+    for (const region of regions) {
+      if (!region.pl || !region.pl.thinned || !seen(region, false)) continue;
+      const work = hooks.plants(region, false);
+      let step;
+      while (!(step = atHome(() => work.next())).done) yield;
+      for (const mesh of step.value.Ms) {
+        const data = mesh.userData.arr;
+        for (let at = 11; at < data.length; at += STROKE_SIZE) data[at] -= DRY;
+      }
+      for (const mesh of region.pl.Ms) mesh.visible = false;
+      swapped.push([region, region.pl]);
+      region.pl = step.value;
+    }
+  render(NOW, 0, false);
+  return back;
+}
+/* is the surface of a reef's sea on the lens: then a piece is painted twice, and needs a canvas more (water) */
+export const onLens = () => view.crossing;
+/* the piece of a picture of width by height whose left lower corner is at (x, y), painted on air (and water) and
+   varnished on out; all three have the size of the piece */
+export function paintPiece({air, water, out}, x, y, width, height) {
+  for (const canvas of [air, water]) if (canvas) canvas.viewport.set(-x, -y, width, height);
+  paintPicture(air, water, new THREE.Vector3(x, y, (width / picture.width) * finer));
+  varnish.tPic.value = air.texture;
+  varnish.tBelow.value = (water || air).texture;
+  varnish.uGlowLod.value = Math.log2(finer);
+  varnish.uWhole.value.set(x, y, width, height);
+  renderer.setRenderTarget(out);
+  renderer.render(postScene, postCam);
+  renderer.setRenderTarget(null);
+  varnish.tPic.value = picture.texture;
+  varnish.tBelow.value = below.texture;
 }
 export const debug = {
   renderer, scene, camera, reg: regions, U: uniforms, LOOKS, picture, mirror, below, tick: time => passDay(time),

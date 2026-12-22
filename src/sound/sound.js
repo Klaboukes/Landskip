@@ -109,10 +109,13 @@ export function enter(W) {
 }
 
 /* every frame: the eye {x, y, z, yaw} and the page's time, which the wind and the waves go by */
-/* skyNow: the weather of the moment, in a day that passes (else the world's own) */
-let sky = null;
-export function listen(eye, now, skyNow) {
+/* skyNow: the weather of the moment, in a day that passes (else the world's own); showerNow: the shower that crosses the
+   land, where one does (curtain.js) */
+let sky = null,
+  shower = null;
+export function listen(eye, now, skyNow, showerNow = null) {
   sky = skyNow;
+  shower = showerNow;
   if (!on || !context || !world) return;
   if (making || !place) {
     const until = performance.now() + SPEND;
@@ -133,7 +136,7 @@ export function listen(eye, now, skyNow) {
 /* the levels from a moment of the sound's own clock on. (For itself in the bench: there the clock stands still while the
    frames are painted back to back) */
 export function tell(eye, now, when) {
-  was = calm(was, heard(place, eye, now, sky), when - last);
+  was = calm(was, heard(place, eye, now, sky, shower), when - last);
   last = when;
   if (!open) voices.open(when);
   open = true;

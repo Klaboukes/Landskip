@@ -19,6 +19,7 @@ import {
   STROKE_SIZE, layer, put, lie, more, uniforms, commonGLSL, strokeMesh, strokeMat, plainMat, weather, passing, FINE, fine
 } from './brush.js';
 import {paintPeaks} from './peaks.js';
+import {openShower, moveShower} from './curtain.js';
 import {dayOf, dayAt, wayTo, underWater, hourOf, wordsAt, weatherOf} from '../world/day.js';
 import {whenOf} from '../world/hours.js';
 import {palettes, lightAt, throws} from './daylight.js';
@@ -1325,7 +1326,11 @@ const terrainPositions = new Float32Array(TERRAIN_GRID * TERRAIN_GRID * 3),
             if (uMirror < 0. && vW.y < uSea) discard;
             if (uUnder > .5 && vW.y > uTop) discard;
             vec3 color = max(vC, 0.) * (.82 + .36 * texture(tNoise, vW.xz * .021).r);
-            color = hazed(clouded(bedCol(color), vW.xz), vW);
+            color = clouded(bedCol(color), vW.xz);
+#ifdef SHOWER
+            color = wetted(color, vW, 1.);
+#endif
+            color = hazed(color, vW);
             float amount = smoothstep(0., .25, uWash * 1.25 - texture(tNoise, vW.xz * .0031).g);
             oCol = vec4(wash(color, amount), 1.);
           }
@@ -2014,6 +2019,9 @@ const seaMesh = hang(
             float ruffle = gustAt(vW.xz);
             ruffle = clamp(ruffle + puffAt(vW.xz, .8) * (.65 + .35 * ruffle), 0., 1.);
             ruffle *= 1. - iceAmount;
+#ifdef SHOWER
+            ruffle = max(ruffle, .9 * rainAt(vW.xz));
+#endif
             vec3 color = mix(waterBody(depth) * .7, textureLod(tRefl, screen, 3.).rgb, fresnel * (1. - .6 * ruffle))
                 * (.94 * (1. - .5 * ruffle));
             float alpha = 1. - (1. - fresnel) * exp(-max(depth, 0.) * uClear * mix(.21, .11, shoal(depth))) * .92;
@@ -2526,6 +2534,7 @@ export function setWorld(world, time) {
     }
     CANOPY = total ? times(sum, 0.8 / total) : [0.06, 0.12, 0.05];
   }
+  openShower(world);
   setLights();
   bakeShade();
   beginDay();
@@ -2587,6 +2596,7 @@ export function render(time, dt) {
   uniforms.uTime.value = time;
   uniforms.uGale.value.z = WIND.v * time;
   uniforms.uSurge.value.set(...swellPhases(time));
+  moveShower(time - startTime);
   uniforms.uWash.value = smooth(0, 2.2, time - startTime);
   uniforms.uTone.value = 0.2 + 0.8 * smooth(1.4, 6.5, time - startTime);
   const cosView = Math.cos(

@@ -77,6 +77,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 71 | A flock that rises from the marsh | done | |
 | 72 | A band of flamingos along a lake | done | |
 | 73 | A great school that turns as one | done | |
+| 70 | A shower that crosses the plain | done | |
 | 51 | Fireflies in a forest at night | removed (the owner, 2026-12-20: not good enough; the code is at tag `fireflies-2026-12-20`) | |
 | 47 | Monarchs on their wintering firs | dropped (the owner, 2026-12-20; the code is at tag `monarchs-2026-12-20`, the record below) | |
 | 48 | Flamingos on a soda lake | dropped (the owner, 2026-12-20, when the spectacles were closed; back as 72, in a world the seed gives) | |
@@ -2979,6 +2980,51 @@ else; the best of each is the same. Paces of walking are estimates but for two: 
 
 **To look for:** 104, 9 and 6 (ghost crabs and hermits on the South Seas), 3 (the Caribbean, at night), 29 (fiddlers and mudskippers; click their names), 34 and 59 (shore crabs; sanderlings in 59), 60 (Gulf of California). Whether something a few
 centimetres long is worth the way there; whether the fiddlers' waving reads; whether the sanderlings seem to run from a wave, as none is painted. What is weak is in `ROADMAP-WEAKEST.md`.
+
+## 70. A shower that crosses the plain
+
+Weather that happens, not weather that is: over open land (a plain, a prairie, a savanna) a shower comes up on the wind as a grey curtain under a dark-based cloud, crosses the land in some minutes, and goes; the land under it darkens,
+the far side is veiled, and behind it the light comes back, with a wet shine on the ground while it lasts. It goes the way the wind blows and as fast (`W.wind`), with a gust before it. A sky of the seed (`SKIES`): which worlds have one, and when it
+comes by, are fixed by it. After 33: the rain and the cloud bank it is made of are mended there. Its own: a curtain of rain as a mass of the world's light (no number of its own in a shader), which is painted on and off softly; animals
+need not answer to it (`doing` in `hours.js` says who is about in bad weather: step 34).
+
+Done when: on a seeded plain the shower is seen coming, passing and gone, the eye still or moving, with the flicker count of `/check` no higher than the same view without it.
+
+**Built on 2026-12-22: `done` as built and measured. Not yet watched by the owner**: it was made from stills and figures, so whether it is good in motion only they can say. An empty `SHOWERS` in `shower.js` takes it out of the worlds.
+
+- **Where:** the prairie from spring to autumn, the savanna in its wet season, the tundra in summer and autumn; on plains, low hills, along a river and on wetlands; under a fair sky, before or behind a front, at noon, or with rain far off; with a wind of at least half
+  strength. Not at night, in mist, under a grey sky or a storm, nor where snow lies. By dice of its own, so nothing else in those worlds changes. 19 of the seeds 1 to 1200 have one, about one in sixty: 25, 42, 159, 299, 324, 345, 388, 451, 518, 527, 535, 715, 717, 748, 813, 870, 899, 1067, 1185.
+- **Its course:** it goes with `W.wind`, as fast, and is nearest 1¾ to 10 minutes after the world opens, then again every thirteen (the eye's round). Of many courses the one is kept in which the eye, left on its loop, sees it come, pass and go; where there is none, the world has no shower. While one is near the eye does not leave its loop
+  (`due` in `main.js`). A flock that rises or a line of geese that passes over does not fall in the middle of it.
+- **It goes beside the eye, not over it** (chosen): its middle 170 to 245 m from the middle of the eye's loop, its edge never nearer to the eye than 45 m. From within there is only grey to see; the seed lays the course, so rain near by need not be painted. An eye that is steered into it sees a grey veil.
+- **It is small** (chosen): 240 to 350 m across, its foot 210 to 270 m up, so that all of it is seen while it is still far off. Many real showers are some kilometres wide with their foot a kilometre up: that would have been a grey sky, not a thing that crosses the land.
+- **How:** the rain is a sum, not drops: how much of it the ray from the eye goes through, laid over what stands behind (`rainfall.js`). Over that some 450 strokes of cloud and 46 long soft ones of rain, which stand still in the shower's own frame and go with it (`curtain.js`). The ground under it is darker, water is ruffled, a gust (`FRONT` in `wind.js`)
+  runs before it through grass, trees and birds alike. Behind it wet ground is dark and shines in patches, most toward the light, and is dry again in some minutes. All of it is made as the world opens, so that no frame has anything to make when it begins, and it is compiled into the brush only where a world has one (`SHOWER`).
+- **Its colours** are the sky's of the moment, so it is right in a day that passes as well; there one that would come by night or in weather with no room for it does not come (`timely.js`).
+- **Its sound** is the rain far off there was already, no new voice: it comes up with the shower and goes off with it.
+- **Paint that ran dry** along the bristles of the rain's strokes blinked: some 60 pixels more a frame. None of them runs dry now.
+- **Mended at the review:** a pale stroke of the rain ended in a straight edge along the land (717, as it is nearest): they thin out toward the ground now, and none is as pale. A material made after its world has opened (the birds') now has what that world has (`holds` in `brush.js`):
+  by the code such birds would not have been veiled by the rain in the first world of a visit (not seen in a picture).
+  The figures below are from before this.
+
+| | The same view without it | With it |
+| --- | --- | --- |
+| Pixels of 0.92 million that go up and down again, the mean of ten moments from 100 s before to 80 s after: eye still / moved a centimetre a frame / turned | 717: 204 / 704 / 3624; 748: 131 / 561 / 3389; 42: 312 / 3354 / 7489 | 717: 197 / 694 / 3483; 748: 123 / 533 / 3135; 42: 322 / 3333 / 7348 |
+| The same with the eye on its loop, 748, three runs each: 70 s before, 60 s after | 1521, 1536 (runs from 1199 to 1982) | 1378, 1369 (1282 to 1429) |
+| Firefox at 2.07 megapixels, ms a frame: 60 s before, 15 s before, nearest, 40 s after: 717 | 9.3, 9.1, 9.3, 9.2 | 10.4, 10.6, 11.0, 10.4 |
+| 748 | 11.6, 11.2, 11.3, 11.3 | 12.8, 12.9, 13.2, 12.8 |
+| 451 | 9.1, 11.2, 11.9, 10.5 | 10.2, 12.6, 13.2, 11.4 |
+| Longest frame of 30 s at the page's own 30 a second, as it begins | 42 ms | 42 ms |
+| Slowest of 300 frames that were each waited for, 717, 748, 451 | not measured | 27, 25, 28 ms |
+| Worlds without one (29, 21, 470), ms a frame, main and this | 12.4, 12.6, 12.2 | 12.4, 12.6, 12.2 |
+| The sound of the rain at its loudest | -23 dB in worlds with rain far off | -25 dB (717), at most 0.22 dB a tenth of a second |
+
+The still count in 42 stands ten above on 312 with the eye still: one moment of the ten gave 510 against 403. Taken again there, eight times in turn, it was 217 with the shower and 217 without. Two single runs in motion differed more (1673 against 685) for the same reason: the
+animals go by their own dice from run to run. Scan of 78 views in each of 717, 748 and 42, also from within the rain: nothing under 0 or over 4; black light at most 0.001, as much as without the shower (717). `tools/checks.mjs` passes, and looks after the showers too: where they are allowed, that they go
+with the wind, come softly and keep off the eye. 29, 21, 470, 8 and 23 are the same worlds as on main, and 717, 748 and 42 differ by the shower alone. Their strokes were not compared one by one: what is new in the brush is compiled out there.
+
+**To look for:** 748 (low sun, after 2½ minutes), 717 (after 4½), 42 (the savanna, after 9½), 451 (a wetland, after 6). Whether the curtain is seen as rain and not as a grey pillar; whether its pace is right (the wind's); whether the wet land behind it is noticed at all; whether one world in sixty is too few. In a day that passes
+(T) 717 has its first one only after 57 minutes, since it is night, or too dark or grey, each time before. What is weak is in `ROADMAP-WEAKEST.md`.
 
 ## 73. A great school that turns as one
 

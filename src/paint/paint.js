@@ -2236,13 +2236,13 @@ export const hooks = {plants: null, herbs: null, step: null, world: null, mirror
    Until 2026-12-21 it went from 40 to 200, and a wood at 80 to 180 stood thin: at 130 a tree kept six strokes in ten,
    now nearly nine */
 export const RANKD = new THREE.Vector4(70, 280, 1 / 3, 0.5);
-/* THE SCALE: how far off what grows lets its strokes go, as one number (step 65). 1 is the standard, which is what all
-   is made and judged at; at 2 a plant 200 units off has the strokes it has at 100 at the standard; at TOP nearly none
-   on the map lets any go; below 1 they go sooner. A lower picture is the higher one with strokes left out, never with
-   other strokes. It is painting alone: the world is the same. It may move softly at any time (setScale): the strokes
-   fade. builtFor: the scale it is on its way to in this world, by which strokes that will never be seen are left out of
-   memory (flora.js) and what the standard is for the trees and for the reef round an island; it never builds for less
-   than the standard */
+/* THE SCALE: how far off what grows lets its strokes go, as one number (step 65). 1 is the standard, which is what
+   all is made and judged at; at 2 a plant 200 units off has the strokes it has at 100 at the standard; at TOP nearly
+   none on the map lets any go; below 1 they go sooner (trees, shrubs and corals only). A lower picture is the higher
+   one with strokes left out, never with other strokes. It is painting alone: the world is the same. It may move
+   softly at any time (setScale): the strokes fade. builtFor: the scale it is on its way to in this world, by which
+   strokes that will never be seen are left out of memory (flora.js) and what the standard is for the trees and for
+   the reef round an island; it never builds for less than the standard */
 export const TOP = 4;
 export let scale = 1;
 export const builtFor = {scale: 1, plants: new THREE.Vector4(), reef: new THREE.Vector4(9, 60, 1 / 3, 0.8)};
@@ -2272,11 +2272,11 @@ const rankIn = under => {
   }
   builtFor.plants.copy(RANKD);
   RANKN.copy(RANKL);
-  for (const range of [RANKD, RANKL]) {
-    range.x *= scale;
-    range.y *= scale;
-  }
-  if (scale < 1) RANKN.copy(RANKL);
+  RANKD.x *= scale;
+  RANKD.y *= scale;
+  /* the low growth never gives way: that saves a frame 0.3 to 0.8 ms, and costs a meadow its grass */
+  RANKL.x *= Math.max(1, scale);
+  RANKL.y *= Math.max(1, scale);
   uniforms.uStand.value.set(RANKN.x, RANKN.y);
 };
 export const keepAt = (dist, range = RANKD) => 1 - (1 - range.z) * smooth(range.x, range.y, dist);
@@ -2605,8 +2605,9 @@ export function look() {
   viewAhead[1] = sinPitch;
   viewAhead[2] = -Math.cos(cam.yaw) * cosPitch;
 }
-/* shown: onto the canvas; a photograph is painted behind it */
-export function render(time, dt, shown = true) {
+/* shown: onto the canvas; a photograph is painted behind it. again: what is there already, once more, to measure what
+   it takes (pace.js); no work that is still owed is done for it */
+export function render(time, dt, shown = true, again = false) {
   NOW = time;
   rankIn(UNDER);
   look();
@@ -2664,7 +2665,7 @@ export function render(time, dt, shown = true) {
         }
       }
     }
-    for (let pass = 0; pass < 24 && performance.now() - startMs < 5; pass++) {
+    for (let pass = again ? 24 : 0; pass < 24 && performance.now() - startMs < 5; pass++) {
       let best = null,
         bestDist = 1e9,
         what = 0;

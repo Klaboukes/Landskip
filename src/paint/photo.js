@@ -1,5 +1,5 @@
-// A photograph (step 65): this moment, from where the eye stands and through its lens, painted once more at the top of the
-// scale with four times as many pixels to a side as a screen of 1920x1080 has, and saved as a file by the browser.
+// A photograph (step 65): this moment, from where the eye stands and through its lens, painted once more at the top of
+// the scale with four times as many pixels to a side as a screen of 1920x1080 has, and saved as a file by the browser.
 // It is painted in pieces, since it would not fit the card's memory at once; paint.js paints a piece as it paints the
 // whole picture, so that no seam can show. While it is made the live picture stands still (main.js).
 import * as THREE from 'three';

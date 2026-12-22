@@ -30,6 +30,10 @@ window: the mangrove 29 10.2 ms, the palm shore 168 9.8, the savanna delta 30 6.
 `&at=330` with `still=1` (since step 32) moves the eye that many seconds along its loop first, without painting, and holds it there (a `>330` after the seed): the cost of a frame at another place than the beginning. On reef 14 the dearest
 place is at 330: 6.4 ms on 2026-12-17 before step 32, against 5.5 where the world begins.
 
+**The bench measures at the standard** (since step 65): it opens each page with `?scale=1`, and nothing is then found out or given way by itself. `&scale=4` measures the top of the scale, `&scale=.35` a poorer one (strokes only). Outside
+the bench a page finds its scale by itself: put `?scale=1` in the address of whatever is measured or compared, also in the pane. `?slow=1` paints every frame once more unseen (2: twice more), a slow machine to try the scale on;
+`PW.pace.state()` says what was found. A frame that is waited for by itself (`readPixels` after one frame) reads the processor and the card one after the other: 24 ms for a mangrove whose frames back to back take 10.
+
 `seeds=28:snow,29:mist` gives a world a sky (the heaviest weather: falling snow, mist, a night with its stars).
 `done nv | 29 1921x880 7.9ms fps 120/8.3 88/33.3 47/25 32/33.3 | ...` is per world: the picture's size, the cost of a frame
 with frames rendered back to back, then frames a second / the slowest 1% in ms with 0, 1, 2 and 3 frames more each refresh.

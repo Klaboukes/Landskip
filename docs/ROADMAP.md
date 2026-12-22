@@ -35,7 +35,7 @@ steps (40 to 43) wait for the owner's word, not for their place in the table. **
 
 The rule is in `CLAUDE.md`: 30 frames a second, and the heaviest world under 25 ms a frame in Firefox on the owner's laptop. It is a measure for building, not what every viewer gets (set on 2026-12-19): it holds on that one
 machine, so that a step's share means the same from one day to the next, and the picture that fits it is the standard. What another machine is given of that picture, less or more, is the scale of step 65, found there by measuring its
-frames; the bench measures at the standard. Until step 65 is built nothing gives way on a weaker machine but the pixels (`resize` in `paint.js`): it drops frames.
+frames; the bench measures at the standard. Step 65 is built (2026-12-22): `pace.js`, and the bench opens every page at the standard (`?scale=1`).
 
 The shares given out on 2026-12-14 are spent: those steps are built. What is left was shared out anew on 2026-12-17, with the river crossing dropped and the spectacles (46 to 51) not counted. Frames at the pixels of a 1920x1080 screen (`tools/bench.html`, `mp=2.07`), as measured up to that day:
 

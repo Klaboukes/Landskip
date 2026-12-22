@@ -70,6 +70,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 57 | Who lives on the shore | done | |
 | 55 | Fuller woods in the middle distance | done | |
 | 62 | The world is heard | done | |
+| 68 | Every kind where it really lives | done | |
 | 51 | Fireflies in a forest at night | removed (the owner, 2026-12-20: not good enough; the code is at tag `fireflies-2026-12-20`) | |
 | 47 | Monarchs on their wintering firs | dropped (the owner, 2026-12-20; the code is at tag `monarchs-2026-12-20`, the record below) | |
 | 48 | Flamingos on a soda lake | dropped (the owner, 2026-12-20, when the spectacles were closed; back as 72, in a world the seed gives) | |
@@ -2775,6 +2776,55 @@ awake 26 / 3886 / 2026 by day and 23 / 3182 / 1648 at night, at rest 13 / 2388 /
 
 **To look for:** 30 and 66 (nights on land), 18 (flying foxes over the mangrove), 23 (lions asleep by day under a grey sky), 14 with `?sky=night` (the reef). Whether a night is still worth watching with fewer animals; whether the owl's low round looks
 like hunting; whether a herd that lies reads as animals and not as stones; a herd that rises as the eye watches.
+
+## 68. Every kind where it really lives
+
+Asked for by the owner on 2026-12-20, after the firefly scene (step 51) showed a red-crowned crane and a crested ibis on a stream in the hills of Honshu: the one breeds in Hokkaido, the other lives on Sado. A region here is wide
+("the islands of Japan", "the Great Plains"), a world is one place in it, and its list of kinds (`BIOMES` in `nature.js`) was written for the region as a whole. Go through all 14 regions, kind by kind, plants as well as animals:
+does it live there at all, in the kind of land the world is (`needs`, `hab`, the layouts), in the seasons it is given (`when`, `away`), and together with the others on the list (the trade-wind islands already draw one ocean
+and leave out the birds of the other: `oceans`)? What does not is taken out, moved to the region or season it belongs to, or kept with a narrower place of its own (a part of the region that is drawn with the seed, as the oceans are).
+A kind that leaves a list is replaced by one that does live there, by `/kind`, where the region would otherwise be poorer for it. Japan first: the crane, the ibis, Steller's sea eagle and the white-naped crane belong to Hokkaido,
+Sado and Kyushu, and the firefly scene only left them out by a list of its own (that scene was removed on 2026-12-20).
+
+Done when: for every kind in every region's list a line says where it was checked against (a range map, a field guide), no kind is left in a world of a place or season where it does not live, `node tools/checks.mjs` passes, and the
+owner has the list of what was taken out, moved and added.
+
+**Built on 2026-12-22: `done`. Not yet watched by the owner.** Every kind of all fifteen regions was looked up; `docs/RANGES.md` has a line for each (1069 lines: where it was checked, the verdict, what is open), and at its head what was taken out,
+moved and added.
+
+- **A region may have parts** (`src/world/parts.js`, new). It is the way the coral island drew its ocean, made one for all: a world draws its part by the same dice as the oceans had, after its shape and season, and a part says which of the region's
+  kinds are not there, and which shapes and seasons it has. Its name stands under the title. Eleven regions have parts: Japan 4, the prairie 4, savanna, Mediterranean and tundra 3, the others 2; the temperate wood, the mangrove, the Barrier Reef
+  and the Azores are one land each. `PW.another(7, {biome: 'japan', part: 'sado'})` opens one.
+- **The savanna by the sea**: Saadani in Tanzania is the one place where it is true, so a bay and a coast are Saadani, and the savanna has no island any more. The lesser flamingo is on the soda lakes and, few, at Saadani.
+- **14 kinds left the catalogue, 5 made way for a near relative, 24 are new**, on the frames there were; the list is in `RANGES.md`. A kind stayed where nothing but the count of sightings spoke against it: 702 of the 1069 lines say "sightings only".
+
+**Measured**, before and after:
+
+| What | Before | After |
+| --- | --- | --- |
+| Kinds of animals and groups in a world, 60 seeds each: boreal | 8.3, 25.3 | 8.6, 25.6 |
+| savanna | 11.2, 32.2 | 11.2, 31.5 |
+| coral island | 32.5, 91.6 | 31.9, 93.5 |
+| Mediterranean | 24.1, 69.6 | 24.0, 71.3 |
+| desert | 20.5, 59.7 | 20.5, 59.3 |
+| tundra | 9.5, 27.2 | 9.4, 25.9 |
+| Japan | 10.0, 35.1 | 9.9, 35.3 |
+| prairie | 9.8, 29.8 | 9.8, 30.8 |
+| Alps | 9.9, 35.8 | 10.0, 38.2 |
+| mangrove | 9.1, 32.7 | 9.1, 31.8 |
+| kelp forest | 19.9, 74.3 | 19.2, 74.3 |
+| kelp coast | 30.6, 86.2 | 29.5, 82.3 |
+| Azores | 9.2, 17.4 | 9.5, 17.7 |
+| temperate wood, Barrier Reef | 9.7, 34.7; 24.6, 140.9 | the same |
+| Kinds of trees, shrubs or corals: kelp forest; Azores; the rest | 15.0; 5.0 | 14.2; 3.0; within 0.2 |
+| Worlds that begin well (`tools/begins.mjs`) | 49 of 50 (not 35) | 49 of 50 (not 27: water 54%) |
+| `tools/checks.mjs` | | no fault; new in it: a world's kinds are on the list of its part, every shape and season has a part, every kind has its line in `RANGES.md` |
+
+The kelp coast is a little poorer: its islands have no deer, elk, coyote or bobcat, and that is true. The Azores have three corals where they had five or six: those that left live below 100 m.
+
+**Not measured**: the time of a frame (no new painter; the kinds are on frames there were), and the flicker. One picture of a world of each part was looked at. The new grasses, flowers and fish were not looked at from near.
+
+To look for: seeds 32 (Hokkaido), 4 (Honshu), 62 (Kyushu), 122 (Sado), 189 (soda lake), 91 (Saadani), 376 (the Camargue), 1 (Svalbard), 87 (Greenland), 56 (tallgrass), 109 (the Rockies), 19 (the taiga beyond the Urals), 169 (Channel Islands).
 
 ## 57. Who lives on the shore
 

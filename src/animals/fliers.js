@@ -225,6 +225,7 @@ const KIND = {
   Cathartes: 'vulture', Gypaetus: 'vulture', Haliaeetus: 'eagle', Aquila: 'eagle', Icthyophaga: 'eagle',
   Terathopius: 'eagle', Buteo: 'buzzard', Parabuteo: 'buzzard', Milvus: 'kite', Haliastur: 'kite', Pandion: 'osprey',
   Falco: 'falcon', Fregata: 'frigate', Morus: 'booby', Sula: 'booby', Pelecanus: 'pelican', Phalacrocorax: 'cormorant',
+  Microcarbo: 'cormorant',
   Corvus: 'corvid', Pyrrhocorax: 'corvid', Bubo: 'owl', Stercorarius: 'skua', Calonectris: 'shearwater',
   Phaethon: 'tropicbird', Apus: 'swift', Tachymarptis: 'swift', Hirundo: 'swallow', Merops: 'beeeater', Zenaida: 'dove',
   Psittacula: 'parakeet', Vanellus: 'lapwing', Thalasseus: 'tern', Gymnogyps: 'vulture', Urile: 'cormorant',

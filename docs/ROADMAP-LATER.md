@@ -99,3 +99,7 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
   its own, and the tools and the skills speak of some of them (`PW.near.G.d`).
 - `fauna.js` still asks for a herd that crosses a river (`group.g.cross`) and would call `herd`, which went with that scene on 2026-12-17: it is never asked for, and can go (found in step 66).
 - `closer.mjs` and `steered.mjs` fix `Math.random` after the modules have kept the real one, so two runs differ a little; fixed first, they give the same every time (found in step 66).
+- What `RANGES.md` leaves open (step 68): 702 of its lines rest on counted sightings alone; how deep the corals of the reefs grow and the months the flowers bloom were not checked kind by kind.
+- A soda lake has lesser flamingos only when the dice take them (12 of 17 such lakes in the first 1500 seeds): a part of a region could name a kind that is always there (step 72 wants it).
+- The humpbacks of the coral islands are there all through the one season those worlds have; really from winter to spring (step 68).
+- Painters no kind uses since step 68: `Viminella`, `Dentomuricea`, `Callogorgia`, `Errina`, `Pheronema` and `Enhalus` in `seabed.js`, `Kniphofia` in `herbs.js`, `Ginkgo` in `trees.js`.

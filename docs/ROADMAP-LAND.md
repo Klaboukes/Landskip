@@ -1,18 +1,6 @@
 # Roadmap: the land, its skies and its animals
 
-Steps 68 to 73: the picture itself, and what happens in it (33, 34, 55 to 58 are built: `ROADMAP-ARCHIVE.md`). Their status and their order are in the table of `ROADMAP.md`; what a frame may cost is under "The budget" there.
-
-## 68. Every kind where it really lives
-
-Asked for by the owner on 2026-12-20, after the firefly scene (step 51) showed a red-crowned crane and a crested ibis on a stream in the hills of Honshu: the one breeds in Hokkaido, the other lives on Sado. A region here is wide
-("the islands of Japan", "the Great Plains"), a world is one place in it, and its list of kinds (`BIOMES` in `nature.js`) was written for the region as a whole. Go through all 14 regions, kind by kind, plants as well as animals:
-does it live there at all, in the kind of land the world is (`needs`, `hab`, the layouts), in the seasons it is given (`when`, `away`), and together with the others on the list (the trade-wind islands already draw one ocean
-and leave out the birds of the other: `oceans`)? What does not is taken out, moved to the region or season it belongs to, or kept with a narrower place of its own (a part of the region that is drawn with the seed, as the oceans are).
-A kind that leaves a list is replaced by one that does live there, by `/kind`, where the region would otherwise be poorer for it. Japan first: the crane, the ibis, Steller's sea eagle and the white-naped crane belong to Hokkaido,
-Sado and Kyushu, and the firefly scene only left them out by a list of its own (that scene was removed on 2026-12-20).
-
-Done when: for every kind in every region's list a line says where it was checked against (a range map, a field guide), no kind is left in a world of a place or season where it does not live, `node tools/checks.mjs` passes, and the
-owner has the list of what was taken out, moved and added.
+Steps 69 to 73: the picture itself, and what happens in it (33, 34, 55 to 58 and 68 are built: `ROADMAP-ARCHIVE.md`). Their status and their order are in the table of `ROADMAP.md`; what a frame may cost is under "The budget" there.
 
 ## What happens in a world (69 to 73)
 
@@ -50,6 +38,9 @@ Was step 48 (flamingos on a soda lake), in a world of its own; now on the lakes 
 off a mass of colour that becomes birds as the eye comes near, mirrored in still water, feeding in step. Now and then a sheet of them runs over the water and goes up (the rising of 71). The same for the greater flamingo on a lagoon of
 the Mediterranean. Left out of the old step: the soda lake, its bare hills and its steam. To settle first: whether a lake of the savanna can feed such a crowd ("a world that could be": they sieve algae from alkaline water, so only where
 the region has such a lake).
+
+**Where the lakes are, since step 68:** two in three of the savannas with lakes are a soda lake of the Rift Valley (`sodalakes` in `parts.js`: no papyrus, and the only savanna with lesser flamingos), titled "Soda lake". Seeds 189, 271, 309, 314 and 1273 have
+lesser flamingos that stand there, 453, 470, 555, 856, 1273, 1374 and 1447 flocks of them in the air; 303, 567, 710, 844 and 1344 have the lake and none yet, for a world takes ten of its region's kinds by chance.
 
 Done when: in a seeded savanna world with a lake the band is seen from afar as one colour and near as birds, with no jump between the two, and the owner finds it good.
 

@@ -27,7 +27,7 @@ Use the preview pane (`.claude/launch.json`, server `painted-world`). If this se
 - `PW.run(seconds, fps)` paints that much time at once. Run 40 seconds or so before judging a picture: the world paints itself on, and the animals come last.
 - `PW.look(x, y, z, yaw, pitch, fov)` fixes the eye, `PW.free()` lets it drift again. `PW.census()` says where the animals are.
 - A world is `/#<seed>`; set `location.hash`, then `location.reload()`.
-- `PW.another(seed, {biome, layout, season, sky})` opens that seed as another kind of world, for looking at one kind without hunting
+- `PW.another(seed, {biome, part, layout, season, sky})` opens that seed as another kind of world, for looking at one kind without hunting
   for a seed: `PW.another(7, {biome:'reef', layout:'bank'})`. Follow it with `PW.run(3)`: the canvas goes bare first.
 - `PW.sky('night')` opens the world on the easel again under that sky (`SKIES` in `world.js`; `'night:half'` also names the moon), and
   `?sky=mist` in the address gives it to every world of the visit. Neither shows on the page. The land, the plants and the

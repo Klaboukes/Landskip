@@ -2959,6 +2959,10 @@ Through a whole rising it kept 30.0 frames a second, 33 ms from one to the next,
 **To look for:** 1205 (a prairie marsh, after 4.3 minutes: six stills `71_1205_-3.jpg`, `_3`, `_10`, `_20`, `_30`, `_45`, seconds from the alarm), 2 (4.0), 268 (3.3 and 10.3), 124 (lapwings, 1.7), 302 (rain, 0.7). Whether one sees it when nobody says so; whether the sheet turns light and dark enough; whether
 once or twice in a round is too seldom. In a wood (56) the flock is half behind the trees. Now and then one bird of the edge passes the eye at some ten metres (302 at 10.5 minutes). They are not mirrored in the water, and make no sound.
 
+**Seen at all.** The flock and the lines of step 69 are laid out for what the eye has before it on its loop, and it was hardly ever on its loop: of the 8 risings and 8 passages in 1205, 2, 63 and 268 it was off on a look of its own
+at nearly every one. It sets out no more when one is due within 130 seconds (`due` in `main.js`): in ten worlds it is then at every rising on its loop, and at most a third of the time away from a line; two to four looks closer
+are left in thirteen minutes. Of 15 risings in eight worlds, counted with the eye as it really goes, in a picture of 16 by 9: 69% of the flock is in it over the 70 seconds after the alarm (the middle one; the least 22%, 268 at 10.3 minutes).
+
 ## 51. Fireflies in a forest at night (removed)
 
 **Removed on 2026-12-20, at the owner's word**, the day it was built: "only the Starlings are really worth keeping. The rest is not good enough." All of it is at tag `fireflies-2026-12-20` and none of it is in the code: the scene and its stream (`SCENES.fireflies`, `stream` and `lineAt` in `world.js`), `fireflies.js`, `FIREFLY` in `brush.js`, the darker night (`dark`), the Genji firefly. The night heron stays in `nature.js`, in no world (`ROADMAP-LATER.md`). What follows is the record as it stood.

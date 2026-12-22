@@ -142,8 +142,25 @@ function wander(dt) {
     return;
   if ((lookState.wait -= dt) <= 0) {
     lookState.wait = 7;
-    ponder(null, mayLook);
+    if (!due(now - paint.startTime)) ponder(null, mayLook);
   }
+}
+
+/* Is something about to happen in the world, or happening: a flock that rises (crowds.js), a line that passes over
+   (passage.js)? They are laid out for what the eye sees from its loop, and a look closer takes it off that for one to
+   three minutes: it does not leave then. It does not turn to them either. BEFORE, AFTER: seconds */
+const BEFORE = 130,
+  AFTER = {crowd: 60, pass: 15};
+function due(time) {
+  const near = (at, period, after) => {
+    const until = (((at - time) % period) + period) % period;
+    return until < BEFORE || (time > at && period - until < after);
+  };
+  return W.groups.some(
+    ({crowd, pass}) =>
+      (crowd && crowd.rises.some(at => near(at, crowd.period, AFTER.crowd))) ||
+      (pass && pass.list.some(line => near(line.at, pass.period, AFTER.pass)))
+  );
 }
 
 const ownLook = {G: null, first: null, on: 0, wait: 25, why: '', off: false};

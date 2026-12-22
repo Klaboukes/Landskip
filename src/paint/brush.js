@@ -560,7 +560,8 @@ uniform vec3 uBnUp, uBnLow, uBnTip;
 vec4 bnLine(float along) {
   float pos = max(along / uBnA.w, 0.),
     cell = min(floor(pos), float(textureSize(uBnW, 0).x) - 2.);
-  return mix(texelFetch(uBnW, ivec2(int(cell), 0), 0), texelFetch(uBnW, ivec2(int(cell) + 1, 0), 0), min(pos - cell, 1.));
+  return mix(texelFetch(uBnW, ivec2(int(cell), 0), 0), texelFetch(uBnW, ivec2(int(cell) + 1, 0), 0),
+      min(pos - cell, 1.));
 }
 vec4 bnWay(float t, int row) {
   float pos = max(t * 10., 0.),
@@ -922,7 +923,8 @@ void main() {
       vec3 from = mix(bend, breast, .1);
       start = BN(from.x, from.y, from.z);
       end = BN(head.x, head.y, head.z);
-      vec3 m = mix((bend + head) * .5 + vec3(-.045, 0., 0.), vec3(bend.x + .045, mix(bend.y, head.y, .35), sweep * .7), feeds);
+      vec3 m = mix((bend + head) * .5 + vec3(-.045, 0., 0.),
+          vec3(bend.x + .045, mix(bend.y, head.y, .35), sweep * .7), feeds);
       m = mix(m, (bend + head) * .5, aloft);
       middle = BN(m.x, m.y, m.z);
       width = (.045 + .02 * far) * size;

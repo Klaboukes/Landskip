@@ -219,7 +219,9 @@ export function bands(W) {
         birds += birdsAt(i);
         seen += birdsAt(i) * worths[i];
       }
-      if (birds >= band.n[0] && birds * band.room * band.room > length * ALONG * 0.9 * LEAST_WIDE) stretches.push({score: seen / n, line, widths, from, length});
+      const wide = (birds * band.room * band.room) / (length * ALONG * 0.9);
+      if (birds >= band.n[0] && wide > LEAST_WIDE)
+        stretches.push({score: seen / n, line, widths, from, length});
     }
   }
   /* the best of them, some way from each other, are looked at again, with the trees */

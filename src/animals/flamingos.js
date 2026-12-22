@@ -94,7 +94,7 @@ export function bandWorld(world) {
   const flying = flyFrame(FAUNA.flamingoflight);
   UNIFORMS.uBnK.value.set(size, FLAMINGO.HIP, FLAMINGO.AFLOAT, flying.mid);
   UNIFORMS.uBnC.value.set(0, 0, flying.hz, flying.amp);
-  sheet = band.sheet;
+  sheet = band.sheet ? {...band.sheet} : null; /* its own copy: the world is not written in */
   const lateOf = new Map();
   if (sheet) {
     const base = Math.max(heightAt(sheet.x, sheet.z), SEA),
@@ -204,8 +204,8 @@ export function bandAt(i, time, out = {}, standing = false) {
   const length = Math.hypot(tx, tz) || 1;
   tx /= length;
   tz /= length;
-  const across = bird.across * (bird.across > 0 ? here[2] : here[3]) + 0.25 * Math.sin(time * (0.1 + 0.08 * r2) + r0 *
-    TAU);
+  const across = bird.across * (bird.across > 0 ? here[2] : here[3]) +
+    0.25 * Math.sin(time * (0.1 + 0.08 * r2) + r0 * TAU);
   out.x = here[0] - tz * across;
   out.z = here[1] + tx * across;
   const ground = heightAt(out.x, out.z);

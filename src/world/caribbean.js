@@ -237,7 +237,7 @@ export const OWN = {
   low: ['beachgrass', 'swordfern', 'railroadvine', 'beachspiderlily', 'goldenrodsea', 'beachpea'],
   fauna: [
     'pelican', 'frigatebird', 'amflamingo', 'egret', 'dolphin', 'humpback', 'brownbooby', 'royaltern', 'whitetailtropic', 'sootytern',
-    'noddy', 'roseate', 'tricolored', 'osprey', 'spinner'
+    'noddy', 'roseate', 'tricolored', 'osprey', 'spinner', 'bulldogbat'
   ],
   faunaN: [8, 11]
 };
@@ -266,7 +266,8 @@ export const REEF = {
     [['sergeantmajor', 'yellowtailsnapper', 'horseeye'], [2, 3]], [['atlanticbluetang', 'reefsquid'], [2, 3]],
     [['queenangel', 'frenchangel', 'rockbeauty', 'foureye', 'spanishhogfish'], [10, 12]],
     [['stoplight', 'queentrigger', 'nassau', 'midnightparrot'], [7, 9]],
-    [['hawksbill', 'nurseshark', 'southernstingray', 'whitespotted', 'greatbarracuda'], [3, 4]]
+    [['hawksbill', 'nurseshark', 'southernstingray', 'whitespotted', 'greatbarracuda'], [3, 4]],
+    [['blackbarsoldier', 'longspinesquirrel'], [6, 8]]
   ]
 };
 export const LORE = `

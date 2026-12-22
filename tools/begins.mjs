@@ -1,6 +1,7 @@
 // How a world begins (step 18's measure; the check skill, "World"): the picture twelve seconds after it opens, reckoned by geometry in node, nothing painted.
 //   node --import ./tools/headless.mjs tools/begins.mjs                 the first 35 worlds on land and 15 under water
 //   node --import ./tools/headless.mjs tools/begins.mjs 3 6 84 at=20     those seeds, 20 seconds after the opening
+//   node --import ./tools/headless.mjs tools/begins.mjs sky=night        the same worlds under that sky: who is there goes by it (hours.js)
 //   node --import ./tools/headless.mjs tools/begins.mjs loop=1          every world from its loop, also one that begins off it (first in world.js): what it was before step 26
 // In a picture of 16 by 9 through the lens the eye has by then: three or more trees, shrubs or corals within 70 units (30 under water); a group whose middle is in the picture
 // with nothing before it (the middle shows, or half of its animals do: a shrub among a herd may stand on its very middle) and whose animals stand 8 px or more on a screen 768 high
@@ -12,7 +13,7 @@ const PW=globalThis.PW,c=PW.cam,arg={},seeds=[];for(const a of process.argv.slic
 if(!seeds.length){let land=0,sea=0;for(let s=1;land<35||sea<15;s++){const u=makeWorld(s).under;if(u?sea<15:land<35){seeds.push(s);u?sea++:land++}}}
 const at=+(arg.at||12);let dice=3;Math.random=()=>{dice=dice*16807%2147483647;return dice/2147483647};
 PW.run(1.3,10);if(arg.loop)PW.near.off=true;let met=0;const fails=[];
-for(const s of seeds){PW.another(s);PW.run(1.2,10);PW.live(at,10);const W=PW.W,U=W.under,th=Math.tan(c.fov*TAU/720),tw=th*16/9;
+for(const s of seeds){PW.another(s,arg.sky?{sky:arg.sky}:undefined);PW.run(1.2,10);PW.live(at,10);const W=PW.W,U=W.under,th=Math.tan(c.fov*TAU/720),tw=th*16/9;
  const sy=Math.sin(c.yaw),cy=Math.cos(c.yaw),cp=Math.cos(c.pitch),sp=Math.sin(c.pitch),F=[sy*cp,sp,-cy*cp],R=[cy,0,sy],Up=[-sy*sp,cp,cy*sp];
  /* a place on the picture: across and up from -1 to 1, and how far before the eye */
  const on=(x,y,z)=>{const d=[x-c.x,y-c.y,z-c.z],f=d[0]*F[0]+d[1]*F[1]+d[2]*F[2];return[(d[0]*R[0]+d[2]*R[2])/(f*tw),(d[0]*Up[0]+d[1]*Up[1]+d[2]*Up[2])/(f*th),f]};

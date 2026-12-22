@@ -241,10 +241,11 @@ function setOff(group, animal, def, size, build, fits, resting) {
     animal.st = 2;
     return;
   }
-  const roam = resting && build.hole ? 0.6 * size : build.roam;
+  /* at rest it keeps to its door */
+  const roam = resting && build.hole ? 1.5 * size : build.roam;
   for (let attempt = 0; attempt < 8; attempt++) {
     const angle = random() * TAU,
-      way = between(...build.way) * size,
+      way = (resting ? between(0.6, 2) : between(...build.way)) * size,
       x = animal.x + Math.cos(angle) * way,
       z = animal.z + Math.sin(angle) * way;
     if (Math.hypot(x - animal.hx, z - animal.hz) > roam || !fits(def, x, z)) continue;

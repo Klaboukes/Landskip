@@ -114,6 +114,13 @@ const BUILD = {
   },
   chub: {mx: 0.42, wd: 0.4, dor: [[0.26, 0.8, 0.2, 0]], anal: [[0.58, 0.8, 0.2, 0]], tsp: 0.45, amp: 0.06},
   herring: {mx: 0.4, wd: 0.5, dor: [[0.4, 0.52, 0.28, 0.01]], anal: [[0.68, 0.78, 0.12, 0]], tsp: 0.6, amp: 0.07},
+  /* a soldierfish, a squirrelfish: the great eye of a fish of the night, a blunt head, a spiny fin and a soft one
+     behind it, a thin tail stalk and a deep fork */
+  squirrel: {
+    eye: 0.1, mx: 0.34, wd: 0.42, hd: 'mouth', ped: 0.09, dor: [[0.27, 0.6, 0.2, 0], [0.62, 0.77, 0.34, 0.03]],
+    anal: [[0.62, 0.77, 0.3, 0.03]], tail: 'fork', tl: 0.22, tsp: 0.6, tw: 0.26, amp: 0.05, bp: 2.4, idle: 0.45,
+    pec: [0.29, 0.16, 0.6, '']
+  },
   shark: {
     eye: 0.018, mx: 0.33, wd: 0.8, hd: 'snout', dor: [[0.33, 0.45, 0.8, 0.06], [0.68, 0.73, 0.3, 0.02]],
     anal: [[0.7, 0.74, 0.25, 0.02]], tail: 'het', tl: 0.26, tw: 0.28, amp: 0.09, bp: 1.4, h0: 0.08, kw: 4, gill: 1,
@@ -262,9 +269,15 @@ const KIND = {
   Embiotoca: 'chub',
   Rhacochilus: 'chub',
   Heterodontus: 'shark',
-  Ophiodon: 'bass'
+  Ophiodon: 'bass',
+  /* out at night (hours.js) */
+  Myripristis: 'squirrel',
+  Sargocentron: 'squirrel',
+  Holocentrus: 'squirrel'
 };
 const GENERA = {
+  Myripristis: {hu: 0.08, mx: 0.36},
+  Holocentrus: {ped: 0.07, tl: 0.26, dor: [[0.27, 0.6, 0.24, 0], [0.62, 0.75, 0.6, 0.1]]},
   Zanclus: {sn: 0.13, tail: 'lunate', tsp: 0.75, tw: 0.22},
   Hypsypops: {tsp: 0.32, tw: 0.45},
   Amphiprion: {tail: 'round', tl: 0.18, wd: 0.42, dor: [[0.24, 0.8, 0.26, 0.02]]},
@@ -342,6 +355,11 @@ function makeFrame(def) {
   const marks = def.mk || [],
     marksUseCol2 = marks.some(mark => !Array.isArray(mark[mark.length - 1]));
   build.mk = marks;
+  /* one that sleeps (asleep in nature.js) lies on its belly on the floor, its fins hardly moving */
+  if (def.asleep) {
+    build.low = Math.max(0.06, (def.deep || 0.3) * 0.56);
+    build.idle *= 0.25;
+  }
   build.tm = marks.find(mark => mark[0] === 't') || null;
   build.belly = def.belly || (def.col2 && !marksUseCol2 ? def.col2 : mix3(def.col, [1, 1, 1], 0.3));
   return build;
@@ -563,7 +581,8 @@ function hover(group, animal, def, build, size, dt, time, fresh) {
       animal.ft = 0.6 + animal.r * 0.4;
       animal.fy = heightAt(animal.x, animal.z);
     }
-    targetY = Math.max(targetY, animal.fy + size * build.low);
+    const lowest = animal.fy + size * build.low;
+    targetY = def.asleep ? lowest : Math.max(targetY, lowest);
   }
   targetY = Math.min(targetY, SURF - 1.2 - size * 0.3);
   if (animal.y === null || animal.y === undefined) {

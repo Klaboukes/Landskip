@@ -10,6 +10,7 @@ import {census, herds, groups} from './animals/fauna.js';
 import {visit, visitOf, names, send, tend, space, OWN, ponder, pondering, drop, wheel} from './eye/visit.js';
 import {fill, mark, rest, tone, caption} from './ui.js';
 import {uniforms} from './paint/brush.js';
+import * as sound from './sound/sound.js';
 
 const cam = paint.cam,
   SEED_KEY = 'paintedworld.seed';
@@ -192,6 +193,7 @@ function openWorld(seed) {
   setEye();
   words();
   tone(uniforms.uSky.value);
+  sound.enter(W);
 }
 /* A NEW WORLD UNLIKE THE LAST ONES: a number is drawn until its region is none of the last six seen and its shape
    (LAYOUTS) neither of the last two; the worlds seen are kept between visits. Only which number is drawn is
@@ -262,6 +264,16 @@ function setOnward(v) {
   try {
     localStorage.setItem(AUTO_KEY, v ? '1' : '0');
   } catch (e) {}
+}
+/* THE SOUND (src/sound/): off until it is turned on (V, the button, or the panel of the keys), which is kept */
+const showSound = () => {
+  const on = sound.isOn();
+  $('bsound').ariaPressed = String(on);
+  $('hush').textContent = on ? 'Silence' : 'Hear the wind and the water';
+};
+function toggleSound() {
+  sound.toggle();
+  showSound();
 }
 function countRound() {
   if (!W || nextWorld || eye.fixed) return;
@@ -364,6 +376,7 @@ $('bnew').onclick = () => {
 $('bwho').onclick = () => togglePanel('who');
 $('bgrows').onclick = () => togglePanel('grows');
 $('bkeys').onclick = () => togglePanel('keys');
+$('bsound').onclick = toggleSound;
 /* THE KEYS. Those that steer go by their place on the keyboard (code), so that they lie the same under the hand where
    the letters do not; the others by their letter, or by their place where the keyboard writes no Latin ones. With Ctrl,
    Alt or the Windows key a key is the browser's. keysDown: those held now */
@@ -415,6 +428,10 @@ const KEYS = {
   },
   m: () => {
     setMeter(!meter);
+    awake();
+  },
+  v: () => {
+    toggleSound();
     awake();
   },
   f: () => {
@@ -575,6 +592,7 @@ function step(dt) {
   place(dt);
   countRound();
   if (PW.chase) PW.chase(cam);
+  sound.listen(cam, now);
   paint.render(now, dt);
   mark(visit.ph && visit.ph !== 'out' ? visit.e : null, visit.ph);
   caption(nextWorld ? null : visit.e, visit.ph, now);
@@ -582,6 +600,8 @@ function step(dt) {
 }
 setFps(fps, false);
 showOnward();
+sound.onChange(showSound);
+showSound();
 try {
   paint.resize();
   {
@@ -730,6 +750,7 @@ window.PW = {
     cam.fov = 50;
   },
   paint,
+  sound,
   eye,
   cam,
   get W() {

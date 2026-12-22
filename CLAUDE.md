@@ -47,7 +47,7 @@ The game this grew from (evolution, stories, saves) was dropped on 2026-12-14 an
 - Test a change with `/check`. The owner judges by eye, in motion: when they send a screen recording, `/recording` reads it.
 - Adding a plant or an animal, or reworking how one is painted or moves, goes by `/kind`: one standard for all of them, so
   that no session invents its own. `beasts.js` is the example.
-- The code is in `src/`: `main.js` and `ui.js`, and by subject `world/`, `eye/`, `paint/`, `plants/`, `animals/`. Files are named here and in the skills by
+- The code is in `src/`: `main.js` and `ui.js`, and by subject `world/`, `eye/`, `paint/`, `plants/`, `animals/`, `sound/`. Files are named here and in the skills by
   their bare name; no two have the same. A new module goes into the folder of its subject. `index.html` stays in the root: GitHub Pages serves it from there.
 - **How source is written:** to be read. Lines of 120 characters (a row of a table of kinds may have 140 or more), a statement to a line, names that say what they hold; a letter only where a formula has always had it
   (`x y z t i j k`, `r` a radius, `R` the dice, `W` the world). Comments say why. Where the columns of a table are short, the comment above it says what they are.

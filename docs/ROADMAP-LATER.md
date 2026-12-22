@@ -53,15 +53,15 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
 
 - **What an hour does not change yet** (step 34, 2026-12-22): a flock that comes in to its roost, or leaves it, as the starlings do; the eyes of a fox or a cat that shine; an owl on a branch by day; a hippo that walks out to graze
   (it is awake at night, but stays in the water); the red soldierfish by day under a ledge, seen from low; the short-eared owl over a winter marsh by day (its dates were not looked up, so it was left out).
-- (→ 59) A day that passes can ask `doing(def, {hour, weather})` in `hours.js` at any moment. What it still needs: how a kind goes over from one state to the next (a flock that comes down, a herd that rises: `lies` in `beasts.js` is eased already;
-  `roosting` and `asleep` in `nature.js` give a kind another body, which must not pop).
+- **A day that passes** (step 59, 2026-12-22) could still have: a flock that is seen to come in to its roost or to leave it (now it is there once the eye looks again); a wind that rises and falls with the weather; stars that turn; snow that lies deeper after it fell, ground
+  that is wet after rain; an animal that walks off when its hour is over, in place of staying until the eye has gone on; lamps of plankton in the night sea. If the day becomes the standard: rewrite the line on the sky in `CLAUDE.md`, and let a new world begin at an hour of its own.
 - (step 61, dropped: if a herd under its dust comes back) Dust goes with the wind and is lifted by a gust: `WIND` and `gustAt` (`wind.js`, step 63).
 - Under a gust or a puff the water is darker, mirrors less and its flecks are shorter, but the mirror image in it is not broken up, and a hard wind raises no white caps (step 63).
 - Sound (step 62): rain on the leaves and the water where it falls, once a shower crosses the land (→ 70); the wing beat of a flock that rises (→ 71); a river that runs where it is narrow (`survey` in `ear.js`
   knows ponds and sea, not a stream); bare twigs in a winter wind; ice. Real calls of animals would need recordings and their licences.
 - The sound of the wind turns with the eye's head (left and right), but nothing sounds nearer when the lens draws in, and nothing should (step 62).
 - The puffs are one pattern that travels whole with the wind: watched for minutes at one place it may be seen to repeat. Its strength could wander (step 63).
-- The wind blows one way and as hard all the time a world is open: it does not turn or rise, and a storm's wall does not send its own wind ahead of it (step 63; a day that passes, 59, could).
+- The wind blows one way and as hard all the time a world is open: it does not turn or rise, and a storm's wall does not send its own wind ahead of it (step 63; nor does it in the day that passes, 59).
 - A rainbow, opposite a low sun where rain falls far off. Lightning stays out: nothing may flash (step 20).
 - Snow falls but does not settle on what it falls on, far rain never comes nearer, and the ground is not wet after it. Under water, rain would show as rings on the surface from below (step 20; step 33 did not take it up: its section did not ask for it).
 - The stars are placed by dice, not as they stand in the sky, and the moon's shape is not tied to where the sun went down: a waxing moon may stand anywhere (step 20).
@@ -87,6 +87,9 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
 
 ## Tools and measures
 
+- **The bench reads what else the card does** (found in step 59, 2026-12-22): in the mangrove 29 the same frame reads some 12.5 ms on a quiet machine and 21 to 22.5 for minutes on end when the graphics card has set its own clock to 855 MHz in place of 1350 and more; with other work on the card it read 30 at a full clock. Two figures
+  can only be set side by side if both were quiet: run them in turn, more than once.
+  `tools/bench.ps1` should log it (`nvidia-smi --query-gpu=clocks.gr --format=csv,noheader`) and say it in its line. A run of five worlds with `&day=` also outlasts its 240 seconds.
 - `tools/paces.mjs` stops at the first wader: `WA.genusOf is not a function` (found in step 51; the name went in step 66, it seems). Until it is mended no pace can be checked by it.
 - `tools/bench.html` with several worlds, each in a page of its own in one window: the later ones come out 2 to 4 ms dearer in some runs (step 28; step 23 saw it too). `same=1` and one world to a window
   do not have it. Find what the pages before leave behind, or make `same=1` the only way. Since 2026-12-17 the page before is taken down first (`gone` in `tools/bench.html`); one clean run since, three more are owed (`ROADMAP-SWEEP.md`).

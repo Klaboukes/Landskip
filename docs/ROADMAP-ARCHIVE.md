@@ -71,6 +71,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 55 | Fuller woods in the middle distance | done | |
 | 62 | The world is heard | done | |
 | 68 | Every kind where it really lives | done | |
+| 59 | A day that passes | done, behind a switch that is off | |
 | 51 | Fireflies in a forest at night | removed (the owner, 2026-12-20: not good enough; the code is at tag `fireflies-2026-12-20`) | |
 | 47 | Monarchs on their wintering firs | dropped (the owner, 2026-12-20; the code is at tag `monarchs-2026-12-20`, the record below) | |
 | 48 | Flamingos on a soda lake | dropped (the owner, 2026-12-20, when the spectacles were closed; back as 72, in a world the seed gives) | |
@@ -2776,6 +2777,45 @@ awake 26 / 3886 / 2026 by day and 23 / 3182 / 1648 at night, at rest 13 / 2388 /
 
 **To look for:** 30 and 66 (nights on land), 18 (flying foxes over the mangrove), 23 (lions asleep by day under a grey sky), 14 with `?sky=night` (the reef). Whether a night is still worth watching with fewer animals; whether the owl's low round looks
 like hunting; whether a herd that lies reads as animals and not as stones; a herd that rises as the eye watches.
+
+## 59. A day that passes
+
+Offered on 2026-12-18, when the owner asked what would show the work best if nothing were fixed, and taken for later. A world has one sky now, fixed by its seed (`SKIES` in `world.js`). Here the sun travels: dawn, day, dusk and night in some twenty
+minutes, and the weather drifts through. The seed fixes the day as it fixes the sky now: where the sun rises, which weather comes and when. Every colour comes from the world's light already, and sky and water are repainted over their old colour;
+what is new is that the land's strokes, the shade and the mirror follow a light that moves, with nothing that flickers or steps. The animals follow the day: grazers go to the water at dusk, birds to their roost, the kinds of the night come out
+(step 34 says who is about when). After 33 and 34: each sky must be good by itself first. It breaks what `CLAUDE.md` says of a sky fixed by the seed, so that line is rewritten with it. A world where the starlings roost keeps its evening.
+
+Done when: over a whole day in three worlds, on land and under water, the owner sees no step, flicker or pop in the light; the black light of `/check` finds nothing at any hour; no kind is about at an hour it would not be; the heaviest world
+stays under 25 ms at every hour, and no single frame jolts when the light is brought up to date.
+
+**Built on 2026-12-22: `done`, behind a switch that is off (T, or the panel of the keys; `?day=1` for one visit; `DAY_STANDARD` in `main.js` makes it the standard). Not yet watched by the owner.** With it off every picture is what it was. The line in
+`CLAUDE.md` about a sky fixed by the seed stands, with half a sentence on the switch: it is to be rewritten if the day becomes the standard. The sky a seed has is the moment its day begins.
+
+- **The light** (`day.js` says where the sun and the moon stand, `daylight.js` what light that gives): a day of twenty minutes, slower round dawn and dusk (some two and a half minutes each), the night some six. What stands still is painted once, in the light the
+  world opens with; the shaders give that paint the light of the moment over the light it was painted in (`RELIT` in `brush.js`), so no stroke is painted again. The shade of the hills and of what grows is made anew every four seconds, spread evenly over the
+  frames, and the one goes over into the next. The moon takes the sun's place at 10 degrees under the skyline, when no light comes from any side. Under water the light follows; the tundra's summer keeps its sun. A world of the starlings has no day: it keeps its evening.
+- **The weather** (`weatherOf` in `day.js`): spells of four to seven minutes, by dice of the seed's own, as often as region and season have such a sky; each goes over in a hundred seconds, a bank of cloud is gone before the next stands elsewhere; mist on some
+  mornings. The sound hears it. The wind stays as it is.
+- **The animals** (`comeAndGo` in `fauna.js`, `guestsAt` in `world.js`): who else is there at another hour the seed gives, by `hours.js`. A group whose hour is over goes once it is out of the picture, or fades over twelve seconds where it stands small in it; one
+  whose hour has come comes the same way. Herds go to fresh water at dusk, some lie down or sleep by night, crabs run for their burrow. The list of names has those that are there.
+
+**Measured.**
+
+- **Off:** every stroke and every uniform, over 60 s from the start, the same to the last bit as in main (worlds 29, 21, 14, 7; before the merge 28, 30, 11, 20 as well).
+- **From frame to frame, over a whole day of 36,000 frames** (worlds 2, 28, 11 on land, 14 under water): the light on a surface changes by at most .00035 (of a white of about 1), a colour of the light by .001. The way the light comes from changes place once at dusk and once at dawn, while there is none.
+  Mean brightness of the picture, the day alone moving, 60 or 120 moments of the day: at most .032 of 255 (world 2), .070 (29), .037 (14); with a standing sky it is 0. Pixels that change by more than 3 of 255 in a frame: at most 430 of 786,000 (moving edges of shadows).
+- **Flicker**, standing sky and passing day, eye still / moved / turned: world 11 at 182 s 232 and 213, 1713 and 1720, 9150 and 9127; world 2 at 700 s 291 and 291, 955 and 956, 4123 and 4127; world 29 at 170 s 74 and 74, 202 and 201, 1729 and 1714; world 14 0 and 0. No more than the spread of the measure.
+- **Black light** at eight hours, four views each (2, 29, 14, 28, 21; four hours in 7): nothing. Scan at four to eight hours (29, 14, 28, 11, 30, 7): nothing under 0 or over 4, the most 3.70.
+- **Who is about**, a whole day with the eye on its way (2, 29, 30, 21, 20, 14): no group came or went large in the picture. At the hours looked at none was there that would not be, but for those just leaving: half of them are gone within some 25 s, the slowest was a
+  parrotfish that swam before the eye for three minutes. One near the eye stays until it is out of sight: that was chosen over a kind that vanishes in time.
+- **Speed**, Firefox, 2021x1025, the mangrove 29: the best reading of each hour, at 20, 130, 300, 430, 560, 700, 900 and 1050 s of the day: 13.1, 12.4, 12.8, 12.4, 13.0, 12.8, 12.6 and 12.7 ms; with a standing sky 12.4 to 12.6, main 12.7. The slowest of 300 single frames, in turn on a quiet machine: dusk 26 ms, standing 25; at the other
+  hours 28 to 43, standing 25 to 52 from run to run, so that for those hours "no slower than without" is likely but not shown by a clean pair. Two other sessions used the machine: about half of all readings with the day came out at 17 to 38 ms, and of eight with a standing sky two (21.5 and 30.6). The same second of the day read
+  12.4 and 21.3 in one run, and a run at 21 to 22.5 at every hour alike was one with the graphics card at 855 MHz in place of 1350 and more (`ROADMAP-LATER.md`, tools). One frame of some 50 to 64 ms every four seconds was found and mended: the rest of the shade was made in it.
+- `node tools/checks.mjs`: all is well. It asks of the guests of the day in fifty worlds what it asks of all others.
+
+**To look for:** T, or `?day=1`, in 2 (prairie: sunset at some 7 minutes, then a storm by night), 28 (snow that stops, the prairie under stars), 7 (a coral island), 30 (the savanna from night to morning: more kinds come), 29 (the mangrove: flying foxes at night), 14 (a reef: other fish at night).
+Whether twenty minutes is the right length; whether the night, which darkens and brightens as clouds cross the moon, is worth its six minutes; whether one misses the flock that flies in to its roost: it is there once one looks again. For measuring: `PW.paint.moveDay(300)` goes five minutes on, `&day=20,300`
+in `tools/bench.html` measures at those seconds and `&day=no` beside it, `PW.paint.debug.dark()` is the black light in a passing day; it stays until the page is loaded again.
 
 ## 68. Every kind where it really lives
 

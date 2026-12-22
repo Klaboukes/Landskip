@@ -4,7 +4,6 @@ What is still to be done, in the order it is best done. Begun on 2026-12-14. A s
 
 | # | Step | Status | After | Section in |
 | --- | --- | --- | --- | --- |
-| 70 | A shower that crosses the plain | to do | 33 | `LAND` |
 | 65 | The picture a machine can carry, and a photograph | to do | | `PUBLIC` |
 | 37 | It runs on a real phone | to do | 65 | `PUBLIC` |
 | 38 | Clips | to do | | `PUBLIC` |
@@ -21,7 +20,7 @@ steps (40 to 43) wait for the owner's word, not for their place in the table. **
 
 | File in `docs/` | What is in it |
 | --- | --- |
-| `ROADMAP-LAND.md` | step 70: the picture itself, and what happens in it |
+| `ROADMAP-LAND.md` | nothing now but the rule for what happens in a world: the picture, and what happens in it, are built |
 | `ROADMAP-TIME.md` | nothing now: the wind, the sound and the day are built |
 | `ROADMAP-PUBLIC.md` | steps 37 to 43, 64, 65: out into the world |
 | `ROADMAP-SWEEP.md` | what the sweep of 2026-12-15 to 17 left to do or to look at |

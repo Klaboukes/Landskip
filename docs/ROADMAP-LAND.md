@@ -1,8 +1,8 @@
 # Roadmap: the land, its skies and its animals
 
-Step 70: the picture itself, and what happens in it (33, 34, 55 to 58, 68, 69 and 71 to 73 are built: `ROADMAP-ARCHIVE.md`). Their status and their order are in the table of `ROADMAP.md`; what a frame may cost is under "The budget" there.
+Nothing is to be done here now: the picture itself, and what happens in it (33, 34, 55 to 58 and 68 to 73), are built (`ROADMAP-ARCHIVE.md`). New steps of this kind come here. Their status and their order are in the table of `ROADMAP.md`; what a frame may cost is under "The budget" there.
 
-## What happens in a world (70; 69, the geese, 71, the flock that rises, 72, the flamingos, and 73, the great school, are built: `ROADMAP-ARCHIVE.md`)
+## What happens in a world (69, the geese, 70, the shower, 71, the flock that rises, 72, the flamingos, and 73, the great school, are built: `ROADMAP-ARCHIVE.md`)
 
 Set on 2026-12-20, when the owner closed the spectacles (`ROADMAP-ARCHIVE.md`): "only the Starlings are really worth keeping ... the Starlings are set in the sky of a world that this project was created for, while the rest need
 it's own scenes and worlds". **The rule: something that happens is welcome only if it can happen in a world as the seed lays it, with nothing built for it.** No region, shape, light or loop of the eye is made for it; the landscape stays
@@ -13,12 +13,3 @@ it good, within the budget of that world.
 
 The owner named the first three on 2026-12-20, and asked whether some of the dropped spectacles could come back this way: the flamingos (48), the snow geese (49) and the sardines (60) can, as 72, 71 and 73. Not the bats (50: they need a
 cave) and not yet the herd under its dust (61: large animals in tens of thousands, against "few large animals"; it could come back as dust over a herd the land can feed).
-
-## 70. A shower that crosses the plain
-
-Weather that happens, not weather that is: over open land (a plain, a prairie, a savanna) a shower comes up on the wind as a grey curtain under a dark-based cloud, crosses the land in some minutes, and goes; the land under it darkens,
-the far side is veiled, and behind it the light comes back, with a wet shine on the ground while it lasts. It goes the way the wind blows and as fast (`W.wind`), with a gust before it. A sky of the seed (`SKIES`): which worlds have one, and when it
-comes by, are fixed by it. After 33: the rain and the cloud bank it is made of are mended there. Its own: a curtain of rain as a mass of the world's light (no number of its own in a shader), which is painted on and off softly; animals
-need not answer to it (`doing` in `hours.js` says who is about in bad weather: step 34).
-
-Done when: on a seeded plain the shower is seen coming, passing and gone, the eye still or moving, with the flicker count of `/check` no higher than the same view without it.

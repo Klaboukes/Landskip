@@ -2877,6 +2877,61 @@ function onlyRows(target, from, to) {
   target.scissorTest = true;
   renderer.setRenderTarget(target);
 }
+/* FOR A PHOTOGRAPH (photo.js): the frame that is on the canvas, painted again behind it at the top of the scale. The light
+   that spreads in the varnish and the mirror image are taken from that whole frame, at the size they have there; the
+   rest is painted anew, piece by piece (paintPiece). Plants that left strokes out of memory (thinned, flora.js) are
+   painted again with all of them, dry, in place of the others. A generator, which lets go now and then; it gives what
+   puts everything back */
+const DRY = 1000;
+export function* paintRich() {
+  const was = [scale, builtFor.scale],
+    swapped = [];
+  const back = () => {
+    for (const [region, own] of swapped) {
+      for (const mesh of region.pl.Ms) {
+        scene.remove(mesh);
+        mesh.geometry.dispose();
+      }
+      region.pl = own;
+    }
+    setScale(...was);
+  };
+  setScale(TOP);
+  /* not while the world is still being painted on: some of those strokes are yet to come */
+  if (NOW - startTime > 25)
+    for (const region of regions) {
+      if (!region.pl || !region.pl.thinned || !seen(region, false)) continue;
+      const work = hooks.plants(region, false);
+      let step;
+      while (!(step = atHome(() => work.next())).done) yield;
+      for (const mesh of step.value.Ms) {
+        const data = mesh.userData.arr;
+        for (let at = 11; at < data.length; at += STROKE_SIZE) data[at] -= DRY;
+      }
+      for (const mesh of region.pl.Ms) mesh.visible = false;
+      swapped.push([region, region.pl]);
+      region.pl = step.value;
+    }
+  render(NOW, 0, false);
+  return back;
+}
+/* is the surface of a reef's sea on the lens: then a piece is painted twice, and needs a canvas more (water) */
+export const onLens = () => view.crossing;
+/* the piece of a picture of width by height whose left lower corner is at (x, y), painted on air (and water) and
+   varnished on out; all three have the size of the piece */
+export function paintPiece({air, water, out}, x, y, width, height) {
+  for (const canvas of [air, water]) if (canvas) canvas.viewport.set(-x, -y, width, height);
+  paintPicture(air, water, new THREE.Vector3(x, y, (width / picture.width) * finer));
+  varnish.tPic.value = air.texture;
+  varnish.tBelow.value = (water || air).texture;
+  varnish.uGlowLod.value = Math.log2(finer);
+  varnish.uWhole.value.set(x, y, width, height);
+  renderer.setRenderTarget(out);
+  renderer.render(postScene, postCam);
+  renderer.setRenderTarget(null);
+  varnish.tPic.value = picture.texture;
+  varnish.tBelow.value = below.texture;
+}
 export const debug = {
   renderer, scene, camera, reg: regions, U: uniforms, LOOKS, picture, mirror, below, tick: time => passDay(time),
   /* the black light of a day that passes (/check): painted in its own light, and then no light at all */

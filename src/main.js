@@ -3,6 +3,7 @@
 import {makeWorld, kindOf, SCENES, SEA, TAU, clamp, lerp, smooth} from './world/world.js';
 import {eye, spot, enter, ride, head, drag, back, park} from './eye/eye.js';
 import * as paint from './paint/paint.js';
+import {photograph, save} from './paint/photo.js';
 import {lineup} from './plants/flora.js';
 import {stand} from './plants/seabed.js';
 import {TAN25, clear, through, hidden, sightOf, post} from './eye/sight.js';
@@ -432,6 +433,7 @@ $('bwho').onclick = () => togglePanel('who');
 $('bgrows').onclick = () => togglePanel('grows');
 $('bkeys').onclick = () => togglePanel('keys');
 $('bsound').onclick = toggleSound;
+$('bphoto').onclick = () => takePhoto();
 /* THE KEYS. Those that steer go by their place on the keyboard (code), so that they lie the same under the hand where
    the letters do not; the others by their letter, or by their place where the keyboard writes no Latin ones. With Ctrl,
    Alt or the Windows key a key is the browser's. keysDown: those held now */
@@ -489,6 +491,7 @@ const KEYS = {
     setDay(!dayPasses);
     awake();
   },
+  p: () => takePhoto(),
   v: () => {
     toggleSound();
     awake();
@@ -570,7 +573,33 @@ paint.canvas.addEventListener(
   },
   {passive: false}
 );
-addEventListener('resize', paint.resize);
+addEventListener('resize', () => {
+  if (still) resized = true;
+  else paint.resize();
+});
+/* A PHOTOGRAPH (P, or the button; photo.js): the moment that is on the canvas, painted finer and saved as a file, whose
+   name says which world it is. The picture stands still for the seconds that takes (still), and then goes on as if no
+   time had passed: no step of the eye is longer for it. resized: the window was, meanwhile */
+let still = false,
+  resized = false;
+async function takePhoto() {
+  if (still || nextWorld || veil > 0) return;
+  still = true;
+  $('bphoto').disabled = true;
+  try {
+    const sheet = await photograph();
+    if (sheet)
+      await save(sheet, `Landskip world ${worldTag(W)}, ${W.title}, ${W.where}.jpg`.replace(/[\\/:*?"<>|]+/g, ' '));
+  } catch (error) {
+    console.error(error);
+  } finally {
+    still = false;
+    previousStamp = accumulated = 0;
+    $('bphoto').disabled = false;
+    if (resized) paint.resize();
+    resized = false;
+  }
+}
 
 /* THE FRAMES: thirty a second is enough for a slow picture, and leaves the machine to other work. Time is counted while
    the page is shown; a hidden page stands still. A machine with power to spare can be given sixty (the button, or R),
@@ -620,6 +649,7 @@ function setMeter(on) {
 }
 function frame(stamp) {
   requestAnimationFrame(frame);
+  if (still) return;
   if (!previousStamp) previousStamp = stamp;
   const elapsed = Math.min(stamp - previousStamp, 250);
   previousStamp = stamp;

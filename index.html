@@ -49,7 +49,7 @@ button:focus-visible{outline:2px solid #3d6b8c;outline-offset:1px}
 #bar button,.cols li button,button.row{transition:background-color .3s,color .6s}
 #bar button{padding:8px 15px;border-radius:19px;white-space:nowrap}
 #bar button:hover,.cols li button:hover,button.row:hover{background:rgba(31,55,75,.09)}
-#bsound svg{display:block;width:22px;height:17px;margin:2px 0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#bsound svg,#bphoto svg{display:block;width:22px;height:17px;margin:2px 0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #bar button[aria-expanded=true],#bar button[aria-pressed=true]{background:rgba(31,55,75,.15)}
 .panel{right:24px;bottom:84px;width:min(500px,calc(100vw - 48px));box-sizing:border-box;padding:18px 16px 16px}
 body.awake .panel:not(.open){opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility 0s .3s}
@@ -154,11 +154,12 @@ body.touch #keys kbd{display:none}
 <button type="button" class="row m" data-press="o"><span><kbd>O</kbd></span><span id="onward"></span></button>
 <button type="button" class="row" data-press="t"><span><kbd>T</kbd></span><span id="passing"></span></button>
 <button type="button" class="row" data-press="v"><span><kbd>V</kbd></span><span id="hush"></span></button>
+<button type="button" class="row" data-press="p"><span><kbd>P</kbd></span><span>Take a photograph of this moment</span></button>
 <button type="button" class="row" data-press="f"><span><kbd>F</kbd></span><span>Full screen</span></button>
 <button type="button" class="row" data-press="r"><span><kbd>R</kbd></span><span id="pace"></span></button>
 <button type="button" class="row" data-press="m"><span><kbd>M</kbd></span><span id="measure">Show the frames a second</span></button>
 <div class="row m"><span><kbd>H</kbd> <kbd>Esc</kbd></span>Open this panel, or close it</div></div>
-<div id="bar" class="ui live"><button type="button" id="bwho" aria-expanded="false" aria-controls="who"><span class="long">Who lives here</span><span class="short">Animals</span></button><button type="button" id="bgrows" aria-expanded="false" aria-controls="grows"><span class="long">What grows here</span><span class="short">Plants</span></button><button type="button" id="bnew"><span>New world</span></button><button type="button" id="bsound" aria-pressed="false" aria-label="Sound"><span class="long">Sound</span><span class="short"><svg viewBox="0 0 22 17" aria-hidden="true"><path d="M2 6.4Q4 6.2 5.6 6L10 2.4Q10.5 8 10.2 14.4L5.8 11Q4 10.8 2.2 10.9Q1.8 8.6 2 6.4M13.4 5.6Q15 8.4 13.5 11.4M16.4 3.4Q19.4 8.4 16.6 13.6"/></svg></span></button><button type="button" id="bkeys" aria-expanded="false" aria-controls="keys"><span class="m">Keys</span><span class="t">More</span></button></div>
+<div id="bar" class="ui live"><button type="button" id="bwho" aria-expanded="false" aria-controls="who"><span class="long">Who lives here</span><span class="short">Animals</span></button><button type="button" id="bgrows" aria-expanded="false" aria-controls="grows"><span class="long">What grows here</span><span class="short">Plants</span></button><button type="button" id="bnew"><span>New world</span></button><button type="button" id="bsound" aria-pressed="false" aria-label="Sound"><span class="long">Sound</span><span class="short"><svg viewBox="0 0 22 17" aria-hidden="true"><path d="M2 6.4Q4 6.2 5.6 6L10 2.4Q10.5 8 10.2 14.4L5.8 11Q4 10.8 2.2 10.9Q1.8 8.6 2 6.4M13.4 5.6Q15 8.4 13.5 11.4M16.4 3.4Q19.4 8.4 16.6 13.6"/></svg></span></button><button type="button" id="bphoto" aria-label="Take a photograph"><span class="long">Photograph</span><span class="short"><svg viewBox="0 0 22 17" aria-hidden="true"><path d="M2.3 5Q2 9.6 2.5 14.6Q10.6 15.3 19.6 14.6Q20.1 9.6 19.7 4.9L15.4 4.6L13.8 2.2L8.3 2.3L6.7 4.7ZM11 6.7A2.9 2.9 0 1 0 11.1 6.7"/></svg></span></button><button type="button" id="bkeys" aria-expanded="false" aria-controls="keys"><span class="m">Keys</span><span class="t">More</span></button></div>
 <div id="meter"></div>
 <div id="cap" aria-live="polite"></div>
 <div id="tip" class="ui" role="tooltip"><div id="tipbody"></div></div>

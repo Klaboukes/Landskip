@@ -27,17 +27,17 @@ export const TURN = 2.7;
    the edge of the flock stays, in metres; aloft: about how long they are up; rest: the least from one rising to the
    next; soonest: when the first may be; most: how many in a round; looks: of how many places it is asked whether trees
    hide them, apart: how far those are from each other at least */
-const UNSEEN = ['storm', 'mist'];
-const LOOP = 780,
-  PLACE = {
-    near: 24, least: 5, step: 8, wet: 30, open: 0.6, clear: 30, aloft: 70, rest: 190, soonest: 40, most: 4, looks: 14,
-    apart: 40
-  };
+export const UNSEEN = ['storm', 'mist'];
+export const LOOP = 780;
+const PLACE = {
+  near: 24, least: 5, step: 8, wet: 30, open: 0.6, clear: 30, aloft: 70, rest: 190, soonest: 40, most: 4, looks: 14,
+  apart: 40
+};
 
 /* how well a place shows in the picture at each moment of the round, STEP seconds apart: ahead, and as far off as they
    need to wheel in the picture (turn: the radius they do it on, in metres), but small birds not so far as large ones */
-const STEP = 5;
-function shownAt(views, x, z, height, turn) {
+export const STEP = 5;
+export function shownAt(views, x, z, height, turn) {
   return views.map(([eyeX, eyeZ, eyeY, lookX, lookZ, lookY]) => {
     const dx = x - eyeX,
       dz = z - eyeZ,
@@ -53,7 +53,7 @@ function shownAt(views, x, z, height, turn) {
    eye, to the middle of the place and to both its sides. Once they are up they show over the trees, so a hidden place
    is still worth something */
 const OVER = 0.25;
-function pastTrees(views, shown, posts, x, z, height, radius) {
+export function pastTrees(views, shown, posts, x, z, height, radius) {
   return shown.map((share, i) => {
     if (!share) return 0;
     const [eyeX, eyeZ, eyeY] = views[i],
@@ -72,6 +72,53 @@ function pastTrees(views, shown, posts, x, z, height, radius) {
       }
     return share * (OVER + ((1 - OVER) * open) / 3);
   });
+}
+
+/* what the eye sees from its loop, left alone, one view every STEP seconds of a round (eyeAt); the plants as posts, for
+   pastTrees */
+export function viewsOf(W) {
+  const views = [];
+  for (let t = 0; t < LOOP; t += STEP) views.push(eyeAt(W, W.eye.dir * TAU * (W.eye.start + t / LOOP)));
+  return views;
+}
+export const postsOf = W =>
+  W.plants.filter(plant => !plant.reef).map(plant => {
+    const tall = W.flora[plant.species].def.h[1] * (plant.s || 1);
+    return [plant.x, plant.z, plant.y + tall, Math.max(0.8, tall * 0.3)];
+  });
+/* when a flock goes up, in seconds of the round: while the eye has it before it (shown), as long as it is up, and is
+   not so near that it would fly into its face. x, z, radius: its place; turn: the radius it wheels on */
+export function risesOf(W, views, shown, x, z, radius, turn) {
+  const room = radius * 1.5 + PLACE.clear;
+  const worth = shown.map((_, i) => {
+      let sum = 0,
+        left = true,
+        right = true;
+      for (let k = -1; k < PLACE.aloft / STEP; k++) {
+        const then = (i + k + shown.length) % shown.length,
+          dx = views[then][0] - x,
+          dz = views[then][1] - z,
+          across = -dx * W.wind.z + dz * W.wind.x;
+        /* the ground they wheel over, to the one side of the wind or to the other: 2.4 turns up and
+           down it, 2.5 across */
+        if (Math.abs(dx * W.wind.x + dz * W.wind.z) < 2.4 * turn + room) {
+          if (across > -room && across < 2.5 * turn + room) left = false;
+          if (across < room && across > -2.5 * turn - room) right = false;
+        }
+        sum += shown[then];
+      }
+      return left || right ? sum : 0;
+    }),
+    rises = [],
+    apart = (a, b) => Math.min(Math.abs(a - b), LOOP - Math.abs(a - b));
+  while (rises.length < PLACE.most) {
+    let next = -1;
+    for (let i = PLACE.soonest / STEP; i < worth.length; i++)
+      if (worth[i] > (next < 0 ? 1 : worth[next]) && rises.every(at => apart(at, i * STEP) >= PLACE.rest)) next = i;
+    if (next < 0) break;
+    rises.push(next * STEP);
+  }
+  return rises.sort((a, b) => a - b);
 }
 
 export function crowds(W) {
@@ -97,12 +144,11 @@ export function crowds(W) {
     },
     ring = [[0, 0]],
     track = [],
-    views = [];
+    views = viewsOf(W);
   for (const share of [0.4, 0.75, 1])
     for (let k = 0; k < 8; k++)
       ring.push([Math.cos((k * TAU) / 8 + share) * radius * share, Math.sin((k * TAU) / 8 + share) * radius * share]);
   for (let i = 0; i < 120; i++) track.push(trackAt(W, (i / 120) * TAU));
-  for (let t = 0; t < LOOP; t += STEP) views.push(eyeAt(W, W.eye.dir * TAU * (W.eye.start + t / LOOP)));
   const places = [];
   for (let x = -limit; x <= limit; x += PLACE.step)
     for (let z = -limit; z <= limit; z += PLACE.step) {
@@ -125,10 +171,7 @@ export function crowds(W) {
     }
   /* the best of them, some way from each other, are looked at again, with the trees */
   places.sort((a, b) => b.sum - a.sum);
-  const posts = W.plants.filter(plant => !plant.reef).map(plant => {
-      const tall = W.flora[plant.species].def.h[1] * (plant.s || 1);
-      return [plant.x, plant.z, plant.y + tall, Math.max(0.8, tall * 0.3)];
-    }),
+  const posts = postsOf(W),
     looked = [];
   let best = null,
     most = PLACE.least;
@@ -161,39 +204,8 @@ export function crowds(W) {
   spots.sort((a, b) => a[2] - b[2]);
   spots.length = Math.min(spots.length, n);
   if (spots.length < crowd.n[0]) return;
-  /* when they go up: while the eye has them before it, as long as they are up, and is not so near that they would fly
-     into its face */
-  const room = radius * 1.5 + PLACE.clear;
-  const worth = shown.map((_, i) => {
-      let sum = 0,
-        left = true,
-        right = true;
-      for (let k = -1; k < PLACE.aloft / STEP; k++) {
-        const then = (i + k + shown.length) % shown.length,
-          dx = views[then][0] - x,
-          dz = views[then][1] - z,
-          across = -dx * W.wind.z + dz * W.wind.x;
-        /* the ground they wheel over, to the one side of the wind or to the other: 2.4 turns up and
-           down it, 2.5 across */
-        if (Math.abs(dx * W.wind.x + dz * W.wind.z) < 2.4 * turn + room) {
-          if (across > -room && across < 2.5 * turn + room) left = false;
-          if (across < room && across > -2.5 * turn - room) right = false;
-        }
-        sum += shown[then];
-      }
-      return left || right ? sum : 0;
-    }),
-    rises = [],
-    apart = (a, b) => Math.min(Math.abs(a - b), LOOP - Math.abs(a - b));
-  while (rises.length < PLACE.most) {
-    let next = -1;
-    for (let i = PLACE.soonest / STEP; i < worth.length; i++)
-      if (worth[i] > (next < 0 ? 1 : worth[next]) && rises.every(at => apart(at, i * STEP) >= PLACE.rest)) next = i;
-    if (next < 0) break;
-    rises.push(next * STEP);
-  }
+  const rises = risesOf(W, views, shown, x, z, radius, turn);
   if (!rises.length) return;
-  rises.sort((a, b) => a - b);
   const kind = W.fauna.find(entry => entry.key === key) || {key, def: FAUNA[key]};
   if (!W.fauna.includes(kind)) W.fauna.push(kind);
   W.groups.push({

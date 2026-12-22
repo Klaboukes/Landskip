@@ -775,7 +775,8 @@ const MOON = [0, -1, 0];
    will be used at, a little in each frame before; between two of them the brush goes from the one to the other. maps:
    by the count of such times, [the hills, the hills with the shadows of what grows], 0 to 255 */
 const SHADE_EVERY = 4,
-  SHADE_WORK = 0.4 /* milliseconds a frame */,
+  SHADE_DONE = 0.7 /* the share of that time in which the next one is made, evenly, so that no frame has it all to do */,
+  SHADOWS_AT_ONCE = 40,
   shadeTexture = () => {
     const texture = new THREE.DataTexture(new Uint8Array(GRID * GRID * 4), GRID, GRID);
     texture.magFilter = texture.minFilter = THREE.LinearFilter;
@@ -786,6 +787,7 @@ uniforms.tShade2.value = shadeTexture();
 let maps = new Map(),
   baking = null,
   bakingFor = 0,
+  baked = 0 /* the steps of it that are done: a row of the map, or some shadows */,
   shadesAt = -1,
   shadeMix = 0,
   throwing = [];
@@ -815,7 +817,7 @@ function* bake(count) {
     az = -way[2] / flat;
   let done = 0;
   for (const [x, z, tall, longest, half, depth] of throwing) {
-    if (!(++done % 40)) yield;
+    if (!(++done % SHADOWS_AT_ONCE)) yield;
     const length = Math.min(tall * long, longest),
       span = length * 1.12,
       x0 = x - ax * length * 0.12,
@@ -885,9 +887,10 @@ function shadeNow(since) {
     if (!baking || bakingFor !== count + 2) {
       bakingFor = count + 2;
       baking = bake(count + 2);
+      baked = 0;
     }
-    const until = performance.now() + SHADE_WORK;
-    while (performance.now() < until)
+    const due = (GRID + throwing.length / SHADOWS_AT_ONCE + 1) * (shadeMix / SHADE_DONE);
+    for (; baked < due; baked++)
       if (baking.next().done) {
         baking = null;
         break;

@@ -4,7 +4,8 @@
 import {BIOMES, FLORA, LOW, FAUNA, flightPace, ashore, roosting, asleep} from './nature.js';
 import {doing, whenOf} from './hours.js';
 import {windOf, swellOf} from './wind.js';
-import {passers, passages, passes} from './passage.js';
+import {passers, passages} from './passage.js';
+import {crowds} from './crowds.js';
 
 /* the map is MAP wide and has its heights on a grid; the ground that is painted (AREA, in regions of REGION) reaches
    past it on every side, for the worlds whose land goes on beyond the map */
@@ -161,7 +162,7 @@ const some = (R, list, n) => {
   }
   return order.slice(0, Math.min(n, order.length));
 };
-const draw = (R, range) => range[0] + Math.floor(R() * (range[1] - range[0] + 1));
+export const draw = (R, range) => range[0] + Math.floor(R() * (range[1] - range[0] + 1));
 
 /* THE LAND. A land signal m says how far inland a place is (above 0: land), shaped by the layout the world drew; the
    height follows from it. Islands go under water well before the edge of the map; a shore, a plain, a valley go on past
@@ -969,7 +970,7 @@ function seaOf(W) {
 /* WHO IS ABOUT under the sky of this world (doing in hours.js). hidden: a kind that nobody would see now. asNow: what
    the kind is painted as: a flock that roosts stands in the shallows, a fish that sleeps lies low over the bed; the others
    rest as they are (group.rest: they lie down, or tuck in their bill) */
-const hidden = (W, def) => doing(def, W.when) === 'gone' || (def.form === 'flock' && resting(W, def) && !roosting(def)),
+export const hidden = (W, def) => doing(def, W.when) === 'gone' || (def.form === 'flock' && resting(W, def) && !roosting(def)),
   resting = (W, def) => doing(def, W.when) === 'rest',
   asNow = (W, def) =>
     !resting(W, def) ? def : def.form === 'flock' ? roosting(def) : def.form === 'school' ? asleep(def) : def;
@@ -3354,6 +3355,7 @@ export function makeWorld(seed, opt = {}) {
   W.wind = windOf(mkRng(seed * 8123 + 61)(), W.light.wind, W.under);
   W.swell = swellOf(W.wind);
   passages(W, W.passers, W.hill);
+  crowds(W);
   W.title = (region.titles && region.titles[layout]) || region.title;
   W.sub = [season.name || W.season, hour(W)].join(', ');
   if (!W.where) W.where = region.where;

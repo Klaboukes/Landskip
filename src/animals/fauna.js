@@ -23,6 +23,7 @@ import {fly, flier, heading, lead, stops} from './fliers.js';
 import {surface, cetacean, blows, water, splash, shade, SHOWS, underSpine, isWhale, whaleFrame} from './whales.js';
 import {swarmWorld, swarmStep, swarm} from './swarm.js';
 import {clearSkeins, paintSkein, hangSkeins, skein} from './skeins.js';
+import {clearCrowds, paintCrowd, hangCrowds, crowdAt, sinceAlarm} from './rising.js';
 
 /* animals and birds are painted at their true size: far off they are small, or hidden, and the eye looks closer now and
    then (main.js) */
@@ -764,6 +765,23 @@ export function mote(strokes, strokeOpacity, animal, def, size, screenSize) {
    soaring bird circles over the ground where its group is */
 function flock(group, def, time, dt, cosView) {
   const entry = group.g;
+  /* a crowd that rests on a marsh and rises now and then (rising.js) */
+  if (entry.crowd) {
+    paintCrowd(
+      group, def, time, opacity,
+      bird => {
+        if (!visible(bird.x, bird.y, bird.z, 1e9, cosView)) return false;
+        mark(bird.x, bird.y, bird.z, def.span, def.span * 0.45);
+        return true;
+      },
+      (x, z) => {
+        const height = heightAt(x, z),
+          normal = normalAt(x, z);
+        return lit(groundAlb(x, z, height, normal[1]), normal, 0, height, 0.8);
+      }
+    );
+    return;
+  }
   /* one that only passes over (skeins.js) */
   if (entry.pass) {
     paintSkein(group, def, time, opacity, bird => {
@@ -1104,6 +1122,7 @@ hooks.step = (dt, time, cosView) => {
   whaleLayer.n = 0;
   crawlLayer.n = 0;
   clearSkeins();
+  clearCrowds();
   seen.fill(0);
   frameCos = cosView;
   zoom = 0.4663 / Math.tan((cam.fov * Math.PI) / 360);
@@ -1152,6 +1171,7 @@ hooks.step = (dt, time, cosView) => {
   whaleMesh.sync();
   crawlMesh.sync();
   hangSkeins();
+  hangCrowds();
 };
 /* for the eye, which looks closer at a herd now and then: in each group of the ground and the water, and under water
    each school, the animals that are closest together (members), where they are at this moment, how wide, how large
@@ -1290,10 +1310,15 @@ census.kinds = FAUNA;
    then, and gives how many are over */
 census.passing = () => allGroups.filter(group => group.g.pass);
 census.skein = skein;
+/* the crowds that rise (rising.js): the same with crowdAt, which gives how many are up; sinceAlarm(group.g.crowd, seconds) says
+   how long ago they were alarmed */
+census.crowds = () => allGroups.filter(group => group.g.crowd);
+census.crowdAt = crowdAt;
+census.sinceAlarm = sinceAlarm;
 census.swarm = swarm;
 /* for measuring step 12: the groups of birds in the air (fly in fliers.js puts each where it is at a given time) */
 census.air = () =>
-  allGroups.filter(group => (group.d.form === 'flock' && !group.g.pass) || group.d.form === 'soar');
+  allGroups.filter(group => (group.d.form === 'flock' && !group.g.pass && !group.g.crowd) || group.d.form === 'soar');
 /* for measuring step 15: the groups of whales and dolphins at the surface (surface in whales.js moves them on and lays
    each body) */
 census.cet = () => allGroups.filter(group => group.d.form === 'whale' || group.d.form === 'dolphin');

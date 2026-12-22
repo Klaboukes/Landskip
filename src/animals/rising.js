@@ -1,0 +1,520 @@
+// A FLOCK THAT RISES: some hundreds of birds that rest on a marsh or a shore, all facing the wind, go up at once, wheel
+// over it as one sheet, light as it turns one way and dark as it turns the other, and come down again, each on the spot
+// it left. Who, where and when is the world's (crowds.js). The birds on the ground are the birds in the air: each has
+// one place at each time, that follows from the time alone, so none can be lost or added, and none can jump. How it is
+// made: the flock has one way to fly, a closed one, from the middle of its place and back to it (wayOf). It goes up
+// into the wind and comes down into it. Every bird flies that very way from its own spot, a little later the further it
+// stood from where the alarm began. So the rising runs through the crowd as a wave, and so does every turn: birds in a
+// flock that wheels do not swing round its middle, each turns on the same curve in its own place. While they are up
+// they stand further apart than on the ground, in a sheet that leans, and the lean goes round slowly. For any crowd of
+// one kind in a flock's form (step 72, the flamingos, can use it): it wants a group with crowd in it.
+import {SEA, TAU, browseAt, clamp, eyeAt, lerp, mix3, mkRng, smooth, times} from '../world/world.js';
+import {flightPace} from '../world/nature.js';
+import {layer, put, lie, strokeMesh, strokeMat} from '../paint/brush.js';
+import {W, COMMON, SUNH, cam, hang, heightAt, lit, shadeAt, startTime} from '../paint/paint.js';
+import {flier, flyFrame} from './fliers.js';
+
+/* seconds: OFF, how long a bird takes to come to its pace, DOWN, how long it slows down before it stands; CLIMB, SINK:
+   how long the flock takes to get up to its height and to come down from it. HIGH: metres over the ground of its place,
+   lower than the eye, which sees them against the land and the water; OVER_TREES: over the ground where trees stand
+   under its way. WAVE: how fast the alarm runs through the crowd, metres a second. TURN: how tight it wheels, as
+   seconds of flight on the radius (2.7 s: a goose banks some 33 degrees, more down the wind). WIDER: how much further
+   apart they are in the air. LEAN: how steep the sheet leans. LOW_WIND: how much of the world's wind blows so near the
+   ground; and it never takes more than half a bird's pace */
+const OFF = 4.5,
+  DOWN = 6,
+  CLIMB = 11,
+  SINK = 15,
+  HIGH = 21,
+  OVER_TREES = 27,
+  WAVE = 21,
+  TURN = 2.7,
+  WIDER = 1.5,
+  LEAN = 0.34,
+  LOW_WIND = 0.65;
+/* how far off they are not painted at all, and from where on they are thinner; how near one is painted whole (flier) */
+const GONE = 900,
+  DIM = 600,
+  /* and how much more paint a bird has far off (from 60 m, all of it at 180) than lines of less than a pixel would
+     leave */
+  BOLD = 2.6,
+  WHOLE = [44, 66];
+/* the way they fly, in turns of TURN: against the wind and to one side. Up into the wind, round to the one side,
+   across, round the other way, down the wind, round and in against the wind */
+const WAY = [
+  [-0.55, 0], [0, 0], [0.55, 0], [1.2, 0.08], [2, 0.5], [2.35, 1.3], [1.85, 2.1], [0.85, 2.25], [0.1, 1.65],
+  [0.2, 0.75], [0.85, -0.05], [1.45, -0.8], [1.45, -1.7], [0.7, -2.25], [-0.3, -2.2], [-1.3, -2.1], [-2.2, -1.6], [-2.5, -0.8],
+  [-2.05, -0.12], [-1.2, 0], [-0.55, 0], [0, 0], [0.55, 0]
+];
+const TICK = 0.1; /* seconds from one line of the table of a way to the next */
+
+/* the way of a crowd, as a table: at each tick where the flock is from where it stood (x, z), how fast that changes
+   (vx, vz), which way it heads through the air (h, never leaping by a whole turn), how it banks (roll), how fast it
+   flies through the air (v) */
+function wayOf(group, def, dir) {
+  const {crowd} = group.g,
+    R = mkRng(Math.floor(crowd.own * 1e6) + 3),
+    pace = flightPace(def),
+    radius = pace * TURN,
+    wind = Math.min(crowd.wind.v * LOW_WIND, pace * 0.5),
+    ux = -crowd.wind.x,
+    uz = -crowd.wind.z;
+  const knots = WAY.map(([up, side], i) => {
+    const loose = i > 3 && i < WAY.length - 5 ? 0.16 : 0,
+      along = (up + (R() - 0.5) * loose) * radius,
+      across = (side + (R() - 0.5) * loose) * radius * dir;
+    return [ux * along - uz * across, uz * along + ux * across];
+  });
+  /* a smooth curve near the knots (a cubic spline: its bend never leaps), in short pieces */
+  const PIECES = 60,
+    points = [];
+  for (let k = 0; k + 3 < knots.length; k++)
+    for (let j = 0; j < PIECES + (k + 4 === knots.length ? 1 : 0); j++) {
+      const t = j / PIECES,
+        a = (1 - t) ** 3 / 6,
+        b = (3 * t ** 3 - 6 * t * t + 4) / 6,
+        c = (-3 * t ** 3 + 3 * t * t + 3 * t + 1) / 6,
+        d = t ** 3 / 6;
+      points.push([0, 1].map(i => a * knots[k][i] + b * knots[k + 1][i] + c * knots[k + 2][i] + d * knots[k + 3][i]));
+    }
+  const [startX, startZ] = points[0],
+    far = [0];
+  for (let i = 1; i < points.length; i++)
+    far.push(far[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
+  const whole = far[far.length - 1];
+  const at = (distance, out) => {
+    let low = 0,
+      high = far.length - 2;
+    while (low < high) {
+      const middle = (low + high + 1) >> 1;
+      if (far[middle] <= distance) low = middle;
+      else high = middle - 1;
+    }
+    const p = points[low],
+      q = points[low + 1],
+      length = far[low + 1] - far[low] || 1,
+      share = clamp((distance - far[low]) / length, 0, 1);
+    out[0] = lerp(p[0], q[0], share) - startX;
+    out[1] = lerp(p[1], q[1], share) - startZ;
+    out[2] = (q[0] - p[0]) / length;
+    out[3] = (q[1] - p[1]) / length;
+    return out;
+  };
+  /* how fast the flock goes over the ground there, when it flies at its pace: the wind helps or hinders it */
+  const spot = [0, 0, 0, 0],
+    ground = distance => {
+      at(distance, spot);
+      const helps = -(spot[2] * ux + spot[3] * uz) * wind,
+        across = (spot[2] * uz - spot[3] * ux) * wind;
+      return helps + Math.sqrt(pace * pace - across * across);
+    };
+  /* from both ends to the middle, each from standing still: when it is how far */
+  const half = whole / 2,
+    march = (ease, from, sign) => {
+      const list = [0];
+      let distance = 0,
+        time = 0;
+      while (distance < half) {
+        const step = TICK / 10;
+        for (let i = 0; i < 10; i++) {
+          time += step;
+          distance += ground(from + sign * distance) * smooth(0, ease, time) * step;
+        }
+        list.push(distance);
+      }
+      return list;
+    };
+  const going = march(OFF, 0, 1),
+    coming = march(DOWN, whole, -1).map(distance => whole - distance);
+  /* where the two meet: the second is moved on by the part of a tick that is between them */
+  const lastGo = going.length - 2,
+    paceThere = (going[lastGo + 1] - going[lastGo]) / TICK,
+    lastCome = coming.length - 2,
+    between = (coming[lastCome] - going[lastGo]) / paceThere,
+    seconds = lastGo * TICK + between + lastCome * TICK,
+    distanceAt = time => {
+      const fromEnd = seconds - time,
+        list = time < lastGo * TICK || fromEnd > lastCome * TICK ? going : coming,
+        ticks = clamp((list === going ? time : fromEnd) / TICK, 0, list.length - 1),
+        low = Math.min(Math.floor(ticks), list.length - 2);
+      return list[low] + (list[low + 1] - list[low]) * (ticks - low);
+    };
+  const count = Math.ceil(seconds / TICK) + 1,
+    way = {seconds, count, x: [], z: [], vx: [], vz: [], h: [], roll: [], v: []},
+    smoothed = values => values.map((_, i) => {
+      let sum = 0,
+        n = 0;
+      for (let k = -4; k <= 4; k++)
+        if (i + k >= 0 && i + k < values.length) {
+          sum += values[i + k];
+          n++;
+        }
+      return sum / n;
+    });
+  for (let i = 0; i < count; i++) {
+    at(distanceAt(Math.min(i * TICK, seconds)), spot);
+    way.x.push(spot[0]);
+    way.z.push(spot[1]);
+  }
+  for (const [place, speed] of [['x', 'vx'], ['z', 'vz']])
+    way[speed] = way[place].map((_, i) =>
+      i === 0 || i === count - 1 ? 0 : (way[place][i + 1] - way[place][i - 1]) / (2 * TICK)
+    );
+  let heading = Math.atan2(uz, ux);
+  for (let i = 0; i < count; i++) {
+    /* the air it flies through goes with the wind: standing, it has the wind in its face */
+    const airX = way.vx[i] + ux * wind,
+      airZ = way.vz[i] + uz * wind,
+      next = wind + Math.hypot(way.vx[i], way.vz[i]) < 0.5 ? heading : Math.atan2(airZ, airX);
+    heading += Math.atan2(Math.sin(next - heading), Math.cos(next - heading));
+    way.h.push(heading);
+    way.v.push(Math.hypot(airX, airZ));
+  }
+  way.h = smoothed(way.h);
+  way.roll = smoothed(
+    way.h.map((_, i) => {
+      const turn = i === 0 || i === count - 1 ? 0 : (way.h[i + 1] - way.h[i - 1]) / (2 * TICK);
+      return clamp(Math.atan((turn * way.v[i]) / 9.8), -0.95, 0.95);
+    })
+  );
+  way.up = wind;
+  return way;
+}
+
+/* what is reckoned once for a crowd: its way, and for each bird its spot from the middle, how long after the first it
+   goes */
+const known = new WeakMap();
+function planOf(group, def) {
+  if (known.has(group.g)) return known.get(group.g);
+  const {crowd, cx, cz, rad} = group.g,
+    ways = [wayOf(group, def, 1), wayOf(group, def, -1)],
+    base = Math.max(heightAt(cx, cz), SEA),
+    size = def.span,
+    fromX = cx + Math.cos(crowd.alarm) * rad,
+    fromZ = cz + Math.sin(crowd.alarm) * rad,
+    birds = crowd.spots.map(([x, z], i) => {
+      const bird = group.list[i],
+        ground = heightAt(x, z);
+      return {
+        x, z, dx: x - cx, dz: z - cz, ground: Math.max(ground, SEA - size * 0.02), afloat: ground < SEA - size * 0.12,
+        late: Math.hypot(x - fromX, z - fromZ) / WAVE + bird.r * 0.7, faces: (bird.r2 - 0.5) * 0.7, shade: shadeAt(x, z)
+      };
+    });
+  /* no tree or hill in the way: it flies as high as the ground and the woods under its way ask */
+  for (const way of ways) {
+    way.high = HIGH;
+    for (let i = 0; i < way.count; i += 10) {
+      const x = cx + way.x[i],
+        z = cz + way.z[i];
+      way.high = Math.max(way.high, heightAt(x, z) - base + (browseAt(W, x, z, 12) ? OVER_TREES : HIGH * 0.8));
+    }
+  }
+  /* to which side it goes round, each time: to the side that keeps it out of the face of the eye, where that will be on
+     its own way (LOOP: seconds a round) */
+  const LOOP = 780,
+    sides = crowd.rises.map(at => {
+      const clear = ways.map(way => {
+        let nearest = 1e9;
+        for (let i = 0; i < way.count; i += 10) {
+          const [x, z] = eyeAt(W, W.eye.dir * TAU * (W.eye.start + (at + i * TICK + 1.5) / LOOP));
+          nearest = Math.min(nearest, Math.hypot(cx + way.x[i] - x, cz + way.z[i] - z));
+        }
+        return nearest;
+      });
+      return clear[0] >= clear[1] ? 0 : 1;
+    });
+  const plan = {ways, sides, birds, base, turn: crowd.own * TAU};
+  known.set(group.g, plan);
+  return plan;
+}
+
+/* how long ago the crowd was last alarmed, in seconds, or a large number before the first time; which of its risings
+   that was is in lastRise */
+let lastRise = 0;
+export function sinceAlarm(crowd, time) {
+  let since = 1e9;
+  crowd.rises.forEach((at, i) => {
+    const ago = time < at ? 1e9 : (time - at) % crowd.period;
+    if (ago < since) {
+      since = ago;
+      lastRise = i;
+    }
+  });
+  return since;
+}
+
+/* every bird of the crowd at a time (seconds since the world opened), into group.list: where it is (x, y, z), which way
+   it heads (h), how it banks (ro) and pitches, how fast it flies (v), its beat (cycle, am), and how much it flies
+   (aloft: 0 it stands, 1 its wings are out). Gives how many are up */
+export function crowdAt(group, def, time) {
+  const {ways, sides, birds, base, turn} = planOf(group, def),
+    {crowd} = group.g,
+    since = sinceAlarm(crowd, time),
+    way = ways[sides[lastRise]],
+    high = way.high,
+    build = flyFrame(def),
+    size = def.span,
+    upwind = Math.atan2(-crowd.wind.z, -crowd.wind.x);
+  let up = 0;
+  for (let i = 0; i < birds.length; i++) {
+    const own = birds[i],
+      bird = group.list[i],
+      t = since - own.late,
+      left = way.seconds - t;
+    /* on the ground it faces the wind, each a little otherwise, and turns its body a little now and then */
+    const faces = own.faces + 0.16 * Math.sin(time * 0.11 + bird.ph) * Math.sin(time * 0.037 + bird.ph * 2);
+    if (t <= 0 || left <= 0) {
+      bird.x = own.x;
+      bird.y = own.ground;
+      bird.z = own.z;
+      bird.h = upwind + faces;
+      bird.ro = bird.pitch = bird.v = bird.aloft = 0;
+      bird.am = 1;
+      bird.cycle = time * build.hz + bird.ph;
+      continue;
+    }
+    up++;
+    const tick = Math.min(Math.floor(t / TICK), way.count - 2),
+      share = t / TICK - tick,
+      share2 = share * share,
+      share3 = share2 * share,
+      /* between two ticks on a curve that keeps the speed at both */
+      a = 2 * share3 - 3 * share2 + 1,
+      b = (share3 - 2 * share2 + share) * TICK,
+      c = -2 * share3 + 3 * share2,
+      d = (share3 - share2) * TICK;
+    const flownX = a * way.x[tick] + b * way.vx[tick] + c * way.x[tick + 1] + d * way.vx[tick + 1],
+      flownZ = a * way.z[tick] + b * way.vz[tick] + c * way.z[tick + 1] + d * way.vz[tick + 1];
+    /* the sheet: how far it has opened, how it leans there and which way */
+    const opened = smooth(0.5, CLIMB + 1, t) * smooth(0.5, SINK, left),
+      climbed = smooth(0, CLIMB, t) * smooth(0, SINK, left),
+      breath = (WIDER - 1 + 0.16 * Math.sin(t * 0.21 + turn)) * opened,
+      leanAt = turn + t * 0.085,
+      lean = LEAN * (own.dx * Math.cos(leanAt) + own.dz * Math.sin(leanAt)) * WIDER;
+    const swayX = 0.7 * size * Math.sin(t * 0.7 + bird.ph) * opened,
+      swayZ = 0.7 * size * Math.sin(t * 0.6 + bird.ph * 2.3) * opened,
+      swayY = (0.6 * Math.sin(t * 0.8 + bird.ph * 1.7) + 5 * (bird.r2 - 0.5)) * size * opened;
+    bird.x = own.x + flownX + own.dx * breath + swayX;
+    bird.z = own.z + flownZ + own.dz * breath + swayZ;
+    bird.y =
+      lerp(own.ground, base, opened) + (high + 2.5 * Math.sin(t * 0.13 + turn) * opened) * climbed + lean * opened + swayY;
+    /* its wings are out before it leaves the ground, and folded when it stands */
+    bird.aloft = smooth(0, 0.7, t) * smooth(0, 0.9, left);
+    const stands = 1 - smooth(0, 2, t) * smooth(0, 2.5, left);
+    bird.h = lerp(way.h[tick], way.h[tick + 1], share) + faces * stands;
+    bird.ro = lerp(way.roll[tick], way.roll[tick + 1], share) + 0.12 * Math.sin(t * 0.9 + bird.ph) * opened;
+    bird.v = lerp(way.v[tick], way.v[tick + 1], share);
+    /* it stands up on its tail as it leaves and as it comes in */
+    bird.pitch = 0.5 * smooth(0, 0.6, t) * smooth(4, 1, t) + 0.55 * smooth(3.4, 1.2, left) * smooth(0, 0.8, left);
+    bird.cycle = time * build.hz + bird.ph;
+    /* down on held wings, and at the last it beats against its own fall */
+    bird.am = 1 - 0.8 * smooth(DOWN + 3, DOWN, left) * smooth(2, 3.6, left);
+  }
+  return up;
+}
+
+/* THE PAINT: one hand for the bird on the ground and in the air, so that the one becomes the other: its body, its neck
+   and head, and two wings that come out of it. A sheet of them shows the upper side of the wings or the lower as it
+   banks, and that is what makes it light or dark. A bird near the eye in the air is painted whole, by flier (fliers.js)
+   */
+const birdLayer = layer(4000),
+  birdMesh = hang(strokeMesh(birdLayer, strokeMat(COMMON, ['WORLD'], {blend: true, minPx: 1.5}), 4), 7.3),
+  shadowLayer = layer(900),
+  shadowMesh = hang(strokeMesh(shadowLayer, strokeMat(COMMON, ['WORLD'], {blend: true, minPx: 1.5}), 2), 4.7);
+const FULL_LIGHT = [1, 1, 1],
+  UP = [0, 1, 0],
+  colour = (albedo, light, scale = 1) => [
+    albedo[0] * light[0] * scale, albedo[1] * light[1] * scale, albedo[2] * light[2] * scale
+  ],
+  up3 = [0, 0, 0],
+  down3 = [0, 0, 0],
+  flat3 = [0, 0, 0];
+/* how a kind stands: its length and height in spans, and where its head is */
+const STANCE = {
+  goose: {body: 0.3, deep: 0.14, leg: 0.11, neck: 0.17},
+  lapwing: {body: 0.2, deep: 0.12, leg: 0.1, neck: 0.07}
+};
+function paintBird(bird, own, def, build, stance, opacity, distance, time) {
+  const size = def.span * bird.s,
+    aloft = bird.aloft,
+    cosH = Math.cos(bird.h),
+    sinH = Math.sin(bird.h),
+    toX = (cam.x - bird.x) / distance,
+    toY = (cam.y - bird.y) / distance,
+    toZ = (cam.z - bird.z) / distance,
+    cosR = Math.cos(bird.ro),
+    sinR = Math.sin(bird.ro),
+    /* to its right, and up from its back */
+    rx = -sinH * cosR,
+    ry = -sinR,
+    rz = cosH * cosR;
+  up3[0] = -sinH * sinR;
+  up3[1] = cosR;
+  up3[2] = cosH * sinR;
+  for (let i = 0; i < 3; i++) down3[i] = -up3[i];
+  const sun = own.shade + (1 - own.shade) * aloft,
+    above = up3[0] * toX + up3[1] * toY + up3[2] * toZ,
+    /* which side of it the eye sees: from the one to the other over some degrees, not at once */
+    top = smooth(-0.14, 0.14, above),
+    topLight = lit(FULL_LIGHT, up3, sun, bird.y),
+    /* what is under it gets its light from the side as well, or a white bird would be black from below */
+    underLight = mix3(lit(FULL_LIGHT, down3, sun, bird.y), lit(FULL_LIGHT, [toX, 0.2, toZ], sun, bird.y), 0.45),
+    under = def.under || def.col,
+    /* a bird on the ground is seen from its side as well: its flank */
+    bodyColour = mix3(colour(under, underLight), colour(def.col, topLight), aloft > 0 ? lerp(0.75, top, aloft) : 0.75);
+  const standing = 1 - aloft,
+    seed = bird.seed,
+    legs = own.afloat ? 0.02 : stance.leg,
+    midY = bird.y + size * (standing * (legs + stance.deep * 0.5)),
+    half = size * stance.body * 0.5,
+    rise = Math.sin(bird.pitch) * half;
+  const lift = size * 0.04;
+  put(
+    birdLayer, bird.x - cosH * half * 1.25, midY - rise - standing * size * 0.015, bird.z - sinH * half * 1.25, bird.x,
+    midY, bird.z, bird.x + cosH * half, midY + rise + standing * size * 0.02, bird.z + sinH * half, size * stance.deep,
+    bodyColour, bodyColour, 2, startTime - 60, 0.25, opacity, seed
+  );
+  /* the neck: up when it stands, down to the ground when it feeds, ahead when it flies */
+  const nods = Math.sin(time * 0.13 + bird.ph * 3) + 0.4 * Math.sin(time * 0.31 + bird.ph),
+    feeds = own.afloat ? 0 : smooth(0.1, 0.5, nods),
+    long = size * stance.neck,
+    ahead = lerp(lerp(0.45, 0.85, feeds), 1, aloft) * long,
+    high = lerp(lerp(0.95, -0.75, feeds), 0.05, aloft) * long,
+    headColour = def.head
+      ? colour(def.head, mix3(underLight, topLight, 0.7))
+      : mix3(colour(under, underLight), colour(def.col, topLight), 0.8),
+    fx = bird.x + cosH * half * 0.8,
+    fz = bird.z + sinH * half * 0.8,
+    fy = midY + rise * 0.8;
+  put(
+    birdLayer, fx + toX * lift, fy + toY * lift, fz + toZ * lift, fx + cosH * ahead * 0.45 + toX * lift,
+    fy + high * 0.62 + toY * lift,
+    fz + sinH * ahead * 0.45 + toZ * lift, fx + cosH * ahead + toX * lift, fy + high + toY * lift,
+    fz + sinH * ahead + toZ * lift,
+    size * stance.deep * 0.5, headColour, headColour, 0, startTime - 60, 0.25, opacity, (seed + 0.31) % 1
+  );
+  /* folded, the dark tips of the wings lie over the tail */
+  const tip = def.tip || def.flight || def.col;
+  if (standing > 0.02) {
+    const tailColour = colour(tip, topLight);
+    put(
+      birdLayer, bird.x - cosH * half * 0.5 + toX * lift, midY + size * 0.02 + toY * lift,
+      bird.z - sinH * half * 0.5 + toZ * lift,
+      bird.x - cosH * half * 0.95 + toX * lift, midY + size * 0.012 + toY * lift,
+      bird.z - sinH * half * 0.95 + toZ * lift,
+      bird.x - cosH * half * 1.4 + toX * lift, midY + toY * lift, bird.z - sinH * half * 1.4 + toZ * lift,
+      size * 0.045, tailColour,
+      tailColour, 1, startTime - 60, 0.25, opacity * standing, (seed + 0.57) % 1
+    );
+  }
+  if (aloft < 0.02) return;
+  /* the wings, the far one first: out from the shoulder, up and down with the beat. Small birds far off beat less far,
+     or the sheet would sparkle */
+  const far = smooth(110, 320, distance),
+    beat = (build.mid + build.amp * Math.cos(bird.cycle * TAU) * bird.am) * lerp(1, 0.55, far),
+    bend = -build.hamp * 0.6 * Math.sin(bird.cycle * TAU) * bird.am * lerp(1, 0.55, far),
+    side = rx * toX + ry * toY + rz * toZ < 0 ? -1 : 1,
+    reach = size * 0.5 * lerp(0.35, 1, aloft),
+    broad = (build.c0 + build.c1) * 0.46 * size * lerp(0.5, 1, aloft),
+    upper = mix3(colour(def.fore || def.col, topLight), colour(def.col, topLight), 0.5),
+    lower = mix3(colour(under, underLight), colour(def.flightu || under, underLight), 0.3);
+  for (let k = 0; k < 2; k++) {
+    const sign = k ? side : -side,
+      cosB = Math.cos(beat),
+      sinB = Math.sin(beat),
+      cosT = Math.cos(beat + bend),
+      sinT = Math.sin(beat + bend),
+      wx = sign * rx * cosB + up3[0] * sinB,
+      wy = sign * ry * cosB + up3[1] * sinB,
+      wz = sign * rz * cosB + up3[2] * sinB,
+      hx = sign * rx * cosT + up3[0] * sinT,
+      hy = sign * ry * cosT + up3[1] * sinT,
+      hz = sign * rz * cosT + up3[2] * sinT,
+      arm = reach * 0.5,
+      hand = reach * 0.5,
+      back = -size * 0.05;
+    /* the way this wing faces: up from it, square to its length and to the way it flies */
+    flat3[0] = up3[0] * cosB - sign * rx * sinB;
+    flat3[1] = up3[1] * cosB - sign * ry * sinB;
+    flat3[2] = up3[2] * cosB - sign * rz * sinB;
+    const faces = flat3[0] * toX + flat3[1] * toY + flat3[2] * toZ,
+      shown = mix3(lower, upper, smooth(-0.14, 0.14, faces)),
+      inner = k ? shown : times(shown, 0.9),
+      dark = colour(tip, mix3(underLight, topLight, smooth(-0.14, 0.14, faces)), k ? 1 : 0.9),
+      tilt = faces < 0 ? -0.5 : 0.5;
+    const x0 = bird.x + cosH * back,
+      z0 = bird.z + sinH * back,
+      y0 = midY + size * 0.02;
+    const index = put(
+      birdLayer, x0, y0, z0, x0 + wx * arm + cosH * size * 0.03, y0 + wy * arm, z0 + wz * arm + sinH * size * 0.03,
+      x0 + wx * arm + hx * hand - cosH * size * 0.05, y0 + wy * arm + hy * hand,
+      z0 + wz * arm + hz * hand - sinH * size * 0.05, broad,
+      inner, inner, 1, startTime - 60, 0.25, opacity * smooth(0, 0.5, aloft), (seed + 0.13 + k * 0.41) % 1
+    );
+    flat3[0] += toX * tilt;
+    flat3[1] += toY * tilt;
+    flat3[2] += toZ * tilt;
+    const length = Math.hypot(flat3[0], flat3[1], flat3[2]) || 1;
+    for (let i = 0; i < 3; i++) flat3[i] /= length;
+    lie(birdLayer, index, flat3);
+    /* the long feathers of the hand, dark: over the outer part of the wing */
+    const from = arm + hand * 0.2,
+      part = hand * 0.2,
+      tx = x0 + wx * arm + hx * part,
+      ty = y0 + wy * arm + hy * part,
+      tz = z0 + wz * arm + hz * part,
+      ex = tx + hx * (reach - from) - cosH * size * 0.05,
+      ey = ty + hy * (reach - from),
+      ez = tz + hz * (reach - from) - sinH * size * 0.05;
+    const hands = put(
+      birdLayer, tx + toX * lift * 0.5, ty + toY * lift * 0.5, tz + toZ * lift * 0.5, (tx + ex) / 2 + toX * lift * 0.5,
+      (ty + ey) / 2 + toY * lift * 0.5, (tz + ez) / 2 + toZ * lift * 0.5, ex + toX * lift * 0.5,
+      ey + toY * lift * 0.5, ez + toZ * lift * 0.5,
+      broad * 0.66, dark, dark, 1, startTime - 60, 0.25, opacity * smooth(0, 0.5, aloft), (seed + 0.23 + k * 0.37) % 1
+    );
+    lie(birdLayer, hands, flat3);
+  }
+}
+
+export const clearCrowds = () => (birdLayer.n = shadowLayer.n = 0);
+/* the crowd at this time; seen: is this place in the picture (fauna.js); shade: the colour of the ground in shade there
+   */
+export function paintCrowd(group, def, time, opacity, seen, shadeOf) {
+  const {birds, base} = planOf(group, def);
+  if (Math.hypot(group.g.cx - cam.x, base - cam.y, group.g.cz - cam.z) > GONE + 250) return;
+  crowdAt(group, def, time);
+  const build = flyFrame(def),
+    stance = STANCE[build.kind] || STANCE.goose;
+  for (let i = 0; i < birds.length; i++) {
+    const bird = group.list[i],
+      own = birds[i],
+      distance = Math.hypot(bird.x - cam.x, bird.y - cam.y, bird.z - cam.z) || 1;
+    if (distance > GONE || !seen(bird)) continue;
+    const shown = opacity * (1 - smooth(DIM, GONE, distance)),
+      whole = bird.aloft * (1 - smooth(WHOLE[0], WHOLE[1], distance));
+    /* its shadow: small, on the ground beside it; gone as it leaves */
+    const near = 1 - smooth(120, 200, distance),
+      dark = shown * near * own.shade * smooth(3.5, 0.5, bird.y - own.ground) * (1 - bird.aloft * 0.6);
+    if (dark > 0.02 && !own.afloat) {
+      if (!own.dark) own.dark = shadeOf(own.x, own.z);
+      const long = def.span * 0.5,
+        index = put(
+          shadowLayer, bird.x, own.ground + 0.1, bird.z, bird.x - SUNH[0] * long * 0.5, own.ground + 0.1,
+          bird.z - SUNH[2] * long * 0.5,
+          bird.x - SUNH[0] * long, own.ground + 0.1, bird.z - SUNH[2] * long, def.span * 0.16, own.dark, own.dark, 4,
+          startTime - 60, 0.3,
+          dark * 0.6, bird.seed
+        );
+      lie(shadowLayer, index, UP);
+    }
+    const bold = lerp(1, BOLD, smooth(60, 180, distance));
+    if (whole < 0.98) paintBird(bird, own, def, build, stance, shown * bold * (1 - whole), distance, time);
+    if (whole > 0.02) flier(birdLayer, birdLayer, shown * whole, startTime - 60, bird, def, time);
+  }
+}
+export const hangCrowds = () => {
+  birdMesh.visible = birdLayer.n > 0;
+  birdMesh.sync();
+  shadowMesh.visible = shadowLayer.n > 0;
+  shadowMesh.sync();
+};

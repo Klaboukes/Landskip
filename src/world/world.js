@@ -7,6 +7,7 @@ import {doing, whenOf} from './hours.js';
 import {windOf, swellOf} from './wind.js';
 import {passers, passages} from './passage.js';
 import {crowds} from './crowds.js';
+import {showers} from './shower.js';
 import {bandRises, bands} from './bands.js';
 import {takeSardines, greatSchool} from './school.js';
 
@@ -3406,6 +3407,7 @@ export function makeWorld(seed, opt = {}) {
   passages(W, W.passers, W.hill);
   crowds(W);
   bandRises(W);
+  showers(W);
   W.title = (region.titles && region.titles[layout]) || region.title;
   W.sub = [season.name || W.season, hour(W)].join(', ');
   W.where = (W.reef && W.part && W.part.bySea) || region.where;

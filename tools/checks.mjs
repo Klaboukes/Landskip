@@ -76,7 +76,7 @@ if (part) {
   Math.random = () => { throw new Error('Math.random was asked for: a seed must fix the world'); };
   const first = new Map();
   try {
-    const {makeWorld, kindOf, eyeAt, guestsAt, SCENES} = await import('../src/world/world.js');
+    const {makeWorld, kindOf, eyeAt, guestsAt, SCENES, LAYOUTS} = await import('../src/world/world.js');
     const {survey, heard, calm} = await import('../src/sound/ear.js');
     const {surgeAt} = await import('../src/world/wind.js');
     /* the wind (wind.js): every world has one; the step it blows on the map is one long; on land it has a speed, under water none */
@@ -140,6 +140,23 @@ if (part) {
       if (part.own) return;
       for (const kind of world.low) if (!region.low.includes(kind.key)) fault(`${at} has "${kind.key}", which its region has not`);
     };
+    /* a shower that crosses the land (shower.js): only over open land, not in snow, at night, in mist or under a closed sky; it
+       goes as the wind does, comes and goes softly, and keeps off the eye on its loop */
+    const {SHOWERS, showerAt} = await import('../src/world/shower.js');
+    const showerOf = (seed, world) => {
+      const {shower, wind} = world, at = `world ${seed} (${world.biome}, ${world.layout}, ${world.sky.kind})`;
+      if (!shower) return;
+      if (!SHOWERS[world.biome] || !SHOWERS[world.biome].seasons.includes(world.season) || LAYOUTS[world.layout].out !== 1 || world.snow || world.scene || !['fair', 'before', 'behind', 'noon', 'rain'].includes(world.sky.kind)) fault(`${at} would not have a shower`);
+      if (Math.hypot(shower.vx - wind.x * wind.v, shower.vz - wind.z * wind.v) > 1e-6) fault(`${at}: its shower does not go with the wind`);
+      let was = 0, near = 1e9;
+      for (let time = 0; time < 1560; time += 1) {
+        const now = showerAt(shower, time), [x, z] = eyeAt(world, world.eye.dir * Math.PI * 2 * (world.eye.start + time / 780));
+        if (time && Math.abs(now.rain - was) > 0.04) fault(`${at}: its shower comes or goes at once, at ${time} s`);
+        if (now.rain > 0) near = Math.min(near, Math.hypot(now.x - x, now.z - z) - shower.radius);
+        was = now.rain;
+      }
+      if (!(near > 40)) fault(`${at}: its shower comes over the eye (${near.toFixed(0)} m)`);
+    };
     const listenTo = (seed, world) => {
       const steps = survey(world);
       let step, was = null;
@@ -159,6 +176,7 @@ if (part) {
         const world = makeWorld(seed);
         windOf(seed, world);
         if (listen) listenTo(seed, world);
+        showerOf(seed, world);
         aboutIn(seed, world);
         atHome(seed, world);
         return marks(world);
@@ -187,6 +205,7 @@ if (part) {
         try {
           const world = makeWorld(seed, {sky});
           if (sky && world.when.hour !== 'night') fault(`world ${seed} at night has the hour ${world.when.hour}`);
+          showerOf(seed, world);
           aboutIn(seed, world);
           if ((seed % 6 === 0 || world.groups.some(group => group.crowd || group.band || group.great)) && !world.scene) guestsIn(seed, world);
           atHome(seed, world);

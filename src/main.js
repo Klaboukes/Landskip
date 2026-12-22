@@ -13,6 +13,7 @@ import {comesOver} from './animals/skeins.js';
 import {visit, visitOf, meet, names, send, tend, space, OWN, ponder, pondering, drop, wheel} from './eye/visit.js';
 import {fill, mark, rest, tone, caption} from './ui.js';
 import {uniforms} from './paint/brush.js';
+import {nears, shower} from './paint/curtain.js';
 import * as sound from './sound/sound.js';
 
 const cam = paint.cam,
@@ -151,9 +152,10 @@ function wander(dt) {
 }
 
 /* Is something about to happen in the world, or happening: a flock that rises (crowds.js), a line that passes over
-   (passage.js)? They are laid out for what the eye sees from its loop, and a look closer takes it off that for one to
-   three minutes: it does not leave then. It does not turn to them either. BEFORE, AFTER: seconds. In a day that passes
-   some do not come (comes: at this time): for those it does not wait */
+   (passage.js), a shower that crosses the land (nears, curtain.js)? They are laid out for what the eye sees from its
+   loop, and a look closer takes it off that for one to three minutes: it does not leave then. It does not turn to them
+   either. BEFORE, AFTER: seconds. In a day that passes some do not come (comes: at this time): for those it does not
+   wait */
 const BEFORE = 130,
   AFTER = {crowd: 60, pass: 15};
 function due(time) {
@@ -162,7 +164,7 @@ function due(time) {
       ago = period - until;
     return (until < BEFORE && comes(time + until)) || (time > at && ago < after && comes(time - ago));
   };
-  return W.groups.some(
+  return nears(time) || W.groups.some(
     ({crowd, band, pass}) =>
       (crowd && crowd.rises.some(at => near(at, crowd.period, AFTER.crowd, goesUp))) ||
       (band && band.rises.some(at => near(at, band.period, AFTER.crowd, goesUp))) ||
@@ -652,7 +654,7 @@ function step(dt) {
   place(dt);
   countRound();
   if (PW.chase) PW.chase(cam);
-  sound.listen(cam, now, paint.day ? paint.skyNow : null);
+  sound.listen(cam, now, paint.day ? paint.skyNow : null, W && W.shower ? shower : null);
   paint.render(now, dt);
   if (paint.day && now - tonedAt > 2) {
     tonedAt = now;

@@ -4,7 +4,7 @@
 // lives where was looked up kind by kind: docs/RANGES.md.
 //
 //   key      its name in the code
-//   where    its name under the title of the world; shore: the same where its sea is painted (reef, in nature.js)
+//   where    its name under the title of the world; bySea: the same where its sea is painted (reef, in nature.js)
 //   weight   how often it is drawn against the others (1)
 //   layouts  the shapes its worlds have, seasons: the seasons, if not all of the region's. For every shape a region
 //            has, in each season, there is a part (tools/checks.mjs looks)
@@ -57,9 +57,9 @@ export const PARTS = {
     {key: 'east', where: 'the eastern Mediterranean', not: ['corkoak', 'lavender', 'camargue', 'goldenwrack']}
   ],
   desert: [
-    {key: 'sonora', where: 'the Sonoran Desert', shore: 'Sonora, on the Gulf of California', not: ['boojum', 'fanpalm']},
+    {key: 'sonora', where: 'the Sonoran Desert', bySea: 'Sonora, on the Gulf of California', not: ['boojum', 'fanpalm']},
     {
-      key: 'baja', where: 'Baja California', shore: 'Baja California, on the Gulf', layouts: ['bay', 'island', 'coast', 'plain', 'hills'],
+      key: 'baja', where: 'Baja California', bySea: 'Baja California, on the Gulf', layouts: ['bay', 'island', 'coast', 'plain', 'hills'],
       not: ['saguaro', 'penstemon']
     }
   ],

@@ -3284,7 +3284,7 @@ export function makeWorld(seed, opt = {}) {
   W.swell = swellOf(W.wind);
   W.title = (region.titles && region.titles[layout]) || region.title;
   W.sub = [season.name || W.season, hour(W)].join(', ');
-  W.where = (W.reef && W.part && W.part.shore) || region.where;
+  W.where = (W.reef && W.part && W.part.bySea) || region.where;
   if (W.scene) {
     W.title = SCENES[W.scene.kind].title;
     W.where = SCENES[W.scene.kind].where;

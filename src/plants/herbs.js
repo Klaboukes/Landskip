@@ -95,7 +95,7 @@ const GKIND = {
   Poa: 'poa', Festuca: 'festuca', Deschampsia: 'deschampsia', Holcus: 'holcus', Themeda: 'themeda',
   Andropogon: 'andropogon', Carex: 'carex', Paspalum: 'paspalum', Hilaria: 'hilaria', Chloris: 'chloris',
   Cenchrus: 'cenchrus', Avena: 'avena', Muhlenbergia: 'muhlenbergia', Bouteloua: 'bouteloua', Porteresia: 'porteresia',
-  Nephrolepis: 'fern', Sasa: 'sasa', Stipa: 'avena'
+  Nephrolepis: 'fern', Sasa: 'sasa', Stipa: 'avena', Hyparrhenia: 'andropogon'
 };
 
 /* REEDS. leaf: ranks (blades that leave the culm in turn and arch over), straight (blades as tall as the plant), none;
@@ -224,6 +224,11 @@ const FLOWER = {
     r: 0.016, n: 5, pw: 0.42, up: 1.1, nod: 1, back: 1, hub: [0.6, 0.1, 0.35], hr: 0.2, st: 7, lf: 'mat', ll: 0.5,
     lc: [0.1, 0.18, 0.1]
   },
+  /* its leaves are ivy's, marbled with silver, and come after the flower */
+  'Cyclamen hederifolium': {
+    r: 0.013, n: 5, pw: 0.36, up: 1.2, nod: 1, back: 1, hub: [0.55, 0.08, 0.35], hr: 0.24, st: 9, lf: 'mat', ll: 0.35,
+    lc: [0.17, 0.25, 0.17]
+  },
   Gloriosa: {
     r: 0.05, n: 6, pw: 0.22, up: 0.9, nod: 1, back: 1, c2: [0.98, 0.75, 0.1], hub: [0.9, 0.75, 0.1], hr: 0.1, per: 3,
     st: 1, lf: 'stem', ll: 0.2
@@ -241,6 +246,10 @@ const FLOWER = {
     head: 'spike', len: 0.5, w: 0.13, fl: 'bell', side: 1, st: 2, pale: 0.2, lf: 'rosette', ll: 0.25, lw: 0.4
   },
   Solidago: {head: 'spike', len: 0.32, w: 0.5, arms: 6, st: 3, fl: 'brush', lf: 'stem', ll: 0.12, lw: 0.16, leaves: 7},
+  /* a rosette of thick grey leaves, and a stem that branches */
+  Aloe: {
+    head: 'spike', len: 0.26, w: 0.2, arms: 3, fl: 'bell', st: 1, lf: 'rosette', ll: 0.62, lw: 0.2, lc: [0.24, 0.32, 0.24], stem: 1.2
+  },
   Kniphofia: {
     head: 'spike', len: 0.2, w: 0.28, fl: 'bell', c2: [0.95, 0.75, 0.12], st: 3, dense: 1, lf: 'strap', ll: 0.75,
     lw: 0.05
@@ -284,6 +293,8 @@ const FLOWER = {
   Monarda: {head: 'ball', r: 0.03, n: 9, shag: 1, per: 2, st: 4, lf: 'stem', ll: 0.12, lw: 0.35},
   Scadoxus: {head: 'ball', r: 0.085, n: 16, thin: 1, st: 1, lf: 'broad', ll: 0.6, lw: 0.35, stem: 1.6},
   Eriophorum: {head: 'cotton', r: 0.024, n: 5, per: 3, st: 4, lf: 'strap', ll: 0.6, lw: 0.03},
+  /* one round tuft to a stem */
+  'Eriophorum scheuchzeri': {head: 'cotton', r: 0.022, n: 7, per: 1, st: 6, lf: 'strap', ll: 0.35, lw: 0.03},
   /* trumpets, lilies, irises, a hood */
   'Crinum macowanii': {
     head: 'trumpet', r: 0.05, n: 6, long: 2.2, up: 0.6, nod: 0.7, per: 4, top: 1, st: 1, lf: 'strap', ll: 0.8, lw: 0.1,
@@ -321,6 +332,7 @@ const CUSHION = {
   Rubus: {lc: [0.16, 0.2, 0.06], fl: 'berries', nf: 4, fr: 0.013, big: 1},
   Ipomoea: {body: 'runner', lc: [0.1, 0.26, 0.07], fl: 'trumpets', nf: 4, fr: 0.032, big: 1},
   Vigna: {body: 'runner', lc: [0.13, 0.3, 0.07], fl: 'cups', nf: 5, fr: 0.014},
+  Canavalia: {body: 'runner', lc: [0.12, 0.28, 0.08], fl: 'cups', nf: 4, fr: 0.017, big: 1, fleshy: 1},
   Tribulus: {body: 'runner', lc: [0.17, 0.27, 0.12], fl: 'cups', nf: 5, fr: 0.02},
   Abronia: {body: 'runner', lc: [0.2, 0.28, 0.14], fl: 'balls', nf: 5, fr: 0.026},
   Armeria: {body: 'blades', lc: [0.12, 0.24, 0.08], fl: 'balls', nf: 8, fr: 0.014, stalk: 1, stone: 0.35},

@@ -147,8 +147,12 @@ the sand or the rock, browsers among the trees and shrubs, boars in the wood, an
 A moose or a deer stands at a shrub with its mouth in the leaves. A fox stands still, listening, then leaps and comes down
 nose first on a mouse. When a lion or a wolf comes near, the heads of a herd come up, and if it comes nearer the herd walks off. Swans and Egyptian geese graze
 on the grass by the water, and a V of geese or cranes now and then comes down, grazes for a few minutes, and goes up again. A flamingo sleeps on one leg, its head on its back.
-In a hard winter the lakes are ice, with snow on it; on the prairie and in the Alps the middle of a deep lake or a river stays open. A coral island has the birds of one ocean:
-the Caribbean, or the South Seas.
+In a hard winter the lakes are ice, with snow on it; on the prairie and in the Alps the middle of a deep lake or a river stays open.
+
+**Where in its region.** Eleven of the regions are several lands or seas, and a world lies in one of them by its seed; the line under its title says which. Japan is Hokkaido, Honshu, Kyushu or Sado, and the red-crowned
+crane is of the first alone, the crested ibis of the last; a savanna is a soda lake of the Rift Valley with its lesser flamingos, the plains, or Saadani in Tanzania, where the great animals come down to the sea; the
+tundra is Arctic Canada, Greenland or Svalbard; a coral island is of the Caribbean or of the South Seas. What a part has is in `src/world/parts.js`; where every kind was looked up, and what is still open, in
+[docs/RANGES.md](docs/RANGES.md).
 
 **Which kinds, and when.** A world takes some of its region's kinds: about eight trees
 and shrubs, six grasses and flowers, a few kinds that cover the ground (mosses, clover, daisies, crowberry) and ten animals, each only in the seasons it is really there: in winter the bears and marmots
@@ -246,12 +250,12 @@ a coral island. Each has its own bed, its own fish, and its own colour of water:
 
 | Sea | Where | What grows on the bed | Who swims there |
 | --- | --- | --- | --- |
-| The Caribbean | the other ocean of the coral island | elkhorn, staghorn and pillar coral, sea fans and sea plumes, tube sponges, turtle grass | grunts, blue tangs, queen and French angelfish, parrotfish, reef sharks, nurse sharks, eagle rays |
+| The Caribbean | the coral island, in its other part | elkhorn, staghorn and pillar coral, sea fans and sea plumes, tube sponges, turtle grass | grunts, blue tangs, queen and French angelfish, parrotfish, reef sharks, nurse sharks, eagle rays |
 | The Mediterranean | Mediterranean shore, where it has a sea | meadows of Neptune grass, wracks, coralline rock, violescent and yellow sea fans, red coral, fan mussels | salema, damselfish, sea perch, bream, groupers, the monk seal, the fried egg jellyfish |
 | The Gulf of California | desert shore, where it has a sea | Gulf weed, lobe and pavona corals, Panamic sea fans, orange cup coral, rhodoliths | king and Cortez angelfish, surgeonfish, porkfish, devil rays, giant mantas, sea lions |
 | California | kelp coast | a forest of giant and bull kelp that reaches the surface, pink coralline rock, anemones, gorgonians, surf grass | garibaldi, rockfish, sheephead, kelp bass, leopard sharks, seals and sea lions |
 
-What a sea is like stands in `reef` of its region or its ocean; the comment THE SEA ROUND THE LAND in `world.js` says what each word there means.
+What a sea is like stands in `reef` of its region, or of the part of it; the comment THE SEA ROUND THE LAND in `world.js` says what each word there means.
 The kelp forest under water has the new kinds of the kelp coast as well.
 
 In all but the first row the land goes on past what the eye visits, to the horizon. In the Alps a chain of mountains stands there,
@@ -269,6 +273,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/eye/sight.js` | What stands between the eye and a thing: the land, a tree, a kelp, a coral, the grass |
 | `src/world/world.js` | A world from a seed: its shape, land, light, season, where each plant and animal is, the loop the eye goes and where on it the eye begins, and its sky (the weather, where the sun stands, or a night) |
 | `src/world/nature.js` | The regions, the shapes their worlds can have, their weather, and their plants and animals |
+| `src/world/parts.js` | The parts of a region, which are lands or seas of their own: where each lies, and which of the region's kinds, shapes and seasons it has |
 | `src/world/lore.js` | Something worth knowing of every kind, a line each, for its card |
 | `src/world/shore.js` | The small animals of the sea's shore, and on which coast and in which season each lives |
 | `src/world/passage.js` | Who passes over on the way elsewhere (geese, cranes): which kinds, how many, when, and from which side |

@@ -34,7 +34,7 @@ export const KEEPS = {
     'moose', 'reindeer', 'caribou', 'reddeer', 'fallow', 'sika', 'roe', 'elk', 'muledeer', 'whitetail', 'chital', 'serow',
     'krikri', 'mouflon', 'pronghorn', 'pony', 'camargue', 'elephant', 'buffalo', 'eland', 'wildebeest', 'zebra', 'muskox',
     'boar', 'javelina', 'polarbear', 'brownbear', 'blackbear', 'wolf', 'arcticwolf', 'coyote', 'jackal', 'goldenjackal',
-    'redfox', 'arcticfox', 'arctichare', 'lynx', 'bobcat', 'tiger',
+    'redfox', 'arcticfox', 'islandfox', 'arctichare', 'lynx', 'bobcat', 'tiger',
     /* birds that feed by the tide, or by touch, whatever the hour; ducks, that feed at night as much as by day; and
        two that stay on the wing over the sea */
     'flamingo', 'lesserflamingo', 'amflamingo', 'heron', 'greatblue', 'reefheron', 'spoonbill', 'roseate', 'oystercatcher',
@@ -47,7 +47,7 @@ export const KEEPS = {
     'lingcod', 'leopardgrouper', 'lionfish', 'cuttlefish', 'medcuttle', 'reefsquid', 'blacktip', 'caribreefshark', 'leopardshark',
     'blueshark', 'whaleshark', 'sunfish', 'harborseal', 'sealion', 'monkseal', 'dugong', 'spermwhale', 'finwhaledeep', 'commondolphin'
   ],
-  day: ['hawksbill', 'greenturtle', 'loggerhead'],
+  day: ['hawksbill', 'greenturtle', 'loggerhead', 'youngloggerhead'],
   dayhid: [
     /* to a burrow, a tree or a cliff for the night */
     'warthog', 'marmot', 'baboon', 'macaque', 'rhesus',
@@ -81,7 +81,7 @@ export const KEEPS = {
 /* FLOCKS THAT ROOST ON THE WATER'S EDGE. A flock of these on the wing by day stands in the shallows at night (roosting
    in nature.js): habit day, and what rests is painted as birds that stand */
 KEEPS.day.push(
-  'greylag', 'beangoose', 'canadagoose', 'snowgoose', 'brant', 'whitefront', 'craneflight', 'sandhillflight',
+  'greylag', 'beangoose', 'canadagoose', 'snowgoose', 'brant', 'whitefront', 'pinkfoot', 'barnacle', 'craneflight', 'sandhillflight',
   'whitenapedflight'
 );
 

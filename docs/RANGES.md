@@ -191,7 +191,6 @@ One land, the Atlantic side of Europe.
 | rook | Rook, *Corvus frugilegus* | there | sightings only (GBIF 930024) | lives there |
 | starling | Common starling, *Sturnus vulgaris* | there | sightings only (GBIF 2984549) | lives there |
 | lapwing | Northern lapwing, *Vanellus vanellus* | there | sightings only (GBIF 2192453) | lives there |
-| craneflight | Common crane, *Grus grus* | there | Wikipedia; GBIF 1086732 (48 to 60 N, 11 W to 15 E) | on its way in spring and autumn |
 | swallow | Barn swallow, *Hirundo rustica* | there | sightings only (GBIF 1787186) | lives there |
 | redkite | Red kite, *Milvus milvus* | there | sightings only (GBIF 599984) | lives there |
 | grebe | Great crested grebe, *Podiceps cristatus* | there | sightings only (GBIF 1779002) | lives there |

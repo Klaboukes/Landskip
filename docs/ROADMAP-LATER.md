@@ -56,7 +56,7 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
   `roosting` and `asleep` in `nature.js` give a kind another body, which must not pop).
 - (step 61, dropped: if a herd under its dust comes back) Dust goes with the wind and is lifted by a gust: `WIND` and `gustAt` (`wind.js`, step 63).
 - Under a gust or a puff the water is darker, mirrors less and its flecks are shorter, but the mirror image in it is not broken up, and a hard wind raises no white caps (step 63).
-- Sound (step 62): rain on the leaves and the water where it falls, once a shower crosses the land (→ 70); the wing beat of a flock that rises (→ 71); a river that runs where it is narrow (`survey` in `ear.js`
+- Sound (step 62): rain on the leaves and the water where it falls, once a shower crosses the land (→ 70); the wing beat of a flock that rises (step 71 is built, without a sound); a river that runs where it is narrow (`survey` in `ear.js`
   knows ponds and sea, not a stream); bare twigs in a winter wind; ice. Real calls of animals would need recordings and their licences.
 - The sound of the wind turns with the eye's head (left and right), but nothing sounds nearer when the lens draws in, and nothing should (step 62).
 - The puffs are one pattern that travels whole with the wind: watched for minutes at one place it may be seen to repeat. Its strength could wander (step 63).

@@ -76,7 +76,7 @@ if (part) {
   Math.random = () => { throw new Error('Math.random was asked for: a seed must fix the world'); };
   const first = new Map();
   try {
-    const {makeWorld, kindOf, eyeAt, SCENES} = await import('../src/world/world.js');
+    const {makeWorld, kindOf, eyeAt, guestsAt, SCENES} = await import('../src/world/world.js');
     const {survey, heard, calm} = await import('../src/sound/ear.js');
     const {surgeAt} = await import('../src/world/wind.js');
     /* the wind (wind.js): every world has one; the step it blows on the map is one long; on land it has a speed, under water none */
@@ -93,7 +93,7 @@ if (part) {
       return wind;
     };
     /* who is about. PLAIN: what nobody doubts, by the genus: not seen on the wing or on its feet by night, and not by day */
-    const {doing} = await import('../src/world/hours.js'), {FAUNA} = await import('../src/world/nature.js');
+    const {doing, whenOf} = await import('../src/world/hours.js'), {FAUNA} = await import('../src/world/nature.js');
     const PLAIN = {
       night: ['Gyps', 'Aquila', 'Buteo', 'Falco', 'Apus', 'Tachymarptis', 'Hirundo', 'Merops', 'Larus', 'Sturnus', 'Corvus', 'Psittacula', 'Papio', 'Phacochoerus', 'Marmota', 'Chromis', 'Pseudanthias'],
       day: ['Tyto', 'Strix', 'Caprimulgus', 'Chordeiles', 'Pipistrellus', 'Tadarida', 'Eidolon', 'Pteropus', 'Noctilio', 'Myripristis', 'Sargocentron', 'Holocentrus']
@@ -108,6 +108,20 @@ if (part) {
         if ((does === 'rest') !== !!group.rest) fault(`${at}: ${def.name} should ${does === 'rest' ? 'rest' : 'be about'}`);
         if ((PLAIN[when.hour] || []).includes(def.latin.split(' ')[0])) fault(`${at}: ${def.name}, of all animals`);
       }
+    };
+    /* in a day that passes others come at other hours (guestsAt): who comes would be there then, the same ones each time, and the world stays as it is */
+    const guestsIn = (seed, world) => {
+      const before = marks(world);
+      for (const sky of ['noon', 'night']) {
+        const came = guestsAt(world, sky), when = whenOf(sky);
+        for (const group of came) {
+          const def = FAUNA[group.species.key];
+          if (doing(def, when) === 'gone' || (PLAIN[when.hour] || []).includes(def.latin.split(' ')[0])) fault(`world ${seed}: ${def.name} would not come (${sky})`);
+        }
+        if (JSON.stringify(came) !== JSON.stringify(guestsAt(world, sky))) fault(`world ${seed} has not the same guests the second time (${sky})`);
+      }
+      const after = marks(world), differ = Object.keys(before).filter(part => before[part] !== after[part]);
+      if (differ.length) fault(`world ${seed} is changed by its guests: ${differ.join(', ')}`);
     };
     const listenTo = (seed, world) => {
       const steps = survey(world);
@@ -156,6 +170,7 @@ if (part) {
           const world = makeWorld(seed, {sky});
           if (sky && world.when.hour !== 'night') fault(`world ${seed} at night has the hour ${world.when.hour}`);
           aboutIn(seed, world);
+          if (seed % 6 === 0 && !world.scene) guestsIn(seed, world);
         } catch (error) { fault(`world ${seed} cannot be made (${sky || 'its own sky'}): ${where(error)}`); }
       }
     } else {

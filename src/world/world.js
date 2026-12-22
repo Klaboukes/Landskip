@@ -3093,6 +3093,33 @@ function hour(W) {
           : name + (sky.mist ? ', mist' : '');
 }
 
+/* WHO ELSE IS THERE AT ANOTHER HOUR of a day that passes (day.js), or in other weather. The groups this world would have
+   had under a sky of that kind, laid on its land by dice of their own; and of those the ones that cannot be there under
+   its own sky: what is out only at night, a goose that stands in the shallows, a parrotfish asleep. A herd among the
+   world's own herds, or a hunter near them, is left out. It changes nothing in the world */
+export function guestsAt(W, sky) {
+  const other = {...W, when: whenOf(sky)};
+  animals(other, mkRng(W.seed * 9341 + (sky === 'night' ? 7 : 3)));
+  if (W.garden || W.reef) gardenLife(other);
+  if (W.biomeDef.gardens && W.biomeDef.gardens.grazer) grazers(other);
+  const herds = W.groups.filter(group => group.species.def.form === 'quad'),
+    crowds = group =>
+      group.species.def.form === 'quad' &&
+      herds.some(herd => {
+        const apart = Math.hypot(herd.x - group.x, herd.z - group.z),
+          hunted = !herd.species.def.hunt !== !group.species.def.hunt;
+        return apart < (hunted ? 90 : herd.rad + group.rad);
+      });
+  return other.groups.filter(group => !isAbout(FAUNA[group.species.key], group.species.def, W.when) && !crowds(group));
+}
+/* is a group of this kind, painted as shown, there at that hour in that weather? A flock that roosts is another group
+   than the flock on the wing, and a school asleep another than the one that swims (asNow); a goose painted as one that
+   walks is there whenever its kind is */
+export function isAbout(def, shown, when) {
+  if (hidden({when}, def)) return false;
+  const bodies = [def, def.form === 'flock' && roosting(def), def.form === 'school' && asleep(def)];
+  return asNow({when}, def) === shown || !bodies.includes(shown);
+}
 /* one world from one number. opt may name a biome, a layout or a season to have instead of the one the dice gave, or a
    sky (SKIES): for looking at a kind of world */
 /* the first throws of a seed: its region, season and shape. kindOf gives them without making the world, for choosing a

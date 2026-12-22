@@ -676,6 +676,7 @@ let dayAsked = false,
   landTop = 0,
   isHome = false;
 export let hourNow = null /* the hour of hours.js, in a day that passes */,
+  isEvening = false /* the sun goes down, not up */,
   hourWords = '',
   skyNow = null /* what W.sky says, as it is now */;
 export const letDayPass = on => {
@@ -745,7 +746,8 @@ function passDay(time) {
       direct: at.swap ? moonlit : straight, high: landTop, own: at.own
     };
   setLights(given);
-  hourNow = hourOf(at.sun);
+  hourNow = at.own > 0.5 ? W.when.hour : hourOf(at.sun);
+  isEvening = at.morning < 0.5;
   hourWords = wordsAt(W, day, at, sky);
   lampsOf(uniforms.uLit1);
   shadeNow(since);

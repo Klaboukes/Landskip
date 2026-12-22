@@ -5,12 +5,13 @@
 // its back now and then. Under water fish go round in schools or hang over a coral, rays and turtles glide, jellyfish
 // drift.
 // Nobody is in a hurry.
-import {TAU, SEA, MAP, lerp, smooth, times, mix3, mkRng, grownAt, diet} from '../world/world.js';
+import {TAU, SEA, MAP, lerp, smooth, times, mix3, mkRng, grownAt, diet, guestsAt, isAbout} from '../world/world.js';
+import {doing, whenOf} from '../world/hours.js';
 import {layer, put, lie, strokeMesh, strokeMat, uniforms} from '../paint/brush.js';
 import {crownFoot} from '../plants/trees.js';
 import {
   W, startTime, heightAt, normalAt, lit, shadeAt, groundAlb, snowAt, SUNH, shadowLength, UNDER, DIVED, SUNKEN, day, atHome,
-  lightReef, SURF, cam, viewAhead, hooks, hang, COMMON, LIGHT, WIND
+  lightReef, SURF, cam, viewAhead, hooks, hang, COMMON, LIGHT, WIND, hourNow, skyNow, isEvening
 } from '../paint/paint.js';
 import {FAUNA, ashore} from '../world/nature.js';
 import {amble, beast, feed, mouth, reachTop, travel} from './beasts.js';
@@ -164,11 +165,28 @@ function fits(def, x, z) {
 
 let allGroups = [];
 hooks.world = world => {
-  allGroups = [];
   census.wary.length = census.went.length = 0;
-  const R = mkRng(world.seed * 31 + 5);
   swarmWorld(world); /* a spectacle's cloud (swarm.js) */
-  for (const entry of world.groups) {
+  settleIn(world, world.groups, mkRng(world.seed * 31 + 5));
+  /* in a day that passes: those of the other hours as well, who are not there yet (WHO COMES AND GOES, below) */
+  everyone = null;
+  if (!day) return;
+  const own = allGroups;
+  settleIn(world, [...guestsAt(world, 'noon'), ...guestsAt(world, 'night')], mkRng(world.seed * 31 + 6));
+  for (const group of allGroups) group.there = 0;
+  everyone = [...own, ...allGroups];
+  allGroups = own;
+  for (const group of everyone) {
+    if (group.of) continue;
+    group.there ??= 1;
+    group.g = {...group.g}; /* whether it rests changes with the hour, and the world stays as it is */
+    group.base = FAUNA[group.g.species.key];
+  }
+};
+/* the animals of these groups, each on its place */
+function settleIn(world, entries, R) {
+  allGroups = [];
+  for (const entry of entries) {
     const def = entry.species.def,
       group = {d: def, g: entry, list: [], x: entry.x, z: entry.z, rad: entry.rad, t: 60 + R() * 120, y: null, pat: []};
     /* a herd that grazes keeps to the grass (world.js, grownAt): it walks and moves on only where it grows. Not one
@@ -271,7 +289,7 @@ hooks.world = world => {
       /* what is there from the first is painted on after the land */
       for (const spot of group.pat) spot.from = Math.max(spot.from, startTime + 4.5);
     }
-};
+}
 /* what a herd of browsers has to eat on its ground: the shrubs, and the trees that hang low enough for it (beasts.js,
    twig): each [x, z, its foot, how high its leaf begins, how high it goes, half its width] */
 function twigs(world, group) {
@@ -546,6 +564,8 @@ function quads(group, def, time, dt, cosView) {
   if (group.g.cross) return herd(group, def, time, cosView);
   /* the herd moves on now and then, to a place nearby */
   if (!group.g.rest) group.t -= dt; /* a herd that rests stays where it lies */
+  if (day) thirst(group, def);
+  if (group.t <= 0 && toDrink(group, def)) group.t = 25 + random() * 20;
   if (group.t <= 0) {
     group.t = 80 + random() * 160;
     /* a hunter goes toward a herd as often as not, though never nearer than 70 */
@@ -1055,6 +1075,187 @@ function jellies(group, def, time, dt, cosView) {
   }
 }
 
+/* WHO COMES AND GOES in a day that passes. everyone: the groups of all its hours; allGroups are those that are there now,
+   and nothing else in this file or in the eye's knows of the others. Now and then each group is asked what its kind does
+   by now (hours.js). One whose hour is over goes when nobody sees it: once it is out of the picture; or, where it stands
+   small in it (SMALL: its size over its distance, some 7 px of 768; for one that has waited for minutes up to two and a
+   half times that), it fades over FADES seconds. Until then it stays, large in the picture as it is. One whose hour has
+   come comes in the same way. there: how much of it is there, 0 to 1.
+   turns: counts the changes, for the lists of names. staying: the group the eye is at or on its way to */
+let everyone = null,
+  asked = 0;
+const SMALL = 0.009,
+  FADES = 12,
+  ASKED = 4; /* so many groups a frame */
+export const turnover = {turns: 0, staying: null};
+const LAYERS = [
+  bodyLayer, shadowLayer, blowLayer, swimmerLayer, waterLayer, jellyLayer, glideLayer, fishLayer, wingLayer, whaleLayer
+];
+/* how large the largest of a group stands on the picture, or in the mirror of the water: 0 where none is in it */
+function largest(group, time, cosView) {
+  const def = group.d,
+    air = def.form === 'flock' || def.form === 'soar',
+    size = (air ? def.span * 0.45 : def.span || def.size) * zoom;
+  if (air && group.y !== null) fly(group, def, time);
+  let found = 0;
+  const haze = UNDER || DIVED ? uniforms.uHaze.value : 0 /* under water it is lost in the blue before it is small */;
+  const look = (x, y, z, size) => {
+    const vx = x - cam.x,
+      vz = z - cam.z,
+      ahead = vx * viewAhead[0] + vz * viewAhead[2],
+      flat = vx * vx + vz * vz;
+    for (const vy of UNDER ? [y - cam.y] : [y - cam.y, 2 * SEA - y - cam.y]) {
+      const dist = Math.sqrt(flat + vy * vy);
+      if (dist < sightRange && (dist < 4 || (ahead + vy * viewAhead[1]) / dist > cosView - 0.12))
+        found = Math.max(found, (size / dist) * Math.exp(-haze * dist));
+    }
+  };
+  for (const animal of group.list) {
+    const x = animal.px ?? animal.x;
+    const shows = SEA_FORMS[def.form] && animal.y !== undefined ? throughWater(animal) : 1;
+    look(x, animal.py ?? animal.y, animal.pz ?? animal.z, size * shows);
+  }
+  if (group.down) for (const animal of group.down.list) look(animal.x, animal.y, animal.z, group.down.d.size * zoom);
+  for (const spot of group.pat) if (spot.o > 0) look(spot.x, spot.y, spot.z, spot.r * zoom);
+  return found;
+}
+/* one that is not there yet is moved to where it would be, and what is painted of it is taken away again */
+function unpainted(group, time, dt, cosView) {
+  const counts = LAYERS.map(layer => layer.n),
+    counted = seen.slice(),
+    saved = opacity;
+  opacity = 0;
+  PAINTERS[group.d.form](group, group.d, time, dt, cosView);
+  opacity = saved;
+  LAYERS.forEach((layer, i) => (layer.n = counts[i]));
+  counted.forEach((count, i) => (seen[i] = count));
+}
+/* it lies down, or gets up, each in its own time: beasts.js, waders.js and swimmers.js go by group.g.rest. One that still
+   feeds after a while, though its group rests, is done with it */
+function restNow(group, rest) {
+  if (!!group.g.rest !== rest) {
+    group.g.rest = rest;
+    group.drowsy = now + 5;
+    if (!rest) for (const animal of group.list) if (animal.t > 60) animal.t = 5 + random() * 70;
+  }
+  if (!rest || now < group.drowsy) return;
+  group.drowsy = now + 30;
+  for (const animal of group.list) {
+    if (animal.lies || animal.one || animal.tucked || animal.st || random() < 0.3) continue;
+    if (animal.pat) FOOD.done(animal);
+    animal.grazes = animal.cr = 0;
+    animal.t = Math.min(animal.t, 4 + random() * 25);
+  }
+}
+function comeAndGo(time, dt, cosView, atOnce = false) {
+  const when = {hour: hourNow, weather: whenOf(skyNow.kind).weather};
+  let changed = false,
+    tried = false;
+  for (let i = 0; i < (atOnce ? everyone.length : ASKED); i++) {
+    const group = everyone[asked++ % everyone.length];
+    if (group.of) continue;
+    const isHere = isAbout(group.base, group.d, when);
+    group.going = !isHere;
+    if (isHere) group.since = undefined;
+    if (isHere) restNow(group, doing(group.base, when) === 'rest');
+    if (isHere === group.there > 0 && !group.fading) continue;
+    if (group.fading) continue;
+    if (atOnce) group.there = isHere ? 1 : 0;
+    else if (isHere) {
+      if (tried) continue;
+      tried = true; /* one a frame: it costs as much as painting it */
+      unpainted(group, time, dt, cosView);
+      const size = largest(group, time, cosView);
+      if (size === 0) group.there = 1;
+      else if (size < SMALL) group.fading = group.there = 1e-3;
+      else continue;
+    } else {
+      if (group === turnover.staying || (group.down && group.down === turnover.staying)) continue;
+      const size = largest(group, time, cosView);
+      group.since ??= now;
+      if (size === 0) group.there = 0;
+      else if (size < SMALL * Math.min(2.5, 1 + (now - group.since) / 100)) group.fading = 1;
+      else continue;
+    }
+    changed = true;
+  }
+  for (const group of everyone) {
+    if (!group.fading) continue;
+    group.there = clamp(group.there + ((group.going ? -1 : 1) * dt) / FADES, 0, 1);
+    if (group.there === (group.going ? 0 : 1)) {
+      group.fading = 0;
+      changed = true;
+    }
+  }
+  if (!changed) return;
+  turnover.turns++;
+  allGroups = everyone.filter(group => (group.of || group).there > 0);
+}
+/* AT DUSK THE HERDS GO TO THE WATER. A herd that grazes or browses, with fresh water within DRINKS of it, moves on toward
+   it, STAGE at a time, as it moves on at any hour (quads), and stays there a while. The water is looked for once an
+   evening; the sea is none, nor what lies open to it (W.toSea) */
+const DRINKS = 130,
+  STAGE = 32;
+function bank(group, def) {
+  const salt = (x, z) => {
+    if (!W.toSea) return false;
+    for (let i = 0; i < 24; i++) {
+      const angle = (i * TAU) / 8,
+        reach = [12, 32, 60][(i / 8) | 0];
+      if (W.toSea(x + Math.cos(angle) * reach, z + Math.sin(angle) * reach)) return true;
+    }
+    return false;
+  };
+  let best = null,
+    nearest = DRINKS;
+  for (let i = 0; i < 20; i++) {
+    const dx = Math.cos((i / 20) * TAU),
+      dz = Math.sin((i / 20) * TAU);
+    let dry = null;
+    for (let reach = 0; reach < nearest; reach += 4) {
+      const x = group.x + dx * reach,
+        z = group.z + dz * reach;
+      if (Math.abs(x) > MAP * 0.47 || Math.abs(z) > MAP * 0.47) break;
+      if (group.fit(def, x, z)) dry = [x, z, reach];
+      else if (heightAt(x, z) < SEA - 0.2) {
+        if (dry && reach - dry[2] < 24 && !salt(x, z)) {
+          best = dry;
+          nearest = reach;
+        }
+        break;
+      }
+    }
+  }
+  return best;
+}
+/* asked every frame: is it the evening, and has this herd water to go to? Then it is off within some seconds */
+function thirst(group, def) {
+  if (hourNow !== 'low') group.bank = undefined;
+  else if (group.bank === undefined) {
+    group.bank = isEvening && !W.ice && diet(def) && !group.g.rest ? bank(group, def) : null;
+    if (group.bank) group.t = Math.min(group.t, random() * 20);
+  }
+}
+/* the herd's ground moves a stage nearer to the water; false where it has no water to go to, or others are in its way */
+function toDrink(group, def) {
+  if (!group.bank) return false;
+  const [x, z] = group.bank,
+    apart = Math.hypot(x - group.x, z - group.z),
+    step = Math.min(1, STAGE / Math.max(apart, 1)),
+    nextX = group.x + (x - group.x) * step,
+    nextZ = group.z + (z - group.z) * step;
+  const taken = allGroups.some(other => {
+    if (other === group || other.d.form !== 'quad') return false;
+    const gap = Math.hypot(other.x - nextX, other.z - nextZ);
+    return !other.d.hunt !== !def.hunt ? gap < 70 : gap < (other.rad + group.rad) * 0.8;
+  });
+  if (taken || !group.fit(def, nextX, nextZ)) return false;
+  group.x = nextX;
+  group.z = nextZ;
+  if (group.twigs) group.twigs = twigs(W, group);
+  return true;
+}
+
 const PAINTERS = {
   quad: quads, flock, soar, wader: waders, swim: swims, whale: cetaceans, dolphin: cetaceans, school: schools,
   glide: glides, jelly: jellies
@@ -1086,9 +1287,12 @@ hooks.step = (dt, time, cosView) => {
   /* their own time runs from the moment the world opened, so that flocks and schools too are where the seed has them,
      whatever was looked at before */
   if (opacity > 0) {
+    if (everyone && now > startTime + 14) comeAndGo(time - startTime, dt, cosView);
+    const full = opacity;
     for (const group of allGroups) {
       seenRow = group.g.air ? 0 : 2;
       lightReef(SEA_FORMS[group.d.form] ? SUNKEN : 0);
+      if (everyone) opacity = full * smooth(0, 1, (group.of || group).there);
       if (group.of) {
         const saved = opacity;
         opacity *= group.op;
@@ -1096,6 +1300,7 @@ hooks.step = (dt, time, cosView) => {
         opacity = saved;
       } else PAINTERS[group.d.form](group, group.d, time - startTime, dt, cosView);
     }
+    opacity = full;
   }
   lightReef(0);
   /* a murmuration (swarm.js): the brush moves the cloud; its falcon is painted here, as any bird in the air */

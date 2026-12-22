@@ -7,7 +7,7 @@ import {lineup} from './plants/flora.js';
 import {stand} from './plants/seabed.js';
 import {TAN25, clear, through, hidden, sightOf, post} from './eye/sight.js';
 import {census, herds, groups} from './animals/fauna.js';
-import {visit, visitOf, names, send, tend, space, OWN, ponder, pondering, drop, wheel} from './eye/visit.js';
+import {visit, visitOf, meet, names, send, tend, space, OWN, ponder, pondering, drop, wheel} from './eye/visit.js';
 import {fill, mark, rest, tone, caption} from './ui.js';
 import {uniforms} from './paint/brush.js';
 import * as sound from './sound/sound.js';
@@ -635,6 +635,7 @@ function step(dt) {
     tone(uniforms.uSky.value);
     const said = paint.hourWords + ' · ' + W.where;
     if ($('sub').textContent !== said) $('sub').textContent = said;
+    if (!isOpen() && meet()) lists(); /* not while somebody reads them */
   }
   mark(visit.ph && visit.ph !== 'out' ? visit.e : null, visit.ph);
   caption(nextWorld ? null : visit.e, visit.ph, now);

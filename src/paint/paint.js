@@ -2806,6 +2806,7 @@ function paintPicture(air, water, piece = null) {
   uniforms.uRes.value.set(picture.width / finer, picture.height / finer);
   if (piece) uniforms.uPiece.value.copy(piece);
   else uniforms.uPiece.value.set(0, 0, finer);
+  uniforms.uGrain.value = uniforms.uPiece.value.z > 1 ? 0.13 : 0;
   seaMesh.visible = waterMesh.visible = !UNDER && !DIVED;
   snowMesh.visible = snowFalls && !DIVED;
   for (const region of regions) {

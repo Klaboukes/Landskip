@@ -156,6 +156,7 @@ export const uniforms = {
      the standard's, or a finer picture would be another one */
   uRes: {value: new THREE.Vector2(1, 1)},
   uPiece: {value: new THREE.Vector3(0, 0, 1)},
+  uGrain: {value: 0},
   uSun: {value: new THREE.Vector3(0, 1, 0)},
   tNoise: {value: noiseTex()},
   tRefl: {value: null},
@@ -237,6 +238,7 @@ uniform vec3 uIceS, uIceB;
 uniform float uTime, uT0, uMirror, uWash, uTone, uHaze, uSea, uCloud, uCloudS, uWind, uPuff, uShadow, uBack, uExpo;
 uniform vec2 uRes, uSwell;
 uniform vec3 uPiece;
+uniform float uGrain;
 uniform vec3 uSurge, uSun, uWaterC, uLit, uTint, uPale, uGlint, uFlake, uSky[11];
 uniform float uBed, uUnder, uClear, uTop;
 uniform vec4 uOut, uBank, uMist, uSnow, uGale;
@@ -1979,9 +1981,9 @@ void main() {
 #else
   if (cover < .06) discard;
   /* the card knows four or eight kinds of thin paint (alphaToCoverage). In the standard that is a pixel of a stroke's
-     soft rim, in a finer picture a band to each: there a grain, another for every pixel, runs them together */
-  if (uPiece.z > 1.) cover += (fract(sin(dot(gl_FragCoord.xy + uPiece.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5)
-      * .13;
+     soft rim, in a finer picture a band to each: there a grain, another for every pixel, runs them together. uGrain is
+     0 in the standard, which still reckons it: so it is made of what is at hand (a sine here was 0.3 ms a frame) */
+  cover += (fract(body * 9771. + u * 8171.) - .5) * uGrain;
   oCol = vec4(color, cover);
 #endif
 #endif

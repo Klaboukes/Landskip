@@ -1,6 +1,6 @@
 # Roadmap: the land, its skies and its animals
 
-Steps 69 to 73: the picture itself, and what happens in it (33, 34, 55 to 58 and 68 are built: `ROADMAP-ARCHIVE.md`). Their status and their order are in the table of `ROADMAP.md`; what a frame may cost is under "The budget" there.
+Steps 69 to 73: the picture itself, and what happens in it (33, 34, 55 to 58, 68 and 73 are built: `ROADMAP-ARCHIVE.md`). Their status and their order are in the table of `ROADMAP.md`; what a frame may cost is under "The budget" there.
 
 ## What happens in a world (69 to 73)
 
@@ -52,11 +52,3 @@ comes by, are fixed by it. After 33: the rain and the cloud bank it is made of a
 need not answer to it (`doing` in `hours.js` says who is about in bad weather: step 34).
 
 Done when: on a seeded plain the shower is seen coming, passing and gone, the eye still or moving, with the flicker count of `/check` no higher than the same view without it.
-
-## 73. A great school that turns as one
-
-Was step 60 (a bait ball of sardines), in a world of its own; now in the open water over a bank that the seed gives. Sardines (*Sardinops sagax*; in `nature.js`, a school of 300 to 600) in a school of tens of thousands, a stroke each: a
-cloud that keeps its shape, turns as one and flashes silver where the sides catch the light, opens round a sea lion or a dolphin that goes through and closes behind it. No strike need be seen. It goes by `swarm.js`, as the starlings do,
-with the flash from the world's light. Left out of the old step: the gannets from above and a sea made for it. The least sure of the five: the eye is nearer under water than it is to a flock in the sky, and a fish near the eye must still be a fish.
-
-Done when: on a seeded bank the school is seen as a cloud from afar and as fish near, within the budget, and the owner finds it good in motion.

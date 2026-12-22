@@ -141,6 +141,10 @@ A crowd that moves as one (`swarm.js`: the murmuration, `#murmuration-7`): `PW.c
 `flightPace`: 10.5 to 12.4 m/s through a round on 2026-12-20, for a starling's 11), `.middle()` where the cloud is. Take the flicker count with the cloud and without it (`geometry.instanceCount=0` on the mesh of render order 7.3), eye
 still: 13,860 against 727 of 1.23 million with 93,000 birds; 20,448 with 56,000 when a far bird was a dot in its own size and not a dash along its flight (`DASH` in `swarm.js`). `PW.live(seconds)` runs the time on where the pane is hidden and the world is slow. A seed that gives the starlings by itself: 389.
 
+The great school of a kelp forest (`shoal.js`, `school.js`; seeds 89, 291, 609) likewise: `PW.census.shoal.state()` (where its middle is, where the sea lion is and how far `apart` they are, its `round` in seconds),
+`.pace(n)`, `.fish(i, t)` (where fish i is at a time, and how it rolls), `.afar`, the mesh of all, and `.near`, one mesh for each box of the school; visible are only the boxes that may hold a fish of 25 px or more in the picture (`gather`): after a change
+to that, take many views and ask of every fish of 26 px or more in the picture whether it is there. Put the eye beside the school by its `state()`: 40 m off, 22, 13 and 7 are the four looks of it.
+
 **Speed.** The weather may cost half a millisecond a frame at the most (the roadmap's budget). In Firefox (below) with `seeds=168:mist,29:mist,28:snow` against the same worlds as `:fair`, on mains power:
 on its battery the laptop's GPU runs four times slower and no figure counts. On 2026-12-15: mist 0.25 to 0.35 ms more, falling snow 0.35, rain far off or a night 0.15. Mist is compiled into the shaders only
 of a world that has it (`MIST`; `weather` in `brush.js`): a term of the air that every stroke reckons costs 0.3 ms in every world, even behind an `if` on a uniform.

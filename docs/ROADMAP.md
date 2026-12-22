@@ -9,7 +9,6 @@ What is still to be done, in the order it is best done. Begun on 2026-12-14. A s
 | 71 | A flock that rises from the marsh | to do | 69 | `LAND` |
 | 72 | A band of flamingos along a lake | to do | 71 | `LAND` |
 | 70 | A shower that crosses the plain | to do | 33 | `LAND` |
-| 73 | A great school that turns as one | to do | | `LAND` |
 | 65 | The picture a machine can carry, and a photograph | to do | | `PUBLIC` |
 | 37 | It runs on a real phone | to do | 65 | `PUBLIC` |
 | 38 | Clips | to do | | `PUBLIC` |

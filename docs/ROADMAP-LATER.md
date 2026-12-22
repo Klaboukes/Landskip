@@ -47,6 +47,9 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
 - The wash of a wave that runs up the sand and back (`SWASH` in `waders.js` has the clock the sanderlings run by): the sea's edge lies still as they run after it. Found 2026-12-22, in step 57.
 - More of the shore: sandhoppers (Talitrus saltator) in the weed, 1.5 cm and out by night, too small to be seen; crabs of bare rock (Pachygrapsus marmoratus, Grapsus grapsus), once a shore has bare rock at the
   water's edge; the sanderling on the tundra in its rusty breeding dress. Left out of step 57.
+- The great school of sardines (step 73): by night there is none, though such schools loosen after dark in some waters and stay in others (Kaltenberg and Benoit-Bird 2009): a loose cloud of them under the moon. Off the kelp coast, seen from above, a dark
+  patch in the sea with brown pelicans that dive at it. Other kinds in the same way: the reef's fusiliers, the anchovies of the Mediterranean. The sea lion that goes with the school has no name in the list where the world has no other; the eye is
+  never sent to it.
 - The tide: fiddler crabs and mudskippers are out at low water and gone at high; now they keep the hour of the day only (step 57).
 
 ## Sky and weather

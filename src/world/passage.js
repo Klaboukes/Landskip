@@ -1,21 +1,22 @@
 // WHO PASSES OVER: geese and cranes on their way, high, in a V or a long wavering line, now and then while a world is
-// open (skeins.js has the line, and moves it). A kind that travels through a region has the seasons of that beside it in
-// nature.js (passes); it goes over the worlds of a region that names it among its animals, and not in a season in which
-// it is away from there. A crane does nothing else here (passing); a goose may also live in the world, but then it has a
-// place on the land where it comes down (land, in world.js): one that had none flew its round over the world all
-// season, and goes over with the others instead.
+// open (skeins.js has the line, and moves it). A kind that travels through a region has the seasons of that beside it
+// in nature.js (passes); it goes over the worlds of a region that names it among its animals, and not in a season in
+// which it is away from there. A crane does nothing else here (passing); a goose may also live in the world, but then
+// it has a place on the land where it comes down (land, in world.js): one that had none flew its round over the world
+// all season, and goes over with the others instead.
 // They travel by day and in fair weather, with the wind behind them or on their side, and all of a world the same way:
 // geese and cranes wait for such a wind. When each line comes, how it lies to the middle of the world, how high it goes
-// and how many birds it has are the seed's. The eye does not turn to it, but of a few ways each line could go by, the one is
-// taken that the eye on its loop has longest before it, or half of them would go over behind its back.
+// and how many birds it has are the seed's. The eye does not turn to it, but of a few ways each line could go by, the
+// one is taken that the eye on its loop has longest before it, or half of them would go over behind its back.
 import {TAU, eyeAt, lerp, mkRng, smooth} from './world.js';
 import {FAUNA, flightPace} from './nature.js';
 
 /* PASSAGES. first: when the first line is nearest to the middle of the world, in seconds after the world opened, from
-   and to: it comes up out of the haze after the land is painted; gap: how long from one line to the next; many: how many
-   lines are laid out, after which they come again in the same order; aside: how far from the middle of the world they go
-   by, in metres; high: how high over its hills; turn: how far from the way the wind blows they may head, in radians, and
-   astray: how much one line differs from another in that; ways: of how many ways past the world the best is taken */
+   and to: it comes up out of the haze after the land is painted; gap: how long from one line to the next; many: how
+   many lines are laid out, after which they come again in the same order; aside: how far from the middle of the world
+   they go by, in metres; high: how high over its hills; turn: how far from the way the wind blows they may head, in
+   radians, and astray: how much one line differs from another in that; ways: of how many ways past the world the best
+   is taken */
 export const PASSAGES = {
   first: [125, 260], gap: [250, 460], many: 10, aside: [40, 190], high: [28, 66], turn: 1.1, astray: 0.2,
   ways: 6
@@ -26,7 +27,8 @@ const MANY = {Anser: [22, 64], Branta: [18, 56], Grus: [18, 56], Antigone: [18, 
   MANY_KIND = {snowgoose: [44, 110], whitenapedflight: [8, 24]};
 
 const travelWeather = W =>
-  !W.under && !W.scene && W.layout !== 'valley' && W.when.hour !== 'night' && (W.when.weather === 'fair' || W.when.weather === 'grey');
+  !W.under && !W.scene && W.layout !== 'valley' && W.when.hour !== 'night' &&
+    (W.when.weather === 'fair' || W.when.weather === 'grey');
 export const passes = (W, def) => !!def.passes && def.passes.includes(W.season) && travelWeather(W);
 
 /* which kinds go over this world: the geese that had no place to come down there, whose rounds are taken out of groups,
@@ -47,8 +49,8 @@ export function passers(W, groups, isAway) {
   return going;
 }
 
-/* how long, and how large, a line stands in the picture of an eye that goes round its loop (LOOP seconds a round: eye.js) and
-   looks where that has it look: its place on the picture against the edges of it, a little inside them */
+/* how long, and how large, a line stands in the picture of an eye that goes round its loop (LOOP seconds a round:
+   eye.js) and looks where that has it look: its place on the picture against the edges of it, a little inside them */
 const LOOP = 780;
 function shownTo(W, line, span) {
   let sum = 0;
@@ -92,7 +94,8 @@ export function passages(W, keys, hill) {
     for (let tries = 0; tries < PASSAGES.ways; tries++) {
       const aside = between(PASSAGES.aside) * (tries % 2 ? 1 : -1),
         line = {
-          at, x: W.mid[0] - (vz / speed) * aside, z: W.mid[1] + (vx / speed) * aside, y: hill + between(PASSAGES.high), vx, vz, wx, wz
+          at, x: W.mid[0] - (vz / speed) * aside, z: W.mid[1] + (vx / speed) * aside,
+          y: hill + between(PASSAGES.high), vx, vz, wx, wz
         },
         shown = shownTo(W, line, def.span);
       if (shown > most) {
@@ -109,7 +112,8 @@ export function passages(W, keys, hill) {
     const kind = W.fauna.find(entry => entry.key === key) || {key, def: FAUNA[key]};
     if (!W.fauna.includes(kind)) W.fauna.push(kind);
     W.groups.push({
-      species: kind, n: Math.max(...lists[k].map(line => line.n)), air: true, cx: W.mid[0], cz: W.mid[1], rad: 150, ph: 0, alt: 75, dir: 1,
+      species: kind, n: Math.max(...lists[k].map(line => line.n)), air: true, cx: W.mid[0], cz: W.mid[1], rad: 150,
+      ph: 0, alt: 75, dir: 1,
       r: R(), pass: {period, list: lists[k]}
     });
   });

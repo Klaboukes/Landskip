@@ -1,13 +1,13 @@
 // A LINE OF GEESE OR CRANES THAT PASSES OVER: from the haze on one side of the sky into the haze on the other, high, on
 // its way elsewhere. Which kinds, when and from where is the world's (passage.js); here is how the line holds together,
 // where each bird of it is, and how it is painted.
-// The line is a string of birds, laid out once for each passage, some close and some with a gap between them. It is bent
-// about its point: one part of the string is one arm, the rest the other. The point goes slowly to and fro along the
-// string, so one arm grows as the other shortens, and birds come up to the point, lead, and go over into the other arm;
-// near an end of the string it is hardly a V but one long slanting line. The arms open and close a little, waves run down them from the
-// point to the last bird, and the string draws out and gathers. A large flock flies as two or three such strings, one behind another.
-// Where a bird is follows from the time alone. It heads the way it flies through the air, at its kind's pace, and the
-// wind carries it off that way: in a side wind it comes over at a slant.
+// The line is a string of birds, laid out once for each passage, some close and some with a gap between them. It is
+// bent about its point: one part of the string is one arm, the rest the other. The point goes slowly to and fro along
+// the string, so one arm grows as the other shortens, and birds come up to the point, lead, and go over into the other
+// arm; near an end of the string it is hardly a V but one long slanting line. The arms open and close a little, waves
+// run down them from the point to the last bird, and the string draws out and gathers. A large flock flies as two or
+// three such strings, one behind another. Where a bird is follows from the time alone. It heads the way it flies
+// through the air, at its kind's pace, and the wind carries it off that way: in a side wind it comes over at a slant.
 import {TAU, lerp, smooth, mkRng} from '../world/world.js';
 import {layer, strokeMesh, strokeMat} from '../paint/brush.js';
 import {COMMON, hang, cam, startTime} from '../paint/paint.js';
@@ -25,10 +25,10 @@ const STEP = 1.55,
   ROUND = 1.3,
   MOST = 38;
 /* against the sky a bird is dark, whatever its colours: the eye is set to the bright sky (as for the starlings,
-   swarm.js). DARK: what it keeps of its light, a dark kind and a white one: at half its light a snow goose was exactly as
-   pale as the sky above the horizon, and gone. TILT: how far the wings of a bird far off are turned to the eye. Seen from
-   the side or from behind a wing that beats shows its upper side and its underside in turn, a dark flick each time, which
-   a line of a third of a pixel would lose */
+   swarm.js). DARK: what it keeps of its light, a dark kind and a white one: at half its light a snow goose was exactly
+   as pale as the sky above the horizon, and gone. TILT: how far the wings of a bird far off are turned to the eye. Seen
+   from the side or from behind a wing that beats shows its upper side and its underside in turn, a dark flick each
+   time, which a line of a third of a pixel would lose */
 const DARK = [0.4, 0.3],
   TILT = 0.75,
   /* and how much more paint a bird has out there (BOLD) than its lines of less than a pixel would leave of it; from
@@ -43,8 +43,8 @@ const sin = Math.sin,
 const birdLayer = layer(1200),
   birdMesh = hang(strokeMesh(birdLayer, strokeMat(COMMON, ['WORLD'], {blend: true, minPx: 1.6}), 6), 7.3);
 
-/* the strings of a passage: for each its birds, how far along the string each is (at, in steps), how long it is, and its
-   own numbers: where the point lies, how fast it wanders, how the arms open, where the string flies in the flock */
+/* the strings of a passage: for each its birds, how far along the string each is (at, in steps), how long it is, and
+   its own numbers: where the point lies, how fast it wanders, how the arms open, where the string flies in the flock */
 const known = new WeakMap();
 function stringsOf(line) {
   if (known.has(line)) return known.get(line);
@@ -60,7 +60,8 @@ function stringsOf(line) {
     const long = at[birds - 1],
       rest = lerp(0.22, 0.78, R());
     strings.push({
-      at, long, point: long * rest, swing: long * lerp(0.2, 0.32, R()), turn: TAU / lerp(150, 230, R()), phase: R() * TAU,
+      at, long, point: long * rest, swing: long * lerp(0.2, 0.32, R()), turn: TAU / lerp(150, 230, R()),
+      phase: R() * TAU,
       open: OPEN * lerp(0.8, 1.2, R()), wave: R() * TAU, deep: lerp(0.7, 1.3, R()),
       back: s === 0 ? 0 : strings[s - 1].back + strings[s - 1].long * lerp(0.25, 0.5, R()) + 7,
       aside: s === 0 ? 0 : (s % 2 ? 1 : -1) * lerp(6, 20, R()), high: s === 0 ? 0 : lerp(-3, 5, R())
@@ -88,17 +89,20 @@ function lineAt(pass, time) {
   return null;
 }
 
-/* where bird i of a string is at a time (since: seconds from when the line is nearest), into out. fx, fz: the way it heads */
+/* where bird i of a string is at a time (since: seconds from when the line is nearest), into out. fx, fz: the way it
+   heads */
 function place(line, string, i, bird, size, since, fx, fz, out) {
   const point = string.point + string.swing * sin(since * string.turn + string.phase),
     from = string.at[i] - point,
     off = Math.hypot(from, ROUND),
     along = off - ROUND,
     side = from / off,
-    open = string.open * (1 + 0.16 * sin(since * 0.031 + string.wave) + 0.14 * side * sin(since * 0.023 + 2 * string.wave)),
+    swings = 0.16 * sin(since * 0.031 + string.wave) + 0.14 * side * sin(since * 0.023 + 2 * string.wave),
+    open = string.open * (1 + swings),
     drawn = STEP * size * (1 + 0.07 * sin(since * 0.05 - along * 0.16 + string.phase)),
     /* the waves: none at the point, three spans at the end of a long arm */
-    wave = size * string.deep * 3 * (1 - Math.exp(-along * 0.045)) * sin(along * 0.33 - since * 0.21 + string.wave + side * 1.3),
+    high = size * string.deep * 3 * (1 - Math.exp(-along * 0.045)),
+    wave = high * sin(along * 0.33 - since * 0.21 + string.wave + side * 1.3),
     own = bird.ph,
     lag = drawn * along * cos(open) + string.back * size + 0.45 * wave + 0.2 * size * sin(since * 0.17 + own * 2),
     lateral = drawn * from * sin(open) + string.aside * size + wave + 0.16 * size * sin(since * 0.21 + own),

@@ -27,7 +27,9 @@ foreach ($run in $args) {
   $title = ''; $sent = $false; $mine = $null
   for ($i = 0; $i -lt 240; $i++) {
     Start-Sleep 1
-    $mine = Get-Process firefox -ErrorAction SilentlyContinue | Where-Object { $_.Id -notin $had -and $_.MainWindowHandle -ne 0 }
+    # Only the window opened with the bench's own profile is ours: one the owner opens meanwhile must not be moved, read or closed.
+    $mine = Get-Process firefox -ErrorAction SilentlyContinue |
+      Where-Object { $_.Id -notin $had -and $_.MainWindowHandle -ne 0 -and $_.CommandLine -match 'landskip-bench-profile' }
     if ($mine -and -not $sent) {
       # shown at its own size without being made the active window (4), then put at the bottom of the pile (1), not moved, not sized, not activated (0x13)
       foreach ($p in $mine) { [BenchWin]::ShowWindow($p.MainWindowHandle, 4) | Out-Null; [BenchWin]::SetWindowPos($p.MainWindowHandle, [IntPtr]1, 0, 0, 0, 0, 0x13) | Out-Null }

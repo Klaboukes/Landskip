@@ -1,4 +1,32 @@
-# Roadmap: what the sweep left
+# Roadmap: the sweeps
+
+Two things stand here: step 74, the second sweep, still to be done; and under it what the first one left.
+
+## 74. A second sweep: what was weakest in the steps of 2026-12-22
+
+Asked for by the owner on 2026-12-22, when steps 34, 57, 59, 62, 64, 65 and 68 to 73 had been built in one run. Each is `done`, each left something weak, and none of it was watched in motion. What is wrong with each is
+in its row in `ROADMAP-WEAKEST.md` (search for the name); this is the order. A part is a piece of work and a landing of its own; a line goes out when it is done. What the owner says after watching goes before this order.
+
+**Named to the owner as the weakest**
+
+- [ ] **A. Owls, nightjars and nighthawks from the side** (34, by `/kind`): the disc of the face, a perch, a glide to pounce. With it the bats' wing and beat, and the night heron's black back. Seeds 30, 66, 18.
+- [ ] **B. The hermit crab's shell** (57, by `/kind`): a winding that shows, more than two colours. With it the mudskipper's breast fins, the sand round a crab, and the fiddler crabs that are specks among the leaves. Seeds 104, 9, 6, 29.
+- [ ] **C. The flamingos that all face one way** (72): each stretch turned more loosely, a band of uneven width; rings round the legs and splashes under a sheet that runs; the outer birds of a wheeling sheet no faster than real ones. Seeds 470, 453, 314.
+- [ ] **D. The great school beyond 25 m** (73): it is faint in green water; more silver on its sides, and the hole round the sea lion seen from the side as well. Seeds 609, 291, 89.
+- [ ] **E. The shower toward a low sun** (70): grey and not brown-orange; the wet land behind it plainer. Seeds 748, 717.
+
+**And the others**
+
+- [ ] **F. Asleep** (34, by `/kind`): the swan's neck, the pelican's heap, the duck's head; herds that get up from behind as a cow does, the folded legs, the lion's haunch.
+- [ ] **G. The flock that rises and the line that passes** (71, 69): a flock not behind trees (56) nor in the eye's face (302), lapwings that are seen at rest; the eye's own look does not turn away from a line. Seeds 1205, 124, 63, 2.
+- [ ] **H. The day that passes** (59): crowns that are not flatter at another hour, leaves not bright at night, stars that turn, birds that fly in to roost, snow that melts or a reason why it stays. Seeds 2, 28, 29.
+- [ ] **I. New kinds on old frames** (68, by `/kind`): the island fox's coat, the Bishop pine and the two northern conifers, the young loggerhead, the frigatebird hen's white breast, the low growth that was never looked at from near; the sanderlings with a wash to run from (57).
+- [ ] **J. The page** (62, 64, 65): the surf that leads on an island, the first press on V; Great Britain and the Great Lakes on the globe, a mark at its edge; a word when a photograph fails, the straight ends of water strokes in one.
+
+Done when: each part has been looked at again at the seeds named, beside the picture before it; its rows in `ROADMAP-WEAKEST.md` say what is better and what is left; the frame stays in the budget; nothing flickers or pops; and the owner has
+watched A to E in motion.
+
+## What the first sweep left
 
 The sweep was everything worth changing after the first steps were built, in one phase: asked for by the owner on 2026-12-15, landed on 2026-12-17 (steps 25 to 32 and 36, pull request 45). Its steps are in the archive as `done`, though each
 misses part of its goal. This is the one list of what is owed; a step's record in `ROADMAP-ARCHIVE.md` says more. A line goes out when it is done.

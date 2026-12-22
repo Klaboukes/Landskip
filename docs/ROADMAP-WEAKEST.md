@@ -6,6 +6,7 @@ Begun on 2026-12-15; the sections of the steps say more on each.
 
 A row of "Weakest, to rework" belongs to the step that its file does: `beasts.js` 27; `waders.js`, `swimmers.js`, `fliers.js` 28; `whales.js`, `fishes.js`, `gliders.js` 29; `trees.js`,
 `shrubs.js`, `flora.js` 30; `herbs.js` and the fields of flowers 31; `seabed.js` and the fields of the deep 32; the skies 33; `visit.js` 26. The step takes the row out when the owner finds the kind good.
+**The rows of steps 34, 57, 59, 62, 64, 65 and 68 to 73 are taken up by the sweep, step 74** (`ROADMAP-SWEEP.md`).
 
 | What | What is wrong | Step | File |
 | --- | --- | --- | --- |
@@ -122,4 +123,10 @@ A row of "Weakest, to rework" belongs to the step that its file does: `beasts.js
 | Flowerpot coral | New on 2026-12-21: its heads read as round buttons more than as daisies from near by | 32 | `seabed.js` (`flowerpot`) |
 | The day that passes: crowns at another hour | New on 2026-12-22 (step 59): each stroke takes the light by the way it faces, but the few bright touches and the dark cores of a crown were laid for the sun the world opened with, and take an even light at other hours: a crown is a little flatter then | 59 | `brush.js` (`relit`) |
 | The globe | New on 2026-12-22 (step 64): coasts of seven hundred points put down by hand, right to some two degrees; Great Britain is three or four strokes, the Great Lakes one; the mountains are a few flecks; no clouds; a mark at the very edge sticks out over it | 64 | `globe.js`, `coasts.js` |
+| The sand round a crab | New in step 57: through the long lens the beach about a crab is nearly empty, a smooth ground with one animal on it | 57 | `sward.js`, `paint.js` |
+| A line of geese or cranes | New in step 69: at its true size it is small on the picture and dark on the sky, and the eye's own look at an animal may turn away from one that is passing (seen in 2) | 69 | `skeins.js`, `visit.js` |
+| Where a flock rises | New in step 71: in 56 it is half hidden by trees; in 302 one lapwing comes within some 11 m of the eye, far nearer than it is painted for | 71 | `rising.js` |
+| The day that passes: what does not go with it | New in step 59: no birds fly in to roost at dusk, the stars do not turn, snow on the ground stays, and autumn leaves are rather bright at night (world 2) | 59 | `day.js`, `brush.js` (`relit`) |
+| The sound of an island | New in step 62: the surf leads nearly all the way round, over wind and leaves (81). After a visit that left the sound on, one press on V in the first two seconds or so does nothing | 62 | `ear.js` |
+| A photograph from near by, or one that fails | New in step 65: at its full size the flat ends of some water strokes are straight edges (104). When a machine cannot make one at any size, nothing on the page says so | 65 | `brush.js`, `photo.js`, `main.js` |
 | Ice on the lakes | Flat paint, drifts of snow from noise; no cracks, no edge of open water darker than the rest | 35 | `brush.js`, `paint.js` |

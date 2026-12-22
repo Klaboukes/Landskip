@@ -2903,7 +2903,7 @@ out of 50; it fits 1366x768 without scrolling and works by touch; opening and cl
 - **A setting that is remembered** stands on the opening by the word `data-kept` on its row of the keys in `index.html`: R, O, V and T do; that of step 65 needs no more.
 - **What was tried and left:** a ground of rings round the globe (it read as a tunnel), clouds on the ball (thin ones were scratches, soft ones hid the coasts).
 
-**The questions to the owner, answered so while they were away; each a constant and a commit of its own:** a link with a number goes straight to its world; a later visit opens on the globe as well, the last world marked and one click away (`ALWAYS` in
+**The questions to the owner, answered so while they were away; each a constant and a commit of its own:** a link with a number goes straight to its world; a later visit opens on the globe as well, the last world marked and one click away (the owner agreed on 2026-12-22; `ALWAYS` in
 `atlas.js`); left alone for 40 seconds the globe picks a region by itself (`LEFT_ALONE`); step 39 falls away, and its idea is that the first world asked of a region or a season is one of twenty known to be good, those `README.md` shows or names
 (`GOOD_FIRST`, and `GOOD` in `places.js`: to be looked through after a change that gives numbers other worlds).
 

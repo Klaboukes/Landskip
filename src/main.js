@@ -724,7 +724,8 @@ function frame(stamp) {
     late = isLate(gap);
   lastPainted = stamp;
   holdsRate(gap, late);
-  if (!nextWorld) pace.painted(gap, late, began, paintAgain);
+  /* strokes go before sixty frames: while more than thirty are asked for, late ones cost the rate and no strokes */
+  if (!nextWorld) pace.painted(gap, late && fps <= 30, began, paintAgain);
 }
 const paintAgain = () => paint.render(now, 0, true, true);
 let tonedAt = 0,

@@ -113,13 +113,14 @@ if (part) {
     };
     /* in a day that passes others come at other hours (guestsAt): who comes would be there then, the same ones each time, and the world stays as it is */
     const guestsIn = (seed, world) => {
-      const before = marks(world);
+      const before = marks(world), masses = world.groups.filter(group => group.crowd || group.band || group.great);
       for (const sky of ['noon', 'night']) {
         const came = guestsAt(world, sky), when = whenOf(sky);
         for (const group of came) {
           const def = FAUNA[group.species.key];
           if (doing(def, when) === 'gone' || (PLAIN[when.hour] || []).includes(def.latin.split(' ')[0])) fault(`world ${seed}: ${def.name} would not come (${sky})`);
           if (world.part && world.part.not.includes(group.species.key)) fault(`world ${seed} (${world.part.key}): ${def.name} does not live there (${sky})`);
+          if (masses.some(mass => mass.species.def.latin === def.latin)) fault(`world ${seed}: more of ${def.name} would come beside its crowd, band or great school (${sky})`);
         }
         if (JSON.stringify(came) !== JSON.stringify(guestsAt(world, sky))) fault(`world ${seed} has not the same guests the second time (${sky})`);
       }
@@ -187,7 +188,7 @@ if (part) {
           const world = makeWorld(seed, {sky});
           if (sky && world.when.hour !== 'night') fault(`world ${seed} at night has the hour ${world.when.hour}`);
           aboutIn(seed, world);
-          if (seed % 6 === 0 && !world.scene) guestsIn(seed, world);
+          if ((seed % 6 === 0 || world.groups.some(group => group.crowd || group.band || group.great)) && !world.scene) guestsIn(seed, world);
           atHome(seed, world);
         } catch (error) { fault(`world ${seed} cannot be made (${sky || 'its own sky'}): ${where(error)}`); }
       }

@@ -7,6 +7,9 @@ import {lineup} from './plants/flora.js';
 import {stand} from './plants/seabed.js';
 import {TAN25, clear, through, hidden, sightOf, post} from './eye/sight.js';
 import {census, herds, groups} from './animals/fauna.js';
+import {shoalBy} from './animals/shoal.js';
+import {goesUp} from './animals/rising.js';
+import {comesOver} from './animals/skeins.js';
 import {visit, visitOf, meet, names, send, tend, space, OWN, ponder, pondering, drop, wheel} from './eye/visit.js';
 import {fill, mark, rest, tone, caption} from './ui.js';
 import {uniforms} from './paint/brush.js';
@@ -106,7 +109,8 @@ function wander(dt) {
   if (lookState.off && (lookState.on || pondering())) drop('off');
   if (!eye.calm) lookState.first = null;
   if (state.ph || state.want || pondering()) return;
-  const mayLook = () => !lookState.off && !nextWorld && !W.scene; /* at a spectacle it stays with that */
+  /* at a spectacle it stays with that, and by the great school of a kelp forest (shoal.js) as long as that is near */
+  const mayLook = () => !lookState.off && !nextWorld && !W.scene && !shoalBy();
   if (eye.calm) {
     /* out by itself: where the world began, or on its way back, calmly until it is all the way back */
     if (lookState.first && lookState.off)
@@ -142,8 +146,28 @@ function wander(dt) {
     return;
   if ((lookState.wait -= dt) <= 0) {
     lookState.wait = 7;
-    ponder(null, mayLook);
+    if (!due(now - paint.startTime)) ponder(null, mayLook);
   }
+}
+
+/* Is something about to happen in the world, or happening: a flock that rises (crowds.js), a line that passes over
+   (passage.js)? They are laid out for what the eye sees from its loop, and a look closer takes it off that for one to
+   three minutes: it does not leave then. It does not turn to them either. BEFORE, AFTER: seconds. In a day that passes
+   some do not come (comes: at this time): for those it does not wait */
+const BEFORE = 130,
+  AFTER = {crowd: 60, pass: 15};
+function due(time) {
+  const near = (at, period, after, comes) => {
+    const until = (((at - time) % period) + period) % period,
+      ago = period - until;
+    return (until < BEFORE && comes(time + until)) || (time > at && ago < after && comes(time - ago));
+  };
+  return W.groups.some(
+    ({crowd, band, pass}) =>
+      (crowd && crowd.rises.some(at => near(at, crowd.period, AFTER.crowd, goesUp))) ||
+      (band && band.rises.some(at => near(at, band.period, AFTER.crowd, goesUp))) ||
+      (pass && pass.list.some(line => near(line.at, pass.period, AFTER.pass, at => comesOver(line, at))))
+  );
 }
 
 const ownLook = {G: null, first: null, on: 0, wait: 25, why: '', off: false};

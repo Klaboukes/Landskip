@@ -5,6 +5,10 @@ import {BIOMES, FLORA, LOW, FAUNA, flightPace, ashore, roosting, asleep} from '.
 import {PARTS, partsFor, partOf, inPart} from './parts.js';
 import {doing, whenOf} from './hours.js';
 import {windOf, swellOf} from './wind.js';
+import {passers, passages} from './passage.js';
+import {crowds} from './crowds.js';
+import {bandRises, bands} from './bands.js';
+import {takeSardines, greatSchool} from './school.js';
 
 /* the map is MAP wide and has its heights on a grid; the ground that is painted (AREA, in regions of REGION) reaches
    past it on every side, for the worlds whose land goes on beyond the map */
@@ -168,7 +172,7 @@ const some = (R, list, n) => {
   }
   return order.slice(0, Math.min(n, order.length));
 };
-const draw = (R, range) => range[0] + Math.floor(R() * (range[1] - range[0] + 1));
+export const draw = (R, range) => range[0] + Math.floor(R() * (range[1] - range[0] + 1));
 
 /* THE LAND. A land signal m says how far inland a place is (above 0: land), shaped by the layout the world drew; the
    height follows from it. Islands go under water well before the edge of the map; a shore, a plain, a valley go on past
@@ -977,7 +981,7 @@ function seaOf(W) {
 /* WHO IS ABOUT under the sky of this world (doing in hours.js). hidden: a kind that nobody would see now. asNow: what
    the kind is painted as: a flock that roosts stands in the shallows, a fish that sleeps lies low over the bed; the others
    rest as they are (group.rest: they lie down, or tuck in their bill) */
-const hidden = (W, def) => doing(def, W.when) === 'gone' || (def.form === 'flock' && resting(W, def) && !roosting(def)),
+export const hidden = (W, def) => doing(def, W.when) === 'gone' || (def.form === 'flock' && resting(W, def) && !roosting(def)),
   resting = (W, def) => doing(def, W.when) === 'rest',
   asNow = (W, def) =>
     !resting(W, def) ? def : def.form === 'flock' ? roosting(def) : def.form === 'school' ? asleep(def) : def;
@@ -1153,7 +1157,7 @@ function animals(W, R) {
         );
       }),
       999
-    ),
+    ).filter(key => !(FAUNA[key].passing && !resting(W, FAUNA[key]))) /* cranes on their way: passages, below */,
     want = draw(R, region.faunaN);
   for (const key of kinds) {
     if (W.fauna.length >= want) break;
@@ -1327,6 +1331,8 @@ function animals(W, R) {
       });
     }
   if (!W.under) onLand(W, groups, find, apart);
+  /* who goes over on its way elsewhere (passage.js): the lines are laid once the wind is known (makeWorld) */
+  W.passers = passers(W, groups, key => gone.includes(key) || hidden(W, FAUNA[key]));
   if (W.reef) {
     offTheReef(W, groups);
     reefLife(W, groups);
@@ -3157,7 +3163,9 @@ function hour(W) {
 /* WHO ELSE IS THERE AT ANOTHER HOUR of a day that passes (day.js), or in other weather. The groups this world would have
    had under a sky of that kind, laid on its land by dice of their own; and of those the ones that cannot be there under
    its own sky: what is out only at night, a goose that stands in the shallows, a parrotfish asleep. A herd among the
-   world's own herds, or a hunter near them, is left out. It changes nothing in the world */
+   world's own herds, or a hunter near them, is left out, and so is one on the ground of a crowd that rests there
+   (crowds.js). Where the world has a crowd, a band of flamingos or a great school, no others of that kind come: they are
+   all in it. It changes nothing in the world */
 export function guestsAt(W, sky) {
   const other = {...W, when: whenOf(sky)};
   animals(other, mkRng(W.seed * 9341 + (sky === 'night' ? 7 : 3)));
@@ -3165,6 +3173,13 @@ export function guestsAt(W, sky) {
   if (W.garden || W.reef) gardenLife(other);
   if (W.biomeDef.gardens && W.biomeDef.gardens.grazer) grazers(other);
   const herds = W.groups.filter(group => group.species.def.form === 'quad'),
+    masses = W.groups.filter(group => group.crowd || group.band || group.great),
+    among = group =>
+      masses.some(
+        ({species, crowd, cx, cz, rad}) =>
+          species.def.latin === group.species.def.latin ||
+          (crowd && group.species.def.form === 'quad' && Math.hypot(cx - group.x, cz - group.z) < rad + group.rad + 5)
+      ),
     crowds = group =>
       group.species.def.form === 'quad' &&
       herds.some(herd => {
@@ -3172,7 +3187,9 @@ export function guestsAt(W, sky) {
           hunted = !herd.species.def.hunt !== !group.species.def.hunt;
         return apart < (hunted ? 90 : herd.rad + group.rad);
       });
-  return other.groups.filter(group => !isAbout(FAUNA[group.species.key], group.species.def, W.when) && !crowds(group));
+  return other.groups.filter(
+    group => !isAbout(FAUNA[group.species.key], group.species.def, W.when) && !crowds(group) && !among(group)
+  );
 }
 /* is a group of this kind, painted as shown, there at that hour in that weather? A flock that roosts is another group
    than the flock on the wing, and a school asleep another than the one that swims (asNow); a goose painted as one that
@@ -3368,7 +3385,11 @@ export function makeWorld(seed, opt = {}) {
     gardenLife(W);
     if (region.gardens.grazer) grazers(W);
   }
+  bands(W);
+  /* the great school of a kelp forest is laid where the eye will be looking, so once that is known (school.js) */
+  const sardines = takeSardines(W);
   begin(W);
+  if (sardines) greatSchool(W, sardines);
   /* low over the land or high; but a night whose beginning was laid where somebody is about keeps that (begin) */
   const low = mkRng(seed * 4271 + 23)() < DIP.low && !(W.when.hour === 'night' && W.eye.sought);
   dips(W, opt.view === 'low' || opt.view === 'high' ? opt.view : low ? 'low' : 'high');
@@ -3382,6 +3403,9 @@ export function makeWorld(seed, opt = {}) {
      the sky has said by now */
   W.wind = windOf(mkRng(seed * 8123 + 61)(), W.light.wind, W.under);
   W.swell = swellOf(W.wind);
+  passages(W, W.passers, W.hill);
+  crowds(W);
+  bandRises(W);
   W.title = (region.titles && region.titles[layout]) || region.title;
   W.sub = [season.name || W.season, hour(W)].join(', ');
   W.where = (W.reef && W.part && W.part.bySea) || region.where;

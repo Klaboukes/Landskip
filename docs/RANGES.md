@@ -9,7 +9,7 @@ How to read a line:
 
 - *checked against* names what was really read. **Wikipedia**: the article of the kind, for what it says about its range. **WCVP**: the World Checklist of Vascular Plants (Kew), by country, as GBIF serves it. **GBIF** and
   **iNaturalist** with a number: how many sightings are recorded in a rough box round the region. **A search's summary**: what a web search said the page says; the page itself was not read.
-- **Sightings only** is weak ground: it shows that the kind is seen there, not that it is wild there, nor how high, how deep or in which months. 702 of the 1069 lines have no more than that. No kind was taken out of a region or
+- **Sightings only** is weak ground: it shows that the kind is seen there, not that it is wild there, nor how high, how deep or in which months. 702 of the 1070 lines have no more than that. No kind was taken out of a region or
   moved on such ground alone, but where the line says *open*.
 - *open* is what could not be made sure. Such a kind stays where it was.
 
@@ -208,6 +208,7 @@ One land, the Atlantic side of Europe.
 | pipistrelle | Common pipistrelle, *Pipistrellus pipistrellus* | there | sightings only (GBIF 160752) | lives there |
 | shorecrab | Common shore crab, *Carcinus maenas* | there | sightings only (GBIF 139000) | lives there, spring to autumn (step 57) |
 | sanderling | Sanderling, *Calidris alba* | there | sightings only (GBIF 275000) | lives there, not in summer (step 57) |
+| craneflight | Common crane, *Grus grus* | there | Wikipedia; GBIF 387027 | passes over, spring and autumn (step 69) |
 
 ## savanna
 

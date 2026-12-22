@@ -20,6 +20,7 @@ import {
 } from './brush.js';
 import {paintPeaks} from './peaks.js';
 import {dayOf, dayAt, wayTo, underWater, hourOf, wordsAt, weatherOf} from '../world/day.js';
+import {whenOf} from '../world/hours.js';
 import {palettes, lightAt, throws} from './daylight.js';
 
 export const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
@@ -667,8 +668,8 @@ function lightOf(under) {
    animals are painted. So the variables of the light (SUN, LIGHT and the rest) hold the light of now, and go back to
    the first only while something that stands still is painted (atHome) */
 export let day = null;
+export let dayAhead = 0 /* so much later in its day than it has been open: for looking at an hour */;
 let dayAsked = false,
-  dayAhead = 0 /* so much later in its day than it has been open: for looking at an hour */,
   home = null,
   palette = null,
   drift = null /* the weather that drifts (day.js) */,
@@ -685,6 +686,15 @@ export const letDayPass = on => {
 export const moveDay = seconds => {
   dayAhead += seconds;
 };
+/* the hour and the weather (hours.js) there will be or were at a moment, in seconds after the world opened: for what is
+   laid out ahead (timely.js). Only in a day that passes */
+export function whenAt(time) {
+  const since = time + dayAhead,
+    at = dayAt(day, since);
+  return {
+    hour: at.own > 0.5 ? W.when.hour : hourOf(at.sun), weather: whenOf(drift.at(since, at).kind).weather
+  };
+}
 const holdLight = () => ({
   LIGHT, SUNAZ, SUNEL, shadowLength, SUNK, BACK, sets: [SUN, SUNH, SUNC, AMBIENT, BOUNCE, GLINT].map(set => set.slice())
 });

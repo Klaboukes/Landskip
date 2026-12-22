@@ -72,6 +72,10 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 62 | The world is heard | done | |
 | 68 | Every kind where it really lives | done | |
 | 59 | A day that passes | done, behind a switch that is off | |
+| 69 | Geese that pass over in a line | done | |
+| 71 | A flock that rises from the marsh | done | |
+| 72 | A band of flamingos along a lake | done | |
+| 73 | A great school that turns as one | done | |
 | 51 | Fireflies in a forest at night | removed (the owner, 2026-12-20: not good enough; the code is at tag `fireflies-2026-12-20`) | |
 | 47 | Monarchs on their wintering firs | dropped (the owner, 2026-12-20; the code is at tag `monarchs-2026-12-20`, the record below) | |
 | 48 | Flamingos on a soda lake | dropped (the owner, 2026-12-20, when the spectacles were closed; back as 72, in a world the seed gives) | |
@@ -2813,6 +2817,15 @@ stays under 25 ms at every hour, and no single frame jolts when the light is bro
   12.4 and 21.3 in one run, and a run at 21 to 22.5 at every hour alike was one with the graphics card at 855 MHz in place of 1350 and more (`ROADMAP-LATER.md`, tools). One frame of some 50 to 64 ms every four seconds was found and mended: the rest of the shade was made in it.
 - `node tools/checks.mjs`: all is well. It asks of the guests of the day in fifty worlds what it asks of all others.
 
+**With what was built beside it** (steps 69, 71, 72 and 73, taken in on the same day):
+
+- **When:** a flock or a sheet of flamingos goes up, and a line of geese or cranes comes over, only if it is neither night nor weather against it both as it begins and once it is well under way (`inTime` in `timely.js`); one that has begun ends as ever. The eye does not wait for one that will not come (`due` in `main.js`).
+  The crowd, the band and the line are never sent away. The great school goes by night, its sea lion with it, out of the picture or fading over 24 s from 60 m on (nearer once it has waited: 30 m after 100 s), and is back in the morning where its course has it by then. No others of their kinds come beside them (`guestsAt`; the checks ask it).
+- **Light:** the flamingos and the sardines, whose colours were set once, are given the light of the moment; the shade of the hills goes over a resting flock, and its shadows are as strong as the light that throws them.
+- **Measured:** off, the same to the last bit as step 73 in 470, 609, 1205 and 63, also in the middle of a rising and of a line. A whole day in each of the four: no pops. In 470 the sheet did not go up at its first time (night), but twice by day; in 1205 the flock went up once and stayed down when its next time fell in a storm. The school
+  was gone from 625 to 939 s. A colour of the band changed by at most .004 in a fifth of a second, of the school .001. Black light, 90 views close to the three at four to six hours (470, 609, 1205): nothing. The frame was not timed again: added are a few sums on the page, no strokes.
+- **Left as it is:** a world that opens by night, in mist or in a storm has no crowd, no line, no sheet that rises and no great school in the day that follows either: they are laid for the sky it opens with.
+
 **To look for:** T, or `?day=1`, in 2 (prairie: sunset at some 7 minutes, then a storm by night), 28 (snow that stops, the prairie under stars), 7 (a coral island), 30 (the savanna from night to morning: more kinds come), 29 (the mangrove: flying foxes at night), 14 (a reef: other fish at night).
 Whether twenty minutes is the right length; whether the night, which darkens and brightens as clouds cross the moon, is worth its six minutes; whether one misses the flock that flies in to its roost: it is there once one looks again. For measuring: `PW.paint.moveDay(300)` goes five minutes on, `&day=20,300`
 in `tools/bench.html` measures at those seconds and `&day=no` beside it, `PW.paint.debug.dark()` is the black light in a passing day; it stays until the page is loaded again.
@@ -2897,6 +2910,50 @@ else; the best of each is the same. Paces of walking are estimates but for two: 
 **To look for:** 104, 9 and 6 (ghost crabs and hermits on the South Seas), 3 (the Caribbean, at night), 29 (fiddlers and mudskippers; click their names), 34 and 59 (shore crabs; sanderlings in 59), 60 (Gulf of California). Whether something a few
 centimetres long is worth the way there; whether the fiddlers' waving reads; whether the sanderlings seem to run from a wave, as none is painted. What is weak is in `ROADMAP-WEAKEST.md`.
 
+## 73. A great school that turns as one
+
+Was step 60 (a bait ball of sardines), in a world of its own; now in the open water over a bank that the seed gives. Sardines (*Sardinops sagax*; in `nature.js`, a school of 300 to 600) in a school of tens of thousands, a stroke each: a
+cloud that keeps its shape, turns as one and flashes silver where the sides catch the light, opens round a sea lion or a dolphin that goes through and closes behind it. No strike need be seen. It goes by `swarm.js`, as the starlings do,
+with the flash from the world's light. Left out of the old step: the gannets from above and a sea made for it. The least sure of the five: the eye is nearer under water than it is to a flock in the sky, and a fish near the eye must still be a fish.
+
+Done when: on a seeded bank the school is seen as a cloud from afar and as fish near, within the budget, and the owner finds it good in motion.
+
+**Built on 2026-12-22: `done` as built and measured. Not yet watched by the owner**: whether it is good in motion, only they can say. `GREAT.on` in `school.js` takes it out of the worlds.
+
+- **Where:** in the kelp forests by day whose seed has sardines, their ordinary school (1,100 to 2,000) is now one great one of 36,000 to 46,000: 35 of the 76 kelp forests among the seeds 1 to 2400, nearly one in four of
+  California's worlds (155, the coast above water counted). By night there is none. Nothing else of a world changes. The course is laid where the eye's own loop sees it early (`greatSchool`: 240 rings by dice of its own, the best is kept).
+- **How:** by the way of the starlings, beside `swarm.js` and not in it: the brush puts every fish in its place from one course (`SHOAL` in `brush.js`, `shoal.js`). All swim a copy of the same course, so a turn runs through the
+  school and none swims faster than another. From afar a fish is one soft stroke; from 26 pixels on it is painted in eleven, with its tail, its eye and its spots, and the one goes over into the other between 26 and 46.
+- **The silver** is the water's own light: a flank is a mirror, upright it shows the water beside it, leaning the light above. A wave of leaning goes over the school. The school shades itself: light above, dark below.
+- **The sea lion** goes about the school in some 100 seconds, up for air, and three times through it at 4 m/s (it travels at 2.8 to 4.2). The school opens round it by some two metres and closes behind it. It takes none.
+- **The hole round the sea lion** was at first there in the script's sum (`fishAt`) and hardly in the picture: the shader took the sea lion's way four times too long, twice. Found at the review and
+  put right the same day, before it landed. The figures below for pace and steps came from the script's sum, which was right; the counts of pixels are from before.
+- **The eye:** a click on Pacific sardine goes beside the school and sees it whole; while the school is within 45 m the eye goes to no look of its own.
+
+| | Before (the ordinary school) | Now |
+| --- | --- | --- |
+| Sardines in the world | 1,100 to 2,000 | 36,000 to 46,000 |
+| Pace, middle of 3000 fish (the kind's is 0.8 m/s) | not measured | 0.80 (a tenth under 0.70, a tenth over 0.91); as the sea lion goes through 99 in 100 under 1.9, the most 2.8 |
+| Largest step of a fish in a thirtieth of a second | | 3.4 cm; 8.3 beside the sea lion |
+| Brightness of a flank from frame to frame | | the middle 0.7%, 99 in 100 under 3.6%, the most 19% (one that turns before the sea lion) |
+| Pixels that go up and down again, the eye still, of 2.1 million | 234,590 beside it through the lens | 40 m off 568 (505 without the school), 22 m 7,700 to 11,400 (600), 13 m 122,000 to 156,000 (770) |
+| The whole picture's brightness from frame to frame, of 255 | | 0.07 at the most |
+| Firefox, a frame, seed 89 where the world begins (twice, in turn) | 15.1, 15.2 ms | 16.5, 16.4 ms |
+| Firefox, seed 609 where the world begins, and beside the sardines, the eye on its way | 9.2 and 9.7 ms | 11.0 and 7.2, 10.9 and 9.2 ms (two runs) |
+| Longest frame of those runs, the page's own pace of 30 a second | 42 ms | 42 ms |
+
+At 13 m the pixels change because thousands of fish pass; the old school beside the lens gave more. An eye that goes from 17 to 9.5 m in five seconds: no patch of 64 pixels changes by more than 10 of 255 in a frame, and by no more than 8 in one
+where a part of the school begins to be painted as whole fish. Of the fish of 26 pixels or more in the picture (one in three looked at, 84 views) one was not among the whole ones; at that size a whole fish has only just begun to show. Scan of 36 views in 609 and 89: nothing under 0 or over 4, the most 1.6; black light 0. The eye by itself, 300 s in 609 and 89:
+speed 1.80, acceleration 0.74, pan 1.86, tilt 1.47, turn times the lens 4.2; sent by a click in 609, 89 and 291: speed 4.3, acceleration 1.2, turn times the lens 7.0. `tools/checks.mjs` passes: the same seed gives the same world.
+
+The first way cost 11 to 24 ms a frame near the school (in the pane, seed 609): 41,000 fish of eleven strokes each went through the brush, though most were too small to need them. The second filled one mesh anew with the
+fish that came near: at 14 m the school still cost 17 ms. Now the school lies in some 330 boxes, each with a mesh of its own on the one buffer, and `gather` in `shoal.js` only says which are drawn. Painted without a pause in
+Firefox, with the school and without it, in 609: 40 m off 14.3 and 12.9 ms, 20 m 17.9 and 12.2, **14 m 22.1 and 11.8 (the dearest)**, 8 m 14.8 and 12.1; in 89 at most 1.5 ms. Single frames of 140 to 200 ms in some earlier runs were
+seen on main as well (142) when the machine had other work.
+
+**To look for:** 609 (blue water, the school close by in the first two minutes), 291 (open water, the clearest), 89 (green water, faint from afar). Whether the silver waves are seen as such and are slow enough; whether the hole round the
+sea lion reads; whether it is right that the eye stays with the school. In murky water it is a faint shade beyond some 25 m. What is weak is in `ROADMAP-WEAKEST.md`.
+
 ## 62. The world is heard
 
 Offered and taken with step 59. The picture is silent. Sound made by the page itself (Web Audio), no recordings: wind that follows the weather and what it blows through (grass, leaves, reeds), surf that follows the shore the eye passes, rain, the
@@ -2936,6 +2993,100 @@ and then begins at the first click or key of a visit. `src/sound/`: `ear.js` say
 
 **To look for** (or rather to listen for): shore 35, the plain 102, the wood 17, the rain 64, under water 38; 40 and 3, where the eye goes under. A world with the sea on all sides is led by its surf nearly all the way round (`FULL.surf` in `ear.js`
 if that is too much); on a day without wind an inland world is mostly soft air and lapping. Rain in a winter world sounds like rain. Not tried on a phone, nor in Safari.
+
+## 69. Geese that pass over in a line
+
+A skein of geese or cranes crosses the sky once in a while, high, in a V or a long wavering line, calling range apart, and is gone: by day, in the seasons the kind migrates, in the regions it really passes over (snow geese and sandhill
+cranes over the prairie, greylags and common cranes over the temperate land, brant along a coast). In place of a flock that flies its rounds over the world all season (the entry "Cranes that pass" in `ROADMAP-LATER.md`). The line is the
+picture: it bends, one arm grows as the other shortens, birds change places at the point. With the wind they drift (`W.wind`). Its own: when one comes by (dice of the world, so the same seed has the same passages), from which side, and
+that the eye need not be looking: it is found, not shown.
+
+Done when: in three worlds of different regions a line passes that the owner takes for geese or cranes at once; the birds fly at their kind's pace; nothing pops in or out at the edge of the sky.
+
+**Built on 2026-12-22: `done`. Not yet watched by the owner.** `passage.js` in `world/` is new: which kinds pass, when and from where. `skeins.js` in `animals/` is new: how a line holds together, where each bird of it is, and how it is painted.
+
+- **Which kinds:** greylags and bean geese, white-fronts, Canada geese and snow geese, common, sandhill and white-naped cranes, each in the regions and seasons `nature.js` has it on its way (spring and autumn; the white-naped crane in Japan in autumn only). By day, in fair or
+  grey weather, not over a valley, under water or in a world that has the starlings. The cranes no longer fly rounds over a world all season, nor do geese that found no place in it to come down. Brant were left out: they are said to fly in loose swarms, not in a line.
+- **When:** the first two to four and a half minutes after a world opens, the next every four to eight, ten to a round of about an hour that then repeats. It goes at most some 60 degrees off the way the wind blows. The eye does not turn to it, and the name in the list stays plain text;
+  but of six ways past the world the line takes the one the eye on its loop has longest before it. Before that choice half the lines went by behind its back.
+- **The line** is a string of birds bent about its point. The point goes slowly to and fro along the string: one arm grows as the other shortens, and birds come up to the point, lead, and go over into the other arm. Waves run down the arms. Over 38 birds fly as two strings or three.
+- **Against the sky** a bird is painted dark, as it looks (`DARK`): with its own light a crane was hardly seen, and a snow goose exactly as pale as the sky over the horizon. Far off its lines are laid on bolder than their fraction of a pixel (`BOLD`).
+
+**Measured.** 63 (Mediterranean plain, autumn, 53 common cranes, nearest at 2.2 minutes), 43 (northern mire, autumn, 40 common cranes, 3.6), 2 (prairie hills, autumn, 78 snow geese, 3.2).
+Flown through the air, the mean of every bird through the whole passage: cranes 15.0 m/s in 63 and 43, snow geese 17.0 in 2, each its kind's (`flightPace`); single birds up to 1.6 faster or slower as the line shifts; over the ground 24 to 25 with the wind.
+The count is the same throughout. No bird jumps: at thirty frames a second the largest step is .9 m, the largest change of speed .44 m/s2. The point goes from bird 16 to 23 of 38 in 63, from 18 to 10 in 43. Over 400 seeds 61 worlds have passages.
+Picture of 1366x768, the eye drifting, each frame painted with the line and without it: pixels that flicker 1339 and 878 in 63, 2753 and 2660 in 43, 1327 and 867 in 2; beside the birds' own strokes 876, 2659 and 867, so no more than without. The largest change of a pixel
+from one frame to the next is the same with and without (139, 108, 116 levels). The ends: in 43 and 2 the line comes on from 1 level of 255 at 1800 m to 5 after half a minute, 28 when near; in 63 it goes from 20 to 1 in half a minute; a bird's paint changes
+by less than .002 of itself a frame. The page's own reckoning of the animals takes 0.8 ms more with 78 birds near (2.0 and 2.8 ms). Not run in Firefox.
+
+**To look for:** 63, 43, 2, and 72 (Japan, white-fronts and white-naped cranes), 49 and 116 (cranes in spring), 56 (Canada geese), 86 (greylags). Whether one takes them for geese or cranes at once; whether the line is seen at all when nobody says so; whether once in some six minutes is
+too seldom or too often. They are not mirrored in the water, and make no sound.
+
+**Since step 68 landed** (the kinds a world has are drawn anew) 43 has 46 bean geese at 3.6 minutes and its cranes at 8.1, and 56 sandhill cranes at 3.6; 63, 2, 72, 49 and 116 are as above.
+
+## 71. A flock that rises from the marsh
+
+Was step 49 (snow geese lifting off a marsh), in a world of its own; now in the wetlands, deltas and lake shores the seed gives. Birds that rest on the water and the mud in a crowd (snow geese on the prairie marsh in spring and autumn;
+lapwings, dunlins or knots on a temperate shore) go up all at once, wheel as one sheet that shows light and dark as it turns, and come down again where they were. Something sets them off, and need not be seen: an eagle over the marsh
+is enough. After 69: it shares the birds in flight. Its own: the same birds on the ground and in the air (those that rest are those that rise, none appears); the moment of rising runs through the crowd as a wave, not all in one frame;
+between two risings they rest for minutes.
+
+Done when: in a seeded wetland the flock rises, wheels and settles, the count on the ground before and after is the same, and the owner finds it good in motion.
+
+**Built on 2026-12-22: `done`. Not yet watched by the owner.** `crowds.js` in `world/` is new: who rests where, how many, and when they go up. `rising.js` in `animals/` is new: the way the flock flies, where each bird is, and how it is painted.
+
+- **Who:** 260 to 760 snow geese on the lakes, marshes and rivers of the prairie in spring and autumn, 220 to 620 northern lapwings on temperate ground by the water from autumn to spring; only in a world that has the kind (its part of the region, its season, awake, not hidden),
+  by day, not in a storm nor in mist (mist hid them altogether, in 677). Looked up: nearly all snow geese of a flock go up when an eagle comes over (DeSoto Lake, Iowa); 400 to 800 lapwings on the Stour estuary from November to March. Dunlins and knots were left out: no region has them.
+- **Where:** nothing is made for it. Open and nearly level ground, partly under shallow water (geese also rest on the open lake), away from trees, reeds and herds; of all such places the one the eye on its loop has longest before it, as far off as the kind needs to wheel in the picture
+  (100 to 200 m for geese), and not behind trees. 14 of the first 400 seeds have such a crowd, of 41 with the right region and season (the weather, the hour and the ground take the others). One to three times in a round of thirteen minutes they go up, more than three minutes apart, while the eye has them before it.
+- **The same birds** rest and fly: a bird has one place at each moment, that follows from the time alone, so none can be lost, added or moved by a jump. The alarm runs through the crowd at 21 m/s. The flock flies up into the wind, wheels, and lands into it. All birds fly the same curve from their own
+  spot, a little later the further they stood from the alarm, so each turn runs through the flock too. In the air they stand half as far apart again, in a sheet that leans. It flies a figure of eight or twice round to one side, left or right: the one the eye sees longest and that keeps clear of it.
+- **Not shown, but found:** the eye does not turn to them, and the name in the list is a link only where other birds of the kind are. No eagle is painted.
+- **For the flamingos (72):** a kind is a row in `CROWDS`, and `rising.js` takes any group with `crowd` in it.
+
+**Measured** at thirty frames a second through a whole rising (two minutes; 1205, 2 and 268, snow geese; 124 and 393, lapwings). Before, all in the air, and after: 644, 462, 532, 414 and 603, the same each time; every bird is back on its spot to the last digit. From the first bird to the last
+off the ground 3.0 to 3.7 s; the last is down after 64 to 65 s (geese) and 73 to 74 (lapwings). Pace through the air 17.0 and 11.0 m/s, each its kind's. No bird jumps: the largest step from frame to frame is .81 m (geese) and .61 (lapwings), what their pace down the wind makes; the largest change
+of speed 14.1 m/s2 (in a banked turn or at the landing), the fastest turn .75 rad a second. In the worlds looked at the middle of a flock comes no nearer to the eye than 45 m, most stay beyond 80.
+Picture of 1366x768 in 1205, the eye drifting, each frame painted with the flock and without it: pixels that flicker 10379 and 10319 while it rests, 15433 and 14528 as it goes up, 8509 and 6467 while it wheels; beside the birds' own strokes 10318, 14518 and 6347, no more than without. What is more is wings that beat.
+Firefox, 2021x1025, world 1205 (`tools/bench.html?seeds=1205&still=1&rise=1`, new), with the 644 geese and without them, ms a frame: at rest 14.4 and 14.0, two seconds after the alarm 14.7 and 14.1, at 12 s 13.9 and 13.8, at 25 s 14.6 and 14.5, at 45 s 16.3 and 15.3; the budget is 25.
+Through a whole rising it kept 30.0 frames a second, 33 ms from one to the next, the slowest 1% 33 and the longest 42, the same three figures as while they rest: no frame jolts. The world as it opens 14.6 ms, on main 14.3. Making a crowd's world takes some 0.1 to 0.3 s longer.
+
+**To look for:** 1205 (a prairie marsh, after 4.3 minutes: six stills `71_1205_-3.jpg`, `_3`, `_10`, `_20`, `_30`, `_45`, seconds from the alarm), 2 (4.0), 268 (3.3 and 10.3), 124 (lapwings, 1.7), 302 (rain, 0.7). Whether one sees it when nobody says so; whether the sheet turns light and dark enough; whether
+once or twice in a round is too seldom. In a wood (56) the flock is half behind the trees. Now and then one bird of the edge passes the eye at some ten metres (302 at 10.5 minutes). They are not mirrored in the water, and make no sound.
+
+**Seen at all.** The flock and the lines of step 69 are laid out for what the eye has before it on its loop, and it was hardly ever on its loop: of the 8 risings and 8 passages in 1205, 2, 63 and 268 it was off on a look of its own
+at nearly every one. It sets out no more when one is due within 130 seconds (`due` in `main.js`): in ten worlds it is then at every rising on its loop, and at most a third of the time away from a line; two to four looks closer
+are left in thirteen minutes. Of 15 risings in eight worlds, counted with the eye as it really goes, in a picture of 16 by 9: 69% of the flock is in it over the 70 seconds after the alarm (the middle one; the least 22%, 268 at 10.3 minutes).
+
+## 72. A band of flamingos along a lake
+
+**Built on 2026-12-22: `done`. Not yet watched by the owner.** `bands.js` in `world/` is new: which world has a band, along which stretch of shore, where each bird stands, when a sheet of them goes up. `flamingos.js` in `animals/` and `BAND` in `brush.js` are new: how they move and are painted.
+
+- **Who:** 2200 to 4200 lesser flamingos on a soda lake of the savanna (`sodalakes`), in three such worlds of four by dice of their own (12 of the 16 in the first 1500 seeds: 189, 271, 303, 314, 453, 470, 555, 567, 710, 1273, 1374, 1447; not in 309, 844, 856, 1344). 320 to 900 greater flamingos in the
+  Camargue (`camargue`), in one of two (376, 590 and 1371 of the four in 1500 seeds). Whether a lake can feed them: a soda lake is what they live on, and the other lakes have none. Those of the kind that a world had standing by itself are taken out where the band is; flocks in the air stay.
+- **Where:** nothing is made for it. The line on which the water is 0.22 m deep is followed along every shore; of all stretches that hold as many the one the eye on its loop has best before it, near or far, and not behind trees. A band is 260 to 420 m long and 17 m wide on a soda lake (the birds of one stretch in water of
+  0 to 0.6 m, half of them deeper than 0.2; what is too deep to stand in they float on), 140 to 180 m and 7 to 11 m wide in the Camargue; a creek too narrow for 6 m has none.
+- **How close:** 0.52 to 0.57 to a square metre. They all wade slowly the same way along the shore, 15 m on, and then all back, the turn running along the band; three in four have their heads down at any moment. Pace while feeding, 0.16 m/s: chosen, not found.
+- **Mass and birds are one thing:** a bird is always the same seven strokes; from afar its legs, bill and folded wing fade by how many pixels it stands high (from 20 down to 8), and a stroke of the same pink along the shore for every seven birds comes in below 12, so that the ribbon is one colour. Nothing is exchanged for
+  anything. The page sends each bird once; where it is follows in the shader from the time alone. The mirror paints them too: a pink shine under the near ones.
+- **The sheet:** 220 to 420 of one end of the band (60 to 160 in the Camargue) turn into the wind, run 2.6 s with their wings out, go up, wheel for a minute on the ways of step 71, and run out as they land, each on its own place in the band, which has waded on meanwhile. Up to three times in a round, not at night, in a storm or in mist.
+  In 189, 314, 470, 710 and 590; in 453, 555, 567, 1273, 1371 and others the eye would not see it, and none goes up. The eye stays on its loop when one is due (`due`, step 71).
+
+Looked up: some 5,400 to a hectare (0.755 kg/m2: Tuite, *Waterbirds* 23, 2000, as other papers cite it; not read itself); they feed mostly along the shallow edge and on the mud, by day and by night, in tight flocks of 500 to 1000 and far more, and cannot feed standing in more than some 0.8 m; where it is deeper they swim
+(animaldiversity.org; an ecology of the kind on Lake Bogoria, Robinson, Leicester 2015). They run some paces into the wind before they are off and after they land, and fly 50 to 60 km/h (seaworld.org). Greater flamingos on the salt pans of the Camargue: 16 to 1400, in 10 to 40 cm (Britton and others 1986, as cited). Not found: how wide a band is, how far they run.
+
+**Measured.** *Flicker*, 1366x768 of 1.05 million pixels, seed 470, no sheet up, with the band and without, eye still / drifting: from 180 m 26 and 26 / 57 and 55; 120 m 69 and 60 / 233 and 226; 80 m 61 and 48 / 408 and 364; 60 m 100 and 71 / 471 and 341; 45 m 139 and 50 / 945 and 564; 32 m 372 and 51 / 2031 and 935;
+22 m 652 and 59 / 3307 and 958; 14 m 772 and 26 / 6892 and 1294. Far off no more than without; near, legs and necks that move past the water. The largest change of one pixel from frame to frame, drifting: 46 to 110 with, 40 to 87 without, of 255. With a sheet running, eye still, from 120 m: 4,370 and 349.
+*From mass to birds*: the share of pink the band adds to the picture, the eye going in from 150 m to 24 in steps of 6%: 46 of 255 to 25, never more than 2.7 from one step to the next. No jump.
+*No bird jumps*, thirty frames a second through a whole rising (189, 314, 470) and 400 s of wading: largest step .70 m in the air and .015 on its legs, largest change of speed 11 m/s2, fastest turn 2.9 rad/s (as it turns into the wind). In the air the middle bird goes 11.5 to 13 m/s, one in twenty 18 to 20. The page's sum and the shader's agree to .25 m, the middle of a bird's strokes.
+*Seen*, the eye as it really goes, 780 s, 16 by 9 (birds behind hills not counted, trees not looked at): some of the band is in the picture 69% of the time in 189, 87 in 470, 98 in 314, 88 in 303, 88 in 271, 67 in 555, 68 in 710, 61 in 453, 59 in 567, 30 in 1273; 56 in 590, 20 in 1371 and 376. At 25 px or more it is there 37% of the time in 271,
+35 in 303, 22 in 453, 6 in 314, and never in 189 and 470: there it is a ribbon. Of a sheet that is up 71 to 100% is in the picture (189, 314, 470, 710, first rising of 590), and nothing of the second in 590.
+*Light*: 24 views of 303 (night) with the mirror: nothing under 0 or over 4, the most 1.22; black light .001. *World*: the same seed twice gives the same (nine seeds, `Math.random` forbidden); `begins.mjs` as on main; `node tools/checks.mjs`: all is well. Making the world takes 0 to 0.15 s longer on a soda lake, 0.1 to 0.5 in the Camargue.
+Firefox, 2021x1025, ms a frame, this and main in turn, the budget 25: the whole band before the eye (470 at 54 s) 8.9 and 8.9, main 6.8 and 6.8; the band near and far (314 at 745 s) 7.4 and 7.3, main 5.8 and 5.8; a sheet going up (470 at 230 s) 9.0 and 8.4, main 6.3 and 6.3. Left alone it kept 120 frames a second, the slowest 1% 8.3 ms; in one
+of the two runs with the sheet 105 and 23 ms: under the 33 of a frame, so none jolts. An hour before, with the machine slower, 470 and 314 took 16.1 and 13.1 for main's 11.5 and 9.7; since then what is too small or out of the picture goes no further in the shader.
+
+**To look for:** 470 (the ribbon across the water as it opens; the sheet at 3.8 and 6.9 minutes), 314 (the sheet at 1.8, 5.7 and 11.3; near at 12.5), 453 (near, in the first minute), 303 (at night), 590 (the Camargue; 2.4). Stills: `72_470_240.jpg` (from mass to birds along one shore), `72_470_252.jpg` (the ribbon with the sheet over the lake), `72_470_visit.jpg` (the eye's own look closer), `72_314_752.jpg`, `72_453_50.jpg`, `72_303_484.jpg` (night), and `72_590_408.jpg` (the Camargue). Whether they read as flamingos from near by, whether all facing one way looks drilled, whether the
+ribbon is too even, whether the pink is too strong on a dull day.
 
 ## 51. Fireflies in a forest at night (removed)
 

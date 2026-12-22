@@ -34,6 +34,8 @@ import {breaths, sails} from '../animals/whales.js';
 import {tallNow} from '../animals/beasts.js';
 import {crawlTall, isOut} from '../animals/crawlers.js';
 import {fishSpeed} from '../animals/fishes.js';
+import {shoalAhead} from '../animals/shoal.js';
+import {GREAT} from '../world/school.js';
 import {glideSpeed} from '../animals/gliders.js';
 import {TAN25, shown, around, tall, through} from './sight.js';
 
@@ -807,7 +809,9 @@ const lookTarget = (animal, def) => {
 /* is this a group of that name: also a flock that has come down and walks (group.of, fauna.js), for as long as it will
    stay */
 const ofKind = (entry, group) =>
-  group.of ? entry.defs.includes(group.of.d) && group.left > 80 : entry.defs.includes(group.d);
+  !group.g.pass && /* geese that pass over, and a crowd that rises, are found, not shown (skeins.js, rising.js) */
+  !group.g.crowd &&
+  (group.of ? entry.defs.includes(group.of.d) && group.left > 80 : entry.defs.includes(group.d));
 function* beasts(entry) {
   let candidates = groups().filter(
     group => !group.show && !group.going && group.list.length && ofKind(entry, group) && !(group.down && group.down.list.length)
@@ -972,6 +976,7 @@ const sailScratch = [0, 0, 0, 0];
 const wayAhead = (group, seconds, animal) => {
   const def = group.d;
   if (WHALE_FORMS[def.form]) return animal ? sails(group, animal, seconds, sailScratch) : null;
+  if (group.g.great) return shoalAhead(seconds);
   if (def.form !== 'school' || group.th === undefined) return null;
   way(group.g, group.m, group.th + (group.g.dir * (def.speed || 1.5) * (group.pace || 1) * seconds) / group.vm);
   return WAY_AT;
@@ -981,15 +986,17 @@ function* along(groups) {
   const tick = timeSlice();
   for (const group of groups) {
     const def = group.d,
-      size = def.size || def.span;
+      /* the great school (shoal.js) is looked at as a whole: it is the thing, not one of its fish */
+      great = group.g.great,
+      size = great ? GREAT.high * 1.6 : def.size || def.span;
     if (own && (def.form === 'school' ? fishSpeed(def) * (group.pace || 1) : glideSpeed(def)) > CALM.sea * 0.8)
       continue; /* by itself it swims beside none that is faster than it goes */
     /* a grown one, at the side of the school */
-    const member = group.list.reduce((current, next) =>
+    const member = great ? group.list[0] : group.list.reduce((current, next) =>
       next.s > 0.8 && (current.s <= 0.8 || Math.abs(next.r2 - 0.5) > Math.abs(current.r2 - 0.5)) ? next : current
     );
-    const baseDistance = clamp(3.2 + 4.2 * size, 4.5, seeingRange() * 0.34),
-      portion = clamp(0.17 + size * 0.11, 0.2, 0.5);
+    const baseDistance = great ? GREAT.wide + 9 : clamp(3.2 + 4.2 * size, 4.5, seeingRange() * 0.34),
+      portion = great ? 0.48 : clamp(0.17 + size * 0.11, 0.2, 0.5);
     /* from where it is now, and some seconds on: the first place the eye can be at as soon as the school */
     let seconds = 0,
       x = 0,
@@ -1021,8 +1028,8 @@ function* along(groups) {
     const target = {x, y: y - size * 0.2, z, h: size * 0.4, w: size * 0.7};
     for (const side of [1, -1])
       for (const forward of [0.35, 0, 0.8, -0.4])
-        for (const scale of [1, 1.5, 0.6]) {
-          const distance = own
+        for (const scale of great ? [1, 1.4] : [1, 1.5, 0.6]) {
+          const distance = own && !great
               ? Math.min(baseDistance * scale * OWN.farSea, seeingRange() * 0.5)
               : baseDistance * scale,
             angle = heading + side * (TAU / 4 - forward),

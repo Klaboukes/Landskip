@@ -53,6 +53,12 @@ d.renderer.setRenderTarget(null);d.camera.layers.set(0);m.layers.disable(1);scan
 
 What it found on 2026-12-14: the colour of the flat ground under the strokes was carried on past the edge of its triangles (a pixel is shaded at its middle, also where a triangle covers only a corner of it), and came out negative past a sliver of far ground with one corner in the sun and one in the shade. Strokes and water hid most of them: alone, the ground had them in 6 views of 120 in a savanna delta (down to -1.6), the whole picture in 3, the mirror image in 2; a mangrove wetland and a valley in winter had them too. `centroid` on that colour cured it. Any colour that a shader takes from the corners of a triangle and that differs between them needs the same; the strokes carry theirs `flat`, one colour to a stroke.
 
+## A shower
+
+A world with one has `PW.W.shower` (step 70; `at`: the second at which it is nearest, and again every 780): 717, 748, 42, 715, 451. To see the same view without it, for a count of flicker or a scan:
+`const C=await import('./src/paint/curtain.js');C.shower.off=true` (from the address of the page) and paint once. Its cost: `pwsh tools/bench.ps1 '717&shower=1'` gives, 60 and 15 s before it is nearest, at that moment and 40 s after,
+the frame with it / without it and the four slowest of 300 frames with it; then the page's own pace while it begins, and without it.
+
 ## On a phone
 
 A phone has three pixels of the screen to one of the page and the picture has one and a half, so it is stretched to twice its size and every pixel of it is seen. There the brush paints finer

@@ -20,7 +20,7 @@
    &day=no: the same two figures with a standing sky, to set beside it.
    A page is taken down before the next is opened (gone, below): until 2026-12-17 the frame was only sent to the next address, and the page before stayed in the frame's history, where a browser may keep it
    whole (to go back to), with its WebGL context and all its buffers at the measured size: two such pages behind the third is what step 28 saw (not with two pages, not with same=1) */
-const Q=new URLSearchParams(location.search),seeds=(Q.get('seeds')||'29,30').split(','),mp=parseFloat(Q.get('mp'))||0,look=Q.get('look')==='1',steer=Q.get('steer')==='1',visit=Q.get('visit')==='1',still=Q.get('still')==='1',rise=Q.get('rise')==='1',sound=Q.get('sound')==='1',at=parseFloat(Q.get('at'))||0,same=Q.get('same')==='1',view=Q.get('view')||'',hours=Q.get('day'),names=(Q.get('names')||'').toLowerCase().split(',').filter(Boolean);
+const Q=new URLSearchParams(location.search),seeds=(Q.get('seeds')||'29,30').split(','),mp=parseFloat(Q.get('mp'))||0,look=Q.get('look')==='1',steer=Q.get('steer')==='1',visit=Q.get('visit')==='1',still=Q.get('still')==='1',rise=Q.get('rise')==='1',rain=Q.get('shower')==='1',sound=Q.get('sound')==='1',at=parseFloat(Q.get('at'))||0,same=Q.get('same')==='1',view=Q.get('view')||'',hours=Q.get('day'),names=(Q.get('names')||'').toLowerCase().split(',').filter(Boolean);
 let f=document.getElementById('f');const out=[],sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* the page in the frame is truly gone: its eye held, its WebGL context given up and its canvas emptied, and the frame itself taken out of the document, which ends its page and its history
    (nothing of it is kept to go back to); a new, empty frame stands in its place */
@@ -51,10 +51,18 @@ function hold(w){const on=new Set();return t=>{const want=new Set(['KeyW']);if(t
 async function rising(w){const P=w.PW,q=P.census.crowds()[0],c=q.g.crowd,x=q.g.cx,since=()=>P.now-P.paint.startTime,mid=a=>a.sort((m,n)=>m-n)[a.length>>1];let r='n'+q.list.length;
  for(const at of [-1,2,12,25,45]){const on=[],off=[];for(let i=0;i<5;i++){c.rises=[at<0?1e8:since()-at];on.push(thr(w,40));q.g.cx=1e6;off.push(thr(w,40));q.g.cx=x;await sleep(100)}r+=' '+(at<0?'rest':at+'s')+' '+mid(on).toFixed(1)+'/'+mid(off).toFixed(1)}
  c.rises=[1e8];const a=await keep(w,30);c.rises=[since()+2];const b=await keep(w,65);return r+' keep rest '+a+' rising '+b}
+/* a shower that crosses the land (shower.js; &shower=1, with still=1): the eye where its loop has it so many seconds before or after the shower is nearest, the frame with it against the same frame
+   without (ms, the middle of five, in turn), after the / the four slowest of 300 frames with it; then the page left to run through its beginning, against as long without it (keep) */
+const inside=w=>new Promise(res=>{w.gotShower=res;const e=w.document.createElement('script');e.type='module';e.textContent="import {shower} from './src/paint/curtain.js';gotShower(shower)";w.document.head.append(e)});   /* the page's own copy of it */
+async function showering(w){const P=w.PW,c=P.W.shower;if(!c)return 'no shower';const own=c.at,shower=await inside(w),since=()=>P.now-P.paint.startTime,mid=a=>a.sort((m,n)=>m-n)[a.length>>1];let r='',been=0;
+ for(const o of [-60,-15,0,40]){P.eye.pause=false;P.drift(own+o-been);been=own+o;P.eye.pause=true;const on=[],off=[];for(let i=0;i<5;i++){c.at=since()-o;shower.off=false;on.push(thr(w,40));shower.off=true;off.push(thr(w,40));shower.off=false;await sleep(100)}
+  c.at=since()-o;r+=' '+o+'s '+mid(on).toFixed(1)+'/'+mid(off).toFixed(1)+' '+worst(w)}
+ c.at=since()-c.from+3;const a=await keep(w,30);shower.off=true;const b=await keep(w,30);return r+' keep begins '+a+' without '+b}
 (async()=>{for(const s of seeds){say('world '+s+' painting on');const [sd,sk]=s.split(':');const old=same&&f.contentWindow&&f.contentWindow.PW;
   if(old){old.eye.pause=false;old.another(+sd,sk?{sky:sk}:null);for(let i=0;i<150&&old.W.seed!==+sd;i++)await sleep(200)}else{if(out.length){gone();await sleep(1500)}f.src='../index.html?b='+sd+'.'+out.length+(sk?'&sky='+sk:'')+(sound?'&sound=silent':'')+(view?'&view='+view:'')+(hours&&hours!=='no'?'&day=1':'')+'#'+sd;await new Promise(r=>f.onload=r)}
   const w=f.contentWindow;if(at||rise){for(let i=0;i<100&&!w.PW.W;i++)await sleep(100);w.PW.near.off=true;w.PW.drift(rise?w.PW.census.crowds()[0].g.crowd.rises[0]+15:at)}if(still){w.PW.near.off=true;w.PW.eye.pause=true}await sleep(40000);const d=w.PW.paint.debug;
   if(rise){w.PW.paint.setQuality(1);const p=d.picture.width*d.picture.height;w.PW.paint.setQuality(Math.sqrt((mp?mp*1e6:p)/p)+.0005);await sleep(1000);out.push(s+' '+d.picture.width+'x'+d.picture.height+' '+await rising(w));continue}
+  if(rain){w.PW.paint.setQuality(1);const p=d.picture.width*d.picture.height;w.PW.paint.setQuality(Math.sqrt((mp?mp*1e6:p)/p)+.0005);await sleep(1000);out.push(s+' '+d.picture.width+'x'+d.picture.height+await showering(w));continue}
   if(look){const n=w.PW.near,v=w.PW.visit;say('world '+s+' waiting for a closer look');   /* the eye's own look (visit.js, OWN) */
    for(let i=0;i<600&&!(v.own&&v.ph==='look'&&v.zoom>.9*v.p.Z);i++){w.PW.run(1,10);if(i%4>2)await sleep(0)}w.PW.eye.pause=true}
   /* at the window's full resolution, or at ?mp= megapixels: 2.07 is a screen of 1920x1080 when the window is smaller, 1.5 the size the page

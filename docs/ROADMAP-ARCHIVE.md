@@ -72,6 +72,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 62 | The world is heard | done | |
 | 68 | Every kind where it really lives | done | |
 | 59 | A day that passes | done, behind a switch that is off | |
+| 38 | Clips | done | |
 | 64 | The Earth to choose a world from | done | |
 | 69 | Geese that pass over in a line | done | |
 | 71 | A flock that rises from the marsh | done | |
@@ -2832,6 +2833,29 @@ stays under 25 ms at every hour, and no single frame jolts when the light is bro
 **To look for:** T, or `?day=1`, in 2 (prairie: sunset at some 7 minutes, then a storm by night), 28 (snow that stops, the prairie under stars), 7 (a coral island), 30 (the savanna from night to morning: more kinds come), 29 (the mangrove: flying foxes at night), 14 (a reef: other fish at night).
 Whether twenty minutes is the right length; whether the night, which darkens and brightens as clouds cross the moon, is worth its six minutes; whether one misses the flock that flies in to its roost: it is there once one looks again. For measuring: `PW.paint.moveDay(300)` goes five minutes on, `&day=20,300`
 in `tools/bench.html` measures at those seconds and `&day=no` beside it, `PW.paint.debug.dark()` is the black light in a passing day; it stays until the page is loaded again.
+
+## 38. Clips
+
+Four to six, silent, of 15 to 30 seconds: that the picture moves and does not flicker shows in no still. One each of a land in strong colour (21), snow (26), the reef (38), a herd through the long lens, and dolphins or a night. Recorded from the page
+itself at the screen's size and a steady 30 frames a second, with nothing on the picture, and begun once the world is painted, or with the painting itself as the beginning. They stay out of the repository, or it grows with every one.
+
+Done when: the owner finds each good enough to post; none drops a frame; each is small enough for the places of step 41.
+
+**Built on 2026-12-22: `done` as made. Whether each is good enough to post, only the owner can say.** Six, silent, 1920x1080, 30 frames a second, in `clips/` on the owner's computer, which git leaves out:
+
+| Clip | What it shows | Seconds | MB |
+| --- | --- | --- | --- |
+| `maple-21` | Japan in maple season, from the bare canvas: the world is painted on, then the eye drifts | 26 | 33 |
+| `starlings-389` | the starlings before the low sun, from far | 28 | 39 |
+| `flamingos-470` | the band along a soda lake through the long lens, which opens until the whole lake is seen | 20 | 18 |
+| `bison-26` | the bison in pink snow, through the long lens | 20 | 40 |
+| `reef-38` | the coral reef | 20 | 32 |
+| `night-30` | the savanna under a half moon | 20 | 24 |
+
+- **How:** `tools/clip.js` paints a frame, takes the pixels off the canvas and waits until `tools/clip.py` has them; that has the film made by ffmpeg, which the Python package imageio-ffmpeg had brought to this computer already. So no frame can be dropped, whatever the computer does
+  beside it, and nothing of the page is on it. A clip takes one to three minutes. `toBlob` was tried first: in a page that is not seen it waits for a moment without work, and gave a frame every few seconds.
+- **Chosen:** the starlings and the flamingos in place of dolphins: many small things that move as one, seen from far, are what the brush is best at.
+- **To make another:** `python tools/clip.py`, and in the page what the head of `tools/clip.js` says.
 
 ## 64. The Earth to choose a world from
 

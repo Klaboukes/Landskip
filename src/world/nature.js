@@ -2670,7 +2670,7 @@ export const BIOMES = {
       summer: {name: 'summer'},
       autumn: {
         name: 'autumn', ground: {grassA: rgb(0.46, 0.42, 0.19), grassB: rgb(0.38, 0.38, 0.15)},
-        away: ['swift', 'whitestork', 'kite', 'stilt']
+        away: ['swift', 'whitestork', 'kite', 'stilt', 'nightheron']
       }
     },
     layouts: {bay: 1.6, island: 1, archipelago: 1.2, coast: 1.4, hills: 1.6, river: 0.6, delta: 0.7, plain: 0.6},
@@ -2703,7 +2703,7 @@ export const BIOMES = {
     fauna: [
       'flamingo', 'camargue', 'krikri', 'yellowgull', 'swift', 'whitestork', 'kite', 'dolphin', 'fallow', 'boar',
       'mouflon', 'goldenjackal', 'griffon', 'eleonora', 'beeeater', 'shearwater', 'cormorant', 'littleegret', 'stilt',
-      'glossyibis', 'finwhale', 'mallard', 'craneflight', 'barnowl', 'nightjar', 'pipistrelle'
+      'glossyibis', 'finwhale', 'mallard', 'craneflight', 'barnowl', 'nightjar', 'pipistrelle', 'nightheron'
     ],
     faunaN: [8, 12],
     reef: midsea.REEF
@@ -2816,7 +2816,7 @@ export const BIOMES = {
       autumn: {name: 'maple season', ground: {grassA: rgb(0.2, 0.31, 0.09), grassB: rgb(0.3, 0.34, 0.11)}},
       winter: {
         name: 'snow country', snow: 1, sky: {noon: 0, snow: 1.3}, looks: {silver: 2, rose: 2, jade: 1},
-        away: ['moonbear', 'tanuki']
+        away: ['moonbear', 'tanuki', 'nightheron', 'boar']
       }
     },
     layouts: {
@@ -2850,7 +2850,7 @@ export const BIOMES = {
     fauna: [
       'redcrowned', 'sika', 'whooper', 'mandarin', 'kite', 'egret', 'heron', 'macaque', 'serow', 'redfox', 'moonbear',
       'tanuki', 'stellers', 'whitenaped', 'toki', 'whitefront', 'blacktailedgull', 'jcrow', 'spotbill', 'cormorant',
-      'whitesided', 'beangoose', 'whitenapedflight', 'uralowl', 'jpipistrelle'
+      'whitesided', 'beangoose', 'whitenapedflight', 'nightheron', 'boar', 'uralowl', 'jpipistrelle'
     ],
     faunaN: [8, 12]
   },
@@ -2987,7 +2987,7 @@ export const BIOMES = {
     fauna: [
       'tiger', 'chital', 'boar', 'rhesus', 'irrawaddy', 'adjutant', 'egret', 'littleegret', 'blackheadedibis',
       'openbill', 'purpleheron', 'brahminy', 'seaeagle', 'osprey', 'whistlingduck', 'spotpelican', 'parakeet',
-      'brownheadedgull', 'largetailed', 'flyingfox'
+      'brownheadedgull', 'largetailed', 'flyingfox', 'nightheron'
     ],
     faunaN: [8, 11]
   },

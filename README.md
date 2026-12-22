@@ -117,6 +117,7 @@ Move the mouse to see the name of the world and the buttons; they go away again 
 | F | Full screen |
 | R | 30 or 60 frames a second; 30 is the standard, 60 is for a machine with power to spare, and it is remembered; the rate stands in the panel of the keys, and under the world's name when it is not 30. `?fps=60` in the address sets it for one visit |
 | M | The frames really painted in the last second, in small under the buttons, bottom right: 30 or 60 when the machine keeps up, fewer when it does not; it stays until M again and is not remembered |
+| P | A photograph of this moment, from where the eye stands (the button "Photograph" does the same): painted once more, four times as fine and with every stroke there is, and saved as a file by the browser, 7680x4320 in a window of that shape. The picture stands still for two or three seconds and then goes on. The file's name says which world it is and where on the Earth |
 | T | Let the day go by, or let the sun stand still. Off until you turn it on, and remembered; `?day=1` in the address asks for it for one visit |
 | V | Hear the world, or silence (the button "Sound" does the same). Off until you turn it on, and remembered: a browser gives no sound before a click or a key, so one that was left on begins at your first |
 | Drag | Look round; the eye finds its own way back after a few seconds. While it looks closer at something by itself, dragging takes it over where it is |
@@ -305,6 +306,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/world/wind.js` | The wind: which way it blows and how hard, and the gusts and the puffs that travel through it, as one sum for the brush, the weather and the animals; and the swell under water |
 | `src/sound/ear.js`, `src/sound/voices.js`, `src/sound/sound.js` | What can be heard from where the eye is, in numbers; the sound of it, made of noise; and when it is on |
 | `src/paint/brush.js` | The brush: every mark is one stroke, drawn by one shader |
+| `src/paint/photo.js` | The photograph: how large, in which pieces it is painted and joined, and the file |
 | `src/paint/paint.js` | Sky, land, water, light, the weather (the moon and the stars, rain far off, falling snow), and the picture as a whole |
 | `src/paint/peaks.js` | The mountains far off round the gentle land of the Alps |
 | `src/plants/flora.js`, `src/animals/fauna.js` | Where the plants are painted and how far off they let their strokes go; how the animals are moved and painted |

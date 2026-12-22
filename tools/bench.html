@@ -71,7 +71,7 @@ async function globe(w){const P=w.PW,d=w.document,gl=P.paint.debug.renderer.getC
  await new Promise(res=>{let n=P.now;const tick=t=>{if(P.now!==n){n=P.now;ts.push([t,!!P.W])}if(ts.length&&ts.at(-1)[1]&&t-ts.at(-1)[0]>=0&&ts.filter(x=>x[1]).length>60)res();else w.requestAnimationFrame(tick)};w.requestAnimationFrame(tick)});
  const i=ts.findIndex(x=>x[1]),gap=k=>ts[k][0]-ts[k-1][0],most=(a,b)=>Math.max(...Array.from({length:b-a},(_,k)=>gap(a+k))).toFixed(0);
  let r='ball '+cost.toFixed(1)+'ms on '+on+' turns '+turns+' goal '+goal+' leaves '+most(1,i)+' bare '+(gap(i)+gap(i+1)+gap(i+2)).toFixed(0)+' then '+most(i+3,ts.length);await sleep(30000);P.near.off=true;
- const key=()=>w.dispatchEvent(new w.KeyboardEvent('keydown',{code:'KeyC',key:'c'})),still=long(await keep(w,8));key();const z=setInterval(stir,1000),open=long(await keep(w,8));clearInterval(z);key();return r+' | world '+P.W.seed+' '+still+' opens '+open+' closes '+long(await keep(w,4))}
+ const key=()=>w.dispatchEvent(new w.KeyboardEvent('keydown',{code:'KeyG',key:'g'})),still=long(await keep(w,8));key();const z=setInterval(stir,1000),open=long(await keep(w,8));clearInterval(z);key();return r+' | world '+P.W.seed+' '+still+' opens '+open+' closes '+long(await keep(w,4))}
 (async()=>{for(const s of seeds){if(globeAsked){say('globe');f.src=page+'?scale=1&b='+out.length;await new Promise(r=>f.onload=r);out.push('globe '+await globe(f.contentWindow));continue}
  if(firstAsked){say('first');f.src=page+'?scale=1&b='+out.length+'#'+s;await new Promise(r=>f.onload=r);out.push(s+' first '+await first(f.contentWindow));gone();await sleep(1500);continue}
  say('world '+s+' painting on');const [sd,sk]=s.split(':');const old=same&&f.contentWindow&&f.contentWindow.PW;

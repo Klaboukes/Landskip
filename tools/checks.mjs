@@ -10,7 +10,7 @@
 //    (hours.js; --about), and no kind of PLAIN, a short list kept here apart from hours.js so that a slip there shows.
 //    The seeds are shared out over several processes that run side by side (--worlds, --about, --scenes: this file calls itself).
 // 3. Every kind in nature.js has its name, its scientific name and its line in lore.js, and every kind a region names exists.
-// 4. The globe (places.js): every region has a name and a mark on it, every part of a region one mark, on land or in the sea as it
+// 4. The globe (places.js): every region has a name, a story (stories.js) and a mark on it, every part of a region one mark, on land or in the sea as it
 //    should be; and 50 numbers it finds for a mark and a season give worlds of that place and season.
 // Every fault is printed, and one fault is enough to fail.
 import {spawn} from 'node:child_process';
@@ -368,7 +368,7 @@ try {
 /* 4. the globe: what a click on it asks for is what comes. The numbers are thrown with dice of their own, so that a fault can be found
    again. A mark lies in the sea if its region does, else on land or, for an island too small for an outline (coasts.js), near an isle */
 try {
-  const {PLACES, NAMES, GOOD, about, pictureOf, placeOf, placesOf, seedFor} = await import('../src/world/places.js');
+  const {PLACES, NAMES, GOOD, about, pictureOf, storyOf, placeOf, placesOf, seedFor} = await import('../src/world/places.js');
   const {BIOMES} = await import('../src/world/nature.js'), {PARTS} = await import('../src/world/parts.js');
   const {ISLES, isLand} = await import('../src/world/coasts.js'), {makeWorld, kindOf, mkRng} = await import('../src/world/world.js');
   const pictures = new Set(readdirSync(new URL('../pictures/places/', import.meta.url)));
@@ -377,6 +377,7 @@ try {
     const marks = placesOf(region), called = new Set(marks.map(place => place.name));
     if (marks.length > 1 && (called.size < marks.length || called.has(undefined))) fault(`the marks of ${region} need a name each (places.js)`);
     for (const place of [null, ...marks]) if (!pictures.has(pictureOf(region, place))) fault(`a card of ${region} lacks its picture, ${pictureOf(region, place)} (pictures/places)`);
+    for (const place of [null, ...marks]) if (storyOf(region, place).filter(Boolean).length !== 2) fault(`${pictureOf(region, place).slice(0, -4)} needs a story in two parts (stories.js)`);
     for (const {key} of PARTS[region] || []) {
       const at = placesOf(region).filter(place => (place.parts || []).includes(key)).length;
       if (at !== 1) fault(`the globe has ${at} marks for ${region}, ${key} (places.js)`);

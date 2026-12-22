@@ -13,7 +13,7 @@ import {shoalBy} from './animals/shoal.js';
 import {goesUp} from './animals/rising.js';
 import {comesOver} from './animals/skeins.js';
 import {visit, visitOf, meet, names, send, tend, space, OWN, ponder, pondering, drop, wheel} from './eye/visit.js';
-import {fill, mark, rest, tone, caption} from './ui.js';
+import {fill, mark, tone, caption, describe, count, say, turnTo, isOnTop} from './ui.js';
 import * as atlas from './atlas.js';
 import {uniforms} from './paint/brush.js';
 import {nears, shower} from './paint/curtain.js';
@@ -179,13 +179,17 @@ const ownLook = {G: null, first: null, on: 0, wait: 25, why: '', off: false};
 
 /* THE WORDS */
 const $ = id => document.getElementById(id);
-const showSeed = () => {
-  if (W) $('seed').textContent = 'world ' + worldTag(W) + (fps === 30 ? '' : ' · ' + fps + ' frames a second');
-};
+/* where one is, and the season, the hour and the weather there */
+const hereNow = () => (paint.day && paint.hourWords) || W.sub,
+  lineUnder = said => W.where[0].toUpperCase() + W.where.slice(1) + ' · ' + said;
+function sayNow(said) {
+  $('sub').textContent = lineUnder(said);
+  $('now').textContent = said[0].toUpperCase() + said.slice(1);
+}
 function words() {
   $('title').textContent = W.title;
-  $('sub').textContent = W.sub + ' · ' + W.where;
-  showSeed();
+  sayNow(W.sub);
+  describe(W, worldTag(W));
   lists();
   document.title = W.title + ' · Landskip';
 }
@@ -195,10 +199,10 @@ function lists() {
   const pick = entry => {
     if (!nextWorld) send(entry);
     togglePanel();
-    awake(10000);
   };
   fill('fauna', names.who, W, pick);
   fill('flora', names.grows, W, pick);
+  count(names, W, pick);
 }
 /* ?sky=night in the address gives every world of this visit that sky (SKIES in world.js: fair, before, behind, noon,
    grey, mist, rain, storm, snow, night), for looking at one; PW.sky('mist') opens the world that is on the easel again
@@ -208,14 +212,13 @@ function lists() {
 const askSky = new URLSearchParams(location.search).get('sky'),
   askView = new URLSearchParams(location.search).get('view');
 /* A DAY THAT PASSES (step 59; day.js): the sun goes on from where the seed has it, down and up again in twenty minutes,
-   in place of standing still. Off until it is turned on (T, or the panel of the keys), which is kept; ?day=1 or 0 in the
-   address asks for it for that visit alone. DAY_STANDARD: what it is for who has never chosen. A world is painted for
-   the one or the other: turned on or off, it is painted again */
+   in place of standing still. Off until it is turned on (in the settings), which is kept; ?day=1 or 0 in the address asks
+   for it for that visit alone. DAY_STANDARD: what it is for who has never chosen. A world is painted for the one or the
+   other: turned on or off, the next world has it, and the one on the easel stays as it is (the owner, 2026-12-22) */
 const DAY_KEY = 'paintedworld.day',
   DAY_STANDARD = false,
   askDay = new URLSearchParams(location.search).get('day');
-let openedWith = {},
-  dayPasses = (() => {
+let dayPasses = (() => {
     if (askDay) return askDay !== '0';
     try {
       const kept = localStorage.getItem(DAY_KEY);
@@ -224,20 +227,17 @@ let openedWith = {},
       return DAY_STANDARD;
     }
   })();
-const showDay = () => {
-  $('passing').textContent = dayPasses ? 'Let the sun stand still' : 'Let the day go by';
-};
+/* a setting that is on or off, on its row */
+const showSwitch = (id, on) => ($(id).ariaChecked = String(on)),
+  showDay = () => showSwitch('passing', dayPasses);
 function setDay(on) {
-  if (nextWorld) return;
   dayPasses = on;
   showDay();
   try {
     localStorage.setItem(DAY_KEY, on ? '1' : '0');
   } catch (e) {}
-  if (W) another(W.seed, openedWith);
 }
 function openWorld(seed) {
-  openedWith = nextOptions;
   const options = {...nextOptions};
   if (askSky && !options.sky) options.sky = askSky;
   if (askView && !options.view) options.view = askView;
@@ -307,7 +307,7 @@ function freshSeed() {
 let nextOptions = {};
 /* ON BY ITSELF: once the eye has gone its loop round (eye.period, counted only while it goes along it), another
    world is painted, when the eye is back on its loop and nobody is looking at the page's own things or steering. The
-   owner may keep every world (O, or the panel of the keys), which is kept */
+   watcher may stay in every world (the settings), which is kept */
 const AUTO_KEY = 'paintedworld.moveon';
 let lap = 0,
   lastEyeTime = null,
@@ -318,9 +318,7 @@ let lap = 0,
       return true;
     }
   })();
-const showOnward = () => {
-  $('onward').textContent = onward ? 'Stay in each world' : 'Go on to another world after one round';
-};
+const showOnward = () => showSwitch('onward', onward);
 function setOnward(v) {
   onward = v;
   showOnward();
@@ -328,12 +326,8 @@ function setOnward(v) {
     localStorage.setItem(AUTO_KEY, v ? '1' : '0');
   } catch (e) {}
 }
-/* THE SOUND (src/sound/): off until it is turned on (V, the button, or the panel of the keys), which is kept */
-const showSound = () => {
-  const on = sound.isOn();
-  $('bsound').ariaPressed = String(on);
-  $('hush').textContent = on ? 'Silence' : 'Hear the wind and the water';
-};
+/* THE SOUND (src/sound/): off until it is turned on (M, or its icon), which is kept */
+const showSound = () => ($('bsound').ariaPressed = String(sound.isOn()));
 function toggleSound() {
   sound.toggle();
   showSound();
@@ -354,12 +348,14 @@ function countRound() {
     !eye.held &&
     !visit.ph &&
     !isOpen() &&
+    !atlas.isOn() &&
     !isAwake()
   )
     another();
 }
 function another(seed, opt) {
   if (nextWorld) return;
+  if (isOpen()) togglePanel();
   if (seed) {
     nextWorld = seed;
     nextOptions = opt || {};
@@ -369,32 +365,31 @@ function another(seed, opt) {
   }
 }
 
-/* what stands over the picture shows as long as the mouse moves and some three seconds after; an open list, which
-   is read with the mouse at rest, some nine (a finger does not move over the page: six, and twenty). An
-   open list that has gone shows again with the rest */
+/* what stands over the picture shows as long as the mouse moves and some three seconds after; an open panel, which
+   is read with the mouse at rest, some fifteen (a finger does not move over the page: six, and twenty). An
+   open panel that has gone shows again with the rest. PANELS: each with what opens it */
 let wakeTimer = 0;
-const PANELS = ['who', 'grows', 'earth', 'keys'],
-  isOpen = () => PANELS.some(panel => $(panel).classList.contains('open')),
+const PANELS = {about: 'babout', more: 'bmore'},
+  isOpen = panel => (panel ? [panel] : Object.keys(PANELS)).some(id => $(id).classList.contains('open')),
   isAwake = () => document.body.classList.contains('awake');
 const isTouch = () => document.body.classList.contains('touch');
 let wokeAt = 0;
-function awake(milliseconds) {
+function awake() {
   if (!isAwake()) wokeAt = performance.now();
   document.body.classList.add('awake');
   clearTimeout(wakeTimer);
   wakeTimer = setTimeout(
-    () => {
-      document.body.classList.remove('awake');
-      if (isTouch()) rest();
-    },
-    milliseconds > 0 ? milliseconds : isTouch() ? (isOpen() ? 20000 : 6000) : isOpen() ? 9000 : 3200
+    () => document.body.classList.remove('awake'),
+    isTouch() ? (isOpen() ? 20000 : 6000) : isOpen() ? 15000 : 3200
   );
 }
-/* the tap that wakes the buttons is not yet a tap on one of them */
+/* the tap that wakes the buttons is not yet a tap on one of them. And a button that was clicked does not keep the
+   keyboard: the next Space would click it again, in place of holding the eye */
 document.addEventListener(
   'click',
   e => {
-    if (e.detail && isTouch() && performance.now() - wokeAt < 450 && e.target.closest('.ui')) {
+    if (e.detail) e.target.closest('button')?.blur();
+    if (e.detail && isTouch() && !atlas.isOn() && performance.now() - wokeAt < 450 && e.target.closest('.ui')) {
       e.stopPropagation();
       e.preventDefault();
     }
@@ -403,23 +398,21 @@ document.addEventListener(
 );
 for (const eventName of ['mousemove', 'touchstart', 'focusin'])
   addEventListener(eventName, () => awake(), {passive: true});
-/* one panel at a time; a key shows one that was open and had gone. No id: the open one is put away */
-function togglePanel(id) {
-  const opening = !!id && !($(id).classList.contains('open') && isAwake());
-  rest();
-  for (const panel of PANELS) {
+/* one panel at a time; what opens it puts it away as well, unless it asks for another leaf of it, and shows one that was
+   open and had gone. No id: the open one is put away */
+function togglePanel(id, leaf) {
+  const seen = !!id && isOpen(id) && (isAwake() || atlas.isOn()),
+    opening = !!id && !(seen && (!leaf || isOnTop(leaf)));
+  if (opening && leaf) turnTo(leaf);
+  for (const [panel, opener] of Object.entries(PANELS)) {
     const isShown = opening && panel === id;
     $(panel).classList.toggle('open', isShown);
-    $('b' + panel).ariaExpanded = String(isShown);
+    $(opener).ariaExpanded = String(isShown);
   }
   awake();
 }
-$('bnew').onclick = () => {
-  if (isOpen()) togglePanel();
-  another();
-};
-/* a click anywhere puts an open panel away: on the picture (but not at the end of a drag), in the panel, on a
-   name. The buttons do what they say */
+$('bnew').onclick = () => another();
+/* a click beside an open panel puts it away, but not the end of a drag. The buttons do what they say */
 {
   let x = 0,
     y = 0;
@@ -432,16 +425,33 @@ $('bnew').onclick = () => {
     true
   );
   addEventListener('click', e => {
-    if (e.detail && isOpen() && !e.target.closest('#bar') && Math.hypot(e.clientX - x, e.clientY - y) < 8)
+    const beside = !e.target.closest('.panel.open, #bar, #name');
+    if (e.detail && isOpen() && beside && Math.hypot(e.clientX - x, e.clientY - y) < 8)
       togglePanel();
   });
 }
-$('bwho').onclick = () => togglePanel('who');
-$('bgrows').onclick = () => togglePanel('grows');
-$('bkeys').onclick = () => togglePanel('keys');
-$('bearth').onclick = () => togglePanel('earth');
+function toEarth() {
+  if (isOpen()) togglePanel();
+  if (W && !nextWorld) atlas.toggle();
+}
+function holdStill() {
+  eye.pause = !eye.pause;
+  space();
+  /* the eye drifts so slowly that nobody sees it stop: it has to be said */
+  say(eye.pause ? 'Standing still' : 'Drifting on');
+}
+$('babout').onclick = () => togglePanel('about');
+$('bearth').onclick = toEarth;
+$('bhold').onclick = holdStill;
 $('bsound').onclick = toggleSound;
-$('bphoto').onclick = () => takePhoto();
+$('bmore').onclick = () => togglePanel('more', isOpen('more') ? null : 'settings');
+$('onward').onclick = () => setOnward(!onward);
+$('passing').onclick = () => setDay(!dayPasses);
+$('pace').onclick = () => setFps(wished > 30 ? 30 : 60);
+$('strokes').onclick = () => {
+  pace.choose();
+  showStrokes();
+};
 /* THE KEYS. Those that steer go by their place on the keyboard (code), so that they lie the same under the hand where
    the letters do not; the others by their letter, or by their place where the keyboard writes no Latin ones. With Ctrl,
    Alt or the Windows key a key is the browser's. keysDown: those held now */
@@ -459,61 +469,38 @@ function steer() {
   }
   eye.keys = keysDown.size > 0;
 }
-/* what Space will do next, said in the panel of the keys */
-let holdShown = false;
+/* what Space will do next, on its icon */
+let holdShown = null;
 const showHold = () => {
-  if (holdShown !== eye.pause) {
-    holdShown = eye.pause;
-    $('hold').textContent = holdShown ? 'Let the eye drift again' : 'Hold the eye still';
-  }
+  if (holdShown === eye.pause) return;
+  holdShown = eye.pause;
+  $('bhold').ariaPressed = String(holdShown);
+  $('bhold').ariaLabel = holdShown ? 'Drift on' : 'Hold still';
 };
 const letAllGo = () => {
   keysDown.clear();
   steer();
 };
+/* few, for what is done often; all that is set once is in the settings (the owner, 2026-12-22) */
 const KEYS = {
   n: () => another(),
-  l: () => togglePanel('who'),
-  g: () => togglePanel('grows'),
-  h: () => (atlas.isOpening() ? atlas.more() : togglePanel('keys')),
-  c: () => togglePanel('earth'),
+  g: toEarth,
+  i: () => togglePanel('about'),
+  h: () => togglePanel('more', 'keys'),
+  '?': () => togglePanel('more', 'keys'),
   escape: () => {
-    if (atlas.isOpening()) atlas.escape();
-    else if (isOpen()) togglePanel();
+    if (isOpen()) togglePanel();
+    else atlas.escape();
   },
-  r: () => {
-    setFps(wished > 30 ? 30 : 60);
-    awake();
-  },
-  b: () => {
-    pace.choose();
-    showStrokes();
-    awake();
-  },
-  o: () => {
-    setOnward(!onward);
-    awake();
-  },
-  ' ': () => {
-    eye.pause = !eye.pause;
-    space();
-  },
-  m: () => {
-    setMeter(!meter);
-    awake();
-  },
-  t: () => {
-    setDay(!dayPasses);
-    awake();
-  },
+  ' ': holdStill,
   p: () => takePhoto(),
-  v: () => {
+  m: () => {
     toggleSound();
     awake();
   },
   f: () => {
     if (document.fullscreenElement) document.exitFullscreen();
-    else document.documentElement.requestFullscreen().catch(() => {});
+    else document.documentElement.requestFullscreen().catch(() => say('This browser does not allow a full screen'));
   }
 };
 addEventListener('keydown', e => {
@@ -522,8 +509,10 @@ addEventListener('keydown', e => {
     letAllGo();
     return;
   }
-  const key = e.key.length > 1 || /[ a-z]/i.test(e.key) ? e.key.toLowerCase() : e.code.slice(3).toLowerCase();
-  if (atlas.isOpening() && !atlas.allows(key)) return;
+  const key = e.key.length > 1 || /[ a-z?]/i.test(e.key) ? e.key.toLowerCase() : e.code.slice(3).toLowerCase();
+  /* a button that Tab has come to is clicked by these */
+  if ((key === ' ' || key === 'enter') && e.target?.closest?.('button, a')) return;
+  if (atlas.isOn() && !atlas.allows(key)) return;
   if (STEER[e.code]) {
     keysDown.add(e.code);
     steer();
@@ -533,12 +522,9 @@ addEventListener('keydown', e => {
   if (KEYS[key] && !e.repeat) KEYS[key]();
   if (key === ' ') e.preventDefault();
 });
-/* a line in the panel of the keys does what its key does; a cross puts its panel away */
+/* a row with a key does what its key does (on a phone two of them are in the settings); a cross puts its panel away */
 for (const button of document.querySelectorAll?.('[data-press]') || [])
-  button.onclick = event => {
-    if (event.detail) button.blur();
-    KEYS[button.dataset.press]();
-  };
+  button.onclick = () => KEYS[button.dataset.press]();
 for (const button of document.querySelectorAll?.('.shut') || []) button.onclick = () => togglePanel();
 addEventListener('keyup', e => {
   if (keysDown.delete(e.code)) steer();
@@ -558,6 +544,7 @@ addEventListener('hashchange', () => {
   let startX = 0,
     startY = 0;
   canvas.addEventListener('pointerdown', e => {
+    if (atlas.isOn()) return;
     eye.held = true;
     startX = e.clientX;
     startY = e.clientY;
@@ -583,7 +570,7 @@ addEventListener('hashchange', () => {
 paint.canvas.addEventListener(
   'wheel',
   e => {
-    if (e.ctrlKey) return;
+    if (e.ctrlKey || atlas.isOn()) return;
     e.preventDefault();
     wheel(-clamp(e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 300 : 1), -240, 240) * 0.0016);
   },
@@ -593,32 +580,42 @@ addEventListener('resize', () => {
   if (still) resized = true;
   else paint.resize();
 });
-/* A PHOTOGRAPH (P, or the button; photo.js): the moment that is on the canvas, painted finer and saved as a file, whose
-   name says which world it is. The picture stands still for the seconds that takes (still), and then goes on as if no
+/* A PHOTOGRAPH (P, or its row in the panel; photo.js): the moment that is on the canvas, painted finer and saved
+   as a file, whose name says which world it is. The picture stands still for the seconds that takes (still), and then goes on as if no
    time had passed: no step of the eye is longer for it. resized: the window was, meanwhile */
 let still = false,
   resized = false;
+const photoRows = busy => {
+  for (const row of document.querySelectorAll('[data-press=p]')) row.disabled = busy;
+};
 async function takePhoto() {
-  if (still || !W || nextWorld || veil > 0) return;
+  if (still || !W) return;
+  if (nextWorld || veil > 0) {
+    say('First the world has to be painted');
+    return;
+  }
   still = true;
-  $('bphoto').disabled = true;
+  photoRows(true);
+  say('Painting the photograph…', 0);
+  let done = false;
   try {
-    const sheet = await photograph();
-    if (sheet)
-      await save(sheet, `Landskip world ${worldTag(W)}, ${W.title}, ${W.where}.jpg`.replace(/[\\/:*?"<>|]+/g, ' '));
+    const sheet = await photograph(),
+      name = `Landskip world ${worldTag(W)}, ${W.title}, ${W.where}.jpg`.replace(/[\\/:*?"<>|]+/g, ' ');
+    if (sheet) done = !!(await save(sheet, name));
   } catch (error) {
     console.error(error);
   } finally {
     still = false;
     previousStamp = accumulated = lastPainted = 0;
-    $('bphoto').disabled = false;
+    photoRows(false);
+    say(done ? 'The photograph is saved' : 'The photograph could not be made', 4);
     if (resized) paint.resize();
     resized = false;
   }
 }
 
 /* THE FRAMES: thirty a second is enough for a slow picture, and leaves the machine to other work. Time is counted while
-   the page is shown; a hidden page stands still. A machine with power to spare can be given sixty (the button, or R),
+   the page is shown; a hidden page stands still. A machine with power to spare can be given sixty (in the settings),
    which it keeps where they come (wished): if too many are late for some seconds the world goes on at thirty (tried),
    and the next one is tried at sixty again. ?fps=60 in the address asks for a rate for that visit alone. */
 const FPS_KEY = 'paintedworld.fps',
@@ -653,9 +650,9 @@ function setRate(rate) {
   frameMs = 1000 / fps;
   accumulated = 0;
   gaps.length = 0;
-  showSeed();
-  $('pace').textContent =
-    wished === fps ? fps + ' frames a second' : wished + ' frames a second where they come: here ' + fps;
+  showSwitch('pace', wished > 30);
+  if (!document.querySelector) return;
+  $('pace').querySelector('small').textContent = wished > fps ? 'too many for this world: here ' + fps : '';
 }
 /* does the frame that is painted now come late? tick: how often the screen asks for one, the quickest it has been seen
    to; a frame can only come on a tick. lastPainted: when the one before it came */
@@ -681,23 +678,9 @@ function holdsRate(gap, late) {
     setRate(30);
   }
 }
-const showStrokes = () => ($('strokes').textContent = pace.words());
-/* THE COUNTER (M): the frames really painted in the last second, as a game shows them: 30 (or 60) when the machine
-   keeps up, fewer when it does not. It says nothing of what the machine could do beyond that: that is the bench's
-   (tools/bench.html). A measure of it here, each frame timed with the card waited for, was tried on 2026-12-19 and
-   read 50 where frames back to back made 118. It changes once a second, so that it does not flicker. Not
-   remembered. */
-let meter = false,
-  framesCounted = 0,
-  counterStart = 0;
-function setMeter(on) {
-  meter = on;
-  framesCounted = 0;
-  counterStart = 0;
-  $('meter').textContent = '';
-  $('meter').classList.toggle('on', on);
-  $('measure').textContent = on ? 'Hide the frames a second' : 'Show the frames a second';
-}
+const showStrokes = () => {
+  if (document.querySelector) $('strokes').querySelector('span').textContent = pace.words();
+};
 function frame(stamp) {
   requestAnimationFrame(frame);
   if (still) return;
@@ -709,17 +692,6 @@ function frame(stamp) {
   if (accumulated < frameMs - 1) return;
   const dt = Math.min(accumulated, 100) / 1000;
   accumulated = accumulated > frameMs * 3 ? 0 : accumulated - frameMs;
-  if (meter) {
-    if (!counterStart) counterStart = stamp;
-    else if (++framesCounted && stamp - counterStart >= 1000) {
-      const {strokes, pixels} = pace.state();
-      $('meter').textContent =
-        Math.round((framesCounted * 1000) / (stamp - counterStart)) + ' fps' +
-        (strokes === 1 ? '' : ' · strokes × ' + strokes) + (pixels === 1 ? '' : ' · pixels × ' + pixels);
-      framesCounted = 0;
-      counterStart = stamp;
-    }
-  }
   /* the canvas is bare: what a frame takes here is measured, of the world that is left, or of one just laid on */
   if (nextWorld && W && veil + dt / 1.1 >= 1) pace.leaves(paintAgain);
   if (pace.holdsCanvas()) pace.asks(veil > 0.9 ? paintAgain : null);
@@ -736,17 +708,17 @@ function frame(stamp) {
 const paintAgain = () => paint.render(now, 0, true, true);
 let tonedAt = 0,
   openedNow = 0;
-/* THE GLOBE (atlas.js) stands before the first world of a visit without a number, and has the canvas until one is chosen;
-   later it is a panel, painted over the picture */
+/* THE EARTH (atlas.js) stands before the first world of a visit without a number, and has the canvas until one is chosen;
+   later it is painted over the picture, which goes pale behind it */
 atlas.setUp({
   choose(seed, scene) {
-    if (isOpen()) togglePanel();
     another(seed, scene ? {scene} : null);
   },
   fresh: () => freshSeed().seed,
   shapes: () => worldsSeen.slice(0, SHAPES_AVOIDED).map(x => x[1]),
   here: () => ({biome: W.biome, part: W.part ? W.part.key : null}),
-  shown: () => !nextWorld && isAwake() && $('earth').classList.contains('open')
+  title: () => W.title,
+  waits: () => !!nextWorld
 });
 function step(dt) {
   now += dt;
@@ -770,13 +742,13 @@ function step(dt) {
   if (paint.day && now - tonedAt > 2) {
     tonedAt = now;
     tone(uniforms.uSky.value);
-    const said = paint.hourWords + ' · ' + W.where;
-    if ($('sub').textContent !== said) $('sub').textContent = said;
+    const said = hereNow();
+    if ($('sub').textContent !== lineUnder(said)) sayNow(said);
     if (!isOpen() && meet()) lists(); /* not while somebody reads them */
   }
   atlas.after(dt);
   mark(visit.ph && visit.ph !== 'out' ? visit.e : null, visit.ph);
-  caption(nextWorld ? null : visit.e, visit.ph, now);
+  caption(nextWorld || atlas.isOn() ? null : visit.e, visit.ph, now);
   showHold();
 }
 setFps(wished, false);
@@ -792,7 +764,7 @@ try {
       was = readAddress(store.get()),
       a = asked || (atlas.ALWAYS ? null : was);
     /* index.html has laid the ground of the globe already if the address has no number */
-    document.documentElement.classList.toggle('opening', !a);
+    for (const name of ['opening', 'earth']) document.documentElement.classList.toggle(name, !a);
     if (a) another(a.seed, a.scene ? {scene: a.scene} : null);
     else atlas.open(was);
   }

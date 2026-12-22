@@ -3,6 +3,7 @@
 // and gives the world it always gives.
 import {BIOMES, FAUNA} from './nature.js';
 import {PARTS, inPart} from './parts.js';
+import {STORY} from './stories.js';
 import {kindOf} from './world.js';
 
 /* A MARK ON THE GLOBE. biome: the region; parts: which of its parts (parts.js) lie there, by their keys; none: the
@@ -76,8 +77,30 @@ function animalsOf(place) {
   return faunaAt(place).sort((a, b) => shared(a) - shared(b));
 }
 
-/* what the globe tells of a region, at one of its marks or, without a place, at all of them: where it lies, the
-   seasons it can be seen in (key and name) and some of the animals that live there */
+/* what is worth knowing of it (stories.js): the short part and the rest */
+export const storyOf = (biome, place) => STORY.get(pictureOf(biome, place).slice(0, -4)) || [];
+/* 18° N, 69° W; nothing for a mark that stands for several lands: Hokkaido does not lie where the mark of Japan is */
+const degrees = (value, plus, minus) => `${Math.round(Math.abs(value))}° ${value < 0 ? minus : plus}`;
+export const bearingsOf = ({at: [lat, lon], parts = []}) =>
+  parts.length > 1 ? '' : `${degrees(lat, 'N', 'S')}, ${degrees(lon, 'E', 'W')}`;
+/* of the names of a world's animals those first that live at the fewest marks of the globe: they are worth looking for */
+let marksWith = null;
+export function rareFirst(entries) {
+  if (!marksWith) {
+    marksWith = new Map();
+    for (const place of PLACES) {
+      const here = (place.parts ? partsAt(place) : [null]).map(part => inPart(BIOMES[place.biome], part)),
+        lists = here.flatMap(land => [land.fauna, land.reef?.fauna, land.gardens?.fauna]),
+        names = new Set(lists.flatMap(list => list || []).map(key => FAUNA[key].name));
+      for (const name of names) marksWith.set(name, (marksWith.get(name) || 0) + 1);
+    }
+  }
+  const marks = ({name}) => marksWith.get(name) || PLACES.length;
+  return [...entries].sort((a, b) => marks(a) - marks(b));
+}
+
+/* what the globe tells of a region, at one of its marks or, without a place, at all of them: where it lies, its story,
+   the seasons it can be seen in (key and name) and some of the animals that live there */
 export function about(biome, place) {
   const places = place ? [place] : placesOf(biome),
     region = BIOMES[biome],
@@ -91,6 +114,7 @@ export function about(biome, place) {
   return {
     name: nameOf(biome, place),
     where: named ? whereOf(place) : parts.length ? [...new Set(parts.map(part => part.where))] : [region.where],
+    story: storyOf(biome, place),
     seasons: seasons.map(key => ({key, name: region.season[key].name})),
     animals: [...new Set(animals.map(key => FAUNA[key].name))].slice(0, 3)
   };

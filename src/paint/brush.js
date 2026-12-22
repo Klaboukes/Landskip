@@ -1814,6 +1814,11 @@ float laid(float cover, float u, float v, float asp, float shape, float dry, vec
   if (shape < .5) {
     cover *= smoothstep(1.03, .8, length(vec2(u, 1. - min(fromStart, 1.))) + (broad.b - .5) * .24);
     load -= smoothstep(1.8, 0., fromEnd) * .55;
+#ifdef WATER
+    /* a stroke of water is far wider than it looks, seen along the surface, and its round end comes out as a straight
+       edge: both ends are drawn out into bristles of unequal length */
+    cover *= smoothstep(0., .5, min(fromStart * .7, fromEnd) - (bristle.r * 1.1 + broad.b * .5 - .35) * 1.3);
+#endif
   }
 #ifdef LENS
   /* before the lens the brush runs dry: the mark comes apart into bristles, and is never a veil that one sees through

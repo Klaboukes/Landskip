@@ -608,7 +608,7 @@ async function takePhoto() {
     still = false;
     previousStamp = accumulated = lastPainted = 0;
     photoRows(false);
-    say(done ? 'The photograph is saved' : 'The photograph could not be made', 4);
+    say(done ? 'The photograph is saved' : 'The photograph could not be made on this machine', done ? 4 : 9);
     if (resized) paint.resize();
     resized = false;
   }

@@ -31,7 +31,7 @@ The picture goes by the machine it is painted on. What grows far off is painted 
 by itself, by measuring how long a frame takes at the moment between two worlds when the canvas is bare; if frames come late all the same, strokes far off fade until they do not. It is one picture all the way: a poorer one is the richer
 one with strokes left out, and the animals keep their shape and their number. B sets it by hand.
 
-A world can be heard as well (V, or the button "Sound"). The page makes the sound itself, as roughly as its strokes; nothing in it is a recording. The wind is the one that is seen:
+A world can be heard as well (M, or the icon "Sound"). The page makes the sound itself, as roughly as its strokes; nothing in it is a recording. The wind is the one that is seen:
 a gust that bends the grass is heard to come over and pass, high and fine in grass, lower and dry in reeds and palms, a rush in a crown of leaves, a sough in needles. Where the eye passes
 a sea shore the waves come in and run out, in sets of higher and lower ones; a pond laps; rain that falls far off is a soft hush from where it stands. Under water all of that is
 a dull murmur that swells as a wave goes over. No animal calls. Nothing begins at once: it comes up over some seconds, goes over slowly from one world into the next, and sinks away when the
@@ -111,34 +111,41 @@ The page opens on a painted globe, with a mark where each of the fifteen regions
 a season paints a world of it, and a second click on the mark or the name one in any season. "Anywhere" gives a world as N does, and the last world of an earlier visit is marked with a ring and has a button. If nobody touches
 anything, the globe picks a place by itself after 40 seconds. An address with a number goes straight to its world.
 
-Inside a world, move the mouse to see its name and the buttons; they go away again when the mouse rests.
+Inside a world, move the mouse: at the left stands what is told, its name, and at the right what is done, five painted icons (a new world, the Earth, hold still, sound, more). They go away again when the mouse rests.
+In the middle, at the foot, it says what the eye is on its way to see.
+
+A click on the name opens the panel of the place: what is worth knowing of that part of the Earth, three animals to go and see, and the lists of all that live and grow there. Each list has the label of one kind on top:
+its portrait, its scientific name and something worth knowing of it. "More" has the settings (whether another world follows by itself, whether the day goes by, 30 or 60 frames a second, how rich
+the picture is) and the keys; a row there with one key can be clicked instead, for a photograph or full screen by the mouse.
 
 | Key or action | What it does |
 | --- | --- |
 | N | A new world. It is unlike the last ones: none of the last six regions, and not the shape of the last two. One time in fourteen it is one where the starlings roost, if none of the last six was |
-| O | Go on to another world by itself after the eye has gone its loop round once (the standard, remembered), or stay in each world. It waits until the eye is back on its loop, nothing is steered or held, and the mouse rests |
 | W, A, S, D | Fly ahead, left, back and right from where the eye looks: look down and W goes down, look up and it climbs. The eye is taken over right where it is, with its height and its lens, also in the middle of a closer look. It can go down to half a metre over the ground or the water and right up to an animal; it is kept out of the ground and the trunks, and goes slower near the ground. Eight seconds after the last key it goes back to its loop |
 | E, Q | Straight up, straight down |
 | Scroll wheel | Draw the lens in, up to ten times, or open it. While the eye looks at a kind whose name was clicked, or at one of its own choice, it goes on looking; else it stays where it is, as after the other keys |
 | Arrow keys | Turn the head: left, right, up and down |
-| L | Who lives here: the animals of this world |
-| C | The globe again, beside the picture: choose another place on the Earth. The world you are in has a ring |
-| G | What grows here: its plants (under water its corals, sponges and sea grass too, and what sits on the floor among them) |
+| G | The Earth, over the picture, which goes pale behind it: the same screen as the opening. Choose another place, or go back to the world you are in, which has a ring. Left alone for 40 seconds it goes back by itself |
+| I | About this place: the panel that the name of the world opens |
 | A click on a name in either list | The eye goes to one of them for a closer look, and then back to its loop. A click on the same name while it looks takes it on to another of that kind |
-| The mouse on a name | A card beside the list: its scientific name, something worth knowing of the kind, and whether the eye can go to it |
-| H | The keys, in a panel; a line in it can be clicked instead. A click anywhere, or Esc, puts an open panel away |
-| Space | Hold the eye still, or let it drift again. An eye that is held can still be steered, and stays where it is left |
+| The mouse on a name | Its label comes on top of the list: its portrait, its scientific name, something worth knowing of the kind, and whether the eye can go to it |
+| H | The keys, in the panel of "More". A click beside an open panel, its cross, or Esc puts it away |
+| Space | Hold the eye still, or let it drift again; it says which, for the eye drifts too slowly to see it stop. An eye that is held can still be steered, and stays where it is left |
 | F | Full screen |
-| R | 30 or 60 frames a second; 30 is the standard, 60 is for a machine with power to spare, and it is remembered. Where the sixty do not come for some seconds the world goes on at thirty, and the next world is tried at sixty again. The rate stands in the panel of the keys, and under the world's name when it is not 30. `?fps=60` in the address sets it for one visit |
-| B | How rich the picture is painted: as this machine carries it (so until you choose), the standard, richer, the richest, or lighter for a slow machine. The strokes go there softly, the pixels with the next world, and it is remembered. `?scale=1` in the address paints at the standard for one visit |
-| M | The frames really painted in the last second, in small under the buttons, bottom right: 30 or 60 when the machine keeps up, fewer when it does not, and beside them how many strokes and pixels are painted when it is not the standard; it stays until M again and is not remembered |
-| P | A photograph of this moment, from where the eye stands (the button "Photograph" does the same): painted once more, four times as fine and with every stroke there is, and saved as a file by the browser, 7680x4320 in a window of that shape. The picture stands still for two or three seconds and then goes on. The file's name says which world it is and where on the Earth |
-| T | Let the day go by, or let the sun stand still. Off until you turn it on, and remembered; `?day=1` in the address asks for it for one visit |
-| V | Hear the world, or silence (the button "Sound" does the same). Off until you turn it on, and remembered: a browser gives no sound before a click or a key, so one that was left on begins at your first |
+| P | A photograph of this moment, from where the eye stands ("Take a photograph" in the panel of the keys does the same): painted once more, four times as fine and with every stroke there is, and saved as a file by the browser, 7680x4320 in a window of that shape. The picture stands still for two or three seconds and then goes on. The file's name says which world it is and where on the Earth |
+| M | Hear the world, or silence (the icon "Sound" does the same). Off until you turn it on, and remembered: a browser gives no sound before a click or a key, so one that was left on begins at your first |
 | Drag | Look round; the eye finds its own way back after a few seconds. While it looks closer at something by itself, dragging takes it over where it is |
 
-On a phone or a tablet a tap shows the buttons and dragging looks round. A click or a tap on a name sends the eye, puts the list away and shows the card of that kind over the buttons. "More" holds
-what the keys do elsewhere: hold the eye, the sound, full screen, 30 or 60 frames a second.
+On a phone or a tablet a tap shows the name and the icons, and dragging looks round. The first tap on a name in a list puts it on the label, the second sends the eye.
+
+The settings are remembered:
+
+| Setting | What it does |
+| --- | --- |
+| Go on to another world after a round | Another world by itself after the eye has gone its loop round once (the standard). It waits until the eye is back on its loop, nothing is steered or held, and the mouse rests |
+| Let the day go by | The sun goes on, from the next world on; off until you turn it on. `?day=1` in the address asks for it for one visit |
+| 60 frames a second | 30 is the standard, 60 is for a machine with power to spare. Where the sixty do not come for some seconds the world goes on at thirty, and the next world is tried at sixty again. `?fps=60` in the address sets it for one visit |
+| How rich a picture | As this machine carries it (automatic, until you choose), the standard, richer, the richest, or lighter for a slow machine. The strokes go there softly, the pixels with the next world. `?scale=1` in the address paints at the standard for one visit |
 
 The keys that steer are meant by their place on the keyboard: on a French one W, A, S, D and Q are Z, Q, S, D and A.
 
@@ -306,8 +313,8 @@ far behind the pastures and the rivers of the foothills.
 | File | What it holds |
 | --- | --- |
 | `index.html`, `src/main.js` | The page and its style, the keys, and when the eye looks closer by itself |
-| `src/atlas.js`, `src/atlas.css` | The opening screen, and the globe as a panel inside a world: what a click on a mark, a name or a season does, and what happens when nobody chooses |
-| `src/ui.js` | What lies over the picture: the light glass of the buttons and panels (dimmer in a night world), the two lists as a strip at the side, each with the label of one kind on top, and the card of a name that was clicked |
+| `src/atlas.js`, `src/atlas.css` | The Earth to choose a world from, before the first world and over the picture of one: what a click on a mark, a name or a season does, and what happens when nobody chooses |
+| `src/ui.js` | What lies over the picture: the panel of the place with its story and its two lists, each with the label of one kind on top, the colour of the paint the panels stand on (dimmer in a night world), and the words in the middle |
 | `src/sketch.js` | A kind's portrait for its label: a few strokes on the page, from the kind's own build and pigments |
 | `src/eye/eye.js` | The eye: the loop it goes, how it is steered off it, keeps its height and clear of what stands in its way, and finds its way back; and how it goes to a place it is sent to |
 | `src/eye/visit.js` | What a click on a name does: which one of the kind the eye goes to, where it looks from, how far the lens draws in. The eye's own closer look goes by the same finding |
@@ -316,8 +323,9 @@ far behind the pastures and the rivers of the foothills.
 | `src/world/nature.js` | The regions, the shapes their worlds can have, their weather, and their plants and animals |
 | `src/world/parts.js` | The parts of a region, which are lands or seas of their own: where each lies, and which of the region's kinds, shapes and seasons it has |
 | `src/world/places.js` | Where on the globe each region lies and what it is called there, and how a number for a region and a season is found; the worlds known to be good, which come first |
+| `src/world/stories.js` | What is worth knowing of every place on the globe, two short parts each, for its card and its panel |
 | `src/world/coasts.js` | The coasts of the Earth in some seven hundred points, put down by hand |
-| `src/world/lore.js` | Something worth knowing of every kind, a line each, for its card |
+| `src/world/lore.js` | Something worth knowing of every kind, a line each, for its label |
 | `src/world/shore.js` | The small animals of the sea's shore, and on which coast and in which season each lives |
 | `src/world/passage.js` | Who passes over on the way elsewhere (geese, cranes): which kinds, how many, when, and from which side |
 | `src/world/crowds.js` | The crowds that rest by the water and rise now and then (snow geese, lapwings): which kinds, how many, where each bird rests, and when they go up |
@@ -328,7 +336,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/world/wind.js` | The wind: which way it blows and how hard, and the gusts and the puffs that travel through it, as one sum for the brush, the weather and the animals; and the swell under water |
 | `src/sound/ear.js`, `src/sound/voices.js`, `src/sound/sound.js` | What can be heard from where the eye is, in numbers; the sound of it, made of noise; and when it is on |
 | `src/paint/brush.js` | The brush: every mark is one stroke, drawn by one shader |
-| `src/paint/pace.js` | The picture a machine can carry: how long a frame takes here, and how many strokes and pixels are painted for it (B) |
+| `src/paint/pace.js` | The picture a machine can carry: how long a frame takes here, and how many strokes and pixels are painted for it |
 | `src/paint/photo.js` | The photograph: how large, in which pieces it is painted and joined, and the file |
 | `src/paint/paint.js` | Sky, land, water, light, the weather (the moon and the stars, rain far off, falling snow), and the picture as a whole |
 | `src/paint/globe.js` | The globe: its strokes, how it turns, its marks, and the pale air it stands in before there is a world |
@@ -356,6 +364,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/animals/whales.js` | Whales and dolphins: the frame of each kind, how it comes up to breathe, rolls, blows, leaps and dives, and how it is painted above the water and under it |
 | `src/animals/fishes.js` | Fish, and the seals and sea lions: the frame of each family, where it bends as it swims, how a school weaves, how each is painted with its marks |
 | `pictures/logo.png`, `pictures/favicon.png` | The logo, and the same cut closer for the browser tab; `tools/logo.html` paints it with the project's own brush |
+| `pictures/ui/` | The icons, the wash of paint under the panels and the strokes under what can be chosen, painted with the same brush by `tools/icons.html` (`tools/flat.js` lays it flat, for the logo as well) |
 | `pictures/places/` | One painted picture of each region, for the card of a place on the opening screen (`hang` in `atlas.js`); a new region needs one, 640x360, by its key in `nature.js`. A mark with a name of its own (`places.js`) has its own as well, by the region and its first part: `tundra-svalbard` |
 | `pictures/` | The pictures in this file, and `preview.jpg`, which a shared link shows (`index.html` names it) |
 | `tools/checks.mjs` | What is checked without a browser, by hand or by GitHub on every pull request: the modules, that a seed fixes its world, the names and lore of every kind |

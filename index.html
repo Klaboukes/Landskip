@@ -28,152 +28,223 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2b2219;color:#f3e9d6;
 .ui{position:fixed;opacity:0;visibility:hidden;transition:opacity 1.6s ease,visibility 0s 1.6s;pointer-events:none}
 body.awake .ui{opacity:1;visibility:visible;transition:opacity .7s ease,visibility 0s}
 body.awake .ui.live{pointer-events:auto}
-#name{left:36px;bottom:30px;max-width:min(46vw,600px);color:#f2f5f7;text-shadow:0 1px 3px rgba(12,17,22,.6),0 0 16px rgba(12,17,22,.6),0 0 36px rgba(12,17,22,.45)}
-#cap{position:fixed;right:36px;top:26px;max-width:min(40vw,420px);text-align:right;pointer-events:none;color:#f2f5f7;opacity:0;transition:opacity 1.4s ease;
- text-shadow:0 1px 3px rgba(12,17,22,.6),0 0 16px rgba(12,17,22,.6),0 0 36px rgba(12,17,22,.45)}
-#cap.on{opacity:1;transition:opacity 2.4s ease}
-body.awake:has(.panel.open) #cap{opacity:0;transition:opacity .3s ease}
-@media (max-width:680px){#cap{right:24px;top:18px;max-width:calc(100vw - 48px)}}
-#cap small{display:block;font-size:13.5px;opacity:.85;transition:opacity 2s ease}#cap.there small{opacity:0}#cap b{display:block;font:400 28px/1.2 Hand,cursive;letter-spacing:.5px;margin:2px 0 1px}
-#meter{position:fixed;right:42px;bottom:5px;font-size:12.5px;line-height:1;font-variant-numeric:tabular-nums;color:#f2f5f7;text-shadow:0 1px 3px rgba(12,17,22,.6),0 0 16px rgba(12,17,22,.6);pointer-events:none;opacity:0;transition:opacity 1.2s ease}#meter.on{opacity:.85}
-#name h1{font:400 36px/1.15 Hand,cursive;margin:0 0 8px;letter-spacing:.5px}
-#name p{margin:0 0 2px;font-size:15.5px}
-#name small{font-size:13.5px;opacity:.85}
-/* frosted glass, light, with dark letters. --paper: its colour, dimmer at night (ui.js) */
-:root{--paper:247,249,251;--ink:#1f2b35;--soft:#4d5c68}
-.panel,#bar,#tip{color:var(--ink);background:rgba(var(--paper),.87);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border-radius:18px;box-shadow:0 8px 34px rgba(14,24,34,.2),inset 0 0 0 1px rgba(255,255,255,.28)}
+/* --paper: the colour of the panels, the air of the world on the easel, dimmer at night (tone in ui.js) */
+:root{--paper:247,249,251;--ink:#1f2b35;--soft:#46545f;--light:#f2f5f7;
+ --shade:0 1px 2px rgba(12,17,22,.75),0 0 6px rgba(12,17,22,.55),0 0 16px rgba(12,17,22,.6),0 0 36px rgba(12,17,22,.45)}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer}
 button:focus{outline:none}
-button:focus-visible{outline:2px solid #3d6b8c;outline-offset:1px}
-#bar{right:24px;bottom:24px;display:flex;gap:2px;padding:5px;border-radius:24px}
-#bar button,.cols li button,button.row{transition:background-color .3s,color .6s}
-#bar button{padding:8px 15px;border-radius:19px;white-space:nowrap}
-#bar button:hover,.cols li button:hover,button.row:hover{background:rgba(31,55,75,.09)}
-#bsound svg,#bearth svg,#bphoto svg{display:block;width:22px;height:17px;margin:2px 0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-#bar button[aria-expanded=true],#bar button[aria-pressed=true]{background:rgba(31,55,75,.15)}
-.panel{right:24px;bottom:84px;width:min(500px,calc(100vw - 48px));box-sizing:border-box;padding:18px 16px 16px}
+button:focus-visible,a:focus-visible{outline:2px solid #3d6b8c;outline-offset:1px;border-radius:8px}
+
+/* AT THE LEFT what is told: the name of the world, which opens the panel of the place. AT THE RIGHT what is done: the
+   icons. IN THE MIDDLE what the eye is on its way to, and a word on what a key has done */
+#name{left:36px;bottom:28px;max-width:min(38vw,520px);color:var(--light);text-shadow:var(--shade)}
+#name h1{font:400 36px/1.15 Hand,cursive;margin:0 0 4px;letter-spacing:.5px}
+#name button{text-align:left;letter-spacing:inherit;text-shadow:inherit}
+#name button::after{content:'';position:absolute;inset:-10px -16px}
+#name button:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px;text-decoration-color:rgba(242,245,247,.6)}
+#name button:focus-visible{outline-color:var(--light)}
+#name p{margin:0;font-size:15.5px}
+body:has(#about.open) #name{opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s}
+#cap,#say{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);width:max-content;max-width:min(34vw,560px);text-align:center;pointer-events:none;
+ color:var(--light);text-shadow:var(--shade);font-size:15.5px;line-height:26px;opacity:0;transition:opacity 1.4s ease}
+#cap.on{opacity:1;transition:opacity 2.4s ease}
+#cap small{font-size:inherit;transition:opacity 2s ease}#cap.there small{opacity:.5}
+#cap b{font:400 21px/26px Hand,cursive;letter-spacing:.5px;margin-left:7px}
+#say.on{opacity:1;transition:opacity .5s ease}
+body.awake:has(.panel.open) #cap,body.awake:has(#about.open) #say,#say.on~#cap{opacity:0;transition:opacity .3s ease}
+#bar{right:26px;bottom:16px;display:flex;gap:6px;color:var(--light)}
+#bar button{position:relative;width:48px;height:48px;display:grid;place-items:center;opacity:.92;transition:opacity .4s ease,transform .6s ease}
+#bar button:hover,#bar button[aria-expanded=true]{opacity:1;transform:translateY(-3px)}
+#bar button:focus-visible{outline-color:var(--light)}
+/* the icons, painted with the brush of the picture (tools/icons.html): seven in a row, --icon the place of one */
+.icon{width:34px;height:34px;background:url(pictures/ui/icons.webp) calc(var(--icon)*100%/6) 0/700% 100% no-repeat;
+ filter:drop-shadow(0 1px 1px rgba(12,17,22,.7)) drop-shadow(0 0 5px rgba(12,17,22,.6))}
+#bnew{--icon:0}#bearth{--icon:1}#bhold{--icon:2}#bhold[aria-pressed=true]{--icon:3}#bsound{--icon:5}#bsound[aria-pressed=true]{--icon:4}#bmore{--icon:6}
+/* what an icon does, in a word over it */
+#bar button::after{content:attr(aria-label);position:absolute;bottom:50px;left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:var(--shade);opacity:0;transition:opacity .4s ease;pointer-events:none}
+#bar button:last-child::after{left:auto;right:4px;transform:none}
+body:not(.touch) #bar button:hover::after,#bar button:focus-visible::after{opacity:1}
+body:has(#more.open) #bar button::after{display:none}
+
+/* THE PANELS stand on a wash of pale paint: broad strokes with ragged ends (tools/icons.html), and under the words a
+   ground without a grain, so that they read well */
+.panel{color:var(--ink);box-sizing:border-box;z-index:2}
+.wash::before,.wash::after{content:'';position:absolute;z-index:-1;pointer-events:none}
+.wash::before{inset:-16px -26px -16px -24px;opacity:.95;background:url(pictures/ui/wash.webp) 0 0/100% 100%,rgb(var(--paper));background-blend-mode:multiply;
+ -webkit-mask:url(pictures/ui/wash.webp) 0 0/100% 100%;mask:url(pictures/ui/wash.webp) 0 0/100% 100%}
+.wash::after{inset:-2px -8px;border-radius:30px;background:rgba(var(--paper),.74);filter:blur(9px)}
+/* WHAT CAN BE CHOSEN lies on a stroke of the same brush, no box: one of three (--lay), that they do not all look the same. --much: how
+   thick the paint is, 0 none; --dab: its colour. What is higher than a line, a portrait or its button, has a patch of three strokes */
+:is(.tabs button,button.row,.cols li button,.fold,#err button,#earth .places button,#earth .seasons button,#earth .ways button,.looks button,.pic,kbd){position:relative;isolation:isolate}
+:is(.tabs button,button.row,.cols li button,.fold,#err button,#earth .places button,#earth .seasons button,#earth .ways button,.looks button,.pic,kbd)::before{content:'';position:absolute;z-index:-1;pointer-events:none;inset:-3px -11% -3px -5%;opacity:var(--much,0);transition:opacity .3s ease;
+ background:url(pictures/ui/strokes.webp) 0 var(--lay,0%)/100% 300%,var(--dab,#3d6b8c);background-blend-mode:multiply;
+ -webkit-mask:url(pictures/ui/strokes.webp) 0 var(--lay,0%)/100% 300%;mask:url(pictures/ui/strokes.webp) 0 var(--lay,0%)/100% 300%}
+:is(.looks button,.pic,kbd)::before{inset:-2px;background:url(pictures/ui/patch.webp) 0 0/100% 100%,var(--dab,#3d6b8c);background-blend-mode:multiply;
+ -webkit-mask:url(pictures/ui/patch.webp) 0 0/100% 100%;mask:url(pictures/ui/patch.webp) 0 0/100% 100%}
+:is(button,li):nth-child(3n+2){--lay:50%}:is(button,li):nth-child(3n){--lay:100%}
+#about{left:40px;bottom:36px;width:350px;padding:14px 14px 10px}
+#more{right:46px;bottom:100px;width:350px;padding:14px 12px 10px}
 body.awake .panel:not(.open){opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility 0s .3s}
-.panel h2{font:400 25px/1.2 Hand,cursive;margin:0 44px 12px 10px}
-.panel ul{list-style:none;margin:0;padding:0}
-.cols li button,.fold{display:flex;align-items:center;gap:9px;width:100%;box-sizing:border-box;text-align:left;line-height:1.25;padding:3px 8px;border-radius:8px}
+.panel h2{font:400 28px/1.2 Hand,cursive;letter-spacing:.5px;margin:0 40px 1px 0}
+.panel p{margin:0}
+.soft,.panel small{color:var(--soft);font-size:14px}
+.shut{position:absolute;right:8px;top:12px;width:32px;height:32px;color:var(--soft);transition:color .3s;z-index:1}
+.shut:hover{color:#0c1116}
+.shut svg{display:block;margin:auto;width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+/* its leaves lie on one another, and the panel is as high as the one on top; only the two lists are one height, so that the
+   tabs stay under the mouse from one to the other (turnTo in ui.js lets it grow and shrink softly) */
+.tabs{display:flex;gap:4px;margin:9px 34px 10px -8px}#about .tabs{margin-right:-8px}
+.tabs button{padding:5px 12px}
+.tabs button:hover,button.row:hover,.cols li button:hover,.fold:hover{--much:.14}
+.tabs button[aria-selected=true]{--much:.3}
+.tabs small{margin-left:3px;font-size:13px}
+.leaves{display:grid;align-items:start;position:relative}
+.leaf:not(.on,.strip),#place.on~.strip{position:absolute;left:0;right:0;top:0}
+.leaf{grid-area:1/1;min-width:0;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s}
+.leaf.on{opacity:1;visibility:inherit;transition:opacity .35s ease}
+/* the place */
+#place p{margin-bottom:9px;line-height:1.4}
+#place dl{display:grid;grid-template-columns:78px 1fr;gap:3px 8px;margin:12px 0;padding:10px 0;border:solid rgba(31,55,75,.17);border-width:1px 0}
+#place dt{color:var(--soft)}#place dd{margin:0}
+.looks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 13px}
+.looks button{padding:4px 4px 7px;text-align:center;font-size:14px;line-height:1.2;--much:.2;transition:opacity .5s;align-self:stretch;display:flex;flex-direction:column;gap:6px}
+.looks button{align-items:center}.looks .pic{display:block;width:100%;height:80px;margin:0;--much:0}
+.looks button:hover{--much:.36}.looks button:disabled{opacity:.7;pointer-events:none}
+#link,.foot a{color:inherit;text-decoration:underline;text-decoration-color:rgba(77,92,104,.5);text-underline-offset:2px}
+/* the settings and the keys */
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:33px;padding:4px 8px;text-align:left;line-height:1.25}
+.row small{display:block}
+.row:disabled,.row[inert]{opacity:.45}
+#more hr{border:0;border-top:1px solid rgba(31,55,75,.17);margin:7px 8px}
+[role=switch]::after{content:'';flex:none;width:42px;height:24px;background:radial-gradient(circle,#fff 6.4px,transparent 7.2px) -8px 0/100% 100% no-repeat rgba(31,55,75,.34);transition:background-color .3s,background-position .3s;
+ -webkit-mask:var(--track);mask:var(--track)}
+/* whole in the middle, where its knob goes; painted at the ends */
+#more{--track:url(pictures/ui/strokes.webp) 0 0/112% 300%,linear-gradient(#000,#000) 55% 50%/72% 64% no-repeat}
+[role=switch][aria-checked=true]::after{background-color:#3d6b8c;background-position:7px 0}
+#more .foot{padding:9px 8px 0;font-size:13px;color:var(--soft)}.foot a{margin-right:14px}
+kbd{font:inherit;font-size:12.5px;line-height:1;display:inline-block;min-width:11px;text-align:center;padding:4px 6px;--much:.2;margin-left:3px;white-space:nowrap}
+
+/* THE LISTS of the animals and of the plants. On top the label of one kind, as beside a painting: its portrait in a few strokes (sketch.js), its names and what is worth knowing
+   of it; under it the names, of which one group is open. ui.js takes the portrait away, and then the words, where the screen is too low for all of it */
+.leaf ul{list-style:none;margin:0;padding:0}
+.cols li button,.fold{display:flex;align-items:center;gap:9px;width:100%;box-sizing:border-box;text-align:left;line-height:1.25;padding:3px 8px;transition:color .6s}
 .cols li button:disabled{pointer-events:none;cursor:default}
 .cols li.no button{opacity:.55}
-.cols li.on button{background:rgba(31,55,75,.15)}
+.cols li.on button{--much:.28}
 .cols li.at span:last-child{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-color:rgba(61,107,140,.6)}
-.cols h3{margin:0}
-.fold{justify-content:space-between;font-size:13px;color:var(--soft);transition:background-color .3s}
-.fold:hover{background:rgba(31,55,75,.09)}
+.cols h3{margin:0;font-weight:400}
+.fold{justify-content:space-between;font-size:13px;color:var(--soft)}
 .cols .folded ul,.cols.all .fold span+span{display:none}
 .cols.all .fold{pointer-events:none}
-#tip i,.label i{font-size:13px;color:var(--soft)}
 /* a kind's dab: three strokes of its own colours */
 .dab{flex:none;position:relative;width:24px;height:13px}
 .dab i{position:absolute;height:5px;border-radius:3px 5px 2px 4px;box-shadow:0 0 0 .5px rgba(31,43,53,.22)}
 .dab i:nth-child(1){left:0;top:0;width:16px;transform:rotate(-8deg)}.dab i:nth-child(2){left:6px;top:4px;width:18px;transform:rotate(5deg)}.dab i:nth-child(3){left:3px;top:8px;width:13px;transform:rotate(-3deg)}
-/* THE STRIP of the animals, and of the plants: a narrow column at the side. On top the label of one kind, as beside a painting: its portrait in a few strokes (sketch.js), its names and
-   what is worth knowing of it; under it the names, of which one group is open. ui.js takes the portrait away, and then the words, where the screen is too low for all of it */
-.strip{width:272px;padding:12px 12px 10px;border-radius:14px}
-.strip h2{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
-.strip .shut{right:17px;top:17px;width:28px;height:28px;background:rgba(var(--paper),.82)}
-.strip .shut:hover{background:rgb(var(--paper))}
-.label{position:relative;box-sizing:border-box;padding:0 0 9px;margin-bottom:6px;border-bottom:1px solid rgba(31,55,75,.16)}
+.label{position:relative;box-sizing:border-box;padding:0 0 9px;margin-bottom:6px;border-bottom:1px solid rgba(31,55,75,.17)}
 .face{transition:opacity .32s ease}.face.in{opacity:0}.face.out{position:absolute;left:0;right:0;top:0;opacity:0;pointer-events:none}
-.pic{height:126px;border-radius:7px;background:rgba(31,55,75,.17);margin-bottom:9px;overflow:hidden}
+.pic{height:126px;--much:.24;margin-bottom:9px}
 .pic svg{display:block;width:100%;height:100%}
 .label h4{font:400 22px/1.2 Hand,cursive;margin:0 6px 2px}
-.label i{display:block;margin:0 6px}
+.label i{display:block;margin:0 6px;font-size:13px;color:var(--soft)}
 .label p{margin:6px 6px 0;font-size:14.5px;line-height:1.38}
-.label small{display:block;margin:7px 6px 0;font-size:13px;color:var(--soft)}
+.label small{display:block;margin:7px 6px 0;font-size:13px}
 .nopic .pic,.nolore .label p{display:none}
-.wide .cols ul{columns:2;column-gap:4px}.wide .cols li{break-inside:avoid}.strip.wide{width:min(440px,calc(100vw - 48px))}
+.wide .cols ul{columns:2;column-gap:4px}.wide .cols li{break-inside:avoid}#about:has(.wide){width:min(440px,calc(100vw - 80px))}
 .tight .cols{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:dense;align-content:start;column-gap:6px}.tight section:not(.folded){grid-column:1/-1}
-.panel.tight .cols li button,.panel.tight .fold{padding-top:3px;padding-bottom:3px;line-height:1.15}
-.nopic .label h4{margin-right:38px}.nopic .shut{right:10px;top:8px}
-/* a screen too low for the strip: the names at the left, the label beside them */
-@media (max-height:719px) and (min-width:681px){.strip{width:min(540px,calc(100vw - 48px));display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:0 14px;align-items:start}
- .label{order:2;border-bottom:0;margin:0;padding:0}.strip.wide{width:min(720px,calc(100vw - 48px))}}
-.shut{position:absolute;right:14px;top:14px;width:32px;height:32px;border-radius:50%;color:var(--soft);transition:background-color .3s}
-.shut:hover{background:rgba(31,55,75,.09)}
-.shut svg{display:block;margin:auto;width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
-kbd{font:inherit;font-size:12.5px;line-height:1;display:inline-block;min-width:11px;text-align:center;padding:4px 6px;border-radius:6px;background:rgba(31,55,75,.1)}
-#keys{width:min(460px,calc(100vw - 48px))}
-#keys .row{display:grid;grid-template-columns:124px 1fr;align-items:center;width:100%;box-sizing:border-box;text-align:left;padding:5px 10px;border-radius:9px}
-#keys kbd{margin-right:4px}
-/* the card of the kind whose name was clicked: it stands over the buttons while the eye goes there */
-#tip{z-index:3;left:0;top:0;max-width:260px;padding:8px 13px;border-radius:13px;font-size:14.5px;line-height:1.4}
-body.awake #tip:not(.open){opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s}
-body.awake #tip.open{transition:opacity .35s ease,visibility 0s}
-#tip.kind{width:232px;padding:14px 18px 15px;border-radius:18px}
-#tip h4{font:400 21px/1.25 Hand,cursive;margin:0 0 3px}
-#tip p{margin:8px 0 0}#tip small{margin-top:9px}
-#tip small{display:block;font-size:13.5px;color:var(--soft)}
-/* words for a mouse and for a finger (ui.js sets touch on the body), long and short ones */
-body.touch .m,body:not(.touch) .t,.short{display:none!important}
+.tight .cols li button,.tight .fold{padding-top:2px;padding-bottom:2px;line-height:1.15}
+/* a screen too low for that: the names at the left, the label beside them */
+@media (max-height:719px) and (min-width:681px){#about{width:min(600px,calc(100vw - 80px))}#about:has(.wide){width:min(760px,calc(100vw - 80px))}
+ .strip{display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:0 14px;align-items:start}
+ .label{order:2;border-bottom:0;margin:0;padding:0}}
+
+/* a mouse or a finger: what was used last (ui.js sets touch on the body) */
+body:not(.touch) .t,body.touch .row kbd,body.touch [data-leaf=keys],body.touch #keys{display:none!important}
+body.touch #more .tabs button{--much:0}
 body.touch .cols li button,body.touch .fold{padding:7px 8px}
-body.touch .shut{width:44px;height:44px;right:8px;top:8px}
-body.touch #bar button{padding:12px 15px}
-body.touch #bar{border-radius:28px}body.touch #bar button{border-radius:23px}
-body.touch .panel{bottom:94px}
-body.touch #keys{width:min(320px,calc(100vw - 48px))}
-body.touch #keys .row{display:block;padding:11px 10px}
-body.touch #keys kbd{display:none}
-@media (max-width:1000px){#name{bottom:96px}body:has(.panel.open) #name,body:has(#tip.kind.open) #name{opacity:0}}
-@media (max-height:640px) and (min-width:681px){.panel{padding:12px 12px 10px}.panel h2{font-size:21px;margin-bottom:5px}.cols li button,.fold,body.touch .cols li button,body.touch .fold{font-size:13px;line-height:1.15;padding:2px 8px}}
-/* the keys in two columns where the window is too low for one */
-@media (max-height:767px) and (min-width:681px){body:not(.touch) #keys{width:min(860px,calc(100vw - 48px));display:grid;grid-template-columns:1fr 1fr;align-items:start}#keys h2{grid-column:1/-1}}
-/* a phone held upright: there the photograph is taken from the panel, the buttons have no room for one more */
-@media (max-width:719px) and (min-height:481px){#bphoto{display:none}}
-@media (max-width:680px){#meter{right:30px;bottom:1px;font-size:11px}.long{display:none!important}.short{display:inline!important}#bar{left:12px;right:12px;bottom:14px;justify-content:space-between;gap:0}#bar button,body.touch #bar button{padding:12px 8px}
- #name{left:24px;bottom:84px;max-width:calc(100vw - 48px)}#name h1{font-size:31px}
- .panel,body.touch .panel,body.touch #keys{left:12px;right:12px;width:auto;bottom:78px;padding:14px 8px 10px}
- .panel h2{margin-left:8px}.strip,body.touch .strip{padding:10px 10px 8px}}
-@media (max-width:680px) and (max-height:700px){.panel h2{margin-bottom:6px}body.touch .cols li button,body.touch .fold{padding-top:5px;padding-bottom:5px}}
-@media (max-width:350px){#bar button,body.touch #bar button{padding-left:4px;padding-right:4px;font-size:13.5px}}
-@media (max-width:680px) and (max-height:767px){body:not(.touch) #keys .row{font-size:13px;padding:1px 10px}#keys kbd{padding:3px 5px}}
+body.touch .shut{width:44px;height:44px;right:2px;top:4px}
+body.touch .row{min-height:42px}body.touch .tabs button{padding:9px 14px}
+/* the panel of the place would lie half over the icons */
+@media (max-width:1120px){body:has(#about.open) #bar{opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s}}
+/* no room in the middle between the name and the icons: what it says stands over them */
+@media (max-width:1000px){#cap,#say{bottom:104px;max-width:calc(100vw - 60px)}#name{max-width:calc(100vw - 350px)}}
+@media (max-height:640px) and (min-width:681px){.panel h2{font-size:23px}#about .tabs{margin-top:4px;margin-bottom:6px}.cols li button,.fold,body.touch .cols li button,body.touch .fold{font-size:13px;line-height:1.15;padding:2px 8px}
+ #more{bottom:84px;padding:8px 12px 4px}.row,body.touch .row{min-height:30px;padding:2px 8px}}
+/* a phone held upright: an open panel lies over the icons */
+@media (max-width:680px){#name{left:22px;bottom:70px;max-width:calc(100vw - 44px)}#name h1{font-size:31px}#bar{right:10px;bottom:10px;gap:4px}
+ #cap,#say{bottom:164px}
+ #about,#about:has(.wide),#more{left:20px;right:20px;width:auto;bottom:22px;padding:10px 6px 4px}
+ .wash::before{inset:-14px -20px}
+ body:has(#more.open) #name{opacity:0}
+ .panel h2{font-size:25px}.tabs button,body.touch .tabs button{padding:7px 10px}}
+@media (max-width:680px) and (max-height:700px){#place p{margin-bottom:6px;line-height:1.3}#place dl{margin:7px 0;padding:6px 0}.looks{margin-bottom:7px}.looks .pic{height:58px}
+ #about .tabs{margin-top:3px;margin-bottom:5px}body.touch .cols li button,body.touch .fold{padding-top:5px;padding-bottom:5px}body.touch .row{min-height:37px}}
+@media (max-width:350px){#lies,.tight .dab{display:none}.tight .cols li button,.tight .fold,body.touch .tight .cols li button,body.touch .tight .fold{font-size:13px;padding:4px 5px}}
 /* and on its side */
-@media (max-height:480px){#meter{bottom:1px;font-size:11px}.panel,body.touch .panel{left:24px;width:auto;bottom:72px;padding:10px 12px 8px}#bar,body.touch #bar{bottom:14px}#keys,body.touch #keys{left:auto;width:min(460px,calc(100vw - 48px))}.strip,body.touch .strip{left:auto;width:min(540px,calc(100vw - 48px))}
- #keys .row{font-size:13px;padding:1px 10px}body.touch #keys .row{padding:5px 10px}#keys kbd{padding:2px 5px}#bar button,body.touch #bar button{padding:8px 13px}
- body .strip.wide,body.touch .strip.wide{width:calc(100vw - 48px);grid-template-columns:minmax(0,1fr) 190px}.strip.tight .cols{grid-template-columns:repeat(3,1fr)}.strip.tight .cols ul{columns:3}
- .panel.tight .cols li button,.panel.tight .fold{font-size:13px;gap:6px;padding-left:5px;padding-right:5px}
- body #keys,body.touch #keys{width:min(760px,calc(100vw - 48px));display:grid;grid-template-columns:1fr 1fr;align-items:start}#keys h2{grid-column:1/-1}}
+@media (max-height:480px) and (min-width:481px){#name{bottom:16px}#name h1{font-size:28px}#cap,#say{bottom:84px}
+ #about,#about:has(.wide){left:26px;width:calc(100vw - 52px);bottom:20px;padding:4px 6px 0}#more{bottom:18px;right:30px;width:min(620px,calc(100vw - 60px))}
+ .wash::before{inset:-12px -20px}#about h2{font-size:21px;margin-bottom:0}#lies,.look p{display:none}.looks .pic{height:44px}.looks button{font-size:13px;gap:3px;padding-bottom:4px}body:has(#more.open) #name{opacity:0}#about .tabs{margin:0 34px 4px -8px}.tabs button,body.touch .tabs button{padding:3px 11px}
+ #settings.on,#keys.on{columns:2;column-gap:14px}.row{break-inside:avoid}#more hr{display:none}
+ #place{font-size:14px;display:grid;grid-template-columns:1fr 1fr;gap:0 18px}#place dl{margin-top:0}
+ .strip{grid-template-columns:minmax(0,1fr) 190px}.strip.tight .cols{grid-template-columns:repeat(3,1fr)}.strip.tight .cols ul{columns:3}
+ .tight .cols li button,.tight .fold,body.touch .tight .cols li button,body.touch .tight .fold{font-size:13px;gap:6px;padding:2px 5px}}
 /* when it cannot be painted (sayWhy, below) */
 #err{position:fixed;inset:0;z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;box-sizing:border-box;padding:24px;text-align:center;background:#a9c0ce;color:#1c2c39;font-size:17px;line-height:1.45}
 #err p{margin:0;max-width:34em}#err img{display:block;max-width:min(640px,100%);max-height:52vh;border-radius:12px}
-#err button{padding:11px 20px;border-radius:22px;background:rgba(247,249,251,.75);color:inherit}
+#err button{padding:11px 20px;--dab:#f7f9fb;--much:.85;color:inherit}
 </style>
-<!-- the globe that stands before the first world (atlas.js). A visit without a number opens on it: its ground is there at once -->
+<!-- the Earth to choose a world from (atlas.js). A visit without a number opens on it: its ground is there at once -->
 <link rel="stylesheet" href="src/atlas.css">
-<script>if (!/[a-z0-9]/.test(location.hash)) document.documentElement.className = 'opening';</script>
+<script>if (!/[a-z0-9]/.test(location.hash)) document.documentElement.className = 'opening earth';</script>
 </head>
 <body>
 <canvas id="gl"></canvas>
-<div id="name" class="ui"><h1 id="title"></h1><p id="sub"></p><small id="seed"></small></div>
-<div id="who" class="ui live panel strip" role="region" aria-labelledby="hwho"><h2 id="hwho">Who lives here</h2><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 17 17" aria-hidden="true"><path d="M3 3.5Q8 8 14 13.5M13.5 3Q9 8 3.5 14"/></svg></button><div class="label"></div><div id="fauna" class="cols"></div></div>
-<div id="grows" class="ui live panel strip" role="region" aria-labelledby="hgrows"><h2 id="hgrows">What grows here</h2><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 17 17" aria-hidden="true"><path d="M3 3.5Q8 8 14 13.5M13.5 3Q9 8 3.5 14"/></svg></button><div class="label"></div><div id="flora" class="cols"></div></div>
-<div id="keys" class="ui live panel" role="region" aria-labelledby="hkeys"><h2 id="hkeys">Finding your way</h2><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 17 17" aria-hidden="true"><path d="M3 3.5Q8 8 14 13.5M13.5 3Q9 8 3.5 14"/></svg></button><h3 class="kept">What is remembered</h3>
+<div id="name" class="ui live"><h1><button type="button" id="babout" aria-expanded="false" aria-controls="about"><span id="title"></span></button></h1><p id="sub"></p></div>
+<div id="about" class="ui live panel wash" role="region" aria-labelledby="habout"><h2 id="habout"></h2><p id="lies" class="soft"></p><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 17 17" aria-hidden="true"><path d="M3 3.5Q8 8 14 13.5M13.5 3Q9 8 3.5 14"/></svg></button>
+<div class="tabs" role="tablist"><button type="button" role="tab" data-leaf="place" aria-controls="place" aria-selected="true">This place</button><button type="button" role="tab" data-leaf="who" aria-controls="who" aria-selected="false">Animals<small></small></button><button type="button" role="tab" data-leaf="grows" aria-controls="grows" aria-selected="false">Plants<small></small></button></div>
+<div class="leaves">
+<div id="place" class="leaf on" role="tabpanel"><div><p></p><p></p></div>
+<div><dl><dt>Now</dt><dd id="now"></dd><dt>Lives here</dt><dd id="lives"></dd></dl>
+<div class="look"><p class="soft">Worth looking for</p><div id="looks" class="looks"></div></div>
+<p class="soft"><span id="seed"></span> &middot; <button type="button" id="link">copy its link</button></p></div></div>
+<div id="who" class="leaf strip" role="tabpanel"><div class="label"></div><div id="fauna" class="cols"></div></div>
+<div id="grows" class="leaf strip" role="tabpanel"><div class="label"></div><div id="flora" class="cols"></div></div>
+</div></div>
+<div id="more" class="ui live panel wash" role="region" aria-label="Settings and keys"><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 17 17" aria-hidden="true"><path d="M3 3.5Q8 8 14 13.5M13.5 3Q9 8 3.5 14"/></svg></button>
+<div class="tabs" role="tablist"><button type="button" role="tab" data-leaf="settings" aria-controls="settings" aria-selected="true">Settings</button><button type="button" role="tab" data-leaf="keys" aria-controls="keys" aria-selected="false">Keys</button></div>
+<div class="leaves">
+<div id="settings" class="leaf on" role="tabpanel">
+<button type="button" class="row t" data-press="p">Take a photograph</button>
+<button type="button" class="row t" data-press="f">Full screen</button>
+<hr class="t">
+<button type="button" class="row" id="onward" role="switch">Go on to another world after a round</button>
+<button type="button" class="row" id="passing" role="switch"><span>Let the day go by <small>from the next world on</small></span></button>
+<button type="button" class="row" id="pace" role="switch"><span>60 frames a second <small></small></span></button>
+<button type="button" class="row" id="strokes">How rich a picture <span class="soft"></span></button>
 <div class="row t">Drag the picture to look round</div>
-<div class="row m"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>Fly where you look; let go, and the eye finds its way back</div>
-<div class="row m"><span><kbd>E</kbd><kbd>Q</kbd></span>Up, down</div>
-<div class="row m"><span><kbd>Scroll</kbd></span>Zoom in or out</div>
-<div class="row m"><span><kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd></span>Look round, or drag the picture</div>
-<button type="button" class="row" data-press=" "><span><kbd>Space</kbd></span><span id="hold">Hold the eye still</span></button>
-<button type="button" class="row m" data-press="l"><span><kbd>L</kbd></span><span>Who lives here</span></button>
-<button type="button" class="row m" data-press="g"><span><kbd>G</kbd></span><span>What grows here</span></button>
-<button type="button" class="row m" data-press="c"><span><kbd>C</kbd></span><span>Choose a place on the Earth</span></button>
-<button type="button" class="row m" data-press="n"><span><kbd>N</kbd></span><span>Paint another world</span></button>
-<button type="button" class="row m" data-press="o" data-kept><span><kbd>O</kbd></span><span id="onward"></span></button>
-<button type="button" class="row" data-press="t" data-kept><span><kbd>T</kbd></span><span id="passing"></span></button>
-<button type="button" class="row" data-press="v" data-kept><span><kbd>V</kbd></span><span id="hush"></span></button>
-<button type="button" class="row" data-press="p"><span><kbd>P</kbd></span><span>Take a photograph of this moment</span></button>
-<button type="button" class="row" data-press="f"><span><kbd>F</kbd></span><span>Full screen</span></button>
-<button type="button" class="row" data-press="r" data-kept><span><kbd>R</kbd></span><span id="pace"></span></button>
-<button type="button" class="row" data-press="b" data-kept><span><kbd>B</kbd></span><span id="strokes"></span></button>
-<button type="button" class="row" data-press="m"><span><kbd>M</kbd></span><span id="measure">Show the frames a second</span></button>
-<div class="row m"><span><kbd>H</kbd> <kbd>Esc</kbd></span>Open this panel, or close it</div></div>
-<div id="bar" class="ui live"><button type="button" id="bwho" aria-expanded="false" aria-controls="who"><span class="long">Who lives here</span><span class="short">Animals</span></button><button type="button" id="bgrows" aria-expanded="false" aria-controls="grows"><span class="long">What grows here</span><span class="short">Plants</span></button><button type="button" id="bnew"><span>New world</span></button><button type="button" id="bearth" aria-expanded="false" aria-controls="earth" aria-label="The Earth"><span class="long">The Earth</span><span class="short"><svg viewBox="0 0 22 17" aria-hidden="true"><path d="M11 1.2Q18.4 1.4 18.3 8.5Q18 15.7 11 15.8Q3.8 15.6 3.7 8.5Q3.8 1.4 11 1.2M4 8.6Q11 9.6 18 8.4M11 1.4Q6.6 8 11 15.6M11 1.4Q15.4 8.2 11 15.6"/></svg></span></button><button type="button" id="bsound" aria-pressed="false" aria-label="Sound"><span class="long">Sound</span><span class="short"><svg viewBox="0 0 22 17" aria-hidden="true"><path d="M2 6.4Q4 6.2 5.6 6L10 2.4Q10.5 8 10.2 14.4L5.8 11Q4 10.8 2.2 10.9Q1.8 8.6 2 6.4M13.4 5.6Q15 8.4 13.5 11.4M16.4 3.4Q19.4 8.4 16.6 13.6"/></svg></span></button><button type="button" id="bphoto" aria-label="Take a photograph"><span class="long">Photograph</span><span class="short"><svg viewBox="0 0 22 17" aria-hidden="true"><path d="M2.3 5Q2 9.6 2.5 14.6Q10.6 15.3 19.6 14.6Q20.1 9.6 19.7 4.9L15.4 4.6L13.8 2.2L8.3 2.3L6.7 4.7ZM11 6.7A2.9 2.9 0 1 0 11.1 6.7"/></svg></span></button><button type="button" id="bkeys" aria-expanded="false" aria-controls="keys"><span class="m">Keys</span><span class="t">More</span></button></div>
-<div id="meter"></div>
+<p class="foot"><a href="https://github.com/Klaboukes/Landskip" target="_blank" rel="noopener">Source on GitHub</a> <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GPL-3.0 licence</a></p></div>
+<div id="keys" class="leaf" role="tabpanel">
+<div class="row">Fly where you look<span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span></div>
+<div class="row">Up, down<span><kbd>E</kbd><kbd>Q</kbd></span></div>
+<div class="row">Look round<span><kbd>drag</kbd><kbd>&larr; &uarr; &darr; &rarr;</kbd></span></div>
+<div class="row">Closer, wider<span><kbd>scroll</kbd></span></div>
+<button type="button" class="row" data-press=" ">Hold still, drift on <kbd>Space</kbd></button>
+<button type="button" class="row" data-press="n">New world <kbd>N</kbd></button>
+<button type="button" class="row" data-press="g">The Earth <kbd>G</kbd></button>
+<button type="button" class="row" data-press="i">About this place <kbd>I</kbd></button>
+<button type="button" class="row" data-press="m">Sound <kbd>M</kbd></button>
+<button type="button" class="row" data-press="p">Take a photograph <kbd>P</kbd></button>
+<button type="button" class="row" data-press="f">Full screen <kbd>F</kbd></button>
+<p class="foot">H opens this list, Esc closes it</p></div>
+</div></div>
+<div id="bar" class="ui live">
+<button type="button" id="bnew" aria-label="New world"><span class="icon"></span></button>
+<button type="button" id="bearth" aria-label="The Earth"><span class="icon"></span></button>
+<button type="button" id="bhold" aria-label="Hold still" aria-pressed="false"><span class="icon"></span></button>
+<button type="button" id="bsound" aria-label="Sound" aria-pressed="false"><span class="icon"></span></button>
+<button type="button" id="bmore" aria-label="More" aria-expanded="false" aria-controls="more"><span class="icon"></span></button>
+</div>
+<div id="say" role="status"></div>
 <div id="cap" aria-live="polite"></div>
-<div id="tip" class="ui" role="tooltip"><div id="tipbody"></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough" filterUnits="userSpaceOnUse" x="0" y="0" width="160" height="84"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></svg>
 <div id="err" role="alert"></div>
 <!-- WHY THERE IS NO PICTURE, in words for whoever opened the page. A script of the old kind, for what fails here is often that the others are

@@ -503,7 +503,7 @@ function layMarks(list, radius, time) {
 
 /* A FRAME of it. box: the square of the page the ball stands in (x, y, size, in the page's pixels); show: how much of
    it is there, 0 to 1; time: since it was begun; opening: none, or how much of the ground is there: 1 all, 0 the bare
-   canvas */
+   canvas; over: as much of the ground, over the picture that is on the canvas */
 let laid = '',
   groundTime = -1;
 export function drawGlobe(asked) {
@@ -514,7 +514,7 @@ export function drawGlobe(asked) {
   paintIt(asked);
   renderer.setClearColor(wasColour, wasAlpha);
 }
-function paintIt({box, show, time, list, opening = null}) {
+function paintIt({box, show, time, list, opening = null, over = 0}) {
   const {renderer} = debug,
     ratio = renderer.getPixelRatio(),
     [wide, high] = [innerWidth, innerHeight],
@@ -528,7 +528,7 @@ function paintIt({box, show, time, list, opening = null}) {
       renderer.render(sheetScene, nobody);
     };
   own.uTime.value = time;
-  if (opening !== null) {
+  if (opening !== null || over > 0) {
     const middleX = ((box.x + box.size / 2) * 2 - wide) / high,
       middleY = 1 - ((box.y + box.size / 2) * 2) / high,
       now = [wide, high, ratio, middleX.toFixed(3), middleY.toFixed(3), box.size].join();
@@ -550,8 +550,8 @@ function paintIt({box, show, time, list, opening = null}) {
       renderer.setClearColor(0x000000, 0);
       renderer.render(groundScene, nobody);
     }
-    if (opening < 1) put2(groundPicture, 1, 0, 0, 1, 1, 1);
-    if (opening > 0) put2(groundPicture, opening, 0, 0, 1, 1);
+    if (opening !== null && opening < 1) put2(groundPicture, 1, 0, 0, 1, 1, 1);
+    if ((opening ?? over) > 0) put2(groundPicture, opening ?? over, 0, 0, 1, 1);
   }
   if (show <= 0 || box.size < 8) return;
   const pixels = Math.round(box.size * ratio);

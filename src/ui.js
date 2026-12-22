@@ -1,28 +1,118 @@
-// What lies over the picture: the buttons, the panels that open above them (the animals and the plants each as a strip
-// at the side, with the label of one kind on top), and the card that tells what the
-// name that was clicked: light frosted glass with dark letters (the style is in index.html).
-// main.js says when all of it shows (while the mouse moves) and what a click does. Nothing here touches the world or
-// the picture.
+// What lies over the picture: the panel of the place one is in (its story, and the animals and the plants, each list with
+// the label of one kind on top), the panel of the settings and the keys, and the words in the middle. They stand on a wash
+// of pale paint (the style is in index.html). main.js says when all of it shows (while the mouse moves) and what a click
+// does. Nothing here touches the world or the picture.
 import {LORE} from './world/lore.js';
+import {bearingsOf, placeOf, rareFirst, storyOf} from './world/places.js';
 import {sketch, pair, css} from './sketch.js';
 
 /* tools/headless.mjs runs the page without a page: then there is nothing to paint or to point at */
 const real = typeof document.createElement === 'function',
   byId = id => document.getElementById(id);
 
-/* THE GLASS is nearly white by day and a pale blue grey at night, so that it does not glare in a dark world. sky: the
-   colours of the world's sky (uSky in brush.js) */
+/* THE PAINT OF THE PANELS is nearly white by day and a pale blue grey at night, so that it does not glare in a dark world,
+   and has a little of the air of the world on the easel: the mean of its horizon and of the sky overhead (0 and 4 of uSky
+   in brush.js). It is never warmer than a neutral grey: brown is no colour for a panel (the owner, 2026-12-15) */
+const AIR_SHARE = 0.18;
 export function tone(sky) {
   if (!real) return;
   const brightness = sky.reduce((sum, value) => sum + value, 0) / sky.length,
-    t = Math.max(0, Math.min(1, (brightness - 0.1) / 0.1));
-  document.documentElement.style.setProperty(
-    '--paper',
-    [[176, 247], [191, 249], [208, 251]]
-      .map(([a, b]) => Math.round(a + (b - a) * t))
-      .join()
+    t = Math.max(0, Math.min(1, (brightness - 0.1) / 0.1)),
+    air = [0, 1, 2].map(i => Math.pow(Math.max(0, (sky[i] + sky[12 + i]) / 2), 1 / 2.2)),
+    most = Math.max(...air, 0.01),
+    paper = [[176, 247], [191, 249], [208, 251]].map(
+      ([a, b], i) => (a + (b - a) * t) * (1 - AIR_SHARE * (1 - air[i] / most))
+    );
+  paper[2] = Math.max(paper[2], paper[0]);
+  paper[1] = Math.max(paper[1], paper[0] * 0.95);
+  document.documentElement.style.setProperty('--paper', paper.map(Math.round).join());
+}
+
+/* A PANEL HAS LEAVES, one on top at a time; its tabs turn them */
+const tabsOf = panel => [...panel.querySelectorAll('[data-leaf]')];
+export const isOnTop = leaf => byId(leaf).classList.contains('on');
+export function turnTo(leaf) {
+  const panel = byId(leaf).closest('.panel'),
+    leaves = byId(leaf).parentNode,
+    before = leaves.offsetHeight;
+  for (const tab of tabsOf(panel)) {
+    const on = tab.dataset.leaf === leaf;
+    tab.ariaSelected = String(on);
+    byId(tab.dataset.leaf).classList.toggle('on', on);
+  }
+  const after = leaves.offsetHeight;
+  if (panel.classList.contains('open') && after !== before)
+    leaves.animate({height: [before + 'px', after + 'px']}, {duration: 300, easing: 'ease'});
+}
+if (real) for (const tab of tabsOf(document)) tab.onclick = () => turnTo(tab.dataset.leaf);
+
+/* A WORD IN THE MIDDLE on what a key or a button has done, where that cannot be seen: it goes by itself after some
+   seconds, or stays until the next one (0). Meanwhile the caption is out of its way (index.html) */
+let sayTimer = 0;
+export function say(words, seconds = 2.6) {
+  if (!real) return;
+  const box = byId('say');
+  clearTimeout(sayTimer);
+  box.textContent = words;
+  box.classList.add('on');
+  if (seconds) sayTimer = setTimeout(() => box.classList.remove('on'), seconds * 1000);
+}
+
+/* THE PLACE one is in: what is worth knowing of it (stories.js), and three animals of this world to go and see, those
+   first that live in the fewest other places. pick(entry): one of them was clicked */
+const capital = text => text[0].toUpperCase() + text.slice(1);
+export function describe(W, tag) {
+  if (!real) return;
+  const place = placeOf({biome: W.biome, part: W.part ? W.part.key : null}),
+    story = storyOf(W.biome, place),
+    paragraphs = byId('place').querySelectorAll('div:first-child > p');
+  byId('habout').textContent = W.title;
+  byId('lies').textContent = [capital(W.where), bearingsOf(place)].filter(Boolean).join(' · ');
+  paragraphs.forEach((paragraph, i) => (paragraph.textContent = story[i] || ''));
+  byId('seed').textContent = 'World ' + tag;
+}
+const LOOKS = 3;
+let looksShown = '';
+export function count(names, W, pick) {
+  if (!real) return;
+  const {who, grows} = names,
+    said = (list, one, many) => `${list.length} ${list.length === 1 ? one : many}`,
+    looks = rareFirst(who.filter(entry => entry.go !== false)).slice(0, LOOKS),
+    shows = W.seed + looks.map(entry => entry.name).join();
+  byId('lives').textContent =
+    `${said(who, 'kind of animal', 'kinds of animals')}, ${said(grows, 'kind of plant', 'kinds of plants')}`;
+  for (const [leaf, list] of [['who', who], ['grows', grows]])
+    document.querySelector(`[data-leaf=${leaf}] small`).textContent = list.length;
+  if (shows === looksShown) {
+    looks.forEach((entry, i) => (byId('looks').children[i].disabled = !entry.go));
+    return;
+  }
+  looksShown = shows;
+  byId('place').querySelector('.look').hidden = !looks.length;
+  byId('looks').replaceChildren(
+    ...looks.map(entry => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.innerHTML = `<span class="pic">${sketch(W, entry)}</span>${entry.name}`;
+      button.disabled = !entry.go;
+      button.onclick = () => pick(entry);
+      return button;
+    })
   );
 }
+/* its link: the address of the page, which has the number of the world */
+if (real)
+  byId('link').onclick = async event => {
+    const button = event.currentTarget;
+    let words = 'copied';
+    try {
+      await navigator.clipboard.writeText(location.href);
+    } catch (e) {
+      words = 'it is in the address bar';
+    }
+    button.textContent = words;
+    setTimeout(() => (button.textContent = 'copy its link'), 2500);
+  };
 
 /* THE LISTS, under the headings a walker would give them. A kind has a dab of its own colours before its name */
 const mammal = def => /(seal|sea lion|whale|dolphin)$/i.test(def.name);
@@ -91,8 +181,7 @@ let litEntry = null,
    pick(entry): a
    name was clicked. Of a long list one group is open at a time (its heading opens it); a list of ALL names or fewer
    shows them all. The mouse on a name, or the keyboard, puts that kind on the label, and a click sends the eye; a
-   finger's first tap puts it on the label and its second sends the eye. Such a click, and one on a heading, is kept
-   from the page, which would put the panel away (main.js) */
+   finger's first tap puts it on the label and its second sends the eye */
 const ALL = 9;
 export function fill(id, list, W, pick) {
   const box = byId(id);
@@ -109,7 +198,6 @@ export function fill(id, list, W, pick) {
       pics: new Map(), all: entries.length <= ALL, line: undefined, tm: 0, cx: -99, cy: -99
     };
     rows.set(id, strip);
-    point(null);
     box.classList.toggle('all', strip.all);
     strip.lab.innerHTML = '';
     box.innerHTML = groups
@@ -119,7 +207,6 @@ export function fill(id, list, W, pick) {
       const groupIndex = +section.dataset.g;
       strip.secs[groupIndex] = section;
       section.querySelector('.fold').onclick = event => {
-        event.stopPropagation();
         strip.cx = event.clientX;
         strip.cy = event.clientY;
         unfold(strip, groupIndex);
@@ -127,16 +214,10 @@ export function fill(id, list, W, pick) {
     });
     box.querySelectorAll('li').forEach((item, i) => {
       strip.li[i] = item;
-      const entry = entries[i],
-        button = item.querySelector('button');
-      item.addEventListener('click', event => {
-        if (!entry.go || (touch() && strip.cur !== entry)) {
-          event.stopImmediatePropagation();
-          show(strip, entry, true);
-          return;
-        }
-        if (event.detail) button.blur();
-        pick(entry);
+      const entry = entries[i];
+      item.addEventListener('click', () => {
+        if (!entry.go || (touch() && strip.cur !== entry)) show(strip, entry, true);
+        else pick(entry);
       });
       item.addEventListener('pointermove', event => {
         if (
@@ -150,7 +231,6 @@ export function fill(id, list, W, pick) {
       item.addEventListener('focusin', event => {
         if (event.target.matches(':focus-visible')) show(strip, entry, true);
       });
-      hint(item, () => card(entry), true);
     });
     if (real) {
       show(strip, entries.includes(litEntry) ? litEntry : entries[0], true);
@@ -168,7 +248,7 @@ export function fill(id, list, W, pick) {
    */
   if (real) {
     const line = touch() || strip.es.some(entry => !entry.go);
-    if (strip.line === undefined || (line !== strip.line && !box.parentNode.classList.contains('open'))) {
+    if (strip.line === undefined || (line !== strip.line && !box.closest('.panel').classList.contains('open'))) {
       strip.line = line;
       fit(strip);
     }
@@ -266,35 +346,52 @@ function size(strip) {
   strip.secs.forEach((section, i) => section.classList.toggle('folded', was[i]));
   listBox.style.minHeight = listHeight + 1 + 'px';
 }
-/* no screen may need scrolling: a strip that does not fit over the buttons loses the portrait, and then what is told of
+/* no screen may need scrolling: a list that does not fit on the screen loses the portrait, and then what is told of
    the kind; and if it is too high even so, the open group stands in two columns, and on
-   the smallest screens the headings too (the styles are in index.html) */
-const LESS = ['nopic', 'nolore', 'wide', 'tight'];
+   the smallest screens the headings too (the styles are in index.html). EDGE: what the paint of the panel needs over it */
+const LESS = ['nopic', 'nolore', 'wide', 'tight'],
+  LESS_WIDE = ['wide', 'nopic', 'nolore', 'tight'] /* where the panel can become wider */,
+  EDGE = 24;
 function fit(strip) {
-  const panel = strip.lab.parentNode,
-    over = () => panel.getBoundingClientRect().top < 8;
-  panel.classList.remove(...LESS);
+  const leaf = strip.lab.parentNode,
+    panel = leaf.closest('.panel');
+  if (!panel.offsetWidth) return; /* not on the page now, as while the Earth is there: watch tells when it is */
+  const over = () => {
+    const {top, bottom} = panel.getBoundingClientRect(),
+      head = leaf.parentNode.getBoundingClientRect().top - top;
+    return leaf.offsetHeight > bottom - head - parseFloat(getComputedStyle(panel).paddingBottom) - EDGE;
+  };
+  leaf.classList.remove(...LESS);
   size(strip);
-  for (const less of LESS) {
+  for (const less of innerWidth > 680 ? LESS_WIDE : LESS) {
     if (!over()) break;
-    panel.classList.add(less);
+    leaf.classList.add(less);
+    size(strip);
+  }
+  /* what was taken away first may have room again after the last step */
+  for (const back of ['nolore', 'nopic']) {
+    if (!leaf.classList.contains(back)) continue;
+    leaf.classList.remove(back);
+    size(strip);
+    if (!over()) continue;
+    leaf.classList.add(back);
     size(strip);
   }
 }
 const watched = new Map();
 function watch(strip) {
-  const panel = strip.lab.parentNode;
-  if (!watched.has(panel)) {
+  const leaf = strip.lab.parentNode;
+  if (!watched.has(leaf)) {
     let pending = 0;
     const soon = () => {
       clearTimeout(pending);
-      pending = setTimeout(() => fit(watched.get(panel)), 150);
+      pending = setTimeout(() => fit(watched.get(leaf)), 150);
     };
-    if (typeof ResizeObserver === 'function') new ResizeObserver(soon).observe(panel);
+    if (typeof ResizeObserver === 'function') new ResizeObserver(soon).observe(leaf);
     addEventListener('resize', soon);
     document.fonts?.ready.then(soon);
   }
-  watched.set(panel, strip);
+  watched.set(leaf, strip);
 }
 /* the kind the eye is sent to, or is looking at (what: its state in visit.js), marked in its list */
 export function mark(entry, what) {
@@ -308,8 +405,8 @@ export function mark(entry, what) {
   }
   again();
 }
-/* THE CAPTION: what the eye is on its way to, by a click or by itself. It fades in as the eye sets off, loses its
-   "Going to see" when it is there, and fades out some seconds after, without the mouse: it tells what the picture is
+/* THE CAPTION: what the eye is on its way to, by a click or by itself. It fades in as the eye sets off, its
+   "Going to see" grows pale when it is there, and fades out some seconds after, without the mouse: it tells what the picture is
    about to show. Another kind on the way: the one fades out before the other comes */
 const captionBox = real ? byId('cap') : null;
 let shownCaption = null,
@@ -335,7 +432,7 @@ export function caption(entry, phase, t) {
   shownCaption = aim;
   if (aim) {
     captionBox.classList.remove('there');
-    captionBox.innerHTML = `<small>Going to see</small><b>${aim.name}</b>`;
+    captionBox.innerHTML = `<small>Going to see</small> <b>${aim.name}</b>`;
     captionBox.classList.add('on');
   }
 }
@@ -355,98 +452,9 @@ function card(entry) {
   return `<h4>${entry.name}</h4><i>${entry.latin}</i><p>${lore}</p>${say && `<small>${say}</small>`}`;
 }
 
-/* THE CARD of a name that was clicked: the strip is gone then, and the card stands over the buttons (side) while the
-   eye goes there. The buttons have none: they say what they do, and their keys are in the panel of the keys (the owner,
-   2026-12-18) */
-const tipBox = byId('tip'),
-  tipBody = byId('tipbody');
-let pointed = null,
-  timer = 0,
-  leftAt = 0,
-  stays = false; /* stays: the card of a name that was clicked; it does not go when the mouse leaves the name */
-const touch = () => document.body.classList.contains('touch'),
-  isOpen = () => document.querySelector('.panel.open');
-const hints = new Map();
+const touch = () => document.body.classList.contains('touch');
 function again() {
-  for (const R of rows.values()) label(R);
-  if (!pointed) return;
-  const info = hints.get(pointed);
-  tipBody.innerHTML = info.text();
-  place(info.side);
-}
-function place(side) {
-  const rect = pointed.getBoundingClientRect(),
-    width = tipBox.offsetWidth,
-    height = tipBox.offsetHeight,
-    MARGIN = 12;
-  let x = rect.left + rect.width / 2 - width / 2,
-    y = rect.top - height - 14;
-  if (side && !isOpen()) {
-    const barRect = byId('bar').getBoundingClientRect();
-    x = innerWidth > 680 ? barRect.right - width : (innerWidth - width) / 2;
-    y = barRect.top - height - 12;
-  } /* a name was clicked: the panel is gone, and the card stands over the buttons */
-  else if (side) {
-    const panelRect = pointed.closest('.panel').getBoundingClientRect();
-    if (panelRect.left - width - 12 >= MARGIN) {
-      x = panelRect.left - width - 12;
-      y = rect.top + rect.height / 2 - height / 2;
-    }
-  }
-  tipBox.style.left = Math.round(Math.max(MARGIN, Math.min(innerWidth - width - MARGIN, x))) + 'px';
-  tipBox.style.top = Math.round(Math.max(MARGIN, Math.min(innerHeight - height - MARGIN, y))) + 'px';
-}
-function point(element) {
-  clearTimeout(timer);
-  stays = false;
-  if (!real || element === pointed) return;
-  if (element && !hints.get(element).side && isOpen())
-    element = null; /* a card over a button would lie on the open panel */
-  if (!element) {
-    if (pointed) {
-      leftAt = performance.now();
-      (pointed.querySelector?.('button') || pointed).removeAttribute('aria-describedby');
-    }
-    pointed = null;
-    tipBox.classList.remove('open');
-    return;
-  }
-  const showTip = () => {
-    if (pointed) point(null);
-    pointed = element;
-    tipBox.classList.toggle('kind', hints.get(element).side);
-    again();
-    (element.querySelector('button') || element).setAttribute('aria-describedby', 'tip');
-    tipBox.classList.add('open');
-  };
-  if (pointed || performance.now() - leftAt < 250) showTip();
-  else timer = setTimeout(showTip, 600);
-}
-export const rest = () => point(null);
-function hint(element, text, side = false) {
-  hints.set(element, {text, side});
-  if (!side)
-    element.addEventListener('pointerenter', event => {
-      if (event.pointerType === 'mouse') point(element);
-    });
-  element.addEventListener('pointerleave', () => {
-    if (!stays) point(null);
-  });
-  if (!side)
-    element.addEventListener('focusin', event => {
-      if (event.target.matches(':focus-visible')) point(element);
-    });
-  element.addEventListener('focusout', () => {
-    if (!stays) point(null);
-  });
-  element.addEventListener('click', () => {
-    point(null);
-    if (side) {
-      leftAt = performance.now();
-      point(element);
-      stays = true;
-    }
-  });
+  for (const strip of rows.values()) label(strip);
 }
 
 /* a finger or a mouse: what was used last. The words and the sizes on the page go by it */
@@ -458,7 +466,6 @@ if (real) {
       type,
       event => {
         if (event.pointerType) setTouch(event.pointerType === 'touch');
-        if (type === 'pointerdown' && pointed && !event.target.closest?.('.cols li')) point(null);
       },
       {capture: true, passive: true}
     );

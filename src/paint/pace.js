@@ -35,13 +35,13 @@ const RUNGS = [
 const ROOM = 20;
 /* from the richest to the poorest, on this screen */
 const ladder = () => (paint.finerScreen() > 1.2 ? [...LARGER, ...RUNGS.slice(2)] : RUNGS);
-/* what the watcher chose with the key: null is what the machine carries. words: what the panel says of it */
+/* what the watcher chose in the settings: null is what the machine carries. words: what the row there says of it */
 export const CHOICES = [
-  {name: 'auto', rung: null, words: 'As rich a picture as this machine carries'},
-  {name: 'standard', rung: () => STANDARD, words: 'The standard picture'},
-  {name: 'more', rung: () => ladder()[1], words: 'A richer picture'},
-  {name: 'all', rung: () => ladder()[0], words: 'The richest picture'},
-  {name: 'fewer', rung: () => RUNGS[6], words: 'A lighter picture, for a slow machine'}
+  {name: 'auto', rung: null, words: 'Automatic'},
+  {name: 'standard', rung: () => STANDARD, words: 'Standard'},
+  {name: 'more', rung: () => ladder()[1], words: 'Richer'},
+  {name: 'all', rung: () => ladder()[0], words: 'Richest'},
+  {name: 'fewer', rung: () => RUNGS[6], words: 'Lighter'}
 ];
 const CHOICE_KEY = 'paintedworld.strokes',
   COST_KEY = 'paintedworld.cost';
@@ -202,7 +202,7 @@ export function move(dt) {
   const step = Math.exp(PACE * dt);
   paint.setScale(aim > paint.scale ? Math.min(aim, paint.scale * step) : Math.max(aim, paint.scale / step), aim);
 }
-/* the next choice, by the key. The strokes go there softly; the pixels follow with the next world */
+/* the next choice, by its row in the settings. The strokes go there softly; the pixels follow with the next world */
 export function choose() {
   choice = CHOICES[(CHOICES.indexOf(choice) + 1) % CHOICES.length];
   remember(CHOICE_KEY, choice.name);
@@ -210,7 +210,7 @@ export function choose() {
   probe = null;
 }
 export const words = () => choice.words;
-/* for the counter, and for the console */
+/* for the console */
 export const state = () => ({
   fixed, choice: choice.name, strokes: +paint.scale.toFixed(2), aim, pixels: rung.pixels * (rung.finer || 1), known: +known().toFixed(1), found
 });

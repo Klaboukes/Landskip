@@ -1,15 +1,15 @@
-// THE EARTH TO CHOOSE A WORLD FROM. The opening screen: who comes without a number in the address sees a painted
-// globe (globe.js), with the regions marked where they lie (places.js), what this is, the keys and what is
-// remembered. One click on a mark or a name says which region, a second one which season, and a world of it is
-// painted. Inside a world the same globe is a panel like the others (C, or the button), with the mark of the world
-// one is in. How it looks is in atlas.css. main.js opens it, gives it its turn in every frame, and paints the world
-// it asks for; nothing here makes one.
+// THE EARTH TO CHOOSE A WORLD FROM: a painted globe (globe.js) with the regions marked where they lie (places.js), their
+// names at the left and a card of the one that is chosen at the right. One click on a mark or a name says which region, a
+// second one which season, and a world of it is painted. It is one screen, and it comes twice: who comes without a number
+// in the address begins on it, on a painted ground of its own; and inside a world (G, or its icon) it stands over the
+// picture, which goes pale behind it, with a way back. How it looks is in atlas.css. main.js opens it, gives it its turn
+// in every frame, and paints the world it asks for; nothing here makes one.
 import {drawGlobe, facing, push, turn, view} from './paint/globe.js';
 import {GOOD, NAMES, PLACES, about, nameOf, pictureOf, placeOf, placesOf, seedFor} from './world/places.js';
 import {clamp, kindOf} from './world/world.js';
 
 /* WHAT THE OWNER MAY WANT OTHERWISE. LEFT_ALONE: seconds after which the globe picks a region by itself, if nobody has
-   touched anything (0: it never does). ALWAYS: a visit without a number begins on the globe, a later one too; false: it
+   touched anything (0: it never does); inside a world it goes back to that. ALWAYS: a visit without a number begins on the globe, a later one too; false: it
    begins in the last world, if there was one. GOOD_FIRST: a region or a season that is asked for the first time gives a
    world known to be good (GOOD in places.js), where there is one */
 export const LEFT_ALONE = 40,
@@ -28,13 +28,15 @@ if (real)
   } catch (e) {}
 
 /* page: what main.js gives: choose(seed, scene): paint that world; fresh(): a number as N draws it; shapes(): those
-   of the worlds seen last; here(): region and part of the world on the easel; shown(): is the panel open and seen */
+   of the worlds seen last; here(): region and part of the world on the easel; title(): its name; waits(): is another
+   world on its way */
 let page = null,
   stage = '' /* '', 'open': it stands before any world, 'leaving' */,
+  over = false /* it stands over the picture of a world */,
   since = 0,
   idle = 0,
   leaving = 0,
-  shown = 0,
+  shown = 0 /* over a picture: how much of it is there */,
   last = null /* the last world of an earlier visit: {seed, scene} (the words of an address, main.js) */,
   lastPlace = null;
 /* what is chosen, and what is pointed at: {biome, place}; place: a mark, or null for a region by its name; shows: the
@@ -47,20 +49,17 @@ const sizes = PLACES.map(() => 1),
 
 const PARTS = `
 <div id="brand"><img src="pictures/logo.png" width="64" height="64" alt=""><div><h1>Landskip</h1>
-<p>A painted world to leave open and look at.</p></div>
-<button type="button" id="more" aria-expanded="false" aria-controls="keys"><span class="roomy">Keys and settings</span>
-<span class="tight">More</span></button></div>
-<div id="ball" class="ui live"><span id="tag"></span></div>
-<div id="earth" class="ui live panel none" role="region" aria-label="Choose a place on the Earth">
+<p>Stay a while. Something will come by.</p></div></div>
+<div id="ball"><span id="tag"></span></div>
+<div id="earth" class="wash none" role="region" aria-label="Choose a place on the Earth">
 <ul class="places">${Object.entries(NAMES)
   .map(([biome, name]) => `<li><button type="button" data-biome="${biome}">${name}</button></li>`)
   .join('')}</ul>
 <div class="ask"><h2>Where shall it be?</h2><p>Every mark is a real place, with the plants and animals that live there.
 Choose one, and a season.</p></div>
-<div class="place"><div class="view"></div><h2></h2><p class="where"></p><p class="who"></p><div class="seasons"></div></div>
-<div class="ways"><button type="button" id="again"></button><button type="button" id="anywhere">Anywhere</button></div>
-<p class="foot"><a href="https://github.com/Klaboukes/Landskip" target="_blank" rel="noopener">Source on GitHub</a>
-<a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GPL-3.0 licence</a></p></div>`;
+<div class="place wash"><div class="view"></div><h2></h2><p class="story"></p><p class="where"></p><p class="who"></p>
+<div class="seasons"></div></div>
+<div class="ways"><button type="button" id="again"></button><button type="button" id="anywhere">Anywhere</button></div></div>`;
 const capital = text => text[0].toUpperCase() + text.slice(1);
 let earth, ball, tag;
 
@@ -69,8 +68,6 @@ export function setUp(main) {
   if (!real) return;
   byId('bar').insertAdjacentHTML('beforebegin', PARTS);
   [earth, ball, tag] = ['earth', 'ball', 'tag'].map(byId);
-  /* a click in it is not a click beside it, which would put the panel away (main.js) */
-  for (const box of [earth, ball]) box.addEventListener('click', event => event.stopPropagation());
   for (const button of earth.querySelectorAll('[data-biome]')) {
     const choice = {biome: button.dataset.biome, place: null};
     button.onclick = () => pick(choice);
@@ -78,13 +75,7 @@ export function setUp(main) {
     button.addEventListener('pointerleave', () => point(null));
   }
   byId('anywhere').onclick = () => go(page.fresh());
-  byId('again').onclick = () => go(last.seed, last.scene);
-  byId('more').onclick = event => {
-    event.stopPropagation();
-    more();
-  };
-  /* a setting may be changed there, and is then read there: a click in it leaves it open */
-  addEventListener('click', event => !event.target.closest?.('#keys') && more(false));
+  byId('again').onclick = () => (stage ? go(last.seed, last.scene) : close());
   for (const type of ['pointerdown', 'pointermove', 'keydown', 'wheel'])
     addEventListener(type, () => (idle = 0), {passive: true});
   hand();
@@ -232,7 +223,7 @@ function tell() {
   const choice = pointed || picked,
     text = choice ? about(choice.biome, choice.place) : null,
     card = earth.querySelector('.place'),
-    [head, where, who, seasons] = ['h2', '.where', '.who', '.seasons'].map(name => card.querySelector(name));
+    [head, story, where, who, seasons] = ['h2', '.story', '.where', '.who', '.seasons'].map(name => card.querySelector(name));
   for (const button of earth.querySelectorAll('[data-biome]')) {
     button.classList.toggle('on', !!choice && button.dataset.biome === choice.biome);
     button.ariaPressed = String(!!picked && button.dataset.biome === picked.biome);
@@ -244,6 +235,7 @@ function tell() {
   if (!text) return;
   hang(pictureOf(choice.biome, choice.place));
   head.textContent = text.name;
+  story.textContent = text.story[0] || '';
   where.textContent = text.where.map(capital).join(' · ');
   who.textContent = text.animals.join(', ');
   seasons.replaceChildren(
@@ -257,28 +249,21 @@ function tell() {
   );
 }
 
-/* the rows of the keys (index.html) that do something before there is a world: what is remembered (data-kept: a new
-   setting needs no more than that word on its row) and a few more. The others can be read, not clicked */
-const EARLY = ['n', 'f', 'm', 'h', 'escape'];
-export const allows = key => EARLY.includes(key) || !!document.querySelector(`#keys [data-press="${key}"][data-kept]`);
-const setRows = open => {
-  for (const row of document.querySelectorAll('#keys [data-press]')) row.inert = open && !allows(row.dataset.press);
+/* the keys that do something here; the others are of a world one looks at, and their rows in the panel are pale */
+const KEYS = ['n', 'f', 'm', 'h', '?', 'escape'];
+export const allows = key => KEYS.includes(key) || (key === 'g' && !stage);
+const setRows = on => {
+  for (const row of document.querySelectorAll('[data-press]')) row.inert = on && !allows(row.dataset.press);
 };
 
-/* the keys and what is remembered: on the opening they stand behind a button (H does the same) */
-export function more(open = !root.classList.contains('more')) {
-  root.classList.toggle('more', open);
-  byId('more').ariaExpanded = String(open);
-}
-
+/* is it there, before a world or over one? */
+export const isOn = () => stage !== '' || over;
 /* THE OPENING. lastWorld: that of an earlier visit, or null */
-export const isOpening = () => stage !== '';
 export function open(lastWorld) {
   stage = 'open';
   since = idle = leaving = 0;
-  shown = 1;
   mind(lastWorld);
-  root.classList.add('opening');
+  root.classList.add('opening', 'earth');
   document.title = 'Landskip';
   setRows(true);
   makeRoom();
@@ -299,7 +284,36 @@ function mind(world) {
   byId('again').textContent = `Last world: ${name}, ${season ? season.name : kind.season}`;
   view.lon = place.at[1] + 25;
 }
-export const escape = () => (root.classList.contains('more') ? more(false) : pick(null));
+/* OVER THE PICTURE OF A WORLD: it opens on the place one is in */
+function raise() {
+  over = true;
+  idle = 0;
+  root.classList.remove('leaving');
+  root.classList.add('earth');
+  setRows(true);
+  if (shown > 0) return; /* it was on its way out */
+  const place = (lastPlace = placeOf(page.here())),
+    [lat, lon] = place.at;
+  byId('again').hidden = false;
+  byId('again').textContent = 'Back to ' + page.title();
+  pointed = view.goal = null;
+  picked = {biome: place.biome, place};
+  tell();
+  makeRoom();
+  [view.lat, view.lon] = [clamp(lat * 0.75 + 6, -40, 58), lon];
+  view.speedLat = view.speedLon = 0;
+  setTimeout(fetchPictures, 1500);
+}
+function close() {
+  over = false;
+  root.classList.add('leaving');
+}
+export function toggle() {
+  if (stage) return;
+  if (over) close();
+  else raise();
+}
+export const escape = () => (over ? close() : stage && pick(null));
 
 /* ITS TURN IN A FRAME, before the picture's. While it stands before any world it paints the whole canvas, and says so
    (true). waits: a world has been asked for: the globe goes, softly, and when nothing is left of it but the bare
@@ -311,16 +325,11 @@ export function before(dt, waits) {
   if (waits && stage === 'open') {
     stage = 'leaving';
     root.classList.add('leaving');
-    more(false);
   }
   if (stage === 'leaving') {
     if (leaving >= 1) {
       stage = '';
-      shown = 0;
-      picked = pointed = view.goal = null;
-      root.classList.remove('opening', 'leaving');
-      setRows(false);
-      tell();
+      gone();
       return false;
     }
     leaving = Math.min(1, leaving + dt / LEAVES);
@@ -329,6 +338,12 @@ export function before(dt, waits) {
   turnBall(dt);
   drawGlobe({box: box(), show: soft, time: since, list: marksNow(lastPlace), opening: soft});
   return true;
+}
+function gone() {
+  picked = pointed = view.goal = null;
+  root.classList.remove('opening', 'earth', 'leaving');
+  setRows(false);
+  tell();
 }
 /* nobody chooses: it turns to a region, and is off a few seconds later. The first time ever it is a world known to be
    good, later one unlike the last (as N does) */
@@ -358,7 +373,9 @@ function turnBall(dt) {
   tag.classList.toggle('on', !!spot && spot.z > 0.15);
   if (spot) {
     tag.textContent = nameOf(choice.biome, choice.place);
-    tag.style.transform = `translate(${(spot.x - rect.left).toFixed(1)}px, ${(spot.y - rect.top).toFixed(1)}px)`;
+    /* where the ball fills a small screen the name must not run off it */
+    const x = Math.min(spot.x - rect.left, rect.width - tag.offsetWidth);
+    tag.style.transform = `translate(${x.toFixed(1)}px, ${(spot.y - rect.top).toFixed(1)}px)`;
   }
   PLACES.forEach((place, i) => {
     const want = holds(pointed, place) ? 1.45 : holds(picked, place) ? 1.35 : 1;
@@ -369,29 +386,22 @@ function marksNow(place) {
   return PLACES.map((each, n) => ({at: each.at, size: sizes[n], ring: each === place ? 1 : 0, n}));
 }
 
-/* AFTER THE PICTURE: the panel inside a world */
-const DRY = 100; /* seconds: every stroke is long down */
+/* AFTER THE PICTURE: over that of a world. VEIL: how much of the painted ground lies over it then: the world stays to be
+   seen, pale. COMES, GOES: in how many seconds; atlas.css has the same for what is not painted */
+const DRY = 100 /* seconds: every stroke is long down */,
+  VEIL = 0.86,
+  COMES = 0.8,
+  GOES = 0.6;
 export function after(dt) {
-  if (!real || stage) return;
-  const want = page.shown() ? 1 : 0;
-  if (!want && shown <= 0) return;
-  if (want && shown <= 0) {
-    /* it opens on the place one is in */
-    const place = placeOf(page.here()),
-      [lat, lon] = place.at;
-    makeRoom();
-    pointed = view.goal = null;
-    picked = {biome: place.biome, place};
-    tell();
-    [view.lat, view.lon] = [clamp(lat * 0.75 + 6, -40, 58), lon];
-    view.speedLat = view.speedLon = 0;
-  }
-  /* as fast as the page's own things come and go (index.html) */
-  shown = clamp(shown + (want ? dt / 0.7 : -dt / 0.4), 0, 1);
+  if (!real || stage || (!over && shown <= 0)) return;
+  if (over && (page.waits() || (LEFT_ALONE && (idle += dt) > LEFT_ALONE))) close();
+  shown = clamp(shown + (over ? dt / COMES : -dt / GOES), 0, 1);
+  const soft = shown * shown * (3 - 2 * shown);
   turnBall(dt);
-  drawGlobe({box: box(), show: shown, time: DRY, list: marksNow(placeOf(page.here()))});
+  drawGlobe({box: box(), show: soft, time: DRY, list: marksNow(lastPlace), over: VEIL * soft});
+  if (shown <= 0) gone();
 }
-/* once, on a bare canvas: the brush of the globe is made ready, so that opening the panel costs no frame */
+/* once, on a bare canvas: the brush of the globe is made ready, so that opening it over a world costs no frame */
 export function warm() {
-  if (real) drawGlobe({box: {x: 0, y: 0, size: 300}, show: 0.001, time: DRY, list: marksNow(null)});
+  if (real) drawGlobe({box: {x: 0, y: 0, size: 300}, show: 0.001, time: DRY, list: marksNow(null), over: 0.001});
 }

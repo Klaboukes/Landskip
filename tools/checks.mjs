@@ -255,6 +255,7 @@ try {
     named(region, 'shrubs', of.shrubs, FLORA);
     named(region, 'low', of.low, LOW);
     named(region, 'fauna', of.fauna, FAUNA);
+    for (const place of [of, ...(of.oceans || [])]) named(region, 'shore', (place.shore || []).map(([key]) => key), FAUNA);
     if (of.gardens) {
       const {between, garden, host, guest, grazer} = of.gardens;
       named(region, 'gardens.between', [...between.map(([key]) => key), host].filter(Boolean), {...FLORA, ...LOW});

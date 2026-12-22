@@ -1,4 +1,4 @@
-// The short ways to write a kind: nature.js and the seas (caribbean.js, midsea.js, cortez.js, kelpcoast.js) write their
+// The short ways to write a kind: nature.js and the seas (caribbean.js, midsea.js, cortez.js, kelpcoast.js, shore.js) write their
 // plants and animals with these. What each number and each mark means is said in nature.js, above the kinds of its family.
 export const rgb = (r, g, b) => [r, g, b];
 
@@ -41,6 +41,9 @@ export const fish = (name, latin, size, n, col, more = {}) => ({
 });
 export const glider = (name, latin, span, n, col, more = {}) => ({
   name, latin, form: 'glide', span, n, col, rad: [30, 70], ...more
+});
+export const crawler = (name, latin, size, n, col, more = {}) => ({
+  name, latin, form: 'crawl', size, n, col, hab: 'shore', ...more
 });
 export const jelly = (name, latin, size, n, col, more = {}) => ({
   name, latin, form: 'jelly', size, n, col, rad: [14, 34], ...more

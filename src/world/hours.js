@@ -22,7 +22,7 @@ const HOURS = {day: 0, low: 1, night: 2};
 /* what a family does, unless a list below says otherwise */
 export const FAMILY = {
   quad: 'day', flock: 'dayhid', soar: 'dayhid', wader: 'day', swim: 'day', whale: 'both', dolphin: 'both', school: 'day',
-  glide: 'both', jelly: 'both'
+  glide: 'both', jelly: 'both', crawl: 'both'
 };
 
 /* THE EXCEPTIONS, by habit. Under water: the small fish of the open water over a reef sleep in it, out of sight, and so
@@ -39,7 +39,7 @@ export const KEEPS = {
        two that stay on the wing over the sea */
     'flamingo', 'lesserflamingo', 'amflamingo', 'heron', 'greatblue', 'reefheron', 'spoonbill', 'roseate', 'oystercatcher',
     'blackoyster', 'curlew', 'longbilled', 'dunlin', 'goldenplover', 'stilt', 'avocet', 'mallard', 'spotbill', 'teal', 'pintail',
-    'tuftedduck', 'mandarin', 'snowyowl', 'sootytern', 'shearwater',
+    'tuftedduck', 'mandarin', 'snowyowl', 'sootytern', 'shearwater', 'sanderling',
     /* under water */
     'snapper', 'schoolmaster', 'yellowsnapper', 'frenchgrunt', 'bluegrunt', 'sweetlips', 'panamicporkfish', 'brownmeagre',
     'trevally', 'horseeye', 'barracuda', 'yellowmouth', 'greatbarracuda', 'amberjack', 'jackmackerel', 'bluejack',
@@ -54,6 +54,8 @@ export const KEEPS = {
     /* birds of the ground and the water that go up into a tree or a reed bed to sleep */
     'egret', 'littleegret', 'snowyegret', 'reddishegret', 'tricolored', 'purpleheron', 'whitestork', 'marabou', 'adjutant',
     'openbill', 'sacredibis', 'glossyibis', 'blackheadedibis', 'toki', 'secretarybird', 'roadrunner', 'crownedcrane',
+    /* that eat by the light of the ebb, and shut themselves in their burrows for the night */
+    'rosefiddler', 'mexicanfiddler', 'mudskipper',
     /* it rests in the bays by day, and goes far out to feed at night */
     'spinner',
     'fusilier', 'chromis', 'anthias', 'sergeant', 'bluechromis', 'creolewrasse', 'brownchromis', 'sergeantmajor', 'bluehead',
@@ -63,7 +65,9 @@ export const KEEPS = {
     'queentrigger', 'yellowtailsnapper'
   ],
   night: [
-    'lion', 'hyena', 'hippo', 'mountainhare', 'brownhare', 'jackrabbit', 'whistlingduck', 'nurseshark', 'hornshark', 'treefish'
+    'lion', 'hyena', 'hippo', 'mountainhare', 'brownhare', 'jackrabbit', 'whistlingduck', 'nurseshark', 'hornshark', 'treefish',
+    /* by day it keeps to the door of its burrow, or draws itself into its shell */
+    'atlanticghost', 'hornedghost', 'pinkghost', 'stimpsonghost', 'caribbeanhermit'
   ],
   nighthid: [
     'kitfox', 'swiftfox', 'tanuki', 'nightheron', 'barnowl', 'ambarnowl', 'tawnyowl', 'uralowl', 'soldierfish', 'sabresquirrel',

@@ -32,6 +32,7 @@ import {groups, aloft} from '../animals/fauna.js';
 import {birdAt, lands} from '../animals/fliers.js';
 import {breaths, sails} from '../animals/whales.js';
 import {tallNow} from '../animals/beasts.js';
+import {crawlTall, isOut} from '../animals/crawlers.js';
 import {fishSpeed} from '../animals/fishes.js';
 import {glideSpeed} from '../animals/gliders.js';
 import {TAN25, shown, around, tall, through} from './sight.js';
@@ -737,9 +738,18 @@ const spotOf = (animal, def, out) => {
     out[1] =
       form === 'swim'
         ? SEA + size * 0.18
-        : (animal.by !== undefined && form === 'wader' ? animal.by : animal.y) + size * 0.55;
+        : (animal.by !== undefined && form === 'wader' ? animal.by : animal.y) + size * (form === 'crawl' ? 0.17 : 0.55);
     out[2] = animal.z;
   }
+  return out;
+};
+/* a bird that runs with the waves is looked at as a watcher does: at the middle of where it goes to and fro, some seconds
+   behind it, so that the eye does not swing with every wave */
+const amidst = (plan, out) => {
+  const steady = plan.steady || (plan.steady = {spot: [...out], at: now}),
+    follows = 1 - Math.exp(-Math.max(0, now - steady.at) / 5);
+  steady.at = now;
+  for (let i = 0; i < 3; i++) out[i] = steady.spot[i] = lerp(steady.spot[i], out[i], follows);
   return out;
 };
 /* by itself: is an animal on land seen down to a fifth of its height through the grass, and one on the water
@@ -754,7 +764,7 @@ const lookTarget = (animal, def) => {
     : SEA_FORMS[form]
       ? {x: animal.px, y: animal.py - size * 0.2, z: animal.pz, h: size * 0.4, w: size * 0.7}
       : {
-        x: animal.x, y: animal.y, z: animal.z, h: size * tallNow(animal, def),
+        x: animal.x, y: animal.y, z: animal.z, h: size * (form === 'crawl' ? crawlTall(def) : tallNow(animal, def)),
         w: form === 'wader' ? size * 0.5 : size * (def.len || 1.2), grass: true
       };
 }; /* (one that beasts.js moves: as high as it is in the posture it has now) */
@@ -820,6 +830,7 @@ function* still(groups) {
     for (let i = 0; i < animals.length; i += stride) {
       if (tick()) yield;
       const animal = animals[i];
+      if (!isOut(animal)) continue; /* a crab in its burrow */
       if (pastPlans.length && !own && pastPlans.some(plan => plan.a === animal)) continue;
       const x = SEA_FORMS[def.form] ? animal.px : animal.x,
         z = SEA_FORMS[def.form] ? animal.pz : animal.z;
@@ -860,19 +871,26 @@ function* still(groups) {
       target = {x: entry.cx, y, z: entry.cz, h: 0.3, w: 0.3};
     } else target = lookTarget(candidate.a, def);
     const size = (def.size || def.span) * (candidate.a.s || 1),
-      distance = sea ? clamp(size * 9, 3.4, seeingRange() * 0.3) : clamp(size * 12, 8, 38),
+      crawls = def.form === 'crawl',
+      distance = sea
+        ? clamp(size * 9, 3.4, seeingRange() * 0.3)
+        : crawls
+          ? clamp(size * (def.blue ? 55 : 70), 3, 12) /* a few centimetres: near by, and the lens far in */
+          : clamp(size * 12, 8, 38),
       swim = def.form === 'swim',
       portion = sea
         ? clamp(0.15 + size * 0.1, 0.25, 0.32)
         : swim
           ? 0.33
-          : def.form === 'wader'
-            ? 0.3
-            : lerp(
-              0.19, 0.25, smooth(0.3, 1, size)
-            ); /* a bird on the water is measured from bill to tail, and shows little more than half of that */
+          : def.hab === 'swash'
+            ? 0.18 /* it runs up and down: with room about it, or the lens would never keep it */
+            : def.form === 'wader'
+              ? 0.3
+              : lerp(
+                0.19, 0.25, smooth(0.3, 1, size)
+              ); /* a bird on the water is measured from bill to tail, and shows little more than half of that */
     const stand = yield* standPlaces(target, size, {
-      ds: [distance, distance * 1.4, distance * 0.75, distance * 2, distance * 3, distance * 5, distance * 8],
+      ds: [1, ...(crawls ? [1.2, 1.4, 0.8] : [1.4, 0.75, 2, 3, 5, 8])].map(times => distance * times),
       f: portion,
       least: LEAST * (swim ? 2.6 : sea ? 1 : def.form === 'wader' ? 1.8 : 1.3),
       bias: candidate.k,
@@ -902,7 +920,9 @@ function* still(groups) {
         aim: out =>
           candidate.blind && best.a.px === undefined
             ? ((out[0] = target.x), (out[1] = target.y), (out[2] = target.z))
-            : spotOf(best.a, def, out)
+            : def.hab === 'swash'
+              ? amidst(best, spotOf(best.a, def, out))
+              : spotOf(best.a, def, out)
       };
       if (candidate.blind) best.look = true;
     }
@@ -1681,7 +1701,11 @@ function attend(plan, dt) {
             : WHALE_FORMS[group.d.form]
               ? {x: lookPoint[0], y: SEA, z: lookPoint[2], h: plan.S * 0.2, w: plan.S}
               : lookTarget(animal, group.d);
-      state.seen = shown(target, eye.x, eye.y, eye.z, around(target.x, target.z, distance + 3));
+      /* (a plant or a stretch of land has no animal; a crab may have gone down its burrow) */
+      state.seen =
+        animal && !isOut(animal)
+          ? 0
+          : shown(target, eye.x, eye.y, eye.z, around(target.x, target.z, distance + 3));
       if (state.own && legsSeen(target, eye.x, eye.y, eye.z) < OWN.grass - 0.1) state.seen = Math.min(state.seen, 0.5);
       state.hid =
         state.seen < (state.own ? OWN.seen - 0.2 : Math.min(0.4, (plan.seen || 1) * 0.6))
@@ -1692,7 +1716,7 @@ function attend(plan, dt) {
         let other = null,
           bestDistance = 1e9;
         for (const member of group.list) {
-          if (member === animal || (SEA_FORMS[group.d.form] && member.px === undefined)) continue;
+          if (member === animal || !isOut(member) || (SEA_FORMS[group.d.form] && member.px === undefined)) continue;
           const asThing = lookTarget(member, group.d),
             apart = Math.hypot(asThing.x - target.x, asThing.z - target.z);
           if (

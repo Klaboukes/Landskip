@@ -137,7 +137,7 @@ A new kind is held to the same standard as a reworked one, and is never a copy o
    really lives in (`BIOMES` in `nature.js`), and is away in the seasons it is away. If it hunts, or eats what is scarce, read
    what `CLAUDE.md` says under "A world that could be" and set what `nature.js` has for that. No invented forms.
 2. **Which family is it?** Each family has one painter and one short way to write a kind in `nature.js` (`quad` four-legged, `wader`
-   wading, `swimmer` on the water, `flock`, `soarer`, `fish`, `glider`, `jelly`, `tree`, `shrub`, `flower`,
+   wading, `crawler` a crab or a mudskipper on the shore, `swimmer` on the water, `flock`, `soarer`, `fish`, `glider`, `jelly`, `tree`, `shrub`, `flower`,
    `cushion`, `grass`). Use that; read the comment above it for what each number means.
 3. **Which build?** In a family that has frames (`beasts.js`: `FRAMES` and `FRAME_OF_GENUS`), find the build of its genus.
    - Its genus is listed: write the kind in `nature.js` with its own numbers and marks. Done with the code.

@@ -11,7 +11,7 @@
 // A figure here is good to a quarter, not to a tenth: that is why the goal is three quarters of it.
 import {writeFileSync,readFileSync} from 'node:fs';
 const ROOT=process.env.PWROOT||new URL('../',import.meta.url).href,imp=f=>import(ROOT+f);
-const N=await imp('src/world/nature.js'),BE=await imp('src/animals/beasts.js'),WA=await imp('src/animals/waders.js'),FL=await imp('src/animals/fliers.js'),SW=await imp('src/animals/swimmers.js'),FI=await imp('src/animals/fishes.js'),GL=await imp('src/animals/gliders.js'),WH=await imp('src/animals/whales.js');
+const N=await imp('src/world/nature.js'),BE=await imp('src/animals/beasts.js'),WA=await imp('src/animals/waders.js'),FL=await imp('src/animals/fliers.js'),SW=await imp('src/animals/swimmers.js'),FI=await imp('src/animals/fishes.js'),GL=await imp('src/animals/gliders.js'),WH=await imp('src/animals/whales.js'),CW=await imp('src/animals/crawlers.js').catch(()=>null);
 const arg={};for(const a of process.argv.slice(2)){const [k,v]=a.split('=');arg[k]=v}
 const genus=d=>d.latin.split(' ')[0],r2=x=>x===null||x===undefined?null:+x.toFixed(2);
 
@@ -19,6 +19,7 @@ const genus=d=>d.latin.split(' ')[0],r2=x=>x===null||x===undefined?null:+x.toFix
 function ours(k,d){const f=d.form,S=d.size||d.span;
  if(f==='quad'){if(!d._b)try{BE.mouth(d,S)}catch{}const B=d._b,v=B.pace*1.15*Math.sqrt(S);return{pace:v,beat:v/((B.str||.9)*S),turn:B.turn}}
  if(f==='wader'){if(!d._w)try{WA.wade({},{s:1},d,0,()=>true,null,0)}catch{}const B=d._w,v=B.pace*Math.sqrt(S);return{pace:v,beat:2*v/((B.tib+B.tar)*S*(B.str||1.05)),bob:B.hk===undefined?B.bob*.7:B.bob,frame:B.kind}}
+ if(f==='crawl'){const B=CW.crawlFrame(d);return{pace:B.pace,beat:B.fish?1/.58:B.pace/(B.stride*S),frame:B.kind}}
  if(f==='swim'){const B=SW.swimFrame(d);return{pace:B.pace*Math.sqrt(S),beat:null}}
  if(f==='flock'||f==='soar'){const B=FL.flyFrame(d),old=B.pace!==undefined;
   return{pace:old?(d.swirl?Math.min(6,B.pace):B.pace*(f==='flock'?Math.min(d.fast||1,1.4):1)):d.swirl&&B.small?Math.min(6,N.flightPace(d)):N.flightPace(d),beat:old?Math.min(3,B.fq/Math.sqrt(d.span)):B.hz,small:old?undefined:B.small,frame:B.kind}}
@@ -36,6 +37,9 @@ const Q={Alces:1.5,Rangifer:1.3,Cervus:1.3,Dama:1.1,Equus:1.5,Loxodonta:1.3,Conn
 const WD={Phoenicopterus:[.45,1.2],Phoeniconaias:[.4,1.4],Ardea:[.3,1.2],Nycticorax:[.3,1.2],Egretta:[.5,2],Grus:[.7,1.8],Antigone:[.7,1.8],Balearica:[.65,1.9],Ciconia:[.65,1.9],Leptoptilos:[.6,1.5],Anastomus:[.5,1.8],
  Threskiornis:[.45,2.3],Plegadis:[.45,2.5],Nipponia:[.45,2.3],Platalea:[.5,2.2],Struthio:[1.1,1.4],Sagittarius:[.75,2],Haematopus:[.5,4],Numenius:[.5,3],Pluvialis:[1,8],Himantopus:[.5,3],
  Recurvirostra:[.5,3],Calidris:[.5,9],Geococcyx:[.8,6]};
+/* crabs and mudskippers. The walk of a shore crab is .4 of its width a second for as long as it likes and 3 at the most (Wood and Po, J. exp. Biol. 225), a horned ghost crab runs at up to 2.1 m/s; the walks of the
+   others are not from a measured source, but from how far such a crab goes at a time */
+const CRB={Ocypode:[.25,3],Tubuca:[.06,2.6],Leptuca:[.05,3.5],Carcinus:[.12,2.3],Coenobita:[.04,1.5],Boleophthalmus:[.08,1.7]};
 const SWM={Cygnus:.7,Gavia:.75,Aix:.45,Somateria:.65,Anas:.5,Bucephala:.5,Podiceps:.55,Aythya:.5,Fulica:.45,Alopochen:.55,Pelecanus:.65,Clangula:.5,Spatula:.4,Dendrocygna:.45};
 const AIRB={Tyto:3.5,Strix:3.3,Caprimulgus:4,Chordeiles:4,Pipistrellus:12,Tadarida:8,Eidolon:3.8,Pteropus:2.8,Noctilio:6,Thalasseus:3.4,Gymnogyps:1.9,Urile:4.8,Larus:2.7,Grus:2.6,Antigone:2.8,Sterna:4,Gygis:4.5,Apus:8,Anser:4,Branta:4.2,Pelecanus:2.5,Phoeniconaias:4,Sturnus:11,Corvus:3.8,Vanellus:3.8,Hirundo:7,Morus:3.5,Quelea:13,Bubulcus:3.8,Sula:3.8,Phaethon:4.5,
  Onychoprion:3.8,Anous:4,Merops:6.5,Calonectris:3.6,Phalacrocorax:4.7,Zenaida:7,Plectrophenax:12,Agelaius:10,Leucophaeus:3.5,Pyrrhocorax:4.5,Tachymarptis:7,Psittacula:8.5,Chroicocephalus:3.4,
@@ -53,6 +57,7 @@ const CET={Megaptera:1.8,Eschrichtius:2,Balaena:1.3,Delphinapterus:1.5,Monodon:1
 function real(k,d,o){const g=genus(d),f=d.form,S=d.size||d.span;
  if(f==='quad')return{pace:QK[k]||Q[g],beat:1.05/Math.pow(S,.6)};
  if(f==='wader'){const t=WD[g];return t?{pace:t[0],beat:t[1]}:{}}
+ if(f==='crawl'){const t=CRB[g];return t?{pace:t[0],beat:t[1]}:{}}
  if(f==='swim')return{pace:SWM[g]};
  if(f==='flock'||f==='soar')return{pace:AIRV[g]||12,beat:k==='brant'?5:k==='raven'?3.5:AIRB[g]};
  if(f==='school'){if(o.hover)return{pace:o.pace,beat:null};const v=FISH[k];return{pace:v,beat:k==='whaleshark'?.22:o.frame==='seal'||o.frame==='sealion'||o.frame==='whale'||o.frame==='dolphin'||o.frame==='mola'?null:v/(.7*S)}}
@@ -69,7 +74,7 @@ function reason(k,d,o,t){const f=d.form,lowP=o.pace!==null&&t.pace&&o.pace<.75*t
  if(f==='wader'&&!lowP)return'';
  return'!'}
 
-const names={quad:'Four-legged (walk; strides a second)',wader:'Waders and walking birds (walk; steps a second)',swim:'Birds on the water (paddling)',flock:'Birds in the air, flocks (level flight; wing beats a second)',
+const names={quad:'Four-legged (walk; strides a second)',wader:'Waders and walking birds (walk; steps a second)',crawl:'Crabs and mudskippers (walk; turns of the legs, or pulls of the fins, a second)',swim:'Birds on the water (paddling)',flock:'Birds in the air, flocks (level flight; wing beats a second)',
  soar:'Birds in the air that soar (the pace they circle at; wing beats a second when they beat)',whale:'Whales (travelling at the surface)',dolphin:'Dolphins and porpoises (travelling)',
  school:'Fish, seals and the whales of the deep (cruising; tail beats a second)',glide:'Turtles and rays (cruising; beats of the flippers or wings)',jelly:'Jellyfish (pulses a second)'};
 const now={};for(const k in N.FAUNA){const d=N.FAUNA[k],o=ours(k,d);if(o)now[k]={name:d.name,form:d.form,pace:r2(o.pace),beat:r2(o.beat),small:o.small,frame:o.frame,hover:o.hover,bob:o.bob}}

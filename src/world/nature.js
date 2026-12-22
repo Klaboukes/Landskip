@@ -28,6 +28,7 @@ import * as caribbean from './caribbean.js';
 import * as midsea from './midsea.js';
 import * as cortez from './cortez.js';
 import * as kelpcoast from './kelpcoast.js';
+import * as shore from './shore.js';
 
 export const FLORA = {
   /* conifers */
@@ -2358,10 +2359,10 @@ Object.assign(FAUNA, {
 });
 /* THE SEAS that have a file of their own, with all that lives in and by them: the Caribbean, the Mediterranean under the
    surface, the Gulf of California and the kelp coast of California. Each gives its kinds here, and its sea (REEF) and
-   what else it has to its region (BIOMES, below) */
-for (const sea of [caribbean, midsea, cortez, kelpcoast]) {
+   what else it has to its region (BIOMES, below). shore.js: the small animals of the water's edge in all of them */
+for (const sea of [caribbean, midsea, cortez, kelpcoast, shore]) {
   /* a key that is there already would take the other kind's place without a word: Japan's red spider lily went so for a day */
-  for (const [table, own] of [[FLORA, sea.FLORA], [LOW, sea.LOW], [FAUNA, sea.FAUNA]]) {
+  for (const [table, own] of [[FLORA, sea.FLORA || {}], [LOW, sea.LOW || {}], [FAUNA, sea.FAUNA]]) {
     const twice = Object.keys(own).filter(key => Object.hasOwn(table, key));
     if (twice.length) throw new Error(`two kinds have the same key: ${twice.join(', ')}`);
     Object.assign(table, own);
@@ -3116,3 +3117,8 @@ export const BIOMES = {
     faunaN: [8, 11]
   }
 };
+/* who lives on the shore, by region, and on the trade-wind islands by ocean (shore.js) */
+for (const [place, kinds] of Object.entries(shore.SHORES)) {
+  const ocean = BIOMES.tropical.oceans.find(ocean => ocean.key === place);
+  (ocean || BIOMES[place]).shore = kinds;
+}

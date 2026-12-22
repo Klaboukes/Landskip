@@ -43,6 +43,10 @@ On the lakes and marshes of the prairie some hundreds of snow geese rest in spri
 startles them: they go up, a wave that runs through the crowd, wheel for a minute as one sheet that is light when it turns one way and dark when it turns the other, and come down into the wind, each on the spot it left. Then they
 rest for minutes ([`#2`](https://klaboukes.github.io/Landskip/#2) and [`#1205`](https://klaboukes.github.io/Landskip/#1205) after four minutes, geese; [`#124`](https://klaboukes.github.io/Landskip/#124) after two, lapwings).
 
+Along the soda lakes of the Rift Valley, three in four of them, two to four thousand lesser flamingos stand in the shallows: from afar a pink ribbon along the shore, from near by birds, heads down, that wade slowly all the same way and then all back.
+Now and then a few hundred at one end run over the water, go up, wheel and come down again, while the others feed on ([`#314`](https://klaboukes.github.io/Landskip/#314) after two minutes, [`#470`](https://klaboukes.github.io/Landskip/#470) after four). In the Camargue
+some hundreds of greater flamingos do the same ([`#590`](https://klaboukes.github.io/Landskip/#590)).
+
 <table>
 <tr>
 <td width="50%"><a href="https://klaboukes.github.io/Landskip/#26"><img src="pictures/prairie-winter.jpg" alt="Bison in the snow beside a winding water under a pink sky"></a><br>Prairie potholes, winter, last light: <a href="https://klaboukes.github.io/Landskip/#26">world 26</a></td>
@@ -282,6 +286,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/world/shore.js` | The small animals of the sea's shore, and on which coast and in which season each lives |
 | `src/world/passage.js` | Who passes over on the way elsewhere (geese, cranes): which kinds, how many, when, and from which side |
 | `src/world/crowds.js` | The crowds that rest by the water and rise now and then (snow geese, lapwings): which kinds, how many, where each bird rests, and when they go up |
+| `src/world/bands.js` | The band of flamingos along a shore: in which worlds, along which stretch of shallow water, where each bird stands, and when a sheet of them goes up |
 | `src/world/hours.js` | Who is about: what each kind does by day, with a low sun and at night, and in what weather a bird flies |
 | `src/world/wind.js` | The wind: which way it blows and how hard, and the gusts and the puffs that travel through it, as one sum for the brush, the weather and the animals; and the swell under water |
 | `src/sound/ear.js`, `src/sound/voices.js`, `src/sound/sound.js` | What can be heard from where the eye is, in numbers; the sound of it, made of noise; and when it is on |
@@ -302,6 +307,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/animals/fliers.js` | Birds in the air (geese, gulls, terns, swifts and starlings in flocks; vultures, eagles, storks and the others that soar): the frame of each kind, its wing and how it beats or is held, the shape a flock keeps, how each is painted |
 | `src/animals/skeins.js` | A line of geese or cranes that passes over: how it holds together and bends, where each bird of it is, how it is painted far off |
 | `src/animals/rising.js` | A crowd that goes up at once, wheels and comes down where it was: the way the flock flies, where each bird is at any moment, and one hand that paints it on the ground and in the air |
+| `src/animals/flamingos.js` | The band of flamingos, thousands of birds of seven strokes: what the brush is told of them (`BAND` in `brush.js` puts each in its place and moves it), and the same sum for the eye |
 | `src/animals/swarm.js` | A crowd that moves as one (the starlings of the murmuration, tens of thousands, a stroke each): the track a flock flies, laid out by distance so that every bird keeps its pace, the round of a flock from coming in to falling into the reeds, and the falcon that goes at it. The brush puts each bird in its place (`SWARM` in `brush.js`) |
 | `src/animals/gliders.js` | Turtles, rays and jellyfish: the frame of each kind, how a turtle rows, a ray flies and a jellyfish pulses, how each is painted |
 | `src/animals/whales.js` | Whales and dolphins: the frame of each kind, how it comes up to breathe, rolls, blows, leaps and dives, and how it is painted above the water and under it |

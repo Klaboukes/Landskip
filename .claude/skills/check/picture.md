@@ -141,6 +141,9 @@ A crowd that moves as one (`swarm.js`: the murmuration, `#murmuration-7`): `PW.c
 `flightPace`: 10.5 to 12.4 m/s through a round on 2026-12-20, for a starling's 11), `.middle()` where the cloud is. Take the flicker count with the cloud and without it (`geometry.instanceCount=0` on the mesh of render order 7.3), eye
 still: 13,860 against 727 of 1.23 million with 93,000 birds; 20,448 with 56,000 when a far bird was a dot in its own size and not a dash along its flight (`DASH` in `swarm.js`). `PW.live(seconds)` runs the time on where the pane is hidden and the world is slow. A seed that gives the starlings by itself: 389.
 
+A band of flamingos (`flamingos.js`, `BAND` in `brush.js`; seeds 470, 314, 590): `PW.census.flamingos` has its birds, `band` (the line along the shore, `rises`: when a sheet goes up) and `bandAt(i, t)`, where bird i is t seconds after the world opened, the same sum as the
+shader's. Without the band: `mesh.geometry.instanceCount=0`. Count flicker while no sheet is up: running and beating birds count too (seed 470 from 120 m, eye still: 4,370 pixels four seconds after the alarm, 69 at rest, 60 without the band).
+
 **Speed.** The weather may cost half a millisecond a frame at the most (the roadmap's budget). In Firefox (below) with `seeds=168:mist,29:mist,28:snow` against the same worlds as `:fair`, on mains power:
 on its battery the laptop's GPU runs four times slower and no figure counts. On 2026-12-15: mist 0.25 to 0.35 ms more, falling snow 0.35, rain far off or a night 0.15. Mist is compiled into the shaders only
 of a world that has it (`MIST`; `weather` in `brush.js`): a term of the air that every stroke reckons costs 0.3 ms in every world, even behind an `if` on a uniform.

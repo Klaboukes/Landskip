@@ -15,7 +15,7 @@
 // distance from which it comes in (RANK and HERB in brush.js), so that one way of painting runs over into the other and
 // nothing pops.
 import {TAU, lerp, times, mix3, mkRng, handOn} from '../world/world.js';
-import {W, lit, SUN, SUNH, norm, GLINT} from '../paint/paint.js';
+import {W, lit, SUN, SUNH, norm, GLINT, snowAt} from '../paint/paint.js';
 import {leafage} from '../paint/brush.js';
 
 /* the brush that flora.js lends: brush(rank, start, middle, end, width, colour, colour 2, shape, dry, sway of start,
@@ -525,8 +525,11 @@ export function grass(brush, closeUp, seed, def, x, z, height, albedo, normal, s
        the next tuft, each as broad as the step between tufts and as high as the grass is thick, pointed above and
        below. They come in between some 14 and 21 units (TURFIN), where the short grass of sward.js goes; from there
        they are whole and soft, and mark behind mark the meadow closes. They stay the longest of the tuft (TURF).
-       Upright, so that none is ever seen end-on: a sliver of a mark flickers through the lens */
+       Upright, so that none is ever seen end-on: a sliver of a mark flickers through the lens.
+       None where snow lies (sward.js has the same measure): there is no short grass there for it to stand for, and
+       brown patches came up out of the white as the eye rose and sank into it again as it came down */
     const turf = (rank, markX, markZ, thickness, width, darken, lightColour) => {
+      if (snowAt(markX, markZ) > 0.45) return;
       const y = groundAt(markX, markZ) + thickness * 0.3,
         darkColour = [tuftColour[0] * darken, tuftColour[1] * darken, tuftColour[2] * darken];
       stroke(

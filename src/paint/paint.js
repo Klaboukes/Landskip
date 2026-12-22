@@ -1991,9 +1991,25 @@ function paintFar() {
    The sea is a sheet that takes the mirror image; flecks lie on it in four rings of growing size that repeat
    round the eye, each fleck with a piece of the mirror image of its own.
    ===================================================================== */
+/* the sheet in pieces, small round the land and larger further out. As two triangles of 30 km, which run on behind the
+   eye, the card reckoned their depth too coarsely: in one frame of some fifty, as the eye moved, the sheet fell under
+   the bed of the shallows and was gone, and the shores flashed (the owner, 2026-12-22, on a frozen lake) */
+function seaSheet() {
+  const FAR = 15000,
+    lines = [0];
+  for (let piece = 60; lines[lines.length - 1] < FAR; piece *= 1.5)
+    lines.push(Math.min(FAR, lines[lines.length - 1] + piece));
+  const across = [...lines.slice(1).reverse().map(line => -line), ...lines],
+    count = across.length,
+    sheet = new THREE.PlaneGeometry(1, 1, count - 1, count - 1),
+    corners = sheet.attributes.position;
+  for (let j = 0; j < count; j++)
+    for (let i = 0; i < count; i++) corners.setXYZ(j * count + i, across[i], 0, across[j]);
+  return sheet;
+}
 const seaMesh = hang(
   new THREE.Mesh(
-    new THREE.PlaneGeometry(30000, 30000).rotateX(-Math.PI / 2),
+    seaSheet(),
     (() => {
       const material = plainMat(
         COMMON,

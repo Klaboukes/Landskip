@@ -47,13 +47,14 @@ const DEFINES = [
   'SHDEEP ' + format(sardine.deep), 'SHLION 4.0', 'SHEYE ' + format(EYE ** 3), 'SHBEAT 5.0'
 ];
 /* afar: a soft stroke for each fish, that thins out where it is smaller than a pixel or two; near: the whole fish, solid,
-   so that one hides another. near is drawn only when the eye is so near the school
-   that a fish can be NEAR pixels long: just before the brush begins to paint its parts */
-const PARTS = 11,
-  NEAR = 16,
+   so that one hides another. near has only the fish that are in the picture and NEAR pixels long or more (gather, below):
+   just before the brush begins to paint its parts. PARTS: of how many pieces each of the eleven strokes is */
+const PARTS = [4, 4, 3, 2, 2, 2, 2, 4, 2, 2, 2],
+  NEAR = 25,
   fishes = layer(GREAT.n[1]),
+  whole = layer(GREAT.n[1]),
   afar = hang(strokeMesh(fishes, strokeMat(COMMON, DEFINES, {blend: true, minPx: 1.8, uniforms: UNIFORMS}), 2), 7.3),
-  near = hang(strokeMesh(fishes, strokeMat(COMMON, [...DEFINES, 'SHPART'], {uniforms: UNIFORMS}), 4, PARTS), 7.2);
+  near = hang(strokeMesh(whole, strokeMat(COMMON, [...DEFINES, 'SHPART'], {uniforms: UNIFORMS}), PARTS), 7.2);
 afar.visible = near.visible = false;
 
 /* the school of the world on the easel: great as world.js gives it (null: none), course laid out (courseOf), round: the
@@ -67,11 +68,13 @@ const LION_ANIMAL = {x: 0, y: 1e4, z: 0, h: 0, pitch: 0, k: 0, cycle: 0, am: 1, 
 export function shoalWorld(world) {
   const group = world.groups.find(entry => entry.great);
   great = group ? group.great : null;
-  afar.visible = near.visible = !!great;
+  afar.visible = !!great;
+  near.visible = false;
+  whole.n = 0;
+  near.sync(0, 0);
   if (!great) {
     fishes.n = 0;
     afar.sync(0, 0);
-    near.sync(0, 0);
     return;
   }
   const R = mkRng(world.seed * 919 + 11),
@@ -100,8 +103,8 @@ export function shoalWorld(world) {
     data[offset + 19] = 0.12;
     data[offset + 23] = 1;
   }
+  boxes = boxed();
   afar.sync();
-  near.sync();
   course = courseOf(world, great.ring);
   COURSE_TEXTURE.image.data.set(course.at);
   COURSE_TEXTURE.needsUpdate = true;
@@ -113,6 +116,102 @@ export function shoalWorld(world) {
   UNIFORMS.uShB.value.set(...lit([0.1, 0.2, 0.25], [0, 1, 0], 1, height));
   UNIFORMS.uShW2.value.set(...lit(sardine.col2, [0.8, -0.6, 0], 1, height));
   UNIFORMS.uShD.value.set(...lit([0.05, 0.06, 0.08], [0.94, 0.34, 0], 1, height));
+}
+
+/* THE FISH THAT ARE NEAR. The body of the school is divided into boxes, and the layer is put in their order (but for the
+   guides, which stay in front). from, count: the fish of a box; one: the fish in its middle; reach: how far the others
+   are from that one at the most, with what the swells of the school add; held: whether its fish are in the near mesh */
+const BOXES = [20, 12, 9];
+let boxes = [];
+function boxed() {
+  const data = fishes.a,
+    found = new Map(),
+    from = GREAT.guides;
+  for (let i = from; i < fishes.n; i++) {
+    const at = [0, 1, 2].map(q => clamp(Math.floor((data[i * STROKE_SIZE + q] / 2.3 + 0.5) * BOXES[q]), 0, BOXES[q] - 1)),
+      key = (at[0] * BOXES[1] + at[1]) * BOXES[2] + at[2];
+    if (!found.has(key)) found.set(key, []);
+    found.get(key).push(i);
+  }
+  const sorted = new Float32Array((fishes.n - from) * STROKE_SIZE),
+    list = [];
+  let next = from;
+  for (const members of found.values()) {
+    const middle = [0, 1, 2].map(q => members.reduce((sum, i) => sum + data[i * STROKE_SIZE + q], 0) / members.length),
+      off = (i, to) =>
+        Math.hypot(
+          (data[i * STROKE_SIZE] - to[0]) * GREAT.long,
+          (data[i * STROKE_SIZE + 1] - to[1]) * GREAT.wide * 1.34,
+          (data[i * STROKE_SIZE + 2] - to[2]) * GREAT.high * 1.34
+        ),
+      one = members.reduce((best, i) => (off(i, middle) < off(best, middle) ? i : best)),
+      its = [0, 1, 2].map(q => data[one * STROKE_SIZE + q]),
+      reach = Math.max(...members.map(i => off(i, its))) * 1.1 + 0.4;
+    list.push({from: next, count: members.length, one: next + members.indexOf(one), reach, held: false, wanted: false});
+    for (const i of members) {
+      sorted.set(data.subarray(i * STROKE_SIZE, (i + 1) * STROKE_SIZE), (next - from) * STROKE_SIZE);
+      next++;
+    }
+  }
+  data.set(sorted, from * STROKE_SIZE);
+  return list;
+}
+/* which boxes the near mesh must have now: those that may hold a fish NEAR pixels long in the picture. It is filled anew
+   only when one is missing, or when it holds far too many, and then with those a little further off as well (SPARE
+   metres): so not in every frame. What it holds too many the brush leaves out. zoom 1 is a lens of 50 degrees */
+const SPARE = 0.8,
+  boxAt = [0, 0, 0, 0];
+function gather(t, lion, zoom) {
+  const res = uniforms.uRes.value,
+    range = (1.1 * sardine.size * zoom * (res.y / 2 / 0.4663)) / NEAR,
+    place = placeOf(t),
+    off = Math.hypot(courseAt(place, 0) - cam.x, courseAt(place, 1) - cam.y, courseAt(place, 2) - cam.z);
+  near.visible = off < range + GREAT.long * 1.4;
+  if (!near.visible) return;
+  /* half of what the lens sees to each side, and up */
+  const wide = Math.atan((0.4663 / zoom) * (res.x / res.y)),
+    high = Math.atan(0.4663 / zoom),
+    ahead = [sin(cam.yaw) * cos(cam.pitch), sin(cam.pitch), -cos(cam.yaw) * cos(cam.pitch)],
+    above = [-sin(cam.yaw) * sin(cam.pitch), cos(cam.pitch), cos(cam.yaw) * sin(cam.pitch)];
+  let missing = false,
+    held = 0,
+    wanted = 0;
+  for (const box of boxes) {
+    fishAt(box.one, t, cam, lion, boxAt);
+    const x = boxAt[0] - cam.x,
+      y = boxAt[1] - cam.y,
+      z = boxAt[2] - cam.z,
+      far = Math.hypot(x, y, z),
+      along = x * ahead[0] + y * ahead[1] + z * ahead[2],
+      /* how far it is outside the picture's edges */
+      beside = Math.max(
+        Math.abs(x * cos(cam.yaw) + z * sin(cam.yaw)) * cos(wide) - along * sin(wide),
+        Math.abs(x * above[0] + y * above[1] + z * above[2]) * cos(high) - along * sin(high)
+      ),
+      lx = boxAt[0] - lion[0],
+      ly = boxAt[1] - lion[1],
+      lz = boxAt[2] - lion[2],
+      before = lx * lion[3] + ly * lion[4] + lz * lion[5],
+      /* where the sea lion parts them, two fish of a box may go to either side */
+      parted = before > -10 && before < 7 && lx * lx + ly * ly + lz * lz - before * before < 16,
+      reach = box.reach + (parted ? OPEN : 0);
+    if (!box.held && far - reach < range && beside < reach) missing = true;
+    box.wanted = far - reach < range + SPARE && beside < reach + SPARE + 0.07 * far;
+    if (box.held) held += box.count;
+    if (box.wanted) wanted += box.count;
+  }
+  if (!missing && held < wanted * 1.3 + 1000) return;
+  const row = STROKE_SIZE,
+    data = whole.a;
+  data.set(fishes.a.subarray(0, GREAT.guides * row));
+  whole.n = GREAT.guides;
+  for (const box of boxes) {
+    box.held = box.wanted;
+    if (!box.held) continue;
+    data.set(fishes.a.subarray(box.from * row, (box.from + box.count) * row), whole.n * row);
+    whole.n += box.count;
+  }
+  near.sync();
 }
 
 /* where on its course the middle of the school is at a time, in places; and which way the school lies there */
@@ -332,10 +431,16 @@ export function shoalStep(group, world, t, dt, opacity, zoom) {
     fish.h = Math.atan2(later[2] - here[2], later[0] - here[0]);
     fish.v = Math.hypot(later[0] - here[0], later[1] - here[1], later[2] - here[2]) / 0.2;
   }
-  /* how long the nearest and largest can be on the picture; the lens at zoom 1 is 50 degrees */
-  const from = Math.max(Math.hypot(group.ox - cam.x, group.oz - cam.z) - GREAT.long * 1.15, 1.5);
-  near.visible = ((1.1 * sardine.size * zoom) / from) * (uniforms.uRes.value.y / 2 / 0.4663) > NEAR;
+  gather(t, lion, zoom);
   return animal;
+}
+/* is the school by the eye (BY metres)? Then it is what there is to see, and the eye goes to no look of its own at
+   another kind (main.js: wander) */
+const BY = 45;
+export function shoalBy() {
+  if (!great) return false;
+  const place = placeOf(now);
+  return Math.hypot(courseAt(place, 0) - cam.x, courseAt(place, 1) - cam.y, courseAt(place, 2) - cam.z) < BY;
 }
 /* where the school will be, for the eye that is sent beside it (visit.js: wayAhead), into WAY_AT as way() does it */
 export function shoalAhead(seconds) {

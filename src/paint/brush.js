@@ -814,7 +814,6 @@ void main() {
   {
     float roll, rollNext;
     vec3 p = shAt(a0.xyz, a1.xyz, 0., roll),
-      p2 = shAt(a0.xyz, a1.xyz, .2, rollNext),
       v = cameraPosition - p;
     float eyeDist = max(length(v), .1),
       len = SHSIZE * a0.w,
@@ -823,9 +822,9 @@ void main() {
     op *= uShS.w;
 #ifdef SHPART
     int part = int(position.z + .5);
-    op *= part < 6 ? smoothstep(17., 25., px) : part < 8 ? smoothstep(24., 36., px) : smoothstep(40., 60., px);
+    op *= part < 6 ? smoothstep(26., 34., px) : part < 8 ? smoothstep(32., 44., px) : smoothstep(40., 60., px);
 #else
-    op *= 1. - smoothstep(25., 35., px);
+    op *= 1. - smoothstep(34., 46., px);
 #endif
     /* and away with what the water hides, or lies behind the eye */
     if (op <= .004 || dot(v, vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2])) < 0.) {
@@ -833,7 +832,8 @@ void main() {
       return;
     }
     /* it heads where it goes, but keeps to the way of the school: one pushed aside does not stand on its tail */
-    vec3 nose = normalize(p2 - p + vec3(uShE.x, 1e-5, uShE.y) * (SHPACE * .2)),
+    vec3 p2 = shAt(a0.xyz, a1.xyz, .2, rollNext),
+      nose = normalize(p2 - p + vec3(uShE.x, 1e-5, uShE.y) * (SHPACE * .35)),
       side = normalize(cross(nose, vec3(0., 1., 0.)) + vec3(1e-5, 0., 2e-5)),
       up = cross(side, nose),
       flank = side * cos(roll) + up * sin(roll),
@@ -849,8 +849,9 @@ void main() {
     vec3 silver = mix(seaCol(mirrored, clamp(.5 + .5 * toSun, 0., 1.)),
         uSky[4], smoothstep(.12, .85, mirrored.y)) + uSky[7] * pow(sunward, 5.) * .5 + uSky[8] * pow(sunward, 12.) * .35;
     /* the school shades itself: the light comes from above, and a fish with many over it has little of it, and mirrors
-       the others and not the water. That is what makes a body of them from afar, light on top and dark below */
-    float shade = .33 + .8 * exp(-1.5 * max(sqrt(max(1. - dot(a0.xy, a0.xy), 0.)) - a0.z, 0.));
+       the others and not the water. That is what makes a body of them from afar, light on top and dark below; near by the eye sees
+       in between them, and less of it */
+    float shade = mix(.16, .33, smoothstep(6., 32., px)) + .8 * exp(-1.5 * max(sqrt(max(1. - dot(a0.xy, a0.xy), 0.)) - a0.z, 0.));
     vec3 flankCol = mix(uShT * .6, silver, .74) * (shade * (.9 + .2 * h11(seed * 5.3))),
       backCol = uShB * shade,
       bellyCol = uShW2 * shade,
@@ -1484,23 +1485,29 @@ void main() {
 /* a mesh for a layer of strokes, each a ribbon of seg pieces. Call sync() after the layer's numbers changed;
    sync(from,count) when only some strokes did. Triangles are what a frame costs, so a mesh can also be drawn
    coarser: coarse(1) uses half the pieces, coarse(2) a quarter, for strokes that are far off or only mirrored.
-   parts: so many ribbons to each of the layer's rows, for what the brush itself lays out in some strokes (SHOAL): which
-   of them a corner belongs to is the third number of its position */
-export function strokeMesh(strokes, mat, seg = 8, parts = 1) {
+   seg may be a list: so many ribbons to each of the layer's rows, each of its own number of pieces, for what the brush
+   itself lays out in some strokes (SHOAL): which of them a corner belongs to is the third number of its position */
+export function strokeMesh(strokes, mat, seg = 8) {
   const geometry = new THREE.InstancedBufferGeometry(),
     positions = [],
     indices = [],
-    levels = [];
-  for (let part = 0; part < parts; part++)
-    for (let i = 0; i <= seg; i++) positions.push(i / seg, -1, part, i / seg, 1, part);
-  for (let stride = 1; stride <= 4 && seg % stride === 0; stride *= 2) {
-    levels.push([indices.length, (seg / stride) * 6 * parts]);
-    for (let part = 0; part < parts; part++)
-      for (let i = 0; i < seg; i += stride) {
-        const first = (part * (seg + 1) + i) * 2,
+    levels = [],
+    parts = [seg].flat(),
+    firsts = [];
+  parts.forEach((pieces, part) => {
+    firsts.push(positions.length / 3);
+    for (let i = 0; i <= pieces; i++) positions.push(i / pieces, -1, part, i / pieces, 1, part);
+  });
+  for (let stride = 1; stride <= 4 && parts.every(pieces => pieces % stride === 0); stride *= 2) {
+    const from = indices.length;
+    parts.forEach((pieces, part) => {
+      for (let i = 0; i < pieces; i += stride) {
+        const first = firsts[part] + i * 2,
           second = first + stride * 2;
         indices.push(first, first + 1, second, first + 1, second + 1, second);
       }
+    });
+    levels.push([from, indices.length - from]);
   }
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setIndex(indices);

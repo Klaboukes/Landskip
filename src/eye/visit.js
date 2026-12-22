@@ -1701,7 +1701,11 @@ function attend(plan, dt) {
             : WHALE_FORMS[group.d.form]
               ? {x: lookPoint[0], y: SEA, z: lookPoint[2], h: plan.S * 0.2, w: plan.S}
               : lookTarget(animal, group.d);
-      state.seen = isOut(animal) ? shown(target, eye.x, eye.y, eye.z, around(target.x, target.z, distance + 3)) : 0;
+      /* (a plant or a stretch of land has no animal; a crab may have gone down its burrow) */
+      state.seen =
+        animal && !isOut(animal)
+          ? 0
+          : shown(target, eye.x, eye.y, eye.z, around(target.x, target.z, distance + 3));
       if (state.own && legsSeen(target, eye.x, eye.y, eye.z) < OWN.grass - 0.1) state.seen = Math.min(state.seen, 0.5);
       state.hid =
         state.seen < (state.own ? OWN.seen - 0.2 : Math.min(0.4, (plan.seen || 1) * 0.6))

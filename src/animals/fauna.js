@@ -24,6 +24,7 @@ import {surface, cetacean, blows, water, splash, shade, SHOWS, underSpine, isWha
 import {swarmWorld, swarmStep, swarm} from './swarm.js';
 import {clearSkeins, paintSkein, hangSkeins, skein} from './skeins.js';
 import {clearCrowds, paintCrowd, hangCrowds, crowdAt, sinceAlarm} from './rising.js';
+import {bandWorld, flamingos, membersOf, paintBand} from './flamingos.js';
 
 /* animals and birds are painted at their true size: far off they are small, or hidden, and the eye looks closer now and
    then (main.js) */
@@ -177,6 +178,7 @@ hooks.world = world => {
   census.wary.length = census.went.length = 0;
   const R = mkRng(world.seed * 31 + 5);
   swarmWorld(world); /* a spectacle's cloud (swarm.js) */
+  bandWorld(world); /* a band of flamingos (flamingos.js) */
   for (const entry of world.groups) {
     const def = entry.species.def,
       group = {d: def, g: entry, list: [], x: entry.x, z: entry.z, rad: entry.rad, t: 60 + R() * 120, y: null, pat: []};
@@ -192,7 +194,7 @@ hooks.world = world => {
         h: R() * TAU, t: R() * 20, st: 0, grazes: R() < 0.7 ? 1 : 0, g: 0, walk: 0, ph: R() * TAU, x: 0, z: 0, y: 0,
         targetX: 0, targetZ: 0, sc: null, sn: UP_NORMAL, sx: 1e9, sz: 0, sv: 1
       };
-      if (!entry.air) {
+      if (!entry.air && !entry.band) {
         let placed = false;
         for (let k = 0; k < 14 && !placed; k++) {
           const angle = R() * TAU,
@@ -210,6 +212,7 @@ hooks.world = world => {
       }
       group.list.push(animal);
     }
+    if (entry.band) group.members = membersOf(entry, entry.n);
     allGroups.push(group);
     if (diet(def) === 'browse') group.twigs = twigs(world, group);
     /* a flock that comes down: the birds it is while it stands on the grass, a group of its own that is empty as long
@@ -1104,7 +1107,9 @@ function jellies(group, def, time, dt, cosView) {
 }
 
 const PAINTERS = {
-  quad: quads, flock, soar, wader: waders, crawl: crawlers, swim: swims, whale: cetaceans, dolphin: cetaceans, school: schools,
+  quad: quads, flock, soar,
+  wader: (group, def, time, dt, cosView) =>
+    group.members ? paintBand(group, time, opacity) : waders(group, def, time, dt, cosView), crawl: crawlers, swim: swims, whale: cetaceans, dolphin: cetaceans, school: schools,
   glide: glides, jelly: jellies
 };
 hooks.step = (dt, time, cosView) => {
@@ -1316,6 +1321,8 @@ census.crowds = () => allGroups.filter(group => group.g.crowd);
 census.crowdAt = crowdAt;
 census.sinceAlarm = sinceAlarm;
 census.swarm = swarm;
+/* the band of flamingos (flamingos.js): bandAt(i, seconds since the world opened) says where a bird is then */
+census.flamingos = flamingos;
 /* for measuring step 12: the groups of birds in the air (fly in fliers.js puts each where it is at a given time) */
 census.air = () =>
   allGroups.filter(group => (group.d.form === 'flock' && !group.g.pass && !group.g.crowd) || group.d.form === 'soar');

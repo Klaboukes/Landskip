@@ -120,16 +120,16 @@ body.touch #keys kbd{display:none}
 @media (max-width:1000px){#name{bottom:96px}body:has(.panel.open) #name,body:has(#tip.kind.open) #name{opacity:0}}
 @media (max-height:640px) and (min-width:681px){.panel{padding:12px 12px 10px}.panel h2{font-size:21px;margin-bottom:5px}.cols li button,.fold,body.touch .cols li button,body.touch .fold{font-size:13px;line-height:1.15;padding:2px 8px}}
 /* the keys in two columns where the window is too low for one */
-@media (max-height:719px) and (min-width:681px){body:not(.touch) #keys{width:min(860px,calc(100vw - 48px));display:grid;grid-template-columns:1fr 1fr;align-items:start}#keys h2{grid-column:1/-1}}
+@media (max-height:767px) and (min-width:681px){body:not(.touch) #keys{width:min(860px,calc(100vw - 48px));display:grid;grid-template-columns:1fr 1fr;align-items:start}#keys h2{grid-column:1/-1}}
 /* a phone held upright: there the photograph is taken from the panel, the buttons have no room for one more */
-@media (max-width:680px) and (min-height:481px){#bphoto{display:none}}
+@media (max-width:719px) and (min-height:481px){#bphoto{display:none}}
 @media (max-width:680px){#meter{right:30px;bottom:1px;font-size:11px}.long{display:none!important}.short{display:inline!important}#bar{left:12px;right:12px;bottom:14px;justify-content:space-between;gap:0}#bar button,body.touch #bar button{padding:12px 8px}
  #name{left:24px;bottom:84px;max-width:calc(100vw - 48px)}#name h1{font-size:31px}
  .panel,body.touch .panel,body.touch #keys{left:12px;right:12px;width:auto;bottom:78px;padding:14px 8px 10px}
  .panel h2{margin-left:8px}.strip,body.touch .strip{padding:10px 10px 8px}}
 @media (max-width:680px) and (max-height:700px){.panel h2{margin-bottom:6px}body.touch .cols li button,body.touch .fold{padding-top:5px;padding-bottom:5px}}
 @media (max-width:350px){#bar button,body.touch #bar button{padding-left:4px;padding-right:4px;font-size:13.5px}}
-@media (max-width:680px) and (max-height:690px){body:not(.touch) #keys .row{font-size:13px;padding:1px 10px}#keys kbd{padding:3px 5px}}
+@media (max-width:680px) and (max-height:767px){body:not(.touch) #keys .row{font-size:13px;padding:1px 10px}#keys kbd{padding:3px 5px}}
 /* and on its side */
 @media (max-height:480px){#meter{bottom:1px;font-size:11px}.panel,body.touch .panel{left:24px;width:auto;bottom:72px;padding:10px 12px 8px}#bar,body.touch #bar{bottom:14px}#keys,body.touch #keys{left:auto;width:min(460px,calc(100vw - 48px))}.strip,body.touch .strip{left:auto;width:min(540px,calc(100vw - 48px))}
  #keys .row{font-size:13px;padding:1px 10px}body.touch #keys .row{padding:5px 10px}#keys kbd{padding:2px 5px}#bar button,body.touch #bar button{padding:8px 13px}

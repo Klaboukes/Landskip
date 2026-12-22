@@ -142,7 +142,7 @@ export const swimFrame = frame;
    the nod of its head. Out in pose, along the bird and up from the water, in shares of its size: 0 the body's tilt
    (less than 0: breast down); 1 how far it has gone down; 2,3 the base of the neck; 4,5 the middle of the neck; 6,7 the
    back of the head; 8 which way the head points */
-function solve(pose, build, feedMode, reach, alert, dive, nod) {
+function solve(pose, build, feedMode, reach, alert, dive, nod, sleep) {
   const reachEase = ease(reach),
     diveEase = ease(dive),
     headEase = ease(Math.min(1, dive * 2.5));
@@ -187,11 +187,19 @@ function solve(pose, build, feedMode, reach, alert, dive, nod) {
     headUp = lerp(headUp, lift + build.hd * 0.3, headEase);
     headAngle = lerp(headAngle, -0.4, headEase);
   }
+  /* asleep: the neck laid back over the shoulders, the head on the back, the bill in the feathers */
+  if (sleep > 0) {
+    const blend = ease(sleep);
+    headAlong = lerp(headAlong, -0.02 * build.bl, blend);
+    headUp = lerp(headUp, build.bh + build.hd * 0.25, blend);
+    headAngle = lerp(headAngle, 2.95, blend);
+  }
   /* the neck is shorter than its length: the middle of it is bent out to the side bow says */
   const neckDx = headAlong - baseAlong,
     neckDy = headUp - baseUp,
     neckLength = Math.hypot(neckDx, neckDy) || 1e-6,
-    bendOut = Math.sqrt(Math.max(0, build.nl * build.nl * 0.25 - neckLength * neckLength * 0.25)) * build.bow;
+    bendOut = Math.sqrt(Math.max(0, build.nl * build.nl * 0.25 - neckLength * neckLength * 0.25)) *
+      lerp(build.bow, -0.62, sleep);
   pose[0] = tilt;
   pose[1] = lift;
   pose[2] = baseAlong;
@@ -211,7 +219,7 @@ function solve(pose, build, feedMode, reach, alert, dive, nod) {
    turns only as fast as that and its speed allow. fits(def, x, z) says whether it may swim there */
 const TRAIL_LENGTH = 16,
   TREC = 0.5; /* the trail of the wake: where it was, every half second */
-function start(animal, build, size) {
+function start(animal, build, size, rest) {
   animal.v = animal.v1 = 0;
   animal.k = animal.k1 = 0;
   animal.w = 0;
@@ -233,11 +241,18 @@ function start(animal, build, size) {
   animal.rg = [];
   animal.ps = new Float64Array(10);
   animal.nod = 0;
+  /* one of a group that rests (hours.js) is asleep already, but for one here and there */
+  animal.tucked = rest && animal.seed < 0.85 ? 1 : 0;
+  animal.sl = animal.sl1 = animal.tucked;
+  if (animal.tucked) {
+    animal.al = animal.al1 = animal.alertShown = 0;
+    animal.t = 60 + random() * 240;
+  }
 }
 export function paddle(group, animal, def, dt, fits, time) {
   const size = def.size * animal.s,
     build = frame(def);
-  if (animal.tr === undefined) start(animal, build, size);
+  if (animal.tr === undefined) start(animal, build, size, group.g.rest);
   const bodyLength = build.bl * size,
     cruise = build.pace * Math.sqrt(size),
     maxCurve = Math.min(1 / bodyLength, build.turn / cruise);
@@ -261,7 +276,7 @@ export function paddle(group, animal, def, dt, fits, time) {
       (distance < 2.4 / maxCurve && Math.abs(turnNeeded) > 1.2) ||
       animal.t < -60
     )
-      arrive(animal, def, build);
+      arrive(animal, def, build, group.g.rest);
     else {
       wantCurve = clamp(turnNeeded * 1.6, -1, 1) * maxCurve;
       wantSpeed =
@@ -271,7 +286,7 @@ export function paddle(group, animal, def, dt, fits, time) {
         animal.lookTimer = 0.4;
         const lookAhead = 2.4 / maxCurve + animal.v * 2;
         if (!fits(def, animal.x + Math.cos(animal.h) * lookAhead, animal.z + Math.sin(animal.h) * lookAhead)) {
-          if (!pick(group, animal, def, build, size, fits, 1)) arrive(animal, def, build);
+          if (!pick(group, animal, def, build, size, fits, 1)) arrive(animal, def, build, group.g.rest);
         }
       }
     }
@@ -333,7 +348,12 @@ export function paddle(group, animal, def, dt, fits, time) {
       animal.gt = 0;
     }
     /* time to move on: once the head is up and it is on the surface */
-    if (animal.t <= 0 && animal.g < 0.1 && animal.dv < 0.02 && animal.dvt === 0) {
+    if (animal.t <= 0 && animal.sl > 0.03) {
+      /* it wakes first */
+      animal.tucked = 0;
+      animal.al = 1;
+      animal.t = 0.3;
+    } else if (animal.t <= 0 && animal.g < 0.1 && animal.dv < 0.02 && animal.dvt === 0) {
       animal.feedMode = null;
       animal.gt = 0;
       if (pick(group, animal, def, build, size, fits, animal.blk ? 1 : 0)) animal.blk = 0;
@@ -416,12 +436,22 @@ export function paddle(group, animal, def, dt, fits, time) {
     animal.tr[offset + 2] = animal.v;
     if (animal.trailCount < TRAIL_LENGTH) animal.trailCount++;
   }
-  solve(animal.ps, build, animal.pm, animal.g, animal.alertShown, animal.dv, animal.nod);
+  animal.sl1 += ((animal.tucked && !animal.st ? 1 : 0) - animal.sl1) * alertRate;
+  animal.sl += (animal.sl1 - animal.sl) * alertRate;
+  if (animal.sl < 0.002 && !animal.tucked) animal.sl = 0;
+  solve(animal.ps, build, animal.pm, animal.g, animal.alertShown, animal.dv, animal.nod, animal.sl);
 }
 /* come to a rest at the place it has reached: it feeds there, or rests */
-function arrive(animal, def, build) {
+function arrive(animal, def, build, rest) {
   animal.st = 0;
   animal.dvt = 0;
+  if (rest) {
+    animal.feedMode = null;
+    animal.tucked = random() < 0.85 ? 1 : 0;
+    animal.al = animal.tucked ? 0 : 1;
+    animal.t = animal.tucked ? 90 + random() * 240 : 10 + random() * 20;
+    return;
+  }
   if (!def.nograze && random() < 0.75) {
     const feedKind = build.feed;
     animal.feedMode =
@@ -776,7 +806,7 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
     headSin = Math.sin(headAngle),
     headLength = build.hl * unit,
     headDepth = build.hd * unit,
-    billLength = build.bk * unit,
+    billLength = build.bk * unit * (1 - 0.75 * animal.sl), /* the rest of it is in the feathers */
     stern = build.stern,
     flankOffset = sideSeen * halfWidth * 0.85; /* the flank turned to the eye */
   /* THE BODY, as much of it as is out of the water. The flank turned to the eye, from the round breast to the stern;

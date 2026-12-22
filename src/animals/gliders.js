@@ -219,6 +219,11 @@ export function glide(group, animal, def, dt, time, show) {
     const toX = animal.targetX - animal.x,
       toZ = animal.targetZ - animal.z,
       distance = Math.hypot(toX, toZ);
+    /* a turtle that rests for the night (entry.rest) lies down at the first level floor it comes over, and stays */
+    if (entry.rest && build.type === 'turtle' && (animal.restTimer = (animal.restTimer || 0) - dt) <= 0) {
+      animal.restTimer = 2;
+      if (settle(animal, build, size)) animal.t = 240 + random() * 600;
+    }
     let turnNeeded = Math.atan2(toZ, toX) - animal.h;
     turnNeeded = Math.atan2(Math.sin(turnNeeded), Math.cos(turnNeeded));
     /* there, or so near that it would only go round it: on to another place; a turtle where the floor is near may come
@@ -303,7 +308,7 @@ export function glide(group, animal, def, dt, time, show) {
     clamp(Math.atan2(animal.vy, Math.max(animal.v, 0.15)) * 0.8, -0.45, 0.45) * smooth(0.05, 0.35, animal.v / cruise);
   animal.pitch += (pitchTarget - animal.pitch) * leanRate;
   /* a green turtle that rests grazes */
-  const grazeTarget = animal.st === 1 && animal.v < 0.05 && build.genus === 'Chelonia' ? 1 : 0;
+  const grazeTarget = animal.st === 1 && !entry.rest && animal.v < 0.05 && build.genus === 'Chelonia' ? 1 : 0;
   animal.gz1 += (grazeTarget - animal.gz1) * Math.min(1, dt * 0.5);
   animal.grazes += (animal.gz1 - animal.grazes) * Math.min(1, dt * 0.5);
 }

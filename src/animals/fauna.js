@@ -540,7 +540,7 @@ function shadow(animal, bodyLength, size) {
 function quads(group, def, time, dt, cosView) {
   if (group.g.cross) return herd(group, def, time, cosView);
   /* the herd moves on now and then, to a place nearby */
-  group.t -= dt;
+  if (!group.g.rest) group.t -= dt; /* a herd that rests stays where it lies */
   if (group.t <= 0) {
     group.t = 80 + random() * 160;
     /* a hunter goes toward a herd as often as not, though never nearer than 70 */
@@ -605,7 +605,7 @@ function quads(group, def, time, dt, cosView) {
     animal.sv = shadeAt(animal.x, animal.z);
     const dist = distance;
     beast(bodyLayer, opacity, birth, animal, def, time);
-    if (dist < 200) shadow(animal, def.len * size, size);
+    if (dist < 200) shadow(animal, def.len * size, size * (1 - 0.45 * (animal.lieShare || 0)));
   }
 }
 /* A HERD AND ITS HUNTERS. Twice a second a herd looks for a hunter that could take one of it. One that is within WARY
@@ -766,12 +766,16 @@ function flock(group, def, time, dt, cosView) {
   flock1(group, def, time, dt, cosView);
   opacity = saved;
 }
+/* the height a flock makes for over the place its leader is at, and how soon it is there (a share a second): over a rise
+   it does not climb all of it; but an owl or a nightjar that quarters the ground keeps a few metres over the grass */
+const heightOver = (entry, def, x, z) => Math.max(heightAt(x, z), SEA) * (def.quarters ? 1 : 0.8) + entry.alt,
+  follows = def => (def.quarters ? 0.7 : 0.25);
 function flock1(group, def, time, dt, cosView) {
   const entry = group.g;
   if (!group.show) {
     lead(group, def, time, leadPoint);
-    const targetHeight = Math.max(heightAt(leadPoint[0], leadPoint[1]), SEA) * 0.8 + entry.alt;
-    group.y = group.y === null ? targetHeight : group.y + (targetHeight - group.y) * Math.min(1, dt * 0.25);
+    const targetHeight = heightOver(entry, def, leadPoint[0], leadPoint[1]);
+    group.y = group.y === null ? targetHeight : group.y + (targetHeight - group.y) * Math.min(1, dt * follows(def));
     if (!visible(leadPoint[0], group.y, leadPoint[1], 520 + entry.rad * 0.5, cosView - 0.3)) return;
   }
   birds(group, def, time, cosView);
@@ -1225,8 +1229,8 @@ export function aloft(group, from, n, step) {
   }
   for (let i = 0; i < n; i++) {
     lead(group, def, from + i * step, leadPoint);
-    const targetHeight = Math.max(heightAt(leadPoint[0], leadPoint[1]), SEA) * 0.8 + entry.alt;
-    y = y === null ? targetHeight : y + (targetHeight - y) * (1 - Math.exp(-0.25 * (i ? step : 0)));
+    const targetHeight = heightOver(entry, def, leadPoint[0], leadPoint[1]);
+    y = y === null ? targetHeight : y + (targetHeight - y) * (1 - Math.exp(-follows(def) * (i ? step : 0)));
     heights.push(y);
   }
   return heights;
@@ -1491,7 +1495,7 @@ census.parade = (keys, x, z, options = {}) => {
     const animal = {
       s: options.s || 1, seed: 0.37, r: 0.5, r2: 0.5, male: options.male !== false, h: options.h || 0,
       t: options.live ? 1 : 1e9, st: 0, grazes: options.graze ? 1 : 0, g: options.graze ? 1 : 0,
-      up: options.sit ? 1 : 0, walk: 0, ph: 1, x, z: placeZ, y: heightAt(x, placeZ), targetX: 0, targetZ: 0, sc: null,
+      up: options.sit ? 1 : 0, lies: options.lie ? 1 : 0, walk: 0, ph: 1, x, z: placeZ, y: heightAt(x, placeZ), targetX: 0, targetZ: 0, sc: null,
       sn: UP_NORMAL, sx: 1e9, sz: 0, sv: 1
     };
     if (isWader || isSwimmer) animal.g = 0;
@@ -1505,7 +1509,7 @@ census.parade = (keys, x, z, options = {}) => {
       d: def,
       g: {
         x, z: placeZ, rad: 1, air: false, species: {def: def}, v: def.form === 'quad' && options.walk ? options.v : 0,
-        h: animal.h
+        h: animal.h, rest: !!options.rest
       },
       list: [animal],
       x,

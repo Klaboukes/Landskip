@@ -342,6 +342,11 @@ function makeFrame(def) {
   const marks = def.mk || [],
     marksUseCol2 = marks.some(mark => !Array.isArray(mark[mark.length - 1]));
   build.mk = marks;
+  /* one that sleeps (asleep in nature.js) lies on its belly on the floor, its fins hardly moving */
+  if (def.asleep) {
+    build.low = Math.max(0.06, (def.deep || 0.3) * 0.56);
+    build.idle *= 0.25;
+  }
   build.tm = marks.find(mark => mark[0] === 't') || null;
   build.belly = def.belly || (def.col2 && !marksUseCol2 ? def.col2 : mix3(def.col, [1, 1, 1], 0.3));
   return build;
@@ -563,7 +568,8 @@ function hover(group, animal, def, build, size, dt, time, fresh) {
       animal.ft = 0.6 + animal.r * 0.4;
       animal.fy = heightAt(animal.x, animal.z);
     }
-    targetY = Math.max(targetY, animal.fy + size * build.low);
+    const lowest = animal.fy + size * build.low;
+    targetY = def.asleep ? lowest : Math.max(targetY, lowest);
   }
   targetY = Math.min(targetY, SURF - 1.2 - size * 0.3);
   if (animal.y === null || animal.y === undefined) {

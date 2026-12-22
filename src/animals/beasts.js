@@ -114,7 +114,8 @@ const BASE_FRAME = {
   sitv: 0,
   hand: '',
   hgf: 0,
-  hgu: 0
+  hgu: 0,
+  lied: 0
 };
 const FRAMES = {
   deer: {},
@@ -440,6 +441,7 @@ function makeFrame(def) {
       ? lerp(flankHeight, waistHeight, smooth(-0.35, 0, along))
       : lerp(waistHeight, chestBottom, smooth(0, 0.3, along));
   build.br = chestBottom;
+  build.lied = build.bot(0) - 0.03; /* how far it comes down to lie on its belly */
   build.fu = flankHeight;
   build.wt = witherHeight;
   const fetlockHeight = build.fh,
@@ -599,7 +601,14 @@ function home(animal, size, build, lengthShare, leg) {
   homeX = animal.x + cosHeading * along - sinHeading * side;
   homeZ = animal.z + sinHeading * along + cosHeading * side;
 }
-function stand(animal, def, size, build) {
+/* one that chews the cud holds its head up, mostly; a hunter or a hare sleeps with it on the ground, mostly */
+function lieDown(animal, def) {
+  animal.lies = 1;
+  animal.grazes = animal.cr = animal.up = animal.g = 0;
+  animal.tw = null;
+  animal.napping = random() < (def.hunt || def.size < 0.6 ? 0.65 : 0.2) ? 1 : 0;
+}
+function stand(animal, def, size, build, rest) {
   const feet = (animal.ft = new Float32Array(36));
   animal.cycle = random() * 8;
   animal.v = animal.v1 = 0;
@@ -610,6 +619,14 @@ function stand(animal, def, size, build) {
   animal.pitch = 0;
   animal.gy = animal.gp = animal.gal = 0;
   animal.sitShare = animal.si1 = 0;
+  /* of a herd that rests (hours.js) most lie already; lies: whether it means to lie, napping: with its head down */
+  if (rest && animal.seed < 0.85) {
+    animal.t = 40 + random() * 260;
+    lieDown(animal, def);
+  } else if (animal.lies === undefined) animal.lies = 0;
+  animal.napping = animal.napping || 0;
+  animal.lieShare = animal.li1 = animal.lies;
+  animal.napShare = animal.na1 = animal.napping;
   animal.b = animal.b1 = 0;
   animal.bu = 1;
   animal.tw = null;
@@ -768,7 +785,7 @@ export function travel(animal, def, dt, targetX, targetZ, want, accel, carryHigh
 export function tallNow(animal, def) {
   const build = def._b;
   if (!build) return 1;
-  const onAllFours = Math.max(build.top(0.2), build.top(-0.47)),
+  const onAllFours = Math.max(build.top(0.2), build.top(-0.47)) - build.lied * (animal.lieShare || 0),
     sitShare = animal.sitShare || 0;
   if (sitShare <= 0 || !build.sit) return onAllFours;
   const sitAngle = build.sita * sitShare,
@@ -786,8 +803,9 @@ export function tallNow(animal, def) {
    says whether its kind may stand there */
 export function amble(group, animal, def, dt, fits, food) {
   const size = def.size * animal.s,
-    build = frame(def);
-  if (!animal.ft) stand(animal, def, size, build);
+    build = frame(def),
+    rest = !!group.g && !!group.g.rest;
+  if (!animal.ft) stand(animal, def, size, build, rest);
   const walkPace = build.pace * 1.15 * Math.sqrt(size),
     walkStride = build.str * size,
     snow = food && food.on;
@@ -842,9 +860,18 @@ export function amble(group, animal, def, dt, fits, food) {
       }
     }
   } else if (animal.t <= 0) {
+    /* one that lies gets up before it walks; one of a herd that rests lies down again after a while on its feet */
+    if (animal.lies) {
+      animal.lies = animal.napping = 0;
+      animal.t = 0.3;
+    } else if (animal.lieShare > 0.02) animal.t = 0.2;
+    else if (rest && !group.went && !(group.wary > 0) && animal.g < 0.05 && !animal.pat && random() < 0.6) {
+      lieDown(animal, def);
+      animal.t = 90 + random() * 260;
+    }
     /* one that sits up comes down on its four feet before it moves on; in snow it lifts its head first, so that its
        mouth never leaves the patch while it is down */
-    if (animal.sitShare > 0.03) {
+    else if (animal.sitShare > 0.03) {
       animal.up = 0;
       animal.t = 0.2;
     } else if (animal.b > 0.12) {
@@ -932,6 +959,14 @@ export function amble(group, animal, def, dt, fits, food) {
     const k = Math.min(1, dt * build.sitv);
     animal.si1 += ((animal.up && !animal.st && animal.v < 0.03 * size ? 1 : 0) - animal.si1) * k;
     animal.sitShare += (animal.si1 - animal.sitShare) * k;
+  }
+  if (animal.lies || animal.lieShare > 0) {
+    const ease = Math.min(1, dt * 1.3);
+    animal.li1 += (animal.lies - animal.li1) * ease;
+    animal.lieShare += (animal.li1 - animal.lieShare) * ease;
+    animal.na1 += (animal.napping - animal.na1) * ease * 0.6;
+    animal.napShare += (animal.na1 - animal.napShare) * ease * 0.6;
+    if (animal.lieShare < 0.001 && !animal.lies) animal.lieShare = animal.li1 = animal.napShare = animal.na1 = 0;
   }
   /* in snow it looks for its food once it has come to a stand, where its mouth will be */
   if (animal.fd && animal.st === 0 && animal.v < 0.03 * size && Math.abs(animal.w) < 0.03) {
@@ -1240,6 +1275,34 @@ const HIDE_HAND = {
   hideView = {side: 1, ahead: 0, beside: 0, over: 0},
   hideDetail = {bodyDetail: 0, midDetail: 0, fineDetail: 0};
 
+/* THE LEGS OF ONE THAT LIES, in place of where fold or plant put them (jointsAlong, jointsUp; share: how far it lies).
+   A hoofed animal has its fore legs folded under its chest, the hoof back by the elbow; a cat, a dog or a hare lays its
+   fore paws out before it. The hind legs are folded at its side: the stifle forward, the hock behind it on the ground,
+   the foot forward again. The bones keep the length they have */
+function foldUnder(chain, isFore, build, lengthShare, ground, share) {
+  const put = (joint, along, up) => {
+    jointsAlong[joint] = lerp(jointsAlong[joint], along, share);
+    jointsUp[joint] = lerp(jointsUp[joint], up, share);
+  };
+  if (isFore) {
+    const forearm = chain.len[2],
+      cannon = chain.len[3],
+      elbow = chain.rf + 0.01 * lengthShare,
+      paws = build.foot === 'pad';
+    put(1, chain.rf + 0.13 * lengthShare, ground + 0.17);
+    put(2, elbow, ground + 0.09);
+    put(3, elbow + forearm * 0.95, ground + (paws ? 0.03 : 0.05));
+    put(4, elbow + forearm * 0.95 + cannon * (paws ? 0.95 : -0.95), ground + 0.025);
+  } else {
+    const shank = chain.plant ? chain.sh : chain.len[1],
+      foot = chain.plant ? chain.ft : chain.len[2],
+      stifle = chain.rf + 0.19 * lengthShare,
+      hock = stifle - shank * 0.93;
+    put(1, stifle, ground + 0.13);
+    put(2, hock, ground + 0.045);
+    put(3, hock + foot * 0.95, ground + 0.025);
+  }
+}
 export function beast(layer, baseOpacity, born, animal, def, time) {
   if (def.wint && W.season === 'winter')
     def =
@@ -1263,7 +1326,10 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
   aheadX = Math.cos(animal.h);
   aheadZ = Math.sin(animal.h);
   originX = animal.x;
-  originY = animal.by + (animal.gy || 0);
+  /* one that lies is lower by as much as its belly is off the ground; groundUp: where the ground is, from there */
+  const lieShare = animal.lieShare || 0,
+    lieGround = build.lied * lieShare;
+  originY = animal.by + (animal.gy || 0) - lieGround * size;
   originZ = animal.z;
   const viewX = cam.x - animal.x,
     viewY = cam.y - animal.by - size * 0.6,
@@ -1382,13 +1448,14 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
         chain, swingLift * (1 + 0.9 * gallop), rootAlong, rootUp,
         along - (isFore ? 0.005 : 0.012) * lengthShare + build.fh * 0.5 * swingLift, up + build.fh
       );
+    if (lieShare > 0) foldUnder(chain, isFore, build, lengthShare, lieGround, lieShare);
     for (let j = 0; j <= chain.n; j++) {
       legAlong[i * 5 + j] = jointsAlong[j] * size;
       legUp[i * 5 + j] = jointsUp[j] * size;
       legSide[i * 5 + j] = lerp(rootSide, (-footDx * aheadZ + footDz * aheadX) / size, j / chain.n) * size;
     }
-    footAlong[i] = along * size;
-    footUp[i] = up * size;
+    footAlong[i] = lerp(along, jointsAlong[chain.n], lieShare) * size;
+    footUp[i] = lerp(up, lieGround + 0.012, lieShare) * size;
     footSide[i] = -footDx * aheadZ + footDz * aheadX;
   }
   const far = bodyDetail <= 0;
@@ -1448,13 +1515,17 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
         : 0,
     neckAngleBrowse = browsing ? lerp(neckAngleUp, reachNeck, browse) : neckAngleUp,
     faceAngleBrowse = browsing ? lerp(build.face, reachFace, browse) : build.face,
+    napShare = animal.napShare || 0,
+    neckAngleNap = napShare
+      ? Math.asin(clamp((lieGround + headDepth * 0.55 - neckBaseUp) / neckLength, -1, Math.sin(neckAngleUp)))
+      : 0,
     neckAngle =
-      lerp(neckAngleBrowse, neckAngleGraze, grazeShare) +
+      lerp(lerp(neckAngleBrowse, neckAngleGraze, grazeShare), neckAngleNap, napShare) +
       nod * (1 - browse) +
       headRaise * (Math.max(neckAngleUp, build.swn || 0.92) - neckAngleUp) -
       sitTurn * build.sitn,
     faceAngle =
-      lerp(faceAngleBrowse, build.graze, grazeShare) + headRaise * ((build.swf || -0.12) - build.face) - sitTurn,
+      lerp(lerp(faceAngleBrowse, build.graze, grazeShare), -0.1, napShare) + headRaise * ((build.swf || -0.12) - build.face) - sitTurn,
     faceCos = Math.cos(faceAngle),
     faceSin = Math.sin(faceAngle);
   const pollAlong = (neckBaseAlong + neckLength * Math.cos(neckAngle)) * size,
@@ -2635,7 +2706,7 @@ function bushTail(animal, def, build, size, bodyLength, bodyDepth, time, midDeta
     was = sitting;
   sitting = 0;
   const tipAlong = rootAlong - tailLength * (isTanuki ? 0.5 : 0.95),
-    tipUp = lerp(rootUp - tailLength * (isTanuki ? 0.85 : 0.2), groundUp, sitShare),
+    tipUp = Math.max(lerp(rootUp - tailLength * (isTanuki ? 0.85 : 0.2), groundUp, sitShare), groundUp),
     midAlong = (rootAlong + tipAlong) * 0.5 - tailLength * 0.06,
     midUp = (rootUp + tipUp) * 0.5 + tailLength * (isTanuki ? 0 : 0.08) * (1 - sitShare);
   stroke(

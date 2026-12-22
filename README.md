@@ -34,6 +34,11 @@ comes in from another side. Twice while a flock wheels a peregrine comes down th
 bird is one stroke, at its true size and at the pace a starling flies, 11 metres a second.
 [`#389`](https://klaboukes.github.io/Landskip/#389) is one, on an autumn evening; so are 478 and 595.
 
+In spring and autumn geese and cranes pass over on their way elsewhere: cranes over the Mediterranean, the north and the temperate land, sandhill cranes and
+snow geese over the prairie, white-fronts over Japan. A line of some dozens comes out of the haze on one side of the sky, high, at its true pace, and goes into it on the other. It bends as it goes, one arm grows as the other
+shortens, and birds take turns at the point. The first comes some minutes after a world opens, the next every four to eight. The eye does not turn to it: it is there to be found
+([`#63`](https://klaboukes.github.io/Landskip/#63) has cranes after two minutes).
+
 <table>
 <tr>
 <td width="50%"><a href="https://klaboukes.github.io/Landskip/#26"><img src="pictures/prairie-winter.jpg" alt="Bison in the snow beside a winding water under a pink sky"></a><br>Prairie potholes, winter, last light: <a href="https://klaboukes.github.io/Landskip/#26">world 26</a></td>
@@ -166,7 +171,7 @@ brown and mottled, each kind's in her own way: the eider barred, the goldeneye w
 **Birds in the air.** Birds in the air fly
 as their kind does: geese row on in a V, pelicans sail low in a line and each beats its wings when the one before it did, gulls
 glide between a few beats on wings bent at the wrist, crows row on broad wings with spread fingers, swifts, swallows and starlings wheel in a loose cloud, storks and flamingos fly
-with neck and legs stretched out, and so do cranes, high up in a V, in the spring and the autumn of the north, when they travel; vultures, eagles and buzzards circle on the warm air, banking into the turn, the long feathers at
+with neck and legs stretched out, and so do cranes, which only pass over, in a line, in the seasons they travel; vultures, eagles and buzzards circle on the warm air, banking into the turn, the long feathers at
 their wing tips spread like fingers, a vulture's wings held up in a shallow V, a turkey vulture rocking. A wing goes down slower than
 it comes up.
 
@@ -271,6 +276,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/world/parts.js` | The parts of a region, which are lands or seas of their own: where each lies, and which of the region's kinds, shapes and seasons it has |
 | `src/world/lore.js` | Something worth knowing of every kind, a line each, for its card |
 | `src/world/shore.js` | The small animals of the sea's shore, and on which coast and in which season each lives |
+| `src/world/passage.js` | Who passes over on the way elsewhere (geese, cranes): which kinds, how many, when, and from which side |
 | `src/world/hours.js` | Who is about: what each kind does by day, with a low sun and at night, and in what weather a bird flies |
 | `src/world/wind.js` | The wind: which way it blows and how hard, and the gusts and the puffs that travel through it, as one sum for the brush, the weather and the animals; and the swell under water |
 | `src/sound/ear.js`, `src/sound/voices.js`, `src/sound/sound.js` | What can be heard from where the eye is, in numbers; the sound of it, made of noise; and when it is on |
@@ -289,6 +295,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/animals/crawlers.js` | Crabs, hermit crabs and mudskippers: the frame of each, how it walks sideways, waves, or rows on its fins, runs for its burrow and comes out again, how it is painted |
 | `src/animals/swimmers.js` | The birds on the water (swans, geese, ducks, loons, grebes, coots, pelicans): the frame of each kind, how it paddles, feeds and dives, how it is painted where it meets the water, and the wake it leaves |
 | `src/animals/fliers.js` | Birds in the air (geese, gulls, terns, swifts and starlings in flocks; vultures, eagles, storks and the others that soar): the frame of each kind, its wing and how it beats or is held, the shape a flock keeps, how each is painted |
+| `src/animals/skeins.js` | A line of geese or cranes that passes over: how it holds together and bends, where each bird of it is, how it is painted far off |
 | `src/animals/swarm.js` | A crowd that moves as one (the starlings of the murmuration, tens of thousands, a stroke each): the track a flock flies, laid out by distance so that every bird keeps its pace, the round of a flock from coming in to falling into the reeds, and the falcon that goes at it. The brush puts each bird in its place (`SWARM` in `brush.js`) |
 | `src/animals/gliders.js` | Turtles, rays and jellyfish: the frame of each kind, how a turtle rows, a ray flies and a jellyfish pulses, how each is painted |
 | `src/animals/whales.js` | Whales and dolphins: the frame of each kind, how it comes up to breathe, rolls, blows, leaps and dives, and how it is painted above the water and under it |

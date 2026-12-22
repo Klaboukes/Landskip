@@ -22,6 +22,7 @@ import {school, swim, fish, fishSpeed, crowded} from './fishes.js';
 import {fly, flier, heading, lead, stops} from './fliers.js';
 import {surface, cetacean, blows, water, splash, shade, SHOWS, underSpine, isWhale, whaleFrame} from './whales.js';
 import {swarmWorld, swarmStep, swarm} from './swarm.js';
+import {clearSkeins, paintSkein, hangSkeins, skein} from './skeins.js';
 
 /* animals and birds are painted at their true size: far off they are small, or hidden, and the eye looks closer now and
    then (main.js) */
@@ -763,6 +764,15 @@ export function mote(strokes, strokeOpacity, animal, def, size, screenSize) {
    soaring bird circles over the ground where its group is */
 function flock(group, def, time, dt, cosView) {
   const entry = group.g;
+  /* one that only passes over (skeins.js) */
+  if (entry.pass) {
+    paintSkein(group, def, time, opacity, bird => {
+      if (!visible(bird.x, bird.y, bird.z, 1e9, cosView)) return false;
+      mark(bird.x, bird.y, bird.z, def.span, def.span * 0.45);
+      return true;
+    });
+    return;
+  }
   if (group.y === null && group.show) group.y = entry.alt;
   let saved = opacity;
   if (group.down) {
@@ -1093,6 +1103,7 @@ hooks.step = (dt, time, cosView) => {
   wingLayer.n = 0;
   whaleLayer.n = 0;
   crawlLayer.n = 0;
+  clearSkeins();
   seen.fill(0);
   frameCos = cosView;
   zoom = 0.4663 / Math.tan((cam.fov * Math.PI) / 360);
@@ -1140,6 +1151,7 @@ hooks.step = (dt, time, cosView) => {
   wingMesh.sync();
   whaleMesh.sync();
   crawlMesh.sync();
+  hangSkeins();
 };
 /* for the eye, which looks closer at a herd now and then: in each group of the ground and the water, and under water
    each school, the animals that are closest together (members), where they are at this moment, how wide, how large
@@ -1274,9 +1286,14 @@ census.wary = [];
 census.went = [];
 census.seen = seen;
 census.kinds = FAUNA;
+/* the groups that pass over (skeins.js): skein(group, group.d, seconds since the world opened) puts the birds of one where they are
+   then, and gives how many are over */
+census.passing = () => allGroups.filter(group => group.g.pass);
+census.skein = skein;
 census.swarm = swarm;
 /* for measuring step 12: the groups of birds in the air (fly in fliers.js puts each where it is at a given time) */
-census.air = () => allGroups.filter(group => group.d.form === 'flock' || group.d.form === 'soar');
+census.air = () =>
+  allGroups.filter(group => (group.d.form === 'flock' && !group.g.pass) || group.d.form === 'soar');
 /* for measuring step 15: the groups of whales and dolphins at the surface (surface in whales.js moves them on and lays
    each body) */
 census.cet = () => allGroups.filter(group => group.d.form === 'whale' || group.d.form === 'dolphin');

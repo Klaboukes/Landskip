@@ -5,6 +5,7 @@ import {BIOMES, FLORA, LOW, FAUNA, flightPace, ashore, roosting, asleep} from '.
 import {PARTS, partsFor, partOf, inPart} from './parts.js';
 import {doing, whenOf} from './hours.js';
 import {windOf, swellOf} from './wind.js';
+import {passers, passages, passes} from './passage.js';
 
 /* the map is MAP wide and has its heights on a grid; the ground that is painted (AREA, in regions of REGION) reaches
    past it on every side, for the worlds whose land goes on beyond the map */
@@ -1146,7 +1147,7 @@ function animals(W, R) {
         );
       }),
       999
-    ),
+    ).filter(key => !(FAUNA[key].passing && !resting(W, FAUNA[key]))) /* cranes on their way: passages, below */,
     want = draw(R, region.faunaN);
   for (const key of kinds) {
     if (W.fauna.length >= want) break;
@@ -1320,6 +1321,8 @@ function animals(W, R) {
       });
     }
   if (!W.under) onLand(W, groups, find, apart);
+  /* who goes over on its way elsewhere (passage.js): the lines are laid once the wind is known (makeWorld) */
+  W.passers = passers(W, groups, key => gone.includes(key) || hidden(W, FAUNA[key]));
   if (W.reef) {
     offTheReef(W, groups);
     reefLife(W, groups);
@@ -3346,6 +3349,7 @@ export function makeWorld(seed, opt = {}) {
      the sky has said by now */
   W.wind = windOf(mkRng(seed * 8123 + 61)(), W.light.wind, W.under);
   W.swell = swellOf(W.wind);
+  passages(W, W.passers, W.hill);
   W.title = (region.titles && region.titles[layout]) || region.title;
   W.sub = [season.name || W.season, hour(W)].join(', ');
   W.where = (W.reef && W.part && W.part.bySea) || region.where;

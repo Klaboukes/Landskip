@@ -679,8 +679,12 @@ function layOn(index, direction, tilt = 0.22) {
   tiltedNormal[2] /= length;
   lie(strokes, index, tiltedNormal);
 }
+/* dim: what a bird keeps of the light it has, where it is painted against the bright sky (animal.dim, skeins.js; 1: all) */
+let dim = 1;
 const shade = (albedo, light, scale = 1) =>
-  capped([albedo[0] * light[0] * scale, albedo[1] * light[1] * scale, albedo[2] * light[2] * scale]);
+  capped([
+    albedo[0] * light[0] * scale * dim, albedo[1] * light[1] * scale * dim, albedo[2] * light[2] * scale * dim
+  ]);
 const lightNormal = [0, 0, 0];
 /* the light on a surface that faces along, up and right (in the air, always in the sun) */
 function lightAt(alongPart, upPart, sidePart) {
@@ -822,6 +826,7 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
   strokeBirth = birth;
   strokeSeed = animal.seed;
   strokeIndex = 0;
+  dim = animal.dim || 1;
   originX = animal.x;
   originY = animal.y;
   originZ = animal.z;
@@ -932,7 +937,7 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
         spot0, spot1, spot2, (broadBody + broadWrist) * 0.42, wingColour, colours.tip ? tipColour : wingColour, 1, 0.25,
         wingLift, Math.max(farShare, 0.02)
       );
-      layOn(index, armNormal);
+      layOn(index, armNormal, animal.tilt);
     }
     if (levelBody <= 0) continue;
     /* the arm: its long feathers from the body out to a little past the wrist, and over their front half the coverts

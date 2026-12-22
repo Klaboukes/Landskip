@@ -10,8 +10,8 @@
 //            has, in each season, there is a part (tools/checks.mjs looks)
 //   not      the kinds of the region that are not there: on its land, in its sea and in the gardens under water
 //   away     who is not there in a season, besides those the region says are away
-//   inland   no sea is near: whatever water runs on to the edge of the map is a lake. Nothing of the sea's shore is there
-//            (seaOf in world.js); a region may have the same word (nature.js)
+//   inland   no sea is near, so its worlds have no shape with water to the horizon, but for a delta: that lies in a great
+//            lake. Nothing of the sea's shore is there (seaOf in world.js); a region may have the same word (nature.js)
 //   titles   what its worlds are called, where the region's own names do not fit
 //   own      what it has in place of the lists of the region (the Caribbean, which shares little with the South Seas)
 import * as caribbean from './caribbean.js';
@@ -24,8 +24,8 @@ export const PARTS = {
   boreal: [
     {key: 'fennoscandia', where: 'Norway, Sweden and Finland', weight: 2, not: ['larch', 'siberianfir', 'siberianspruce']},
     {
-      key: 'russia', where: 'the taiga beyond the Urals', layouts: ['lakes', 'plain', 'hills', 'river', 'wetland', 'valley', 'delta'],
-      not: ['spruce', 'minke']
+      key: 'russia', where: 'the taiga beyond the Urals', layouts: ['lakes', 'plain', 'hills', 'river', 'wetland', 'valley'],
+      inland: 1, not: ['spruce', 'minke']
     }
   ],
   savanna: [
@@ -36,7 +36,9 @@ export const PARTS = {
     },
     {
       key: 'plains', where: 'the plains of East Africa', layouts: ['lakes', 'plain', 'hills', 'river', 'delta', 'wetland'],
-      inland: 1, not: ['lesserflamingo', 'flamingoflight']
+      inland: 1, not: ['lesserflamingo', 'flamingoflight'],
+      /* the water before it is one of the great lakes, where the Omo or the Mara comes out */
+      titles: {delta: 'Delta in a great lake'}
     },
     /* the one place where the great animals of the savanna come down to the sea */
     {
@@ -60,7 +62,11 @@ export const PARTS = {
     {key: 'east', where: 'the eastern Mediterranean', not: ['corkoak', 'lavender', 'camargue', 'goldenwrack']}
   ],
   desert: [
-    {key: 'sonora', where: 'the Sonoran Desert', bySea: 'Sonora, on the Gulf of California', not: ['boojum', 'fanpalm']},
+    /* the desert of the saguaro, inland; the sea worlds of the region are Baja's, a land with a sea on both sides */
+    {
+      key: 'sonora', where: 'the Sonoran Desert', weight: 2, layouts: ['plain', 'hills', 'river', 'valley'], inland: 1,
+      not: ['boojum', 'fanpalm']
+    },
     {
       key: 'baja', where: 'Baja California', bySea: 'Baja California, on the Gulf', layouts: ['bay', 'island', 'coast', 'plain', 'hills'],
       not: ['saguaro', 'penstemon']
@@ -122,7 +128,7 @@ export const PARTS = {
   ],
   prairie: [
     {
-      key: 'parkland', where: 'the aspen parkland of Canada', layouts: ['lakes', 'bay', 'island', 'plain', 'hills', 'river', 'wetland'],
+      key: 'parkland', where: 'the aspen parkland of Canada', layouts: ['lakes', 'plain', 'hills', 'river', 'wetland'],
       not: ['ponderosa', 'rmjuniper', 'lodgepole', 'sagebrush', 'swiftfox', 'jackrabbit', 'bobcat']
     },
     {

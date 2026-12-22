@@ -32,4 +32,4 @@ its loop (`first` in `world.js`, `W.eye.first`; 24 of 300 seeds): after a change
 
 After a change to the land, also give the share of ground steeper than 20 degrees, for each shape: the owner wants gentle land.
 Measured on 2026-12-14 over 160 seeds: plain 0.1%, hills 0.5%, island 1.0%, delta 1.0%, wetland 1.5%, bay 2.3%, coast 2.4%,
-river 3.0%, lakes 4.7%, archipelago 9.1%. The valley has 58%: its mountains, which is what it is for.
+river 3.0%, lakes 4.7% (an island then; land that goes on since 2026-12-22: 0 to 1.2% in eight seeds), archipelago 9.1%. The valley has 58%: its mountains, which is what it is for.

@@ -16,7 +16,7 @@ export const SHOWERS = {
   prairie: {seasons: ['spring', 'summer', 'autumn'], share: 0.5}, savanna: {seasons: ['wet'], share: 0.6},
   tundra: {seasons: ['summer', 'autumn'], share: 0.4}
 };
-const SHAPES = ['plain', 'hills', 'river', 'wetland'],
+const SHAPES = ['lakes', 'plain', 'hills', 'river', 'wetland'],
   SKIES = ['fair', 'before', 'behind', 'noon', 'rain'],
   WIND = 0.5;
 export const UNFIT = ['storm', 'mist', 'snow', 'grey'];

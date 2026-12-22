@@ -74,11 +74,11 @@ California sea lion goes about it, up for air and through its middle, and the sc
 <td width="50%"><a href="https://klaboukes.github.io/Landskip/#102"><img src="pictures/tundra-summer.jpg" alt="Caribou grazing among flowers on the tundra"></a><br>Open tundra, brief summer: <a href="https://klaboukes.github.io/Landskip/#102">world 102</a></td>
 </tr>
 <tr>
-<td width="50%"><a href="https://klaboukes.github.io/Landskip/#30"><img src="pictures/savanna-night.jpg" alt="Umbrella thorns and elephants by a river under a half moon"></a><br>Delta in the grasslands, a half moon: <a href="https://klaboukes.github.io/Landskip/#30">world 30</a></td>
+<td width="50%"><a href="https://klaboukes.github.io/Landskip/#30"><img src="pictures/savanna-night.jpg" alt="Umbrella thorns and elephants by a river under a half moon"></a><br>Delta in a great lake, a half moon: <a href="https://klaboukes.github.io/Landskip/#30">world 30</a></td>
 <td width="50%"><a href="https://klaboukes.github.io/Landskip/#38"><img src="pictures/coral-reef.jpg" alt="A school of batfish over corals and barrel sponges"></a><br>Coral reef, bright shallows: <a href="https://klaboukes.github.io/Landskip/#38">world 38</a></td>
 </tr>
 <tr>
-<td width="50%"><a href="https://klaboukes.github.io/Landskip/#20"><img src="pictures/desert-spring.jpg" alt="A desert shore in flower under a violet sky"></a><br>Desert shore, desert spring, last light: <a href="https://klaboukes.github.io/Landskip/#20">world 20</a></td>
+<td width="50%"><a href="https://klaboukes.github.io/Landskip/#185"><img src="pictures/desert-spring.jpg" alt="Saguaros and palo verdes on a desert plain in flower"></a><br>Desert plain, desert spring, rose dawn: <a href="https://klaboukes.github.io/Landskip/#185">world 185</a></td>
 <td width="50%"><a href="https://klaboukes.github.io/Landskip/#12"><img src="pictures/alpine-autumn.jpg" alt="Dark spruces and red maples in a golden evening mist"></a><br>River in the foothills, autumn: <a href="https://klaboukes.github.io/Landskip/#12">world 12</a></td>
 </tr>
 </table>
@@ -187,7 +187,7 @@ on the grass by the water, and a V of geese or cranes now and then comes down, g
 In a hard winter the lakes are ice, with snow on it; on the prairie and in the Alps the middle of a deep lake or a river stays open.
 
 **Where in its region.** Eleven of the regions are several lands or seas, and a world lies in one of them by its seed; the line under its title says which. Japan is Hokkaido, Honshu, Kyushu or Sado, and the red-crowned
-crane is of the first alone, the crested ibis of the last; a savanna is a soda lake of the Rift Valley with its lesser flamingos, the plains, or Saadani in Tanzania, where the great animals come down to the sea; the
+crane is of the first alone, the crested ibis of the last; a savanna is a soda lake of the Rift Valley with its lesser flamingos, the plains, or Saadani in Tanzania, where the great animals come down to the sea; the desert is the Sonoran Desert, inland, or Baja California with the Gulf before it; the
 tundra is Arctic Canada, Greenland or Svalbard; a coral island is of the Caribbean or of the South Seas. What a part has is in `src/world/parts.js`; where every kind was looked up, and what is still open, in
 [docs/RANGES.md](docs/RANGES.md).
 
@@ -263,9 +263,9 @@ A world also has a shape, and a region has the shapes that suit it:
 
 | Shape | What it is |
 | --- | --- |
-| island, bay, lakes, archipelago, atoll | Land with the sea all round |
+| island, bay, archipelago, atoll | Land with the sea all round |
 | coast, delta | A shore with the land behind it; in a delta a river parts into arms |
-| plain, hills, river, wetland | Meadows with ponds, rolling hills, a river through its meadows, as much water as land |
+| lakes, plain, hills, river, wetland | Wide lakes with the land going on behind them, meadows with ponds, rolling hills, a river through its meadows, as much water as land |
 | valley | A valley floor with mountains standing round it, snow on the tops |
 | reef, bank | Under water: coral heads on a sandy floor, or a rise of the sea floor |
 
@@ -289,11 +289,14 @@ a coral island. Each has its own bed, its own fish, and its own colour of water:
 | --- | --- | --- | --- |
 | The Caribbean | the coral island, in its other part | elkhorn, staghorn and pillar coral, sea fans and sea plumes, tube sponges, turtle grass | grunts, blue tangs, queen and French angelfish, parrotfish, reef sharks, nurse sharks, eagle rays |
 | The Mediterranean | Mediterranean shore, where it has a sea | meadows of Neptune grass, wracks, coralline rock, violescent and yellow sea fans, red coral, fan mussels | salema, damselfish, sea perch, bream, groupers, the monk seal, the fried egg jellyfish |
-| The Gulf of California | desert shore, where it has a sea | Gulf weed, lobe and pavona corals, Panamic sea fans, orange cup coral, rhodoliths | king and Cortez angelfish, surgeonfish, porkfish, devil rays, giant mantas, sea lions |
+| The Gulf of California | the desert, on the shores of Baja California | Gulf weed, lobe and pavona corals, Panamic sea fans, orange cup coral, rhodoliths | king and Cortez angelfish, surgeonfish, porkfish, devil rays, giant mantas, sea lions |
 | California | kelp coast | a forest of giant and bull kelp that reaches the surface, pink coralline rock, anemones, gorgonians, surf grass | garibaldi, rockfish, sheephead, kelp bass, leopard sharks, seals and sea lions |
 
 What a sea is like stands in `reef` of its region, or of the part of it; the comment THE SEA ROUND THE LAND in `world.js` says what each word there means.
 The kelp forest under water has the new kinds of the kelp coast as well.
+
+Only a land that lies by a sea has the shapes of the first row, or a coast: the Great Plains, the taiga beyond the Urals, the soda lakes and the Sonoran Desert are
+far from any, and have none (`inland` in `parts.js`). In the desert no pond lies and no brook runs: where one would be is a wash, a bed of dry sand (`dry` in `nature.js`).
 
 In all but the first row the land goes on past what the eye visits, to the horizon. In the Alps a chain of mountains stands there,
 far behind the pastures and the rivers of the foothills.

@@ -16,9 +16,11 @@ import {
   valueNoise, fbm, groundAt, woodAt, fieldAt, reefAt, gardenAt, LAYOUTS
 } from '../world/world.js';
 import {
-  STROKE_SIZE, layer, put, lie, more, uniforms, commonGLSL, strokeMesh, strokeMat, plainMat, weather, FINE, fine
+  STROKE_SIZE, layer, put, lie, more, uniforms, commonGLSL, strokeMesh, strokeMat, plainMat, weather, passing, FINE, fine
 } from './brush.js';
 import {paintPeaks} from './peaks.js';
+import {dayOf, dayAt, wayTo, underWater, hourOf, wordsAt} from '../world/day.js';
+import {palettes, lightAt, throws} from './daylight.js';
 
 export const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
   addScaled = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
@@ -436,21 +438,41 @@ function landHigh() {
   heights.sort((a, b) => a - b);
   return heights.length ? heights[Math.floor(heights.length * 0.75)] : 0;
 }
-function setLight() {
-  const worldLight = lightAs || W.light,
-    sky = W.sky || {},
+/* given: the light of this moment, in a day that passes (dayLight, below): its look, where it stands and what the sky
+   has then. Without it, the light the world has of its seed */
+function windowIn(look) {
+  const depthFade = Math.exp(-Math.max(SURF - W.hill - 12, 0) * attenuation * 1.1);
+  look.sky = look.sky.map((colour, i) =>
+    i === 4
+      ? mix3(times(look.sky[3], 1.25), colour, depthFade)
+      : i === 7 || i === 8
+        ? times(colour, depthFade)
+        : colour
+  );
+}
+function setLight(given) {
+  const worldLight = given ? given.light : lightAs || W.light,
+    sky = given ? given.sky : W.sky || {},
     lookA = LOOKS[worldLight.a] || LOOKS.golden,
     lookB = LOOKS[worldLight.b] || lookA,
-    look = (LIGHT = mixLook(lookA, lookB, worldLight.t));
-  if (UNDER) seaSky(look, sky);
+    look = (LIGHT = given && !lightAs ? given.look : mixLook(lookA, lookB, worldLight.t));
+  if (UNDER && !given) seaSky(look, sky);
   /* under the sea of a reef round the land: the water has no more light than there is over it. At night a lagoon in
      its own light shone */
   if (lightAs && lightAs.dim < 1) {
     for (const key of ['sun', 'amb', 'bnc', 'water']) look[key] = times(look[key], lightAs.dim);
     for (const key of ['sky', 'far']) look[key] = look[key].map(colour => times(colour, lightAs.dim));
+    /* with no light from any side there is none in this water either (day.js) */
+    if (given) {
+      const middle = mix3(look.sky[0], look.sky[1], 0.4);
+      look.sun = times(look.sun, given.direct);
+      look.sky = look.sky.map((colour, i) =>
+        i < 2 ? mix3(middle, colour, given.direct) : i === 7 || i === 8 ? times(colour, given.direct) : colour
+      );
+    }
   }
   /* a thin moon gives less light than a full one, and leaves the sky darker */
-  else if (sky.moon) {
+  else if (sky.moon && !given) {
     const lightFactor = lerp(0.62, 1, sky.moon.lit),
       skyFactor = lerp(0.8, 1, sky.moon.lit);
     look.sun = times(look.sun, lightFactor);
@@ -458,7 +480,7 @@ function setLight() {
     look.sky = look.sky.map((colour, i) => (i === 8 ? colour : times(colour, skyFactor)));
     look.far = look.far.map(colour => times(colour, skyFactor));
   }
-  SUNEL = clamp(look.el + worldLight.el, 7.5, worldLight.top || 90);
+  SUNEL = given ? given.el : clamp(look.el + worldLight.el, 7.5, worldLight.top || 90);
   SUNAZ = worldLight.az;
   const elevation = (SUNEL * Math.PI) / 180,
     cosElevation = Math.cos(elevation),
@@ -473,18 +495,9 @@ function setLight() {
   SUNH[0] = sunDir[0] / horizontalLen;
   SUNH[1] = 0;
   SUNH[2] = sunDir[2] / horizontalLen;
-  shadowLength = Math.min(1 / Math.tan(elevation), 4.2);
+  shadowLength = elevation > 0.01 ? Math.min(1 / Math.tan(elevation), 4.2) : 4.2;
   /* under water, how deep the eye is decides how bright the window overhead still is */
-  if (UNDER) {
-    const depthFade = Math.exp(-Math.max(SURF - W.hill - 12, 0) * attenuation * 1.1);
-    look.sky = look.sky.map((colour, i) =>
-      i === 4
-        ? mix3(times(look.sky[3], 1.25), colour, depthFade)
-        : i === 7 || i === 8
-          ? times(colour, depthFade)
-          : colour
-    );
-  }
+  if (UNDER && !(given && !lightAs)) windowIn(look);
   uniforms.uSun.value.set(sunDir[0], sunDir[1], sunDir[2]);
   uniforms.uTint.value.set(look.tint[0], look.tint[1], look.tint[2]);
   look.sky.forEach((colour, i) => uniforms.uSky.value.set(colour, i * 3));
@@ -505,11 +518,16 @@ function setLight() {
        the far land (bankSh in the brush), and over the near land few shadows drift. With the shadows of a sky that
        heavy all over it, a wood seen from above was dark, and the lit land that makes the picture was missing (world
        11, step 33) */
-    uniforms.uCloudS.value = sky.kind === 'storm' && !UNDER ? 0.1 : lerp(worldLight.cloud, 0, shut);
+    uniforms.uCloudS.value =
+      given && !UNDER
+        ? lerp(lerp(worldLight.cloud, 0, shut), 0.1, sky.storm)
+        : sky.kind === 'storm' && !UNDER
+          ? 0.1
+          : lerp(worldLight.cloud, 0, shut);
     SUNK = UNDER ? 0 : smooth(0.5, 0.72, luma(look.sun) / (luma(look.sun) + luma(look.amb) + 1e-6)) * (1 - shut);
     uniforms.uBack.value = BACK = SUNK * (1 - smooth(20, 52, SUNEL));
     uniforms.uShadow.value = UNDER
-      ? 0.7 * Math.exp(-Math.max(SURF - W.hill - 4, 0) * attenuation * 1.3) * look.net
+      ? 0.7 * Math.exp(-Math.max(SURF - W.hill - 4, 0) * attenuation * 1.3) * (look.net === undefined ? 1 : look.net)
       : lerp(lerp(0.85, 0.35, smooth(-0.07, 0.1, worldLight.cloud)), 0.2, shut);
   }
   /* the weather, for the brush: the bank of a storm or of far rain, mist in the low ground, falling snow; and the glint
@@ -529,10 +547,16 @@ function setLight() {
        world 12) mist of a few units lay under everything the eye looks at. And a low sun is drawn out into a path on
        the water as the moon is */
     uniforms.uMist.value.set(
-      UNDER ? 0 : mist * 0.042, mist > 0 && !UNDER ? Math.max(sky.mistH, landHigh() + 0.4 * sky.mistH) : 4,
-      UNDER ? 0 : Math.min(1, mist * 0.95), UNDER ? 0 : sky.moon ? 0.8 : -0.8 * smooth(17, 9, SUNEL) * SUNK
+      UNDER ? 0 : mist * 0.042,
+      mist > 0 && !UNDER ? Math.max(sky.mistH, (given ? given.high : landHigh()) + 0.4 * sky.mistH) : 4,
+      UNDER ? 0 : Math.min(1, mist * 0.95),
+      UNDER
+        ? 0
+        : (given ? given.swap : sky.moon)
+          ? 0.8 * (given ? given.moonlit : 1)
+          : -0.8 * smooth(17, 9, SUNEL) * SUNK
     );
-    weather(!UNDER && mist > 0);
+    if (!given) weather(!UNDER && mist > 0);
     uniforms.uSnow.value.set(WIND.x * snowDrift, WIND.z * snowDrift, UNDER ? 0 : sky.snow || 0, 1);
     snowFalls = !UNDER && sky.snow > 0;
     const light = luma(look.sun) + luma(look.amb),
@@ -579,12 +603,12 @@ function setLight() {
 /* the light of a world; and of a reef with land on it both lights: the water's first (the clear water of a lagoon,
    under this world's sky and sun), kept as what it gives the brush, then the land's, which stays: everything is
    painted in that. Only what differs between the two is kept, and put back as the eye goes through the surface */
-function setLights() {
+function setLights(given) {
   DIVED = false;
   SUNKEN = 0;
   lightSets = null;
   uniforms.uTop.value = 1e9;
-  if (!W.reef) return setLight();
+  if (!W.reef) return setLight(given);
   const keep = () => {
     const kept = {};
     for (const key in uniforms) {
@@ -596,17 +620,23 @@ function setLights() {
     return kept;
   };
   const same = (a, b) => (typeof a === 'number' ? a === b : a.equals ? a.equals(b) : a.every((v, i) => v === b[i]));
-  setLight();
+  setLight(given);
   const dim = clamp((luma(LIGHT.sun) + luma(LIGHT.amb)) / DAYLIGHT, 0.02, 1);
   UNDER = true;
   const sea = {...WATER, ...W.reef.sea.water};
   lightAs = {...W.light, a: sea.a, b: sea.b, t: sea.t, dim};
-  setLight();
+  if (!given) setLight();
+  else
+    setLight({
+      ...given, light: {...given.light, a: sea.a, b: sea.b, t: sea.t},
+      el: lerp(underWater(given.el), waterHeight, given.own)
+    });
+  if (!given) waterHeight = SUNEL;
   const water = keep();
   water.uHaze *= sea.haze; /* far corals go into the blue */
   UNDER = false;
   lightAs = null;
-  setLight();
+  setLight(given);
   const air = keep();
   for (const key in air)
     if (same(air[key], water[key])) {
@@ -631,14 +661,238 @@ function lightOf(under) {
     else uniform.value.set(value);
   }
 }
+/* A DAY THAT PASSES (step 59; off unless it is asked for: letDayPass, main.js). day: the day of the world on the easel
+   (day.js), or null. The world is painted in the light it opens with, and whatever stands still keeps that paint (LIT0
+   in brush.js: home); every frame has a light of its own (passDay), which the brush gives that paint, and in which the
+   animals are painted. So the variables of the light (SUN, LIGHT and the rest) hold the light of now, and go back to
+   the first only while something that stands still is painted (atHome) */
+export let day = null;
+let dayAsked = false,
+  dayAhead = 0 /* so much later in its day than it has been open: for looking at an hour */,
+  home = null,
+  palette = null,
+  daySky = null,
+  waterHeight = 0,
+  landTop = 0,
+  isHome = false;
+export let hourNow = null /* the hour of hours.js, in a day that passes */,
+  hourWords = '';
+export const letDayPass = on => {
+  dayAsked = on;
+};
+export const moveDay = seconds => {
+  dayAhead += seconds;
+};
+const holdLight = () => ({
+  LIGHT, SUNAZ, SUNEL, shadowLength, SUNK, BACK, sets: [SUN, SUNH, SUNC, AMBIENT, BOUNCE, GLINT].map(set => set.slice())
+});
+function putLight(held) {
+  ({LIGHT, SUNAZ, SUNEL, shadowLength, SUNK, BACK} = held);
+  [SUN, SUNH, SUNC, AMBIENT, BOUNCE, GLINT].forEach((set, k) => {
+    for (let i = 0; i < 3; i++) set[i] = held.sets[k][i];
+  });
+}
+/* what is painted once while the day goes on is painted in the light the world opened with */
+export function atHome(paint) {
+  if (!day || isHome) return paint();
+  const now = holdLight();
+  putLight(home);
+  isHome = true;
+  const painted = paint();
+  putLight(now);
+  isHome = false;
+  return painted;
+}
+const lampsOf = uniform => {
+  [SUN, SUNC, AMBIENT, BOUNCE].forEach((set, k) => uniform.value.set(set, k * 3));
+};
+/* the light has been set for the world as it opens (setLights): from here its day goes on */
+function beginDay() {
+  day = null;
+  dayAhead = 0;
+  hourNow = null;
+  isHome = false;
+  if (dayAsked) day = dayOf(W, UNDER ? 30 : SUNEL, SUNAZ);
+  passing(!!day);
+  if (!day) return;
+  home = holdLight();
+  landTop = landHigh();
+  /* the water of a world under water under each kind of sky, as setLight makes it */
+  const sea = kind => {
+    const look = mixLook(LOOKS[W.light.a], LOOKS[W.light.b] || LOOKS[W.light.a], W.light.t);
+    seaSky(look, {kind, moon: day.moon});
+    windowIn(look);
+    return look;
+  };
+  palette = palettes(LOOKS, LIGHT, day, {under: UNDER, sea});
+  const closed = {grey: 1, snow: 1, rain: 0.25};
+  daySky = {...W.sky, storm: W.sky.kind === 'storm' ? 1 : 0, grey: closed[W.sky.kind] || 0};
+  lampsOf(uniforms.uLit0);
+  lampsOf(uniforms.uLit1);
+  uniforms.uDeep.value.set(SURF, attenuation, bedFall);
+}
+/* the light of this moment */
+function passDay(time) {
+  const since = time - startTime + dayAhead,
+    at = dayAt(day, since),
+    {look, moonlit, straight, az, el} = lightAt(palette, at, daySky, {under: UNDER, night: day.night}),
+    given = {
+      look, light: {...W.light, az}, el: UNDER ? lerp(el, home.SUNEL, at.own) : el, sky: daySky, swap: at.swap, moonlit,
+      direct: at.swap ? moonlit : straight, high: landTop, own: at.own
+    };
+  setLights(given);
+  hourNow = hourOf(at.sun);
+  hourWords = wordsAt(W, day, at);
+  lampsOf(uniforms.uLit1);
+  shadeNow(since);
+  const open = smooth(-0.25, -0.205, given.light.cloud) /* a closed sky hides its sun and its moon */;
+  uniforms.uCast.value.set(shadowLength, throws(look));
+  wayTo(at.moon, at.moonAz, MOON);
+  uniforms.uMoon.value.set(MOON[0], MOON[1], MOON[2]);
+  uniforms.uStars.value = smooth(-6, -14, at.sun);
+  uniforms.uFar.value.set(look.far[0], 0);
+  uniforms.uFar.value.set(look.far[1], 3);
+  uniforms.uVeils.value = daySky.rain ? 1 : 0;
+  renewSky(time - startTime);
+  if (!UNDER)
+    layDiscs(
+      open * smooth(-4, -1.5, at.sun), open * (1 - daySky.storm) * smooth(3, -7, at.sun) * smooth(-3, 0, at.moon)
+    );
+}
+const MOON = [0, -1, 0];
+
+/* THE SHADE OF THE HILLS goes round with the sun. Every SHADE_EVERY seconds it has been reckoned anew, for the moment it
+   will be used at, a little in each frame before; between two of them the brush goes from the one to the other. maps:
+   by the count of such times, [the hills, the hills with the shadows of what grows], 0 to 255 */
+const SHADE_EVERY = 4,
+  SHADE_WORK = 0.4 /* milliseconds a frame */,
+  shadeTexture = () => {
+    const texture = new THREE.DataTexture(new Uint8Array(GRID * GRID * 4), GRID, GRID);
+    texture.magFilter = texture.minFilter = THREE.LinearFilter;
+    return texture;
+  };
+uniforms.tShade.value = shadeTexture();
+uniforms.tShade2.value = shadeTexture();
+let maps = new Map(),
+  baking = null,
+  bakingFor = 0,
+  shadesAt = -1,
+  shadeMix = 0,
+  throwing = [];
+function* bake(count) {
+  const hills = new Uint8Array(GRID * GRID),
+    all = new Uint8Array(GRID * GRID),
+    at = dayAt(day, count * SHADE_EVERY),
+    height = at.swap ? at.moon : at.sun,
+    way = wayTo(
+      UNDER ? lerp(underWater(height), home.SUNEL, at.own) : Math.max(height, 0.5), at.swap ? at.moonAz : at.sunAz
+    ),
+    cell = MAP / (GRID - 1),
+    heights = W.h;
+  for (let j = 0; j < GRID; j++) {
+    for (let i = 0; i < GRID; i++) {
+      const k = j * GRID + i;
+      hills[k] =
+        heights[k] < SEA - 3 ? 255 : Math.round(255 * sunVis(i * cell - HALF, heights[k] + 0.4, j * cell - HALF, way));
+    }
+    yield;
+  }
+  /* what grows throws its shadow as it does on the ground (shades in flora.js: the same sum) */
+  all.set(hills);
+  const long = Math.min(way[1] > 0.01 ? Math.hypot(way[0], way[2]) / way[1] : 9, 4.2),
+    flat = Math.hypot(way[0], way[2]) || 1,
+    ax = -way[0] / flat,
+    az = -way[2] / flat;
+  let done = 0;
+  for (const [x, z, tall, longest, half, depth] of throwing) {
+    if (!(++done % 40)) yield;
+    const length = Math.min(tall * long, longest),
+      span = length * 1.12,
+      x0 = x - ax * length * 0.12,
+      z0 = z - az * length * 0.12,
+      x1 = x0 + ax * span,
+      z1 = z0 + az * span,
+      from = (v, r) => Math.max(0, Math.ceil((v - r + HALF) / cell)),
+      to = (v, r) => Math.min(GRID - 1, Math.floor((v + r + HALF) / cell)),
+      iTo = to(Math.max(x0, x1), half),
+      jTo = to(Math.max(z0, z1), half);
+    for (let j = from(Math.min(z0, z1), half); j <= jTo; j++)
+      for (let i = from(Math.min(x0, x1), half); i <= iTo; i++) {
+        const dx = i * cell - HALF - x0,
+          dz = j * cell - HALF - z0,
+          t = (dx * ax + dz * az) / span,
+          u = (dx * az - dz * ax) / half;
+        if (t <= 0 || t >= 1 || u <= -1 || u >= 1) continue;
+        const deep = (1 - u * u) * Math.sin(Math.PI * t);
+        all[j * GRID + i] *= 1 - 0.6 * deep * deep * depth;
+      }
+  }
+  maps.set(count, [hills, all]);
+}
+function shadeMap(count) {
+  if (maps.has(count)) return maps.get(count);
+  if (bakingFor !== count || !baking) {
+    bakingFor = count;
+    baking = bake(count);
+  }
+  for (const _ of baking);
+  baking = null;
+  return maps.get(count);
+}
+function beginShades() {
+  maps = new Map();
+  baking = null;
+  shadesAt = -1;
+  shadeMix = 0;
+  if (!day) return;
+  throwing = hooks.throwing ? hooks.throwing() : [];
+  const first = shadeMap(0);
+  for (let i = 0; i < GRID * GRID; i++) {
+    uniforms.tShade.value.image.data[i * 4] = Math.round(sunShade[i] * 255);
+    uniforms.tShade2.value.image.data[i * 4] = first[1][i];
+  }
+}
+function shadeNow(since) {
+  const count = Math.floor(since / SHADE_EVERY);
+  if (count !== shadesAt) {
+    const now = shadeMap(count),
+      next = shadeMap(count + 1);
+    [uniforms.tShade.value, uniforms.tShade2.value].forEach((texture, k) => {
+      const data = texture.image.data,
+        a = now[k],
+        b = next[k];
+      for (let i = 0; i < a.length; i++) {
+        data[i * 4 + 1] = a[i];
+        data[i * 4 + 2] = b[i];
+      }
+      texture.needsUpdate = true;
+    });
+    for (const old of maps.keys()) if (old < count || old > count + 2) maps.delete(old);
+    shadesAt = count;
+  }
+  uniforms.uShadeAt.value = shadeMix = since / SHADE_EVERY - count;
+  if (!maps.has(count + 2)) {
+    if (!baking || bakingFor !== count + 2) {
+      bakingFor = count + 2;
+      baking = bake(count + 2);
+    }
+    const until = performance.now() + SHADE_WORK;
+    while (performance.now() < until)
+      if (baking.next().done) {
+        baking = null;
+        break;
+      }
+  }
+}
+
 /* how much of the sun a place gets past the hills between */
 const sunShade = new Float32Array(GRID * GRID);
-export function sunVis(x, y, z) {
+export function sunVis(x, y, z, way = SUN) {
   let visible = 1;
   for (let k = 1; k <= 26; k++) {
     const reach = k * k * 0.6 + 1.5,
-      ground = heightAt(x + SUN[0] * reach, z + SUN[2] * reach),
-      rayY = y + SUN[1] * reach;
+      ground = heightAt(x + way[0] * reach, z + way[2] * reach),
+      rayY = y + way[1] * reach;
     visible = Math.min(visible, clamp((rayY - ground) / (reach * 0.045) + 0.55, 0, 1));
     if (visible <= 0) return 0;
   }
@@ -662,6 +916,14 @@ export function shadeAt(x, z) {
     u = fx - i,
     v = fz - j,
     cell = j * GRID + i;
+  if (day && !isHome && shadesAt >= 0) {
+    const of = map =>
+        (map[cell] * (1 - u) + map[cell + 1] * u) * (1 - v) +
+        (map[cell + GRID] * (1 - u) + map[cell + GRID + 1] * u) * v,
+      now = maps.get(shadesAt)[0],
+      next = maps.get(shadesAt + 1)[0];
+    return (of(now) * (1 - shadeMix) + of(next) * shadeMix) / 255;
+  }
   return (
     (sunShade[cell] * (1 - u) + sunShade[cell + 1] * u) * (1 - v) +
     (sunShade[cell + GRID] * (1 - u) + sunShade[cell + GRID + 1] * u) * v
@@ -713,8 +975,31 @@ function lightOn(nx, ny, nz, vis, y) {
 }
 export function lit(albedo, n, visible, y, gain = 1) {
   lightOn(n[0], n[1], n[2], visible, y);
-  return [albedo[0] * lightValue[0] * gain, albedo[1] * lightValue[1] * gain, albedo[2] * lightValue[2] * gain];
+  const colour = [
+    albedo[0] * lightValue[0] * gain, albedo[1] * lightValue[1] * gain, albedo[2] * lightValue[2] * gain
+  ];
+  if (day) colour[3] = tagOf(n, visible);
+  return colour;
 }
+/* IN A DAY THAT PASSES a colour takes with it what light it was painted in (its fourth number): the way it faces and how
+   much of the sun it had, so that the brush can give it another (relit in brush.js). Three times 40 steps, 16 steps,
+   and 8 for how much the mark glows, in one number. mix3 and times (world.js) and the painters' own colour sums hand
+   it on; a colour that has lost it is taken to face up, half in the shade */
+const tagOf = (n, visible) => {
+  const step = v => Math.round((clamp(v, -1, 1) + 1) * 19.5);
+  return step(n[0]) + 40 * step(n[1]) + 1600 * step(n[2]) + 64000 * Math.round(clamp(visible, 0, 1) * 15);
+};
+const LOST = tagOf([0, 0.9, 0], 0.6);
+/* for a mark that is seen from all sides and is painted by where the sun stood (the dark heart of a crown, the sun on
+   its top): what it is to face when the sun has gone round to the other side */
+export const faces = (colour, n, visible) => {
+  if (day) colour[3] = tagOf(n, visible);
+  return colour;
+};
+export const HEART = [0, 0.25, 0];
+/* number 27 of a stroke that stands still: how much it glows, and in a day that passes that light with it */
+export const glowOf = (colour, glow) =>
+  day ? (colour[3] === undefined ? LOST : colour[3]) + 1024000 * Math.round(clamp(glow || 0, 0, 1) * 7) : glow || 0;
 /* leaf for the shaded side of a dark mass (the body of a spruce, the heart of a shrub): a quarter of the way to grey,
    no lighter, so that its dark takes the colour of the light that reaches it, the sky's, and is not only the leaf's own
    green made black: a painter's shadow is warm under a warm sky and blue under a blue one (step 58: such a dark stood
@@ -995,10 +1280,17 @@ const terrainPositions = new Float32Array(TERRAIN_GRID * TERRAIN_GRID * 3),
           in vec3 color;
           centroid out vec3 vC;
           out vec3 vW;
+#ifdef DAY
+          in vec3 facing;
+#endif
           void main() {
             vC = color;
             vec3 p = position;
             vW = p;
+#ifdef DAY
+            vec2 shade = shadeOf(tShade, p.xz);
+            vC *= relit(facing, shade.x, p.y, shade);
+#endif
             p.y = uSea + (p.y - uSea) * uMirror;
             gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
           }
@@ -1021,7 +1313,13 @@ const terrainPositions = new Float32Array(TERRAIN_GRID * TERRAIN_GRID * 3),
     3
   );
 }
+/* which way it faces, for a light that goes on: only then */
+let terrainFacing = null;
 function paintTerrain() {
+  if (day && !terrainFacing) {
+    terrainFacing = new THREE.BufferAttribute(new Float32Array(TERRAIN_GRID * TERRAIN_GRID * 3), 3);
+    terrainGeometry.setAttribute('facing', terrainFacing);
+  }
   for (let j = 0; j < TERRAIN_GRID; j++)
     for (let i = 0; i < TERRAIN_GRID; i++) {
       const at = (j * TERRAIN_GRID + i) * 3,
@@ -1041,7 +1339,9 @@ function paintTerrain() {
       terrainColours[at] = colour[0];
       terrainColours[at + 1] = colour[1];
       terrainColours[at + 2] = colour[2];
+      if (day) terrainFacing.array.set(normal, at);
     }
+  if (day) terrainFacing.needsUpdate = true;
   terrainGeometry.attributes.position.needsUpdate = true;
   terrainGeometry.attributes.color.needsUpdate = true;
 }
@@ -1059,11 +1359,11 @@ const BROAD_COUNT = GROUND_LEVELS[0].n ** 2,
   broadStrokes = layer(REGION_COUNT * BROAD_COUNT);
 broadStrokes.n = REGION_COUNT * BROAD_COUNT;
 const groundMaterials = [
-  strokeMat(COMMON, ['WORLD', 'GRASS'], {blend: true, minPx: 2}),
-  strokeMat(COMMON, ['WORLD', 'LOD', 'GRASS'], {
+  strokeMat(COMMON, ['WORLD', 'GRASS', 'RELIT 1'], {blend: true, minPx: 2}),
+  strokeMat(COMMON, ['WORLD', 'LOD', 'GRASS', 'RELIT 1'], {
     blend: true, minPx: 2, uniforms: {uLod: {value: new THREE.Vector2(100, 135)}}
   }),
-  strokeMat(COMMON, ['WORLD', 'LOD', 'GRASS'], {
+  strokeMat(COMMON, ['WORLD', 'LOD', 'GRASS', 'RELIT 1'], {
     blend: true, minPx: 2, uniforms: {uLod: {value: new THREE.Vector2(46, 62)}}
   })
 ];
@@ -1240,7 +1540,8 @@ function regionShape(r) {
 const skyStrokes = layer(6600),
   farStrokes = layer(700),
   SKY_COUNT = 3600;
-function skyStroke(i) {
+/* born: when it is laid, if it is not one of the first; round: the how manieth time */
+function skyStroke(i, born, round = 0) {
   const R = mkRng(i * 7919 + 11),
     y = -0.02 + Math.pow(R(), 1.55) * 1.0,
     bearing = R() * TAU,
@@ -1268,10 +1569,47 @@ function skyStroke(i) {
     p1 = norm(addScaled(dir, upward, bow)),
     p2 = norm(addScaled(dir, tangent, len / 2));
   skyStrokes.n = i;
+  const birth = 0.5 + (1 - y) * 1.6 + R() * 1.6;
   put(
     skyStrokes, p0[0], p0[1], p0[2], p1[0], p1[1], p1[2], p2[0], p2[1], p2[2], width, [0, 0, 0], [0, 0, 0], 0,
-    0.5 + (1 - y) * 1.6 + R() * 1.6, lerp(0.25, 0.6, R()), 1, R()
+    born === undefined ? birth : born, lerp(0.25, 0.6, R()), 1, R()
   );
+  if (day) {
+    const stays = 85 + 80 * mkRng(i * 31 + round * 7 + 5)();
+    skyStrokes.a.set([stays, round * 0.37], i * STROKE_SIZE + 28);
+    skyEnds[i] = (born === undefined ? birth : born) + stays;
+  }
+}
+/* IN A DAY THAT PASSES the sky's strokes go on lying round the sun: when one has dried away (SKY in brush.js) it is laid
+   anew, round the sun as it stands then. since: the seconds the world is open */
+const skyEnds = new Float64Array(SKY_COUNT),
+  skyRound = new Uint16Array(SKY_COUNT);
+function renewSky(since) {
+  const count = skyStrokes.n;
+  for (let i = 0; i < SKY_COUNT; i++)
+    if (skyEnds[i] - 1.3 < since) {
+      skyStroke(i, Math.max(skyEnds[i], since), ++skyRound[i]);
+      skyStrokes.n = count;
+      skyMesh.sync(i, 1);
+    }
+}
+/* and the sun and the moon, the last strokes of the layer, are laid every frame where they stand; sun, moon: how far
+   each shows */
+let discsFrom = 0;
+function layDiscs(sun, moon) {
+  skyStrokes.n = discsFrom;
+  const show = (share, paint) => {
+    const from = skyStrokes.n;
+    if (share <= 0.004) return;
+    paint();
+    for (let i = from; i < skyStrokes.n; i++) skyStrokes.a[i * STROKE_SIZE + 23] *= share;
+  };
+  show(moon, () => {
+    const e1 = norm(cross(MOON, [0, 1, 0]));
+    paintMoon(mkRng(13), e1, cross(e1, MOON), day.moon, MOON, LOOKS.moon.disc);
+  });
+  show(sun, () => paintSun(mkRng(13)));
+  skyMesh.sync(discsFrom, skyStrokes.n - discsFrom);
 }
 /* a place in the sky: so far round (bearing), so high (y: the sine of it) */
 const skyAt = (bearing, y) => {
@@ -1282,14 +1620,14 @@ const skyAt = (bearing, y) => {
    A full moon and a waxing one are a disc of dabs as the sun is, and the waxing one has a stroke of the sky's own
    colour laid over its dark rim; a half moon and a thin one are strokes that run from horn to horn and are pointed at
    both ends, as a sickle is. x: toward the sun, y: across, in parts of its radius */
-function paintMoon(R, e1, e2) {
-  const moon = W.sky.moon,
+function paintMoon(R, e1, e2, moon = W.sky.moon, way = SUN, disc = LIGHT.disc) {
+  const
     r = 0.03,
     lit = moon.lit,
     tiltX = Math.sin(moon.tilt),
     tiltY = -Math.cos(moon.tilt),
     place = (x, y) =>
-      norm(add(SUN, add(times(e1, (tiltX * x - tiltY * y) * r), times(e2, (tiltY * x + tiltX * y) * r))));
+      norm(add(way, add(times(e1, (tiltX * x - tiltY * y) * r), times(e2, (tiltY * x + tiltX * y) * r))));
   const arc = (bulge, width, c1, c2, glow, birth) => {
     const start = place(0, -1.04),
       middle = place(bulge, 0),
@@ -1299,6 +1637,7 @@ function paintMoon(R, e1, e2) {
         c1, c2, 2, birth, 0.12, 1, R()
       );
     more(skyStrokes, at, 0, 0, 0, glow);
+    if (day && !glow) skyStrokes.a[at + 30] = 2; /* it goes with the moon (SKY in brush.js) */
   };
   if (lit > 0.6) {
     for (let i = 0; i < 5; i++) {
@@ -1312,7 +1651,7 @@ function paintMoon(R, e1, e2) {
       /* one round dab, and on it a few smaller ones a shade darker: its seas */
       put(
         skyStrokes, p0[0], p0[1], p0[2], dab[0], dab[1], dab[2], p2[0], p2[1], p2[2], r * scale * 2,
-        i ? times(LIGHT.disc[0], 0.86) : LIGHT.disc[0], i ? times(LIGHT.disc[0], 0.94) : LIGHT.disc[1], 3,
+        i ? times(disc[0], 0.86) : disc[0], i ? times(disc[0], 0.94) : disc[1], 3,
         3.2 + i * 0.12, 0.15, i ? 0.6 : 1, R()
       );
     }
@@ -1323,7 +1662,7 @@ function paintMoon(R, e1, e2) {
     for (let j = 0; j < count; j++)
       arc(
         lerp(1 - 2 * lit, 1, (j + 0.5) / count) * (j === count - 1 ? 0.97 : 1), ((2 * lit) / count) * 1.7 + 0.1,
-        LIGHT.disc[j % 2], LIGHT.disc[1], 1, 3.2 + j * 0.3
+        disc[j % 2], disc[1], 1, 3.2 + j * 0.3
       );
   }
 }
@@ -1334,13 +1673,15 @@ function paintMoon(R, e1, e2) {
    read as grey smudges). They pale toward the rim of the sky and round the moon, and a cloud that drifts before one
    hides it (the brush). Their colour is the moon's, a little warmer or cooler from one to the next */
 function paintStars() {
-  const count = Math.round(1500 * W.sky.stars),
+  const count = Math.round(1500 * (day ? day.stars : W.sky.stars)),
     R = mkRng(W.seed * 31 + 7),
-    baseColour = LIGHT.disc[0],
+    baseColour = LOOKS.moon.disc[0],
     pole = norm([R() - 0.5, 0.3 + R() * 0.45, R() - 0.5]),
     bandX = norm(cross(pole, [0, 1, 0])),
     bandY = cross(pole, bandX);
-  const lost = dir => smooth(0.012, 0.2, dir[1]) * (1 - 0.92 * Math.pow(Math.max(dot(dir, SUN), 0), 9));
+  /* in a day that passes the moon goes on, and the brush knows where it is */
+  const lost = dir =>
+    smooth(0.012, 0.2, dir[1]) * (day ? 1 : 1 - 0.92 * Math.pow(Math.max(dot(dir, SUN), 0), 9));
   /* where along the band its middle is: the highest place of it, so that it stands in the sky and not under the land */
   const core = Math.atan2(bandY[1], bandX[1]),
     nearCore = angle => Math.exp(-((Math.atan2(Math.sin(angle - core), Math.cos(angle - core)) / 0.8) ** 2)),
@@ -1370,7 +1711,7 @@ function paintStars() {
       /* a patch is paint over the sky, not light added to it: it has the sky's own colour there with the band's light on
          it, or it reads as smoke before the stars */
       colour = add(
-        mix3(LIGHT.sky[2], LIGHT.sky[4], smooth(0.05, 0.5, dir[1])),
+        day ? ZERO : mix3(LIGHT.sky[2], LIGHT.sky[4], smooth(0.05, 0.5, dir[1])),
         multiply(times(baseColour, shade), roll < 0.3 ? [1.05, 0.98, 0.9] : [0.85, 0.96, 1.2])
       );
     const at = put(
@@ -1456,43 +1797,53 @@ function paintRain() {
         p0 = skyAt(angle + lean * y1, y1),
         p2 = skyAt(angle, y0),
         p1 = skyAt(angle + lean * y1 * lerp(0.3, 0.5, R()), (y0 + y1) / 2);
-      const colour = times(mix3(times(skyColours[5], 0.7), low, lerp(0.25, 0.5, R())), lerp(0.9, 1.1, R()));
-      put(
+      const pale = lerp(0.25, 0.5, R()),
+        tone = lerp(0.9, 1.1, R()),
+        colour = day ? [tone, pale, 0] : times(mix3(times(skyColours[5], 0.7), low, pale), tone);
+      const at = put(
         skyStrokes, p0[0], p0[1], p0[2], p1[0], p1[1], p1[2], p2[0], p2[1], p2[2],
         lerp(0.018, 0.04, R()) * (wide / 0.1), colour, times(colour, 1.08), 4, 4 + R() * 5, 0.4, lerp(0.4, 0.7, R()),
         R()
       );
+      if (day) skyStrokes.a[at + 30] = 1; /* its colour is the sky's of the moment (SKY in brush.js) */
     }
   }
 }
+function paintSun(R) {
+  const discScale = lerp(1.15, 0.7, smooth(10, 36, SUNEL)),
+    e1 = norm(cross(SUN, [0, 1, 0])),
+    e2 = cross(e1, SUN);
+  for (let i = 0; i < 7; i++) {
+    const angle = R() * TAU,
+      r = i ? 0.012 * discScale : 0,
+      dir = norm(add(SUN, add(times(e1, Math.cos(angle) * r), times(e2, Math.sin(angle) * r)))),
+      tangent = norm(add(times(e1, Math.cos(angle * 3)), times(e2, Math.sin(angle * 3)))),
+      p0 = norm(addScaled(dir, tangent, -0.02 * discScale)),
+      p2 = norm(addScaled(dir, tangent, 0.02 * discScale));
+    put(
+      skyStrokes, p0[0], p0[1], p0[2], dir[0], dir[1], dir[2], p2[0], p2[1], p2[2], 0.034 * discScale, LIGHT.disc[0],
+      LIGHT.disc[1], 3, 3.2 + i * 0.12, 0.2, 1, R()
+    );
+  }
+}
 function paintSky() {
+  skyRound.fill(0);
   for (let i = 0; i < SKY_COUNT; i++) skyStroke(i);
   /* the disc of the sun, the last strokes of the layer: smaller the higher it stands. Behind a closed sky it has none:
      there it is a brightness in the cloud. At night it is the moon, and the stars are out; rain hangs under its bank */
   const R = mkRng(13),
-    discScale = lerp(1.15, 0.7, smooth(10, 36, SUNEL)),
     e1 = norm(cross(SUN, [0, 1, 0])),
     e2 = cross(e1, SUN),
     worldSky = W.sky || {};
   skyStrokes.n = SKY_COUNT;
   if (UNDER);
+  else if (day) paintStars(); /* the sun and the moon: layDiscs */
   else if (worldSky.moon) {
     paintMoon(R, e1, e2);
     paintStars();
-  } else if (W.light.cloud > -0.21)
-    for (let i = 0; i < 7; i++) {
-      const angle = R() * TAU,
-        r = i ? 0.012 * discScale : 0,
-        dir = norm(add(SUN, add(times(e1, Math.cos(angle) * r), times(e2, Math.sin(angle) * r)))),
-        tangent = norm(add(times(e1, Math.cos(angle * 3)), times(e2, Math.sin(angle * 3)))),
-        p0 = norm(addScaled(dir, tangent, -0.02 * discScale)),
-        p2 = norm(addScaled(dir, tangent, 0.02 * discScale));
-      put(
-        skyStrokes, p0[0], p0[1], p0[2], dir[0], dir[1], dir[2], p2[0], p2[1], p2[2], 0.034 * discScale, LIGHT.disc[0],
-        LIGHT.disc[1], 3, 3.2 + i * 0.12, 0.2, 1, R()
-      );
-    }
+  } else if (W.light.cloud > -0.21) paintSun(R);
   if (!UNDER && worldSky.rain && worldSky.bank) paintRain();
+  discsFrom = skyStrokes.n;
   skyMesh.sync();
 }
 hang(
@@ -1526,7 +1877,7 @@ const skyMesh = hang(
   strokeMesh(skyStrokes, strokeMat(COMMON, ['SKY'], {blend: true, depthTest: false, minPx: 3}), 6), 1
 );
 const farMesh = hang(
-  strokeMesh(farStrokes, strokeMat(COMMON, ['WORLD', 'FAR'], {blend: true, depthTest: false, minPx: 3}), 4), 2
+  strokeMesh(farStrokes, strokeMat(COMMON, ['WORLD', 'FAR', 'RELIT 2'], {blend: true, depthTest: false, minPx: 3}), 4), 2
 );
 /* far ranges: rows of broad strokes that run along the skyline, the crest first and the foot in the haze last, hardly
    more than a breath of colour. Each world has its own, some none at all. Where a world has real mountains round it
@@ -1577,9 +1928,11 @@ function paintFar() {
           colour = mix3(LIGHT.far[0], LIGHT.far[1], sunny * 0.6);
         const at = put(
           farStrokes, start[0], start[1], start[2], middle[0], middle[1], middle[2], end[0], end[1], end[2],
-          hm * 0.4 + range.h * 0.07, times(colour, k1), times(colour, k2), 0, 1.6 + R() * 2, 0.4, 1, R()
+          hm * 0.4 + range.h * 0.07, day ? [k1, 0, 0] : times(colour, k1),
+          day ? [(h1 - h0) / (range.h * 0.5), 0, k2] : times(colour, k2), 0, 1.6 + R() * 2, 0.4, 1, R()
         );
         more(farStrokes, at, 0, 0, 0.8 + 0.1 * R(), 0);
+        if (day) farStrokes.a[at + 30] = 2; /* the brush gives it its colour (FAR) */
       }
   }
   farMesh.sync();
@@ -2132,6 +2485,7 @@ export function setWorld(world, time) {
   }
   setLights();
   bakeShade();
+  beginDay();
   uploadHeights();
   paintTerrain();
   let base = 0;
@@ -2150,6 +2504,7 @@ export function setWorld(world, time) {
   paintSky();
   paintFar();
   if (hooks.world) hooks.world(world, time);
+  beginShades();
 }
 
 function seen(region, mirrored) {
@@ -2168,6 +2523,7 @@ export function look() {
 export function render(time, dt) {
   NOW = time;
   look();
+  if (day) passDay(time);
   /* a reef with land on it: how far is the eye's lens through the surface of its sea? Wholly under, and the picture
      is the water's; with the surface on the lens the picture is the air's, and the water's is painted after it */
   SUNKEN = lightSets ? clamp((SEA + LENS - cam.y) / (2 * LENS), 0, 1) : 0;
@@ -2201,7 +2557,13 @@ export function render(time, dt) {
      near the eye. A few each frame. */
   {
     const startMs = performance.now(),
-      early = time - startTime < 9;
+      early = time - startTime < 9,
+      now = day && holdLight();
+    /* what stands still is painted in the light the world opened with */
+    if (day) {
+      putLight(home);
+      isHome = true;
+    }
     let fineCount = 0,
       farthest = null,
       farthestDist = 0;
@@ -2261,6 +2623,10 @@ export function render(time, dt) {
       scene.remove(farthest.l2.M);
       farthest.l2.M.geometry.dispose();
       farthest.l2 = null;
+    }
+    if (day) {
+      putLight(now);
+      isHome = false;
     }
   }
   projView.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
@@ -2391,6 +2757,17 @@ function onlyRows(target, from, to) {
   renderer.setRenderTarget(target);
 }
 export const debug = {
-  renderer, scene, camera, reg: regions, U: uniforms, LOOKS, picture, mirror, below,
+  renderer, scene, camera, reg: regions, U: uniforms, LOOKS, picture, mirror, below, tick: time => passDay(time),
+  /* the black light of a day that passes (/check): painted in its own light, and then no light at all */
+  dark() {
+    const none = look => {
+      const colours = v => (typeof v === 'number' || !v ? v : Array.isArray(v[0]) ? v.map(colours) : [0, 0, 0]);
+      return {...Object.fromEntries(Object.keys(look).map(key => [key, colours(look[key])])), water: [1e-4, 1e-4, 1e-4]};
+    };
+    for (const key of ['own', 'late', 'night', 'grey', 'greyNight', 'storm']) palette[key] = none(palette[key]);
+    palette.clear = palette.clear.map(stops => stops.map(([height, look]) => [height, none(look)]));
+    for (const key in LOOKS) if (LOOKS[key].sun) Object.assign(LOOKS[key], none(LOOKS[key]));
+    paintSky(); /* the stars keep the colour they were laid in */
+  },
   layers: {SKY: skyStrokes, G0: broadStrokes, WATER: waterStrokes, FARL: farStrokes, FLAKES: flakeStrokes}
 };

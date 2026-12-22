@@ -21,6 +21,10 @@ Under water, and on the reef of a coral island, the swell does what the wind doe
 the water goes to and fro under it, in sets of higher and lower waves. The sea grass lies over and comes up again, sea fans nod, whips and kelp
 swing, the fingers of an anemone stream one way and then the other, each as far as it gives; the corals of stone stand still. In the deep little of it is left.
 
+The light of a world stands still: a seed's evening stays an evening. Press T, and its day goes by instead. The world opens under its own sky, and from there the sun goes on: down,
+through dusk into a night with a moon and stars, and up again, a whole day in twenty minutes; in summer on the tundra it only sinks to the skyline. Shadows turn and lengthen, the hills' shade goes round
+the valley, and under water the light comes and goes with the day above.
+
 A world can be heard as well (V, or the button "Sound"). The page makes the sound itself, as roughly as its strokes; nothing in it is a recording. The wind is the one that is seen:
 a gust that bends the grass is heard to come over and pass, high and fine in grass, lower and dry in reeds and palms, a rush in a crown of leaves, a sough in needles. Where the eye passes
 a sea shore the waves come in and run out, in sets of higher and lower ones; a pond laps; rain that falls far off is a soft hush from where it stands. Under water all of that is
@@ -92,6 +96,7 @@ Move the mouse to see the name of the world and the buttons; they go away again 
 | F | Full screen |
 | R | 30 or 60 frames a second; 30 is the standard, 60 is for a machine with power to spare, and it is remembered; the rate stands in the panel of the keys, and under the world's name when it is not 30. `?fps=60` in the address sets it for one visit |
 | M | The frames really painted in the last second, in small under the buttons, bottom right: 30 or 60 when the machine keeps up, fewer when it does not; it stays until M again and is not remembered |
+| T | Let the day go by, or let the sun stand still. Off until you turn it on, and remembered; `?day=1` in the address asks for it for one visit |
 | V | Hear the world, or silence (the button "Sound" does the same). Off until you turn it on, and remembered: a browser gives no sound before a click or a key, so one that was left on begins at your first |
 | Drag | Look round; the eye finds its own way back after a few seconds. While it looks closer at something by itself, dragging takes it over where it is |
 

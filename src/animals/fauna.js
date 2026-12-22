@@ -9,8 +9,8 @@ import {TAU, SEA, MAP, lerp, smooth, times, mix3, mkRng, grownAt, diet} from '..
 import {layer, put, lie, strokeMesh, strokeMat, uniforms} from '../paint/brush.js';
 import {crownFoot} from '../plants/trees.js';
 import {
-  W, startTime, heightAt, normalAt, lit, shadeAt, groundAlb, snowAt, SUNH, shadowLength, UNDER, DIVED, SUNKEN, lightReef, SURF,
-  cam, viewAhead, hooks, hang, COMMON, LIGHT, WIND
+  W, startTime, heightAt, normalAt, lit, shadeAt, groundAlb, snowAt, SUNH, shadowLength, UNDER, DIVED, SUNKEN, day, atHome,
+  lightReef, SURF, cam, viewAhead, hooks, hang, COMMON, LIGHT, WIND
 } from '../paint/paint.js';
 import {FAUNA, ashore} from '../world/nature.js';
 import {amble, beast, feed, mouth, reachTop, travel} from './beasts.js';
@@ -303,7 +303,8 @@ hooks.mirror = mirrored => {
    for a minute is snowed over again in forty-five, a bare stretch only once its herd has gone. None is ever there or
    gone at once. The colours are those of the ground under this world's light */
 const patchLayer = layer(800),
-  patchMesh = hang(strokeMesh(patchLayer, softMaterial, 4), 4.55);
+  patchMaterial = strokeMat(COMMON, ['WORLD', 'RELIT 1'], {blend: true, minPx: 2}),
+  patchMesh = hang(strokeMesh(patchLayer, patchMaterial, 4), 4.55);
 const LICHEN = [0.44, 0.46, 0.36],
   STRAW = [0.5, 0.41, 0.25],
   EARTH = [0.15, 0.12, 0.09];
@@ -386,7 +387,8 @@ function bare(group, R, from) {
 /* a new patch, and the strokes it is painted with, lying on the ground. A hollow scraped in the snow: its floor of
    sedge and dry grass (of lichen, for reindeer), the wall toward the sun in shade, the snow thrown out on the far
    rim in the light. Bare ground: sedge, grass and lichen, a stone or two, and tongues of snow over its edge */
-function patch(x, z, radius, isBare, lichen) {
+const patch = (...args) => atHome(() => paintPatch(...args));
+function paintPatch(x, z, radius, isBare, lichen) {
   const height = heightAt(x, z),
     normal = normalAt(x, z),
     shadeValue = shadeAt(x, z),
@@ -512,15 +514,18 @@ function upkeep(group, dt, cosView) {
 
 /* the shadow of an animal on the ground, in the colour the ground has in the shade */
 function shadow(animal, bodyLength, size) {
-  if (animal.sv < 0.4) return;
+  /* in a day that passes it comes and goes with the light, and takes its colour from it */
+  const strength = day ? uniforms.uCast.value.y * smooth(0.2, 0.45, animal.sv) : 1;
+  if (day ? strength < 0.01 : animal.sv < 0.4) return;
   if (!animal.sc || Math.hypot(animal.x - animal.sx, animal.z - animal.sz) > 1.5) {
     const height = heightAt(animal.x, animal.z),
       normal = normalAt(animal.x, animal.z);
-    animal.sc = lit(groundAlb(animal.x, animal.z, height, normal[1]), normal, 0, height, 0.8);
+    animal.sa = groundAlb(animal.x, animal.z, height, normal[1]);
+    animal.sc = lit(animal.sa, normal, 0, height, 0.8);
     animal.sn = normal;
     animal.sx = animal.x;
     animal.sz = animal.z;
-  }
+  } else if (day) animal.sc = lit(animal.sa, animal.sn, 0, animal.y, 0.8);
   const length = Math.min(size * shadowLength, 11),
     startX = animal.x + SUNH[0] * bodyLength * 0.25,
     startZ = animal.z + SUNH[2] * bodyLength * 0.25,
@@ -531,7 +536,7 @@ function shadow(animal, bodyLength, size) {
   const index = put(
     shadowLayer, startX, animal.y + 0.14, startZ, midX, Math.max(heightAt(midX, midZ), SEA) + 0.16, midZ, endX,
     Math.max(heightAt(endX, endZ), SEA) + 0.14, endZ, bodyLength * 0.8, animal.sc, animal.sc, 4, birth, 0.3,
-    0.62 * opacity, animal.seed
+    0.62 * opacity * strength, animal.seed
   );
   lie(shadowLayer, index, animal.sn);
 }

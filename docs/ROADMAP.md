@@ -5,7 +5,7 @@ What is still to be done, in the order it is best done. Begun on 2026-12-14. A s
 | # | Step | Status | After | Section in |
 | --- | --- | --- | --- | --- |
 | 68 | Every kind where it really lives | to do | | `LAND` |
-| 59 | A day that passes | to do | 33, 34 | `TIME` |
+| 59 | A day that passes | busy | 33, 34 | `TIME` |
 | 57 | Who lives on the shore | to do | | `LAND` |
 | 69 | Geese that pass over in a line | to do | | `LAND` |
 | 71 | A flock that rises from the marsh | to do | 69 | `LAND` |

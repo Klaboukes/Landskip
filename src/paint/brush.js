@@ -197,7 +197,25 @@ export const uniforms = {
      does to warm accents */
   uSky: {value: new Float32Array(33)},
   uTint: {value: new THREE.Vector3(1, 1, 1)},
-  uPale: {value: new THREE.Vector3(0.84, 0.6, 0.42)}
+  uPale: {value: new THREE.Vector3(0.84, 0.6, 0.42)},
+  /* a day that passes (DAY: only then are these asked for; paint.js sets them). uLit0: the light all that stands still
+     was painted in, uLit1: the light there is now; each: which way it comes, its colour, the sky's, the ground's.
+     tShade: where the sun or the moon comes past the hills: r in the light it was painted in, g and b at the two
+     moments between which uShadeAt goes; tShade2 the same with the shadows of the plants. uCast: how long a shadow is,
+     how far there are any. uDeep: under water, how high the surface lies and how fast the light goes out; and how fast
+     in a sea round the land. uMoon: which way the moon stands. uStars: how far the stars show. uFar: the two colours of
+     far land. uVeils: how much rain hangs under its bank */
+  uLit0: {value: new Float32Array(12)},
+  uLit1: {value: new Float32Array(12)},
+  tShade: {value: null},
+  tShade2: {value: null},
+  uShadeAt: {value: 0},
+  uCast: {value: new THREE.Vector2(3, 1)},
+  uDeep: {value: new THREE.Vector3(0, 0, 0.05)},
+  uMoon: {value: new THREE.Vector3(0, -1, 0)},
+  uStars: {value: 0},
+  uFar: {value: new Float32Array(6)},
+  uVeils: {value: 0}
 };
 
 export const OUTPUT = 'layout(location=0) out highp vec4 oCol;';
@@ -213,6 +231,12 @@ uniform sampler2D tNoise, tH;
 float sq(float x) {
   return x * x;
 }
+#ifdef DAY
+uniform vec3 uLit0[4], uLit1[4], uDeep, uMoon, uFar[2];
+uniform sampler2D tShade, tShade2;
+uniform float uShadeAt, uStars, uVeils;
+uniform vec2 uCast;
+#endif
 /* a gust and a puff of the wind at a place on the map, 0 to 1: the same sums as gustAt and puffAt in wind.js, written
    from their numbers */
 ${gustGLSL}
@@ -230,6 +254,46 @@ vec3 wash(vec3 color, float amount) {
   float luma = dot(color, vec3(.3, .5, .2));
   return mix(CANVAS, mix(vec3(1.5, 1.08, .72) * luma, color, uTone), amount);
 }
+#ifdef DAY
+/* THE LAND IN A LIGHT THAT GOES ON. What stands still is painted once, in the light its world opens with; here its
+   paint is given the light there is now. lightOf: what reaches a surface that faces n, with so much of the sun on it
+   (vis), at height y: the same sums as lightOn in paint.js; change one and the other must follow */
+vec3 lightOf(vec3 light[4], vec3 n, float vis, float y) {
+  float direct = max((dot(n, light[0]) + .38) / 1.38, 0.),
+    up = .5 + .5 * n.y;
+  if (uUnder > .5 && uTop > 1e8) {
+    float fade = exp(-max(uDeep.x - y, 0.) * uDeep.y),
+      root = sqrt(fade);
+    return light[1] * (direct * (.4 + .6 * vis)) * vec3(fade * root, fade, root) + light[2] * up * vec3(fade, root, root)
+        + light[3] * vec3(fade, root, root);
+  }
+  if (y < uSea) {
+#ifdef SUNK
+    return (light[1] * (direct * (.5 + .5 * vis)) * vec3(.94, 1., 1.04) + light[2] * up * .9 + light[3])
+        * exp(-(uSea - y) * .02);
+#else
+    float fall = exp(-(uSea - y) * uDeep.z),
+      soft = .45 + .55 * fall;
+    direct = (direct * (.6 + .4 * vis) * .4 + .3) * fall;
+    return light[1] * direct * vec3(.55, 1.05, 1.5) + light[2] * vec3(.5, 1., .95) * soft;
+#endif
+  }
+  return light[1] * (direct * vis) + light[2] * up + light[3];
+}
+/* how much of the light comes to a place past the hills: as it was painted, and now. Past the map nothing changes */
+vec2 shadeOf(sampler2D shades, vec2 p) {
+  vec2 edge = clamp(p, -WS * .5, WS * .5);
+  vec4 s = textureLod(shades, ((edge / WS + .5) * (HN - 1.) + .5) / HN, 0.);
+  return mix(vec2(s.r, mix(s.g, s.b, uShadeAt)), vec2(1.), smoothstep(0., 60., distance(p, edge)));
+}
+/* what the paint is to be multiplied by. vis: how much of the sun it was painted with. Of that some was its own (it
+   stood in the shade of its own crown), which stays; what the hills took changes */
+vec3 relit(vec3 n, float vis, float y, vec2 shade) {
+  float own = clamp((vis + .04) / (shade.x + .05), 0., 1.),
+    now = clamp(vis + own * (shade.y - shade.x), 0., 1.);
+  return lightOf(uLit1, n, now, y) / max(lightOf(uLit0, n, vis, y), vec3(1e-4));
+}
+#endif
 /* outside the map the ground goes on: from the height at the edge over to the sea bed (uBed) and down in a long slope,
    or, on the side where the land goes on (uOut: which way, from where, how high), to the level of that land. The same
    sum as groundAt in world.js */
@@ -277,7 +341,12 @@ vec3 skyBase(vec3 d) {
   return uUnder > .5 ? mix(seaCol(d, side), uSky[4], smoothstep(.56, .84, d.y)) + uSky[7] * pow(sunCos, 6.) * .5
       + uSky[8] * pow(sunCos, 40.) : color + uSky[7] * pow(sunCos, 10.) * .55
       + uSky[8] * pow(path > 0. ? max(dot(normalize(vec3(d.x, mix(d.y, uSun.y, path), d.z)), uSun), 0.) : sunCos,
+#ifdef DAY
+      /* the sun's path and the moon's are one while neither is there */
+      uMist.w < 0. ? mix(90., 26., smoothstep(0., .3, path)) : 90.);
+#else
       path > 0. && uMist.w < 0. ? 26. : 90.);
+#endif
 }
 /* the colour of far air: the sky low down, with only a breath of the glow round the sun, so that land seen against the
    sun keeps its darks */
@@ -579,7 +648,8 @@ void main() {
   vec3 c1 = a3.rgb,
     c2 = a4.rgb,
     old = vec3(0.);
-  float dur = .45 + .8 * h11(seed * 3.7);
+  float dur = .45 + .8 * h11(seed * 3.7),
+    glowing = a6.w;
 #ifdef SKY
   birth += uT0;
   /* the sky is never finished: each of its strokes is painted again, in the colour the sky has there by then, every two
@@ -590,7 +660,38 @@ void main() {
     vec3 skyDir = normalize(start + end);
     op *= 1. - .97 * cloudCov(skyDir, cloudDen(skyDir, uTime), max(dot(skyDir, uSun), 0.), bankAt(skyDir));
     if (shape > 4.5) dur *= 7.;
+#ifdef DAY
+    /* they come out as the sky goes dark, and pale round the moon, wherever it stands. The light under them is given
+       without the sky it lies on */
+    op *= uStars * (1. - .92 * pow(max(dot(skyDir, uMoon), 0.), 9.));
+    if (shape < 4.5) c1 = c2 = c1 + mix(uSky[2], uSky[4], smoothstep(.05, .5, skyDir.y));
+#endif
   }
+#ifdef DAY
+  /* the rain that hangs under its bank has the colours of the sky it hangs in (a3: how light, how much of the low
+     sky's) */
+  if (a7.z > .5 && a7.z < 1.5) {
+    vec3 skyDir = normalize(start + 2. * middle + end);
+    float side = pow(clamp(.5 + .5 * dot(normalize(skyDir.xz), normalize(uSun.xz + vec2(1e-5))), 0., 1.), 1.6);
+    c1 = mix(uSky[5] * .7, mix(uSky[0], uSky[1], side), a3.y) * a3.x;
+    c2 = c1 * 1.08;
+    op *= uVeils;
+  }
+  /* a stroke of the sky lies round the sun, and the sun goes on: each is taken off and laid anew, the way it lies by
+     then, every two minutes or so (a7: how long it stays, its tone this time; paint.js lays it). It dries away before,
+     and is drawn on again over what the others and the dome have there, which is the same sky. a7.z 2: the dark rim of
+     the moon, which goes with the moon and stays */
+  if (shape < 2.5 && a6.w < .5) {
+    vec3 skyDir = normalize(start + 2. * middle + end);
+    bool stays = a7.z > 1.5;
+    float elapsed = uTime - birth;
+    if (elapsed < 0.) op = 0.;
+    if (!stays) op *= 1. - smoothstep(a7.x - 7., a7.x - 1.5, elapsed);
+    c1 = skyCol(skyDir, stays ? uTime : birth) * (1. + (h11(seed * 2.3 + a7.y) - .5) * .16);
+    c2 = c1 * vec3(1.09, 1.05, 1.);
+    dur *= 2.2;
+  }
+#else
   if (shape < 2.5 && a6.w < .5) {
     vec3 skyDir = normalize(start + 2. * middle + end);
     float period = 85. + 80. * h11(seed * 9.1),
@@ -604,6 +705,7 @@ void main() {
     c2 = c1 * vec3(1.09, 1.05, 1.);
     dur *= 2.2;
   }
+#endif
   vec3 flip = vec3(1., uMirror, 1.);
   start = cameraPosition + start * flip * 5000.;
   middle = cameraPosition + middle * flip * 5000.;
@@ -754,6 +856,24 @@ void main() {
   }
 #endif
 #ifdef WORLD
+#if defined(DAY) && defined(CAST)
+  /* a shadow on the ground, laid by where the light stands now: a0 the foot of what throws it and its width, a1 how
+     tall that is, the longest its shadow gets, and a length that does not change (under water). The hills take it where
+     their own shade is */
+  {
+    float len = a1.z > 0. ? a1.z : min(a1.x * uCast.x, a1.y);
+    vec2 away = -normalize(uLit1[0].xz + vec2(1e-5)),
+      foot = a0.xz,
+      from = foot - away * len * .12,
+      to = foot + away * len,
+      mid = (from + to) * .5;
+    float midY = groundH(mid);
+    start = vec3(from.x, groundH(from) + .28, from.y);
+    end = vec3(to.x, max(groundH(to), uSea) + .28, to.y);
+    middle = 2. * vec3(mid.x, midY + .3, mid.y) - .5 * (start + end);
+    op *= uCast.y * smoothstep(.2, .36, shadeOf(tShade, foot).y) * smoothstep(uSea + .05, uSea + .2, midY);
+  }
+#endif
   /* how much the finer wave breaks a puff up: much in low growth, little in a tree, whose limbs must go together where
      they join */
 #ifdef HERB
@@ -909,6 +1029,57 @@ void main() {
     }
   }
 #endif
+#if defined(DAY) && defined(RELIT)
+  /* RELIT 1: the ground, whose shade is that of its place; 2: what stands on it: in a6.w the way it faces, how much of
+     the sun it was painted with and how much it glows, all in one number (tagOf in paint.js); 3: a shadow */
+  {
+    float footY = centre.y;
+#if RELIT == 2
+#ifdef FAR
+    if (a7.z < 1.5)
+#endif
+    {
+      int tag = int(a6.w + .5);
+      vec3 facing = vec3(tag % 40, (tag / 40) % 40, (tag / 1600) % 40) / 19.5 - 1.;
+      float vis = float((tag / 64000) % 16) / 15.;
+      glowing = float(tag / 1024000) / 7.;
+#ifdef HERB
+      vec2 shade = shadeOf(tShade2, centre.xz);
+#else
+      vec2 shade = shadeOf(tShade, centre.xz);
+#endif
+#ifdef FAR
+      /* a mountain far off: the side that lay in its own shade is not in the shade when the sun has gone round it */
+      float stands = smoothstep(.55, .97, dot(uLit0[0], uLit1[0]));
+      vec3 change = lightOf(uLit1, facing, mix(1., vis, stands), footY)
+          / max(lightOf(uLit0, facing, vis, footY), vec3(1e-4));
+#else
+      vec3 change = relit(facing, vis, footY, shade);
+#endif
+      c1 *= change;
+      c2 *= change;
+      c1 *= min(1., 1.15 / max(max(c1.r, c1.g), max(c1.b, 1e-3)));
+      c2 *= min(1., 1.15 / max(max(c2.r, c2.g), max(c2.b, 1e-3)));
+    }
+#else
+    vec2 shade = RELIT == 3 ? vec2(0.) : shadeOf(tShade, centre.xz);
+    vec3 change = relit(a5.xyz, shade.x, footY, shade);
+    c1 *= change;
+    c2 *= change;
+#endif
+#ifdef FAR
+    /* a far range: a4.z how light, a4.x how steep it goes up along itself: the side toward the light is the light one */
+    if (a7.z > 1.5) {
+      vec2 way = normalize(centre.xz),
+        sun = normalize(uSun.xz + vec2(1e-5));
+      float side = -clamp((way.x * sun.y - way.y * sun.x) * 6., -1., 1.);
+      vec3 land = mix(uFar[0], uFar[1], clamp(.5 + side * a4.x, 0., 1.) * .6);
+      c1 = land * a3.x;
+      c2 = land * a4.z;
+    }
+#endif
+  }
+#endif
 #ifdef FAR
   birth += uT0;
   c1 = mix(c1, skyBase(normalize(vec3(viewDir.x, .03, viewDir.z))), a6.z);
@@ -963,7 +1134,7 @@ void main() {
 #endif
   c1 = mix(c1, PALED(c1), sheen) * (1. - shade);
   c2 = mix(c2, PALED(c2), sheen) * (1. - shade);
-  float hazeShare = 1. - .6 * a6.w;
+  float hazeShare = 1. - .6 * glowing;
   vec3 hazeKeep, hazeAdd;
   hazeOf(centre, hazeKeep, hazeAdd);
   c1 = mix(c1, c1 * hazeKeep + hazeAdd, hazeShare);
@@ -1397,6 +1568,15 @@ export function weather(mist) {
     if (!!material.defines.MIST !== mist) {
       if (mist) material.defines.MIST = 1;
       else delete material.defines.MIST;
+      material.needsUpdate = true;
+    }
+}
+/* a day that passes is compiled in the same way (DAY) */
+export function passing(on) {
+  for (const material of materials)
+    if (!!material.defines.DAY !== on) {
+      if (on) material.defines.DAY = 1;
+      else delete material.defines.DAY;
       material.needsUpdate = true;
     }
 }

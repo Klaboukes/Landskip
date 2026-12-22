@@ -11,7 +11,7 @@
 // `rooted` paints what stands (FLORA in nature.js), `floor` what is low (LOW): that at two levels, as herbs.js does: 0
 // from where the eye
 // drifts, 1 the fine touches, only where the lens comes near.
-import {TAU, SEA, lerp, clamp, times, mix3, mkRng} from '../world/world.js';
+import {TAU, SEA, lerp, clamp, times, mix3, mkRng, handOn} from '../world/world.js';
 import {W, SURF, lit, SUN, SUNH, norm, GLINT} from '../paint/paint.js';
 import {leafage} from '../paint/brush.js';
 import {surgeAt} from '../world/wind.js';
@@ -56,7 +56,7 @@ const stroke = (
 const vary = (colour, spread) => {
   const scale = 1 + (R() - 0.5) * spread,
     tilt = (R() - 0.5) * spread * 0.5;
-  return [colour[0] * scale * (1 + tilt), colour[1] * scale, colour[2] * scale * (1 - tilt)];
+  return handOn([colour[0] * scale * (1 + tilt), colour[1] * scale, colour[2] * scale * (1 - tilt)], colour);
 };
 const oneOf = colours =>
   colours ? (Array.isArray(colours[0]) ? colours[Math.floor(R() * colours.length)] : colours) : null;
@@ -76,9 +76,9 @@ const along = (start, middle, end, t) => {
 const shade = (albedo, normal, y, brightness = 1) => lit(albedo, normal, seen, y, brightness);
 const pale = (colour, amount) => mix3(colour, [0.95, 0.93, 0.88], amount),
   dark = (colour, factor) => times(colour, factor),
-  light = colour => [
+  light = colour => handOn([
     colour[0] * 1.16 + 0.006 * GLINT[0], colour[1] * 1.16 + 0.006 * GLINT[1], colour[2] * 1.16 + 0.006 * GLINT[2]
-  ];
+  ], colour);
 /* the way a thin thing is lit: by which way it stands out, the day from above */
 const side = outward => norm([outward[0] * 0.5 + SUNH[0] * 0.25, 0.55, outward[2] * 0.5 + SUNH[2] * 0.25]);
 const UP_NORMAL = [0, 1, 0];

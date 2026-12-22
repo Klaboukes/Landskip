@@ -9,7 +9,7 @@
 // between NEARBY and 1, so it thickens as the eye comes down and nothing comes on at once.
 // Its tones lie close together and its touches are broad: thin blades in strong contrasts made the picture flicker as
 // it slid by from low down.
-import {TAU, lerp, smooth, clamp, mix3, times, valueNoise} from '../world/world.js';
+import {TAU, lerp, smooth, clamp, mix3, times, valueNoise, handOn} from '../world/world.js';
 import {W, lit, SUNH, GLINT} from '../paint/paint.js';
 import {habit} from './herbs.js';
 
@@ -56,7 +56,9 @@ export function sward(put, born, R, heightAt, corners, step) {
     blendNum = (field, u, v) =>
       (c00[field] * (1 - u) + c10[field] * u) * (1 - v) + (c01[field] * (1 - u) + c11[field] * u) * v;
   const randomRank = (power = 1) => NEARBY + (0.995 - 0.06 - NEARBY) * Math.pow(R(), power),
-    tip = colour => [colour[0] * 1.12 + 0.006 * GLINT[0], colour[1] * 1.1 + 0.006 * GLINT[1], colour[2] * 1.05];
+    tip = colour => handOn(
+      [colour[0] * 1.12 + 0.006 * GLINT[0], colour[1] * 1.1 + 0.006 * GLINT[1], colour[2] * 1.05], colour
+    );
   /* a mark that lies on the ground, length long, the way angle */
   const flat = (rank, x, z, length, angle, width, c1, c2, shape, dry, groundNormal, lift = 0.02, bow = 0) => {
     const dx = (Math.cos(angle) * length) / 2,

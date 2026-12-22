@@ -23,8 +23,15 @@ export const clamp = (x, a, b) => (x < a ? a : x > b ? b : x),
     const t = clamp((x - a) / (b - a), 0, 1);
     return t * t * (3 - 2 * t);
   };
-export const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t],
-  times = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+/* a colour that was painted in a day that passes has a fourth number (tagOf in paint.js), which goes with it */
+export const handOn = (colour, from, other) => {
+  if (from.length > 3) colour[3] = from[3];
+  else if (other && other.length > 3) colour[3] = other[3];
+  return colour;
+};
+export const mix3 = (a, b, t) =>
+    handOn([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], a, b),
+  times = (a, k) => handOn([a[0] * k, a[1] * k, a[2] * k], a);
 export function mkRng(state) {
   state = state | 0 || 1;
   return () => {

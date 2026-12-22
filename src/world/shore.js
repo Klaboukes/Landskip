@@ -14,20 +14,19 @@ import {rgb, wader, crawler} from './kinds.js';
    fine sand lie (the steepest slope it will have) */
 export const FAUNA = {
   /* they dig: a crab of the open sand, pale, with eyes on stalks, the fastest there is */
-  atlanticghost: crawler('Atlantic ghost crab', 'Ocypode quadrata', 0.15, [3, 7], rgb(0.8, 0.72, 0.54), {
+  atlanticghost: crawler('Atlantic ghost crab', 'Ocypode quadrata', 0.15, [5, 10], rgb(0.8, 0.72, 0.54), {
     back2: rgb(0.52, 0.44, 0.32), legs: rgb(0.84, 0.76, 0.58), claw: rgb(0.93, 0.9, 0.84), at: [0.35, 0.9],
     band: [0.08, 1.7], rad: 5, apart: 1.3, groups: [2, 3]
   }),
-  hornedghost: crawler('Horned ghost crab', 'Ocypode ceratophthalmus', 0.18, [3, 7], rgb(0.4, 0.37, 0.28), {
+  hornedghost: crawler('Horned ghost crab', 'Ocypode ceratophthalmus', 0.18, [5, 9], rgb(0.4, 0.37, 0.28), {
     horn: 1, back2: rgb(0.17, 0.14, 0.11), legs: rgb(0.62, 0.56, 0.44), claw: rgb(0.88, 0.84, 0.76), at: [0.35, 0.9],
     band: [0.08, 1.7], rad: 5, apart: 1.4, groups: [2, 3]
   }),
-  pinkghost: crawler('Pink ghost crab', 'Ocypode ryderi', 0.15, [3, 8], rgb(0.86, 0.6, 0.6), {
-    back2: rgb(0.66, 0.36, 0.44), legs: rgb(0.88, 0.62, 0.6), claw: rgb(0.95, 0.82, 0.8), at: [0.35, 0.9], band: [0.08,
-      1.7],
-    rad: 5, apart: 1.3, groups: [2, 3]
+  pinkghost: crawler('Pink ghost crab', 'Ocypode ryderi', 0.15, [5, 10], rgb(0.86, 0.6, 0.6), {
+    back2: rgb(0.66, 0.36, 0.44), legs: rgb(0.88, 0.62, 0.6), claw: rgb(0.95, 0.82, 0.8), at: [0.35, 0.9],
+    band: [0.08, 1.7], rad: 5, apart: 1.3, groups: [2, 3]
   }),
-  stimpsonghost: crawler('Stimpson’s ghost crab', 'Ocypode stimpsoni', 0.1, [4, 9], rgb(0.6, 0.27, 0.17), {
+  stimpsonghost: crawler('Stimpson’s ghost crab', 'Ocypode stimpsoni', 0.1, [6, 12], rgb(0.6, 0.27, 0.17), {
     back2: rgb(0.36, 0.16, 0.12), legs: rgb(0.66, 0.36, 0.24), claw: rgb(0.86, 0.62, 0.5), at: [0.35, 0.9],
     band: [0.08, 1.6], rad: 4.5, apart: 0.9, groups: [2, 3]
   }),
@@ -41,27 +40,27 @@ export const FAUNA = {
     at: [0.12, 0.4], band: [0.04, 0.8], rad: 2, apart: 0.18, flat: 0.12, groups: [2, 3]
   }),
   /* broad and green, close to the ground, in the weed the water left */
-  shorecrab: crawler('Common shore crab', 'Carcinus maenas', 0.13, [3, 7], rgb(0.2, 0.25, 0.1), {
+  shorecrab: crawler('Common shore crab', 'Carcinus maenas', 0.13, [4, 8], rgb(0.2, 0.25, 0.1), {
     back2: rgb(0.44, 0.45, 0.22), legs: rgb(0.32, 0.31, 0.13), claw: rgb(0.34, 0.33, 0.14), tip: rgb(0.1, 0.08, 0.06),
     at: [0.06, 0.35], band: [-0.04, 0.7], rad: 3.5, apart: 0.5, groups: [2, 3]
   }),
-  medshorecrab: crawler('Mediterranean shore crab', 'Carcinus aestuarii', 0.11, [3, 7], rgb(0.34, 0.33, 0.14), {
+  medshorecrab: crawler('Mediterranean shore crab', 'Carcinus aestuarii', 0.11, [4, 8], rgb(0.34, 0.33, 0.14), {
     back2: rgb(0.6, 0.55, 0.3), legs: rgb(0.52, 0.42, 0.17), claw: rgb(0.54, 0.42, 0.18), tip: rgb(0.14, 0.1, 0.07),
     at: [0.06, 0.35], band: [-0.04, 0.7], rad: 3.5, apart: 0.5, flat: 0.2, groups: [2, 3]
   }),
   /* a soft crab in the shell of a snail, dragged along */
-  strawberryhermit: crawler('Strawberry hermit crab', 'Coenobita perlatus', 0.09, [4, 11], rgb(0.76, 0.17, 0.08), {
+  strawberryhermit: crawler('Strawberry hermit crab', 'Coenobita perlatus', 0.09, [6, 12], rgb(0.76, 0.17, 0.08), {
     back2: rgb(0.96, 0.8, 0.7), legs: rgb(0.8, 0.19, 0.08), claw: rgb(0.76, 0.2, 0.11), tip: rgb(0.95, 0.72, 0.6),
     shell: [[rgb(0.34, 0.33, 0.27), rgb(0.72, 0.68, 0.56)], [rgb(0.66, 0.58, 0.44), rgb(0.42, 0.3, 0.2)]],
     at: [0.5, 1.2], band: [0.12, 2.2], rad: 2.6, apart: 0.22, groups: [2, 3]
   }),
-  caribbeanhermit: crawler('Caribbean hermit crab', 'Coenobita clypeatus', 0.1, [4, 11], rgb(0.48, 0.24, 0.15), {
+  caribbeanhermit: crawler('Caribbean hermit crab', 'Coenobita clypeatus', 0.1, [6, 12], rgb(0.48, 0.24, 0.15), {
     back2: rgb(0.8, 0.56, 0.36), legs: rgb(0.62, 0.29, 0.16), claw: rgb(0.3, 0.15, 0.36), tip: rgb(0.86, 0.5, 0.3),
     shell: [[rgb(0.74, 0.72, 0.64), rgb(0.16, 0.15, 0.15)], [rgb(0.6, 0.5, 0.38), rgb(0.86, 0.78, 0.64)]],
     at: [0.5, 1.2], band: [0.12, 2.2], rad: 2.6, apart: 0.24, groups: [2, 3]
   }),
   /* a fish out of the water: it rows over the mud on its breast fins */
-  mudskipper: crawler('Blue-spotted mudskipper', 'Boleophthalmus boddarti', 0.14, [4, 9], rgb(0.27, 0.25, 0.19), {
+  mudskipper: crawler('Blue-spotted mudskipper', 'Boleophthalmus boddarti', 0.14, [5, 11], rgb(0.27, 0.25, 0.19), {
     back2: rgb(0.14, 0.12, 0.1), blue: rgb(0.42, 0.72, 0.9), legs: rgb(0.4, 0.38, 0.32), claw: rgb(0.24, 0.23, 0.24),
     at: [0.05, 0.25], band: [-0.02, 0.5], rad: 2.6, apart: 0.5, flat: 0.12, groups: [2, 3]
   }),

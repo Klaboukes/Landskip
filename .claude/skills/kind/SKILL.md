@@ -136,6 +136,8 @@ A new kind is held to the same standard as a reworked one, and is never a copy o
    at the shoulder; a bird's span; a fish's length), where it lives and in which seasons. A kind goes only into the regions it
    really lives in (`BIOMES` in `nature.js`), and is away in the seasons it is away. If it hunts, or eats what is scarce, read
    what `CLAUDE.md` says under "A world that could be" and set what `nature.js` has for that. No invented forms.
+   Look its range up, do not remember it: a region that is several lands has parts (`parts.js`: name the kind in `not` of a part it
+   does not live in), and it gets a line in `docs/RANGES.md` under each of its regions. `checks.mjs` asks for that line.
 2. **Which family is it?** Each family has one painter and one short way to write a kind in `nature.js` (`quad` four-legged, `wader`
    wading, `crawler` a crab or a mudskipper on the shore, `swimmer` on the water, `flock`, `soarer`, `fish`, `glider`, `jelly`, `tree`, `shrub`, `flower`,
    `cushion`, `grass`). Use that; read the comment above it for what each number means.

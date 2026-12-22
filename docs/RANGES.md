@@ -1,0 +1,1253 @@
+# Where every kind lives, and where that was looked up
+
+Step 68 (2026-12-22) went through every kind of every region: does it live there, in that kind of land, in that season, beside the others? Where a region is several lands or seas, a world now
+lies in one part of it (`src/world/parts.js`), drawn with its seed, and has only what lives in that part.
+
+**A new kind needs a line here**, and a kind that leaves a region loses its line: `tools/checks.mjs` compares this file with the lists. The table of a region stands under its key.
+
+How to read a line:
+
+- *checked against* names what was really read. **Wikipedia**: the article of the kind, for what it says about its range. **WCVP**: the World Checklist of Vascular Plants (Kew), by country, as GBIF serves it. **GBIF** and
+  **iNaturalist** with a number: how many sightings are recorded in a rough box round the region. **A search's summary**: what a web search said the page says; the page itself was not read.
+- **Sightings only** is weak ground: it shows that the kind is seen there, not that it is wild there, nor how high, how deep or in which months. 702 of the 1070 lines have no more than that. No kind was taken out of a region or
+  moved on such ground alone, but where the line says *open*.
+- *open* is what could not be made sure. Such a kind stays where it was.
+
+## What changed
+
+**Taken out** (and what stands in its place):
+
+| region | taken out | why | in its place |
+| --- | --- | --- | --- |
+| Japan | Yoshino cherry | a garden cherry, grown from cuttings | the Japanese hill cherry; in the north Sargent's cherry |
+| Japan | ginkgo, Japanese apricot | brought from China, trees of temples and gardens | the mizunara oak; in the north the Jezo spruce and the Sakhalin fir |
+| Japan | the azalea of gardens (*R. indicum*) | wild on a few river banks only | the torch azalea, wild from Hokkaido to Kyushu |
+| savanna | red-hot poker (*K. thomsonii*) | a plant of the high mountains | an aloe of the dry bush |
+| savanna | the shape `island` | no island in the sea has these herds | |
+| South Seas | yellow tang, nohu | the one is of Hawaii and the north, the other has no record there | |
+| South Seas | red mangrove (*R. mangle*) | of the Atlantic side | the spotted mangrove |
+| both oceans | bougainvillea | a garden plant from Brazil | |
+| Caribbean | sword fern, beach pea | of the Pacific | the giant sword fern, the bay bean |
+| Caribbean | *Hymenocallis littoralis* | native farther south | *H. latifolia*, the same white flower |
+| Mediterranean | red fescue | a grass of cooler land | thatching grass |
+| Mediterranean | noble pen shell | nearly died out since 2016 | the rough pen shell |
+| Gulf of California | gray whale | it keeps to the lagoons of the Pacific side | the fin whale, that stays in the Gulf all year |
+| Gulf of California | the pink coralline of the Pacific reefs | of another ocean | more of the rest |
+| mangrove | spot-billed pelican | breeds in the south of India, Sri Lanka and Cambodia; not on the bird list of the Sundarbans | the little cormorant |
+| Barrier Reef | turtle grass, tape seagrass | they grow shallower than the bed of that sea (14 to 22 m) | paddle weed and fern seagrass |
+| Azores | whip coral, seamount gorgonian, bottlebrush coral, lace coral, bird's nest sponge | known there from below 100 m; the bank lies at 60 to 95 m | the bushy black coral |
+| Azores | the grown loggerhead | only young ones feed there | a young one, half a metre across |
+
+**Moved to a part of its region:** Japan has Hokkaido (red-crowned crane, Steller's sea eagle, no macaque), Honshu, Kyushu (white-naped crane, no snow country) and Sado (crested ibis); the taiga Scandinavia with Finland, and the
+Urals; the savanna the soda lakes (lesser flamingo), the plains and Saadani; the Mediterranean the west, the Camargue (its horses) and the east (monk seal, kri-kri, jackal, date palm); the desert Sonora (saguaro) and Baja
+California (boojum); the tundra Arctic Canada, Greenland and Svalbard; the prairie the parkland, the shortgrass, the tallgrass and the foot of the Rockies; the Alps have bears in Trentino alone; the kelp has a cool
+north (bull kelp, black rockfish) and a warm south (garibaldi, golden gorgonian).
+
+**Added, new kinds:** those named above, and the Siberian spruce, the ivy-leaved cyclamen, the entire-leaved avens, Scheuchzer's cotton grass, the pink-footed and the barnacle goose, the great frigatebird, the bishop pine, the
+island ironwood, the island fox and the black rockfish. **Added, kinds that other regions had:** in Japan the little egret, osprey, brown bear, mountain hare and white-tailed eagle; on the prairie the red fox, black-tailed jackrabbit and
+bobcat; in the Alps the boar; in Svalbard the reindeer (it had caribou); on the kelp coast the bald eagle and thrift; in the kelp forest what the kelp coast's sea already had.
+
+**Seasons:** the raccoon dog of Japan and the grey heron of the Alps stay in winter; the geese and swans of Honshu are gone by the cherry blossom, those of Hokkaido by winter; the sandhill cranes are not on the southern plains in summer.
+
+**Savanna by the sea.** It is true in one place: Saadani in Tanzania, where a park of the savanna reaches the beach. Wildebeest, zebra, elephant, buffalo, giraffe and lion are there, gazelle and cheetah are not. The lesser flamingo is
+seen there too, by the mouth of the Wami; its great flocks are on the soda lakes. So a bay or a coast is Saadani, and an island is no longer drawn.
+
+## Still open
+
+- Every line marked *open* below. The most to gain: whether ostrich and secretarybird are at Saadani (no sighting is recorded there); which plants stand on the shore of a soda lake; how deep the zoanthid and the urchin of the Azores go.
+- Sado: that it has no fox, deer, boar, bear or monkey is said by a page for travellers and by the lack of sightings; its trees were not looked up one by one.
+- The fishes and corals of the South Seas were researched for Fiji, Tonga and Samoa; for the Solomon Islands and Vanuatu, where most of the list is known, only sightings were counted.
+- The depth of the corals of the Barrier Reef, and the months in which the flowers of all regions bloom, were not checked kind by kind.
+- The whale of the coral islands is there from winter to spring; the one season of those worlds is the whole year.
+
+## boreal
+
+Parts: `fennoscandia` Norway, Sweden and Finland; `russia` the taiga beyond the Urals.
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| spruce | Norway spruce, *Picea abies* | fennoscandia | WCVP; GBIF 187309 | in that part only |
+| scotspine | Scots pine, *Pinus sylvestris* | all | sightings only (GBIF 198652) | lives there |
+| birch | Silver birch, *Betula pendula* | all | WCVP; GBIF 82484 | lives there |
+| rowan | Rowan, *Sorbus aucuparia* | all | WCVP; GBIF 130111 | lives there |
+| euaspen | European aspen, *Populus tremula* | all | WCVP; GBIF 117389 | lives there |
+| downybirch | Downy birch, *Betula pubescens* | all | WCVP; GBIF 106283 | lives there |
+| greyalder | Grey alder, *Alnus incana* | all | WCVP; GBIF 107758 | lives there |
+| goatwillow | Goat willow, *Salix caprea* | all | WCVP; GBIF 75558 | lives there |
+| juniper | Common juniper, *Juniperus communis* | all | WCVP; GBIF 122588 | lives there |
+| labtea | Labrador tea, *Rhododendron tomentosum* | all | WCVP; GBIF 77909 | lives there |
+| tealeafwillow | Tea-leaved willow, *Salix phylicifolia* | all | WCVP; GBIF 61279 | lives there |
+| dwarfbirch | Dwarf birch, *Betula nana* | all | WCVP; GBIF 74171 | lives there |
+| grass | Meadow grass, *Poa pratensis* | all | WCVP; GBIF 32192 | lives there |
+| tuftedhair | Tufted hair-grass, *Deschampsia cespitosa* | all | WCVP; GBIF 102512 | lives there |
+| reed | Common reed, *Phragmites australis* | all | WCVP; GBIF 88546 | lives there |
+| fireweed | Fireweed, *Chamaenerion angustifolium* | all | WCVP; GBIF 138019 | lives there |
+| cottongrass | Cotton grass, *Eriophorum angustifolium* | all | WCVP; GBIF 69617 | lives there |
+| heather | Heather, *Calluna vulgaris* | all | WCVP; GBIF 129601 | lives there |
+| lingonberry | Lingonberry, *Vaccinium vitis-idaea* | all | WCVP; GBIF 155039 | lives there |
+| cloudberry | Cloudberry, *Rubus chamaemorus* | all | WCVP; GBIF 74337 | lives there |
+| globeflower | Globeflower, *Trollius europaeus* | all | WCVP; GBIF 48330 | lives there |
+| cranesbill | Wood cranesbill, *Geranium sylvaticum* | all | WCVP; GBIF 100653 | lives there |
+| bilberry | Bilberry, *Vaccinium myrtillus* | all | WCVP; GBIF 155420 | lives there |
+| harebell | Harebell, *Campanula rotundifolia* | all | WCVP; GBIF 48430 | lives there |
+| haircap | Common haircap moss, *Polytrichum commune* | all | sightings only (GBIF 44008) | lives there |
+| woodmoss | Glittering wood-moss, *Hylocomium splendens* | all | sightings only (GBIF 51282) | lives there |
+| crowberry | Crowberry, *Empetrum nigrum* | all | WCVP; GBIF 73846 | lives there |
+| woodsorrel | Wood sorrel, *Oxalis acetosella* | all | WCVP; GBIF 89339 | lives there |
+| silverweed | Silverweed, *Potentilla anserina* | all | WCVP; GBIF 8175 | lives there |
+| moose | Moose, *Alces alces* | all | sightings only (GBIF 13695) | lives there |
+| reindeer | Reindeer, *Rangifer tarandus* | all | Metsahallitus wild forest reindeer (a search's summary); GBIF 4678 | lives there |
+| brownbear | Brown bear, *Ursus arctos* | all | sightings only (GBIF 8109) | lives there |
+| whooper | Whooper swan, *Cygnus cygnus* | all | sightings only (GBIF 402791) | lives there |
+| loon | Black-throated loon, *Gavia arctica* | all | sightings only (GBIF 121900) | lives there |
+| crane | Common crane, *Grus grus* | all | sightings only (GBIF 280187) | lives there |
+| beangoose | Taiga bean goose, *Anser fabalis* | all | sightings only (GBIF 19995) | lives there |
+| eagle | White-tailed eagle, *Haliaeetus albicilla* | all | sightings only (GBIF 239582) | lives there |
+| raven | Common raven, *Corvus corax* | all | sightings only (GBIF 288430) | lives there |
+| mallard | Mallard, *Anas platyrhynchos* | all | sightings only (GBIF 379167) | lives there |
+| wolf | Grey wolf, *Canis lupus* | all | sightings only (GBIF 834) | lives there |
+| redfox | Red fox, *Vulpes vulpes* | all | sightings only (GBIF 14112) | lives there |
+| mountainhare | Mountain hare, *Lepus timidus* | all | sightings only (GBIF 21600) | lives there |
+| lynx | Eurasian lynx, *Lynx lynx* | all | sightings only (GBIF 6763) | lives there |
+| osprey | Osprey, *Pandion haliaetus* | all | sightings only (GBIF 123024) | lives there |
+| goldeneye | Common goldeneye, *Bucephala clangula* | all | sightings only (GBIF 388624) | lives there |
+| tern | Arctic tern, *Sterna paradisaea* | all | sightings only (GBIF 190081) | lives there |
+| minke | Common minke whale, *Balaenoptera acutorostrata* | fennoscandia | Wikipedia; MarLIN minke (a search's summary); GBIF 2 | in that part only |
+| craneflight | Common crane, *Grus grus* | all | sightings only (GBIF 280187) | lives there |
+| uralowl | Ural owl, *Strix uralensis* | all | sightings only (GBIF 123533) | lives there |
+| larch | Siberian larch, *Larix sibirica* | russia | Wikipedia; WCVP; EUFORGEN; GBIF 1901 | in that part only |
+| siberianfir | Siberian fir, *Abies sibirica* | russia | Wikipedia; WCVP; EUFORGEN; GBIF 1535 | in that part only |
+| siberianspruce | Siberian spruce, *Picea obovata* | russia | Wikipedia; WCVP; GBIF 1733 | added |
+
+## temperate
+
+One land, the Atlantic side of Europe.
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| oak | English oak, *Quercus robur* | there | WCVP; GBIF 799032 | lives there |
+| beech | European beech, *Fagus sylvatica* | there | WCVP; GBIF 523633 | lives there |
+| birch | Silver birch, *Betula pendula* | there | WCVP; GBIF 413215 | lives there |
+| scotspine | Scots pine, *Pinus sylvestris* | there | sightings only (GBIF 289957) | lives there |
+| hawthorn | Hawthorn, *Crataegus monogyna* | there | WCVP; GBIF 885432 | lives there |
+| rowan | Rowan, *Sorbus aucuparia* | there | WCVP; GBIF 525349 | lives there |
+| ash | European ash, *Fraxinus excelsior* | there | WCVP; GBIF 739739 | lives there |
+| alder | Common alder, *Alnus glutinosa* | there | WCVP; GBIF 519215 | lives there |
+| whitewillow | White willow, *Salix alba* | there | WCVP; GBIF 176909 | lives there |
+| wildcherry | Wild cherry, *Prunus avium* | there | WCVP; GBIF 277990 | lives there |
+| hornbeam | Hornbeam, *Carpinus betulus* | there | WCVP; GBIF 219251 | lives there |
+| fieldmaple | Field maple, *Acer campestre* | there | WCVP; GBIF 355545 | lives there |
+| lime | Small-leaved lime, *Tilia cordata* | there | WCVP; GBIF 45404 | lives there |
+| crabapple | Crab apple, *Malus sylvestris* | there | WCVP; GBIF 121554 | lives there |
+| holly | Holly, *Ilex aquifolium* | there | WCVP; GBIF 556934 | lives there |
+| yew | Yew, *Taxus baccata* | there | sightings only (GBIF 160205) | lives there |
+| gorse | Gorse, *Ulex europaeus* | there | WCVP; GBIF 355556 | lives there |
+| juniper | Common juniper, *Juniperus communis* | there | WCVP; GBIF 125371 | lives there |
+| blackthorn | Blackthorn, *Prunus spinosa* | there | WCVP; GBIF 592554 | lives there |
+| dogrose | Dog rose, *Rosa canina* | there | WCVP; GBIF 148196 | lives there |
+| elder | Elder, *Sambucus nigra* | there | WCVP; GBIF 718226 | lives there |
+| scotchbroom | Common broom, *Cytisus scoparius* | there | WCVP; GBIF 334552 | lives there |
+| grass | Meadow grass, *Poa pratensis* | there | WCVP; GBIF 455320 | lives there |
+| yorkshirefog | Yorkshire fog, *Holcus lanatus* | there | WCVP; GBIF 1041504 | lives there |
+| reed | Common reed, *Phragmites australis* | there | WCVP; GBIF 540039 | lives there |
+| bulrush | Bulrush, *Typha latifolia* | there | WCVP; GBIF 268109 | lives there |
+| heather | Heather, *Calluna vulgaris* | there | WCVP; GBIF 556532 | lives there |
+| bluebell | Bluebell, *Hyacinthoides non-scripta* | there | WCVP; GBIF 344395 | lives there |
+| poppy | Corn poppy, *Papaver rhoeas* | there | WCVP; GBIF 246812 | lives there |
+| buttercup | Meadow buttercup, *Ranunculus acris* | there | WCVP; GBIF 758553 | lives there |
+| oxeye | Oxeye daisy, *Leucanthemum vulgare* | there | WCVP; GBIF 402644 | lives there |
+| foxglove | Foxglove, *Digitalis purpurea* | there | WCVP; GBIF 400692 | lives there |
+| cowslip | Cowslip, *Primula veris* | there | WCVP; GBIF 238758 | lives there |
+| cornflower | Cornflower, *Centaurea cyanus* | there | WCVP; GBIF 83607 | lives there |
+| meadowcranesbill | Meadow cranesbill, *Geranium pratense* | there | WCVP; GBIF 101500 | lives there |
+| thrift | Thrift, *Armeria maritima* | there | WCVP; GBIF 94743 | lives there |
+| daffodil | Wild daffodil, *Narcissus pseudonarcissus* | there | WCVP; GBIF 38524 | lives there |
+| woodanemone | Wood anemone, *Anemone nemorosa* | there | WCVP; GBIF 324174 | lives there |
+| redclover | Red clover, *Trifolium pratense* | there | WCVP; GBIF 707596 | lives there |
+| cuckooflower | Cuckooflower, *Cardamine pratensis* | there | WCVP; GBIF 605380 | lives there |
+| yellowiris | Yellow iris, *Iris pseudacorus* | there | WCVP; GBIF 454289 | lives there |
+| scabious | Field scabious, *Knautia arvensis* | there | WCVP; GBIF 183476 | lives there |
+| haircap | Common haircap moss, *Polytrichum commune* | there | sightings only (GBIF 36429) | lives there |
+| whiteclover | White clover, *Trifolium repens* | there | WCVP; GBIF 921211 | lives there |
+| daisy | Common daisy, *Bellis perennis* | there | WCVP; GBIF 734176 | lives there |
+| plantain | Ribwort plantain, *Plantago lanceolata* | there | WCVP; GBIF 1034936 | lives there |
+| woodsorrel | Wood sorrel, *Oxalis acetosella* | there | WCVP; GBIF 252643 | lives there |
+| silverweed | Silverweed, *Potentilla anserina* | there | WCVP; GBIF 437648 | lives there |
+| strawberry | Wild strawberry, *Fragaria vesca* | there | sightings only (GBIF 234426) | lives there |
+| reddeer | Red deer, *Cervus elaphus* | there | sightings only (GBIF 95156) | lives there |
+| fallow | Fallow deer, *Dama dama* | there | sightings only (GBIF 79279) | lives there |
+| pony | Exmoor pony, *Equus ferus caballus* | there | Wikipedia: free-living herds on Exmoor, on British reserves and in projects of the mainland | lives there, in herds that people have let out |
+| muteswan | Mute swan, *Cygnus olor* | there | sightings only (GBIF 2322634) | lives there |
+| heron | Grey heron, *Ardea cinerea* | there | sightings only (GBIF 3007151) | lives there |
+| gull | Herring gull, *Larus argentatus* | there | sightings only (GBIF 2386870) | lives there |
+| buzzard | Common buzzard, *Buteo buteo* | there | sightings only (GBIF 3459858) | lives there |
+| greylag | Greylag goose, *Anser anser* | there | sightings only (GBIF 2193573) | lives there |
+| mallard | Mallard, *Anas platyrhynchos* | there | sightings only (GBIF 3816312) | lives there |
+| raven | Common raven, *Corvus corax* | there | sightings only (GBIF 491223) | lives there |
+| roe | Roe deer, *Capreolus capreolus* | there | sightings only (GBIF 825689) | lives there |
+| redfox | Red fox, *Vulpes vulpes* | there | sightings only (GBIF 344854) | lives there |
+| brownhare | European hare, *Lepus europaeus* | there | sightings only (GBIF 617427) | lives there |
+| boar | Wild boar, *Sus scrofa* | there | sightings only (GBIF 96694) | lives there |
+| rook | Rook, *Corvus frugilegus* | there | sightings only (GBIF 930024) | lives there |
+| starling | Common starling, *Sturnus vulgaris* | there | sightings only (GBIF 2984549) | lives there |
+| lapwing | Northern lapwing, *Vanellus vanellus* | there | sightings only (GBIF 2192453) | lives there |
+| swallow | Barn swallow, *Hirundo rustica* | there | sightings only (GBIF 1787186) | lives there |
+| redkite | Red kite, *Milvus milvus* | there | sightings only (GBIF 599984) | lives there |
+| grebe | Great crested grebe, *Podiceps cristatus* | there | sightings only (GBIF 1779002) | lives there |
+| tuftedduck | Tufted duck, *Aythya fuligula* | there | sightings only (GBIF 2025893) | lives there |
+| coot | Eurasian coot, *Fulica atra* | there | sightings only (GBIF 2655064) | lives there |
+| oystercatcher | Eurasian oystercatcher, *Haematopus ostralegus* | there | sightings only (GBIF 1556846) | lives there |
+| curlew | Eurasian curlew, *Numenius arquata* | there | sightings only (GBIF 1209833) | lives there |
+| littleegret | Little egret, *Egretta garzetta* | there | sightings only (GBIF 1043530) | lives there |
+| spoonbill | Eurasian spoonbill, *Platalea leucorodia* | there | sightings only (GBIF 841230) | lives there |
+| gannet | Northern gannet, *Morus bassanus* | there | sightings only (GBIF 643382) | lives there |
+| porpoise | Harbour porpoise, *Phocoena phocoena* | there | sightings only (GBIF 151516) | lives there |
+| cormorant | Great cormorant, *Phalacrocorax carbo* | there | sightings only (GBIF 2481264) | lives there |
+| barnowl | Western barn owl, *Tyto alba* | there | sightings only (GBIF 104715) | lives there |
+| nightjar | European nightjar, *Caprimulgus europaeus* | there | sightings only (GBIF 17562) | lives there |
+| pipistrelle | Common pipistrelle, *Pipistrellus pipistrellus* | there | sightings only (GBIF 160752) | lives there |
+| shorecrab | Common shore crab, *Carcinus maenas* | there | sightings only (GBIF 139000) | lives there, spring to autumn (step 57) |
+| sanderling | Sanderling, *Calidris alba* | there | sightings only (GBIF 275000) | lives there, not in summer (step 57) |
+| craneflight | Common crane, *Grus grus* | there | Wikipedia; GBIF 610 | passes over, spring and autumn (step 69) |
+
+## savanna
+
+Parts: `sodalakes` the Rift Valley of East Africa; `plains` the plains of East Africa; `saadani` Saadani, on the coast of Tanzania.
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| acacia | Umbrella thorn, *Vachellia tortilis* | all | sightings only (GBIF 753) | lives there |
+| baobab | Baobab, *Adansonia digitata* | all | sightings only (GBIF 1149) | lives there |
+| deserdate | Desert date, *Balanites aegyptiaca* | all | sightings only (GBIF 314) | lives there |
+| fevertree | Fever tree, *Vachellia xanthophloea* | all | sightings only (GBIF 285) | lives there |
+| sausagetree | Sausage tree, *Kigelia africana* | all | sightings only (GBIF 538) | lives there |
+| marula | Marula, *Sclerocarya birrea* | all | sightings only (GBIF 112) | lives there |
+| doumpalm | East African doum palm, *Hyphaene compressa* | all | sightings only (GBIF 99) | lives there |
+| wilddate | Wild date palm, *Phoenix reclinata* | all | sightings only (GBIF 157) | lives there |
+| sycamorefig | Sycamore fig, *Ficus sycomorus* | all | sightings only (GBIF 103) | lives there |
+| candelabra | Candelabra tree, *Euphorbia candelabrum* | all | sightings only (GBIF 25) | lives there |
+| whistlingthorn | Whistling thorn, *Vachellia drepanolobium* | all | sightings only (GBIF 498) | lives there |
+| waitabit | Wait-a-bit thorn, *Senegalia mellifera* | all | sightings only (GBIF 576) | lives there |
+| toothbrush | Toothbrush tree, *Salvadora persica* | all | sightings only (GBIF 245) | lives there |
+| sodomapple | Sodom apple, *Calotropis procera* | all | sightings only (GBIF 944) | lives there |
+| oatgrass | Red oat grass, *Themeda triandra* | all | sightings only (GBIF 318) | lives there |
+| rhodesgrass | Rhodes grass, *Chloris gayana* | all | sightings only (GBIF 207) | lives there |
+| elephantgrass | Elephant grass, *Cenchrus purpureus* | all | sightings only (GBIF 65) | open: on the shore of a soda lake? |
+| flamelily | Flame lily, *Gloriosa superba* | all | sightings only (GBIF 265) | lives there |
+| aloe | Aloe, *Aloe secundiflora* | all | WCVP; GBIF 37 | added; open: the months it flowers |
+| lionsear | Lion's ear, *Leonotis nepetifolia* | all | sightings only (GBIF 431) | lives there |
+| fireball | Fireball lily, *Scadoxus multiflorus* | all | sightings only (GBIF 263) | lives there |
+| devilsthorn | Devil's thorn, *Tribulus terrestris* | all | sightings only (GBIF 71) | lives there |
+| tissuepaper | Tissue paper flower, *Cycnium tubulosum* | all | sightings only (GBIF 208) | lives there |
+| pyjamalily | Pyjama lily, *Crinum macowanii* | all | sightings only (GBIF 54) | lives there |
+| elephant | African elephant, *Loxodonta africana* | all | sightings only (GBIF 7189) | lives there |
+| zebra | Plains zebra, *Equus quagga* | all | sightings only (GBIF 8137) | lives there |
+| wildebeest | Blue wildebeest, *Connochaetes taurinus* | all | Wikipedia and SafariBookings name it for Saadani; GBIF | lives there |
+| gazelle | Thomson's gazelle, *Eudorcas thomsonii* | sodalakes, plains | Wikipedia; GBIF 3462 | in those parts only |
+| lesserflamingo | Lesser flamingo, *Phoeniconaias minor* | sodalakes, saadani | Wikipedia (soda lakes of the Rift Valley); GBIF 17 at Saadani, by the mouth of the Wami | in those parts only |
+| vulture | White-backed vulture, *Gyps africanus* | all | sightings only (GBIF 25647) | lives there |
+| crownedcrane | Grey crowned crane, *Balearica regulorum* | all | sightings only (GBIF 27564) | lives there |
+| flamingoflight | Lesser flamingo, *Phoeniconaias minor* | sodalakes | as the flock that stands: Wikipedia; GBIF 11864 | in that part only |
+| lion | Lion, *Panthera leo* | all | sightings only (GBIF 6607) | lives there |
+| impala | Impala, *Aepyceros melampus* | all | sightings only (GBIF 5371) | lives there |
+| buffalo | African buffalo, *Syncerus caffer* | all | sightings only (GBIF 4748) | lives there |
+| warthog | Common warthog, *Phacochoerus africanus* | all | sightings only (GBIF 3676) | lives there |
+| hippo | Hippopotamus, *Hippopotamus amphibius* | all | sightings only (GBIF 3768) | lives there |
+| cheetah | Cheetah, *Acinonyx jubatus* | sodalakes, plains | SafariBookings' list for Saadani: none; GBIF 2504 | in those parts only |
+| hyena | Spotted hyena, *Crocuta crocuta* | all | sightings only (GBIF 3824) | lives there |
+| baboon | Olive baboon, *Papio anubis* | all | sightings only (GBIF 4079) | lives there |
+| eland | Common eland, *Taurotragus oryx* | all | sightings only (GBIF 2162) | lives there |
+| jackal | Black-backed jackal, *Lupulella mesomelas* | all | sightings only (GBIF 222) | lives there |
+| ostrich | Common ostrich, *Struthio camelus* | all | sightings only (GBIF 29816, none of them at Saadani) | open: is it at Saadani? |
+| marabou | Marabou stork, *Leptoptilos crumenifer* | all | sightings only (GBIF 31597) | lives there |
+| secretarybird | Secretarybird, *Sagittarius serpentarius* | all | Wikipedia (coastal plains to highlands); GBIF 20512, none of them at Saadani | open: is it at Saadani? |
+| sacredibis | African sacred ibis, *Threskiornis aethiopicus* | all | sightings only (GBIF 38462) | lives there |
+| quelea | Red-billed quelea, *Quelea quelea* | all | sightings only (GBIF 13569) | lives there |
+| cattleegret | Western cattle egret, *Bubulcus ibis* | all | sightings only (GBIF 36112) | lives there |
+| bateleur | Bateleur, *Terathopius ecaudatus* | all | sightings only (GBIF 21058) | lives there |
+| fisheagle | African fish eagle, *Haliaeetus vocifer* | all | sightings only (GBIF 27654) | lives there |
+| egyptiangoose | Egyptian goose, *Alopochen aegyptiaca* | all | sightings only (GBIF 51763) | lives there |
+| whitepelican | Great white pelican, *Pelecanus onocrotalus* | all | sightings only (GBIF 13564) | lives there |
+| barnowl | Western barn owl, *Tyto alba* | all | sightings only (GBIF 1151) | lives there |
+| strawbat | Straw-coloured fruit bat, *Eidolon helvum* | all | sightings only (GBIF 107) | lives there |
+| papyrus | Papyrus, *Cyperus papyrus* | plains, saadani | papyrus dies in salt water and the soda lakes are salt (a search's summary); GBIF 103 | in those parts only |
+| pinkghost | Pink ghost crab, *Ocypode ryderi* | saadani | sightings only (GBIF 169) | in that part only (step 57) |
+| sanderling | Sanderling, *Calidris alba* | saadani | sightings only (GBIF 2250) | in that part only (step 57) |
+
+## tropical
+
+Parts: `caribbean` the Caribbean; `southseas` the Solomon Islands and Vanuatu.
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| coconut | Coconut palm, *Cocos nucifera* | all | sightings only (GBIF, Solomon Islands and Vanuatu 141, Caribbean 8052) | lives there |
+| royalpalm | Royal palm, *Roystonea regia* | caribbean | sightings only (GBIF, Caribbean 1043) | lives there |
+| thatchpalm | Thatch palm, *Thrinax radiata* | caribbean | sightings only (GBIF, Caribbean 11837) | lives there |
+| seagrape | Sea grape, *Coccoloba uvifera* | caribbean | sightings only (GBIF, Caribbean 18539) | lives there |
+| gumbolimbo | Gumbo-limbo, *Bursera simaruba* | caribbean | sightings only (GBIF, Caribbean 11568) | lives there |
+| geiger | Geiger tree, *Cordia sebestena* | caribbean | sightings only (GBIF, Caribbean 2843) | lives there |
+| pinktrumpet | Pink trumpet tree, *Tabebuia heterophylla* | caribbean | sightings only (GBIF, Caribbean 1931) | lives there |
+| lignumvitae | Lignum vitae, *Guaiacum officinale* | caribbean | sightings only (GBIF, Caribbean 1816) | lives there |
+| redmangrove | Red mangrove, *Rhizophora mangle* | caribbean | WCVP; GBIF, Caribbean 17176 | lives there |
+| hibiscus | Sea hibiscus, *Hibiscus tiliaceus* | all | sightings only (GBIF, Solomon Islands and Vanuatu 195, Caribbean 890) | lives there |
+| frangipani | White frangipani, *Plumeria alba* | caribbean | sightings only (GBIF, Caribbean 794) | lives there |
+| cocoplum | Coco plum, *Chrysobalanus icaco* | caribbean | sightings only (GBIF, Caribbean 7015) | lives there |
+| beachgrass | Seashore paspalum, *Paspalum vaginatum* | all | sightings only (GBIF, Solomon Islands and Vanuatu 4, Caribbean 262) | lives there |
+| giantswordfern | Giant sword fern, *Nephrolepis biserrata* | caribbean | WCVP; GBIF, Caribbean 117 | added |
+| railroadvine | Railroad vine, *Ipomoea pes-caprae* | caribbean | sightings only (GBIF, Caribbean 4769) | lives there |
+| beachspiderlily | Beach spider lily, *Hymenocallis latifolia* | caribbean | Wikipedia; WCVP; GBIF, Caribbean 255 | lives there |
+| goldenrodsea | Seaside goldenrod, *Solidago sempervirens* | caribbean | sightings only (GBIF, Caribbean 70) | lives there |
+| baybean | Bay bean, *Canavalia rosea* | caribbean | WCVP; GBIF, Caribbean 1645 | added |
+| pelican | Brown pelican, *Pelecanus occidentalis* | caribbean | sightings only (GBIF, Caribbean 448677) | lives there |
+| frigatebird | Magnificent frigatebird, *Fregata magnificens* | caribbean | sightings only (GBIF, Caribbean 444717) | lives there |
+| amflamingo | American flamingo, *Phoenicopterus ruber* | caribbean | sightings only (GBIF, Caribbean 38710) | lives there |
+| egret | Great egret, *Ardea alba* | caribbean | sightings only (GBIF, Caribbean 659587) | lives there |
+| dolphin | Bottlenose dolphin, *Tursiops truncatus* | all | sightings only (GBIF, Solomon Islands and Vanuatu 3, Caribbean 8966) | open: not made sure |
+| humpback | Humpback whale, *Megaptera novaeangliae* | all | Wikipedia; Dominican season; WCS Fiji whales; GBIF, Solomon Islands and Vanuatu 3, Caribbean 9080 | lives there; open: the world's one season spans more months than it stays |
+| brownbooby | Brown booby, *Sula leucogaster* | caribbean | sightings only (GBIF, Caribbean 190842) | lives there |
+| royaltern | Royal tern, *Thalasseus maximus* | caribbean | sightings only (GBIF, Caribbean 259715) | lives there |
+| whitetailtropic | White-tailed tropicbird, *Phaethon lepturus* | caribbean | sightings only (GBIF, Caribbean 6001) | lives there |
+| sootytern | Sooty tern, *Onychoprion fuscatus* | all | Wikipedia; GBIF, Solomon Islands and Vanuatu 254, Caribbean 10977 | lives there |
+| noddy | Brown noddy, *Anous stolidus* | all | sightings only (GBIF, Solomon Islands and Vanuatu 253, Caribbean 11590) | lives there |
+| roseate | Roseate spoonbill, *Platalea ajaja* | caribbean | sightings only (GBIF, Caribbean 117425) | lives there |
+| tricolored | Tricolored heron, *Egretta tricolor* | caribbean | sightings only (GBIF, Caribbean 365012) | lives there |
+| osprey | Osprey, *Pandion haliaetus* | caribbean | sightings only (GBIF, Caribbean 452907) | lives there |
+| spinner | Spinner dolphin, *Stenella longirostris* | all | sightings only (GBIF, Solomon Islands and Vanuatu 35, Caribbean 204) | lives there |
+| bulldogbat | Greater bulldog bat, *Noctilio leporinus* | caribbean | sightings only (GBIF, Caribbean 216) | lives there |
+| elkhorn | Elkhorn coral, *Acropora palmata* | caribbean | sightings only (GBIF, Caribbean 11705) | lives there |
+| caribstaghorn | Caribbean staghorn coral, *Acropora cervicornis* | caribbean | sightings only (GBIF, Caribbean 3842) | lives there |
+| pillarcoral | Pillar coral, *Dendrogyra cylindrus* | caribbean | sightings only (GBIF, Caribbean 1156) | lives there |
+| starcoral | Mountainous star coral, *Orbicella faveolata* | caribbean | sightings only (GBIF, Caribbean 31680) | lives there |
+| groovedbrain | Grooved brain coral, *Diploria labyrinthiformis* | caribbean | sightings only (GBIF, Caribbean 9519) | lives there |
+| fingercoral | Finger coral, *Porites porites* | caribbean | sightings only (GBIF, Caribbean 14138) | lives there |
+| firecoral | Blade fire coral, *Millepora complanata* | caribbean | sightings only (GBIF, Caribbean 8739) | lives there |
+| lettucecoral | Lettuce coral, *Agaricia agaricites* | caribbean | sightings only (GBIF, Caribbean 22447) | lives there |
+| purplefan | Common sea fan, *Gorgonia ventalina* | caribbean | sightings only (GBIF, Caribbean 5843) | lives there |
+| seaplume | Purple sea plume, *Antillogorgia bipinnata* | caribbean | sightings only (GBIF, Caribbean 206) | lives there |
+| caribreefshark | Caribbean reef shark, *Carcharhinus perezi* | caribbean | sightings only (GBIF, Caribbean 1391) | lives there |
+| greenturtle | Green sea turtle, *Chelonia mydas* | all | sightings only (GBIF, Solomon Islands and Vanuatu 85, Caribbean 30203) | lives there |
+| whitespotted | Whitespotted eagle ray, *Aetobatus narinari* | caribbean | sightings only (GBIF, Caribbean 9471) | lives there |
+| southernstingray | Southern stingray, *Hypanus americanus* | caribbean | sightings only (GBIF, Caribbean 7274) | lives there |
+| greatbarracuda | Great barracuda, *Sphyraena barracuda* | caribbean | sightings only (GBIF, Caribbean 11929) | lives there |
+| atlanticbluetang | Atlantic blue tang, *Acanthurus coeruleus* | caribbean | sightings only (GBIF, Caribbean 72035) | lives there |
+| stoplight | Stoplight parrotfish, *Sparisoma viride* | caribbean | sightings only (GBIF, Caribbean 60414) | lives there |
+| creolewrasse | Creole wrasse, *Clepticus parrae* | caribbean | sightings only (GBIF, Caribbean 13249) | lives there |
+| bluechromis | Blue chromis, *Azurina cyanea* | caribbean | sightings only (GBIF, Caribbean 24585) | lives there |
+| sergeantmajor | Sergeant major, *Abudefduf saxatilis* | caribbean | sightings only (GBIF, Caribbean 29497) | lives there |
+| frenchgrunt | French grunt, *Haemulon flavolineatum* | caribbean | sightings only (GBIF, Caribbean 39172) | lives there |
+| yellowtailsnapper | Yellowtail snapper, *Ocyurus chrysurus* | caribbean | sightings only (GBIF, Caribbean 72947) | lives there |
+| midnightparrot | Midnight parrotfish, *Scarus coelestinus* | caribbean | sightings only (GBIF, Caribbean 3548) | lives there |
+| brownchromis | Brown chromis, *Azurina multilineata* | caribbean | sightings only (GBIF, Caribbean 15677) | lives there |
+| bluehead | Bluehead wrasse, *Thalassoma bifasciatum* | caribbean | sightings only (GBIF, Caribbean 119739) | lives there |
+| bluegrunt | Bluestriped grunt, *Haemulon sciurus* | caribbean | sightings only (GBIF, Caribbean 30427) | lives there |
+| schoolmaster | Schoolmaster snapper, *Lutjanus apodus* | caribbean | sightings only (GBIF, Caribbean 19710) | lives there |
+| horseeye | Horse-eye jack, *Caranx latus* | caribbean | sightings only (GBIF, Caribbean 2096) | lives there |
+| reefsquid | Caribbean reef squid, *Sepioteuthis sepioidea* | caribbean | sightings only (GBIF, Caribbean 1776) | lives there |
+| queenangel | Queen angelfish, *Holacanthus ciliaris* | caribbean | sightings only (GBIF, Caribbean 12079) | lives there |
+| frenchangel | French angelfish, *Pomacanthus paru* | caribbean | sightings only (GBIF, Caribbean 10662) | lives there |
+| rockbeauty | Rock beauty, *Holacanthus tricolor* | caribbean | sightings only (GBIF, Caribbean 13206) | lives there |
+| foureye | Foureye butterflyfish, *Chaetodon capistratus* | caribbean | sightings only (GBIF, Caribbean 26166) | lives there |
+| spanishhogfish | Spanish hogfish, *Bodianus rufus* | caribbean | sightings only (GBIF, Caribbean 14564) | lives there |
+| queentrigger | Queen triggerfish, *Balistes vetula* | caribbean | sightings only (GBIF, Caribbean 2389) | lives there |
+| nassau | Nassau grouper, *Epinephelus striatus* | caribbean | sightings only (GBIF, Caribbean 2019) | lives there |
+| hawksbill | Hawksbill turtle, *Eretmochelys imbricata* | all | sightings only (GBIF, Solomon Islands and Vanuatu 119, Caribbean 7394) | lives there |
+| nurseshark | Nurse shark, *Ginglymostoma cirratum* | caribbean | sightings only (GBIF, Caribbean 3991) | lives there |
+| blackbarsoldier | Blackbar soldierfish, *Myripristis jacobus* | caribbean | sightings only (GBIF, Caribbean 3861) | lives there |
+| longspinesquirrel | Longspine squirrelfish, *Holocentrus rufus* | caribbean | sightings only (GBIF, Caribbean 7976) | lives there |
+| searod | Black sea rod, *Plexaura homomalla* | caribbean | sightings only (GBIF, Caribbean 760) | lives there |
+| knobbyrod | Knobby sea rod, *Eunicea mammosa* | caribbean | sightings only (GBIF, Caribbean 146) | lives there |
+| stovepipe | Stove-pipe sponge, *Aplysina archeri* | caribbean | sightings only (GBIF, Caribbean 975) | lives there |
+| yellowtube | Yellow tube sponge, *Aplysina fistularis* | caribbean | sightings only (GBIF, Caribbean 1964) | lives there |
+| ropesponge | Purple rope sponge, *Aplysina cauliformis* | caribbean | sightings only (GBIF, Caribbean 1154) | lives there |
+| vasesponge | Azure vase sponge, *Callyspongia plicifera* | caribbean | sightings only (GBIF, Caribbean 1784) | lives there |
+| caribbarrel | Caribbean barrel sponge, *Xestospongia muta* | caribbean | sightings only (GBIF, Caribbean 3185) | lives there |
+| condylactis | Giant Caribbean anemone, *Condylactis gigantea* | caribbean | sightings only (GBIF, Caribbean 3113) | lives there |
+| corallinepink | Pink coralline alga, *Porolithon onkodes* | all | Maneveldt & Keats; GBIF, Solomon Islands and Vanuatu 136, Caribbean 35 | lives there; open: in the Caribbean under this name |
+| halimeda | Halimeda, *Halimeda opuntia* | caribbean | sightings only (GBIF, Caribbean 1625) | lives there |
+| diadema | Long-spined black urchin, *Diadema antillarum* | caribbean | sightings only (GBIF, Caribbean 5283) | lives there |
+| cushionstar | Cushion sea star, *Oreaster reticulatus* | caribbean | sightings only (GBIF, Caribbean 3041) | lives there |
+| caribturtlegrass | Turtle grass, *Thalassia testudinum* | caribbean | sightings only (GBIF, Caribbean 34707) | lives there |
+| seaalmond | Sea almond, *Terminalia catappa* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 272) | lives there |
+| breadfruit | Breadfruit, *Artocarpus altilis* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 148) | lives there |
+| pandanus | Screw pine, *Pandanus tectorius* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 229) | lives there |
+| casuarina | Beach she-oak, *Casuarina equisetifolia* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 204) | lives there |
+| heliotrope | Tree heliotrope, *Heliotropium arboreum* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 30) | lives there |
+| barringtonia | Fish poison tree, *Barringtonia asiatica* | southseas | WCVP; GBIF, Solomon Islands and Vanuatu 145 | lives there |
+| portia | Portia tree, *Thespesia populnea* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 180) | lives there |
+| pisonia | Pisonia, *Pisonia grandis* | southseas | WCVP; GBIF, Solomon Islands and Vanuatu 191 | lives there |
+| mangrove | Spotted mangrove, *Rhizophora stylosa* | southseas | WCVP; GBIF, Solomon Islands and Vanuatu 123 | lives there |
+| naupaka | Beach naupaka, *Scaevola taccada* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 295) | lives there |
+| tiare | Tiare, *Gardenia taitensis* | southseas | WCVP; GBIF, Solomon Islands and Vanuatu 30 | lives there |
+| tiplant | Ti plant, *Cordyline fruticosa* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 185) | lives there |
+| swordfern | Sword fern, *Nephrolepis hirsutula* | southseas | WCVP; GBIF, Solomon Islands and Vanuatu 134 | lives there |
+| morningglory | Beach morning glory, *Ipomoea pes-caprae* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 115) | lives there |
+| beachdaisy | Beach daisy, *Wollastonia biflora* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 265) | lives there |
+| beachpea | Beach pea, *Vigna marina* | southseas | WCVP; GBIF, Solomon Islands and Vanuatu 90 | lives there |
+| beachlily | Giant crinum lily, *Crinum asiaticum* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 62) | lives there |
+| greatfrigate | Great frigatebird, *Fregata minor* | southseas | Wikipedia; GBIF, Solomon Islands and Vanuatu 201 | added |
+| whitetern | White tern, *Gygis alba* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 49) | lives there |
+| booby | Red-footed booby, *Sula sula* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 283) | lives there |
+| tropicbird | Red-tailed tropicbird, *Phaethon rubricauda* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 24) | lives there |
+| reefheron | Pacific reef heron, *Egretta sacra* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 1229) | lives there |
+| goldenplover | Pacific golden plover, *Pluvialis fulva* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 680) | lives there |
+| pacificfox | Pacific flying fox, *Pteropus tonganus* | southseas | Wikipedia; GBIF, Solomon Islands and Vanuatu 21 | lives there |
+| staghorn | Staghorn coral, *Acropora muricata* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 13) | lives there |
+| tablecoral | Table coral, *Acropora hyacinthus* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 14) | lives there |
+| braincoral | Brain coral, *Platygyra daedalea* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 5) | lives there |
+| lobecoral | Lobe coral, *Porites lobata* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 4) | lives there |
+| cauliflower | Cauliflower coral, *Pocillopora damicornis* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 10) | lives there |
+| bluecoral | Blue coral, *Heliopora coerulea* | southseas | SeaLifeBase Heliopora; GBIF, Solomon Islands and Vanuatu 2 | lives there |
+| organpipecoral | Organ pipe coral, *Tubipora musica* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 9) | lives there |
+| leathercoral | Toadstool leather coral, *Sarcophyton trocheliophorum* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 4) | open: not made sure |
+| scrollcoral | Yellow scroll coral, *Turbinaria reniformis* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 9) | lives there |
+| blacktip | Blacktip reef shark, *Carcharhinus melanopterus* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 129) | lives there |
+| eagleray | Spotted eagle ray, *Aetobatus ocellatus* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 9) | lives there |
+| manta | Reef manta ray, *Mobula alfredi* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 16) | lives there |
+| humphead | Humphead wrasse, *Cheilinus undulatus* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 88) | lives there |
+| parrotfish | Spotted parrotfish, *Cetoscarus ocellatus* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 121) | lives there |
+| bluetang | Blue tang, *Paracanthurus hepatus* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 24) | lives there |
+| chromis | Blue-green chromis, *Chromis viridis* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 67) | lives there |
+| anthias | Sea goldie, *Pseudanthias squamipinnis* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 12) | lives there |
+| butterflyfish | Threadfin butterflyfish, *Chaetodon auriga* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 128) | lives there |
+| moorishidol | Moorish idol, *Zanclus cornutus* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 587) | lives there |
+| sergeant | Indo-Pacific sergeant, *Abudefduf vaigiensis* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 275) | lives there |
+| snapper | Bluestripe snapper, *Lutjanus kasmira* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 62) | lives there |
+| fusilier | Yellowtail fusilier, *Caesio cuning* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 1963) | lives there |
+| bannerfish | Schooling bannerfish, *Heniochus diphreutes* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 6) | lives there |
+| trevally | Bigeye trevally, *Caranx sexfasciatus* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 64) | lives there |
+| barracuda | Blackfin barracuda, *Sphyraena qenie* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 29) | lives there |
+| longnose | Longnose butterflyfish, *Forcipiger flavissimus* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 94) | lives there |
+| emperor | Emperor angelfish, *Pomacanthus imperator* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 32) | lives there |
+| clowntrigger | Clown triggerfish, *Balistoides conspicillum* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 57) | lives there |
+| lionfish | Red lionfish, *Pterois volitans* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 134) | lives there |
+| cuttlefish | Broadclub cuttlefish, *Sepia latimanus* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 19) | lives there |
+| batfish | Longfin batfish, *Platax teira* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 41) | lives there |
+| soldierfish | Crimson soldierfish, *Myripristis murdjan* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 28) | lives there |
+| sabresquirrel | Sabre squirrelfish, *Sargocentron spiniferum* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 102) | lives there |
+| purpleacropora | Purple-tipped acropora, *Acropora tenuis* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 8) | lives there |
+| hoodcoral | Hood coral, *Stylophora pistillata* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 15) | lives there |
+| seafan | Giant sea fan, *Annella mollis* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 20) | lives there |
+| knotfan | Knotted fan coral, *Melithaea ochracea* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 11) | lives there |
+| barrelsponge | Giant barrel sponge, *Xestospongia testudinaria* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 12) | open: not made sure |
+| seawhip | Sea whip, *Junceella fragilis* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 2) | open: not made sure |
+| carnation | Carnation coral, *Dendronephthya mucronata* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 4) | open: not made sure |
+| anemone | Magnificent sea anemone, *Heteractis magnifica* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 1) | lives there |
+| bubbletip | Bubble-tip anemone, *Entacmaea quadricolor* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 55) | lives there |
+| mushroomcoral | Mushroom coral, *Fungia fungites* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 26) | lives there |
+| featherstar | Feather star, *Comaster schlegelii* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 12) | open: not made sure |
+| bluestar | Blue sea star, *Linckia laevigata* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 906) | lives there |
+| giantclam | Giant clam, *Tridacna gigas* | southseas | Wikipedia; FAO giant clams; GBIF, Solomon Islands and Vanuatu 33 | lives there |
+| turtlegrass | Pacific turtle grass, *Thalassia hemprichii* | southseas | WCVP; Seagrasses of Fiji 2007; GBIF, Solomon Islands and Vanuatu 56 | lives there |
+| clownfish | Orange clownfish, *Amphiprion percula* | southseas | Wikipedia; FishBase A. percula; GBIF, Solomon Islands and Vanuatu 121 | lives there |
+| atlanticghost | Atlantic ghost crab, *Ocypode quadrata* | caribbean | sightings only (GBIF 2600) | in that part only (step 57) |
+| caribbeanhermit | Caribbean hermit crab, *Coenobita clypeatus* | caribbean | sightings only (GBIF 5800) | in that part only (step 57) |
+| sanderling | Sanderling, *Calidris alba* | caribbean | sightings only (GBIF 21600) | in that part only (step 57) |
+| hornedghost | Horned ghost crab, *Ocypode ceratophthalmus* | southseas | sightings only (GBIF 164) | in that part only (step 57) |
+| strawberryhermit | Strawberry hermit crab, *Coenobita perlatus* | southseas | sightings only (GBIF 365) | in that part only (step 57) |
+
+## mediterranean
+
+Parts: `west` the western Mediterranean; `camargue` the Camargue, where the Rhone meets the sea; `east` the eastern Mediterranean.
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| cypress | Italian cypress, *Cupressus sempervirens* | all | sightings only (GBIF 11099) | lives there |
+| stonepine | Stone pine, *Pinus pinea* | all | sightings only (GBIF 150401) | lives there |
+| olive | Olive, *Olea europaea* | all | sightings only (GBIF 185411) | lives there |
+| holmoak | Holm oak, *Quercus ilex* | all | sightings only (GBIF 130451) | lives there |
+| almond | Almond, *Prunus dulcis* | all | sightings only (GBIF 12602) | lives there |
+| aleppopine | Aleppo pine, *Pinus halepensis* | all | sightings only (GBIF 382939) | lives there |
+| corkoak | Cork oak, *Quercus suber* | west, camargue | Wikipedia; WCVP; GBIF 329010 | in those parts only |
+| carob | Carob, *Ceratonia siliqua* | all | sightings only (GBIF 57968) | lives there |
+| fig | Fig, *Ficus carica* | all | sightings only (GBIF 56420) | lives there |
+| arbutus | Strawberry tree, *Arbutus unedo* | all | sightings only (GBIF 111669) | lives there |
+| judas | Judas tree, *Cercis siliquastrum* | all | sightings only (GBIF 12551) | lives there |
+| plane | Oriental plane, *Platanus orientalis* | all | WCVP: native to Italy and Sicily too | lives there; planted farther west |
+| pomegranate | Pomegranate, *Punica granatum* | all | sightings only (GBIF 25310) | lives there |
+| broom | Spanish broom, *Spartium junceum* | all | sightings only (GBIF 41158) | lives there |
+| oleander | Oleander, *Nerium oleander* | all | sightings only (GBIF 70015) | lives there |
+| myrtle | Myrtle, *Myrtus communis* | all | sightings only (GBIF 38831) | lives there |
+| rockrose | Pink rock rose, *Cistus creticus* | all | sightings only (GBIF 12609) | lives there |
+| mastic | Mastic, *Pistacia lentiscus* | all | sightings only (GBIF 245220) | lives there |
+| rosemary | Rosemary, *Salvia rosmarinus* | all | sightings only (GBIF 373222) | lives there |
+| treespurge | Tree spurge, *Euphorbia dendroides* | all | sightings only (GBIF 9304) | lives there |
+| thatchgrass | Thatching grass, *Hyparrhenia hirta* | all | WCVP; GBIF 16363 | added |
+| wildoat | Wild oat, *Avena sterilis* | all | sightings only (GBIF 22417) | lives there |
+| reed | Common reed, *Phragmites australis* | all | sightings only (GBIF 42881) | lives there |
+| giantreed | Giant reed, *Arundo donax* | all | sightings only (GBIF 51782) | lives there |
+| lavender | Lavender, *Lavandula angustifolia* | west, camargue | WCVP; GBIF 28222 | in those parts only |
+| poppy | Corn poppy, *Papaver rhoeas* | all | sightings only (GBIF 59676) | lives there |
+| wildfennel | Giant fennel, *Ferula communis* | all | sightings only (GBIF 9781) | lives there |
+| oxeye | Oxeye daisy, *Leucanthemum vulgare* | all | sightings only (GBIF 21303) | lives there |
+| crowndaisy | Crown daisy, *Glebionis coronaria* | all | sightings only (GBIF 12034) | lives there |
+| asphodel | Branched asphodel, *Asphodelus ramosus* | all | sightings only (GBIF 19145) | lives there |
+| seadaffodil | Sea daffodil, *Pancratium maritimum* | all | sightings only (GBIF 21087) | lives there |
+| thyme | Conehead thyme, *Thymbra capitata* | all | sightings only (GBIF 49203) | lives there |
+| crownanemone | Crown anemone, *Anemone coronaria* | all | sightings only (GBIF 11912) | lives there |
+| ivycyclamen | Ivy-leaved cyclamen, *Cyclamen hederifolium* | all | WCVP | added |
+| seasquill | Sea squill, *Drimia maritima* | all | sightings only (GBIF 8146) | lives there |
+| borage | Borage, *Borago officinalis* | all | sightings only (GBIF 36668) | lives there |
+| daisy | Common daisy, *Bellis perennis* | all | sightings only (GBIF 37102) | lives there |
+| plantain | Ribwort plantain, *Plantago lanceolata* | all | sightings only (GBIF 99339) | lives there |
+| flamingo | Greater flamingo, *Phoenicopterus roseus* | all | sightings only (GBIF 310516) | lives there |
+| yellowgull | Yellow-legged gull, *Larus michahellis* | all | sightings only (GBIF 988279) | lives there |
+| swift | Common swift, *Apus apus* | all | sightings only (GBIF 525865) | lives there |
+| whitestork | White stork, *Ciconia ciconia* | all | sightings only (GBIF 363202) | lives there |
+| kite | Black kite, *Milvus migrans* | all | sightings only (GBIF 425682) | lives there |
+| dolphin | Bottlenose dolphin, *Tursiops truncatus* | all | sightings only (GBIF 16318) | lives there |
+| fallow | Fallow deer, *Dama dama* | all | sightings only (GBIF 65046) | lives there |
+| boar | Wild boar, *Sus scrofa* | all | sightings only (GBIF 608285) | lives there |
+| mouflon | Mouflon, *Ovis gmelini* | west, east | Wikipedia; GBIF 294 | in those parts only |
+| griffon | Griffon vulture, *Gyps fulvus* | all | sightings only (GBIF 1004871) | lives there |
+| eleonora | Eleonora's falcon, *Falco eleonorae* | all | sightings only (GBIF 25907) | lives there |
+| beeeater | European bee-eater, *Merops apiaster* | all | sightings only (GBIF 351950) | lives there |
+| shearwater | Scopoli's shearwater, *Calonectris diomedea* | all | sightings only (GBIF 34430) | lives there |
+| cormorant | Great cormorant, *Phalacrocorax carbo* | all | sightings only (GBIF 619288) | lives there |
+| littleegret | Little egret, *Egretta garzetta* | all | sightings only (GBIF 617675) | lives there |
+| stilt | Black-winged stilt, *Himantopus himantopus* | all | sightings only (GBIF 309870) | lives there |
+| glossyibis | Glossy ibis, *Plegadis falcinellus* | all | sightings only (GBIF 159815) | lives there |
+| finwhale | Fin whale, *Balaenoptera physalus* | all | Wikipedia and a search's summary: the west, the Ionian Sea and off Greece; GBIF | lives there, rare in the east |
+| mallard | Mallard, *Anas platyrhynchos* | all | sightings only (GBIF 947373) | lives there |
+| craneflight | Common crane, *Grus grus* | all | sightings only (GBIF 178548) | lives there |
+| barnowl | Western barn owl, *Tyto alba* | all | sightings only (GBIF 59845) | lives there |
+| nightjar | European nightjar, *Caprimulgus europaeus* | all | sightings only (GBIF 53266) | lives there |
+| pipistrelle | Common pipistrelle, *Pipistrellus pipistrellus* | all | sightings only (GBIF 330614) | lives there |
+| nightheron | Black-crowned night heron, *Nycticorax nycticorax* | all | sightings only (GBIF 109223) | lives there |
+| goldenwrack | Rainbow wrack, *Ericaria selaginoides* | west, camargue | a search's summary (the Atlantic, southern Spain, Sicily, Morocco, Algeria, Tunisia); GBIF 743 west, 1 east | in those parts only |
+| feathwrack | Bushy wrack, *Cystoseira foeniculacea* | all | sightings only (GBIF 782) | lives there |
+| violetfan | Violescent sea fan, *Paramuricea clavata* | all | sightings only (GBIF 7064) | lives there |
+| whitefan | White sea fan, *Eunicella singularis* | all | sightings only (GBIF 4938) | lives there |
+| stonysponge | Stony sponge, *Petrosia ficiformis* | all | sightings only (GBIF 4476) | lives there |
+| cushioncoral | Cushion coral, *Cladocora caespitosa* | all | sightings only (GBIF 3755) | lives there |
+| loggerhead | Loggerhead sea turtle, *Caretta caretta* | all | sightings only (GBIF 35638) | lives there |
+| eaglemed | Common eagle ray, *Myliobatis aquila* | all | sightings only (GBIF 1673) | lives there |
+| grouper | Dusky grouper, *Epinephelus marginatus* | all | sightings only (GBIF 13748) | lives there |
+| friedegg | Fried egg jellyfish, *Cotylorhiza tuberculata* | all | sightings only (GBIF 4385) | lives there |
+| amberjack | Greater amberjack, *Seriola dumerili* | all | sightings only (GBIF 1387) | lives there |
+| salema | Salema, *Sarpa salpa* | all | sightings only (GBIF 16836) | lives there |
+| bogue | Bogue, *Boops boops* | all | sightings only (GBIF 9524) | lives there |
+| damselmed | Mediterranean damselfish, *Chromis chromis* | all | sightings only (GBIF 18344) | lives there |
+| saddled | Saddled bream, *Oblada melanura* | all | sightings only (GBIF 10159) | lives there |
+| dentex | Common dentex, *Dentex dentex* | all | sightings only (GBIF 4317) | lives there |
+| yellowmouth | Yellowmouth barracuda, *Sphyraena viridensis* | all | sightings only (GBIF 2756) | lives there |
+| twobanded | Two-banded sea bream, *Diplodus vulgaris* | all | sightings only (GBIF 17541) | lives there |
+| seaperch | Swallowtail sea perch, *Anthias anthias* | all | sightings only (GBIF 5108) | lives there |
+| brownmeagre | Brown meagre, *Sciaena umbra* | all | sightings only (GBIF 4343) | lives there |
+| redmullet | Striped red mullet, *Mullus surmuletus* | all | sightings only (GBIF 13595) | lives there |
+| ornatewrasse | Ornate wrasse, *Thalassoma pavo* | all | sightings only (GBIF 14187) | lives there |
+| rainbowwrasse | Mediterranean rainbow wrasse, *Coris julis* | all | sightings only (GBIF 19869) | lives there |
+| peacockwrasse | East Atlantic peacock wrasse, *Symphodus tinca* | all | sightings only (GBIF 11166) | lives there |
+| paintedcomber | Painted comber, *Serranus scriba* | all | sightings only (GBIF 16326) | lives there |
+| whitebream | White sea bream, *Diplodus sargus* | all | sightings only (GBIF 14743) | lives there |
+| gilthead | Gilthead sea bream, *Sparus aurata* | all | sightings only (GBIF 6310) | lives there |
+| goldengrouper | Golden grouper, *Epinephelus costae* | all | sightings only (GBIF 1629) | lives there |
+| medcuttle | Common cuttlefish, *Sepia officinalis* | all | sightings only (GBIF 8670) | lives there |
+| seabass | European sea bass, *Dicentrarchus labrax* | all | sightings only (GBIF 4282) | lives there |
+| stingraymed | Common stingray, *Dasyatis pastinaca* | all | sightings only (GBIF 1386) | lives there |
+| posidonia | Neptune grass, *Posidonia oceanica* | all | sightings only (GBIF 30558) | lives there |
+| corallinerock | Coralline rock, *Lithophyllum stictiforme* | all | sightings only (GBIF 3609) | lives there |
+| yellowfan | Yellow sea fan, *Eunicella cavolini* | all | sightings only (GBIF 6871) | lives there |
+| redcoral | Precious red coral, *Corallium rubrum* | all | sightings only (GBIF 5411) | lives there |
+| antlersponge | Common antler sponge, *Axinella polypoides* | all | sightings only (GBIF 3155) | lives there |
+| bathsponge | Bath sponge, *Spongia officinalis* | all | sightings only (GBIF 1467) | lives there |
+| goldentube | Golden sponge, *Aplysina aerophoba* | all | sightings only (GBIF 4221) | lives there |
+| snakelocks | Snakelocks anemone, *Anemonia viridis* | all | sightings only (GBIF 8649) | lives there |
+| spiralworm | Spiral fan worm, *Sabella spallanzanii* | all | sightings only (GBIF 5997) | lives there |
+| penshell | Rough pen shell, *Pinna rudis* | all | Wikipedia; GBIF 1017 | added, for the noble pen shell |
+| peacockstail | Peacock's tail, *Padina pavonica* | all | sightings only (GBIF 7571) | lives there |
+| redrockweed | Red encrusting alga, *Peyssonnelia squamaria* | all | sightings only (GBIF 6272) | lives there |
+| yellowzoanthid | Yellow cluster anemone, *Parazoanthus axinellae* | all | sightings only (GBIF 7964) | lives there |
+| purpleurchinmed | Purple stony urchin, *Paracentrotus lividus* | all | sightings only (GBIF 7832) | lives there |
+| redseastar | Mediterranean red sea star, *Echinaster sepositus* | all | sightings only (GBIF 11311) | lives there |
+| purplestar | Purple sea star, *Ophidiaster ophidianus* | all | sightings only (GBIF 1208) | lives there |
+| longspine | Long-spined sea urchin, *Centrostephanus longispinus* | all | sightings only (GBIF 2005) | lives there |
+| camargue | Camargue horse, *Equus ferus caballus* | camargue | Wikipedia; GBIF 1080 | in that part only |
+| datepalm | Cretan date palm, *Phoenix theophrasti* | east | Wikipedia; WCVP; GBIF 250 | in that part only |
+| cyclamen | Greek cyclamen, *Cyclamen graecum* | east | WCVP; GBIF 1205 | in that part only |
+| krikri | Wild goat, *Capra aegagrus* | east | Wikipedia; GBIF 370 | in that part only |
+| goldenjackal | Golden jackal, *Canis aureus* | east | Wikipedia; GBIF 12974 | in that part only |
+| monkseal | Mediterranean monk seal, *Monachus monachus* | east | Wikipedia; GBIF 285 | in that part only |
+| medshorecrab | Mediterranean shore crab, *Carcinus aestuarii* | all | sightings only (GBIF 1476) | lives there (step 57) |
+| sanderling | Sanderling, *Calidris alba* | all | sightings only (GBIF 22800) | lives there, spring and autumn (step 57) |
+
+## desert
+
+Parts: `sonora` the Sonoran Desert; `baja` Baja California.
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| saguaro | Saguaro, *Carnegiea gigantea* | sonora | Wikipedia; WCVP; GBIF 55767 | in that part only |
+| organpipe | Organ pipe cactus, *Stenocereus thurberi* | all | sightings only (GBIF 10646) | lives there |
+| ocotillo | Ocotillo, *Fouquieria splendens* | all | sightings only (GBIF 33095) | lives there |
+| paloverde | Blue palo verde, *Parkinsonia florida* | all | sightings only (GBIF 6760) | lives there |
+| mesquite | Velvet mesquite, *Prosopis velutina* | all | sightings only (GBIF 5975) | lives there |
+| ironwood | Desert ironwood, *Olneya tesota* | all | sightings only (GBIF 9752) | lives there |
+| cardon | CardÃ³n, *Pachycereus pringlei* | all | Wikipedia; GBIF 11404 | lives there |
+| desertwillow | Desert willow, *Chilopsis linearis* | all | sightings only (GBIF 5103) | lives there |
+| elephanttree | Elephant tree, *Bursera microphylla* | all | sightings only (GBIF 6716) | lives there |
+| senita | Senita cactus, *Lophocereus schottii* | all | sightings only (GBIF 6981) | lives there |
+| creosote | Creosote bush, *Larrea tridentata* | all | sightings only (GBIF 53546) | lives there |
+| brittlebush | Brittlebush, *Encelia farinosa* | all | sightings only (GBIF 30489) | lives there |
+| jojoba | Jojoba, *Simmondsia chinensis* | all | sightings only (GBIF 13427) | lives there |
+| cholla | Teddy bear cholla, *Cylindropuntia bigelovii* | all | sightings only (GBIF 18401) | lives there |
+| pricklypear | Engelmann's prickly pear, *Opuntia engelmannii* | all | sightings only (GBIF 4887) | lives there |
+| chuparosa | Chuparosa, *Justicia californica* | all | sightings only (GBIF 8919) | lives there |
+| fairyduster | Fairy duster, *Calliandra eriophylla* | all | sightings only (GBIF 5273) | lives there |
+| barrelcactus | Fishhook barrel cactus, *Ferocactus wislizeni* | all | sightings only (GBIF 25670) | lives there |
+| bunchgrass | Big galleta, *Hilaria rigida* | all | sightings only (GBIF 2751) | lives there |
+| bushmuhly | Bush muhly, *Muhlenbergia porteri* | all | sightings only (GBIF 480) | lives there |
+| marigold | Desert marigold, *Baileya multiradiata* | all | sightings only (GBIF 2986) | lives there |
+| desertlupine | Coulter's lupine, *Lupinus sparsiflorus* | all | sightings only (GBIF 6033) | lives there |
+| goldpoppy | Mexican gold poppy, *Eschscholzia californica* | all | sightings only (GBIF 8434) | lives there |
+| sandverbena | Desert sand verbena, *Abronia villosa* | all | sightings only (GBIF 7959) | lives there |
+| duneprimrose | Dune evening primrose, *Oenothera deltoides* | all | sightings only (GBIF 4087) | lives there |
+| owlsclover | Owl's clover, *Castilleja exserta* | all | sightings only (GBIF 4364) | lives there |
+| globemallow | Desert globemallow, *Sphaeralcea ambigua* | all | sightings only (GBIF 8984) | lives there |
+| penstemon | Parry's penstemon, *Penstemon parryi* | sonora | WCVP; GBIF 2232 | in that part only |
+| chicory | Desert chicory, *Rafinesquia neomexicana* | all | sightings only (GBIF 5000) | lives there |
+| bighorn | Desert bighorn sheep, *Ovis canadensis nelsoni* | all | sightings only (GBIF 2151) | lives there |
+| muledeer | Mule deer, *Odocoileus hemionus* | all | sightings only (GBIF 8192) | lives there |
+| coyote | Coyote, *Canis latrans* | all | sightings only (GBIF 12328) | lives there |
+| turkeyvulture | Turkey vulture, *Cathartes aura* | all | sightings only (GBIF 735540) | lives there |
+| pelican | Brown pelican, *Pelecanus occidentalis* | all | sightings only (GBIF 90328) | lives there |
+| finwhale | Fin whale, *Balaenoptera physalus* | all | Wikipedia (stays in the Gulf all year); GBIF 1613 | added, for the gray whale |
+| hawk | Harris's hawk, *Parabuteo unicinctus* | all | sightings only (GBIF 59861) | lives there |
+| egret | Great egret, *Ardea alba* | all | sightings only (GBIF 249117) | lives there |
+| javelina | Collared peccary, *Dicotyles tajacu* | all | sightings only (GBIF 5496) | lives there |
+| pronghorn | Pronghorn, *Antilocapra americana* | all | sightings only (GBIF 2039) | lives there |
+| kitfox | Kit fox, *Vulpes macrotis* | all | sightings only (GBIF 590) | lives there |
+| jackrabbit | Black-tailed jackrabbit, *Lepus californicus* | all | sightings only (GBIF 6387) | lives there |
+| bobcat | Bobcat, *Lynx rufus* | all | sightings only (GBIF 6583) | lives there |
+| roadrunner | Greater roadrunner, *Geococcyx californianus* | all | sightings only (GBIF 258104) | lives there |
+| whitewingeddove | White-winged dove, *Zenaida asiatica* | all | sightings only (GBIF 867514) | lives there |
+| redtail | Red-tailed hawk, *Buteo jamaicensis* | all | sightings only (GBIF 586368) | lives there |
+| heermann | Heermann's gull, *Larus heermanni* | all | sightings only (GBIF 35882) | lives there |
+| bluefooted | Blue-footed booby, *Sula nebouxii* | all | sightings only (GBIF 16580) | lives there |
+| frigatebird | Magnificent frigatebird, *Fregata magnificens* | all | sightings only (GBIF 39796) | lives there |
+| greatblue | Great blue heron, *Ardea herodias* | all | sightings only (GBIF 314193) | lives there |
+| reddishegret | Reddish egret, *Egretta rufescens* | all | sightings only (GBIF 30810) | lives there |
+| osprey | Osprey, *Pandion haliaetus* | all | sightings only (GBIF 114547) | lives there |
+| dolphin | Bottlenose dolphin, *Tursiops truncatus* | all | sightings only (GBIF 4501) | lives there |
+| ambarnowl | American barn owl, *Tyto furcata* | all | sightings only (GBIF 16570) | lives there |
+| lessernighthawk | Lesser nighthawk, *Chordeiles acutipennis* | all | sightings only (GBIF 51079) | lives there |
+| freetail | Mexican free-tailed bat, *Tadarida brasiliensis* | all | sightings only (GBIF 221) | lives there |
+| gulfweed | Gulf sargassum, *Sargassum sinicola* | all | Sargassum sinicola, La Paz; GBIF 1144 | lives there; open: in summer little of it stands |
+| elegantcoral | Elegant cauliflower coral, *Pocillopora elegans* | all | sightings only (GBIF 38) | lives there |
+| panamicporites | Panamic lobe coral, *Porites panamensis* | all | sightings only (GBIF 532) | lives there |
+| gardinercoral | Giant pavona coral, *Pavona gigantea* | all | sightings only (GBIF 146) | lives there |
+| pacificfan | Panamic sea fan, *Pacifigorgia agassizii* | all | sightings only (GBIF 39) | lives there |
+| whitegorgonian | White gorgonian, *Leptogorgia alba* | all | sightings only (GBIF 28) | lives there |
+| browngorgonian | Yellow-polyp gorgonian, *Muricea austera* | all | sightings only (GBIF 15) | lives there |
+| sealion | California sea lion, *Zalophus californianus* | all | sightings only (GBIF 3503) | lives there |
+| greenturtle | Green sea turtle, *Chelonia mydas* | all | sightings only (GBIF 965) | lives there |
+| oceanicmanta | Giant oceanic manta ray, *Mobula birostris* | all | sightings only (GBIF 65) | lives there |
+| cownose | Golden cownose ray, *Rhinoptera steindachneri* | all | sightings only (GBIF 425) | lives there |
+| goldengroup | Gulf grouper, *Mycteroperca jordani* | all | sightings only (GBIF 156) | lives there |
+| yellowtailsurgeon | Yellowtail surgeonfish, *Prionurus punctatus* | all | sightings only (GBIF 91) | lives there |
+| panamicsergeant | Panamic sergeant major, *Abudefduf troschelii* | all | sightings only (GBIF 1215) | lives there |
+| trevally | Bigeye trevally, *Caranx sexfasciatus* | all | sightings only (GBIF 222) | lives there |
+| scissortail | Scissortail chromis, *Azurina atrilobata* | all | sightings only (GBIF 409) | lives there |
+| bumpparrot | Bumphead parrotfish, *Scarus perrico* | all | sightings only (GBIF 167) | lives there |
+| moorishidol | Moorish idol, *Zanclus cornutus* | all | sightings only (GBIF 252) | lives there |
+| panamicporkfish | Panamic porkfish, *Anisotremus taeniatus* | all | sightings only (GBIF 118) | lives there |
+| cortezrainbow | Cortez rainbow wrasse, *Thalassoma lucasanum* | all | sightings only (GBIF 984) | lives there |
+| yellowsnapper | Yellow snapper, *Lutjanus argentiventris* | all | sightings only (GBIF 803) | lives there |
+| barberfish | Barberfish, *Johnrandallia nigrirostris* | all | sightings only (GBIF 398) | lives there |
+| munkray | Munk's devil ray, *Mobula munkiana* | all | M. munkiana study; GBIF 177 | lives there |
+| kingangel | King angelfish, *Holacanthus passer* | all | sightings only (GBIF 859) | lives there |
+| cortezangel | Cortez angelfish, *Pomacanthus zonipectus* | all | sightings only (GBIF 388) | lives there |
+| giantdamsel | Giant damselfish, *Microspathodon dorsalis* | all | sightings only (GBIF 494) | lives there |
+| mexicanhogfish | Mexican hogfish, *Bodianus diplotaenia* | all | sightings only (GBIF 617) | lives there |
+| leopardgrouper | Leopard grouper, *Mycteroperca rosacea* | all | sightings only (GBIF 833) | lives there |
+| hawksbill | Hawksbill turtle, *Eretmochelys imbricata* | all | sightings only (GBIF 110) | lives there |
+| roundstingray | Bullseye round stingray, *Urobatis concentricus* | all | sightings only (GBIF 178) | lives there |
+| yellowblack | Galapagos black coral, *Antipathes galapagensis* | all | SeaLifeBase A. galapagensis; GBIF 36 | lives there |
+| orangecup | Orange cup coral, *Tubastraea coccinea* | all | sightings only (GBIF 128) | lives there |
+| tanstar | Tan sea star, *Phataria unifascialis* | all | sightings only (GBIF 594) | lives there |
+| panamicstar | Panamic cushion star, *Pentaceraster cumingi* | all | sightings only (GBIF 560) | lives there |
+| chocolatestar | Chocolate chip star, *Nidorellia armata* | all | sightings only (GBIF 242) | lives there |
+| pencilurchin | Slate pencil urchin, *Eucidaris thouarsii* | all | sightings only (GBIF 576) | lives there |
+| crownurchin | Crowned urchin, *Centrostephanus coronatus* | all | sightings only (GBIF 204) | lives there |
+| rhodolith | Rhodolith, *Lithophyllum margaritae* | all | sightings only (GBIF 126) | lives there |
+| boojum | Boojum tree, *Fouquieria columnaris* | baja | Wikipedia; WCVP; GBIF 2844 | in that part only |
+| fanpalm | California fan palm, *Washingtonia filifera* | baja | Wikipedia; WCVP; GBIF 4773 | in that part only |
+| mexicanfiddler | Mexican fiddler crab, *Leptuca crenulata* | all | sightings only (GBIF 153) | lives there (step 57) |
+| sanderling | Sanderling, *Calidris alba* | all | sightings only (GBIF 3900) | lives there, spring (step 57) |
+
+## tundra
+
+Parts: `canada` Arctic Canada; `greenland` Greenland; `svalbard` Svalbard.
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| dwarfbirch | Dwarf birch, *Betula nana* | all | WCVP; GBIF 1873 | lives there |
+| arcticwillow | Arctic willow, *Salix arctica* | canada, greenland | WCVP; GBIF 3584 | in those parts only |
+| crowberry | Crowberry, *Empetrum nigrum* | all | sightings only (GBIF 1612) | lives there |
+| rosebay | Lapland rosebay, *Rhododendron lapponicum* | canada, greenland | WCVP; GBIF 807 | in those parts only |
+| bellheather | Arctic bell-heather, *Cassiope tetragona* | all | sightings only (GBIF 4542) | lives there |
+| bearberry | Alpine bearberry, *Arctous alpina* | canada, greenland | WCVP; GBIF 1252 | in those parts only |
+| bogbilberry | Bog bilberry, *Vaccinium uliginosum* | all | WCVP; GBIF 2756 | lives there |
+| sedge | Bigelow's sedge, *Carex bigelowii* | all | sightings only (GBIF 2573) | lives there |
+| arcticgrass | Arctic bluegrass, *Poa arctica* | all | sightings only (GBIF 3266) | lives there |
+| cottongrass | Cotton grass, *Eriophorum angustifolium* | canada, greenland | WCVP; GBIF 1846 | in those parts only |
+| scheuchzer | Scheuchzer's cotton grass, *Eriophorum scheuchzeri* | all | WCVP; GBIF, Canada 107, Greenland 440, Svalbard 553 | added |
+| saxifrage | Purple saxifrage, *Saxifraga oppositifolia* | all | sightings only (GBIF 5540) | lives there |
+| arcticpoppy | Arctic poppy, *Papaver radicatum* | all | sightings only (GBIF 2730) | lives there |
+| mosscampion | Moss campion, *Silene acaulis* | all | sightings only (GBIF 3123) | lives there |
+| arcticavens | Entire-leaved avens, *Dryas integrifolia* | canada, greenland | Wikipedia; WCVP; GBIF, Canada 1413, Greenland 312 | added |
+| arcticlupine | Arctic lupine, *Lupinus arcticus* | canada | WCVP; GBIF 587 | in that part only |
+| lousewort | Woolly lousewort, *Pedicularis lanata* | canada, greenland | WCVP; GBIF 909 | in those parts only |
+| riverbeauty | River beauty, *Chamaenerion latifolium* | canada, greenland | Wikipedia; GBIF 2260 | in those parts only |
+| reindeerlichen | Reindeer lichen, *Cladonia rangiferina* | all | sightings only (GBIF 554) | lives there |
+| bistort | Alpine bistort, *Bistorta vivipara* | all | sightings only (GBIF 3816) | lives there |
+| fringemoss | Woolly fringe-moss, *Racomitrium lanuginosum* | all | sightings only (GBIF 1213) | lives there |
+| dwarfwillow | Dwarf willow, *Salix herbacea* | all | WCVP; GBIF 923 | lives there |
+| caribou | Caribou, *Rangifer tarandus* | canada, greenland | Wikipedia; GBIF 6053 | in those parts only |
+| muskox | Muskox, *Ovibos moschatus* | canada, greenland | Wikipedia; GBIF 1279 | in those parts only |
+| polarbear | Polar bear, *Ursus maritimus* | all | sightings only (GBIF 3805) | lives there |
+| arcticfox | Arctic fox, *Vulpes lagopus* | all | sightings only (GBIF 3975) | lives there |
+| snowgoose | Snow goose, *Anser caerulescens* | canada, greenland | Wikipedia; GBIF 10579 | in those parts only |
+| tern | Arctic tern, *Sterna paradisaea* | all | sightings only (GBIF 36628) | lives there |
+| beluga | Beluga, *Delphinapterus leucas* | all | sightings only (GBIF 5982) | lives there |
+| bowhead | Bowhead whale, *Balaena mysticetus* | all | sightings only (GBIF 9591) | lives there |
+| eider | Common eider, *Somateria mollissima* | all | sightings only (GBIF 40068) | lives there |
+| raven | Common raven, *Corvus corax* | canada, greenland | Wikipedia; GBIF 20242 | in those parts only |
+| arctichare | Arctic hare, *Lepus arcticus* | canada, greenland | Wikipedia; GBIF 501 | in those parts only |
+| arcticwolf | Arctic wolf, *Canis lupus arctos* | canada, greenland | Wikipedia; GBIF 37 | in those parts only |
+| snowyowl | Snowy owl, *Bubo scandiacus* | all | Wikipedia; GBIF 1993 | lives there; open: rare in Svalbard |
+| gyrfalcon | Gyrfalcon, *Falco rusticolus* | all | Wikipedia; GBIF 674 | lives there; open: rare in Svalbard |
+| tundraswan | Tundra swan, *Cygnus columbianus* | canada | Wikipedia; GBIF 46603 | in that part only |
+| kingeider | King eider, *Somateria spectabilis* | all | sightings only (GBIF 37473) | lives there |
+| longtail | Long-tailed duck, *Clangula hyemalis* | all | sightings only (GBIF 55860) | lives there |
+| redthroated | Red-throated loon, *Gavia stellata* | all | sightings only (GBIF 22928) | lives there |
+| sandhill | Sandhill crane, *Antigone canadensis* | canada | Wikipedia; GBIF 8508 | in that part only |
+| jaeger | Long-tailed jaeger, *Stercorarius longicaudus* | all | Wikipedia; GBIF 15739 | lives there |
+| snowbunting | Snow bunting, *Plectrophenax nivalis* | all | sightings only (GBIF 34636) | lives there |
+| brant | Brant goose, *Branta bernicla* | all | sightings only (GBIF 18202) | lives there |
+| narwhal | Narwhal, *Monodon monoceros* | all | Wikipedia; GBIF 319 | lives there |
+| glaucous | Glaucous gull, *Larus hyperboreus* | all | sightings only (GBIF 73918) | lives there |
+| dunlin | Dunlin, *Calidris alpina* | all | sightings only (GBIF 16782) | lives there |
+| sandhillflight | Sandhill crane, *Antigone canadensis* | canada | Wikipedia; GBIF 8508 | in that part only |
+| avens | Mountain avens, *Dryas octopetala* | greenland, svalbard | WCVP; GBIF 4058 | in those parts only |
+| pinkfoot | Pink-footed goose, *Anser brachyrhynchus* | greenland, svalbard | Wikipedia; GBIF, Greenland 650, Svalbard 8933 | added |
+| barnacle | Barnacle goose, *Branta leucopsis* | greenland, svalbard | Wikipedia; GBIF, Greenland 582, Svalbard 13527 | added |
+| reindeer | Reindeer, *Rangifer tarandus* | svalbard | Wikipedia; GBIF, Svalbard 3568 | added |
+
+## japan
+
+Parts: `hokkaido` Hokkaido, in the north of Japan; `honshu` Honshu, in Japan; `kyushu` Kyushu, in the south of Japan; `sado` Sado, the island of the crested ibis.
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| maple | Japanese maple, *Acer palmatum* | all | WCVP; GBIF 2315 | lives there |
+| katsura | Katsura, *Cercidiphyllum japonicum* | all | WCVP; GBIF 1148 | lives there |
+| sargentcherry | Sargent's cherry, *Prunus sargentii* | hokkaido, honshu, sado | Wikipedia; WCVP; GBIF 2569 | added |
+| kobus | Kobushi magnolia, *Magnolia kobus* | all | WCVP; GBIF 1686 | lives there |
+| whitebirch | Japanese white birch, *Betula platyphylla* | hokkaido, honshu | WCVP; GBIF 1938 | in those parts only |
+| jbeech | Japanese beech, *Fagus crenata* | all | WCVP; GBIF 15957 | lives there; open: on Sado |
+| mizunara | Mizunara oak, *Quercus crispula* | all | Wikipedia; GBIF 13027 | added |
+| ezomatsu | Jezo spruce, *Picea jezoensis* | hokkaido | Wikipedia; WCVP; GBIF 1558 | added |
+| todomatsu | Sakhalin fir, *Abies sachalinensis* | hokkaido | Wikipedia; WCVP; GBIF 948 | added |
+| azalea | Torch azalea, *Rhododendron kaempferi* | all | WCVP; Wikipedia; GBIF 1730 | added, for the garden azalea |
+| kerria | Kerria, *Kerria japonica* | all | WCVP; GBIF 921 | lives there |
+| bushclover | Bush clover, *Lespedeza bicolor* | all | WCVP; GBIF 629 | lives there |
+| grass | Meadow grass, *Poa pratensis* | all | WCVP; GBIF 261 | lives there |
+| sasa | Kuma bamboo grass, *Sasa veitchii* | all | WCVP; Hokkaido Univ. plant page (a search's summary); GBIF 112 | lives there |
+| reed | Common reed, *Phragmites australis* | all | WCVP; GBIF 1628 | lives there |
+| iris | Japanese iris, *Iris ensata* | all | WCVP; GBIF 361 | lives there |
+| susuki | Japanese silver grass, *Miscanthus sinensis* | all | WCVP; GBIF 2452 | lives there |
+| nanohana | Field mustard, *Brassica rapa* | all | WCVP; GBIF 62 | lives there |
+| kikyo | Balloon flower, *Platycodon grandiflorus* | all | WCVP; GBIF 187 | lives there |
+| katakuri | Katakuri, *Erythronium japonicum* | hokkaido, honshu, sado | WCVP; GBIF 336 | in those parts only |
+| jprimrose | Japanese primrose, *Primula japonica* | hokkaido, honshu, sado | WCVP; GBIF 127 | in those parts only |
+| ominaeshi | Golden lace, *Patrinia scabiosifolia* | all | WCVP; GBIF 133 | lives there |
+| kisuge | Nikko daylily, *Hemerocallis esculenta* | hokkaido, honshu, sado | WCVP; GBIF 210 | in those parts only |
+| mizubasho | Asian skunk cabbage, *Lysichiton camtschatcensis* | hokkaido, honshu, sado | WCVP; Hokkaido Univ. plant page (a search's summary); GBIF 484 | in those parts only |
+| haircap | Common haircap moss, *Polytrichum commune* | all | sightings only (GBIF 8) | lives there |
+| woodmoss | Glittering wood-moss, *Hylocomium splendens* | all | sightings only (GBIF 50) | lives there |
+| woodsorrel | Wood sorrel, *Oxalis acetosella* | all | WCVP; GBIF 266 | lives there |
+| redcrowned | Red-crowned crane, *Grus japonensis* | hokkaido | Japan Gov Online cranes / MLIT (a search's summary); GBIF 3633 | in that part only |
+| sika | Sika deer, *Cervus nippon* | hokkaido, honshu, kyushu | Wikipedia; GBIF 4339 | in those parts only |
+| whooper | Whooper swan, *Cygnus cygnus* | hokkaido, honshu, sado | sightings only (GBIF 12787) | in those parts only; open: a few come as far as Kyushu |
+| mandarin | Mandarin duck, *Aix galericulata* | all | sightings only (GBIF 12471) | lives there |
+| kite | Black kite, *Milvus migrans* | all | sightings only (GBIF 73049) | lives there |
+| egret | Great egret, *Ardea alba* | all | sightings only (GBIF 61650) | lives there |
+| heron | Grey heron, *Ardea cinerea* | all | sightings only (GBIF 103300) | lives there |
+| redfox | Red fox, *Vulpes vulpes* | hokkaido, honshu, kyushu | for Sado a page for travellers (a search's summary): no foxes, bears, deer, boars or monkeys; GBIF 2831, none on Sado | in those parts only |
+| tanuki | Raccoon dog, *Nyctereutes viverrinus* | all | sightings only (GBIF 7500) | lives there, in winter too; open: few records on Sado (4) |
+| stellers | Steller's sea eagle, *Haliaeetus pelagicus* | hokkaido | Japan Gov Online cranes / MLIT (a search's summary); GBIF 4866 | in that part only |
+| whitefront | Greater white-fronted goose, *Anser albifrons* | hokkaido, honshu, sado | Wikipedia; GBIF 3038 | in those parts only |
+| blacktailedgull | Black-tailed gull, *Larus crassirostris* | all | sightings only (GBIF 22534) | lives there |
+| jcrow | Large-billed crow, *Corvus macrorhynchos* | all | sightings only (GBIF 132154) | lives there |
+| spotbill | Eastern spot-billed duck, *Anas zonorhyncha* | all | sightings only (GBIF 109565) | lives there |
+| cormorant | Great cormorant, *Phalacrocorax carbo* | all | sightings only (GBIF 87754) | lives there |
+| whitesided | Pacific white-sided dolphin, *Lagenorhynchus obliquidens* | all | sightings only (GBIF 179, all off Hokkaido) | open: off the other islands? |
+| beangoose | Taiga bean goose, *Anser fabalis* | hokkaido, honshu, sado | WWT Wildfowl 63 (a search's summary); GBIF 1682 | in those parts only |
+| nightheron | Black-crowned night heron, *Nycticorax nycticorax* | all | sightings only (GBIF 10656) | lives there |
+| uralowl | Ural owl, *Strix uralensis* | hokkaido, honshu, kyushu | Wikipedia; GBIF 299 | in those parts only |
+| jpipistrelle | Japanese pipistrelle, *Pipistrellus abramus* | all | sightings only (GBIF 471) | lives there |
+| osprey | Osprey, *Pandion haliaetus* | all | Wikipedia; GBIF 18032 | added |
+| brownbear | Brown bear, *Ursus arctos* | hokkaido | Wikipedia; GBIF 242 | added |
+| mountainhare | Mountain hare, *Lepus timidus* | hokkaido | Wikipedia; GBIF 225 | added |
+| eagle | White-tailed eagle, *Haliaeetus albicilla* | hokkaido | Wikipedia; GBIF 6257 | added |
+| cherry | Japanese hill cherry, *Prunus jamasakura* | honshu, kyushu, sado | WCVP; Wikipedia; GBIF 1106 | added, for the Yoshino cherry |
+| blackpine | Japanese black pine, *Pinus thunbergii* | honshu, kyushu, sado | WCVP; GBIF 533 | in those parts only |
+| sugi | Japanese cedar, *Cryptomeria japonica* | honshu, kyushu, sado | WCVP; GBIF 2090 | in those parts only |
+| bamboo | Moso bamboo, *Phyllostachys edulis* | honshu, kyushu, sado | WCVP; Iketani 2016 / NIES (a search's summary); GBIF 418 | in those parts only |
+| hinoki | Hinoki cypress, *Chamaecyparis obtusa* | honshu, kyushu, sado | WCVP; GBIF 955 | in those parts only |
+| redpine | Japanese red pine, *Pinus densiflora* | honshu, kyushu, sado | WCVP; GBIF 6464 | in those parts only |
+| zelkova | Japanese zelkova, *Zelkova serrata* | honshu, kyushu, sado | WCVP; GBIF 1348 | in those parts only |
+| camphor | Camphor tree, *Cinnamomum camphora* | honshu, kyushu | WCVP; GBIF 668 | in those parts only |
+| kaki | Persimmon, *Diospyros kaki* | honshu, kyushu, sado | Wikipedia; WCVP; Iketani 2016 / NIES (a search's summary); GBIF 400 | brought in long ago: the tree of the villages |
+| camellia | Camellia, *Camellia japonica* | honshu, kyushu, sado | WCVP; GBIF 3061 | in those parts only |
+| hydrangea | Hydrangea, *Hydrangea macrophylla* | honshu, kyushu, sado | WCVP; GBIF 216 | open: where on Honshu it is wild |
+| enkianthus | Dodan-tsutsuji, *Enkianthus perulatus* | honshu, kyushu | WCVP; Trees & Shrubs Online (a search's summary); GBIF 138 | in those parts only |
+| spiderlily | Red spider lily, *Lycoris radiata* | honshu, kyushu, sado | WCVP; GBIF 836 | in those parts only |
+| nogiku | Wild chrysanthemum, *Chrysanthemum indicum* | honshu, kyushu | WCVP; GBIF 52 | in those parts only |
+| macaque | Japanese macaque, *Macaca fuscata* | honshu, kyushu | Min. Environment Japan wildlife (a search's summary); GBIF 2072 | in those parts only |
+| serow | Japanese serow, *Capricornis crispus* | honshu | Min. Environment Japan wildlife (a search's summary); GBIF 366 | in that part only |
+| moonbear | Asian black bear, *Ursus thibetanus* | honshu | Min. Environment Japan wildlife (a search's summary); GBIF 99 | in that part only |
+| boar | Wild boar, *Sus scrofa* | honshu, kyushu | Wikipedia; GBIF 1294 | in those parts only |
+| littleegret | Little egret, *Egretta garzetta* | honshu, kyushu, sado | sightings only (GBIF 59473) | added |
+| nandina | Heavenly bamboo, *Nandina domestica* | kyushu | Wikipedia; WCVP; Flora of North America; GBIF 1100 | in that part only |
+| whitenaped | White-naped crane, *Antigone vipio* | kyushu | Japan Gov Online cranes / MLIT (a search's summary); GBIF 1915 | in that part only |
+| whitenapedflight | White-naped crane, *Antigone vipio* | kyushu | Japan Gov Online cranes / MLIT (a search's summary); GBIF 1915 | in that part only |
+| toki | Crested ibis, *Nipponia nippon* | sado | nippon.com / The Star on crested ibis (a search's summary); GBIF 333 | in that part only; since 2026 also let out in Noto, on Honshu |
+| stimpsonghost | Stimpson’s ghost crab, *Ocypode stimpsoni* | honshu, kyushu, sado | sightings only (GBIF 133) | lives there, summer and autumn (step 57) |
+| sanderling | Sanderling, *Calidris alba* | all | sightings only (GBIF 3765) | lives there, spring and autumn (step 57) |
+
+## prairie
+
+Parts: `parkland` the aspen parkland of Canada; `shortgrass` the shortgrass plains of the west; `tallgrass` the tallgrass prairie of Kansas and Nebraska; `rockies` the foot of the Rocky Mountains.
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| aspen | Quaking aspen, *Populus tremuloides* | all | WCVP; GBIF 4309 | lives there |
+| cottonwood | Plains cottonwood, *Populus deltoides* | all | WCVP; GBIF 5010 | lives there |
+| bluespruce | White spruce, *Picea glauca* | parkland, rockies | Wikipedia; WCVP; GBIF 661 | in those parts only |
+| buroak | Bur oak, *Quercus macrocarpa* | parkland, shortgrass, tallgrass | WCVP; GBIF 4940 | in those parts only |
+| boxelder | Box elder, *Acer negundo* | all | WCVP; GBIF 5531 | lives there |
+| greenash | Green ash, *Fraxinus pennsylvanica* | parkland, shortgrass, tallgrass | WCVP; GBIF 1604 | in those parts only |
+| paperbirch | Paper birch, *Betula papyrifera* | parkland, rockies | WCVP; GBIF 336 | in those parts only |
+| chokecherry | Chokecherry, *Prunus virginiana* | all | WCVP; GBIF 6891 | lives there |
+| saskatoon | Saskatoon, *Amelanchier alnifolia* | all | WCVP; GBIF 3899 | lives there |
+| woodsrose | Woods' rose, *Rosa woodsii* | all | WCVP; GBIF 1250 | lives there |
+| buffaloberry | Silver buffaloberry, *Shepherdia argentea* | all | WCVP; GBIF 2134 | lives there |
+| rabbitbrush | Rubber rabbitbrush, *Ericameria nauseosa* | all | WCVP; GBIF 4572 | lives there |
+| wolfwillow | Wolf willow, *Elaeagnus commutata* | parkland, rockies | Wikipedia; WCVP; GBIF 2701 | in those parts only |
+| sumac | Smooth sumac, *Rhus glabra* | parkland, shortgrass, tallgrass | WCVP; GBIF 3394 | in those parts only |
+| bluestem | Big bluestem, *Andropogon gerardi* | all | WCVP; GBIF 2868 | lives there |
+| bluegrama | Blue grama, *Bouteloua gracilis* | all | WCVP; GBIF 3266 | lives there |
+| reed | Common reed, *Phragmites australis* | all | WCVP; GBIF 1156 | lives there |
+| bulrush | Bulrush, *Typha latifolia* | all | WCVP; GBIF 1214 | lives there |
+| lupine | Silvery lupine, *Lupinus argenteus* | all | WCVP; GBIF 521 | lives there |
+| paintbrush | Indian paintbrush, *Castilleja miniata* | parkland, rockies | Wikipedia; WCVP; GBIF 706 | in those parts only |
+| sunflower | Prairie sunflower, *Helianthus petiolaris* | all | WCVP; GBIF 1295 | lives there |
+| goldenrod | Goldenrod, *Solidago canadensis* | all | WCVP; GBIF 135 | lives there |
+| coneflower | Narrow-leaved coneflower, *Echinacea angustifolia* | all | WCVP; GBIF 1851 | lives there |
+| blazingstar | Dotted blazing star, *Liatris punctata* | all | WCVP; GBIF 8664 | lives there |
+| prairiesmoke | Prairie smoke, *Geum triflorum* | all | WCVP; GBIF 3297 | lives there |
+| blanketflower | Blanketflower, *Gaillardia aristata* | all | WCVP; GBIF 4241 | lives there |
+| pasque | Prairie crocus, *Pulsatilla nuttalliana* | all | WCVP; GBIF 8147 | lives there |
+| bergamot | Wild bergamot, *Monarda fistulosa* | all | WCVP; GBIF 4811 | lives there |
+| smoothaster | Smooth blue aster, *Symphyotrichum laeve* | all | WCVP; GBIF 1627 | lives there |
+| pussytoes | Field pussytoes, *Antennaria neglecta* | all | WCVP; GBIF 182 | lives there |
+| silverweed | Silverweed, *Potentilla anserina* | all | WCVP | lives there |
+| bison | American bison, *Bison bison* | all | ND Game and Fish / NPS (a search's summary); GBIF 6961 | lives there |
+| pronghorn | Pronghorn, *Antilocapra americana* | parkland, shortgrass, rockies | ND Game and Fish / NPS (a search's summary); GBIF 7407 | in those parts only |
+| elk | Elk, *Cervus canadensis* | parkland, shortgrass, rockies | ND Game and Fish / NPS (a search's summary); GBIF 6196 | in those parts only |
+| baldeagle | Bald eagle, *Haliaeetus leucocephalus* | all | sightings only (GBIF 287781) | lives there |
+| sandhill | Sandhill crane, *Antigone canadensis* | all | sightings only (GBIF 73246) | lives there |
+| canadagoose | Canada goose, *Branta canadensis* | all | sightings only (GBIF 1101912) | lives there |
+| trumpeter | Trumpeter swan, *Cygnus buccinator* | all | ND Game and Fish swift fox / USFWS Lacreek (a search's summary); GBIF 27113 | lives there |
+| coyote | Coyote, *Canis latrans* | all | sightings only (GBIF 6120) | lives there |
+| mallard | Mallard, *Anas platyrhynchos* | all | sightings only (GBIF 1064719) | lives there |
+| whitetail | White-tailed deer, *Odocoileus virginianus* | all | sightings only (GBIF 14236) | lives there |
+| muledeer | Mule deer, *Odocoileus hemionus* | parkland, shortgrass, rockies | Wikipedia; GBIF 13810 | in those parts only |
+| wolf | Grey wolf, *Canis lupus* | parkland, rockies | ND Game and Fish wolf (a search's summary); GBIF 139 | in those parts only |
+| moose | Moose, *Alces alces* | parkland, rockies | Wikipedia; GBIF 4032 | in those parts only |
+| blackbear | American black bear, *Ursus americanus* | parkland, rockies | Wikipedia; GBIF 2158 | in those parts only |
+| redtail | Red-tailed hawk, *Buteo jamaicensis* | all | sightings only (GBIF 696047) | lives there |
+| swainson | Swainson's hawk, *Buteo swainsoni* | all | sightings only (GBIF 205973) | lives there |
+| goldeneagle | Golden eagle, *Aquila chrysaetos* | parkland, shortgrass, rockies | Wikipedia; GBIF 45610 | in those parts only |
+| ampelican | American white pelican, *Pelecanus erythrorhynchos* | all | sightings only (GBIF 307225) | lives there |
+| greatblue | Great blue heron, *Ardea herodias* | all | sightings only (GBIF 500242) | lives there |
+| avocet | American avocet, *Recurvirostra americana* | all | sightings only (GBIF 157556) | lives there |
+| snowgoose | Snow goose, *Anser caerulescens* | all | sightings only (GBIF 112871) | lives there |
+| whooping | Whooping crane, *Grus americana* | parkland, shortgrass, tallgrass | USGS whooping crane corridor (a search's summary); GBIF 3419 | in those parts only |
+| redwing | Red-winged blackbird, *Agelaius phoeniceus* | all | sightings only (GBIF 1098468) | lives there |
+| franklin | Franklin's gull, *Leucophaeus pipixcan* | all | sightings only (GBIF 200027) | lives there |
+| teal | Blue-winged teal, *Spatula discors* | all | sightings only (GBIF 346281) | lives there |
+| pintail | Northern pintail, *Anas acuta* | all | sightings only (GBIF 180972) | lives there |
+| turkeyvulture | Turkey vulture, *Cathartes aura* | all | sightings only (GBIF 439784) | lives there |
+| sandhillflight | Sandhill crane, *Antigone canadensis* | all | sightings only (GBIF 73246) | lives there |
+| ambarnowl | American barn owl, *Tyto furcata* | all | sightings only (GBIF 20513) | lives there |
+| nighthawk | Common nighthawk, *Chordeiles minor* | all | sightings only (GBIF 166576) | lives there |
+| redfox | Red fox, *Vulpes vulpes* | all | Wikipedia; GBIF 5463 | added |
+| ponderosa | Ponderosa pine, *Pinus ponderosa* | shortgrass, rockies | Wikipedia; WCVP; GBIF 4509 | in those parts only |
+| rmjuniper | Rocky Mountain juniper, *Juniperus scopulorum* | shortgrass, rockies | Wikipedia; WCVP; GBIF 1928 | in those parts only |
+| sagebrush | Big sagebrush, *Artemisia tridentata* | shortgrass, rockies | Wikipedia; WCVP; GBIF 430 | in those parts only |
+| swiftfox | Swift fox, *Vulpes velox* | shortgrass | Wikipedia; ND Game and Fish swift fox / USFWS Lacreek (a search's summary); GBIF 299 | in that part only |
+| jackrabbit | Black-tailed jackrabbit, *Lepus californicus* | shortgrass, tallgrass | Wikipedia; GBIF 2276 | added |
+| bobcat | Bobcat, *Lynx rufus* | shortgrass, tallgrass, rockies | Wikipedia; GBIF 3725 | added |
+| lodgepole | Lodgepole pine, *Pinus contorta* | rockies | Wikipedia; WCVP; GBIF 1062 | in that part only |
+
+## alpine
+
+Parts: `alps` the Alps; `trentino` the Alps of Trentino.
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| spruce | Norway spruce, *Picea abies* | all | WCVP; GBIF 131108 | lives there |
+| eularch | European larch, *Larix decidua* | all | WCVP; GBIF 32004 | lives there |
+| arolla | Swiss stone pine, *Pinus cembra* | all | WCVP; GBIF 10217 | lives there |
+| silverfir | Silver fir, *Abies alba* | all | WCVP; GBIF 57334 | lives there |
+| beech | European beech, *Fagus sylvatica* | all | WCVP; GBIF 104095 | lives there |
+| sycamore | Sycamore maple, *Acer pseudoplatanus* | all | WCVP; GBIF 90315 | lives there |
+| rowan | Rowan, *Sorbus aucuparia* | all | WCVP; GBIF 71378 | lives there |
+| birch | Silver birch, *Betula pendula* | all | WCVP; GBIF 29142 | lives there |
+| greyalder | Grey alder, *Alnus incana* | all | WCVP; GBIF 27277 | lives there |
+| mugo | Mountain pine, *Pinus mugo* | all | WCVP; GBIF 13490 | lives there |
+| greenalder | Green alder, *Alnus alnobetula* | all | WCVP; GBIF 21534 | lives there |
+| alpenrose | Alpenrose, *Rhododendron ferrugineum* | all | WCVP; GBIF 36688 | lives there |
+| juniper | Common juniper, *Juniperus communis* | all | WCVP; GBIF 47285 | lives there |
+| alpinegrass | Alpine meadow-grass, *Poa alpina* | all | WCVP; GBIF 34490 | lives there |
+| grass | Meadow grass, *Poa pratensis* | all | WCVP; GBIF 39940 | lives there |
+| cottongrass | Cotton grass, *Eriophorum angustifolium* | all | WCVP; GBIF 29127 | lives there |
+| heather | Heather, *Calluna vulgaris* | all | WCVP; GBIF 49405 | lives there |
+| mosscampion | Moss campion, *Silene acaulis* | all | WCVP; GBIF 24656 | lives there |
+| globeflower | Globeflower, *Trollius europaeus* | all | WCVP; GBIF 72723 | lives there |
+| bilberry | Bilberry, *Vaccinium myrtillus* | all | WCVP; GBIF 88670 | lives there |
+| gentian | Stemless gentian, *Gentiana acaulis* | all | WCVP; GBIF 26301 | lives there |
+| alpinepasque | Alpine pasqueflower, *Pulsatilla alpina* | all | WCVP; GBIF 27640 | lives there |
+| arnica | Arnica, *Arnica montana* | all | WCVP; GBIF 47112 | lives there |
+| edelweiss | Edelweiss, *Leontopodium nivale* | all | WCVP; GBIF 15355 | lives there |
+| alpineaster | Alpine aster, *Aster alpinus* | all | WCVP; GBIF 14682 | lives there |
+| crocus | Spring crocus, *Crocus vernus* | all | WCVP; GBIF 23702 | lives there |
+| forgetmenot | Alpine forget-me-not, *Myosotis alpestris* | all | WCVP; GBIF 13996 | lives there |
+| yellowgentian | Great yellow gentian, *Gentiana lutea* | all | WCVP; GBIF 38607 | lives there |
+| bellflower | Bearded bellflower, *Campanula barbata* | all | WCVP; GBIF 40586 | lives there |
+| whiteclover | White clover, *Trifolium repens* | all | WCVP; GBIF 84195 | lives there |
+| dwarfwillow | Dwarf willow, *Salix herbacea* | all | WCVP; GBIF 10053 | lives there |
+| crowberry | Crowberry, *Empetrum nigrum* | all | WCVP; GBIF 4331 | lives there |
+| strawberry | Wild strawberry, *Fragaria vesca* | all | sightings only (GBIF 69107) | lives there |
+| woodmoss | Glittering wood-moss, *Hylocomium splendens* | all | sightings only (GBIF 6609) | lives there |
+| ibex | Alpine ibex, *Capra ibex* | all | sightings only (GBIF 80239) | lives there |
+| chamois | Chamois, *Rupicapra rupicapra* | all | sightings only (GBIF 263253) | lives there |
+| reddeer | Red deer, *Cervus elaphus* | all | sightings only (GBIF 141304) | lives there |
+| roe | Roe deer, *Capreolus capreolus* | all | sightings only (GBIF 841476) | lives there |
+| marmot | Alpine marmot, *Marmota marmota* | all | sightings only (GBIF 95114) | lives there |
+| wolf | Grey wolf, *Canis lupus* | all | Trentino large carnivore reports / WWF (a search's summary); GBIF 18735 | lives there |
+| redfox | Red fox, *Vulpes vulpes* | all | sightings only (GBIF 529416) | lives there |
+| mountainhare | Mountain hare, *Lepus timidus* | all | sightings only (GBIF 14053) | lives there |
+| lynx | Eurasian lynx, *Lynx lynx* | all | Trentino large carnivore reports / WWF (a search's summary); GBIF 41838 | lives there |
+| goldeneagle | Golden eagle, *Aquila chrysaetos* | all | sightings only (GBIF 24115) | lives there |
+| lammergeier | Bearded vulture, *Gypaetus barbatus* | all | 4vultures.org (exact page not identified); GBIF 26827 | lives there |
+| griffon | Griffon vulture, *Gyps fulvus* | all | 4vultures.org (exact page not identified); GBIF 7290 | lives there |
+| chough | Alpine chough, *Pyrrhocorax graculus* | all | sightings only (GBIF 63064) | lives there |
+| alpineswift | Alpine swift, *Tachymarptis melba* | all | sightings only (GBIF 16392) | lives there |
+| raven | Common raven, *Corvus corax* | all | sightings only (GBIF 124897) | lives there |
+| mallard | Mallard, *Anas platyrhynchos* | all | sightings only (GBIF 276478) | lives there |
+| tuftedduck | Tufted duck, *Aythya fuligula* | all | sightings only (GBIF 51987) | lives there |
+| muteswan | Mute swan, *Cygnus olor* | all | sightings only (GBIF 137195) | lives there |
+| heron | Grey heron, *Ardea cinerea* | all | Wikipedia; GBIF 138329 | lives there, in winter too |
+| tawnyowl | Tawny owl, *Strix aluco* | all | sightings only (GBIF 49211) | lives there |
+| pipistrelle | Common pipistrelle, *Pipistrellus pipistrellus* | all | sightings only (GBIF 31137) | lives there |
+| boar | Wild boar, *Sus scrofa* | all | sightings only (GBIF 98840) | added |
+| brownbear | Brown bear, *Ursus arctos* | trentino | Trentino large carnivore reports / WWF (a search's summary); GBIF 2131 | in that part only |
+
+## mangrove
+
+One land, the Sundarbans.
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| sundari | Sundari, *Heritiera fomes* | there | sightings only (GBIF 24) | lives there |
+| greymangrove | Grey mangrove, *Avicennia officinalis* | there | sightings only (GBIF 52) | lives there |
+| looproot | Loop-root mangrove, *Rhizophora mucronata* | there | sightings only (GBIF 7) | lives there |
+| gewa | Blinding tree, *Excoecaria agallocha* | there | sightings only (GBIF 66) | lives there |
+| keora | Mangrove apple, *Sonneratia apetala* | there | sightings only (GBIF 29) | lives there |
+| nipa | Nipa palm, *Nypa fruticans* | there | sightings only (GBIF 112) | lives there |
+| kankra | Large-leafed orange mangrove, *Bruguiera gymnorhiza* | there | sightings only (GBIF 67) | lives there |
+| hental | Mangrove date palm, *Phoenix paludosa* | there | sightings only (GBIF 56) | lives there |
+| goran | Yellow mangrove, *Ceriops decandra* | there | sightings only (GBIF 36) | lives there |
+| seaholly | Holy mangrove, *Acanthus ilicifolius* | there | sightings only (GBIF 71) | lives there |
+| leatherfern | Golden leather fern, *Acrostichum aureum* | there | sightings only (GBIF 12) | lives there |
+| hibiscus | Sea hibiscus, *Hibiscus tiliaceus* | there | sightings only (GBIF 33) | lives there |
+| wildrice | Coastal wild rice, *Porteresia coarctata* | there | sightings only (GBIF 15) | lives there |
+| karka | Tall reed, *Phragmites karka* | there | sightings only (GBIF 5) | lives there |
+| seapurslane | Sea purslane, *Sesuvium portulacastrum* | there | sightings only (GBIF 7) | lives there |
+| morningglory | Beach morning glory, *Ipomoea pes-caprae* | there | sightings only (GBIF 47) | lives there |
+| beachdaisy | Beach daisy, *Wollastonia biflora* | there | sightings only (GBIF 2) | lives there |
+| tiger | Bengal tiger, *Panthera tigris tigris* | there | sightings only (GBIF 370) | lives there |
+| chital | Chital, *Axis axis* | there | sightings only (GBIF 376) | lives there |
+| boar | Wild boar, *Sus scrofa* | there | sightings only (GBIF 146) | lives there |
+| rhesus | Rhesus macaque, *Macaca mulatta* | there | sightings only (GBIF 320) | lives there |
+| irrawaddy | Irrawaddy dolphin, *Orcaella brevirostris* | there | sightings only (GBIF 764) | lives there |
+| adjutant | Lesser adjutant, *Leptoptilos javanicus* | there | sightings only (GBIF 3513) | lives there |
+| egret | Great egret, *Ardea alba* | there | sightings only (GBIF 13861) | lives there |
+| littleegret | Little egret, *Egretta garzetta* | there | sightings only (GBIF 26335) | lives there |
+| blackheadedibis | Black-headed ibis, *Threskiornis melanocephalus* | there | sightings only (GBIF 4414) | lives there |
+| openbill | Asian openbill, *Anastomus oscitans* | there | sightings only (GBIF 36365) | lives there |
+| purpleheron | Purple heron, *Ardea purpurea* | there | sightings only (GBIF 9964) | lives there |
+| brahminy | Brahminy kite, *Haliastur indus* | there | sightings only (GBIF 8330) | lives there |
+| seaeagle | White-bellied sea eagle, *Icthyophaga leucogaster* | there | sightings only (GBIF 1713) | lives there |
+| osprey | Osprey, *Pandion haliaetus* | there | sightings only (GBIF 2939) | lives there |
+| whistlingduck | Lesser whistling duck, *Dendrocygna javanica* | there | sightings only (GBIF 20376) | lives there |
+| littlecormorant | Little cormorant, *Microcarbo niger* | there | a checklist of the birds of the Sundarbans; Wikipedia; GBIF 17269 | added, for the spot-billed pelican |
+| parakeet | Rose-ringed parakeet, *Psittacula krameri* | there | sightings only (GBIF 50833) | lives there |
+| brownheadedgull | Brown-headed gull, *Chroicocephalus brunnicephalus* | there | sightings only (GBIF 2902) | lives there |
+| largetailed | Large-tailed nightjar, *Caprimulgus macrurus* | there | sightings only (GBIF 906) | lives there |
+| flyingfox | Indian flying fox, *Pteropus medius* | there | sightings only (GBIF 24) | lives there |
+| nightheron | Black-crowned night heron, *Nycticorax nycticorax* | there | sightings only (GBIF 5936) | lives there |
+| rosefiddler | Rose fiddler crab, *Tubuca rosea* | there | sightings only (GBIF 224) | lives there (step 57) |
+| mudskipper | Blue-spotted mudskipper, *Boleophthalmus boddarti* | there | sightings only (GBIF 143) | lives there (step 57) |
+
+## reef
+
+One land, the Great Barrier Reef.
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| staghorn | Staghorn coral, *Acropora muricata* | there | sightings only (GBIF 1430) | lives there |
+| tablecoral | Table coral, *Acropora hyacinthus* | there | sightings only (GBIF 1502) | lives there |
+| braincoral | Brain coral, *Platygyra daedalea* | there | sightings only (GBIF 968) | lives there |
+| lobecoral | Lobe coral, *Porites lobata* | there | sightings only (GBIF 246) | lives there |
+| cauliflower | Cauliflower coral, *Pocillopora damicornis* | there | sightings only (GBIF 1637) | lives there |
+| bluecoral | Blue coral, *Heliopora coerulea* | there | sightings only (GBIF 139) | lives there |
+| organpipecoral | Organ pipe coral, *Tubipora musica* | there | sightings only (GBIF 152) | lives there |
+| leathercoral | Toadstool leather coral, *Sarcophyton trocheliophorum* | there | sightings only (GBIF 51) | lives there |
+| seafan | Giant sea fan, *Annella mollis* | there | sightings only (GBIF 114) | lives there |
+| knotfan | Knotted fan coral, *Melithaea ochracea* | there | sightings only (GBIF 45) | lives there |
+| barrelsponge | Giant barrel sponge, *Xestospongia testudinaria* | there | sightings only (GBIF 197) | lives there |
+| seawhip | Sea whip, *Junceella fragilis* | there | sightings only (GBIF 95) | lives there |
+| purpleacropora | Purple-tipped acropora, *Acropora tenuis* | there | sightings only (GBIF 1198) | lives there |
+| scrollcoral | Yellow scroll coral, *Turbinaria reniformis* | there | sightings only (GBIF 621) | lives there |
+| hoodcoral | Hood coral, *Stylophora pistillata* | there | sightings only (GBIF 1079) | lives there |
+| lyrecoral | Lyre gorgonian, *Ctenocella pectinata* | there | sightings only (GBIF 104) | lives there |
+| carnation | Carnation coral, *Dendronephthya mucronata* | there | sightings only (GBIF 17) | lives there |
+| anemone | Magnificent sea anemone, *Heteractis magnifica* | there | sightings only (GBIF 122) | lives there |
+| bubbletip | Bubble-tip anemone, *Entacmaea quadricolor* | there | sightings only (GBIF 197) | lives there |
+| fingerleather | Flexible leather coral, *Sinularia flexibilis* | there | sightings only (GBIF 737) | lives there |
+| flowerpot | Flowerpot coral, *Goniopora lobata* | there | sightings only (GBIF 148) | lives there |
+| paddleweed | Paddle weed, *Halophila ovalis* | there | Coles and others 2009, abstract: below 15 m all seagrass there is Halophila; WCVP; GBIF 19522 | added |
+| fernseagrass | Fern seagrass, *Halophila spinulosa* | there | Coles and others 2009, abstract, as above; WCVP; GBIF 3854 | added |
+| halimeda | Halimeda, *Halimeda opuntia* | there | sightings only (GBIF 439) | lives there |
+| mushroomcoral | Mushroom coral, *Fungia fungites* | there | sightings only (GBIF 846) | lives there |
+| corallinepink | Pink coralline alga, *Porolithon onkodes* | there | sightings only (GBIF 52) | lives there |
+| giantclam | Giant clam, *Tridacna gigas* | there | sightings only (GBIF 951) | lives there |
+| featherstar | Feather star, *Comaster schlegelii* | there | sightings only (GBIF 174) | lives there |
+| bluestar | Blue sea star, *Linckia laevigata* | there | sightings only (GBIF 979) | lives there |
+| fusilier | Yellowtail fusilier, *Caesio cuning* | there | sightings only (GBIF 1773) | lives there |
+| chromis | Blue-green chromis, *Chromis viridis* | there | sightings only (GBIF 1034) | lives there |
+| anthias | Sea goldie, *Pseudanthias squamipinnis* | there | sightings only (GBIF 222) | lives there |
+| bluetang | Blue tang, *Paracanthurus hepatus* | there | sightings only (GBIF 164) | lives there |
+| moorishidol | Moorish idol, *Zanclus cornutus* | there | sightings only (GBIF 3071) | lives there |
+| bannerfish | Schooling bannerfish, *Heniochus diphreutes* | there | sightings only (GBIF 22) | lives there |
+| butterflyfish | Threadfin butterflyfish, *Chaetodon auriga* | there | sightings only (GBIF 2055) | lives there |
+| trevally | Bigeye trevally, *Caranx sexfasciatus* | there | sightings only (GBIF 290) | lives there |
+| barracuda | Blackfin barracuda, *Sphyraena qenie* | there | sightings only (GBIF 148) | lives there |
+| parrotfish | Spotted parrotfish, *Cetoscarus ocellatus* | there | sightings only (GBIF 1755) | lives there |
+| batfish | Longfin batfish, *Platax teira* | there | sightings only (GBIF 564) | lives there |
+| humphead | Humphead wrasse, *Cheilinus undulatus* | there | sightings only (GBIF 1152) | lives there |
+| blacktip | Blacktip reef shark, *Carcharhinus melanopterus* | there | sightings only (GBIF 167468) | lives there |
+| greenturtle | Green sea turtle, *Chelonia mydas* | there | sightings only (GBIF 35501) | lives there |
+| manta | Reef manta ray, *Mobula alfredi* | there | sightings only (GBIF 5679) | lives there |
+| eagleray | Spotted eagle ray, *Aetobatus ocellatus* | there | sightings only (GBIF 326) | lives there |
+| moonjelly | Moon jellyfish, *Aurelia aurita* | there | sightings only (GBIF 8) | lives there |
+| emperor | Emperor angelfish, *Pomacanthus imperator* | there | sightings only (GBIF 187) | lives there |
+| lionfish | Red lionfish, *Pterois volitans* | there | sightings only (GBIF 374) | lives there |
+| snapper | Bluestripe snapper, *Lutjanus kasmira* | there | sightings only (GBIF 283) | lives there |
+| sergeant | Indo-Pacific sergeant, *Abudefduf vaigiensis* | there | sightings only (GBIF 505) | lives there |
+| longnose | Longnose butterflyfish, *Forcipiger flavissimus* | there | sightings only (GBIF 1465) | lives there |
+| cuttlefish | Broadclub cuttlefish, *Sepia latimanus* | there | sightings only (GBIF 198) | lives there |
+| potatocod | Potato cod, *Epinephelus tukula* | there | sightings only (GBIF 130) | lives there |
+| coraltrout | Common coral trout, *Plectropomus leopardus* | there | sightings only (GBIF 45912) | lives there |
+| tuskfish | Harlequin tuskfish, *Choerodon fasciatus* | there | sightings only (GBIF 3100) | lives there |
+| sweetlips | Diagonal-banded sweetlips, *Plectorhinchus lineatus* | there | sightings only (GBIF 384) | lives there |
+| scribbledangel | Scribbled angelfish, *Chaetodontoplus duboulayi* | there | sightings only (GBIF 408) | lives there |
+| soldierfish | Crimson soldierfish, *Myripristis murdjan* | there | sightings only (GBIF 100) | lives there |
+| sabresquirrel | Sabre squirrelfish, *Sargocentron spiniferum* | there | sightings only (GBIF 365) | lives there |
+| barrieranemonefish | Barrier Reef anemonefish, *Amphiprion akindynos* | there | sightings only (GBIF 1523) | lives there |
+| dugong | Dugong, *Dugong dugon* | there | sightings only (GBIF 6149) | lives there |
+
+## kelp
+
+Parts: `central` Monterey and Big Sur; `channel` the Channel Islands of California.
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| giantkelp | Giant kelp, *Macrocystis pyrifera* | all | sightings only (iNaturalist 8356) | lives there |
+| bullkelp | Bull kelp, *Nereocystis luetkeana* | central | Wikipedia; Frontiers bull kelp; iNaturalist 2014 | in that part only |
+| featherboa | Feather boa kelp, *Egregia menziesii* | all | sightings only (iNaturalist 6869) | lives there |
+| seapalm | Southern sea palm, *Eisenia arborea* | all | sightings only (iNaturalist 765) | lives there |
+| hydrocoral | California hydrocoral, *Stylaster californicus* | all | sightings only (iNaturalist 66) | lives there |
+| puffball | Orange puffball sponge, *Tethya californiana* | all | sightings only (iNaturalist 213) | lives there |
+| walkingkelp | Stalked kelp, *Pterygophora californica* | all | Wikipedia; iNaturalist 531 | added |
+| bladderchain | Bladder chain wrack, *Stephanocystis osmundacea* | all | sightings only (iNaturalist 1821) | lives there |
+| greenanemone | Giant green anemone, *Anthopleura xanthogrammica* | all | sightings only (iNaturalist 5308) | lives there |
+| surfgrass | Surfgrass, *Phyllospadix torreyi* | all | sightings only (iNaturalist 2094) | lives there |
+| strawberryanemone | Strawberry anemone, *Corynactis californica* | all | sightings only (iNaturalist 1307) | lives there |
+| calliarthron | Coralline alga, *Calliarthron tuberculosum* | all | sightings only (iNaturalist 426) | lives there |
+| purpleurchin | Purple sea urchin, *Strongylocentrotus purpuratus* | all | sightings only (iNaturalist 8843) | lives there |
+| redurchin | Red sea urchin, *Mesocentrotus franciscanus* | all | sightings only (iNaturalist 1216) | lives there |
+| ochrestar | Ochre sea star, *Pisaster ochraceus* | all | sightings only (iNaturalist 19279) | lives there |
+| batstar | Bat star, *Patiria miniata* | all | sightings only (iNaturalist 12283) | lives there |
+| blacksmith | Blacksmith, *Chromis punctipinnis* | all | sightings only (iNaturalist 831) | lives there |
+| senorita | SeÃ±orita, *Oxyjulis californica* | all | sightings only (iNaturalist 500) | lives there |
+| kelpbass | Kelp bass, *Paralabrax clathratus* | all | sightings only (iNaturalist 2282) | lives there |
+| sheephead | California sheephead, *Bodianus pulcher* | all | sightings only (iNaturalist 1325) | lives there |
+| leopardshark | Leopard shark, *Triakis semifasciata* | all | sightings only (iNaturalist 1952) | lives there |
+| sardine | Pacific sardine, *Sardinops sagax* | all | sightings only (iNaturalist 181) | lives there |
+| harborseal | Harbor seal, *Phoca vitulina* | all | sightings only (iNaturalist 13107) | lives there |
+| sealion | California sea lion, *Zalophus californianus* | all | sightings only (iNaturalist 20466) | lives there |
+| opaleye | Opaleye, *Girella nigricans* | all | sightings only (iNaturalist 2572) | lives there |
+| halfmoon | Halfmoon, *Medialuna californiensis* | all | sightings only (iNaturalist 436) | lives there |
+| jackmackerel | Pacific jack mackerel, *Trachurus symmetricus* | all | sightings only (iNaturalist 252) | lives there |
+| batray | Bat ray, *Myliobatis californica* | all | sightings only (iNaturalist 1144) | lives there |
+| seanettle | Pacific sea nettle, *Chrysaora fuscescens* | all | sightings only (iNaturalist 839) | lives there |
+| bluerockfish | Blue rockfish, *Sebastes mystinus* | all | sightings only (iNaturalist 575) | lives there |
+| blackrockfish | Black rockfish, *Sebastes melanops* | central | Wikipedia | added |
+| kelprockfish | Kelp rockfish, *Sebastes atrovirens* | all | sightings only (iNaturalist 535) | lives there |
+| lingcod | Lingcod, *Ophiodon elongatus* | all | sightings only (iNaturalist 451) | lives there |
+| topsmelt | Topsmelt, *Atherinops affinis* | all | Wikipedia; iNaturalist 1127 | added |
+| copperrockfish | Copper rockfish, *Sebastes caurinus* | all | sightings only (iNaturalist 306) | lives there |
+| treefish | Treefish, *Sebastes serriceps* | all | sightings only (iNaturalist 244) | lives there |
+| stripedperch | Striped surfperch, *Embiotoca lateralis* | all | Wikipedia (Alaska to Baja California); iNaturalist 1 at the islands | lives there, few in the south |
+| pileperch | Pile perch, *Rhacochilus vacca* | all | sightings only (iNaturalist 231) | lives there |
+| fisheater | Rose anemone, *Urticina piscivora* | all | Wikipedia (Alaska to La Jolla); iNaturalist 2 at the islands | lives there, few in the south |
+| plumose | Giant plumose anemone, *Metridium farcimen* | central | Wikipedia; iNaturalist 115 | in that part only |
+| turkishtowel | Turkish towel, *Chondracanthus corymbiferus* | all | sightings only (iNaturalist 46) | lives there |
+| splitkelp | Southern stiff kelp, *Laminaria setchellii* | all | sightings only (iNaturalist, none at the islands) | open: at the Channel Islands? |
+| redgorgonian | Red gorgonian, *Leptogorgia chilensis* | channel | ZooKeys 860 (2019), read as a search's summary: Anacapa Island and south; GBIF | in that part only |
+| goldengorgonian | California golden gorgonian, *Muricea californica* | channel | ZooKeys 860 (2019), read as a search's summary: Point Conception and south; GBIF | in that part only |
+| garibaldi | Garibaldi, *Hypsypops rubicundus* | channel | Wikipedia; Monterey Bay Aquarium garibaldi; iNaturalist 3317 | in that part only |
+| giantseabass | Giant sea bass, *Stereolepis gigas* | channel | Wikipedia; iNaturalist 284 | in that part only |
+| hornshark | Horn shark, *Heterodontus francisci* | channel | Wikipedia; iNaturalist 1158 | in that part only |
+
+## kelpcoast
+
+Parts: `central` Monterey and Big Sur; `channel` the Channel Islands of California.
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| montereycypress | Monterey cypress, *Hesperocyparis macrocarpa* | central | Wikipedia; the park's plant list (planted on the islands) | in that part only |
+| montereypine | Monterey pine, *Pinus radiata* | central | Wikipedia; the park's plant list; iNaturalist 916 | in that part only |
+| liveoak | Coast live oak, *Quercus agrifolia* | all | WCVP; the park's plant list; iNaturalist 22821 | lives there |
+| buckeye | California buckeye, *Aesculus californica* | central | Wikipedia; not on the park's plant list for the islands; iNaturalist | in that part only |
+| bishoppine | Bishop pine, *Pinus muricata* | all | Wikipedia; WCVP; the park's plant list | added |
+| ceanothus | Blueblossom, *Ceanothus thyrsiflorus* | central | Wikipedia; not on the park's plant list for the islands; iNaturalist | in that part only |
+| toyon | Toyon, *Heteromeles arbutifolia* | all | the park's plant list; iNaturalist 24715 | lives there |
+| coyotebrush | Coyote brush, *Baccharis pilularis* | all | the park's plant list; iNaturalist 19519 | lives there |
+| californiasage | California sagebrush, *Artemisia californica* | all | the park's plant list; iNaturalist 20962 | lives there |
+| bushlupine | Yellow bush lupine, *Lupinus arboreus* | all | Wikipedia; the park's plant list; iNaturalist 3402 | lives there |
+| monkeyflower | Bush monkeyflower, *Diplacus aurantiacus* | central | Wikipedia; not on the park's plant list for the islands; iNaturalist | in that part only |
+| giantcoreopsis | Giant coreopsis, *Leptosyne gigantea* | all | the park's plant list; Wikipedia (also the central coast) | lives there; open: how far north on the mainland |
+| needlegrass | Purple needlegrass, *Stipa pulchra* | all | the park's plant list; iNaturalist 735 | lives there |
+| californiapoppy | California poppy, *Eschscholzia californica* | all | the park's plant list; iNaturalist 22426 | lives there |
+| skylupine | Sky lupine, *Lupinus nanus* | central | not on the park's plant list for the islands; iNaturalist | in that part only |
+| goldfields | California goldfields, *Lasthenia californica* | all | the park's plant list; iNaturalist 294 | lives there |
+| seasidedaisy | Seaside daisy, *Erigeron glaucus* | all | the park's plant list; iNaturalist 3624 | lives there |
+| farewell | Ruby chalice clarkia, *Clarkia rubicunda* | central | Wikipedia; not on the park's plant list for the islands; iNaturalist | in that part only |
+| beachstrawberry | Beach strawberry, *Fragaria chiloensis* | central | Wikipedia; not on the park's plant list for the islands; iNaturalist | in that part only |
+| thrift | Thrift, *Armeria maritima* | all | the park's plant list; Wikipedia; iNaturalist 825 | added |
+| pelican | Brown pelican, *Pelecanus occidentalis* | all | sightings only (iNaturalist 29809) | lives there |
+| westerngull | Western gull, *Larus occidentalis* | all | sightings only (iNaturalist 40832) | lives there |
+| heermann | Heermann's gull, *Larus heermanni* | all | sightings only (iNaturalist 13588) | lives there |
+| brandt | Brandt's cormorant, *Urile penicillatus* | all | sightings only (iNaturalist 13006) | lives there |
+| graywhale | Gray whale, *Eschrichtius robustus* | all | sightings only (iNaturalist 1140) | lives there |
+| humpback | Humpback whale, *Megaptera novaeangliae* | all | sightings only (iNaturalist 5612) | lives there |
+| whitesided | Pacific white-sided dolphin, *Lagenorhynchus obliquidens* | all | sightings only (GBIF 44 round the northern Channel Islands) | lives there |
+| muledeer | Mule deer, *Odocoileus hemionus* | central | National Park Service (a search's summary): fox, skunk and mouse are the only native land mammals of the islands; iNaturalist | in that part only |
+| elk | Elk, *Cervus canadensis* | central | National Park Service (a search's summary): fox, skunk and mouse are the only native land mammals of the islands; iNaturalist | in that part only |
+| coyote | Coyote, *Canis latrans* | central | National Park Service (a search's summary): fox, skunk and mouse are the only native land mammals of the islands; iNaturalist | in that part only |
+| bobcat | Bobcat, *Lynx rufus* | central | National Park Service (a search's summary): fox, skunk and mouse are the only native land mammals of the islands; iNaturalist | in that part only |
+| redtail | Red-tailed hawk, *Buteo jamaicensis* | all | sightings only (iNaturalist 47409) | lives there |
+| turkeyvulture | Turkey vulture, *Cathartes aura* | all | sightings only (iNaturalist 20720) | lives there |
+| condor | California condor, *Gymnogyps californianus* | central | Wikipedia; iNaturalist 3007 | in that part only |
+| osprey | Osprey, *Pandion haliaetus* | all | sightings only (iNaturalist 13192) | lives there |
+| greatblue | Great blue heron, *Ardea herodias* | all | sightings only (iNaturalist 31423) | lives there |
+| snowyegret | Snowy egret, *Egretta thula* | all | sightings only (iNaturalist 32326) | lives there |
+| blackoyster | Black oystercatcher, *Haematopus bachmani* | all | sightings only (iNaturalist 6132) | lives there |
+| longbilled | Long-billed curlew, *Numenius americanus* | all | sightings only (iNaturalist 9008) | lives there |
+| baldeagle | Bald eagle, *Haliaeetus leucocephalus* | all | National Park Service (a search's summary): let out on the islands from 2002, and nesting; iNaturalist | added |
+| seapalm | Southern sea palm, *Eisenia arborea* | all | sightings only (iNaturalist 765) | lives there |
+| featherboa | Feather boa kelp, *Egregia menziesii* | all | sightings only (iNaturalist 6869) | lives there |
+| bladderchain | Bladder chain wrack, *Stephanocystis osmundacea* | all | sightings only (iNaturalist 1821) | lives there |
+| walkingkelp | Stalked kelp, *Pterygophora californica* | all | Wikipedia; iNaturalist 531 | lives there |
+| splitkelp | Southern stiff kelp, *Laminaria setchellii* | all | sightings only (iNaturalist, none at the islands) | open: at the Channel Islands? |
+| plumose | Giant plumose anemone, *Metridium farcimen* | central | Wikipedia; iNaturalist 115 | in that part only |
+| hydrocoral | California hydrocoral, *Stylaster californicus* | all | sightings only (iNaturalist 66) | lives there |
+| sealion | California sea lion, *Zalophus californianus* | all | sightings only (iNaturalist 20466) | lives there |
+| harborseal | Harbor seal, *Phoca vitulina* | all | sightings only (iNaturalist 13107) | lives there |
+| batray | Bat ray, *Myliobatis californica* | all | sightings only (iNaturalist 1144) | lives there |
+| leopardshark | Leopard shark, *Triakis semifasciata* | all | sightings only (iNaturalist 1952) | lives there |
+| senorita | SeÃ±orita, *Oxyjulis californica* | all | sightings only (iNaturalist 500) | lives there |
+| opaleye | Opaleye, *Girella nigricans* | all | sightings only (iNaturalist 2572) | lives there |
+| topsmelt | Topsmelt, *Atherinops affinis* | all | Wikipedia; iNaturalist 1127 | lives there |
+| sardine | Pacific sardine, *Sardinops sagax* | all | sightings only (iNaturalist 181) | lives there |
+| halfmoon | Halfmoon, *Medialuna californiensis* | all | sightings only (iNaturalist 436) | lives there |
+| bluerockfish | Blue rockfish, *Sebastes mystinus* | all | sightings only (iNaturalist 575) | lives there |
+| jackmackerel | Pacific jack mackerel, *Trachurus symmetricus* | all | sightings only (iNaturalist 252) | lives there |
+| blacksmith | Blacksmith, *Chromis punctipinnis* | all | sightings only (iNaturalist 831) | lives there |
+| blackrockfish | Black rockfish, *Sebastes melanops* | central | Wikipedia | added |
+| kelprockfish | Kelp rockfish, *Sebastes atrovirens* | all | sightings only (iNaturalist 535) | lives there |
+| kelpbass | Kelp bass, *Paralabrax clathratus* | all | sightings only (iNaturalist 2282) | lives there |
+| sheephead | California sheephead, *Bodianus pulcher* | all | sightings only (iNaturalist 1325) | lives there |
+| copperrockfish | Copper rockfish, *Sebastes caurinus* | all | sightings only (iNaturalist 306) | lives there |
+| treefish | Treefish, *Sebastes serriceps* | all | sightings only (iNaturalist 244) | lives there |
+| stripedperch | Striped surfperch, *Embiotoca lateralis* | all | Wikipedia (Alaska to Baja California); iNaturalist 1 at the islands | lives there, few in the south |
+| pileperch | Pile perch, *Rhacochilus vacca* | all | sightings only (iNaturalist 231) | lives there |
+| lingcod | Lingcod, *Ophiodon elongatus* | all | sightings only (iNaturalist 451) | lives there |
+| pinkrock | Pink coralline crust, *Crusticorallina muricata* | all | looked for and not found under this name | open: which name it goes by |
+| sandcastle | Sandcastle worm, *Phragmatopoma californica* | all | sightings only (iNaturalist 2384) | lives there |
+| turkishtowel | Turkish towel, *Chondracanthus corymbiferus* | all | sightings only (iNaturalist 46) | lives there |
+| puffball | Orange puffball sponge, *Tethya californiana* | all | sightings only (iNaturalist 213) | lives there |
+| greenanemone | Giant green anemone, *Anthopleura xanthogrammica* | all | sightings only (iNaturalist 5308) | lives there |
+| fisheater | Rose anemone, *Urticina piscivora* | all | Wikipedia (Alaska to La Jolla); iNaturalist 2 at the islands | lives there, few in the south |
+| strawberryanemone | Strawberry anemone, *Corynactis californica* | all | sightings only (iNaturalist 1307) | lives there |
+| calliarthron | Coralline alga, *Calliarthron tuberculosum* | all | sightings only (iNaturalist 426) | lives there |
+| purpleurchin | Purple sea urchin, *Strongylocentrotus purpuratus* | all | sightings only (iNaturalist 8843) | lives there |
+| redurchin | Red sea urchin, *Mesocentrotus franciscanus* | all | sightings only (iNaturalist 1216) | lives there |
+| batstar | Bat star, *Patiria miniata* | all | sightings only (iNaturalist 12283) | lives there |
+| giantstar | Giant spined star, *Pisaster giganteus* | all | sightings only (iNaturalist 1281) | lives there |
+| ochrestar | Ochre sea star, *Pisaster ochraceus* | all | sightings only (iNaturalist 19279) | lives there |
+| giantkelp | Giant kelp, *Macrocystis pyrifera* | all | sightings only (iNaturalist 8356) | lives there |
+| bullkelp | Bull kelp, *Nereocystis luetkeana* | central | Wikipedia; Frontiers bull kelp; iNaturalist 2014 | in that part only |
+| surfgrass | Surfgrass, *Phyllospadix torreyi* | all | the park's plant list; iNaturalist 2094 | lives there |
+| torreypine | Torrey pine, *Pinus torreyana* | channel | Wikipedia; the park's plant list; Torrey pine; iNaturalist 3299 | in that part only |
+| islandironwood | Island ironwood, *Lyonothamnus floribundus* | channel | Wikipedia; WCVP; the park's plant list | added |
+| redsandverbena | Red sand verbena, *Abronia maritima* | channel | Wikipedia; the park's plant list; iNaturalist 1610 | in that part only |
+| islandfox | Island fox, *Urocyon littoralis* | channel | Wikipedia; National Park Service (a search's summary) | added |
+| redgorgonian | Red gorgonian, *Leptogorgia chilensis* | channel | ZooKeys 860 (2019), read as a search's summary: Anacapa Island and south; GBIF | in that part only |
+| goldengorgonian | California golden gorgonian, *Muricea californica* | channel | ZooKeys 860 (2019), read as a search's summary: Point Conception and south; GBIF | in that part only |
+| giantseabass | Giant sea bass, *Stereolepis gigas* | channel | Wikipedia; iNaturalist 284 | in that part only |
+| garibaldi | Garibaldi, *Hypsypops rubicundus* | channel | Wikipedia; Monterey Bay Aquarium garibaldi; iNaturalist 3317 | in that part only |
+| hornshark | Horn shark, *Heterodontus francisci* | channel | Wikipedia; iNaturalist 1158 | in that part only |
+
+## deep
+
+One land, a seamount of the Azores.
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| blackcoral | Black coral, *Antipathella wollastoni* | there | GBIF by depth: 133 above 100 m, none below | lives there |
+| bushyblack | Bushy black coral, *Antipathella subpinnata* | there | Braga-Henriques and others, Biogeosciences 10 (2013); GBIF, one at 40 to 100 m and four at 100 to 200 | added; open: how high up it stands |
+| goldenkelp | Golden kelp, *Laminaria ochroleuca* | there | Azores deep kelp; GBIF 135 | lives there; open: how deep |
+| yellowzoanthid | Yellow cluster anemone, *Parazoanthus axinellae* | there | sightings only (GBIF 6) | open: how deep |
+| purplestar | Purple sea star, *Ophidiaster ophidianus* | there | sightings only (GBIF 90) | lives there |
+| longspine | Long-spined sea urchin, *Centrostephanus longispinus* | there | sightings only (GBIF 10) | open: how deep |
+| spermwhale | Sperm whale, *Physeter macrocephalus* | there | sightings only (GBIF 41066) | lives there |
+| finwhaledeep | Fin whale, *Balaenoptera physalus* | there | sightings only (GBIF 6883) | lives there |
+| blueshark | Blue shark, *Prionace glauca* | there | sightings only (GBIF 221) | lives there |
+| whaleshark | Whale shark, *Rhincodon typus* | there | Santa Maria ISRA; GBIF 15 | lives there |
+| bluefin | Atlantic bluefin tuna, *Thunnus thynnus* | there | sightings only (GBIF 74) | lives there |
+| bluejack | Blue jack mackerel, *Trachurus picturatus* | there | sightings only (GBIF 2340) | lives there |
+| commondolphin | Common dolphin, *Delphinus delphis* | there | sightings only (GBIF 45251) | lives there |
+| sunfish | Ocean sunfish, *Mola mola* | there | sightings only (GBIF 23) | lives there |
+| yellowmouth | Yellowmouth barracuda, *Sphyraena viridensis* | there | sightings only (GBIF 222) | lives there |
+| amberjack | Greater amberjack, *Seriola dumerili* | there | sightings only (GBIF 12) | lives there |
+| grouper | Dusky grouper, *Epinephelus marginatus* | there | sightings only (GBIF 171) | lives there |
+| devilray | Sicklefin devil ray, *Mobula tarapacana* | there | Princess Alice ISRA; GBIF 71 | lives there |
+| youngloggerhead | Loggerhead sea turtle, *Caretta caretta* | there | GBIF 7441; that those of the Azores are young: general knowledge | added, for the grown loggerhead |
+| mauvestinger | Mauve stinger, *Pelagia noctiluca* | there | sightings only (GBIF 84) | lives there |

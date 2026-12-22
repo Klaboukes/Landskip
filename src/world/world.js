@@ -2014,6 +2014,10 @@ function begin(W) {
   /* how large the largest animal on the ground or the water stands in view when the picture is first whole, as a share
      of the picture's height times 2 LENS_HEIGHT (.012: some 10 px of 768). Birds in the sky do not count: they are soon
      gone, and not always where they were reckoned */
+  /* At night, when fewer are about to make up for it, a whale or a dolphin does not count either (it is under water most
+     of the time), nor a ray or a turtle seen through the surface */
+  const night = W.when.hour === 'night' && !under,
+    unsure = {whale: 1, dolphin: 1, glide: 1, school: 1};
   const firstView = stops[(Math.round(W.eye.start * STOPS) + 1) % STOPS];
   let largest = 0;
   for (const group of W.groups) {
@@ -2022,9 +2026,54 @@ function begin(W) {
         ? there(group, 10)
         : [group.air ? group.cx : group.x, group.air ? group.cz : group.z],
       large = firstView.sees(place[0], height(group, place[0], place[1]), place[1]) * (def.size || def.span || 1);
-    if (!group.air || under) largest = Math.max(largest, large);
+    if ((!group.air || under) && !(night && unsure[def.form])) largest = Math.max(largest, large);
   }
+  /* and one that is only just large enough is not enough by moonlight */
+  if (night) largest *= 0.75;
+  W.eye.sought = night && largest < FIRST.under;
   first(W, largest, sizes);
+  if (W.eye.sought && !W.eye.first) overhead(W, firstView);
+}
+/* A NIGHT THAT BEGINS WITH NOBODY IN VIEW, on the loop or off it (a coral island, whose gulls are on their roost): one
+   of the flocks that are out then goes over just as the picture is whole. Its round keeps its size and is laid so that
+   it passes before the eye, no further from the middle of the world than such rounds are. Of many ways to lay it the
+   one that keeps it longest in view, not too small. Reckoned, no dice */
+function overhead(W, view) {
+  let best = null,
+    bestScore = 0;
+  for (const group of W.groups) {
+    const def = group.species.def;
+    if (def.form !== 'flock' || !group.n || group.land) continue;
+    const was = [group.cx, group.cz, group.ph],
+      far = clamp(def.span / 0.022, 16, 60);
+    for (let k = 0; k < 144; k++) {
+      const off = far * [1, 0.75, 0.55][k % 3];
+      group.ph = (k / 144) * TAU;
+      group.cx = group.cz = 0;
+      const [x, z] = there(group, 13);
+      group.cx = view.x + view.fx * off - x;
+      group.cz = view.z + view.fz * off - z;
+      if (Math.hypot(group.cx - W.mid[0], group.cz - W.mid[1]) > Math.max(80, W.ring)) continue;
+      let score = 0,
+        crowns = 0;
+      for (let second = 10; second <= 22; second += 2) {
+        const place = there(group, second),
+          height = Math.max(groundAt(W, place[0], place[1]), SEA) * (def.quarters ? 1 : 0.8) + group.alt;
+        score += smooth(0.008, 0.016, view.sees(place[0], height, place[1]) * def.span) * (second < 15 ? 2 : 1);
+      }
+      /* one that flies low keeps clear of the trees, all the way round */
+      for (let second = 0; def.quarters && second < 48; second += 2) {
+        const place = there(group, second);
+        crowns += Math.min(3, browseAt(W, place[0], place[1], 4));
+      }
+      if (score - crowns * 0.5 > bestScore) {
+        bestScore = score - crowns * 0.5;
+        best = [group, group.cx, group.cz, group.ph];
+      }
+    }
+    [group.cx, group.cz, group.ph] = was;
+  }
+  if (best) [best[0].cx, best[0].cz, best[0].ph] = best.slice(1);
 }
 /* how high a coral stands at the most on a bed so deep: on the deeper shelf it leaves the water over it free, where the
    eye swims; in the shallows it grows to near the surface. The painting (flora.js) and the dive go by the same */
@@ -3226,7 +3275,9 @@ export function makeWorld(seed, opt = {}) {
     if (region.gardens.grazer) grazers(W);
   }
   begin(W);
-  dips(W, opt.view === 'low' || opt.view === 'high' ? opt.view : mkRng(seed * 4271 + 23)() < DIP.low ? 'low' : 'high');
+  /* low over the land or high; but a night whose beginning was laid where somebody is about keeps that (begin) */
+  const low = mkRng(seed * 4271 + 23)() < DIP.low && !(W.when.hour === 'night' && W.eye.sought);
+  dips(W, opt.view === 'low' || opt.view === 'high' ? opt.view : low ? 'low' : 'high');
   if (W.reef) {
     gardens(W);
     gardenLife(W);

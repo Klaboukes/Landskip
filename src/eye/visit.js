@@ -28,7 +28,7 @@ import {cam, camera, SUNH, shadowLength, UNDER, SURF, startTime, shadeAt, hazeUn
 import {uniforms} from '../paint/brush.js';
 import {eye, take, FAST, FASTSEA, WAIT, HOLD, lowest, CALM, seaFloor, WET_TOP} from './eye.js';
 import {plots} from '../plants/flora.js';
-import {groups, aloft} from '../animals/fauna.js';
+import {groups, aloft, turnover} from '../animals/fauna.js';
 import {birdAt, lands} from '../animals/fliers.js';
 import {breaths, sails} from '../animals/whales.js';
 import {tallNow} from '../animals/beasts.js';
@@ -147,7 +147,42 @@ export function visitOf(world, tell) {
   for (const lowPlant of W.low) addName(grows, lowPlant.def, 'low');
   for (const group of W.groups) addName(who, group.species.def, 'beast');
   names = {who, grows};
+  met = new Map(who.map(entry => [entry.name, entry]));
+  turned = turnover.turns;
   registering = register();
+}
+/* IN A DAY THAT PASSES some go and others come (fauna.js): the list of names has those that are there now. The ones that
+   have been there before keep their entry; whether the eye can be sent to a new one is found out as for the others.
+   True if the list has changed */
+let met = new Map(),
+  turned = 0;
+export function meet() {
+  if (turned === turnover.turns) return false;
+  turned = turnover.turns;
+  const who = [];
+  for (const group of groups()) {
+    if (group.of || group.show) continue;
+    const def = group.g.species.def,
+      entry = met.get(def.name) || {name: def.name, latin: def.latin, kind: 'beast', defs: [def], go: null};
+    met.set(def.name, entry);
+    if (!entry.defs.includes(def)) entry.defs.push(def);
+    if (!who.includes(entry)) who.push(entry);
+  }
+  const before = names.who;
+  if (who.length === before.length && who.every(entry => before.includes(entry))) return false;
+  for (const entry of who) if (!before.includes(entry) && !entry.go) entry.go = null;
+  names.who = who;
+  registering ||= learn();
+  return true;
+}
+function* learn() {
+  for (const entry of [...names.who])
+    if (entry.go === null) {
+      looseness = 1;
+      const plan = yield* planOf(entry);
+      entry.go = !!plan;
+      tellAll();
+    }
 }
 /* in the time the first picture is painted: where the low plants stand, and then for each name whether the eye could be
    sent to it from where it is. A kind of low plant that has no place is taken from the list */
@@ -286,6 +321,7 @@ function* fancy(first) {
       const form = group.d.form;
       if (
         group.show ||
+        group.going ||
         group.g.cross ||
         !group.list.length ||
         AIR_FORMS[form] ||
@@ -778,7 +814,7 @@ const ofKind = (entry, group) =>
   (group.of ? entry.defs.includes(group.of.d) && group.left > 80 : entry.defs.includes(group.d));
 function* beasts(entry) {
   let candidates = groups().filter(
-    group => !group.show && group.list.length && ofKind(entry, group) && !(group.down && group.down.list.length)
+    group => !group.show && !group.going && group.list.length && ofKind(entry, group) && !(group.down && group.down.list.length)
   );
   if (pastPlans.length && !own) {
     const fewer = candidates.filter(group => !pastPlans.some(plan => plan.G === group));
@@ -1401,6 +1437,7 @@ function begin(plan, entry) {
 }
 export function tend(dt, time) {
   now = time;
+  turnover.staying = state.ph && !state.own && state.p ? state.p.G || null : null;
   /* a few milliseconds: for what was clicked, or else for the names */
   const work = hunting || replan || musing || registering,
     started = performance.now(),
@@ -1453,7 +1490,7 @@ export function tend(dt, time) {
             begin(step.value, state.e);
             state.hold = keep;
           } else state.tries = 9;
-        } else registering = null; /* nothing better: it goes on to what it was sent to */
+        } else registering = names.who.some(entry => entry.go === null) ? learn() : null; /* nothing better: it goes on to what it was sent to */
         break;
       }
     } while (performance.now() - started < budget);
@@ -1511,6 +1548,7 @@ export function tend(dt, time) {
    lens */
 function attend(plan, dt) {
   if (plan.G && plan.G.of && plan.G.left < 6 && state.ph !== 'out') out('time');
+  if (plan.G && plan.G.going && state.own && state.ph !== 'out') out('gone'); /* its hour is over (fauna.js) */
   const goal = eye.goal,
     group = plan.G,
     hand = eye.held || eye.turn[0] || eye.turn[1];

@@ -21,6 +21,12 @@ Under water, and on the reef of a coral island, the swell does what the wind doe
 the water goes to and fro under it, in sets of higher and lower waves. The sea grass lies over and comes up again, sea fans nod, whips and kelp
 swing, the fingers of an anemone stream one way and then the other, each as far as it gives; the corals of stone stand still. In the deep little of it is left.
 
+The light of a world stands still: a seed's evening stays an evening. Press T, and its day goes by instead. The world opens under its own sky, and from there the sun goes on: down,
+through dusk into a night with a moon and stars, and up again, a whole day in twenty minutes; in summer on the tundra it only sinks to the skyline. Shadows turn and lengthen, the hills' shade goes round
+the valley, and under water the light comes and goes with the day above. The weather drifts with it, a spell of some minutes at a time and as often as the region and the season have it: the sky closes
+and opens, rain hangs far off, a storm's wall stands over against a low sun, snow falls where snow lies, and on some mornings mist fills the low ground until the sun has burnt it off. The animals go by it: herds move to the water at dusk, some lie down for the night, the birds of the day go and those of the night
+come, and so do the fish of a reef; none comes or goes where the eye would see it happen from near by. The list of names has those that are there at the time.
+
 A world can be heard as well (V, or the button "Sound"). The page makes the sound itself, as roughly as its strokes; nothing in it is a recording. The wind is the one that is seen:
 a gust that bends the grass is heard to come over and pass, high and fine in grass, lower and dry in reeds and palms, a rush in a crown of leaves, a sough in needles. Where the eye passes
 a sea shore the waves come in and run out, in sets of higher and lower ones; a pond laps; rain that falls far off is a soft hush from where it stands. Under water all of that is
@@ -111,6 +117,7 @@ Move the mouse to see the name of the world and the buttons; they go away again 
 | F | Full screen |
 | R | 30 or 60 frames a second; 30 is the standard, 60 is for a machine with power to spare, and it is remembered; the rate stands in the panel of the keys, and under the world's name when it is not 30. `?fps=60` in the address sets it for one visit |
 | M | The frames really painted in the last second, in small under the buttons, bottom right: 30 or 60 when the machine keeps up, fewer when it does not; it stays until M again and is not remembered |
+| T | Let the day go by, or let the sun stand still. Off until you turn it on, and remembered; `?day=1` in the address asks for it for one visit |
 | V | Hear the world, or silence (the button "Sound" does the same). Off until you turn it on, and remembered: a browser gives no sound before a click or a key, so one that was left on begins at your first |
 | Drag | Look round; the eye finds its own way back after a few seconds. While it looks closer at something by itself, dragging takes it over where it is |
 
@@ -314,6 +321,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/animals/fliers.js` | Birds in the air (geese, gulls, terns, swifts and starlings in flocks; vultures, eagles, storks and the others that soar): the frame of each kind, its wing and how it beats or is held, the shape a flock keeps, how each is painted |
 | `src/animals/skeins.js` | A line of geese or cranes that passes over: how it holds together and bends, where each bird of it is, how it is painted far off |
 | `src/animals/rising.js` | A crowd that goes up at once, wheels and comes down where it was: the way the flock flies, where each bird is at any moment, and one hand that paints it on the ground and in the air |
+| `src/animals/timely.js` | In a day that passes: whether a rising or a line of geese that was laid out ahead still suits the hour and the weather when its time comes |
 | `src/animals/flamingos.js` | The band of flamingos, thousands of birds of seven strokes: what the brush is told of them (`BAND` in `brush.js` puts each in its place and moves it), and the same sum for the eye |
 | `src/animals/swarm.js` | A crowd that moves as one (the starlings of the murmuration, tens of thousands, a stroke each): the track a flock flies, laid out by distance so that every bird keeps its pace, the round of a flock from coming in to falling into the reeds, and the falcon that goes at it. The brush puts each bird in its place (`SWARM` in `brush.js`) |
 | `src/animals/shoal.js` | The great school of sardines, in the same way (`SHOAL` in `brush.js`): a stroke for a fish from afar, a whole fish near by, how the school swells, leans and shines, the sea lion's round about it and through it, and which fish are near enough to be painted whole |

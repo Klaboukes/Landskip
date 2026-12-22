@@ -6,7 +6,7 @@
 // that the order holds.
 import {mkRng, valueNoise, clamp, lerp, smooth, mix3, times, TAU, SEA} from '../world/world.js';
 import {put, more} from './brush.js';
-import {lit, SUN, SUNAZ, SUNEL, LIGHT, CANOPY} from './paint.js';
+import {lit, glowOf, SUN, SUNAZ, SUNEL, LIGHT, CANOPY} from './paint.js';
 const NEAR = 950,
   FAR = 3500,
   SNOW = [0.92, 0.92, 0.97];
@@ -166,7 +166,7 @@ export function paintPeaks(strokes, W) {
       0,
       0,
       air,
-      0
+      glowOf(c1, 0)
     );
   }
 }

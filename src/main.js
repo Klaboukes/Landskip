@@ -8,7 +8,9 @@ import {stand} from './plants/seabed.js';
 import {TAN25, clear, through, hidden, sightOf, post} from './eye/sight.js';
 import {census, herds, groups} from './animals/fauna.js';
 import {shoalBy} from './animals/shoal.js';
-import {visit, visitOf, names, send, tend, space, OWN, ponder, pondering, drop, wheel} from './eye/visit.js';
+import {goesUp} from './animals/rising.js';
+import {comesOver} from './animals/skeins.js';
+import {visit, visitOf, meet, names, send, tend, space, OWN, ponder, pondering, drop, wheel} from './eye/visit.js';
 import {fill, mark, rest, tone, caption} from './ui.js';
 import {uniforms} from './paint/brush.js';
 import * as sound from './sound/sound.js';
@@ -150,19 +152,21 @@ function wander(dt) {
 
 /* Is something about to happen in the world, or happening: a flock that rises (crowds.js), a line that passes over
    (passage.js)? They are laid out for what the eye sees from its loop, and a look closer takes it off that for one to
-   three minutes: it does not leave then. It does not turn to them either. BEFORE, AFTER: seconds */
+   three minutes: it does not leave then. It does not turn to them either. BEFORE, AFTER: seconds. In a day that passes
+   some do not come (comes: at this time): for those it does not wait */
 const BEFORE = 130,
   AFTER = {crowd: 60, pass: 15};
 function due(time) {
-  const near = (at, period, after) => {
-    const until = (((at - time) % period) + period) % period;
-    return until < BEFORE || (time > at && period - until < after);
+  const near = (at, period, after, comes) => {
+    const until = (((at - time) % period) + period) % period,
+      ago = period - until;
+    return (until < BEFORE && comes(time + until)) || (time > at && ago < after && comes(time - ago));
   };
   return W.groups.some(
     ({crowd, band, pass}) =>
-      (crowd && crowd.rises.some(at => near(at, crowd.period, AFTER.crowd))) ||
-      (band && band.rises.some(at => near(at, band.period, AFTER.crowd))) ||
-      (pass && pass.list.some(line => near(line.at, pass.period, AFTER.pass)))
+      (crowd && crowd.rises.some(at => near(at, crowd.period, AFTER.crowd, goesUp))) ||
+      (band && band.rises.some(at => near(at, band.period, AFTER.crowd, goesUp))) ||
+      (pass && pass.list.some(line => near(line.at, pass.period, AFTER.pass, at => comesOver(line, at))))
   );
 }
 
@@ -198,7 +202,37 @@ function lists() {
    place of the one its seed gives. */
 const askSky = new URLSearchParams(location.search).get('sky'),
   askView = new URLSearchParams(location.search).get('view');
+/* A DAY THAT PASSES (step 59; day.js): the sun goes on from where the seed has it, down and up again in twenty minutes,
+   in place of standing still. Off until it is turned on (T, or the panel of the keys), which is kept; ?day=1 or 0 in the
+   address asks for it for that visit alone. DAY_STANDARD: what it is for who has never chosen. A world is painted for
+   the one or the other: turned on or off, it is painted again */
+const DAY_KEY = 'paintedworld.day',
+  DAY_STANDARD = false,
+  askDay = new URLSearchParams(location.search).get('day');
+let openedWith = {},
+  dayPasses = (() => {
+    if (askDay) return askDay !== '0';
+    try {
+      const kept = localStorage.getItem(DAY_KEY);
+      return kept ? kept === '1' : DAY_STANDARD;
+    } catch (e) {
+      return DAY_STANDARD;
+    }
+  })();
+const showDay = () => {
+  $('passing').textContent = dayPasses ? 'Let the sun stand still' : 'Let the day go by';
+};
+function setDay(on) {
+  if (nextWorld) return;
+  dayPasses = on;
+  showDay();
+  try {
+    localStorage.setItem(DAY_KEY, on ? '1' : '0');
+  } catch (e) {}
+  if (W) another(W.seed, openedWith);
+}
 function openWorld(seed) {
+  openedWith = nextOptions;
   const options = {...nextOptions};
   if (askSky && !options.sky) options.sky = askSky;
   if (askView && !options.view) options.view = askView;
@@ -209,6 +243,7 @@ function openWorld(seed) {
   lap = 0;
   lastEyeTime = null;
   if (location.hash.slice(1) !== worldTag(W)) history.replaceState(null, '', '#' + worldTag(W));
+  paint.letDayPass(dayPasses);
   paint.setWorld(W, now);
   setEye();
   words();
@@ -450,6 +485,10 @@ const KEYS = {
     setMeter(!meter);
     awake();
   },
+  t: () => {
+    setDay(!dayPasses);
+    awake();
+  },
   v: () => {
     toggleSound();
     awake();
@@ -598,6 +637,7 @@ function frame(stamp) {
   }
   step(dt);
 }
+let tonedAt = 0;
 function step(dt) {
   now += dt;
   /* another world: the canvas goes bare, the new world is laid on it */
@@ -612,14 +652,22 @@ function step(dt) {
   place(dt);
   countRound();
   if (PW.chase) PW.chase(cam);
-  sound.listen(cam, now);
+  sound.listen(cam, now, paint.day ? paint.skyNow : null);
   paint.render(now, dt);
+  if (paint.day && now - tonedAt > 2) {
+    tonedAt = now;
+    tone(uniforms.uSky.value);
+    const said = paint.hourWords + ' · ' + W.where;
+    if ($('sub').textContent !== said) $('sub').textContent = said;
+    if (!isOpen() && meet()) lists(); /* not while somebody reads them */
+  }
   mark(visit.ph && visit.ph !== 'out' ? visit.e : null, visit.ph);
   caption(nextWorld ? null : visit.e, visit.ph, now);
   showHold();
 }
 setFps(fps, false);
 showOnward();
+showDay();
 sound.onChange(showSound);
 showSound();
 try {

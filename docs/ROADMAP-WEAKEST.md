@@ -118,4 +118,5 @@ A row of "Weakest, to rework" belongs to the step that its file does: `beasts.js
 | Dugong | New on 2026-12-21 on a frame of its own in `fishes.js` (a barrel with flat flukes, the lip turned down): it swims low over the meadow and stops, but does not put its lip to the grass, leaves no trail in it, and never goes up to breathe | 29 | `fishes.js` |
 | Potato cod, common coral trout | New on 2026-12-21 on the frame of the basses: the cod's blotches come in clumps, the trout's blue spots in rows; both should lie loose | 29 | `fishes.js` (`marks`) |
 | Flowerpot coral | New on 2026-12-21: its heads read as round buttons more than as daisies from near by | 32 | `seabed.js` (`flowerpot`) |
+| The day that passes: crowns at another hour | New on 2026-12-22 (step 59): each stroke takes the light by the way it faces, but the few bright touches and the dark cores of a crown were laid for the sun the world opened with, and take an even light at other hours: a crown is a little flatter then | 59 | `brush.js` (`relit`) |
 | Ice on the lakes | Flat paint, drifts of snow from noise; no cracks, no edge of open water darker than the rest | 35 | `brush.js`, `paint.js` |

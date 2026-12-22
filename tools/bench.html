@@ -16,9 +16,11 @@
    &sound=1: with the sound on (src/sound/), which goes nowhere: the title says whether it runs (a browser that waits for a click has it 'suspended', and the figure says nothing; bench.ps1 lets it).
    What it costs is the figure after it: 24 times 60 frames with it and 60 with its engine stopped, in turn on the one picture, the middle of the 24 differences and half the width between its quarters. From one window to the next a frame
    differs by far more than that.
+   &day=20,300,600: with the day that passes (step 59), at so many seconds of it: for each the ms a frame, and after the / the four slowest of 300 frames that were each waited for, a thirtieth of a second of the day apart.
+   &day=no: the same two figures with a standing sky, to set beside it.
    A page is taken down before the next is opened (gone, below): until 2026-12-17 the frame was only sent to the next address, and the page before stayed in the frame's history, where a browser may keep it
    whole (to go back to), with its WebGL context and all its buffers at the measured size: two such pages behind the third is what step 28 saw (not with two pages, not with same=1) */
-const Q=new URLSearchParams(location.search),seeds=(Q.get('seeds')||'29,30').split(','),mp=parseFloat(Q.get('mp'))||0,look=Q.get('look')==='1',steer=Q.get('steer')==='1',visit=Q.get('visit')==='1',still=Q.get('still')==='1',rise=Q.get('rise')==='1',sound=Q.get('sound')==='1',at=parseFloat(Q.get('at'))||0,same=Q.get('same')==='1',view=Q.get('view')||'',names=(Q.get('names')||'').toLowerCase().split(',').filter(Boolean);
+const Q=new URLSearchParams(location.search),seeds=(Q.get('seeds')||'29,30').split(','),mp=parseFloat(Q.get('mp'))||0,look=Q.get('look')==='1',steer=Q.get('steer')==='1',visit=Q.get('visit')==='1',still=Q.get('still')==='1',rise=Q.get('rise')==='1',sound=Q.get('sound')==='1',at=parseFloat(Q.get('at'))||0,same=Q.get('same')==='1',view=Q.get('view')||'',hours=Q.get('day'),names=(Q.get('names')||'').toLowerCase().split(',').filter(Boolean);
 let f=document.getElementById('f');const out=[],sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* the page in the frame is truly gone: its eye held, its WebGL context given up and its canvas emptied, and the frame itself taken out of the document, which ends its page and its history
    (nothing of it is kept to go back to); a new, empty frame stands in its place */
@@ -32,6 +34,8 @@ function thr(w,n,heard=sound){const P=w.PW,d=P.paint.debug,gl=d.renderer.getCont
  const c0=heard?P.sound.state().at:0;   /* every third frame, as at 30 a second: ten times a second */
  const t0=performance.now();for(let i=0;i<n;i++){t+=1/60;if(heard&&i%3===0)P.sound.tell(P.cam,t,c0+(i+1)/30);P.paint.render(t,1/60)}gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);
  return (performance.now()-t0)/n}
+/* 300 frames, each waited for: the four slowest */
+function worst(w){const P=w.PW,gl=P.paint.debug.renderer.getContext(),px=new Uint8Array(4),d=[];let t=P.now;for(let i=0;i<300;i++){const t0=performance.now();t+=1/30;P.paint.render(t,1/30);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);d.push(performance.now()-t0)}return d.sort((x,y)=>y-x).slice(0,4).map(v=>v.toFixed(0)).join()}
 function fps(w,k,secs){return new Promise(res=>{const ts=[];function tick(t){ts.push(t);for(let i=0;i<k;i++)w.PW.paint.render(w.PW.now,0);
   if(t-ts[0]<secs*1000)w.requestAnimationFrame(tick);else{const d=[];for(let i=1;i<ts.length;i++)d.push(ts[i]-ts[i-1]);d.sort((a,b)=>a-b);
    res({fps:+(d.length*1000/(ts[ts.length-1]-ts[0])).toFixed(0),p99:+d[Math.floor(d.length*.99)].toFixed(1)})}}w.requestAnimationFrame(tick)})}
@@ -48,7 +52,7 @@ async function rising(w){const P=w.PW,q=P.census.crowds()[0],c=q.g.crowd,x=q.g.c
  for(const at of [-1,2,12,25,45]){const on=[],off=[];for(let i=0;i<5;i++){c.rises=[at<0?1e8:since()-at];on.push(thr(w,40));q.g.cx=1e6;off.push(thr(w,40));q.g.cx=x;await sleep(100)}r+=' '+(at<0?'rest':at+'s')+' '+mid(on).toFixed(1)+'/'+mid(off).toFixed(1)}
  c.rises=[1e8];const a=await keep(w,30);c.rises=[since()+2];const b=await keep(w,65);return r+' keep rest '+a+' rising '+b}
 (async()=>{for(const s of seeds){say('world '+s+' painting on');const [sd,sk]=s.split(':');const old=same&&f.contentWindow&&f.contentWindow.PW;
-  if(old){old.eye.pause=false;old.another(+sd,sk?{sky:sk}:null);for(let i=0;i<150&&old.W.seed!==+sd;i++)await sleep(200)}else{if(out.length){gone();await sleep(1500)}f.src='../index.html?b='+sd+'.'+out.length+(sk?'&sky='+sk:'')+(sound?'&sound=silent':'')+(view?'&view='+view:'')+'#'+sd;await new Promise(r=>f.onload=r)}
+  if(old){old.eye.pause=false;old.another(+sd,sk?{sky:sk}:null);for(let i=0;i<150&&old.W.seed!==+sd;i++)await sleep(200)}else{if(out.length){gone();await sleep(1500)}f.src='../index.html?b='+sd+'.'+out.length+(sk?'&sky='+sk:'')+(sound?'&sound=silent':'')+(view?'&view='+view:'')+(hours&&hours!=='no'?'&day=1':'')+'#'+sd;await new Promise(r=>f.onload=r)}
   const w=f.contentWindow;if(at||rise){for(let i=0;i<100&&!w.PW.W;i++)await sleep(100);w.PW.near.off=true;w.PW.drift(rise?w.PW.census.crowds()[0].g.crowd.rises[0]+15:at)}if(still){w.PW.near.off=true;w.PW.eye.pause=true}await sleep(40000);const d=w.PW.paint.debug;
   if(rise){w.PW.paint.setQuality(1);const p=d.picture.width*d.picture.height;w.PW.paint.setQuality(Math.sqrt((mp?mp*1e6:p)/p)+.0005);await sleep(1000);out.push(s+' '+d.picture.width+'x'+d.picture.height+' '+await rising(w));continue}
   if(look){const n=w.PW.near,v=w.PW.visit;say('world '+s+' waiting for a closer look');   /* the eye's own look (visit.js, OWN) */
@@ -65,6 +69,8 @@ async function rising(w){const P=w.PW,q=P.census.crowds()[0],c=q.g.crowd,x=q.g.c
     if(v.ph==='look'){P.eye.pause=true;await sleep(300);const q=[thr(w,60),thr(w,60),thr(w,60)].sort((x,y)=>x-y);r.push(e.name.split(' ').pop().slice(0,6)+'x'+v.zoom.toFixed(0)+' '+q[1].toFixed(1));P.eye.pause=false}}
    for(let i=0;i<200&&!free();i++){P.run(1,10);if(i%10>8)await sleep(0)}
    say('world '+s+' keeping its pace');await sleep(2000);const k=await keep(w,40);P.send((can[1]||can[0]).name);out.push(s+' '+drift.toFixed(1)+'ms '+r.join(' ')+' keep '+k.split(' ')[0]+' sent '+(await keep(w,60)).split(' ')[0]);continue}
+  if(hours){let r=s+' '+d.picture.width+'x'+d.picture.height+' day',at=0;for(const h of hours==='no'?['no']:hours.split(',')){if(h!=='no'){w.PW.paint.moveDay(+h-at);at=+h}w.PW.run(3,15);await sleep(500);
+    const a=[];for(let i=0;i<3;i++){a.push(thr(w,60));await sleep(200)}a.sort((x,y)=>x-y);r+=' '+h+':'+a[1].toFixed(1)+'/'+worst(w);await sleep(200)}out.push(r);continue}
   let cost='';if(sound&&w.PW.sound.state().runs==='running'){const c=w.PW.sound.state().context,d=[];say('world '+s+' with the sound and without');
    for(let i=0;i<24;i++){const one={};for(const on of i%2?[1,0]:[0,1]){await(on?c.resume():c.suspend());await sleep(120);one[on]=thr(w,60,!!on)}d.push(one[1]-one[0])}await c.resume();d.sort((x,y)=>x-y);cost=' '+((d[11]+d[12])/2).toFixed(2)+'ms+-'+((d[18]-d[5])/2).toFixed(2)}
   const a=[];for(let i=0;i<3;i++){a.push(thr(w,60));await sleep(300)}a.sort((x,y)=>x-y);

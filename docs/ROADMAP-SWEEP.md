@@ -9,8 +9,8 @@ in its row in `ROADMAP-WEAKEST.md` (search for the name); this is the order. A p
 
 **Named to the owner as the weakest**
 
-- [ ] **A. Owls, nightjars and nighthawks from the side** (34, by `/kind`): the disc of the face, a perch, a glide to pounce. With it the bats' wing and beat, and the night heron's black back. Seeds 30, 66, 18.
-- [ ] **B. The hermit crab's shell** (57, by `/kind`): a winding that shows, more than two colours. With it the mudskipper's breast fins, the sand round a crab, and the fiddler crabs that are specks among the leaves. Seeds 104, 9, 6, 29.
+- [ ] **A. Owls, nightjars and nighthawks** (34, by `/kind`): a perch, a glide to pounce, the bats' beat. The face from the side, the bats' wing and the night heron's back were done in the review of all kinds (2026-12-22). Seeds 30, 66, 18.
+- [ ] **B. The sand round a crab** (57), and the fiddler crabs that are specks among the leaves. The hermit crab's shell and the mudskipper's fins were done in the review of all kinds (2026-12-22). Seeds 104, 9, 6, 29.
 - [ ] **C. The flamingos that all face one way** (72): each stretch turned more loosely, a band of uneven width; rings round the legs and splashes under a sheet that runs; the outer birds of a wheeling sheet no faster than real ones. Seeds 470, 453, 314.
 - [ ] **D. The great school beyond 25 m** (73): it is faint in green water; more silver on its sides, and the hole round the sea lion seen from the side as well. Seeds 609, 291, 89.
 - [ ] **E. The shower toward a low sun** (70): grey and not brown-orange; the wet land behind it plainer. Seeds 748, 717.
@@ -20,7 +20,7 @@ in its row in `ROADMAP-WEAKEST.md` (search for the name); this is the order. A p
 - [ ] **F. Asleep** (34, by `/kind`): the swan's neck, the pelican's heap, the duck's head; herds that get up from behind as a cow does, the folded legs, the lion's haunch.
 - [ ] **G. The flock that rises and the line that passes** (71, 69): a flock not behind trees (56) nor in the eye's face (302), lapwings that are seen at rest; the eye's own look does not turn away from a line. Seeds 1205, 124, 63, 2.
 - [ ] **H. The day that passes** (59): crowns that are not flatter at another hour, leaves not bright at night, stars that turn, birds that fly in to roost, snow that melts or a reason why it stays. Seeds 2, 28, 29.
-- [ ] **I. New kinds on old frames** (68, by `/kind`): the island fox's coat, the Bishop pine and the two northern conifers, the young loggerhead, the frigatebird hen's white breast, the low growth that was never looked at from near; the sanderlings with a wash to run from (57).
+- [ ] **I. New kinds on old frames** (68, by `/kind`; the rest of it was done in the review of all kinds, 2026-12-22): the young loggerhead's build; the sanderlings with a wash to run from (57).
 - [ ] **J. The page** (62, 64, 65): the surf that leads on an island, the first press on V; Great Britain and the Great Lakes on the globe, a mark at its edge; a word when a photograph fails, the straight ends of water strokes in one.
 
 Done when: each part has been looked at again at the seeds named, beside the picture before it; its rows in `ROADMAP-WEAKEST.md` say what is better and what is left; the frame stays in the budget; nothing flickers or pops; and the owner has
@@ -47,10 +47,10 @@ misses part of its goal. This is the one list of what is owed; a step's record i
 **Left in a step** (the step is in the archive as `done`; this is what it still owes)
 
 - [ ] 26: an animal hidden over a quarter in 0 to 5 of some 45 views; two looks in every 400 s in 11 of 20 worlds; 10 of 491 names without a link. What hides a herd mate in tall grass is not found: no animal lies down in this code, so the sight test's posture height (2026-12-17) changes little. Log the `hid` and `mates` endings of `tools/closer.mjs` with each mate's `legs` and `shown`.
-- [ ] 27: a macaque walking, from before; the marmot from before at 60 px; lynx against bobcat. The hoofed kinds keep the old head; a dog's muzzle does not taper; a warthog's warts and mane, the Asian black bear's chest.
+- [ ] 27: the marmot from before at 60 px. The hoofed kinds keep the old head; a dog's muzzle does not taper; a warthog's warts and mane, the Asian black bear's chest.
 - [ ] 28: from 60 m a starling and a swallow do not read through the eye's own lens (true size); small waders and the hens from before; rook, large-billed crow and chough alike; cranes in the air that pass instead of circling all season (→ 35).
 - [ ] 29: the manta from the side; the bodies of dolphins and of the humpback; flat fish and dolphins from before.
-- [ ] 30: the leaf of the fan palm and the doum palm, cypress, the column juniper, bamboo as a grove, mountain pine and juniper, the shadow of a tree over the legs of what stands in it.
+- [ ] 30: the leaf of the fan palm and the doum palm, cypress, the column juniper, mountain pine and juniper, the shadow of a tree over the legs of what stands in it.
 - [ ] 31: moss campion and saxifrage as domes, lavender, skunk cabbage, the florets of lupine and fireweed; the ground nearer than 4 m; heather and heads of grass that glow against a red sun (a low mark is lit alike from every side: darken it seen against the sun, which touches every low plant).
 - [ ] 32: lobe coral, the puffball sponge, the net of the sea fans, the crusts; sea grass that closes near by (more tufts where a meadow is).
 - [ ] 36, struck there: the eye's loop that goes through a kelp now and then.

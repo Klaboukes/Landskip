@@ -148,7 +148,13 @@ export const uniforms = {
   uMirror: {value: 1},
   uWash: {value: 1},
   uTone: {value: 1},
+  /* uRes: how many pixels the picture has, across and up, as the standard counts them. uPiece: which piece of the picture
+     is painted, for one that is painted in pieces (a photograph): the pixels to the left of it and under it; and how
+     many pixels stand in it side by side for one of the standard's: 1, more in a finer picture. What is measured in
+     pixels here (how thin a stroke may get, when its flecks run together, how the paint catches the light) is measured in
+     the standard's, or a finer picture would be another one */
   uRes: {value: new THREE.Vector2(1, 1)},
+  uPiece: {value: new THREE.Vector3(0, 0, 1)},
   uSun: {value: new THREE.Vector3(0, 1, 0)},
   tNoise: {value: noiseTex()},
   tRefl: {value: null},
@@ -192,6 +198,7 @@ export const uniforms = {
   uExpo: {value: 0.8},
   uGlow: {value: 0.6},
   uLod: {value: new THREE.Vector2(1e6, 1e6)},
+  uStand: {value: new THREE.Vector2(1e6, 1e6)} /* from where to where the low growth thins out at the standard scale */,
   uLeaf: {value: new THREE.Vector4(5, 12, 0.045, 1.5)},
   /* the eleven colours of the sky, in the order skyBase and skyCol take them, the colour of the foam and what the sun
      does to warm accents */
@@ -224,6 +231,7 @@ uniform float uIce;
 uniform vec3 uIceS, uIceB;
 uniform float uTime, uT0, uMirror, uWash, uTone, uHaze, uSea, uCloud, uCloudS, uWind, uPuff, uShadow, uBack, uExpo;
 uniform vec2 uRes, uSwell;
+uniform vec3 uPiece;
 uniform vec3 uSurge, uSun, uWaterC, uLit, uTint, uPale, uGlint, uFlake, uSky[11];
 uniform float uBed, uUnder, uClear, uTop;
 uniform vec4 uOut, uBank, uMist, uSnow, uGale;
@@ -517,7 +525,7 @@ in vec4 a6;
 in vec4 a7;
 uniform sampler2D tRefl;
 uniform float uRipple;
-uniform vec2 uLod;
+uniform vec2 uLod, uStand;
 #ifdef RANK
 uniform vec4 uRank;
 #endif
@@ -1444,9 +1452,14 @@ void main() {
      it changes as slowly as the eye moves. keepAt in paint.js is the same sum, for how many strokes a region draws at
      all */
   {
-    float far = smoothstep(uRank.x, uRank.y, distance(centre, cameraPosition) / (projectionMatrix[1][1] * .48773)),
+    float seemsAt = distance(centre, cameraPosition) / (projectionMatrix[1][1] * .48773),
+      far = smoothstep(uRank.x, uRank.y, seemsAt),
       keep = 1. - (1. - uRank.z) * far;
 #ifdef HERB
+    /* on a scale above the standard (paint.js) low growth thins out further off; but not its finest touches (rank .75 and
+       up), which are painted only as near as the standard shows them, nor what stands for those beyond */
+    float standard = smoothstep(uStand.x, uStand.y, seemsAt);
+    if (a7.x > .74) keep = min(keep, 1. - (1. - uRank.z) * standard);
     vLens *= smoothstep(a7.x, a7.x + .06, keep);   /* low growth is nearer: a shorter way is as slow */
 #else
     /* the fade ends at 1 at the latest: near by (keep 1) the last in rank stand in full too; the max keeps the two
@@ -1456,7 +1469,7 @@ void main() {
     width *= 1. + uRank.w * far * a7.y;
 #ifdef HERB
     /* a touch that stands for what is painted finer near by: it comes in as that goes (herbs.js) */
-    if (a7.z > 0.) vLens *= smoothstep(a7.z, a7.z * 1.8 + .05, far);
+    if (a7.z > 0.) vLens *= smoothstep(a7.z, a7.z * 1.8 + .05, standard);
 #endif
     if (vLens <= .004) {
       gl_Position = vec4(2., 2., 2., 1.);
@@ -1893,15 +1906,16 @@ void main() {
   /* a small mark has no body to speak of: without this, far strokes turn to hair. Small is what it measures on the
      picture, across or along: ground seen at a flat angle is a few pixels high however near it lies, and body on that
      is a comb of light and dark rows that crawls when the eye moves */
-  float pixels = min(vPx, min(2. / max(length(vec2(dFdx(u), dFdy(u))), 1e-4),
-      1. / max(length(vec2(dFdx(v), dFdy(v))), 1e-4)));
+  float pixels = min(vPx, min(2. / max(length(vec2(dFdx(u), dFdy(u))) * uPiece.z, 1e-4),
+      1. / max(length(vec2(dFdx(v), dFdy(v))) * uPiece.z, 1e-4)));
 #ifdef FINE
   /* the slope of the paint by a second look at it one pixel away from the light (which comes from the upper left). dFdx
      and dFdy give one slope to every two by two pixels: on a phone, whose picture is stretched over more pixels than it
      has, those stand along the rim of a stroke, and on its bristles, as the teeth of a saw */
-  float slope = bodyAt(u + dFdx(u) * .6 - dFdy(u) * .8, v + dFdx(v) * .6 - dFdy(v) * .8, offset) - body;
+  float slope = bodyAt(u + (dFdx(u) * .6 - dFdy(u) * .8) * uPiece.z, v + (dFdx(v) * .6 - dFdy(v) * .8) * uPiece.z,
+      offset) - body;
 #else
-  float slope = dot(vec2(dFdx(body), dFdy(body)), vec2(.6, -.8));
+  float slope = dot(vec2(dFdx(body), dFdy(body)), vec2(.6, -.8)) * uPiece.z;
 #endif
   float relief = clamp(slope * uRelief, -.3, .34) * smoothstep(5., 22., pixels);
   if (fraction > .004) relief *= 1. - flecked;   /* a fleck has no body: its rim would be a line of one pixel */
@@ -1931,6 +1945,10 @@ void main() {
   oCol = vec4(color * cover, cover);
 #else
   if (cover < .06) discard;
+  /* the card knows four or eight kinds of thin paint (alphaToCoverage). In the standard that is a pixel of a stroke's
+     soft rim, in a finer picture a band to each: there a grain, another for every pixel, runs them together */
+  if (uPiece.z > 1.) cover += (fract(sin(dot(gl_FragCoord.xy + uPiece.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5)
+      * .13;
   oCol = vec4(color, cover);
 #endif
 #endif

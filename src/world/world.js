@@ -1311,6 +1311,67 @@ function offTheReef(W, groups) {
     }
   }
 }
+/* WHO LIVES ON THE SHORE (shore.js): crabs, mudskippers, sanderlings. By dice of their own and after all the rest, so
+   that the land, the other animals and the eye's loop are what the seed gave without them. They are small, so each
+   group lies as near the loop of the eye as its kind of shore comes, and sooner where the eye comes down low (dips);
+   never two on one place, nor under trees. A kind of the sea's shore stands only where the ground goes down to the
+   open sea (toSea); the Sundarbans are a forest in the tide, and there any water's edge will do */
+const SHORE = {step: 3, apart: 9, down: [6, 14, 26, 45, 70, 100], near: 26};
+function shoreLife(W, groups) {
+  const kinds = W.under || W.scene || W.ice ? null : W.ocean ? W.ocean.shore : W.biomeDef.shore;
+  if (!kinds) return;
+  const R = mkRng(W.seed * 6967 + 11),
+    tidal = W.biome === 'mangrove',
+    /* a bed of reeds would hide them: the same sum as in flora.js (sow), with a margin */
+    reeds = (x, z) => fbm(x * 0.05 + W.nx, z * 0.05 + W.nz, 2) > (W.reedy || 0.52) - 0.02,
+    reach = Math.max(W.reach, W.ring * 1.36) - 12,
+    lim = MAP * 0.45,
+    loop = [],
+    places = [];
+  if (!tidal && !W.toSea) return;
+  for (let i = 0; i < 90; i++) {
+    const angle = (i / 90) * TAU;
+    loop.push([...trackAt(W, angle), dipAt(W, angle)]);
+  }
+  for (let x = -lim; x <= lim; x += SHORE.step)
+    for (let z = -lim; z <= lim; z += SHORE.step) {
+      const height = hAt(W, x, z) - SEA;
+      if (height < 0.03 || height > 1.3 || Math.hypot(x - W.mid[0], z - W.mid[1]) > reach || reeds(x, z)) continue;
+      const normal = normalAt(W, x, z),
+        slope = Math.hypot(normal[0], normal[2]);
+      if (slope < 0.003 || slope > 0.3) continue;
+      const downhill = off => [x + (normal[0] / slope) * off, z + (normal[2] / slope) * off];
+      if (!SHORE.down.slice(0, 3).some(off => groundAt(W, ...downhill(off)) < SEA - 0.1)) continue;
+      if (!tidal && !SHORE.down.some(off => W.toSea(...downhill(off)))) continue;
+      let nearest = 1e9;
+      for (const [trackX, trackZ, , dip] of loop)
+        nearest = Math.min(nearest, Math.abs(Math.hypot(trackX - x, trackZ - z) - SHORE.near * 0.5) - 25 * dip);
+      places.push({x, z, height, slope, nearest});
+    }
+  const taken = [];
+  for (const [key, seasons] of kinds) {
+    if (seasons && !seasons.includes(W.season)) continue;
+    const def = FAUNA[key],
+      kind = {key, def},
+      fit = places
+        .filter(place => place.height >= def.at[0] && place.height <= def.at[1] && place.slope <= (def.flat || 0.3))
+        .map(place => ({...place, score: place.nearest + 24 * R()}))
+        .sort((a, b) => a.score - b.score);
+    let wanted = draw(R, def.groups),
+      placed = 0;
+    for (const {x, z} of fit) {
+      if (placed >= wanted) break;
+      if (taken.some(other => Math.hypot(other[0] - x, other[1] - z) < SHORE.apart + def.rad)) continue;
+      if (browseAt(W, x, z, (tidal ? 0.6 : 1) * def.rad + 1)) continue;
+      if ([0, 1, 2, 3].some(k => reeds(x + Math.cos(k * 1.571) * def.rad, z + Math.sin(k * 1.571) * def.rad))) continue;
+      const n = draw(R, def.n);
+      groups.push({species: kind, n, x, z, rad: def.rad * Math.sqrt(n / def.n[1]), r: R()});
+      taken.push([x, z]);
+      placed++;
+    }
+    if (placed) W.fauna.push(kind);
+  }
+}
 /* WHAT SWIMS OVER A REEF ROUND THE LAND (W.reef), seen from above: some of the reef's kinds, by dice of their own, so
    that the animals of the land stay as the seed had them. Each group keeps to one stretch of water, between the middle
    of the land and the loop of the eye, where it looks: the small fish that hover over a patch of corals, a few larger
@@ -3162,6 +3223,7 @@ export function makeWorld(seed, opt = {}) {
     gardens(W);
     gardenLife(W);
   }
+  shoreLife(W, W.groups);
   skyOf(W, opt.sky);
   /* the wind: which way it blows is the seed's (dice of its own, so under another sky it blows the same way); how hard,
      the sky has said by now */

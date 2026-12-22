@@ -26,6 +26,7 @@ function mid(a,d,hi,az){const f=d.form,S=(d.size||d.span)*(a.s||1),c=Math.cos(a.
  if(f==='flock'||f==='soar')return[S,a.x,a.y+S*(hi||0),a.z];
  if(f==='swim')return[S,a.x,SEA+S*(.1+(hi||0)),a.z];
  if(f==='wader')return[S,a.x+c*S*.05,a.by+S*(.45+(hi||0)),a.z+s*S*.05];
+ if(f==='crawl')return[S,a.x,a.y+S*(.17+(hi||0)),a.z];   /* px: across its legs */
  const L=(d.len||1)*S;return[S,a.x+c*(L*.1+S*.1),(a.by!==undefined?a.by:a.y)+S*(.52+(hi||0)),a.z+s*(L*.1+S*.1)]}
 /* the eye before one animal: az from its heading (0 from before, PI/2 from its side, on the sunny one), up above level (less than 0: from below), so far off that it stands px high */
 function aim(a,d,az,up,px,lens,hi){const [S,tx,ty,tz]=mid(a,d,hi,az),sun=PW.paint.SUNH,c=Math.cos(a.h),s=Math.sin(a.h),sg=(-s*sun[0]+c*sun[2])>=0?1:-1,an=a.h+sg*az,
@@ -45,7 +46,7 @@ const one=(k,x,z,o)=>{const q={...o,...((o.kinds||{})[k]||{})},d0=PW.census.kind
  return a};
 /* under water the water between the eye and the animal is made clear while a sheet is taken: through it a fish 60 px long would be a shade of blue */
 const clear=o=>{const U=PW.paint.debug.U,h=U.uHaze.value;if(PW.W.under)U.uHaze.value=o.haze||.0005;return()=>{U.uHaze.value=h}};
-export async function sheet(name,keys,x,z,o={}){const back=clear(o),lens=o.lens||8,W1=660,W2=320,W3=250,RH=400,c=document.createElement('canvas'),F=await import('/src/world/nature.js');
+export async function sheet(name,keys,x,z,o={}){const back=clear(o),lens=o.lens||8,W1=660,W2=320,W3=250,RH=400,c=document.createElement('canvas'),F=await own('src/world/nature.js');
  c.width=W1+W2+W3;c.height=RH*keys.length;const g=c.getContext('2d');g.fillStyle='#222';g.fillRect(0,0,c.width,c.height);
  keys.forEach((k,i)=>{const d=F.FAUNA[k];if(!d)return;const q={...o,...((o.kinds||{})[k]||{})},air=d.form==='flock'||d.form==='soar',Y=i*RH;
   /* a bird in the air holds so high that the eye under it, where it is 60 px wide, is over the ground still */
@@ -63,7 +64,7 @@ export async function sheet(name,keys,x,z,o={}){const back=clear(o),lens=o.lens|
  back();return send(c,name)}
 /* a whale or a dolphin at the surface (a world on land, deep water at x, z), from the side and a little above: frames about a moment, o.at seconds from it. o.on: 'entry' a leaping dolphin's snout goes
    back into the water (give leap:1), 'rise' a whale's back comes out after a dive; px: how long the animal is on the picture (160), up: how steeply the eye looks down (.2), cols */
-export async function watch(name,k,x,z,o={}){const F=await import('/src/world/nature.js'),d=F.FAUNA[k],at=o.at||[-.3,.1,.5,1.1,1.8],px=o.px||160,lens=o.lens||8,cw=o.cw||420,ch=o.ch||300,cols=o.cols||at.length,c=document.createElement('canvas'),fps=30;
+export async function watch(name,k,x,z,o={}){const F=await own('src/world/nature.js'),d=F.FAUNA[k],at=o.at||[-.3,.1,.5,1.1,1.8],px=o.px||160,lens=o.lens||8,cw=o.cw||420,ch=o.ch||300,cols=o.cols||at.length,c=document.createElement('canvas'),fps=30;
  c.width=cw*cols;c.height=ch*Math.ceil(at.length/cols);const g=c.getContext('2d'),a=one(k,x,z,{...o,sec:.1}),L=d.size,pre=Math.max(0,-Math.min(...at)),ring=[],keep=Math.ceil(pre*fps)+2;
  let fix=null,held=false;   /* the eye goes with the animal until the moment, and stays where it stood then (o.follow: it goes on with it) */
  const snap=()=>{if(!held||o.follow){aim(a,d,o.az===undefined?Math.PI/2:o.az,o.up===undefined?.2:o.up,px,lens,o.hi||0);fix={...PW.cam}}else PW.look(fix.x,fix.y,fix.z,fix.yaw,fix.pitch,fix.fov);PW.paint.render(PW.now,0);const s=document.createElement('canvas');s.width=cw;s.height=ch;const cn=cv();s.getContext('2d').drawImage(cn,(cn.width-cw)/2,(cn.height-ch)/2,cw,ch,0,0,cw,ch);return s};
@@ -78,19 +79,19 @@ export async function watch(name,k,x,z,o={}){const F=await import('/src/world/na
  shots.forEach(([t,s],i)=>{const X=(i%cols)*cw,Y=(i/cols|0)*ch;g.drawImage(s,X,Y);label(g,(t>0?'+':'')+t.toFixed(1)+' s',X+4,Y+ch-20)});
  label(g,d.name+(o.note?' · '+o.note:''),6,6,1);return send(c,name)}
 /* one kind walking on (o.v m/s, else its own pace by amble), n frames spread over o.span seconds (else one stride at its pace), from the side at px (200) */
-export async function strip(name,k,x,z,o={}){const F=await import('/src/world/nature.js'),d=F.FAUNA[k],n=o.n||8,px=o.px||200,lens=o.lens||8,cw=Math.round(px*2.5),ch=Math.round(px*1.7),cols=o.cols||4,rows=Math.ceil(n/cols),c=document.createElement('canvas');
+export async function strip(name,k,x,z,o={}){const F=await own('src/world/nature.js'),d=F.FAUNA[k],n=o.n||8,px=o.px||200,lens=o.lens||8,cw=Math.round(px*2.5),ch=Math.round(px*1.7),cols=o.cols||4,rows=Math.ceil(n/cols),c=document.createElement('canvas');
  c.width=cw*cols;c.height=ch*rows;const g=c.getContext('2d'),a=one(k,x,z,{...o,walk:1}),span=o.span||((d._b&&d._b.str||.9)*d.size/Math.max(a.v,.05)),fps=120,st=Math.max(1,Math.round(span/n*fps));
  for(let i=0;i<n;i++){aim(a,d,o.az===undefined?Math.PI/2:o.az,o.up===undefined?.12:o.up,px,lens);take(g,(i%cols)*cw,(i/cols|0)*ch,cw,ch);label(g,(i*st/fps).toFixed(2)+' s',(i%cols)*cw+4,(i/cols|0)*ch+ch-20);for(let j=0;j<st;j++)PW.run(1/fps,fps)}
  label(g,d.name+' walking at '+a.v.toFixed(2)+' m/s, '+n+' frames over '+span.toFixed(2)+' s'+(o.note?' · '+o.note:''),6,6,1);return send(c,name)}
 /* one kind in what it does: head up from the side and three quarters, grazing, from above, from behind, from before */
-export async function poses(name,k,x,z,o={}){const F=await import('/src/world/nature.js'),d=F.FAUNA[k],px=o.px||200,lens=o.lens||8,cw=Math.round(px*2.5),ch=Math.round(px*1.8),c=document.createElement('canvas');c.width=cw*3;c.height=ch*2;const g=c.getContext('2d');
+export async function poses(name,k,x,z,o={}){const F=await own('src/world/nature.js'),d=F.FAUNA[k],px=o.px||200,lens=o.lens||8,cw=Math.round(px*2.5),ch=Math.round(px*1.8),c=document.createElement('canvas');c.width=cw*3;c.height=ch*2;const g=c.getContext('2d');
  const V=[['side',Math.PI/2,.12,0],['three quarters',Math.PI/4,.17,0],['from before',0,.12,0],['from above',Math.PI/2,.8,0],['from behind',Math.PI*.8,.17,0],o.sit?['sits up',Math.PI/2,.12,0,1]:['head down',Math.PI/2,.12,1]];
  V.forEach((v,i)=>{const a=one(k,x,z,{...o,graze:v[3],sit:v[4],sec:v[4]?5:o.sec});aim(a,d,v[1],v[2],px,lens,v[4]?.3:0);take(g,(i%3)*cw,(i/3|0)*ch,cw,ch);label(g,v[0],(i%3)*cw+4,(i/3|0)*ch+ch-20)});
  label(g,d.name+(o.note?' · '+o.note:''),6,6,1);return send(c,name)}
 /* birds in the air as the eye has them from o.dist metres (60): a column for each kind, each picture as large as it stands on a screen 1080 high. From below through the eye's own lens (50
    degrees) and, under that, the same picture o.zoom (5) times enlarged; then from below and from the side through the lens drawn in as far as the eye draws it in by itself (o.z: 8 times, OWN.zmax in
    visit.js). What is painted of a bird goes by how large it stands on the picture, so this is what the eye gets there */
-export async function far(name,keys,x,z,o={}){const F=await import('/src/world/nature.js'),dist=o.dist||60,zoom=o.zoom||5,Z=o.z||8,T25=TAN(50),long=Math.atan(T25/Z)*360/Math.PI,CW=300,CH=250,c=document.createElement('canvas');c.width=CW*keys.length;c.height=CH*4+24;
+export async function far(name,keys,x,z,o={}){const F=await own('src/world/nature.js'),dist=o.dist||60,zoom=o.zoom||5,Z=o.z||8,T25=TAN(50),long=Math.atan(T25/Z)*360/Math.PI,CW=300,CH=250,c=document.createElement('canvas');c.width=CW*keys.length;c.height=CH*4+24;
  const g=c.getContext('2d');g.fillStyle='#222';g.fillRect(0,0,c.width,c.height);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
  keys.forEach((k,i)=>{const d=F.FAUNA[k];if(!d)return;const a=one(k,x,z,{...o,alt:o.alt||dist+12}),S=d.span*(a.s||1),X=i*CW,kk=1080/cv().height,side=o.up===undefined?-.3:o.up;
   const shot=(up,lens,row,mag,t)=>{aim(a,d,Math.PI/2,up,S*768/(dist*2*TAN(lens)),lens,0);PW.paint.render(PW.now,0);const cn=cv(),Y=24+row*CH,w=CW/kk/mag,h=CH/kk/mag;

@@ -46,6 +46,9 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
 - The wash of a wave that runs up the sand and back (`SWASH` in `waders.js` has the clock the sanderlings run by): the sea's edge lies still as they run after it. Found 2026-12-22, in step 57.
 - More of the shore: sandhoppers (Talitrus saltator) in the weed, 1.5 cm and out by night, too small to be seen; crabs of bare rock (Pachygrapsus marmoratus, Grapsus grapsus), once a shore has bare rock at the
   water's edge; the sanderling on the tundra in its rusty breeding dress. Left out of step 57.
+- The great school of sardines (step 73): by night there is none, though such schools loosen after dark in some waters and stay in others (Kaltenberg and Benoit-Bird 2009): a loose cloud of them under the moon. Off the kelp coast, seen from above, a dark
+  patch in the sea with brown pelicans that dive at it. Other kinds in the same way: the reef's fusiliers, the anchovies of the Mediterranean. The sea lion that goes with the school has no name in the list where the world has no other; the eye is
+  never sent to it.
 - The tide: fiddler crabs and mudskippers are out at low water and gone at high; now they keep the hour of the day only (step 57).
 
 ## Sky and weather
@@ -101,7 +104,6 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
 - What `RANGES.md` leaves open (step 68): 702 of its lines rest on counted sightings alone; how deep the corals of the reefs grow and the months the flowers bloom were not checked kind by kind.
 - A part of a region could name a kind that is always there: a soda lake has lesser flamingos in a band by dice of its own since step 72, its other birds come only when the dice take them.
 - The flamingos (step 72) murmur day and night, and a sheet that runs over the water patters: both without a sound yet. Rings and splashes where they wade and run. Chicks and grey young birds in the band.
-- `tools/bench.ps1` takes every Firefox that opens while it runs for its own and closes its window at the end, also one the owner opens just then (it happened on 2026-12-22, step 72). It should take only the process with `landskip-bench-profile` in its command line.
 - A Camargue world with a band takes 0.1 to 0.5 s longer to make; most of it looks for trees before the shore (`pastTrees` in `crowds.js`). The second rising in 590 falls while the band is out of the picture (step 72).
 - The humpbacks of the coral islands are there all through the one season those worlds have; really from winter to spring (step 68).
 - Painters no kind uses since step 68: `Viminella`, `Dentomuricea`, `Callogorgia`, `Errina`, `Pheronema` and `Enhalus` in `seabed.js`, `Kniphofia` in `herbs.js`, `Ginkgo` in `trees.js`.

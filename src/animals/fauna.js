@@ -25,6 +25,7 @@ import {swarmWorld, swarmStep, swarm} from './swarm.js';
 import {clearSkeins, paintSkein, hangSkeins, skein} from './skeins.js';
 import {clearCrowds, paintCrowd, hangCrowds, crowdAt, sinceAlarm} from './rising.js';
 import {bandWorld, flamingos, membersOf, paintBand} from './flamingos.js';
+import {shoalWorld, shoalStep, shoal} from './shoal.js';
 
 /* animals and birds are painted at their true size: far off they are small, or hidden, and the eye looks closer now and
    then (main.js) */
@@ -179,6 +180,7 @@ hooks.world = world => {
   const R = mkRng(world.seed * 31 + 5);
   swarmWorld(world); /* a spectacle's cloud (swarm.js) */
   bandWorld(world); /* a band of flamingos (flamingos.js) */
+  shoalWorld(world); /* the great school of a kelp forest (shoal.js) */
   for (const entry of world.groups) {
     const def = entry.species.def,
       group = {d: def, g: entry, list: [], x: entry.x, z: entry.z, rad: entry.rad, t: 60 + R() * 120, y: null, pat: []};
@@ -1028,6 +1030,7 @@ function throughWater(animal) {
   return lerp(clamp(1.5 * (1 - mirror) * Math.exp(-Math.max(SEA - animal.y, 0) * 0.12), 0, 1), 1, SUNKEN);
 }
 function schools(group, def, time, dt, cosView) {
+  if (group.g.great) return greatSchool(group, time, dt, cosView);
   const faint = W.reef ? FAINT_ON_REEF : FAINT;
   school(group, def, time, dt, schoolCentre);
   if (
@@ -1075,6 +1078,15 @@ function schools(group, def, time, dt, cosView) {
       if (shows > 0.02) fish(fishLayer, shows, birth, animal, def, time, group.q);
     }
   }
+}
+/* the great school (shoal.js): the brush moves and paints its fish; the sea lion that goes about it is painted here */
+function greatSchool(group, time, dt, cosView) {
+  const lion = shoalStep(group, W, time, dt, opacity, zoom);
+  group.seen = now;
+  if (!lion || !visible(lion.x, lion.y, lion.z, sightRange, cosView)) return;
+  const size = FAUNA.sealion.size;
+  mark(lion.x, lion.y, lion.z, size, size * 0.5);
+  fish(fishLayer, opacity * smooth(0.3 + size * 0.8, 0.7 + size * 1.5, distance), birth, lion, FAUNA.sealion, time);
 }
 /* RAYS AND TURTLES: the group here; how each swims and how it is painted is in gliders.js */
 function glides(group, def, time, dt, cosView) {
@@ -1323,6 +1335,7 @@ census.sinceAlarm = sinceAlarm;
 census.swarm = swarm;
 /* the band of flamingos (flamingos.js): bandAt(i, seconds since the world opened) says where a bird is then */
 census.flamingos = flamingos;
+census.shoal = shoal;
 /* for measuring step 12: the groups of birds in the air (fly in fliers.js puts each where it is at a given time) */
 census.air = () =>
   allGroups.filter(group => (group.d.form === 'flock' && !group.g.pass && !group.g.crowd) || group.d.form === 'soar');

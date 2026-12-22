@@ -74,6 +74,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 69 | Geese that pass over in a line | done | |
 | 71 | A flock that rises from the marsh | done | |
 | 72 | A band of flamingos along a lake | done | |
+| 73 | A great school that turns as one | done | |
 | 51 | Fireflies in a forest at night | removed (the owner, 2026-12-20: not good enough; the code is at tag `fireflies-2026-12-20`) | |
 | 47 | Monarchs on their wintering firs | dropped (the owner, 2026-12-20; the code is at tag `monarchs-2026-12-20`, the record below) | |
 | 48 | Flamingos on a soda lake | dropped (the owner, 2026-12-20, when the spectacles were closed; back as 72, in a world the seed gives) | |
@@ -2859,6 +2860,50 @@ else; the best of each is the same. Paces of walking are estimates but for two: 
 
 **To look for:** 104, 9 and 6 (ghost crabs and hermits on the South Seas), 3 (the Caribbean, at night), 29 (fiddlers and mudskippers; click their names), 34 and 59 (shore crabs; sanderlings in 59), 60 (Gulf of California). Whether something a few
 centimetres long is worth the way there; whether the fiddlers' waving reads; whether the sanderlings seem to run from a wave, as none is painted. What is weak is in `ROADMAP-WEAKEST.md`.
+
+## 73. A great school that turns as one
+
+Was step 60 (a bait ball of sardines), in a world of its own; now in the open water over a bank that the seed gives. Sardines (*Sardinops sagax*; in `nature.js`, a school of 300 to 600) in a school of tens of thousands, a stroke each: a
+cloud that keeps its shape, turns as one and flashes silver where the sides catch the light, opens round a sea lion or a dolphin that goes through and closes behind it. No strike need be seen. It goes by `swarm.js`, as the starlings do,
+with the flash from the world's light. Left out of the old step: the gannets from above and a sea made for it. The least sure of the five: the eye is nearer under water than it is to a flock in the sky, and a fish near the eye must still be a fish.
+
+Done when: on a seeded bank the school is seen as a cloud from afar and as fish near, within the budget, and the owner finds it good in motion.
+
+**Built on 2026-12-22: `done` as built and measured. Not yet watched by the owner**: whether it is good in motion, only they can say. `GREAT.on` in `school.js` takes it out of the worlds.
+
+- **Where:** in the kelp forests by day whose seed has sardines, their ordinary school (1,100 to 2,000) is now one great one of 36,000 to 46,000: 35 of the 76 kelp forests among the seeds 1 to 2400, nearly one in four of
+  California's worlds (155, the coast above water counted). By night there is none. Nothing else of a world changes. The course is laid where the eye's own loop sees it early (`greatSchool`: 240 rings by dice of its own, the best is kept).
+- **How:** by the way of the starlings, beside `swarm.js` and not in it: the brush puts every fish in its place from one course (`SHOAL` in `brush.js`, `shoal.js`). All swim a copy of the same course, so a turn runs through the
+  school and none swims faster than another. From afar a fish is one soft stroke; from 26 pixels on it is painted in eleven, with its tail, its eye and its spots, and the one goes over into the other between 26 and 46.
+- **The silver** is the water's own light: a flank is a mirror, upright it shows the water beside it, leaning the light above. A wave of leaning goes over the school. The school shades itself: light above, dark below.
+- **The sea lion** goes about the school in some 100 seconds, up for air, and three times through it at 4 m/s (it travels at 2.8 to 4.2). The school opens round it by some two metres and closes behind it. It takes none.
+- **The hole round the sea lion** was at first there in the script's sum (`fishAt`) and hardly in the picture: the shader took the sea lion's way four times too long, twice. Found at the review and
+  put right the same day, before it landed. The figures below for pace and steps came from the script's sum, which was right; the counts of pixels are from before.
+- **The eye:** a click on Pacific sardine goes beside the school and sees it whole; while the school is within 45 m the eye goes to no look of its own.
+
+| | Before (the ordinary school) | Now |
+| --- | --- | --- |
+| Sardines in the world | 1,100 to 2,000 | 36,000 to 46,000 |
+| Pace, middle of 3000 fish (the kind's is 0.8 m/s) | not measured | 0.80 (a tenth under 0.70, a tenth over 0.91); as the sea lion goes through 99 in 100 under 1.9, the most 2.8 |
+| Largest step of a fish in a thirtieth of a second | | 3.4 cm; 8.3 beside the sea lion |
+| Brightness of a flank from frame to frame | | the middle 0.7%, 99 in 100 under 3.6%, the most 19% (one that turns before the sea lion) |
+| Pixels that go up and down again, the eye still, of 2.1 million | 234,590 beside it through the lens | 40 m off 568 (505 without the school), 22 m 7,700 to 11,400 (600), 13 m 122,000 to 156,000 (770) |
+| The whole picture's brightness from frame to frame, of 255 | | 0.07 at the most |
+| Firefox, a frame, seed 89 where the world begins (twice, in turn) | 15.1, 15.2 ms | 16.5, 16.4 ms |
+| Firefox, seed 609 where the world begins, and beside the sardines, the eye on its way | 9.2 and 9.7 ms | 11.0 and 7.2, 10.9 and 9.2 ms (two runs) |
+| Longest frame of those runs, the page's own pace of 30 a second | 42 ms | 42 ms |
+
+At 13 m the pixels change because thousands of fish pass; the old school beside the lens gave more. An eye that goes from 17 to 9.5 m in five seconds: no patch of 64 pixels changes by more than 10 of 255 in a frame, and by no more than 8 in one
+where a part of the school begins to be painted as whole fish. Of the fish of 26 pixels or more in the picture (one in three looked at, 84 views) one was not among the whole ones; at that size a whole fish has only just begun to show. Scan of 36 views in 609 and 89: nothing under 0 or over 4, the most 1.6; black light 0. The eye by itself, 300 s in 609 and 89:
+speed 1.80, acceleration 0.74, pan 1.86, tilt 1.47, turn times the lens 4.2; sent by a click in 609, 89 and 291: speed 4.3, acceleration 1.2, turn times the lens 7.0. `tools/checks.mjs` passes: the same seed gives the same world.
+
+The first way cost 11 to 24 ms a frame near the school (in the pane, seed 609): 41,000 fish of eleven strokes each went through the brush, though most were too small to need them. The second filled one mesh anew with the
+fish that came near: at 14 m the school still cost 17 ms. Now the school lies in some 330 boxes, each with a mesh of its own on the one buffer, and `gather` in `shoal.js` only says which are drawn. Painted without a pause in
+Firefox, with the school and without it, in 609: 40 m off 14.3 and 12.9 ms, 20 m 17.9 and 12.2, **14 m 22.1 and 11.8 (the dearest)**, 8 m 14.8 and 12.1; in 89 at most 1.5 ms. Single frames of 140 to 200 ms in some earlier runs were
+seen on main as well (142) when the machine had other work.
+
+**To look for:** 609 (blue water, the school close by in the first two minutes), 291 (open water, the clearest), 89 (green water, faint from afar). Whether the silver waves are seen as such and are slow enough; whether the hole round the
+sea lion reads; whether it is right that the eye stays with the school. In murky water it is a faint shade beyond some 25 m. What is weak is in `ROADMAP-WEAKEST.md`.
 
 ## 62. The world is heard
 

@@ -47,6 +47,12 @@ Along the soda lakes of the Rift Valley, three in four of them, two to four thou
 Now and then a few hundred at one end run over the water, go up, wheel and come down again, while the others feed on ([`#314`](https://klaboukes.github.io/Landskip/#314) after two minutes, [`#470`](https://klaboukes.github.io/Landskip/#470) after four). In the Camargue
 some hundreds of greater flamingos do the same ([`#590`](https://klaboukes.github.io/Landskip/#590)).
 
+In a kelp forest by day the Pacific sardines (*Sardinops sagax*), where a seed has them, are one great school of some forty thousand. From afar
+it is a shade in the water that keeps its shape, lies longer or rounder, and turns as one; a wave of leaning goes over it now and then, and where
+the fish lean their sides mirror the light from above and the school is silver. Near by every one is a fish, with its tail, its eye and its row of spots. A
+California sea lion goes about it, up for air and through its middle, and the school opens before it and closes behind it.
+[`#609`](https://klaboukes.github.io/Landskip/#609) is one; so are 89 and 291.
+
 <table>
 <tr>
 <td width="50%"><a href="https://klaboukes.github.io/Landskip/#26"><img src="pictures/prairie-winter.jpg" alt="Bison in the snow beside a winding water under a pink sky"></a><br>Prairie potholes, winter, last light: <a href="https://klaboukes.github.io/Landskip/#26">world 26</a></td>
@@ -288,6 +294,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/world/crowds.js` | The crowds that rest by the water and rise now and then (snow geese, lapwings): which kinds, how many, where each bird rests, and when they go up |
 | `src/world/bands.js` | The band of flamingos along a shore: in which worlds, along which stretch of shallow water, where each bird stands, and when a sheet of them goes up |
 | `src/world/hours.js` | Who is about: what each kind does by day, with a low sun and at night, and in what weather a bird flies |
+| `src/world/school.js` | The great school of a kelp forest: how many sardines, how large, and the course they swim, laid where the eye sees it early and well |
 | `src/world/wind.js` | The wind: which way it blows and how hard, and the gusts and the puffs that travel through it, as one sum for the brush, the weather and the animals; and the swell under water |
 | `src/sound/ear.js`, `src/sound/voices.js`, `src/sound/sound.js` | What can be heard from where the eye is, in numbers; the sound of it, made of noise; and when it is on |
 | `src/paint/brush.js` | The brush: every mark is one stroke, drawn by one shader |
@@ -309,6 +316,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/animals/rising.js` | A crowd that goes up at once, wheels and comes down where it was: the way the flock flies, where each bird is at any moment, and one hand that paints it on the ground and in the air |
 | `src/animals/flamingos.js` | The band of flamingos, thousands of birds of seven strokes: what the brush is told of them (`BAND` in `brush.js` puts each in its place and moves it), and the same sum for the eye |
 | `src/animals/swarm.js` | A crowd that moves as one (the starlings of the murmuration, tens of thousands, a stroke each): the track a flock flies, laid out by distance so that every bird keeps its pace, the round of a flock from coming in to falling into the reeds, and the falcon that goes at it. The brush puts each bird in its place (`SWARM` in `brush.js`) |
+| `src/animals/shoal.js` | The great school of sardines, in the same way (`SHOAL` in `brush.js`): a stroke for a fish from afar, a whole fish near by, how the school swells, leans and shines, the sea lion's round about it and through it, and which fish are near enough to be painted whole |
 | `src/animals/gliders.js` | Turtles, rays and jellyfish: the frame of each kind, how a turtle rows, a ray flies and a jellyfish pulses, how each is painted |
 | `src/animals/whales.js` | Whales and dolphins: the frame of each kind, how it comes up to breathe, rolls, blows, leaps and dives, and how it is painted above the water and under it |
 | `src/animals/fishes.js` | Fish, and the seals and sea lions: the frame of each family, where it bends as it swims, how a school weaves, how each is painted with its marks |

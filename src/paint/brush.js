@@ -598,6 +598,57 @@ float bnTurn(float angle) {
   return angle - 6.2832 * floor(angle / 6.2832 + .5);
 }
 #endif
+#ifdef SHOAL
+/* A SCHOOL THAT TURNS AS ONE (shoal.js: the sardines of a kelp forest): as in a murmuration (SWARM, above) no fish is
+   moved by the page, each is put here where it is by now. The school swims its course at an even pace (uShW: where its
+   middle goes, a row at even steps of the way, round and round; and how sharply it turns there). Every fish swims a
+   copy of that course beside the others', so all turn on the same radius and none swims faster than another; and those
+   at the tail come a little later than those at the head (SHLAG: that share of the way between them), so a turn runs
+   through the school in some seconds. uShA: where on the course the middle is now (places), how many places a second,
+   the time, what the slow swells begin with; uShE: which way the school lies, now and a fifth of a second on; uShS: half
+   how long, wide and high it is, how far the animals have come onto the picture; uShH, uShG: the sea lion that goes
+   through it, how far round it the school opens, and which way it swims; uShT, uShB, uShW2, uShD: a fish in this light,
+   its side, its back, its belly and its dark spots. fishAt() in shoal.js is the same sum */
+uniform sampler2D uShW;
+uniform vec4 uShA, uShE, uShS, uShH;
+uniform vec3 uShG, uShT, uShB, uShW2, uShD;
+/* where a fish is, on seconds from now, and how it rolls. pl: its place in the school, along, aside and up, each -1 to
+   1; own: three numbers of its own. The school swells and thins in lobes that go slowly along it. It opens round the
+   sea lion: before it and beside it, and closes some way behind it; what stood in the way stands round the hole, as
+   close together as it was. Round the eye it opens too, a little */
+vec3 shAt(vec3 pl, vec3 own, float on, out float roll) {
+  float t = uShA.z + on,
+    far = uShA.w,
+    pos = uShA.x + uShA.y * (on + pl.x * uShS.x * SHLAG / SHPACE),
+    cell = floor(pos);
+  int at = int(mod(cell, SHNT));
+  vec4 tr = mix(texelFetch(uShW, ivec2(at, 0), 0), texelFetch(uShW, ivec2((at + 1) % int(SHNT), 0), 0), pos - cell);
+  vec2 lie = on > 0. ? uShE.zw : uShE.xy;
+  float wide = 1. + .22 * sin(2.6 * pl.x + .05 * t + far) + .12 * sin(5.3 * pl.x - .07 * t),
+    high = 1. + .24 * sin(2.1 * pl.x - .045 * t + 2. * far) + .1 * sin(6.1 * pl.x + .08 * t),
+    along = pl.x * uShS.x * (1. - SHLAG) + .18 * sin(.5 * t + own.x * 40.),
+    aside = pl.y * uShS.y * wide + 1.6 * sin(2.4 * pl.x + .05 * t + far) + .15 * sin(.43 * t + own.x * 23.),
+    up = pl.z * uShS.z * high + 1.2 * sin(2.9 * pl.x - .06 * t + 1.7 * far) + .12 * sin(.57 * t + own.x * 31.);
+  vec3 p = tr.xyz + vec3(lie.x * along - lie.y * aside, up, lie.y * along + lie.x * aside);
+  /* it leans into a turn; and now and then a wave of leaning runs through the school, which is what flashes */
+  roll = clamp(tr.w * 7., -.5, .5)
+      + (.34 + .16 * sin(.09 * t + far)) * sin(5. * pl.x - 1.1 * t + 1.3 * pl.y + .8 * pl.z)
+      + .08 * sin(.7 * t + own.y * 50.);
+  vec3 lion = uShH.xyz + uShG * (on * SHLION),
+    d = p - lion;
+  float ahead = dot(d, uShG),
+    open = uShH.w * smoothstep(-10., -2., ahead) * (1. - smoothstep(1., 7., ahead));
+  vec3 out3 = d - uShG * ahead + (own - .5) * .5;
+  /* one that hangs right in its way goes less far, or it would not know to which side */
+  float r = sqrt(dot(out3, out3) + .7);
+  p += out3 / r * (pow(r * r * r + open * open * open, 1. / 3.) - r);
+  roll += .7 * open / max(uShH.w, .01) * exp(-r * .3) * sin(ahead * .5 + own.z);
+  d = p - cameraPosition;
+  r = max(length(d), .05);
+  p += d / r * (pow(r * r * r + SHEYE, 1. / 3.) - r);
+  return p;
+}
+#endif
 #ifdef WATER
 /* a fleck of water takes its colour from the mirror image, a little above or below where it lies: that is what ripples
    do. Where the wind ruffles the water (ruf, 0 to 1: a cat's paw) it mirrors less and shows more of its own colour:
@@ -1015,6 +1066,110 @@ void main() {
       gl_Position = vec4(2., 2., 2., 1.);
       return;
     }
+  }
+#endif
+#ifdef SHOAL
+  /* ONE OF A SCHOOL (shAt above): a0 = its place in the school and its size, a1 = three numbers of its own, a2.x = where
+     in its beat its tail is. Its flank is a mirror: hanging upright it shows the water beside it and is hardly seen, and
+     as it leans it shows the light above or the dark below. So the silver is the water's own light, and goes over the
+     school as slowly as the fish lean. Far off a fish is one stroke, as deep and as long as it shows from here; near by
+     (SHPART) it is its flank, its back, its belly, its tail, its fin, its eye and the row of dark spots, which come
+     over the one stroke and are all there before that goes */
+  {
+    float roll, rollNext;
+    vec3 p = shAt(a0.xyz, a1.xyz, 0., roll),
+      v = cameraPosition - p;
+    float eyeDist = max(length(v), .1),
+      len = SHSIZE * a0.w,
+      px = len * uRes.y * .5 * projectionMatrix[1][1] / eyeDist;
+    v /= eyeDist;
+    op *= uShS.w;
+#ifdef SHPART
+    int part = int(position.z + .5);
+    op *= part < 6 ? smoothstep(26., 34., px) : part < 8 ? smoothstep(32., 44., px) : smoothstep(40., 60., px);
+#else
+    op *= 1. - smoothstep(34., 46., px);
+#endif
+    /* and away with what the water hides, or lies behind the eye */
+    if (op <= .004 || dot(v, vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2])) < 0.) {
+      gl_Position = vec4(2., 2., 2., 1.);
+      return;
+    }
+    /* it heads where it goes, but keeps to the way of the school: one pushed aside does not stand on its tail */
+    vec3 p2 = shAt(a0.xyz, a1.xyz, .2, rollNext),
+      nose = normalize(p2 - p + vec3(uShE.x, 1e-5, uShE.y) * (SHPACE * .35)),
+      side = normalize(cross(nose, vec3(0., 1., 0.)) + vec3(1e-5, 0., 2e-5)),
+      up = cross(side, nose),
+      flank = side * cos(roll) + up * sin(roll),
+      back = up * cos(roll) - side * sin(roll);
+    float seen = dot(flank, v),
+      over = dot(back, v),
+      facing = seen < 0. ? -1. : 1.,
+      depth = len * SHDEEP,
+      thick = depth * .55;
+    vec3 mirrored = 2. * seen * flank - v;
+    float sunward = max(dot(mirrored, uSun), 0.);
+    float toSun = dot(normalize(mirrored.xz + vec2(1e-4)), normalize(uSun.xz + vec2(1e-5)));
+    vec3 silver = mix(seaCol(mirrored, clamp(.5 + .5 * toSun, 0., 1.)),
+        uSky[4], smoothstep(.12, .85, mirrored.y)) + uSky[7] * pow(sunward, 5.) * .5 + uSky[8] * pow(sunward, 12.) * .35;
+    /* the school shades itself: the light comes from above, and a fish with many over it has little of it, and mirrors
+       the others and not the water. That is what makes a body of them from afar, light on top and dark below; near by the eye sees
+       in between them, and less of it */
+    float shade = mix(.16, .33, smoothstep(6., 32., px)) + .8 * exp(-1.5 * max(sqrt(max(1. - dot(a0.xy, a0.xy), 0.)) - a0.z, 0.));
+    vec3 flankCol = mix(uShT * .6, silver, .74) * (shade * (.9 + .2 * h11(seed * 5.3))),
+      backCol = uShB * shade,
+      bellyCol = uShW2 * shade,
+      hazeKeep, hazeAdd;
+    hazeOf(p, hazeKeep, hazeAdd);
+    birth = -1e3;
+#ifdef SHPART
+    /* its strokes: from, over, to, each how far along it from the snout and how high in shares of its depth; how wide;
+       which paint; how far out from its middle, in shares of its thickness */
+    const vec4 FROM[11] = vec4[11](vec4(0., 0., .43, .02), vec4(.36, .0, .62, .0), vec4(.05, .2, .42, .4),
+        vec4(.08, -.2, .42, -.4), vec4(.86, .02, .93, .24), vec4(.86, -.02, .93, -.24), vec4(.4, .42, .46, .68),
+        vec4(.065, .07, .085, .07), vec4(.24, .1, .255, .1), vec4(.36, .11, .375, .11), vec4(.48, .1, .495, .1));
+    const vec4 TO[11] = vec4[11](vec4(.86, .0, 1., 2.), vec4(.9, .0, .8, 1.), vec4(.88, .05, .34, 2.),
+        vec4(.84, -.06, .24, 2.), vec4(1., .56, .3, 2.), vec4(1., -.56, .3, 2.), vec4(.56, .44, .2, 2.),
+        vec4(.105, .07, .26, 3.), vec4(.27, .1, .17, 3.), vec4(.39, .11, .16, 3.), vec4(.51, .1, .14, 3.));
+    vec4 f = FROM[part],
+      e = TO[part];
+    float beat = 6.2832 * (uShA.z * SHBEAT + a2.x),
+      outward = part > 6 ? .5 * facing : 0.,
+      lift = part < 2 ? 0. : part < 7 ? .02 : .05;
+    vec3 bend = vec3(f.x, f.z, e.x);
+    bend = len * .055 * bend * bend * sin(beat - 4.5 * bend);
+    vec3 snout = p + nose * (len * .5) + flank * (outward * thick) + v * (len * lift);
+#define SHPT(U, V, B) (snout - nose * (len * (U)) + back * (depth * (V)) + flank * (B))
+    start = SHPT(f.x, f.y, bend.x);
+    vec3 mid = SHPT(f.z, f.w, bend.y);
+    end = SHPT(e.x, e.y, bend.z);
+    middle = 2. * mid - .5 * (start + end);
+    /* its flank lies in its own plane, tilted a little to the eye: head-on it is thin; its back shows from above */
+    width = depth * e.z * (part < 2 ? sqrt(seen * seen + .3 * over * over + .02) : 1.);
+    if (part == 2) op *= smoothstep(-.5, -.1, over);
+    if (part == 3) op *= smoothstep(.5, .1, over);
+    if (part > 6) op *= smoothstep(.25, .5, abs(seen));
+    shape = e.w;
+    c1 = part < 2 ? flankCol : part == 2 || part == 6 ? mix(backCol, flankCol, .15)
+        : part == 3 ? mix(bellyCol, flankCol, .4) : part < 6 ? mix(backCol, flankCol, .45) : uShD * shade;
+    c2 = part < 2 ? mix(flankCol, uShT * shade, .3) : c1;
+#else
+    float upright = depth * abs(seen),
+      flat2 = thick * abs(over);
+    width = max(sqrt(upright * upright + flat2 * flat2), thick * .8);
+    vec3 chord = nose * (len * .5);
+    float shown = length(chord - v * dot(chord, v));
+    chord *= max(1., width * .5 / max(shown, 1e-4));
+    start = p + chord;
+    end = p - chord;
+    middle = p;
+    shape = 2.;
+    /* from the side a third of what shows is its back */
+    c1 = (mix(flankCol, backCol, .26) * upright + (over > 0. ? backCol : bellyCol) * flat2) / max(upright + flat2, 1e-5);
+    c2 = c1;
+#endif
+    c1 = c1 * hazeKeep + hazeAdd;
+    c2 = c2 * hazeKeep + hazeAdd;
   }
 #endif
 #ifdef WORLD
@@ -1597,20 +1752,30 @@ void main() {
 
 /* a mesh for a layer of strokes, each a ribbon of seg pieces. Call sync() after the layer's numbers changed;
    sync(from,count) when only some strokes did. Triangles are what a frame costs, so a mesh can also be drawn
-   coarser: coarse(1) uses half the pieces, coarse(2) a quarter, for strokes that are far off or only mirrored. */
+   coarser: coarse(1) uses half the pieces, coarse(2) a quarter, for strokes that are far off or only mirrored.
+   seg may be a list: so many ribbons to each of the layer's rows, each of its own number of pieces, for what the brush
+   itself lays out in some strokes (SHOAL): which of them a corner belongs to is the third number of its position */
 export function strokeMesh(strokes, mat, seg = 8) {
   const geometry = new THREE.InstancedBufferGeometry(),
     positions = [],
     indices = [],
-    levels = [];
-  for (let i = 0; i <= seg; i++) positions.push(i / seg, -1, 0, i / seg, 1, 0);
-  for (let stride = 1; stride <= 4 && seg % stride === 0; stride *= 2) {
-    levels.push([indices.length, (seg / stride) * 6]);
-    for (let i = 0; i < seg; i += stride) {
-      const first = i * 2,
-        second = first + stride * 2;
-      indices.push(first, first + 1, second, first + 1, second + 1, second);
-    }
+    levels = [],
+    parts = [seg].flat(),
+    firsts = [];
+  parts.forEach((pieces, part) => {
+    firsts.push(positions.length / 3);
+    for (let i = 0; i <= pieces; i++) positions.push(i / pieces, -1, part, i / pieces, 1, part);
+  });
+  for (let stride = 1; stride <= 4 && parts.every(pieces => pieces % stride === 0); stride *= 2) {
+    const from = indices.length;
+    parts.forEach((pieces, part) => {
+      for (let i = 0; i < pieces; i += stride) {
+        const first = firsts[part] + i * 2,
+          second = first + stride * 2;
+        indices.push(first, first + 1, second, first + 1, second + 1, second);
+      }
+    });
+    levels.push([from, indices.length - from]);
   }
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setIndex(indices);

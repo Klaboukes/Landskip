@@ -144,6 +144,10 @@ still: 13,860 against 727 of 1.23 million with 93,000 birds; 20,448 with 56,000 
 A band of flamingos (`flamingos.js`, `BAND` in `brush.js`; seeds 470, 314, 590): `PW.census.flamingos` has its birds, `band` (the line along the shore, `rises`: when a sheet goes up) and `bandAt(i, t)`, where bird i is t seconds after the world opened, the same sum as the
 shader's. Without the band: `mesh.geometry.instanceCount=0`. Count flicker while no sheet is up: running and beating birds count too (seed 470 from 120 m, eye still: 4,370 pixels four seconds after the alarm, 69 at rest, 60 without the band).
 
+The great school of a kelp forest (`shoal.js`, `school.js`; seeds 89, 291, 609) likewise: `PW.census.shoal.state()` (where its middle is, where the sea lion is and how far `apart` they are, its `round` in seconds),
+`.pace(n)`, `.fish(i, t)` (where fish i is at a time, and how it rolls), `.afar`, the mesh of all, and `.near`, one mesh for each box of the school; visible are only the boxes that may hold a fish of 25 px or more in the picture (`gather`): after a change
+to that, take many views and ask of every fish of 26 px or more in the picture whether it is there. Put the eye beside the school by its `state()`: 40 m off, 22, 13 and 7 are the four looks of it.
+
 **Speed.** The weather may cost half a millisecond a frame at the most (the roadmap's budget). In Firefox (below) with `seeds=168:mist,29:mist,28:snow` against the same worlds as `:fair`, on mains power:
 on its battery the laptop's GPU runs four times slower and no figure counts. On 2026-12-15: mist 0.25 to 0.35 ms more, falling snow 0.35, rain far off or a night 0.15. Mist is compiled into the shaders only
 of a world that has it (`MIST`; `weather` in `brush.js`): a term of the air that every stroke reckons costs 0.3 ms in every world, even behind an `if` on a uniform.

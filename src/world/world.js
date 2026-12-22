@@ -8,6 +8,7 @@ import {windOf, swellOf} from './wind.js';
 import {passers, passages} from './passage.js';
 import {crowds} from './crowds.js';
 import {bandRises, bands} from './bands.js';
+import {takeSardines, greatSchool} from './school.js';
 
 /* the map is MAP wide and has its heights on a grid; the ground that is painted (AREA, in regions of REGION) reaches
    past it on every side, for the worlds whose land goes on beyond the map */
@@ -3338,7 +3339,10 @@ export function makeWorld(seed, opt = {}) {
     if (region.gardens.grazer) grazers(W);
   }
   bands(W);
+  /* the great school of a kelp forest is laid where the eye will be looking, so once that is known (school.js) */
+  const sardines = takeSardines(W);
   begin(W);
+  if (sardines) greatSchool(W, sardines);
   /* low over the land or high; but a night whose beginning was laid where somebody is about keeps that (begin) */
   const low = mkRng(seed * 4271 + 23)() < DIP.low && !(W.when.hour === 'night' && W.eye.sought);
   dips(W, opt.view === 'low' || opt.view === 'high' ? opt.view : low ? 'low' : 'high');

@@ -93,14 +93,15 @@ const REEF_LAND = {atoll: 0.1, archipelago: 0.12};
    water: its light, two of the LOOKS mixed (a, b, t) and how thick it is (haze); clear: how far one sees into it from the
    air; fall: how fast the light goes out on the way down; rock: the colour its bed has from the air (all in paint.js) */
 const SHELF = {out: 4, by: 0.2, uneven: 2.6, edge: 0.6, drop: 24};
-/* THE SHAPES a world can have. The first five have the sea all round. out: the land goes on past the edge of the map,
-   on every side (1) or on one side with the sea on the other (.5). under: the eye is under water, and the land is the
-   floor of the sea. reach: how far from the middle the eye may wander. */
+/* THE SHAPES a world can have. The first four have the sea all round: they are for lands that lie by a sea, and no
+   part of the Earth that is far from one has them (inland, in parts.js; tools/checks.mjs looks). out: the land goes on
+   past the edge of the map, on every side (1) or on one side with the sea on the other (.5). under: the
+   eye is under water, and the land is the floor of the sea. reach: how far from the middle the eye may wander. */
 export const LAYOUTS = {
-  island: {}, bay: {}, lakes: {}, archipelago: {}, atoll: {}, coast: {out: 0.5, reach: 112},
-  delta: {out: 0.5, reach: 112}, plain: {out: 1, reach: 112}, hills: {out: 1, reach: 112}, river: {out: 1, reach: 112},
-  valley: {out: 1, reach: 90}, wetland: {out: 1, reach: 112}, reef: {out: 1, under: 1, reach: 100},
-  bank: {out: 1, under: 1, reach: 100}
+  island: {}, bay: {}, archipelago: {}, atoll: {}, coast: {out: 0.5, reach: 112},
+  delta: {out: 0.5, reach: 112}, lakes: {out: 1, reach: 112}, plain: {out: 1, reach: 112}, hills: {out: 1, reach: 112},
+  river: {out: 1, reach: 112}, valley: {out: 1, reach: 90}, wetland: {out: 1, reach: 112},
+  reef: {out: 1, under: 1, reach: 100}, bank: {out: 1, under: 1, reach: 100}
 };
 /* WHAT HAPPENS in a world: many small things that move as one, in a world the seed gives. A world of that region and
    shape, in one of those seasons, is seen at the hour it happens: every such number gives it, and no other does. It
@@ -175,6 +176,11 @@ const some = (R, list, n) => {
 };
 export const draw = (R, range) => range[0] + Math.floor(R() * (range[1] - range[0] + 1));
 
+/* DRY LAND (dry, in nature.js: the desert): no ponds lie on it and no brook runs through it. Where the brook of a plain
+   would be, or the lake or river of a valley, is a wash: a bed of sand that has water a few days in the year. WASH: how
+   far the land is cut down there; the ground of it stays a metre above the water. A river that comes from far
+   (the shape of that name) runs in a desert as well */
+const WASH = 0.14;
 /* THE LAND. A land signal m says how far inland a place is (above 0: land), shaped by the layout the world drew; the
    height follows from it. Islands go under water well before the edge of the map; a shore, a plain, a valley go on past
    it. The land is gentle where the eye travels: beaches, plains, low hills. Only a mountain valley has steep ground,
@@ -357,17 +363,21 @@ function land(W, R) {
         cut = (river(turnedX, turnedZ) - riverWidth) / 34;
       } else if (layout === 'plain') {
         inland = 0.8;
-        cut = (pondLevel - fbm(x * 0.0095 + ox * 3, z * 0.0095 + oz * 3, 2)) * 2 + 0.05;
+        if (!region.dry) cut = (pondLevel - fbm(x * 0.0095 + ox * 3, z * 0.0095 + oz * 3, 2)) * 2 + 0.05;
         if (brook) cut = Math.min(cut, (river(turnedX, turnedZ) - 3.4) / 34);
       } else if (layout === 'hills') {
         inland = 1;
-        cut = (pondLevel + 0.02 - fbm(x * 0.0095 + ox * 3, z * 0.0095 + oz * 3, 2)) * 2 + 0.05;
+        if (!region.dry) cut = (pondLevel + 0.02 - fbm(x * 0.0095 + ox * 3, z * 0.0095 + oz * 3, 2)) * 2 + 0.05;
+      } else if (layout === 'lakes') {
+        /* lake country: wide waters with the land going on behind them */
+        inland = 1;
+        cut = (lakeLevel - fbm(x * 0.0095 + ox * 3, z * 0.0095 + oz * 3, 2)) * 2 + 0.05;
       }
       /* a valley: a lake on its floor, or a river that leaves through the pass; neither cuts into the mountains */
       else if (layout === 'valley') {
         inland = 1;
         cut =
-          (tarn
+          (tarn && !region.dry
             ? (Math.hypot(bentX - Math.cos(tarnBearing) * tarnOff, bentZ - Math.sin(tarnBearing) * tarnOff) /
                 tarnRadius -
                 1) *
@@ -388,9 +398,8 @@ function land(W, R) {
             (Math.hypot(bentX - Math.cos(bayBearing) * bayOff, bentZ - Math.sin(bayBearing) * bayOff) / bayRadius - 1) *
               0.9
           );
-        if (layout === 'lakes')
-          inland = Math.min(inland, (lakeLevel - fbm(x * 0.0095 + ox * 3, z * 0.0095 + oz * 3, 2)) * 2 + 0.05);
       }
+      if (region.dry && layout !== 'river') cut = Math.max(cut, WASH);
       /* the bank of a river or a pond rises half as fast as the water in it deepens: a gentle bank, and water deep
          enough to swim in */
       inland = Math.min(
@@ -3282,6 +3291,7 @@ export function makeWorld(seed, opt = {}) {
    */
   W.treeline = layout === 'valley' ? lerp(46, 64, R()) : 1e9;
   W.snowline = layout === 'valley' ? lerp(78, 112, R()) - (W.season === 'summer' ? 0 : 18) : 1e9;
+  if (region.dry) W.snowline = 1e9; /* no snow stays on the mountains of a desert */
   /* where the life of a region's sea is painted (reef, in nature.js), the world is that sea with its land in it (W.reef;
      land, corals and reefLife): in the shapes that lie by the sea (its layouts) */
   const sea = region.reef;

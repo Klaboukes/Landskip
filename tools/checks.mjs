@@ -103,6 +103,8 @@ if (part) {
     const aboutIn = (seed, world) => {
       const {when} = world, at = `world ${seed} (${when.hour}, ${when.weather})`;
       if ((world.sky.kind === 'night') !== (when.hour === 'night')) fault(`${at} has the sky ${world.sky.kind}`);
+      /* far from any sea there is no water to the horizon, but for the great lake before a delta */
+      if (world.biomeDef.inland && LAYOUTS[world.layout].out !== 1 && world.layout !== 'delta') fault(`${at}: ${world.biome}, ${world.layout}, far from any sea`);
       for (const group of world.groups) {
         if (group.cast) continue; /* a spectacle has the sky it asks for */
         const def = FAUNA[group.species.key], does = doing(def, when);

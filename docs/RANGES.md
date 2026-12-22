@@ -24,6 +24,9 @@ How to read a line:
 | Japan | the azalea of gardens (*R. indicum*) | wild on a few river banks only | the torch azalea, wild from Hokkaido to Kyushu |
 | savanna | red-hot poker (*K. thomsonii*) | a plant of the high mountains | an aloe of the dry bush |
 | savanna | the shape `island` | no island in the sea has these herds | |
+| prairie | the shapes `bay` and `island` | no water to the horizon on the Great Plains (2026-12-22) | |
+| boreal | the shape `delta` beyond the Urals | the taiga of Western Siberia lies inland; its rivers reach the sea in the tundra (2026-12-22) | |
+| desert | every shape by the sea in Sonora, and `lakes` | the Sonoran Desert is inland; its shores are Baja California now. No ponds, no brooks, no lasting snow (2026-12-22) | |
 | South Seas | yellow tang, nohu | the one is of Hawaii and the north, the other has no record there | |
 | South Seas | red mangrove (*R. mangle*) | of the Atlantic side | the spotted mangrove |
 | both oceans | bougainvillea | a garden plant from Brazil | |
@@ -572,7 +575,7 @@ Parts: `west` the western Mediterranean; `camargue` the Camargue, where the Rhon
 
 ## desert
 
-Parts: `sonora` the Sonoran Desert; `baja` Baja California.
+Parts: `sonora` the Sonoran Desert; `baja` Baja California. Since 2026-12-22 `sonora` is inland and `baja` alone has the sea: what needs the sea is in `baja` only, whatever the column of parts says.
 
 | key | kind | where in it | checked against | verdict |
 | --- | --- | --- | --- | --- |

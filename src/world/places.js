@@ -18,7 +18,9 @@ export const PLACES = [
   {biome: 'tropical', name: 'Melanesia', parts: ['southseas'], at: [-12, 163]},
   {biome: 'mediterranean', name: 'Western Mediterranean', parts: ['west', 'camargue'], at: [40, 4]},
   {biome: 'mediterranean', name: 'Eastern Mediterranean', parts: ['east'], at: [36, 26]},
-  {biome: 'desert', parts: ['sonora', 'baja'], at: [29.5, -112]},
+  /* the desert inland, about Tucson, and the peninsula with a sea on both sides */
+  {biome: 'desert', name: 'Sonoran Desert', parts: ['sonora'], at: [32, -112]},
+  {biome: 'desert', name: 'Baja California', parts: ['baja'], at: [27.3, -112.9]},
   {biome: 'tundra', name: 'Arctic Canada', parts: ['canada'], at: [68, -103]},
   {biome: 'tundra', name: 'Greenland', parts: ['greenland'], at: [70, -46]},
   {biome: 'tundra', name: 'Svalbard', parts: ['svalbard'], at: [78.5, 17]},
@@ -38,7 +40,7 @@ export const PLACES = [
 export const NAMES = {
   boreal: 'The taiga', temperate: 'Atlantic Europe', savanna: 'East Africa', tropical: 'Trade-wind isles',
   mediterranean: 'Mediterranean',
-  desert: 'Sonoran Desert', tundra: 'The Arctic', japan: 'Japan', prairie: 'Great Plains',
+  desert: 'Sonora and Baja', tundra: 'The Arctic', japan: 'Japan', prairie: 'Great Plains',
   alpine: 'The Alps', mangrove: 'Sundarbans', reef: 'Great Barrier Reef', kelp: 'Kelp forest', kelpcoast: 'California',
   deep: 'Azores seamount'
 };
@@ -46,7 +48,7 @@ export const NAMES = {
    first time gets such a one, where there is one. By their numbers alone: where they lie is asked of kindOf, so a
    number that a change to world.js sends to another region is simply offered there. Look the list through after such
    a change */
-export const GOOD = [21, 26, 102, 30, 38, 20, 12, 314, 470, 590, 609, 89, 291, 389, 478, 595, 1205, 124, 2, 63];
+export const GOOD = [21, 26, 102, 30, 38, 185, 20, 12, 314, 470, 590, 609, 89, 291, 389, 478, 595, 1205, 124, 2, 63];
 
 const partsAt = place => (place.parts || []).map(key => PARTS[place.biome].find(part => part.key === key));
 export const placesOf = biome => PLACES.filter(place => place.biome === biome);

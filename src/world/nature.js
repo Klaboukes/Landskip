@@ -2381,7 +2381,8 @@ for (const [k, n] of Object.entries({
    floor the surface lies, and how fast the light goes out. ice, in a season: the lakes are frozen, out to where the
    water is that deep: 99 is all of them; less leaves the middle of a river or a deep lake open. sky: its weather: how
    much more or less often than elsewhere each kind of sky comes (SKIES in world.js: noon, grey, mist, rain, storm,
-   snow, night ...; 0 for never), for the region and again for a season. inland: far from any sea (parts.js). sunTop: the highest the sun stands there, in
+   snow, night ...; 0 for never), for the region and again for a season. inland: far from any sea (parts.js). dry: no ponds and
+   no brooks, sandy washes instead (WASH in world.js). sunTop: the highest the sun stands there, in
    degrees. */
 /* the hunters: they keep away from the herds, and the herds from them (hunt) */
 for (const k of [
@@ -2507,7 +2508,7 @@ export const BIOMES = {
     },
     titles: {
       plain: 'Meadows', hills: 'Rolling hills', river: 'River meadows', delta: 'River delta', wetland: 'Fen and reed',
-      coast: 'Oak and heath shore'
+      coast: 'Oak and heath shore', lakes: 'Lakes among oak woods'
     },
     hill: [7, 16],
     looks: {golden: 1.3, rose: 1, silver: 1.4, ember: 0.7, jade: 0.9},
@@ -2703,7 +2704,7 @@ export const BIOMES = {
     reef: midsea.REEF
   },
   desert: {
-    lean: 0.6,
+    lean: 0.6, dry: 1,
     title: 'Desert shore',
     where: 'the Sonoran Desert',
     seasons: {spring: 2.5, summer: 2},
@@ -2711,7 +2712,7 @@ export const BIOMES = {
       spring: {name: 'desert spring'},
       summer: {name: 'summer', sky: {rain: 2, storm: 2}, away: ['heermann']}
     },
-    layouts: {bay: 1.2, island: 0.6, lakes: 0.3, coast: 1.4, plain: 1.2, hills: 1.2, river: 0.6, valley: 0.5},
+    layouts: {bay: 0.8, island: 0.3, coast: 1, plain: 2, hills: 1.6, river: 0.7, valley: 0.8},
     titles: {
       plain: 'Desert plain', hills: 'Desert hills', river: 'Desert river', valley: 'Desert basin among mountains'
     },
@@ -2870,7 +2871,7 @@ export const BIOMES = {
         ]
       }
     },
-    layouts: {lakes: 1.6, bay: 0.3, island: 0.2, plain: 2.4, hills: 1.6, river: 1.6, wetland: 1, valley: 0.6},
+    layouts: {lakes: 1.6, plain: 2.4, hills: 1.6, river: 1.6, wetland: 1, valley: 0.6},
     titles: {
       plain: 'Open prairie', hills: 'Prairie hills', river: 'Prairie river', wetland: 'Prairie potholes',
       valley: 'Valley under the Rockies'

@@ -550,7 +550,7 @@ Tissue paper flower: Its white flowers lie on the grass like scraps of paper. It
 Pyjama lily: It is named for the pink stripes on its white flowers. They open at dusk, with a sweet smell, for moths.
 Beach daisy: It creeps along the top of the beach, and roots wherever it touches the sand.
 Beach pea: Its seeds float, and have settled it on tropical beaches all round the world.
-Beach spider lily: Its corky seeds drift over the sea. Its flowers smell strongest at night.
+Giant crinum lily: Its corky seeds drift over the sea. Its flowers smell strongest at night.
 Nohu: Its seed pods have sharp spines that sailors and seabirds have carried about. On Hawaii it lights up the bare dunes.
 Crown daisy: The Greeks wove wreaths from it. In Japan and China its young leaves are eaten, as shungiku.
 Branched asphodel: In the Greek tales the dead walk through meadows of it. Goats will not touch it.

@@ -29,7 +29,7 @@ The game this grew from (evolution, stories, saves) was dropped on 2026-12-14 an
 - **Gentle land** where the eye travels: beaches, plains, low hills. Mountains were asked for as one kind of world (the valley):
   they stand round it. Steep ground anywhere else reads as a fault.
 - **Nothing in the way of the picture.** Anything on it is hidden until the mouse moves. No screen may need scrolling, also on
-  a small laptop (1366x768).
+  a small laptop (1366x768). The globe one chooses a world from (`atlas.js`) is the one thing that stands before the picture.
 - **Beauty first, at 30 frames a second on the owner's laptop** (GTX 1650 Ti, 1920x1080). Since 2026-12-14 it is a showcase,
   not something that runs beside other work: the time a frame has is there to be spent on beauty. The heaviest world, in
   Firefox at the screen's size, stays under 25 ms a frame of the 33 (`tools/bench.html`; `/check` says how), and no single

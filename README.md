@@ -57,6 +57,11 @@ Along the soda lakes of the Rift Valley, three in four of them, two to four thou
 Now and then a few hundred at one end run over the water, go up, wheel and come down again, while the others feed on ([`#314`](https://klaboukes.github.io/Landskip/#314) after two minutes, [`#470`](https://klaboukes.github.io/Landskip/#470) after four). In the Camargue
 some hundreds of greater flamingos do the same ([`#590`](https://klaboukes.github.io/Landskip/#590)).
 
+Over some open land, the prairie from spring to autumn, the savanna in its wet season and the tundra in summer and autumn, a shower crosses: a small cloud with a dark foot and a grey curtain of rain under it, that comes up on
+the wind from far off, at the wind's own pace. The land under it darkens and what stands behind it is veiled; before it runs a gust, and behind it the light comes back on ground that is wet and shines here and there until it has dried.
+It goes by beside the eye and not over it, and comes again every thirteen minutes
+([`#748`](https://klaboukes.github.io/Landskip/#748) after two and a half minutes, [`#717`](https://klaboukes.github.io/Landskip/#717) after four and a half, [`#42`](https://klaboukes.github.io/Landskip/#42) after nine and a half).
+
 In a kelp forest by day the Pacific sardines (*Sardinops sagax*), where a seed has them, are one great school of some forty thousand. From afar
 it is a shade in the water that keeps its shape, lies longer or rounder, and turns as one; a wave of leaning goes over it now and then, and where
 the fish lean their sides mirror the light from above and the school is silver. Near by every one is a fish, with its tail, its eye and its row of spots. A
@@ -306,6 +311,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/world/passage.js` | Who passes over on the way elsewhere (geese, cranes): which kinds, how many, when, and from which side |
 | `src/world/crowds.js` | The crowds that rest by the water and rise now and then (snow geese, lapwings): which kinds, how many, where each bird rests, and when they go up |
 | `src/world/bands.js` | The band of flamingos along a shore: in which worlds, along which stretch of shallow water, where each bird stands, and when a sheet of them goes up |
+| `src/world/shower.js` | The shower that crosses open land: in which worlds, how large, which way it goes and when, laid where the eye sees it come and go |
 | `src/world/hours.js` | Who is about: what each kind does by day, with a low sun and at night, and in what weather a bird flies |
 | `src/world/school.js` | The great school of a kelp forest: how many sardines, how large, and the course they swim, laid where the eye sees it early and well |
 | `src/world/wind.js` | The wind: which way it blows and how hard, and the gusts and the puffs that travel through it, as one sum for the brush, the weather and the animals; and the swell under water |
@@ -315,6 +321,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/paint/photo.js` | The photograph: how large, in which pieces it is painted and joined, and the file |
 | `src/paint/paint.js` | Sky, land, water, light, the weather (the moon and the stars, rain far off, falling snow), and the picture as a whole |
 | `src/paint/peaks.js` | The mountains far off round the gentle land of the Alps |
+| `src/paint/rainfall.js`, `src/paint/curtain.js` | The shower as the brush sees it (its rain, its shade, the wet it leaves), and the painting of its cloud and its curtain |
 | `src/plants/flora.js`, `src/animals/fauna.js` | Where the plants are painted and how far off they let their strokes go; how the animals are moved and painted |
 | `src/plants/trees.js` | The trees with a crown (broadleaf trees, birches, pines, spruces and firs, umbrella thorns, the baobab): the frame of each genus, and how it is painted as masses of leaf on limbs |
 | `src/plants/shrubs.js` | What carries no crown on a trunk (palms, bamboo, cacti, cypresses, shrubs): the frame of each genus, and how it is painted |

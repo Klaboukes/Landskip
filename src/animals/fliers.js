@@ -68,12 +68,18 @@ const capped = colour => {
    far off less deeply, or they would sparkle. mode: row (beats on), flap (beats and glides in turn), soar (sails, a few
    beats now and then); gl: the share of the time it glides; fg: how quickly beating and gliding take turns; rock: how
    far it rocks from side to side as it sails (a turkey vulture); form: the shape a flock keeps (line: one behind the
-   other; else as the kind says, a V or a loose crowd). How fast it flies is in nature.js (AIR) */
+   other; else as the kind says, a V or a loose crowd). How fast it flies is in nature.js (AIR). ears: a bat, and how
+   long they are; hen: the breast of the females where it is not the male's (a frigatebird's); angled: the wing has a
+   sharp bend at the wrist (a gull's), not one curve; wave: how far the front edge of a broad wing stands forward at the
+   wrist (a vulture's); b1, b2: how broad it is halfway the arm and halfway the hand, where its back edge is no plain
+   curve: it bulges at the feathers of the arm and is drawn in at the body and before the fingers (an eagle's; c2 is then
+   its breadth where the fingers begin). 0: a plain curve */
 const BASE = {
   bb: 0.13, bf: 0.07, bd: 0.05, bw: 0.045, nl: 0.04, na: 0, nw: 0.035, tuck: 0, hl: 0.05, hd: 0.035, bk: 0.03,
   bkw: 0.012, bc: 0, bill: 'spear', tl: 0.12, tw: 0.05, tail: 'square', pin: 0, lg: 0, rw: 0.04, ar: 0.42, c0: 0.2,
   c1: 0.19, c2: 0.08, fing: 0, fl: 0, af: 0.08, hb: 0.2, hold: [0.04, -0.02], mid: 0.08, amp: 0.5, hamp: 0.25, lag: 0.1,
-  fold: 0.3, down: 0.6, fq: 4, mode: 'row', gl: 0, fg: 0.35, rock: 0, form: '', ears: 0
+  fold: 0.3, down: 0.6, fq: 4, mode: 'row', gl: 0, fg: 0.35, rock: 0, form: '', ears: 0, hen: null,
+  angled: 0, wave: 0, b1: 0, b2: 0
 },
   SMALL = {small: 1, swift: 1, swallow: 1, beeeater: 1, dove: 1, parakeet: 1, nightjar: 1, bat: 1};
 const BUILD = {
@@ -88,12 +94,13 @@ const BUILD = {
   gull: {
     bb: 0.12, bf: 0.085, bd: 0.055, bw: 0.05, nl: 0.03, nw: 0.04, hl: 0.055, hd: 0.04, bk: 0.04, bkw: 0.015, tl: 0.095,
     tw: 0.05, rw: 0.035, ar: 0.45, c0: 0.16, c1: 0.14, c2: 0.035, af: 0.3, hb: 0.55, hold: [0.13, -0.2], mid: 0.1,
-    amp: 0.45, hamp: 0.3, lag: 0.12, fold: 0.5, fq: 3.2, mode: 'flap', gl: 0.5, fg: 0.7
+    amp: 0.45, hamp: 0.3, lag: 0.12, fold: 0.5, fq: 3.2, mode: 'flap', gl: 0.5, fg: 0.7, angled: 1
   },
   tern: {
     bb: 0.1, bf: 0.07, bd: 0.035, bw: 0.035, nl: 0.03, hl: 0.045, hd: 0.03, bk: 0.045, bkw: 0.009, bc: 0.1, tl: 0.16,
     tw: 0.06, tail: 'fork', rw: 0.03, ar: 0.42, c0: 0.12, c1: 0.11, c2: 0.02, af: 0.3, hb: 0.65, hold: [0.1, -0.16],
-    mid: 0.12, amp: 0.65, hamp: 0.3, lag: 0.12, fold: 0.5, fq: 3.6, mode: 'flap', gl: 0.3, fg: 0.9
+    mid: 0.12, amp: 0.65, hamp: 0.3, lag: 0.12, fold: 0.5, fq: 3.6, mode: 'flap', gl: 0.3, fg: 0.9,
+    angled: 1
   },
   crane: {
     bb: 0.12, bf: 0.08, bd: 0.055, bw: 0.05, nl: 0.2, na: -0.03, nw: 0.025, hl: 0.04, hd: 0.025, bk: 0.09, bkw: 0.016,
@@ -108,13 +115,16 @@ const BUILD = {
   vulture: {
     bb: 0.12, bf: 0.08, bd: 0.06, bw: 0.06, nl: 0.04, na: -0.1, nw: 0.03, hl: 0.04, hd: 0.03, bk: 0.025, bkw: 0.015,
     bill: 'hook', tl: 0.1, tw: 0.07, rw: 0.05, ar: 0.4, c0: 0.27, c1: 0.28, c2: 0.2, fing: 7, fl: 0.09, af: 0.04,
-    hb: 0.06, hold: [0.09, 0.07], mid: 0.1, amp: 0.32, hamp: 0.15, fold: 0.15, fq: 3.8, mode: 'soar', gl: 0.98, fg: 0.12
+    hb: 0.06, hold: [0.09, 0.07], mid: 0.1, amp: 0.32, hamp: 0.15, fold: 0.15, fq: 3.8, mode: 'soar', gl: 0.98,
+    fg: 0.12, wave: 0.03
   },
+  /* an eagle: the arm goes a little forward to the wrist and the hand back from it, the long feathers of the arm bulge
+     the back edge. How much is each kind's own (SPECIES) */
   eagle: {
-    bb: 0.12, bf: 0.09, bd: 0.06, bw: 0.055, nl: 0.06, nw: 0.035, hl: 0.06, hd: 0.04, bk: 0.035, bkw: 0.02,
-    bill: 'hook', tl: 0.11, tw: 0.06, tail: 'wedge', rw: 0.05, c0: 0.25, c1: 0.26, c2: 0.16, fing: 6, fl: 0.075,
-    af: 0.03, hb: 0.06, hold: [0.05, 0.03], mid: 0.06, amp: 0.35, hamp: 0.15, fold: 0.2, fq: 4, mode: 'soar', gl: 0.97,
-    fg: 0.12
+    bb: 0.12, bf: 0.09, bd: 0.06, bw: 0.055, nl: 0.035, nw: 0.05, hl: 0.06, hd: 0.044, bk: 0.035, bkw: 0.02,
+    bill: 'hook', tl: 0.11, tw: 0.06, tail: 'wedge', rw: 0.05, ar: 0.45, c0: 0.2, b1: 0.245, c1: 0.235, b2: 0.21,
+    c2: 0.18, fing: 6, fl: 0.075, af: 0.16, hb: 0.14, hold: [0.05, 0.03], mid: 0.06, amp: 0.35, hamp: 0.15, fold: 0.2,
+    fq: 4, mode: 'soar', gl: 0.97, fg: 0.12
   },
   buzzard: {
     nl: 0.03, hl: 0.05, hd: 0.04, bk: 0.025, bkw: 0.016, bill: 'hook', tl: 0.16, tw: 0.08, tail: 'fan', c0: 0.26,
@@ -137,7 +147,7 @@ const BUILD = {
   frigate: {
     bb: 0.1, bd: 0.035, bw: 0.035, nl: 0.03, hl: 0.045, bk: 0.06, bkw: 0.01, bill: 'hook', tl: 0.3, tw: 0.05,
     tail: 'deep', c0: 0.13, c1: 0.12, c2: 0.025, af: 0.36, hb: 0.85, hold: [0.05, -0.1], amp: 0.3, fq: 3.5,
-    mode: 'soar', gl: 0.97, fg: 0.12
+    mode: 'soar', gl: 0.97, fg: 0.12, angled: 1
   },
   booby: {
     bb: 0.12, bf: 0.1, bw: 0.05, nl: 0.05, hl: 0.05, bk: 0.06, bkw: 0.016, bill: 'dagger', tl: 0.13, tw: 0.035,
@@ -161,8 +171,9 @@ const BUILD = {
     fl: 0.055, af: 0.04, hb: 0.08, hold: [0.03, -0.03], amp: 0.5, hamp: 0.25, fq: 3.9
   },
   owl: {
-    bb: 0.12, bf: 0.08, bd: 0.07, bw: 0.07, nl: 0.02, nw: 0.1, hl: 0.07, hd: 0.07, bk: 0.015, bkw: 0.015, bill: 'hook', tl: 0.11,
-    tw: 0.07, c0: 0.25, c1: 0.26, c2: 0.15, fing: 4, fl: 0.035, af: 0.04, hb: 0.12, hold: [0.02, -0.02], amp: 0.5,
+    bb: 0.12, bf: 0.08, bd: 0.07, bw: 0.07, nl: 0.02, nw: 0.1, hl: 0.07, hd: 0.07, bk: 0.012,
+    bkw: 0.012, bill: 'hook', tl: 0.11, tw: 0.07, c0: 0.25, c1: 0.26, c2: 0.15, fing: 4, fl: 0.035, af: 0.04,
+    hb: 0.12, hold: [0.02, -0.02], amp: 0.5,
     fq: 3.5, mode: 'flap', gl: 0.4, fg: 0.3
   },
   skua: {
@@ -246,11 +257,9 @@ const GENERA = {
     c0: 0.2, c1: 0.19, c2: 0.08, fing: 3, fl: 0.04, af: 0.15, hb: 0.32, tl: 0.24, tw: 0.06, tail: 'diamond',
     hold: [0.03, -0.06]
   },
-  Aquila: {tail: 'square', tl: 0.15, hold: [0.12, 0.03], nl: 0.04, bk: 0.028},
-  Icthyophaga: {tl: 0.1, hold: [0.14, 0.02]},
   Terathopius: {
-    tl: 0.04, tw: 0.06, tail: 'square', hold: [0.24, 0.02], rock: 0.15, c0: 0.24, c1: 0.25, c2: 0.12, fing: 4, fl: 0.05,
-    af: 0.12, hb: 0.3, nl: 0.03, hd: 0.045
+    tl: 0.04, tw: 0.06, tail: 'square', hold: [0.24, 0.02], rock: 0.15, c0: 0.17, b1: 0.235, c1: 0.2, b2: 0.14,
+    c2: 0.085, fing: 4, fl: 0.05, af: 0.2, hb: 0.3, nl: 0.03, hd: 0.045
   },
   Parabuteo: {tl: 0.2, tw: 0.07, tail: 'square', hold: [0.04, 0]},
   Haliastur: {tail: 'fan', tl: 0.15},
@@ -263,6 +272,7 @@ const GENERA = {
     ar: 0.42, tl: 0.1, tw: 0.045, hold: [0.1, -0.17], fq: 3.4
   },
   Gygis: {tail: 'fork', tl: 0.12},
+  Fregata: {hen: [0.86, 0.85, 0.82]},
   /* a barn owl: slighter, its wings longer and narrower than those of an owl of the woods, its tail short */
   Tyto: {bd: 0.06, bw: 0.06, hl: 0.065, hd: 0.075, c0: 0.22, c1: 0.23, c2: 0.13, tl: 0.09, gl: 0.45},
   Strix: {c0: 0.27, c1: 0.28, c2: 0.17, fing: 5, tl: 0.13, hl: 0.08, hd: 0.08},
@@ -280,7 +290,7 @@ const GENERA = {
   },
   Quelea: {
     bb: 0.13, bf: 0.08, bd: 0.06, bw: 0.055, hl: 0.055, hd: 0.048, bk: 0.026, bkw: 0.022, bill: 'heavy', tl: 0.11,
-    tw: 0.04, ar: 0.46, c0: 0.21, c1: 0.21, c2: 0.06, af: 0.06, hb: 0.2, amp: 0.6
+    tw: 0.04, ar: 0.46, c0: 0.2, c1: 0.17, c2: 0.06, af: 0.06, hb: 0.2, amp: 0.6
   },
   Agelaius: {
     bb: 0.14, bf: 0.08, bd: 0.055, bw: 0.05, hl: 0.055, hd: 0.04, bk: 0.038, bkw: 0.015, tl: 0.2, tw: 0.05, tail: 'fan',
@@ -295,10 +305,41 @@ const GENERA = {
     c1: 0.25, c2: 0.15, fing: 6, fl: 0.07, af: 0.07, hb: 0.12, hold: [0.06, -0.02]
   }
 };
+/* and what one kind of a genus has of its own: the eagles, told apart by their outline from below.
+   The white-tailed: wings like a barn door, hardly narrower anywhere, a heavy bill, a short wedge of a tail. The bald:
+   longer and more even wings held flat, a round tail. The golden: narrow at the body, its back edge an S, its wings in a
+   shallow V, a longer tail. Steller's: a paddle, broadest in the middle, a long wedge of a tail and a huge bill. The
+   African fish eagle: broad blunt wings and a very short round tail. The white-bellied: bulging most, in a V */
+const SPECIES = {
+  'Haliaeetus albicilla': {
+    c0: 0.205, b1: 0.25, c1: 0.246, b2: 0.228, c2: 0.2, fing: 7, af: 0.14, hb: 0.12, hold: [0.03, 0.01], nl: 0.045,
+    bk: 0.045, bkw: 0.026, tl: 0.085, tw: 0.07
+  },
+  'Haliaeetus leucocephalus': {
+    c0: 0.19, b1: 0.212, c1: 0.21, b2: 0.195, c2: 0.165, af: 0.12, hb: 0.13, hold: [0.01, 0.01], nl: 0.038, bk: 0.04,
+    bkw: 0.023, tl: 0.125, tw: 0.065, tail: 'fan'
+  },
+  'Aquila chrysaetos': {
+    c0: 0.155, b1: 0.235, c1: 0.222, b2: 0.19, c2: 0.168, af: 0.2, hb: 0.17, hold: [0.17, 0.03], nl: 0.035, hl: 0.052,
+    bk: 0.028, bkw: 0.017, tl: 0.17, tw: 0.065, tail: 'fan'
+  },
+  'Haliaeetus pelagicus': {
+    c0: 0.17, b1: 0.262, c1: 0.27, b2: 0.225, c2: 0.16, af: 0.17, hb: 0.17, hold: [0.1, 0.03], nl: 0.035, bk: 0.055,
+    bkw: 0.034, tl: 0.155, tw: 0.075
+  },
+  'Haliaeetus vocifer': {
+    c0: 0.2, b1: 0.25, c1: 0.25, b2: 0.215, c2: 0.18, af: 0.15, hb: 0.15, hold: [0.04, 0.01], tl: 0.075, tw: 0.065,
+    tail: 'fan'
+  },
+  'Icthyophaga leucogaster': {
+    c0: 0.165, b1: 0.28, c1: 0.25, b2: 0.195, c2: 0.145, af: 0.22, hb: 0.24, hold: [0.24, 0.02], nl: 0.028, tl: 0.085,
+    tw: 0.06
+  }
+};
 function makeFrame(def) {
   const genus = def.latin.split(' ')[0],
     kind = KIND[genus] || 'small',
-    build = {...BASE, ...BUILD[kind], ...(GENERA[genus] || {}), kind, genus: genus};
+    build = {...BASE, ...BUILD[kind], ...(GENERA[genus] || {}), ...(SPECIES[def.latin] || {}), kind, genus: genus};
   /* what one kind has of its own (a raven's wedge of a tail) */
   if (def.fr) Object.assign(build, def.fr);
   /* the kind's own share of gliding; a bird that soars and has no frame for it sails and beats in turn as it circles */
@@ -737,8 +778,8 @@ const upShareAt = (phase, downShare) => {
   phase -= Math.floor(phase);
   return phase < downShare ? 0 : Math.sin((PI * (phase - downShare)) / (1 - downShare));
 };
-/* a wing, its joints along, up and right in metres: the shoulder (shoulder), the wrist (wrist), the tip (wingTip); its
-   broadness there (broad); the line back across the arm and the hand (armBack, handBack), and their normals, up
+/* a wing, its joints along, up and right in metres: the shoulder (shoulder), the wrist (wrist), the tip (wingTip);
+   the line back across the arm and the hand (armBack, handBack), and their normals, up
    (armNormal, handNormal) */
 const shoulder = [0, 0, 0],
   wrist = [0, 0, 0],
@@ -749,6 +790,8 @@ const shoulder = [0, 0, 0],
   handNormal = [0, 0, 0],
   armDirection = [0, 0, 0],
   handDirection = [0, 0, 0];
+/* how far the edges of the arm and the hand run on past the wrist to meet, in shares of half their breadth */
+let pastWrist = 0;
 function chord(direction, backLine, upNormal) {
   backLine[0] = direction[0] * direction[0] - 1;
   backLine[1] = direction[0] * direction[1];
@@ -778,7 +821,8 @@ function wing(build, size, sign, beat, amount, damp) {
     half = (0.5 - build.rw) * size,
     armLength = half * build.ar,
     handLength = half * (1 - build.ar);
-  shoulder[0] = 0;
+  /* a broad wing begins before the shoulders, so that its back edge meets the body at the root of the tail */
+  shoulder[0] = Math.max(0, build.c0 * 0.9 - build.bb - 0.05) * size;
   shoulder[1] = build.bd * size * 0.35;
   shoulder[2] = sign * build.rw * size;
   armDirection[0] = Math.sin(armForward) * Math.cos(armRaise);
@@ -793,22 +837,251 @@ function wing(build, size, sign, beat, amount, damp) {
   wingTip[0] = wrist[0] + handDirection[0] * handLength;
   wingTip[1] = wrist[1] + handDirection[1] * handLength;
   wingTip[2] = wrist[2] + handDirection[2] * handLength;
+  pastWrist = Math.min(0.6, Math.tan((armForward + handSweep) * 0.5));
   chord(armDirection, armBack, armNormal);
   chord(handDirection, handBack, handNormal);
-  return armLength;
 }
-/* a place on the wing: at joint J, q of its broadness broad back from the leading edge along the line c (into out) */
-const wingPoint = (joint, backLine, broad, share, out) => {
-  const back = broad * (share - 0.1);
-  out[0] = joint[0] + backLine[0] * back;
-  out[1] = joint[1] + backLine[1] * back;
-  out[2] = joint[2] + backLine[2] * back;
+/* THE WING IS ONE SHEET, from the middle of the body over the wrist to the tip, or to where the fingers begin (at the
+   share handEnd of the hand). Three places along it (0 the body, 0.5 the wrist, 1 the end): the bone there (boneLine),
+   and from the bone back, as long as the wing is broad there (broadLine). A place on it, wingSpot, is t along and s
+   back, 0 the front edge and 1 the back edge, on the curve a stroke itself makes through three points: so whatever is
+   painted on the sheet, from wherever to wherever, keeps to the same two edges. An angled wing is two flat pieces that
+   meet at the wrist: the arm as broad all along, the hand narrowing as a flick does */
+const boneLine = [[0, 0, 0], [0, 0, 0], [0, 0, 0]],
+  broadLine = [[0, 0, 0], [0, 0, 0], [0, 0, 0]],
+  sheetNormal = [0, 0, 0];
+let angledBroad = 0;
+/* AN EAGLE'S WING (build.b1): its front edge bends at the wrist, and its back edge is a curve through five breadths,
+   from the body to where the fingers begin: no single stroke makes it, so what is laid along it is laid in two, the arm
+   and the hand (edgedWing) */
+const breadths = [0, 0, 0, 0, 0],
+  FRONT_OF_BONE = 0.022;
+let edged = false,
+  frontOfBone = 0;
+function layOutEdged(build, size, handEnd) {
+  layOutWing(build.rw * size, 0, 0, 0, handEnd);
+  edged = true;
+  frontOfBone = FRONT_OF_BONE * size;
+  breadths[0] = build.c0 * size;
+  breadths[1] = build.b1 * size;
+  breadths[2] = build.c1 * size;
+  breadths[3] = build.b2 * size;
+  breadths[4] = build.c2 * size;
+}
+/* how broad it is at t: a smooth curve through the five */
+function breadthAt(t) {
+  const place = clamp(t, 0, 1) * 4,
+    i = Math.min(3, Math.floor(place)),
+    u = place - i,
+    p = breadths[i],
+    q = breadths[i + 1],
+    before = i ? breadths[i - 1] : 2 * p - q,
+    after = i < 3 ? breadths[i + 2] : 2 * q - p;
+  return p + 0.5 * u * (q - before + u * (2 * before - 5 * p + 4 * q - after + u * (3 * (p - q) + after - before)));
+}
+function edgedSpot(t, s, out) {
+  const atBody = (1 - t) * (1 - 2 * t),
+    atWrist = 4 * t * (1 - t),
+    atEnd = t * (2 * t - 1),
+    onArm = t <= 0.5,
+    along = onArm ? 2 * t : 2 * t - 1,
+    from = boneLine[onArm ? 0 : 1],
+    to = boneLine[onArm ? 1 : 2],
+    handShare = smooth(0.2, 0.8, t),
+    behind = s * breadthAt(t) - frontOfBone;
+  /* the bone half way between one curve and two straight pieces: a bend at the wrist that is not a corner */
+  for (let i = 0; i < 3; i++)
+    out[i] =
+      0.5 * (atBody * boneLine[0][i] + atWrist * boneLine[1][i] + atEnd * boneLine[2][i]) +
+      0.5 * lerp(from[i], to[i], along) + lerp(armBack[i], handBack[i], handShare) * behind;
   return out;
-};
+}
+function layOutWing(rootOffset, broadBody, broadWrist, broadEnd, handEnd, wave = 0) {
+  angledBroad = 0;
+  edged = false;
+  const wristBack = Math.hypot(armBack[0] + handBack[0], armBack[1] + handBack[1], armBack[2] + handBack[2]) || 1,
+    normalLength =
+      Math.hypot(armNormal[0] + handNormal[0], armNormal[1] + handNormal[1], armNormal[2] + handNormal[2]) || 1;
+  for (let i = 0; i < 3; i++) {
+    boneLine[0][i] = shoulder[i] - armDirection[i] * rootOffset;
+    boneLine[1][i] = wrist[i] - armBack[i] * wave;
+    boneLine[2][i] = lerp(wrist[i], wingTip[i], handEnd);
+    broadLine[0][i] = armBack[i] * broadBody;
+    broadLine[1][i] = ((armBack[i] + handBack[i]) / wristBack) * broadWrist;
+    broadLine[2][i] = handBack[i] * broadEnd;
+    sheetNormal[i] = (armNormal[i] + handNormal[i]) / normalLength;
+  }
+}
+function wingSpot(t, s, out) {
+  if (edged) return edgedSpot(t, s, out);
+  if (angledBroad) {
+    const onArm = t <= 0.5,
+      along = onArm ? 2 * t : 2 * t - 1,
+      from = boneLine[onArm ? 0 : 1],
+      to = boneLine[onArm ? 1 : 2],
+      backLine = onArm ? armBack : handBack,
+      behind = angledBroad * (onArm ? 1 : 1 - 0.9 * along * along) * (s - 0.1);
+    for (let i = 0; i < 3; i++) out[i] = lerp(from[i], to[i], along) + backLine[i] * behind;
+    return out;
+  }
+  const atBody = (1 - t) * (1 - 2 * t),
+    atWrist = 4 * t * (1 - t),
+    atEnd = t * (2 * t - 1),
+    back = s - 0.1;
+  for (let i = 0; i < 3; i++)
+    out[i] =
+      atBody * (boneLine[0][i] + broadLine[0][i] * back) + atWrist * (boneLine[1][i] + broadLine[1][i] * back) +
+      atEnd * (boneLine[2][i] + broadLine[2][i] * back);
+  return out;
+}
 const spot0 = [0, 0, 0],
   spot1 = [0, 0, 0],
-  spot2 = [0, 0, 0],
-  spot3 = [0, 0, 0];
+  spot2 = [0, 0, 0];
+/* a stroke on the sheet of the wing, from (t0, s0) to (t1, s1) */
+function onWing(t0, s0, t1, s1, width, c1, c2, shape, dry, lift, opacity, tilt) {
+  wingSpot(t0, s0, spot0);
+  wingSpot((t0 + t1) * 0.5, (s0 + s1) * 0.5, spot1);
+  wingSpot(t1, s1, spot2);
+  layOn(strokeThrough(spot0, spot1, spot2, width, c1, c2, shape, dry, lift, opacity), sheetNormal, tilt);
+}
+/* the sheet of an eagle's wing: three flat strokes along the arm and three along the hand, one with the front edge, one
+   with the back edge, one between; those of the hand begin on the arm, under it, so that no seam shows */
+const strokeMiddle = [0, 0, 0];
+function edgedWing(armColour, handColour, lift, seed) {
+  for (let half = 1; half >= 0; half--) {
+    const t0 = half ? 0.4 : 0,
+      t1 = half ? 1.03 : 0.58,
+      middle = (t0 + t1) * 0.5,
+      width = breadthAt(middle) * 0.5,
+      inset = width * 0.47;
+    for (let j = 0; j < 3; j++) {
+      strokeIndex = seed + half * 3 + j;
+      for (let end = 0; end < 3; end++) {
+        const t = end === 0 ? t0 : end === 1 ? middle : t1,
+          broad = breadthAt(t),
+          s = j === 0 ? inset / broad : j === 1 ? 0.5 : 1 - inset / broad;
+        edgedSpot(t, s, end === 0 ? spot0 : end === 1 ? strokeMiddle : spot2);
+      }
+      layOn(
+        strokeThrough(
+          spot0, strokeMiddle, spot2, width, armColour, half ? handColour : armColour, 0, 0.1,
+          lift + (half ? 0 : 0.001), levelBody
+        ), half ? handNormal : armNormal
+      );
+    }
+  }
+}
+/* an angled wing: the arm, and the hand as a flick, each run on past the wrist as far as their front edges need to meet
+   in a point there */
+function angledWing(broad, armColour, handColour, lift) {
+  const past = broad * 0.5 * pastWrist;
+  wingSpot(0, 0.5, spot0);
+  wingSpot(0.5, 0.5, spot2);
+  for (let i = 0; i < 3; i++) spot2[i] += armDirection[i] * past * 0.75;
+  midPoint(spot0, spot2, spot1);
+  layOn(strokeThrough(spot0, spot1, spot2, broad, armColour, armColour, 0, 0.1, lift, levelBody), armNormal);
+  wingSpot(0.5001, 0.5, spot0);
+  wingSpot(1, 0.5, spot2);
+  /* a flick is not yet at its full width where it starts */
+  for (let i = 0; i < 3; i++) spot0[i] -= handDirection[i] * past + (spot2[i] - spot0[i]) * 0.1;
+  midPoint(spot0, spot2, spot1);
+  layOn(
+    strokeThrough(spot0, spot1, spot2, broad * 1.04, armColour, handColour, 1, 0.1, lift + 0.001, levelBody), handNormal
+  );
+}
+/* A BAT'S WING IS SKIN between long bones: the arm, and from the wrist three fingers, to the tip, to the back edge
+   between, and straight back. The skin is a strip along the arm and one along the longest finger, the front edge, bent
+   at the wrist; and along the back edge a web from finger end to finger end and in to the ankle, each drawn in a
+   little between its two ends. Near by the bones show, a shade lighter */
+const fingerEnds = [[0, 0, 0], [0, 0, 0], [0, 0, 0]],
+  ankle = [0, 0, 0],
+  webIn = [0, 0, 0],
+  webNormal = [0, 0, 0];
+/* a web from p to q, its outer edge through both, drawn in between by hollow; pointed: it runs out in a point at q */
+function web(p, q, width, hollow, colour, lift, pointed) {
+  let length2 = 0,
+    share = 0;
+  for (let i = 0; i < 3; i++) {
+    length2 += (q[i] - p[i]) ** 2;
+    share += (wrist[i] - p[i]) * (q[i] - p[i]);
+  }
+  share /= length2 || 1;
+  for (let i = 0; i < 3; i++) webIn[i] = wrist[i] - p[i] - (q[i] - p[i]) * share;
+  const inward = Math.hypot(webIn[0], webIn[1], webIn[2]) || 1;
+  for (let i = 0; i < 3; i++) {
+    webIn[i] /= inward;
+    spot0[i] = p[i] + webIn[i] * width * 0.5;
+    spot2[i] = q[i] + webIn[i] * width * (pointed ? 0.05 : 0.5);
+    spot1[i] = (spot0[i] + spot2[i]) * 0.5 + webIn[i] * hollow;
+  }
+  const along = Math.sqrt(length2) || 1;
+  for (let i = 0; i < 3; i++) {
+    const a = (i + 1) % 3,
+      b = (i + 2) % 3;
+    webNormal[i] = ((q[a] - p[a]) * webIn[b] - (q[b] - p[b]) * webIn[a]) / along;
+  }
+  layOn(strokeThrough(spot0, spot1, spot2, width, colour, colour, pointed ? 1 : 0, 0.1, lift, levelBody), webNormal);
+}
+function batWing(build, size, sign, skinColour, boneColour, lift) {
+  const broad = build.c1 * size,
+    handLength = (0.5 - build.rw) * size * (1 - build.ar),
+    frontBroad = broad * 0.52,
+    past = frontBroad * 0.5 * pastWrist,
+    seed = strokeIndex;
+  for (let i = 0; i < 3; i++) {
+    fingerEnds[0][i] = wingTip[i];
+    fingerEnds[1][i] = wrist[i] + handDirection[i] * handLength * 0.84 + handBack[i] * broad * 0.46;
+    fingerEnds[2][i] = wrist[i] + armDirection[i] * broad * 0.08 + armBack[i] * broad * 0.92;
+  }
+  /* a flat stroke frays at its end: this one runs on under the body, as that of the arm does under the hand */
+  ankle[0] = -(build.bb + 0.035) * size;
+  ankle[1] = 0;
+  ankle[2] = -sign * build.bw * size;
+  /* the front edge: the arm, then the longest finger; and the middle of the hand */
+  for (let i = 0; i < 3; i++) {
+    const behind = armBack[i] * frontBroad * 0.36;
+    spot0[i] = shoulder[i] - armDirection[i] * build.rw * size + behind;
+    spot2[i] = wrist[i] + armDirection[i] * (past + size * 0.03) + behind * 1.25;
+  }
+  midPoint(spot0, spot2, spot1);
+  layOn(strokeThrough(spot0, spot1, spot2, frontBroad, skinColour, skinColour, 0, 0.1, lift, levelBody), armNormal);
+  for (let i = 0; i < 3; i++) {
+    spot0[i] = wrist[i] - handDirection[i] * past + handBack[i] * frontBroad * 0.36;
+    spot2[i] = wingTip[i];
+  }
+  midPoint(spot0, spot2, spot1);
+  layOn(
+    strokeThrough(spot0, spot1, spot2, frontBroad, skinColour, skinColour, 1, 0.1, lift + 0.001, levelBody), handNormal
+  );
+  for (let i = 0; i < 3; i++) {
+    spot0[i] = wrist[i] - (handBack[i] + armBack[i]) * broad * 0.02;
+    spot2[i] = wrist[i] + ((fingerEnds[1][i] + fingerEnds[2][i]) * 0.5 - wrist[i]) * 0.8;
+  }
+  midPoint(spot0, spot2, spot1);
+  layOn(
+    strokeThrough(spot0, spot1, spot2, broad * 0.62, skinColour, skinColour, 0, 0.1, lift + 0.001, levelBody),
+    sheetNormal
+  );
+  web(fingerEnds[2], ankle, broad * 0.6, broad * 0.13, skinColour, lift, false);
+  web(fingerEnds[1], fingerEnds[2], broad * 0.46, broad * 0.09, skinColour, lift + 0.001, false);
+  web(fingerEnds[1], fingerEnds[0], broad * 0.42, broad * 0.05, skinColour, lift + 0.001, true);
+  strokeIndex = seed + 6;
+  for (let i = 0; i < 3; i++) spot0[i] = shoulder[i];
+  layOn(
+    strokeThrough(
+      spot0, midPoint(spot0, wrist, spot1), wrist, size * 0.02, boneColour, boneColour, 0, 0.2, lift + 0.006, levelFins
+    ), armNormal
+  );
+  /* a small bat shows its arm and its longest finger only */
+  for (let j = 0; j < (build.small ? 1 : 3); j++)
+    layOn(
+      strokeThrough(
+        wrist, midPoint(wrist, fingerEnds[j], spot1, 0.46), midPoint(wrist, fingerEnds[j], spot2, 0.92), size * 0.014,
+        boneColour, boneColour, 1, 0.2, lift + 0.006, levelFins
+      ), j < 2 ? handNormal : armNormal
+    );
+}
+
 const midPoint = (p, q, out, share = 0.5) => {
   out[0] = lerp(p[0], q[0], share);
   out[1] = lerp(p[1], q[1], share);
@@ -873,6 +1146,7 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
     );
   const tailSeen = 1 - smooth(0.8, 0.97, aheadSeen);
   /* the neck and head: stretched out on the line of the body, or drawn in on the shoulders */
+  const owl = build.kind === 'owl';
   let neckX, neckY, headX, headY, headAngle;
   if (build.tuck) {
     neckX = frontLength + build.nl * size * 0.25;
@@ -883,7 +1157,7 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
   } else {
     neckX = frontLength * 0.85 + Math.cos(build.na) * build.nl * size;
     neckY = halfDepth * 0.15 + Math.sin(build.na) * build.nl * size;
-    headX = neckX + build.hl * size * 0.55;
+    headX = neckX + build.hl * size * (owl ? 0.2 : 0.55);
     headY = neckY + Math.sin(build.na) * build.hl * size * 0.4;
     headAngle = build.na * 0.5;
   }
@@ -908,10 +1182,23 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
   strokes = flatStrokes;
   for (let k = 0; k < 2; k++) {
     const wingSign = k ? side : -side;
-    const armLength = wing(build, size, wingSign, animal.cycle, animal.am, damp);
+    wing(build, size, wingSign, animal.cycle, animal.am, damp);
     const broadBody = build.c0 * size,
       broadWrist = build.c1 * size,
-      broadTip = build.c2 * size;
+      broadTip = build.c2 * size,
+      fingers = build.fing,
+      blunt = fingers > 0 || build.c2 > 0.06 || build.ears > 0,
+      handEnd = blunt ? 0.72 : 1,
+      /* a pointed wing is one long flick: it is as broad as that stroke is, at the wrist and at the tip too */
+      flick = Math.max(broadBody, broadWrist * 1.15);
+    if (build.b1) layOutEdged(build, size, handEnd);
+    else if (blunt)
+      layOutWing(
+        build.rw * size, broadBody * (0.88 - 3.6 * build.wave), broadWrist * 0.95 + 0.7 * build.wave * size,
+        lerp(broadWrist, broadTip, handEnd) * (fingers ? 0.92 : 0.7), handEnd, build.wave * size
+      );
+    else layOutWing(build.rw * size, flick, flick * 0.775, flick * 0.1, 1);
+    if (build.angled) angledBroad = Math.max(broadBody, broadWrist);
     /* which side of it faces the eye, and the light on it */
     const wingFacing = setNormal(armNormal[0], armNormal[1], armNormal[2]),
       wingLight =
@@ -927,202 +1214,138 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
       tipColour = colours.tip ? shade(colours.tip, wingLight, wingDim) : handColour,
       wingColour = mix3(foreColour, flightColour, 0.4);
     const wingLift = k ? 0.012 : 0;
-    /* far: the wing as one mark */
     strokeIndex = 2 + k * 20;
-    {
-      wingPoint(shoulder, armBack, broadBody, 0.4, spot0);
-      wingPoint(wrist, armBack, broadWrist, 0.42, spot1);
-      wingPoint(wingTip, handBack, broadTip, 0.3, spot2);
-      const index = strokeThrough(
-        spot0, spot1, spot2, (broadBody + broadWrist) * 0.42, wingColour, colours.tip ? tipColour : wingColour, 1, 0.25,
-        wingLift, Math.max(farShare, 0.02)
+    if (blunt) {
+      /* far: the wing as one mark; nearer by its bands take over */
+      onWing(
+        0, 0.5, 1.25, 0.5, (broadBody + broadWrist) * 0.46, wingColour, colours.tip ? tipColour : wingColour, 1, 0.25,
+        wingLift, Math.max(farShare, 0.02), animal.tilt
       );
-      layOn(index, armNormal, animal.tilt);
+    } else if (build.angled) {
+      /* far: one mark from the body to the tip; nearer by the arm and the hand take over */
+      wingSpot(0, 0.45, spot0);
+      wingSpot(0.5, 0.4, spot1);
+      wingSpot(1, 0.5, spot2);
+      layOn(
+        strokeThrough(
+          spot0, spot1, spot2, angledBroad * 0.95, wingColour, colours.tip ? tipColour : wingColour, 1, 0.25, wingLift,
+          Math.max(1 - levelBody, 0.02)
+        ), sheetNormal, animal.tilt
+      );
+      if (levelBody > 0) angledWing(angledBroad, flightColour, handColour, wingLift);
+    } else {
+      /* a pointed wing is one mark at every distance, and with it one clean edge before and behind */
+      onWing(
+        0, 0.5, 1, 0.5, flick, mix3(wingColour, flightColour, levelBody),
+        mix3(colours.tip ? tipColour : wingColour, handColour, levelBody), 1, 0.2, wingLift, 1, animal.tilt
+      );
     }
     if (levelBody <= 0) continue;
-    /* the arm: its long feathers from the body out to a little past the wrist, and over their front half the coverts
-       (the lining below). A broad wing is painted in bands along it, side by side, so that no stroke is wider than half
-       its length. The bands are as broad at the wrist as at the body (they were flicks that ended in a point there: a
-       wing pinched in two at the wrist, seen wherever the bird is too small for its long feathers) */
-    const overlap = armLength * 0.07,
-      rootOffset = build.rw * size,
-      armBroad = (broadBody + broadWrist) * 0.5;
-    {
-      const bands = Math.min(3, Math.ceil(armBroad / (armLength * 0.6)));
+    if (build.ears) {
+      strokeIndex = 3 + k * 20;
+      batWing(
+        build, size, wingSign, flightColour, shade(mix3(colours.fl, colours.und, 0.25), wingLight, wingDim), wingLift
+      );
+      continue;
+    }
+    /* a broad wing in bands, side by side, each running on from the body over the wrist to where the fingers begin: the
+       last of them is the back edge */
+    if (edged) edgedWing(flightColour, handColour, wingLift, 140 + k * 20);
+    else if (blunt) {
+      const broadest = Math.max(broadBody, broadWrist),
+        bands = broadest > 0.21 * size ? 3 : 2,
+        share = 1.42 / bands;
       for (let j = 0; j < bands; j++) {
-        const broadShare = (j + 0.5) / bands;
         strokeIndex = 3 + k * 20 + j;
-        wingPoint(shoulder, armBack, broadBody, broadShare, spot0);
-        spot0[0] -= armDirection[0] * rootOffset;
-        spot0[1] -= armDirection[1] * rootOffset;
-        spot0[2] -= armDirection[2] * rootOffset;
-        wingPoint(wrist, armBack, broadWrist, broadShare, spot2);
-        spot2[0] += armDirection[0] * overlap;
-        spot2[1] += armDirection[1] * overlap;
-        spot2[2] += armDirection[2] * overlap;
-        midPoint(spot0, spot2, spot1);
-        const index = strokeThrough(
-          spot0, spot1, spot2, (armBroad / bands) * 1.3, flightColour, times(flightColour, 0.96), 0, 0.2, wingLift,
-          levelBody
-        );
-        layOn(index, armNormal);
-      }
-      const foreBands = Math.min(2, Math.ceil((armBroad * 0.45) / (armLength * 0.6)));
-      for (let j = 0; j < foreBands; j++) {
-        const broadShare = 0.06 + (0.4 * (j + 0.5)) / foreBands;
-        strokeIndex = 6 + k * 20 + j;
-        wingPoint(shoulder, armBack, broadBody, broadShare, spot0);
-        wingPoint(wrist, armBack, broadWrist, broadShare, spot2);
-        spot2[0] += armDirection[0] * overlap * 0.5;
-        spot2[1] += armDirection[1] * overlap * 0.5;
-        spot2[2] += armDirection[2] * overlap * 0.5;
-        midPoint(spot0, spot2, spot1);
-        const index = strokeThrough(
-          spot0, spot1, spot2, ((armBroad * 0.46) / foreBands) * 1.25, foreColour, times(foreColour, 1.04),
-          foreBands > 1 ? 0 : 1, 0.2, wingLift + 0.008, levelBody
-        );
-        layOn(index, armNormal);
+        const s = share / 2 + (1 - share) * (j / (bands - 1));
+        onWing(0, s, 1.02, s, broadest * share, flightColour, handColour, 0, 0.1, wingLift, levelBody);
       }
     }
-    /* the hand: pointed; or blunt with its long feathers spread like fingers at the end, in bands where it is broad; or
-       round (a lapwing's, a quelea's): one round dab */
-    const fingers = build.fing,
-      blunt = fingers > 0 || build.c2 > 0.06,
-      handEnd = fingers > 0 ? 0.72 : 1,
-      handLength = Math.hypot(wingTip[0] - wrist[0], wingTip[1] - wrist[1], wingTip[2] - wrist[2]),
-      handBroad = lerp(broadWrist, broadTip, handEnd * 0.5);
-    {
-      const round = blunt && !fingers,
-        handBands = blunt && fingers > 0 ? Math.min(3, Math.ceil(handBroad / (handLength * handEnd * 0.6))) : 1,
-        tipped = colours.tip && !fingers;
-      midPoint(wrist, wingTip, spot3, handEnd);
-      const endBroad = lerp(broadWrist, broadTip, handEnd);
-      for (let j = 0; j < handBands; j++) {
-        const broadShare = handBands > 1 ? (j + 0.5) / handBands : 0.45;
-        strokeIndex = 8 + k * 20 + j;
-        wingPoint(wrist, handBack, broadWrist, broadShare, spot0);
-        spot0[0] -= handDirection[0] * overlap * 1.5;
-        spot0[1] -= handDirection[1] * overlap * 1.5;
-        spot0[2] -= handDirection[2] * overlap * 1.5;
-        wingPoint(spot3, handBack, endBroad, handBands > 1 ? broadShare : 0.4, spot2);
-        midPoint(spot0, spot2, spot1);
-        const index = strokeThrough(
-          spot0, spot1, spot2,
-          handBands > 1 ? (handBroad / handBands) * 1.35 : round ? (broadWrist + broadTip) * 0.56 : broadWrist * 1.02,
-          handColour, tipped ? mix3(handColour, tipColour, 0.3) : handColour, round ? 3 : 1, 0.2, wingLift + 0.002,
-          levelBody
-        );
-        layOn(index, handNormal);
-      }
-    }
-    /* NEAR BY: the long feathers, each from the middle of the wing back to its own tip, side by side along the arm and
-       the hand. Each is a flat stroke as broad as one and a half of the step to the next, so that they overlap and the
-       back edge of the wing is one line, a little scalloped (they were flicks, each ending in a point: a row of teeth);
-       those of the hand fan out a little toward the tip. Not on the small birds: their wing is its bands alone, a clean
-       outline */
+    /* the coverts along the front (the lining below), narrowing toward the hand */
+    strokeIndex = 6 + k * 20;
+    onWing(
+      0, 0.27, build.angled ? 0.6 : 0.84, 0.2, (blunt ? broadBody : angledBroad || flick) * 0.5, foreColour,
+      times(foreColour, 1.04), 1, 0.2, wingLift + 0.008, levelBody
+    );
+    /* NEAR BY: the long feathers, each from its rounded tip on the back edge in to the middle of the wing, where it
+       ends under the coverts: broad enough to overlap, so that the edge is one line, a little scalloped. Toward the tip
+       they fan out. Not on the small birds: a clean outline */
     if (levelFins > 0 && !build.small) {
-      const featherRow = (J0, J1, backLine, direction, broadA, broadB, from, to, colour, lift, fan) => {
-        const length = Math.hypot(J1[0] - J0[0], J1[1] - J0[1], J1[2] - J0[2]),
-          width = (broadA + broadB) * 0.5 * 0.3,
-          count = Math.min(7, Math.max(2, Math.ceil(length / (width * 0.8))));
-        for (let j = 0; j < count; j++) {
-          const t = from + ((to - from) * (j + 0.5)) / count,
-            broad = lerp(broadA, broadB, t),
-            fanOffset = fan * t;
-          midPoint(J0, J1, spot3, t);
-          const dirX = backLine[0] + direction[0] * fanOffset,
-            dirY = backLine[1] + direction[1] * fanOffset,
-            dirZ = backLine[2] + direction[2] * fanOffset,
-            dirLength = Math.hypot(dirX, dirY, dirZ);
-          wingPoint(spot3, backLine, broad, 0.42, spot0);
-          spot2[0] = spot0[0] + (dirX / dirLength) * broad * 0.62;
-          spot2[1] = spot0[1] + (dirY / dirLength) * broad * 0.62;
-          spot2[2] = spot0[2] + (dirZ / dirLength) * broad * 0.62;
-          midPoint(spot0, spot2, spot1);
-          const index = strokeThrough(
-            spot0, spot1, spot2, Math.max((length / count) * 1.55, Math.min(width, broad * 0.4) * 1.2),
-            j % 2 ? colour : times(colour, 0.95), times(colour, 0.92), 0, 0.2, lift, levelFins
-          );
-          layOn(index, backLine === armBack ? armNormal : handNormal);
-        }
-      };
-      strokeIndex = 100 + k * 20;
-      spot0[0] = wrist[0] + armDirection[0] * overlap;
-      spot0[1] = wrist[1] + armDirection[1] * overlap;
-      spot0[2] = wrist[2] + armDirection[2] * overlap;
-      const wristPoint = [spot0[0], spot0[1], spot0[2]];
-      featherRow(
-        shoulder, wristPoint, armBack, armDirection, broadBody, broadWrist, 0.1, 1, flightColour, wingLift + 0.004, 0
-      );
-      const tipPoint =
-        fingers > 0 ? midPoint(wrist, wingTip, [0, 0, 0], handEnd) : [wingTip[0], wingTip[1], wingTip[2]];
-      featherRow(
-        wrist, tipPoint, handBack, handDirection, broadWrist,
-        fingers > 0 ? lerp(broadWrist, broadTip, handEnd) : broadTip * 0.5, 0, fingers > 0 ? 1 : 0.92, handColour,
-        wingLift + 0.005, 0.35
-      );
+      const count = 9,
+        last = blunt ? 1 : 0.9,
+        step = ((last - 0.13) / count) * (0.5 - build.rw) * size * (0.4 + 0.6 * handEnd);
+      for (let j = 0; j < count; j++) {
+        const t = 0.13 + ((last - 0.13) * (j + 0.5)) / count,
+          broad = edged
+            ? breadthAt(t)
+            : blunt ? lerp(broadWrist, broadTip, Math.max(0, t - 0.5)) : (angledBroad || flick) * (1 - 0.9 * t * t),
+          colour = t < 0.5 ? flightColour : handColour,
+          /* on an angled wing each keeps to its own side of the wrist */
+          inner = angledBroad && t > 0.5 ? Math.max(0.501, t - 0.17) : t * 0.9;
+        strokeIndex = 100 + k * 20 + j;
+        onWing(
+          t, 0.98, inner, 0.36, Math.min(step * 1.9, broad * (angledBroad ? 0.48 : 0.62)),
+          times(colour, j % 2 ? 1 : 0.94), times(colour, 0.94), 1, 0.2, wingLift + 0.004, levelFins
+        );
+      }
     }
     /* the dark tips of the long feathers (a gull's, a snow goose's) */
-    if (colours.tip && !fingers) {
+    if (colours.tip && !blunt) {
       strokeIndex = 11 + k * 20;
-      midPoint(wrist, wingTip, spot3, 0.55);
-      wingPoint(spot3, handBack, lerp(broadWrist, broadTip, 0.55), 0.45, spot0);
-      wingPoint(wingTip, handBack, broadTip, 0.4, spot2);
-      midPoint(spot0, spot2, spot1);
-      const i = strokeThrough(
-        spot0, spot1, spot2, lerp(broadWrist, broadTip, 0.6) * 0.95, tipColour, tipColour, 1, 0.3, wingLift + 0.009,
-        levelBody
+      onWing(
+        0.7, 0.5, 1.01, 0.5, angledBroad ? angledBroad * 0.84 : flick * 0.54, tipColour, tipColour, 1, 0.15,
+        wingLift + 0.012, levelBody
       );
-      layOn(i, handNormal);
     }
-    /* the fingers */
-    if (fingers > 0) {
-      const base = midPoint(wrist, wingTip, spot3, handEnd),
-        broadBase = lerp(broadWrist, broadTip, handEnd),
-        fingerBase = build.fl * size + (1 - handEnd) * (armLength / build.ar) * (1 - build.ar) * 0.6;
-      for (let j = 0; j < fingers; j++) {
-        const broadShare = fingers > 1 ? j / (fingers - 1) : 0.5,
-          angle = -0.12 + broadShare * 0.6,
+    /* the end of a blunt wing: long feathers spread like fingers, each narrowing to its tip, those in the middle the
+       longest and the last ones no longer than the back edge they join; or closed (a heron's, a lapwing's), side by
+       side with round ends */
+    if (blunt) {
+      const count = fingers || 3,
+        broadBase = edged ? broadTip : lerp(broadWrist, broadTip, handEnd),
+        reach = (build.fl + (1 - handEnd) * (0.5 - build.rw) * (1 - build.ar)) * size;
+      for (let j = 0; j < count; j++) {
+        const s = j / (count - 1),
+          angle = fingers ? -0.06 + s * 0.72 : -0.1 + s * 0.95,
           cosAngle = Math.cos(angle),
           sinAngle = Math.sin(angle),
-          dx = handDirection[0] * cosAngle + handBack[0] * sinAngle,
-          dy = handDirection[1] * cosAngle + handBack[1] * sinAngle,
-          dz = handDirection[2] * cosAngle + handBack[2] * sinAngle,
-          fingerLength = fingerBase * (0.75 + 0.35 * Math.sin(PI * (0.25 + 0.6 * (1 - broadShare))));
-        wingPoint(base, handBack, broadBase, 0.1 + 0.8 * broadShare, spot0);
-        spot0[0] -= dx * fingerLength * 0.4;
-        spot0[1] -= dy * fingerLength * 0.4;
-        spot0[2] -= dz * fingerLength * 0.4;
-        /* the finger bends up a little at its end as the air lifts it. Each is painted from its rounded tip in to where
-           the hand hides it */
-        const bend = fingerLength * 0.08 * (1 - animal.am);
-        spot2[0] = spot0[0] + dx * fingerLength * 1.4 + handNormal[0] * bend;
-        spot2[1] = spot0[1] + dy * fingerLength * 1.4 + handNormal[1] * bend;
-        spot2[2] = spot0[2] + dz * fingerLength * 1.4 + handNormal[2] * bend;
+          length =
+            reach *
+            (fingers ? 0.6 + 0.42 * Math.sin(PI * (0.2 + 0.74 * s)) : 0.35 + 0.65 * Math.sin(PI * (0.14 + 0.72 * s))),
+          root = -broadBase * 0.45,
+          /* the finger bends up a little at its end as the air lifts it */
+          bend = fingers ? length * 0.1 * (1 - animal.am) : 0;
+        wingSpot(1, 0.06 + 0.84 * s, spot1);
+        for (let i = 0; i < 3; i++) {
+          const direction = handDirection[i] * cosAngle + handBack[i] * sinAngle;
+          spot0[i] = spot1[i] + direction * root;
+          spot2[i] = spot1[i] + direction * length + handNormal[i] * bend;
+        }
         midPoint(spot0, spot2, spot1);
         strokeIndex = 12 + k * 20 + j;
-        const index = strokeThrough(
-          spot2, spot1, spot0, (broadBase / fingers) * 1.15, tipColour, handColour, 0, 0.15, wingLift + 0.003, levelBody
+        layOn(
+          fingers
+            ? strokeThrough(
+              spot0, spot1, spot2, (broadBase / count) * 1.15, handColour, tipColour, 2, 0.15, wingLift + 0.003,
+              levelBody
+            )
+            : strokeThrough(
+              spot2, spot1, spot0, (broadBase / count) * 1.9, tipColour, handColour, 1, 0.15, wingLift + 0.003,
+              levelBody
+            ), handNormal
         );
-        layOn(index, handNormal);
       }
     }
-    /* below: a dark patch at the wrist (an osprey's, a buzzard's) */
+    /* below: a dark patch at the wrist (an osprey's, a buzzard's); on a nighthawk's narrow hand a pale bar across it */
     if (colours.carpal && !upperShown && levelFins > 0) {
+      const patchColour = shade(colours.carpal, wingLight, wingDim);
       strokeIndex = 19 + k * 20;
-      wingPoint(wrist, armBack, broadWrist, 0.3, spot1);
-      wingPoint(wrist, armBack, broadWrist, 0.15, spot0);
-      spot0[0] -= armDirection[0] * armLength * 0.15;
-      spot0[1] -= armDirection[1] * armLength * 0.15;
-      spot0[2] -= armDirection[2] * armLength * 0.15;
-      spot2[0] = spot1[0] + handDirection[0] * armLength * 0.12;
-      spot2[1] = spot1[1] + handDirection[1] * armLength * 0.12;
-      spot2[2] = spot1[2] + handDirection[2] * armLength * 0.12;
-      const patchColour = shade(colours.carpal, wingLight, wingDim),
-        index = strokeThrough(
-          spot0, spot1, spot2, broadWrist * 0.35, patchColour, patchColour, 2, 0.3, wingLift + 0.011, levelFins
+      if (build.small)
+        onWing(0.68, 0.05, 0.65, 0.95, size * 0.035, patchColour, patchColour, 0, 0.3, wingLift + 0.011, levelFins);
+      else
+        onWing(
+          0.42, 0.25, 0.6, 0.2, broadWrist * 0.35, patchColour, patchColour, 2, 0.3, wingLift + 0.011, levelFins
         );
-      layOn(index, armNormal);
     }
   }
   strokes = bodyStrokes;
@@ -1139,10 +1362,28 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
     0, halfDepth * 0.15, -halfWidth * 0.9, frontLength * 0.2, halfDepth * 0.3, 0, 0, halfDepth * 0.15, halfWidth * 0.9,
     halfDepth * 1.6, bodyColour, sideColour, 3, 0.3, 0.031, levelBody * smooth(0.6, 0.9, aheadSeen)
   );
+  /* a hen's breast of her own (a frigatebird's is white) */
+  if (build.hen && !animal.male) {
+    const breastColour = shade(build.hen, bellySideLight);
+    strokeIndex = 56;
+    stroke(
+      -backLength * 0.3, -halfDepth * 0.4, 0, frontLength * 0.35, -halfDepth * 0.45, 0, frontLength * 1.05,
+      -halfDepth * 0.1, 0, lerp(halfDepth, halfWidth * 1.7, upSeen), breastColour, breastColour, 2, 0.25, 0.034,
+      levelBody * (1 - smooth(0, 0.5, facingUp))
+    );
+  }
   /* the neck and the head on it, the bill; a tucked neck bulges under the chin */
   const neckColour = build.tuck ? bodyColour : headColour,
     billColour = shade(colours.bill, sideLight);
-  if (build.nl > 0) {
+  if (owl) {
+    /* no neck: the shoulders run on into a head as broad as they are */
+    strokeIndex = 52;
+    stroke(
+      -backLength * 0.35, halfDepth * 0.1, 0, headX * 0.4, halfDepth * 0.2, 0, headX + headLength * 0.5,
+      headY + headDepth * 0.05, 0, headDepth * 1.7, bodyColour, mix3(bodyColour, headColour, 0.5), 2, 0.2, 0.032,
+      levelBody
+    );
+  } else if (build.nl > 0) {
     strokeIndex = 52;
     const neckEndX = neckX + (build.tuck ? 0 : Math.cos(build.na) * headLength * 0.35),
       neckEndY = neckY + (build.tuck ? 0 : Math.sin(build.na) * headLength * 0.35);
@@ -1162,7 +1403,7 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
   strokeIndex = 54;
   stroke(
     headX - headLength * 0.62, headY + headDepth * 0.05, 0, headX, headY + headDepth * 0.1, 0, headX + headLength * 0.5,
-    billY, 0, headDepth * 1.35, headColour, headColour, build.kind === 'owl' ? 3 : 2, 0.25, 0.033, levelBody
+    billY, 0, headDepth * (owl ? 1.45 : 1.35), headColour, headColour, owl ? 3 : 2, 0.25, 0.033, levelBody
   );
   strokeIndex = 55;
   {
@@ -1221,19 +1462,20 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
           tailWidth * (form === 'swallow' ? 0.45 : 0.6), 1
         );
       }
-    } else if (form === 'fan' || form === 'square') {
-      const fullWidth = tailWidth * (form === 'fan' ? 2.1 : 1.9),
-        count = Math.max(1, Math.ceil(fullWidth / (tailLength * 1.1 * 0.6)));
-      for (let j = 0; j < count; j++) {
-        const offset = count > 1 ? (j / (count - 1) - 0.5) * fullWidth * (1 - 1 / count) : 0;
+    } else if (form !== 'pins') {
+      /* a fan, a square end, a wedge: feathers from their round ends in to the root, where they meet; the middle one
+         the longest but in the square one */
+      const wide = form === 'fan' ? 1 : form === 'square' ? 0.85 : 0.72,
+        shorter = form === 'fan' ? 0.06 : form === 'square' ? -0.02 : 0.28;
+      /* a bat has no more than the middle one */
+      for (let j = build.ears ? 2 : 0; j < 3; j++) {
+        const sign = j === 2 ? 0 : 1 - 2 * j;
         tailStroke(
-          t0, offset * 0.5, (t0 + t1) * 0.5, offset * 0.8,
-          t1 + tailLength * (form === 'fan' ? 0.08 : 0.05) * (1 - Math.abs(offset) / fullWidth), offset,
-          (fullWidth / count) * 1.4, 2
+          t1 + tailLength * (sign ? shorter : 0), sign * tailWidth * 0.55 * wide, (t0 + t1) * 0.5,
+          sign * tailWidth * 0.36 * wide, t0, sign * tailWidth * 0.1, tailWidth * wide * 1.3, 1, sign ? 0.02 : 0.021
         );
       }
-    } else if (form === 'wedge') tailStroke(t0, 0, (t0 + t1) * 0.5, 0, t1 - tailLength * 0.1, 0, tailWidth * 1.8, 2);
-    else if (form === 'diamond') tailStroke(t0, 0, (t0 + t1) * 0.5, 0, t1 - tailLength * 0.05, 0, tailWidth * 2.2, 2);
+    }
     if (form === 'pins') {
       tailStroke(t0, 0, (t0 + t1) * 0.5, 0, t1, 0, tailWidth * 1.6, 2);
       for (let sign = -1; sign <= 1; sign += 2)
@@ -1274,13 +1516,39 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
     }
   }
   /* the eye, and a bare face of its own colour (a turkey vulture's red head) */
-  if (colours.face) {
+  if (colours.face && !owl) {
     const faceColour = shade(colours.face, sideLight);
     strokeIndex = 80;
     stroke(
       headX - headLength * 0.25, headY, 0, headX, headY + headDepth * 0.05, 0, headX + headLength * 0.45, billY, 0,
       headDepth * 1.2, faceColour, faceColour, 2, 0.3, 0.035, levelFins
     );
+  }
+  if (owl) {
+    /* the disc of the face: flat, looking ahead, a shade paler than the head; from the side its edge is the front of
+       the head. The two eyes in it look ahead too */
+    const discColour = shade(colours.face || mix3(colours.hd, colours.und, 0.6), sideLight, 1.05),
+      eyeColour = times(shade(colours.hd, sideLight), 0.12),
+      faceX = headX + headLength * 0.36,
+      eyesSeen = levelDetail * smooth(0.1, 0.4, facingAhead);
+    strokes = flatStrokes;
+    strokeIndex = 80;
+    layOn(
+      stroke(
+        faceX, headY + headDepth * 0.62, 0, faceX + headLength * 0.05, headY, 0, faceX - headLength * 0.05,
+        headY - headDepth * 0.62, 0, headDepth * 1.3, discColour, discColour, 3, 0.2, 0.034, levelFins
+      ), [1, 0, 0], 0.3
+    );
+    strokes = bodyStrokes;
+    for (let sign = -1; sign <= 1; sign += 2) {
+      strokeIndex = 83 + sign;
+      stroke(
+        faceX, headY + headDepth * 0.2, sign * headDepth * 0.27, faceX, headY + headDepth * 0.14,
+        sign * headDepth * 0.27, faceX, headY + headDepth * 0.08, sign * headDepth * 0.27, headDepth * 0.24,
+        eyeColour, eyeColour, 3, 0.3, 0.04, eyesSeen
+      );
+    }
+    return;
   }
   strokeIndex = 81;
   {

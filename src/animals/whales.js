@@ -55,11 +55,13 @@ const hash = x => {
    it comes up and goes down to breathe (degrees), show how much of its depth shows at a breath, nb how many
    breaths before a dive, ib the seconds between them, dive how long it stays down, dang how steeply it dives, fl how
    far the tail lifts as it does (radians: the flukes show), leap how often a breath is a leap, lh how high, spin how
-   often it turns over in the air */
+   often it turns over in the air. coat: a kind whose dark back runs over a round head into a pale flank along a border
+   of its own (COATS: porpoise, sided) */
 const BASE = {
   deep: 0.18, wd: 0.95, mx: 0.34, h0: 0.12, ped: 0.1, tl: 0.12, span: 0.25, head: 'rostrum', beak: 0, ns: 0, mel: 0,
   rag: 0, knob: 0, dor: null, hump: 0, knuck: 0, ridge: 0, tusk: 0, pec: [0.27, 0.1, 0], blow: '', bh: 0, hole: 0.2,
-  v: 1.6, a: 15, show: 0.3, nb: [3, 5], ib: 14, dive: [50, 80], dang: 35, fl: 0, leap: 0, lh: 0, spin: 0
+  v: 1.6, a: 15, show: 0.3, nb: [3, 5], ib: 14, dive: [50, 80], dang: 35, fl: 0, leap: 0, lh: 0, spin: 0,
+  coat: ''
 };
 const BUILD = {
   humpback: {
@@ -80,7 +82,7 @@ const BUILD = {
     a: 15, show: 0.3, ib: 14, dive: [45, 70], dang: 50, fl: 0.65
   },
   bowhead: {
-    deep: 0.32, mx: 0.42, h0: 0.22, head: 'bow', span: 0.36, blow: 'v', bh: 5, hole: 0.24, v: 1.2, a: 12, show: 0.42,
+    deep: 0.31, mx: 0.46, h0: 0.5, ns: 0.15, head: 'bow', span: 0.36, blow: 'v', bh: 5, hole: 0.24, v: 1.2, a: 12, show: 0.42,
     nb: [3, 6], dive: [55, 85], dang: 55, fl: 0.7
   },
   sperm: {
@@ -98,16 +100,19 @@ const BUILD = {
   },
   dolphin: {
     deep: 0.24, mx: 0.38, h0: 0.34, ped: 0.19, head: 'melon', beak: 0.065, ns: 0.065, mel: 0.2,
-    dor: [0.42, 0.54, 0.42, 0.08], span: 0.27, pec: [0.27, 0.13, 0], hole: 0.12, v: 2.4, a: 18, show: 0.5, nb: [1, 3],
+    dor: [0.42, 0.55, 0.32, 0.06], span: 0.27, pec: [0.27, 0.13, 0], hole: 0.12, v: 2.4, a: 18, show: 0.5, nb: [1, 3],
     ib: 6, dive: [10, 20], dang: 30, leap: 0.25, lh: 0.8
   },
   spinner: {
-    deep: 0.19, beak: 0.105, ns: 0.105, mel: 0.16, dor: [0.44, 0.54, 0.45, 0.02], v: 2.6, leap: 0.5, lh: 1.1, spin: 1
+    deep: 0.19, beak: 0.105, ns: 0.105, mel: 0.16, dor: [0.44, 0.55, 0.35, 0.02], v: 2.6, leap: 0.5, lh: 1.1, spin: 1
   },
-  whitesided: {deep: 0.25, beak: 0.03, ns: 0.03, mel: 0.14, dor: [0.41, 0.54, 0.52, 0.13], v: 2.6, leap: 0.35, lh: 0.9},
+  whitesided: {
+    deep: 0.25, beak: 0.03, ns: 0.03, mel: 0.14, dor: [0.41, 0.55, 0.36, 0.07], v: 2.6, leap: 0.35, lh: 0.9,
+    coat: 'sided'
+  },
   porpoise: {
-    deep: 0.26, mx: 0.42, h0: 0.46, head: 'round', beak: 0, ns: 0, mel: 0.1, dor: [0.46, 0.56, 0.3, 0.02], span: 0.25,
-    v: 1.6, a: 20, show: 0.45, nb: [2, 4], ib: 5, dive: [8, 14], leap: 0
+    deep: 0.26, mx: 0.42, h0: 0.46, head: 'round', beak: 0, ns: 0, mel: 0.1, dor: [0.43, 0.57, 0.2, -0.02], span: 0.25,
+    v: 1.6, a: 20, show: 0.45, nb: [2, 4], ib: 5, dive: [8, 14], leap: 0, coat: 'porpoise'
   },
   irrawaddy: {
     deep: 0.25, mx: 0.4, h0: 0.5, head: 'round', beak: 0, ns: 0, mel: 0.22, dor: [0.56, 0.64, 0.18, 0.05], v: 1.3,
@@ -821,6 +826,51 @@ function lightAt(u, forwardPart, upPart, sidePart, y) {
 let massShown = 0,
   detailShown = 0,
   fineShown = 0;
+/* A BAND ALONG THE WHOLE BODY, in two strokes: its middle lies at v (in shares of the half depth: 0 the middle of the
+   flank, 1 the line of the back), and it is thick (in shares of the depth). The hind one is a flick, which tapers as a
+   whale's body does; its blunt start lies inside the front one */
+function band(v, thick, c1, c2, lift, strength) {
+  const build = paintedBuild,
+    {ns, mx} = build,
+    end = 1 - build.tl + 0.04,
+    /* where the round of the head is a stroke of its own (coat) the points of the bands stay inside it */
+    start = ns + (build.coat ? 0.045 : -0.015);
+  side(
+    stroke(
+      start, v * halfDepth(build, ns), 0, mx, v * 0.5, 0, 2 * mx - ns, v * halfDepth(build, 2 * mx - ns), 0,
+      thick * bodyDepth, c1, c2, 2, 0.15, lift, strength
+    ),
+    mx
+  );
+  side(
+    stroke(
+      mx - 0.1, v * 0.48, 0, 0.6, v * halfDepth(build, 0.6), 0, end, v * 0.5 * build.ped, 0,
+      thick * bodyDepth * (thick < 1 ? 0.9 : 0.98), c1, c2, 1, 0.15, lift, strength
+    ),
+    0.6
+  );
+}
+/* the same from above or below, as broad as the body: v how high it lies */
+function plate(v, breadth, c1, c2, lift, strength) {
+  const build = paintedBuild,
+    {ns, mx} = build,
+    end = 1 - build.tl + 0.04;
+  flat(
+    stroke(
+      ns - 0.01, v * halfDepth(build, ns), 0, mx, v * 0.5, 0, 2 * mx - ns, v * halfDepth(build, 2 * mx - ns),
+      0, breadth,
+      c1, c2, 2, 0.2, lift, strength
+    ),
+    mx
+  );
+  flat(
+    stroke(
+      mx - 0.1, v * 0.48, 0, 0.6, v * halfDepth(build, 0.6), 0, end, v * 0.5 * build.ped, 0, breadth * 0.96, c1, c2, 1,
+      0.2, lift, strength
+    ),
+    0.6
+  );
+}
 
 /* A WHALE OR A DOLPHIN, where its spine is. Far off a stroke or two along the back; near by its masses (the flank, the
    back from above with the sky on it when it is wet, the paler belly), its head, the fin on its back, flukes,
@@ -877,19 +927,19 @@ export function cetacean(layer, op, birthTime, animal, def, time) {
     flukeUnder = def.fu ? inLight(def.fu, lightBelly) : mix3(sideColour, bellyColour, 0.45);
   /* FAR OFF: the back, in two strokes along the bent spine, and the fin on it */
   if (massShown < 1) {
-    const w = lerp(depth * 0.8, halfWidth(build, mx, depth) * 1.8, facingUp * facingUp),
+    const w = lerp(depth, halfWidth(build, mx, depth) * 2, facingUp * facingUp),
       fade = 1 - massShown;
     strokeIndex = 0;
-    stroke(0.02, 0.05, 0, 0.22, 0.15, 0, 0.48, 0.1, 0, w, midColour, sideColour, 2, 0.3, 0, fade);
+    stroke(0, 0, 0, mx, 0, 0, 2 * mx, 0, 0, w, midColour, sideColour, 2, 0.2, 0, fade);
     strokeIndex = 1;
-    stroke(0.42, 0.1, 0, 0.62, 0.08, 0, 0.9, 0, 0, w * 0.75, sideColour, midColour, 2, 0.3, 0, fade);
+    stroke(mx - 0.1, 0, 0, 0.6, 0, 0, flukeStart + 0.04, 0, 0, w, sideColour, midColour, 1, 0.2, 0, fade);
     if (build.dor) {
       const dorsal = build.dor,
         middle = (dorsal[0] + dorsal[1]) / 2,
         topHalf = halfDepth(build, middle);
       strokeIndex = 2;
       stroke(
-        middle, topHalf * 0.8, 0, middle + dorsal[3] * 0.5, topHalf + dorsal[2] * 0.6, 0, dorsal[1] + dorsal[3],
+        middle, topHalf * 0.5, 0, middle + dorsal[3] * 0.4, topHalf + dorsal[2] * 0.5, 0, dorsal[1] + dorsal[3],
         topHalf + dorsal[2], 0, (dorsal[1] - dorsal[0]) * size, finColour, finColour, 1, 0.3, 0.001,
         fade * smooth(0.004, 0.008, screenSize)
       );
@@ -900,108 +950,42 @@ export function cetacean(layer, op, birthTime, animal, def, time) {
     }
   }
   if (massShown <= 0) return;
-  /* THE MASSES. The flank in three along the spine, deepest at mx; the back over it, from above as broad as the body;
-     the belly */
-  /* the flank: five broad strokes, each as deep as the body where it lies, overlapping along the spine; the last tapers
-     to the tail stock */
-  const bodyStart = build.ns,
-    fromBody = u =>
-      bodyStart > 0 && u < bodyStart ? bodyStart : u; /* behind a beak the body begins at the crease under the melon */
-  for (let k = 0; k < 5; k++) {
-    const centre = fromBody(lerp(0.1, flukeStart - 0.1, k / 4) - 0.04) + 0.04,
-      u0 = fromBody(centre - 0.13) - (bodyStart > 0 ? 0.012 : 0),
-      u1 = centre + (k === 4 ? 0.15 : 0.13),
-      half = halfDepth(build, centre);
-    strokeIndex = 10 + k;
-    side(
-      stroke(
-        u0, 0, 0, centre, 0, 0, u1, 0, 0, depth * half * 2 * (k === 4 ? 1.05 : 0.97),
-        k % 2 ? sideColour : mix3(sideColour, midColour, 0.25), midColour, k === 4 ? 1 : 0, 0.22, 0, massShown
-      ),
-      centre
-    );
-  }
-  for (let k = 0; k < 3; k++) {
-    const centre = [0.2, 0.46, 0.7][k],
-      u0 = centre - 0.24,
-      u1 = centre + 0.24,
-      half = halfDepth(build, centre);
-    strokeIndex = 15 + k;
-    const below = setNormal(centre, 0, 1, 0) < 0,
-      vertical = below ? -0.85 : 0.85;
-    flat(
-      stroke(
-        fromBody(u0 + 0.02), halfDepth(build, fromBody(u0 + 0.02)) * vertical, 0, centre, half * vertical, 0, u1 - 0.02,
-        halfDepth(build, u1 - 0.02) * vertical, 0, halfWidth(build, centre, depth) * 1.85,
-        below ? bellyColour : topColour, below ? bellyColour : midColour, 2, 0.3, 0.003,
-        massShown * smooth(0.15, 0.5, facingUp)
-      ),
-      centre
-    );
-    strokeIndex = 18 + k;
-    side(
-      stroke(
-        fromBody(u0 + 0.03), -half * 0.55, 0, centre, -half * 0.6, 0, u1 - 0.03, -half * 0.5, 0, depth * half * 0.95,
-        bellyColour, mix3(bellyColour, sideColour, 0.25), 2, 0.3, 0.004, massShown
-      ),
-      centre
-    );
-  }
-  /* a dark cape over the back (a spinner's, a white-sided dolphin's, a porpoise's) */
-  if (capeColour) {
-    for (let k = 0; k < 2; k++) {
-      const u0 = k ? 0.42 : fromBody(0.05),
-        u1 = k ? 0.85 : 0.5,
-        centre = (u0 + u1) / 2,
-        half = halfDepth(build, centre);
-      strokeIndex = 24 + k;
-      side(
-        stroke(
-          u0, half * 0.45, 0, centre, half * 0.55, 0, u1, half * 0.4, 0, depth * half * 0.9, capeColour, capeColour, 2,
-          0.3, 0.005, massShown
-        ),
-        centre
-      );
-    }
-  }
-  /* the line of the back: narrower strokes along its top, so that what shows over the water is the solid middle of a
-     stroke and its edge is the outline of the back; on it, the sky in the wet skin */
-  for (let k = 0; k < 4; k++) {
-    const centre = lerp(0.12, flukeStart - 0.08, k / 3),
-      u0 = fromBody(centre - 0.12),
-      u1 = centre + 0.12,
-      half = halfDepth(build, centre);
-    strokeIndex = 26 + k;
-    side(
-      stroke(
-        u0, halfDepth(build, u0) * 0.6, 0, centre, half * 0.62, 0, u1, halfDepth(build, u1) * 0.6, 0,
-        half * depth * 0.95, mix3(sideColour, topColour, 0.45), midColour, 0, 0.22, 0.002, massShown
-      ),
-      centre
-    );
-  }
+  /* THE MASSES. One spindle: every band of it (the whole flank, the back, the belly, a cape) is two long strokes that
+     follow the outline, one from the snout, deepest at mx, and one from there that tapers into the tail stock */
+  const bodyStart = build.ns;
+  strokeIndex = 10;
+  band(0, 1.08, midColour, sideColour, 0, massShown);
+  const breadth = lerp(1.5, 2.05, facingUp * facingUp) * halfWidth(build, mx, depth),
+    below = setNormal(mx, 0, 1, 0) < 0;
+  strokeIndex = 15;
+  plate(below ? -0.62 : 0.62, breadth, below ? bellyColour : topColour, below ? bellyColour : midColour, 0.003,
+    massShown * smooth(0.15, 0.5, facingUp));
+  strokeIndex = 18;
+  band(-0.6, 0.42, bellyColour, mix3(bellyColour, sideColour, 0.25), 0.004, massShown);
+  /* the line of the back: what shows over the water is the solid middle of a stroke, and its edge the outline of the
+     back; or the dark cape over it (a spinner's, a white-sided dolphin's, a porpoise's) */
+  strokeIndex = 26;
+  if (capeColour) band(0.6, 0.46, capeColour, capeColour, 0.005, massShown);
+  else band(0.56, 0.48, mix3(sideColour, topColour, 0.45), midColour, 0.002, massShown);
+  /* on it, the sky in the wet skin */
   if (sky && detailShown > 0) {
-    const skyColour = mix3(topColour, times(sky, 1.05), 0.3);
-    for (let k = 0; k < 2; k++) {
-      const u0 = k ? 0.42 : fromBody(0.06),
-        u1 = k ? flukeStart - 0.06 : 0.48,
-        centre = (u0 + u1) / 2;
-      strokeIndex = 21 + k;
-      side(
-        stroke(
-          u0, halfDepth(build, u0) * 0.84, 0, centre, halfDepth(build, centre) * 0.9, 0, u1,
-          halfDepth(build, u1) * 0.84, 0, halfDepth(build, centre) * depth * 0.2, skyColour, topColour, 1, 0.4, 0.005,
-          detailShown * 0.8
-        ),
-        centre
-      );
-    }
+    strokeIndex = 21;
+    side(
+      stroke(
+        bodyStart + 0.12, halfDepth(build, bodyStart + 0.12) * 0.62, 0, 0.42, halfDepth(build, 0.42) * 0.84, 0, 0.8,
+        halfDepth(build, 0.8) * 0.75, 0, depth * 0.08, mix3(topColour, times(sky, 1.05), 0.3), topColour, 2,
+        0.4, 0.0055,
+        detailShown * 0.8
+      ),
+      0.42
+    );
   }
   /* head-on: its depth, across */
   strokeIndex = 23;
   across(
     stroke(
-      mx, -0.47, 0, mx - 0.02, 0, 0, mx, 0.47, 0, halfWidth(build, mx, depth) * 2, midColour, sideColour, 2, 0.3, 0.005,
+      mx, -0.52, 0, mx - 0.02, 0, 0, mx, 0.52, 0, halfWidth(build, mx, depth) * 2.1, midColour, sideColour, 3,
+      0.2, 0.005,
       massShown * smooth(0.75, 0.95, facingAhead)
     ),
     mx
@@ -1015,21 +999,23 @@ export function cetacean(layer, op, birthTime, animal, def, time) {
       half = dorsal[2] + (build.hump ? build.hump * 0.6 : 0),
       len = (dorsal[1] - dorsal[0]) * size;
     strokeIndex = 30;
-    side(
-      stroke(
-        middle - (dorsal[1] - dorsal[0]) * 0.15, topHalf, 0, middle + dorsal[3] * 0.4, topHalf + half * 0.6, 0,
-        dorsal[1] + dorsal[3], topHalf + half, 0, len * 1.1, finColour, mix3(finColour, sideColour, 0.25), 1, 0.3,
-        0.001, massShown
-      ),
-      middle
-    );
+    if (build.coat === 'porpoise') lowFin(build, size, topHalf, finColour, sideColour);
+    else
+      side(
+        stroke(
+          middle - (dorsal[1] - dorsal[0]) * 0.1, topHalf * 0.45, 0, middle + dorsal[3] * 0.25, topHalf + half * 0.45, 0,
+          dorsal[1] + dorsal[3], topHalf + half, 0, len * 1.1, finColour, mix3(finColour, sideColour, 0.25), 1, 0.2,
+          0.001, massShown
+        ),
+        middle
+      );
     if (def.fin2) {
       const c2 = inLight(def.fin2, lightSide);
       strokeIndex = 31;
       side(
         stroke(
-          middle + 0.01, topHalf + half * 0.15, 0, middle + dorsal[3] * 0.5 + 0.01, topHalf + half * 0.55, 0,
-          dorsal[1] + dorsal[3] * 0.9, topHalf + half * 0.85, 0, len * 0.5, c2, c2, 1, 0.3, 0.003, massShown
+          middle + 0.02, topHalf + half * 0.1, 0, middle + dorsal[3] * 0.4 + 0.015, topHalf + half * 0.45, 0,
+          dorsal[1] + dorsal[3] * 0.85, topHalf + half * 0.85, 0, len * 0.45, c2, c2, 2, 0.3, 0.003, massShown
         ),
         middle
       );
@@ -1073,7 +1059,9 @@ export function cetacean(layer, op, birthTime, animal, def, time) {
   }
   tail(build, size, depth, sideColour, flukeUnder, massShown);
   flippers(def, build, size, depth, sideColour, bellyColour, sideSign, lightSide);
-  marks(animal, def, build, size, depth, lightSide, sideColour, sideSign);
+  if (build.coat)
+    coat(def, build, depth, lightSide, sideColour, bellyColour, capeColour || sideColour, sideSign);
+  else marks(animal, def, build, size, depth, lightSide, sideColour, sideSign);
   /* an eye, on the side turned to the eye that looks */
   if (fineShown > 0) {
     const eyeU =
@@ -1082,7 +1070,7 @@ export function cetacean(layer, op, birthTime, animal, def, time) {
           : build.head === 'bow'
             ? 0.31
             : build.head === 'melon' || build.head === 'round'
-              ? bodyStart + 0.07
+              ? bodyStart + (build.coat ? 0.085 : 0.07)
               : 0.24,
       eyeV =
         build.head === 'box'
@@ -1090,7 +1078,7 @@ export function cetacean(layer, op, birthTime, animal, def, time) {
           : build.head === 'bow'
             ? -0.05
             : build.head === 'melon' || build.head === 'round'
-              ? -0.045
+              ? (build.coat ? 0.005 : -0.045)
               : -0.08,
       r = size * (build.head === 'melon' || build.head === 'round' ? 0.012 : 0.006);
     strokeIndex = 45;
@@ -1099,7 +1087,7 @@ export function cetacean(layer, op, birthTime, animal, def, time) {
         eyeU - r / size, eyeV, sideSign * halfWidth(build, eyeU, depth) * 0.95, eyeU, eyeV,
         sideSign * halfWidth(build, eyeU, depth) * 1.02, eyeU + r / size, eyeV,
         sideSign * halfWidth(build, eyeU, depth) * 0.95, r * 1.4, times(sideColour, 0.25), times(sideColour, 0.2), 3,
-        0.3, 0.008, fineShown * smooth(0.25, 0.55, Math.abs(eyeSide))
+        0.3, build.coat ? 0.0102 : 0.008, fineShown * smooth(0.25, 0.55, Math.abs(eyeSide))
       ),
       eyeU
     );
@@ -1126,8 +1114,8 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
     strokeIndex = 51;
     side(
       stroke(
-        0.17, halfDepth(build, 0.17) * 0.9, 0, 0.2, halfDepth(build, 0.2) * 1.02, 0, 0.23,
-        halfDepth(build, 0.23) * 0.95, 0, depth * 0.12, midColour, topColour, 3, 0.3, 0.006, detailShown
+        0.17, halfDepth(build, 0.17) * 0.8, 0, 0.2, halfDepth(build, 0.2) * 0.94, 0, 0.23,
+        halfDepth(build, 0.23) * 0.85, 0, depth * 0.12, midColour, topColour, 3, 0.3, 0.006, detailShown
       ),
       0.2
     );
@@ -1159,8 +1147,14 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
     strokeIndex = 50;
     side(
       stroke(
-        0.04, halfDepth(build, 0.04) * 0.9, 0, 0.16, halfDepth(build, 0.16) * 1.1, 0, 0.3, halfDepth(build, 0.3) * 0.95,
-        0, depth * 0.32, midColour, topColour, 2, 0.3, 0.003, massShown
+        -0.005, -0.06, 0, 0.19, 0.14, 0, 0.46, 0.16, 0, depth * 0.62, midColour, topColour, 2, 0.15, 0.003, massShown
+      ),
+      0.16
+    );
+    strokeIndex = 53;
+    side(
+      stroke(
+        0.0, -0.1, 0, 0.17, -0.23, 0, 0.42, -0.2, 0, depth * 0.48, sideColour, midColour, 2, 0.15, 0.0025, massShown
       ),
       0.16
     );
@@ -1177,7 +1171,7 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
       strokeIndex = 52;
       side(
         stroke(
-          0.02, -0.3, 0, 0.07, -0.38, 0, 0.14, -0.34, 0, depth * 0.28, colour, times(colour, 0.95), 2, 0.3, 0.006,
+          0.01, -0.1, 0, 0.07, -0.25, 0, 0.19, -0.35, 0, depth * 0.17, colour, times(colour, 0.95), 2, 0.25, 0.006,
           massShown
         ),
         0.07
@@ -1189,9 +1183,9 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
     strokeIndex = 50;
     side(
       stroke(
-        -0.005, 0.04, 0, 0.15, 0.06, 0, 0.32, 0.05, 0, depth * 1.02, sideColour, midColour, 0, 0.25, 0.002, massShown
+        -0.012, 0, 0, 0.42, 0, 0, 0.92, 0, 0, depth * 1.06, sideColour, midColour, 1, 0.15, 0.002, massShown
       ),
-      0.15
+      0.42
     );
     {
       const fade = massShown * smooth(0.3, 0.7, Math.abs(setNormal(0, 1, 0, 0))),
@@ -1227,7 +1221,7 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
     strokeIndex = 62;
     side(
       stroke(
-        0.014, -0.37, 0, 0.008, 0.03, 0, 0.014, 0.43, 0, size * 0.05, sideColour, midColour, 0, 0.25, 0.0025, massShown
+        0.048, -0.47, 0, 0.042, 0, 0, 0.048, 0.5, 0, size * 0.1, sideColour, midColour, 3, 0.15, 0.0025, massShown
       ),
       0.01
     );
@@ -1266,17 +1260,18 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
        before: the round of the head, and the beak as a pale dot low in it */
     const beakLength = build.beak,
       beakY = -0.07,
-      headOn = smooth(0.6, 0.9, Math.abs(setNormal(0.1, 1, 0, 0))),
-      top = halfDepth(build, bodyStart + 0.12) * 0.92;
+      headOn = smooth(build.coat ? 0.78 : 0.6, build.coat ? 0.95 : 0.9, Math.abs(setNormal(0.1, 1, 0, 0))),
+      top = halfDepth(build, bodyStart + 0.12) * 0.92,
+      mouthFade = detailShown * sideOn,
+      brow = def.cape ? mix3(midColour, inLight(def.cape, lightSide), 0.6) : midColour;
     strokeIndex = 50;
-    side(
+    if (build.coat) roundHead(def, build, size, depth, lightSide, sideColour, bellyColour, sideSign, mouthFade, headOn);
+    else
       stroke(
-        bodyStart - 0.004, beakY + 0.03, 0, bodyStart + 0.018, build.mel, 0, bodyStart + 0.13, top, 0,
-        depth * (0.2 + build.mel * 0.9), midColour, topColour, 2, 0.3, 0.003, massShown
-      ),
-      bodyStart + 0.05
-    );
-    if (beakLength > 0) {
+        bodyStart, -0.01, 0, bodyStart + 0.07, build.mel * 0.4, 0, bodyStart + 0.24, 0.07, 0,
+        depth * (0.36 + build.h0 * 0.35), brow, topColour, 0, 0.15, 0.003, massShown
+      );
+    if (beakLength > 0 && !build.coat) {
       const beakWidth = depth * lerp(0.19, 0.105, clamp((beakLength - 0.03) / 0.075, 0, 1)),
         jawColour = def.beakc ? inLight(def.beakc, lightSide) : sideColour,
         lowerColour = mix3(def.beakc ? jawColour : sideColour, bellyColour, 0.6);
@@ -1298,14 +1293,13 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
       );
     }
     /* the line of the mouth */
-    {
-      const fade = detailShown * sideOn;
+    if (!build.coat) {
       strokeIndex = 53;
       side(
         stroke(
           beakLength > 0 ? 0.006 : bodyStart + 0.002, beakY - 0.05, sideSign * w0 * 0.5, bodyStart + 0.03,
           beakY - 0.058, sideSign * w0 * 0.8, bodyStart + 0.062, beakY - 0.02, sideSign * w0 * 0.95, depth * 0.028,
-          dark, dark, 1, 0.35, 0.007, fade
+          dark, dark, 1, 0.35, 0.007, mouthFade
         ),
         bodyStart + 0.03
       );
@@ -1339,6 +1333,90 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
     );
   }
 }
+/* a porpoise's low three-cornered fin: a flick up its long front edge and one up its short back edge, to one tip,
+   and one between them */
+function lowFin(build, size, topHalf, finColour, sideColour) {
+  const [from, to, height, rake] = build.dor,
+    tipU = to + rake,
+    tipV = topHalf + height,
+    rootV = topHalf * 0.72;
+  const edge = (u, breadth, lift) =>
+    side(
+      stroke(
+        u, rootV, 0, (u + tipU) * 0.5, (rootV + tipV) * 0.5, 0, tipU, tipV, 0, breadth * size, finColour,
+        mix3(finColour, sideColour, 0.25), 1, 0.2, lift, massShown
+      ),
+      u
+    );
+  edge(from, 0.055, 0.001);
+  edge((from + to) * 0.5, 0.075, 0.0009);
+  edge(to - 0.035, 0.075, 0.0011);
+}
+/* A ROUND HEAD whose dark crown runs on into the cape (coat): the front of it is one pale leaf bent round it, from the
+   crown to the throat, and over that a dark one from the lip round the brow, so that nothing of it ends in a cut; the
+   crown a third, along the back. They lie well apart (lift), or the pale shows through the dark when the head dips.
+   From before these are edge-on, and the round of the head (headOn) stands for them.
+   Then the short dark beak of a white-sided dolphin, and the mouth, which turns up at its corner */
+function roundHead(def, build, size, depth, lightSide, sideColour, bellyColour, sideSign, mouthFade, headOn) {
+  const start = build.ns,
+    dark = def.cape ? inLight(def.cape, lightSide) : times(sideColour, 0.6),
+    lips = times(dark, 0.7),
+    pale = mix3(bellyColour, sideColour, 0.12),
+    shown = massShown * (1 - 0.96 * headOn),
+    cheek = halfWidth(build, start + 0.08, depth) * sideSign,
+    topAt = u => halfDepth(build, u);
+  strokeIndex = 50;
+  side(
+    stroke(
+      start + 0.11, topAt(start + 0.11) * 0.45, 0, start + 0.052, -0.06, 0, start + 0.15, -topAt(start + 0.15) * 0.8,
+      0, size * 0.1, pale, pale, 2, 0.15, 0.006, shown
+    ),
+    start + 0.07
+  );
+  strokeIndex = 57;
+  side(
+    stroke(
+      start + 0.024, -0.12, 0, start + 0.06, 0.1, 0, start + 0.21, topAt(start + 0.21) * 0.74, 0, size * 0.074, dark,
+      dark, 2, 0.15, 0.0068, shown
+    ),
+    start + 0.07
+  );
+  strokeIndex = 51;
+  side(
+    stroke(
+      start + 0.02, 0.1, 0, start + 0.13, topAt(start + 0.13) * 0.58, 0, start + 0.38, topAt(start + 0.38) * 0.66, 0,
+      depth * 0.32, dark, dark, 2, 0.15, 0.0076, shown
+    ),
+    start + 0.13
+  );
+  if (build.beak > 0) {
+    strokeIndex = 52;
+    side(
+      stroke(
+        start + 0.1, -0.09, 0, start + 0.035, -0.105, 0, 0, -0.125, 0, depth * 0.2, dark, lips, 2, 0.2, 0.0084,
+        shown
+      ),
+      start
+    );
+  }
+  strokeIndex = 53;
+  side(
+    stroke(
+      build.beak > 0 ? 0.004 : 0.014, -0.125, cheek * 0.5, start + 0.04, -0.155, cheek * 0.8, start + 0.08, -0.085,
+      cheek, depth * 0.03, lips, lips, 1, 0.3, 0.0092, mouthFade
+    ),
+    start + 0.04
+  );
+  /* from before: the pale throat under the mouth */
+  strokeIndex = 56;
+  across(
+    stroke(
+      0.01, -0.47, 0, 0.005, -0.33, 0, 0.01, -0.19, 0, depth * 0.6, pale, mix3(pale, sideColour, 0.3), 3, 0.3, 0.0092,
+      massShown * headOn
+    ),
+    0.01
+  );
+}
 /* THE FLUKES, flat, from the notch out to their tips and swept back; from below (a humpback's) pale */
 function tail(build, size, depth, sideColour, flukeUnder, fade) {
   const flukeStart = 1 - build.tl,
@@ -1356,17 +1434,19 @@ function tail(build, size, depth, sideColour, flukeUnder, fade) {
       flukeStart + build.tl * 0.5
     );
   }
+  /* the tail stock runs into them */
   strokeIndex = 72;
   side(
     stroke(
-      flukeStart - 0.08, 0, 0, flukeStart - 0.03, 0, 0, flukeStart + 0.02, 0, 0, depth * build.ped * 1.6, sideColour,
-      sideColour, 2, 0.3, 0, fade
+      flukeStart - 0.26, 0, 0, flukeStart - 0.1, 0, 0, flukeStart + 0.07, 0, 0, depth * build.ped * 2.2, sideColour,
+      sideColour, 2, 0.2, 0, fade
     ),
     flukeStart
   );
   /* a humpback's: broad, and their trailing edge ragged: teeth of unequal length that point back from it, longest near
      the notch */
-  if (build.rag && detailShown > 0)
+  const teeth = detailShown * smooth(0.15, 0.4, Math.abs(setNormal(flukeStart + build.tl * 0.5, 0, 1, 0)));
+  if (build.rag && teeth > 0)
     for (let k = 0; k < 2; k++) {
       const flukeSign = k ? 1 : -1;
       for (let j = 0; j < 4; j++) {
@@ -1378,7 +1458,7 @@ function tail(build, size, depth, sideColour, flukeUnder, fade) {
         flat(
           stroke(
             u - toothLength * 0.6, 0, w * 0.96, u + toothLength * 0.2, 0, w, u + toothLength, 0, w * 1.02,
-            build.tl * size * 0.17, colour, mix3(colour, sideColour, 0.3), 1, 0.3, 0.0012, fade * detailShown
+            build.tl * size * 0.17, colour, mix3(colour, sideColour, 0.3), 1, 0.3, 0.0012, fade * teeth
           ),
           u
         );
@@ -1403,6 +1483,46 @@ function flippers(def, build, size, depth, sideColour, bellyColour, sideSign, li
     layOn(index, u0 + len * 0.3, 0, 1, flipSign * 0.5, 0.3);
   }
 }
+/* COATS. A leaf along the flank: [from, how high, where its middle is, how high, to, how high, how broad (of the
+   depth)]; the heights in shares of the half depth there. A border between dark and pale is a few such leaves that
+   overlap, each lower and paler than the one before it: it slants, and is nowhere a line or a cut */
+const COATS = {
+  /* a porpoise: the pale flank rises from behind the eye to before the fin and sinks again toward the tail */
+  porpoise: [[0.11, -0.12, 0.38, 0.22, 0.86, -0.02, 0.3], [0.12, -0.24, 0.36, 0.06, 0.8, -0.16, 0.3],
+    [0.12, -0.38, 0.35, -0.12, 0.74, -0.3, 0.28]],
+  /* a white-sided dolphin: the grey patch of the chest from the eye to under the fin, and that of the tail */
+  sided: [[0.13, -0.16, 0.32, 0.02, 0.62, -0.26, 0.3], [0.16, -0.24, 0.3, -0.14, 0.52, -0.3, 0.26],
+    [0.5, 0.36, 0.7, 0.1, 0.9, 0, 0.2]]
+};
+function coat(def, build, depth, lightSide, sideColour, bellyColour, capeColour, sideSign) {
+  const visible = massShown * smooth(0.12, 0.4, Math.abs(setNormal(0.4, 0, 0, 1))),
+    sided = build.coat === 'sided',
+    grey = sided ? inLight(def.mk[0][5], lightSide, 0.56) : null,
+    leaves = COATS[build.coat];
+  const leaf = (u0, v0, u1, v1, u2, v2, broad, colour, lift, strength) =>
+    side(
+      stroke(
+        u0, v0 * halfDepth(build, u0), sideSign * halfWidth(build, u0, depth) * 0.3, u1, v1 * halfDepth(build, u1),
+        sideSign * halfWidth(build, u1, depth) * 0.3, u2, v2 * halfDepth(build, u2),
+        sideSign * halfWidth(build, u2, depth) * 0.3, broad * depth, colour, colour, 2, 0.35, lift, strength
+      ),
+      u1
+    );
+  for (let j = 0; j < leaves.length; j++) {
+    const [u0, v0, u1, v1, u2, v2, broad] = leaves[j];
+    strokeIndex = 80 + j;
+    leaf(
+      u0, v0, u1, v1, u2, v2, broad, sided ? times(grey, 1 + 0.08 * j) : mix3(sideColour, bellyColour, 0.22 + 0.2 * j),
+      0.0062 + 0.0008 * j, visible
+    );
+  }
+  strokeIndex = 90;
+  if (sided) {
+    /* the pale line from the brow along the back, down into the patch of the tail; the dark line over the belly */
+    leaf(0.13, 0.56, 0.36, 0.62, 0.66, 0.2, 0.07, grey, 0.0086, visible);
+    leaf(0.08, -0.36, 0.32, -0.46, 0.8, -0.3, 0.05, capeColour, 0.0094, visible);
+  } else leaf(0.085, -0.28, 0.17, -0.42, 0.27, -0.6, 0.05, sideColour, 0.0094, visible * detailShown * 0.8);
+}
 /* THE MARKS, from nature.js: ['s', from, to, how high (of the half depth), how broad (of the depth), colour] a stripe
    or a patch along the flank; ['p', how many, how large (of the depth), from, to, how high from and to, colour] spots;
    jaw (a fin whale's pale right jaw); flip (a minke's band) */
@@ -1421,7 +1541,9 @@ function marks(animal, def, build, size, depth, lightSide, sideColour, sideSign)
         stroke(
           mark[1], v * halfDepth(build, mark[1]), sideSign * halfWidth(build, mark[1], depth) * 0.3, u,
           v * halfDepth(build, u), sideSign * halfWidth(build, u, depth) * 0.3, mark[2], v * halfDepth(build, mark[2]),
-          sideSign * halfWidth(build, mark[2], depth) * 0.3, mark[4] * depth, colour, times(colour, 1.05), 1, 0.35,
+          sideSign * halfWidth(build, mark[2], depth) * 0.3, Math.min(mark[4], halfDepth(build,
+          u) * 1.9) * depth, colour,
+          times(colour, 1.05), 2, 0.25,
           0.006, massShown * visible
         ),
         u

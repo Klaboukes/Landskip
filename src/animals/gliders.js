@@ -50,12 +50,15 @@ const capped = colour => {
    it is); stride: how far it goes on one beat (in spans); turn: how fast it may turn at that pace; glide: what share of
    the time it sails between beats.
    A JELLYFISH. bh: how high the bell is; sq: how far it closes; per: seconds to a beat (a moon jelly a hand and a half
-   wide 2.5, a mauve stinger of 10 cm hardly more than one); arms, al, aw: its oral arms, their length and width; frill:
-   they are frilled; tent, tl: its threads, their length; fringe: a short fringe round the rim (a moon jelly's); rings:
-   the four rings seen through the bell; stripes: dark rays on the bell; warts: pale dots on it */
+   wide 2.5, a mauve stinger of 10 cm hardly more than one); arms, al, aw, ar: its oral arms, their length and width,
+   how far from the middle they hang; frill: they are frilled;
+   buttons: they end in knobs; yolk: a dome in the middle of the
+   bell; tent, tl: its threads, their length; fringe: a short fringe round the rim (a moon jelly's); rings: the four
+   rings seen through the bell; stripes: dark rays on the bell; warts: pale dots on it */
 const TURTLE = {
-  type: 'turtle', sl: 0.56, sw: 0.21, sh: 0.1, sb: 0.05, taper: 0.1, nf: 0.27, hl: 0.12, hw: 0.055, ff: 0.17, fs: 0.1,
-  fl: 0.37, fc: 0.1, e0: -0.12, amp: 0.7, back: -0.8, hf: -0.22, hs: 0.08, hlen: 0.11, pace: 0.55, stride: 1.1,
+  type: 'turtle', sl: 0.56, sw: 0.21, sh: 0.122, sb: 0.05, taper: 0.1, nf: 0.27, hl: 0.12, hw: 0.055, ff: 0.21,
+  fs: 0.12, fl: 0.37, fc: 0.1, e0: -0.25, amp: 0.6, back: -0.6, hf: -0.22, hs: 0.08, hlen: 0.11, pace: 0.55,
+  stride: 1.1,
   turn: 0.2, glide: 0.2
 };
 const RAY = {
@@ -63,8 +66,8 @@ const RAY = {
   tw: 0.02, th: 0.055, amp: 0.13, lagS: 1.1, lagC: 1, pace: 0.9, stride: 1.3, turn: 0.22, glide: 0.35
 };
 const JELLY = {
-  type: 'jelly', bh: 0.26, sq: 0.16, per: 2.5, arms: 4, al: 0.36, aw: 0.18, frill: 0, tent: 0, tl: 0, fringe: 1,
-  rings: 1, stripes: 0, warts: 0
+  type: 'jelly', bh: 0.26, sq: 0.16, per: 2.5, arms: 4, al: 0.36, aw: 0.18, ar: 0.1, buttons: 0, yolk: 0,
+  frill: 0, tent: 0, tl: 0, fringe: 1, rings: 1, stripes: 0, warts: 0
 };
 const BUILD = {
   turtle: {},
@@ -83,8 +86,8 @@ const BUILD = {
     amp: 0.05, lagS: 1.4, lagC: 2.6, pace: 0.45, stride: 0.55, turn: 0.2, glide: 0.35
   },
   moon: {},
-  /* a fried egg jellyfish: a flat plate with a yolk on it, and under it a short thick bunch of arms with violet buttons */
-  fried: {bh: 0.2, sq: 0.13, per: 1.6, arms: 7, al: 0.55, aw: 0.2, frill: 1, fringe: 0, rings: 0, warts: 1},
+  /* a fried egg jellyfish: a flat plate with a yolk on it, and under it a short bunch of arms with violet buttons */
+  fried: {bh: 0.15, sq: 0.13, per: 1.6, arms: 7, al: 0.3, aw: 0.12, ar: 0.2, buttons: 1, yolk: 1, fringe: 0, rings: 0},
   nettle: {
     bh: 0.5, sq: 0.2, per: 2.6, al: 2.4, aw: 0.14, frill: 1, tent: 16, tl: 2.8, fringe: 0, rings: 0, stripes: 16
   },
@@ -99,7 +102,7 @@ const KIND = {
 const GENERA = {
   /* a hawksbill's narrow head and pointed beak, its shell drawn out behind */
   Eretmochelys: {hl: 0.14, hw: 0.045, taper: 0.28, sw: 0.2},
-  Caretta: {hl: 0.155, hw: 0.085, taper: 0.35, sh: 0.11, sw: 0.2}
+  Caretta: {hl: 0.155, hw: 0.085, taper: 0.35, sh: 0.132, sw: 0.2}
 };
 function makeBuild(def) {
   const genus = def.latin.split(' ')[0],
@@ -423,7 +426,7 @@ function arms(animal, build, size, time, stepTime) {
       angle = oral
         ? ((j + 0.5) / build.arms) * TAU + animal.ph
         : ((j - build.arms) / build.tent) * TAU + animal.ph * 0.7,
-      startRadius = oral ? width * 0.1 : width * 0.48,
+      startRadius = width * (oral ? build.ar : 0.48),
       length = (oral ? build.al : build.tl) * size,
       seg = length / (NODES - 1),
       cosAngle = Math.cos(angle),
@@ -659,11 +662,12 @@ function turtle(animal, def, build, size, time) {
       massShown * (1 - smooth(0.5, 0.85, rightAbs)) * (1 - smooth(0.35, 0.75, upAbs))
     );
   }
-  /* from the side the dome has an edge: a mass along its top, where the round stroke under it ends soft */
+  /* from the side the dome has an edge: a mass that arches from rim to rim, where the stroke under it ends soft */
   strokeIndex = 3;
   stroke(
-    -shellLength * 0.53, shellHeight * 0.2, 0, 0, shellHeight * 0.98, 0, shellLength * 0.53, shellHeight * 0.2, 0,
-    shellHeight * 0.55, shellTop, shellMid, 2, 0.25, 0.0035, massShown * alongFade * (1 - smooth(0.3, 0.65, upAbs))
+    -shellLength * 0.54, -shellHeight * 0.02, 0, shellLength * 0.04, shellHeight * 0.55, 0, shellLength * 0.53,
+    shellHeight * 0.08, 0, shellHeight * 0.95, shellTop, shellMid, 2, 0.25, 0.0035,
+    massShown * alongFade * (1 - smooth(0.3, 0.65, upAbs))
   );
   /* the belly: a pale band under the shell from the side, an oval from below */
   strokeIndex = 2;
@@ -689,7 +693,7 @@ function turtle(animal, def, build, size, time) {
       nearSide = k === 1,
       segment = build.fl * size * 0.5,
       rootForward = build.ff * size,
-      rootUp = -bellySag * 0.1,
+      rootUp = -bellySag * 0.35,
       rootSide = sideSign * build.fs * size;
     const m0 = rootForward + Math.sin(sweep1) * Math.cos(elev1) * segment,
       m1 = rootUp + Math.sin(elev1) * segment,
@@ -727,14 +731,14 @@ function turtle(animal, def, build, size, time) {
       lerp(m0, t0, 0.12), lerp(m1, t1, 0.12), lerp(m2, t2, 0.12), build.fc * size * 0.55, times(flipperColour, dim),
       times(flipperColour, dim * 1.06), 2, 0.15, nearSide ? 0.006 : 0.002, massShown
     );
-    layOn(armIndex, normalForward, normalUp, normalSide, 0.45);
+    layOn(armIndex, normalForward, normalUp, normalSide, 0.28);
     strokeIndex = 6 + k * 3;
     const bladeIndex = stroke(
       lerp(rootForward, m0, 0.55), lerp(rootUp, m1, 0.55), lerp(rootSide, m2, 0.55), lerp(m0, t0, 0.3),
       lerp(m1, t1, 0.3), lerp(m2, t2, 0.3), t0, t1, t2, build.fc * size * 1.25, times(flipperColour, dim),
       times(flipperColour, dim * 1.06), 2, 0.15, nearSide ? 0.0062 : 0.0022, massShown
     );
-    layOn(bladeIndex, normalForward, normalUp, normalSide, 0.45);
+    layOn(bladeIndex, normalForward, normalUp, normalSide, 0.28);
     /* near by: the pale scales along its leading edge */
     if (detailShown > 0) {
       const scaleSize = build.fc * size * 0.3;
@@ -746,7 +750,7 @@ function turtle(animal, def, build, size, time) {
         times(mix3(flipperColour, def.pale ? shade(def.pale, lightSide) : flipperColour, 0.5), dim),
         times(flipperColour, dim), 1, 0.35, nearSide ? 0.008 : 0.003, detailShown
       );
-      layOn(scaleIndex, normalForward, normalUp, normalSide, 0.45);
+      layOn(scaleIndex, normalForward, normalUp, normalSide, 0.28);
     }
   }
   /* THE HIND FLIPPERS, which steer */
@@ -1089,8 +1093,8 @@ function ray(animal, def, build, size, time) {
   }
 }
 
-/* A JELLYFISH, in a layer of its own that the water shows through. The bell: a dome from the side (a stroke from the
-   middle of the rim up past the crown, broad at its start and narrowing), a disc from above or below (a round stroke
+/* A JELLYFISH, in a layer of its own that the water shows through. The bell: a dome from the side (a stroke
+   from rim to rim, arched over the crown), a disc from above or below (a round stroke
    that lies in the plane of the rim), the one giving way to the other as the eye goes round it. Its rim; under it the
    arms and threads, each one or two strokes along its chain. Near by: the rings of a moon jelly, the dark rays of a sea
    nettle, the pale warts of a mauve stinger */
@@ -1137,24 +1141,35 @@ export function jelly(layer, op, birthTime, animal, def, time) {
       opacity * strength, (strokeSeed + index * 0.0731) % 1
     );
   };
-  /* the dome from the side, the disc from above */
-  const crown = [
-    animal.x + bellAxis[0] * bellHeight * 1.08, animal.y + bellAxis[1] * bellHeight * 1.08,
-    animal.z + bellAxis[2] * bellHeight * 1.08
-  ],
-    mid = [
-      animal.x + bellAxis[0] * bellHeight * 0.5, animal.y + bellAxis[1] * bellHeight * 0.5,
-      animal.z + bellAxis[2] * bellHeight * 0.5
-    ];
-  paint(
-    [animal.x, animal.y, animal.z], mid, crown, width, bottomColour, topColour, 1, 0.2,
-    0.55 * (1 - smooth(0.75, 0.97, axisAbs))
-  );
+  /* the dome from the side: a stroke from rim to rim across the eye's line that arches over the crown, half as
+     high as it is thick, so that its lower edge is the flat of the rim; and the disc from above */
+  const acrossEye = Math.atan2(
+    -(acrossP[0] * toEye[0] + acrossP[1] * toEye[1] + acrossP[2] * toEye[2]),
+    acrossQ[0] * toEye[0] + acrossQ[1] * toEye[1] + acrossQ[2] * toEye[2]
+  ),
+    sideShown = 1 - smooth(0.75, 0.97, axisAbs);
+  const dome = (r, foot, height, c1, c2, strength) =>
+    paint(
+      bellPoint(r, acrossEye, foot), bellPoint(0, 0, foot + height * 0.5), bellPoint(r, acrossEye + PI, foot),
+      height, c1,
+      c2, 2, 0.15, strength * sideShown
+    );
+  dome(width * 0.52, 0, bellHeight * 1.1, bottomColour, topColour, 0.6);
   {
     const index = paint(
       bellPoint(width * 0.5, 0, bellHeight * 0.3), bellPoint(0, 0, bellHeight * 0.32),
       bellPoint(width * 0.5, PI, bellHeight * 0.3), width, topColour, bottomColour, 3, 0.2,
-      0.45 * (0.25 + 0.75 * smooth(0.2, 0.8, axisAbs))
+      (build.yolk ? 0.75 : 0.45) * (0.25 + 0.75 * smooth(0.2, 0.8, axisAbs))
+    );
+    if (index >= 0) lie(strokes, index, bellAxis);
+  }
+  if (build.yolk) {
+    const yolkColour = shade(def.wart || def.col, lightTop);
+    dome(width * 0.24, bellHeight * 0.75, bellHeight * 0.9, yolkColour, times(yolkColour, 0.92), 0.85);
+    const index = paint(
+      bellPoint(width * 0.22, 0, bellHeight * 1.1), bellPoint(0, 0, bellHeight * 1.12),
+      bellPoint(width * 0.22, PI, bellHeight * 1.1), width * 0.44, yolkColour, times(yolkColour, 0.92), 3, 0.2,
+      0.85 * smooth(0.2, 0.7, axisAbs)
     );
     if (index >= 0) lie(strokes, index, bellAxis);
   }
@@ -1225,6 +1240,18 @@ export function jelly(layer, op, birthTime, animal, def, time) {
           strength = build.frill ? 0.5 : 0.46;
         paint(link(0), link(1), link(2), w, colour, times(colour, 1.1), 2, 0.4, strength * massShown);
         paint(link(1), link(2), link(3), w * 0.8, colour, times(colour, 0.95), 2, 0.45, strength * 0.9 * massShown);
+        if (build.buttons && detailShown > 0) {
+          const knob = shade(def.arm || def.col, lightSide, 0.9);
+          for (let i = 2; i < NODES; i++) {
+            const at = link(i),
+              half = size * 0.028;
+            paint(
+              [at[0], at[1] - half, at[2]], at, [at[0], at[1] + half, at[2]], half * 2.2, knob, times(knob,
+              1.12), 3, 0.2,
+              0.85 * detailShown
+            );
+          }
+        }
         /* the frills: a second, wavier band along it */
         if (build.frill && detailShown > 0) {
           const tip = link(2),

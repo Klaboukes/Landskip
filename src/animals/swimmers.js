@@ -76,7 +76,7 @@ const BUILD = {
     face: -0.22, pace: 0.78, feed: 'dive'
   },
   loon: {
-    bl: 0.7, bh: 0.09, bw: 0.12, stern: -0.2, tl: 0.03, tup: 0, nbf: 0.36, nbu: 0.5, nl: 0.16, nw: 0.095, nt: 0.07,
+    bl: 0.7, bh: 0.1, bw: 0.12, stern: -0.15, tl: 0.03, tup: 0, nbf: 0.36, nbu: 0.4, nl: 0.16, nw: 0.11, nt: 0.08,
     up: [0.08, 0.12], rest: [0.04, 0.07], bow: 0.1, kink: 0.02, hl: 0.12, hd: 0.068, bk: 0.12, bkw: 0.025,
     bill: 'dagger', face: -0.02, pace: 0.8, turn: 0.55, feed: 'dive', chase: 1
   },
@@ -897,14 +897,16 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
     alongAt(-0.53, ratio * (stern + 0.08)), upAt(-0.53, ratio * (stern + 0.08)), flankOffset * 0.3, bodyHeight * 0.85,
     sternColour, times(sternColour, 1.04), 1, 0.3, 0.008, showMasses
   );
-  /* a patch on the flank (a teal's white spot, the cream before a pintail's stern) */
+  /* a patch on the flank (a teal's white spot, the cream before a pintail's stern): it lies along the edge of the
+     stern, up from the water toward the tail */
   if (colours.patch) {
     const patchColour = shade(colours.patch, nearShade);
     strokeIndex = 4;
     stroke(
-      alongAt(-0.36, ratio * 0.22), upAt(-0.36, ratio * 0.22), flankOffset * 1.02, alongAt(-0.29, ratio * 0.27),
-      upAt(-0.29, ratio * 0.27), flankOffset * 1.02, alongAt(-0.22, ratio * 0.22), upAt(-0.22, ratio * 0.22),
-      flankOffset * 1.02, bodyHeight * 0.55, patchColour, patchColour, 2, 0.3, 0.012, showMasses
+      alongAt(-0.17, ratio * 0.08), upAt(-0.17, ratio * 0.08), flankOffset * 1.02, alongAt(-0.27, ratio * 0.24),
+      upAt(-0.27, ratio * 0.24), flankOffset * 1.02, alongAt(-0.4, ratio * (0.4 + stern * 0.3)),
+      upAt(-0.4, ratio * (0.4 + stern * 0.3)), flankOffset * 0.8, bodyHeight * 0.36, patchColour,
+      mix3(patchColour, flankColour, 0.35), 2, 0.6, 0.012, showMasses
     );
   }
   /* the folded wings, on each side of the back, from the shoulder to over the tail: the far one first, in its shade;
@@ -1249,14 +1251,19 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
     else dab(-0.1, 0.35, -0.4, 0.4, -0.7, 0.2, headDepth * 0.45, crestColour, 2, 0.032);
   }
   if (colours.throat && build.kind === 'loon') {
-    const throatColour = shade(colours.throat, nearShade);
+    /* a bib down the front of the neck, from the chin nearly to the breast; behind it, on a loon that has white dots,
+       a white line */
+    const neckWidth = build.nw * unit,
+      down = (before, from, to, width, colour, shift, share) =>
+        stroke(
+          lerp(baseAlong, headAlong, from) + neckWidth * before, lerp(baseUp, headUp, from),
+          sideSeen * neckWidth * shift, midAlong + neckWidth * (before + 0.04), midUp, sideSeen * neckWidth * shift,
+          lerp(baseAlong, headAlong, to) + neckWidth * before, lerp(baseUp, headUp, to), sideSeen * neckWidth * shift,
+          neckWidth * width, colour, colour, 2, 0.35, 0.03, share
+        );
     strokeIndex = 24;
-    stroke(
-      lerp(baseAlong, midAlong, 0.6), lerp(baseUp, midUp, 0.6), sideSeen * build.nw * unit * 0.4,
-      lerp(midAlong, headAlong, 0.3), lerp(midUp, headUp, 0.3), sideSeen * build.nw * unit * 0.4,
-      lerp(midAlong, headAlong, 0.85), lerp(midUp, headUp, 0.85), sideSeen * build.nw * unit * 0.35,
-      build.nw * unit * 0.7, throatColour, throatColour, 2, 0.3, 0.03, showDetail
-    );
+    down(0.22, 0.02, 1, 0.5, shade(colours.throat, nearShade), 0.3, showDetail);
+    if (colours.check) down(-0.1, 0.1, 0.8, 0.13, shade(colours.check, nearShade), 0.42, showFine);
   }
   /* a loon's white dots on the black back */
   if (colours.check) {

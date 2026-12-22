@@ -73,7 +73,7 @@ export const FAUNA = {
     glide: 0.55, groups: [1, 2]
   }),
   islandfox: quad('Island fox', 'Urocyon littoralis', 0.15, [1, 2], 'meadow', rgb(0.36, 0.34, 0.31), rgb(0.5, 0.4, 0.31), {
-    len: 1.9, deep: 0.46, leg: 0.5, neck: 0.3, na: 0.35, head: 0.4, brush: 1, nograze: 1, groups: [2, 3]
+    len: 1.6, deep: 0.46, leg: 0.5, neck: 0.3, na: 0.35, head: 0.4, brush: 1, nograze: 1, groups: [2, 3]
   }),
   condor: soarer('California condor', 'Gymnogyps californianus', 2.9, rgb(0.05, 0.05, 0.05), {
     head: rgb(0.86, 0.42, 0.26), under: rgb(0.1, 0.1, 0.1), n: [1, 2]

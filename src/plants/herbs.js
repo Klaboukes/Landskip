@@ -112,15 +112,16 @@ const REED = {
    heart, hr: how large; pw: how broad a petal (of its length); c2: a second colour; lf: its leaf (strap, sword,
    rosette, stem, broad, lobed, feather, mat, none), ll: how long (of the height), lw: how broad, lc: its colour; up:
    how far the petals stand up (1.4: a closed goblet, 0 flat, below 0 bent back); a spike: len: how much of the stem, w:
-   its half-width (of the length), fl: floret (cup, bell, brush), side: all to one side, open: with gaps, whorls: in
-   rings, arms: branches */
+   its half-width (of the length), fl: floret (cup, bell, brush, star, pea: a lupine's, narrow and turned up), few: how
+   many florets, side: all to one side, open: with gaps, whorls: in rings, arms: branches */
 const HEAD_SCALE = 1.7,
   GOLD = [0.95, 0.68, 0.08],
   GREEN = [0.1, 0.2, 0.05],
   GREY = [0.24, 0.32, 0.25];
 const FBASE = {
   head: 'cup', r: 0.02, n: 5, per: 1, st: 2, hub: GOLD, hr: 0.3, pw: 0.8, c2: 0, lf: 'stem', ll: 0.35, lw: 0.16,
-  lc: GREEN, up: 0.3, nod: 0, len: 0.45, w: 0.14, fl: 'cup', side: 0, open: 0, whorls: 0, arms: 0, stem: 1, sc: 0
+  lc: GREEN, up: 0.3, nod: 0, len: 0.45, w: 0.14, fl: 'cup', few: 0, side: 0, open: 0, whorls: 0, arms: 0, stem: 1,
+  sc: 0
 };
 const FLOWER = {
   /* rays round a disc */
@@ -199,23 +200,24 @@ const FLOWER = {
     r: 0.012, n: 5, pw: 0.5, up: 0.1, nod: 0.7, hub: [0.06, 0.03, 0.1], per: 6, st: 2, lf: 'broad', ll: 0.3, lw: 0.45,
     lc: [0.14, 0.22, 0.12]
   },
-  Myosotis: {head: 'spray', r: 0.006, per: 9, st: 4, hub: GOLD, lf: 'rosette', ll: 0.4, lw: 0.25},
+  Myosotis: {head: 'spray', r: 0.005, per: 9, st: 4, hub: GOLD, lf: 'rosette', ll: 0.4, lw: 0.25},
   'Chamaenerion latifolium': {
-    head: 'spike', len: 0.4, w: 0.3, open: 1, fl: 'cup', st: 4, lf: 'stem', ll: 0.28, lw: 0.3, lc: [0.2, 0.3, 0.2]
+    head: 'spike', len: 0.45, w: 0.24, open: 1, fl: 'star', few: 4, st: 3, lf: 'stem', ll: 0.28, lw: 0.3,
+    lc: [0.2, 0.3, 0.2]
   },
   Platycodon: {
     r: 0.03, n: 5, pw: 0.75, up: 0.45, hub: [0.8, 0.8, 0.75], hr: 0.12, per: 2, st: 2, lf: 'stem', ll: 0.14, lw: 0.5,
     lc: [0.14, 0.26, 0.16]
   },
   /* bells, and petals bent back */
-  'Campanula rotundifolia': {head: 'bell', r: 0.011, per: 4, st: 4, lf: 'stem', ll: 0.14, lw: 0.06, stem: 0.7},
-  'Campanula barbata': {head: 'bell', r: 0.015, per: 4, st: 2, lf: 'rosette', ll: 0.4, lw: 0.25},
+  'Campanula rotundifolia': {head: 'bell', r: 0.0085, per: 4, st: 4, lf: 'stem', ll: 0.14, lw: 0.06, stem: 0.7},
+  'Campanula barbata': {head: 'bell', r: 0.0105, per: 4, st: 2, lf: 'rosette', ll: 0.4, lw: 0.25},
   Hyacinthoides: {
     head: 'spike', fl: 'bell', side: 1, arch: 1, len: 0.42, w: 0.16, open: 1, st: 3, lf: 'strap', ll: 0.8, lw: 0.05,
     lc: [0.08, 0.22, 0.06]
   },
   Primula: {head: 'bell', r: 0.011, per: 7, top: 1, st: 2, lf: 'rosette', ll: 0.45, lw: 0.45},
-  Geum: {head: 'bell', r: 0.013, per: 3, top: 1, st: 3, hairs: 1, lf: 'feather', ll: 0.45},
+  Geum: {head: 'bell', r: 0.0095, per: 3, top: 1, st: 3, hairs: 1, lf: 'feather', ll: 0.45},
   Erythronium: {
     r: 0.028, n: 6, pw: 0.3, up: 1, nod: 1, back: 1, hub: [0.4, 0.2, 0.45], hr: 0.12, st: 3, lf: 'broad', ll: 0.6,
     lw: 0.4, lc: [0.14, 0.2, 0.1]
@@ -238,9 +240,9 @@ const FLOWER = {
     hub: [0.03, 0.06, 0.3], hr: 0.4
   },
   /* spikes */
-  Chamaenerion: {head: 'spike', len: 0.42, w: 0.15, st: 3, lf: 'stem', ll: 0.14, lw: 0.14, leaves: 7},
+  Chamaenerion: {head: 'spike', len: 0.42, w: 0.15, fl: 'pea', st: 3, lf: 'stem', ll: 0.14, lw: 0.14, leaves: 7},
   Lupinus: {
-    head: 'spike', len: 0.42, w: 0.13, st: 3, fl: 'cup', pale: 0.25, lf: 'lobed', ll: 0.28, lc: [0.17, 0.28, 0.18]
+    head: 'spike', len: 0.42, w: 0.13, st: 3, fl: 'pea', pale: 0.25, lf: 'lobed', ll: 0.28, lc: [0.17, 0.28, 0.18]
   },
   Digitalis: {
     head: 'spike', len: 0.5, w: 0.13, fl: 'bell', side: 1, st: 2, pale: 0.2, lf: 'rosette', ll: 0.25, lw: 0.4
@@ -313,7 +315,7 @@ const FLOWER = {
     hub: [0.95, 0.5, 0.05], hr: 0.16, leaves: 6
   },
   Iris: {head: 'iris', r: 0.05, per: 1, st: 3, lf: 'sword', ll: 0.9, lw: 0.055, lc: [0.13, 0.28, 0.12]},
-  Lysichiton: {head: 'hood', r: 0.075, st: 1, lf: 'broad', ll: 1.1, lw: 0.42, lc: [0.16, 0.36, 0.08]},
+  Lysichiton: {head: 'hood', r: 0.05, st: 1, lf: 'broad', ll: 1.1, lw: 0.42, lc: [0.16, 0.36, 0.08]},
   Miscanthus: {head: 'silver'}
 };
 
@@ -325,8 +327,8 @@ const CBASE = {body: 'leafy', lc: GREEN, fl: 'dots', nf: 7, fr: 0.012, stone: 0,
 const CUSHION = {
   Calluna: {body: 'heath', lc: [0.1, 0.11, 0.05], fl: 'spikes', nf: 9},
   Lavandula: {body: 'dome', lc: [0.26, 0.32, 0.24], fl: 'spikes', nf: 13, long: 0.75},
-  Saxifraga: {body: 'pad', lc: [0.08, 0.13, 0.05], fl: 'stars', nf: 16, fr: 0.011, stone: 0.3, red: 0.62},
-  Silene: {body: 'pad', lc: [0.1, 0.22, 0.05], fl: 'dots', nf: 15, fr: 0.009, stone: 0.5, red: 0.4},
+  Saxifraga: {body: 'pad', lc: [0.1, 0.21, 0.06], fl: 'stars', nf: 18, fr: 0.011, stone: 0.3, red: 0.04},
+  Silene: {body: 'pad', lc: [0.1, 0.22, 0.05], fl: 'dots', nf: 17, fr: 0.0095, stone: 0.5, red: 0.03},
   'Vaccinium vitis-idaea': {lc: [0.05, 0.13, 0.035], fl: 'berries', nf: 7, fr: 0.009},
   'Vaccinium myrtillus': {lc: [0.24, 0.13, 0.05], fl: 'none', red: 0.35},
   Rubus: {lc: [0.16, 0.2, 0.06], fl: 'berries', nf: 4, fr: 0.013, big: 1},
@@ -1218,9 +1220,11 @@ function blooms(build, stem, stemHeight, colour, stemColour, sway) {
               ? 0.95
               : build.head === 'bell' || build.head === 'trumpet' || build.head === 'iris'
                 ? 1.1
-                : build.up > 0.6
-                  ? 1
-                  : 0.62,
+                : build.head === 'hood'
+                  ? 1.9
+                  : build.up > 0.6
+                    ? 1
+                    : 0.62,
         scale =
           build.head === 'umbel'
             ? 0.95
@@ -1229,10 +1233,8 @@ function blooms(build, stem, stemHeight, colour, stemColour, sway) {
               : build.head === 'spider'
                 ? 0.8
                 : build.head === 'hood'
-                  ? 1.5
-                  : build.head === 'bell'
-                    ? 1.1
-                    : 1;
+                  ? 0.8
+                  : 1;
       const dabPoint = build.nod || build.head === 'bell' ? [centre[0], centre[1] - radius * 0.8, centre[2]] : centre;
       dab(
         rank, dabPoint, radius * scale, petalColour, build.c2 ? shade(build.c2, upNormal) : light(petalColour), sway,
@@ -1245,8 +1247,8 @@ function blooms(build, stem, stemHeight, colour, stemColour, sway) {
         );
       if (build.head === 'hood')
         dab(
-          BODY, [centre[0], centre[1] - radius * 0.2, centre[2]], radius * 0.4, shade([0.75, 0.75, 0.2], upNormal),
-          shade([0.8, 0.8, 0.3], upNormal), sway, 3, 1.6, 0.1
+          BODY, [centre[0], centre[1] - radius * 0.3, centre[2]], radius * 0.24, shade([0.76, 0.7, 0.14], upNormal),
+          shade([0.82, 0.76, 0.22], upNormal), sway, 3, 3, 0.1
         );
       continue;
     }
@@ -1369,11 +1371,11 @@ function blooms(build, stem, stemHeight, colour, stemColour, sway) {
           dab(
             FINE,
             [
-              centre[0] + between(-1, 1) * radius * 2, centre[1] + between(-0.5, 0.5) * radius * 2,
-              centre[2] + between(-1, 1) * radius * 2
+              centre[0] + between(-1, 1) * radius * 3.2, centre[1] + between(-0.5, 0.5) * radius * 3,
+              centre[2] + between(-1, 1) * radius * 3.2
             ],
-            radius * 1.4,
-            petalColour,
+            radius * 1.1,
+            times(petalColour, between(0.72, 1.05)),
             light(petalColour),
             sway,
             3,
@@ -1382,14 +1384,16 @@ function blooms(build, stem, stemHeight, colour, stemColour, sway) {
         break;
       case 'bell':
         {
-          /* hanging bells: each a short skirt, broader at its foot, with a lighter lip */
+          /* hanging bells: each a short skirt, darker toward its mouth so that one stands clear of the next, and a
+             lighter lip */
           const bottom = [centre[0], centre[1] - radius * 2.1, centre[2]],
             middle = [centre[0], centre[1] - radius, centre[2]];
           stroke(
-            FINE, centre, middle, bottom, radius * 2, times(petalColour, 0.8), petalColour, 0, 0, sway, sway, 0.5, 0.2
+            FINE, centre, middle, bottom, radius * 1.7, petalColour, times(petalColour, 0.55), 0, 0, sway, sway, 0.5,
+            0.2
           );
           ring(
-            [centre[0], centre[1] - radius * 1.9, centre[2]], [0, -1, 0], radius * 1.25, 4, 0.25, 0.7,
+            [centre[0], centre[1] - radius * 1.7, centre[2]], [0, -1, 0], radius * 1.15, 4, 0.5, 0.55,
             mix3(colour, GLINT, 0.12), 0, sway
           );
           if (build.hairs)
@@ -1532,23 +1536,28 @@ function blooms(build, stem, stemHeight, colour, stemColour, sway) {
         }
         break;
       case 'hood': {
-        /* a white hood round a pale club */
+        /* a white hood behind a yellow club: its back, that rises to a point bent forward over the club, and its two
+           edges, that come round the club from either side */
         const facing = [Math.cos(angle), 0, Math.sin(angle)],
+          at = (before, side, up) => [
+            centre[0] + (facing[0] * before - facing[2] * side) * radius, centre[1] + up * radius,
+            centre[2] + (facing[2] * before + facing[0] * side) * radius
+          ],
           hoodColour = shade(colour, [facing[0] * -0.4, 0.8, facing[2] * -0.4]),
-          bottom = [
-            centre[0] - facing[0] * radius * 0.4, centre[1] - radius * 1.6, centre[2] - facing[2] * radius * 0.4
-          ];
+          innerColour = times(hoodColour, 0.86);
         stroke(
-          FINE, bottom,
-          [centre[0] - facing[0] * radius * 0.6, centre[1] - radius * 0.1, centre[2] - facing[2] * radius * 0.6],
-          [centre[0] - facing[0] * radius * 0.1, centre[1] + radius * 1.5, centre[2] - facing[2] * radius * 0.1],
-          radius * 1.5, hoodColour, light(hoodColour), 2, 0.05, sway, sway, 0.5, 0.2
+          FINE, at(-0.1, 0, -2.2), at(-0.65, 0, -0.1), at(0.15, 0, 2.1), radius * 1.35, innerColour, hoodColour, 2,
+          0.05, sway, sway, 0.5, 0.2
         );
-        const clubColour = shade([0.62, 0.66, 0.2], upNormal);
+        for (const side of [-1, 1])
+          stroke(
+            FINE, at(0.1, side * 0.08, -2.2), at(0.1, side * 0.62, -0.35), at(0.12, side * 0.04, 2), radius * 0.6,
+            hoodColour, light(hoodColour), 2, 0.05, sway, sway, 0.5, 0.2
+          );
+        const clubColour = shade([0.76, 0.7, 0.14], upNormal);
         stroke(
-          FINE, [centre[0], centre[1] - radius * 1.2, centre[2]], [centre[0], centre[1] - radius * 0.4, centre[2]],
-          [centre[0], centre[1] + radius * 0.5, centre[2]], radius * 0.42, clubColour, light(clubColour), 0, 0, sway,
-          sway
+          FINE, at(0.2, 0, -1.5), at(0.2, 0, -0.55), at(0.2, 0, 0.45), radius * 0.36, clubColour, light(clubColour), 2,
+          0, sway, sway
         );
       }
     }
@@ -1592,8 +1601,15 @@ function spike(build, stem, stemHeight, colour, stemColour, sway) {
     if (build.fl === 'bell')
       stroke(
         FINE, point, [point[0] + dx * radius * 0.7, point[1] + radius * 0.12, point[2] + dz * radius * 0.7],
-        [point[0] + dx * radius * 1.15, point[1] - radius * 0.85, point[2] + dz * radius * 1.15], radius * 0.72,
-        times(floretColour, 0.85), light(floretColour), 0, 0, swayHere, swayHere, 0.5, 0.25
+        [point[0] + dx * radius * 1.15, point[1] - radius * 0.8, point[2] + dz * radius * 1.15], radius * 0.6,
+        light(floretColour), times(floretColour, 0.52), 0, 0, swayHere, swayHere, 0.5, 0.25
+      ); /* dark in its mouth, or one bell runs into the next */
+    else if (build.fl === 'pea')
+      stroke(
+        FINE, [point[0] + dx * radius * 0.1, point[1] - radius * 0.1, point[2] + dz * radius * 0.1],
+        [point[0] + dx * radius * 0.65, point[1] + radius * 0.02, point[2] + dz * radius * 0.65],
+        [point[0] + dx * radius * 1.05, point[1] + radius * 0.42, point[2] + dz * radius * 1.05], radius * 0.5,
+        times(floretColour, 0.72), light(floretColour), 2, 0.15, swayHere, swayHere, 0.5, 0.25
       );
     else if (build.fl === 'brush')
       stroke(
@@ -1670,14 +1686,16 @@ function spike(build, stem, stemHeight, colour, stemColour, sway) {
     }
     return;
   }
-  const floretCount = build.dense ? 15 : build.open ? 9 : 14;
+  const floretCount = build.few || (build.dense ? 15 : build.open ? 9 : build.fl === 'pea' ? 17 : 14);
   for (let i = 0; i < floretCount; i++) {
     const along = (i + 0.5) / floretCount,
       t = startFraction + along * build.len,
       angle = build.side ? stem.la + between(-0.9, 0.9) : i * 2.4 + touchDice() * 0.5;
     floret(
       pointAt(Math.min(1, t)), angle,
-      width * lerp(1.2, 0.45, along * along) * between(0.88, 1.12) * (build.open ? 1.15 : 1), t
+      width * (build.fl === 'pea' ? lerp(1.35, 0.35, along) : lerp(1.2, 0.45, along * along)) * between(0.88, 1.12) *
+        (build.open ? 1.15 : 1),
+      t
     );
   }
   const tipColour = shade(mix3(colour, build.lc, 0.35), upNormal, 0.9);
@@ -1797,9 +1815,11 @@ export function cushion(
         light(patchColour), 3, 0.4, 0, 0.04, 0.2, 0.3, 0, FARIN
       );
     }
+    const dome = build.body === 'pad' && build.fl !== 'none';
     if (onStone) {
-      /* the stone it sits on: its dark side, and its top in the light */
-      const darkColour = shade(stone, [-SUNH[0] * 0.15, 0.7, -SUNH[2] * 0.15], 0.66),
+      /* the stone it sits on: its dark side, and its top in the light. A dome covers the top: of its stone only the
+         side shows */
+      const darkColour = shade(stone, [-SUNH[0] * 0.15, 0.7, -SUNH[2] * 0.15], dome ? 0.85 : 0.66),
         topColour = shade(stone, [SUNH[0] * 0.3, 0.9, SUNH[2] * 0.3]),
         radius = moundRadius * 0.95,
         stoneHeight = 0.12 + height * 0.6;
@@ -1807,7 +1827,7 @@ export function cushion(
         0.1, [x, y - 0.05, z], [x, y + stoneHeight * 0.5, z], [x, y + stoneHeight, z], radius * 2, darkColour,
         times(darkColour, 1.2), 3, 0.1, 0, 0, 0
       );
-      stroke(
+      if (!dome) stroke(
         0.4, [x - dx * radius * 0.6, y + stoneHeight * 0.7, z - dz * radius * 0.6],
         [x + SUNH[0] * 0.04, y + stoneHeight * 0.95, z + SUNH[2] * 0.04],
         [x + dx * radius * 0.6, y + stoneHeight * 0.7, z + dz * radius * 0.6], stoneHeight * 0.55, topColour,
@@ -1815,25 +1835,28 @@ export function cushion(
       );
     }
     if (build.body === 'runner') {
-      for (let i = 0; i < 4; i++) {
-        const angle = startAngle + i * 1.6 + between(-0.3, 0.3),
-          length = moundRadius * between(0.9, 1.5),
+      /* shoots that taper, no broader than a hand: a broad flat one that ran toward the eye hung down before the mat
+         as a pale shard */
+      const runnerWidth = 0.035 + height * 0.3;
+      for (let i = 0; i < 5; i++) {
+        const angle = startAngle + i * 1.26 + between(-0.3, 0.3),
+          length = moundRadius * between(0.9, 1.4),
           colour = tone([Math.cos(angle) * 0.3, 0.8, Math.sin(angle) * 0.3], between(0.85, 1.15)),
           tip = [x + Math.cos(angle) * length, 0, z + Math.sin(angle) * length];
         tip[1] = groundAt(tip[0], tip[2]) + height * 0.35;
         stroke(
-          0.15 + 0.14 * i,
+          0.12 + 0.12 * i,
           [x, y + height * 0.3, z],
           [
             (x + tip[0]) / 2 - Math.sin(angle) * length * 0.15, y + height * 0.6,
             (z + tip[2]) / 2 + Math.cos(angle) * length * 0.15
           ],
           tip,
-          0.06 + height * 0.5,
+          runnerWidth,
           colour,
           light(colour),
-          0,
-          0.55,
+          leafage(2, runnerWidth, 0.03),
+          0.4,
           0,
           0,
           0.2,
@@ -1842,31 +1865,38 @@ export function cushion(
         );
       }
     } else if (build.body === 'heath') {
-      const darkColour = tone([0, 0.5, 0], 0.85);
+      const darkColour = tone([0, 0.5, 0], 0.85),
+        berries = build.fl === 'berries',
+        bodyShape = berries ? 0 : leafage(0, moundRadius * 1.25, 0.03);
       for (let i = 0; i < 2; i++) {
         const u = i - 0.5;
         stroke(
           0.1 + 0.1 * i, [x + dx * u * moundRadius * 0.8, baseY - 0.03, z + dz * u * moundRadius * 0.8],
           [x + dx * u * moundRadius * 0.8, baseY + height * 0.35, z + dz * u * moundRadius * 0.8],
           [x + dx * u * moundRadius, baseY + height * 0.7, z + dz * u * moundRadius], moundRadius * 1.25, darkColour,
-          times(darkColour, 1.3), 0, 0.6, 0, sway, 0.1
+          times(darkColour, 1.3), bodyShape, 0.6, 0, sway, 0.1
         );
       }
-      for (let i = 0; i < 6; i++) {
+      /* its sprays: leaf at the foot, bloom toward the tip */
+      const bloomShare = berries ? 0 : 0.75;
+      for (let i = 0; i < 8; i++) {
         const [u, v] = randomSpot(),
-          point = onMound(u, v, 0.45),
-          sprigColour = shade(mix3(leafColour, colour, 0.6), [u * dx, 0.8, u * dz], between(0.85, 1.15));
+          point = onMound(u, v, berries ? 0.3 : 0.55),
+          facing = [u * dx, 0.8, u * dz],
+          brightness = between(0.85, 1.15),
+          footColour = shade(leafColour, facing, brightness),
+          sprigColour = shade(mix3(leafColour, colour, bloomShare), facing, brightness);
         stroke(
-          0.2 + 0.09 * i,
+          0.2 + 0.07 * i,
           point,
           [point[0] + u * 0.02, point[1] + height * 0.3, point[2] + v * 0.02],
           [
-            point[0] + dx * u * 0.08 - dz * v * 0.08, point[1] + height * 0.68, point[2] + dz * u * 0.08 + dx * v * 0.08
+            point[0] + dx * u * 0.08 - dz * v * 0.08, point[1] + height * 0.62, point[2] + dz * u * 0.08 + dx * v * 0.08
           ],
-          0.05 + height * 0.16,
-          sprigColour,
+          0.03 + height * (berries ? 0.05 : 0.09),
+          footColour,
           light(sprigColour),
-          1,
+          2,
           0.55,
           sway * 0.5,
           sway * 1.5,
@@ -1901,9 +1931,26 @@ export function cushion(
           colour, 0, 0.35, 0, 0, 0, 0, 0.3
         );
       }
+    } else if (dome) {
+      /* a tight dome, close to the ground: the whole of it in its shade, and three soft touches of light on it */
+      const darkColour = shade(vary(leafColour, 0.12), [-SUNH[0] * 0.15, 0.6, -SUNH[2] * 0.15], 0.8);
+      stroke(
+        0.08, [x, baseY - height * 0.5, z], [x, baseY + height * 0.2, z], [x, baseY + height * 0.95, z],
+        moundRadius * 1.9, darkColour, times(darkColour, 1.2), 3, 0.2, 0, 0, 0.1
+      );
+      for (let i = 0; i < 3; i++) {
+        const u = (i - 1) * 0.5,
+          point = onMound(u, (i % 2) * 0.3 - 0.1, 0.72),
+          colour = tone([SUNH[0] * 0.4, 0.85, SUNH[2] * 0.4], between(0.95, 1.12));
+        stroke(
+          0.12 + 0.08 * i, [point[0], point[1] - height * 0.36, point[2]], point,
+          [point[0], point[1] + height * 0.24, point[2]], moundRadius * 0.95, times(colour, 0.85), colour, 3, 0.35, 0,
+          0, 0.2, 0, 0.25
+        );
+      }
     } else {
       /* a mound: upright touches side by side, so that it has a foot and a top from wherever it is seen. The shaded
-         body first, then the side the sun is on */
+         body first, then the side the sun is on. All but a moss are leaves to the ground: marks of leafage */
       const darkColour = shade(
         vary(mix3(build.lc, leafColour, 0.35), 0.16), [-SUNH[0] * 0.15, 0.6, -SUNH[2] * 0.15],
         build.body === 'pad' ? 0.95 : 0.8
@@ -1912,12 +1959,14 @@ export function cushion(
         lightColour = tone([SUNH[0] * 0.5, 0.8, SUNH[2] * 0.5], 1.1),
         dryness = build.body === 'pad' ? 0.3 : 0.55,
         layerCount = inRows ? 4 : 3,
-        layerWidth = moundRadius * (inRows ? 0.85 : 1.1);
+        layerWidth = moundRadius * (inRows ? 0.85 : 1.1) * (build.body === 'pad' ? 0.85 : 0.7),
+        bodyWidth = moundRadius * (inRows ? 1.1 : build.body === 'pad' ? 1.25 : 1.6),
+        leafSize = Math.min((build.big ? 0.05 : build.body === 'dome' ? 0.022 : 0.03) + height * 0.03, height * 0.2),
+        leafed = (shape, width) => (build.body === 'pad' ? shape : leafage(0, width, leafSize));
       stroke(
-        0.08, [x, baseY - 0.04, z], [x, baseY + height * 0.36, z], [x, baseY + height * 0.8, z],
-        moundRadius * (inRows ? 1.1 : build.body === 'pad' ? 1.25 : 1.6), darkColour, times(darkColour, 1.15), 3, 0.2,
-        0, 0, 0.1
-      );
+        0.08, [x, baseY - 0.04, z], [x, baseY + height * 0.36, z], [x, baseY + height * 0.8, z], bodyWidth, darkColour,
+        times(darkColour, 1.15), height < 0.2 ? 3 : leafed(3, bodyWidth), 0.2, 0, 0, 0.1
+      ); /* of a low one it stays whole, or little of it is left */
       for (let i = 0; i < layerCount * 2; i++) {
         const u = (((i % layerCount) + 0.5) / layerCount) * 1.7 - 0.85 + between(-0.08, 0.08),
           v = i < layerCount ? 0.25 : -0.45,
@@ -1931,20 +1980,20 @@ export function cushion(
         stroke(
           0.1 + 0.08 * i, foot, [foot[0], foot[1] + height * 0.45 * roundness, foot[2]],
           [foot[0] + dx * u * 0.03, foot[1] + height * 0.95 * roundness, foot[2] + dz * u * 0.03],
-          layerWidth * (build.body === 'pad' ? 0.85 : 0.7), times(colour, 0.86), colour, 0, dryness, 0, sway, 0.25, 0,
-          0.25
+          layerWidth, times(colour, build.body === 'pad' ? 0.86 : 0.7), colour, leafed(0, layerWidth), dryness, 0,
+          sway, 0.25, 0, 0.25
         );
       }
     }
     /* its bloom from a little way off: a few dabs over it */
     if (build.fl !== 'none') {
-      const bloomCount = Math.min(7, Math.ceil(build.nf * 0.5)),
+      const bloomCount = Math.min(build.body === 'pad' ? 10 : 7, Math.ceil(build.nf * 0.5)),
         lift = build.stalk ? 1.5 : build.fl === 'spikes' ? 1.1 : 1;
       for (let i = 0; i < bloomCount; i++) {
         const [u, v] = randomSpot(),
           point = onMound(u, v, lift),
           dabColour = shade(vary(colour, 0.12), upNormal, between(0.88, 1.15)),
-          radius = build.fl === 'berries' ? 0.024 : 0.03 + build.fr * 1.1;
+          radius = build.fl === 'berries' ? 0.024 : (build.body === 'pad' ? 0.013 : 0.03) + build.fr * 1.1;
         if (build.fl === 'spikes')
           stroke(
             BODY + 0.05 * i, [point[0], point[1] - height * 0.15, point[2]],

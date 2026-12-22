@@ -66,8 +66,8 @@ const BROAD = {
   yew: {stems: 2, clear: 0.05, limbs: 5, rise: 0.9, deep: 0.92, shape: 'egg', lumps: 7, lump: 0.54},
   holly: {clear: 0.06, lead: 1, limbs: 5, rise: 0.6, deep: 0.9, shape: 'cone', cw: 0.95, lumps: 6, lump: 0.5},
   thorn: {
-    stems: 3, clear: 0.1, limbs: 2, rise: 0.7, deep: 0.6, shape: 'flat', lumps: 6, lump: 0.44, dabs: 4, airy: 0.55,
-    gnarl: 0.6, body: 0
+    stems: 3, clear: 0.1, limbs: 6, rise: 0.8, deep: 0.62, shape: 'flat', lumps: 6, lump: 0.46, dabs: 4, airy: 0.45,
+    gnarl: 0.35, body: 0
   },
   mangrove: {clear: 0.4, limbs: 4, rise: 0.8, deep: 0.6, lumps: 5, lump: 0.55, dabs: 4, lights: 1},
   sundari: {
@@ -75,8 +75,12 @@ const BROAD = {
     lights: 1, flare: 0.7
   },
   stone: {
-    clear: 0.42, limbs: 4, rise: 1, deep: 0.4, shape: 'flat', cw: 1, lumps: 8, lump: 0.42, flat: 0.62, dabs: 4,
+    clear: 0.42, limbs: 4, rise: 1, deep: 0.4, shape: 'flat', cw: 1, lumps: 8, lump: 0.56, flat: 0.5, dabs: 4,
     needle: 1, tw: 0.9
+  },
+  cypress: {
+    clear: 0.26, limbs: 5, rise: 0.7, deep: 0.58, shape: 'tiers', tiers: 3, cw: 1.05, lumps: 8, lump: 0.64, flat: 0.26,
+    needle: 1, gnarl: 0.35, flare: 0.5, tw: 1.4, lean: 0.14, airy: 0.25, body: 0
   },
   avicennia: {clear: 0.2, limbs: 4, rise: 0.6, deep: 0.66, lumps: 6, lump: 0.5, dabs: 4, lights: 1, gnarl: 0.3},
   /* the birches: a slender leader, white bark, a narrow crown */
@@ -115,7 +119,7 @@ const KIND = {
   Chilopsis: 'thorn', Balanites: 'thorn', Bursera: 'thorn', Rhizophora: 'mangrove', Bruguiera: 'mangrove',
   Heritiera: 'sundari', Avicennia: 'avicennia', Excoecaria: 'low', Betula: 'birch', 'Betula pubescens': 'downy',
   'Bursera simaruba': 'plane', Coccoloba: 'low', Cordia: 'fruit', Tabebuia: 'fruit', Guaiacum: 'holm', Aesculus: 'low',
-  'Quercus agrifolia': 'oak', Hesperocyparis: 'stone', 'Betula papyrifera': 'paper', 'Betula platyphylla': 'downy', Sonneratia: 'keora'
+  'Quercus agrifolia': 'oak', Hesperocyparis: 'cypress', 'Betula papyrifera': 'paper', 'Betula platyphylla': 'downy', Sonneratia: 'keora'
 };
 /* the outline of a crown: its half-width at t (0 its foot, 1 its top) as a share of the widest, which is at c; p: how
    full (2 round, more boxy) */
@@ -156,27 +160,44 @@ const PKIND = {
    own w); pw: how the outline narrows upward (1 a straight cone, less: fuller), blunt: how wide it still is at the top,
    dome: an egg with a round top instead (a Japanese cedar); sag: how far a bough hangs in its middle, tip: how far
    below its root its tip ends (of its length; a spruce's sweeps down and levels out, a fir's lies level, a hinoki's
-   arches over and hangs at the tip); bough: how broad a bough is; fan: its leaf lies in flat fans (a hinoki); curtain:
-   twigs that hang under the boughs (a Norway spruce); tuft: the leaf stands in round tufts on the skin of the crown (a
-   Japanese cedar); nod: the leader's tip nods; more: tiers more than the kind's own; leaf: how large a spray of its
-   needles is (the flecks of its marks) */
+   arches over and hangs at the tip); bough: how broad a bough is, count: how many a tier has at the foot and
+   at the top; fan: its leaf lies in flat fans (a hinoki); curtain: twigs that hang under the boughs, and no dark body
+   within (airy: a larch); tuft: the leaf stands in tufts on the skin of the crown (a Japanese cedar); nod: the
+   leader's tip nods; more: tiers more than the kind's own. skirt: leaf hangs before the trunk from tier to tier, how
+   long (of the step between two tiers), so that the dark within is seen only in gaps; core: how wide
+   that dark is (of the crown's half-width); plate: how broad a bough is at the least (of that step: under 1 the tiers
+   stay apart); tone: how light the leaf is; pale: how much of the blue-white underside of its needles shows (a fir);
+   nest: in an old one the top is flat, for its leader has stopped (a silver fir); low: on how many of the
+   lowest tiers the boughs stay when, far off, most others go (a spruce's broad foot) */
 const SBASE = {
-  foot: 0.08, cw: 1, pw: 1, blunt: 0.12, dome: 0, sag: 0.3, tip: 0.3, bough: 0.44, fan: 0, curtain: 0, tuft: 0, nod: 0,
-  airy: 0, more: 0, leaf: 0.2
+  foot: 0.08, cw: 1, pw: 1, blunt: 0.12, dome: 0, sag: 0.3, tip: 0.3, bough: 0.32, count: [4, 3], fan: 0,
+  curtain: 0, tuft: 0, nod: 0, airy: 0, more: 0, skirt: 0, core: 0, plate: 0.8, tone: 1, pale: 0, nest: 0, low: 0
 };
 const SPIRE = {
-  spruce: {foot: 0.06, cw: 1.12, pw: 1.05, blunt: 0.08, sag: 0.34, tip: 0.3, bough: 0.56, curtain: 1, leaf: 0.2},
-  fir: {foot: 0.1, cw: 0.84, pw: 0.8, blunt: 0.1, sag: 0.06, tip: 0.04, bough: 0.5, more: 2, leaf: 0.15},
-  larch: {foot: 0.16, sag: -0.07, tip: 0.07, bough: 0.55, airy: 1, leaf: 0.22},
-  sugi: {foot: 0.26, cw: 0.95, dome: 1, tuft: 1, leaf: 0.26},
-  hinoki: {foot: 0.13, cw: 1.1, pw: 0.7, blunt: 0.24, sag: -0.06, tip: 0.42, bough: 0.62, fan: 1, nod: 1, leaf: 0.3}
+  spruce: {
+    foot: 0.08, cw: 1.25, pw: 0.95, blunt: 0.05, sag: 0.46, tip: 0.3, bough: 0.24, count: [4, 2], more: 5,
+    skirt: 1.5, core: 1.15, plate: 0.75, tone: 1, low: 2
+  },
+  fir: {
+    foot: 0.08, cw: 0.9, pw: 0.6, blunt: 0.2, sag: 0.02, tip: -0.06, bough: 0.2, count: [3, 3], more: 4,
+    skirt: 1.15, core: 1.3, plate: 0.8, tone: 1.02, pale: 0.45
+  },
+  silver: {
+    foot: 0.12, cw: 0.9, pw: 0.5, blunt: 0.3, sag: 0.02, tip: -0.04, bough: 0.2, count: [3, 3], more: 4,
+    skirt: 1.15, core: 1.3, plate: 0.8, tone: 1.02, pale: 0.45, nest: 1
+  },
+  larch: {foot: 0.16, pw: 0.75, blunt: 0.14, sag: -0.1, tip: 0.3, bough: 0.46, count: [3, 3], curtain: 1, airy: 1, more: 4},
+  sugi: {foot: 0.26, cw: 0.95, dome: 1, tuft: 1},
+  hinoki: {foot: 0.13, cw: 1.1, pw: 0.7, blunt: 0.24, sag: -0.06, tip: 0.42, bough: 0.5, fan: 1, nod: 1, more: 2}
 };
-const SKIND = {Picea: 'spruce', Abies: 'fir', Larix: 'larch', Cryptomeria: 'sugi', Chamaecyparis: 'hinoki'};
+const SKIND = {
+  Picea: 'spruce', Abies: 'fir', 'Abies alba': 'silver', Larix: 'larch', Cryptomeria: 'sugi', Chamaecyparis: 'hinoki'
+};
 
 /* the umbrella thorns: stems that fork low into crooked limbs under a flat crown of one to three level layers */
 const UMB = {
-  tortilis: {stems: 1, clear: 0.36, limbs: 4, tiers: 2, cw: 0.78, thick: 0.16, rim: 8},
-  fever: {stems: 1, clear: 0.5, limbs: 3, tiers: 3, cw: 0.62, thick: 0.22, rim: 6}
+  tortilis: {stems: 1, clear: 0.36, limbs: 4, tiers: 2, cw: 0.8, thick: 0.2, rim: 8},
+  fever: {stems: 1, clear: 0.5, limbs: 3, tiers: 3, cw: 0.66, thick: 0.25, rim: 7}
 };
 const UKIND = {'Vachellia tortilis': 'tortilis', 'Vachellia xanthophloea': 'fever'};
 
@@ -194,7 +215,8 @@ export function frame(def) {
     build = {...BASE, ...BROAD[key], kind: key};
   } else if (def.form === 'pine' && def.latin === 'Pinus pinea') build = {...BASE, ...BROAD.stone, kind: 'stone'};
   else if (def.form === 'pine') build = {...PBASE, ...PINE[PKIND[def.latin] || PKIND[genus] || 'sylv'], kind: 'pine'};
-  else if (def.form === 'spire') build = {...SBASE, ...SPIRE[SKIND[genus] || 'spruce'], kind: 'spire'};
+  else if (def.form === 'spire')
+    build = {...SBASE, ...SPIRE[SKIND[def.latin] || SKIND[genus] || 'spruce'], kind: 'spire'};
   else if (def.form === 'umbrella') build = UKIND[def.latin] ? {...UMB[UKIND[def.latin]], kind: 'umbrella'} : null;
   else if (def.form === 'baobab') build = {kind: 'baobab'};
   else build = null;
@@ -256,6 +278,10 @@ function wood(rank, start, middle, end, width, bark, sunlight, lightBark, shape 
     );
   }
 }
+/* where a trunk that is one tapering mark (shape 1) has to begin, foot being its place in the ground and top its end: the
+   brush has its full width only an eighth of the way along such a mark, so begun at the ground the tree stood on a
+   point. That eighth lies under the ground */
+export const rooted = (foot, top) => raise(foot, -0.16 * Math.max(0, top[1] - foot[1]));
 /* bare twigs: fine strokes that fan up and out from centre */
 function twigs(rank, centre, r, bark, sunlight, count) {
   const barkColour = lit(
@@ -441,8 +467,11 @@ function lump(centre, halfWidth, halfHeight, facing, albedo, sunlight, build, bl
       );
       touch(point, outward, touchSize * between(0.45, 0.65), colour, times(colour, 1.1), build.droop * 0.5);
     }
-  if (bloom)
-    for (let i = 0; i < 3; i++) {
+  if (bloom) {
+    /* sprays: a tree's blossom, more and smaller marks than a shrub's, which stands nearer to the eye */
+    const sprays = build.sprays || 0,
+      count = sprays || 3;
+    for (let i = 0; i < count; i++) {
       const outward = norm([
         facing[0] + between(-0.8, 0.8), facing[1] + between(-0.3, 0.9), facing[2] + between(-0.8, 0.8)
       ]),
@@ -452,16 +481,18 @@ function lump(centre, halfWidth, halfHeight, facing, albedo, sunlight, build, bl
           centre[2] + outward[2] * halfWidth * between(0.6, 0.95)
         ];
       const colour = lit(bloom, norm(add(outward, [0, 0.4, 0])), sunlight, point[1], between(0.95, 1.12));
+      const reach = touchSize * (sprays ? 0.13 : 0.22);
       stroke(
-        0.7, raise(point, -touchSize * 0.22), [point[0] + between(-0.05, 0.05), point[1], point[2]],
-        raise(point, touchSize * 0.22), touchSize * between(0.45, 0.65), colour, times(colour, 1.1), 0, 0.4, 0.25, 0.2
+        i < 3 ? 0.7 : 1, raise(point, -reach), [point[0] + between(-0.05, 0.05), point[1], point[2]],
+        raise(point, reach), touchSize * (sprays ? between(0.14, 0.27) : between(0.45, 0.65)), colour,
+        times(colour, 1.1), 0, 0.4, 0.25, 0.2
       );
     }
+  }
 }
 
 /* A BROADLEAF TREE (and a birch): stems and limbs that hold a crown of a few masses of leaf */
 function broad(x, y, z, height, plant, sunlight, density, build) {
-  needleLeaf = build.needle || 0;
   const def = plant.def,
     leaf = oneOf(plant.leaf),
     bloom = oneOf(plant.bloom),
@@ -478,7 +509,7 @@ function broad(x, y, z, height, plant, sunlight, density, build) {
     trunkWidth = (height * 0.045 + 0.14) * build.tw,
     startAngle = R() * TAU,
     core = build.body && !bare && build.airy < 0.3;
-  const lumpBuild = {...build, core: build.airy < 0.5, dabs: build.dabs, lights: build.lights};
+  const lumpBuild = {...build, core: build.airy < 0.5, dabs: build.dabs, lights: build.lights, sprays: 6};
   /* the masses of the crown: one at the top, the rest on its skin, round and up it by the golden angle; in tiers, level
      layers that narrow upward */
   const massCount = Math.round(build.lumps * 1.3) + (R() < 0.5 ? 1 : 0),
@@ -544,11 +575,22 @@ function broad(x, y, z, height, plant, sunlight, density, build) {
       const white = lit(def.trunk, [SUNH[0] * 0.5, 0.4, SUNH[2] * 0.5], sunlight, middle[1]),
         dark = lit(def.trunk2, [0, 0.5, 0], sunlight, stem.b[1] + 1),
         top = stem.lead || stem.f;
-      stroke(0, stem.b, toward(stem.b, top, 0.45), top, stem.w * 1.05, white, mix3(white, dark, 0.72), 1, 0.35);
+      stroke(
+        0, rooted(stem.b, top), toward(stem.b, top, 0.45), top, stem.w * 1.05, white, mix3(white, dark, 0.72), 1, 0.35
+      );
     } else {
-      wood(0, stem.b, middle, stem.f, stem.w, def.trunk, sunlight, def.trunk2, 0);
-      if (stem.lead)
-        wood(0, stem.f, toward(stem.f, stem.lead, 0.5), stem.lead, stem.w * 0.6, def.trunk, sunlight, def.trunk2);
+      /* with a leader it is one mark from under the ground to the leader's tip, bent so that it passes the place where
+         the first bough leaves it. As two marks it came apart there: the leader began as a point on the flat end of the
+         trunk (the owner, 2026-12-22, of the sea almonds on a beach) */
+      if (stem.lead) {
+        const foot = rooted(stem.b, stem.lead),
+          part = clamp((stem.f[1] - foot[1]) / (stem.lead[1] - foot[1]), 0.15, 0.85),
+          bend = stem.f.map(
+            (place, i) =>
+              (place - (1 - part) * (1 - part) * foot[i] - part * part * stem.lead[i]) / (2 * part * (1 - part))
+          );
+        wood(0, foot, bend, stem.lead, stem.w * 1.05, def.trunk, sunlight, def.trunk2);
+      } else wood(0, stem.b, middle, stem.f, stem.w, def.trunk, sunlight, def.trunk2, 0);
       if (build.flare) {
         const flareColour = lit(def.trunk, [-SUNH[0], 0.2, -SUNH[2]], sunlight, stem.b[1] + 0.5);
         stroke(
@@ -724,9 +766,12 @@ function broad(x, y, z, height, plant, sunlight, density, build) {
           mass.c, mass.rc * 0.8, mass.ry * 0.8, mass.ne, bloom, shadedSun(mass.t),
           {...lumpBuild, core: 0, dabs: 3, lights: 0, droop: 0}, null, false
         );
-    } else
+    } else if (build.needle)
+      cloud(mass.c, mass.rc, mass.ry, mass.a, crownLeaf, shadedSun(mass.t), {tufts: 3});
+    else
       lump(mass.c, mass.rc, mass.ry, mass.ne, vary(crownLeaf, 0.08), shadedSun(mass.t), lumpBuild, bloom, def.silver);
-    if (W.snow && mass.ne[1] > 0.2 && (bare || def.leaf.all)) snowOn(mass.c, mass.rc, mass.ry, sunlight);
+    if (W.snow && !build.needle && mass.ne[1] > 0.2 && (bare || def.leaf.all))
+      snowOn(mass.c, mass.rc, mass.ry, sunlight);
   }
 }
 
@@ -753,7 +798,7 @@ function pine(x, y, z, height, plant, sunlight, density, build) {
       : toward(knee, top, clamp((atY - knee[1]) / (top[1] - knee[1]), 0, 1));
   const startAngle = R() * TAU,
     sunAt = level => sunlight * (1 - 0.3 * density * (1 - level));
-  wood(0, [x, y - 0.3, z], knee, top, trunkWidth, def.trunk, sunlight, def.trunk2);
+  wood(0, rooted([x, y - 0.3, z], top), knee, top, trunkWidth, def.trunk, sunlight, def.trunk2);
   const count = Math.round(build.plates * 1.5) + (R() < 0.5 ? 1 : 0);
   for (let i = 0; i < count; i++) {
     const t = i / (count - 1),
@@ -785,18 +830,58 @@ function pine(x, y, z, height, plant, sunlight, density, build) {
     startAngle, leaf, sunAt(1), build
   );
 }
-/* a cloud of needles: a mass of leaf, flat, facing up and out, laid in with pointed touches */
+/* how large a tuft of needles is, seen near by (the flecks of a mark, in metres) */
+const NEEDLES = 0.11;
+/* a cloud of needles round centre, radius wide and thick high, on the side of the tree at angle: the dark of its
+   underside, then tufts, each a flat brush set down inside the cloud and lifted off outward and up, so that the rim of
+   the cloud is the bristles it ends in; the topmost are in the sun. droop: the needles hang (a she-oak) */
 function cloud(centre, radius, thick, angle, albedo, sunlight, build) {
-  const outward = Math.hypot(centre[0] - footX, centre[2] - footZ) > 0.3 ? 0.6 : 0.2,
-    facing = norm([Math.cos(angle) * outward, 0.8, Math.sin(angle) * outward]);
-  needleLeaf = 1;
-  lump(
-    centre, radius, thick, facing, vary(albedo, 0.08), sunlight,
-    {core: 1, dabs: build.tufts, lights: 1, droop: build.droop}, null, false
+  const leaf = vary(albedo, 0.1),
+    shaded = sunlight * 0.45,
+    dark = faces(lit(shady(leaf), [-SUNH[0] * 0.4, 0.1, -SUNH[2] * 0.4], shaded, centre[1], 0.95), HEART, shaded);
+  stroke(
+    0.5, raise(centre, thick * 0.6), raise(centre, -thick * 0.1), raise(centre, -thick * 0.8), radius * 1.6, dark,
+    vary(times(dark, 1.2), 0.14), 0, 0.6, 0.25
   );
-  if (W.snow) snowOn(centre, radius, thick, sunlight);
+  const count = build.tufts + 6;
+  for (let i = 0; i < count; i++) {
+    /* the lower ring reaches out, the upper stands more and more upright */
+    const up = i / (count - 1),
+      around = angle + i * 2.4 + between(-0.35, 0.35),
+      dx = Math.cos(around),
+      dz = Math.sin(around),
+      out = lerp(1.02, 0.4, up) * between(0.85, 1.12) * radius,
+      root = [
+        centre[0] + dx * out * 0.35, centre[1] + thick * lerp(-0.45, 0.1, up), centre[2] + dz * out * 0.35
+      ],
+      tip = [centre[0] + dx * out, centre[1] + thick * lerp(0, 1.15, up) * between(0.8, 1.2), centre[2] + dz * out],
+      facing = norm([dx * lerp(0.9, 0.3, up), lerp(0.25, 0.95, up), dz * lerp(0.9, 0.3, up)]),
+      sunny = facing[0] * SUN[0] + facing[1] * SUN[1] + facing[2] * SUN[2] > 0.55,
+      colour = lit(sunny ? lighter(leaf) : leaf, facing, sunlight * lerp(0.6, 1, up), tip[1], between(0.88, 1.14));
+    if (build.droop) tip[1] = centre[1] - radius * between(0.6, 1.1);
+    stroke(
+      i % 3 === 1 ? 0.7 : 1, root,
+      [
+        (root[0] + tip[0]) / 2 + dx * radius * 0.08, (root[1] + tip[1]) / 2 + thick * (build.droop ? 0.9 : -0.12),
+        (root[2] + tip[2]) / 2 + dz * radius * 0.08
+      ],
+      tip, radius * between(0.34, 0.5) * (build.droop ? 0.8 : 1), colour, vary(times(colour, 1.16), 0.16),
+      build.droop ? 0 : leafage(0, radius * 0.38, NEEDLES), between(0.8, 1), 0.35
+    );
+    /* snow lies on the upper ones, out to where the needles come through it */
+    if (W.snow && up > 0.55 && !build.droop) {
+      const snow = lit(SNOW_COLOUR, [facing[0] * 0.4, 0.9, facing[2] * 0.4], sunlight, tip[1]),
+        width = radius * between(0.26, 0.4);
+      stroke(
+        1, raise(toward(root, tip, 0.45), thick * 0.3), raise(toward(root, tip, 0.7), thick * 0.3),
+        raise(tip, thick * 0.12), width, snow, times(snow, 1.08), leafage(0, width, NEEDLES), 0.85
+      );
+    }
+  }
 }
 
+/* the two white bands under a fir's needles, seen among its green from some way off */
+const FIR_UNDERSIDE = [0.09, 0.14, 0.13];
 /* A SPRUCE, A FIR, A LARCH, A CEDAR: the dark of the whole, narrower than the boughs reach, then the boughs on it, tier
    on tier, and the leader at the top */
 function spire(x, y, z, height, plant, sunlight, density, build) {
@@ -806,30 +891,36 @@ function spire(x, y, z, height, plant, sunlight, density, build) {
     crownRadius = height * def.w * build.cw * between(0.9, 1.15),
     tiers = def.tiers + Math.floor(R() * 2) + build.more,
     startAngle = R() * TAU;
+  const trunkEnd = leaf && !build.airy
+    ? [x, y + height * (build.skirt ? build.foot + 0.05 : Math.max(0.2, build.foot + 0.06)), z]
+    : top;
   wood(
-    0, [x, y - 0.3, z], [x, y + height * (leaf ? 0.1 : 0.5), z],
-    leaf ? [x, y + height * Math.max(0.2, build.foot + 0.06), z] : top, height * 0.03 + 0.12, def.trunk, sunlight
+    0, rooted([x, y - 0.3, z], trunkEnd),
+    [x, y + height * (leaf && !build.airy ? (build.skirt ? 0.06 : 0.1) : 0.5), z], trunkEnd,
+    (height * 0.03 + 0.12) * (build.airy ? 0.7 : 1), def.trunk, sunlight
   );
   if (!leaf) {
-    /* a larch in winter: bare boughs that climb a little */
+    /* a larch in winter: bare boughs that climb a little and droop, each a brush almost dry, whose bristles are its
+       twigs, so that far off it is still a cone of grey-brown */
+    const twigColour = mix3(def.trunk, [0.2, 0.19, 0.18], 0.4);
     for (let tier = 0; tier < tiers; tier++) {
       const t = tier / (tiers - 1),
-        tierY = y + height * lerp(build.foot + 0.04, 0.95, t),
         r = crownRadius * (1 - t * 0.85);
-      for (let i = 0; i < 2; i++) {
-        const angle = startAngle + tier * 2.4 + i * Math.PI + between(-0.4, 0.4),
-          barkColour = lit(def.trunk, [0, 0.5, 0], sunlight, tierY, 1.3);
+      for (let i = 0; i < 5; i++) {
+        const angle = startAngle + tier * 2.4 + (i * TAU) / 5 + between(-0.4, 0.4),
+          long = r * between(0.75, 1.1),
+          tierY = y + height * (lerp(build.foot + 0.04, 0.95, t) + between(-0.04, 0.04)),
+          barkColour = lit(twigColour, [0, 0.5, 0], sunlight, tierY, between(0.95, 1.25));
         stroke(
-          1, [x, tierY, z], [x + Math.cos(angle) * r * 0.5, tierY + r * 0.12, z + Math.sin(angle) * r * 0.5],
-          [x + Math.cos(angle) * r, tierY - r * 0.05, z + Math.sin(angle) * r], 0.07 + height * 0.004, barkColour,
-          times(barkColour, 1.3), 1, 0.5
+          i % 2 ? 0.5 : 1, [x, tierY, z],
+          [x + Math.cos(angle) * long * 0.5, tierY + long * 0.12, z + Math.sin(angle) * long * 0.5],
+          [x + Math.cos(angle) * long, tierY - long * 0.12, z + Math.sin(angle) * long], 0.12 + height * 0.011,
+          barkColour, times(barkColour, 1.3), 1, 1.1
         );
       }
     }
     return;
   }
-  const leafFlecks = (shape, width) => leafage(shape, width, build.leaf),
-    twoTones = colour => [times(colour, 1.18), vary(times(colour, 0.9), 0.16)];
   /* how wide the tree is at t of its crown's height */
   const widthAt = t =>
     build.dome
@@ -837,81 +928,139 @@ function spire(x, y, z, height, plant, sunlight, density, build) {
         ? 0.72 + (0.28 * t) / 0.22
         : Math.sqrt(Math.max(0, 1 - ((t - 0.22) / 0.82) ** 2))
       : build.blunt + (1 - build.blunt) * Math.pow(1 - t, build.pw);
-  /* the body: one dark stroke, broad at the foot and pointed at the top (a dome's is widest above its foot); its rim is
-     broken, as needles are */
-  {
-    const shaded = sunlight * (0.55 - 0.2 * density),
+  /* the dark within, seen only between the boughs, which make the outline: a dome's is one stroke, widest above its
+     foot; a spire's four pointed ones, each out of the one below, for one the length of the tree would run dry before
+     the lens and split. A larch has none: one looks through it */
+  if (!build.airy) {
+    const shaded = sunlight * (0.7 - 0.2 * density),
       dark = faces(
-        lit(shady(leaf), [-SUNH[0] * 0.5, 0.25, -SUNH[2] * 0.5], shaded, y + height * 0.5, 0.8), HEART, shaded
-      ),
-      width = crownRadius * (build.airy ? 1 : build.dome ? 1.75 : 1.6);
-    stroke(
-      0, [x, y + height * (build.foot - (build.dome ? 0.06 : 0)), z], [x, y + height * (0.5 + build.foot * 0.4), z],
-      [top[0], y + height * (build.dome ? 1 : 1.02), top[2]], width,
-      build.airy ? lit(def.trunk, [0, 0.3, 0], sunlight, y + height * 0.5) : dark, vary(times(dark, 1.2), 0.15),
-      build.airy ? 1 : leafFlecks(build.dome ? 2 : 1, width * 0.5), build.airy ? 0.7 : 0.3, 0.15
-    );
+        lit(shady(leaf, 0.12), [-SUNH[0] * 0.5, 0.25, -SUNH[2] * 0.5], shaded, y + height * 0.5, 1.2), HEART, shaded
+      );
+    if (build.dome)
+      stroke(
+        0, [x, y + height * (build.foot - 0.06), z], [x, y + height * (0.45 + build.foot * 0.4), z],
+        [top[0], y + height, top[2]], crownRadius * 1.5, dark, vary(times(dark, 1.25), 0.15),
+        leafage(2, crownRadius * 1.5, NEEDLES), 0, 0.15
+      );
+    else if (build.skirt) {
+      /* a spruce, a fir: cones of hanging leaf, each out of the one below, wide at its ragged hem and pointed at its
+         top: their hems part the outline into tiers, from every side, and one is lighter than the next, so that no pole
+         stands within */
+      const cones = 8;
+      for (let i = 0; i < cones; i++) {
+        const from = (i / cones) * 0.92,
+          to = Math.min(1, from + lerp(0.42, 0.24, i / cones)),
+          at = up => [
+            lerp(x, top[0], up), y + height * lerp(build.foot, 0.97, up), lerp(z, top[2], up)
+          ],
+          coneWidth = crownRadius * widthAt(from) * build.core * between(0.9, 1.1),
+          start = at(from),
+          turn = startAngle + i * 2.4,
+          tone = i % 2 ? between(1.35, 1.7) : between(0.95, 1.2);
+        /* each a little off the middle, or they would lie in one plane */
+        start[0] += Math.cos(turn) * crownRadius * 0.06;
+        start[2] += Math.sin(turn) * crownRadius * 0.06;
+        stroke(
+          i % 2 ? 0.5 : 0, start, at((from + to) / 2), at(to), coneWidth, vary(times(dark, tone), 0.1),
+          vary(times(dark, tone * 1.35), 0.15), leafage(1, coneWidth, NEEDLES * 1.6), 0.1, 0.15
+        );
+      }
+    } else
+      for (let i = 0; i < 4; i++) {
+        const from = i * 0.21,
+          at = up => [
+            lerp(x, top[0], up), y + height * lerp(build.foot, 0.93, up), lerp(z, top[2], up)
+          ],
+          start = at(from);
+        /* each a little off the middle, or they would lie in one plane */
+        start[i % 2 ? 0 : 2] += crownRadius * (i < 2 ? 0.05 : -0.04);
+        stroke(
+          0, start, at(from + 0.18), at(from + 0.4), crownRadius * widthAt(from) * 1.02, vary(dark, 0.08),
+          vary(times(dark, 1.25), 0.15), 1, 0, 0.15
+        );
+      }
   }
+  /* the tiers stand closer together toward the top, where the boughs are short */
+  const levelAt = k => 1 - Math.pow(1 - Math.min(1, k / (tiers - 1)), build.dome ? 1 : build.airy ? 1.1 : 1.35),
+    span = 0.9 - build.foot;
   for (let tier = 0; tier < tiers; tier++) {
-    const t = tier / (tiers - 1),
-      tierY = y + height * lerp(build.foot + 0.04, 0.93, t),
+    const t = levelAt(tier),
+      tierY = y + height * (build.foot + 0.04 + span * t),
+      step = height * span * (tier ? t - levelAt(tier - 1) : levelAt(1)),
       r = crownRadius * widthAt(t) * between(0.88, 1.1),
-      boughs = build.tuft ? 5 : t < 0.5 ? 4 : 3,
+      boughs = build.tuft ? 5 : Math.round(lerp(build.count[0], build.count[1], t)),
       tierSun = sunlight * (1 - 0.45 * density * (1 - t));
     /* low boughs hang most; toward the top they stand more and more upward */
     const hang = lerp(1.15, 0.35, t),
       lift = t * 0.32;
+    /* the leaf that hangs before the trunk, two to a tier, one on each side and each pair turned from the last: a
+       spruce's long curtains of twigs, the short dense sprays of a fir. Upright marks, so from every side they cover
+       the dark within, where a bough that points at the eye is only its own end; their lower ends are the bristles */
+    for (let i = 0; i < (build.skirt ? 2 : 0); i++) {
+      const angle = startAngle + tier * 2.4 + i * Math.PI + between(-0.4, 0.4),
+        dx = Math.cos(angle),
+        dz = Math.sin(angle),
+        skirtWidth = Math.min(r * between(0.7, 0.95), height * 0.12),
+        length = Math.max(step * build.skirt, skirtWidth * 0.9) * between(0.9, 1.2),
+        out = r * between(0.36, 0.5),
+        startY = tierY + step * between(0.3, 0.7),
+        facing = [dx * 0.75, 0.4, dz * 0.75],
+        gain = build.tone * between(0.8, 1.05) * (1 + 0.4 * clamp(dx * SUNH[0] + dz * SUNH[2], 0, 1)),
+        colour = lit(leaf, facing, tierSun, tierY, gain),
+        under = build.pale
+          ? lit(toward(leaf, FIR_UNDERSIDE, build.pale), facing, tierSun, tierY, gain * 0.92)
+          : times(colour, 0.78);
+      stroke(
+        1, [x + dx * out * 0.6, startY, z + dz * out * 0.6],
+        [x + dx * out * 0.95, startY - length * 0.45, z + dz * out * 0.95],
+        [x + dx * out * 1.2, startY - length, z + dz * out * 1.2], skirtWidth, times(colour, 1.1),
+        vary(under, 0.16), leafage(0, skirtWidth, NEEDLES * 1.3), between(0.75, 0.95), 0.2
+      );
+    }
     for (let i = 0; i < boughs; i++) {
       const angle = startAngle + tier * 1.9 + (i / boughs) * TAU + between(-0.3, 0.3),
         dx = Math.cos(angle),
         dz = Math.sin(angle),
         sunSide = dx * SUNH[0] + dz * SUNH[2],
-        colour = lit(leaf, [dx * 0.75, 0.5, dz * 0.75], tierSun, tierY, between(0.84, 1.16));
+        gain = build.tone * between(0.95, 1.2) * (1 + 0.45 * clamp(sunSide, 0, 1)),
+        colour = lit(leaf, [dx * 0.75, 0.5, dz * 0.75], tierSun, tierY, gain);
       if (build.tuft) {
-        /* a tuft on the skin of the crown: a round touch laid up along it, the sun on those that face it, snow on its
-           top */
-        const outward = norm([dx * 0.8, 0.45, dz * 0.8]),
-          point = [x + dx * r * 0.8, tierY + r * 0.1, z + dz * r * 0.8],
-          tuftRadius = r * between(0.42, 0.56),
-          tones = twoTones(colour);
-        stroke(
-          1, [point[0] - dx * tuftRadius * 0.2, point[1] - tuftRadius * 0.55, point[2] - dz * tuftRadius * 0.2],
-          [point[0] + outward[0] * tuftRadius * 0.25, point[1], point[2] + outward[2] * tuftRadius * 0.25],
-          [point[0] - dx * tuftRadius * 0.3, point[1] + tuftRadius * 0.55, point[2] - dz * tuftRadius * 0.3],
-          tuftRadius * 1.05, tones[0], tones[1], leafFlecks(0, tuftRadius), 0.45, 0.25
-        );
-        if (sunSide > 0.2) {
-          const litColour = lit(lighter(leaf), [dx * 0.5, 0.85, dz * 0.5], tierSun, tierY, between(1, 1.12)),
-            shift = tuftRadius * 0.18;
-          stroke(
-            1, [point[0] + dx * shift, point[1] + tuftRadius * 0.05, point[2] + dz * shift],
-            [point[0] + dx * shift * 1.4, point[1] + tuftRadius * 0.3, point[2] + dz * shift * 1.4],
-            [point[0] - dx * tuftRadius * 0.1, point[1] + tuftRadius * 0.55, point[2] - dz * tuftRadius * 0.1],
-            tuftRadius * 0.5, litColour, times(litColour, 1.1), leafFlecks(0, tuftRadius * 0.5), 0.5, 0.3
-          );
-        }
+        /* a tuft on the skin of the crown: a flat brush lifted off outward and up, so that it ends in needles; the
+           sun on those that face it, snow on its top */
+        const tuftRadius = r * between(0.42, 0.56),
+          tuft = (rootAt, tipAt, rise, width, tone) =>
+            stroke(
+              1, [x + dx * r * rootAt, tierY - tuftRadius * 0.7, z + dz * r * rootAt],
+              [x + dx * r * tipAt * 0.9, tierY - tuftRadius * 0.3, z + dz * r * tipAt * 0.9],
+              [x + dx * r * tipAt, tierY + tuftRadius * rise, z + dz * r * tipAt], tuftRadius * width, tone,
+              vary(times(tone, 0.82), 0.16), 0, between(0.75, 0.95), 0.25
+            );
+        tuft(0.35, 1.02, 0.8, 1.15, colour);
+        if (sunSide > 0.2)
+          tuft(0.7, 1.08, 1, 0.6, lit(lighter(leaf), [dx * 0.5, 0.85, dz * 0.5], tierSun, tierY, between(1, 1.12)));
         if (W.snow && (i + tier) % 3) {
+          /* along the tuft and a little before it, or the one would cut the other along a line */
           const snow = lit(SNOW_COLOUR, [dx * 0.4, 0.9, dz * 0.4], tierSun, tierY),
-            sideX = -dz * tuftRadius * 0.42,
-            sideZ = dx * tuftRadius * 0.42,
-            topPoint = [
-              point[0] - dx * tuftRadius * 0.12, point[1] + tuftRadius * 0.5, point[2] - dz * tuftRadius * 0.12
-            ];
+            snowAt = (out, up) => [x + dx * r * out, tierY + tuftRadius * up, z + dz * r * out];
           stroke(
-            1, [topPoint[0] - sideX, topPoint[1] - tuftRadius * 0.1, topPoint[2] - sideZ],
-            raise(topPoint, tuftRadius * 0.08),
-            [topPoint[0] + sideX, topPoint[1] - tuftRadius * 0.1, topPoint[2] + sideZ], tuftRadius * 0.4, snow,
-            times(snow, 1.1), 2, 0.5
+            1, snowAt(0.98, -0.35), snowAt(1.14, 0.1), snowAt(1.09, 0.95), tuftRadius * 0.34, snow, times(snow, 1.1), 2,
+            0.9
           );
         }
         continue;
       }
-      /* a bough: from the leader out, through where it hangs lowest, to its tip */
-      const start = [x + dx * r * 0.06, tierY + r * (0.2 + lift * 0.3), z + dz * r * 0.06],
-        middle = [x + dx * r * 0.58, tierY + r * (0.14 - build.sag * hang + lift * 0.8), z + dz * r * 0.58],
-        end = [x + dx * r * 1.02, tierY + r * (lift * 1.5 - build.tip * hang), z + dz * r * 1.02],
-        boughWidth = r * build.bough,
-        tones = twoTones(colour);
+      /* a bough: from the leader out, through where it hangs lowest, to its tip, where the brush runs out in needles;
+         none at quite the height or of the length of the next */
+      const rootY = tierY + step * between(-0.4, 0.4),
+        axisX = lerp(x, top[0], t),
+        axisZ = lerp(z, top[2], t),
+        long = r * between(0.86, 1.14) + crownRadius * 0.08 * t,
+        start = [axisX + dx * r * 0.05, rootY + r * (0.2 + lift * 0.3), axisZ + dz * r * 0.05],
+        middle = [
+          axisX + dx * long * 0.6, rootY + r * (0.14 - build.sag * hang + lift * 0.8), axisZ + dz * long * 0.6
+        ],
+        end = [axisX + dx * long, rootY + r * (lift * 1.5 - build.tip * hang), axisZ + dz * long],
+        boughWidth = Math.max(r * build.bough, step * build.plate);
       const boughAt = u => {
         const v = 1 - u;
         return [
@@ -921,43 +1070,37 @@ function spire(x, y, z, height, plant, sunlight, density, build) {
         ];
       };
       stroke(
-        1, start, middle, end, boughWidth, build.airy ? colour : tones[0],
-        build.airy ? vary(times(colour, 1.2), 0.2) : tones[1], leafFlecks(build.fan ? 0 : 2, boughWidth), 0.55, 0.25
+        (build.airy && i % 2) || (tier < build.low && i < 3) ? 0.5 : 1, start, middle, end, boughWidth,
+        times(colour, 1.12), vary(times(colour, 0.86), 0.16), leafage(0, boughWidth, build.fan ? 0.3 : NEEDLES),
+        between(0.7, 0.9), build.airy ? 0.5 : 0.25
       );
-      /* the sun along the top of a bough that faces it */
-      if (sunSide > 0.25) {
-        const litColour = lit(lighter(leaf), [dx * 0.5, 0.85, dz * 0.5], tierSun, tierY, between(1, 1.12));
+      /* snow along the top of a bough, or the sun, on one that faces it */
+      const snowy = W.snow && (i + tier) % 3;
+      if (snowy || (sunSide > 0.25 && t < 0.7 && !build.airy && !build.skirt)) {
+        const topColour = lit(
+            snowy ? SNOW_COLOUR : lighter(leaf), [dx * 0.5, 0.85, dz * 0.5], tierSun, tierY,
+            between(1, 1.12) * (snowy ? 1 : 1.3)
+          ),
+          topWidth = boughWidth * (snowy ? 0.62 : 0.5);
         stroke(
-          1, raise(boughAt(0.3), r * 0.07), raise(boughAt(0.62), r * 0.09), raise(boughAt(0.94), r * 0.04),
-          boughWidth * 0.42, litColour, times(litColour, 1.1), leafFlecks(2, boughWidth * 0.42), 0.5, 0.3
+          1, raise(boughAt(0.25), r * 0.07), raise(boughAt(0.6), r * 0.1), raise(boughAt(0.96), r * 0.05), topWidth,
+          topColour, times(topColour, 1.1), leafage(0, topWidth, NEEDLES), 0.85, 0.3
         );
       }
-      /* a Norway spruce's twigs hang in curtains under its boughs */
-      if (build.curtain && t < 0.75 && i % 2 === 0) {
-        const curtainColour = lit(leaf, [dx * 0.6, 0.1, dz * 0.6], tierSun * 0.8, tierY, 0.85),
-          point = boughAt(0.62);
+      /* a larch's twigs hang in thin curtains under its boughs */
+      if (build.curtain && i === tier % boughs) {
+        const curtainColour = lit(leaf, [dx * 0.6, 0.35, dz * 0.6], tierSun, tierY, between(0.9, 1.1)),
+          point = boughAt(between(0.45, 0.8)),
+          length = r * between(0.4, 0.65),
+          curtainWidth = r * 0.6 + crownRadius * 0.14;
         stroke(
-          2, point, raise(point, -r * 0.24), raise(point, -r * 0.5), r * 0.2, curtainColour, times(curtainColour, 1.15),
-          leafFlecks(2, r * 0.2), 0.5, 0.3
-        );
-      }
-      /* snow lies along the boughs of a tier: a band across them, round the tree, so that it is a line from every side
-         and not a dot on a bough that points at the eye */
-      if (W.snow && (i + tier) % 3) {
-        const snow = lit(SNOW_COLOUR, [dx * 0.4, 0.9, dz * 0.4], tierSun, tierY),
-          middle = boughAt(0.6),
-          spread = 0.6,
-          snowY = middle[1] + r * 0.12,
-          snowReach = r * 0.62;
-        stroke(
-          1, [x + Math.cos(angle - spread) * snowReach, snowY, z + Math.sin(angle - spread) * snowReach],
-          [x + dx * r * 0.95, snowY - r * (build.tip - build.sag) * 0.2, z + dz * r * 0.95],
-          [x + Math.cos(angle + spread) * snowReach, snowY, z + Math.sin(angle + spread) * snowReach], r * 0.2 + 0.05,
-          snow, times(snow, 1.1), 2, 0.5
+          1, raise(point, length * 0.15), raise(point, -length * 0.4), raise(point, -length), curtainWidth,
+          curtainColour, times(curtainColour, 1.2), leafage(0, curtainWidth, NEEDLES * 1.4), 0.95, 0.5
         );
       }
     }
   }
+  if (build.nest && height > def.h[1] * 0.75) return;
   /* the leader: a slim spike (a dome has none: its top is tufts); a hinoki's nods */
   const colour = lit(leaf, [SUNH[0] * 0.5, 0.7, SUNH[2] * 0.5], sunlight, y + height),
     nodAngle = R() * TAU,
@@ -965,16 +1108,16 @@ function spire(x, y, z, height, plant, sunlight, density, build) {
       ? [top[0] + Math.cos(nodAngle) * height * 0.045, y + height * 0.985, top[2] + Math.sin(nodAngle) * height * 0.045]
       : [top[0], y + height * 1.03, top[2]];
   if (build.dome) {
-    const tipRadius = crownRadius * 0.36,
-      tones = twoTones(colour);
+    const tipRadius = crownRadius * 0.36;
     stroke(
-      0, [top[0] - tipRadius * 0.5, y + height * 0.95, top[2]], [top[0], y + height * 1.01, top[2]],
-      [top[0] + tipRadius * 0.5, y + height * 0.95, top[2]], tipRadius * 1.1, tones[0], tones[1],
-      leafFlecks(0, tipRadius), 0.4
+      0, [top[0], y + height * 0.9, top[2]], [top[0], y + height * 0.96, top[2]], [top[0], y + height * 1.03, top[2]],
+      tipRadius * 1.3, colour, times(colour, 0.85), 0, 0.85
     );
   } else
     stroke(
-      0, [x, y + height * 0.8, z], [top[0], y + height * 0.93, top[2]], tip, crownRadius * (build.nod ? 0.26 : 0.2),
+      0, [x, y + height * (build.skirt ? 0.88 : 0.76), z],
+      [top[0], y + height * (build.skirt ? 0.95 : 0.9), top[2]], tip,
+      crownRadius * (build.nod ? 0.26 : 0.13),
       colour, times(colour, 1.2), 1, 0.4
     );
 }
@@ -1003,7 +1146,9 @@ function umbrella(x, y, z, height, plant, sunlight, density, build) {
     fork,
     trunkWidth,
     def.trunk,
-    sunlight
+    sunlight,
+    null,
+    0
   );
   /* the layers: the widest on top, the others lower and to the side */
   const layers = [];
@@ -1018,24 +1163,54 @@ function umbrella(x, y, z, height, plant, sunlight, density, build) {
       r: crownRadius * (i ? between(0.42, 0.6) : 1)
     });
   }
-  const startAngle = R() * TAU;
-  for (let i = 0; i < build.limbs; i++) {
-    const angle = startAngle + (i / build.limbs) * TAU + between(-0.3, 0.3),
-      layer = layers[i % layers.length],
-      end = [
-        layer.c[0] + Math.cos(angle) * layer.r * between(0.3, 0.6), layer.c[1] - layer.r * build.thick * 0.6,
-        layer.c[2] + Math.sin(angle) * layer.r * between(0.3, 0.6)
+  /* a layer is a few flat masses side by side, one in its middle and the rest round it, its edge broken where they end
+   */
+  const masses = [];
+  for (const layer of layers) {
+    const count = layer === layers[0] ? build.rim : Math.max(3, Math.round(build.rim * 0.5)),
+      layerAngle = R() * TAU;
+    for (let i = 0; i < count; i++) {
+      const angle = layerAngle + i * 2.4,
+        offset = i ? layer.r * between(0.4, 0.7) : 0;
+      masses.push({
+        c: [
+          layer.c[0] + Math.cos(angle) * offset, layer.c[1] + layer.r * build.thick * (i ? between(-0.3, 0.05) : 0.1),
+          layer.c[2] + Math.sin(angle) * offset
+        ],
+        rc: layer.r * (i ? between(0.42, 0.54) : 0.55),
+        ry: layer.r * build.thick * between(0.8, 1.05),
+        ne: norm([Math.cos(angle) * (offset / layer.r) * 0.7, 0.75, Math.sin(angle) * (offset / layer.r) * 0.7]),
+        layer
+      });
+    }
+  }
+  /* the limbs, each into a mass of its own: most to the crown on top, one to each of the layers under it. Crooked: a
+     limb climbs to a knee, then goes on out; from the knee a thinner bough goes to the nearest mass that has no limb.
+     Each starts a little way back in what it grows from, where the brush has not yet run dry */
+  const crown = masses.filter(mass => mass.layer === layers[0]),
+    lower = layers.slice(1).map(layer => masses.find(mass => mass.layer === layer)),
+    into = mass => raise(mass.c, -mass.ry * 0.15),
+    spare = crown.slice(1 + build.limbs),
+    apart = (a, b) => Math.hypot(a.c[0] - b.c[0], a.c[2] - b.c[2]);
+  for (let i = 0; i < build.limbs + lower.length; i++) {
+    const mass = i < build.limbs ? crown[1 + i] : lower[i - build.limbs],
+      end = into(mass),
+      knee = [
+        lerp(fork[0], end[0], 0.45) + between(-0.3, 0.3), lerp(fork[1], end[1], 0.55),
+        lerp(fork[2], end[2], 0.45) + between(-0.3, 0.3)
       ];
-    /* crooked: the limb climbs to a knee, then goes on out */
-    const knee = [
-      lerp(fork[0], end[0], 0.45) + between(-0.3, 0.3), lerp(fork[1], end[1], 0.55),
-      lerp(fork[2], end[2], 0.45) + between(-0.3, 0.3)
-    ];
-    wood(1, fork, toward(fork, knee, 0.5), knee, trunkWidth * 0.55, def.trunk, sunlight);
     wood(
-      1, knee, [(knee[0] + end[0]) / 2, lerp(knee[1], end[1], 0.6), (knee[2] + end[2]) / 2], end, trunkWidth * 0.38,
-      def.trunk, sunlight
+      1, toward(fork, [x, y, z], 0.1), toward(fork, knee, 0.5), knee, trunkWidth * 0.55, def.trunk, sunlight, null, 0
     );
+    const joint = toward(knee, fork, 0.2);
+    const branch = (to, width) =>
+      wood(
+        1, joint, [(knee[0] + to[0]) / 2, lerp(knee[1], to[1], 0.6), (knee[2] + to[2]) / 2], to, trunkWidth * width,
+        def.trunk, sunlight
+      );
+    branch(end, 0.42);
+    if (i < build.limbs && spare.length)
+      branch(into(spare.reduce((best, other) => (apart(other, mass) < apart(best, mass) ? other : best))), 0.26);
   }
   const layerSun = sunlight * (1 - 0.25 * density);
   if (!leaf) {
@@ -1043,28 +1218,12 @@ function umbrella(x, y, z, height, plant, sunlight, density, build) {
     return;
   }
   const crownLeaf = vary(leaf, 0.14);
-  /* a layer is a few flat masses side by side, one in its middle and the rest round it, its edge broken where they end
-   */
-  for (const layer of layers) {
-    const masses = layer === layers[0] ? build.rim : Math.max(3, Math.round(build.rim * 0.5)),
-      layerAngle = R() * TAU;
-    for (let i = 0; i < masses; i++) {
-      const angle = layerAngle + i * 2.4,
-        offset = i ? layer.r * between(0.45, 0.72) : 0,
-        halfWidth = layer.r * (i ? between(0.4, 0.52) : 0.55),
-        centre = [
-          layer.c[0] + Math.cos(angle) * offset, layer.c[1] + layer.r * build.thick * (i ? between(-0.35, 0.1) : 0.15),
-          layer.c[2] + Math.sin(angle) * offset
-        ];
-      const facing = norm([
-        Math.cos(angle) * (offset / layer.r) * 0.7, 0.75, Math.sin(angle) * (offset / layer.r) * 0.7
-      ]);
-      lump(
-        centre, halfWidth, layer.r * build.thick * between(0.75, 1), facing, vary(crownLeaf, 0.08), layerSun,
-        {core: 1, dabs: 3, lights: 1, droop: 0}, null, false
-      );
-    }
-  }
+  leafSpray = 0.2;
+  for (const mass of masses)
+    lump(
+      mass.c, mass.rc, mass.ry, mass.ne, vary(crownLeaf, 0.08), layerSun, {core: 1, dabs: 3, lights: 1, droop: 0},
+      null, false
+    );
 }
 
 /* A BAOBAB: a bottle of a trunk, short thick limbs that spread from its top like roots, leaves only in the wet season
@@ -1166,9 +1325,6 @@ export function hand(brush, dice, x, y, z, height, swing, needle = 0, leaf = 0) 
   needleLeaf = needle;
   leafSpray = leaf;
 }
-export const needles = value => {
-  needleLeaf = value;
-};
 export {stroke, wood, twigs, snowOn, lump, touch, lighter};
 /* paint a tree with a crown at (x, y, z), height high, with the brush of flora.js. Gives false where this file does
    not paint that kind */

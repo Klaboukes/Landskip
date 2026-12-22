@@ -30,32 +30,36 @@ const capped = colour => {
 };
 
 /* THE FRAMES. All in shares of the height at the shoulder (for a kind with a hump: the top of the hump). croup: how
-   high the rump is; dip: how far the back sags between; tuck: how deep the flank is, as a share of the chest; nbf, nbu:
-   where the neck leaves the body (along the body, up); face: which way the face points when the head is up, graze: when
-   it is down; hdd: how deep the head is at the brow, as a share of its length; mz: a blunt muzzle, as a share of that
-   depth; nk: how thick the neck is at its base, as a share of the chest, nl: how long (times the kind's own), up: how
-   steeply it is carried; arm, gask, can: the width of the forearm, the gaskin and the cannon; fh: how high the fetlock
-   stands; lat: how far from the middle the feet stand; lift: how high a foot is lifted; pace: how fast it walks (times
-   1.15 times the root of its height, in m/s: the pace the real one walks at when it goes somewhere, a bison 1.5 m/s, an
-   elephant 1.3, a wolf 1.3), turn: how fast it turns (rad/s); ear: how long its ears are, earup: they stand up; hs: a
-   larger head than the kind's own number says; hq, sq: how heavy the haunch and the shoulder are; col: how far its legs
-   are columns, straight under it (an elephant's), not folded (a deer's); swn, swt, swf: one that swims: how steeply it
-   holds its neck, how far its forehand rides up, and where its face points (a wildebeest: head clear of the water, rump
-   awash); str: how long its stride is at a walk, sw: for how much of it a foot is carried; head: a head of its own
-   (HEAD below), in place of the one every build has; rump: how far the back falls away to the tail (a hare's round
-   rump); wt: how high its shoulders are when they are not as high as it is said to stand (a hare crouches: 1 is when it
-   sits up); th, sh, hft: a hind leg that stands on the whole of its foot (a hare's, a monkey's, a marmot's): how long
-   thigh, shank and foot are, hipf, hipd: where the hip lies (along the body; under the croup), hfo: how far before the
-   hip the ball of the foot stands; fj: the joints of a fore leg of its own (bones); ord: the order its feet go in when
-   that is not a walk's (a hare: both hind feet, then the fore feet), hop: how far it rocks with that; sit: it sits up
-   where it rests (how often), sita: how far its trunk turns up about its hips, sitb, sitd: how far its hips go back and
-   down, sitn: how much of the turn its neck takes back, sitv: how fast; hand: where its fore feet go meanwhile (knee:
-   onto its knees, hang: before its chest at hgf, hgu from the shoulder; else they stay on the ground); hide: its body,
-   legs, mane and tail are painted by hides.js, in the shape of that name (a zebra, a tiger, a cheetah) */
+   high the rump is; dip: how far the back sags between; tuck: how deep the flank is, as a share of the chest; flare:
+   how broad the neck comes out of the shoulders, as a share of the chest (0: it is as broad as that by itself); nbf,
+   nbu: where the neck leaves the body (along the body, up); face: which way the face points when the head is up, graze:
+   when it is down; hdd: how deep the head is at the brow, as a share of its length; mz: a blunt muzzle, as a share of
+   that depth; nk: how thick the neck is at its base, as a share of the chest, nl: how long (times the kind's own), up:
+   how steeply it is carried; arm, gask, can: the width of the forearm, the gaskin and the cannon; fh: how high the
+   fetlock stands; lat: how far from the middle the feet stand; lift: how high a foot is lifted; pace: how fast it walks
+   (times 1.15 times the root of its height, in m/s: the pace the real one walks at when it goes somewhere, a bison 1.5
+   m/s, an elephant 1.3, a wolf 1.3), turn: how fast it turns (rad/s); ear: how long its ears are, earup: they stand up;
+   hs: a larger head than the kind's own number says; hq, sq: how heavy the haunch and the shoulder are; col: how far
+   its legs are columns, straight under it (an elephant's), not folded (a deer's); swn, swt, swf: one that swims: how
+   steeply it holds its neck, how far its forehand rides up, and where its face points (a wildebeest: head clear of the
+   water, rump awash); str: how long its stride is at a walk, sw: for how much of it a foot is carried; head: a head of
+   its own (HEAD below), in place of the one every build has; rump: how far the back falls away to the tail (a hare's
+   round rump); wt: how high its shoulders are when they are not as high as it is said to stand (a hare crouches: 1 is
+   when it sits up); th, sh, hft: a hind leg that stands on the whole of its foot (a hare's, a monkey's, a marmot's):
+   how long thigh, shank and foot are, hipf, hipd: where the hip lies (along the body; under the croup), hfo: how far
+   before the hip the ball of the foot stands; fj: the joints of a fore leg of its own (bones); ord: the order its feet
+   go in when that is not a walk's (a hare: both hind feet, then the fore feet), hop: how far it rocks with that; sit:
+   it sits up where it rests (how often), sita: how far its trunk turns up about its hips, sitb, sitd: how far its hips
+   go back and down, sitn: how much of the turn its neck takes back, sitv: how fast; hand: where its fore feet go
+   meanwhile (knee: onto its knees, hang: before its chest at hgf, hgu from the shoulder; else they stay on the ground);
+   furleg: its legs are thick with fur and taper into a broad paw (furLeg);
+   hide: its body, legs, mane and tail are painted by hides.js, in the shape of that name (a zebra, a tiger, a cheetah)
+   */
 const BASE_FRAME = {
   croup: 1.02,
-  dip: 0.03,
+  dip: 0.04,
   tuck: 0.78,
+  flare: 0.74,
   nbf: 0.4,
   nbu: 0.8,
   face: -0.55,
@@ -93,9 +97,10 @@ const BASE_FRAME = {
   swt: 0,
   swf: 0,
   wt: 0,
-  rump: 0,
+  rump: 0.06,
   head: '',
   hide: '',
+  furleg: 0,
   th: 0,
   sh: 0,
   hft: 0,
@@ -119,7 +124,7 @@ const BASE_FRAME = {
 };
 const FRAMES = {
   deer: {},
-  antelope: {pace: 1.15, up: 1.05, arm: 0.11, gask: 0.15, can: 0.042, nk: 0.5, tuck: 0.74},
+  antelope: {flare: 0.7, pace: 1.15, up: 1.05, arm: 0.11, gask: 0.15, can: 0.042, nk: 0.5, tuck: 0.74},
   goat: {
     pace: 0.97, up: 0.75, nl: 1.1, croup: 1, dip: 0.01, tuck: 0.92, hdd: 0.55, arm: 0.14, can: 0.055, ear: 0.8, nk: 0.66
   },
@@ -128,6 +133,7 @@ const FRAMES = {
     arm: 0.15, gask: 0.2, can: 0.06, tail: 'hair', ear: 0.55
   },
   bison: {
+    flare: 0,
     up: -0.15, nl: 1, stf: 0.05, hk: 0.45, croup: 0.8, dip: 0, tuck: 0.62, nbu: 0.66, face: -1.15, hdd: 0.78, mz: 0.6,
     nk: 0.95, arm: 0.2, gask: 0.24, can: 0.07, lat: 0.11, tail: 'tuft', ear: 0.5, earup: 0, pace: 0.97, hq: 0.86,
     sq: 1.15
@@ -137,11 +143,13 @@ const FRAMES = {
     gask: 0.2, can: 0.075, lat: 0.11, tail: 'tuft', ear: 1.1, earup: 0, pace: 0.93
   },
   gnu: {
+    flare: 0,
     pace: 1.12, up: 0.2, nl: 1.05, croup: 0.8, dip: 0, tuck: 0.66, nbu: 0.72, face: -1.02, hdd: 0.46, mz: 0.66,
     nk: 0.68, arm: 0.12, gask: 0.15, can: 0.045, tail: 'switch', earup: 0, ear: 0.7, hq: 0.8, sq: 1.15, swn: 1.3,
     swt: 0.13, swf: -0.6
   },
   muskox: {
+    flare: 0,
     up: -0.1, nl: 1, croup: 0.9, dip: 0, tuck: 1, nbf: 0.43, nbu: 0.6, face: -0.72, hdd: 0.8, mz: 0.62, nk: 1,
     arm: 0.24, gask: 0.24, can: 0.11, lat: 0.11, tail: 'none', ear: 0.4, earup: 0, pace: 0.84, head: 'muskox'
   },
@@ -150,6 +158,7 @@ const FRAMES = {
     nk: 0.6, arm: 0.13, gask: 0.17, can: 0.06, ear: 1.1
   },
   elephant: {
+    flare: 0,
     up: 0.25, nl: 1, croup: 0.93, dip: 0.035, tuck: 1, nbu: 0.86, face: -1.3, hdd: 0.8, nk: 1, arm: 0.25, gask: 0.27,
     can: 0.17, fh: 0.05, lat: 0.13, lift: 0.05, tail: 'thin', pace: 0.63, turn: 0.45, foot: 'pad', dk: 0.86, col: 0.9
   },
@@ -169,12 +178,20 @@ const FRAMES = {
     nk: 0.6, arm: 0.19, gask: 0.22, can: 0.105, fh: 0.05, lift: 0.06, tail: 'long', ear: 0.6, foot: 'paw', head: 'cat',
     hide: 'tiger', str: 1.08, sw: 0.33
   },
-  /* a lynx: long legs under a short body, the rump higher than the shoulders, large paws, a bobbed tail; a cheetah: a
-     deep chest and a waist drawn up, thin legs, a small head */
+  /* a lynx: long legs under a short shallow body, the rump higher than the shoulders, large paws, a bobbed tail; a
+     bobcat: the same cat nearer to the ground, deeper in the body, its legs and its paws thinner; a cheetah: a deep
+     chest and a waist drawn up, thin legs, a small head */
   lynx: {
-    pace: 1, up: 0.55, nl: 0.72, hs: 1.08, croup: 1.07, dip: 0.02, tuck: 0.82, nbu: 0.83, face: -0.25, hdd: 0.88,
-    mz: 0.5, nk: 0.86, arm: 0.2, gask: 0.25, can: 0.13, fh: 0.055, lat: 0.1, lift: 0.06, tail: 'bob', ear: 0.6,
-    foot: 'paw', head: 'cat', hq: 1.1, str: 1.05, sw: 0.33
+    flare: 0,
+    pace: 1, up: 0.55, nl: 0.76, hs: 1.08, dk: 0.9, croup: 1.08, dip: 0.02, tuck: 0.84, nbu: 0.84, face: -0.25,
+    hdd: 0.88, mz: 0.5, nk: 0.9, arm: 0.2, gask: 0.25, can: 0.128, fh: 0.055, lat: 0.1, lift: 0.06, tail: 'bob',
+    ear: 0.6, foot: 'paw', head: 'cat', hq: 1.1, str: 1.05, sw: 0.33, furleg: 1.15
+  },
+  bobcat: {
+    flare: 0,
+    pace: 1, up: 0.5, nl: 0.76, hs: 1, dk: 1.06, croup: 1.04, dip: 0.03, tuck: 0.8, nbu: 0.82, face: -0.25, hdd: 0.84,
+    mz: 0.5, nk: 0.74, arm: 0.165, gask: 0.215, can: 0.095, fh: 0.05, lat: 0.09, lift: 0.06, tail: 'bob', ear: 0.6,
+    foot: 'paw', head: 'cat', hq: 1.05, str: 1.05, sw: 0.33, furleg: 1
   },
   cheetah: {
     pace: 1, up: 0.45, nl: 0.95, croup: 0.98, dip: 0.045, tuck: 0.56, nbu: 0.84, face: -0.25, hdd: 0.86, mz: 0.5,
@@ -182,23 +199,34 @@ const FRAMES = {
     foot: 'paw', head: 'cat', hide: 'cheetah', hq: 0.9, sq: 0.9, str: 1.07, sw: 0.33
   },
   dog: {
-    pace: 1.3, up: 0.55, nl: 1.1, croup: 0.97, dip: 0.02, tuck: 0.66, nbu: 0.82, face: -0.2, hdd: 0.6, mz: 0.45,
-    nk: 0.66, arm: 0.12, gask: 0.16, can: 0.07, fh: 0.05, tail: 'brush', ear: 0.9, foot: 'paw', head: 'dog'
+    flare: 0.92,
+    dk: 1.12,
+    pace: 1.3, up: 0.6, nl: 0.78, croup: 0.97, dip: 0.02, tuck: 0.66, nbu: 0.8, face: -0.2, hdd: 0.6, mz: 0.45,
+    nk: 0.86, arm: 0.12, gask: 0.16, can: 0.07, fh: 0.05, tail: 'brush', ear: 0.9, foot: 'paw', head: 'dog'
+  },
+  /* a fox no larger than a cat: short legs under a deep coat, grey, with rust on its neck, its ears and its legs */
+  islandfox: {
+    pace: 1.2, up: 0.6, nl: 0.75, croup: 0.98, dip: 0.02, tuck: 0.74, nbu: 0.8, face: -0.2, hdd: 0.66, mz: 0.42,
+    nk: 0.82, arm: 0.14, gask: 0.18, can: 0.085, fh: 0.05, tail: 'brush', ear: 0.85, foot: 'paw', head: 'dog', dk: 1.2,
+    flare: 0.9, furleg: 0.95
   },
   hyena: {
     pace: 1.17, up: 0.55, nl: 1.1, croup: 0.8, dip: 0, tuck: 0.7, nbu: 0.8, face: -0.3, hdd: 0.7, mz: 0.6, nk: 0.92,
     arm: 0.14, gask: 0.16, can: 0.08, fh: 0.05, tail: 'tuft', ear: 0.6, foot: 'paw', head: 'dog'
   },
   bear: {
+    flare: 0,
     up: 0.1, nl: 1, croup: 0.98, dip: -0.02, tuck: 0.95, nbu: 0.74, face: -0.35, hdd: 0.75, mz: 0.55, nk: 0.9,
     arm: 0.27, gask: 0.28, can: 0.16, fh: 0.04, lat: 0.1, lift: 0.05, tail: 'none', ear: 0.5, pace: 1.02, foot: 'pad',
     col: 0.35, head: 'bear'
   },
   pig: {
+    flare: 0,
     pace: 1.08, up: -0.1, nl: 1, croup: 0.95, dip: -0.02, tuck: 1, nbu: 0.66, face: -0.6, hdd: 0.62, mz: 0.5, nk: 0.9,
     arm: 0.17, gask: 0.2, can: 0.08, tail: 'thin', ear: 0.8, head: 'pig'
   },
   hippo: {
+    flare: 0,
     up: -0.05, nl: 1, croup: 0.98, dip: -0.02, tuck: 1.02, nbu: 0.7, face: -0.5, hdd: 0.85, mz: 1, nk: 1, arm: 0.28,
     gask: 0.28, can: 0.2, fh: 0.04, lat: 0.13, lift: 0.04, tail: 'thin', ear: 0.4, pace: 0.71, turn: 0.45, foot: 'pad',
     col: 0.7
@@ -213,6 +241,7 @@ const FRAMES = {
     croup: 0.95,
     dip: -0.1,
     rump: 0.36,
+    flare: 0,
     tuck: 1.05,
     nbf: 0.38,
     nbu: 0.62,
@@ -258,6 +287,7 @@ const FRAMES = {
   /* a marmot: low, long and stout on short legs, a blunt head, a short bushy tail; it sits bolt upright on its haunches
      to look about, its fore paws before its chest */
   marmot: {
+    flare: 0,
     pace: 0.95, up: 0.3, nl: 1, croup: 1, dip: -0.07, rump: 0.3, tuck: 1, nbf: 0.43, nbu: 0.62, face: -0.12, hdd: 0.82,
     mz: 0.72, nk: 0.62, arm: 0.2, gask: 0.2, can: 0.13, fh: 0.05, lat: 0.12, lift: 0.08, tail: 'bush', ear: 0.3,
     foot: 'paw', head: 'marmot', hq: 1.05, sq: 0.9, th: 0.34, sh: 0.34, hft: 0.36, hipf: -0.3, hipd: 0.36, hfo: 0.24,
@@ -267,6 +297,7 @@ const FRAMES = {
   /* a raccoon dog: short legs under a long coat, a back a little arched, a short muzzle, a short bushy tail that hangs
    */
   tanuki: {
+    flare: 0,
     pace: 1, up: 0.3, nl: 0.9, croup: 1, dip: -0.04, rump: 0.12, tuck: 1, nbf: 0.42, nbu: 0.74, face: -0.3, hdd: 0.76,
     mz: 0.5, nk: 0.95, arm: 0.19, gask: 0.22, can: 0.11, fh: 0.05, lat: 0.1, lift: 0.07, tail: 'bush', ear: 0.5,
     foot: 'paw', head: 'tanuki', hq: 1.05, str: 1.05
@@ -276,6 +307,7 @@ const FRAMES = {
      its knees. A baboon: the shoulders higher than the rump, a long muzzle like a dog's, the tail up from its root and
      then down */
   monkey: {
+    flare: 0,
     pace: 1,
     up: 0.5,
     nl: 1,
@@ -298,6 +330,7 @@ const FRAMES = {
     ear: 0.4,
     foot: 'paw',
     head: 'ape',
+    hs: 1.1,
     hq: 0.8,
     sq: 0.62,
     th: 0.4,
@@ -327,6 +360,7 @@ const FRAMES = {
     hgu: 0.04
   },
   baboon: {
+    flare: 0,
     pace: 1.12,
     up: 0.3,
     nl: 1,
@@ -384,8 +418,9 @@ const FRAME_OF_GENUS = {
   Bison: 'bison', Ovibos: 'muskox', Syncerus: 'ox', Taurotragus: 'ox', Connochaetes: 'gnu', Alces: 'moose',
   Equus: 'horse', Loxodonta: 'elephant', Eudorcas: 'antelope', Aepyceros: 'antelope',
   Antilocapra: 'antelope', Ovis: 'goat', Capra: 'goat', Rupicapra: 'goat', Capricornis: 'goat', Ursus: 'bear',
-  Vulpes: 'dog', Urocyon: 'dog', Canis: 'dog', Lupulella: 'dog', Nyctereutes: 'tanuki', Crocuta: 'hyena', Lynx: 'lynx', Panthera: 'cat',
-  Acinonyx: 'cheetah', Sus: 'pig', Phacochoerus: 'pig', Dicotyles: 'pig', Hippopotamus: 'hippo', Lepus: 'hare',
+  Vulpes: 'dog', Urocyon: 'islandfox', Canis: 'dog', Lupulella: 'dog', Nyctereutes: 'tanuki',
+  Crocuta: 'hyena', Lynx: 'lynx', Panthera: 'cat', Acinonyx: 'cheetah', Sus: 'pig',
+  Phacochoerus: 'pig', Dicotyles: 'pig', Hippopotamus: 'hippo', Lepus: 'hare',
   Marmota: 'marmot', Papio: 'baboon', Macaca: 'monkey'
 };
 
@@ -411,7 +446,9 @@ function bones(joints, flex, maxBend) {
 }
 function makeFrame(def) {
   const genus = FRAME_OF_GENUS[def.latin.split(' ')[0]] || 'deer',
-    kind = def.mark !== 'stripe' ? genus : genus === 'horse' ? 'zebra' : genus === 'cat' ? 'tiger' : genus,
+    kind = genus === 'lynx' && def.bars
+      ? 'bobcat'
+      : def.mark !== 'stripe' ? genus : genus === 'horse' ? 'zebra' : genus === 'cat' ? 'tiger' : genus,
     build = {...BASE_FRAME, ...FRAMES[kind], kind},
     lengthShare = def.len,
     hump = def.hump || 0,
@@ -431,17 +468,19 @@ function makeFrame(def) {
       lerp(croup, witherHeight, t) -
       build.dip * 4 * t * (1 - t) +
       hump * 0.45 * bump * bump -
-      rump * smooth(0.26, 0.5, -along)
+      rump * smooth(0.26, 0.5, -along) -
+      0.06 * smooth(0.28, 0.5, along)
     );
   };
+  /* the chest is deepest between the elbows; from there the belly rises to a flank that is drawn up */
   const flankHeight = build.top(-0.3) - def.deep * (build.dk || 1) * build.tuck,
-    waistHeight = Math.min(flankHeight, chestBottom) - 0.012;
+    waistHeight = flankHeight > chestBottom ? lerp(chestBottom, flankHeight, 0.35) : flankHeight - 0.012;
   build.bot = along =>
     along < 0
       ? lerp(flankHeight, waistHeight, smooth(-0.35, 0, along))
-      : lerp(waistHeight, chestBottom, smooth(0, 0.3, along));
+      : lerp(waistHeight, chestBottom, smooth(0, 0.25, along));
   build.br = chestBottom;
-  build.lied = build.bot(0) - 0.03; /* how far it comes down to lie on its belly */
+  build.lied = Math.min(flankHeight, chestBottom) - 0.042; /* how far it comes down to lie on its belly */
   build.fu = flankHeight;
   build.wt = witherHeight;
   const fetlockHeight = build.fh,
@@ -1264,6 +1303,12 @@ const hash = (seed, i) => {
 
 /* how much of a marked coat is its second pigment, for the one colour it has from afar: a zebra is half black */
 const MARK_SHARE = {stripezebra: 0.48};
+/* the builds whose neck begins deep inside the body */
+const DEEP_NECK = {
+  monkey: 1, baboon: 1, muskox: 1, hippo: 1, tanuki: 1, bear: 1, lynx: 1, bobcat: 1, dog: 1, islandfox: 1
+};
+/* the red of an island fox, on its neck, its ears and its legs */
+const RUST = [0.4, 0.235, 0.135];
 /* how many strokes of hair lie along the flank of one that stands large: four rows of them */
 const COAT_HAIRS = 24;
 
@@ -1302,6 +1347,44 @@ function foldUnder(chain, isFore, build, lengthShare, ground, share) {
     put(2, hock, ground + 0.045);
     put(3, hock + foot * 0.95, ground + 0.025);
   }
+}
+/* A LEG THICK WITH FUR (a lynx's), leg: which of the four. Two leaves, one inside the other, so that no end of a stroke
+   shows at a joint: the forearm or the gaskin, from high inside the body onto the joint (a mark that went on down the
+   shank would cut the corner of a leg that is folded), and the shank, from inside that one through the joint and down
+   to the ankle; then a broad paw that lies flat on the ground */
+function furLeg(leg, build, size, upperColour, lowerColour) {
+  const isFore = leg & 1,
+    base = leg * 5,
+    upper = base + (isFore ? 2 : 1),
+    lower = upper + 1,
+    last = base + (isFore ? 4 : 3),
+    thick = build.can * size,
+    paw = thick * build.furleg,
+    middleColour = mix3(upperColour, lowerColour, 0.25),
+    between = (from, to, share, places) => lerp(places[from], places[to], share);
+  stroke(
+    isFore ? legAlong[upper] - 0.02 * size : between(upper, base, 0.8, legAlong),
+    isFore ? legUp[upper] + 0.2 * size : between(upper, base, 0.8, legUp), legSide[upper],
+    between(upper, lower, 0.3, legAlong), between(upper, lower, 0.3, legUp), between(upper, lower, 0.3, legSide),
+    between(upper, lower, 1.2, legAlong), between(upper, lower, 1.2, legUp), legSide[lower],
+    (isFore ? build.arm : build.gask) * size * 1.08, upperColour, middleColour, 2, 0.2, 0, 1
+  );
+  stroke(
+    between(lower, upper, 0.75, legAlong), between(lower, upper, 0.75, legUp), between(lower, upper, 0.75, legSide),
+    legAlong[lower], legUp[lower], legSide[lower], footAlong[leg], footUp[leg] + 0.01 * size, legSide[last],
+    thick * 1.25, upperColour, lowerColour, 2, 0.12, 0, 1
+  );
+  /* the paw: from beside it long and low, from before it as broad as it is */
+  stroke(
+    footAlong[leg] - paw * 0.55, footUp[leg] + paw * 0.36, footSide[leg], footAlong[leg] + paw * 0.15,
+    footUp[leg] + paw * 0.42, footSide[leg], footAlong[leg] + paw * 0.95, footUp[leg] + paw * 0.3, footSide[leg],
+    paw * 0.74, lowerColour, lowerColour, 3, 0.25, 0.004, 1
+  );
+  stroke(
+    footAlong[leg] + paw * 0.5, footUp[leg] + paw * 0.36, footSide[leg] - paw * 0.6, footAlong[leg] + paw * 0.7,
+    footUp[leg] + paw * 0.4, footSide[leg], footAlong[leg] + paw * 0.5, footUp[leg] + paw * 0.36,
+    footSide[leg] + paw * 0.6, paw * 0.74, lowerColour, lowerColour, 3, 0.25, 0.01, faceOn
+  );
 }
 export function beast(layer, baseOpacity, born, animal, def, time) {
   if (def.wint && W.season === 'winter')
@@ -1368,10 +1451,11 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
   const coat = def.mark ? mix3(def.coat, def.coat2, (MARK_SHARE[def.mark + kind] || 0.3) * (1 - midDetail)) : def.coat,
     secondColour = /* a zebra is half black: far off a grey, not a pale horse */ def.mark
       ? coat
-      : def.pale
+      : def.pale || kind === 'islandfox' || kind === 'goat'
         ? times(coat, 1.15)
         : def.coat2;
   const isBison = kind === 'bison',
+    isIslandFox = kind === 'islandfox',
     isGnu = kind === 'gnu',
     capeAlbedo = isBison ? times(mix3(def.coat, def.coat2, 0.9), 1.2) : coat,
     hindAlbedo = isBison ? mix3(def.coat, def.coat2, 0.35) : coat,
@@ -1380,13 +1464,15 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
       : isGnu
         ? times(def.coat, 0.3)
         : def.darkneck || coat,
-    legAlbedo = def.legc || times(def.coat, isBison ? 0.5 : 0.68);
+    legAlbedo = isIslandFox ? RUST : def.legc || times(def.coat, isBison ? 0.5 : 0.68);
   const bodyColour1 = shade(hindAlbedo, nearShade),
     bodyColour2 = shade(isBison ? hindAlbedo : secondColour, nearShade),
     capeColour1 = shade(capeAlbedo, nearShade),
     capeColour2 = shade(isBison ? times(capeAlbedo, 0.8) : secondColour, nearShade),
     headColour1 = shade(headAlbedo, nearShade),
-    headColour2 = shade(def.darkneck || isBison || isGnu ? headAlbedo : secondColour, nearShade),
+    headColour2 = shade(
+      def.darkneck || isBison || isGnu ? headAlbedo : kind === 'goat' && !def.pale ? def.coat2 : secondColour, nearShade
+    ),
     legColour = shade(legAlbedo, nearShade * 0.92),
     farLegColour = shade(legAlbedo, farShade),
     underColour = mix3(
@@ -1459,19 +1545,32 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
     footSide[i] = -footDx * aheadZ + footDz * aheadX;
   }
   const far = bodyDetail <= 0;
-  /* THE BODY: a barrel from the rump to the chest */
+  /* THE BODY, in two masses: the chest, hung from the withers and drawn up behind the ribs, and the loins, from there to
+     the croup. A mass is a leaf whose two ends lie above its middle, so that the back stays level and the belly is
+     round. From afar, and under a hide, the first is the whole barrel, from the rump to the chest */
   strokeIndex = 0;
   {
-    const q0 = -0.45,
-      q1 = -0.02,
-      q2 = 0.4;
+    const split = build.hide ? 0 : bodyDetail,
+      within = (along, share) => lerp(bottomLine(along), topLine(along), share) * size,
+      hindEnd = lerp(-0.49, -0.3, split),
+      middle = lerp(-0.02, 0.1, split),
+      foreEnd = lerp(0.44, 0.475, split);
     stroke(
-      -0.49 * bodyLength, (topLine(q0) + bottomLine(q0)) * 0.5 * size, 0, q1 * bodyLength,
-      (topLine(q1) + bottomLine(q1)) * 0.5 * size, 0, 0.44 * bodyLength, (topLine(q2) + bottomLine(q2)) * 0.5 * size, 0,
-      (topLine(q1) - bottomLine(q1)) * size *
+      hindEnd * bodyLength, within(hindEnd, lerp(0.5, 0.62, split)), 0, middle * bodyLength, within(middle, 0.5), 0,
+      foreEnd * bodyLength, within(foreEnd, lerp(0.5, 0.6, split)), 0,
+      (topLine(middle) - bottomLine(middle)) * size *
         (build.hide ? lerp(1, 0.6, Math.max(faceOn, smooth(0, 0.8, viewY / eyeDist))) : 1.1),
-      bodyColour1, bodyColour2, 2, 0.25, 0, 1
+      mix3(bodyColour1, bodyColour2, 0.2 * split), bodyColour2, 2, 0.25, 0, 1
     );
+    if (split > 0) {
+      strokeIndex = 161;
+      stroke(
+        -0.5 * bodyLength, within(-0.5, 0.6), 0, -0.17 * bodyLength, within(-0.17, 0.5), 0, 0.16 * bodyLength,
+        within(0.16, 0.6), 0, (topLine(-0.17) - bottomLine(-0.17)) * size * 1.1, bodyColour1,
+        mix3(bodyColour1, bodyColour2, 0.65), 2, 0.25, 0, split
+      );
+      strokeIndex = 1; /* what follows keeps its brush marks when this one comes in */
+    }
   }
   /* a muskox's long hair: its body reaches down over its legs */
   if (kind === 'muskox')
@@ -1525,7 +1624,9 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
       headRaise * (Math.max(neckAngleUp, build.swn || 0.92) - neckAngleUp) -
       sitTurn * build.sitn,
     faceAngle =
-      lerp(lerp(faceAngleBrowse, build.graze, grazeShare), -0.1, napShare) + headRaise * ((build.swf || -0.12) - build.face) - sitTurn,
+      lerp(lerp(faceAngleBrowse, build.graze, grazeShare), -0.1, napShare) +
+      headRaise * ((build.swf || -0.12) - build.face) -
+      sitTurn,
     faceCos = Math.cos(faceAngle),
     faceSin = Math.sin(faceAngle);
   const pollAlong = (neckBaseAlong + neckLength * Math.cos(neckAngle)) * size,
@@ -1536,8 +1637,15 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
     headMidUp = pollUp - faceCos * headDepthMetres * 0.3; /* the poll, and the middle of the head below it */
   strokeIndex = 4;
   {
-    const neckStartAlong = (neckBaseAlong - 0.09) * size,
-      neckStartUp = (neckBaseUp - 0.04) * size,
+    /* a thick neck on a round back begins deep inside it, or its blunt end stands out behind the shoulders */
+    const isDeep = DEEP_NECK[kind] === 1,
+      neckStartAlong = (neckBaseAlong - (isDeep ? 0.24 : 0.09)) * size,
+      neckStartUp = (neckBaseUp - (isDeep ? 0.1 : 0.04)) * size,
+      /* a dog's neck takes the colour the trunk has at its shoulders, where that is the paler one */
+      neckColour =
+        kind === 'dog' && def.coat2[1] > def.coat[1]
+          ? mix3(capeColour1, bodyColour2, 0.75)
+          : capeColour1,
       jawAlong = headMidAlong + faceCos * headLengthMetres * 0.1,
       jawUp = headMidUp + faceSin * headLengthMetres * 0.1,
       neckDx = jawAlong - neckStartAlong,
@@ -1550,8 +1658,23 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
     stroke(
       neckStartAlong, neckStartUp, 0, neckStartAlong + neckDx * past * 0.5 - (neckDu / neckLen) * neckBow,
       neckStartUp + neckDu * past * 0.5 + (neckDx / neckLen) * neckBow, 0, neckStartAlong + neckDx * past,
-      neckStartUp + neckDu * past, 0, build.nk * bodyDepth, capeColour1, headColour1, 1, 0.25, 0, 1
+      neckStartUp + neckDu * past, 0, build.nk * bodyDepth, neckColour, headColour1, 1, 0.25, 0, 1
     );
+    /* and it broadens into the shoulders: a mass from inside the chest, broadest where the neck leaves it */
+    if (build.flare && bodyDetail > 0 && !build.hide) {
+      const fromAlong = (neckBaseAlong - 0.09) * size,
+        fromUp = (neckBaseUp - 0.04) * size,
+        dx = jawAlong - fromAlong,
+        du = jawUp - fromUp;
+      strokeIndex = 160;
+      stroke(
+        fromAlong - 0.24 * size, fromUp - 0.12 * size, 0, fromAlong + dx * 0.05 - 0.01 * size,
+        fromUp + du * 0.05 - 0.05 * size, 0, fromAlong + dx * 0.66, fromUp + du * 0.66, 0, build.flare * bodyDepth,
+        def.darkneck ? mix3(capeColour1, headColour1, 0.5) : kind === 'dog' ? neckColour : capeColour1,
+        headColour1, 2, 0.25, 0, bodyDetail
+      );
+      strokeIndex = 5;
+    }
     if (build.head) {
       headOriginAlong = headMidAlong;
       headOriginUp = headMidUp;
@@ -1570,13 +1693,23 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
         headMidAlong + faceCos * headLengthMetres * 1.18, headMidUp + faceSin * headLengthMetres * 1.18, 0,
         headDepthMetres * 1.05, headColour1, headColour2, 1, 0.25, 0.02, 1
       );
-      if (build.mz > 0)
+      if (build.mz > 0) {
+        const onFace = x => headMidAlong + faceCos * headLengthMetres * x,
+          upFace = x => headMidUp + faceSin * headLengthMetres * x,
+          isHippo = kind === 'hippo';
+        /* a hippopotamus has a muzzle as broad as its head and square at the end: along the face from beside it, and
+           only from before it the round dab the others have */
+        if (isHippo)
+          stroke(
+            onFace(0.4), upFace(0.4), 0, onFace(0.72), upFace(0.72) - headDepthMetres * 0.04, 0, onFace(1.1),
+            upFace(1.1) - headDepthMetres * 0.08, 0, headDepthMetres * 0.86, headColour1, headColour2, 0, 0.1, 0.03, 1
+          );
+        strokeIndex = 6;
         stroke(
-          headMidAlong + faceCos * headLengthMetres * 0.62, headMidUp + faceSin * headLengthMetres * 0.62, 0,
-          headMidAlong + faceCos * headLengthMetres * 0.82, headMidUp + faceSin * headLengthMetres * 0.82, 0,
-          headMidAlong + faceCos * headLengthMetres * 1.02, headMidUp + faceSin * headLengthMetres * 1.02, 0,
-          headDepthMetres * build.mz, headColour1, headColour2, 3, 0.3, 0.03, 1
+          onFace(0.62), upFace(0.62), 0, onFace(0.82), upFace(0.82), 0, onFace(1.02), upFace(1.02), 0,
+          headDepthMetres * build.mz, headColour1, headColour2, 3, 0.3, isHippo ? 0.035 : 0.03, isHippo ? faceOn : 1
         );
+      }
     }
   }
   /* a zebra, a tiger, a cheetah: all but the head is painted as one hide (hides.js) */
@@ -1611,6 +1744,12 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
       colour = nearSide ? legColour : farLegColour,
       upperColour = nearSide ? (isFore ? capeColour1 : bodyColour1) : isFore ? farCapeColour : farBodyColour;
     strokeIndex = 10 + i * 6;
+    if (build.furleg && !far) {
+      /* a cat's feet are as pale as its flanks, an island fox's legs are red */
+      if (isIslandFox) furLeg(i, build, size, mix3(upperColour, colour, 0.55), colour);
+      else furLeg(i, build, size, upperColour, mix3(colour, upperColour, 0.5));
+      continue;
+    }
     if (far) {
       stroke(
         legAlong[base + upperJoint], legUp[base + upperJoint], legSide[base + upperJoint], legAlong[base + lowerJoint],
@@ -1620,26 +1759,43 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
       continue;
     }
     const boneAlong = legAlong[base + lowerJoint] - legAlong[base + upperJoint],
-      boneUp = legUp[base + lowerJoint] - legUp[base + upperJoint];
+      boneUp = legUp[base + lowerJoint] - legUp[base + upperJoint],
+      isPad = build.foot === 'pad' || (build.th > 0 && !isFore),
+      /* the forearm and the gaskin grow out of the body, and thin out on the cannon below the joint: it is one leg */
+      isBear = kind === 'bear',
+      rise = isBear ? 0.5 : isPad ? 0 : 0.25,
+      down = isPad ? 0 : 0.3,
+      /* a moose is pale only below the hock and the knee */
+      endColour = kind === 'moose' ? upperColour : isBear ? mix3(upperColour, colour, 0.6) : colour;
     stroke(
-      legAlong[base + upperJoint], legUp[base + upperJoint], legSide[base + upperJoint],
+      lerp(legAlong[base + upperJoint], legAlong[base + upperJoint - 1], rise),
+      lerp(legUp[base + upperJoint], legUp[base + upperJoint - 1], rise), legSide[base + upperJoint],
       legAlong[base + upperJoint] + boneAlong * 0.55, legUp[base + upperJoint] + boneUp * 0.55,
-      (legSide[base + upperJoint] + legSide[base + lowerJoint]) * 0.5, legAlong[base + lowerJoint] + boneAlong * 0.14,
-      legUp[base + lowerJoint] + boneUp * 0.14, legSide[base + lowerJoint], (isFore ? build.arm : build.gask) * size,
-      upperColour, colour, 1, 0.3, 0, 1
+      (legSide[base + upperJoint] + legSide[base + lowerJoint]) * 0.5,
+      isPad
+        ? legAlong[base + lowerJoint] + boneAlong * 0.14
+        : lerp(legAlong[base + lowerJoint], legAlong[base + lastJoint], down),
+      isPad
+        ? legUp[base + lowerJoint] + boneUp * 0.14
+        : lerp(legUp[base + lowerJoint], legUp[base + lastJoint], down),
+      legSide[base + lowerJoint], (isFore ? build.arm : build.gask) * size, upperColour, endColour, 1, 0.3, 0, 1
     );
     if (build.foot === 'pad') {
+      /* a bear's leg is one mass, from inside the shoulder or the thigh to a long flat paw */
+      const from = isBear ? -0.35 : 0.35,
+        thick = build.can * size * (isBear ? 1.3 : 1.1),
+        toe = isBear ? 1.15 : 0.75;
       stroke(
-        legAlong[base + upperJoint] + boneAlong * 0.35, legUp[base + upperJoint] + boneUp * 0.35,
+        legAlong[base + upperJoint] + boneAlong * from, legUp[base + upperJoint] + boneUp * from,
         lerp(legSide[base + upperJoint], legSide[base + lowerJoint], 0.35), legAlong[base + lowerJoint],
         legUp[base + lowerJoint], legSide[base + lowerJoint], footAlong[i] + build.can * size * 0.06,
-        footUp[i] - 0.02 * size, footSide[i], build.can * size * 1.1, colour, colour, 0, 0.1, 0, 1
+        footUp[i] - 0.02 * size, footSide[i], thick, isBear ? upperColour : colour, colour, 0, 0.1, 0, 1
       );
       stroke(
         footAlong[i] - build.can * size * 0.6, footUp[i] + build.can * size * 0.2, footSide[i],
-        footAlong[i] + build.can * size * 0.05, footUp[i] + build.can * size * 0.26, footSide[i],
-        footAlong[i] + build.can * size * 0.75, footUp[i] + build.can * size * 0.2, footSide[i],
-        build.can * size * 0.46, colour, colour, 2, 0.2, 0.005, 1
+        footAlong[i] + build.can * size * (toe - 0.7), footUp[i] + build.can * size * 0.26, footSide[i],
+        footAlong[i] + build.can * size * toe, footUp[i] + build.can * size * 0.2, footSide[i],
+        build.can * size * (isBear ? 0.52 : 0.46), colour, colour, 2, 0.2, 0.005, 1
       );
       continue;
     }
@@ -1647,8 +1803,9 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
       legAlong[base + lowerJoint], legUp[base + lowerJoint], legSide[base + lowerJoint],
       (legAlong[base + lowerJoint] + legAlong[base + lastJoint]) * 0.5,
       (legUp[base + lowerJoint] + legUp[base + lastJoint]) * 0.5,
-      (legSide[base + lowerJoint] + legSide[base + lastJoint]) * 0.5, legAlong[base + lastJoint],
-      legUp[base + lastJoint], legSide[base + lastJoint], build.can * size, colour, colour, 0, 0.3, 0, 1
+      (legSide[base + lowerJoint] + legSide[base + lastJoint]) * 0.5, lerp(legAlong[base + lastJoint], footAlong[i], 0.4),
+      lerp(legUp[base + lastJoint], footUp[i], 0.4), legSide[base + lastJoint], build.can * size, colour, colour, 0,
+      0.3, 0, 1
     );
     if (build.foot === 'paw')
       stroke(
@@ -1669,13 +1826,18 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
     sitting = isSitting;
     return;
   }
+  const besideEye = (-aheadZ * viewX + aheadX * viewZ) / eyeDist,
+    /* seen end-on a thigh is not as broad as from the side */
+    endOn = lerp(1, 0.62, smooth(0.55, 0.95, Math.abs(aheadX * viewX + aheadZ * viewZ) / eyeDist));
   /* the haunch and the shoulder of each side: they go with the leg under them */
   for (let flank = -1; flank <= 1; flank += 2) {
     const nearSide = flank === side,
+      /* the tops of the far ones lie lower, or an eye above it sees them stand out over the back */
+      sunk = 0.35 * smooth(0.05, -0.5, flank * besideEye),
       hindLeg = flank < 0 ? 0 : 2,
       foreLeg = hindLeg + 1,
       flankWidth = (size * 0.3 * def.deep * (build.dk || 1)) / 0.46;
-    strokeIndex = 40 + (flank + 1) * 2;
+    strokeIndex = 40 + (flank + 1) * 2; /* three strokes to a side at most */
     if (build.th) {
       const w = flankWidth * build.hq,
         fromAlong = legAlong[hindLeg * 5],
@@ -1691,20 +1853,38 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
       );
     } else {
       const w = flankWidth * build.hq,
-        fromAlong = -0.33 * bodyLength,
-        fromUp = (topLine(-0.33) - 0.02) * size,
-        toAlong = legAlong[hindLeg * 5 + 2],
-        toUp = legUp[hindLeg * 5 + 2],
-        toSide = legSide[hindLeg * 5 + 2]; /* from the croup down the back of the thigh to the hock */
+        side0 = flank * build.lat * size * 0.8,
+        joint = hindLeg * 5,
+        stifleAlong = legAlong[joint + 1],
+        stifleUp = legUp[joint + 1],
+        hockAlong = legAlong[joint + 2],
+        hockUp = legUp[joint + 2],
+        /* how far the leg has carried the thigh from where it hangs as the animal stands */
+        carried = stifleAlong - lerp(-0.25, -0.33, build.col) * bodyLength,
+        c1 = nearSide ? bodyColour1 : farBodyColour,
+        c2 = nearSide ? bodyColour2 : farBodyColour;
+      /* the buttock, from under the croup down the back of the thigh to the hock */
       stroke(
-        fromAlong, fromUp, flank * build.lat * size * 0.8, -0.48 * bodyLength + w * 0.42,
-        lerp(topLine(-0.45) * size, toUp, 0.45), (flank * build.lat * size * 0.8 + toSide) * 0.5, toAlong + w * 0.05,
-        toUp + w * 0.1, toSide, w, nearSide ? bodyColour1 : farBodyColour, nearSide ? bodyColour2 : farBodyColour, 2,
-        0.3, 0, bodyDetail
+        -0.41 * bodyLength, topLine(-0.41) * size - w * (0.6 + sunk), side0,
+        -0.49 * bodyLength + w * 0.34 + carried * 0.2, lerp(topLine(-0.45) * size, hockUp, 0.42),
+        (side0 + legSide[joint + 2]) * 0.5, hockAlong + w * 0.05, hockUp + w * 0.1, legSide[joint + 2],
+        w * (build.furleg && !isIslandFox ? 0.84 : 0.62), c1, build.furleg ? mix3(c1, c2, 0.3) : c2, 2, 0.3, 0,
+        bodyDetail
+      );
+      /* the thigh, from the croup, as broad as from the stifle to the buttock, down into the gaskin, whose colour it
+         takes on; legs of another colour (a moose's) keep it to themselves */
+      stroke(
+        -0.35 * bodyLength, topLine(-0.35) * size - w * (0.55 + sunk), side0, -0.37 * bodyLength + carried * 0.5,
+        lerp(topLine(-0.37) * size, stifleUp, 0.7), (side0 + legSide[joint + 1]) * 0.5,
+        lerp(stifleAlong, hockAlong, 0.6), lerp(stifleUp, hockUp, 0.6), legSide[joint + 2], w * 1.1 * endOn, c1,
+        mix3(
+          c1, nearSide ? legColour : farLegColour,
+          def.legc ? 0.08 : isIslandFox ? 0.35 : build.furleg ? 0 : 0.6
+        ), 2, 0.3, 0.004, bodyDetail
       );
     }
     {
-      turn(0.15 * bodyLength, (topLine(0.15) - 0.08) * size);
+      turn(0.16 * bodyLength, topLine(0.16) * size - flankWidth * build.sq * (0.34 + sunk));
       const fromAlong = turnedAlong,
         fromUp = turnedUp,
         toAlong = legAlong[foreLeg * 5 + 2],
@@ -1724,7 +1904,7 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
   {
     const w = (topLine(0) - bottomLine(0)) * size * 0.36;
     stroke(
-      -0.47 * bodyLength, topLine(-0.47) * size - w * 0.5, 0, -0.08 * bodyLength, topLine(-0.08) * size - w * 0.5, 0,
+      -0.43 * bodyLength, topLine(-0.43) * size - w * 0.6, 0, -0.08 * bodyLength, topLine(-0.08) * size - w * 0.5, 0,
       0.32 * bodyLength, topLine(0.32) * size - w * 0.5, 0, w, shade(hindAlbedo, Math.min(nearShade * 1.12, 1.15)),
       bodyColour2, 2, 0.3, 0.01, bodyDetail
     );
@@ -1734,8 +1914,8 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
   {
     const w = (topLine(0) - bottomLine(0)) * size * 0.2;
     stroke(
-      -0.4 * bodyLength, bottomLine(-0.4) * size + w * 0.6, 0, 0, bottomLine(0) * size + w * 0.55, 0, 0.38 * bodyLength,
-      bottomLine(0.38) * size + w * 0.6, 0, w, underColour, underColour, 2, 0.45, 0.02, bodyDetail
+      -0.34 * bodyLength, bottomLine(-0.34) * size + w * 0.85, 0, 0, bottomLine(0) * size + w * 0.55, 0,
+      0.32 * bodyLength, bottomLine(0.32) * size + w * 0.9, 0, w, underColour, underColour, 2, 0.45, 0.02, bodyDetail
     );
   }
   if (!build.head)
@@ -1750,7 +1930,7 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
   /* THE TAIL */
   {
     const tailRootAlong = -0.47 * bodyLength,
-      tailRootUp = (build.croup - 0.07) * size,
+      tailRootUp = (topLine(-0.47) - 0.03) * size,
       tailSwing = Math.sin(time * 1.3 + animal.ph) * size * 0.04,
       tailKind = build.tail,
       tailColour = shade(def.mane || times(def.coat, 0.6), nearShade);
@@ -1795,30 +1975,50 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
       );
     else if (tailKind === 'bob')
       stroke(
-        tailRootAlong + 0.04 * size, tailRootUp + 0.01 * size, 0, tailRootAlong - 0.035 * size,
-        tailRootUp - 0.04 * size, tailSwing * 0.4, tailRootAlong - 0.07 * size, tailRootUp - 0.15 * size,
-        tailSwing * 0.8, size * 0.1, bodyColour1, bodyColour1, 0, 0.3, 0, bodyDetail
+        tailRootAlong + 0.1 * size, tailRootUp - 0.1 * size, 0, tailRootAlong - 0.03 * size,
+        tailRootUp - 0.1 * size, tailSwing * 0.4, tailRootAlong - 0.075 * size, tailRootUp - 0.25 * size,
+        tailSwing * 0.8, size * 0.1, bodyColour1, bodyColour1, 0, 0.1, 0, bodyDetail
       );
   }
   if (midDetail <= 0) return;
   /* NEAR BY. The pale rump and belly of the kinds that have them */
   if (def.pale) {
     strokeIndex = 62;
+    /* the rump: broad to an eye behind it, from the side no more than the edge of the buttock */
+    const behind = smooth(0.15, 0.85, -(aheadX * viewX + aheadZ * viewZ) / eyeDist);
     stroke(
-      -0.5 * bodyLength, (build.croup - 0.1) * size, 0, -0.5 * bodyLength, (build.croup - 0.22) * size, 0,
-      -0.46 * bodyLength, (build.croup - 0.38) * size, 0, bodyDepth * 0.42, paleColour, paleColour, 3, 0.4, 0.16,
-      midDetail
+      -0.45 * bodyLength, (topLine(-0.47) - 0.09) * size, 0, -0.482 * bodyLength, (topLine(-0.47) - 0.2) * size, 0,
+      -0.46 * bodyLength, (topLine(-0.47) - 0.34) * size, 0, bodyDepth * lerp(0.17, 0.46, behind), paleColour,
+      paleColour, 2, 0.4, lerp(0.09, 0.16, behind), midDetail
+    );
+    /* the belly: it passes under the thigh and the shoulder, so that its two ends are not seen */
+    const w = (topLine(0) - bottomLine(0)) * size * 0.24,
+      bellyColour = mix3(paleColour, bodyColour1, 0.25);
+    stroke(
+      -0.38 * bodyLength, bottomLine(-0.38) * size + w * 0.9, 0, 0, bottomLine(0) * size + w * 0.38, 0,
+      0.34 * bodyLength, bottomLine(0.34) * size + w * 0.7, 0, w, bellyColour, bellyColour, 2, 0.6, 0.045, midDetail
+    );
+  }
+  /* a wild goat, an ibex, a chamois: the coat passes into a paler belly, with a dark line between the two */
+  if (kind === 'goat' && !def.pale) {
+    const w = (topLine(0) - bottomLine(0)) * size * 0.26,
+      paler = shade(times(def.coat, 1.35), nearShade),
+      line = shade(times(def.coat, 0.5), nearShade);
+    strokeIndex = 62;
+    stroke(
+      -0.36 * bodyLength, bottomLine(-0.36) * size + w * 0.8, 0, 0, bottomLine(0) * size + w * 0.4, 0,
+      0.34 * bodyLength, bottomLine(0.34) * size + w * 0.7, 0, w, paler, paler, 2, 0.6, 0.04, midDetail * 0.8
     );
     stroke(
-      -0.32 * bodyLength, (bottomLine(-0.32) + 0.05) * size, 0, 0, (bottomLine(0) + 0.04) * size, 0, 0.3 * bodyLength,
-      (bottomLine(0.3) + 0.05) * size, 0, bodyDepth * 0.3, paleColour, paleColour, 2, 0.5, 0.16, midDetail
+      -0.34 * bodyLength, bottomLine(-0.34) * size + w * 1.25, 0, 0, bottomLine(0) * size + w * 0.92, 0,
+      0.32 * bodyLength, bottomLine(0.32) * size + w * 1.2, 0, w * 0.34, line, line, 2, 0.6, 0.045, midDetail * 0.8
     );
   }
   /* the short tail, pale under it on the kinds with a pale rump */
   if (build.tail === 'flag' || build.tail === 'stub') {
     const tailColour = def.pale ? paleColour : shade(times(def.coat, 0.72), nearShade),
-      tailRootAlong = -0.47 * bodyLength,
-      tailRootUp = (build.croup - 0.07) * size,
+      tailRootAlong = -0.465 * bodyLength,
+      tailRootUp = (topLine(-0.47) - 0.07) * size,
       tailScale = build.tail === 'stub' ? 0.5 : 1;
     strokeIndex = 66;
     stroke(
@@ -1829,7 +2029,7 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
   }
   if (build.tail === 'tuft') {
     const tailRootAlong = -0.47 * bodyLength,
-      tailRootUp = (build.croup - 0.07) * size,
+      tailRootUp = (topLine(-0.47) - 0.03) * size,
       tailSwing = Math.sin(time * 1.3 + animal.ph) * size * 0.04;
     strokeIndex = 67;
     stroke(
@@ -1867,13 +2067,20 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
             midDetail
           );
       }
+    /* a hippopotamus has its nostrils on top of its muzzle */
+    const noseLift = kind === 'hippo' ? headDepthMetres * 0.3 : 0,
+      noseDraw = kind === 'hippo' ? headLengthMetres * 0.16 : 0,
+      noseBack = faceSin * noseLift + faceCos * noseDraw,
+      noseUp = faceCos * noseLift - faceSin * noseDraw;
     strokeIndex = 74;
     stroke(
-      headMidAlong + faceCos * headLengthMetres * 0.84, headMidUp + faceSin * headLengthMetres * 0.84, 0,
-      headMidAlong + faceCos * headLengthMetres * 0.93, headMidUp + faceSin * headLengthMetres * 0.93, 0,
-      headMidAlong + faceCos * headLengthMetres * 1.02, headMidUp + faceSin * headLengthMetres * 1.02, 0,
-      Math.max(headDepthMetres * build.mz * 0.75, headDepthMetres * 0.3), darkColour, darkColour, 3, 0.4, 0.05,
-      midDetail
+      headMidAlong + faceCos * headLengthMetres * 0.84 - noseBack, headMidUp + faceSin * headLengthMetres * 0.84 + noseUp,
+      0, headMidAlong + faceCos * headLengthMetres * 0.93 - noseBack,
+      headMidUp + faceSin * headLengthMetres * 0.93 + noseUp, 0,
+      headMidAlong + faceCos * headLengthMetres * 1.02 - noseBack, headMidUp + faceSin * headLengthMetres * 1.02 + noseUp,
+      0,
+      kind === 'hippo' ? headDepthMetres * 0.13 : headDepthMetres * Math.max(build.mz * 0.75, 0.3), darkColour,
+      darkColour, 3, 0.4, 0.05, midDetail
     );
     stroke(
       headMidAlong + faceCos * headLengthMetres * 0.27 - faceSin * headDepthMetres * 0.16,
@@ -1987,15 +2194,107 @@ function headStroke(x0, y0, z0, x1, y1, z1, x2, y2, z2, width, c1, c2, shape, dr
     width * headDepthScale, c1, c2, shape, dry, lift, share
   );
 }
+/* a macaque's head. The face is painted twice: across the head for an eye before it, down the front of the head for one
+   beside it, the one passing into the other as the eye goes round (front) */
+function macaqueHead(
+  def, shade, nearShade, headColour1, headColour2, headAlbedo, bodyDetail, midDetail, fineDetail
+) {
+  const blackColour = shade(BLACK, nearShade),
+    /* hair grows thin over a macaque's red skin: in the full red its face is a blot */
+    skin = mix3(def.face, headAlbedo, 0.3),
+    faceColour = shade(skin, nearShade),
+    muzzleColour = shade(times(skin, 0.9), nearShade),
+    lineColour = shade(times(skin, 0.45), nearShade),
+    rimColour = shade(times(headAlbedo, 1.2), nearShade),
+    browColour = shade(times(headAlbedo, 0.86), nearShade),
+    earColour = shade(mix3(def.face, headAlbedo, 0.65), nearShade),
+    eyeLength = Math.hypot(toEyeX, toEyeZ) || 1,
+    eyeAhead = (aheadX * toEyeX + aheadZ * toEyeZ) / eyeLength,
+    eyeSide = (-aheadZ * toEyeX + aheadX * toEyeZ) / eyeLength,
+    /* where the eye is: before the face, beside it, or behind the head, where none of the face shows */
+    front = smooth(0.15, 0.8, eyeAhead),
+    notBehind = smooth(-0.8, -0.3, eyeAhead),
+    beside = (1 - front) * notBehind;
+  strokeIndex = 200;
+  /* the skull, round from every side */
+  headStroke(-0.3, 0.06, 0, 0.1, 0.1, 0, 0.5, 0.06, 0, 1.06, headColour1, headColour2, 3, 0.2, 0.02, 1);
+  /* the face down the front of it, from the brow to the chin */
+  headStroke(
+    0.34, 0.3, 0, 0.5, -0.05, 0, 0.38, -0.44, 0, 0.36, faceColour, faceColour, 3, 0.2, 0.028,
+    lerp(1, beside, bodyDetail)
+  );
+  if (bodyDetail <= 0) return;
+  headStroke(
+    0.1, 0.05, -0.56, 0.16, 0.08, 0, 0.1, 0.05, 0.56, 1.1, headColour1, headColour2, 3, 0.2, 0.025,
+    bodyDetail * Math.max(front, 1 - notBehind)
+  );
+  headStroke(
+    0.36, -0.02, -0.47, 0.4, 0, 0, 0.36, -0.02, 0.47, 0.98, rimColour, rimColour, 3, 0.35, 0.045,
+    bodyDetail * front * 0.8
+  );
+  headStroke(
+    0.44, -0.07, -0.37, 0.48, -0.07, 0, 0.44, -0.07, 0.37, 0.8, faceColour, faceColour, 3, 0.2, 0.06, bodyDetail * front
+  );
+  /* the muzzle: short, blunt, low on the face */
+  strokeIndex = 205;
+  headStroke(
+    0.3, -0.2, 0, 0.49, -0.21, 0, 0.68, -0.25, 0, 0.42, faceColour, muzzleColour, 3, 0.2, 0.03, bodyDetail * beside
+  );
+  headStroke(
+    0.54, -0.24, -0.23, 0.58, -0.24, 0, 0.54, -0.24, 0.23, 0.38, muzzleColour, muzzleColour, 3, 0.2, 0.07,
+    bodyDetail * front
+  );
+  if (midDetail <= 0) return;
+  for (let s = -1; s <= 1; s += 2) {
+    /* of what is on the far side of the head nothing shows past its edge */
+    const cheekSeen = smooth(-0.55, -0.1, s * eyeSide) * notBehind * smooth(0.8, 0.4, toEyeY / eyeLength),
+      eyeSeen = smooth(-0.95, -0.72, s * eyeSide) * notBehind;
+    strokeIndex = 210 + (s + 1) * 4;
+    headStroke(
+      0.02, 0.12, s * 0.54, 0.02, 0.02, s * 0.6, 0.04, -0.1, s * 0.54, 0.17, earColour, earColour, 2, 0.3, 0.03,
+      midDetail * cheekSeen
+    );
+    /* the pale fur of the cheek, behind the face */
+    headStroke(
+      0.18, 0.2, s * 0.42, 0.24, -0.12, s * 0.5, 0.14, -0.46, s * 0.36, 0.36, headColour1, rimColour, 3, 0.45, 0.03,
+      midDetail * cheekSeen * 0.6
+    );
+    headStroke(
+      0.43, 0.13, s * 0.17, 0.47, 0.1, s * 0.18, 0.49, 0.05, s * 0.17, 0.1, blackColour, blackColour, 3, 0.2, 0.09,
+      midDetail * eyeSeen
+    );
+  }
+  strokeIndex = 226;
+  headStroke(
+    0.38, 0.2, -0.34, 0.48, 0.32, 0, 0.38, 0.2, 0.34, 0.15, browColour, browColour, 2, 0.3, 0.07, midDetail * front
+  );
+  headStroke(
+    0.3, 0.3, 0, 0.45, 0.28, 0, 0.52, 0.14, 0, 0.12, browColour, browColour, 2, 0.3, 0.04, midDetail * beside * 0.8
+  );
+  if (fineDetail <= 0) return;
+  /* the nostrils and the line of the mouth */
+  headStroke(
+    0.6, -0.14, -0.06, 0.62, -0.16, 0, 0.6, -0.14, 0.06, 0.06, lineColour, lineColour, 2, 0.3, 0.09,
+    fineDetail * front * 0.8
+  );
+  headStroke(
+    0.54, -0.33, -0.17, 0.6, -0.31, 0, 0.54, -0.33, 0.17, 0.045, lineColour, lineColour, 2, 0.3, 0.09,
+    fineDetail * front * 0.8
+  );
+  headStroke(
+    0.47, -0.33, 0, 0.58, -0.31, 0, 0.67, -0.28, 0, 0.045, lineColour, lineColour, 2, 0.3, 0.06,
+    fineDetail * beside * 0.7
+  );
+}
 const HEAD = {
   /* a cat: a round skull, a short blunt muzzle set low on it, a small dark nose, ears round and wide apart. A lynx
-     has tufts on its ears and a ruff under its cheeks; a cheetah a dark line from the eye to the mouth; a tiger white
-     cheeks and dark bars over the brow */
+     has tufts on its ears and a pointed ruff on its cheeks (a bobcat's are short); a cheetah a dark line from the eye
+     to the mouth; a tiger white cheeks and dark bars over the brow */
   cat(
     animal, def, build, shade, nearShade, side, headColour1, headColour2, headAlbedo, bodyDetail, midDetail, fineDetail
   ) {
     const kind = build.kind,
-      isLynx = kind === 'lynx',
+      isLynx = kind === 'lynx' || kind === 'bobcat',
       isCheetah = kind === 'cheetah',
       isTiger = def.mark === 'stripe',
       muzzle = build.mz,
@@ -2027,19 +2326,26 @@ const HEAD = {
         isLynx ? 0.3 : 0.36, headColour1, earColour, 2, 0.35, 0.03, midDetail
       );
       if (isLynx) {
-        const tuftScale = def.bars ? 0.6 : 1;
+        const isBobcat = kind === 'bobcat',
+          tuftLength = isBobcat ? 0.13 : 0.4,
+          ruffLength = isBobcat ? 0.14 : 0.4;
         headStroke(
-          -0.045, earHeight - 0.06, s * 0.43, -0.07, earHeight - 0.06 + 0.16 * tuftScale, s * 0.44, -0.1,
-          earHeight - 0.06 + 0.3 * tuftScale, s * 0.45, 0.075, blackColour, blackColour, 1, 0.4, 0.035, midDetail
+          -0.04, earHeight - 0.12, s * 0.43, -0.055, earHeight - 0.12 + tuftLength * 0.5, s * 0.44, -0.08,
+          earHeight - 0.12 + tuftLength, s * 0.46, 0.075, blackColour, blackColour, 1, 0.4, 0.035, midDetail
+        );
+        /* the ruff: long hair from under the ear and from the cheek, that comes to a point below the jaw */
+        headStroke(
+          0.15, 0.24, s * 0.36, 0.17, -0.16, s * 0.56, 0.09, -0.4 - ruffLength, s * 0.52, 0.8, headColour1,
+          mix3(headColour1, ruffColour, 0.5), 1, 0.3, 0.024, midDetail
         );
         headStroke(
-          0.36, -0.08, s * 0.38, 0.27, -0.34, s * 0.5, 0.16, -0.58, s * 0.46, 0.7, headColour1, ruffColour, 2, 0.4,
-          0.026, midDetail
+          0.27, 0.02, s * 0.36, 0.25, -0.26, s * 0.52, 0.13, -0.38 - ruffLength * 0.9, s * 0.5, 0.42, headColour1,
+          ruffColour, 1, 0.3, 0.027, midDetail
         );
         if (fineDetail > 0)
           headStroke(
-            0.25, -0.3, s * 0.53, 0.2, -0.42, s * 0.53, 0.15, -0.55, s * 0.49, 0.07, earColour, earColour, 1, 0.4, 0.03,
-            fineDetail
+            0.1, -0.12, s * 0.57, 0.1, -0.3, s * 0.6, 0.08, -0.34 - ruffLength * 0.8, s * 0.56, 0.07, earColour,
+            earColour, 2, 0.4, 0.03, fineDetail * 0.7
           );
       }
     }
@@ -2137,7 +2443,7 @@ const HEAD = {
     const isHyena = build.kind === 'hyena',
       blackColour = shade(BLACK, nearShade),
       muzzleColour = shade(def.muz || times(headAlbedo, isHyena ? 0.42 : 1.18), nearShade),
-      earColour = shade(times(headAlbedo, isHyena ? 0.6 : 0.5), nearShade),
+      earColour = shade(build.kind === 'islandfox' ? RUST : times(headAlbedo, isHyena ? 0.6 : 0.5), nearShade),
       muzzleWidth = build.mz * (isHyena ? 1 : lerp(0.82, 1, clamp((def.size - 0.4) / 0.4, 0, 1))),
       earScale = (def.ear || clamp(1.75 - def.size * 1.2, 0.9, 1.45)) * build.ear;
     strokeIndex = 200;
@@ -2333,44 +2639,38 @@ const HEAD = {
       0.4, 0.05, fineDetail
     );
   },
-  /* a monkey: a round head of fur about a bare face that slopes from the brow to the mouth (a macaque's is red or
-     pink); a baboon's muzzle is long and dark, under a heavy brow */
+  /* a monkey: a round head of fur with a bare face (a macaque's is red or pink) that fills the front of it, in a rim of
+     pale fur: a brow, the eyes close under it, a short blunt muzzle that is part of the face (macaqueHead); a baboon's
+     muzzle is long and dark, under a heavy brow */
   ape(
     animal, def, build, shade, nearShade, side, headColour1, headColour2, headAlbedo, bodyDetail, midDetail, fineDetail
   ) {
-    const isBaboon = build.kind === 'baboon',
-      blackColour = shade(BLACK, nearShade),
-      faceColour = shade(def.face || times(headAlbedo, 0.6), nearShade),
-      faceColour2 = shade(times(def.face || times(headAlbedo, 0.6), 0.8), nearShade);
+    if (build.kind !== 'baboon') {
+      macaqueHead(def, shade, nearShade, headColour1, headColour2, headAlbedo, bodyDetail, midDetail, fineDetail);
+      return;
+    }
+    const blackColour = shade(BLACK, nearShade),
+      faceColour = shade(def.face, nearShade),
+      faceColour2 = shade(times(def.face, 0.8), nearShade);
     strokeIndex = 200;
     headStroke(-0.26, 0.04, 0, 0.14, 0.14, 0, 0.62, 0, 0, 1.04, headColour1, headColour2, 2, 0.25, 0.02, 1);
-    /* the bare face is flat on the front of the head: narrow from beside it, broad from before it */
-    if (isBaboon)
-      headStroke(0.4, -0.08, 0, 0.72, -0.14, 0, 1.02, -0.2, 0, 0.5, faceColour, faceColour2, 0, 0.3, 0.03, 1);
-    else {
-      headStroke(
-        0.46, 0.22, 0, 0.56, -0.03, 0, 0.6, -0.32, 0, lerp(0.22, 0.62, faceOn), faceColour, faceColour2, 2, 0.3, 0.03, 1
-      );
-      headStroke(0.5, -0.15, 0, 0.61, -0.19, 0, 0.71, -0.25, 0, 0.3, faceColour, faceColour2, 0, 0.3, 0.032, 1);
-    }
+    headStroke(0.4, -0.08, 0, 0.72, -0.14, 0, 1.02, -0.2, 0, 0.5, faceColour, faceColour2, 0, 0.3, 0.03, 1);
     if (bodyDetail <= 0) return;
     headStroke(
       0.12, 0.05, -0.5, 0.18, 0.1, 0, 0.12, 0.05, 0.5, 1.12, headColour1, headColour2, 3, 0.3, 0.012 + 0.03 * faceOn,
       bodyDetail
     );
-    if (isBaboon)
-      headStroke(
-        0.9, -0.19, -0.21, 0.95, -0.19, 0, 0.9, -0.19, 0.21, 0.46, faceColour, faceColour2, 3, 0.3,
-        0.035 + 0.02 * faceOn, bodyDetail * faceOn
-      );
+    headStroke(
+      0.9, -0.19, -0.21, 0.95, -0.19, 0, 0.9, -0.19, 0.21, 0.46, faceColour, faceColour2, 3, 0.3, 0.035 + 0.02 * faceOn,
+      bodyDetail * faceOn
+    );
     if (midDetail <= 0) return;
-    /* a baboon's brow; small ears at the sides of the head; the eyes, close together */
+    /* the brow; small ears at the sides of the head; the eyes, close together */
     strokeIndex = 206;
-    if (isBaboon)
-      headStroke(
-        0.36, 0.25, -0.3, 0.43, 0.29, 0, 0.36, 0.25, 0.3, 0.13, shade(times(headAlbedo, 0.55), nearShade), headColour1,
-        0, 0.35, 0.04 + 0.02 * faceOn, midDetail
-      );
+    headStroke(
+      0.36, 0.25, -0.3, 0.43, 0.29, 0, 0.36, 0.25, 0.3, 0.13, shade(times(headAlbedo, 0.55), nearShade), headColour1, 0,
+      0.35, 0.04 + 0.02 * faceOn, midDetail
+    );
     for (let s = -1; s <= 1; s += 2) {
       headStroke(
         0.14, 0.12, s * 0.48, 0.12, 0.03, s * 0.52, 0.14, -0.07, s * 0.48, 0.12, faceColour2, faceColour2, 2, 0.35,
@@ -2382,10 +2682,9 @@ const HEAD = {
       );
     }
     if (fineDetail <= 0) return;
-    if (isBaboon)
-      headStroke(
-        0.93, -0.13, 0, 0.98, -0.15, 0, 1.02, -0.2, 0, 0.16, blackColour, blackColour, 2, 0.4, 0.05, fineDetail
-      );
+    headStroke(
+      0.93, -0.13, 0, 0.98, -0.15, 0, 1.02, -0.2, 0, 0.16, blackColour, blackColour, 2, 0.4, 0.05, fineDetail
+    );
   },
   /* a marmot: a broad blunt head, dark over the crown and pale about the nose, small round ears set low */
   marmot(
@@ -2508,7 +2807,7 @@ function gnuCoat(animal, def, build, size, bodyLength, bodyDepth, midDetail, fin
     topLine = build.top,
     bottomLine = build.bot,
     maneColour = shade(def.mane || [0.035, 0.032, 0.03], nearShade),
-    beardColour = shade(def.beard || times(headParts.headA, 0.7), nearShade),
+    beardColour = shade(times(mix3(def.beard || times(headParts.headA, 0.7), def.coat, 0.75), 0.8), nearShade),
     seed = animal.seed;
   const witherAlong = 0.24 * bodyLength,
     witherUp = (topLine(0.24) - 0.03) * size,
@@ -2536,21 +2835,17 @@ function gnuCoat(animal, def, build, size, bodyLength, bodyDepth, midDetail, fin
     neckDx = jawAlong - neckStartAlong,
     neckDu = jawUp - neckStartUp,
     neckLen = Math.hypot(neckDx, neckDu) || 1;
-  strokeIndex = 114; /* rooted in the neck, along its under side */
-  {
-    const pointAt = (t, drop) => {
-        const offset = bodyDepth * build.nk * 0.3 * (1 - 0.4 * t) + drop;
-        return [
-          neckStartAlong + neckDx * t + (neckDu / neckLen) * offset,
-          neckStartUp + neckDu * t - (neckDx / neckLen) * offset
-        ];
-      },
-      [rootAlong, rootUp] = pointAt(0.2, -size * 0.03),
-      [midAlong, midUp] = pointAt(0.62, size * 0.065),
-      [tipAlong, tipUp] = pointAt(1.04, -size * 0.015);
+  strokeIndex = 114; /* locks of it, rooted in the under side of the neck and hanging loose, no two alike */
+  for (let i = 0; i < 4; i++) {
+    const t = lerp(0.3, 0.95, i / 3),
+      offset = bodyDepth * build.nk * 0.3 * (1 - 0.4 * t) - size * 0.02,
+      rootAlong = neckStartAlong + neckDx * t + (neckDu / neckLen) * offset,
+      rootUp = neckStartUp + neckDu * t - (neckDx / neckLen) * offset,
+      hang = size * lerp(0.11, 0.2, hash(seed, i + 50));
     stroke(
-      rootAlong, rootUp, 0, midAlong, midUp, 0, tipAlong, tipUp, 0, size * 0.075, beardColour, beardColour, 2, 0.55,
-      0.05, midDetail * (1 - (animal.hu || 0))
+      rootAlong + size * 0.02, rootUp, 0, rootAlong, rootUp - hang * 0.5, 0, rootAlong - size * 0.025, rootUp - hang, 0,
+      size * 0.055, i & 1 ? times(beardColour, 0.8) : beardColour, beardColour, 1, 0.55, 0.03,
+      midDetail * (1 - (animal.hu || 0))
     );
   }
   /* the stripes */
@@ -2570,54 +2865,210 @@ function gnuCoat(animal, def, build, size, bodyLength, bodyDepth, midDetail, fin
   }
 } /* not on one that swims: they would stand out of the water */
 
-/* a lynx, a bobcat: a black tip to the bobbed tail, dark flecks over the back and the thighs, and the bobcat's barred
-   legs */
+/* a lynx, a bobcat: a blunt black end to the bobbed tail, dark flecks that lie round the back and the flanks (few and
+   faint on a lynx, many on a bobcat), and the bobcat's barred legs */
 function lynxCoat(
   animal, def, build, size, bodyLength, bodyDepth, time, midDetail, fineDetail, side, nearShade, shade
 ) {
   const topLine = build.top,
     bottomLine = build.bot,
-    fleckColour = shade(def.fleck || times(def.coat, 0.4), nearShade),
+    isBobcat = build.kind === 'bobcat',
+    fleckAlbedo = def.fleck || times(def.coat, 0.4),
+    fleckColour = shade(mix3(fleckAlbedo, def.coat, isBobcat ? 0.15 : 0.45), nearShade),
     blackColour = shade(BLACK, nearShade),
     seed = animal.seed,
     tailRootAlong = -0.47 * bodyLength,
-    tailRootUp = (build.croup - 0.07) * size,
+    tailRootUp = (topLine(-0.47) - 0.03) * size,
     tailSwing = Math.sin(time * 1.3 + animal.ph) * size * 0.04;
   strokeIndex = 170;
   stroke(
-    tailRootAlong - 0.055 * size, tailRootUp - 0.09 * size, tailSwing * 0.5, tailRootAlong - 0.065 * size,
-    tailRootUp - 0.125 * size, tailSwing * 0.7, tailRootAlong - 0.072 * size, tailRootUp - 0.16 * size, tailSwing * 0.8,
-    size * 0.1, blackColour, blackColour, 0, 0.35, 0.012, midDetail
+    tailRootAlong - 0.052 * size, tailRootUp - 0.18 * size, tailSwing * 0.6, tailRootAlong - 0.066 * size,
+    tailRootUp - 0.22 * size, tailSwing * 0.7, tailRootAlong - 0.078 * size, tailRootUp - 0.275 * size, tailSwing * 0.8,
+    size * 0.08, blackColour, blackColour, 3, 0.25, 0.012, midDetail
   );
   if (fineDetail <= 0) return;
-  const fleckCount = def.bars ? 30 : 22,
-    w = bodyDepth * 0.085;
-  for (let i = 0; i < fleckCount; i++) {
-    const along = lerp(-0.46, 0.4, hash(seed, i)),
-      heightShare = lerp(0.2, 0.9, hash(seed, i + 20)),
-      height = lerp(bottomLine(along), topLine(along), heightShare) * size;
-    stroke(
-      along * bodyLength - w * 0.3, height, 0, along * bodyLength, height + w * 0.04, 0, along * bodyLength + w * 0.3,
-      height, 0, w * (0.7 + 0.5 * hash(seed, i + 40)), fleckColour, fleckColour, 3, 0.3, 0.16, fineDetail * 0.85
-    );
-  }
-  for (let i = 0; i < 4; i++) {
-    const base = i * 5,
-      upperJoint = i & 1 ? 2 : 1,
-      nearSide = (i < 2 ? -1 : 1) === side;
-    if (!nearSide || !(def.bars || !(i & 1))) continue;
-    for (let k = 0; k < 3; k++) {
-      const t = 0.15 + k * 0.3,
-        pointAlong = lerp(legAlong[base + upperJoint], legAlong[base + upperJoint + 1], t),
-        pointUp = lerp(legUp[base + upperJoint], legUp[base + upperJoint + 1], t),
-        pointSide = lerp(legSide[base + upperJoint], legSide[base + upperJoint + 1], t),
-        barWidth = (i & 1 ? build.arm : build.gask) * size * 0.45 * (1 - 0.5 * t);
+  const fleckCount = isBobcat ? 44 : 18,
+    fleckWidth = bodyDepth * (isBobcat ? 0.052 : 0.055),
+    halfWidth = bodyDepth * 0.27,
+    eyeSide = (-aheadZ * toEyeX + aheadX * toEyeZ) / size,
+    eyeUp = toEyeY / size;
+  for (let flank = -1; flank <= 1; flank += 2)
+    for (let i = 0; i < fleckCount; i++) {
+      const own = flank > 0 ? i : i + 300,
+        row = i % 4,
+        along = lerp(-0.45, 0.34, (((i - row) / 4 + 0.25 * row + hash(seed, own) * 0.8) / (fleckCount / 4)) % 1),
+        heightShare = lerp(0.24, 0.9, (row + hash(seed, own + 20)) / 4),
+        upward = 2 * heightShare - 1,
+        outward = Math.sqrt(1 - upward * upward),
+        /* how far this place of the skin is turned to the eye */
+        facing = flank * outward * eyeSide + upward * eyeUp,
+        share = fineDetail * smooth(0.25, 0.55, facing) * (isBobcat ? 0.9 : 0.6);
+      if (share <= 0) continue;
+      const height = lerp(bottomLine(along), topLine(along), heightShare) * size,
+        out = flank * outward * halfWidth,
+        width = fleckWidth * (0.7 + 0.5 * hash(seed, own + 40)) * lerp(0.7, 1, facing);
+      strokeIndex = 700 + own;
       stroke(
-        pointAlong - barWidth, pointUp + barWidth * 0.25, pointSide, pointAlong, pointUp, pointSide,
-        pointAlong + barWidth, pointUp + barWidth * 0.25, pointSide, barWidth * 0.6, fleckColour, fleckColour, 2, 0.3,
-        0.04, fineDetail
+        along * bodyLength - width, height - width * 0.15, out, along * bodyLength, height, out,
+        along * bodyLength + width, height + width * 0.15, out, width, fleckColour, fleckColour, 3, 0.3, 0.16, share
       );
     }
+  if (!isBobcat) return;
+  for (let leg = 0; leg < 4; leg++) {
+    if ((leg < 2 ? -1 : 1) !== side) continue;
+    const isFore = leg & 1,
+      upper = leg * 5 + (isFore ? 2 : 1),
+      boneAlong = legAlong[upper + 1] - legAlong[upper],
+      boneUp = legUp[upper + 1] - legUp[upper],
+      boneLength = Math.hypot(boneAlong, boneUp) || 1;
+    strokeIndex = 180 + leg * 5;
+    for (let k = 0; k < 4; k++) {
+      /* across the bone as the eye has it, and no longer than the leg is broad there (furLeg: it narrows downward) */
+      const t = 0.12 + k * 0.26,
+        reach = lerp(isFore ? build.arm : build.gask, build.can, 0.25 + 0.75 * t) * size * 0.4,
+        beside = Math.abs(eyeSide),
+        acrossAlong = (-boneUp / boneLength) * reach * beside,
+        acrossUp = (boneAlong / boneLength) * reach * beside,
+        acrossSide = ((-side * (aheadX * toEyeX + aheadZ * toEyeZ)) / size) * reach,
+        pointAlong = legAlong[upper] + boneAlong * t,
+        pointUp = legUp[upper] + boneUp * t,
+        pointSide = lerp(legSide[upper], legSide[upper + 1], t);
+      stroke(
+        pointAlong - acrossAlong, pointUp - acrossUp, pointSide - acrossSide,
+        pointAlong + (boneAlong / boneLength) * reach * 0.16, pointUp + (boneUp / boneLength) * reach * 0.16, pointSide,
+        pointAlong + acrossAlong, pointUp + acrossUp, pointSide + acrossSide, size * 0.03,
+        fleckColour, fleckColour, 2, 0.3, 0.04, fineDetail * 0.85
+      );
+    }
+  }
+}
+/* an island fox: grey hair with pale and dark in it over the back; the rust of its neck, its low flanks and the roots
+   of its legs laid over that in short strokes, more of them and redder the lower they lie, so that the one colour
+   passes into the other; a white throat and a white line under the belly; black along the top of the tail, rust
+   under it */
+function islandfoxCoat(
+  animal, def, build, size, bodyLength, bodyDepth, time, midDetail, fineDetail, side, nearShade, shade, headParts
+) {
+  const topLine = build.top,
+    bottomLine = build.bot,
+    seed = animal.seed,
+    fromSide = 1 - faceOn,
+    flankSide = side * build.lat * size * 0.8,
+    whiteColour = shade([0.7, 0.67, 0.61], nearShade),
+    blackColour = shade(times(def.coat, 0.22), nearShade),
+    rusty = (share, tone) => shade(mix3(def.coat, RUST, clamp(share, 0, 1)), nearShade * tone);
+  /* the flank, from the elbow to the thigh */
+  for (let i = 0; fromSide > 0 && i < 30; i++) {
+    const row = i % 3,
+      along = lerp(-0.4, 0.36, ((i - row) / 3 + 0.33 * row + hash(seed, i) * 0.6) / 10),
+      level = lerp(0.1, 0.56, (row + hash(seed, i + 40) * 0.9) / 3),
+      height = lerp(bottomLine(along), topLine(along), level) * size,
+      length = bodyLength * lerp(0.06, 0.1, hash(seed, i + 80));
+    strokeIndex = 600 + i;
+    stroke(
+      along * bodyLength + length, height + 0.012 * size, flankSide, along * bodyLength, height, flankSide,
+      along * bodyLength - length, height - 0.02 * size, flankSide, bodyDepth * 0.13,
+      rusty(1.15 - 1.6 * level, 0.96 + 0.1 * hash(seed, i + 120)), rusty(0.9 - 1.6 * level, 1), 2, 0.5, 0.02,
+      midDetail * fromSide * lerp(0.8, 0.45, level / 0.56)
+    );
+  }
+  /* the side of the neck, from behind the ear into the shoulder */
+  const neckAlong = headParts.nbF * size - 0.06 * size,
+    neckUp = headParts.nbU * size - 0.1 * size;
+  for (let i = 0; fromSide > 0 && i < 12; i++) {
+    const t = ((i % 4) + 0.2 + hash(seed, i + 160) * 0.6) / 4,
+      down = ((i - (i % 4)) / 4 - 0.7) * 0.075 * size,
+      fromAlong = lerp(headParts.c0f, neckAlong, t),
+      fromUp = lerp(headParts.c0u, neckUp, t) - down,
+      reach = 0.1 * size;
+    strokeIndex = 640 + i;
+    stroke(
+      fromAlong + reach * 0.6, fromUp + reach * 0.35, flankSide, fromAlong, fromUp, flankSide, fromAlong - reach * 0.7,
+      fromUp - reach * 0.6, flankSide, 0.085 * size, rusty(1.1 - 0.35 * t, 1.02), rusty(0.75 - 0.5 * t, 1), 2, 0.5,
+      0.03, midDetail * fromSide * 0.7
+    );
+  }
+  /* the roots of the legs: from the grey of the shoulder and the thigh into the rust below */
+  for (let leg = 0; leg < 4; leg++) {
+    if ((leg < 2 ? -1 : 1) !== side) continue;
+    const isFore = leg & 1,
+      upper = leg * 5 + (isFore ? 2 : 1),
+      topAlong = isFore ? 0.2 * bodyLength : -0.36 * bodyLength,
+      topUp = lerp(bottomLine(isFore ? 0.2 : -0.36), topLine(isFore ? 0.2 : -0.36), 0.5) * size;
+    for (let k = 0; k < 5; k++) {
+      const aside = ((k % 3) - 1) * 0.035 * size,
+        t = 0.15 + k * 0.13;
+      strokeIndex = 660 + leg * 6 + k;
+      stroke(
+        lerp(topAlong, legAlong[upper], t) + aside, lerp(topUp, legUp[upper], t), legSide[upper],
+        legAlong[upper] + aside * 0.7, legUp[upper] + 0.03 * size, legSide[upper],
+        lerp(legAlong[upper], legAlong[upper + 1], 0.2 + k * 0.1), lerp(legUp[upper], legUp[upper + 1], 0.2 + k * 0.1),
+        legSide[upper], 0.06 * size, rusty(0.15 + 0.1 * k, 1), rusty(0.9, 0.95), 2, 0.5, 0.03,
+        midDetail * fromSide * 0.7
+      );
+    }
+  }
+  strokeIndex = 170;
+  /* white: the throat, down to the breast, and under the belly */
+  stroke(
+    headParts.c0f + headParts.HL * 0.22, headParts.c0u - headParts.HD * 0.42, 0,
+    lerp(headParts.c0f, 0.45 * bodyLength, 0.6) + 0.03 * size, lerp(headParts.c0u, bottomLine(0.42) * size, 0.45), 0,
+    0.42 * bodyLength, (bottomLine(0.42) + 0.1) * size, 0, lerp(0.11, 0.2, faceOn) * size, whiteColour, rusty(0.3, 1.2),
+    2, 0.4, 0.03 + 0.05 * faceOn, midDetail
+  );
+  /* from before: rust on both sides of the white */
+  for (let i = 0; faceOn > 0 && i < 8; i++) {
+    const s = i & 1 ? 1 : -1,
+      out = s * (0.06 + 0.016 * (i >> 1)) * size,
+      drop = (i >> 1) * 0.045 * size;
+    strokeIndex = 690 + i;
+    stroke(
+      headParts.c0f, headParts.c0u - headParts.HD * 0.3 - drop, out * 0.8,
+      lerp(headParts.c0f, 0.45 * bodyLength, 0.5), lerp(headParts.c0u, bottomLine(0.42) * size, 0.45) - drop, out,
+      0.42 * bodyLength, (bottomLine(0.42) + 0.12) * size - drop, out * 0.8, 0.065 * size, rusty(1, 1),
+      rusty(0.6, 1), 2, 0.5, 0.07, midDetail * faceOn * 0.7
+    );
+  }
+  stroke(
+    -0.3 * bodyLength, (bottomLine(-0.3) + 0.06) * size, 0, 0, (bottomLine(0) + 0.04) * size, 0, 0.3 * bodyLength,
+    (bottomLine(0.3) + 0.06) * size, 0, 0.04 * size, whiteColour, whiteColour, 2, 0.5, 0.045, midDetail * 0.7
+  );
+  /* the tail: its line runs as the brush's does in beast */
+  const rootAlong = -0.47 * bodyLength,
+    rootUp = (topLine(-0.47) - 0.03) * size,
+    tailSwing = Math.sin(time * 1.3 + animal.ph) * size * 0.04;
+  stroke(
+    rootAlong - 0.06 * size, rootUp - 0.13 * size, 0, rootAlong - 0.18 * size, rootUp - 0.21 * size, tailSwing,
+    rootAlong - 0.38 * size, rootUp - 0.31 * size, tailSwing * 1.8, bodyDepth * 0.17, rusty(0.7, 1), rusty(0.9, 0.95),
+    2, 0.5, 0.012, midDetail * 0.8
+  );
+  stroke(
+    rootAlong + 0.02 * size, rootUp + 0.005 * size, 0, rootAlong - 0.22 * size, rootUp - 0.03 * size, tailSwing,
+    rootAlong - 0.45 * size, rootUp - 0.29 * size, tailSwing * 2, bodyDepth * 0.13, blackColour, blackColour, 2, 0.4,
+    0.02, midDetail
+  );
+  /* the grizzle: hairs with pale and with dark tips */
+  for (let i = 0; fineDetail > 0 && fromSide > 0 && i < 32; i++) {
+    const row = i % 4,
+      along = lerp(-0.42, 0.36, ((i - row) / 4 + 0.25 * row + hash(seed, i + 200) * 0.6) / 8),
+      level = lerp(0.45, 0.86, (row + hash(seed, i + 240)) / 4),
+      height = lerp(bottomLine(along), topLine(along), level) * size,
+      length = 0.045 * size,
+      colour = shade(times(def.coat, i & 1 ? 1.38 : 0.62), nearShade);
+    strokeIndex = 720 + i;
+    stroke(
+      along * bodyLength + length, height + 0.006 * size, flankSide, along * bodyLength, height, flankSide,
+      along * bodyLength - length, height - 0.012 * size, flankSide, 0.02 * size, colour, colour, 2, 0.5, 0.03,
+      fineDetail * fromSide * 0.5
+    );
+  }
+  /* a white cheek under the eye */
+  for (let s = -1; s <= 1; s += 2) {
+    strokeIndex = 760 + s;
+    headStroke(
+      0.1, -0.24, s * 0.34, 0.32, -0.26, s * 0.3, 0.6, -0.22, s * 0.18, 0.15, whiteColour, whiteColour, 2, 0.45, 0.04,
+      midDetail * lerp(0.7, 0.45, faceOn)
+    );
   }
 }
 /* a hare: its scut, white, and dark on top where its kind has that */
@@ -2649,7 +3100,7 @@ function apeCoat(animal, def, build, size, bodyLength, bodyDepth, time, midDetai
     tailLength = def.tail === 0 ? 0.14 : isBaboon ? 1 : 0.62,
     groundUp = animal.by - originY + 0.03 * size;
   strokeIndex = 170;
-  turn(-0.47 * bodyLength, (build.croup - 0.06) * size);
+  turn(-0.44 * bodyLength, (build.top(-0.44) - 0.09) * size);
   const rootAlong = turnedAlong,
     rootUp = turnedUp,
     was = sitting;
@@ -2681,11 +3132,11 @@ function apeCoat(animal, def, build, size, bodyLength, bodyDepth, time, midDetai
   }
   sitting = was;
   if (def.face && midDetail > 0) {
-    const skinColour = shade(times(def.face, 0.85), nearShade);
+    const skinColour = shade(isBaboon ? times(def.face, 0.85) : mix3(def.face, def.coat, 0.4), nearShade);
     strokeIndex = 174;
     stroke(
-      -0.485 * bodyLength, (build.croup - 0.14) * size, 0, -0.49 * bodyLength, (build.croup - 0.2) * size, 0,
-      -0.475 * bodyLength, (build.croup - 0.27) * size, 0, bodyDepth * 0.2, skinColour, skinColour, 2, 0.4, 0.02,
+      -0.455 * bodyLength, (build.croup - 0.17) * size, 0, -0.465 * bodyLength, (build.croup - 0.23) * size, 0,
+      -0.45 * bodyLength, (build.croup - 0.3) * size, 0, bodyDepth * 0.15, skinColour, skinColour, 2, 0.4, 0.02,
       midDetail
     );
   }
@@ -2753,24 +3204,24 @@ function muskoxCoat(
   const topLine = build.top,
     bottomLine = build.bot,
     seed = animal.seed,
-    saddleColour = shade(def.saddle || times(def.coat2, 2.4), nearShade),
+    saddleColour = shade(mix3(def.saddle || times(def.coat2, 2.4), def.coat2, 0.35), nearShade),
     hairColour = shade(times(def.coat, 0.8), nearShade),
     flankSide = side * build.lat * size * 1.15;
   strokeIndex = 170;
   stroke(
-    -0.32 * bodyLength, (topLine(-0.32) - 0.07) * size, 0, -0.15 * bodyLength, (topLine(-0.15) - 0.06) * size, 0,
-    0.02 * bodyLength, (topLine(0.02) - 0.08) * size, 0, bodyDepth * 0.3, saddleColour, saddleColour, 3, 0.25, 0.03,
+    -0.33 * bodyLength, (topLine(-0.33) - 0.17) * size, 0, -0.15 * bodyLength, (topLine(-0.15) - 0.15) * size, 0,
+    0.04 * bodyLength, (topLine(0.04) - 0.2) * size, 0, bodyDepth * 0.2, saddleColour, saddleColour, 2, 0.35, 0.03,
     midDetail
   );
   for (let i = 0; i < 11; i++) {
-    const along = lerp(-0.45, 0.43, i / 10) + (hash(seed, i) - 0.5) * 0.03,
+    const along = lerp(-0.41, 0.41, i / 10) + (hash(seed, i) - 0.5) * 0.03,
       sway = Math.sin(animal.cycle * TAU * 2 + i * 1.3) * 0.012 * size * Math.min(1, (animal.v * 2) / size),
-      hairTop = lerp(bottomLine(along), topLine(along), 0.55) * size,
-      hairBottom = (0.11 + 0.09 * hash(seed, i + 9)) * size;
+      hairTop = lerp(bottomLine(along), topLine(along), 0.6 - 1.6 * along * along) * size,
+      hairBottom = (0.09 + 0.09 * hash(seed, i + 9)) * size;
     stroke(
       along * bodyLength, hairTop, flankSide * 0.6, along * bodyLength - 0.01 * size + sway * 0.5,
       (hairTop + hairBottom) * 0.5, flankSide, along * bodyLength - 0.025 * size + sway, hairBottom, flankSide,
-      bodyDepth * (0.3 + 0.12 * hash(seed, i + 20)), bodyColour1, i % 2 ? bodyColour1 : hairColour, 1, 0.3, 0.012,
+      bodyDepth * (0.3 + 0.12 * hash(seed, i + 20)), bodyColour1, i % 2 ? bodyColour1 : hairColour, 0, 0.6, 0.012,
       midDetail
     );
   }
@@ -2829,9 +3280,11 @@ function extras(
       hornStroke(-0.03, 0.05, 0.06, -0.06, -0.16, 0.46, 0.08, -0.5, 0.5, headLengthMetres * 0.22, baseColour, 1);
       hornStroke(0.06, -0.46, 0.5, 0.2, -0.6, 0.56, 0.36, -0.4, 0.62, headLengthMetres * 0.09, darkColour, 1);
     } else if (def.horn > 1) {
+      /* a ram's horn is brown, darker than its coat: in the colour of the belly it was lost against dry ground */
+      const ramHornColour = shade([0.17, 0.13, 0.09], nearShade);
       if (def.latin.startsWith('Ovis'))
-        hornStroke(0, 0.12, 0.12, -0.5, 0.3, 0.42, -0.2, -0.22, 0.5, headLengthMetres * 0.2, paleColour, 1);
-      else hornStroke(0, 0.12, 0.1, -0.5, 0.78, 0.26, -1.05, 0.42, 0.42, headLengthMetres * 0.13, paleColour, 1);
+        hornStroke(0, 0.12, 0.12, -0.5, 0.3, 0.42, -0.2, -0.22, 0.5, headLengthMetres * 0.2, ramHornColour, 1);
+      else hornStroke(0, 0.12, 0.1, -0.5, 0.78, 0.26, -1.05, 0.42, 0.42, headLengthMetres * 0.13, ramHornColour, 1);
     } else if (kind === 'goat')
       hornStroke(0.02, 0.1, 0.1, 0, 0.5, 0.14, -0.2, 0.62, 0.18, headLengthMetres * 0.07, darkColour, 1);
     else hornStroke(0.02, 0.1, 0.1, -0.2, 0.62, 0.3, -0.1, 1.2, 0.2, headLengthMetres * 0.07 + 0.012, darkColour, 1);
@@ -2858,8 +3311,12 @@ function extras(
     witherUp = (topLine(0.22) - 0.02) * size;
   if (kind === 'gnu')
     gnuCoat(animal, def, build, size, bodyLength, bodyDepth, midDetail, fineDetail, nearShade, shade, headParts);
-  else if (kind === 'lynx')
+  else if (kind === 'lynx' || kind === 'bobcat')
     lynxCoat(animal, def, build, size, bodyLength, bodyDepth, time, midDetail, fineDetail, side, nearShade, shade);
+  else if (kind === 'islandfox')
+    islandfoxCoat(
+      animal, def, build, size, bodyLength, bodyDepth, time, midDetail, fineDetail, side, nearShade, shade, headParts
+    );
   else if (kind === 'hare') hareCoat(animal, def, build, size, bodyLength, midDetail, nearShade, shade);
   else if (build.tail === 'ape')
     apeCoat(animal, def, build, size, bodyLength, bodyDepth, time, midDetail, nearShade, shade, headParts.cb1);

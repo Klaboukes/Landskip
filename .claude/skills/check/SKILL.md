@@ -1,22 +1,23 @@
 ---
 name: check
-description: Test a change to the painted world - run the checks that fit what was touched (same seed same world, the picture, the drifting eye, a click on a name, speed, the page) and say plainly what was measured and what was not. Use after changing world.js, nature.js, brush.js, paint.js, flora.js, fauna.js, main.js, eye.js, visit.js or index.html and before showing or landing it, and when the owner says "/check", "test it", "does it still work", "is it still calm", "measure it", "controleer het".
-argument-hint: "[nothing for what was changed | world | picture | eye | speed | page | all]"
+description: Test a change to the painted world - run the checks that fit what was touched (same seed same world, the picture, what moves in it, the drifting eye, a click on a name, speed, the page) and say plainly what was measured and what was not. Use after changing world.js, nature.js, brush.js, paint.js, flora.js, fauna.js, main.js, eye.js, visit.js or index.html and before showing or landing it, and when the owner says "/check", "test it", "does it still work", "is it still calm", "measure it", "controleer het".
+argument-hint: "[nothing for what was changed | world | picture | motion | eye | speed | page | all]"
 ---
 
 # Check
 
-What needs no browser is in `tools/checks.mjs`; the rest is measured by hand. These are the measures that have caught real faults. Run the ones that fit what was touched; with `all`, every one. Each measure has a file of its own beside this one (`world.md`, `picture.md`, `eye.md`, `speed.md`, `page.md`, `sound.md`): read only those the table names. The skies are a part of `picture.md`; an eye that is steered, and one sent to a name, are parts of `eye.md`.
+What needs no browser is in `tools/checks.mjs`; the rest is measured by hand. These are the measures that have caught real faults. Run the ones that fit what was touched; with `all`, every one. Each measure has a file of its own beside this one (`world.md`, `picture.md`, `motion.md`, `eye.md`, `speed.md`, `page.md`, `sound.md`): read only those the table names. The skies are a part of `picture.md`; an eye that is steered, and one sent to a name, are parts of `eye.md`.
 
 | Touched | Run |
 | --- | --- |
 | `world.js`, `nature.js` | World, Picture |
 | `brush.js`, `paint.js`, `flora.js`, `trees.js`, `shrubs.js`, `herbs.js`, `sward.js`, `seabed.js`, `fauna.js` and the animals' files | Picture, Speed |
 | The sky or the light (`skyOf` in `world.js`, `LOOKS`, `setLight`), or the colours a family is painted with | Picture with its Skies, Speed |
+| Anything that moves or is moved: the wind, the water, a flock or a school, a gait, rain | Motion, besides what its file asks for |
 | `main.js`, `eye.js` | Eye, Page |
 | `visit.js`, `sight.js`, or how any animal moves (`PW.census`, `way`, `path`, `bout`) | Eye: Sent to a name |
 | `index.html`, `ui.js` | Page |
-| `ear.js`, `voices.js`, `sound.js`, `wind.js` | Sound |
+| `ear.js`, `voices.js`, `sound.js`, `wind.js` | Sound (`wind.js`: Motion too) |
 
 Always first: `node tools/checks.mjs` (some 40 seconds, on half of the cores): every module parses and finds the others, a seed fixes its world, every kind has its names and its lore. GitHub runs it on every pull request too.
 
@@ -38,4 +39,4 @@ Use the preview pane (`.claude/launch.json`, server `painted-world`). If this se
 
 ## Report
 
-Short and in plain words: what was run and what it gave, as numbers where there are numbers. Then what was not checked. How it looks in motion over minutes nearly always belongs there: say so, and ask the owner to look, or to send a recording (`/recording`).
+Short and in plain words: what was run and what it gave, as numbers where there are numbers. Then what was not checked. A thing that moves is not "seen" from stills: give the numbers of Motion with it and without it. How it looks in motion over minutes nearly always belongs there: say so, and ask the owner to look, or to send a recording (`/recording`).

@@ -2078,10 +2078,10 @@ export function strokeMat(
   kinds,
   {
     blend = false, add = false, depthTest = true, depthWrite = !blend && !add, minPx = 1.5,
-    uniforms: extraUniforms = null
+    uniforms: extraUniforms = null, apart = false
   } = {}
 ) {
-  const defines = {...holds, MINPX: minPx.toFixed(1)};
+  const defines = {...(apart ? null : holds), MINPX: minPx.toFixed(1)};
   kinds.forEach(kind => {
     const [name, value] = kind.split(' ');
     defines[name] = value || 1;
@@ -2106,7 +2106,8 @@ export function strokeMat(
     material.blending = THREE.NoBlending;
     material.alphaToCoverage = true;
   }
-  materials.push(material);
+  /* apart: paint that is not of a world, and does not go by its mist (globe.js) */
+  if (!apart) materials.push(material);
   return material;
 }
 /* a plain surface under the strokes, sharing the same air and wash */

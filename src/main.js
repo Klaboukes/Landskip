@@ -159,7 +159,7 @@ function wander(dt) {
    loop, and a look closer takes it off that for one to three minutes: it does not leave then. It does not turn to them
    either. BEFORE, AFTER: seconds. In a day that passes some do not come (comes: at this time): for those it does not
    wait */
-const BEFORE = 130,
+const BEFORE = 170,
   AFTER = {crowd: 60, pass: 15};
 function due(time) {
   const near = (at, period, after, comes) => {

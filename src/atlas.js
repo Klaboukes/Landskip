@@ -12,7 +12,7 @@ import {clamp, kindOf} from './world/world.js';
    touched anything (0: it never does). ALWAYS: a visit without a number begins on the globe, a later one too; false: it
    begins in the last world, if there was one. GOOD_FIRST: a region or a season that is asked for the first time gives a
    world known to be good (GOOD in places.js), where there is one */
-export const LEFT_ALONE = 0,
+export const LEFT_ALONE = 40,
   ALWAYS = true;
 const GOOD_FIRST = false;
 

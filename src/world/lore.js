@@ -625,7 +625,8 @@ Great yellow gentian: A bitter schnapps is made from its root, not its flower. I
 Bearded bellflower: The hairs in its bells keep small thieves from the nectar, and shelter for bees in the rain.
 Sea purslane: Its thick leaves are salty and can be eaten. It grows on beaches all round the tropics.
 Pacific turtle grass: It is not a seaweed but a real flowering plant. Green turtles graze it like a lawn.
-Tape seagrass: Its male flowers break loose and sail over the surface to the female ones. It is the largest sea grass of these waters.
+Paddle weed: Dugongs like it best. Its small leaves grow in pairs, and it can live with less light than most sea grasses.
+Fern seagrass: Its shoots look like small ferns. It grows in deeper water than most sea grasses.
 Surfgrass: It is a flowering plant that holds on to rocks in the surf. Young lobsters hide in it.
 Mushroom coral: It is one single animal, and lies loose on the bottom. It can creep, and turn itself over when it is upside down.
 Pink coralline alga: It is as hard as stone, and cements the reef together. Young corals like to settle on it.

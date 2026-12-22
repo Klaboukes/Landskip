@@ -1112,7 +1112,8 @@ Object.assign(LOW, {
   seapurslane: cushion('Sea purslane', 'Sesuvium portulacastrum', 0.08, 0.2, rgb(0.75, 0.25, 0.4), null, 'shore'),
   /* under water: sea grass in meadows of its own colour, and what lies and sits on the floor */
   turtlegrass: grass('Pacific turtle grass', 'Thalassia hemprichii', 0.3, 0.7, {col: rgb(0.1, 0.4, 0.12), where: 'field'}),
-  tapegrass: grass('Tape seagrass', 'Enhalus acoroides', 0.6, 1.3, {col: rgb(0.12, 0.36, 0.1), where: 'field'}),
+  paddleweed: grass('Paddle weed', 'Halophila ovalis', 0.07, 0.15, {col: rgb(0.16, 0.42, 0.13), where: 'field'}),
+  fernseagrass: grass('Fern seagrass', 'Halophila spinulosa', 0.16, 0.32, {col: rgb(0.12, 0.34, 0.1), where: 'field'}),
   surfgrass: grass('Surfgrass', 'Phyllospadix torreyi', 0.5, 1.1, {col: rgb(0.15, 0.5, 0.15), where: 'field'}),
   halimeda: cushion('Halimeda', 'Halimeda opuntia', 0.1, 0.24, rgb(0.3, 0.56, 0.16), null, 'field'),
   mushroomcoral: cushion('Mushroom coral', 'Fungia fungites', 0.1, 0.2, rgb(0.62, 0.46, 0.3), null, 'meadow'),
@@ -3013,7 +3014,7 @@ export const BIOMES = {
     treeN: [8, 11],
     shrubs: ['carnation', 'anemone', 'bubbletip', 'fingerleather', 'flowerpot'],
     shrubN: [3, 4],
-    low: ['turtlegrass', 'tapegrass', 'halimeda', 'mushroomcoral', 'corallinepink', 'giantclam', 'featherstar', 'bluestar'],
+    low: ['paddleweed', 'fernseagrass', 'halimeda', 'mushroomcoral', 'corallinepink', 'giantclam', 'featherstar', 'bluestar'],
     flowerN: [3, 5],
     fauna: [
       'fusilier', 'chromis', 'anthias', 'bluetang', 'moorishidol', 'bannerfish', 'butterflyfish', 'trevally', 'barracuda',

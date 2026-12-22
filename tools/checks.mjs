@@ -369,8 +369,10 @@ try {
   const {PLACES, NAMES, GOOD, about, placeOf, placesOf, seedFor} = await import('../src/world/places.js');
   const {BIOMES} = await import('../src/world/nature.js'), {PARTS} = await import('../src/world/parts.js');
   const {ISLES, isLand} = await import('../src/world/coasts.js'), {makeWorld, kindOf, mkRng} = await import('../src/world/world.js');
+  const pictures = new Set(readdirSync(new URL('../pictures/places/', import.meta.url)));
   for (const region of Object.keys(BIOMES)) {
     if (!NAMES[region] || !placesOf(region).length) fault(`the globe has no name or no mark for ${region} (places.js)`);
+    if (!pictures.has(region + '.jpg')) fault(`the card of ${region} has no picture (pictures/places)`);
     for (const {key} of PARTS[region] || []) {
       const at = placesOf(region).filter(place => (place.parts || []).includes(key)).length;
       if (at !== 1) fault(`the globe has ${at} marks for ${region}, ${key} (places.js)`);

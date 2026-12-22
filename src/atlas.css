@@ -2,21 +2,23 @@
    is painted on the canvas; #ball is where it stands. The glass, the buttons and the fonts are those of index.html */
 #brand{display:none}
 #ball{right:388px;bottom:84px;width:min(460px,calc(100vw - 424px),calc(100vh - 108px));height:min(460px,calc(100vw - 424px),calc(100vh - 108px));cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
-#ball:active{cursor:grabbing}
-body.awake:not(:has(#earth.open)) #ball{opacity:0;visibility:hidden;pointer-events:none}
+#ball.mark{cursor:pointer}#ball:active{cursor:grabbing}
+/* inside a world only: on the opening the ball is always there for the hand */
+html:not(.opening) body.awake:not(:has(#earth.open)) #ball{opacity:0;visibility:hidden;pointer-events:none}
 #tag{position:absolute;left:0;top:0;opacity:0;transition:opacity .25s ease;pointer-events:none}
 #tag.on{opacity:1}
 #tag::first-line{line-height:1}
 #earth{width:340px;padding:14px 14px 12px}
+#earth.none .place,#earth:not(.none) .ask,#earth .view{display:none}
 #earth .places{columns:2;column-gap:6px}
 #earth .places button{display:block;width:100%;box-sizing:border-box;text-align:left;line-height:1.25;padding:4px 10px;border-radius:8px;transition:background-color .3s}
 #earth .places button:hover,#earth .places button.on{background:rgba(31,55,75,.09)}
 #earth .places button[aria-pressed=true]{background:rgba(31,55,75,.17)}
-#earth .place{height:200px;margin:10px 0 0;padding:11px 10px 0;border-top:1px solid rgba(31,55,75,.16);position:relative}
-#earth .place h2{margin:0 0 2px;font-size:24px}
-#earth .place p{margin:0;font-size:14px;line-height:1.35}
+#earth .place,#earth .ask{box-sizing:content-box;height:200px;margin:10px 0 0;padding:11px 10px 0;border-top:1px solid rgba(31,55,75,.16);position:relative}
+#earth h2{margin:0 0 2px;font-size:24px}
+#earth .place p,#earth .ask p{margin:0;font-size:14px;line-height:1.35}
+#earth .ask p{color:var(--soft)}
 #earth .where{color:var(--soft);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-#earth .none .where{-webkit-line-clamp:5}
 #earth .who{margin-top:3px!important}
 #earth .seasons{position:absolute;left:10px;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:6px}
 #earth .seasons button,#earth .ways button{padding:7px 13px;border-radius:17px;background:rgba(61,107,140,.16);transition:background-color .3s}
@@ -31,7 +33,7 @@ html:not(.opening) #earth #again,html:not(.opening) #earth .foot{display:none}
 /* THE OPENING */
 html.opening,html.opening body{background:#a9c0ce}
 .opening #bar,.opening #name,.opening #cap,.opening #who,.opening #grows,.opening #tip{display:none}
-.opening #brand,.opening #ball,.opening #earth,.opening #keys#keys,.opening body.awake #ball{display:block;opacity:1;visibility:visible;pointer-events:auto;transition:opacity 1.1s ease;animation:comes 1.4s ease .5s backwards}
+.opening #brand,.opening #ball,.opening #earth,.opening #keys#keys{display:block;opacity:1;visibility:visible;pointer-events:auto;transition:opacity 1.1s ease;animation:comes 1.4s ease .5s backwards}
 @keyframes comes{from{opacity:0}}
 /* the buttons and the name of the first world: they come back softly too, if the mouse has just moved */
 html:not(.opening) #bar,html:not(.opening) #name{animation:comes .9s ease}
@@ -40,32 +42,88 @@ html.leaving #brand,html.leaving #ball,html.leaving #earth,html.leaving #keys#ke
 #brand img{display:block;flex:none}
 #brand h1{font:400 38px/1.1 Hand,cursive;margin:0;letter-spacing:.5px}
 #brand p{margin:0;font-size:14.5px;line-height:1.3}
-#more{display:none;margin-left:auto;padding:12px 16px;border-radius:23px;background:rgba(247,249,251,.6)}
+#more{margin-left:auto;padding:12px 16px;border-radius:23px;background:rgba(247,249,251,.6);transition:background-color .3s}
+#more:hover,#more[aria-expanded=true]{background:rgba(247,249,251,.9)}
+#more .roomy{display:none}
 .opening #earth{left:24px;right:auto;bottom:24px;width:350px}
 .opening #ball{left:398px;right:398px;top:20px;bottom:20px;width:auto;height:auto}
-.opening #keys{left:auto;right:24px;bottom:24px;width:350px;padding:14px 10px 10px;font-size:14px}
+.opening #keys#keys{left:auto;right:24px;top:84px;bottom:auto;z-index:4;width:350px;padding:14px 10px 10px;font-size:14px;animation:comes .35s ease}
 .opening #keys .shut,.opening #keys h2{display:none}
-/* whether the keys stand there is said here alone (--keys), whatever index.html says of a panel by touch or awake; #keys#keys
-   outweighs its rules for the place */
-.opening{--keys:flex}.opening #keys{display:var(--keys)!important;flex-direction:column}
+/* the keys stand behind a button (#more). Whether they are there is said here alone (--keys), whatever index.html says of a panel by touch
+   or awake; #keys#keys outweighs its rules for the place and the width */
+.opening{--keys:none}.opening.more{--keys:flex}.opening #keys{display:var(--keys)!important;flex-direction:column}
 .opening #keys .row{grid-template-columns:104px 1fr;padding:3px 8px;line-height:1.25}
 .opening #keys kbd{padding:3px 5px;margin-right:3px}
 .opening #keys .row[inert]{opacity:1}
 .opening #keys h3{display:block;font:400 19px/1.2 Hand,cursive;margin:0 0 5px 8px;color:var(--ink)}
 .opening #keys .row{order:1}.opening #keys h3.kept{order:2;margin-top:9px;padding-top:9px;border-top:1px solid rgba(31,55,75,.16)}
 .opening #keys .row[data-kept]{order:3}
-.opening #keys .row:has(>span>kbd:nth-child(2)):last-child{display:none}
 #tag{font:400 21px/1 Hand,cursive;color:#fff;white-space:nowrap;padding:2px 0 0 20px;margin-top:-13px;text-shadow:0 1px 3px rgba(12,27,40,.85),0 0 12px rgba(12,27,40,.7),0 0 24px rgba(12,27,40,.5)}
 
-/* less wide: the keys go behind a button */
-@media (max-width:1090px){
-.opening #more{display:block}
-.opening{--keys:none}.opening.more{--keys:flex}
-.opening.more #keys#keys{top:84px;bottom:auto;right:24px;z-index:4;animation:none}
+/* ROOM FOR THE GLOBE IN THE MIDDLE (the next rule is for every other screen). The names stand on the painted air itself, as in the index of
+   an atlas; the card of a place comes up at the other side, with a picture of it, and only when there is one to tell of */
+@media (min-width:1091px) and (min-height:521px),(min-width:900px) and (min-height:521px) and (max-height:899px){
+.opening{--edge:36px;--side:352px;--row:clamp(1px,calc((100vh - 640px)/36),6px)}
+.opening #brand{left:var(--edge);top:24px;width:auto;gap:14px}
+#brand img{width:74px;height:74px}#brand h1{font-size:46px;line-height:1}#brand p{font-size:16px;margin-top:2px}
+.opening #ball{left:var(--side);right:var(--side)}
+.opening #earth{left:var(--edge);top:132px;bottom:28px;width:330px;display:flex;flex-direction:column;padding:0;color:#1c2c39;
+ background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border-radius:0}
+.opening #earth .ask{display:block;order:-1;height:auto;margin:0 0 10px;padding:0;border:0}
+.opening #earth .ask h2{font-size:31px;margin:0 0 4px;white-space:nowrap}
+.opening #earth .ask p{font-size:15px;color:inherit}
+.opening #earth .places{columns:1;margin-left:-12px}
+.opening #earth .places button{position:relative;width:auto;font-size:17px;padding:var(--row) 34px var(--row) 12px;border-radius:16px}
+.opening #earth .places button:hover,.opening #earth .places button.on{background:rgba(247,249,251,.45)}
+.opening #earth .places button[aria-pressed=true]{background:rgba(247,249,251,.82)}
+/* the mark of the globe, beside the name it belongs to */
+.opening #earth .places button::after{content:'';position:absolute;right:13px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50% 46% 52% 48%;
+ background:#ee6f45;box-shadow:0 0 0 2.5px #fff8ec;opacity:0;transition:opacity .3s}
+.opening #earth .places button.on::after{opacity:1}
+.opening #earth .ways{margin:auto 0 0;padding:0;border:0;font-size:15px}
+.opening #earth .ways button{flex:none;white-space:nowrap}
+.opening #earth .ways button,.opening #more{padding:10px 17px;border-radius:21px;background:rgba(247,249,251,.72);font-size:15px;line-height:1.3}
+.opening #earth .ways button:hover,.opening #more:hover,.opening #more[aria-expanded=true]{background:rgba(247,249,251,.96)}
+#more .roomy{display:inline}#more .tight{display:none}
+.opening #more{position:fixed;right:var(--edge);bottom:28px}
+.opening #earth .foot{position:fixed;right:calc(var(--edge) + 164px);bottom:37px;margin:0;font-size:13.5px;color:inherit;white-space:nowrap}
+/* the card */
+.opening #earth .place{display:block;position:fixed;box-sizing:border-box;right:var(--edge);top:max(24px,calc(50vh - 236px));width:300px;height:auto;margin:0;
+ padding:10px 10px 14px;border:0;border-radius:18px;color:var(--ink);background:rgba(var(--paper),.9);
+ box-shadow:0 8px 34px rgba(14,24,34,.2),inset 0 0 0 1px rgba(255,255,255,.28);transition:opacity .45s ease,visibility 0s}
+.opening #earth.none .place,.opening.more #earth .place{opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s .45s}
+.opening #earth .view{display:block;position:relative;height:158px;border-radius:10px;overflow:hidden;background:#b3cbd9;margin-bottom:12px}
+.view img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.opening #earth .place h2{font-size:29px;line-height:1.15;margin:0 8px 4px}
+.opening #earth .place p{font-size:14.5px;margin:0 8px}
+.opening #earth .place .where{-webkit-line-clamp:4}
+.opening #earth .place .who{margin-top:6px!important}
+.opening #earth .seasons{position:static;margin:13px 5px 0;gap:5px}.opening #earth .seasons button{padding:7px 12px}
+/* the keys at the left of their panel, what is remembered at the right */
+.opening.more{--keys:grid}
+.opening #keys#keys{right:var(--edge);top:auto;bottom:84px;width:700px;padding:16px 14px;grid-template-columns:1.2fr 1fr;grid-auto-flow:dense;column-gap:14px;align-items:center}
+.opening #keys h2{display:block;font-size:22px;margin:0 0 6px 8px;grid-column:1}
+.opening #keys h3.kept{grid-column:2;order:0;margin:0 0 6px 8px;padding:0;border:0;font-size:22px}
+.opening #keys .row{grid-column:1}.opening #keys .row[data-kept]{grid-column:2;grid-template-columns:40px 1fr}}
+/* narrower */
+@media (min-width:900px) and (max-width:1399px) and (min-height:521px){
+.opening{--edge:26px;--side:300px}.opening #ball{right:334px}.opening #earth{width:264px}}
+@media (min-width:900px) and (max-width:1179px) and (min-height:521px) and (max-height:899px){
+.opening{--side:226px}.opening #ball{right:300px}.opening #earth{width:210px}.opening #earth .place{width:272px}}
+/* lower: the names in two columns */
+@media (min-width:900px) and (min-height:521px) and (max-height:679px){
+.opening #earth{top:108px}.opening #brand{top:18px}#brand img{width:64px;height:64px}#brand h1{font-size:40px}
+.opening #earth .places{columns:2;column-gap:0;width:300px;--row:3px}
+.opening #earth .places button{font-size:15.5px;padding-left:10px;padding-right:26px;white-space:nowrap}.opening #earth .places button::after{right:9px}}
+@media (min-width:900px) and (max-width:1179px) and (min-height:521px) and (max-height:679px){.opening{--side:306px}}
+
+/* every other screen: the globe beside the panel, or above it. The hundredths: on a screen that is scaled a window may be 520.8 high, and
+   one of the two must hold */
+@media (max-width:899.98px),(max-height:520.98px),(max-width:1090.98px) and (min-height:899.02px){
 .opening #brand{width:auto;right:24px}
 .opening #ball{right:20px;top:90px}}
 /* upright: the globe above, the panel under it (its height is given by atlas.js) */
-@media (max-width:680px),(max-width:1090px) and (min-height:900px){
+@media (max-width:680px),(max-width:1090.98px) and (min-height:899.02px){
 #ball,.opening #ball{left:8px;right:8px;top:10px;bottom:calc(var(--earth,360px) + 6px);width:auto;height:auto}
 .opening #ball{top:76px}
 #earth,body.touch #earth{left:12px;right:12px;width:auto;bottom:78px}
@@ -74,37 +132,37 @@ html.leaving #brand,html.leaving #ball,html.leaving #earth,html.leaving #keys#ke
 #brand img{width:50px;height:50px}#brand h1{font-size:30px}#brand p{font-size:13px}
 #earth .places{columns:3;column-gap:2px}
 #earth .places button{font-size:13px;padding:8px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#earth .place{height:132px;margin-top:7px;padding-top:8px}
-#earth .place h2{font-size:21px;margin:0}#earth .place p{font-size:13px}#earth .where{-webkit-line-clamp:2}
+#earth .place,#earth .ask{height:132px;margin-top:7px;padding-top:8px}
+#earth h2{font-size:21px;margin:0}#earth .place p,#earth .ask p{font-size:13px}#earth .where{-webkit-line-clamp:2}
 #earth .seasons button{padding:10px 11px;font-size:13.5px}
 #earth .ways{margin-top:9px;padding-top:8px;padding-left:4px}#earth .ways button{padding:10px 12px;font-size:13px}
 #earth .foot{margin-top:7px;font-size:12px}
-.opening.more #keys#keys{left:12px;right:12px;width:auto;top:72px}}
+.opening #keys#keys{left:12px;right:12px;width:auto;top:72px}}
 /* less high */
 @media (max-height:660px) and (min-width:681px){
-#earth .place{height:152px;margin-top:7px;padding-top:8px}#earth .where{-webkit-line-clamp:2}
+#earth .place,#earth .ask{height:152px;margin-top:7px;padding-top:8px}#earth .where{-webkit-line-clamp:2}
 #earth .places button{padding:2px 10px}#earth .ways{margin-top:9px;padding-top:8px}}
 @media (max-width:680px) and (max-height:700px){
 #earth .places button{font-size:12.5px;padding:5px 6px}
-#earth .place{height:112px;margin-top:4px;padding-top:5px}#earth .where{-webkit-line-clamp:1}#earth .place h2{font-size:19px}
+#earth .place,#earth .ask{height:112px;margin-top:4px;padding-top:5px}#earth .where{-webkit-line-clamp:1}#earth h2{font-size:19px}
 #earth .seasons button{padding:8px 10px;font-size:13px}#earth .seasons{gap:4px}
 #earth .ways{margin-top:7px;padding-top:7px}#earth .ways button{padding:8px 11px}
 #earth .foot{margin-top:4px;font-size:11.5px}
 #brand img{width:42px;height:42px}#brand h1{font-size:25px}#brand p{display:none}.opening #brand{top:6px}.opening #ball{top:54px}}
 @media (max-width:350px){#earth .places button{font-size:11.5px;padding-left:4px;padding-right:2px}#earth .seasons button{padding-left:7px;padding-right:7px;font-size:12px}#earth .who{display:none}}
 /* a phone on its side: the globe at the left, the panel beside it */
-@media (max-height:480px) and (min-width:481px){
+@media (max-height:520.98px) and (min-width:481px){
 #earth,body.touch #earth,.opening #earth,.opening body.touch #earth{left:auto;right:12px;bottom:72px;width:min(430px,60vw);padding:7px 8px}
 .opening #earth,.opening body.touch #earth{bottom:8px}
 #ball,.opening #ball{left:12px;right:calc(min(430px,60vw) + 22px);top:8px;bottom:72px;width:auto;height:auto}
 .opening #ball{top:52px;bottom:8px}
 #earth .places{columns:3}#earth .places button,body.touch #earth .places button{font-size:12.5px;padding:2px 6px;line-height:1.15;white-space:nowrap}
-#earth .place{height:96px;margin-top:4px;padding-top:4px}#earth .place h2{font-size:18px}#earth .place p{font-size:12px}#earth .where{-webkit-line-clamp:1}#earth .none .where{-webkit-line-clamp:2}
+#earth .place,#earth .ask{height:96px;margin-top:4px;padding-top:4px}#earth h2{font-size:18px}#earth .place p,#earth .ask p{font-size:12px}#earth .where{-webkit-line-clamp:1}
 #earth .seasons button,#earth .ways button{padding:5px 10px;font-size:12.5px}
 #earth .ways{margin-top:5px;padding-top:5px}#earth .foot{margin-top:4px;font-size:11.5px}
 .opening #brand{left:14px;right:auto;top:6px;width:calc(100vw - min(430px,60vw) - 40px)}
 #brand img{width:38px;height:38px}#brand h1{font-size:24px}#brand p{display:none}#more{padding:8px 13px}
-.opening.more #keys#keys{top:8px;right:12px;left:auto;width:min(430px,60vw)}
+.opening #keys#keys{top:8px;right:12px;left:auto;width:min(430px,60vw)}
 .opening.more{--keys:block}.opening.more #keys#keys{columns:2;padding:8px;width:min(560px,76vw)}
 .opening.more #keys .row{padding:2px 4px;font-size:12px;grid-template-columns:82px 1fr;break-inside:avoid}.opening.more #keys kbd{padding:1px 4px;margin-right:1px;font-size:11px}
 .opening.more #keys h3.kept{display:none}}

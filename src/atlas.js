@@ -13,7 +13,7 @@ import {clamp, kindOf} from './world/world.js';
    begins in the last world, if there was one. GOOD_FIRST: a region or a season that is asked for the first time gives a
    world known to be good (GOOD in places.js), where there is one */
 export const LEFT_ALONE = 0,
-  ALWAYS = false;
+  ALWAYS = true;
 const GOOD_FIRST = false;
 
 /* tools/headless.mjs runs the page without a page: then there is no globe */

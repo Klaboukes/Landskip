@@ -415,19 +415,27 @@ let strokes = null,
   toEyeX = 0,
   toEyeY = 0,
   toEyeZ = 0;
+/* The sand is painted in strokes metres long, that stand some centimetres clear of it where it is hollow: they lay over
+   a crab like a wash. So all of it is drawn CLEAR metres nearer to the eye than it is and that much smaller, along the
+   lines of sight: on the picture it has the same place and the same size, and stands before the paint it stands on.
+   nearer: that, as a share of how far off the eye is */
+const CLEAR = 0.3;
+let nearer = 0;
 function stroke(along0, up0, side0, along1, up1, side1, along2, up2, side2, width, c1, c2, shape, dry, lift, opacity) {
-  const liftX = toEyeX * lift,
-    liftY = toEyeY * lift,
-    liftZ = toEyeZ * lift;
+  const liftX = originX + toEyeX * lift,
+    liftY = originY + toEyeY * lift,
+    liftZ = originZ + toEyeZ * lift,
+    keep = 1 - nearer,
+    x = (along, side) => lerp(liftX + aheadX * along - aheadZ * side, cam.x, nearer),
+    y = up => lerp(liftY + up, cam.y, nearer),
+    z = (along, side) => lerp(liftZ + aheadZ * along + aheadX * side, cam.z, nearer);
   return put(
-    strokes, originX + aheadX * along0 - aheadZ * side0 + liftX, originY + up0 + liftY,
-    originZ + aheadZ * along0 + aheadX * side0 + liftZ, originX + aheadX * along1 - aheadZ * side1 + liftX,
-    originY + up1 + liftY, originZ + aheadZ * along1 + aheadX * side1 + liftZ,
-    originX + aheadX * along2 - aheadZ * side2 + liftX, originY + up2 + liftY,
-    originZ + aheadZ * along2 + aheadX * side2 + liftZ, width, c1, c2, shape, birth, dry, baseOpacity * opacity,
+    strokes, x(along0, side0), y(up0), z(along0, side0), x(along1, side1), y(up1), z(along1, side1), x(along2, side2),
+    y(up2), z(along2, side2), width * keep, c1, c2, shape, birth, dry, baseOpacity * opacity,
     (strokeSeed + strokeIndex++ * 0.0731) % 1
   );
 }
+
 /* A ROUND MASS (half as long, half as broad, half as deep: a back, a shell) as the eye has it: from every side and from
    above its outline is that of the mass itself, for the stroke runs across the line of sight and is as wide as the mass
    looks from there. at: its middle; the shares move and shrink the stroke within that outline: right and up on the
@@ -471,10 +479,12 @@ function onGround(layer, animal, build, size, show) {
     animal.sz = animal.z;
   }
   const lying = (x, z, dx, dz, width, colour, lift, opacity, seed) => {
+    const spot = (u, v) => [
+      lerp(u, cam.x, nearer), lerp(heightAt(u, v) + lift, cam.y, nearer), lerp(v, cam.z, nearer)
+    ];
     const index = put(
-      layer, x - dx, heightAt(x - dx, z - dz) + lift, z - dz, x, heightAt(x, z) + lift, z, x + dx, heightAt(x + dx,
-        z + dz) + lift, z + dz,
-      width, colour, colour, 4, birth, 0.3, opacity, (animal.seed + seed) % 1
+      layer, ...spot(x - dx, z - dz), ...spot(x, z), ...spot(x + dx, z + dz), width * (1 - nearer), colour, colour, 4,
+      birth, 0.3, opacity, (animal.seed + seed) % 1
     );
     lie(layer, index, animal.sn || FLAT);
   };
@@ -534,6 +544,7 @@ export function crawler(layer, groundLayer, opacity, birthSecond, animal, def, t
     shown = smooth(0.0022, 0.0036, onPicture);
   if (shown <= 0) return;
   birth = birthSecond;
+  nearer = Math.min(CLEAR / dist, 0.12);
   onGround(groundLayer, animal, build, size, opacity * shown);
   strokes = layer;
   baseOpacity = opacity * shown * (1 - smooth(0.25, 1, animal.hid));

@@ -20,6 +20,9 @@ export const BANDS = {
   sodalakes: {
     kind: 'lesserflamingo', share: 0.75, n: [2200, 4200], line: 0.22, deep: 0.6, dry: 0.02, wide: 14, room: 1.3,
     sheet: [220, 420]
+  },
+  camargue: {
+    kind: 'flamingo', share: 0.5, n: [320, 900], line: 0.24, deep: 0.5, dry: 0, wide: 9, room: 1.6, sheet: [60, 160]
   }
 };
 /* TURN: how tight a sheet wheels, seconds of flight on the radius (as in crowds.js). MARCH: metres the band wades to

@@ -18,13 +18,6 @@ Done when: on the owner's phone worlds 21, 38 and 29 paint themselves on and dri
 A phone that takes the graphics card away from the page, as one does when it is short of memory, says so and has a button to paint again. Tried by taking WebGL and the card away in the browser of a laptop, not on a phone.
 Left: the three worlds and the buttons on the owner's phone.
 
-## 38. Clips
-
-Four to six, silent, of 15 to 30 seconds: that the picture moves and does not flicker shows in no still. One each of a land in strong colour (21), snow (26), the reef (38), a herd through the long lens, and dolphins or a night. Recorded from the page
-itself at the screen's size and a steady 30 frames a second, with nothing on the picture, and begun once the world is painted, or with the painting itself as the beginning. They stay out of the repository, or it grows with every one.
-
-Done when: the owner finds each good enough to post; none drops a frame; each is small enough for the places of step 41.
-
 ## 40. The picture on GitHub
 
 The owner's, by hand, for GitHub has no other way: Settings, General, Social preview, `pictures/preview.jpg`. A link to the repository shows it from then on; a link to the site has its own already.

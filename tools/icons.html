@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Landskip: the icons and the paint of the page</title>
+<!-- Paints the icons of the page, the wash its panels stand on, the strokes under what can be chosen (three, one under the
+     other) and the patch the small pictures are cut to, with the project's own brush. The files in pictures/ui come from
+     here: open this page with ?save=1 on tools/serve.py, which writes them beside the pictures of PW.shot (as .jpg,
+     whatever they are), and put them in pictures/ui under their own names, as .webp. Another icon: the count and the
+     places in index.html (--icon) go by the order here. -->
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js"}}</script>
+<style>body{margin:12px;background:#5b7d92}canvas{display:block;margin-bottom:16px}</style>
+</head>
+<body>
+<script type="module">
+import {line, round, paintFlat} from './flat.js';
+
+const CREAM = ['#fffaf0', '#e4e8e6'],
+  AIR = ['#ffffff', '#e8eef2'];
+const l = (x0, y0, xm, ym, x1, y1, width, dry, seed) => line(x0, y0, xm, ym, x1, y1, width, CREAM, dry, seed),
+  r = (x, y, radius, from, to, width, seed) => round(x, y, radius, from, to, width, CREAM, seed);
+
+const SPEAKER = [
+    l(10, 50, 20, 51, 32, 50, 30, 0, 0.3), l(37, 33, 36, 50, 37, 67, 15, 0, 0.62), l(28, 57, 38, 66, 52, 83, 13, 0, 0.4),
+    l(28, 43, 38, 34, 52, 17, 13, 0, 0.75), l(48, 20, 49, 50, 48, 80, 13, 0, 0.15)
+  ],
+  ICONS = [
+    /* a new world: a brush, and the stroke it lays */
+    [l(90, 93, 72, 74, 54, 55, 10, 0, 0.47), l(58, 59, 48, 50, 33, 33, 23, 0.2, 0.63), l(7, 13, 46, 23, 93, 12, 13, 0.15, 0.21)],
+    /* the Earth */
+    [
+      r(50, 50, 38, 0.4, 6.9, 8.5, 0.55), l(21, 62, 36, 74, 55, 70, 18, 0.05, 0.3), l(38, 60, 45, 46, 54, 23, 15, 0.12, 0.6),
+      l(71, 68, 80, 58, 78, 40, 12, 0.1, 0.8)
+    ],
+    /* hold still, and drift on */
+    [l(33, 86, 35, 50, 32, 14, 17, 0.1, 0.3), l(67, 85, 65, 50, 68, 14, 17, 0.1, 0.7)],
+    [
+      l(33, 16, 34, 50, 32, 84, 17, 0, 0.3), l(30, 79, 54, 66, 80, 50, 18, 0, 0.55), l(80, 50, 54, 34, 30, 21, 18, 0, 0.8),
+      l(34, 50, 46, 51, 62, 50, 26, 0, 0.45)
+    ],
+    /* sound, and silence */
+    [...SPEAKER, r(50, 50, 21, -0.7, 0.7, 9.5, 0.2), r(50, 50, 39, -0.72, 0.72, 9.5, 0.7)],
+    SPEAKER,
+    /* more */
+    [l(12, 77, 50, 80, 88, 76, 12, 0.15, 0.21), l(88, 51, 50, 53, 12, 50, 12, 0.15, 0.47), l(12, 25, 50, 28, 88, 24, 12, 0.15, 0.63)]
+  ];
+/* broad strokes one under the other, there and back */
+const WASH = Array.from({length: 9}, (_, i) => {
+  const y = 93 - i * 10.8,
+    back = i % 2;
+  return line(back ? 97 : 3, y, 50, y + (back ? 1.2 : -1), back ? 3 : 97, y + (back ? -0.8 : 0.9), 17.5, AIR, 0.12, 0.13 + i * 0.097);
+});
+
+/* a button: one stroke, three to choose from, that not all look the same */
+const STROKES = [[0.31, 1.2], [0.72, -1.4], [0.55, 0.8]].map(([seed, bend]) => [
+  line(5, 50 - bend / 2, 50, 50 + bend, 95, 50 - bend / 3, 24, AIR, 0.1, seed)
+]);
+/* a small picture: three broad strokes that cover it but for its edge */
+const PATCH = [82, 50, 18].map((y, i) => {
+  const back = i % 2;
+  return line(back ? 98 : 2, y, 50, y + (back ? 0.8 : -0.8), back ? 2 : 98, y, 37, AIR, 0.06, 0.24 + i * 0.27);
+});
+
+/* painted large and made smaller, so that the bristles are fine */
+const SIZE = 128,
+  scaled = (pictures, size) => {
+    const sheet = document.createElement('canvas');
+    [sheet.width, sheet.height] = [size * pictures.length, size];
+    const pen = sheet.getContext('2d');
+    pen.imageSmoothingQuality = 'high';
+    pictures.forEach((picture, i) => pen.drawImage(picture, i * size, 0, size, size));
+    document.body.append(sheet);
+    return sheet;
+  };
+/* the strokes lie on their side: of each only the band it is in, one under the other */
+const banded = (pictures, wide, high, share) => {
+  const sheet = document.createElement('canvas');
+  [sheet.width, sheet.height] = [wide, high * pictures.length];
+  const pen = sheet.getContext('2d');
+  pen.imageSmoothingQuality = 'high';
+  pictures.forEach((picture, i) => {
+    const band = picture.height * share;
+    pen.drawImage(picture, 0, (picture.height - band) / 2, picture.width, band, 0, i * high, wide, high);
+  });
+  document.body.append(sheet);
+  return sheet;
+};
+const sheets = {
+  strokes: banded(STROKES.map(strokes => paintFlat(strokes, 1024)), 512, 136, 0.27),
+  patch: scaled([paintFlat(PATCH, 1024)], 384),
+  icons: scaled(ICONS.map(strokes => paintFlat(strokes, 512)), SIZE),
+  wash: scaled([paintFlat(WASH, 1024)], 768)
+};
+if (new URLSearchParams(location.search).has('save'))
+  for (const [name, sheet] of Object.entries(sheets)) {
+    const body = await new Promise(resolve => sheet.toBlob(resolve, 'image/webp', 0.9));
+    await fetch('/shot?name=ui-' + name, {method: 'POST', body});
+  }
+window.done = true;
+</script>
+</body>
+</html>

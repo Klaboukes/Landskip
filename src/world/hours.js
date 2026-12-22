@@ -66,9 +66,12 @@ export const KEEPS = {
     'lion', 'hyena', 'hippo', 'mountainhare', 'brownhare', 'jackrabbit', 'whistlingduck', 'nurseshark', 'hornshark', 'treefish'
   ],
   nighthid: [
-    'kitfox', 'swiftfox', 'tanuki', 'nightheron'
+    'kitfox', 'swiftfox', 'tanuki', 'nightheron', 'barnowl', 'ambarnowl', 'tawnyowl', 'uralowl'
   ],
-  dark: []
+  dark: [
+    'nightjar', 'nighthawk', 'lessernighthawk', 'largetailed', 'pipistrelle', 'jpipistrelle', 'freetail', 'strawbat', 'flyingfox',
+    'pacificfox', 'bulldogbat'
+  ]
 };
 /* FLOCKS THAT ROOST ON THE WATER'S EDGE. A flock of these on the wing by day stands in the shallows at night (roosting
    in nature.js): habit day, and what rests is painted as birds that stand */
@@ -84,7 +87,7 @@ const CLOSED = {grey: 1, rain: 1, storm: 1, snow: 1},
   WET = {rain: 1, storm: 1, snow: 1};
 export const SKY = {
   sun: ['swift', 'alpineswift', 'beeeater'],
-  low: ['swallow', 'snowyowl']
+  low: ['swallow', 'snowyowl', ...KEEPS.dark, 'barnowl', 'ambarnowl', 'tawnyowl', 'uralowl']
 };
 const FAMILY_SKY = {soar: 'sun'};
 

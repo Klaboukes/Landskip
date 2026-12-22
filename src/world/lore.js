@@ -26,6 +26,21 @@ Muskox: When wolves come, the herd stands in a ring with the calves inside. Its 
 Polar bear: Its skin is black, and its hairs have no colour at all: they only look white. It can smell a seal's breathing hole from far off.
 Brown bear: It sleeps through the winter without eating or drinking, and hardly loses any muscle. The cubs are born while the mother dozes.
 Arctic fox: It hears lemmings move under the snow and dives in head first. In winter it follows polar bears over the ice for what they leave.
+Western barn owl: Its face is a dish that gathers sound, and it can catch a mouse in the dark by hearing alone. Soft fringes on its feathers make its flight silent.
+American barn owl: It swallows its prey whole and brings up the bones and fur in a neat pellet. It does not hoot: it screams.
+Tawny owl: The well-known call is often two birds: one calls, the other answers. It keeps to the same patch of wood all its life.
+Ural owl: It nests in hollow trees, and defends its young fiercely, against people too. In Japan it lives near farms and shrines with old trees.
+European nightjar: By day it lies on the ground and looks like a piece of bark. At dusk the male sings a long dry churr that goes on for minutes.
+Common nighthawk: It is no hawk: it catches insects on the wing with a very wide mouth. The diving male makes a boom with the air through his wings.
+Lesser nighthawk: It flies low over desert and water after insects, silent as a moth. By day it rests on the bare ground in the shade of a bush.
+Large-tailed nightjar: Its call is a slow hollow knocking, like an axe on wood. It sits on the road at night and flies up at the last moment.
+Common pipistrelle: It may eat thousands of tiny insects in one night, and finds each by the echo of its calls. It can slip through a gap as narrow as a finger.
+Japanese pipistrelle: It lives nearly always in houses, and is called the house bat in Japan. It comes out just after the sun has gone.
+Mexican free-tailed bat: It lives in caves by the million, and the bats leaving at dusk can look like smoke. A mother finds her own young among all the others.
+Straw-coloured fruit bat: Great numbers fly out at dusk to trees in fruit or flower. On the way they sow the forest, for they drop seeds as they fly.
+Indian flying fox: It hangs by day in tall trees in noisy camps, often close to a village. It finds fruit by sight and smell, not by echo.
+Pacific flying fox: On many islands there were no land mammals but bats before people came. It carries pollen and seeds from one forest to another.
+Greater bulldog bat: It catches fish: its echo finds the ripple, and its long claws rake the water. The catch is eaten on the wing or on a perch.
 Coyote: It sometimes hunts together with a badger: one digs, the other catches what runs. It lives in the middle of large cities too.
 Desert bighorn sheep: It can go for days without water, then drink its fill in minutes. Rams crash head on, their skulls built to take the blow.
 Mule deer: It flees in great bounces, all four feet landing at once. Its large ears turn each on its own.

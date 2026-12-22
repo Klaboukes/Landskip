@@ -237,7 +237,7 @@ export const OWN = {
   low: ['beachgrass', 'swordfern', 'railroadvine', 'spiderlily', 'goldenrodsea', 'beachpea'],
   fauna: [
     'pelican', 'frigatebird', 'amflamingo', 'egret', 'dolphin', 'humpback', 'brownbooby', 'royaltern', 'whitetailtropic', 'sootytern',
-    'noddy', 'roseate', 'tricolored', 'osprey', 'spinner'
+    'noddy', 'roseate', 'tricolored', 'osprey', 'spinner', 'bulldogbat'
   ],
   faunaN: [8, 11]
 };

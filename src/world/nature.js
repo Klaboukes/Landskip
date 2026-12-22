@@ -1178,6 +1178,9 @@ const AIR = {
   Apus: 11, Sturnus: 11, Bubulcus: 11, Merops: 11, Pyrrhocorax: 11, Gyps: 11, Ciconia: 11, Sterna: 10.5,
   Onychoprion: 10.5, Buteo: 10.5, Anous: 10, Hirundo: 10, Thalasseus: 10.5, Gymnogyps: 13, Urile: 15,
   Cathartes: 10, Fregata: 10, Parabuteo: 10, Bubo: 10,
+  /* what flies at night: an owl that quarters the ground some 5, a nightjar 7, a small bat 5 (4 to 7 as it hunts), a
+     free-tailed bat and the great fruit bats 10 */
+  Tyto: 5, Strix: 6, Caprimulgus: 7, Chordeiles: 8, Pipistrellus: 5, Tadarida: 10, Eidolon: 10, Pteropus: 9, Noctilio: 6,
   Haliastur: 10, Milvus: 9.5, Gygis: 9, Nipponoluciola: 0.5
 };
 export const flightPace = def => AIR[def.latin.split(' ')[0]] || 12;
@@ -1757,7 +1760,7 @@ Object.assign(FAUNA, {
   }),
   eleonora: soarer("Eleonora's falcon", 'Falco eleonorae', 1.0, rgb(0.12, 0.1, 0.1), {n: [2, 5], needs: 'sea'}),
   redtail: soarer('Red-tailed hawk', 'Buteo jamaicensis', 1.25, rgb(0.3, 0.2, 0.13), {n: [1, 3]}),
-  snowyowl: soarer('Snowy owl', 'Bubo scandiacus', 1.4, rgb(0.93, 0.93, 0.91), {n: [1, 1]}),
+  snowyowl: flock('Snowy owl', 'Bubo scandiacus', 1.4, [1, 1], rgb(0.93, 0.93, 0.91), {quarters: 1, alt: [5, 9], rad: [34, 60]}),
   gyrfalcon: soarer('Gyrfalcon', 'Falco rusticolus', 1.25, rgb(0.8, 0.8, 0.8), {n: [1, 2]}),
   /* the falcon of a murmuration (world.js, SCENES): no region names it, it comes with the starlings */
   peregrine: soarer('Peregrine falcon', 'Falco peregrinus', 1.0, rgb(0.24, 0.27, 0.33), {
@@ -2281,6 +2284,60 @@ Object.assign(FAUNA, {
     wart: rgb(0.92, 0.66, 0.86), tent: rgb(0.72, 0.36, 0.62), arm: rgb(0.86, 0.52, 0.76), alt: [10, 35], long: 1
   })
 });
+/* THE KINDS OF THE NIGHT (hours.js says when each is out). An owl or a nightjar flies low over open ground, back and forth
+   (quarters: world.js lays its round there); bats hunt insects in a loose cloud, and the great fruit bats go over in a
+   stream to the trees that bear. face: an owl's pale disc. */
+Object.assign(FAUNA, {
+  barnowl: flock('Western barn owl', 'Tyto alba', 0.9, [1, 1], rgb(0.72, 0.52, 0.28), {
+    under: rgb(0.95, 0.94, 0.9), flight: rgb(0.7, 0.54, 0.33), flightu: rgb(0.93, 0.92, 0.88), head: rgb(0.94, 0.92, 0.87),
+    tailc: rgb(0.78, 0.64, 0.42), quarters: 1, alt: [3, 5], rad: [28, 50]
+  }),
+  ambarnowl: flock('American barn owl', 'Tyto furcata', 1.0, [1, 1], rgb(0.66, 0.46, 0.25), {
+    under: rgb(0.92, 0.88, 0.8), flight: rgb(0.62, 0.46, 0.28), flightu: rgb(0.9, 0.87, 0.8), head: rgb(0.92, 0.89, 0.83),
+    tailc: rgb(0.7, 0.55, 0.36), quarters: 1, alt: [3, 5], rad: [28, 50]
+  }),
+  tawnyowl: flock('Tawny owl', 'Strix aluco', 0.98, [1, 1], rgb(0.3, 0.2, 0.12), {
+    under: rgb(0.56, 0.45, 0.32), flight: rgb(0.26, 0.18, 0.12), flightu: rgb(0.5, 0.41, 0.3), head: rgb(0.38, 0.28, 0.18),
+    quarters: 1, alt: [4, 7], rad: [26, 44]
+  }),
+  uralowl: flock('Ural owl', 'Strix uralensis', 1.2, [1, 1], rgb(0.42, 0.38, 0.33), {
+    under: rgb(0.7, 0.67, 0.6), flight: rgb(0.34, 0.3, 0.26), flightu: rgb(0.62, 0.58, 0.52), head: rgb(0.6, 0.56, 0.5),
+    quarters: 1, alt: [4, 7], rad: [30, 50], fr: {tl: 0.17, tail: 'wedge'}
+  }),
+  nightjar: flock('European nightjar', 'Caprimulgus europaeus', 0.57, [1, 2], rgb(0.26, 0.22, 0.18), {
+    under: rgb(0.3, 0.25, 0.2), tailc: rgb(0.24, 0.2, 0.17), quarters: 1, alt: [3, 6], rad: [24, 40], when: ['spring', 'summer']
+  }),
+  nighthawk: flock('Common nighthawk', 'Chordeiles minor', 0.57, [3, 7], rgb(0.24, 0.22, 0.2), {
+    under: rgb(0.42, 0.38, 0.34), carpal: rgb(0.92, 0.92, 0.9), swirl: 1, alt: [10, 24], when: ['summer']
+  }),
+  lessernighthawk: flock('Lesser nighthawk', 'Chordeiles acutipennis', 0.45, [3, 7], rgb(0.34, 0.29, 0.23), {
+    under: rgb(0.46, 0.38, 0.3), carpal: rgb(0.92, 0.9, 0.86), swirl: 1, alt: [4, 10], when: ['spring', 'summer']
+  }),
+  largetailed: flock('Large-tailed nightjar', 'Caprimulgus macrurus', 0.62, [1, 2], rgb(0.27, 0.22, 0.17), {
+    under: rgb(0.32, 0.26, 0.2), tailc: rgb(0.3, 0.26, 0.2), quarters: 1, alt: [4, 7], rad: [24, 40]
+  }),
+  pipistrelle: flock('Common pipistrelle', 'Pipistrellus pipistrellus', 0.22, [8, 18], rgb(0.14, 0.1, 0.07), {
+    flight: rgb(0.07, 0.055, 0.05), swirl: 1, alt: [4, 9], when: ['spring', 'summer', 'autumn']
+  }),
+  jpipistrelle: flock('Japanese pipistrelle', 'Pipistrellus abramus', 0.22, [8, 18], rgb(0.2, 0.16, 0.12), {
+    flight: rgb(0.09, 0.075, 0.065), swirl: 1, alt: [4, 9], when: ['spring', 'summer', 'autumn']
+  }),
+  freetail: flock('Mexican free-tailed bat', 'Tadarida brasiliensis', 0.3, [30, 60], rgb(0.2, 0.16, 0.13), {
+    flight: rgb(0.1, 0.085, 0.075), swirl: 1, alt: [14, 30], groups: [1, 2], when: ['spring', 'summer', 'autumn']
+  }),
+  strawbat: flock('Straw-coloured fruit bat', 'Eidolon helvum', 0.76, [16, 36], rgb(0.5, 0.38, 0.2), {
+    flight: rgb(0.08, 0.065, 0.055), head: rgb(0.34, 0.26, 0.16), alt: [16, 32]
+  }),
+  flyingfox: flock('Indian flying fox', 'Pteropus medius', 1.2, [8, 20], rgb(0.4, 0.22, 0.09), {
+    flight: rgb(0.06, 0.05, 0.045), head: rgb(0.16, 0.1, 0.06), alt: [16, 34]
+  }),
+  pacificfox: flock('Pacific flying fox', 'Pteropus tonganus', 1.0, [4, 12], rgb(0.42, 0.33, 0.18), {
+    flight: rgb(0.06, 0.05, 0.045), head: rgb(0.1, 0.075, 0.055), alt: [14, 30]
+  }),
+  bulldogbat: flock('Greater bulldog bat', 'Noctilio leporinus', 0.6, [3, 8], rgb(0.5, 0.27, 0.11), {
+    flight: rgb(0.14, 0.09, 0.06), swirl: 1, alt: [3, 6], needs: 'water'
+  })
+});
 /* THE SEAS that have a file of their own, with all that lives in and by them: the Caribbean, the Mediterranean under the
    surface, the Gulf of California and the kelp coast of California. Each gives its kinds here, and its sea (REEF) and
    what else it has to its region (BIOMES, below) */
@@ -2406,7 +2463,8 @@ export const BIOMES = {
     ],
     fauna: [
       'moose', 'reindeer', 'brownbear', 'whooper', 'loon', 'crane', 'beangoose', 'eagle', 'raven', 'mallard', 'wolf',
-      'redfox', 'mountainhare', 'lynx', 'osprey', 'goldeneye', 'tern', 'minke', 'craneflight'
+      'redfox', 'mountainhare', 'lynx', 'osprey', 'goldeneye', 'tern', 'minke', 'craneflight',
+      'uralowl'
     ],
     faunaN: [7, 11]
   },
@@ -2457,7 +2515,8 @@ export const BIOMES = {
     fauna: [
       'reddeer', 'fallow', 'pony', 'muteswan', 'heron', 'gull', 'buzzard', 'greylag', 'mallard', 'raven', 'roe',
       'redfox', 'brownhare', 'boar', 'rook', 'starling', 'lapwing', 'swallow', 'redkite', 'grebe', 'tuftedduck', 'coot',
-      'oystercatcher', 'curlew', 'littleegret', 'spoonbill', 'gannet', 'porpoise', 'cormorant'
+      'oystercatcher', 'curlew', 'littleegret', 'spoonbill', 'gannet', 'porpoise', 'cormorant', 'barnowl', 'nightjar',
+      'pipistrelle'
     ],
     faunaN: [8, 12]
   },
@@ -2505,7 +2564,7 @@ export const BIOMES = {
       'elephant', 'zebra', 'wildebeest', 'gazelle', 'lesserflamingo', 'vulture', 'crownedcrane',
       'flamingoflight', 'lion', 'impala', 'buffalo', 'warthog', 'hippo', 'cheetah', 'hyena', 'baboon', 'eland',
       'jackal', 'ostrich', 'marabou', 'secretarybird', 'sacredibis', 'quelea', 'cattleegret', 'bateleur', 'fisheagle',
-      'egyptiangoose', 'whitepelican'
+      'egyptiangoose', 'whitepelican', 'barnowl', 'strawbat'
     ],
     faunaN: [9, 13]
   },
@@ -2536,17 +2595,17 @@ export const BIOMES = {
     flowerN: [3, 5],
     fauna: [
       'pelican', 'frigatebird', 'whitetern', 'amflamingo', 'egret', 'dolphin', 'humpback', 'booby', 'tropicbird',
-      'sootytern', 'noddy', 'reefheron', 'goldenplover', 'spinner'
+      'sootytern', 'noddy', 'reefheron', 'goldenplover', 'spinner', 'pacificfox', 'bulldogbat'
     ],
     faunaN: [7, 10],
     /* the trade winds blow over two oceans, and no island has the birds of both: one of these is drawn, with what does
        not live there */
     oceans: [
       {
-        key: 'caribbean', where: 'the Caribbean', not: ['whitetern', 'reefheron', 'goldenplover'], reef: caribbean.REEF,
+        key: 'caribbean', where: 'the Caribbean', not: ['whitetern', 'reefheron', 'goldenplover', 'pacificfox'], reef: caribbean.REEF,
         own: caribbean.OWN
       },
-      {key: 'southseas', where: 'the South Seas', not: ['pelican', 'frigatebird', 'amflamingo', 'egret']}
+      {key: 'southseas', where: 'the South Seas', not: ['pelican', 'frigatebird', 'amflamingo', 'egret', 'bulldogbat']}
     ],
     /* THE REEF ROUND THE ISLAND, seen from above through the water: corals that stand in patches on the bed of the
        lagoon and along the shore, and what swims over them. Its kinds are those of the Pacific, so an island of the
@@ -2626,7 +2685,7 @@ export const BIOMES = {
     fauna: [
       'flamingo', 'camargue', 'krikri', 'yellowgull', 'swift', 'whitestork', 'kite', 'dolphin', 'fallow', 'boar',
       'mouflon', 'goldenjackal', 'griffon', 'eleonora', 'beeeater', 'shearwater', 'cormorant', 'littleegret', 'stilt',
-      'glossyibis', 'finwhale', 'mallard', 'craneflight'
+      'glossyibis', 'finwhale', 'mallard', 'craneflight', 'barnowl', 'nightjar', 'pipistrelle'
     ],
     faunaN: [8, 12],
     reef: midsea.REEF
@@ -2669,7 +2728,8 @@ export const BIOMES = {
     fauna: [
       'bighorn', 'muledeer', 'coyote', 'turkeyvulture', 'pelican', 'graywhale', 'hawk', 'egret', 'javelina',
       'pronghorn', 'kitfox', 'jackrabbit', 'bobcat', 'roadrunner', 'whitewingeddove', 'redtail', 'heermann',
-      'bluefooted', 'frigatebird', 'greatblue', 'reddishegret', 'osprey', 'dolphin'
+      'bluefooted', 'frigatebird', 'greatblue', 'reddishegret', 'osprey', 'dolphin',
+      'ambarnowl', 'lessernighthawk', 'freetail'
     ],
     faunaN: [8, 12],
     reef: cortez.REEF
@@ -2772,7 +2832,7 @@ export const BIOMES = {
     fauna: [
       'redcrowned', 'sika', 'whooper', 'mandarin', 'kite', 'egret', 'heron', 'macaque', 'serow', 'redfox', 'moonbear',
       'tanuki', 'stellers', 'whitenaped', 'toki', 'whitefront', 'blacktailedgull', 'jcrow', 'spotbill', 'cormorant',
-      'whitesided', 'beangoose', 'whitenapedflight'
+      'whitesided', 'beangoose', 'whitenapedflight', 'uralowl', 'jpipistrelle'
     ],
     faunaN: [8, 12]
   },
@@ -2792,7 +2852,7 @@ export const BIOMES = {
         looks: {silver: 2, rose: 2},
         away: [
           'sandhill', 'whooping', 'snowgoose', 'ampelican', 'greatblue', 'avocet', 'franklin', 'teal', 'pintail',
-          'redwing', 'swainson', 'turkeyvulture', 'blackbear'
+          'redwing', 'swainson', 'turkeyvulture', 'blackbear', 'ambarnowl'
         ]
       }
     },
@@ -2827,7 +2887,7 @@ export const BIOMES = {
       'bison', 'pronghorn', 'elk', 'baldeagle', 'sandhill', 'canadagoose', 'trumpeter', 'coyote', 'mallard',
       'whitetail', 'muledeer', 'swiftfox', 'wolf', 'moose', 'blackbear', 'redtail', 'swainson', 'goldeneagle',
       'ampelican', 'greatblue', 'avocet', 'snowgoose', 'whooping', 'redwing', 'franklin', 'teal', 'pintail',
-      'turkeyvulture', 'sandhillflight'
+      'turkeyvulture', 'sandhillflight', 'ambarnowl', 'nighthawk'
     ],
     faunaN: [8, 12]
   },
@@ -2872,7 +2932,7 @@ export const BIOMES = {
     fauna: [
       'ibex', 'chamois', 'reddeer', 'roe', 'marmot', 'brownbear', 'wolf', 'redfox', 'mountainhare', 'lynx',
       'goldeneagle', 'lammergeier', 'griffon', 'chough', 'alpineswift', 'raven', 'mallard', 'tuftedduck', 'muteswan',
-      'heron'
+      'heron', 'tawnyowl', 'pipistrelle'
     ],
     faunaN: [8, 12]
   },
@@ -2909,7 +2969,7 @@ export const BIOMES = {
     fauna: [
       'tiger', 'chital', 'boar', 'rhesus', 'irrawaddy', 'adjutant', 'egret', 'littleegret', 'blackheadedibis',
       'openbill', 'purpleheron', 'brahminy', 'seaeagle', 'osprey', 'whistlingduck', 'spotpelican', 'parakeet',
-      'brownheadedgull'
+      'brownheadedgull', 'largetailed', 'flyingfox'
     ],
     faunaN: [8, 11]
   },

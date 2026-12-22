@@ -972,6 +972,41 @@ const hidden = (W, def) => doing(def, W.when) === 'gone' || (def.form === 'flock
   resting = (W, def) => doing(def, W.when) === 'rest',
   asNow = (W, def) =>
     !resting(W, def) ? def : def.form === 'flock' ? roosting(def) : def.form === 'school' ? asleep(def) : def;
+/* A HUNTER THAT QUARTERS THE GROUND (def.quarters: an owl, a nightjar): it flies low, so its round is laid over open
+   and even land, clear of trees and off the water, near where the eye goes. Of many rounds the best, by dice of its own */
+function overOpen(W, group) {
+  const R = mkRng(W.seed * 6841 + 17 + W.groups.length * 7),
+    [midX, midZ] = W.mid;
+  let best = null,
+    bestScore = -1e9;
+  for (let tries = 0; tries < 48; tries++) {
+    const bearing = R() * TAU,
+      off = W.ring * lerp(0.1, 0.9, R()),
+      x = midX + Math.cos(bearing) * off,
+      z = midZ + Math.sin(bearing) * off;
+    let trees = 0,
+      wet = 0,
+      low = 1e9,
+      high = -1e9;
+    for (let k = 0; k < 20; k++) {
+      const angle = (k * TAU) / 20,
+        radius = group.rad * (1 + 0.12 * Math.sin(angle * 2 + group.r * 6) + 0.05 * Math.cos(angle * 3 + group.r * 9)),
+        px = x + Math.cos(angle) * radius,
+        pz = z + Math.sin(angle) * radius,
+        height = groundAt(W, px, pz);
+      trees += Math.min(3, browseAt(W, px, pz, 4));
+      wet += height < SEA ? 1 : 0;
+      low = Math.min(low, Math.max(height, SEA));
+      high = Math.max(high, height);
+    }
+    const score = -trees - wet * 0.7 - Math.max(0, high - low - 3) * 0.8 - (off / W.ring) * 2;
+    if (score > bestScore) {
+      bestScore = score;
+      best = [x, z];
+    }
+  }
+  [group.cx, group.cz] = best;
+}
 function animals(W, R) {
   const worldDice = R,
     foodDice = mkRng(W.seed * 131 + 17),
@@ -1182,6 +1217,7 @@ function animals(W, R) {
           ...(rest ? {rest} : {})
         });
         placed++;
+        if (def.quarters) overOpen(W, groups.at(-1));
         continue;
       }
       /* of some places the one furthest from the other sort; a group that finds none clear of it is not there */

@@ -929,7 +929,7 @@ function crawlers(group, def, time, dt, cosView) {
     if (!visible(animal.x, animal.y, animal.z, far, cosView)) continue;
     const size = def.size * animal.s;
     mark(animal.x, animal.y, animal.z, size);
-    if (!animal.shadeAt || Math.hypot(animal.x - animal.shadeAt[0], animal.z - animal.shadeAt[1]) > 0.4) {
+    if (day || !animal.shadeAt || Math.hypot(animal.x - animal.shadeAt[0], animal.z - animal.shadeAt[1]) > 0.4) {
       animal.sv = shadeAt(animal.x, animal.z);
       animal.shadeAt = [animal.x, animal.z];
     }
@@ -1114,7 +1114,8 @@ const SMALL = 0.009,
   ASKED = 4; /* so many groups a frame */
 export const turnover = {turns: 0, staying: null};
 const LAYERS = [
-  bodyLayer, shadowLayer, blowLayer, swimmerLayer, waterLayer, jellyLayer, glideLayer, fishLayer, wingLayer, whaleLayer
+  bodyLayer, shadowLayer, blowLayer, swimmerLayer, waterLayer, jellyLayer, glideLayer, fishLayer, wingLayer, whaleLayer,
+  crawlLayer
 ];
 /* how large the largest of a group stands on the picture, or in the mirror of the water: 0 where none is in it */
 function largest(group, time, cosView) {
@@ -1138,7 +1139,9 @@ function largest(group, time, cosView) {
   for (const animal of group.list) {
     const x = animal.px ?? animal.x;
     const shows = SEA_FORMS[def.form] && animal.y !== undefined ? throughWater(animal) : 1;
-    look(x, animal.py ?? animal.y, animal.pz ?? animal.z, size * shows);
+    /* of a crab that is in it, the burrow */
+    const left = animal.hid > 0.95 ? 0.25 : 1;
+    look(x, animal.py ?? animal.y, animal.pz ?? animal.z, size * shows * left);
   }
   if (group.down) for (const animal of group.down.list) look(animal.x, animal.y, animal.z, group.down.d.size * zoom);
   for (const spot of group.pat) if (spot.o > 0) look(spot.x, spot.y, spot.z, spot.r * zoom);

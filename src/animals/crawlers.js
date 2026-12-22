@@ -6,8 +6,8 @@
 // then runs for its burrow and is gone for a while. They are a few centimetres long: far off a crab is a dab with a
 // line for each side's legs, and what only shows from near by comes in softly as it stands larger on the picture.
 import {TAU, SEA, lerp, smooth, times, mix3} from '../world/world.js';
-import {put, lie} from '../paint/brush.js';
-import {heightAt, normalAt, groundAlb, shadeAt, lit, SUNH, cam} from '../paint/paint.js';
+import {put, lie, uniforms} from '../paint/brush.js';
+import {heightAt, normalAt, groundAlb, shadeAt, lit, SUNH, cam, day} from '../paint/paint.js';
 
 const random = Math.random,
   PI = Math.PI,
@@ -163,7 +163,8 @@ function settle(group, animal, def, size, build, fits) {
 const offsetOf = leg => (((leg >> 1) + (leg % 2)) % 2) * 0.5;
 
 /* WHAT IT DOES. st: 0 it stands (feeds, waves, looks about), 1 it goes somewhere, 2 it runs for its burrow, 3 it is
-   in it. fits(def, x, z) says whether its kind may stand there */
+   in it. fits(def, x, z) says whether its kind may stand there. In a day that passes one whose hour is over (group.going)
+   runs for its burrow and stays there */
 export function crawl(group, animal, def, dt, fits, time) {
   const size = def.size * animal.s,
     build = crawlFrame(def);
@@ -198,6 +199,7 @@ export function crawl(group, animal, def, dt, fits, time) {
       animal.st = 0;
       animal.t = between(2, 7);
     }
+    if (group.going) animal.t = Math.max(animal.t, between(2, 7));
   } else if (animal.t <= 0) setOff(group, animal, def, size, build, fits, resting);
   const quick = Math.min(1, dt * build.quick * 1.6);
   animal.v1 += (want - animal.v1) * quick;
@@ -235,7 +237,7 @@ function stand(animal, build, resting) {
 function setOff(group, animal, def, size, build, fits, resting) {
   animal.t = 0;
   animal.brisk = between(0.6, 1.2);
-  if (build.hole && !group.show && random() < build.hides * (resting ? 3 : 1)) {
+  if (build.hole && !group.show && (group.going || random() < build.hides * (resting ? 3 : 1))) {
     animal.targetX = animal.hx;
     animal.targetZ = animal.hz;
     animal.st = 2;
@@ -473,11 +475,12 @@ function onGround(layer, animal, build, size, show) {
   if (!animal.sc || Math.hypot(animal.x - animal.sx, animal.z - animal.sz) > 0.6) {
     const height = heightAt(animal.x, animal.z),
       normal = normalAt(animal.x, animal.z);
-    animal.sc = lit(groundAlb(animal.x, animal.z, height, normal[1]), normal, 0, height, 0.72);
+    animal.sa = groundAlb(animal.x, animal.z, height, normal[1]);
+    animal.sc = lit(animal.sa, normal, 0, height, 0.72);
     animal.sn = normal;
     animal.sx = animal.x;
     animal.sz = animal.z;
-  }
+  } else if (day) animal.sc = lit(animal.sa, animal.sn, 0, animal.y, 0.72); /* its light changes where it stands */
   const lying = (x, z, dx, dz, width, colour, lift, opacity, seed) => {
     const spot = (u, v) => [
       lerp(u, cam.x, nearer), lerp(heightAt(u, v) + lift, cam.y, nearer), lerp(v, cam.z, nearer)
@@ -488,7 +491,7 @@ function onGround(layer, animal, build, size, show) {
     );
     lie(layer, index, animal.sn || FLAT);
   };
-  const out = 1 - animal.hid,
+  const out = (1 - animal.hid) * (day ? uniforms.uCast.value.y : 1),
     reach = size * 0.24;
   lying(
     animal.x - SUNH[0] * size * 0.12, animal.z - SUNH[2] * size * 0.12, -Math.sin(animal.h) * reach,
@@ -496,7 +499,7 @@ function onGround(layer, animal, build, size, show) {
     0.75 * out * animal.sv * show, 0.3
   );
   if (!build.hole || show < 0.05) return;
-  if (!animal.pit) {
+  if (!animal.pit || day) {
     const height = heightAt(animal.hx, animal.hz),
       normal = normalAt(animal.hx, animal.hz),
       ground = groundAlb(animal.hx, animal.hz, height, normal[1]),

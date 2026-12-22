@@ -1371,9 +1371,10 @@ function offTheReef(W, groups) {
    that the land, the other animals and the eye's loop are what the seed gave without them. They are small, so each
    group lies as near the loop of the eye as its kind of shore comes, and sooner where the eye comes down low (dips);
    never two on one place, nor under trees. A kind of the sea's shore stands only where the ground goes down to the
-   open sea (toSea); the Sundarbans are a forest in the tide, and there any water's edge will do */
+   open sea (toSea); the Sundarbans are a forest in the tide, and there any water's edge will do. others: groups that are
+   there already, whose places are taken */
 const SHORE = {step: 3, apart: 9, down: [6, 14, 26, 45, 70, 100], near: 26};
-function shoreLife(W, groups) {
+function shoreLife(W, groups, others = []) {
   const kinds = W.under || W.scene || W.ice ? null : W.biomeDef.shore;
   if (!kinds) return;
   const R = mkRng(W.seed * 6967 + 11),
@@ -1404,7 +1405,7 @@ function shoreLife(W, groups) {
         nearest = Math.min(nearest, Math.abs(Math.hypot(trackX - x, trackZ - z) - SHORE.near * 0.5) - 25 * dip);
       places.push({x, z, height, slope, nearest});
     }
-  const taken = [];
+  const taken = others.filter(group => group.species.def.band).map(group => [group.x, group.z]);
   for (const [key, seasons] of kinds) {
     if (seasons && !seasons.includes(W.season)) continue;
     const def = FAUNA[key];
@@ -3160,6 +3161,7 @@ function hour(W) {
 export function guestsAt(W, sky) {
   const other = {...W, when: whenOf(sky)};
   animals(other, mkRng(W.seed * 9341 + (sky === 'night' ? 7 : 3)));
+  shoreLife(other, other.groups, W.groups);
   if (W.garden || W.reef) gardenLife(other);
   if (W.biomeDef.gardens && W.biomeDef.gardens.grazer) grazers(other);
   const herds = W.groups.filter(group => group.species.def.form === 'quad'),

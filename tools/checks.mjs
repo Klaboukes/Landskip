@@ -119,6 +119,7 @@ if (part) {
         for (const group of came) {
           const def = FAUNA[group.species.key];
           if (doing(def, when) === 'gone' || (PLAIN[when.hour] || []).includes(def.latin.split(' ')[0])) fault(`world ${seed}: ${def.name} would not come (${sky})`);
+          if (world.part && world.part.not.includes(group.species.key)) fault(`world ${seed} (${world.part.key}): ${def.name} does not live there (${sky})`);
         }
         if (JSON.stringify(came) !== JSON.stringify(guestsAt(world, sky))) fault(`world ${seed} has not the same guests the second time (${sky})`);
       }

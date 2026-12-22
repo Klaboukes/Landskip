@@ -10,8 +10,9 @@
 // under
 // water in these forms (corals, anemones, the sea palm) is in seabed.js.
 import {TAU, lerp, times, mix3, clamp, handOn} from '../world/world.js';
-import {W, lit, shady, SUN, SUNH, add, norm, faces, HEART} from '../paint/paint.js';
-import {hand, needles, stroke, wood, twigs, snowOn, lump, lighter} from './trees.js';
+import {W, lit, shady, SUN, SUNH, add, norm, faces, HEART, heightAt} from '../paint/paint.js';
+import {leafage} from '../paint/brush.js';
+import {hand, stroke, wood, rooted, snowOn, lump, lighter} from './trees.js';
 
 let R = Math.random;
 const between = (a, b) => a + (b - a) * R();
@@ -87,41 +88,66 @@ const CKIND = {
 };
 
 /* THE SHRUBS, by habit. lumps: how many masses of leaf, lump: how large one is (of the shrub's half-width), flat: how
-   high (of its width); spread: wider than the kind's own w; stems: how many stems show, arch: how far they bow over;
-   rods: a broom's green rods; canes: leafy canes that bow over out of it; lift: its leaf stands clear of the ground on
-   its stems; dabs, fine, lights: touches on a mass; droop: leaf that hangs; core: a dark heart in each mass (none in an
-   open shrub); needle: needle tufts, shoots: how many stand out of it; heads: flowers in large round heads; spikes:
-   flowers on spikes over the leaf; stilts: a mangrove on its roots; open: no body, its stems show (a thorn, a creosote
-   bush); pads, cholla, barrel: the cacti that grow as shrubs */
+   high (of its width), crown: how much larger the top one is; spread: wider than the kind's own w; stems: how many
+   stems it stands on, arch: how far they bow over; rods: a broom's green rods; canes: leafy canes that bow over out of
+   it; lift: its leaf stands clear of the ground on its stems; dabs, fine, lights: touches on a mass; droop: leaf that
+   hangs; core: each mass is blocked in (not in an open shrub); leaf: how large its sprays of leaf are; shoots: how many
+   shoots stand out of it and make its outline, long and wide: how long one is (of the height) and how broad (of its
+   length), up: how steeply it stands; wands: how many leafy wands rise out of it, set with needles from foot to tip (a
+   rosemary), as long and wide (of the height); heads: flowers in large heads (1 round, 2 flat); spikes: flowers on
+   spikes over the leaf; stilts: a mangrove on its roots; open: no body, its stems show (a thorn, a creosote bush);
+   cact: pads, cholla, barrel, the cacti that grow as shrubs */
 const BBASE = {
-  lumps: 4, lump: 0.66, flat: 0.85, spread: 1.15, stems: 0, arch: 0, rods: 0, dabs: 3, fine: 1, lights: 1, droop: 0,
-  core: 1, needle: 0, heads: 0, spikes: 0, stilts: 0, open: 0, lift: 0, canes: 0, shoots: 0, cact: ''
+  lumps: 4, lump: 0.62, flat: 0.8, crown: 1.15, spread: 1.15, stems: 3, arch: 0.1, rods: 0, dabs: 3, fine: 1, lights: 1,
+  droop: 0, core: 1, heads: 0, spikes: 0, stilts: 0, open: 0, lift: 0.05, canes: 0, shoots: 0, wands: 0,
+  long: 0.25, wide: 0.3, up: 0.6, leaf: 1, cact: ''
 };
 const BUSH = {
-  dome: {}, mound: {lump: 0.68, flat: 0.72}, heath: {lumps: 5, lump: 0.55, flat: 0.5, spread: 1.3, dabs: 2, fine: 2},
+  dome: {}, egg: {lump: 0.7, flat: 0.95, spread: 0.95, lift: 0.08, leaf: 1.1},
+  broad: {lumps: 5, lump: 0.56, flat: 0.66, crown: 1, spread: 1.4, lift: 0, fine: 0, leaf: 1.05},
+  large: {lumps: 5, spread: 1.3, fine: 0, leaf: 1.7},
+  thicket: {lumps: 5, lump: 0.52, spread: 1.25, stems: 5, lift: 0.1, dabs: 2, fine: 0, shoots: 6, long: 0.28, wide: 0.2},
+  mound: {lump: 0.68, flat: 0.72, spread: 1.25, leaf: 0.85},
+  spiny: {lump: 0.6, spread: 1.2, dabs: 2, fine: 0, leaf: 0.7, shoots: 12, long: 0.24, wide: 0.24, up: 0.45},
+  wands: {
+    lumps: 5, lump: 0.56, flat: 0.85, crown: 1.05, spread: 1.05, dabs: 0, fine: 0, lights: 0, leaf: 0.8, wands: 15,
+    long: 0.24, wide: 0.065
+  },
+  sage: {
+    lumps: 5, lump: 0.48, flat: 0.6, crown: 1, spread: 1.25, stems: 5, arch: 0.3, lift: 0.14, dabs: 1, fine: 0, leaf: 0.85,
+    shoots: 12, long: 0.3, wide: 0.17, up: 0.7
+  },
+  heath: {lumps: 6, lump: 0.5, flat: 0.5, crown: 1.1, spread: 1.5, stems: 0, lift: 0, dabs: 2, leaf: 1.3},
+  mat: {lumps: 6, lump: 0.54, flat: 0.4, crown: 1.1, spread: 1.7, stems: 0, lift: 0, dabs: 2, leaf: 1.6},
   vase: {lumps: 6, lump: 0.5, flat: 0.85, stems: 6, arch: 0.2, lift: 0.24},
   spray: {lumps: 4, lump: 0.58, flat: 0.7, canes: 7, arch: 0.75, droop: 0.25},
-  thorn: {lumps: 6, lump: 0.46, flat: 0.42, stems: 6, arch: 0.35, open: 1}, rods: {rods: 20, spread: 1.3},
-  needle: {lumps: 5, lump: 0.6, flat: 0.8, stems: 4, arch: 0.25, needle: 1, dabs: 4, shoots: 12},
-  drape: {lumps: 5, lump: 0.62, flat: 0.9, droop: 0.55, spread: 1.25},
-  stilts: {lumps: 5, lump: 0.6, flat: 0.75, stilts: 1},
-  elder: {lumps: 6, lump: 0.5, flat: 0.8, stems: 5, arch: 0.3, lift: 0.12, heads: 1},
-  heads: {lump: 0.64, flat: 0.8, heads: 1}, spikes: {lumps: 5, lump: 0.56, flat: 0.7, spikes: 1}, pads: {cact: 'pads'},
-  cholla: {cact: 'cholla'}, barrel: {cact: 'barrel'}
+  thorn: {lumps: 6, lump: 0.46, flat: 0.42, stems: 7, arch: 0.35, open: 1},
+  airy: {lumps: 6, lump: 0.4, flat: 0.7, spread: 1.3, stems: 8, arch: 0.25, open: 1, core: 0, fine: 0, leaf: 0.7},
+  rods: {rods: 20, spread: 1.3, stems: 0},
+  needle: {
+    lumps: 5, lump: 0.58, flat: 0.85, stems: 4, arch: 0.25, dabs: 2, leaf: 0.8, shoots: 24, long: 0.24, wide: 0.16,
+    up: 0.6
+  },
+  drape: {lumps: 5, lump: 0.62, flat: 0.9, droop: 0.55, spread: 1.25, lift: 0},
+  stilts: {lumps: 5, lump: 0.6, flat: 0.75, stilts: 1, stems: 0, lift: 0},
+  elder: {lumps: 6, lump: 0.5, flat: 0.8, stems: 5, arch: 0.3, lift: 0.12, heads: 2},
+  heads: {lump: 0.64, flat: 0.8, heads: 1, leaf: 1.3}, spikes: {lumps: 5, lump: 0.56, flat: 0.7, dabs: 2, fine: 0, spikes: 3},
+  pads: {cact: 'pads'}, cholla: {cact: 'cholla'}, barrel: {cact: 'barrel'}
 };
 const BKIND = {
-  Juniperus: 'needle', Pinus: 'needle', Ulex: 'mound', Betula: 'heath', 'Salix arctica': 'heath', Salix: 'vase',
-  Vachellia: 'thorn', Senegalia: 'thorn', Rhizophora: 'stilts', Ceriops: 'stilts', Hibiscus: 'dome',
-  Bougainvillea: 'spray', Spartium: 'rods', Cytisus: 'rods', Nerium: 'vase', Larrea: 'thorn', Encelia: 'mound',
+  Juniperus: 'needle', Pinus: 'needle', Ulex: 'spiny', Betula: 'heath', 'Salix arctica': 'mat', Salix: 'vase',
+  Vachellia: 'thorn', Senegalia: 'thorn', Rhizophora: 'stilts', Ceriops: 'stilts', Hibiscus: 'large',
+  Bougainvillea: 'spray', Spartium: 'rods', Cytisus: 'rods', Nerium: 'vase', Larrea: 'airy', Encelia: 'mound',
   Rhododendron: 'dome', 'Rhododendron tomentosum': 'heath', 'Rhododendron lapponicum': 'heath',
-  'Rhododendron ferrugineum': 'heath', Camellia: 'dome', Artemisia: 'mound', Prunus: 'dome', Rosa: 'spray',
-  Sambucus: 'elder', Salvadora: 'drape', Calotropis: 'vase', Scaevola: 'drape', Gardenia: 'dome', Myrtus: 'dome',
-  Cistus: 'mound', Pistacia: 'dome', Salvia: 'mound', Euphorbia: 'mound', Simmondsia: 'mound', Cylindropuntia: 'cholla',
-  Opuntia: 'pads', Ferocactus: 'barrel', Justicia: 'thorn', Calliandra: 'thorn', Empetrum: 'heath', Cassiope: 'heath',
-  Arctous: 'heath', Vaccinium: 'heath', Hydrangea: 'heads', Kerria: 'spray', Nandina: 'vase', Lespedeza: 'spray',
-  Enkianthus: 'vase', Shepherdia: 'vase', Ericameria: 'mound', Elaeagnus: 'vase', Rhus: 'vase', Alnus: 'vase',
-  Acanthus: 'spikes', Plumeria: 'vase', Chrysobalanus: 'drape', Heteromeles: 'dome', Ceanothus: 'dome', Baccharis: 'mound',
-  Arctostaphylos: 'vase', Diplacus: 'mound', Leptosyne: 'elder', Eriogonum: 'mound', Lupinus: 'spikes'
+  'Rhododendron ferrugineum': 'heath', Camellia: 'egg', Artemisia: 'sage', Prunus: 'thicket', Rosa: 'spray',
+  Sambucus: 'elder', Salvadora: 'drape', Calotropis: 'vase', Scaevola: 'drape', Gardenia: 'egg', Myrtus: 'dome',
+  Cistus: 'mound', Pistacia: 'broad', Salvia: 'wands', Euphorbia: 'mound', Simmondsia: 'thicket',
+  Cylindropuntia: 'cholla', Opuntia: 'pads', Ferocactus: 'barrel', Justicia: 'airy', Calliandra: 'thorn',
+  Empetrum: 'mat', Cassiope: 'heath', Arctous: 'mat', Vaccinium: 'heath', Hydrangea: 'heads', Kerria: 'spray',
+  Nandina: 'vase', Lespedeza: 'spray', Enkianthus: 'vase', Shepherdia: 'vase', Ericameria: 'wands', Elaeagnus: 'vase',
+  Rhus: 'vase', Alnus: 'vase', Acanthus: 'spikes', Plumeria: 'vase', Chrysobalanus: 'drape', Heteromeles: 'egg',
+  Ceanothus: 'broad', Baccharis: 'mound', Arctostaphylos: 'vase', Diplacus: 'thicket', Leptosyne: 'elder',
+  Eriogonum: 'mound', Lupinus: 'spikes'
 };
 
 const frames = new Map();
@@ -141,10 +167,7 @@ export function build(def) {
   else if (form === 'shrub') {
     const habit = BKIND[def.latin] || BKIND[genus] || 'dome';
     frame = {...BBASE, ...BUSH[habit], kind: 'shrub', habit: habit};
-    if (def.airy) {
-      frame.core = 0;
-      frame.open = 1;
-    }
+    if (def.airy && !frame.open) Object.assign(frame, BUSH.airy);
   } else frame = null;
   frames.set(def, frame);
   return frame;
@@ -212,7 +235,9 @@ function palm(x, y, z, height, specimen, sunlight, density, frame) {
           heads.push({c: end, s: 0.62});
         }
       } else {
-        wood(0, base, middle, top, width, def.trunk, sunlight, null, frame.skirt ? 0 : 1);
+        wood(
+          0, frame.skirt ? base : rooted(base, top), middle, top, width, def.trunk, sunlight, null, frame.skirt ? 0 : 1
+        );
         heads.push({c: top, s: stemCount > 1 ? (stemIndex ? 0.68 : 0.82) : 1});
       }
       /* the stubs of old fronds on the side of the stem the sun is on, near by */
@@ -467,96 +492,109 @@ function crown(centre, headRadius, leaf, sunlight, frame, def, scale) {
     }
 }
 
-/* BAMBOO: a clump of tall culms that lean a little apart and nod at their tips, and its leaf in sprays that hang from
-   their upper half */
+/* how large a tuft of its narrow leaves is, in metres */
+const BAMBOO_LEAF = 0.17;
+/* BAMBOO: the edge of a grove: culms of every height that lean a little apart, bare below, and whose tops arch over
+   under their leaf as plumes do. The leaf of the upper half is one soft mass: tufts in flecks along each culm that
+   run into those of the next, all of one tone, and over them many small sprays, with the light through them (as round
+   masses a clump of bamboo read as broccoli on sticks, as large pointed ones as the hands of a palm) */
 function bamboo(x, y, z, height, specimen, sunlight, density) {
   const def = specimen.def,
     leaf = oneOf(specimen.leaf),
-    culmCount = 8 + Math.floor(R() * 5),
-    clumpRadius = height * 0.1,
+    culmCount = 12 + Math.floor(R() * 3),
+    clumpRadius = height * 0.13,
     startAngle = R() * TAU,
     shadedSun = sunlight * (1 - 0.3 * density),
-    culms = [];
+    crownLeaf = vary(leaf, 0.1);
   for (let i = 0; i < culmCount; i++) {
     const angle = startAngle + i * 2.4 + between(-0.3, 0.3),
-      offset = clumpRadius * Math.sqrt((i + 0.5) / culmCount),
-      culmHeight = height * between(0.72, 1.03),
-      leanLength = culmHeight * ((offset / clumpRadius) * 0.1 + between(0.03, 0.08));
-    const base = [x + Math.cos(angle) * offset, y - 0.2, z + Math.sin(angle) * offset],
-      tip = [base[0] + Math.cos(angle) * leanLength, y + culmHeight, base[2] + Math.sin(angle) * leanLength],
-      middle = [
-        base[0] + Math.cos(angle) * leanLength * 0.25, y + culmHeight * 0.52,
-        base[2] + Math.sin(angle) * leanLength * 0.25
-      ];
-    /* a culm is a greyer, deeper green than its leaf (the kind's own trunk colour alone stood yellow-green in a grove)
-     */
-    const colour = lit(
-      mix3(def.trunk, [0.17, 0.25, 0.15], 0.55),
-      norm([Math.cos(angle) * 0.5 + SUNH[0] * 0.4, 0.25, Math.sin(angle) * 0.5 + SUNH[2] * 0.4]), shadedSun, middle[1],
-      between(0.68, 0.95)
-    );
-    stroke(i < 3 ? 0 : 1, base, middle, tip, 0.07 + culmHeight * 0.007, colour, times(colour, 1.25), 1, 0.3);
-    /* the tip nods over */
-    const nodTip = [
-      tip[0] + Math.cos(angle) * culmHeight * 0.06, tip[1] - culmHeight * 0.02,
-      tip[2] + Math.sin(angle) * culmHeight * 0.06
-    ];
-    stroke(2, toward(middle, tip, 0.7), tip, nodTip, 0.04 + culmHeight * 0.004, colour, times(colour, 1.2), 1, 0.4);
-    culms.push({b: base, m: middle, t: tip, a: angle, hh: culmHeight});
-  }
-  /* the leaf: on each culm's upper half, sprays: a fine branch out from the culm, and narrow leaves that fan out and
-     hang from it in a hand (as masses, with a heart each, a clump of bamboo read as broccoli on sticks) */
-  const crownLeaf = vary(leaf, 0.1);
-  for (const culm of culms) {
-    const sprayCount = 4 + (R() < 0.3 ? 1 : 0);
-    for (let k = 0; k < sprayCount; k++) {
-      const culmT = lerp(0.45, 0.92, (k + between(0.1, 0.9)) / sprayCount),
-        point = along(culm.b, culm.m, culm.t, culmT),
-        angle = culm.a + between(-1.3, 1.3),
-        branchLength = height * between(0.05, 0.085) * (1.2 - 0.4 * culmT),
-        dx = Math.cos(angle),
-        dz = Math.sin(angle);
-      const end = [
-        point[0] + dx * branchLength, point[1] + branchLength * between(0.05, 0.3), point[2] + dz * branchLength
-      ],
-        branchColour = lit(def.trunk, [dx * 0.5, 0.5, dz * 0.5], sunlight, point[1], 0.8),
-        sprayShade = shadedSun * lerp(0.65, 1, culmT);
-      if (k % 2)
-        stroke(
-          2, point, [(point[0] + end[0]) / 2, (point[1] + end[1]) / 2 + branchLength * 0.08, (point[2] + end[2]) / 2],
-          end, 0.03 + height * 0.002, branchColour, times(branchColour, 1.2), 1, 0.5
-        );
-      for (let j = 0; j < 3; j++) {
-        const leafStart = toward(point, end, lerp(0.4, 1, j / 2)),
-          leafAngle = angle + between(-0.9, 0.9),
-          leafLength = height * between(0.055, 0.08),
-          hang = between(0.35, 0.9),
-          ldx = Math.cos(leafAngle),
-          ldz = Math.sin(leafAngle);
-        const normal = norm([ldx * 0.6, 0.55 - hang * 0.4, ldz * 0.6]),
-          colour = lit(vary(crownLeaf, 0.1), normal, sprayShade * (j % 2 ? 0.8 : 1), leafStart[1], between(0.85, 1.15));
-        stroke(
-          j === 2 ? 0.5 : 1,
-          leafStart,
-          [
-            leafStart[0] + ldx * leafLength * 0.5, leafStart[1] - leafLength * hang * 0.3,
-            leafStart[2] + ldz * leafLength * 0.5
-          ],
-          [
-            leafStart[0] + ldx * leafLength * 0.85, leafStart[1] - leafLength * hang,
-            leafStart[2] + ldz * leafLength * 0.85
-          ],
-          leafLength * 0.3,
-          colour,
-          vary(times(colour, 1.15), 0.12),
-          2,
-          0.4,
-          0.5
-        );
-      }
+      share = Math.sqrt((i + 0.5) / culmCount),
+      offset = clumpRadius * share,
+      culmHeight = height * between(0.62, 1.04) * (1 - 0.1 * share),
+      lean = angle + between(-1.3, 1.3),
+      dx = Math.cos(lean),
+      dz = Math.sin(lean),
+      leanLength = culmHeight * (share * 0.06 + between(0.01, 0.05)),
+      base = [x + Math.cos(angle) * offset, y - 0.2, z + Math.sin(angle) * offset],
+      /* where the culm begins to bow under its leaf */
+      bend = [base[0] + dx * leanLength, y + culmHeight * 0.74, base[2] + dz * leanLength],
+      middle = [base[0] + dx * leanLength * 0.3, y + culmHeight * 0.37, base[2] + dz * leanLength * 0.3],
+      nod = culmHeight * between(0.1, 0.2),
+      tip = [bend[0] + dx * nod, y + culmHeight * between(0.89, 0.97), bend[2] + dz * nod],
+      archMiddle = [bend[0] + dx * nod * 0.36, y + culmHeight * 0.915, bend[2] + dz * nod * 0.36],
+      culmWidth = 0.07 + culmHeight * 0.0085,
+      /* a young culm is a fresh green, an old one yellower */
+      culmColour = lit(
+        mix3(def.trunk, [0.15, 0.27, 0.11], between(0.15, 0.85)),
+        norm([dx * 0.4 + SUNH[0] * 0.5, 0.25, dz * 0.4 + SUNH[2] * 0.5]), shadedSun, middle[1], between(0.62, 0.95)
+      );
+    stroke(i % 5 ? 1 : 0, base, middle, bend, culmWidth, culmColour, times(culmColour, 1.2), 0, 0.12);
+    stroke(1, toward(middle, bend, 0.9), archMiddle, tip, culmWidth * 0.75, culmColour, times(culmColour, 1.2), 1, 0.3);
+    /* the nodes of every other one, near by: a pale ring, the dark of the joint under it */
+    for (let k = 0; k < (i % 2 ? 2 : 0); k++) {
+      const node = along(base, middle, bend, between(0.12, 0.28) + k * 0.3),
+        nodeColour = times(culmColour, 1.45);
+      stroke(
+        3, raise(node, culmWidth * 0.45), node, raise(node, -culmWidth * 0.45), culmWidth * 1.25, nodeColour,
+        times(culmColour, 0.7), 0, 0.1
+      );
     }
-    if (W.snow && R() < 0.5)
-      snowOn(along(culm.b, culm.m, culm.t, between(0.6, 0.85)), height * 0.026, height * 0.015, sunlight);
+    const plumeAt = t => (t < 0.4 ? along(base, middle, bend, 0.6 + t) : along(bend, archMiddle, tip, (t - 0.4) / 0.6));
+    /* the light on the leaf is that on the crown as a whole, so that the leaf of all culms runs into one mass; tuft by
+       tuft in a light of its own each stood out as one large leaf */
+    const crownLight = (point, own) => norm([
+        (point[0] - x) / height + SUNH[0] * 0.25 + dx * own, 0.55, (point[2] - z) / height + SUNH[2] * 0.25 + dz * own
+      ]),
+      /* the body of the plume: two tufts up along the culm, in the shade of the sprays that lie over them. The larger
+         one stays far off, high, halfway and low by turns and drawn in toward the middle of the grove; it bows out and
+         hangs, as the plume does (upright and round, they were balls on sticks): together they are the crown there */
+      turn = i % 3,
+      tuftPlaces = [[0.78, 0.52, 0.28][turn], [0.3, 0.9, 0.66][turn]];
+    for (let k = 0; k < 2; k++) {
+      const t = tuftPlaces[k] + between(-0.06, 0.06),
+        heart = plumeAt(t),
+        side = (k ? lean : angle) + between(-1.2, 1.2),
+        size = height * (k ? between(0.1, 0.12) : between(0.14, 0.165)),
+        inward = k ? 0 : 0.15,
+        reach = size * (k ? 0.35 : 0.6),
+        centre = [lerp(heart[0], x, inward), heart[1] - size * 0.1, lerp(heart[2], z, inward)],
+        sideX = Math.cos(side) * reach,
+        sideZ = Math.sin(side) * reach,
+        colour = lit(
+          shady(crownLeaf, 0.05), crownLight(centre, 0), shadedSun * lerp(0.62, 0.95, t), centre[1], lerp(0.88, 0.96, t)
+        );
+      stroke(
+        k ? 1 : 0.5, [centre[0] - sideX, centre[1] + size * (k ? 0.62 : 0.55), centre[2] - sideZ],
+        [centre[0] + sideX * 0.3, centre[1] + size * (k ? 0 : 0.2), centre[2] + sideZ * 0.3],
+        [centre[0] + sideX, centre[1] - size * (k ? 0.68 : 0.95), centre[2] + sideZ], size, times(colour, 0.86),
+        times(colour, 1.16), leafage(2, size, BAMBOO_LEAF), k ? 0.15 : 0.65, 0.45
+      );
+    }
+    /* sprays of a few narrow leaves, which leave the culm to either side and hang, layer over layer */
+    const sprayCount = 17;
+    for (let k = 0; k < sprayCount; k++) {
+      const t = 1 - Math.pow(1 - (k + between(0.1, 0.9)) / sprayCount, 1.15),
+        from = plumeAt(t),
+        side = lean + (k % 2 ? 1 : -1) * between(0.3, 2.2),
+        sideX = Math.cos(side),
+        sideZ = Math.sin(side),
+        length = height * between(0.08, 0.115),
+        reach = length * between(0.45, 0.9),
+        /* some leave the culm, some a twig further out */
+        apart = k % 3 ? 0 : reach * between(0.4, 0.9),
+        point = [from[0] + sideX * apart, from[1] + length * 0.12, from[2] + sideZ * apart],
+        colour = lit(
+          vary(k % 3 ? crownLeaf : lighter(crownLeaf), 0.12), crownLight(point, 0.1),
+          shadedSun * lerp(0.7, 1, t), point[1], between(0.88, 1.12)
+        );
+      stroke(
+        k % 5 === 3 ? 2 : 1, point,
+        [point[0] + sideX * reach * 0.55, point[1] - length * 0.12, point[2] + sideZ * reach * 0.55],
+        [point[0] + sideX * reach, point[1] - length * between(0.75, 1), point[2] + sideZ * reach],
+        length * between(0.26, 0.36), times(colour, 0.92), vary(times(colour, 1.18), 0.12), 2, 1.12, 0.5
+      );
+    }
+    if (W.snow && i % 2) snowOn(raise(archMiddle, height * 0.015), height * 0.026, height * 0.015, sunlight);
   }
 }
 
@@ -662,6 +700,8 @@ function cactus(x, y, z, height, specimen, sunlight, frame) {
   }
 }
 
+/* how large a spray of its leaf is, in metres */
+const columnSpray = (frame, height) => (frame.sort === 'juniper' ? 0.05 + height * 0.015 : 0.05 + height * 0.01);
 /* A COLUMN: a cypress's dark flame, a juniper's ragged spire, a boojum's tapering stem bristling with short twigs */
 function column(x, y, z, height, specimen, sunlight, density, frame) {
   const def = specimen.def,
@@ -724,65 +764,66 @@ function column(x, y, z, height, specimen, sunlight, density, frame) {
   wood(
     0, [x, y - 0.3, z], [x, y + height * 0.04, z], [x, y + height * 0.1, z], height * 0.02 + 0.1, def.trunk, sunlight
   );
-  /* the body: one dark flame, broad at its foot and pointed at the top, and the side the sun is on */
-  const dark = faces(
+  /* the body: one dark flame, broad at its foot and pointed at the top, and the side the sun is on; both in flecks, so
+     that its edge is one of leaf (as a clean mark it was a blade standing in the ground) */
+  const isJuniper = frame.sort === 'juniper',
+    spray = columnSpray(frame, height),
+    dark = faces(
       lit(leaf, [-SUNH[0] * 0.8, 0.3, -SUNH[2] * 0.8], shadedSun * 0.6, y + height * 0.5, 0.9), HEART, shadedSun * 0.6
     ),
-    light = lit(leaf, [SUNH[0] * 0.8, 0.45, SUNH[2] * 0.8], shadedSun, y + height * 0.6, 1.08),
-    sunOffset = [SUNH[0] * r * 0.5, 0, SUNH[2] * r * 0.5];
+    light = lit(leaf, [SUNH[0] * 0.8, 0.45, SUNH[2] * 0.8], shadedSun, y + height * 0.6, 1.02),
+    sunOffset = [SUNH[0] * r * 0.45, 0, SUNH[2] * r * 0.45];
   stroke(
-    0, [x, y + height * 0.04, z], [x + leanX * 0.4, y + height * 0.5, z + leanZ * 0.4],
-    [x + leanX, y + height, z + leanZ], r * 2.1, vary(dark, 0.12), vary(times(dark, 1.2), 0.15), 1, 0.3
+    0, [x, y + height * 0.03, z], [x + leanX * 0.4, y + height * 0.5, z + leanZ * 0.4],
+    [x + leanX, y + height * 1.01, z + leanZ], r * 2, vary(dark, 0.12), vary(times(dark, 1.25), 0.15),
+    leafage(1, r * 2, spray), 0.25
   );
   stroke(
     0.5, add([x, y + height * 0.08, z], sunOffset),
-    add([x + leanX * 0.4, y + height * 0.48, z + leanZ * 0.4], times(sunOffset, 0.9)),
-    add([x + leanX, y + height * 0.93, z + leanZ], times(sunOffset, 0.25)), r * 0.95, light, times(light, 1.15), 1,
-    0.45, 0.2
+    add([x + leanX * 0.4, y + height * 0.46, z + leanZ * 0.4], times(sunOffset, 0.9)),
+    add([x + leanX, y + height * 0.9, z + leanZ], times(sunOffset, 0.3)), r * 1.1,
+    times(light, 0.9), times(light, 1.15),
+    leafage(1, r * 1.1, spray), 0.45, 0.2
   );
-  /* then up it, its masses: a cypress's upright flames, a juniper's ragged tufts */
-  const masses = frame.sort === 'juniper' ? 7 : 11;
-  for (let k = 0; k < masses; k++) {
-    const massT = (k + between(0.2, 0.8)) / masses,
-      massY = y + height * lerp(0.08, 0.9, massT),
-      massRadius = r * Math.max(0.15, 1 - 0.9 * massT * massT),
+  /* how far out its skin is at t of its height: fullest at a quarter, a long taper to the tip */
+  const skin = t => r * Math.max(0.1, t < 0.25 ? 0.75 + t : 1 - 1.07 * Math.max(0, t - 0.25) ** 1.4);
+  /* a juniper's masses of leaf, which part its outline */
+  for (let k = 0; k < (isJuniper ? 5 : 0); k++) {
+    const massT = (k + between(0.2, 0.8)) / 5.6,
       angle = startAngle + k * 2.3,
       dx = Math.cos(angle),
       dz = Math.sin(angle),
-      point = [x + leanX * massT + dx * massRadius * 0.55, massY, z + leanZ * massT + dz * massRadius * 0.55];
-    const facing = norm([dx, 0.35, dz]),
-      sunSide = dx * SUNH[0] + dz * SUNH[2],
-      colour = lit(
-        vary(sunSide > 0.2 ? lighter(leaf) : leaf, 0.1), facing, shadedSun * (0.75 + 0.25 * massT), massY,
-        sunSide > 0.2 ? between(1.05, 1.25) : between(0.8, 1.05)
-      );
-    if (frame.sort === 'juniper') {
-      needles(1);
-      lump(
-        point, massRadius * 0.6, height * 0.06, facing, vary(leaf, 0.1), shadedSun,
-        {core: 1, dabs: 3, lights: 1, droop: 0, fine: 1}, null, false
-      );
-      needles(0);
-    }
-    /* a cypress's flames: upright touches that break its outline, lighter where they face the sun */
-    else
-      stroke(
-        k % 3 ? 1 : 2, raise(point, -height * 0.07),
-        [point[0] + dx * massRadius * 0.12, massY, point[2] + dz * massRadius * 0.12], raise(point, height * 0.08),
-        massRadius * 0.7, colour, vary(times(colour, 1.15), 0.15), 2, 0.4, 0.2
-      );
-  }
-  for (let i = 0; i < 3; i++) {
-    const streakT = between(0.15, 0.8),
-      streakRadius = r * (1 - 0.9 * streakT * streakT),
-      point = [
-        x + leanX * streakT + SUNH[0] * streakRadius * 0.75, y + height * streakT,
-        z + leanZ * streakT + SUNH[2] * streakRadius * 0.75
+      massRadius = skin(massT);
+    lump(
+      [
+        x + leanX * massT + dx * massRadius * 0.6, y + height * lerp(0.1, 0.92, massT),
+        z + leanZ * massT + dz * massRadius * 0.6
       ],
-      colour = lit(lighter(leaf), [SUNH[0], 0.5, SUNH[2]], shadedSun, point[1], between(1, 1.1));
+      massRadius * 0.55, height * 0.075, norm([dx, 0.35, dz]), vary(leaf, 0.12), shadedSun,
+      {core: 1, dabs: 2, lights: 1, droop: 0, fine: 0}, null, false
+    );
+  }
+  /* then up it all round, fine upright flames: its grain and its broken edge, lighter where they face the sun */
+  const flames = isJuniper ? 16 : 18;
+  for (let k = 0; k < flames; k++) {
+    const flameT = (k + between(0.1, 0.9)) / flames,
+      flameY = y + height * lerp(0.07, 0.93, flameT),
+      reach = skin(flameT) * between(0.7, 0.92),
+      angle = startAngle + k * 2.4,
+      dx = Math.cos(angle),
+      dz = Math.sin(angle),
+      sunSide = dx * SUNH[0] + dz * SUNH[2],
+      length = height * between(0.07, 0.11) * (isJuniper ? 0.8 : 1),
+      outReach = r * (isJuniper ? 0.2 : 0.02),
+      point = [x + leanX * flameT + dx * reach, flameY, z + leanZ * flameT + dz * reach],
+      colour = lit(
+        vary(sunSide > 0.2 ? lighter(leaf) : leaf, 0.12), norm([dx, 0.35, dz]), shadedSun * (0.75 + 0.25 * flameT),
+        flameY, sunSide > 0.2 ? between(1, 1.2) : between(0.85, 1.05)
+      );
     stroke(
-      3, raise(point, -height * 0.04), point, raise(point, height * 0.05), streakRadius * 0.4, colour,
-      times(colour, 1.1), 2, 0.45, 0.2
+      k % 3 ? 1 : 2, raise(point, -length * 0.5), [point[0] + dx * r * 0.08, flameY, point[2] + dz * r * 0.08],
+      [point[0] + dx * outReach, flameY + length * 0.6, point[2] + dz * outReach],
+      0.05 + skin(flameT) * 0.34, times(colour, 0.92), vary(times(colour, 1.15), 0.12), 1, 0.55, 0.2
     );
   }
   if (W.snow) snowOn([x + leanX, y + height * 0.82, z + leanZ], r * 0.5, height * 0.04, sunlight);
@@ -831,6 +872,38 @@ function wands(x, y, z, height, specimen, sunlight) {
   }
 }
 
+/* how large a spray of its leaves is, in metres: the flecks of its marks. It goes with the height, or a knee-high shrub
+   would be of leaves as large as its head */
+const sprayOf = (frame, height) => (0.045 + height * 0.028) * frame.leaf;
+/* the twigs of a bare shrub's mass, as thin as its own stems ask (a tree's, twigs in trees.js, stood on a shrub as the
+   blades of an agave): from the end of the stem up and out, each with a finer one that leaves it halfway */
+function brushwood(mass, stemWidth, bark, sunlight) {
+  const start = raise(mass.c, -mass.ry * 0.5),
+    turn = R() * TAU;
+  for (let i = 0; i < 4; i++) {
+    const angle = turn + i * 2.4,
+      dx = Math.cos(angle),
+      dz = Math.sin(angle),
+      reach = mass.rc * between(0.5, 1),
+      end = [mass.c[0] + dx * reach, mass.c[1] + mass.ry * between(0.4, 1), mass.c[2] + dz * reach],
+      middle = [
+        lerp(start[0], end[0], 0.6) + between(-0.1, 0.1) * reach, lerp(start[1], end[1], 0.45),
+        lerp(start[2], end[2], 0.6) + between(-0.1, 0.1) * reach
+      ],
+      colour = lit(times(bark, 1.3), norm([dx * 0.5, 0.6, dz * 0.5]), sunlight, end[1], between(0.85, 1.15));
+    stroke(1, start, middle, end, stemWidth * 0.75, colour, times(colour, 1.3), 1, 0.45);
+    const side = angle + (i % 2 ? 0.9 : -0.9),
+      fork = along(start, middle, end, between(0.35, 0.55)),
+      forkEnd = [
+        fork[0] + Math.cos(side) * reach * 0.55, fork[1] + mass.ry * between(0.5, 0.9),
+        fork[2] + Math.sin(side) * reach * 0.55
+      ];
+    stroke(
+      i % 2 ? 1 : 2, fork, raise(toward(fork, forkEnd, 0.55), -mass.ry * 0.08), forkEnd, stemWidth * 0.5, colour,
+      times(colour, 1.3), 1, 0.5
+    );
+  }
+}
 /* A SHRUB: masses of leaf on the skin of a dome (a cushion's lie low and wide), on stems that show where it is open;
    bare in winter, its stems and twigs; its bloom on the leaf, in round heads, or on spikes over it */
 function bush(x, y, z, height, specimen, sunlight, density, frame) {
@@ -839,7 +912,8 @@ function bush(x, y, z, height, specimen, sunlight, density, frame) {
     bloom = oneOf(specimen.bloom),
     bare = !leaf,
     startAngle = R() * TAU,
-    shadedSun = sunlight * (1 - 0.3 * density);
+    shadedSun = sunlight * (1 - 0.3 * density),
+    spray = sprayOf(frame, height);
   let shrubRadius = height * def.w * 0.5 * frame.spread * between(0.85, 1.15),
     baseY = y,
     shrubHeight = height * (def.tall ? 1 : 0.92);
@@ -860,6 +934,8 @@ function bush(x, y, z, height, specimen, sunlight, density, frame) {
     baseY = y + height * 0.28;
     shrubHeight = height * 0.72;
   }
+  /* under its wands the masses are only the dark heart they rise from */
+  if (frame.wands) shrubHeight *= 0.86;
   /* the masses: one on top, a ring of them that sit on the ground round it, and between the two, in a taller one, a few
      more; they overlap, so that the shrub is one body standing on the ground */
   const massCount = frame.lumps + (R() < 0.5 ? 1 : 0),
@@ -869,7 +945,7 @@ function bush(x, y, z, height, specimen, sunlight, density, frame) {
   for (let i = 0; i < massCount; i++) {
     const low = i > 0 && i <= lowCount,
       angle = low ? startAngle + (i * TAU) / lowCount + between(-0.35, 0.35) : startAngle + i * 2.4,
-      halfWidth = shrubRadius * frame.lump * between(0.85, 1.15) * (i || isOpen ? 1 : 1.2),
+      halfWidth = shrubRadius * frame.lump * between(0.85, 1.15) * (i || isOpen ? 1 : frame.crown),
       halfHeight = clamp(halfWidth * frame.flat, shrubHeight * (isOpen ? 0.12 : 0.32), shrubHeight * 0.5);
     /* an open one carries its leaf high and wide, on stems that show under it */
     const rise = i === 0 ? between(0.85, 1) : isOpen ? between(0.5, 0.95) : low ? 0 : between(0.35, 0.6),
@@ -883,21 +959,44 @@ function bush(x, y, z, height, specimen, sunlight, density, frame) {
       ne: norm([Math.cos(angle) * reach, rise * 1.3 - 0.15, Math.sin(angle) * reach]), s: rise
     });
   }
-  /* stems: an open shrub shows them, and so does any in winter */
-  const stemCount = bare || isOpen ? Math.max(frame.stems, massCount) : frame.stems;
+  /* stems: an open shrub shows them, and so does any in winter; another stands on a few, seen at its foot. They are
+     crooked, and part once on their way (straight ones from one point were the spokes of a wheel) */
+  const stemsShow = bare || isOpen || frame.lift > 0.1,
+    stemCount = bare || isOpen ? Math.max(frame.stems, massCount) : frame.stems,
+    stemWidth = 0.02 + height * (isOpen ? 0.012 : 0.015);
   for (let j = 0; j < stemCount; j++) {
-    const mass = masses[j % massCount],
+    const mass = masses[(j + (stemsShow ? 0 : 1)) % massCount],
       stemAngle = mass.a + (j >= massCount ? between(-0.6, 0.6) : 0),
-      base = [x + Math.cos(stemAngle) * shrubRadius * 0.07, y - 0.1, z + Math.sin(stemAngle) * shrubRadius * 0.07],
+      footReach = shrubRadius * between(0.06, stemsShow ? 0.16 : 0.4),
+      crook = shrubRadius * 0.12,
+      base = [x + Math.cos(stemAngle) * footReach, y - 0.1, z + Math.sin(stemAngle) * footReach],
       end = raise(mass.c, -mass.ry * 0.1);
     const middle = [
-      lerp(base[0], end[0], 0.5 - 0.2 * frame.arch), lerp(base[1], end[1], 0.5 + 0.25 * frame.arch),
-      lerp(base[2], end[2], 0.5 - 0.2 * frame.arch)
+      lerp(base[0], end[0], 0.5 - 0.2 * frame.arch) + between(-crook, crook),
+      lerp(base[1], end[1], 0.5 + 0.25 * frame.arch),
+      lerp(base[2], end[2], 0.5 - 0.2 * frame.arch) + between(-crook, crook)
     ];
-    wood(
-      bare || isOpen || frame.lift ? (j < 2 ? 0 : 1) : 2.5, base, middle, end, 0.025 + height * 0.016, def.trunk,
-      sunlight
+    const barkColour = lit(
+      times(def.trunk, 1.25), [Math.cos(stemAngle) * 0.5, 0.45, Math.sin(stemAngle) * 0.5], shadedSun * 0.8, middle[1],
+      between(0.85, 1.15)
     );
+    stroke(
+      stemsShow ? (j < 2 ? 0 : 1) : 1, base, middle, end, stemWidth * between(0.8, 1.2), barkColour,
+      times(barkColour, 1.35), 1, 0.35
+    );
+    if (isOpen) {
+      const side = stemAngle + (j % 2 ? 1 : -1) * between(0.5, 1),
+        sideReach = mass.rc * between(0.7, 1),
+        fork = along(base, middle, end, between(0.4, 0.6)),
+        twigEnd = [
+          end[0] + Math.cos(side) * sideReach, lerp(fork[1], end[1], between(0.7, 1.1)),
+          end[2] + Math.sin(side) * sideReach
+        ];
+      stroke(
+        2, fork, raise(toward(fork, twigEnd, 0.5), crook * 0.4), twigEnd, stemWidth * 0.6, barkColour,
+        times(barkColour, 1.35), 1, 0.45
+      );
+    }
   }
   /* a broom: green rods from one foot that fan out, yellow along their upper half in bloom */
   if (frame.rods) {
@@ -954,23 +1053,22 @@ function bush(x, y, z, height, specimen, sunlight, density, frame) {
   const crownLeaf = leaf && vary(leaf, 0.14),
     lumpBuild = {core: 0, dabs: frame.dabs, lights: frame.lights, droop: frame.droop, fine: frame.fine};
   /* what stands in the dark between the low masses, so that no light shows through at the foot */
-  if (leaf && frame.core && !frame.rods && !isOpen && !frame.lift && !frame.stilts) {
-    /* not as dark as it was (.55 of the light, .88 of the tone: the shaded side of a sagebrush or a mountain pine stood
-       black), and round at its foot, not cut square */
+  if (leaf && frame.core && !frame.rods && !isOpen && frame.lift < 0.1 && !frame.stilts) {
+    /* in flecks, and narrowing to its foot in the ground, so that it ends in a ragged edge of leaf and not in a cut */
     const dark = lit(
-      shady(crownLeaf), [-SUNH[0] * 0.4, 0.2, -SUNH[2] * 0.4], shadedSun * 0.72, baseY + shrubHeight * 0.3, 0.96
-    );
+        shady(crownLeaf), [-SUNH[0] * 0.4, 0.2, -SUNH[2] * 0.4], shadedSun * 0.72, baseY + shrubHeight * 0.3, 0.96
+      ),
+      width = shrubRadius * 1.35;
     stroke(
-      0.5, [x, baseY + shrubHeight * 0.8, z], [x, baseY + shrubHeight * 0.3, z], [x, baseY - shrubHeight * 0.25, z],
-      shrubRadius * 1.3, dark, times(dark, 1.1), 2, 0.1, 0.15
+      0.5, [x, baseY + shrubHeight * 0.75, z], [x, baseY + shrubHeight * 0.24, z], [x, baseY - shrubHeight * 0.1, z],
+      width, dark, times(dark, 1.15), leafage(2, width, spray), 0.15, 0.15
     );
   }
-  if (frame.needle) needles(1);
   if (!frame.rods)
     for (const mass of masses) {
       const massShade = shadedSun * (0.75 + 0.25 * mass.s);
       if (bare) {
-        twigs(1, mass.c, mass.rc * 1.1, def.trunk, sunlight, 4);
+        brushwood(mass, stemWidth, def.trunk, sunlight);
         if (bloom)
           lump(
             mass.c, mass.rc * 0.8, mass.ry * 0.8, mass.ne, bloom, massShade,
@@ -978,127 +1076,234 @@ function bush(x, y, z, height, specimen, sunlight, density, frame) {
           );
       } else {
         const albedo = vary(crownLeaf, 0.08);
-        /* the mass blocked in with the flat brush, round at its top and broken at its foot (the low ones lean in to the
-           foot of the shrub), in the tone of the side of the shrub it is on (wider than it is high, a pointed one turns
-           into spikes) */
+        /* the mass blocked in as a tree's is, in flecks of leaf (as one smooth mark a shrub was a cardboard box with a
+           veil for a rim), in the tone of the side of the shrub it is on. A low one leans in to the foot of the shrub
+           and narrows into the ground, which would cut a broad one straight */
         if (frame.core) {
           const sunFacing = mass.ne[0] * SUN[0] + mass.ne[1] * SUN[1] + mass.ne[2] * SUN[2],
             dark = mix3(
               lit(
                 albedo, norm([mass.ne[0] * 0.4 - SUNH[0] * 0.6, 0.25, mass.ne[2] * 0.4 - SUNH[2] * 0.6]),
-                massShade * 0.5, mass.c[1], 0.95
+                massShade * (frame.wands ? 0.8 : 0.5), mass.c[1], 0.95
               ),
               lit(albedo, mass.ne, massShade, mass.c[1], 0.9),
-              0.45 + 0.45 * clamp(sunFacing, 0, 1)
+              0.3 + 0.45 * clamp(sunFacing, 0, 1)
             ),
+            /* what stands under wands is only their dark, leaf by leaf broken: the light is on them */
+            deep = frame.wands ? 0.95 : 0.92,
+            broken = frame.wands ? 1.4 : 1.15,
             tiltAngle = mass.lo ? mass.a : R() * TAU,
-            tilt = mass.rc * (mass.lo ? between(0.3, 0.5) : between(0.1, 0.35)),
+            tilt = mass.rc * (mass.lo ? between(0.2, 0.4) : between(0.1, 0.35)),
             tiltX = Math.cos(tiltAngle) * tilt,
-            tiltZ = Math.sin(tiltAngle) * tilt;
+            tiltZ = Math.sin(tiltAngle) * tilt,
+            footY = Math.max(mass.c[1] - mass.ry * 1.1, y - mass.ry * 0.3);
           stroke(
             0.5, [mass.c[0] + tiltX, mass.c[1] + mass.ry, mass.c[2] + tiltZ], mass.c,
-            [mass.c[0] - tiltX, mass.c[1] - mass.ry * (frame.lift ? 1 : 1.15), mass.c[2] - tiltZ], mass.rc * 2,
-            vary(times(dark, 1.1), 0.12), dark, 0, frame.stilts || frame.lift ? 0.5 : 0.2, 0.25
+            [mass.c[0] - tiltX, footY, mass.c[2] - tiltZ], mass.rc * 2.1, times(dark, deep),
+            vary(times(dark, broken), 0.12), leafage(2, mass.rc * 2.1, spray),
+            frame.wands ? 0.1 : 0.25, 0.25
           );
+          /* needles and wands stand over it in place of lights, dabs and flowers */
+          if (frame.wands) continue;
           /* and the light on its upper side, which stays far off too: without it a far shrub is a bare disc */
           const normal = norm([mass.ne[0] * 0.6 + SUNH[0] * 0.5, 0.55, mass.ne[2] * 0.6 + SUNH[2] * 0.5]),
             litColour = lit(lighter(albedo), normal, massShade, mass.c[1], between(0.92, 1.05)),
-            r = mass.rc * between(0.55, 0.7),
+            r = mass.rc * between(0.6, 0.75),
             point = [
-              mass.c[0] + normal[0] * mass.rc * 0.45, mass.c[1] + mass.ry * 0.42, mass.c[2] + normal[2] * mass.rc * 0.45
+              mass.c[0] + normal[0] * mass.rc * 0.45, mass.c[1] + mass.ry * 0.45, mass.c[2] + normal[2] * mass.rc * 0.45
             ],
             glintAngle = R() * TAU,
-            glintX = Math.cos(glintAngle) * r * 0.6,
-            glintZ = Math.sin(glintAngle) * r * 0.6;
+            glintX = Math.cos(glintAngle) * r * 0.7,
+            glintZ = Math.sin(glintAngle) * r * 0.7;
           stroke(
-            0.5, [point[0] - glintX, point[1] - r * 0.35, point[2] - glintZ], raise(point, r * 0.2),
-            [point[0] + glintX, point[1] + r * 0.45, point[2] + glintZ], r * 1.15, litColour,
-            vary(times(litColour, 1.12), 0.14), 0, 0.5, 0.35
+            0.5, [point[0] - glintX, point[1] - mass.ry * 0.25, point[2] - glintZ], raise(point, mass.ry * 0.2),
+            [point[0] + glintX, point[1] + mass.ry * 0.25, point[2] + glintZ], Math.min(r * 1.2, mass.ry * 1.3),
+            litColour, vary(times(litColour, 1.16), 0.14), leafage(0, r * 1.2, spray), 0.45, 0.35
           );
         }
         lump(
-          mass.c, mass.rc, mass.ry, mass.ne, albedo, massShade, lumpBuild,
-          frame.heads || frame.spikes || def.lush ? null : bloom, def.silver
+          mass.c, mass.rc, mass.ry, mass.ne, albedo, massShade, lumpBuild, null, def.silver
         );
       }
       if (bloom && !bare) {
-        const coveredInBloom = def.lush && !frame.heads && !frame.spikes;
-        /* a shrub covered in flowers: a second mass of them over the leaf */
-        if (coveredInBloom)
-          lump(
-            [
-              mass.c[0] + mass.ne[0] * mass.rc * 0.2, mass.c[1] + mass.ry * 0.15, mass.c[2] + mass.ne[2] * mass.rc * 0.2
-            ],
-            mass.rc * 0.82,
-            mass.ry * 0.8,
-            mass.ne,
-            bloom,
-            massShade,
-            {core: 0, dabs: 3, lights: 0, droop: 0, fine: 0},
-            null,
-            false
-          );
-        /* flowers in round heads, a hydrangea's */
+        /* flowers over the leaf: marks whose flecks are flower and leaf by turns, on the side that is in the light, and
+           a few single ones (a few large blots of the flower's colour stood on it as crowns). One covered in flowers
+           has them close and all over */
+        if (!frame.heads && !frame.spikes && !frame.wands) {
+          const patches = def.lush ? 3 : 2;
+          for (let k = 0; k < (def.lush ? 4 : 3); k++) {
+            const single = k >= patches,
+              outward = norm([
+                mass.ne[0] + SUNH[0] * 0.5 + between(-0.7, 0.7), mass.ne[1] * 0.7 + between(0, 0.8),
+                mass.ne[2] + SUNH[2] * 0.5 + between(-0.7, 0.7)
+              ]),
+              depth = single ? between(0.75, 1) : between(0.55, 0.75),
+              point = [
+                mass.c[0] + outward[0] * mass.rc * depth, mass.c[1] + outward[1] * mass.ry * depth,
+                mass.c[2] + outward[2] * mass.rc * depth
+              ],
+              r = single ? spray * between(0.9, 1.4) : Math.min(mass.rc, mass.ry) * between(0.75, 1),
+              normal = norm(add(outward, [0, 0.4, 0])),
+              colour = lit(vary(bloom, 0.1), normal, massShade, point[1], between(0.95, 1.12)),
+              second = single ? times(colour, 0.82) : lit(crownLeaf, normal, massShade, point[1]),
+              dx = -outward[2] * r * 0.5,
+              dz = outward[0] * r * 0.5;
+            stroke(
+              single ? 2 : 0.7, [point[0] - dx, point[1] - r * 0.2, point[2] - dz], raise(point, r * 0.12),
+              [point[0] + dx, point[1] + r * 0.2, point[2] + dz], r * (single ? 0.9 : 1), colour, second,
+              single ? 0 : leafage(0, r, spray * 0.8), single ? 0.3 : 0.5, 0.25, 0.15
+            );
+          }
+        }
+        /* flowers in heads: a hydrangea's round ones, an elder's flat ones */
         if (frame.heads)
-          for (let k = 0; k < 4; k++) {
+          for (let k = 0; k < 5; k++) {
             const outward = norm([
-              mass.ne[0] + between(-0.6, 0.6), mass.ne[1] + between(0, 0.8), mass.ne[2] + between(-0.6, 0.6)
+              mass.ne[0] + between(-0.8, 0.8), mass.ne[1] + between(0, 0.8), mass.ne[2] + between(-0.8, 0.8)
             ]),
               point = [
-                mass.c[0] + outward[0] * mass.rc * 0.7, mass.c[1] + outward[1] * mass.ry * 0.75,
-                mass.c[2] + outward[2] * mass.rc * 0.7
+                mass.c[0] + outward[0] * mass.rc * 0.85, mass.c[1] + outward[1] * mass.ry * 0.85,
+                mass.c[2] + outward[2] * mass.rc * 0.85
               ],
-              r = mass.rc * between(0.32, 0.42);
+              r = height * between(0.045, 0.065),
+              flat = frame.heads > 1,
+              dx = -outward[2] * r,
+              dz = outward[0] * r;
             const colour = lit(
-              vary(bloom, 0.1), norm(add(outward, [0, 0.5, 0])), massShade, point[1], between(0.95, 1.1)
+              vary(bloom, 0.12), norm(add(outward, [0, 0.5, 0])), massShade, point[1], between(0.95, 1.1)
             );
             stroke(
-              0.7, raise(point, -r * 0.4), point, raise(point, r * 0.4), r * 1.5, colour, times(colour, 1.1), 3, 0.35,
-              0.2, 0.15
+              k < 3 ? 0.7 : 1, [point[0] - dx, point[1] - r * (flat ? 0.1 : 0.5), point[2] - dz],
+              raise(point, r * 0.15), [point[0] + dx, point[1] + r * (flat ? 0.1 : 0.5), point[2] + dz],
+              r * (flat ? 0.9 : 1.9), colour, times(colour, 0.86), leafage(0, r * 1.9, r * 0.5), 0.25, 0.2, 0.15
             );
           }
         /* flowers on spikes that stand over the leaf */
-        if (frame.spikes && mass.s > 0.2) {
-          const point = [mass.c[0], mass.c[1] + mass.ry * 0.6, mass.c[2]],
-            spikeLength = shrubHeight * between(0.25, 0.4),
+        for (let k = 0; k < frame.spikes; k++) {
+          const angle = mass.a + (k - 1) * 1.9 + between(-0.4, 0.4),
+            offset = mass.rc * (k ? 0.55 : 0.1),
+            point = [
+              mass.c[0] + Math.cos(angle) * offset, mass.c[1] + mass.ry * (k ? 0.45 : 0.7),
+              mass.c[2] + Math.sin(angle) * offset
+            ],
+            spikeLength = shrubHeight * between(0.2, 0.32),
+            lean = spikeLength * 0.12,
             colour = lit(bloom, [SUNH[0] * 0.4, 0.8, SUNH[2] * 0.4], sunlight, point[1] + spikeLength * 0.5, 1.02);
           stroke(
-            0.7,
-            point,
-            raise(point, spikeLength * 0.55),
-            [
-              point[0] + between(-0.05, 0.05) * spikeLength, point[1] + spikeLength,
-              point[2] + between(-0.05, 0.05) * spikeLength
-            ],
-            0.08 + spikeLength * 0.12,
-            colour,
-            times(colour, 1.15),
-            2,
-            0.4,
-            0.2,
-            0.2
+            k ? 1 : 0.7, point, raise(point, spikeLength * 0.5),
+            [point[0] + Math.cos(angle) * lean, point[1] + spikeLength, point[2] + Math.sin(angle) * lean],
+            0.03 + spikeLength * 0.17, colour, times(colour, 0.85), leafage(1, spikeLength * 0.2, spikeLength * 0.07),
+            0.35, 0.2, 0.2
           );
         }
       }
     }
-  if (frame.needle) needles(0);
-  /* a mountain pine, a juniper: needled shoots that turn up out of it all round, and make its outline ragged */
-  for (let i = 0; i < frame.shoots; i++) {
+  /* shoots that stand out of it all round and make its outline: a juniper's needled ones, a sagebrush's
+     wands, a gorse's spines; the brush runs dry in them, for as whole marks they were smooth horns */
+  for (let i = 0; i < (bare ? 0 : frame.shoots); i++) {
     const angle = startAngle + i * 2.4,
       share = (i + 0.5) / frame.shoots,
-      r = shrubRadius * Math.sqrt(1 - share * share) * between(0.75, 0.95),
+      r = shrubRadius * Math.sqrt(1 - share * share) * between(0.5, 0.85),
       dx = Math.cos(angle),
       dz = Math.sin(angle),
-      point = [x + dx * r, baseY + shrubHeight * (0.15 + 0.75 * share), z + dz * r],
-      length = shrubHeight * between(0.2, 0.3),
-      normal = norm([dx * (1 - share), 0.4 + share * 0.6, dz * (1 - share)]);
-    const colour = lit(lighter(vary(crownLeaf, 0.14)), normal, shadedSun, point[1], between(1, 1.25));
-    stroke(
-      i % 2 ? 1 : 2, [point[0] - dx * length * 0.2, point[1] - length * 0.35, point[2] - dz * length * 0.2],
-      [point[0] + dx * length * 0.1, point[1], point[2] + dz * length * 0.1],
-      [point[0] + dx * length * 0.18, point[1] + length * 0.7, point[2] + dz * length * 0.18], length * 0.36, colour,
-      vary(times(colour, 1.15), 0.1), 2, 0.4, 0.25
+      point = [x + dx * r, baseY + shrubHeight * (0.14 + 0.68 * share), z + dz * r],
+      length = shrubHeight * frame.long * between(0.75, 1.2),
+      outReach = length * (1 - frame.up) * (1.2 - share),
+      normal = norm([dx * (1 - share) + SUNH[0] * 0.3, 0.3 + share * 0.6, dz * (1 - share) + SUNH[2] * 0.3]);
+    const colour = lit(
+      i % 3 ? vary(crownLeaf, 0.16) : lighter(vary(crownLeaf, 0.14), def.silver), normal, shadedSun, point[1],
+      between(0.9, 1.15)
     );
+    stroke(
+      i % 2 ? 1 : 2, [point[0] - dx * r * 0.35, point[1] - length * 0.35, point[2] - dz * r * 0.35],
+      [point[0] + dx * outReach * 0.3, point[1] + length * 0.05, point[2] + dz * outReach * 0.3],
+      [point[0] + dx * outReach, point[1] + length * (0.35 + 0.3 * frame.up), point[2] + dz * outReach],
+      length * frame.wide, times(colour, 0.9), vary(times(colour, 1.2), 0.1), 1, 1, 0.25
+    );
+  }
+  /* under wands its heart is all over tufts of short needles too, which stand out of its masses to every side, so that
+     its outline is bristly and not that of a mass */
+  const tufts = bare || !frame.wands ? 0 : 40;
+  for (let i = 0; i < tufts; i++) {
+    const mass = masses[i % masses.length],
+      angle = mass.a + i * 2.4 + between(-0.4, 0.4),
+      up = Math.acos(between(-0.25, 1)),
+      out = norm([
+        Math.cos(angle) * Math.sin(up) + mass.ne[0] * 0.5, Math.cos(up) + 0.1,
+        Math.sin(angle) * Math.sin(up) + mass.ne[2] * 0.5
+      ]),
+      point = [
+        mass.c[0] + out[0] * mass.rc * 0.92, Math.max(mass.c[1] + out[1] * mass.ry * 0.75, baseY + height * 0.03),
+        mass.c[2] + out[2] * mass.rc * 0.92
+      ],
+      long = height * between(0.09, 0.16),
+      /* more up than out: one that points at the eye is only a dot, and the side it looks at stood smooth */
+      aside = angle + between(1, 2) * (i % 2 ? 1 : -1),
+      leanX = (out[0] * 0.3 + Math.cos(aside) * 0.35) * long,
+      leanZ = (out[2] * 0.3 + Math.sin(aside) * 0.35) * long,
+      colour = lit(
+        vary(i % 3 ? crownLeaf : lighter(crownLeaf, def.silver), 0.14), norm(raise(out, 0.45)), shadedSun, point[1],
+        between(0.85, 1.12)
+      );
+    stroke(
+      i % 2 ? 1 : 2, point, [point[0] + leanX * 0.6, point[1] + long * 0.4, point[2] + leanZ * 0.6],
+      [point[0] + leanX, point[1] + long * 0.9, point[2] + leanZ], long * 0.46,
+      times(colour, 0.9), times(colour, 1.18), 1, 1.1, 0.3
+    );
+  }
+  /* wands that stand out of it all over, upright and leaning a little outward, no two of a length: each a thin stem set
+     with short needles, up and out to every side and close together at its end, so that it is blunt and bristly. Some
+     are green, some show the grey under their leaf; the flowers sit between them */
+  for (let i = 0; i < (bare ? 0 : frame.wands); i++) {
+    const angle = startAngle + i * 2.4 + between(-0.3, 0.3),
+      share = Math.sqrt((i + 0.5) / frame.wands),
+      dx = Math.cos(angle),
+      dz = Math.sin(angle),
+      r = shrubRadius * share * 0.62,
+      length = height * frame.long * between(0.55, 1.25),
+      out = length * share * between(0.3, 0.6),
+      /* it leaves the dome of the shrub a little inside its skin */
+      footY = baseY + height * 0.66 * Math.sqrt(Math.max(0, 1 - share * share * 0.92)) * between(0.8, 1),
+      start = [x + dx * r, footY, z + dz * r],
+      end = [x + dx * (r + out), footY + length, z + dz * (r + out)],
+      middle = [x + dx * (r + out * 0.6), footY + length * 0.48, z + dz * (r + out * 0.6)],
+      width = height * frame.wide * between(0.8, 1.2),
+      facing = norm([dx * share + SUNH[0] * 0.2, 0.45, dz * share + SUNH[2] * 0.2]),
+      gain = between(0.8, 1.05),
+      green = lit(vary(crownLeaf, 0.14), facing, shadedSun, middle[1], gain),
+      grey = lit(mix3(crownLeaf, [0.34, 0.38, 0.32], 0.25), facing, shadedSun, middle[1], gain),
+      light = lit(lighter(crownLeaf, def.silver), [facing[0], 0.7, facing[2]], shadedSun, end[1], gain);
+    stroke(
+      i % 2 ? 1 : 0.5, start, middle, end, width * 0.4, times(green, 0.75), times(green, 0.95), 1, 0.8, 0.2
+    );
+    const needles = 5;
+    for (let k = 0; k < needles; k++) {
+      const up = k / (needles - 1),
+        place = along(start, middle, end, lerp(0.15, 0.97, Math.sqrt(up)) + between(-0.03, 0.03)),
+        side = angle + k * 2.4 + between(-0.5, 0.5),
+        long = width * between(1, 1.7),
+        reach = long * lerp(0.75, 0.3, up),
+        rise = long * lerp(0.6, 0.95, up),
+        tone = k % 3 === 1 ? grey : k % 3 ? light : green;
+      stroke(
+        k % 2 ? 1 : 2, place,
+        [place[0] + Math.cos(side) * reach * 0.55, place[1] + rise * 0.42, place[2] + Math.sin(side) * reach * 0.55],
+        [place[0] + Math.cos(side) * reach, place[1] + rise, place[2] + Math.sin(side) * reach], width * 0.48,
+        times(tone, 0.92), times(tone, 1.15), 1, 0.7, 0.3
+      );
+    }
+    if (bloom)
+      for (let k = 0; k < 2; k++) {
+        const point = along(start, middle, end, between(0.45, 0.95)),
+          size = width * between(0.24, 0.4),
+          flower = lit(vary(bloom, 0.12), facing, shadedSun, point[1], between(0.95, 1.1));
+        stroke(
+          k ? 0.7 : 1, [point[0] + SUNH[0] * width * 0.4, point[1] - size * 0.8, point[2] + SUNH[2] * width * 0.4],
+          [point[0] + SUNH[0] * width * 0.5, point[1], point[2] + SUNH[2] * width * 0.5],
+          [point[0] + SUNH[0] * width * 0.4, point[1] + size * 0.8, point[2] + SUNH[2] * width * 0.4], size, flower,
+          times(flower, 1.1), 0, 0.5, 0.2, 0.15
+        );
+      }
   }
   /* snow lies on it in caps, the top one of which stays far off */
   if (W.snow && (bare || def.leaf.all))
@@ -1123,97 +1328,160 @@ function bush(x, y, z, height, specimen, sunlight, density, frame) {
 }
 
 /* THE CACTI THAT GROW AS SHRUBS */
-/* a prickly pear: flat round pads, each growing from the top edge of one below, lit one by one by the way each faces */
+/* a prickly pear: flat round pads, each growing out of the rim of the one below it, lit one by one by the way each
+   faces. The pads of one chain stand more or less in one plane, and a pad is laid in from its round top down to its
+   narrow foot, which lies inside the pad it grows from */
 function pads(x, y, z, height, specimen, sunlight) {
   const def = specimen.def,
     leaf = oneOf(specimen.leaf),
     bloom = oneOf(specimen.bloom),
-    padWidth = height * between(0.3, 0.36) + 0.04;
+    padLength = height * between(0.25, 0.3) + 0.03,
+    most = 20;
   let count = 0;
+  /* tilt: how far a pad leans out of the upright, in the plane that stands along angle */
   const grow = (start, angle, tilt, depth) => {
-    if (count >= 18) return;
+    if (count >= most) return;
     count++;
-    const length = padWidth * between(0.85, 1.15) * (depth ? 1 : 1.1),
-      dir = [Math.cos(angle) * Math.sin(tilt), Math.cos(tilt), Math.sin(angle) * Math.sin(tilt)],
-      middle = add(start, times(dir, length * 0.5)),
-      tip = add(start, times(dir, length));
-    const faceAngle = angle + between(-1.6, 1.6),
-      normal = norm([Math.cos(faceAngle) * 0.9, between(-0.1, 0.5), Math.sin(faceAngle) * 0.9]),
-      colour = lit(vary(leaf, 0.12), normal, sunlight, middle[1], between(0.85, 1.12)),
-      oldest = depth < 1;
+    const length = padLength * between(0.88, 1.12) * (depth > 2 ? 0.8 : 1),
+      dx = Math.cos(angle),
+      dz = Math.sin(angle),
+      at = (turn, share) => [
+        start[0] + dx * Math.sin(turn) * length * share, start[1] + Math.cos(turn) * length * share,
+        start[2] + dz * Math.sin(turn) * length * share
+      ],
+      middle = at(tilt, 0.5),
+      tip = at(tilt, 1),
+      side = R() < 0.5 ? 1 : -1,
+      normal = norm([
+        -dz * side + dx * 0.3 + between(-0.4, 0.4), between(0, 0.5), dx * side + dz * 0.3 + between(-0.4, 0.4)
+      ]),
+      colour = lit(vary(leaf, 0.14), normal, sunlight, middle[1], between(0.85, 1.12) * (depth ? 1 : 0.88));
     stroke(
-      oldest ? 0 : depth < 2 ? 0.5 : 1, start, middle, tip, length * 0.78, colour, vary(times(colour, 1.1), 0.1), 3, 0.3
+      depth < 1 ? 0 : depth < 2 ? 0.5 : 1, tip, middle, start, length * 0.74, vary(times(colour, 1.1), 0.08),
+      times(colour, 0.88), 0, 0.12
     );
-    /* the light along the edge of a pad that faces the sun, near by */
-    if (normal[0] * SUNH[0] + normal[2] * SUNH[2] > 0.2) {
-      const litColour = lit(lighter(leaf), normal, sunlight, tip[1], 1.08);
+    /* the light along the rim of a pad, near by */
+    if (depth && count % 2) {
+      const litColour = lit(lighter(leaf), norm([SUNH[0] * 0.6, 0.8, SUNH[2] * 0.6]), sunlight, tip[1], 1.06);
       stroke(
-        3, toward(start, tip, 0.55), toward(start, tip, 0.78), toward(start, tip, 0.97), length * 0.25, litColour,
-        times(litColour, 1.08), 3, 0.4
+        3, at(tilt - 0.36, 0.72), at(tilt, 1), at(tilt + 0.36, 0.72), length * 0.09, litColour, times(litColour, 1.08),
+        2, 0.4
       );
     }
     if (bloom && depth >= 1 && R() < 0.6) {
-      const bloomColour = lit(bloom, [0, 1, 0], sunlight, tip[1], 1.05);
+      const bloomColour = lit(bloom, [0, 1, 0], sunlight, tip[1], 1.05),
+        budStart = at(tilt + between(-0.3, 0.3), 0.92);
       stroke(
-        0.7, raise(tip, -length * 0.06), tip, raise(tip, length * 0.1), length * 0.24, bloomColour,
-        times(bloomColour, 1.12), 3, 0.3, 0.2, 0.25
+        0.7, budStart, raise(budStart, length * 0.1), raise(budStart, length * 0.22), length * 0.2, bloomColour,
+        times(bloomColour, 1.12), 2, 0.3, 0.2, 0.2
       );
     }
-    if (depth < 2) {
-      const branches = R() < 0.5 ? 1 : 2;
-      for (let i = 0; i < branches; i++)
+    if (depth < 3) {
+      const branches = depth && R() < 0.5 ? 1 : 2;
+      for (let i = 0; i < branches; i++) {
+        const outward = branches > 1 ? (i ? 0.42 : -0.42) : between(-0.25, 0.25);
         grow(
-          toward(start, tip, 0.9), angle + between(-0.7, 0.7),
-          clamp(tilt * 0.7 + (branches > 1 ? (i ? 0.45 : -0.45) : 0) + between(-0.3, 0.3), -1.1, 1.1), depth + 1
+          at(tilt + outward, 0.8), angle + between(-0.5, 0.5),
+          clamp(tilt * 0.6 + outward * 1.5 + between(-0.2, 0.2), -1.2, 1.2), depth + 1
         );
+      }
     }
   };
-  /* it sprawls: a few chains of pads, side by side from the ground up */
+  /* it sprawls: a few chains of pads, side by side, their lowest pads sunk in the ground */
   const startAngle = R() * TAU,
-    chainCount = 4 + Math.floor(R() * 2);
+    chainCount = 3 + Math.floor(R() * 2);
   for (let i = 0; i < chainCount; i++) {
-    const angle = startAngle + i * 2.4,
-      r = i ? height * def.w * between(0.14, 0.3) : 0;
+    const angle = startAngle + (i * TAU) / chainCount,
+      r = height * def.w * between(0.12, 0.26);
     grow(
-      [x + Math.cos(angle) * r, y - 0.05, z + Math.sin(angle) * r], angle, i ? between(0.15, 0.6) : between(-0.2, 0.2),
-      0
+      [x + Math.cos(angle) * r, y - padLength * 0.25, z + Math.sin(angle) * r], angle + (i % 2 ? 1.1 : 0),
+      between(0.1, 0.5), 0
     );
   }
 }
-/* a teddy bear cholla: a dark trunk of old joints, and at its top a cluster of short pale joints, so densely spined
-   that the light shines through them */
+/* a teddy bear cholla: a short dark trunk, its upper half under old joints that hang down it, and over them a dense
+   round crown of short fat arms, joint on joint. A joint is all spines: straw, ragged at its rim, where the light is,
+   and its green shows only where it is in its own shade, so that mark lies on the side away from the sun.
+   What has fallen lies about the foot */
 function cholla(x, y, z, height, specimen, sunlight) {
   const def = specimen.def,
     leaf = oneOf(specimen.leaf),
     leanAngle = R() * TAU,
-    leanX = Math.cos(leanAngle) * height * 0.06,
-    leanZ = Math.sin(leanAngle) * height * 0.06,
-    top = [x + leanX, y + height * 0.5, z + leanZ];
-  const trunkColour = lit([0.13, 0.1, 0.07], [-SUNH[0] * 0.5, 0.3, -SUNH[2] * 0.5], sunlight, y + height * 0.3);
+    leanX = Math.cos(leanAngle) * height * 0.05,
+    leanZ = Math.sin(leanAngle) * height * 0.05,
+    top = [x + leanX, y + height * 0.5, z + leanZ],
+    startAngle = R() * TAU,
+    trunkColour = lit([0.17, 0.12, 0.085], [-SUNH[0] * 0.4, 0.3, -SUNH[2] * 0.4], sunlight, y + height * 0.2);
   stroke(
-    0, [x, y - 0.1, z], [x + leanX * 0.4, y + height * 0.28, z + leanZ * 0.4], top, 0.08 + height * 0.09, trunkColour,
-    times(trunkColour, 1.2), 1, 0.45
+    0, [x, y - 0.1, z], [x + leanX * 0.4, y + height * 0.24, z + leanZ * 0.4], top, 0.03 + height * 0.035, trunkColour,
+    times(trunkColour, 1.35), 0, 0.3
   );
-  const count = 14 + Math.floor(R() * 5),
-    startAngle = R() * TAU;
-  for (let i = 0; i < count; i++) {
+  /* one joint from foot to end: its spines, and on the shaded side its green. tone: how light */
+  const joint = (rank, foot, end, width, straw, facing, tone, core) => {
+    const colour = lit(vary(straw, 0.08), facing, sunlight, end[1], tone);
+    stroke(
+      rank, end, toward(foot, end, 0.5), toward(foot, end, -0.12), width, times(colour, 1.08),
+      times(colour, 0.82), leafage(0, width, width * 0.13), 0.25, 0.5, 0.06
+    );
+    if (!core) return;
+    const shift = [-SUNH[0] * width * 0.22, 0, -SUNH[2] * width * 0.22],
+      /* a step darker than its straw, no more: near black it was a hole in the joint */
+      green = mix3(times(colour, 0.86), lit([0.3, 0.35, 0.24], facing, sunlight, end[1], tone), 0.4);
+    stroke(
+      1, add(toward(foot, end, 0.8), shift), add(toward(foot, end, 0.45), shift), add(foot, shift), width * 0.5, green,
+      mix3(green, colour, 0.5), leafage(0, width * 0.5, width * 0.13), 0.5, 0.2
+    );
+  };
+  /* the old joints, brown, close about the trunk */
+  for (let i = 0; i < 6; i++) {
     const angle = startAngle + i * 2.4,
-      share = Math.sqrt((i + 0.5) / count),
       dx = Math.cos(angle),
       dz = Math.sin(angle),
-      foot = [
-        top[0] + dx * height * 0.09 * share, top[1] + height * lerp(0.2, -0.16, share) + height * between(-0.04, 0.04),
-        top[2] + dz * height * 0.09 * share
+      rootY = y + height * lerp(0.38, 0.27, i / 5),
+      foot = [x + leanX * 0.6 + dx * height * 0.02, rootY, z + leanZ * 0.6 + dz * height * 0.02],
+      end = [foot[0] + dx * height * 0.055, rootY - height * between(0.1, 0.15), foot[2] + dz * height * 0.055];
+    joint(1, foot, end, height * 0.07, [0.3, 0.22, 0.13], norm([dx, 0.1, dz]), between(0.7, 1), false);
+  }
+  /* the crown: arms all round, the upper ones steep, the lower ones level, each parting into two joints or three */
+  const armCount = 10;
+  for (let i = 0; i < armCount; i++) {
+    const share = (i + 0.5) / armCount,
+      angle = startAngle + i * 2.4,
+      climb = lerp(1.4, -0.05, share),
+      reach = (turn, rise, length, from) => [
+        from[0] + Math.cos(turn) * Math.cos(rise) * length, from[1] + Math.sin(rise) * length,
+        from[2] + Math.sin(turn) * Math.cos(rise) * length
       ],
-      length = height * between(0.2, 0.3);
-    const end = [
-      foot[0] + dx * length * (0.3 + share * 0.6), foot[1] + length * (1 - share * 0.5),
-      foot[2] + dz * length * (0.3 + share * 0.6)
-    ],
-      colour = lit(vary(leaf, 0.1), norm([dx * 0.7, 0.5, dz * 0.7]), sunlight, end[1], between(0.9, 1.15));
-    stroke(
-      i < 4 ? 0.5 : 1, end, toward(foot, end, 0.5), foot, height * 0.13, colour, times(colour, 1.12), 0, 0.6, 0.85, 0.15
-    );
+      root = [lerp(x, top[0], 0.85), y + height * lerp(0.55, 0.34, share), lerp(z, top[2], 0.85)],
+      facingOf = (turn, rise) =>
+        norm([Math.cos(turn) * Math.cos(rise), Math.sin(rise) * 0.6 + 0.35, Math.sin(turn) * Math.cos(rise)]),
+      elbowAt = reach(angle, climb, height * between(0.14, 0.18), root),
+      width = height * between(0.115, 0.135);
+    joint(0.5, root, elbowAt, width, leaf, facingOf(angle, climb), between(0.66, 0.8), false);
+    const children = i % 3 ? 2 : 3;
+    for (let j = 0; j < children; j++) {
+      const turn = angle + (j - (children - 1) / 2) * between(1, 1.5),
+        rise = clamp(climb + between(0.1, 0.8) - (j === 2 ? 0.5 : 0), 0.05, 1.45),
+        length = height * between(0.13, 0.18),
+        end = reach(turn, rise, length, elbowAt);
+      joint(j ? 1 : 0.5, elbowAt, end, width * 0.92, leaf, facingOf(turn, rise), between(0.88, 1.06), true);
+    }
+  }
+  /* what fell */
+  for (let i = 0; i < 5; i++) {
+    const angle = startAngle + i * 2.4 + 1,
+      r = height * between(0.14, 0.42),
+      turn = R() * TAU,
+      half = height * between(0.035, 0.055),
+      width = height * 0.055,
+      placeX = x + Math.cos(angle) * r,
+      placeZ = z + Math.sin(angle) * r,
+      lieAt = side => {
+        const jointX = placeX + Math.cos(turn) * half * side,
+          jointZ = placeZ + Math.sin(turn) * half * side;
+        return [jointX, heightAt(jointX, jointZ) + width * 0.35, jointZ];
+      };
+    joint(2, lieAt(-1), lieAt(1), width, mix3(leaf, [0.32, 0.25, 0.16], i % 2 ? 0.65 : 0.25), [0, 1, 0], 0.85, false);
   }
 }
 /* a barrel cactus: one ribbed barrel, leaning a little, crowned with flowers in summer */
@@ -1228,29 +1496,30 @@ function barrel(x, y, z, height, specimen, sunlight) {
     top = [x + leanX, y + height, z + leanZ],
     middle = [x + leanX * 0.4, y + height * 0.45, z + leanZ * 0.4],
     base = [x, y - height * 0.1, z];
-  const dark = lit(leaf, [-SUNH[0] * 0.5, 0.3, -SUNH[2] * 0.5], sunlight, middle[1], 0.92),
-    light = lit(times(leaf, 1.12), [SUNH[0] * 0.9, 0.4, SUNH[2] * 0.9], sunlight, middle[1], 1.04),
-    offset = [SUNH[0] * width * 0.22, 0, SUNH[2] * width * 0.22],
-    sideX = -SUNH[2] * width,
-    sideZ = SUNH[0] * width;
-  stroke(0, top, middle, base, width, dark, times(dark, 1.1), 3, 0.2);
-  stroke(
-    1, add(raise(top, -height * 0.08), offset), add(middle, offset), add(raise(base, height * 0.12), offset),
-    width * 0.62, light, mix3(light, dark, 0.25), 3, 0.3
-  );
-  /* its ribs bow out with it from the crown to the foot, red-brown with hooked spines */
-  for (let k = 0; k < 5; k++) {
-    const shift = (k / 4 - 0.5) * 0.8,
-      ribColour = lit(
-        k % 2 ? mix3(leaf, [0.5, 0.26, 0.15], 0.55) : times(leaf, 0.6),
-        norm([SUNH[0] * 0.6 + (sideX * shift) / width, 0.4, SUNH[2] * 0.6 + (sideZ * shift) / width]), sunlight,
-        middle[1], k % 2 ? 1 : 0.8
-      ),
-      ribOffsetAt = u => [sideX * shift * u + offset[0] * 1.35, 0, sideZ * shift * u + offset[2] * 1.35];
+  /* the dark of its furrows, round at the top and cut by the ground */
+  const dark = lit(times(leaf, 0.7), [-SUNH[0] * 0.3, 0.3, -SUNH[2] * 0.3], sunlight, middle[1], 0.85);
+  stroke(0, top, middle, base, width * 0.8, dark, times(dark, 1.1), 0, 0.08);
+  /* its ribs stand all round it and bow out from the crown to the foot, each lit by the way it faces; those on the far
+     side lie behind the dark. Their crests are red-brown with hooked spines */
+  const ribCount = 9;
+  for (let k = 0; k < ribCount; k++) {
+    const angle = leanAngle + (k * TAU) / ribCount,
+      dx = Math.cos(angle),
+      dz = Math.sin(angle),
+      ribAt = (point, share, rise) => [
+        point[0] + dx * width * share, point[1] + height * rise, point[2] + dz * width * share
+      ],
+      ribColour = lit(times(leaf, 1.08), norm([dx * 0.9, 0.35, dz * 0.9]), sunlight, middle[1], between(0.95, 1.05)),
+      crestColour = lit(mix3(leaf, [0.5, 0.26, 0.15], 0.6), norm([dx * 0.7, 0.5, dz * 0.7]), sunlight, middle[1]);
     stroke(
-      k % 2 ? 1 : 2, add(raise(top, -height * 0.04), ribOffsetAt(0.35)), add(middle, ribOffsetAt(1.15)),
-      add(raise(base, height * 0.08), ribOffsetAt(0.6)), width * 0.075, ribColour, times(ribColour, 1.1), 1, 0.45
+      1, ribAt(top, 0.1, -0.02), ribAt(middle, 0.44, 0.06), ribAt(base, 0.24, 0.02), width * 0.22, ribColour,
+      times(ribColour, 1.1), 0, 0.15
     );
+    if (k % 3 === 0)
+      stroke(
+        2, ribAt(top, 0.12, 0), ribAt(middle, 0.48, 0.06), ribAt(base, 0.28, 0.02), width * 0.045, crestColour,
+        times(crestColour, 1.15), 0, 0.6
+      );
   }
   if (bloom)
     for (let i = 0; i < 5; i++) {
@@ -1286,9 +1555,11 @@ export function plant(brush, dice, x, y, z, height, specimen, sunlight, density)
               : kind === 'wands'
                 ? height * 0.014
                 : height * 0.02;
-  /* a shrub in leaf has its marks in flecks, as a tree's crown has: smaller sprays (not one of needles, nor a cactus)
-   */
-  hand(brush, dice, x, y, z, height, swayAmount, 0, kind === 'shrub' && !frame.needle && !frame.cact ? 0.2 : 0);
+  /* a shrub in leaf and a column have their marks in flecks, as a tree's crown has: smaller sprays */
+  let spray = 0;
+  if (kind === 'column') spray = columnSpray(frame, height);
+  else if (kind === 'shrub' && !frame.cact) spray = sprayOf(frame, height);
+  hand(brush, dice, x, y, z, height, swayAmount, 0, spray);
   if (kind === 'palm') palm(x, y, z, height, specimen, sunlight, density, frame);
   else if (kind === 'bamboo') bamboo(x, y, z, height, specimen, sunlight, density);
   else if (kind === 'cactus') cactus(x, y, z, height, specimen, sunlight, frame);

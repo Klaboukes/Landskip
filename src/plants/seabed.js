@@ -1,16 +1,13 @@
 // What grows under water, and what sits on the floor there: corals, sea fans, sponges and anemones, kelp, sea grass,
-// coralline crusts, sea stars,
-// urchins. Each stands on the frame of its growth form, by its genus, as the trees of trees.js do: a thicket of
-// antlers, plates on a foot, a
-// mound with its valleys, lobes, a bush of stubs, upright blades, a heap of pipes, a toadstool, a fan across the swell,
-// whips, a feather, a barrel; a
-// kelp by how it carries its blades (all the way up its ropes, from a float at the surface, as a fringe, as one split
-// hand, in two tufts).
+// coralline crusts, sea stars, urchins. Each stands on the frame of its growth form, by its genus, as the trees of
+// trees.js do: a thicket of antlers, plates on a foot, sheets rolled into a scroll, a mound of leaves, a mound with its
+// valleys, lobes, ledges of rock, columns with ridges, a bush of stubs, upright blades, a mound of pipes, a toadstool,
+// a fan across the swell, whips, a feather, a barrel; a kelp by how it carries its blades (all the way up its ropes,
+// from a float at the surface, as a fringe, as one split hand, in two tufts).
 // What has a body is built of touches that lie on its skin (hide), so that it is round from wherever the eye comes;
 // what is thin faces the eye.
 // `rooted` paints what stands (FLORA in nature.js), `floor` what is low (LOW): that at two levels, as herbs.js does: 0
-// from where the eye
-// drifts, 1 the fine touches, only where the lens comes near.
+// from where the eye drifts, 1 the fine touches, only where the lens comes near.
 import {TAU, SEA, lerp, clamp, times, mix3, mkRng, handOn} from '../world/world.js';
 import {W, SURF, lit, SUN, SUNH, norm, GLINT} from '../paint/paint.js';
 import {leafage} from '../paint/brush.js';
@@ -85,12 +82,15 @@ const UP_NORMAL = [0, 1, 0];
 
 /* THE SKIN of a mound round centre (the middle of its foot), halfWidth wide and halfHeight high: count touches that lie
    on it and bend with it, the upper ones first. options.low: how far it goes on below its middle (0 half a ball, 1 a
-   ball), dry, big: how large a touch is against the room it has, ao: how dark it is at its foot */
+   ball), dry, big: how large a touch is against the room it has, ao: how dark it is at its foot, round: round touches
+   that run into each other, where flat ones would cut it into facets, rank: that of all of them, else the upper ones
+   are of its body */
 function hide(centre, halfWidth, halfHeight, count, albedo, options = {}) {
   const low = options.low || 0,
     startAngle = R() * TAU,
     touchRadius = halfWidth * Math.sqrt((2 * (1 + low)) / count) * (options.big || 1.28),
-    footDarkness = options.ao === undefined ? 0.3 : options.ao;
+    footDarkness = options.ao === undefined ? 0.3 : options.ao,
+    uneven = options.round ? 0.5 : 1;
   const onSkin = point => {
     const fromCentre = [
       (point[0] - centre[0]) / halfWidth, (point[1] - centre[1]) / halfHeight, (point[2] - centre[2]) / halfWidth
@@ -118,16 +118,28 @@ function hide(centre, halfWidth, halfHeight, count, albedo, options = {}) {
       ];
     const lightness = 1 - footDarkness * clamp(0.75 - (u + low) / (1 + low), 0, 1),
       colour = shade(
-        vary(albedo, 0.14), norm([normal[0] * 0.85, normal[1] * 0.7 + 0.28, normal[2] * 0.85]), point[1],
-        lightness * between(0.93, 1.07)
+        vary(albedo, 0.14 * uneven), norm([normal[0] * 0.85, normal[1] * 0.7 + 0.28, normal[2] * 0.85]), point[1],
+        lightness * between(1 - 0.07 * uneven, 1 + 0.07 * uneven)
       ),
       radius = touchRadius * between(0.85, 1.15);
     stroke(
-      i < count * 0.45 ? 0.5 : 1, onSkin(offset(point, along, -radius)), point, onSkin(offset(point, along, radius)),
-      radius * 1.9, colour, vary(light(colour), 0.08), 0, options.dry === undefined ? 0.22 : options.dry,
-      options.tr || 0, 0, normal
+      options.rank || (i < count * 0.45 ? 0.5 : 1), onSkin(offset(point, along, -radius)), point,
+      onSkin(offset(point, along, radius)),
+      radius * 1.9, colour, vary(light(colour), 0.08), options.round ? 3 : 0,
+      options.dry === undefined ? 0.22 : options.dry, options.tr || 0, 0, normal
     );
   }
+}
+/* A ROUND LUMP: one round mark that gives it its edge from every side, darker, and over it a skin of round touches */
+function lump(rank, centre, halfWidth, halfHeight, count, albedo, options = {}) {
+  const colour = shade(dark(albedo, 0.8), [0, 0.5, 0], centre[1], 0.9);
+  stroke(
+    rank, [centre[0], centre[1] - halfHeight, centre[2]], centre, [centre[0], centre[1] + halfHeight, centre[2]],
+    halfWidth * 2, colour, light(colour), 3, 0
+  );
+  hide(centre, halfWidth * 0.97, halfHeight * 0.97, count, albedo, {
+    round: 1, low: 0.2, ao: 0.5, dry: 0.1, big: 1.24, ...options
+  });
 }
 /* the dark heart of a thing, that closes what its skin leaves open */
 const heart = (x, bottomY, topY, z, width, albedo, brightness = 0.6) => {
@@ -227,8 +239,17 @@ const FORM = {
   thicket: {how: thicket, stems: 12, k: 1, n: 3, an: 0.62, sk: 0.62, th: 0.82, w: 0.05, spread: 0.75},
   twiglets: {how: thicket, stems: 9, k: 2, n: 2, an: 0.5, sk: 0.68, th: 0.75, w: 0.055, spread: 0.85, tip: 1},
   plates: {how: plates},
-  brain: {how: brain},
+  scrolls: {how: scrolls},
+  leaves: {how: leaves},
+  /* narrow ridges close together; broad ones with a groove along the top */
+  brain: {how: brain, gap: 0.17, piece: 0.52, broad: 0.9},
+  grooved: {how: brain, gap: 0.28, piece: 0.68, broad: 0.98, groove: 1},
   lobes: {how: lobes},
+  stony: {how: lobes, mouths: 1},
+  ledges: {how: ledges},
+  crusted: {how: ledges, skin: 1},
+  honeycomb: {how: honeycomb},
+  ridges: {how: ridges},
   stubs: {how: stubs},
   blades: {how: blades},
   pipes: {how: pipes},
@@ -251,12 +272,13 @@ const FORM = {
   feather: {how: feather, sw: 0.7},
   whips: {how: whips, n: 8, w: 0.018, bow: 0.22, curl: 0, sw: 1.4},
   whip: {how: whips, n: 3, w: 0.022, bow: 0.35, curl: 1, sw: 1.4},
-  plume: {how: plume, sw: 0.6},
+  plume: {how: plume, stems: 6, sw: 0.6},
+  tuft: {how: plume, stems: 4, sw: 0.6},
   barrel: {how: barrel},
   nest: {how: barrel, cup: 1},
   puff: {how: puff},
-  carpet: {how: tentacles, n: 26, len: 0.5, column: 0.55, sw: 0.12},
-  rosette: {how: tentacles, n: 20, len: 0.42, column: 0.35, disc: 1, plain: 0.8, sw: 0.06},
+  carpet: {how: tentacles, n: 42, len: 0.62, column: 0.34, thick: 0.085, sw: 0.12},
+  rosette: {how: tentacles, n: 27, len: 0.42, column: 0.3, thick: 0.085, disc: 1, plain: 0.8, sw: 0.06},
   ropes: {how: giant, plain: 0.84},
   float: {how: bull, plain: 0.9},
   boa: {how: boa, plain: 1, sw: 0.8},
@@ -276,32 +298,33 @@ const FORM = {
   /* turkish towel, a red alga: a few broad blades, as wide as a hand */
   towel: {how: weedBush, plain: 1.1, stems: 6, leaves: 4, leaf: 0.46, broad: 0.5, floats: 0, sw: 0.4},
   /* the plumose anemone: a tall smooth column and a crown of fine fingers */
-  plumose: {how: tentacles, n: 34, len: 0.24, column: 0.74, sw: 0.25},
+  plumose: {how: plumose, column: 0.72, sw: 0.25},
   fanworm: {how: fanWorm, sw: 0.2},
   pen: {how: penShell}
 };
 const KIND = {
   Acropora: 'thicket', 'Acropora hyacinthus': 'plates', Platygyra: 'brain', Porites: 'lobes', Pocillopora: 'stubs',
   Heliopora: 'blades', Tubipora: 'pipes', Sarcophyton: 'toadstool', Dendronephthya: 'posy', Annella: 'net',
-  Turbinaria: 'plates', Stylophora: 'stubs', Entacmaea: 'carpet',
+  Turbinaria: 'scrolls', Stylophora: 'stubs', Entacmaea: 'carpet',
   Melithaea: 'knots', Xestospongia: 'barrel', Junceella: 'whips', Heteractis: 'carpet', Anthopleura: 'rosette',
   Macrocystis: 'ropes', Nereocystis: 'float', Egregia: 'boa', Laminaria: 'hand', Eisenia: 'palm', Leptogorgia: 'rods',
-  Muricea: 'candle', Stylaster: 'twiglets', Tethya: 'puff', Antipathella: 'plume', 'Antipathella subpinnata': 'feather', Viminella: 'whip',
+  Muricea: 'candle', Stylaster: 'twiglets', Tethya: 'puff', Antipathella: 'plume', 'Antipathella subpinnata': 'tuft',
+  Viminella: 'whip',
   Dentomuricea: 'meteor', Callogorgia: 'feather', Errina: 'lace', Pheronema: 'nest',
   Ctenocella: 'lyre', Sinularia: 'fingers', Goniopora: 'flowerpot',
   /* the Caribbean */
-  'Acropora palmata': 'elkhorn', Dendrogyra: 'pillars', Orbicella: 'lobes', Diploria: 'brain', Pseudodiploria: 'brain',
-  'Porites porites': 'stubs', 'Porites divaricata': 'stubs', Millepora: 'blades', Agaricia: 'plates', Gorgonia: 'net',
+  'Acropora palmata': 'elkhorn', Dendrogyra: 'pillars', Orbicella: 'lobes', Diploria: 'grooved', Pseudodiploria: 'brain',
+  'Porites porites': 'stubs', 'Porites divaricata': 'stubs', Millepora: 'blades', Agaricia: 'leaves', Gorgonia: 'net',
   Antillogorgia: 'feather', Plexaura: 'rodbush', Eunicea: 'candle', Aplysina: 'tubes', 'Aplysina cauliformis': 'antlers',
   Callyspongia: 'nest', Condylactis: 'rosette',
   /* the Mediterranean */
   Ericaria: 'cystoseira', Cystoseira: 'cystoseira', Paramuricea: 'net', Eunicella: 'rods',
-  'Eunicella cavolini': 'candle', Corallium: 'twiglets', Cladocora: 'flowerpot', Axinella: 'antlers', Petrosia: 'lobes',
-  'Lithophyllum stictiforme': 'lobes', Spongia: 'puff', Anemonia: 'carpet', Sabella: 'fanworm', Pinna: 'pen',
+  'Eunicella cavolini': 'candle', Corallium: 'twiglets', Cladocora: 'flowerpot', Axinella: 'antlers', Petrosia: 'stony',
+  'Lithophyllum stictiforme': 'ledges', Spongia: 'puff', Anemonia: 'carpet', Sabella: 'fanworm', Pinna: 'pen',
   /* the Gulf of California */
-  Sargassum: 'sargasso', Pavona: 'lobes', Pacifigorgia: 'net', Tubastraea: 'flowerpot', Antipathes: 'plume',
+  Sargassum: 'sargasso', Pavona: 'ridges', Pacifigorgia: 'net', Tubastraea: 'flowerpot', Antipathes: 'plume',
   /* the coast of California */
-  Crusticorallina: 'lobes', Phragmatopoma: 'lobes', Metridium: 'plumose', Chondracanthus: 'towel', Urticina: 'rosette', Stephanocystis: 'sargasso', Pterygophora: 'hand'
+  Crusticorallina: 'crusted', Phragmatopoma: 'honeycomb', Metridium: 'plumose', Chondracanthus: 'towel', Urticina: 'rosette', Stephanocystis: 'sargasso', Pterygophora: 'hand'
 };
 const frames = new Map();
 /* the frame of a kind that stands on the sea floor, or null where this file does not paint it */
@@ -395,197 +418,516 @@ function thicket(x, y, z, height, def, albedo, build, bloom) {
   }
 }
 
-/* A TABLE CORAL: a short foot, and plates on it, one over the other, each a shallow dish with a ragged growing edge and
-   short upright branchlets all over */
+/* A TABLE CORAL: a short stout foot, mostly in shadow, and on it two or three plates at different heights, leaning over
+   one another */
 function plates(x, y, z, height, def, albedo) {
-  const plateCount = R() < 0.35 ? 3 : R() < 0.6 ? 2 : 1,
-    plateRadius = height * def.w * 0.5;
-  {
-    const colour = shade(def.trunk, [0, 0.4, 0], y + height * 0.3, 0.85);
-    stroke(
-      0, [x, y + height * 0.84, z], [x, y + height * 0.45, z], [x, y - 0.1, z], height * 0.34, colour, light(colour), 0,
-      0.1
+  const plateCount = R() < 0.4 ? 3 : 2,
+    plateRadius = height * def.w * 0.5,
+    startAngle = R() * TAU,
+    stalkColour = shade(dark(mix3(albedo, def.trunk, 0.4), 0.7), [0, 0.25, 0], y + height * 0.2, 0.78);
+  stroke(
+    0, [x, y + height * 0.6, z], [x, y + height * 0.25, z], [x, y - height * 0.3, z], height * 0.36, stalkColour,
+    light(stalkColour), 0, 0
+  );
+  for (let k = 0; k < plateCount; k++) {
+    const angle = startAngle + k * 2.7,
+      shift = plateRadius * (k ? between(0.38, 0.5) : 0.08),
+      level = k === 0 ? 0.88 : k === 1 ? 0.6 : 0.4,
+      outX = Math.cos(angle),
+      outZ = Math.sin(angle);
+    plate(
+      [x + outX * shift, y + height * level, z + outZ * shift],
+      [x + outX * shift * 0.3, y + height * (k ? 0.08 : 0.16), z + outZ * shift * 0.3],
+      plateRadius * (k ? between(0.52, 0.68) : between(0.86, 0.98)), angle,
+      k ? between(0.08, 0.2) : between(0.02, 0.09),
+      vary(albedo, 0.12), k > 0
     );
-    /* it flares into struts under the plate */
-    for (let i = 0; i < 7; i++) {
-      const angle = (i / 7) * TAU + between(-0.2, 0.2),
-        cosAngle = Math.cos(angle),
-        sinAngle = Math.sin(angle),
-        colour = shade(def.trunk, [cosAngle * 0.6, 0.15, sinAngle * 0.6], y + height * 0.6, between(0.75, 0.95));
-      stroke(
-        i % 2 ? 1 : 0.5, [x + cosAngle * plateRadius * 0.62, y + height * 0.88, z + sinAngle * plateRadius * 0.62],
-        [x + cosAngle * plateRadius * 0.27, y + height * 0.6, z + sinAngle * plateRadius * 0.27],
-        [x + cosAngle * height * 0.1, y + height * 0.02, z + sinAngle * height * 0.1], height * 0.15, colour,
-        light(colour), 0, 0.1
+  }
+}
+/* one plate, round middle: a shallow dish with an uneven rim, which slopes down by lean the way angle goes. Its
+   underside runs together to foot as a funnel, so that it grows out of the stalk; it is as thick as its pale growing
+   rim, and short upright branchlets stand all over it */
+function plate(middle, foot, radius, angle, lean, albedo, small) {
+  const startAngle = R() * TAU,
+    lobeCount = 3 + Math.floor(R() * 3),
+    thickness = radius * 0.075,
+    at = (turn, reach, lift = 0) => {
+      const out = radius * reach * (1 + 0.07 * Math.sin(turn * lobeCount) + 0.035 * Math.sin(turn * 7 + startAngle));
+      return [
+        middle[0] + Math.cos(turn) * out,
+        middle[1] + radius * 0.13 * reach * reach - lean * out * Math.cos(turn - angle) + lift,
+        middle[2] + Math.sin(turn) * out
+      ];
+    },
+    underCount = small ? 8 : 10;
+  for (let i = 0; i < underCount; i++) {
+    const turn = startAngle + (i / underCount) * TAU,
+      rim = at(turn, 0.96, -thickness * 0.6),
+      bow = [lerp(foot[0], rim[0], 0.36), lerp(foot[1], rim[1], 0.78), lerp(foot[2], rim[2], 0.36)],
+      colour = shade(
+        dark(albedo, 0.72), [Math.cos(turn) * 0.6, 0.15, Math.sin(turn) * 0.6], bow[1], between(0.78, 0.96)
       );
+    stroke(
+      small || i % 2 ? 0.5 : 0, rim, bow, foot, (radius * 7.4) / underCount, colour, light(colour), 1, 0.1, 0, 0,
+      norm([Math.cos(turn), -1, Math.sin(turn)])
+    );
+  }
+  const topCount = small ? 7 : 9,
+    topNormal = norm([lean * Math.cos(angle), 1, lean * Math.sin(angle)]);
+  for (let i = 0; i < topCount; i++) {
+    const turn = startAngle + 0.3 + (i * 4 * TAU) / topCount,
+      colour = shade(vary(albedo, 0.12), topNormal, middle[1], between(0.94, 1.06));
+    stroke(
+      small || i > 1 ? 0.5 : 0, at(turn, 1), at(turn, 0.5, i * 0.002), at(turn + 3, 0.1, i * 0.002),
+      (radius * 7) / topCount, colour, light(colour), 0, 0.25, 0, 0, topNormal
+    );
+  }
+  const matColour = shade(pale(albedo, 0.14), topNormal, middle[1], 1.06);
+  stroke(
+    0.7, at(startAngle, 0.8, radius * 0.06), at(startAngle, 0, radius * 0.08),
+    at(startAngle + 3.14, 0.8, radius * 0.06),
+    radius * 1.6, matColour, light(matColour), leafage(0, radius * 1.6, radius * 0.09), 0.25, 0, 0, topNormal
+  );
+  const rimCount = small ? 8 : 12;
+  for (let i = 0; i < rimCount; i++) {
+    const turn = startAngle + (i / rimCount) * TAU,
+      next = turn + (TAU / rimCount) * 1.2,
+      colour = shade(
+        pale(albedo, 0.3), norm([Math.cos(turn) * 0.5, 0.8, Math.sin(turn) * 0.5]), middle[1], between(0.96, 1.06)
+      );
+    stroke(
+      i % 2 ? 1 : 0.5, at(turn, 1.01, -thickness * 0.3), at((turn + next) / 2, 1.01, -thickness * 0.3),
+      at(next, 1.01, -thickness * 0.3), thickness, colour, light(colour), 0, 0.3
+    );
+  }
+  const branchletCount = small ? 14 : 30;
+  for (let i = 0; i < branchletCount; i++) {
+    const turn = i * 2.4 + between(-0.4, 0.4),
+      reach = i % 2 ? between(0.82, 0.99) : Math.sqrt(R()) * 0.85,
+      point = at(turn, reach),
+      length = radius * between(0.055, 0.11),
+      tip = offset(point, [Math.cos(turn) * 0.35, 1, Math.sin(turn) * 0.35], length),
+      colour = shade(
+        pale(albedo, between(0.15, 0.45)), [Math.cos(turn) * 0.3, 0.8, Math.sin(turn) * 0.3], point[1],
+        between(0.92, 1.1)
+      );
+    stroke(i % 3 ? 2 : 1, tip, toward(tip, point, 0.5), point, radius * 0.045, colour, light(colour), 0, 0.1);
+  }
+}
+/* A SCROLL CORAL: thin sheets that stand round and inside one another as the leaves of a rose do, each a piece of a
+   wide funnel with a wavy pale rim; the inner ones steep, the outer ones low and spread */
+function scrolls(x, y, z, height, def, albedo) {
+  const sheetCount = 8,
+    ribCount = 4,
+    startAngle = R() * TAU,
+    reachMost = height * def.w * 0.5;
+  heart(x, y - height * 0.1, y + height * 0.34, z, reachMost * 0.7, def.trunk, 0.55);
+  for (let i = 0; i < sheetCount; i++) {
+    const u = Math.sqrt((i + 0.4) / sheetCount),
+      angle = startAngle + i * 2.4,
+      spread = lerp(1.5, 0.72, u),
+      reach = reachMost * lerp(0.3, 1, u) * between(0.9, 1.06),
+      rimHeight = height * lerp(0.98, 0.5, u) * between(0.92, 1.05),
+      foot = [x + Math.cos(angle) * reachMost * 0.1 * u, y - 0.04, z + Math.sin(angle) * reachMost * 0.1 * u],
+      sheetAlbedo = vary(albedo, 0.14),
+      phase = R() * TAU,
+      rimAt = turn => {
+        const wave = Math.sin(turn * 5 + phase);
+        return [
+          foot[0] + Math.cos(turn) * reach * (1 + 0.06 * wave), y + rimHeight + height * 0.055 * wave,
+          foot[2] + Math.sin(turn) * reach * (1 + 0.06 * wave)
+        ];
+      },
+      width = ((reach * 2 * spread) / (ribCount - 1)) * 1.3;
+    for (let k = 0; k < ribCount; k++) {
+      const turn = angle + ((k / (ribCount - 1)) * 2 - 1) * spread,
+        outX = Math.cos(turn),
+        outZ = Math.sin(turn),
+        rim = rimAt(turn),
+        bow = [lerp(foot[0], rim[0], 0.42), lerp(y, rim[1], 0.6), lerp(foot[2], rim[2], 0.42)],
+        within = norm([-outX * 0.9, 0.7, -outZ * 0.9]),
+        inside = shade(sheetAlbedo, norm([-outX * 0.35, 0.85, -outZ * 0.35]), rim[1], between(0.92, 1.06)),
+        outside = shade(
+          dark(sheetAlbedo, 0.72), norm([outX * 0.7, 0.2, outZ * 0.7]), bow[1], between(0.8, 0.95)
+        );
+      stroke(i < 1 && k % 2 ? 0 : 0.5, rim, bow, foot, width, inside, light(inside), 1, 0.12, 0.15, 0, within);
+      stroke(
+        i > 4 && (k === 1 || k === 2) ? 0 : 0.5, offset(rim, within, -height * 0.02), offset(bow, within, -height * 0.03), foot,
+        width, outside,
+        light(outside), 1, 0.12, 0, 0, within
+      );
+      if (k) {
+        const before = angle + (((k - 1) / (ribCount - 1)) * 2 - 1) * spread,
+          edge = shade(pale(sheetAlbedo, 0.42), [0, 0.95, 0], rim[1], 1.04);
+        stroke(
+          k % 2 ? 0.7 : 1, rimAt(before - 0.05), rimAt((before + turn) / 2), rimAt(turn + 0.05), height * 0.035, edge,
+          light(edge), 0, 0.25
+        );
+      }
     }
   }
-  for (let k = 0; k < plateCount; k++) {
-    const angle = R() * TAU,
-      radius = plateRadius * (k ? between(0.5, 0.72) : 1),
-      shift = k ? plateRadius * between(0.25, 0.5) : 0,
-      centre = [
-        x + Math.cos(angle) * shift, y + height * (k === 0 ? 0.93 : k === 1 ? 0.66 : 0.45), z + Math.sin(angle) * shift
-      ],
-      tintedAlbedo = vary(albedo, 0.12),
-      underColour = shade(tintedAlbedo, [0, -0.4, 0], centre[1], 0.6);
-    disc(0, [centre[0], centre[1] - radius * 0.035, centre[2]], radius * 0.97, underColour, light(underColour));
-    const tileCount = k ? 9 : 13,
-      startAngle = R() * TAU,
-      midColour = shade(dark(tintedAlbedo, 0.86), UP_NORMAL, centre[1]);
-    disc(0.5, [centre[0], centre[1] + 0.004, centre[2]], radius * 0.96, midColour, light(midColour));
-    /* the plate's face: a mat of short branchlets, loose at its rim, and on it two rings of small scales that lie flat
-       and overlap as tiles do, paler toward the growing edge: the grain of a plate from above, with no petals and no
-       hole in its middle */
-    {
-      const colour = shade(vary(tintedAlbedo, 0.1), UP_NORMAL, centre[1], 0.94),
-        faceY = centre[1] + 0.012;
-      stroke(
-        0.5, [centre[0] - radius * 0.97, faceY, centre[2]], [centre[0], faceY, centre[2]],
-        [centre[0] + radius * 0.97, faceY, centre[2]], radius * 1.94, colour, light(colour),
-        leafage(3, radius * 2, radius * 0.07), 0.25, 0, 0, UP_NORMAL
-      );
-    }
-    for (let i = 0; i < (k ? 15 : 23); i++) {
-      const isOuter = i % 5 < 3,
-        angle = startAngle + i * 2.4 + between(-0.2, 0.2),
-        cosAngle = Math.cos(angle),
-        sinAngle = Math.sin(angle),
-        innerReach = isOuter ? between(0.52, 0.64) : between(0.26, 0.4),
-        outerReach = innerReach + between(0.28, 0.36),
-        y = centre[1] + 0.02 + i * 0.002,
-        colour = shade(
-          vary(pale(tintedAlbedo, isOuter ? 0.1 : 0), 0.12), norm([cosAngle * 0.25, 1, sinAngle * 0.25]), centre[1],
-          isOuter ? between(1, 1.12) : between(0.9, 1.02)
-        );
-      stroke(
-        i % 2 ? 1 : 0.5,
-        [centre[0] + cosAngle * radius * outerReach, y + radius * 0.03, centre[2] + sinAngle * radius * outerReach],
-        [
-          centre[0] + cosAngle * radius * (innerReach + outerReach) * 0.5, y + radius * 0.01,
-          centre[2] + sinAngle * radius * (innerReach + outerReach) * 0.5
-        ],
-        [centre[0] + cosAngle * radius * innerReach, y, centre[2] + sinAngle * radius * innerReach],
-        radius * between(0.26, 0.36),
-        colour,
-        light(colour),
-        0,
-        0.55,
-        0,
-        0,
-        UP_NORMAL
-      );
-    }
-    /* its growing edge is pale */
-    const edgeColour = shade(pale(tintedAlbedo, 0.25), [0, 1, 0], centre[1], 1.02),
-      edgeCount = k ? 8 : 13;
-    for (let i = 0; i < edgeCount; i++) {
-      const angle = startAngle + (i / edgeCount) * TAU,
-        nextAngle = angle + (TAU / edgeCount) * 1.15,
-        midAngle = (angle + nextAngle) / 2,
-        edgePoint = (angle, scale) => [
-          centre[0] + Math.cos(angle) * radius * scale, centre[1] + radius * 0.085,
-          centre[2] + Math.sin(angle) * radius * scale
-        ],
-        reach = between(0.95, 1.03);
-      stroke(
-        i % 2 ? 1 : 0.7, edgePoint(angle, reach), edgePoint(midAngle, reach * 1.02),
-        edgePoint(nextAngle, between(0.95, 1.03)), radius * 0.05, edgeColour, light(edgeColour), 0, 0.75
-      );
-    }
-    /* the branchlets */
-    const branchletCount = k ? 18 : 44;
-    for (let i = 0; i < branchletCount; i++) {
-      const angle = R() * TAU,
-        reach = i % 2 ? between(0.86, 1.02) : Math.sqrt(R()) * 0.9,
-        point = [
-          centre[0] + Math.cos(angle) * radius * reach, centre[1] + radius * 0.02 + radius * 0.06 * reach,
-          centre[2] + Math.sin(angle) * radius * reach
-        ],
-        length = height * between(0.045, 0.085),
-        colour = shade(
-          pale(tintedAlbedo, between(0.1, 0.5)), [Math.cos(angle) * 0.3, 0.8, Math.sin(angle) * 0.3], point[1],
-          between(0.9, 1.15)
-        );
-      stroke(
-        i % 3 === 0 ? 1 : i % 3 === 1 ? 2 : 3,
-        offset(point, [Math.cos(angle) * 0.25, 1, Math.sin(angle) * 0.25], length),
-        offset(point, [0, 1, 0], length * 0.5), point, height * 0.028, colour, light(colour), 0, 0.1
-      );
-    }
+}
+/* A LETTUCE CORAL: a low mound closely set with thin upright leaves, turned every way, round and pale along the top */
+function leaves(x, y, z, height, def, albedo) {
+  const halfWidth = height * def.w * 0.5,
+    leafCount = 34,
+    startAngle = R() * TAU;
+  lump(0, [x, y, z], halfWidth * 0.76, height * 0.56, 8, dark(albedo, 0.66), {low: 0});
+  for (let i = 0; i < leafCount; i++) {
+    const u = Math.sqrt((i + 0.4) / leafCount),
+      angle = startAngle + i * 2.4,
+      outX = Math.cos(angle),
+      outZ = Math.sin(angle),
+      half = height * between(0.17, 0.25),
+      top = y + height * (0.12 + 0.84 * Math.sqrt(1 - u * u * 0.94)) * between(0.92, 1.05),
+      middle = [x + outX * halfWidth * 0.86 * u, top - half, z + outZ * halfWidth * 0.86 * u],
+      turn = angle + between(-1.3, 1.3),
+      face = norm([Math.cos(turn), 0.25, Math.sin(turn)]),
+      across = norm(cross(face, UP_NORMAL)),
+      upward = norm([outX * u * 0.45, 1, outZ * u * 0.45]),
+      leafAlbedo = vary(albedo, 0.2),
+      colour = shade(leafAlbedo, norm([outX * u * 0.7, 0.6, outZ * u * 0.7]), top, between(0.82, 1.02)),
+      edge = shade(pale(leafAlbedo, 0.4), [outX * u * 0.3, 0.9, outZ * u * 0.3], top, 1.05),
+      /* a place on its round edge, from one side (-1) to the other (1) */
+      edgeAt = sideways =>
+        offset(offset(middle, upward, half * Math.sqrt(1 - sideways * sideways)), across, half * 1.25 * sideways);
+    stroke(
+      i % 4 ? 1 : 0.5, offset(middle, upward, -half * 1.3), middle, offset(middle, upward, half),
+      half * 2.5,
+      colour, light(colour), 3, 0.1, 0.1, 0, face
+    );
+    stroke(i % 2 ? 1 : 0.7, edgeAt(-0.85), edgeAt(0), edgeAt(0.85), height * 0.035, edge, light(edge), 0, 0.2);
   }
 }
 
-/* A BRAIN CORAL: one mound, its ridges and the dark valleys that wind between them */
-function brain(x, y, z, height, def, albedo) {
+/* THE MAZE of a brain coral: lines that run side by side over a dome (of radius 1, points [x, up, z]), gap apart, drawn
+   with the dice it is given. All follow one course, rings round a place under its foot that wind as they go, so that
+   they keep their distance nearly everywhere. The next line begins
+   beside one that is there, and stops where the way between its neighbours grows too narrow, so none ever crosses
+   another; there it leans against the nearest, and the two are a fork. Gives the lines, each a row of points
+   MAZE_STEP apart */
+const MAZE_STEP = 0.07,
+  MAZE_FOOT = -0.12;
+function layMaze(gap, mazeDice) {
+  const some = (a, b) => a + (b - a) * mazeDice(),
+    waves = [],
+    poleUp = some(-0.6, -0.3),
+    pole = [Math.sqrt(1 - poleUp * poleUp), poleUp, 0];
+  for (let i = 0; i < 4; i++) {
+    const pitch = some(3.6, 5.4),
+      up = some(-0.8, 0.8),
+      flat = Math.sqrt(1 - up * up),
+      angle = some(0, TAU);
+    waves.push([Math.cos(angle) * flat * pitch, up * pitch, Math.sin(angle) * flat * pitch, some(0, TAU)]);
+  }
+  /* which way the lines run at a point: across the way to the pole, that way bent by the waves */
+  const course = point => {
+    const slope = norm(offset(pole, point, -(pole[0] * point[0] + pole[1] * point[1])));
+    for (const wave of waves) {
+      const steep = 0.14 * Math.cos(wave[0] * point[0] + wave[1] * point[1] + wave[2] * point[2] + wave[3]);
+      for (let i = 0; i < 3; i++) slope[i] += wave[i] * steep;
+    }
+    return norm(cross(point, slope));
+  };
+  const taken = [],
+    lines = [];
+  /* the nearest point of the lines there are, if it is nearer than reach */
+  const nearest = (point, reach) => {
+    let found = null,
+      least = reach * reach;
+    for (const other of taken) {
+      const dx = other[0] - point[0],
+        dy = other[1] - point[1],
+        dz = other[2] - point[2],
+        square = dx * dx + dy * dy + dz * dz;
+      if (square < least) {
+        least = square;
+        found = other;
+      }
+    }
+    return found;
+  };
+  /* on from a point, one way (1) or the other (-1) */
+  const trace = (from, way) => {
+    const points = [];
+    let point = from,
+      heading = times(course(from), way);
+    for (let i = 0; i < 40; i++) {
+      const next = norm(offset(point, heading, MAZE_STEP)),
+        neighbour = nearest(next, gap * 0.76);
+      if (neighbour) {
+        if (points.length > 1) points.push(norm(toward(next, neighbour, 0.45)));
+        break;
+      }
+      if (next[1] < MAZE_FOOT) break;
+      points.push(next);
+      const ahead = course(next),
+        onward = ahead[0] * heading[0] + ahead[1] * heading[1] + ahead[2] * heading[2];
+      /* at the pole there is no course: the line goes on as it went */
+      if (Math.abs(onward) > 0.4) heading = times(ahead, onward < 0 ? -1 : 1);
+      point = next;
+    }
+    return points;
+  };
+  const begin = (start, room = 0.93) => {
+    if (start[1] < MAZE_FOOT || nearest(start, gap * room)) return;
+    const line = [...trace(start, -1).reverse(), start, ...trace(start, 1)];
+    if (line.length * MAZE_STEP < gap * 1.2) return;
+    lines.push(line);
+    taken.push(...line);
+  };
+  begin(norm([some(-0.4, 0.4), 1, some(-0.4, 0.4)]));
+  /* taken grows as lines are laid: beside each of its points, on both sides */
+  for (let i = 0; i < taken.length; i++) {
+    const beside = cross(taken[i], course(taken[i]));
+    begin(norm(offset(taken[i], beside, gap)));
+    begin(norm(offset(taken[i], beside, -gap)));
+  }
+  /* and what is bare still */
+  for (let i = 0; i < 150; i++) {
+    const up = 1 - (i + 0.5) / 150,
+      flat = Math.sqrt(1 - up * up);
+    begin([Math.cos(i * 2.4) * flat, up, Math.sin(i * 2.4) * flat], 0.84);
+  }
+  return lines;
+}
+/* a handful of mazes for each gap, laid once: a coral takes one of them by its own dice and turns it its own way */
+const MAZES = 10,
+  mazes = new Map();
+function maze(gap) {
+  const which = Math.floor(R() * MAZES),
+    key = gap * 1000 + which / MAZES;
+  if (!mazes.has(key)) mazes.set(key, layMaze(gap, mkRng(4100 + which * 77)));
+  return mazes.get(key);
+}
+/* A BRAIN CORAL: one smooth round mound, closed down to the bed, and on it a maze of ridges with the valleys between
+   them, which are the skin under the ridges. gap: from ridge to ridge, of its radius; piece: how long a stroke of a
+   ridge is; groove: its ridges are broad and have a groove along the top; valley: the tint of its valleys */
+function brain(x, y, z, height, def, albedo, build) {
   const halfWidth = height * def.w * 0.5 * between(0.9, 1.1),
-    centre = [x, y + height * 0.1, z],
-    halfHeight = height * 0.9;
-  heart(x, y - height * 0.2, y + height * 0.85, z, halfWidth * 1.7, albedo, 0.6);
-  hide(centre, halfWidth, halfHeight, 22, albedo, {ao: 0.45, low: 0.22});
-  const darkColour = times(albedo, 0.5),
-    lightColour = pale(albedo, 0.25),
-    ridgeCount = 40;
-  for (let i = 0; i < ridgeCount; i++) {
-    const u = 1 - ((i + 0.5) / ridgeCount) * 0.97,
-      ringRadius = Math.sqrt(1 - u * u),
-      angle = i * 2.4 + 1,
-      direction = [Math.cos(angle) * ringRadius, u, Math.sin(angle) * ringRadius],
-      normal = norm([direction[0] / halfWidth, u / halfHeight, direction[2] / halfWidth]),
-      lift = 1.02,
-      point = [
-        centre[0] + direction[0] * halfWidth * lift, centre[1] + u * halfHeight * lift,
-        centre[2] + direction[2] * halfWidth * lift
-      ];
-    const tangent = perpendicular(normal, null, R() * TAU),
-      binormal = cross(normal, tangent),
-      length = halfWidth * between(0.13, 0.21),
-      bend = length * between(-0.6, 0.6),
-      colour = shade(i % 3 ? darkColour : lightColour, normal, point[1], 0.95);
+    centre = [x, y + height * 0.06, z],
+    halfHeight = height * 0.94,
+    valley = build.groove ? dark(albedo, 0.75) : dark(mix3(albedo, [0.3, 0.42, 0.3], 0.4), 0.79);
+  /* the round of it from every side, in the tone of ridges and valleys together: the whole in the colour of its shady
+     side, and in that two smaller ones nearer to the sun and lighter, which stand behind it to an eye on the shady
+     side. They alone are of rank 0, so that they are the last to go: far off a few ridges lie on them, and the skin
+     has gone, whose touches grown broad would stand out */
+  for (const [size, shift, sunlit] of [[1, 0, -0.55], [0.7, 0.26, 0.4], [0.44, 0.44, 0.9]]) {
+    const middle = [
+        centre[0] + SUNH[0] * halfWidth * shift, centre[1] + halfHeight * shift * 0.5,
+        centre[2] + SUNH[2] * halfWidth * shift
+      ],
+      tone = shade(dark(albedo, 0.9), norm([SUNH[0] * sunlit, 0.6, SUNH[2] * sunlit]), centre[1] + halfHeight * 0.4);
     stroke(
-      i < 24 ? 2 : 3, [point[0] - tangent[0] * length, point[1] - tangent[1] * length, point[2] - tangent[2] * length],
-      offset(point, binormal, bend), offset(point, tangent, length), halfWidth * 0.045, colour, light(colour), 0, 0.15,
-      0, 0, normal
+      0, offset(middle, UP_NORMAL, -halfHeight * size), middle, offset(middle, UP_NORMAL, halfHeight * size),
+      halfWidth * 2 * size, tone, light(tone), 3, 0
     );
   }
+  /* its skin: well inside the ridges, for a touch is flat and stands out at its sides */
+  hide(centre, halfWidth * 0.9, halfHeight * 0.9, 12, valley, {
+    round: 1, low: -0.2, ao: 0.2, dry: 0.05, big: 1.3, rank: 1
+  });
+  /* below, where it stands steep, its skin is laid round it, down into the bed: no hole at the foot */
+  const wallCount = 7,
+    wallY = centre[1] + halfHeight * 0.1,
+    wallAt = around => [x + Math.cos(around) * halfWidth * 0.93, wallY, z + Math.sin(around) * halfWidth * 0.93];
+  for (let i = 0; i < wallCount; i++) {
+    const angle = (i / wallCount) * TAU,
+      out = norm([Math.cos(angle), 0.15, Math.sin(angle)]),
+      wall = shade(valley, norm([out[0] * 0.85, 0.42, out[2] * 0.85]), wallY, 0.9);
+    stroke(
+      1, wallAt(angle - 0.74), wallAt(angle), wallAt(angle + 0.74), halfHeight * 0.66, wall, light(wall), 0, 0, 0, 0,
+      out
+    );
+  }
+  const turn = R() * TAU,
+    turnX = Math.cos(turn),
+    turnZ = Math.sin(turn),
+    place = (point, lift) => [
+      centre[0] + point[0] * halfWidth * lift, centre[1] + point[1] * halfHeight * lift,
+      centre[2] + point[2] * halfWidth * lift
+    ],
+    perPiece = build.piece / MAZE_STEP;
+  let laid = 0;
+  for (const line of maze(build.gap)) {
+    const last = line.length - 1,
+      pieces = Math.max(1, Math.round(last / perPiece)),
+      at = position => {
+        const i = Math.min(last - 1, Math.max(0, Math.floor(position)));
+        const point = norm(toward(line[i], line[i + 1], clamp(position - i, 0, 1)));
+        return [point[0] * turnX - point[2] * turnZ, point[1], point[0] * turnZ + point[2] * turnX];
+      };
+    for (let i = 0; i < pieces; i++) {
+      const from = at((i / pieces) * last - 0.3),
+        middle = at(((i + 0.5) / pieces) * last),
+        to = at(((i + 1) / pieces) * last + 0.6),
+        normal = norm([middle[0] / halfWidth, middle[1] / halfHeight, middle[2] / halfWidth]),
+        facing = norm([normal[0] * 0.85, normal[1] * 0.7 + 0.28, normal[2] * 0.85]),
+        footShade = 1 - 0.42 * clamp(0.6 - middle[1] * 1.3, 0, 1),
+        colour = shade(pale(albedo, 0.06), facing, place(middle, 1)[1], 1.08 * footShade * between(0.97, 1.03));
+      /* a flat stroke is round where it begins and frayed where it ends: the last is laid in from the end of the line */
+      const isLast = i > 0 && i === pieces - 1;
+      stroke(
+        laid++ % 5 ? 1 : 0.5, place(isLast ? to : from, 1), place(middle, 1), place(isLast ? from : to, 1),
+        halfWidth * build.gap * build.broad, colour, light(colour), 0, 0.04, 0, 0, normal
+      );
+      if (build.groove) {
+        const grooveColour = shade(dark(albedo, 0.74), facing, place(middle, 1)[1], footShade);
+        stroke(
+          2, place(from, 1.012), place(middle, 1.012), place(to, 1.012), halfWidth * build.gap * 0.16, grooveColour,
+          light(grooveColour), 0, 0.1, 0, 0, normal
+        );
+      }
+    }
+  }
 }
-/* A LOBE CORAL: a hill of round lobes, the old ones in the middle highest, and ledges at its foot */
-function lobes(x, y, z, height, def, albedo) {
+/* A LOBE CORAL: a hill of round lobes, the old ones in the middle highest. mouths: a stony sponge, with the dark holes
+   it breathes out by on top of each */
+function lobes(x, y, z, height, def, albedo, build) {
   const halfWidth = height * def.w * 0.5,
-    lobeCount = 8 + Math.floor(R() * 4),
+    lobeCount = 9 + Math.floor(R() * 4),
     startAngle = R() * TAU;
-  heart(x, y - height * 0.2, y + height * 0.72, z, halfWidth * 1.35, albedo, 0.72);
+  heart(x, y - height * 0.2, y + height * 0.72, z, halfWidth * 1.35, albedo, 0.6);
   for (let i = 0; i < lobeCount; i++) {
     const u = i ? Math.sqrt(i / lobeCount) * between(0.85, 1.05) : 0,
       angle = startAngle + i * 2.4,
-      radius = halfWidth * (i ? between(0.26, 0.4) : 0.42),
+      radius = halfWidth * (i ? between(0.25, 0.4) : 0.42),
       lobeHeight = height * (1 - 0.62 * u * u) * between(0.85, 1.02),
+      tall = radius * between(1, 1.25),
       centre = [
-        x + Math.cos(angle) * halfWidth * u * 0.74, y + lobeHeight - radius * 1.05,
-        z + Math.sin(angle) * halfWidth * u * 0.74
+        x + Math.cos(angle) * halfWidth * u * 0.74, y + lobeHeight - tall, z + Math.sin(angle) * halfWidth * u * 0.74
       ];
-    {
-      const heartColour = shade(dark(albedo, 0.8), [0, 0.5, 0], centre[1], 0.9);
-      stroke(
-        i % 2 ? 0.5 : 0, [centre[0], centre[1] - radius * 0.95, centre[2]], centre,
-        [centre[0], centre[1] + radius * 0.9, centre[2]], radius * 1.85, heartColour, light(heartColour), 3, 0
-      );
-    } /* what closes the lobe behind its skin */
-    hide(centre, radius * 1.04, radius * 1.05, i ? 13 : 15, vary(albedo, 0.1), {
-      low: i ? 0.45 : 0.2, ao: 0.34, dry: 0.08, big: 1.18
-    });
-    for (let k = 0; k < 3; k++) {
-      const spurAngle = angle + between(-1.2, 1.2),
-        elevation = between(0.2, 0.9),
-        normal = norm([
-          Math.cos(spurAngle) * Math.cos(elevation), Math.sin(elevation), Math.sin(spurAngle) * Math.cos(elevation)
-        ]),
+    lump(i < 5 ? 0 : 0.5, centre, radius, tall, i ? 11 : 13, vary(albedo, 0.1), {low: 0.45});
+    if (build.mouths) {
+      const top = offset(centre, norm([Math.cos(angle) * u, 1.6, Math.sin(angle) * u]), tall * 0.99),
+        rim = shade(pale(albedo, 0.25), UP_NORMAL, top[1], 1.04),
+        inside = shade(dark(albedo, 0.3), [0, 0.5, 0], top[1], 0.6);
+      dab(1, top, radius * 0.24, rim, light(rim), 0, 0);
+      dab(1, offset(top, UP_NORMAL, radius * 0.1), radius * 0.15, inside, light(inside), 0, 0);
+    }
+  }
+}
+/* A CORALLINE ROCK: ledges one over the other, each with the dark of its overhang under it, knobbed and holed. skin: a
+   grey rock, on which the alga lies in thin patches with bare stone between them */
+function ledges(x, y, z, height, def, albedo, build) {
+  const halfWidth = height * def.w * 0.5,
+    ledgeCount = 8,
+    startAngle = R() * TAU,
+    stone = build.skin ? mix3(def.trunk, [0.46, 0.42, 0.36], 0.75) : albedo;
+  heart(x, y - height * 0.2, y + height * 0.7, z, halfWidth * 1.3, dark(stone, 0.6), 0.5);
+  for (let i = 0; i < ledgeCount; i++) {
+    const u = i ? Math.sqrt(i / ledgeCount) * between(0.85, 1.05) : 0,
+      angle = startAngle + i * 2.4,
+      wide = halfWidth * (i ? between(0.36, 0.5) : 0.52),
+      tall = height * between(0.2, 0.28),
+      centre = [
+        x + Math.cos(angle) * halfWidth * u * 0.68, y + height * lerp(0.8, 0.12, u * u) * between(0.9, 1.05),
+        z + Math.sin(angle) * halfWidth * u * 0.68
+      ],
+      ledgeAlbedo = vary(stone, 0.14),
+      under = shade(dark(stone, 0.45), [0, 0.2, 0], centre[1] - tall, 0.6);
+    /* the shade under it, and the stone down to the next ledge */
+    stroke(
+      0.5, [centre[0], centre[1] - tall * 1.9, centre[2]], [centre[0], centre[1] - tall * 0.8, centre[2]],
+      offset(centre, UP_NORMAL, tall * 0.3), wide * 1.6, under, light(under), 3, 0.1
+    );
+    lump(i < 4 ? 0 : 0.5, centre, wide, tall, build.skin ? 7 : 9, ledgeAlbedo, {ao: 0.75});
+    for (let k = 0; k < 6; k++) {
+      const turn = angle + k * 2.4,
+        rise = build.skin ? between(0.15, 0.9) : between(-0.1, 0.8),
+        flat = Math.sqrt(1 - rise * rise),
+        normal = norm([(Math.cos(turn) * flat) / wide, rise / tall, (Math.sin(turn) * flat) / wide]),
         point = [
-          centre[0] + normal[0] * radius * 1.07, centre[1] + normal[1] * radius * 1.08,
-          centre[2] + normal[2] * radius * 1.07
+          centre[0] + Math.cos(turn) * flat * wide, centre[1] + rise * tall, centre[2] + Math.sin(turn) * flat * wide
         ],
-        colour = shade(pale(albedo, 0.16), normal, point[1], 1.04);
-      disc(3, point, radius * between(0.1, 0.2), colour, light(colour), normal);
+        isHole = !build.skin && k % 3 === 2,
+        colour = isHole
+          ? shade(dark(albedo, 0.35), [0, 0.4, 0], point[1], 0.7)
+          : shade(vary(pale(albedo, build.skin ? 0.05 : 0.14), 0.16), norm([normal[0], normal[1] + 0.35, normal[2]]),
+            point[1], between(0.95, 1.1));
+      if (build.skin)
+        disc(
+          k < 3 ? 0.5 : 0.7, offset(point, normal, height * 0.02), wide * between(0.34, 0.62), colour, light(colour),
+          normal,
+          0.45
+        );
+      else
+        dab(
+          k < 3 ? 1 : 2, point, height * (isHole ? between(0.035, 0.05) : between(0.035, 0.06)), colour,
+          light(colour), 0, 0
+        );
+    }
+  }
+}
+/* A SANDCASTLE WORM: swollen banks of sand that many worms built together, closely pitted with the mouths of their
+   tubes, each a dark hole in a pale rim */
+function honeycomb(x, y, z, height, def, albedo) {
+  const halfWidth = height * def.w * 0.5,
+    bankCount = 5,
+    startAngle = R() * TAU;
+  heart(x, y - height * 0.2, y + height * 0.65, z, halfWidth * 1.3, albedo, 0.6);
+  for (let i = 0; i < bankCount; i++) {
+    const u = i ? Math.sqrt(i / bankCount) : 0,
+      angle = startAngle + i * 2.4,
+      wide = halfWidth * (i ? between(0.38, 0.48) : 0.52),
+      tall = height * (i ? between(0.34, 0.44) : 0.5),
+      centre = [
+        x + Math.cos(angle) * halfWidth * u * 0.62, y + height * lerp(1, 0.5, u * u) - tall,
+        z + Math.sin(angle) * halfWidth * u * 0.62
+      ];
+    lump(i < 4 ? 0 : 0.5, centre, wide, tall, 9, vary(albedo, 0.1));
+    const mouthCount = 15;
+    for (let k = 0; k < mouthCount; k++) {
+      const rise = 1 - ((k + 0.5) / mouthCount) * 1.05,
+        flat = Math.sqrt(1 - rise * rise),
+        turn = angle + k * 2.4,
+        normal = norm([(Math.cos(turn) * flat) / wide, rise / tall, (Math.sin(turn) * flat) / wide]),
+        point = [
+          centre[0] + Math.cos(turn) * flat * wide * 1.02, centre[1] + rise * tall * 1.02,
+          centre[2] + Math.sin(turn) * flat * wide * 1.02
+        ],
+        size = height * between(0.05, 0.066),
+        rim = shade(pale(albedo, 0.28), norm([normal[0], normal[1] + 0.3, normal[2]]), point[1], 1.05),
+        inside = shade(dark(albedo, 0.3), [0, 0.4, 0], point[1], 0.65);
+      disc(1, offset(point, normal, size * 0.3), size, rim, light(rim), normal, 0.1);
+      disc(k % 2 ? 1 : 0.7, offset(point, normal, size * 0.5), size * 0.66, inside, light(inside), normal, 0.1);
+    }
+  }
+}
+/* A GIANT PAVONA: thick upright columns grown into one another, with sharp ridges that run up them */
+function ridges(x, y, z, height, def, albedo) {
+  const halfWidth = height * def.w * 0.5,
+    columnCount = 9,
+    ridgeCount = 7,
+    startAngle = R() * TAU;
+  heart(x, y - height * 0.2, y + height * 0.65, z, halfWidth * 1.3, albedo, 0.5);
+  for (let i = 0; i < columnCount; i++) {
+    const u = i ? Math.sqrt(i / columnCount) : 0,
+      angle = startAngle + i * 2.4,
+      wide = halfWidth * between(0.24, 0.34),
+      top = height * (1 - 0.45 * u * u) * between(0.86, 1.03),
+      tall = top * 0.56,
+      centre = [
+        x + Math.cos(angle) * halfWidth * u * 0.76, y + top - tall, z + Math.sin(angle) * halfWidth * u * 0.76
+      ],
+      columnAlbedo = vary(albedo, 0.12);
+    lump(i < 5 ? 0 : 0.5, centre, wide, tall, 6, dark(columnAlbedo, 0.86), {low: 0.3});
+    for (let k = 0; k < ridgeCount; k++) {
+      const turn = angle + (k / ridgeCount) * TAU + between(-0.12, 0.12),
+        outX = Math.cos(turn),
+        outZ = Math.sin(turn),
+        ridgeAt = (reach, rise) => [
+          centre[0] + outX * wide * reach, centre[1] + tall * rise, centre[2] + outZ * wide * reach
+        ],
+        colour = shade(
+          pale(columnAlbedo, k % 2 ? 0.12 : 0), norm([outX * 0.7, 0.55, outZ * 0.7]), centre[1] + tall * 0.4,
+          between(0.95, 1.1)
+        );
+      stroke(
+        k % 3 ? 1 : 0.5, ridgeAt(0.45, 0.98), ridgeAt(1.02, 0.36), ridgeAt(1.05, -0.6), wide * between(0.26, 0.36),
+        colour,
+        light(colour), 0, 0.2
+      );
     }
   }
 }
@@ -623,161 +965,150 @@ function stubs(x, y, z, height, def, albedo) {
     }
   }
 }
-/* A BLUE CORAL: flat upright blades that stand side by side, each turned its own way, round and paler along the top */
+/* A BLUE CORAL, and a blade fire coral: broad upright plates that end in blunt lobes, turned every way, all grown up
+   out of one base */
 function blades(x, y, z, height, def, albedo) {
   const halfWidth = height * def.w * 0.5,
-    count = 13,
+    plateCount = 8,
     startAngle = R() * TAU;
-  heart(x, y - height * 0.1, y + height * 0.55, z, halfWidth * 1.4, albedo, 0.5);
-  for (let i = 0; i < count; i++) {
-    const u = Math.sqrt((i + 0.3) / count),
+  lump(0, [x, y, z], halfWidth * 0.5, height * 0.24, 4, dark(albedo, 0.62), {low: 0});
+  for (let i = 0; i < plateCount; i++) {
+    const u = Math.sqrt((i + 0.3) / plateCount),
       angle = startAngle + i * 2.4,
-      bladeHeight = height * (1 - 0.42 * u * u) * between(0.82, 1.05),
-      width = height * between(0.2, 0.32),
-      faceAngle = angle + between(-0.9, 0.9) + 1.57,
-      normal = norm([Math.cos(faceAngle), 0.12, Math.sin(faceAngle)]),
-      foot = [x + Math.cos(angle) * halfWidth * u * 0.85, y - 0.05, z + Math.sin(angle) * halfWidth * u * 0.85],
-      tip = [
-        foot[0] + Math.cos(angle) * height * 0.08 * u, y + bladeHeight, foot[2] + Math.sin(angle) * height * 0.08 * u
-      ];
-    const along = [-normal[2], 0, normal[0]],
-      tintedAlbedo = vary(albedo, 0.18);
-    for (let j = 0; j < 2; j++) {
-      const shift = (j - 0.5) * width * 0.75,
-        heightScale = j ? between(0.8, 1) : 1,
-        faceNormal = [normal[0] * (j ? 1 : -1), normal[1], normal[2] * (j ? 1 : -1)],
-        colour = shade(
-          tintedAlbedo,
-          norm([normal[0] * 0.5 * (j ? 1 : -1) + SUNH[0] * 0.3, 0.5, normal[2] * 0.5 * (j ? 1 : -1) + SUNH[2] * 0.3]),
-          y + bladeHeight * 0.6, between(0.85, 1.1)
-        );
-      const faceShift = j * 0.05 * height,
-        edgeTip = offset(offset(tip, along, shift), normal, faceShift);
-      edgeTip[1] = y + bladeHeight * heightScale;
-      stroke(
-        i < 5 && !j ? 0 : j ? 1 : 0.5,
-        edgeTip,
-        offset(offset(toward(foot, tip, 0.5 * heightScale), along, shift * 0.9), normal, faceShift),
-        offset(offset(foot, along, shift * 0.7), normal, faceShift),
-        width * 0.72 /* one half a little before the other: in one plane they would fight for the same pixels */,
-        colour,
-        light(colour),
-        0,
-        0.12,
-        0,
-        0,
-        faceNormal
-      );
-      const topColour = shade(pale(tintedAlbedo, 0.5), [0, 0.9, 0], edgeTip[1], 1.05);
-      stroke(
-        j ? 2 : 1, offset(edgeTip, along, -width * 0.28), [edgeTip[0], edgeTip[1] + width * 0.07, edgeTip[2]],
-        offset(edgeTip, along, width * 0.28), width * 0.15, topColour, light(topColour), 3, 0.1
-      );
-    }
-  }
-}
-/* AN ORGAN PIPE CORAL: a heap of fine red pipes, upright side by side, with floors through it; its green-grey polyps
-   open on the top */
-function pipes(x, y, z, height, def, albedo) {
-  const halfWidth = height * def.w * 0.5;
-  heart(x, y - height * 0.1, y + height * 0.8, z, halfWidth * 1.6, albedo, 0.4);
-  const polypBase = [0.5, 0.6, 0.46];
-  hide([x, y + height * 0.1, z], halfWidth * 0.88, height * 0.8, 9, dark(albedo, 0.6), {ao: 0.4, low: 0.15});
-  for (let i = 0; i < 62; i++) {
-    const u = Math.sqrt((i + 0.5) / 62),
-      angle = i * 2.4,
-      radius = halfWidth * u,
-      topY = y + height * (0.3 + 0.7 * Math.sqrt(1 - u * u * 0.86)) * between(0.93, 1.04),
-      length = height * between(0.22, 0.42),
-      point = [x + Math.cos(angle) * radius, topY, z + Math.sin(angle) * radius],
+      outX = Math.cos(angle),
+      outZ = Math.sin(angle),
+      bladeHeight = height * (1 - 0.42 * u * u) * between(0.82, 1),
+      width = height * between(0.34, 0.5),
+      turn = angle + between(-1.4, 1.4),
+      face = norm([Math.cos(turn), 0.15, Math.sin(turn)]),
+      across = norm(cross(face, UP_NORMAL)),
+      foot = [x + outX * halfWidth * u * 0.42, y - 0.05, z + outZ * halfWidth * u * 0.42],
+      top = [x + outX * halfWidth * u * 0.8, y + bladeHeight * 0.8, z + outZ * halfWidth * u * 0.8],
+      plateAlbedo = vary(albedo, 0.18),
       colour = shade(
-        vary(albedo, 0.22), norm([Math.cos(angle) * u, 0.5, Math.sin(angle) * u]), topY - length * 0.5,
-        between(0.85, 1.12)
-      );
+        plateAlbedo, norm([outX * 0.45 + SUNH[0] * 0.3, 0.5, outZ * 0.45 + SUNH[2] * 0.3]), top[1], between(0.86, 1.06)
+      ),
+      edgeColour = shade(dark(plateAlbedo, 0.8), [outX * 0.5, 0.3, outZ * 0.5], top[1], 0.9);
+    /* as thick as a finger where it is seen from its edge, and the plate itself, narrower toward its foot */
+    stroke(1, top, toward(top, foot, 0.5), foot, height * 0.1, edgeColour, light(edgeColour), 0, 0.12);
     stroke(
-      i % 3 ? (i % 2 ? 1 : 2) : 0.5, point, [point[0], topY - length * 0.5, point[2]],
-      [point[0], topY - length, point[2]], height * 0.085, colour, light(colour), 0, 0.1
+      i < 5 ? 0 : 0.5, top, toward(top, foot, 0.45), offset(foot, [foot[0] - top[0], -bladeHeight, foot[2] - top[2]],
+      0.4),
+      width, colour, light(colour), 1, 0.12, 0, 0, face
     );
-    if (i % 2) {
-      const polypShade = shade(vary(polypBase, 0.2), [0, 1, 0], topY, 1.05);
-      dab(
-        i % 4 === 1 ? 1 : 2, [point[0], topY + height * 0.02, point[2]], height * 0.045, polypShade, light(polypShade),
-        0.3, 0.05
+    for (let k = -1; k < 2; k++) {
+      const radius = width * between(0.23, 0.3),
+        lobe = offset(offset(top, across, k * width * 0.32), UP_NORMAL, height * (k ? between(-0.02, 0.08) : 0.09)),
+        lobeColour = vary(colour, 0.06),
+        paleColour = shade(pale(plateAlbedo, 0.42), [0, 0.9, 0], lobe[1], 1.05);
+      stroke(
+        k || i > 4 ? 1 : 0.5, offset(lobe, UP_NORMAL, -radius * 1.5), lobe, offset(lobe, UP_NORMAL, radius * 1.3),
+        radius * 2, lobeColour, light(lobeColour), 3, 0.1, 0, 0, face
+      );
+      if (k === (i % 2 ? 1 : -1)) continue;
+      stroke(
+        k ? 1 : 0.7, offset(offset(lobe, across, -radius * 0.7), UP_NORMAL, radius * 0.8),
+        offset(lobe, UP_NORMAL, radius * 1.25), offset(offset(lobe, across, radius * 0.7), UP_NORMAL, radius * 0.8),
+        height * 0.04, paleColour, light(paleColour), 0, 0.2
       );
     }
   }
 }
-/* A TOADSTOOL LEATHER CORAL: a smooth stout stalk, and a broad cap whose edge folds up and down, furred with fine
+/* AN ORGAN PIPE CORAL: a low round mound of fine red pipes side by side, and on the end of each a pale green polyp */
+function pipes(x, y, z, height, def, albedo) {
+  const halfWidth = height * def.w * 0.5,
+    pipeCount = 68,
+    polypBase = [0.52, 0.64, 0.46];
+  lump(0, [x, y + height * 0.04, z], halfWidth * 0.78, height * 0.74, 8, dark(albedo, 0.52), {low: 0});
+  for (let i = 0; i < pipeCount; i++) {
+    const u = 1 - ((i + 0.5) / pipeCount) * 0.94,
+      ring = Math.sqrt(1 - u * u),
+      angle = i * 2.4,
+      outX = Math.cos(angle) * ring,
+      outZ = Math.sin(angle) * ring,
+      reach = between(0.97, 1.05),
+      tip = [x + outX * halfWidth * reach, y + height * (0.05 + 0.92 * u) * reach, z + outZ * halfWidth * reach],
+      direction = norm([outX * 0.5, 0.85, outZ * 0.5]),
+      length = height * between(0.24, 0.36),
+      root = offset(tip, direction, -length),
+      colour = shade(vary(albedo, 0.22), norm([outX * 0.8, 0.5, outZ * 0.8]), tip[1], between(0.86, 1.12));
+    stroke(
+      i % 3 ? 1 : 0.5, tip, toward(tip, root, 0.5), root, height * 0.088, colour, light(colour),
+      0, 0.1
+    );
+    if (i % 4) {
+      const polypShade = shade(vary(polypBase, 0.2), norm([outX * 0.4, 0.9, outZ * 0.4]), tip[1], 1.05);
+      dab(
+        i % 4 === 1 ? 0.7 : 1, offset(tip, direction, height * 0.015), height * 0.044, polypShade, light(polypShade),
+        0.3,
+        0.05
+      );
+    }
+  }
+}
+/* A TOADSTOOL LEATHER CORAL: a stout stalk that widens into a broad cap, whose edge folds up and down, furred with fine
    polyps */
 function toadstool(x, y, z, height, def, albedo) {
   const capRadius = height * def.w * 0.5,
-    capY = y + height * 0.84,
-    segments = 13,
+    capY = y + height * 0.8,
+    segments = 11,
     startAngle = R() * TAU,
     phase = R() * TAU,
-    foldCount = 3 + Math.floor(R() * 3),
-    tintedAlbedo = vary(albedo, 0.12);
-  {
-    const colour = shade(dark(tintedAlbedo, 0.85), [0, 0.4, 0], y + height * 0.35, 0.9),
-      sunColour = shade(tintedAlbedo, [SUNH[0] * 0.7, 0.4, SUNH[2] * 0.7], y + height * 0.35, 0.95);
-    stroke(0, [x, capY, z], [x, y + height * 0.4, z], [x, y - 0.1, z], height * 0.46, colour, light(colour), 0, 0);
+    foldCount = 3 + Math.floor(R() * 2),
+    tintedAlbedo = vary(albedo, 0.12),
+    stalkAlbedo = mix3(tintedAlbedo, def.trunk, 0.5),
+    capAt = (angle, reach, lift = 0) => [
+      x + Math.cos(angle) * capRadius * reach,
+      capY + height * (0.1 * (1 - reach * reach) + 0.13 * Math.sin(angle * foldCount + phase) * reach * reach) + lift,
+      z + Math.sin(angle) * capRadius * reach
+    ],
+    stalkColour = shade(dark(stalkAlbedo, 0.85), [0, 0.4, 0], y + height * 0.3, 0.88);
+  stroke(
+    0, [x, capY, z], [x, y + height * 0.36, z], [x, y - 0.1, z], height * 0.42, stalkColour, light(stalkColour), 0, 0
+  );
+  /* the stalk widens into the underside of the cap: folds that run from its rim down to the foot */
+  for (let i = 0; i < 9; i++) {
+    const angle = startAngle + (i / 9) * TAU,
+      outX = Math.cos(angle),
+      outZ = Math.sin(angle),
+      rim = capAt(angle, 0.94, -height * 0.035),
+      foot = [x + outX * height * 0.17, y + height * 0.02, z + outZ * height * 0.17],
+      bow = [x + outX * capRadius * 0.34, y + height * 0.52, z + outZ * capRadius * 0.34],
+      colour = shade(stalkAlbedo, norm([outX * 0.8, 0.15, outZ * 0.8]), bow[1], between(0.72, 0.84));
     stroke(
-      1, [x + SUNH[0] * height * 0.1, capY, z + SUNH[2] * height * 0.1],
-      [x + SUNH[0] * height * 0.1, y + height * 0.4, z + SUNH[2] * height * 0.1],
-      [x + SUNH[0] * height * 0.1, y, z + SUNH[2] * height * 0.1], height * 0.16, sunColour, light(sunColour), 0, 0.4
+      i % 3 ? 0.5 : 0, rim, bow, foot, capRadius * 0.74, colour, light(colour), 1, 0.05, 0.05, 0,
+      norm([outX, -0.7, outZ])
     );
   }
-  const underColour = shade(dark(tintedAlbedo, 0.75), [0, -0.4, 0], capY, 0.62);
-  disc(0, [x, capY - height * 0.05, z], capRadius * 0.86, underColour, light(underColour));
-  const wave = angle => Math.sin(angle * foldCount + phase) * height * 0.1;
   for (let i = 0; i < segments; i++) {
     const angle = startAngle + (i / segments) * TAU,
-      cosAngle = Math.cos(angle),
-      sinAngle = Math.sin(angle),
-      waveHeight = wave(angle),
-      slope = wave(angle + 0.1) - wave(angle - 0.1),
-      radius = capRadius * between(0.94, 1.06),
-      lift = (i % 3) * 0.011,
+      next = angle + TAU / segments,
+      fold = Math.sin(angle * foldCount + phase),
+      rimPoint = capAt(angle, 1),
+      slope = Math.cos(angle * foldCount + phase) * foldCount * 0.13 * (height / capRadius),
       normal = norm([
-        -cosAngle * (waveHeight > 0 ? 0.4 : -0.25) + sinAngle * slope * 2, 1,
-        -sinAngle * (waveHeight > 0 ? 0.4 : -0.25) - cosAngle * slope * 2
+        -Math.cos(angle) * fold * 0.35 + Math.sin(angle) * slope, 1,
+        -Math.sin(angle) * fold * 0.35 - Math.cos(angle) * slope
       ]),
       colour = shade(
-        vary(tintedAlbedo, 0.1), norm([cosAngle * 0.35 + normal[0] * 0.6, 0.85, sinAngle * 0.35 + normal[2] * 0.6]),
-        capY, between(0.94, 1.08) * (waveHeight < 0 ? 0.88 : 1.04)
-      );
+        vary(tintedAlbedo, 0.08), norm([normal[0] * 0.8, 0.85, normal[2] * 0.8]), capY,
+        between(0.96, 1.05) * (0.97 + 0.07 * fold)
+      ),
+      rimColour = shade(pale(tintedAlbedo, 0.32), norm([Math.cos(angle) * 0.4, 0.8, Math.sin(angle) * 0.4]), capY,
+        1.02);
     stroke(
-      i % 2 ? 0.5 : 1, [x + cosAngle * radius, capY + waveHeight, z + sinAngle * radius],
-      [x + cosAngle * radius * 0.6, capY + height * 0.1 + waveHeight * 0.35 + lift, z + sinAngle * radius * 0.6],
-      [x + cosAngle * radius * 0.02, capY + height * 0.1 + lift, z + sinAngle * radius * 0.02], capRadius * 0.62,
-      colour, light(colour), 0, 0.1, 0.1, 0, normal
+      i % 3 ? 0.5 : 0, rimPoint, capAt(angle, 0.55, (i % 3) * 0.004), capAt(angle + 3, 0.06, (i % 3) * 0.004),
+      capRadius * 0.72, colour, light(colour), 0, 0.1, 0.1, 0, normal
     );
     /* the rim, thick and pale where it turns over */
-    const nextAngle = angle + TAU / segments,
-      rimColour = shade(pale(tintedAlbedo, 0.35), [cosAngle * 0.4, 0.75, sinAngle * 0.4], capY + waveHeight, 1.02);
     stroke(
-      i % 2 ? 0.7 : 1,
-      [x + cosAngle * radius, capY + waveHeight, z + sinAngle * radius],
-      [
-        x + Math.cos(angle + TAU / segments / 2) * radius * 1.03, capY + wave(angle + TAU / segments / 2),
-        z + Math.sin(angle + TAU / segments / 2) * radius * 1.03
-      ],
-      [x + Math.cos(nextAngle) * radius, capY + wave(nextAngle), z + Math.sin(nextAngle) * radius],
-      height * 0.075,
-      rimColour,
-      light(rimColour),
-      0,
-      0.15
+      i % 2 ? 0.7 : 0.5, rimPoint, capAt((angle + next) / 2, 1.03), capAt(next + 0.08, 1), height * 0.07, rimColour,
+      light(rimColour), 0, 0.15
     );
   }
-  for (let i = 0; i < 46; i++) {
+  for (let i = 0; i < 44; i++) {
     const angle = i * 2.4,
-      reach = Math.sqrt((i + 0.5) / 46) * 0.98,
-      point = [
-        x + Math.cos(angle) * capRadius * reach,
-        capY + height * 0.1 * (1 - reach * reach) + wave(angle) * reach * reach + 0.01,
-        z + Math.sin(angle) * capRadius * reach
-      ],
+      point = capAt(angle, Math.sqrt((i + 0.5) / 44) * 0.98, 0.01),
       length = height * between(0.045, 0.075),
       colour = shade(pale(tintedAlbedo, 0.5), [0, 0.9, 0], point[1], between(0.95, 1.12));
     stroke(
@@ -787,56 +1118,66 @@ function toadstool(x, y, z, height, def, albedo) {
     );
   }
 }
-/* A CARNATION CORAL: a pale, glassy trunk that parts into boughs, each with a round head of bright polyps */
+/* A CARNATION CORAL: thick pale limbs, half see-through, that part from one trunk, and round them a bushy crown of many
+   small spiky bunches of polyps */
 function posy(x, y, z, height, def, albedo, build, bloom) {
-  const boughCount = 8,
+  const limbCount = 5,
+    bunchCount = 16,
     startAngle = R() * TAU,
-    tintedAlbedo = bloom || albedo,
-    trunkColour = mix3(def.trunk, tintedAlbedo, 0.15),
-    halfWidth = height * def.w * 0.66,
-    trunkShade = shade(trunkColour, [SUNH[0] * 0.5, 0.4, SUNH[2] * 0.5], y + height * 0.3, 0.9);
-  /* a thick glassy trunk that parts into limbs, and on each a bunch of polyps: a tuft of flecks that stands and one
-     that lies, so that a bunch has a breadth from above too, and the bunches close into one lobed crown over the limbs.
-     Near by a few open polyps on each */
+    polypAlbedo = vary(bloom || albedo, 0.1),
+    trunkAlbedo = mix3(def.trunk, polypAlbedo, 0.18),
+    halfWidth = height * def.w * 0.5,
+    trunkColour = shade(trunkAlbedo, [SUNH[0] * 0.5, 0.4, SUNH[2] * 0.5], y + height * 0.3, 0.9),
+    limbs = [];
   stroke(
-    0, [x, y + height * 0.6, z], [x + between(-0.05, 0.05) * height, y + height * 0.3, z], [x, y - 0.05, z],
-    height * 0.21, trunkShade, light(trunkShade), 0, 0.1, 0.4
+    0, [x, y + height * 0.62, z], [x + between(-0.05, 0.05) * height, y + height * 0.3, z], [x, y - 0.05, z],
+    height * 0.2, trunkColour, light(trunkColour), 0, 0.1, 0.4
   );
-  for (let i = 0; i < boughCount; i++) {
-    const u = i ? Math.sqrt(between(0.15, 1)) : 0,
+  for (let i = 0; i < limbCount; i++) {
+    const angle = startAngle + i * 2.4,
+      tip = [
+        x + Math.cos(angle) * halfWidth * 0.62, y + height * lerp(0.44, 0.74, (i * 0.618) % 1),
+        z + Math.sin(angle) * halfWidth * 0.62
+      ],
+      root = [x, y + height * between(0.16, 0.3), z],
+      bow = [lerp(root[0], tip[0], 0.6), lerp(root[1], tip[1], 0.42), lerp(root[2], tip[2], 0.6)],
+      colour = vary(trunkColour, 0.08);
+    limbs.push(tip);
+    stroke(0.5, tip, bow, root, height * 0.115, colour, light(colour), 0, 0.1, 0.4);
+  }
+  for (let i = 0; i < bunchCount; i++) {
+    /* the bunches lie over an egg-shaped crown; the lowest hang on the ends of the limbs */
+    const rise = 1 - ((i + 0.5) / bunchCount) * 1.35,
+      flat = Math.sqrt(1 - rise * rise),
       angle = startAngle + i * 2.4,
-      boughHeight = height * (i ? lerp(0.42, 0.88, (i * 0.618) % 1) * (1.1 - 0.2 * u) : 0.92),
-      head = [x + Math.cos(angle) * halfWidth * 0.8 * u, y + boughHeight, z + Math.sin(angle) * halfWidth * 0.8 * u],
-      foot = [x, y + boughHeight * between(0.3, 0.45), z];
-    if (i) stroke(1, head, toward(head, foot, 0.5), foot, height * 0.1, trunkShade, light(trunkShade), 0, 0.1, 0.4);
-    const radius = height * between(0.2, 0.27),
-      bloomColour = vary(tintedAlbedo, 0.16),
-      darkColour = shade(dark(bloomColour, 0.85), [0, 0.5, 0], head[1], 0.94),
-      leafShape = leafage(3, radius * 2.2, radius * 0.26),
-      turnAngle = R() * TAU,
-      spreadX = Math.cos(turnAngle) * radius,
-      spreadZ = Math.sin(turnAngle) * radius,
-      topY = head[1] + radius * 0.3,
-      topColour = shade(bloomColour, UP_NORMAL, topY, 1.06);
+      direction = norm([Math.cos(angle) * flat, rise * 0.8 + 0.12, Math.sin(angle) * flat]),
+      reach = between(0.76, 1.02),
+      head = [
+        x + Math.cos(angle) * flat * halfWidth * reach, y + height * (0.62 + 0.3 * rise * reach),
+        z + Math.sin(angle) * flat * halfWidth * reach
+      ],
+      radius = height * between(0.14, 0.185),
+      bunchAlbedo = vary(polypAlbedo, 0.18),
+      colour = shade(
+        dark(bunchAlbedo, 0.86), norm([direction[0] * 0.6, 0.55, direction[2] * 0.6]), head[1],
+        between(0.88, 1) * (rise < 0 ? 0.85 : 1)
+      );
     stroke(
-      0.5, [head[0], head[1] - radius, head[2]], head, [head[0], head[1] + radius, head[2]], radius * 2.1, darkColour,
-      light(darkColour), leafShape, 0.1, 0.4, 0.05
+      i % 3 ? 0.5 : 0, offset(head, direction, -radius * 1.1), head, offset(head, direction, radius * 0.9),
+      radius * 2.1,
+      colour, light(colour), leafage(0, radius * 2.1, radius * 0.42), 0.1, 0.4, 0.05
     );
-    stroke(
-      0.7, [head[0] - spreadX, topY, head[2] - spreadZ], [head[0], topY, head[2]],
-      [head[0] + spreadX, topY, head[2] + spreadZ], radius * 2, topColour, light(topColour), leafShape, 0.1, 0.4, 0.05,
-      UP_NORMAL
-    );
-    for (let k = 0; k < 4; k++) {
-      const angle = k * 2.4 + i,
-        spread = between(0.5, 0.95),
-        direction = norm([Math.cos(angle) * spread, between(-0.2, 1), Math.sin(angle) * spread]),
-        point = offset(head, direction, radius * between(0.75, 1.05)),
-        colour = shade(
-          pale(bloomColour, between(0.1, 0.3)),
-          norm([direction[0] * 0.6, direction[1] * 0.5 + 0.5, direction[2] * 0.6]), point[1], between(1, 1.15)
+    for (let k = 0; k < 3; k++) {
+      const across = perpendicular(direction, null, k * 2.1 + i),
+        spike = norm(offset(direction, across, between(0.5, 1.1))),
+        tip = offset(head, spike, radius * between(1.05, 1.4)),
+        spikeColour = shade(
+          pale(bunchAlbedo, between(0.1, 0.35)), norm([spike[0] * 0.5, 0.7, spike[2] * 0.5]), tip[1], between(1, 1.14)
         );
-      dab(k < 2 ? 1 : k, point, radius * between(0.15, 0.23), colour, vary(light(colour), 0.2), 0.45, 0.1);
+      stroke(
+        k ? 1 : 0.7, offset(head, spike, radius * 0.2), offset(head, spike, radius * 0.7), tip, radius * 0.5,
+        spikeColour, light(spikeColour), 2, 0.15, 0.45, 0.1
+      );
     }
   }
 }
@@ -1158,45 +1499,48 @@ function flowerpot(x, y, z, height, def, albedo) {
     fringeSway = 0;
   }
 }
-/* BLACK CORAL: a bush of fine plumes, white where it lives: branches that part, and on each end a soft feather */
-function plume(x, y, z, height, def, albedo) {
+/* BLACK CORAL: a bush of fine plumes, white where it lives: branches that part twice, and on each end a soft feather */
+function plume(x, y, z, height, def, albedo, build) {
   const startAngle = R() * TAU,
-    count = 6,
-    tintedAlbedo = vary(albedo, 0.08);
-  {
-    const colour = shade(tintedAlbedo, [0, 0.6, 0], y + height * 0.4, 0.85);
-    stroke(
-      0, [x, y + height * 0.2, z], [x, y + height * 0.55, z], [x, y + height * 0.95, z], height * def.w * 0.8, colour,
-      light(colour), 3, 0.3, 0.4, 0, null, 0, 0.35
-    );
-  }
-  const endFeather = (tip, direction, length, width) => {
+    count = build.stems,
+    tintedAlbedo = vary(albedo, 0.08),
+    wood = mix3(tintedAlbedo, [0.3, 0.26, 0.22], 0.4),
+    haze = shade(tintedAlbedo, [0, 0.6, 0], y + height * 0.4, 0.8),
+    hazeWidth = height * def.w * 0.8;
+  /* all its twigs seen together: a broken veil inside the bush */
+  stroke(
+    0, [x, y + height * 0.24, z], [x, y + height * 0.55, z], [x, y + height * 0.9, z], hazeWidth, haze, light(haze),
+    leafage(0, hazeWidth, height * 0.045), 0.3, 0.4, 0, null, 0, 0.55
+  );
+  const endFeather = (tip, direction, length) => {
     const across = perpendicular(direction, null, R() * TAU),
       colour = shade(
-        vary(tintedAlbedo, 0.1), norm([direction[0] * 0.5, 0.7, direction[2] * 0.5]), tip[1], between(0.92, 1.1)
+        vary(tintedAlbedo, 0.12), norm([direction[0] * 0.5, 0.7, direction[2] * 0.5]), tip[1], between(0.88, 1.08)
       ),
-      startPoint = offset(tip, direction, -length * 0.6),
-      endPoint = offset(offset(tip, direction, length * 0.55), [0, -1, 0], length * 0.12);
-    stroke(
-      1, startPoint, offset(toward(startPoint, endPoint, 0.5), across, length * 0.06), endPoint, length * 0.42, colour,
-      light(colour), 2, 0.62, 0.45
-    );
-    for (let k = 0; k < 6; k++) {
-      const point = toward(startPoint, endPoint, 0.15 + 0.14 * k),
+      startPoint = offset(tip, direction, -length * 0.9),
+      endPoint = offset(offset(tip, direction, length * 0.75), [0, -1, 0], length * 0.14),
+      bow = offset(toward(startPoint, endPoint, 0.5), across, length * 0.08),
+      width = length * 0.38;
+    stroke(1, startPoint, bow, endPoint, width, colour, light(colour), leafage(2, width, height * 0.018), 0.5, 0.45);
+    for (let k = 0; k < 5; k++) {
+      const point = along(startPoint, bow, endPoint, 0.2 + 0.16 * k),
         sign = k % 2 ? 1 : -1,
-        barbTip = offset(offset(point, across, sign * length * 0.26), direction, length * 0.2),
-        barbColour = shade(pale(tintedAlbedo, 0.3), [0, 0.8, 0], point[1], 1.05);
-      stroke(3, point, toward(point, barbTip, 0.5), barbTip, height * 0.008, barbColour, barbColour, 1, 0.2, 0.4);
+        barbTip = offset(offset(point, across, sign * length * 0.32), direction, length * 0.36),
+        barbColour = shade(pale(tintedAlbedo, 0.25), [0, 0.8, 0], point[1], between(0.95, 1.08));
+      stroke(
+        k < 3 ? 1 : 2, point, offset(toward(point, barbTip, 0.5), across, sign * length * 0.04), barbTip,
+        height * 0.011,
+        barbColour, barbColour, 1, 0.2, 0.4
+      );
     }
   };
   for (let i = 0; i < count; i++) {
     const angle = startAngle + i * 2.4,
       reach = Math.sqrt((i + 0.4) / count),
-      direction = norm([Math.cos(angle) * reach * def.w * 0.75, 0.75, Math.sin(angle) * reach * def.w * 0.75]);
+      direction = norm([Math.cos(angle) * reach * def.w * 0.85, 0.75, Math.sin(angle) * reach * def.w * 0.85]);
     branch(
-      [x, y - 0.04, z], direction, height * between(0.4, 0.52), height * 0.032, 1,
-      {n: 3, an: 0.55, sk: 0.8, th: 0.7, up: 0.12, bend: 0.1, end: endFeather},
-      mix3(tintedAlbedo, [0.3, 0.26, 0.22], 0.4), i < 3 ? 0 : 0.5
+      [x, y - 0.04, z], direction, height * between(0.34, 0.44), height * 0.028, 1,
+      {n: 3.4, an: 0.6, sk: 0.7, th: 0.65, up: 0.12, bend: 0.12, end: endFeather}, wood, i < 3 ? 0 : 0.5
     );
   }
 }
@@ -1323,49 +1667,135 @@ function barrel(x, y, z, height, def, albedo, build) {
       );
     }
 }
-/* A PUFFBALL SPONGE: an orange ball with a knobbed skin, that sits on the rock */
+/* A PUFFBALL SPONGE, and a bath sponge: a round ball with a dimpled skin, that sits on the rock */
 function puff(x, y, z, height, def, albedo) {
   const radius = height * 0.5,
     centre = [x, y + height * 0.46, z];
-  heart(x, y, y + height * 0.9, z, radius * 1.6, albedo, 0.6);
-  hide(centre, radius * 1.05, radius, 24, albedo, {low: 0.8, ao: 0.45, dry: 0.04, big: 1.15});
-  for (let i = 0; i < 26; i++) {
-    const u = 1 - ((i + 0.5) / 26) * 1.6,
+  lump(0, centre, radius * 1.05, radius, 24, albedo, {low: 0.7, ao: 0.4, dry: 0.08});
+  for (let i = 0; i < 20; i++) {
+    const u = 1 - ((i + 0.5) / 20) * 1.5,
       ringRadius = Math.sqrt(1 - u * u),
       angle = i * 2.4,
       normal = [Math.cos(angle) * ringRadius, u, Math.sin(angle) * ringRadius],
-      point = offset(centre, normal, radius * 1.06),
-      colour = shade(pale(albedo, i % 2 ? 0.28 : 0.05), normal, point[1], i % 2 ? 1.06 : 0.86);
-    disc(i < 12 ? 2 : 3, point, radius * between(0.09, 0.13), colour, light(colour), normal);
+      point = offset(centre, normal, radius * 1.05),
+      colour = shade(dark(albedo, 0.6), norm([normal[0], normal[1] + 0.3, normal[2]]), point[1], 0.9);
+    disc(i % 2 ? 2 : 1, point, radius * between(0.06, 0.09), colour, light(colour), normal);
   }
 }
-/* A SEA ANEMONE: a soft column, a broad disc on it, and its fingers: the long crowded ones of a magnificent anemone
-   with their bright ends, or the short rings round the open disc of a green one */
+/* A PLUMOSE ANEMONE: one smooth round column, narrowest in the middle, that spreads on the rock; a collar round its top;
+   and over that a crown broader than the column, in lobes, of so many fine tentacles that it is down */
+function plumose(x, y, z, height, def, albedo, build) {
+  const crownWidth = height * def.w * 0.5 * between(1.05, 1.25),
+    waist = crownWidth * 0.42,
+    top = y + height * build.column,
+    skin = mix3(def.trunk, albedo, 0.55),
+    crownAlbedo = vary(albedo, 0.08),
+    shadeCount = 5;
+  /* the column faces the eye from every side, so its edge is closed. Its round is in the light: the whole of it in the
+     colour of its shady side, and over that narrower ones, each a little nearer to the sun and lighter; from the
+     shady side they stand behind the first. Each shade is the column, its foot that spreads, and its top that opens */
+  for (let i = 0; i < shadeCount; i++) {
+    const share = i / (shadeCount - 1),
+      shift = waist * 0.62 * share,
+      columnX = x + SUNH[0] * shift,
+      columnZ = z + SUNH[2] * shift,
+      narrower = 1 - 0.62 * share,
+      facing = norm([SUNH[0] * lerp(-0.4, 1, share), 0.5, SUNH[2] * lerp(-0.4, 1, share)]),
+      colour = shade(skin, facing, y + height * 0.4, lerp(0.92, 1, share)),
+      half = lerp(y, top, 0.7),
+      part = (from, to, width, shape) =>
+        stroke(
+          i ? 0.5 : 0, [columnX, from, columnZ], [columnX, (from + to) / 2, columnZ], [columnX, to, columnZ],
+          width * narrower, colour, colour, shape, 0, 0.15
+        );
+    part(top + height * 0.05, y - height * 0.1, waist * 2, 0);
+    part(y - height * 0.07, half, waist * 3.2, 1);
+    part(top + height * 0.04, lerp(y, top, 0.4), waist * 2.7, 1);
+  }
+  for (let i = 0; i < 6; i++) {
+    const angle = (i / 6) * TAU,
+      collarAt = turn => [x + Math.cos(turn) * waist * 1.36, top - height * 0.02, z + Math.sin(turn) * waist * 1.36],
+      collar = shade(pale(skin, 0.2), norm([Math.cos(angle), 0.6, Math.sin(angle)]), top, 1);
+    stroke(
+      1, collarAt(angle - 0.62), collarAt(angle), collarAt(angle + 0.62), height * 0.04, collar, light(collar), 0, 0,
+      0.2
+    );
+  }
+  fringeFrom = top;
+  fringeLength = height * (1 - build.column);
+  fringeSway = gives(fringeLength * 0.8, top);
+  const lobeCount = 8,
+    startAngle = R() * TAU;
+  for (let i = 0; i < lobeCount; i++) {
+    const isMiddle = i === 0,
+      angle = startAngle + (i / (lobeCount - 1)) * TAU,
+      cosAngle = isMiddle ? 0 : Math.cos(angle),
+      sinAngle = isMiddle ? 0 : Math.sin(angle),
+      size = crownWidth * (isMiddle ? 0.66 : between(0.48, 0.6)),
+      reach = crownWidth * 0.56,
+      middle = [
+        x + cosAngle * reach, top + height * (isMiddle ? 0.16 : between(0.06, 0.12)), z + sinAngle * reach
+      ],
+      heartColour = shade(dark(crownAlbedo, 0.93), norm([cosAngle * 0.7, 0.4, sinAngle * 0.7]), middle[1], 0.92),
+      sunny = offset(middle, norm([SUNH[0] * 0.7, 0.8, SUNH[2] * 0.7]), size * 0.26),
+      downColour = shade(crownAlbedo, norm([SUNH[0] * 0.6 + cosAngle * 0.3, 0.8, SUNH[2] * 0.6 + sinAngle * 0.3]),
+        sunny[1], 1.04);
+    stroke(
+      0, offset(middle, UP_NORMAL, -size * 0.8), middle, offset(middle, UP_NORMAL, size * 0.8), size * 1.7,
+      heartColour, light(heartColour), 3, 0.1, 0.4
+    );
+    stroke(
+      0.5, offset(sunny, UP_NORMAL, -size * 0.55), sunny, offset(sunny, UP_NORMAL, size * 0.55), size * 1.2,
+      downColour, light(downColour), 3, 0.1, 0.4
+    );
+    /* its tentacles, so many and so fine that they are down: puffs of flecks all round its rim, which leave it no edge,
+       and a few that can be told apart */
+    for (let k = 0; k < 8; k++) {
+      const isPuff = k < 5,
+        rise = isPuff ? lerp(-0.3, 0.9, k / 4) : between(-0.2, 0.8),
+        flat = Math.sqrt(1 - rise * rise),
+        turn = isMiddle ? k * 2.4 : angle + 1.4 * Math.sin(k * 2.4 + 0.6) + between(-0.2, 0.2),
+        out = [Math.cos(turn) * flat, rise, Math.sin(turn) * flat],
+        point = offset(middle, out, size * (isPuff ? 0.62 : 0.7)),
+        reachOut = size * (isPuff ? 0.4 : between(0.4, 0.55)),
+        colour = shade(pale(crownAlbedo, 0.12), norm([out[0] * 0.8, rise * 0.5 + 0.5, out[2] * 0.8]), point[1],
+          between(0.96, 1.06));
+      if (isPuff)
+        stroke(
+          k % 2 ? 0.7 : 1, offset(point, out, -reachOut), point, offset(point, out, reachOut), size * 0.85, colour,
+          light(colour), leafage(0, size * 0.85, height * 0.024), 0.05, 0.5
+        );
+      else
+        stroke(
+          2, point, offset(point, out, reachOut * 0.5), offset(point, [out[0], out[1] + 0.2, out[2]], reachOut),
+          height * 0.014, colour, light(colour), 1, 0.05, 0.5
+        );
+    }
+  }
+}
+/* A SEA ANEMONE: a soft column, a disc on it, and its fingers: a crown of long crowded ones that hangs over the low
+   column all round, or the short rings round the open disc of a green one */
 function tentacles(x, y, z, height, def, albedo, build) {
   const halfWidth = height * def.w * 0.5 * between(0.9, 1.1),
     count = build.n,
     discY = y + height * build.column,
+    columnWidth = halfWidth * (build.disc ? 0.86 : 0.62),
     tintedAlbedo = vary(albedo, 0.1);
-  {
-    const colour = shade(def.trunk, [0, 0.35, 0], y + height * 0.25, 0.8),
-      sunColour = shade(def.trunk, [SUNH[0] * 0.6, 0.6, SUNH[2] * 0.6], y + height * 0.3, 1);
+  /* a low column is wider than it is high: its wall is laid round it, not down it */
+  const wallCount = 9,
+    wallY = lerp(y - height * 0.06, discY + height * 0.04, 0.5),
+    wallAt = angle => [x + Math.cos(angle) * columnWidth, wallY, z + Math.sin(angle) * columnWidth];
+  for (let i = 0; i < wallCount; i++) {
+    const angle = (i / wallCount) * TAU,
+      normal = norm([Math.cos(angle), 0.12, Math.sin(angle)]),
+      colour = shade(def.trunk, norm([normal[0] * 0.7, 0.4, normal[2] * 0.7]), wallY, between(0.88, 0.96));
     stroke(
-      0, [x, discY + height * 0.04, z], [x, y + height * 0.2, z], [x, y - height * 0.2, z], halfWidth * 1.55, colour,
-      light(colour), 0, 0.05, 0.15
+      i % 3 ? 0.5 : 0, wallAt(angle - 0.55), wallAt(angle), wallAt(angle + 0.55), height * (build.column + 0.1),
+      colour, light(colour), 0, 0.05, 0.15, 0, normal
     );
-    for (let i = 0; i < 7; i++) {
-      const angle = (i * TAU) / 7 + 1,
-        normal = norm([Math.cos(angle), 0.2, Math.sin(angle)]);
-      stroke(
-        i % 2 ? 1 : 0.5, [x + normal[0] * halfWidth * 0.8, discY, z + normal[2] * halfWidth * 0.8],
-        [x + normal[0] * halfWidth * 0.72, y + height * 0.25, z + normal[2] * halfWidth * 0.72],
-        [x + normal[0] * halfWidth * 0.6, y - 0.05, z + normal[2] * halfWidth * 0.6], halfWidth * 0.95,
-        vary(sunColour, 0.16), light(sunColour), 0, 0.05, 0.15, 0, normal
-      );
-    }
   }
   const discColour = shade(dark(tintedAlbedo, build.disc ? 0.95 : 0.55), [0, 1, 0], discY, build.disc ? 1 : 0.75);
-  disc(0.5, [x, discY + height * 0.05, z], halfWidth * (build.disc ? 0.8 : 1), discColour, light(discColour));
+  disc(0.5, [x, discY + height * 0.05, z], halfWidth * (build.disc ? 0.84 : 0.85), discColour, light(discColour));
   if (build.disc) {
     const mouthColour = shade(pale(tintedAlbedo, 0.35), UP_NORMAL, discY, 1.05);
     disc(2, [x, discY + height * 0.075, z], halfWidth * 0.16, mouthColour, light(mouthColour));
@@ -1384,38 +1814,41 @@ function tentacles(x, y, z, height, def, albedo, build) {
   fringeFrom = discY + height * 0.05;
   fringeSway = gives(fringeLength * (build.disc ? 0.7 : 1.5), discY);
   for (let i = 0; i < count; i++) {
-    const reach = build.disc ? lerp(0.68, 1, (i % 3) / 2) : Math.sqrt((i + 0.5) / count),
+    const reach = build.disc ? lerp(0.62, 1, (i % 3) / 2) : Math.sqrt((i + 0.5) / count),
       angle = i * 2.4,
       cosAngle = Math.cos(angle),
       sinAngle = Math.sin(angle),
+      root = build.disc ? reach * 0.9 : reach * 0.84,
       foot = [
-        x + cosAngle * halfWidth * reach, discY + height * 0.05 * (1 - reach * reach), z + sinAngle * halfWidth * reach
+        x + cosAngle * halfWidth * root, discY + height * 0.05 * (1 - reach * reach), z + sinAngle * halfWidth * root
       ],
       length = height * build.len * between(0.8, 1.2),
-      outward = build.disc ? lerp(0.45, 0.95, (i % 3) / 2) : 0.15 + reach * 0.85,
+      outward = build.disc ? lerp(0.45, 0.95, (i % 3) / 2) : 0.12 + reach * 0.75,
+      /* how high its tip comes: the outer ones of a crown hang over the column */
+      rise = build.disc ? 1.05 - outward * 0.65 : 0.98 - reach * reach * reach * 1.15,
       tip = [
-        foot[0] + cosAngle * length * outward + between(-0.15, 0.15) * length,
-        foot[1] + length * (1.05 - outward * 0.65),
+        foot[0] + cosAngle * length * outward + between(-0.15, 0.15) * length, foot[1] + length * rise,
         foot[2] + sinAngle * length * outward + between(-0.15, 0.15) * length
       ],
       middle = [
-        foot[0] + cosAngle * length * outward * 0.35, foot[1] + length * (0.62 - outward * 0.1),
-        foot[2] + sinAngle * length * outward * 0.35
+        foot[0] + cosAngle * length * outward * 0.45, foot[1] + length * (0.62 - outward * 0.14),
+        foot[2] + sinAngle * length * outward * 0.45
       ],
       colour = shade(
         vary(tintedAlbedo, 0.14), norm([cosAngle * outward * 0.6, 0.75, sinAngle * outward * 0.6]), middle[1],
-        between(0.85, 1.1) * (reach < 0.5 ? 0.95 : 1)
+        between(0.82, 1.08) * (reach < 0.5 ? 0.95 : 1)
       ),
-      width = height * (build.disc ? 0.085 : 0.1);
-    if (build.disc) stroke(i % 2 ? 1 : 0.5, foot, middle, tip, width, colour, light(colour), 1, 0.05, 0.5);
-    else finger(i % 2 ? 1 : 0.5, tip, middle, foot, width, colour, {tr: 0.4});
-    if (!build.disc || i % 2) {
+      width = height * build.thick;
+    if (build.disc)
+      stroke(i % 5 === 0 ? 0 : i % 2 ? 1 : 0.5, foot, middle, tip, width, colour, light(colour), 1, 0.05, 0.5);
+    else finger(i % 7 === 0 ? 0 : i % 3 ? 0.5 : 1, tip, middle, foot, width, colour, {tr: 0.4});
+    if (i % 2) {
       const tipColour = shade(
-        build.disc ? pale(tintedAlbedo, 0.35) : mix3(pale(tintedAlbedo, 0.55), [0.9, 0.8, 0.5], 0.2), [0, 0.9, 0],
-        tip[1], 1.1
+        build.disc ? pale(tintedAlbedo, 0.35) : mix3(pale(tintedAlbedo, 0.5), [0.9, 0.8, 0.5], 0.2), [0, 0.9, 0],
+        tip[1], 1.08
       );
       dab(
-        i % 2 ? 2 : 0.7, toward(tip, middle, build.disc ? 0.06 : 0.03), width * (build.disc ? 0.3 : 0.56), tipColour,
+        i % 4 === 1 ? 1 : 2, toward(tip, middle, build.disc ? 0.06 : 0.03), width * (build.disc ? 0.3 : 0.5), tipColour,
         light(tipColour), 0.4, 0.1
       );
     }
@@ -1783,55 +2216,58 @@ function seaPalm(x, y, z, height, def, albedo) {
   }
 }
 
-/* ELKHORN: stout limbs, broad and flat as the palm of an antler, that lean out and up over the light from one foot, each
-   parting at its end into fingers with a pale growing edge */
+/* ELKHORN: stout limbs that lean out and up over the light from one foot and widen into broad flat palms, as an elk's
+   antler does, each parting along its end into short blunt lobes with a pale growing edge */
 function elkhorn(x, y, z, height, def, albedo) {
   const startAngle = R() * TAU,
     limbCount = 7,
     edge = mix3(pale(albedo, 0.65), [1, 0.93, 0.74], 0.4);
-  heart(x, y - height * 0.1, y + height * 0.5, z, height * 0.4, albedo, 0.55);
+  lump(0, [x, y, z], height * 0.22, height * 0.22, 4, dark(albedo, 0.6), {low: 0});
   for (let i = 0; i < limbCount; i++) {
-    const angle = startAngle + (i / limbCount) * TAU + between(-0.25, 0.25),
-      steep = i % 3 === 0 ? between(0.75, 1) : between(0.4, 0.7),
-      reach = height * def.w * 0.5 * (1.15 - steep * 0.55),
+    const angle = startAngle + i * 2.4 + between(-0.2, 0.2),
+      steep = i % 3 === 0 ? between(0.85, 1) : between(0.42, 0.72),
+      reach = height * def.w * 0.5 * (1.12 - steep * 0.5),
       out = [Math.cos(angle), 0, Math.sin(angle)],
       across = [-out[2], 0, out[0]],
-      foot = [x + out[0] * height * 0.04, y - 0.06, z + out[2] * height * 0.04],
-      palm = [x + out[0] * reach * 0.66, y + height * steep * 0.72, z + out[2] * reach * 0.66],
-      middle = [x + out[0] * reach * 0.26, y + height * steep * 0.44, z + out[2] * reach * 0.26],
-      colour = shade(vary(albedo, 0.16), norm([out[0] * 0.5, 0.7, out[2] * 0.5]), palm[1], between(0.88, 1.06)),
-      under = shade(dark(albedo, 0.55), [out[0] * 0.4, 0.3, out[2] * 0.4], middle[1], 0.85);
-    stroke(
-      0, offset(palm, UP_NORMAL, -height * 0.05), offset(middle, UP_NORMAL, -height * 0.05), foot, height * 0.17,
-      under, light(under), 0, 0.15
-    );
-    stroke(0.5, palm, middle, foot, height * 0.15, colour, light(colour), 0, 0.15);
-    const fingerCount = 4;
-    for (let k = 0; k < fingerCount; k++) {
-      const spread = (k / (fingerCount - 1)) * 2 - 1 + between(-0.12, 0.12),
-        length = height * between(0.2, 0.32) * (1 - 0.18 * Math.abs(spread)),
-        root = offset(palm, across, spread * height * 0.13),
-        tip = [
-          root[0] + (out[0] * 0.75 + across[0] * spread * 0.75) * length, root[1] + length * (0.16 + steep * 0.4),
-          root[2] + (out[2] * 0.75 + across[2] * spread * 0.75) * length
-        ],
-        bow = offset(toward(root, tip, 0.5), UP_NORMAL, -length * 0.06),
-        fingerColour = shade(vary(albedo, 0.18), norm([out[0] * 0.4, 0.85, out[2] * 0.4]), tip[1], between(0.95, 1.12)),
+      foot = [x + out[0] * height * 0.05, y - 0.06, z + out[2] * height * 0.05],
+      palm = [x + out[0] * reach * 0.72, y + height * steep * 0.8, z + out[2] * reach * 0.72],
+      middle = [x + out[0] * reach * 0.3, y + height * steep * 0.5, z + out[2] * reach * 0.3],
+      /* the palm faces up and back, toward the middle of the coral */
+      facing = norm([-out[0] * steep * 0.9, 1, -out[2] * steep * 0.9]),
+      forward = norm(cross(across, facing)),
+      ahead = forward[0] * out[0] + forward[2] * out[2] > 0 ? forward : times(forward, -1),
+      width = height * between(0.4, 0.5),
+      colour = shade(vary(albedo, 0.16), norm([out[0] * 0.3, 0.85, out[2] * 0.3]), palm[1], between(0.9, 1.05)),
+      under = shade(dark(albedo, 0.55), [out[0] * 0.4, 0.3, out[2] * 0.4], middle[1], 0.85),
+      lowered = point => offset(point, facing, -height * 0.035);
+    /* the limb, round; the palm from below, in its own shade; and its face */
+    stroke(0.5, toward(palm, middle, 0.35), middle, foot, height * 0.13, under, light(under), 0, 0.15);
+    stroke(0.5, lowered(palm), lowered(middle), foot, width, under, light(under), 1, 0.12, 0, 0, facing);
+    stroke(0, palm, middle, foot, width, colour, light(colour), 1, 0.15, 0, 0, facing);
+    const lobeCount = 4;
+    for (let k = 0; k < lobeCount; k++) {
+      const spread = (k / (lobeCount - 1)) * 2 - 1,
+        length = height * between(0.13, 0.22) * (1 - 0.25 * Math.abs(spread)),
+        root = offset(palm, across, spread * width * 0.34),
+        way = norm(offset(ahead, across, spread * 0.55)),
+        tip = offset(root, way, length),
+        lobeColour = vary(colour, 0.08),
         edgeColour = shade(edge, norm([out[0] * 0.3, 0.9, out[2] * 0.3]), tip[1], 1.06);
-      finger(
-        k % 2 ? 1 : 0.5, tip, bow, offset(root, out, -height * 0.1), height * 0.15, fingerColour, {dry: 0.18}
+      stroke(
+        k % 2 ? 1 : 0.5, tip, toward(tip, root, 0.4), offset(root, ahead, -height * 0.16), width * 0.4, lobeColour,
+        light(lobeColour), 0, 0.15, 0, 0, facing
       );
-      finger(
-        k % 2 ? 0.7 : 1, offset(tip, UP_NORMAL, height * 0.008), toward(tip, bow, 0.16), toward(tip, bow, 0.34),
-        height * 0.1, edgeColour, {dry: 0.45}
+      stroke(
+        k % 2 ? 0.7 : 1, offset(tip, across, -width * 0.18), offset(tip, way, height * 0.018),
+        offset(tip, across, width * 0.18), height * 0.05, edgeColour, light(edgeColour), 0, 0.3
       );
     }
     /* the cups of its animals, as a grain along the limb */
-    for (let k = 0; k < 5; k++) {
+    for (let k = 0; k < 4; k++) {
       const grainColour = shade(pale(albedo, 0.3), [out[0] * 0.3, 0.9, out[2] * 0.3], palm[1], 1.08);
       dab(
-        3, offset(toward(middle, palm, between(0.1, 1.3)), across, between(-0.05, 0.05) * height), height * 0.012,
-        grainColour
+        3, offset(offset(toward(middle, palm, between(0.3, 1.2)), across, between(-0.1, 0.1) * height), facing, 0.01),
+        height * 0.012, grainColour
       );
     }
   }
@@ -2050,7 +2486,7 @@ const LOW_FORMS = {
   /* Neptune grass: its shoots stand close, broad straps that lie over together */
   Posidonia: {how: seagrass, shoots: 12, leaf: 4, w: 0.036, lean: 0.62, fan: 0.38, tall: 1, turf: 0.62},
   Zostera: {how: seagrass, shoots: 10, leaf: 4, w: 0.024, lean: 0.7, fan: 0.3},
-  Lithophyllum: {how: crust}, Padina: {how: mushroom}, Peyssonnelia: {how: crust},
+  Lithophyllum: {how: rhodoliths}, Padina: {how: peacock}, Peyssonnelia: {how: crust},
   Oreaster: {how: star, r: 1.5, w: 0.8, skin: 1, few: 0.3}, Pentaceraster: {how: star, r: 1.5, w: 0.75, skin: 1, few: 0.35},
   Nidorellia: {how: star, r: 1.4, w: 1, skin: 2, few: 0.35}, Phataria: {how: star, r: 1.8, w: 0.32, skin: 0, few: 0.4},
   Echinaster: {how: star, r: 1.9, w: 0.3, skin: 0, few: 0.4}, Patiria: {how: star, r: 1.5, w: 1.1, web: 1, skin: 1, few: 0.5}
@@ -2147,22 +2583,25 @@ function seagrass(x, y, z, height, baseColour, normal, build, groundAt) {
     }
   }
 }
-/* A MUSHROOM CORAL: an oval lying loose on the sand, domed, with a slit for a mouth and fine plates that run out from
-   it */
+/* A MUSHROOM CORAL: an oval lying loose on the sand, domed, with a slit for a mouth and fine ridges that run out from
+   it down to its edge */
 function mushroom(x, y, z, height, baseColour, normal, build) {
   const angle = plantDice() * TAU,
     radius = height * plantBetween(0.8, 1.1),
     cosAngle = Math.cos(angle),
     sinAngle = Math.sin(angle),
     elongation = 1.3,
-    ovalPoint = (angle, scale) => {
+    ovalPoint = (angle, scale, lift = 0) => {
       const u = Math.cos(angle) * scale * elongation,
         v = Math.sin(angle) * scale;
       return [
-        x + (cosAngle * u - sinAngle * v) * radius, y + height * (0.12 + 0.5 * (1 - scale * scale)),
+        x + (cosAngle * u - sinAngle * v) * radius, y + height * (0.12 + 0.5 * (1 - scale * scale)) + lift,
         z + (sinAngle * u + cosAngle * v) * radius
       ];
-    };
+    },
+    /* the way the dome faces at a place on it */
+    facing = ovalAngle =>
+      norm([Math.cos(ovalAngle + angle) * 0.55, 1, Math.sin(ovalAngle + angle) * 0.55]);
   if (!level) {
     const darkColour = shade(dark(baseColour, 0.75), [0, 0.6, 0], y, 0.85);
     floorDisc(0.08, [x, y + height * 0.1, z], radius * 1.22, darkColour, null, [0, 1, 0]);
@@ -2170,88 +2609,147 @@ function mushroom(x, y, z, height, baseColour, normal, build) {
     for (let i = 0; i < count; i++) {
       const ovalAngle = (i / count) * TAU,
         colour = shade(
-          vary(baseColour, 0.16), norm([Math.cos(ovalAngle + angle) * 0.5, 0.8, Math.sin(ovalAngle + angle) * 0.5]), y,
-          between(0.92, 1.1)
+          vary(baseColour, 0.12), norm([Math.cos(ovalAngle + angle) * 0.5, 0.8, Math.sin(ovalAngle + angle) * 0.5]), y,
+          between(0.94, 1.08)
         );
       floorStroke(
         0.12 + 0.07 * i, ovalPoint(ovalAngle, 1), ovalPoint(ovalAngle, 0.6), ovalPoint(ovalAngle, 0.05), radius * 1.05,
-        colour, light(colour), 0, 0.2, 0, 0, 0, 0,
-        norm([Math.cos(ovalAngle + angle) * 0.4, 1, Math.sin(ovalAngle + angle) * 0.4]), 0.3
+        colour, light(colour), 0, 0.2, 0, 0, 0, 0, facing(ovalAngle), 0.3
       );
     }
     return;
   }
   for (let i = 0; i < 20; i++) {
     const ovalAngle = (i / 20) * TAU,
-      colour = shade(i % 2 ? dark(baseColour, 0.55) : pale(baseColour, 0.4), [0, 0.9, 0], y + height, 1),
-      lifted = point => [point[0], point[1] + 0.012, point[2]];
+      ridgeNormal = facing(ovalAngle),
+      colour = shade(i % 2 ? dark(baseColour, 0.72) : pale(baseColour, 0.2), ridgeNormal, y + height, 1);
     floorStroke(
-      FINE, lifted(ovalPoint(ovalAngle, 1)), lifted(ovalPoint(ovalAngle, 0.6)), lifted(ovalPoint(ovalAngle, 0.2)),
-      radius * 0.06, colour, light(colour), 0, 0.2
+      FINE, ovalPoint(ovalAngle, 0.98, height * 0.09), ovalPoint(ovalAngle, 0.6, height * 0.09),
+      ovalPoint(ovalAngle, 0.16, height * 0.09), radius * 0.085, colour, light(colour), 0, 0.3, 0, 0, 0, 0, ridgeNormal
     );
   }
-  const mouthColour = shade(dark(baseColour, 0.35), UP_NORMAL, y + height, 0.9);
+  const mouthColour = shade(dark(baseColour, 0.45), UP_NORMAL, y + height, 0.9);
   floorStroke(
-    FINE, [x - cosAngle * radius * 0.35, y + height * 0.65, z - sinAngle * radius * 0.35], [x, y + height * 0.66, z],
-    [x + cosAngle * radius * 0.35, y + height * 0.65, z + sinAngle * radius * 0.35], radius * 0.1, mouthColour,
-    mouthColour, 2, 0.1
+    FINE, [x - cosAngle * radius * 0.35, y + height * 0.7, z - sinAngle * radius * 0.35], [x, y + height * 0.72, z],
+    [x + cosAngle * radius * 0.35, y + height * 0.7, z + sinAngle * radius * 0.35], radius * 0.1, mouthColour,
+    mouthColour, 2, 0.1, 0, 0, 0, 0, UP_NORMAL
   );
 }
-/* A CORALLINE CRUST: a knobbed pink skin over the rock, in plates with pale edges */
-function crust(x, y, z, height, baseColour, normal, build, groundAt) {
-  const startAngle = plantDice() * TAU;
-  for (let k = 0; k < 4; k++) {
-    const angle = startAngle + k * 2.4,
-      distance = k ? plantBetween(0.22, 0.55) : 0,
-      px = x + Math.cos(angle) * distance,
-      pz = z + Math.sin(angle) * distance,
-      centre = [px, groundAt(px, pz) + height * 0.4 + k * 0.012, pz],
-      radius = plantBetween(0.17, 0.34);
-    if (!level) {
-      const edgeColour = shade(dark(baseColour, 0.82), normal, y, 0.9);
-      floorDisc(0.1 + 0.1 * k, [centre[0], centre[1] - 0.02, centre[2]], radius * 1.05, edgeColour, null, normal);
-      for (let j = 0; j < 3; j++) {
-        const plateAngle = angle + j * 1.1,
-          cosAngle = Math.cos(plateAngle),
-          sinAngle = Math.sin(plateAngle),
-          colour = shade(vary(baseColour, 0.22), normal, y, between(0.88, 1.1)),
-          half = radius * between(0.9, 1.1),
-          shift = (j - 1) * radius * 0.3;
+/* PEACOCK'S TAIL: a cluster of thin pale fans, each rolled into half a funnel, with fine bands along their edge */
+function peacock(x, y, z, height, baseColour, normal, build, groundAt) {
+  const fanCount = 5,
+    startAngle = plantDice() * TAU;
+  for (let i = 0; i < fanCount; i++) {
+    const place = startAngle + i * 2.4,
+      distance = Math.sqrt(i / fanCount) * height * 1.5,
+      px = x + Math.cos(place) * distance,
+      pz = z + Math.sin(place) * distance,
+      foot = [px, groundAt(px, pz) - 0.01, pz],
+      angle = plantDice() * TAU,
+      tall = height * plantBetween(0.6, 1.2),
+      /* a place on the fan: turn from one side (-1) to the other (1), reach from its foot (0) to its rim (1) */
+      fanAt = (turn, reach) => {
+        const way = angle + turn * 1.25,
+          out = tall * 0.72 * Math.pow(reach, 1.3);
+        return [
+          foot[0] + Math.cos(way) * out, foot[1] + tall * reach * (1 - 0.4 * turn * turn), foot[2] + Math.sin(way) * out
+        ];
+      },
+      sheet = turn => norm([-Math.cos(angle + turn * 1.25), 0.7, -Math.sin(angle + turn * 1.25)]);
+    if (!level)
+      for (let k = 0; k < 2; k++) {
+        const turn = k - 0.5,
+          colour = shade(vary(baseColour, 0.16), [0, 0.7, 0], y + tall, k ? 0.72 : 0.98);
         floorStroke(
-          0.12 + 0.1 * k + 0.02 * j,
-          [
-            centre[0] - cosAngle * half - sinAngle * shift, centre[1] + j * 0.006,
-            centre[2] - sinAngle * half + cosAngle * shift
-          ],
-          [centre[0] - sinAngle * shift * 1.4, centre[1] + 0.02 + j * 0.006, centre[2] + cosAngle * shift * 1.4],
-          [
-            centre[0] + cosAngle * half - sinAngle * shift, centre[1] + j * 0.006,
-            centre[2] + sinAngle * half + cosAngle * shift
-          ],
-          radius * 0.85,
-          colour,
-          light(colour),
-          0,
-          0.3,
-          0,
-          0,
-          0,
-          0,
-          normal
+          0.06 + 0.1 * i + 0.05 * k, fanAt(turn, 1), fanAt(turn, 0.55), foot, tall * 1.15, colour, light(colour), 1,
+          0.15,
+          0, 0, 0.3, 0, sheet(turn), 0.4
         );
       }
-    } else
-      for (let i = 0; i < 7; i++) {
-        const plateAngle = i * 2.4,
-          reach = Math.sqrt((i + 0.5) / 7) * radius * 0.9,
-          colour = shade(
-            pale(baseColour, i % 2 ? 0.35 : 0.1), [Math.cos(plateAngle) * 0.3, 0.9, Math.sin(plateAngle) * 0.3], y,
-            between(0.95, 1.1)
-          );
-        floorDab(
-          FINE, [centre[0] + Math.cos(plateAngle) * reach, centre[1] + 0.02, centre[2] + Math.sin(plateAngle) * reach],
-          between(0.025, 0.045), colour, light(colour), {flat: 0.7}
+    else
+      for (let k = 0; k < 4; k++) {
+        const reach = 1.02 - k * 0.17,
+          colour = shade(k % 2 ? mix3(baseColour, [0.34, 0.22, 0.1], 0.8) : pale(baseColour, 0.4), [0, 0.9, 0],
+            y + tall, 1.02);
+        floorStroke(
+          FINE, fanAt(-0.95, reach), fanAt(0, reach * 1.02), fanAt(0.95, reach), tall * (k % 2 ? 0.075 : 0.05), colour,
+          light(colour), 0, 0.2, 0, 0, 0.3
         );
+      }
+  }
+}
+/* A CRUST of red or pink alga: thin flat patches on the rock, lobed at their edge, one growing over the next, their
+   growing edge pale */
+function crust(x, y, z, height, baseColour, normal, build, groundAt) {
+  const startAngle = plantDice() * TAU,
+    lobeCount = 5;
+  for (let k = 0; k < 3; k++) {
+    const angle = startAngle + k * 2.1,
+      distance = plantBetween(0.18, 0.42),
+      px = x + Math.cos(angle) * distance,
+      pz = z + Math.sin(angle) * distance,
+      radius = plantBetween(0.24, 0.38),
+      lift = height * (0.12 + 0.16 * k),
+      patchAlbedo = [0.88, 1, 1.12][k],
+      placeAt = (turn, reach, raised = 0) => {
+        const placeX = px + Math.cos(turn) * reach,
+          placeZ = pz + Math.sin(turn) * reach;
+        return [placeX, groundAt(placeX, placeZ) + lift + raised, placeZ];
+      };
+    for (let i = 0; i < lobeCount; i++) {
+      const turn = angle + (i / lobeCount) * TAU,
+        size = radius * plantBetween(0.44, 0.64),
+        centre = placeAt(turn, radius * 0.55, i * 0.002),
+        colour = shade(vary(times(baseColour, patchAlbedo), 0.12), normal, y, between(0.93, 1.05));
+      if (!level) floorDisc(0.06 + 0.06 * i + 0.1 * k, centre, size, colour, null, normal);
+      else if (i % 2 < 1) {
+        const edge = shade(pale(baseColour, 0.16), normal, y, 1.02),
+          rimAt = side => placeAt(turn + side * 0.5, radius * 0.55 + size * (0.93 - 0.42 * side * side), 0.008);
+        floorStroke(
+          FINE, rimAt(-1), rimAt(0), rimAt(1), radius * 0.12, edge, light(edge), 0, 0.35, 0, 0, 0, 0, normal
+        );
+      }
+    }
+    if (!level) {
+      const middleColour = shade(times(baseColour, patchAlbedo * 0.92), normal, y, 0.96);
+      floorDisc(0.05 + 0.1 * k, placeAt(0, 0), radius * 0.6, middleColour, null, normal);
+    }
+  }
+}
+/* RHODOLITHS: a coralline alga that lies loose on the sand, as knobbed balls the size of a fist */
+function rhodoliths(x, y, z, height, baseColour, normal, build, groundAt) {
+  const ballCount = 6,
+    startAngle = plantDice() * TAU;
+  for (let i = 0; i < ballCount; i++) {
+    const angle = startAngle + i * 2.4,
+      distance = Math.sqrt((i + 0.3) / ballCount) * 0.5,
+      radius = height * plantBetween(0.32, 0.55),
+      px = x + Math.cos(angle) * distance,
+      pz = z + Math.sin(angle) * distance,
+      centre = [px, groundAt(px, pz) + radius * 0.75, pz];
+    if (!level) {
+      const under = shade(dark(baseColour, 0.68), [0, 0.4, 0], y, 0.85),
+        colour = shade(vary(baseColour, 0.16), [0, 0.9, 0], y, between(0.96, 1.08));
+      floorDab(0.06 + 0.1 * i, centre, radius, under, null, {gl: 0});
+      floorDab(
+        0.08 + 0.1 * i, [centre[0] + SUNH[0] * radius * 0.16, centre[1] + radius * 0.22,
+        centre[2] + SUNH[2] * radius * 0.16],
+        radius * 0.8, colour, null, {gl: 0}
+      );
+    } else
+      for (let k = 0; k < 5; k++) {
+        const turn = k * 2.4 + i,
+          rise = 0.95 - k * 0.2,
+          flat = Math.sqrt(1 - rise * rise),
+          knob = [
+            centre[0] + Math.cos(turn) * flat * radius * 0.9, centre[1] + rise * radius * 0.9,
+            centre[2] + Math.sin(turn) * flat * radius * 0.9
+          ],
+          colour = shade(
+            pale(baseColour, 0.08), norm([Math.cos(turn) * flat, rise + 0.4, Math.sin(turn) * flat]), y,
+            between(0.96, 1.1)
+          );
+        floorDab(FINE, knob, radius * between(0.2, 0.28), colour, null, {gl: 0});
       }
   }
 }

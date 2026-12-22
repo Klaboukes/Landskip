@@ -706,8 +706,10 @@ try {
   requestAnimationFrame(frame);
 } catch (e) {
   console.error(e);
-  $('err').style.display = 'flex';
+  window.sayWhy(); /* index.html */
 }
+/* a phone takes the graphics card away from a page when it is short of memory: what was painted is gone */
+$('gl').addEventListener('webglcontextlost', () => window.sayWhy(true));
 /* a picture of what the eye sees now, for showing the owner: the server (tools/serve.py) writes it as <name>.jpg
    outside the repo and gives its path back */
 async function shot(name) {

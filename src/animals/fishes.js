@@ -55,17 +55,20 @@ const capped = colour => {
    beat from side to side (a sunfish); web: the fins on the back and the belly are a membrane that runs out of the
    body all along it (the round fish of the reef), and a band across the body ends in a point inside its outline;
    fan: a lionfish's, how many rays stand free on its back and in each breast fin; skirt: a cuttlefish's fin, a hem
-   along both sides of its body that runs in waves; round: the body is one round mass (how deep, in shares of its depth); jowl: a grouper's heavy lower jaw, lip and gill
+   along both sides of its body that runs in waves; round: the body is one round mass; jowl: a grouper's heavy lower jaw, lip and gill
    cover; muz: a sea lion's long muzzle; grazer: a dugong's, its broad upper lip turned down to the grass. How it swims: amp, how far the tail goes to the side (in shares of the
    length); bp, how much of the body bends (more: only the tail); h0, how far the head goes along; kw, how far the wave
    falls behind from head to tail (radians); stride, how far it goes on one beat (in lengths); idle, how fast its fins
-   go on when it hangs still; low: how near the floor its middle may come (in lengths); barrel: as thick as deep; row, how far the breast fins row (they swim, and the tail is held). Of the frames whale
-   and dolphin only how they swim counts here: whales and dolphins are painted in whales.js. */
+   go on when it hangs still; low: how near the floor its middle may come (in lengths);
+   tp: how soon the body narrows behind (0.5: late, and full to the tail; less: a slim hind part); nk: how long its
+   neck is; barrel: as thick as deep;
+   row, how far the breast fins row (they swim, and the tail is held). Of the frames whale and dolphin only how they
+   swim counts here: whales and dolphins are painted in whales.js. */
 const FISH = {
   plane: 0, eye: 0.05, wd: 0.45, mx: 0.36, tl: 0.2, ped: 0.12, hd: '', sn: 0, hu: 0, tail: 'fork', tsp: 0.55, tw: 0.32,
   dor: [[0.28, 0.72, 0.25, 0]], anal: [[0.58, 0.76, 0.22, 0]], pen: 0, fil: 0, thr: 0, fins: 0, scute: 0, gill: 0,
   pec: [0.25, 0.15, 0, ''], fan: 0, skirt: 0, swing: 0, web: 0, round: 0, jowl: 0, muz: 0, amp: 0.07, bp: 2, h0: 0.05, kw: 3.5,
-  stride: 0.8, idle: 0.3, row: 0, low: 1.2, barrel: 0
+  stride: 0.8, idle: 0.3, row: 0, low: 1.2, barrel: 0, tp: 0.42, nk: 0
 };
 const damsel = {
   mx: 0.38, wd: 0.38, dor: [[0.26, 0.76, 0.32, 0.04]], anal: [[0.58, 0.78, 0.32, 0.04]], tail: 'fork', tsp: 0.5,
@@ -138,19 +141,21 @@ const BUILD = {
     fan: 9, amp: 0.03, bp: 2.5, stride: 0.5, idle: 0.4, pec: [0.28, 0, 0, '']
   },
   cuttle: {
-    eye: 0.045, mx: 0.62, wd: 1.3, hd: 'arms', dor: [], anal: [], tail: '', tl: 0.03, ped: 0.5, skirt: 1, amp: 0, stride: 0.35,
+    eye: 0.045, mx: 0.58, nk: 0.2, round: 1, wd: 1.3, hd: 'arms', dor: [], anal: [], tail: '', tl: 0.03, ped: 0.5, skirt: 1, amp: 0, stride: 0.35,
     idle: 0.8, pec: [0.3, 0, 0, '']
   },
   mola: {
-    eye: 0.035, mx: 0.5, wd: 0.3, tl: 0.07, round: 0.8, tail: 'clavus', dor: [[0.56, 0.7, 0.5, 0.07]],
+    eye: 0.035, mx: 0.5, wd: 0.3, tl: 0.07, round: 1, hd: 'face', tail: 'clavus', dor: [[0.56, 0.7, 0.5, 0.07]],
     anal: [[0.56, 0.7, 0.5, 0.07]], swing: 1, amp: 0, stride: 0.5, idle: 0.7, pec: [0.36, 0.08, 0.6, '']
   },
   seal: {
-    eye: 0.04, mx: 0.4, wd: 1, hd: 'seal', tail: 'flip', tl: 0.16, tsp: 0.3, tw: 0.38, dor: [], anal: [], amp: 0.12,
-    bp: 2.5, kw: 2.5, stride: 0.9, pec: [0.24, 0.11, 0, 'flip']
+    eye: 0.03, mx: 0.38, wd: 1, hd: 'seal', nk: 0.08, tp: 0.4, ped: 0.2, tail: 'flip', tl: 0.15, tsp: 0.16, tw: 0.36,
+    dor: [], anal: [], amp: 0.12,
+    bp: 2.5, kw: 2.5, stride: 0.9, pec: [0.25, 0.13, 0, 'flip']
   },
   sealion: {
-    eye: 0.035, mx: 0.4, wd: 0.95, hd: 'seal', muz: 1, tail: 'flip', tl: 0.14, tsp: 0.25, tw: 0.35, dor: [], anal: [],
+    eye: 0.024, mx: 0.37, wd: 0.95, hd: 'seal', muz: 1, nk: 0.11, tp: 0.36, ped: 0.16, tail: 'flip', tl: 0.14,
+    tsp: 0.14, tw: 0.32, dor: [], anal: [],
     row: 1.3, amp: 0.025, bp: 3, stride: 1, pec: [0.28, 0.24, 1.3, 'flip']
   },
   dugong: {
@@ -361,7 +366,7 @@ function makeFrame(def) {
     build.idle *= 0.25;
   }
   build.tm = marks.find(mark => mark[0] === 't') || null;
-  build.belly = def.belly || (def.col2 && !marksUseCol2 ? def.col2 : mix3(def.col, [1, 1, 1], 0.3));
+  build.belly = def.belly || (def.col2 && !marksUseCol2 ? def.col2 : mix3(def.col, [1, 1, 1], 0.14));
   return build;
 }
 const frame = def => def._f || (def._f = makeFrame(def));
@@ -704,6 +709,18 @@ const sideOffsetAt = u => {
   upOffsetAt = u => (currentBuild.plane ? wave(u) : 0);
 const sideSlopeAt = u => (sideOffsetAt(u + 0.02) - sideOffsetAt(u - 0.02)) / (-0.04 * fishSize),
   upSlopeAt = u => (upOffsetAt(u + 0.02) - upOffsetAt(u - 0.02)) / (-0.04 * fishSize);
+/* what lies over what: how far each part is brought toward the eye,
+in shares of the length. Each stroke bends along the
+   body on a curve of its own,
+   up to a hundredth of the length beside the next: with less than that between them they cut
+   through one another, and the flank showed as patches with square edges */
+const FINS = -0.014,
+  FLANK = 0.008,
+  BACK = 0.018,
+  ACROSS = 0.022,
+  HEAD = 0.024,
+  MARKS = 0.03,
+  DETAIL = 0.046;
 const P0 = [0, 0, 0],
   P1 = [0, 0, 0],
   P2 = [0, 0, 0];
@@ -780,18 +797,32 @@ function setLevels(size, distance, detail) {
    tail until then. Up to 500 fish every one is painted as a fish alone */
 export const crowded = count =>
   count <= 500 ? 1 : lerp(1, 0.013 / Math.sqrt((0.213 * Math.cbrt(count)) / 600), smooth(500, 900, count));
-/* half the depth of the body at u, as the two masses paint it: the front one deepest at mx, the hind one tapering
-   to the tail stalk */
+/* where along a stroke (0 to 1) the share x of its length lies, if its middle stands at the share middle */
+function strokeShareAt(x, middle) {
+  const bend = 2 * middle - 0.5;
+  if (Math.abs(bend - 0.5) < 0.01) return x;
+  return (Math.sqrt(Math.max(bend * bend + (1 - 2 * bend) * x, 0)) - bend) / (1 - 2 * bend);
+}
+/* where the front mass ends: a round fish is one mass, from the snout to the root of the tail */
+const frontEnd = build => (build.round ? 1.02 - build.tl : Math.min(build.mx + (build.mx - build.nk) * 0.85, 0.85));
+/* half the depth of the body at u, as the masses paint it: the front one deepest at mx, the hind one tapering to the
+   tail stalk; before them a neck, if it has one */
 function halfDepthAt(u) {
   const build = currentBuild,
     tailStart = 1 - build.tl,
-    deepest = build.mx;
+    deepest = build.mx,
+    start = build.nk,
+    end = frontEnd(build);
   let height = 0;
-  if (u > 0 && u < 2 * deepest) height = Math.pow(Math.max(Math.sin((PI * u) / (2 * deepest)), 0), 0.62);
-  if (u > deepest && u <= tailStart) {
-    const t = (u - deepest) / (tailStart - deepest);
-    height = Math.max(height, 0.98 * (1 - 0.9 * t * t));
-  } else if (u > tailStart) height = Math.max(height, 0.1);
+  if (u > start && u < end) {
+    const t = strokeShareAt((u - start) / (end - start), (deepest - start) / (end - start));
+    height = Math.pow(Math.max(Math.sin(PI * t), 0), 0.62);
+  }
+  if (start && u < deepest) height = Math.max(height, 0.35 + (0.4 * clamp(u, 0, deepest)) / deepest);
+  if (!build.round && u > deepest && u <= tailStart) {
+    const t = strokeShareAt((u - deepest) / (tailStart - deepest), build.tp);
+    height = Math.max(height, 0.87 * (1 - 0.9 * t * t));
+  } else if (u > deepest) height = Math.max(height, 0.1);
   return 0.5 * height;
 }
 
@@ -856,7 +887,7 @@ export function fish(layer, opacity, birth, animal, def, time, quality = 1) {
   }
   if (levelBody <= 0) return;
   const topLight = lightAt(0, 1, 0),
-    bellyLight = mix3(lightAt(0, -1, 0), sideLight, 0.55),
+    bellyLight = mix3(lightAt(0, -1, 0), sideLight, 0.7),
     topColour = shade(def.col, topLight),
     bellyColour = shade(build.belly, bellyLight),
     blendColour = mix3(sideColour, topColour, 0.35),
@@ -866,32 +897,41 @@ export function fish(layer, opacity, birth, animal, def, time, quality = 1) {
   const deepest = build.mx,
     tailSeen = 1 - smooth(0.82, 0.97, aheadSeen),
     brow = build.hu;
-  /* THE MASSES. The side: in front deepest at mx, behind tapering to the tail stalk; the back over it, darker,
-     and the paler belly */
+  /* THE MASSES. The side: behind, tapering to the tail stalk; over its blunt beginning the front mass, deepest at mx
+     and pointed both ways, so that the flank runs on from head to tail; the darker back over it, and the paler belly.
+     A round fish is the front mass alone, a sunfish has a second across it */
   strokeIndex = 2;
-  laySide(
-    stroke(
-      0, brow * 0.3, 0, deepest, brow * 0.4, 0, Math.min(2 * deepest, 0.85), 0, 0, depth * (1 + brow * 0.4), sideColour,
-      blendColour, 2, 0.25, 0, levelBody
-    ),
-    deepest
-  );
+  if (!build.round)
+    laySide(
+      stroke(
+        deepest - 0.02, brow * 0.2, 0, lerp(deepest, tailStart, build.tp), 0, 0, tailStart + 0.01, 0, 0, depth * 0.84,
+        sideColour, blendColour, 1, 0.25, 0, levelBody
+      ),
+      (deepest + tailStart) / 2
+    );
   strokeIndex = 3;
   laySide(
     stroke(
-      deepest, 0, 0, (deepest + tailStart) / 2, 0, 0, tailStart + 0.01, 0, 0, depth * 0.98, sideColour, blendColour, 1,
-      0.25, 0, levelBody
+      build.nk, brow * 0.3, 0, deepest, brow * 0.4, 0, frontEnd(build), 0, 0, depth * (1 + brow * 0.4), sideColour,
+      blendColour, 2, 0.12, FLANK, levelBody
     ),
-    (deepest + tailStart) / 2
+    deepest
   );
-  /* (a sunfish's back and belly lie along the edge of its disc, not across it) */
+  /* (a sunfish is a disc: a mass along it and one across, in one colour; its back and belly lie inside its edge) */
   if (build.tail === 'clavus') {
-    const radius = halfDepthAt(deepest) * 1.1 * build.round;
+    const radius = halfDepthAt(deepest) * 0.74;
+    strokeIndex = 6;
+    laySide(
+      stroke(
+        0.47, -0.44, 0, 0.5, 0, 0, 0.47, 0.44, 0, size * 0.84, sideColour, blendColour, 2, 0.12, FLANK + 0.002, levelBody
+      ),
+      0.5
+    );
     strokeIndex = 4;
     laySide(
       stroke(
         0.14, radius * 0.45, 0, 0.5, radius * 0.95, 0, 0.84, radius * 0.45, 0, depth * 0.2, topColour, blendColour, 2,
-        0.3, 0.002, levelBody
+        0.3, BACK, levelBody
       ),
       0.5
     );
@@ -899,57 +939,31 @@ export function fish(layer, opacity, birth, animal, def, time, quality = 1) {
     laySide(
       stroke(
         0.16, -radius * 0.45, 0, 0.5, -radius * 0.95, 0, 0.84, -radius * 0.45, 0, depth * 0.2, bellyColour,
-        mix3(bellyColour, sideColour, 0.2), 2, 0.3, 0.003, levelBody
+        mix3(bellyColour, sideColour, 0.2), 2, 0.3, BACK + 0.001, levelBody
       ),
       0.5
     );
   } else {
-    const u0 = 0.1,
-      u1 = (deepest + tailStart) / 2,
-      u2 = tailStart - 0.03,
-      h0 = halfDepthAt(u0),
+    const u0 = 0.1 + build.nk,
+      u1 = lerp(deepest, tailStart, 0.4),
+      u2 = tailStart - 0.06,
       h1 = halfDepthAt(u1),
       h2 = halfDepthAt(u2);
     strokeIndex = 4;
     laySide(
       stroke(
-        u0, h0 * 0.5 + brow * 0.4, 0, u1, h1 * 0.5 + brow * 0.2, 0, u2, h2 * 0.4, 0,
-        depth * halfDepthAt(deepest) * 0.95, topColour, blendColour, 2, 0.3, 0.002, levelBody
+        u0, halfDepthAt(u0) * 0.55 + brow * 0.4, 0, u1, h1 * 0.56 + brow * 0.2, 0, u2, h2 * 0.4, 0, depth * 0.4,
+        topColour, blendColour, 2, 0.3, BACK, levelBody
       ),
       u1
     );
     strokeIndex = 5;
     laySide(
       stroke(
-        u0 + 0.04, -halfDepthAt(u0 + 0.04) * 0.5, 0, u1, -h1 * 0.52, 0, u2, -h2 * 0.4, 0,
-        depth * halfDepthAt(deepest) * 0.95, bellyColour, mix3(bellyColour, sideColour, 0.2), 2, 0.3, 0.003, levelBody
+        u0 + 0.04, -halfDepthAt(u0 + 0.04) * 0.6, 0, u1, -h1 * 0.62, 0, u2, -h2 * 0.4, 0, depth * 0.34, bellyColour,
+        mix3(bellyColour, sideColour, 0.4), 2, 0.12, BACK + 0.001, levelBody
       ),
       u1
-    );
-  }
-  /* a deep fish is round: a stroke across it */
-  /* a round fish of the reef is a disc: one round mass that fills its outline from the gill to the tail stalk, so that
-     its fins and its bands lie against it; a sunfish too, where strokes along it and one across it showed as a cross
-     */
-  if (build.round) {
-    strokeIndex = 6;
-    laySide(
-      stroke(
-        0.01, 0, 0, (tailStart + 0.02) / 2, 0, 0, tailStart + 0.01, 0, 0,
-        depth * halfDepthAt(deepest) * 2.2 * build.round, sideColour, blendColour, 3, 0.25, 0.001, levelBody
-      ),
-      deepest
-    );
-  } else if (def.deep >= 0.5) {
-    const r = Math.min(def.deep * 0.62, 0.66) * size,
-      halfHeight = halfDepthAt(deepest) * 0.95;
-    strokeIndex = 6;
-    laySide(
-      stroke(
-        deepest + 0.02, -halfHeight, 0, deepest + 0.04, 0, 0, deepest + 0.06, halfHeight, 0, r, sideColour, blendColour,
-        2, 0.25, 0.001, levelBody
-      ),
-      deepest
     );
   }
   /* from above its back, as broad as it is thick; head-on its depth, across */
@@ -959,7 +973,7 @@ export function fish(layer, opacity, birth, animal, def, time, quality = 1) {
     layFlat(
       stroke(
         0.02, 0, 0, deepest, 0.06, 0, tailStart, 0, 0, thickness, below ? bellyColour : topColour,
-        below ? bellyColour : mix3(topColour, sideColour, 0.3), 2, 0.3, 0.004,
+        below ? bellyColour : mix3(topColour, sideColour, 0.3), 2, 0.3, ACROSS,
         levelBody * smooth(0.3, 0.65, upSeen) * tailSeen
       ),
       deepest
@@ -968,7 +982,7 @@ export function fish(layer, opacity, birth, animal, def, time, quality = 1) {
     layAcross(
       stroke(
         deepest, -0.47, 0, deepest - 0.02, 0, 0, deepest, 0.47 + brow * 0.4, 0, thickness * 1.05, blendColour,
-        sideColour, 2, 0.3, 0.005, build.barrel ? 0 : levelBody * smooth(0.5, 0.85, aheadSeen)
+        sideColour, 2, 0.3, ACROSS + 0.001, levelBody * smooth(0.8, 0.97, aheadSeen)
       ),
       deepest
     );
@@ -979,26 +993,28 @@ export function fish(layer, opacity, birth, animal, def, time, quality = 1) {
     const flank = mix3(sideColour, topColour, 0.6 * upSeen);
     strokeIndex = 6;
     stroke(
-      0.06, 0, 0, deepest, 0.03, 0, tailStart, 0, 0, depth * 1.02, flank, mix3(flank, topColour, 0.3), 2, 0.2, 0.0055,
+      0.06, 0, 0, deepest, 0.03, 0, tailStart, 0, 0, depth * 1.02, flank, mix3(flank, topColour, 0.3), 2, 0.2, ACROSS,
       levelBody
     );
     strokeIndex = 98;
     laySide(
       stroke(
         0.18, -0.26, 0, deepest, -0.34, 0, tailStart - 0.08, -0.14, 0, depth * 0.3, mix3(sideColour, bellyColour, 0.6), sideColour,
-        2, 0.4, 0.007, levelBody * (1 - smooth(0.2, 0.6, upSeen))
+        2, 0.4, HEAD, levelBody * (1 - smooth(0.2, 0.6, upSeen))
       ),
       deepest
     );
   }
-  strokeIndex = 9;
-  laySide(
-    stroke(
-      tailStart - 0.12, 0, 0, tailStart - 0.05, 0, 0, tailStart + 0.02, 0, 0, Math.max(build.ped * depth, size * 0.012),
-      sideColour, sideColour, 0, 0.3, 0.001, levelBody
-    ),
-    tailStart - 0.05
-  );
+  if (build.tail) {
+    strokeIndex = 9;
+    laySide(
+      stroke(
+        tailStart - 0.12, 0, 0, tailStart - 0.05, 0, 0, tailStart + 0.02, 0, 0,
+        Math.max(build.ped * depth, size * 0.012), sideColour, sideColour, 0, 0.3, 0.004, levelBody
+      ),
+      tailStart - 0.05
+    );
+  }
   head(animal, def, build, size, depth, sideColour, topColour, bellyColour, blendColour, rightSign, rightSeen);
   tail(build, size, depth, tailColour, finColour, tailSeen);
   /* THE FINS on the back and the belly */
@@ -1018,7 +1034,7 @@ export function fish(layer, opacity, birth, animal, def, time, quality = 1) {
     laySide(
       stroke(
         0.33, ridge, 0, 0.45, ridge + 0.8, 0, 0.82, ridge + 1.15, 0, size * 0.1, mix3(sideColour, GLINT, 0.15),
-        sideColour, 1, 0.35, 0.001, levelBody
+        sideColour, 1, 0.35, FINS + 0.003, levelBody
       ),
       0.5
     );
@@ -1028,7 +1044,8 @@ export function fish(layer, opacity, birth, animal, def, time, quality = 1) {
     strokeIndex = 31;
     laySide(
       stroke(
-        0.3, ridge, 0, 0.33, ridge + 0.45, 0, 0.38, ridge + 0.9, 0, size * 0.02, finColour, finColour, 1, 0.4, 0.001,
+        0.3, ridge, 0, 0.33, ridge + 0.45, 0, 0.38, ridge + 0.9, 0, size * 0.02, finColour, finColour, 1, 0.4,
+        FINS + 0.003,
         levelBody
       ),
       0.32
@@ -1042,7 +1059,7 @@ export function fish(layer, opacity, birth, animal, def, time, quality = 1) {
     strokeIndex = 39;
     laySide(
       stroke(
-        0.8, t + 0.15, 0, 0.9, t + 0.12, 0, 1.0, t - 0.1, 0, size * 0.012, finColour, finColour, 1, 0.4, 0.001,
+        0.8, t + 0.15, 0, 0.9, t + 0.12, 0, 1.0, t - 0.1, 0, size * 0.012, finColour, finColour, 1, 0.4, FINS + 0.003,
         levelFins
       ),
       0.9
@@ -1056,7 +1073,8 @@ export function fish(layer, opacity, birth, animal, def, time, quality = 1) {
       strokeIndex = 40 + k * 2;
       laySide(
         stroke(
-          u - 0.008, top, 0, u, top + 0.18, 0, u + 0.012, top + 0.14, 0, size * 0.012, colour, colour, 1, 0.4, 0.001,
+          u - 0.008, top, 0, u, top + 0.18, 0, u + 0.012, top + 0.14, 0, size * 0.012, colour, colour, 1, 0.4,
+          FINS + 0.003,
           levelFins
         ),
         u
@@ -1064,7 +1082,8 @@ export function fish(layer, opacity, birth, animal, def, time, quality = 1) {
       strokeIndex = 41 + k * 2;
       laySide(
         stroke(
-          u - 0.008, -top, 0, u, -top - 0.18, 0, u + 0.012, -top - 0.14, 0, size * 0.012, colour, colour, 1, 0.4, 0.001,
+          u - 0.008, -top, 0, u, -top - 0.18, 0, u + 0.012, -top - 0.14, 0, size * 0.012, colour, colour, 1, 0.4,
+          FINS + 0.003,
           levelFins
         ),
         u
@@ -1077,7 +1096,7 @@ export function fish(layer, opacity, birth, animal, def, time, quality = 1) {
       stroke(
         tailStart - 0.22, 0, rightSign * thickness * 0.45, tailStart - 0.12, 0.02, rightSign * thickness * 0.4,
         tailStart, 0, rightSign * thickness * 0.3, depth * 0.07, mix3(sideColour, bellyColour, 0.6), sideColour, 0, 0.4,
-        0.006, levelFins * smooth(0.2, 0.5, rightSeen)
+        MARKS, levelFins * smooth(0.2, 0.5, rightSeen)
       ),
       tailStart - 0.12
     );
@@ -1090,7 +1109,7 @@ export function fish(layer, opacity, birth, animal, def, time, quality = 1) {
       laySide(
         stroke(
           u, -0.15, rightSign * thickness * 0.48, u + 0.004, 0.02, rightSign * thickness * 0.5, u + 0.008, 0.18,
-          rightSign * thickness * 0.48, size * 0.006, gillColour, gillColour, 1, 0.4, 0.007,
+          rightSign * thickness * 0.48, size * 0.006, gillColour, gillColour, 1, 0.4, DETAIL,
           levelDetail * smooth(0.3, 0.6, rightSeen)
         ),
         u
@@ -1101,17 +1120,19 @@ export function fish(layer, opacity, birth, animal, def, time, quality = 1) {
     /* (a dugong's head is narrower than its body) */
     const eyeOut = thickness * (build.barrel ? 0.55 : 1),
       eyeU =
-        build.hd === 'point'
-          ? 0.07 + build.sn * 0.6
-          : build.hd === 'blunt'
-            ? 0.12
-            : build.hd === 'arms'
-              ? 0.24
-            : build.plane
-              ? 0.11
-              : build.kind === 'seal' || build.kind === 'sealion'
-                ? 0.06
-                : 0.085,
+        build.hd === 'face'
+          ? 0.14
+          : build.hd === 'point'
+            ? 0.07 + build.sn * 0.6
+            : build.hd === 'blunt'
+              ? 0.12
+              : build.hd === 'arms'
+                ? 0.24
+                : build.plane
+                  ? 0.11
+                  : build.kind === 'seal' || build.kind === 'sealion'
+                    ? 0.06
+                    : 0.085,
       eyeV = build.hd === 'blunt' ? -0.15 : build.plane ? -0.05 : 0.1 + brow * 0.5,
       eyeRadius = Math.min(depth * 0.3, size * build.eye),
       visible = levelFins * smooth(0.25, 0.55, rightSeen);
@@ -1121,7 +1142,7 @@ export function fish(layer, opacity, birth, animal, def, time, quality = 1) {
       stroke(
         eyeU - eyeHalf, eyeV, rightSign * eyeOut * 0.48, eyeU, eyeV, rightSign * eyeOut * 0.5, eyeU + eyeHalf,
         eyeV, rightSign * eyeOut * 0.48, eyeRadius * 1.4, mix3(sideColour, bellyColour, 0.6),
-        mix3(sideColour, bellyColour, 0.5), 3, 0.3, 0.008, visible * levelDetail
+        mix3(sideColour, bellyColour, 0.5), 3, 0.3, DETAIL + 0.002, visible * levelDetail
       ),
       eyeU
     );
@@ -1130,7 +1151,7 @@ export function fish(layer, opacity, birth, animal, def, time, quality = 1) {
       stroke(
         eyeU - eyeHalf * 0.65, eyeV, rightSign * eyeOut * 0.5, eyeU, eyeV, rightSign * eyeOut * 0.52,
         eyeU + eyeHalf * 0.65, eyeV, rightSign * eyeOut * 0.5, eyeRadius * 0.9, times(sideColour, 0.15),
-        times(sideColour, 0.12), 3, 0.3, 0.01, visible
+        times(sideColour, 0.12), 3, 0.3, DETAIL + 0.004, visible
       ),
       eyeU
     );
@@ -1153,6 +1174,23 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
       ),
       0.05
     );
+  } else if (headKind === 'face') {
+    /* a sunfish's: a small blunt snout from under the disc, and the little mouth in it, always open */
+    strokeIndex = 18;
+    laySide(
+      stroke(
+        -0.012, 0.0, 0, 0.11, 0.02, 0, 0.26, 0.03, 0, depth * 0.17, sideColour, blendColour, 1, 0.12, 0,
+        levelBody
+      ),
+      0.05
+    );
+    strokeIndex = 17;
+    laySide(
+      stroke(
+        0.0, -0.012, 0, 0.014, -0.014, 0, 0.032, -0.02, 0, depth * 0.026, dark, dark, 2, 0.2, DETAIL, levelFins
+      ),
+      0.02
+    );
   } else if (headKind === 'jaw') {
     strokeIndex = 18;
     laySide(
@@ -1171,7 +1209,7 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
     strokeIndex = 18;
     laySide(
       stroke(
-        0.0, 0.1, 0, 0.055, 0.47, 0, 0.25, 0.42, 0, depth * 0.3, blendColour, topColour, 2, 0.3, 0.002,
+        0.0, 0.04, 0, 0.09, 0.4, 0, 0.36, 0.4, 0, depth * 0.3, blendColour, topColour, 2, 0.3, BACK - 0.003,
         levelBody * sideSeen
       ),
       0.1
@@ -1179,7 +1217,7 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
     strokeIndex = 17;
     layFlat(
       stroke(
-        0.0, 0.3, 0, 0.1, 0.42, 0, 0.27, 0.42, 0, thickness * 0.95, topColour, blendColour, 2, 0.3, 0.004,
+        0.0, 0.3, 0, 0.1, 0.42, 0, 0.27, 0.42, 0, thickness * 0.95, topColour, blendColour, 2, 0.3, HEAD + 0.002,
         levelBody * smooth(0.35, 0.7, Math.abs(setNormal(0, 1, 0)))
       ),
       0.1
@@ -1187,7 +1225,8 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
     strokeIndex = 19;
     laySide(
       stroke(
-        -0.012, 0.0, 0, 0.012, 0.0, 0, 0.045, -0.015, 0, depth * 0.12, lip, mix3(lip, sideColour, 0.3), 3, 0.3, 0.004,
+        -0.012, 0.0, 0, 0.012, 0.0, 0, 0.045, -0.015, 0, depth * 0.12, lip, mix3(lip, sideColour, 0.3), 3, 0.3,
+        HEAD + 0.002,
         levelBody * levelFins
       ),
       0.02
@@ -1195,7 +1234,8 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
     strokeIndex = 16;
     laySide(
       stroke(
-        -0.008, -0.1, 0, 0.014, -0.115, 0, 0.05, -0.11, 0, depth * 0.13, lip, mix3(lip, sideColour, 0.3), 3, 0.3, 0.004,
+        -0.008, -0.1, 0, 0.014, -0.115, 0, 0.05, -0.11, 0, depth * 0.13, lip, mix3(lip, sideColour, 0.3), 3, 0.3,
+        HEAD + 0.002,
         levelBody * levelFins
       ),
       0.02
@@ -1204,7 +1244,7 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
     laySide(
       stroke(
         -0.004, -0.05, rightSign * thickness * 0.2, 0.03, -0.058, rightSign * thickness * 0.4, 0.07, -0.035,
-        rightSign * thickness * 0.48, depth * 0.03, dark, dark, 1, 0.4, 0.007, levelFins * sideSeen
+        rightSign * thickness * 0.48, depth * 0.03, dark, dark, 1, 0.4, DETAIL, levelFins * sideSeen
       ),
       0.03
     );
@@ -1214,7 +1254,8 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
     strokeIndex = 18;
     laySide(
       stroke(
-        0.17, 0.02, 0, 0.26, 0.06, 0, 0.36, 0.02, 0, depth * 0.72, sideColour, blendColour, 3, 0.25, 0.003, levelBody
+        0.17, 0.02, 0, 0.26, 0.06, 0, 0.36, 0.02, 0, depth * 0.72, sideColour, blendColour, 3, 0.25, HEAD + 0.001,
+        levelBody
       ),
       0.26
     );
@@ -1225,7 +1266,7 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
       stroke(
         0.26, spread * 0.22 - 0.02, spread * thickness * 0.2, 0.12, spread * 0.24 - 0.08, spread * thickness * 0.24,
         0.0 + Math.abs(spread) * 0.03, spread * 0.1 - 0.24, spread * thickness * 0.1, depth * 0.24, colour, sideColour, 1,
-        0.3, 0.004 + k * 0.0005, levelBody
+        0.3, HEAD + 0.002 + k * 0.0005, levelBody
       );
     }
   } else if (headKind === 'beak') {
@@ -1233,7 +1274,8 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
     laySide(
       stroke(
         -0.01, -0.02, 0, 0.01, -0.03, 0, 0.04, -0.04, 0, depth * 0.2,
-        mix3(bellyColour, [0.9 * GLINT[0], 0.95 * GLINT[1], 0.9 * GLINT[2]], 0.3), bellyColour, 3, 0.3, 0.004, levelBody
+        mix3(bellyColour, [0.9 * GLINT[0], 0.95 * GLINT[1], 0.9 * GLINT[2]], 0.3), bellyColour, 3, 0.3, HEAD + 0.002,
+        levelBody
       ),
       0.02
     );
@@ -1242,7 +1284,8 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
     laySide(
       stroke(
         0.01, -0.06, rightSign * thickness * 0.3, 0.08, -0.13, rightSign * thickness * 0.45, 0.15, -0.18,
-        rightSign * thickness * 0.45, depth * 0.04, dark, dark, 1, 0.4, 0.006, levelFins * smooth(0.25, 0.55, rightSeen)
+        rightSign * thickness * 0.45, depth * 0.04, dark, dark, 1, 0.4, DETAIL, levelFins * smooth(0.25, 0.55,
+        rightSeen)
       ),
       0.08
     );
@@ -1250,7 +1293,8 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
       strokeIndex = 19;
       laySide(
         stroke(
-          0.04, -0.3, 0, 0.1, -0.36, 0, 0.18, -0.34, 0, depth * 0.22, bellyColour, bellyColour, 2, 0.3, 0.004, levelBody
+          0.03, -0.18, 0, 0.09, -0.27, 0, 0.18, -0.29, 0, depth * 0.22, bellyColour, bellyColour, 2, 0.3,
+          HEAD + 0.002, levelBody
         ),
         0.1
       );
@@ -1263,7 +1307,8 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
       strokeIndex = 19;
       laySide(
         stroke(
-          -0.014, -0.17, 0, 0.06, -0.27, 0, 0.2, -0.3, 0, depth * 0.2, lip, mix3(lip, sideColour, 0.4), 2, 0.3, 0.003,
+          -0.01, -0.12, 0, 0.07, -0.22, 0, 0.22, -0.28, 0, depth * 0.2, lip, mix3(lip, sideColour, 0.4), 2, 0.3,
+          HEAD + 0.001,
           levelBody
         ),
         0.06
@@ -1272,7 +1317,7 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
       laySide(
         stroke(
           -0.004, -0.03, 0, 0.03, -0.06, 0, 0.1, -0.1, 0, depth * 0.1, mix3(sideColour, bellyColour, 0.25), sideColour,
-          1, 0.3, 0.004, levelBody * levelFins
+          1, 0.3, HEAD + 0.002, levelBody * levelFins
         ),
         0.03
       );
@@ -1280,7 +1325,7 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
       laySide(
         stroke(
           0.27, 0.3, rightSign * thickness * 0.4, 0.315, 0.0, rightSign * thickness * 0.5, 0.26, -0.33,
-          rightSign * thickness * 0.4, size * 0.014, dark, dark, 1, 0.4, 0.006, levelFins * sideSeen
+          rightSign * thickness * 0.4, size * 0.014, dark, dark, 1, 0.4, DETAIL, levelFins * sideSeen
         ),
         0.29
       );
@@ -1289,7 +1334,7 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
     strokeIndex = 18;
     layFlat(
       stroke(
-        -0.01, 0.05, 0, 0.06, 0.1, 0, 0.2, 0.1, 0, thickness * 1.15, topColour, blendColour, 0, 0.3, 0.006,
+        -0.01, 0.05, 0, 0.06, 0.1, 0, 0.2, 0.1, 0, thickness * 1.15, topColour, blendColour, 0, 0.3, DETAIL,
         levelBody * smooth(0.25, 0.6, Math.abs(setNormal(0, 1, 0)))
       ),
       0.1
@@ -1298,7 +1343,7 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
     laySide(
       stroke(
         -0.008, -0.1, -thickness * 0.4, -0.012, -0.1, 0, -0.008, -0.1, thickness * 0.4, depth * 0.06,
-        times(sideColour, 0.35), times(sideColour, 0.35), 1, 0.4, 0.006,
+        times(sideColour, 0.35), times(sideColour, 0.35), 1, 0.4, DETAIL,
         levelFins * smooth(0.5, 0.8, Math.abs(setNormal(1, 0, 0)))
       ),
       0
@@ -1309,7 +1354,7 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
     strokeIndex = 18;
     laySide(
       stroke(
-        0.0, -0.08, 0, 0.1, 0.03, 0, 0.29, 0.05, 0, depth * 0.72, sideColour, blendColour, 2, 0.3, 0.002, levelBody
+        0.0, -0.1, 0, 0.1, -0.03, 0, 0.29, 0.02, 0, depth * 0.62, sideColour, blendColour, 2, 0.3, FLANK, levelBody
       ),
       0.1
     );
@@ -1317,14 +1362,14 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
     laySide(
       stroke(
         0.085, -0.02, 0, 0.03, -0.15, 0, 0.012, -0.32, 0, depth * 0.42, mix3(sideColour, bellyColour, 0.45),
-        mix3(sideColour, bellyColour, 0.2), 0, 0.15, 0.004, levelBody
+        mix3(sideColour, bellyColour, 0.2), 0, 0.15, HEAD + 0.002, levelBody
       ),
       0.02
     );
     strokeIndex = 17;
     laySide(
       stroke(
-        0.085, -0.31, 0, 0.065, -0.27, 0, 0.04, -0.25, 0, size * 0.01, dark, dark, 1, 0.3, 0.006, levelFins
+        0.085, -0.31, 0, 0.065, -0.27, 0, 0.04, -0.25, 0, size * 0.01, dark, dark, 1, 0.3, DETAIL, levelFins
       ),
       0.05
     );
@@ -1333,47 +1378,45 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
     layAcross(
       stroke(
         0.01, -0.24, -thickness * 0.27, -0.004, -0.2, 0, 0.01, -0.24, thickness * 0.27, depth * 0.32,
-        mix3(sideColour, bellyColour, 0.45), sideColour, 2, 0.25, 0.005,
+        mix3(sideColour, bellyColour, 0.45), sideColour, 2, 0.25, HEAD + 0.003,
         levelBody * smooth(0.45, 0.8, Math.abs(setNormal(1, 0, 0)))
       ),
       0.0
     );
   } else if (headKind === 'seal') {
-    /* a seal's: round, with no neck: a mass that runs into the body, the short muzzle low on it and the dark nose; a
-       sea lion's (muz) long and pointed, a dog's */
+    /* a seal's: a small round skull, a short muzzle low on it and the dark nose, on a neck that grows out of the
+       shoulders; a sea lion's (muz) long, on a long neck, with a dog's muzzle */
     const muzzle = build.muz,
-      noseU = muzzle ? -0.058 : -0.04;
+      noseU = muzzle ? -0.05 : -0.022;
+    strokeIndex = 16;
+    laySide(
+      stroke(
+        0.33, 0, 0, 0.17, 0.04, 0, 0, 0.1, 0, depth * (muzzle ? 0.76 : 0.82), sideColour, blendColour, 1,
+        0.2, FINS, levelBody
+      ),
+      0.2
+    );
     strokeIndex = 18;
     laySide(
       stroke(
-        -0.012, 0.02, 0, 0.08, 0.07, 0, 0.27, 0.04, 0, depth * (muzzle ? 0.62 : 0.72), sideColour, blendColour, 2, 0.3,
-        0.002, levelBody
+        -0.02, 0.05, 0, 0.06, 0.1, 0, muzzle ? 0.2 : 0.24, 0.08, 0, depth * (muzzle ? 0.44 : 0.52), blendColour,
+        sideColour, 2, 0.3, BACK - 0.002, levelBody
       ),
       0.08
     );
-    if (muzzle) {
-      strokeIndex = 19;
-      laySide(
-        stroke(
-          0.04, -0.02, 0, -0.01, -0.04, 0, -0.055, -0.05, 0, depth * 0.34, mix3(sideColour, bellyColour, 0.3),
-          sideColour, 1, 0.3, 0.004, levelBody
-        ),
-        0
-      );
-    } else {
-      strokeIndex = 19;
-      laySide(
-        stroke(
-          -0.032, -0.04, 0, -0.012, -0.05, 0, 0.02, -0.05, 0, depth * 0.32, mix3(sideColour, bellyColour, 0.4),
-          sideColour, 3, 0.3, 0.004, levelBody
-        ),
-        0
-      );
-    }
+    strokeIndex = 19;
+    laySide(
+      stroke(
+        0.06, 0.05, 0, 0.01, 0.04, 0, noseU - 0.012, 0.02, 0, depth * (muzzle ? 0.3 : 0.36),
+        mix3(sideColour, bellyColour, 0.3), sideColour, 1, 0.3, HEAD + 0.002, levelBody
+      ),
+      0
+    );
     strokeIndex = 17;
     laySide(
       stroke(
-        noseU - 0.006, -0.035, 0, noseU, -0.04, 0, noseU + 0.006, -0.045, 0, depth * 0.11, dark, dark, 3, 0.3, 0.006,
+        noseU - 0.012, 0.045, 0, noseU - 0.006, 0.04, 0, noseU + 0.002, 0.035, 0, depth * 0.07, dark, dark, 3, 0.3,
+        DETAIL,
         levelFins
       ),
       0
@@ -1393,30 +1436,28 @@ function fin(span, direction, colour, index) {
     tall = height * fishDepth > length * 0.7,
     swing = currentBuild.swing ? Math.sin(beatPhase) * height * fishDepth * 0.5 : 0,
     tipColour = currentBuild.tipc;
-  /* a membrane: its foot lies under the masses of the body, so that no water shows between the fin and the back. A long
-     one is one mass along the back that reaches from the middle of the body out to the fin's edge, pointed where the
-     fin begins and where it ends at the tail stalk; a tall one a mass from inside the body out to its tip */
+  /* a membrane: its foot lies under the masses of the body, so that no water shows between the fin and the back. A
+     long one is one mass that follows the back from where the fin begins to the tail stalk; a tall one a mass from
+     inside the body out to its tip */
   if (currentBuild.web) {
     const c2 = mix3(colour, currentBuild.cs || colour, 0.2),
-      halfDepthMiddle = halfDepthAt(middle),
-      crownFrom = halfDepthAt(from) * 0.45,
-      crownTo = Math.max(halfDepthAt(to), 0.16) * 0.5,
-      crown = (halfDepthMiddle + height * 0.8) * 0.5;
+      halfDepthMiddle = halfDepthAt(middle);
     if (tall)
       laySide(
         stroke(
           lerp(from, to, 0.25), direction * halfDepthMiddle * 0.25, 0, middle + rake * 0.6,
           direction * (halfDepthMiddle * 0.85 + height * 0.5), 0, to + rake,
-          direction * (halfDepthMiddle * 0.8 + height * 1.05), 0, length * 1.1, colour, c2, 2, 0.3, -0.001, levelBody
+          direction * (halfDepthMiddle * 0.8 + height * 1.05), 0, length * 1.1, colour, c2, 2, 0.3, FINS, levelBody
         ),
         middle
       );
     else
       laySide(
         stroke(
-          from, direction * crownFrom, 0, middle + rake, direction * (2 * crown - 0.5 * (crownFrom + crownTo)), 0,
-          to + rake * 0.3, direction * crownTo, 0, (halfDepthMiddle + height * 0.8) * fishDepth, colour, c2, 2, 0.3,
-          -0.001, levelBody
+          from, direction * halfDepthAt(from) * 0.8, 0, middle + rake * 0.7,
+          direction * (halfDepthMiddle * 0.82 + height * 0.42), 0, to + rake,
+          direction * (halfDepthAt(to) * 0.8 + rake), 0,
+          (halfDepthMiddle * 0.45 + height) * fishDepth, colour, c2, 2, 0.3, FINS, levelBody
         ),
         middle
       );
@@ -1426,7 +1467,7 @@ function fin(span, direction, colour, index) {
     const index = stroke(
       middle, direction * depthMiddle * 0.9, 0, middle + rake * 0.4, direction * (depthMiddle + height * 0.6),
       swing * 0.4, to + rake, direction * (depthMiddle + height * 1.1), swing, length * 0.95, colour,
-      mix3(colour, currentBuild.cs || colour, 0.2), 1, 0.3, -0.001, levelBody
+      mix3(colour, currentBuild.cs || colour, 0.2), 1, 0.3, FINS, levelBody
     );
     laySide(index, middle);
     if (tipColour) {
@@ -1435,16 +1476,16 @@ function fin(span, direction, colour, index) {
         stroke(
           to + rake * 0.75, direction * (depthMiddle + height * 0.78), swing * 0.8, to + rake * 0.88,
           direction * (depthMiddle + height * 0.9), swing * 0.9, to + rake, direction * (depthMiddle + height), swing,
-          length * 0.35, tipColour, tipColour, 1, 0.3, 0.003, levelFins
+          length * 0.35, tipColour, tipColour, 1, 0.3, FINS + 0.004, levelFins
         ),
         to
       );
     }
   } else {
     const index = stroke(
-      from, direction * (depthFrom + height * 0.35), 0, middle, direction * (depthMiddle + height * 0.62), swing * 0.5,
-      to + rake, direction * (depthTo + height * 0.3), swing, height * fishDepth * 1.25, colour,
-      mix3(colour, currentBuild.cs || colour, 0.2), 2, 0.3, -0.001, levelBody
+      from, direction * (depthFrom + height * 0.05), 0, middle, direction * (depthMiddle + height * 0.62), swing * 0.5,
+      to + rake, direction * (depthTo + height * 0.15), swing, height * fishDepth * 1.25, colour,
+      mix3(colour, currentBuild.cs || colour, 0.2), 2, 0.3, FINS, levelBody
     );
     laySide(index, middle);
   }
@@ -1463,7 +1504,7 @@ function rays(build, size, depth, colour, pale, rightSign, time) {
     laySide(
       stroke(
         u, top, 0, u + 0.02, top + tall * 0.55, 0, u + 0.06 + stir * 0.3, top + tall, 0, size * 0.026, k % 2 ? pale : colour,
-        mix3(colour, pale, 0.5), 1, 0.35, 0.001, levelBody
+        mix3(colour, pale, 0.5), 1, 0.35, FINS, levelBody
       ),
       u
     );
@@ -1481,7 +1522,7 @@ function rays(build, size, depth, colour, pale, rightSign, time) {
       stroke(
         0.27, -0.1, sign * build.wd * depth * 0.4, 0.27 + back * 0.5, -0.1 + up * 0.55, out * 0.65, 0.27 + back, -0.1 + up, out,
         size * 0.036, times(k % 2 ? pale : colour, side ? 1 : 0.8), times(mix3(colour, pale, 0.4), side ? 1 : 0.8), 1, 0.3,
-        side ? 0.009 : -0.004, levelBody
+        side ? DETAIL + 0.006 : FINS, levelBody
       );
     }
   }
@@ -1500,7 +1541,7 @@ function hem(size, depth, thickness, colour, rightSign, time, animal) {
       strokeIndex = 460 + side * 8 + k;
       stroke(
         u0, lifted(u0), wide(u0, 0.9), u1, lifted(u1), wide(u1, 1), u2, lifted(u2), wide(u2, 0.9), size * 0.06, colour,
-        times(colour, side ? 1.06 : 0.85), 2, 0.3, side ? 0.007 : -0.002, levelBody
+        times(colour, side ? 1.06 : 0.85), 2, 0.3, side ? MARKS : FINS, levelBody
       );
     }
   }
@@ -1515,7 +1556,7 @@ function tail(build, size, depth, colour, finColour, tailSeen) {
     lobeWidth = build.tw * tailLength * size,
     tipColour = build.tipc;
   strokeIndex = 10;
-  const lobe = (angle, length, width, index, shape = 1, bow = 0.15) => {
+  const lobe = (angle, length, width, index, shape = 2, bow = 0.15) => {
     const endU = tailStart + tailLength * length * Math.cos(angle),
       endV = (tailLength * length * Math.sin(angle) * size) / depth,
       midU = tailStart + tailLength * length * 0.5 * Math.cos(angle * (1 - bow)),
@@ -1523,8 +1564,8 @@ function tail(build, size, depth, colour, finColour, tailSeen) {
     strokeIndex = index;
     laySide(
       stroke(
-        tailStart - 0.02, endV * 0.08, 0, midU, midV, 0, endU, endV, 0, width, colour, mix3(colour, finColour, 0.3),
-        shape, 0.3, 0, levelBody
+        tailStart - 0.05, 0, 0, midU, midV, 0, endU, endV, 0, width, colour, mix3(colour, finColour, 0.3),
+        shape, 0.3, FINS, levelBody
       ),
       midU
     );
@@ -1533,45 +1574,46 @@ function tail(build, size, depth, colour, finColour, tailSeen) {
       laySide(
         stroke(
           lerp(tailStart, endU, 0.7), endV * 0.7, 0, lerp(tailStart, endU, 0.85), endV * 0.85, 0, endU, endV, 0,
-          width * 0.6, tipColour, tipColour, 1, 0.3, 0.002, levelFins
+          width * 0.6, tipColour, tipColour, 1, 0.3, FINS + 0.004, levelFins
         ),
         endU
       );
     }
   };
   if (form === 'fork' || form === 'lyre') {
-    lobe(spread, 1.05, lobeWidth, 10);
-    lobe(-spread, 1.05, lobeWidth, 11);
+    lobe(spread, 1.05, lobeWidth * 1.15, 10);
+    lobe(-spread, 1.05, lobeWidth * 1.15, 11);
     if (form === 'lyre' && levelFins > 0) {
       lobe(spread * 0.8, 1.5, lobeWidth * 0.35, 12, 1, 0.3);
       lobe(-spread * 0.8, 1.5, lobeWidth * 0.35, 13, 1, 0.3);
     }
   } else if (form === 'lunate') {
-    lobe(spread, 1.05, lobeWidth, 10, 1, -0.25);
-    lobe(-spread, 1.05, lobeWidth, 11, 1, -0.25);
+    lobe(spread, 1.05, lobeWidth * 1.1, 10, 2, -0.25);
+    lobe(-spread, 1.05, lobeWidth * 1.1, 11, 2, -0.25);
     strokeIndex = 12;
     laySide(
       stroke(
         tailStart - 0.03, 0, 0, tailStart + tailLength * 0.15, 0, 0, tailStart + tailLength * 0.3, 0, 0, depth * 0.18,
-        colour, colour, 2, 0.3, 0, levelBody
+        colour, colour, 2, 0.3, FINS, levelBody
       ),
       tailStart
     );
   } else if (form === 'round') {
-    lobe(0.3, 1, tailLength * size * 0.62, 10, 2, 0.05);
-    lobe(-0.3, 1, tailLength * size * 0.62, 11, 2, 0.05);
+    lobe(0.2, 1, tailLength * size * 0.6, 10, 2, 0.05);
+    lobe(-0.2, 1, tailLength * size * 0.6, 11, 2, 0.05);
   } else if (form === 'trunc') {
+    /* a fan: set down broad at its hind edge and drawn in to the stalk */
     strokeIndex = 10;
     laySide(
       stroke(
-        tailStart - 0.03, 0, 0, tailStart + tailLength * 0.45, 0, 0, 1, 0, 0, tailLength * size * 1.15, colour,
-        mix3(colour, finColour, 0.3), 0, 0.3, 0, levelBody
+        1, 0, 0, tailStart + tailLength * 0.38, 0, 0, tailStart - 0.05, 0, 0, tailLength * size * 1.1, colour,
+        mix3(colour, finColour, 0.3), 1, 0.2, FINS, levelBody
       ),
       tailStart + tailLength * 0.5
     );
   } else if (form === 'het') {
-    lobe(0.62, 1.25, lobeWidth * 0.75, 10, 1, 0.1);
-    lobe(-0.75, (build.lo || 0.45) * 1.1, lobeWidth * 0.8, 11, 1, 0.1);
+    lobe(0.62, 1.25, lobeWidth * 0.8, 10, 2, 0.1);
+    lobe(-0.75, (build.lo || 0.45) * 1.1, lobeWidth * 0.85, 11, 2, 0.1);
   } else if (form === 'fluke') {
     /* lying flat: each half runs out and back from the stalk to its tip, and the hind edge between them is notched; seen
        from the side it is a thin blade, laid as such, or the animal would end in a point */
@@ -1581,7 +1623,7 @@ function tail(build, size, depth, colour, finColour, tailSeen) {
       layFlat(
         stroke(
           tailStart - 0.03, 0, 0, tailStart + tailLength * 0.5, 0, half * reach * 0.42, tailStart + tailLength * 0.98, 0,
-          half * reach, lobeWidth, colour, mix3(colour, finColour, 0.3), 2, 0.25, 0, levelBody
+          half * reach, lobeWidth, colour, mix3(colour, finColour, 0.3), 2, 0.25, FINS, levelBody
         ),
         tailStart + tailLength * 0.5
       );
@@ -1590,7 +1632,7 @@ function tail(build, size, depth, colour, finColour, tailSeen) {
     laySide(
       stroke(
         tailStart - 0.05, 0, 0, tailStart + tailLength * 0.4, 0, 0, tailStart + tailLength * 0.95, 0, 0, depth * 0.16, colour,
-        colour, 1, 0.3, 0, levelBody
+        colour, 1, 0.3, FINS, levelBody
       ),
       tailStart
     );
@@ -1598,14 +1640,27 @@ function tail(build, size, depth, colour, finColour, tailSeen) {
     lobe(spread, 1, lobeWidth, 10, 2, 0.05);
     lobe(-spread, 1, lobeWidth, 11, 2, 0.05);
   } else if (form === 'clavus') {
+    /* a rim that lies against the hind edge of the disc, its own edge in lobes */
     strokeIndex = 10;
     laySide(
       stroke(
-        tailStart + 0.01, -0.38, 0, tailStart + 0.06, 0, 0, tailStart + 0.01, 0.38, 0, tailLength * size * 1.1, colour,
-        mix3(colour, finColour, 0.3), 2, 0.3, 0, levelBody
+        0.74, -0.38, 0, 0.92, 0, 0, 0.74, 0.38, 0, size * 0.15, colour, mix3(colour, finColour, 0.3), 2, 0.2, FINS, levelBody
       ),
       tailStart
     );
+    for (let k = 0; k < 4; k++) {
+      const v = (k - 1.5) * 0.15,
+        edge = 0.965 - v * v * 1.9,
+        slope = v * 0.3;
+      strokeIndex = 11 + k;
+      laySide(
+        stroke(
+          edge - 0.02 + slope, v - 0.1, 0, edge, v, 0, edge - 0.02 - slope, v + 0.1, 0, size * 0.07, colour,
+          mix3(colour, finColour, 0.3), 2, 0.2, FINS - 0.001, levelFins
+        ),
+        tailStart
+      );
+    }
   }
 }
 /* THE BREAST FINS: from behind the gill, out and back; a wrasse's and a damselfish's row, a sea lion's fly, a shark's
@@ -1625,7 +1680,11 @@ function pecs(build, size, depth, colour, rightSign, time) {
     if (form === 'wing') {
       psi = 1.05;
       phi = -0.4;
-    } else if (form === 'flip' && !row) {
+    } else if (form === 'flip' && !build.plane) {
+      /* a seal's and a sea lion's hang below the body, where they show; the sea lion's fly up and down */
+      psi = 0.95;
+      phi = -0.8 + rowAmount * 0.4 * Math.sin(rowPhase);
+    } else if (form === 'flip') {
       psi = 0.75;
       phi = -0.35;
     } else {
@@ -1646,7 +1705,7 @@ function pecs(build, size, depth, colour, rightSign, time) {
     const index = stroke(
       u0, v0, w0, midU, midV + (form === 'sickle' ? 0.04 : 0), midW, tipU, tipV, tipW,
       form === 'sickle' || form === 'wing' ? finLength * 0.32 : finLength * 0.45, times(colour, near ? 1 : 0.85),
-      colour, form === 'sickle' || form === 'wing' ? 1 : 2, 0.3, near ? 0.006 : -0.002, levelFins
+      colour, form === 'sickle' || form === 'wing' ? 1 : 2, 0.3, near ? DETAIL - 0.004 : FINS, levelFins
     );
     /* its plane: out along it, crossed with the line along the fish */
     const reachLength = Math.hypot(reachOut, reachUp);
@@ -1657,7 +1716,7 @@ function pecs(build, size, depth, colour, rightSign, time) {
       stroke(
         lerp(u0, tipU, 0.75), lerp(v0, tipV, 0.75), lerp(w0, tipW, 0.75), lerp(u0, tipU, 0.88), lerp(v0, tipV, 0.88),
         lerp(w0, tipW, 0.88), tipU, tipV, tipW, finLength * 0.2, currentBuild.tipc, currentBuild.tipc, 1, 0.3,
-        near ? 0.008 : -0.001, levelFins
+        near ? DETAIL - 0.002 : FINS + 0.001, levelFins
       );
     }
   }
@@ -1679,26 +1738,37 @@ function marks(animal, def, build, size, depth, sideLight, sideColour, rightSeen
       /* each mark lies a hair over the one before it: a white band on a black one at the same place fought with it */
       over = j * 0.0007;
     strokeIndex = 70 + j * 8;
-    if (kind === 'b') {
-      const u = (mark[1] + mark[2]) / 2,
-        halfDepth = halfDepthAt(u) * 0.97,
-        slant = mark[3] || 0;
-      if (build.web)
+    if (kind === 'b' && mark[1] > 0) {
+      /* a band lies round the body: it ends on the outline and bows with it, forward on the shoulder and back toward
+         the tail. A flat stroke is round where it is set down and runs dry where it ends: a broad band is set down at
+         both ends, the second stroke from the top over the dry end of the first. That of a bannerfish runs on into its
+         fins. A band that is only the edge of the next one stays under it */
+      const lean = (mark[3] || 0) / 2,
+        width = mark[2] - mark[1],
+        u = (mark[1] + mark[2]) / 2,
+        bow = clamp((u - build.mx) * 0.14, -0.04, 0.018),
+        reach = shift => Math.min(halfDepthAt(u + shift - width / 3), halfDepthAt(u + shift + width / 3)) * 0.9,
+        next = list[j + 1],
+        edging = next && next[0] === 'b' && next[1] > mark[1] && next[2] < mark[2],
+        foot = reach(-lean - bow) + (build.pen && u > 0.5 ? 0.12 : 0),
+        top = reach(lean - bow) + (build.pen ? 0.14 : 0) - (edging ? 0.05 : 0);
+      laySide(
+        stroke(
+          u - lean - bow, -foot, 0, u, 0, 0, u + lean - bow, top, 0, width * size, colour, times(colour, 1.05), 0, 0.05,
+          MARKS + over, levelBody * visible
+        ),
+        u
+      );
+      if (width > 0.065 && !edging) {
+        strokeIndex++;
         laySide(
           stroke(
-            u - slant / 2, -halfDepth * 1.04, 0, u, 0, 0, u + slant / 2, halfDepth * 1.04, 0,
-            (mark[2] - mark[1]) * size * 1.3, colour, times(colour, 1.05), 2, 0.12, 0.006 + over, levelBody * visible
+            u + lean - bow, top + 0.02, 0, u + lean * 0.3, top * 0.3, 0, u - lean * 0.5 - bow * 0.3, -foot * 0.5, 0,
+            width * size * 1.03, colour, times(colour, 1.05), 0, 0.05, MARKS + 0.0004 + over, levelFins * visible
           ),
           u
         );
-      else
-        laySide(
-          stroke(
-            u - slant / 2, -halfDepth, 0, u, 0, 0, u + slant / 2, halfDepth, 0, (mark[2] - mark[1]) * size, colour,
-            times(colour, 1.05), 0, 0.12, 0.006 + over, levelBody * visible
-          ),
-          u
-        );
+      }
     } else if (kind === 'v') {
       const n = mark[1];
       for (let k = 0; k < n; k++) {
@@ -1709,7 +1779,7 @@ function marks(animal, def, build, size, depth, sideLight, sideColour, rightSeen
         laySide(
           stroke(
             u + 0.015, halfDepth * 0.95, 0, u - 0.004, halfDepth * 0.4, 0, u - 0.012, -halfDepth * 0.1, 0, size * 0.022,
-            colour, colour, 1, 0.4, 0.006 + over, levelFins * visible
+            colour, colour, 1, 0.4, MARKS + over, levelFins * visible
           ),
           u
         );
@@ -1721,7 +1791,7 @@ function marks(animal, def, build, size, depth, sideLight, sideColour, rightSeen
       laySide(
         stroke(
           mark[1], height * halfDepthAt(mark[1]), 0, u, height * halfDepthAt(u), 0, mark[2],
-          height * halfDepthAt(mark[2]), 0, breadth * depth, colour, times(colour, 1.06), 1, 0.35, 0.006 + over,
+          height * halfDepthAt(mark[2]), 0, breadth * depth, colour, times(colour, 1.06), 1, 0.35, MARKS + over,
           levelBody * visible
         ),
         u
@@ -1732,7 +1802,7 @@ function marks(animal, def, build, size, depth, sideLight, sideColour, rightSeen
       laySide(
         stroke(
           mark[1], mark[2] * halfDepthAt(mark[1]), 0, u, v, 0, mark[3], mark[4] * halfDepthAt(mark[3]), 0, mark[5] * depth,
-          colour, times(colour, 1.06), 1, 0.25, 0.006 + over, levelBody * visible
+          colour, times(colour, 1.06), 1, 0.25, MARKS + over, levelBody * visible
         ),
         u
       );
@@ -1740,13 +1810,18 @@ function marks(animal, def, build, size, depth, sideLight, sideColour, rightSeen
       const n = mark[1],
         r = mark[2] * depth;
       for (let k = 0; k < n; k++) {
-        const u = lerp(mark[3], mark[4], (k * 0.618 + 0.13) % 1),
-          v = lerp(mark[5], mark[6], (k * 0.7549 + 0.29) % 1) * halfDepthAt(u);
+        /* these two steps spread points evenly over a plane; each is pushed a little aside, or they stood in rows */
+        const u = lerp(mark[3], mark[4], clamp(((k * 0.7549 + 0.13) % 1) + 0.05 * Math.sin(k * 7.3), 0, 1)),
+          high = clamp(((k * 0.5698 + 0.29) % 1) + 0.09 * Math.sin(k * 4.1), 0, 1),
+          half = halfDepthAt(u),
+          inside = Math.max(half * 0.88 - mark[2] / 2, 0),
+          v = clamp(lerp(mark[5], mark[6], high) * half, -inside, inside);
         strokeIndex = 300 + j * 40 + k;
-        const half = (r / size) * 0.5;
+        const reach = (r / size) * 0.5;
         laySide(
           stroke(
-            u - half, v, 0, u, v, 0, u + half, v, 0, r * 0.9, colour, times(colour, 1.08), 3, 0.3, 0.007 + over,
+            u - reach, v, 0, u, v, 0, u + reach, v, 0, r * 0.9, colour, times(colour, 1.08), 3, 0.3,
+            MARKS + 0.001 + over,
             levelFins * visible
           ),
           u
@@ -1758,16 +1833,19 @@ function marks(animal, def, build, size, depth, sideLight, sideColour, rightSeen
       laySide(
         stroke(
           u, 0, 0, (u + tailStart) / 2, 0, 0, tailStart + 0.01, 0, 0, halfDepth * depth * 1.95, colour,
-          times(colour, 1.04), 1, 0.3, 0.0045 + over, levelBody * visible
+          times(colour, 1.04), 1, 0.3, HEAD + 0.004 + over, levelBody * visible
         ),
         (u + tailStart) / 2
       );
-    } else if (kind === 'h') {
-      const u = mark[1];
+    } else if (kind === 'h' || kind === 'b') {
+      /* the head; a band that begins at the snout is one too */
+      const u = kind === 'b' ? mark[2] : mark[1],
+        snout = build.hd === 'point' ? -build.sn * 0.8 : 0;
       laySide(
         stroke(
-          0, 0, 0, u * 0.55, 0.02, 0, u, 0, 0, halfDepthAt(u * 0.55) * 1.95 * depth, colour, times(colour, 1.04), 2,
-          0.3, 0.0045 + over, levelBody * visible
+          snout, snout, 0, u * 0.55, 0.02, 0, u, 0, 0, halfDepthAt(u * 0.55) * 1.95 * depth, colour, times(colour,
+          1.04), 2,
+          0.3, HEAD + 0.004 + over, levelBody * visible
         ),
         u * 0.5
       );

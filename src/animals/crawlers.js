@@ -653,7 +653,7 @@ function crab(animal, def, build, size, near, onPicture, time) {
       ch * 0.9, under, under, 2, 0.3, 0.05, partsShow * before * 0.8
     );
   eyes(def, build, size, near, cl, carry + ch * 0.55, partsShow, fineShow);
-  claws(animal, def, build, size, near, cl, cw, carry, partsShow, fineShow, time);
+  claws(animal, def, build, size, near, cl, cw, carry, partsShow, time);
 }
 function eyes(def, build, size, near, along, up, partsShow, fineShow) {
   if (partsShow <= 0) return;
@@ -683,13 +683,17 @@ function eyes(def, build, size, near, along, up, partsShow, fineShow) {
         topUp + eye * 4.2, head * 1.08, 0.014 * size, stem, stem, 1, 0.2, 0.08, fineShow);
   }
 }
-/* a claw: the arm, the hand, and two fingers. from the wrist (a0, u0, s0) toward the tip (a1, u1, s1), broad: how
-   broad the hand is; open: how far the fingers stand apart, upward by (0, 1, 0) */
-function claw(shoulder, wrist, tip, broad, open, colour, fingerColour, darkColour, armWidth, lift, show, fineShow) {
-  const at = t => [lerp(wrist[0], tip[0], t), lerp(wrist[1], tip[1], t), lerp(wrist[2], tip[2], t)],
-    palm = at(0.56),
-    middle = at(0.24),
-    bend = at(0.8);
+/* a claw: the arm, the hand, and two fingers. from the wrist toward the tip; broad: how broad the hand is; open: how
+   far the fingers stand apart; hand: how much of its length is hand, the rest is fingers; apart: the way from the lower
+   finger to the upper one, across the claw */
+const UPWARD = [0, 1, 0];
+function claw(shoulder, wrist, tip, broad, open, colour, fingerColour, darkColour, armWidth, lift, show, hand, apart) {
+  const at = (t, off = 0) => [
+      lerp(wrist[0], tip[0], t) + apart[0] * off * broad, lerp(wrist[1], tip[1], t) + apart[1] * off * broad,
+      lerp(wrist[2], tip[2], t) + apart[2] * off * broad
+    ],
+    palm = at(hand),
+    middle = at(hand * 0.43);
   stroke(
     shoulder[0], shoulder[1], shoulder[2], (shoulder[0] + wrist[0]) * 0.5,
     (shoulder[1] + wrist[1]) * 0.5 + armWidth * 0.4, (shoulder[2] + wrist[2]) * 0.56, wrist[0], wrist[1],
@@ -698,21 +702,21 @@ function claw(shoulder, wrist, tip, broad, open, colour, fingerColour, darkColou
   const back = at(-0.06);
   stroke(back[0], back[1], back[2], middle[0], middle[1], middle[2], palm[0], palm[1], palm[2], broad * 1.15, colour,
     colour, 2, 0.1, lift, show);
-  stroke(back[0], back[1] - broad * 0.22, back[2], middle[0], middle[1] - broad * 0.3, middle[2], palm[0],
-    palm[1] - broad * 0.2, palm[2], broad * 0.4, darkColour, darkColour, 2, 0.3, lift + 0.01, show * 0.7);
-  const knuckle = at(0.44);
-  stroke(
-    knuckle[0], knuckle[1] + broad * 0.24, knuckle[2], bend[0], bend[1] + broad * (0.3 + open * 0.5), bend[2], tip[0],
-    tip[1] + broad * open * 0.35, tip[2], broad * 0.42, colour,
-    fingerColour, 1, 0.2, lift + 0.01, show
-  );
-  stroke(
-    knuckle[0], knuckle[1] - broad * 0.2, knuckle[2], bend[0], bend[1] - broad * 0.28, bend[2], tip[0],
-    tip[1] - broad * 0.02, tip[2], broad * 0.36, colour, fingerColour, 1, 0.2,
-    lift + 0.005, show
-  );
+  const shadeRoot = at(-0.06, -0.22),
+    shadeMiddle = at(hand * 0.43, -0.3),
+    shadeEnd = at(hand, -0.2);
+  stroke(shadeRoot[0], shadeRoot[1], shadeRoot[2], shadeMiddle[0], shadeMiddle[1], shadeMiddle[2], shadeEnd[0],
+    shadeEnd[1], shadeEnd[2], broad * 0.4, darkColour, darkColour, 2, 0.3, lift + 0.01, show * 0.7);
+  const bend = lerp(hand, 1, 0.55);
+  for (const upper of [1, 0]) {
+    const knuckle = at(hand * 0.79, upper ? 0.24 : -0.2),
+      knee = at(bend, upper ? 0.3 + open * 0.5 : -0.28),
+      end = at(1, upper ? open * 0.35 : -0.02);
+    stroke(knuckle[0], knuckle[1], knuckle[2], knee[0], knee[1], knee[2], end[0], end[1], end[2],
+      broad * (upper ? 0.42 : 0.36), colour, fingerColour, 1, 0.2, lift + (upper ? 0.01 : 0.005), show);
+  }
 }
-function claws(animal, def, build, size, near, cl, cw, carry, show, fineShow, time) {
+function claws(animal, def, build, size, near, cl, cw, carry, show, time) {
   if (show <= 0) return;
   const colour = shade(def.claw, near * 1.04),
     finger = shade(def.tip || times(def.claw, 1.1), near * 1.06),
@@ -731,12 +735,14 @@ function claws(animal, def, build, size, near, cl, cw, carry, show, fineShow, ti
         swing = Math.sin(PI * up) * 0.1 * size,
         wrist = [lerp(cl * 1.15, cl * 1.0, up), carry + lerp(-0.02, 0.1, up) * size, side * lerp(cw * 1.02, cw * 1.35,
           up)],
-        aim = [lerp(0.12, 0.1, up), lerp(-0.1, 0.62, up), side * lerp(-0.98, 0.2, up)],
-        scale = length / Math.hypot(aim[0], aim[1], aim[2]);
+        /* held level across the face; up and out as it waves. Its two fingers part in the plane it is lifted in */
+        aim = [lerp(0.2, 0.12, up), lerp(-0.02, 0.62, up), side * lerp(-0.97, 0.42, up)],
+        scale = length / Math.hypot(aim[0], aim[1], aim[2]),
+        spread = Math.hypot(aim[1], aim[2]);
       claw(
         shoulder, wrist, [wrist[0] + aim[0] * scale + swing, Math.max(wrist[1] + aim[1] * scale, 0.02 * size),
-          wrist[2] + aim[2] * scale + side * swing], length * build.clawW, 0.55, colour, finger,
-        dark, 0.075 * size, 0.1, show, fineShow
+          wrist[2] + aim[2] * scale + side * swing], length * build.clawW, 0.85, colour, finger,
+        dark, 0.075 * size, 0.1, show, 0.44, [0, (-side * aim[2]) / spread, (side * aim[1]) / spread]
       );
       continue;
     }
@@ -746,21 +752,55 @@ function claws(animal, def, build, size, near, cl, cw, carry, show, fineShow, ti
       down = lerp(0.03 * size + (1 - alternate) * 0.05 * size, carry + 0.26 * size, raise),
       tip = [wrist[0] + length * 0.62, down, side * lerp(cw * 0.95 - length * 0.55, cw * 1.35, raise)];
     claw(shoulder, wrist, tip, length * build.clawW, 0.25 + 0.6 * raise, colour, finger, dark, 0.06 * size, 0.07, show,
-      fineShow);
+      0.56, UPWARD);
   }
 }
-/* A HERMIT CRAB: the shell, a great whorl with smaller ones wound up behind it, its bands, the dark door; the crab
-   before it */
+/* THE SHELL of a turban snail: a great last whorl, and behind it the spire, three smaller ones each on the one before,
+   leaning back and to its right. A whorl: how far along the way to the point its middle is, how large it is, in shares
+   of the great one, and where on it the edge of the one below lies. HOUSES: two more pairs of colours (the shell, its
+   bands) beside the kind's own */
+const SPIRE = [-0.79, 0.5, 0.35],
+  WHORLS = [[0, 1, 0], [0.8, 0.62, 0.02], [1.24, 0.36, 0.12], [1.5, 0.18, 0.2]],
+  HOUSES = [[[0.34, 0.38, 0.24], [0.13, 0.12, 0.08]], [[0.52, 0.27, 0.17], [0.8, 0.68, 0.5]]];
+/* a line round a whorl as the eye has it, half a ring about the way to the point: t is how far up its whorl it runs,
+   wound a little, as the seam of a snail is */
+function ring(centre, radius, t, width, colour, shape, dry, lift, opacity) {
+  const eyeAlong = view.along * view.level,
+    eyeUp = view.steep,
+    eyeSide = view.side * view.level,
+    [axisAlong, axisUp, axisSide] = SPIRE,
+    facing = axisAlong * eyeAlong + axisUp * eyeUp + axisSide * eyeSide,
+    turned = Math.sqrt(Math.max(0.02, 1 - facing * facing)),
+    round = radius * Math.sqrt(1 - t * t),
+    acrossAlong = ((axisUp * eyeSide - axisSide * eyeUp) / turned) * round,
+    acrossUp = ((axisSide * eyeAlong - axisAlong * eyeSide) / turned) * round,
+    acrossSide = ((axisAlong * eyeUp - axisUp * eyeAlong) / turned) * round,
+    bulge = (along, eye) => ((eye - along * facing) / turned - eye * turned) * round,
+    at = (share, wound) => [
+      centre[0] + axisAlong * radius * (t + wound) + acrossAlong * share,
+      centre[1] + axisUp * radius * (t + wound) + acrossUp * share,
+      centre[2] + axisSide * radius * (t + wound) + acrossSide * share
+    ],
+    start = at(-1, -0.07),
+    middle = at(0, 0),
+    end = at(1, 0.07);
+  stroke(start[0], start[1], start[2], middle[0] + bulge(axisAlong, eyeAlong), middle[1] + bulge(axisUp, eyeUp),
+    middle[2] + bulge(axisSide, eyeSide), end[0], end[1], end[2], width, colour, colour, shape, dry, lift, opacity);
+}
+/* A HERMIT CRAB: the shell with its dark door, and the crab before it */
 function hermit(animal, def, build, size, near, carry, tuck, show, marksShow, fineShow, time) {
-  const [shellColour, bandColour] = def.shell[animal.r < 0.5 ? 0 : 1],
+  const pick = Math.floor(hash(animal.seed, 61) * 4),
+    [shellColour, bandColour] = pick < 2 ? def.shell[pick] : HOUSES[pick - 2],
     radius = build.house * size,
     lean = 0.03 * Math.sin(animal.cycle * TAU) * smooth(0, 0.02, animal.v) * size,
     up = radius * 0.82 + 0.05 * size * (1 - tuck),
     along = -0.1 * size + 0.06 * size * tuck,
     body = shade(shellColour, near),
     top = shade(shellColour, 1.2),
-    under = shade(shellColour, near * 0.5),
+    under = shade(shellColour, near * 0.55),
     band = shade(bandColour, near * 0.95),
+    seam = shade(times(mix3(shellColour, bandColour, 0.4), 0.4), near),
+    lip = shade(mix3(shellColour, [0.86, 0.8, 0.7], 0.6), near),
     skin = shade(def.col, near),
     door = shade(DARK, 1);
   /* the crab before its door: its front, eyes and claws, drawn in as it hides */
@@ -768,8 +808,6 @@ function hermit(animal, def, build, size, near, carry, tuck, show, marksShow, fi
     front = along + radius * lerp(0.5, 1.05, out);
   if (show > 0) {
     strokeIndex = 60;
-    mass(along + radius * 0.72, up * 0.62, 0, radius * 0.42, radius * 0.62, radius * 0.42, 0, 0, 0.9, 1, door, door, 2,
-      0.2, 0, show);
     mass(front, carry, 0, 0.13 * size, 0.1 * size, 0.07 * size, 0, 0, 0.95, 1.1, skin, skin, 2, 0.2, 0.01, show);
     if (out > 0.02) {
       const saved = baseOpacity;
@@ -780,45 +818,47 @@ function hermit(animal, def, build, size, near, carry, tuck, show, marksShow, fi
     const colour = shade(def.claw, near),
       finger = shade(def.tip, near),
       dark = shade(times(def.claw, 0.6), near * 0.85),
-      pick = animal.nip * (0.5 + 0.5 * Math.sin(time * 5 + animal.ph * 3));
+      picking = animal.nip * (0.5 + 0.5 * Math.sin(time * 5 + animal.ph * 3));
     for (const side of [-1, 1]) {
       strokeIndex = 120 + (side + 1) * 6;
       const length = build.claws[side < 0 ? 1 : 0] * size,
         wrist = [front + 0.08 * size * out, carry - 0.01 * size, side * (0.13 - 0.05 * tuck) * size];
       claw(
         [front, carry, side * 0.07 * size], wrist, [wrist[0] + length * 0.7 * lerp(0.4, 1, out),
-          0.035 * size + pick * (side > 0 ? 0.06 : 0.02) * size, side * 0.05 * size], length * build.clawW, 0.2, colour,
-        finger, dark, 0.07 * size, 0.04, show, fineShow
+          0.035 * size + picking * (side > 0 ? 0.06 : 0.02) * size, side * 0.05 * size], length * build.clawW, 0.2,
+        colour, finger, dark, 0.07 * size, 0.04, show, 0.56, UPWARD
       );
     }
   }
   strokeIndex = 0;
-  /* the small whorls first, up and behind to its right, then the great one over them */
-  for (let whorl = 3; whorl > 0; whorl--) {
-    const small = radius * (1 - whorl * 0.25);
-    mass(
-      along - radius * (0.32 + whorl * 0.2), up + radius * (0.16 + whorl * 0.16) + lean, radius * (0.1 + whorl * 0.19),
-      small, small * 0.9, small * 0.86, 0, 0, 0.9, 1.04, whorl % 2 ? body : shade(shellColour, near * 0.86),
-      body, 2, 0.2, whorl * -0.012, 1
-    );
-    if (marksShow > 0)
-      mass(
-        along - radius * (0.32 + whorl * 0.2), up + radius * (0.16 + whorl * 0.16) + lean,
-        radius * (0.1 + whorl * 0.19), small, small * 0.9, small * 0.86, 0, -0.3, 0.8, 0.22, band, band, 1, 0.4,
-        whorl * -0.012 + 0.01,
-        marksShow * 0.8
-      );
+  /* the spire first, from its point, then the great whorl over it; each has its light side up, and the dark seam where
+     the next one lies on it */
+  for (let whorl = 3; whorl >= 0; whorl--) {
+    const [way, share, edge] = WHORLS[whorl],
+      round = radius * share,
+      centre = [along + SPIRE[0] * way * radius, up + lean + SPIRE[1] * way * radius, SPIRE[2] * way * radius],
+      lift = 0.01 - whorl * 0.012;
+    strokeIndex = whorl * 4;
+    mass(centre[0], centre[1], centre[2], round, round, round, 0, 0, 1, 1.02, body, body, 3, 0, lift, 1);
+    if (whorl < 3) mass(centre[0], centre[1], centre[2], round, round, round, -0.05, 0.42, 0.72, 0.4, top, top, 2, 0.4,
+      lift + 0.004, show * 0.7);
+    if (whorl > 0) ring(centre, round, edge, radius * (0.13 - 0.02 * whorl), seam, 2, 0.2, 0.024, show * 0.95);
   }
-  mass(along, up + lean, 0, radius * 0.98, radius, radius * 0.86, 0, 0, 0.78, 1.04, body, body, 0, 0.2, 0.01, 1);
-  mass(along, up + lean, 0, radius * 0.98, radius, radius * 0.86, 0, 0, 1, 1.04, body, body, 2, 0.2, 0.02, 1);
-  mass(along, up + lean, 0, radius * 0.98, radius, radius * 0.86, 0, -0.55, 0.76, 0.5, under, under, 2, 0.3, 0.03,
-    show * 0.85);
-  mass(along, up + lean, 0, radius * 0.98, radius, radius * 0.86, 0.08, 0.5, 0.62, 0.34, top, top, 2, 0.4, 0.04,
-    show * 0.8);
+  strokeIndex = 16;
+  const great = [along, up + lean, 0];
+  mass(great[0], great[1], great[2], radius, radius, radius, 0, -0.55, 0.68, 0.46, under, under, 2, 0.5, 0.013,
+    show * 0.75);
   if (marksShow > 0)
-    for (let k = 0; k < 3; k++)
-      mass(along, up + lean, 0, radius * 0.98, radius, radius * 0.86, 0, 0.3 - k * 0.34, 0.9 - Math.abs(k - 1) * 0.08,
-        0.13, band, band, 1, 0.5, 0.05, marksShow * 0.75);
+    for (let k = 0; k < 2; k++)
+      ring(great, radius, 0.3 - k * 0.4, radius * (0.1 + k * 0.05), band, 2, 0.5, 0.018, marksShow * 0.7);
+  /* the door, low before it, dark within its pale lip */
+  if (show > 0) {
+    const doorAlong = along + radius * 0.66,
+      doorUp = up + lean - radius * 0.34;
+    mass(doorAlong, doorUp, 0, radius * 0.36, radius * 0.62, radius * 0.56, 0, 0, 1, 1, lip, lip, 3, 0.2, 0.02, show);
+    mass(doorAlong + radius * 0.08, doorUp - radius * 0.04, 0, radius * 0.27, radius * 0.5, radius * 0.45, 0, 0, 1, 1,
+      door, door, 3, 0.2, 0.026, show);
+  }
 }
 /* A MUDSKIPPER: a blunt head with the eyes on top of it, a body that tapers to the tail and is laid on the mud, two
    arms of fins, and on its back a first fin like a sail, folded unless it shows it, and a long low second one */
@@ -880,15 +920,16 @@ function skipper(animal, def, size, near, onPicture, time) {
       footSide = -footDx * aheadZ + footDz * aheadX,
       footUp = feet[at + 1] - animal.by + raised + 0.003,
       colour = shade(def.legs, side * view.side > -0.15 ? near * 0.95 : 0.62),
-      shoulder = point(0.17, 0.06);
+      shoulder = point(0.13, 0.075);
+    /* from the shoulder out and back to the elbow, and forward to the hand, a fin spread on the mud */
     limb(
-      shoulder[0], shoulder[1], shoulder[2] + side * 0.045 * size, (shoulder[0] + footAlong) * 0.5 + 0.01 * size,
-      0.055 * size + raised, side * 0.095 * size, footAlong, footUp, footSide, 0.042 * size, colour, colour, 0.02,
-      partsShow
+      shoulder[0], shoulder[1], shoulder[2] + side * 0.05 * size, lerp(shoulder[0], footAlong, 0.35) - 0.03 * size,
+      0.05 * size + raised, side * 0.11 * size, footAlong, footUp + 0.012 * size, footSide, 0.062 * size, colour,
+      colour, 0.045, partsShow
     );
-    stroke(footAlong - 0.015 * size, footUp, footSide, footAlong + 0.02 * size, footUp, footSide + side * 0.02 * size,
-      footAlong + 0.045 * size, footUp, footSide + side * 0.045 * size, 0.045 * size, colour, finColour, 2, 0.4, 0.02,
-      partsShow);
+    stroke(footAlong - 0.045 * size, footUp + 0.022 * size, footSide, footAlong + 0.02 * size, footUp + 0.012 * size,
+      footSide + side * 0.02 * size, footAlong + 0.085 * size, footUp, footSide + side * 0.05 * size, 0.07 * size,
+      colour, finColour, 2, 0.4, 0.05, partsShow);
   }
   /* the eyes, close together on top of the head */
   strokeIndex = 60;

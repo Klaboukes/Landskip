@@ -1747,7 +1747,7 @@ Object.assign(FAUNA, {
   redkite: soarer('Red kite', 'Milvus milvus', 1.65, rgb(0.5, 0.24, 0.1), {
     head: rgb(0.76, 0.72, 0.68), under: rgb(0.55, 0.28, 0.14), flightu: rgb(0.76, 0.73, 0.7), tip: rgb(0.08, 0.07, 0.07), n: [1, 3]
   }),
-  bateleur: soarer('Bateleur', 'Terathopius ecaudatus', 1.75, rgb(0.06, 0.05, 0.05), {n: [1, 2]}),
+  bateleur: soarer('Bateleur', 'Terathopius ecaudatus', 1.75, rgb(0.06, 0.05, 0.05), {bill: rgb(0.78, 0.26, 0.1), n: [1, 2]}),
   fisheagle: soarer('African fish eagle', 'Haliaeetus vocifer', 2.0, rgb(0.2, 0.1, 0.06), {
     under: rgb(0.45, 0.22, 0.12), n: [1, 2], pale: rgb(0.93, 0.93, 0.9), needs: 'water'
   }),
@@ -1765,7 +1765,7 @@ Object.assign(FAUNA, {
   }),
   jaeger: soarer('Long-tailed jaeger', 'Stercorarius longicaudus', 1.05, rgb(0.3, 0.28, 0.26), {n: [1, 3]}),
   stellers: soarer("Steller's sea eagle", 'Haliaeetus pelagicus', 2.3, rgb(0.07, 0.06, 0.055), {
-    n: [1, 2], pale: rgb(0.93, 0.93, 0.92), when: ['winter', 'autumn'], needs: 'water'
+    bill: rgb(0.95, 0.65, 0.15), n: [1, 2], pale: rgb(0.93, 0.93, 0.92), when: ['winter', 'autumn'], needs: 'water'
   }),
   goldeneagle: soarer('Golden eagle', 'Aquila chrysaetos', 2.1, rgb(0.2, 0.13, 0.08), {n: [1, 2]}),
   lammergeier: soarer('Bearded vulture', 'Gypaetus barbatus', 2.7, rgb(0.12, 0.11, 0.11), {
@@ -1996,7 +1996,7 @@ Object.assign(FAUNA, {
   },
   finwhale: {
     name: 'Fin whale', latin: 'Balaenoptera physalus', form: 'whale', hab: 'sea', n: [1, 2], size: 16, col: rgb(0.1, 0.11, 0.12),
-    col2: rgb(0.82, 0.82, 0.8), jaw: rgb(0.85, 0.85, 0.83), mk: [['s', 0.26, 0.4, 0.35, 0.22, rgb(0.36, 0.38, 0.4)]]
+    col2: rgb(0.82, 0.82, 0.8), jaw: rgb(0.85, 0.85, 0.83), mk: [['s', 0.2, 0.46, 0.35, 0.1, rgb(0.24, 0.26, 0.28)]]
   },
   spinner: {
     name: 'Spinner dolphin', latin: 'Stenella longirostris', form: 'dolphin', hab: 'sea', n: [6, 12], size: 2, col: rgb(0.22, 0.24, 0.27),

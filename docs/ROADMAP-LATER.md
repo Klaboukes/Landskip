@@ -115,3 +115,6 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
 - A Camargue world with a band takes 0.1 to 0.5 s longer to make; most of it looks for trees before the shore (`pastTrees` in `crowds.js`). The second rising in 590 falls while the band is out of the picture (step 72).
 - The humpbacks of the coral islands are there all through the one season those worlds have; really from winter to spring (step 68).
 - Painters no kind uses since step 68: `Viminella`, `Dentomuricea`, `Callogorgia`, `Errina`, `Pheronema` and `Enhalus` in `seabed.js`, `Kniphofia` in `herbs.js`, `Ginkgo` in `trees.js`.
+- The scale (step 65) on a card that is really weak: another machine, or the owner choosing the built-in card in Windows. `?slow=1` only imitates one; `PW.pace.state()` says what was found.
+- The kelp forest 609 waits for the processor, not the card: fewer strokes hardly help it. What there is reckoned for each fish and leaf every frame could be spread or made less (step 65).
+- At the photograph's size the flat ends of some water strokes show as straight edges, which the live picture is too small to show (104, step 65).

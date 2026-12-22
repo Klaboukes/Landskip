@@ -212,5 +212,5 @@ export function choose() {
 export const words = () => choice.words;
 /* for the counter, and for the console */
 export const state = () => ({
-  choice: choice.name, strokes: +paint.scale.toFixed(2), aim, pixels: rung.pixels * (rung.finer || 1), known: +known().toFixed(1), found
+  fixed, choice: choice.name, strokes: +paint.scale.toFixed(2), aim, pixels: rung.pixels * (rung.finer || 1), known: +known().toFixed(1), found
 });

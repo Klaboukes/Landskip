@@ -543,6 +543,61 @@ vec3 swAt(vec4 T4, vec4 pl, vec3 own, float ang, out float show, out float roll)
   return world;
 }
 #endif
+#ifdef BAND
+/* A BAND OF FLAMINGOS (flamingos.js, bands.js): no bird is moved by the page, each is put here where it is by now. The
+   band has a line along the shore (uBnW: a point every uBnA.w metres: x, z, how far the band reaches to the left and
+   to the right of it); a bird has a place along that line and across it. It wades along it, slowly to and fro (uBnA:
+   how far, how fast the round goes, where in it the world opened), and stands on the ground there (groundH), or floats
+   where that is too deep. uBnT: the time since the world opened, how far the animals have come onto the picture, how
+   long ago the sheet was last alarmed, which of its ways it goes; uBnF: those ways, two rows each: where the flock is
+   from its place (x, z), which way it heads, how it banks; how fast it flies; uBnS: how long that way takes, how high
+   it goes, the ground's height, where the lean of the sheet stands; uBnC: the middle of the sheet as it lies now (x,
+   z), the wingbeats a second and how far they go; uBnK: the size of the kind, the height of its hip, how deep it
+   floats, how the sheet's wings hang. bandAt in flamingos.js is the same sum */
+uniform sampler2D uBnW, uBnF;
+uniform vec4 uBnA, uBnT, uBnS, uBnC, uBnK;
+uniform vec3 uBnUp, uBnLow, uBnTip;
+vec4 bnLine(float along) {
+  float pos = max(along / uBnA.w, 0.),
+    cell = min(floor(pos), float(textureSize(uBnW, 0).x) - 2.);
+  return mix(texelFetch(uBnW, ivec2(int(cell), 0), 0), texelFetch(uBnW, ivec2(int(cell) + 1, 0), 0),
+      min(pos - cell, 1.));
+}
+vec4 bnWay(float t, int row) {
+  float pos = max(t * 10., 0.),
+    cell = min(floor(pos), float(textureSize(uBnF, 0).x) - 3.),
+    f = min(pos - cell, 1.);
+  int i = int(cell);
+  /* on a curve through the ticks, that keeps the speed at each: straight from one to the next, a bird jerks ten times a
+     second */
+  vec4 a = texelFetch(uBnF, ivec2(max(i - 1, 0), row), 0),
+    b = texelFetch(uBnF, ivec2(i, row), 0),
+    c = texelFetch(uBnF, ivec2(i + 1, row), 0),
+    d = texelFetch(uBnF, ivec2(i + 2, row), 0);
+  return b + .5 * f * (c - a + f * (2. * a - 5. * b + 4. * c - d + f * (3. * (b - c) + d - a)));
+}
+/* where a bird stands at a time: feet x, z, how far it has waded (for its steps), and which way: 1 on, -1 back */
+vec4 bnAt(float t, vec2 place, vec4 own, out vec2 tangent) {
+  float u = uBnA.y * (t - place.x * BNWAVE - own.x * 7.) + uBnA.z,
+    s = sin(u),
+    far = uBnA.x * asin(BNSHARP * s) / asin(BNSHARP),
+    goes = cos(u) / sqrt(1. - BNSHARP * BNSHARP * s * s),
+    along = place.x + far + .35 * sin(t * (.12 + .1 * own.y) + own.w);
+  vec4 here = bnLine(along);
+  vec2 ahead = bnLine(along + 3.).xy - bnLine(along - 3.).xy;
+  tangent = normalize(ahead + vec2(1e-5, 0.));
+  float across = place.y * (place.y > 0. ? here.z : here.w) + .25 * sin(t * (.1 + .08 * own.z) + own.x * 6.2832);
+  return vec4(here.xy + vec2(-tangent.y, tangent.x) * across, far, goes);
+}
+/* and which way it heads: along the shore, and round by its own side as the band turns back */
+float bnHead(float t, vec4 stand, vec2 tangent, vec4 own) {
+  return atan(tangent.y, tangent.x) + (1. - clamp(stand.w, -1., 1.)) * 1.5708 * (own.y < .5 ? 1. : -1.)
+      + (own.z - .5) * .5 + .12 * sin(t * .19 + own.w);
+}
+float bnTurn(float angle) {
+  return angle - 6.2832 * floor(angle / 6.2832 + .5);
+}
+#endif
 #ifdef SHOAL
 /* A SCHOOL THAT TURNS AS ONE (shoal.js: the sardines of a kelp forest): as in a murmuration (SWARM, above) no fish is
    moved by the page, each is put here where it is by now. The school swims its course at an even pace (uShW: where its
@@ -581,9 +636,9 @@ vec3 shAt(vec3 pl, vec3 own, float on, out float roll) {
       + .08 * sin(.7 * t + own.y * 50.);
   vec3 lion = uShH.xyz + uShG * (on * SHLION),
     d = p - lion;
-  float ahead = dot(d, uShG) / SHLION,
+  float ahead = dot(d, uShG),
     open = uShH.w * smoothstep(-10., -2., ahead) * (1. - smoothstep(1., 7., ahead));
-  vec3 out3 = d - uShG * (ahead * SHLION) + (own - .5) * .5;
+  vec3 out3 = d - uShG * ahead + (own - .5) * .5;
   /* one that hangs right in its way goes less far, or it would not know to which side */
   float r = sqrt(dot(out3, out3) + .7);
   p += out3 / r * (pow(r * r * r + open * open * open, 1. / 3.) - r);
@@ -802,6 +857,215 @@ void main() {
     hazeOf(p, hazeKeep, hazeAdd);
     c1 = mix(uSwD, uSwC, lightSide) * (.8 + .4 * h11(seed * 5.3)) * hazeKeep + hazeAdd;
     c2 = c1;
+  }
+#endif
+#ifdef BAND
+  /* A STROKE OF ONE OF THEM: a0 = its place along the line and across it, its size, where in its beat it is; a1 = three
+     numbers of its own; a2 = which stroke this is (BNPART), how long after the alarm it goes (below 0: it is not of the
+     sheet). A bird is seven strokes: body, folded wing, two of the neck, head and bill, two legs; one of the sheet has
+     four more for its wings, that are there only while they are out. From afar the small ones go, each as it comes under
+     some pixels, and the body and the neck are what is left: strokes laid over each other are the pink of the band */
+  {
+    float t = uBnT.x,
+      size = a0.z,
+      part = a2.x,
+      phase = a0.w;
+    vec4 own = vec4(a1.xyz, phase);   /* a1.w is the stroke's own seed */
+    vec2 tangent;
+    vec4 stand = bnAt(t, a0.xy, own, tangent);
+    float since = uBnT.z - a2.y,
+      left = uBnS.x - since;
+    bool isUp = a2.y >= 0. && since > 0. && left > 0.;
+    /* most strokes of most birds are not to be seen: too small from here, or out of the picture. They go no further, and
+       cost next to nothing (without this the band took 4.5 ms a frame, seen whole from afar). A bird that is up is
+       elsewhere: it is reckoned in full */
+    if (!isUp) {
+      vec3 about = vec3(stand.x, uSea + .4, stand.y);
+      vec4 clip = projectionMatrix * viewMatrix * vec4(about, 1.);
+      float high = uRes.y * .5 * projectionMatrix[1][1] * size / max(distance(about, cameraPosition), .1),
+        edge = clip.w + 6. * projectionMatrix[0][0];
+      bool small = part > .5 && part < 1.5 ? high < 7. : part > 3.5 && part < 6.5 ? high < 8. : part > 10.5
+          ? high > 14. : part > 6.5;
+      if (small || clip.w < -6. || abs(clip.x) > edge) {
+        gl_Position = vec4(2., 2., 2., 1.);
+        return;
+      }
+    }
+    float floorY = groundH(stand.xy),
+      hip = uBnK.y * size,
+      deepest = uSea + uBnK.z * size,
+      y = floorY + hip;
+    /* too deep to stand: it floats, and between the two there is no step */
+    y = .5 * (y + deepest + sqrt((y - deepest) * (y - deepest) + .0016));
+    float h = bnHead(t, stand, tangent, own);
+    /* does it feed, or does it look up: most have their heads down nearly all the time */
+    float feeds = smoothstep(-.78, -.6, sin(t * (.05 + .05 * own.x) + phase) + .35 * sin(t * .17 + own.y * 40.)),
+      stepPhase = stand.z / (BNSTRIDE * size) + own.x,
+      aloft = 0.,
+      open = 0.,
+      roll = 0.,
+      pitch = 0.,
+      beat = 0.,
+      runs = 0.;
+    vec2 at = stand.xy;
+    /* one of the sheet, while it is up: it runs, and flies the way of the flock from its own place (rising.js) */
+    if (isUp) {
+      int row = int(uBnT.w) * 2;
+      vec4 way = bnWay(since, row);
+      vec2 rel = stand.xy - uBnC.xy;
+      open = smoothstep(BNRUN, BNRUN + BNCLIMB, since) * smoothstep(1., BNSINK, left);
+      float climbed = smoothstep(BNRUN * .7, BNRUN + BNCLIMB, since) * smoothstep(.8, BNSINK, left),
+        leanAt = uBnS.w + since * .085;
+      at += way.xy + rel * (BNWIDER - 1. + .14 * sin(since * .21 + uBnS.w)) * open
+          + vec2(sin(since * .7 + phase), sin(since * .6 + phase * 2.3)) * (.6 * size * open);
+      float flyY = mix(y, uBnS.z + hip, open) + (uBnS.y + 2. * sin(since * .13 + uBnS.w) * open) * climbed
+          + open * (BNLEAN * BNWIDER * dot(rel, vec2(cos(leanAt), sin(leanAt)))
+          + (.5 * sin(since * .8 + phase * 1.7) + 4. * (own.z - .5)) * size);
+      y = flyY;
+      float stands = 1. - smoothstep(0., 1.6, since) * smoothstep(0., 2., left);
+      /* it turns into the wind before it runs, and out of it once it is down, by the side that was the nearer as it
+         began (at when): asked anew each moment, a bird with the wind behind it would turn now left, now right */
+      float when = since < left ? t - since : t + left;
+      vec2 tangentThen;
+      vec4 standThen = bnAt(when, a0.xy, own, tangentThen);
+      float side0 = bnTurn(bnWay(since < left ? 0. : uBnS.x, row).z - bnHead(when, standThen, tangentThen, own)),
+        toFly = side0 + bnTurn(way.z - h - side0);
+      h += toFly * (1. - stands);
+      aloft = smoothstep(0., .9, since) * smoothstep(0., 1.3, left);
+      runs = aloft * (1. - climbed);
+      roll = way.w * open;
+      pitch = .22 * smoothstep(BNRUN * .5, BNRUN + 1., since) * smoothstep(BNRUN + 6., BNRUN + 2., since)
+          + .3 * smoothstep(4.5, 1.5, left) * smoothstep(0., .8, left);
+      feeds *= 1. - smoothstep(0., .5, since) * smoothstep(0., 1.5, left);
+      stepPhase += since * 4.;
+      float held = 1. - .7 * smoothstep(9., 6., left) * smoothstep(1.5, 3., left);
+      beat = uBnK.w + uBnC.w * held * cos((since * uBnC.z + phase) * 6.2832);
+    }
+    vec3 ahead = vec3(cos(h) * cos(pitch), sin(pitch), sin(h) * cos(pitch)),
+      side = vec3(-sin(h), 0., cos(h)),
+      up = cross(side, ahead);
+    up *= up.y < 0. ? -1. : 1.;
+    vec3 flat0 = side;
+    side = flat0 * cos(roll) - up * sin(roll);
+    up = up * cos(roll) + flat0 * sin(roll);
+    /* it is laid out from its hip: ahead, up and to its side, in its own sizes */
+    vec3 hipAt = vec3(at.x, y, at.y);
+#define BN(a, b, c) (hipAt + (ahead * (a) + up * (b) + side * (c)) * size)
+    float dist = max(distance(hipAt, cameraPosition), .1),
+      tall = uRes.y * .5 * projectionMatrix[1][1] * size / dist,
+      shown = 1.,
+      far = 1. - smoothstep(7., 26., tall),
+      fly = aloft * (1. - runs),
+      sweep = .035 * sin(t * 2.3 + phase) * feeds,
+      waterY = (max(uSea, floorY) - y) / size;   /* where its bill goes, from the hip */
+    /* the neck: from the breast, over the bend, to the head; down when it feeds, in an S when it looks up, stretched
+       out as it flies */
+    vec3 breast = vec3(.15, .03, 0.),
+      bend = mix(mix(vec3(.235, .24, 0.), vec3(.33, .035, sweep * .4), feeds), vec3(.38, .05, 0.), aloft),
+      head = mix(mix(vec3(.2, .46, 0.), vec3(.31, waterY + .075, sweep), feeds), vec3(.6, .015, 0.), aloft);
+    op = uBnT.y;
+    birth = -1e3;
+    if (part < .5) {
+      start = BN(-.23, -.035 + .03 * aloft, 0.);
+      middle = BN(-.03, .045, 0.);
+      end = BN(.19, .035, 0.);
+      width = (.225 + .02 * far) * size;
+    } else if (part < 1.5) {
+      /* the folded wing: deeper pink over its back */
+      start = BN(-.25, -.01, 0.);
+      middle = BN(-.08, .055, 0.);
+      end = BN(.08, .05, 0.);
+      width = .085 * size;
+      shown = (1. - aloft) * smoothstep(8., 18., tall);
+      start -= (hipAt - cameraPosition) / dist * .1 * size;
+      middle -= (hipAt - cameraPosition) / dist * .1 * size;
+      end -= (hipAt - cameraPosition) / dist * .1 * size;
+    } else if (part < 2.5) {
+      start = BN(breast.x - .03, breast.y, breast.z);
+      end = BN(bend.x, bend.y, bend.z);
+      vec3 m = (breast + bend) * .5 + mix(vec3(.05, -.05, 0.), vec3(.035, .06, 0.), feeds) * (1. - aloft);
+      middle = BN(m.x, m.y, m.z);
+      width = (.062 + .02 * far) * size;
+    } else if (part < 3.5) {
+      vec3 from = mix(bend, breast, .1);
+      start = BN(from.x, from.y, from.z);
+      end = BN(head.x, head.y, head.z);
+      vec3 m = mix((bend + head) * .5 + vec3(-.045, 0., 0.),
+          vec3(bend.x + .045, mix(bend.y, head.y, .35), sweep * .7), feeds);
+      m = mix(m, (bend + head) * .5, aloft);
+      middle = BN(m.x, m.y, m.z);
+      width = (.045 + .02 * far) * size;
+    } else if (part < 4.5) {
+      /* the head and the bent bill: bill back and down in the water, ahead and down as it stands */
+      head = mix(head, bend, .08);
+      vec3 tip = head + mix(mix(vec3(.1, -.06, 0.), vec3(-.075, -.07, 0.), feeds), vec3(.12, -.03, 0.), aloft),
+        m = (head + tip) * .5 + vec3(.012, .02, 0.);
+      start = BN(head.x, head.y, head.z);
+      middle = BN(m.x, m.y, m.z);
+      end = BN(tip.x, tip.y, tip.z);
+      width = .05 * size;
+      shown = smoothstep(9., 18., tall);
+    } else if (part < 6.5) {
+      /* a leg: its foot stays where it was set down while the body goes over it, and swings on */
+      float leg = part < 5.5 ? 0. : .5,
+        cycle = fract(stepPhase * (stand.w < 0. ? -1. : 1.) + leg),
+        reach = (cycle < .68 ? mix(.5, -.5, cycle / .68) : mix(-.5, .5, smoothstep(.68, 1., cycle)))
+            * BNSTRIDE * .68 * mix(abs(clamp(stand.w, -1., 1.)), 2.2, runs),
+        lift = runs * .16 * max(sin(cycle * 6.2832 - 4.27), 0.),
+        down = (floorY - y) / size * (1. - aloft) - uBnK.y * runs,
+        off = part < 5.5 ? .035 : -.035;
+      vec3 root = vec3(mix(-.02, -.18, fly), -.05, off),
+        foot = mix(vec3(reach, min(down, -.1) + lift, off), vec3(-.72, -.06, off * .5), fly);
+      start = BN(root.x, root.y, root.z);
+      end = BN(foot.x, foot.y, foot.z);
+      vec3 m = (root + foot) * .5 + vec3(-.02, 0., 0.);
+      middle = BN(m.x, m.y, m.z);
+      width = .021 * size;
+      shown = smoothstep(9., 20., tall);
+    } else if (part > 10.5) {
+      /* the band from afar, before its birds: a stroke of their pink along the shore, one for every so many of them,
+         that is there while they are too small to be told apart and gone when they are not. It wades with its bird */
+      vec3 along = vec3(tangent.x, 0., tangent.y) * (2.2 + 1.6 * own.y);
+      vec3 low = vec3(stand.x, max(floorY, uSea) + .34 * size, stand.y);
+      start = low - along;
+      middle = low + vec3(0., .1 * (own.z - .5), 0.);
+      end = low + along;
+      width = .62 * size;
+      shown = .4 * (1. - smoothstep(4.5, 12., tall));
+    } else {
+      /* the wings: an arm in deep pink, a hand of long black feathers */
+      float sgn = part < 8.5 ? 1. : -1.,
+        hand = mod(part, 2.) < .5 ? 1. : 0.,
+        out0 = mix(.3, 1., aloft),
+        tipBeat = beat * 1.35 - .12;
+      vec3 arm = vec3(.03, sin(beat), sgn * cos(beat)) * vec3(1., .34, .34) * out0,
+        tip = arm + vec3(-.1, sin(tipBeat) * .42, sgn * cos(tipBeat) * .42) * out0,
+        root = vec3(.02, .05, sgn * .04),
+        a = root,
+        b = root + arm;
+      if (hand > .5) {
+        a = root + arm * .8 + vec3(-.05, 0., 0.);
+        b = root + tip;
+      }
+      vec3 m = (a + b) * .5 + vec3(.02, .01, 0.);
+      start = BN(a.x, a.y, a.z);
+      middle = BN(m.x, m.y, m.z);
+      end = BN(b.x, b.y, b.z);
+      width = mix(.2, .17, hand) * size;
+      surfaceNormal = normalize(cross(end - start, ahead));
+      /* seen from above it is the upper side, from below the lower */
+      vec3 v = normalize(cameraPosition - middle);
+      surfaceNormal *= surfaceNormal.y < 0. ? -1. : 1.;
+      float top = smoothstep(-.14, .14, dot(surfaceNormal, v));
+      surfaceNormal = normalize(surfaceNormal + v * (dot(surfaceNormal, v) < 0. ? -.5 : .5));
+      c1 = c2 = hand > .5 ? uBnTip : mix(uBnLow, uBnUp, top);
+      shown = smoothstep(0., .35, aloft);
+    }
+    op *= shown;
+    if (op <= .004) {
+      gl_Position = vec4(2., 2., 2., 1.);
+      return;
+    }
   }
 #endif
 #ifdef SHOAL
@@ -1172,7 +1436,11 @@ void main() {
   vec3 toCam = cameraPosition - p;
   float dist = length(toCam);
   toCam /= dist;
+#ifdef BAND
+  vec3 n = a2.x > 6.5 && a2.x < 10.5 ? surfaceNormal : toCam;
+#else
   vec3 n = dot(a5.xyz, a5.xyz) > .01 ? surfaceNormal : toCam;
+#endif
 #ifdef CULL
   /* a mark that lies on a skin (seabed.js) and is seen from its edge turns to the eye by as much as keeps it some two
      pixels high: thinner it would sparkle */

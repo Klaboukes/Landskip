@@ -1258,7 +1258,8 @@ export const FAUNA = {
   }),
   /* birds on the wing, in flocks (flock), and the large birds that soar (soarer): span is the wing span; vee: they fly
      in a V, swirl: they wheel in a cloud, else a loose crowd; glide: how much of the time they sail. How fast each
-     flies is in AIR above. Their frame (fliers.js, by genus) says how they are built and fly. Their plumage: col the
+     flies is in AIR above. passes: the seasons in which it travels through, in long lines high up, and is gone
+     (passage.js); passing: it is never seen on the wing here but so. Their frame (fliers.js, by genus) says how they are built and fly. Their plumage: col the
      back and the upper wing, under the belly and the lining of the wing below, fore the upper wing along its front
      edge, flight the long feathers of the wing (flightu: from below, where they differ), tip the tips of the long
      feathers of the hand, head and tailc (or pale for both), face (bare skin of the head), bill, billtip, legc, carpal
@@ -1278,18 +1279,18 @@ export const FAUNA = {
   swift: flock('Common swift', 'Apus apus', 0.44, [16, 40], rgb(0.05, 0.045, 0.045), {glide: 0.5, swirl: 1, alt: [10, 30]}),
   greylag: flock('Greylag goose', 'Anser anser', 1.6, [9, 21], rgb(0.4, 0.36, 0.32), {
     fore: rgb(0.54, 0.55, 0.56), under: rgb(0.6, 0.57, 0.52), flight: rgb(0.22, 0.2, 0.19), flightu: rgb(0.42, 0.42, 0.42),
-    head: rgb(0.44, 0.4, 0.35), bill: rgb(0.92, 0.55, 0.4), tip: rgb(0.14, 0.12, 0.11), vee: 1, alt: [26, 48]
+    head: rgb(0.44, 0.4, 0.35), bill: rgb(0.92, 0.55, 0.4), tip: rgb(0.14, 0.12, 0.11), vee: 1, passes: ['spring', 'autumn'], alt: [26, 48]
   }),
   beangoose: flock('Taiga bean goose', 'Anser fabalis', 1.6, [9, 21], rgb(0.34, 0.29, 0.24), {
     under: rgb(0.55, 0.5, 0.44), flight: rgb(0.18, 0.16, 0.14), flightu: rgb(0.32, 0.3, 0.28), head: rgb(0.3, 0.26, 0.22),
-    bill: rgb(0.3, 0.18, 0.08), tip: rgb(0.12, 0.1, 0.09), vee: 1, alt: [26, 48]
+    bill: rgb(0.3, 0.18, 0.08), tip: rgb(0.12, 0.1, 0.09), vee: 1, passes: ['spring', 'autumn'], alt: [26, 48]
   }),
   canadagoose: flock('Canada goose', 'Branta canadensis', 1.7, [9, 23], rgb(0.36, 0.3, 0.24), {
     under: rgb(0.62, 0.57, 0.5), flight: rgb(0.15, 0.12, 0.1), flightu: rgb(0.3, 0.27, 0.24), head: rgb(0.05, 0.05, 0.05),
-    tailc: rgb(0.08, 0.07, 0.07), bill: rgb(0.06, 0.06, 0.06), tip: rgb(0.06, 0.05, 0.05), vee: 1, alt: [26, 48]
+    tailc: rgb(0.08, 0.07, 0.07), bill: rgb(0.06, 0.06, 0.06), tip: rgb(0.06, 0.05, 0.05), vee: 1, passes: ['spring', 'autumn'], alt: [26, 48]
   }),
   snowgoose: flock('Snow goose', 'Anser caerulescens', 1.5, [14, 34], rgb(0.93, 0.93, 0.93), {
-    bill: rgb(0.9, 0.55, 0.55), tip: rgb(0.06, 0.06, 0.06), vee: 1, alt: [24, 46], groups: [1, 2]
+    bill: rgb(0.9, 0.55, 0.55), tip: rgb(0.06, 0.06, 0.06), vee: 1, passes: ['spring', 'autumn'], alt: [24, 46], groups: [1, 2]
   }),
   pelican: flock('Brown pelican', 'Pelecanus occidentalis', 2.1, [5, 11], rgb(0.3, 0.25, 0.2), {
     tip: rgb(0.16, 0.13, 0.11), vee: 1, glide: 0.7, alt: [4, 9]
@@ -1298,19 +1299,22 @@ export const FAUNA = {
     fore: rgb(0.86, 0.25, 0.3), under: rgb(0.9, 0.42, 0.48), flight: rgb(0.06, 0.05, 0.05), bill: rgb(0.75, 0.25, 0.3),
     billtip: rgb(0.06, 0.05, 0.05), legc: rgb(0.85, 0.35, 0.4), tip: rgb(0.1, 0.06, 0.06), vee: 1, alt: [14, 26]
   }),
-  /* the cranes on their way: a V high up, neck and legs stretched out. Only in the seasons they travel through a region
-     (when); on the ground they are the waders below */
+  /* the cranes on their way, neck and legs stretched out: they only pass over (passing), in the seasons they travel
+     through a region (when); passage.js says when a line of them comes. On the ground they are the waders below */
   craneflight: flock('Common crane', 'Grus grus', 2.2, [7, 17], rgb(0.5, 0.5, 0.52), {
     under: rgb(0.56, 0.56, 0.58), flight: rgb(0.08, 0.08, 0.09), head: rgb(0.14, 0.14, 0.15), bill: rgb(0.45, 0.42, 0.38),
-    legc: rgb(0.1, 0.1, 0.1), vee: 1, alt: [34, 60], when: ['spring', 'autumn']
+    legc: rgb(0.1, 0.1, 0.1), vee: 1, alt: [34, 60], passing: 1,
+    when: ['spring', 'autumn'], passes: ['spring', 'autumn']
   }),
   sandhillflight: flock('Sandhill crane', 'Antigone canadensis', 1.9, [7, 17], rgb(0.45, 0.46, 0.48), {
     under: rgb(0.52, 0.52, 0.53), flight: rgb(0.26, 0.26, 0.28), head: rgb(0.52, 0.5, 0.48), bill: rgb(0.15, 0.14, 0.14),
-    legc: rgb(0.1, 0.1, 0.1), vee: 1, alt: [34, 60], when: ['spring', 'autumn']
+    legc: rgb(0.1, 0.1, 0.1), vee: 1, alt: [34, 60], passing: 1,
+    when: ['spring', 'autumn'], passes: ['spring', 'autumn']
   }),
   whitenapedflight: flock('White-naped crane', 'Antigone vipio', 2.05, [5, 11], rgb(0.36, 0.37, 0.4), {
     fore: rgb(0.7, 0.71, 0.74), under: rgb(0.34, 0.35, 0.38), flight: rgb(0.1, 0.1, 0.11), head: rgb(0.93, 0.93, 0.92),
-    bill: rgb(0.6, 0.6, 0.5), legc: rgb(0.8, 0.45, 0.5), vee: 1, alt: [34, 60], when: ['autumn']
+    bill: rgb(0.6, 0.6, 0.5), legc: rgb(0.8, 0.45, 0.5), vee: 1, alt: [34, 60], passing: 1, when: ['autumn'],
+    passes: ['autumn']
   }),
   /* birds that sail on the air above the land */
   vulture: soarer('White-backed vulture', 'Gyps africanus', 2.2, rgb(0.3, 0.24, 0.18), {
@@ -1708,7 +1712,7 @@ Object.assign(FAUNA, {
   }),
   whitefront: flock('Greater white-fronted goose', 'Anser albifrons', 1.45, [10, 24], rgb(0.34, 0.3, 0.26), {
     under: rgb(0.52, 0.46, 0.4), flight: rgb(0.2, 0.18, 0.16), flightu: rgb(0.36, 0.34, 0.32), bill: rgb(0.9, 0.55, 0.5),
-    tip: rgb(0.12, 0.1, 0.09), vee: 1, alt: [24, 46]
+    tip: rgb(0.12, 0.1, 0.09), vee: 1, passes: ['spring', 'autumn'], alt: [24, 46]
   }),
   blacktailedgull: flock('Black-tailed gull', 'Larus crassirostris', 1.25, [8, 20], rgb(0.36, 0.37, 0.4), {
     under: rgb(0.93, 0.93, 0.92), head: rgb(0.94, 0.94, 0.93), tailc: rgb(0.94, 0.94, 0.93), flightu: rgb(0.6, 0.6, 0.62),
@@ -2532,7 +2536,7 @@ export const BIOMES = {
       'reddeer', 'fallow', 'pony', 'muteswan', 'heron', 'gull', 'buzzard', 'greylag', 'mallard', 'raven', 'roe',
       'redfox', 'brownhare', 'boar', 'rook', 'starling', 'lapwing', 'swallow', 'redkite', 'grebe', 'tuftedduck', 'coot',
       'oystercatcher', 'curlew', 'littleegret', 'spoonbill', 'gannet', 'porpoise', 'cormorant', 'barnowl', 'nightjar',
-      'pipistrelle'
+      'pipistrelle', 'craneflight'
     ],
     faunaN: [8, 12]
   },

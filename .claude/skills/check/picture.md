@@ -141,6 +141,9 @@ A crowd that moves as one (`swarm.js`: the murmuration, `#murmuration-7`): `PW.c
 `flightPace`: 10.5 to 12.4 m/s through a round on 2026-12-20, for a starling's 11), `.middle()` where the cloud is. Take the flicker count with the cloud and without it (`geometry.instanceCount=0` on the mesh of render order 7.3), eye
 still: 13,860 against 727 of 1.23 million with 93,000 birds; 20,448 with 56,000 when a far bird was a dot in its own size and not a dash along its flight (`DASH` in `swarm.js`). `PW.live(seconds)` runs the time on where the pane is hidden and the world is slow. A seed that gives the starlings by itself: 389.
 
+A band of flamingos (`flamingos.js`, `BAND` in `brush.js`; seeds 470, 314, 590): `PW.census.flamingos` has its birds, `band` (the line along the shore, `rises`: when a sheet goes up) and `bandAt(i, t)`, where bird i is t seconds after the world opened, the same sum as the
+shader's. Without the band: `mesh.geometry.instanceCount=0`. Count flicker while no sheet is up: running and beating birds count too (seed 470 from 120 m, eye still: 4,370 pixels four seconds after the alarm, 69 at rest, 60 without the band).
+
 The great school of a kelp forest (`shoal.js`, `school.js`; seeds 89, 291, 609) likewise: `PW.census.shoal.state()` (where its middle is, where the sea lion is and how far `apart` they are, its `round` in seconds),
 `.pace(n)`, `.fish(i, t)` (where fish i is at a time, and how it rolls), `.afar`, the mesh of all, and `.near`, one mesh for each box of the school; visible are only the boxes that may hold a fish of 25 px or more in the picture (`gather`): after a change
 to that, take many views and ask of every fish of 26 px or more in the picture whether it is there. Put the eye beside the school by its `state()`: 40 m off, 22, 13 and 7 are the four looks of it.

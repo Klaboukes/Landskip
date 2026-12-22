@@ -14,7 +14,6 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
   could turn to the middle of the cloud (`PW.census.swarm.middle`), or follow the falcon through its dive.
 - The starlings are gone once they are down (step 46): no bird is seen in the reeds, and the bed does not stir. The falcon never takes one. In its dive the nearest birds are pushed aside faster than a starling flies (`swAt`).
 - `#murmuration` alone always opens seed 1; in a world where the starlings roost the eye has no chosen beginning (`first`), takes no closer looks, and rises to some 27 units where its small loop crosses a wood (step 46).
-- (→ 69) Cranes that pass: a V that crosses the sky once in a while and is gone, by day, in place of a flock that flies its rounds over the world all season (step 28).
 - A flock that has come down (geese, cranes: `g.land` in `fliers.js`) stands the way its loop heads, and comes down and goes up along that loop: not facing the wind, nor into it. The birds that rest
   on the ground and on the water do turn to it (step 63).
 - The swell (2026-12-21, step 63) carries what grows on the bed and nothing that swims: small fish that hover over a coral, and a jellyfish, go to and fro with the water in life. `swellAt` is in the brush alone; the scripts would need
@@ -60,7 +59,7 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
   `roosting` and `asleep` in `nature.js` give a kind another body, which must not pop).
 - (step 61, dropped: if a herd under its dust comes back) Dust goes with the wind and is lifted by a gust: `WIND` and `gustAt` (`wind.js`, step 63).
 - Under a gust or a puff the water is darker, mirrors less and its flecks are shorter, but the mirror image in it is not broken up, and a hard wind raises no white caps (step 63).
-- Sound (step 62): rain on the leaves and the water where it falls, once a shower crosses the land (→ 70); the wing beat of a flock that rises (→ 71); a river that runs where it is narrow (`survey` in `ear.js`
+- Sound (step 62): rain on the leaves and the water where it falls, once a shower crosses the land (→ 70); the wing beat of a flock that rises (step 71 is built, without a sound); a river that runs where it is narrow (`survey` in `ear.js`
   knows ponds and sea, not a stream); bare twigs in a winter wind; ice. Real calls of animals would need recordings and their licences.
 - The sound of the wind turns with the eye's head (left and right), but nothing sounds nearer when the lens draws in, and nothing should (step 62).
 - The puffs are one pattern that travels whole with the wind: watched for minutes at one place it may be seen to repeat. Its strength could wander (step 63).
@@ -103,6 +102,8 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
 - `fauna.js` still asks for a herd that crosses a river (`group.g.cross`) and would call `herd`, which went with that scene on 2026-12-17: it is never asked for, and can go (found in step 66).
 - `closer.mjs` and `steered.mjs` fix `Math.random` after the modules have kept the real one, so two runs differ a little; fixed first, they give the same every time (found in step 66).
 - What `RANGES.md` leaves open (step 68): 702 of its lines rest on counted sightings alone; how deep the corals of the reefs grow and the months the flowers bloom were not checked kind by kind.
-- A soda lake has lesser flamingos only when the dice take them (12 of 17 such lakes in the first 1500 seeds): a part of a region could name a kind that is always there (step 72 wants it).
+- A part of a region could name a kind that is always there: a soda lake has lesser flamingos in a band by dice of its own since step 72, its other birds come only when the dice take them.
+- The flamingos (step 72) murmur day and night, and a sheet that runs over the water patters: both without a sound yet. Rings and splashes where they wade and run. Chicks and grey young birds in the band.
+- A Camargue world with a band takes 0.1 to 0.5 s longer to make; most of it looks for trees before the shore (`pastTrees` in `crowds.js`). The second rising in 590 falls while the band is out of the picture (step 72).
 - The humpbacks of the coral islands are there all through the one season those worlds have; really from winter to spring (step 68).
 - Painters no kind uses since step 68: `Viminella`, `Dentomuricea`, `Callogorgia`, `Errina`, `Pheronema` and `Enhalus` in `seabed.js`, `Kniphofia` in `herbs.js`, `Ginkgo` in `trees.js`.

@@ -773,7 +773,9 @@ const lookTarget = (animal, def) => {
 /* is this a group of that name: also a flock that has come down and walks (group.of, fauna.js), for as long as it will
    stay */
 const ofKind = (entry, group) =>
-  group.of ? entry.defs.includes(group.of.d) && group.left > 80 : entry.defs.includes(group.d);
+  !group.g.pass && /* geese that pass over, and a crowd that rises, are found, not shown (skeins.js, rising.js) */
+  !group.g.crowd &&
+  (group.of ? entry.defs.includes(group.of.d) && group.left > 80 : entry.defs.includes(group.d));
 function* beasts(entry) {
   let candidates = groups().filter(
     group => !group.show && group.list.length && ofKind(entry, group) && !(group.down && group.down.list.length)

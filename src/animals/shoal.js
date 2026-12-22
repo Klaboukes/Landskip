@@ -412,8 +412,8 @@ export function shoalStep(group, world, t, dt, opacity, zoom) {
   animal.v = speed;
   animal.cycle += (speed * dt) / (fishFrame(sealion).stride * sealion.size);
   UNIFORMS.uShH.value.set(here[0], here[1], here[2], OPEN);
-  /* which way it swims, times SHLION: the pace the fish reckon with for where it will be in a moment (brush.js) */
-  UNIFORMS.uShG.value.set((vx / speed) * 4, (vy / speed) * 4, (vz / speed) * 4);
+  /* which way it swims, one long: the brush reckons with SHLION metres a second along it (shAt in brush.js) */
+  UNIFORMS.uShG.value.set(vx / speed, vy / speed, vz / speed);
   const lion = [here[0], here[1], here[2], vx / speed, vy / speed, vz / speed];
   /* the middle of the school, for the eye (fauna.js: herds; visit.js), and the guides */
   group.ox = group.x = courseAt(place, 0);

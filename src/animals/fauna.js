@@ -22,6 +22,9 @@ import {school, swim, fish, fishSpeed, crowded} from './fishes.js';
 import {fly, flier, heading, lead, stops} from './fliers.js';
 import {surface, cetacean, blows, water, splash, shade, SHOWS, underSpine, isWhale, whaleFrame} from './whales.js';
 import {swarmWorld, swarmStep, swarm} from './swarm.js';
+import {clearSkeins, paintSkein, hangSkeins, skein} from './skeins.js';
+import {clearCrowds, paintCrowd, hangCrowds, crowdAt, sinceAlarm} from './rising.js';
+import {bandWorld, flamingos, membersOf, paintBand} from './flamingos.js';
 import {shoalWorld, shoalStep, shoal} from './shoal.js';
 
 /* animals and birds are painted at their true size: far off they are small, or hidden, and the eye looks closer now and
@@ -176,6 +179,7 @@ hooks.world = world => {
   census.wary.length = census.went.length = 0;
   const R = mkRng(world.seed * 31 + 5);
   swarmWorld(world); /* a spectacle's cloud (swarm.js) */
+  bandWorld(world); /* a band of flamingos (flamingos.js) */
   shoalWorld(world); /* the great school of a kelp forest (shoal.js) */
   for (const entry of world.groups) {
     const def = entry.species.def,
@@ -192,7 +196,7 @@ hooks.world = world => {
         h: R() * TAU, t: R() * 20, st: 0, grazes: R() < 0.7 ? 1 : 0, g: 0, walk: 0, ph: R() * TAU, x: 0, z: 0, y: 0,
         targetX: 0, targetZ: 0, sc: null, sn: UP_NORMAL, sx: 1e9, sz: 0, sv: 1
       };
-      if (!entry.air) {
+      if (!entry.air && !entry.band) {
         let placed = false;
         for (let k = 0; k < 14 && !placed; k++) {
           const angle = R() * TAU,
@@ -210,6 +214,7 @@ hooks.world = world => {
       }
       group.list.push(animal);
     }
+    if (entry.band) group.members = membersOf(entry, entry.n);
     allGroups.push(group);
     if (diet(def) === 'browse') group.twigs = twigs(world, group);
     /* a flock that comes down: the birds it is while it stands on the grass, a group of its own that is empty as long
@@ -765,6 +770,32 @@ export function mote(strokes, strokeOpacity, animal, def, size, screenSize) {
    soaring bird circles over the ground where its group is */
 function flock(group, def, time, dt, cosView) {
   const entry = group.g;
+  /* a crowd that rests on a marsh and rises now and then (rising.js) */
+  if (entry.crowd) {
+    paintCrowd(
+      group, def, time, opacity,
+      bird => {
+        if (!visible(bird.x, bird.y, bird.z, 1e9, cosView)) return false;
+        mark(bird.x, bird.y, bird.z, def.span, def.span * 0.45);
+        return true;
+      },
+      (x, z) => {
+        const height = heightAt(x, z),
+          normal = normalAt(x, z);
+        return lit(groundAlb(x, z, height, normal[1]), normal, 0, height, 0.8);
+      }
+    );
+    return;
+  }
+  /* one that only passes over (skeins.js) */
+  if (entry.pass) {
+    paintSkein(group, def, time, opacity, bird => {
+      if (!visible(bird.x, bird.y, bird.z, 1e9, cosView)) return false;
+      mark(bird.x, bird.y, bird.z, def.span, def.span * 0.45);
+      return true;
+    });
+    return;
+  }
   if (group.y === null && group.show) group.y = entry.alt;
   let saved = opacity;
   if (group.down) {
@@ -1088,7 +1119,9 @@ function jellies(group, def, time, dt, cosView) {
 }
 
 const PAINTERS = {
-  quad: quads, flock, soar, wader: waders, crawl: crawlers, swim: swims, whale: cetaceans, dolphin: cetaceans, school: schools,
+  quad: quads, flock, soar,
+  wader: (group, def, time, dt, cosView) =>
+    group.members ? paintBand(group, time, opacity) : waders(group, def, time, dt, cosView), crawl: crawlers, swim: swims, whale: cetaceans, dolphin: cetaceans, school: schools,
   glide: glides, jelly: jellies
 };
 hooks.step = (dt, time, cosView) => {
@@ -1105,6 +1138,8 @@ hooks.step = (dt, time, cosView) => {
   wingLayer.n = 0;
   whaleLayer.n = 0;
   crawlLayer.n = 0;
+  clearSkeins();
+  clearCrowds();
   seen.fill(0);
   frameCos = cosView;
   zoom = 0.4663 / Math.tan((cam.fov * Math.PI) / 360);
@@ -1152,6 +1187,8 @@ hooks.step = (dt, time, cosView) => {
   wingMesh.sync();
   whaleMesh.sync();
   crawlMesh.sync();
+  hangSkeins();
+  hangCrowds();
 };
 /* for the eye, which looks closer at a herd now and then: in each group of the ground and the water, and under water
    each school, the animals that are closest together (members), where they are at this moment, how wide, how large
@@ -1286,10 +1323,22 @@ census.wary = [];
 census.went = [];
 census.seen = seen;
 census.kinds = FAUNA;
+/* the groups that pass over (skeins.js): skein(group, group.d, seconds since the world opened) puts the birds of one where they are
+   then, and gives how many are over */
+census.passing = () => allGroups.filter(group => group.g.pass);
+census.skein = skein;
+/* the crowds that rise (rising.js): the same with crowdAt, which gives how many are up; sinceAlarm(group.g.crowd, seconds) says
+   how long ago they were alarmed */
+census.crowds = () => allGroups.filter(group => group.g.crowd);
+census.crowdAt = crowdAt;
+census.sinceAlarm = sinceAlarm;
 census.swarm = swarm;
+/* the band of flamingos (flamingos.js): bandAt(i, seconds since the world opened) says where a bird is then */
+census.flamingos = flamingos;
 census.shoal = shoal;
 /* for measuring step 12: the groups of birds in the air (fly in fliers.js puts each where it is at a given time) */
-census.air = () => allGroups.filter(group => group.d.form === 'flock' || group.d.form === 'soar');
+census.air = () =>
+  allGroups.filter(group => (group.d.form === 'flock' && !group.g.pass && !group.g.crowd) || group.d.form === 'soar');
 /* for measuring step 15: the groups of whales and dolphins at the surface (surface in whales.js moves them on and lays
    each body) */
 census.cet = () => allGroups.filter(group => group.d.form === 'whale' || group.d.form === 'dolphin');

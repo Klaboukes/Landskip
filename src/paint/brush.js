@@ -4,6 +4,7 @@
 // shines while it is wet. Nothing here knows what the picture is of.
 import * as THREE from 'three';
 import {gustGLSL} from '../world/wind.js';
+import {showerGLSL, rainGLSL, throughRain, curtainGLSL} from './rainfall.js';
 
 export const STROKE_SIZE = 32; /* numbers per stroke */
 /* 0-2 start, 3 width | 4-6 control point, 7 seed | 8-10 end, 11 birth | 12-14 pigment one, 15 shape
@@ -215,7 +216,11 @@ export const uniforms = {
   uMoon: {value: new THREE.Vector3(0, -1, 0)},
   uStars: {value: 0},
   uFar: {value: new Float32Array(6)},
-  uVeils: {value: 0}
+  uVeils: {value: 0},
+  /* a shower that crosses the land (rainfall.js has what they say, curtain.js sets them) */
+  uShower: {value: new THREE.Vector4(0, 0, 1, 0)},
+  uShowers: {value: new THREE.Vector4(240, 1000, 0, 0)},
+  uFolds: {value: 0}
 };
 
 export const OUTPUT = 'layout(location=0) out highp vec4 oCol;';
@@ -237,6 +242,7 @@ uniform sampler2D tShade, tShade2;
 uniform float uShadeAt, uStars, uVeils;
 uniform vec2 uCast;
 #endif
+${showerGLSL}
 /* a gust and a puff of the wind at a place on the map, 0 to 1: the same sums as gustAt and puffAt in wind.js, written
    from their numbers */
 ${gustGLSL}
@@ -357,6 +363,7 @@ vec3 airCol(vec3 v) {
       : mix(mix(uSky[0], uSky[1], pow(side, 1.6)), mix(uSky[2], uSky[3], pow(side, 1.3) * .9), .27)
       + uSky[7] * pow(max(dot(d, uSun), 0.), 10.) * .12;
 }
+${rainGLSL}
 /* the shadows of clouds: wide soft patches that drift over the land with the wind, the faster the harder it blows; the
    finer ones a little slower, so that a shadow changes its shape as it goes */
 float cloudSh(vec2 p) {
@@ -381,8 +388,13 @@ float bankSh(vec2 p) {
       * smoothstep(uBank.w - .3, uBank.w + .3, dot(way / max(dist, 1e-3), uBank.xy));
 }
 vec3 dapple(vec2 p) {
+#ifdef SHOWER
+#define UNDERCLOUD * showered(p)
+#else
+#define UNDERCLOUD
+#endif
   return uUnder > .5 ? vec3(1. + (caust(p) - .3) * uShadow)
-      : mix(vec3(1.), vec3(.58, .64, .78), 1. - (1. - cloudSh(p)) * (1. - bankSh(p)));
+      : mix(vec3(1.), vec3(.58, .64, .78), 1. - (1. - cloudSh(p)) * (1. - bankSh(p))) UNDERCLOUD;
 }
 /* the bed of a reef's sea is painted once, in the light it has from the air: without its red and too blue (lightOn in
    paint.js). To an eye that is under with it (uTop: only there) it gets its own colour back: pale sand, brown rock */
@@ -498,6 +510,7 @@ void hazeOf(vec3 p, out vec3 keep, out vec3 added) {
 #endif
   keep = vec3(keepAir);
   added = addAir;
+${throughRain}
 }
 vec3 hazed(vec3 color, vec3 p) {
   vec3 keep, added;
@@ -846,6 +859,9 @@ void main() {
        in them (not on ice) */
     gust = gustAt(place);
     gust = clamp(gust + puffAt(place, .8) * (.65 + .35 * gust), 0., 1.) * (1. - icy);
+#ifdef SHOWER
+    gust = max(gust, .9 * rainAt(place));   /* rain ruffles it as a gust does */
+#endif
     markLength *= 1. - .4 * gust;
     /* surf: where the water runs out, some of the flecks turn into pale touches laid along the shore */
     surf = (1. - smoothstep(.12, .9, depth)) * step(.2, fract(seed * 7.13)) * (1. - icy);
@@ -907,6 +923,9 @@ void main() {
     float onLand = smoothstep(.03, -.07, normalize(q - cameraPosition).y) * step(.33, fract(seed * 7.7));
     c1 = c2 = uFlake * (.86 + .28 * h11(seed * 5.3)) * mix(vec3(1.), vec3(.2, .24, .34), onLand);
   }
+#endif
+#ifdef CURTAIN
+${curtainGLSL}
 #endif
 #ifdef SWARM
   /* ONE OF A CROWD (swAt above): a0 = its place in the cloud and its size, a1 = three numbers of its own, a2 = where in
@@ -1549,6 +1568,16 @@ void main() {
   c1 *= thru;
   c2 *= thru;
 #endif
+#ifdef SHOWER
+  /* what a shower has rained on is wet: the ground shines, what stands on it a little */
+#ifdef GRASS
+#define WETSHINE 1.
+#else
+#define WETSHINE .4
+#endif
+  c1 = wetted(c1, centre, WETSHINE);
+  c2 = wetted(c2, centre, WETSHINE);
+#endif
   /* what a puff or a gust bends over shows its paler side: a wave of silver runs over a field of grass with it, and the
      leaves of a crown turn. The mark goes lighter in its own colour, and a third of the way to its grey (PALED): of
      the light it has, so right in any light. Right behind the puff (lee)
@@ -2017,6 +2046,15 @@ export function weather(mist) {
     if (!!material.defines.MIST !== mist) {
       if (mist) material.defines.MIST = 1;
       else delete material.defines.MIST;
+      material.needsUpdate = true;
+    }
+}
+/* and a shower that crosses the land (SHOWER) */
+export function showery(on) {
+  for (const material of materials)
+    if (!!material.defines.SHOWER !== on) {
+      if (on) material.defines.SHOWER = 1;
+      else delete material.defines.SHOWER;
       material.needsUpdate = true;
     }
 }

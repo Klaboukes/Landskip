@@ -38,17 +38,29 @@ export function windOf(dice, strength, under) {
   };
 }
 
+/* THE GUST BEFORE A SHOWER (shower.js): the air that comes down with the rain runs out before it. Where the shower is (x,
+   z), how wide it rains (radius), how hard it blows before it (gust: 0 where there is none); set in every frame by
+   curtain.js. A band across the wind, from the edge of the rain to some two radii before it, with a front that bends */
+export const FRONT = {x: 0, z: 0, radius: 1, gust: 0};
+function frontAt(w, x, z) {
+  const ahead = ((x - FRONT.x) * w.x + (z - FRONT.z) * w.z) / FRONT.radius,
+    aside = ((z - FRONT.z) * w.x - (x - FRONT.x) * w.z) / FRONT.radius,
+    front = ahead + 0.18 * Math.sin(aside * 2.6 + 1);
+  return FRONT.gust * smooth(0.5, 1.1, front) * (1 - smooth(1.3, 2.2, front)) * (1 - smooth(0.7, 1.7, Math.abs(aside)));
+}
+
 /* how much of a gust blows at (x, z) at a time: 0 in a lull, up to w.gust in the middle of a strong one. It comes on
    and goes as a slow wave */
 export function gustAt(w, x, z, t) {
-  if (!w.gust) return 0;
+  const before = FRONT.gust && !w.under ? frontAt(w, x, z) : 0;
+  if (!w.gust) return before;
   const along = x * w.x + z * w.z - w.v * t,
     across = z * w.x - x * w.z,
     front =
       along + GUST.a1 * Math.sin(across * GUST.q1 + 1.3) + GUST.a2 * Math.sin(across * GUST.q2 + along * GUST.s2 + 4.1),
     band = 0.5 + 0.5 * Math.sin(front * GUST.k1),
     slow = 0.5 + 0.5 * Math.sin(front * GUST.k2 + across * GUST.q3 + 2);
-  return band * band * band * (0.3 + 0.7 * slow) * w.gust;
+  return Math.max(band * band * band * (0.3 + 0.7 * slow) * w.gust, before);
 }
 
 /* how much of a puff blows at (x, z) at a time: 0 between two, up to w.puff in the middle of one. fine: how much the
@@ -94,6 +106,14 @@ export const upwind = w => w.az + Math.PI;
    uPuff: how much the puffs do */
 const glsl = x => x.toFixed(6);
 export const gustGLSL = /* glsl */ `
+#ifdef SHOWER
+float frontAt(vec2 p) {
+  vec2 q = inShower(p);
+  float front = q.x + .18 * sin(q.y * 2.6 + 1.);
+  return uShowers.w * smoothstep(.5, 1.1, front) * (1. - smoothstep(1.3, 2.2, front))
+      * (1. - smoothstep(.7, 1.7, abs(q.y)));
+}
+#endif
 float gustAt(vec2 p) {
   float along = dot(p, uGale.xy) - uGale.z,
     across = dot(p, vec2(-uGale.y, uGale.x)),
@@ -101,7 +121,11 @@ float gustAt(vec2 p) {
         + ${glsl(GUST.a2)} * sin(across * ${glsl(GUST.q2)} + along * ${glsl(GUST.s2)} + 4.1),
     band = .5 + .5 * sin(front * ${glsl(GUST.k1)}),
     slow = .5 + .5 * sin(front * ${glsl(GUST.k2)} + across * ${glsl(GUST.q3)} + 2.);
+#ifdef SHOWER
+  return max(band * band * band * (.3 + .7 * slow) * uGale.w, frontAt(p));
+#else
   return band * band * band * (.3 + .7 * slow) * uGale.w;
+#endif
 }
 float puffAt(vec2 p, float fine, out float lee) {
   float along = dot(p, uGale.xy) - uGale.z,

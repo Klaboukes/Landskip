@@ -12,6 +12,7 @@ import {TAU, lerp, smooth, mkRng} from '../world/world.js';
 import {layer, strokeMesh, strokeMat} from '../paint/brush.js';
 import {COMMON, hang, cam, startTime} from '../paint/paint.js';
 import {flier, flyFrame} from './fliers.js';
+import {inTime} from './timely.js';
 
 /* metres. FROM, TO: how far before the middle of the world a line begins, and how far past it it ends: out there the
    last of it is long out of sight. GONE: how far off a bird is not painted at all, DIM: from where on it is thinner.
@@ -71,6 +72,12 @@ function stringsOf(line) {
   return strings;
 }
 
+/* does a line come over that is nearest at this time? In a day that passes not by night, nor in weather they do not travel
+   in, both as it comes up out of the haze and as it is nearest */
+const UNFIT = ['mist', 'storm', 'rain', 'snow'];
+export const comesOver = (line, time) =>
+  inTime(Math.max(0, time - SKEIN.FROM / Math.hypot(line.vx, line.vz)), time, UNFIT);
+
 /* the line that is over at this time, or null: into passing [the line, how many seconds until it is nearest] */
 const passing = [null, 0];
 function lineAt(pass, time) {
@@ -80,7 +87,7 @@ function lineAt(pass, time) {
     if (since < -pass.period / 2) since += pass.period;
     else if (since > pass.period / 2) since -= pass.period;
     const way = since * Math.hypot(line.vx, line.vz);
-    if (way > -SKEIN.FROM && way < SKEIN.TO) {
+    if (way > -SKEIN.FROM && way < SKEIN.TO && comesOver(line, time - since)) {
       passing[0] = line;
       passing[1] = since;
       return line;

@@ -9,8 +9,8 @@
 // of leaf, each with its dark heart, its shaded and its sunlit side, lit as one body by where the sun is. What grows
 // under
 // water in these forms (corals, anemones, the sea palm) is in seabed.js.
-import {TAU, lerp, times, mix3, clamp} from '../world/world.js';
-import {W, lit, shady, SUN, SUNH, add, norm} from '../paint/paint.js';
+import {TAU, lerp, times, mix3, clamp, handOn} from '../world/world.js';
+import {W, lit, shady, SUN, SUNH, add, norm, faces, HEART} from '../paint/paint.js';
 import {hand, needles, stroke, wood, twigs, snowOn, lump, lighter} from './trees.js';
 
 let R = Math.random;
@@ -18,7 +18,7 @@ const between = (a, b) => a + (b - a) * R();
 const vary = (colour, amount) => {
   const scale = 1 + (R() - 0.5) * amount,
     tilt = (R() - 0.5) * amount * 0.5;
-  return [colour[0] * scale * (1 + tilt), colour[1] * scale, colour[2] * scale * (1 - tilt)];
+  return handOn([colour[0] * scale * (1 + tilt), colour[1] * scale, colour[2] * scale * (1 - tilt)], colour);
 };
 const oneOf = colours =>
   colours ? (Array.isArray(colours[0]) ? colours[Math.floor(R() * colours.length)] : colours) : null;
@@ -268,7 +268,9 @@ function crown(centre, headRadius, leaf, sunlight, frame, def, scale) {
     startAngle = R() * TAU;
   /* the dark heart of the head, where the fronds leave it */
   if (!frame.low) {
-    const heartColour = lit(leaf, [-SUNH[0] * 0.5, 0.1, -SUNH[2] * 0.5], sunlight * 0.5, centre[1], 0.8);
+    const heartColour = faces(
+      lit(leaf, [-SUNH[0] * 0.5, 0.1, -SUNH[2] * 0.5], sunlight * 0.5, centre[1], 0.8), HEART, sunlight * 0.5
+    );
     stroke(
       0.5, raise(centre, -headRadius * 0.1), centre, raise(centre, headRadius * 0.09),
       headRadius * (frame.strap ? 0.22 : 0.3), heartColour, times(heartColour, 1.12), 3, 0.35
@@ -723,7 +725,9 @@ function column(x, y, z, height, specimen, sunlight, density, frame) {
     0, [x, y - 0.3, z], [x, y + height * 0.04, z], [x, y + height * 0.1, z], height * 0.02 + 0.1, def.trunk, sunlight
   );
   /* the body: one dark flame, broad at its foot and pointed at the top, and the side the sun is on */
-  const dark = lit(leaf, [-SUNH[0] * 0.8, 0.3, -SUNH[2] * 0.8], shadedSun * 0.6, y + height * 0.5, 0.9),
+  const dark = faces(
+      lit(leaf, [-SUNH[0] * 0.8, 0.3, -SUNH[2] * 0.8], shadedSun * 0.6, y + height * 0.5, 0.9), HEART, shadedSun * 0.6
+    ),
     light = lit(leaf, [SUNH[0] * 0.8, 0.45, SUNH[2] * 0.8], shadedSun, y + height * 0.6, 1.08),
     sunOffset = [SUNH[0] * r * 0.5, 0, SUNH[2] * r * 0.5];
   stroke(

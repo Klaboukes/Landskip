@@ -14,7 +14,7 @@
 // have a
 // distance from which it comes in (RANK and HERB in brush.js), so that one way of painting runs over into the other and
 // nothing pops.
-import {TAU, lerp, times, mix3, mkRng} from '../world/world.js';
+import {TAU, lerp, times, mix3, mkRng, handOn} from '../world/world.js';
 import {W, lit, SUN, SUNH, norm, GLINT} from '../paint/paint.js';
 import {leafage} from '../paint/brush.js';
 
@@ -33,14 +33,14 @@ const between = (a, b) => a + (b - a) * touchDice(),
 const vary = (colour, spread) => {
   const scale = 1 + (touchDice() - 0.5) * spread,
     tilt = (touchDice() - 0.5) * spread * 0.5;
-  return [colour[0] * scale * (1 + tilt), colour[1] * scale, colour[2] * scale * (1 - tilt)];
+  return handOn([colour[0] * scale * (1 + tilt), colour[1] * scale, colour[2] * scale * (1 - tilt)], colour);
 };
 const shade = (albedo, normal, brightness = 1) => lit(albedo, normal, seen, lightY, brightness),
   UP_NORMAL = () => [SUNH[0] * 0.3, 0.9, SUNH[2] * 0.3],
   DIM = [0, 0.35, 0];
-const light = colour => [
+const light = colour => handOn([
   colour[0] * 1.2 + 0.02 * GLINT[0], colour[1] * 1.2 + 0.02 * GLINT[1], colour[2] * 1.2 + 0.02 * GLINT[2]
-]; /* GLINT: the lift is the light's own, or flower heads shine at night */
+], colour); /* GLINT: the lift is the light's own, or flower heads shine at night */
 const offset = (point, direction, distance) => [
   point[0] + direction[0] * distance, point[1] + direction[1] * distance, point[2] + direction[2] * distance
 ];

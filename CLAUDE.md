@@ -17,7 +17,7 @@ The game this grew from (evolution, stories, saves) was dropped on 2026-12-14 an
   gets more strokes. That is only worth it if they are nice to look at: the owner found them not so on 2026-12-14.
 - **Real plants and animals**, with their scientific names (`nature.js`). No invented forms.
 - **Worlds that differ**, each fixed by its seed: in region, in shape (islands, shores, plains, hills, a valley, wetlands, under
-  water), in sky (the weather, where the sun stands, a night: `SKIES` in `world.js`), in its wind (which way, how hard: `wind.js`), and in which of the region's kinds live there. Few large animals; crowds only of small ones
+  water), in sky (the weather, where the sun stands, a night: `SKIES` in `world.js`; with T it is only where the day begins, `day.js`), in its wind (which way, how hard: `wind.js`), and in which of the region's kinds live there. Few large animals; crowds only of small ones
   (`few` and `crowd` in `world.js`).
 - **A world that could be.** The owner asks of a picture what the animals in it eat. A kind is there only in the seasons it
   really is; land where little grows, or under snow, feeds few (`lean`); hunters and herds stand apart (`hunt`).

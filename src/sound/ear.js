@@ -135,8 +135,9 @@ function breaker(phase) {
 /* WHAT IS HEARD at a moment t of the page's time by an ear at the eye {x, y, z, yaw}: for each voice its level (dB),
    its side (-1 left to 1 right) and its tone (Hz: what its filter is set to); dull: how high the sound reaches that
    comes through the water. It is what it should be; calm (below) sees to it that it gets there slowly */
-export function heard(place, eye, t) {
+export function heard(place, eye, t, skyNow) {
   const {W} = place,
+    sky = skyNow || W.sky /* skyNow: in a day that passes, as the weather is by now */,
     wind = W.wind,
     level = {},
     side = {},
@@ -187,7 +188,7 @@ export function heard(place, eye, t) {
     }
     /* leaves are still until a breath of wind, and then soon loud; needles sough in the least of it */
     const stirred = smooth(0.1, 0.5, blow),
-      falling = W.sky.snow ? -4 : 0,
+      falling = -4 * smooth(0, 0.5, sky.snow),
       force = 30 * Math.log10(blow) + falling;
     const plants = (voice, amount, off, frequency) => {
       level[voice] = Math.max(FULL[voice] + decibels(amount / ROUND) + force, SILENT);
@@ -241,10 +242,11 @@ export function heard(place, eye, t) {
 
     /* the rain falls far off, where the bank of cloud stands: one soft, even hush from there, that thickens and thins
        as its curtains do */
-    if (W.sky.rain) {
-      const bearing = W.sky.bank.az - eye.yaw,
+    if (sky.rain) {
+      const bearing = sky.bank.az - eye.yaw,
         curtains = 1.3 * Math.sin(t * 0.19) + 1.1 * Math.sin(t * 0.083 + 2);
-      level.rain = FULL.rain + 6 * (W.sky.rain - 1) + 1.5 * Math.cos(bearing) + 1.5 * (blow - 0.6) + curtains;
+      level.rain = FULL.rain + 6 * (sky.rain - 1) + 1.5 * Math.cos(bearing) + 1.5 * (blow - 0.6) + curtains;
+      if (skyNow) level.rain += decibels(sky.veils + 1e-3); /* it comes and goes */
       side.rain = 0.45 * Math.sin(bearing);
     }
   }

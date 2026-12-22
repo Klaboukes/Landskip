@@ -10,10 +10,11 @@
 // one kind in a flock's form (step 72, the flamingos, can use it): it wants a group with crowd in it.
 import {SEA, TAU, browseAt, clamp, eyeAt, lerp, mix3, mkRng, smooth, times} from '../world/world.js';
 import {flightPace} from '../world/nature.js';
-import {TURN} from '../world/crowds.js';
-import {layer, put, lie, strokeMesh, strokeMat} from '../paint/brush.js';
-import {W, COMMON, SUNH, cam, hang, heightAt, lit, shadeAt, startTime} from '../paint/paint.js';
+import {TURN, UNSEEN} from '../world/crowds.js';
+import {layer, put, lie, strokeMesh, strokeMat, uniforms} from '../paint/brush.js';
+import {W, COMMON, SUNH, cam, day, hang, heightAt, lit, shadeAt, startTime} from '../paint/paint.js';
 import {flier, flyFrame} from './fliers.js';
+import {inTime} from './timely.js';
 
 /* seconds: OFF, how long a bird takes to come to its pace, DOWN, how long it slows down before it stands; CLIMB, SINK:
    how long the flock takes to get up to its height and to come down from it. HIGH: metres over the ground of its place,
@@ -250,14 +251,17 @@ function planOf(group, def) {
 }
 
 /* how long ago the crowd was last alarmed, in seconds, or a large number before the first time; which of its risings
-   that was is in lastRise */
-let lastRise = 0;
+   that was is in lastRise. In a day that passes one that would go up by night, in mist or in a storm, or not be down
+   before that (ALOFT: seconds), stays where it is */
+export let lastRise = 0;
+const ALOFT = 75;
+export const goesUp = time => inTime(time, time + ALOFT, UNSEEN);
 export function sinceAlarm(crowd, time) {
   let since = 1e9;
   lastRise = 0; /* also in a world whose flock has not risen yet, after one with more risings */
   crowd.rises.forEach((at, i) => {
     const ago = time < at ? 1e9 : (time - at) % crowd.period;
-    if (ago < since) {
+    if (ago < since && goesUp(time - ago)) {
       since = ago;
       lastRise = i;
     }
@@ -500,26 +504,30 @@ function paintBird(bird, own, def, build, stance, opacity, distance, time) {
 }
 
 export const clearCrowds = () => (birdLayer.n = shadowLayer.n = 0);
-/* the crowd at this time; seen: is this place in the picture (fauna.js); shade: the colour of the ground in shade there
-   */
-export function paintCrowd(group, def, time, opacity, seen, shadeOf) {
+/* the crowd at this time; seen: is this place in the picture (fauna.js); groundOf: of a place the paint of the ground
+   there, its normal and its height, for the shadows. In a day that passes the shade of the hills goes over the crowd, and
+   a shadow is as strong as the light that throws it */
+export function paintCrowd(group, def, time, opacity, seen, groundOf) {
   const {birds, base} = planOf(group, def);
   if (Math.hypot(group.g.cx - cam.x, base - cam.y, group.g.cz - cam.z) > GONE + 250) return;
   crowdAt(group, def, time);
   const build = flyFrame(def),
-    stance = STANCE[build.kind] || STANCE.goose;
+    stance = STANCE[build.kind] || STANCE.goose,
+    casts = day ? uniforms.uCast.value.y : 1;
   for (let i = 0; i < birds.length; i++) {
     const bird = group.list[i],
       own = birds[i],
       distance = Math.hypot(bird.x - cam.x, bird.y - cam.y, bird.z - cam.z) || 1;
     if (distance > GONE || !seen(bird)) continue;
+    if (day) own.shade = shadeAt(own.x, own.z);
     const shown = opacity * (1 - smooth(DIM, GONE, distance)),
       whole = bird.aloft * (1 - smooth(WHOLE[0], WHOLE[1], distance));
     /* its shadow: small, on the ground beside it; gone as it leaves */
     const near = 1 - smooth(120, 200, distance),
-      dark = shown * near * own.shade * smooth(3.5, 0.5, bird.y - own.ground) * (1 - bird.aloft * 0.6);
+      dark = casts * shown * near * own.shade * smooth(3.5, 0.5, bird.y - own.ground) * (1 - bird.aloft * 0.6);
     if (dark > 0.02 && !own.afloat) {
-      if (!own.dark) own.dark = shadeOf(own.x, own.z);
+      own.under ??= groundOf(own.x, own.z);
+      if (day || !own.dark) own.dark = lit(own.under[0], own.under[1], 0, own.under[2], 0.8);
       const long = def.span * 0.5,
         index = put(
           shadowLayer, bird.x, own.ground + 0.1, bird.z, bird.x - SUNH[0] * long * 0.5, own.ground + 0.1,

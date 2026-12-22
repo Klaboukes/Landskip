@@ -743,6 +743,15 @@ const spotOf = (animal, def, out) => {
   }
   return out;
 };
+/* a bird that runs with the waves is looked at as a watcher does: at the middle of where it goes to and fro, some seconds
+   behind it, so that the eye does not swing with every wave */
+const amidst = (plan, out) => {
+  const steady = plan.steady || (plan.steady = {spot: [...out], at: now}),
+    follows = 1 - Math.exp(-Math.max(0, now - steady.at) / 5);
+  steady.at = now;
+  for (let i = 0; i < 3; i++) out[i] = steady.spot[i] = lerp(steady.spot[i], out[i], follows);
+  return out;
+};
 /* by itself: is an animal on land seen down to a fifth of its height through the grass, and one on the water
    through the reeds (1: all of that line comes through) */
 const legsSeen = (target, x, y, z) =>
@@ -873,11 +882,13 @@ function* still(groups) {
         ? clamp(0.15 + size * 0.1, 0.25, 0.32)
         : swim
           ? 0.33
-          : def.form === 'wader'
-            ? 0.3
-            : lerp(
-              0.19, 0.25, smooth(0.3, 1, size)
-            ); /* a bird on the water is measured from bill to tail, and shows little more than half of that */
+          : def.hab === 'swash'
+            ? 0.18 /* it runs up and down: with room about it, or the lens would never keep it */
+            : def.form === 'wader'
+              ? 0.3
+              : lerp(
+                0.19, 0.25, smooth(0.3, 1, size)
+              ); /* a bird on the water is measured from bill to tail, and shows little more than half of that */
     const stand = yield* standPlaces(target, size, {
       ds: [1, ...(crawls ? [1.2, 1.4, 0.8] : [1.4, 0.75, 2, 3, 5, 8])].map(times => distance * times),
       f: portion,
@@ -909,7 +920,9 @@ function* still(groups) {
         aim: out =>
           candidate.blind && best.a.px === undefined
             ? ((out[0] = target.x), (out[1] = target.y), (out[2] = target.z))
-            : spotOf(best.a, def, out)
+            : def.hab === 'swash'
+              ? amidst(best, spotOf(best.a, def, out))
+              : spotOf(best.a, def, out)
       };
       if (candidate.blind) best.look = true;
     }

@@ -64,6 +64,13 @@ export const FAUNA = {
   mudskipper: crawler('Blue-spotted mudskipper', 'Boleophthalmus boddarti', 0.14, [4, 9], rgb(0.27, 0.25, 0.19), {
     back2: rgb(0.14, 0.12, 0.1), blue: rgb(0.42, 0.72, 0.9), legs: rgb(0.4, 0.38, 0.32), claw: rgb(0.24, 0.23, 0.24),
     at: [0.05, 0.25], band: [-0.02, 0.5], rad: 2.6, apart: 0.5, flat: 0.12, groups: [2, 3]
+  }),
+  /* in the pale coat of the months it is away from the Arctic */
+  sanderling: wader('Sanderling', 'Calidris alba', 0.2, [7, 18], rgb(0.47, 0.49, 0.53), {
+    hab: 'swash', bellyc: rgb(0.96, 0.96, 0.95), neckc: rgb(0.76, 0.78, 0.8), legc: rgb(0.05, 0.05, 0.05),
+    bill: rgb(0.05, 0.05, 0.05),
+    prim: rgb(0.12, 0.12, 0.13), fleck: rgb(0.42, 0.43, 0.46), at: [0.06, 0.14], band: [-0.05, 1.4], rad: 6,
+    apart: 0.35, groups: [1, 2]
   })
 };
 
@@ -75,22 +82,22 @@ export const FAUNA = {
 export const SHORES = {
   /* Atlantic Europe: the crab goes off into deeper water for the winter (139000: 24000 in September, 5000 a month from
      December on); the sanderling (275000) is least there in June and has its summer coat into August */
-  temperate: [['shorecrab', ['spring', 'summer', 'autumn']]],
+  temperate: [['shorecrab', ['spring', 'summer', 'autumn']], ['sanderling', ['autumn', 'winter', 'spring']]],
   /* the coast from Kenya to Tanzania (169); the sanderling (2250) from August to April, few in between */
-  savanna: [['pinkghost']],
+  savanna: [['pinkghost'], ['sanderling']],
   /* the Mediterranean from Spain to Greece (1476); the sanderling (22800) 100 in June and 200 in July of 1500 to 3000
      in every other month */
-  mediterranean: [['medshorecrab']],
+  mediterranean: [['medshorecrab'], ['sanderling', ['spring', 'autumn']]],
   /* the Gulf of California (153); the sanderling (3900) hardly any from June to August */
-  desert: [['mexicanfiddler']],
+  desert: [['mexicanfiddler'], ['sanderling', ['spring']]],
   /* Honshu to Kyushu: the crab from May to October and none from December to April (133): in the time of the cherries
      it is still in its burrow. The sanderling (3765) on its way, in April and May and from August on */
-  japan: [['stimpsonghost', ['summer', 'autumn']]],
+  japan: [['stimpsonghost', ['summer', 'autumn']], ['sanderling', ['spring', 'autumn']]],
   /* the Sundarbans (224), and the coast of Bengal (143). The whole of that forest stands in the tide: its creeks are
      the sea's as much as its shore is */
   mangrove: [['rosefiddler'], ['mudskipper']],
   /* round the Caribbean (2600, 5800, 21600) */
-  caribbean: [['atlanticghost'], ['caribbeanhermit']],
+  caribbean: [['atlanticghost'], ['caribbeanhermit'], ['sanderling']],
   /* Polynesia and Fiji (164, 365) */
   southseas: [['hornedghost'], ['strawberryhermit']]
 };
@@ -107,4 +114,5 @@ Mediterranean shore crab: Venetian fishermen sell it at the moment it has shed i
 Strawberry hermit crab: It carries sea water in its shell and drinks through its claws. When a larger shell turns up, a whole row of crabs moves house.
 Caribbean hermit crab: With its purple claw it shuts the door of its shell. It lives in the hills and comes down to the sea to spawn.
 Blue-spotted mudskipper: It breathes through its wet skin and scrapes the mud for algae, its head going from side to side. Quarrels are fought with raised fins.
+Sanderling: It runs down after every wave to pick what the water uncovers, and up again before the next. It nests in the far Arctic.
 `;

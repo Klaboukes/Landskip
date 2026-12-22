@@ -54,7 +54,9 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
   The same for weather: no bird soars under a closed sky or before a storm.
 - (step 61, dropped: if a herd under its dust comes back) Dust goes with the wind and is lifted by a gust: `WIND` and `gustAt` (`wind.js`, step 63).
 - Under a gust or a puff the water is darker, mirrors less and its flecks are shorter, but the mirror image in it is not broken up, and a hard wind raises no white caps (step 63).
-- (→ 62) The sound of the wind can follow `gustAt` and `puffAt` where the eye is: `wind.js` has both for the scripts (step 63).
+- Sound (step 62): rain on the leaves and the water where it falls, once a shower crosses the land (→ 70); the wing beat of a flock that rises (→ 71); a river that runs where it is narrow (`survey` in `ear.js`
+  knows ponds and sea, not a stream); bare twigs in a winter wind; ice. Real calls of animals would need recordings and their licences.
+- The sound of the wind turns with the eye's head (left and right), but nothing sounds nearer when the lens draws in, and nothing should (step 62).
 - The puffs are one pattern that travels whole with the wind: watched for minutes at one place it may be seen to repeat. Its strength could wander (step 63).
 - The wind blows one way and as hard all the time a world is open: it does not turn or rise, and a storm's wall does not send its own wind ahead of it (step 63; a day that passes, 59, could).
 - A rainbow, opposite a low sun where rain falls far off. Lightning stays out: nothing may flash (step 20).

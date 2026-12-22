@@ -7,7 +7,6 @@ What is still to be done, in the order it is best done. Begun on 2026-12-14. A s
 | 34 | Who is about at night, and in bad weather | to do | | `LAND` |
 | 68 | Every kind where it really lives | to do | | `LAND` |
 | 59 | A day that passes | to do | 33, 34 | `TIME` |
-| 62 | The world is heard | to do | | `TIME` |
 | 57 | Who lives on the shore | to do | | `LAND` |
 | 69 | Geese that pass over in a line | to do | | `LAND` |
 | 71 | A flock that rises from the marsh | to do | 69 | `LAND` |
@@ -31,7 +30,7 @@ steps (40 to 43) wait for the owner's word, not for their place in the table. **
 | File in `docs/` | What is in it |
 | --- | --- |
 | `ROADMAP-LAND.md` | steps 34, 57, 68 to 73: the picture itself, and what happens in it |
-| `ROADMAP-TIME.md` | steps 59, 62: the day, the sound |
+| `ROADMAP-TIME.md` | step 59: the day |
 | `ROADMAP-PUBLIC.md` | steps 37 to 43, 64, 65: out into the world |
 | `ROADMAP-SWEEP.md` | what the sweep of 2026-12-15 to 17 left to do or to look at |
 | `ROADMAP-WEAKEST.md` | kinds and pictures that are weak, a row each: search it for the kind or the source file |

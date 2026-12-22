@@ -18,7 +18,7 @@ import {FAUNA, flightPace} from './nature.js';
    room: metres from one bird to the next in the thick of it; sheet: how many go up together */
 export const BANDS = {
   sodalakes: {
-    kind: 'lesserflamingo', share: 1, n: [2200, 4200], line: 0.22, deep: 0.6, dry: 0.02, wide: 14, room: 1.3,
+    kind: 'lesserflamingo', share: 0.75, n: [2200, 4200], line: 0.22, deep: 0.6, dry: 0.02, wide: 14, room: 1.3,
     sheet: [220, 420]
   }
 };

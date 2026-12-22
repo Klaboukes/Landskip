@@ -3182,9 +3182,15 @@ function dice(seed, opt = {}) {
   drawn.scene = asked ? opt.scene : Object.keys(SCENES).find(happens) || null;
   return drawn;
 }
-export function kindOf(seed) {
-  const {biome, season, layout, scene} = dice(seed >>> 0 || 1);
-  return {biome, season, layout, scene};
+/* in which part of its region it lies (dice of its own): a part has some of the kinds of the region and not the others
+   (parts.js) */
+const partDrawn = (seed, {biome, layout, season}) => partOf(biome, layout, season, mkRng(seed * 3571 + 9)());
+export function kindOf(seed, scene) {
+  seed = seed >>> 0 || 1;
+  const drawn = dice(seed, {scene}),
+    {biome, season, layout} = drawn,
+    part = partDrawn(seed, drawn);
+  return {biome, season, layout, scene: drawn.scene, part: part && part.key};
 }
 export function makeWorld(seed, opt = {}) {
   seed = seed >>> 0 || 1;
@@ -3192,11 +3198,8 @@ export function makeWorld(seed, opt = {}) {
     R = drawn.R,
     W = {seed, nx: drawn.nx, nz: drawn.nz};
   W.biome = drawn.biome;
-  /* in which part of its region it lies (dice of its own): a part has some of the kinds of the region and not the others
-     (parts.js) */
   W.part =
-    partsFor(drawn.biome, drawn.layout, drawn.season).find(part => part.key === opt.part) ||
-    partOf(drawn.biome, drawn.layout, drawn.season, mkRng(seed * 3571 + 9)());
+    partsFor(drawn.biome, drawn.layout, drawn.season).find(part => part.key === opt.part) || partDrawn(seed, drawn);
   const here = inPart(BIOMES[drawn.biome], W.part),
     region = (W.biomeDef = drawn.scene ? {...here, woodAt: here.woodAt + SCENES[drawn.scene].open} : here);
   W.season = drawn.season;

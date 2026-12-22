@@ -10,6 +10,8 @@
 //    (hours.js; --about), and no kind of PLAIN, a short list kept here apart from hours.js so that a slip there shows.
 //    The seeds are shared out over several processes that run side by side (--worlds, --about, --scenes: this file calls itself).
 // 3. Every kind in nature.js has its name, its scientific name and its line in lore.js, and every kind a region names exists.
+// 4. The globe (places.js): every region has a name and a mark on it, every part of a region one mark, on land or in the sea as it
+//    should be; and 50 numbers it finds for a mark and a season give worlds of that place and season.
 // Every fault is printed, and one fault is enough to fail.
 import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
@@ -324,6 +326,36 @@ try {
   }
   console.log(`${kinds} kinds in ${Object.keys(BIOMES).length} regions read`);
 } catch (error) { fault(`the lists of kinds cannot be read: ${error.stack}`); }
+
+/* 4. the globe: what a click on it asks for is what comes. The numbers are thrown with dice of their own, so that a fault can be found
+   again. A mark lies in the sea if its region does, else on land or, for an island too small for an outline (coasts.js), near an isle */
+try {
+  const {PLACES, NAMES, GOOD, about, placeOf, placesOf, seedFor} = await import('../src/world/places.js');
+  const {BIOMES} = await import('../src/world/nature.js'), {PARTS} = await import('../src/world/parts.js');
+  const {ISLES, isLand} = await import('../src/world/coasts.js'), {makeWorld, kindOf, mkRng} = await import('../src/world/world.js');
+  for (const region of Object.keys(BIOMES)) {
+    if (!NAMES[region] || !placesOf(region).length) fault(`the globe has no name or no mark for ${region} (places.js)`);
+    for (const {key} of PARTS[region] || []) {
+      const at = placesOf(region).filter(place => (place.parts || []).includes(key)).length;
+      if (at !== 1) fault(`the globe has ${at} marks for ${region}, ${key} (places.js)`);
+    }
+  }
+  for (const {biome, at: [lat, lon]} of PLACES) {
+    const isle = ISLES.some((value, i) => i % 3 === 0 && Math.hypot(value - lon, ISLES[i + 1] - lat) < 4);
+    if (BIOMES[biome].under ? isLand(lat, lon) : !isLand(lat, lon) && !isle) fault(`the mark of ${biome} (${lat}, ${lon}) lies ${isLand(lat, lon) ? 'on land' : 'in the sea'}`);
+  }
+  for (const {biome, parts} of PLACES) for (const key of parts || []) if (!(PARTS[biome] || []).some(part => part.key === key)) fault(`places.js names "${key}" in ${biome}, which has no such part`);
+  const random = mkRng(64), asked = PLACES.flatMap(place => about(place.biome, place).seasons.map(({key}) => ({biome: place.biome, place, season: key})));
+  let right = 0;
+  const TIMES = 50;
+  for (let i = 0; i < TIMES; i++) {
+    const ask = asked[i % asked.length], seed = seedFor(ask, {given: i % 2 ? GOOD : [], random});
+    const {biome, season, part} = seed ? makeWorld(seed) : {}, kind = kindOf(seed || 1);
+    if (biome === ask.biome && season === ask.season && (part ? part.key : null) === kind.part && placeOf(kind) === ask.place) right++;
+    else fault(`the globe asked for ${ask.biome} (${ask.place.at}) in ${ask.season} and number ${seed} gives ${biome} in ${season}`);
+  }
+  console.log(`${PLACES.length} marks on the globe, ${asked.length} places and seasons; ${right} of ${TIMES} worlds were the one asked for`);
+} catch (error) { fault(`the globe's places cannot be read: ${error.stack}`); }
 
 console.log(found.length ? `${found.length} fault${found.length > 1 ? 's' : ''}` : 'all is well');
 process.exitCode = found.length ? 1 : 0;

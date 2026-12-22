@@ -1,8 +1,8 @@
 # Roadmap: the land, its skies and its animals
 
-Steps 70, 72 and 73: the picture itself, and what happens in it (33, 34, 55 to 58, 68, 69 and 71 are built: `ROADMAP-ARCHIVE.md`). Their status and their order are in the table of `ROADMAP.md`; what a frame may cost is under "The budget" there.
+Steps 70 and 73: the picture itself, and what happens in it (33, 34, 55 to 58, 68, 69, 71 and 72 are built: `ROADMAP-ARCHIVE.md`). Their status and their order are in the table of `ROADMAP.md`; what a frame may cost is under "The budget" there.
 
-## What happens in a world (70, 72, 73; 69, the geese, and 71, the flock that rises, are built: `ROADMAP-ARCHIVE.md`)
+## What happens in a world (70, 73; 69, the geese, 71, the flock that rises, and 72, the flamingos, are built: `ROADMAP-ARCHIVE.md`)
 
 Set on 2026-12-20, when the owner closed the spectacles (`ROADMAP-ARCHIVE.md`): "only the Starlings are really worth keeping ... the Starlings are set in the sky of a world that this project was created for, while the rest need
 it's own scenes and worlds". **The rule: something that happens is welcome only if it can happen in a world as the seed lays it, with nothing built for it.** No region, shape, light or loop of the eye is made for it; the landscape stays
@@ -13,18 +13,6 @@ it good, within the budget of that world.
 
 The owner named the first three on 2026-12-20, and asked whether some of the dropped spectacles could come back this way: the flamingos (48), the snow geese (49) and the sardines (60) can, as 72, 71 and 73. Not the bats (50: they need a
 cave) and not yet the herd under its dust (61: large animals in tens of thousands, against "few large animals"; it could come back as dust over a herd the land can feed).
-
-## 72. A band of flamingos along a lake
-
-Was step 48 (flamingos on a soda lake), in a world of its own; now on the lakes the savanna already has. Lesser flamingos (*Phoeniconaias minor*; in `nature.js`, standing and flying) stand as a pink band along a shore: thousands, far
-off a mass of colour that becomes birds as the eye comes near, mirrored in still water, feeding in step. Now and then a sheet of them runs over the water and goes up (the rising of 71: `rising.js` takes any group with `crowd` in it, and `CROWDS` in `crowds.js` a row for each kind; a flamingo runs before it is off, which it does not do yet, and thousands need a leaner bird far off). The same for the greater flamingo on a lagoon of
-the Mediterranean. Left out of the old step: the soda lake, its bare hills and its steam. To settle first: whether a lake of the savanna can feed such a crowd ("a world that could be": they sieve algae from alkaline water, so only where
-the region has such a lake).
-
-**Where the lakes are, since step 68:** two in three of the savannas with lakes are a soda lake of the Rift Valley (`sodalakes` in `parts.js`: no papyrus, and the only savanna with lesser flamingos), titled "Soda lake". Seeds 189, 271, 309, 314 and 1273 have
-lesser flamingos that stand there, 453, 470, 555, 856, 1273, 1374 and 1447 flocks of them in the air; 303, 567, 710, 844 and 1344 have the lake and none yet, for a world takes ten of its region's kinds by chance.
-
-Done when: in a seeded savanna world with a lake the band is seen from afar as one colour and near as birds, with no jump between the two, and the owner finds it good.
 
 ## 70. A shower that crosses the plain
 

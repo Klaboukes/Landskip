@@ -187,25 +187,11 @@ function wayOf(group, def, shape, dir) {
   return way;
 }
 
-/* what is reckoned once for a crowd: its way, and for each bird its spot from the middle, how long after the first it
-   goes */
-const known = new WeakMap();
-function planOf(group, def) {
-  if (known.has(group.g)) return known.get(group.g);
-  const {crowd, cx, cz, rad} = group.g,
-    ways = [EIGHT, TWICE].flatMap(shape => [1, -1].map(dir => wayOf(group, def, shape, dir))),
-    base = Math.max(heightAt(cx, cz), SEA),
-    size = def.span,
-    fromX = cx + Math.cos(crowd.alarm) * rad,
-    fromZ = cz + Math.sin(crowd.alarm) * rad,
-    birds = crowd.spots.map(([x, z], i) => {
-      const bird = group.list[i],
-        ground = heightAt(x, z);
-      return {
-        x, z, dx: x - cx, dz: z - cz, ground: Math.max(ground, SEA - size * 0.02), afloat: ground < SEA - size * 0.12,
-        late: Math.hypot(x - fromX, z - fromZ) / WAVE + bird.r * 0.7, faces: (bird.r2 - 0.5) * 0.7, shade: shadeAt(x, z)
-      };
-    });
+/* the ways a crowd may go from a place (cx, cz; base: how high the ground is there), and which of them it goes at each
+   of its risings (chosen) */
+export function waysOf(group, def, cx, cz, base) {
+  const {crowd} = group.g,
+    ways = [EIGHT, TWICE].flatMap(shape => [1, -1].map(dir => wayOf(group, def, shape, dir)));
   /* no tree or hill in the way: it flies as high as the ground and the woods under its way ask */
   for (const way of ways) {
     way.high = HIGH;
@@ -235,6 +221,28 @@ function planOf(group, def) {
         return sum;
       });
       return worth.indexOf(Math.max(...worth));
+    });
+  return {ways, chosen};
+}
+
+/* what is reckoned once for a crowd: its way, and for each bird its spot from the middle, how long after the first it
+   goes */
+const known = new WeakMap();
+function planOf(group, def) {
+  if (known.has(group.g)) return known.get(group.g);
+  const {crowd, cx, cz, rad} = group.g,
+    base = Math.max(heightAt(cx, cz), SEA),
+    {ways, chosen} = waysOf(group, def, cx, cz, base),
+    size = def.span,
+    fromX = cx + Math.cos(crowd.alarm) * rad,
+    fromZ = cz + Math.sin(crowd.alarm) * rad,
+    birds = crowd.spots.map(([x, z], i) => {
+      const bird = group.list[i],
+        ground = heightAt(x, z);
+      return {
+        x, z, dx: x - cx, dz: z - cz, ground: Math.max(ground, SEA - size * 0.02), afloat: ground < SEA - size * 0.12,
+        late: Math.hypot(x - fromX, z - fromZ) / WAVE + bird.r * 0.7, faces: (bird.r2 - 0.5) * 0.7, shade: shadeAt(x, z)
+      };
     });
   const plan = {ways, chosen, birds, base, turn: crowd.own * TAU};
   known.set(group.g, plan);

@@ -7,6 +7,7 @@ import {doing, whenOf} from './hours.js';
 import {windOf, swellOf} from './wind.js';
 import {passers, passages} from './passage.js';
 import {crowds} from './crowds.js';
+import {bandRises, bands} from './bands.js';
 
 /* the map is MAP wide and has its heights on a grid; the ground that is painted (AREA, in regions of REGION) reaches
    past it on every side, for the worlds whose land goes on beyond the map */
@@ -3336,6 +3337,7 @@ export function makeWorld(seed, opt = {}) {
     gardenLife(W);
     if (region.gardens.grazer) grazers(W);
   }
+  bands(W);
   begin(W);
   /* low over the land or high; but a night whose beginning was laid where somebody is about keeps that (begin) */
   const low = mkRng(seed * 4271 + 23)() < DIP.low && !(W.when.hour === 'night' && W.eye.sought);
@@ -3352,6 +3354,7 @@ export function makeWorld(seed, opt = {}) {
   W.swell = swellOf(W.wind);
   passages(W, W.passers, W.hill);
   crowds(W);
+  bandRises(W);
   W.title = (region.titles && region.titles[layout]) || region.title;
   W.sub = [season.name || W.season, hour(W)].join(', ');
   W.where = (W.reef && W.part && W.part.bySea) || region.where;

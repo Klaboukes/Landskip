@@ -73,6 +73,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 68 | Every kind where it really lives | done | |
 | 69 | Geese that pass over in a line | done | |
 | 71 | A flock that rises from the marsh | done | |
+| 72 | A band of flamingos along a lake | done | |
 | 51 | Fireflies in a forest at night | removed (the owner, 2026-12-20: not good enough; the code is at tag `fireflies-2026-12-20`) | |
 | 47 | Monarchs on their wintering firs | dropped (the owner, 2026-12-20; the code is at tag `monarchs-2026-12-20`, the record below) | |
 | 48 | Flamingos on a soda lake | dropped (the owner, 2026-12-20, when the spectacles were closed; back as 72, in a world the seed gives) | |
@@ -2962,6 +2963,36 @@ once or twice in a round is too seldom. In a wood (56) the flock is half behind 
 **Seen at all.** The flock and the lines of step 69 are laid out for what the eye has before it on its loop, and it was hardly ever on its loop: of the 8 risings and 8 passages in 1205, 2, 63 and 268 it was off on a look of its own
 at nearly every one. It sets out no more when one is due within 130 seconds (`due` in `main.js`): in ten worlds it is then at every rising on its loop, and at most a third of the time away from a line; two to four looks closer
 are left in thirteen minutes. Of 15 risings in eight worlds, counted with the eye as it really goes, in a picture of 16 by 9: 69% of the flock is in it over the 70 seconds after the alarm (the middle one; the least 22%, 268 at 10.3 minutes).
+
+## 72. A band of flamingos along a lake
+
+**Built on 2026-12-22: `done`. Not yet watched by the owner.** `bands.js` in `world/` is new: which world has a band, along which stretch of shore, where each bird stands, when a sheet of them goes up. `flamingos.js` in `animals/` and `BAND` in `brush.js` are new: how they move and are painted.
+
+- **Who:** 2200 to 4200 lesser flamingos on a soda lake of the savanna (`sodalakes`), in three such worlds of four by dice of their own (12 of the 16 in the first 1500 seeds: 189, 271, 303, 314, 453, 470, 555, 567, 710, 1273, 1374, 1447; not in 309, 844, 856, 1344). 320 to 900 greater flamingos in the
+  Camargue (`camargue`), in one of two (376, 590 and 1371 of the four in 1500 seeds). Whether a lake can feed them: a soda lake is what they live on, and the other lakes have none. Those of the kind that a world had standing by itself are taken out where the band is; flocks in the air stay.
+- **Where:** nothing is made for it. The line on which the water is 0.22 m deep is followed along every shore; of all stretches that hold as many the one the eye on its loop has best before it, near or far, and not behind trees. A band is 260 to 420 m long and 17 m wide on a soda lake (the birds of one stretch in water of
+  0 to 0.6 m, half of them deeper than 0.2; what is too deep to stand in they float on), 140 to 180 m and 7 to 11 m wide in the Camargue; a creek too narrow for 6 m has none.
+- **How close:** 0.52 to 0.57 to a square metre. They all wade slowly the same way along the shore, 15 m on, and then all back, the turn running along the band; three in four have their heads down at any moment. Pace while feeding, 0.16 m/s: chosen, not found.
+- **Mass and birds are one thing:** a bird is always the same seven strokes; from afar its legs, bill and folded wing fade by how many pixels it stands high (from 20 down to 8), and a stroke of the same pink along the shore for every seven birds comes in below 12, so that the ribbon is one colour. Nothing is exchanged for
+  anything. The page sends each bird once; where it is follows in the shader from the time alone. The mirror paints them too: a pink shine under the near ones.
+- **The sheet:** 220 to 420 of one end of the band (60 to 160 in the Camargue) turn into the wind, run 2.6 s with their wings out, go up, wheel for a minute on the ways of step 71, and run out as they land, each on its own place in the band, which has waded on meanwhile. Up to three times in a round, not at night, in a storm or in mist.
+  In 189, 314, 470, 710 and 590; in 453, 555, 567, 1273, 1371 and others the eye would not see it, and none goes up. The eye stays on its loop when one is due (`due`, step 71).
+
+Looked up: some 5,400 to a hectare (0.755 kg/m2: Tuite, *Waterbirds* 23, 2000, as other papers cite it; not read itself); they feed mostly along the shallow edge and on the mud, by day and by night, in tight flocks of 500 to 1000 and far more, and cannot feed standing in more than some 0.8 m; where it is deeper they swim
+(animaldiversity.org; an ecology of the kind on Lake Bogoria, Robinson, Leicester 2015). They run some paces into the wind before they are off and after they land, and fly 50 to 60 km/h (seaworld.org). Greater flamingos on the salt pans of the Camargue: 16 to 1400, in 10 to 40 cm (Britton and others 1986, as cited). Not found: how wide a band is, how far they run.
+
+**Measured.** *Flicker*, 1366x768 of 1.05 million pixels, seed 470, no sheet up, with the band and without, eye still / drifting: from 180 m 26 and 26 / 57 and 55; 120 m 69 and 60 / 233 and 226; 80 m 61 and 48 / 408 and 364; 60 m 100 and 71 / 471 and 341; 45 m 139 and 50 / 945 and 564; 32 m 372 and 51 / 2031 and 935;
+22 m 652 and 59 / 3307 and 958; 14 m 772 and 26 / 6892 and 1294. Far off no more than without; near, legs and necks that move past the water. The largest change of one pixel from frame to frame, drifting: 46 to 110 with, 40 to 87 without, of 255. With a sheet running, eye still, from 120 m: 4,370 and 349.
+*From mass to birds*: the share of pink the band adds to the picture, the eye going in from 150 m to 24 in steps of 6%: 46 of 255 to 25, never more than 2.7 from one step to the next. No jump.
+*No bird jumps*, thirty frames a second through a whole rising (189, 314, 470) and 400 s of wading: largest step .70 m in the air and .015 on its legs, largest change of speed 11 m/s2, fastest turn 2.9 rad/s (as it turns into the wind). In the air the middle bird goes 11.5 to 13 m/s, one in twenty 18 to 20. The page's sum and the shader's agree to .25 m, the middle of a bird's strokes.
+*Seen*, the eye as it really goes, 780 s, 16 by 9 (birds behind hills not counted, trees not looked at): some of the band is in the picture 69% of the time in 189, 87 in 470, 98 in 314, 88 in 303, 88 in 271, 67 in 555, 68 in 710, 61 in 453, 59 in 567, 30 in 1273; 56 in 590, 20 in 1371 and 376. At 25 px or more it is there 37% of the time in 271,
+35 in 303, 22 in 453, 6 in 314, and never in 189 and 470: there it is a ribbon. Of a sheet that is up 71 to 100% is in the picture (189, 314, 470, 710, first rising of 590), and nothing of the second in 590.
+*Light*: 24 views of 303 (night) with the mirror: nothing under 0 or over 4, the most 1.22; black light .001. *World*: the same seed twice gives the same (nine seeds, `Math.random` forbidden); `begins.mjs` as on main; `node tools/checks.mjs`: all is well. Making the world takes 0 to 0.15 s longer on a soda lake, 0.1 to 0.5 in the Camargue.
+Firefox, 2021x1025, ms a frame, this and main in turn, the budget 25: the whole band before the eye (470 at 54 s) 8.9 and 8.9, main 6.8 and 6.8; the band near and far (314 at 745 s) 7.4 and 7.3, main 5.8 and 5.8; a sheet going up (470 at 230 s) 9.0 and 8.4, main 6.3 and 6.3. Left alone it kept 120 frames a second, the slowest 1% 8.3 ms; in one
+of the two runs with the sheet 105 and 23 ms: under the 33 of a frame, so none jolts. An hour before, with the machine slower, 470 and 314 took 16.1 and 13.1 for main's 11.5 and 9.7; since then what is too small or out of the picture goes no further in the shader.
+
+**To look for:** 470 (the ribbon across the water as it opens; the sheet at 3.8 and 6.9 minutes), 314 (the sheet at 1.8, 5.7 and 11.3; near at 12.5), 453 (near, in the first minute), 303 (at night), 590 (the Camargue; 2.4). Stills: `72_470_240.jpg` (from mass to birds along one shore), `72_470_252.jpg` (the ribbon with the sheet over the lake), `72_470_visit.jpg` (the eye's own look closer), `72_314_752.jpg`, `72_453_50.jpg`, `72_303_484.jpg` (night), and `72_590_408.jpg` (the Camargue). Whether they read as flamingos from near by, whether all facing one way looks drilled, whether the
+ribbon is too even, whether the pink is too strong on a dull day.
 
 ## 51. Fireflies in a forest at night (removed)
 

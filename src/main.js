@@ -157,8 +157,9 @@ function due(time) {
     return until < BEFORE || (time > at && period - until < after);
   };
   return W.groups.some(
-    ({crowd, pass}) =>
+    ({crowd, band, pass}) =>
       (crowd && crowd.rises.some(at => near(at, crowd.period, AFTER.crowd))) ||
+      (band && band.rises.some(at => near(at, band.period, AFTER.crowd))) ||
       (pass && pass.list.some(line => near(line.at, pass.period, AFTER.pass)))
   );
 }

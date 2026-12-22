@@ -99,6 +99,9 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
 - `fauna.js` still asks for a herd that crosses a river (`group.g.cross`) and would call `herd`, which went with that scene on 2026-12-17: it is never asked for, and can go (found in step 66).
 - `closer.mjs` and `steered.mjs` fix `Math.random` after the modules have kept the real one, so two runs differ a little; fixed first, they give the same every time (found in step 66).
 - What `RANGES.md` leaves open (step 68): 702 of its lines rest on counted sightings alone; how deep the corals of the reefs grow and the months the flowers bloom were not checked kind by kind.
-- A soda lake has lesser flamingos only when the dice take them (12 of 17 such lakes in the first 1500 seeds): a part of a region could name a kind that is always there (step 72 wants it).
+- A part of a region could name a kind that is always there: a soda lake has lesser flamingos in a band by dice of its own since step 72, its other birds come only when the dice take them.
+- The flamingos (step 72) murmur day and night, and a sheet that runs over the water patters: both without a sound yet. Rings and splashes where they wade and run. Chicks and grey young birds in the band.
+- `tools/bench.ps1` takes every Firefox that opens while it runs for its own and closes its window at the end, also one the owner opens just then (it happened on 2026-12-22, step 72). It should take only the process with `landskip-bench-profile` in its command line.
+- A Camargue world with a band takes 0.1 to 0.5 s longer to make; most of it looks for trees before the shore (`pastTrees` in `crowds.js`). The second rising in 590 falls while the band is out of the picture (step 72).
 - The humpbacks of the coral islands are there all through the one season those worlds have; really from winter to spring (step 68).
 - Painters no kind uses since step 68: `Viminella`, `Dentomuricea`, `Callogorgia`, `Errina`, `Pheronema` and `Enhalus` in `seabed.js`, `Kniphofia` in `herbs.js`, `Ginkgo` in `trees.js`.

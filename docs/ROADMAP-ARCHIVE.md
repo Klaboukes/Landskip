@@ -2933,6 +2933,9 @@ Done when: on a seeded plain the shower is seen coming, passing and gone, the ey
 - **Its colours** are the sky's of the moment, so it is right in a day that passes as well; there one that would come by night or in weather with no room for it does not come (`timely.js`).
 - **Its sound** is the rain far off there was already, no new voice: it comes up with the shower and goes off with it.
 - **Paint that ran dry** along the bristles of the rain's strokes blinked: some 60 pixels more a frame. None of them runs dry now.
+- **Mended at the review:** a pale stroke of the rain ended in a straight edge along the land (717, as it is nearest): they thin out toward the ground now, and none is as pale. A material made after its world has opened (the birds') now has what that world has (`holds` in `brush.js`):
+  by the code such birds would not have been veiled by the rain in the first world of a visit (not seen in a picture).
+  The figures below are from before this.
 
 | | The same view without it | With it |
 | --- | --- | --- |

@@ -64,7 +64,7 @@ vec3 wetted(vec3 color, vec3 p, float shine) {
 }
 /* the share of a line that lies to one side of a place, for something that is thick in its middle and thins outward */
 float passed(float x) {
-  return sign(x) * sqrt(1. - exp(-1.2732 * x * x));
+  return sign(x) * sqrt(max(1. - exp(-1.2732 * x * x), 0.));
 }
 /* HOW MUCH RAIN STANDS BETWEEN the eye and a place so far off along the map on a way (one long), slope: how fast the
    line of sight climbs. The rain is thickest in the middle and thins outward, so the sum along the line is known, and

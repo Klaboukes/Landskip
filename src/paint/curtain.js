@@ -82,7 +82,7 @@ function paintCloud(own) {
       opacity = soft ? lerp(0.22, 0.42, R()) : lerp(0.12, 0.26, R());
     lay(
       rain, Math.cos(angle) * out, lerp(0, 0.12, R()), Math.sin(angle) * out, lerp(0.16, 0.36, R()), 1, 0,
-      (R() - 0.5) * 0.12, 2, lerp(0.78, 1.2, R()), 0, soft ? 4 : 2, 0, opacity
+      (R() - 0.5) * 0.12, 2, lerp(0.8, 1.07, R()), 0, soft ? 4 : 2, 0, opacity
     );
     if (!soft) rain.a[(rain.n - 1) * STROKE_SIZE + 9] = 0.22;
   }

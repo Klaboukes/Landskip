@@ -1948,6 +1948,10 @@ void main() {
         * (1. - min(vGale.y * gwt, .6));
   }
 #endif
+#ifdef CURTAIN
+  /* the marks of the rain thin out toward the ground: a pale one ended there in a straight edge along the land */
+  cover *= smoothstep(uSea, uSea + uShowers.x * .32, vY);
+#endif
   /* no mark puts out more than the picture holds (the disc of the sun with the body of its paint on it came to 4 and
      more, and to 4.8 in the mirror): the brightest keep their hue and stop at 3.7 */
   cover = clamp(cover * op, 0., 1.);
@@ -2038,35 +2042,24 @@ export function strokeMesh(strokes, mat, seg = 8) {
   };
   return mesh;
 }
-/* every material made here. A world with mist has it compiled into them (MIST): the others do not reckon it at all. A
-   set of shaders is built once and kept */
-const materials = [];
-export function weather(mist) {
+/* every material made here. What only some worlds have is compiled into them there, and the others do not reckon it at
+   all: mist (MIST), a shower that crosses the land (SHOWER), a day that passes (DAY). holds: what the world on the easel
+   has of these, for a material that is made later, as the birds' are. A set of shaders is built once and kept */
+const materials = [],
+  holds = {};
+function compile(name, on) {
+  if (on) holds[name] = 1;
+  else delete holds[name];
   for (const material of materials)
-    if (!!material.defines.MIST !== mist) {
-      if (mist) material.defines.MIST = 1;
-      else delete material.defines.MIST;
+    if (!!material.defines[name] !== on) {
+      if (on) material.defines[name] = 1;
+      else delete material.defines[name];
       material.needsUpdate = true;
     }
 }
-/* and a shower that crosses the land (SHOWER) */
-export function showery(on) {
-  for (const material of materials)
-    if (!!material.defines.SHOWER !== on) {
-      if (on) material.defines.SHOWER = 1;
-      else delete material.defines.SHOWER;
-      material.needsUpdate = true;
-    }
-}
-/* a day that passes is compiled in the same way (DAY) */
-export function passing(on) {
-  for (const material of materials)
-    if (!!material.defines.DAY !== on) {
-      if (on) material.defines.DAY = 1;
-      else delete material.defines.DAY;
-      material.needsUpdate = true;
-    }
-}
+export const weather = mist => compile('MIST', mist);
+export const showery = on => compile('SHOWER', on);
+export const passing = on => compile('DAY', on);
 /* where the picture is stretched over more pixels than it has (resize in paint.js), the slope of the paint is reckoned
    for every pixel by itself (FINE in FRAGMENT) */
 export let FINE = false;
@@ -2088,7 +2081,7 @@ export function strokeMat(
     uniforms: extraUniforms = null
   } = {}
 ) {
-  const defines = {MINPX: minPx.toFixed(1)};
+  const defines = {...holds, MINPX: minPx.toFixed(1)};
   kinds.forEach(kind => {
     const [name, value] = kind.split(' ');
     defines[name] = value || 1;
@@ -2121,7 +2114,7 @@ export function plainMat(common, vertex, fragment, options = {}) {
   const {uniforms: extraUniforms, ...rest} = options;
   const material = new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3, uniforms: extraUniforms ? {...uniforms, ...extraUniforms} : uniforms,
-    vertexShader: common + vertex, fragmentShader: common + OUTPUT + fragment, defines: {}, transparent: true,
+    vertexShader: common + vertex, fragmentShader: common + OUTPUT + fragment, defines: {...holds}, transparent: true,
     blending: THREE.NoBlending, side: THREE.DoubleSide, ...rest
   });
   material.forceSinglePass = true;

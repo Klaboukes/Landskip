@@ -5,8 +5,7 @@ What is still to be done, in the order it is best done. Begun on 2026-12-14. A s
 | # | Step | Status | After | Section in |
 | --- | --- | --- | --- | --- |
 | 59 | A day that passes | to do | 33, 34 | `TIME` |
-| 71 | A flock that rises from the marsh | to do | | `LAND` |
-| 72 | A band of flamingos along a lake | to do | 71 | `LAND` |
+| 72 | A band of flamingos along a lake | to do | | `LAND` |
 | 70 | A shower that crosses the plain | to do | 33 | `LAND` |
 | 73 | A great school that turns as one | to do | | `LAND` |
 | 65 | The picture a machine can carry, and a photograph | to do | | `PUBLIC` |
@@ -25,7 +24,7 @@ steps (40 to 43) wait for the owner's word, not for their place in the table. **
 
 | File in `docs/` | What is in it |
 | --- | --- |
-| `ROADMAP-LAND.md` | steps 70 to 73: the picture itself, and what happens in it |
+| `ROADMAP-LAND.md` | steps 70, 72 and 73: the picture itself, and what happens in it |
 | `ROADMAP-TIME.md` | step 59: the day |
 | `ROADMAP-PUBLIC.md` | steps 37 to 43, 64, 65: out into the world |
 | `ROADMAP-SWEEP.md` | what the sweep of 2026-12-15 to 17 left to do or to look at |

@@ -72,6 +72,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 62 | The world is heard | done | |
 | 68 | Every kind where it really lives | done | |
 | 69 | Geese that pass over in a line | done | |
+| 71 | A flock that rises from the marsh | done | |
 | 51 | Fireflies in a forest at night | removed (the owner, 2026-12-20: not good enough; the code is at tag `fireflies-2026-12-20`) | |
 | 47 | Monarchs on their wintering firs | dropped (the owner, 2026-12-20; the code is at tag `monarchs-2026-12-20`, the record below) | |
 | 48 | Flamingos on a soda lake | dropped (the owner, 2026-12-20, when the spectacles were closed; back as 72, in a world the seed gives) | |
@@ -2925,6 +2926,42 @@ by less than .002 of itself a frame. The page's own reckoning of the animals tak
 
 **To look for:** 63, 43, 2, and 72 (Japan, white-fronts and white-naped cranes), 49 and 116 (cranes in spring), 56 (Canada geese), 86 (greylags). Whether one takes them for geese or cranes at once; whether the line is seen at all when nobody says so; whether once in some six minutes is
 too seldom or too often. They are not mirrored in the water, and make no sound.
+
+**Since step 68 landed** (the kinds a world has are drawn anew) 43 has 46 bean geese at 3.6 minutes and its cranes at 8.1, and 56 sandhill cranes at 3.6; 63, 2, 72, 49 and 116 are as above.
+
+## 71. A flock that rises from the marsh
+
+Was step 49 (snow geese lifting off a marsh), in a world of its own; now in the wetlands, deltas and lake shores the seed gives. Birds that rest on the water and the mud in a crowd (snow geese on the prairie marsh in spring and autumn;
+lapwings, dunlins or knots on a temperate shore) go up all at once, wheel as one sheet that shows light and dark as it turns, and come down again where they were. Something sets them off, and need not be seen: an eagle over the marsh
+is enough. After 69: it shares the birds in flight. Its own: the same birds on the ground and in the air (those that rest are those that rise, none appears); the moment of rising runs through the crowd as a wave, not all in one frame;
+between two risings they rest for minutes.
+
+Done when: in a seeded wetland the flock rises, wheels and settles, the count on the ground before and after is the same, and the owner finds it good in motion.
+
+**Built on 2026-12-22: `done`. Not yet watched by the owner.** `crowds.js` in `world/` is new: who rests where, how many, and when they go up. `rising.js` in `animals/` is new: the way the flock flies, where each bird is, and how it is painted.
+
+- **Who:** 260 to 760 snow geese on the lakes, marshes and rivers of the prairie in spring and autumn, 220 to 620 northern lapwings on temperate ground by the water from autumn to spring; only in a world that has the kind (its part of the region, its season, awake, not hidden),
+  by day, not in a storm nor in mist (mist hid them altogether, in 677). Looked up: nearly all snow geese of a flock go up when an eagle comes over (DeSoto Lake, Iowa); 400 to 800 lapwings on the Stour estuary from November to March. Dunlins and knots were left out: no region has them.
+- **Where:** nothing is made for it. Open and nearly level ground, partly under shallow water (geese also rest on the open lake), away from trees, reeds and herds; of all such places the one the eye on its loop has longest before it, as far off as the kind needs to wheel in the picture
+  (100 to 200 m for geese), and not behind trees. 14 of the first 400 seeds have such a crowd, of 41 with the right region and season (the weather, the hour and the ground take the others). One to three times in a round of thirteen minutes they go up, more than three minutes apart, while the eye has them before it.
+- **The same birds** rest and fly: a bird has one place at each moment, that follows from the time alone, so none can be lost, added or moved by a jump. The alarm runs through the crowd at 21 m/s. The flock flies up into the wind, wheels, and lands into it. All birds fly the same curve from their own
+  spot, a little later the further they stood from the alarm, so each turn runs through the flock too. In the air they stand half as far apart again, in a sheet that leans. It flies a figure of eight or twice round to one side, left or right: the one the eye sees longest and that keeps clear of it.
+- **Not shown, but found:** the eye does not turn to them, and the name in the list is a link only where other birds of the kind are. No eagle is painted.
+- **For the flamingos (72):** a kind is a row in `CROWDS`, and `rising.js` takes any group with `crowd` in it.
+
+**Measured** at thirty frames a second through a whole rising (two minutes; 1205, 2 and 268, snow geese; 124 and 393, lapwings). Before, all in the air, and after: 644, 462, 532, 414 and 603, the same each time; every bird is back on its spot to the last digit. From the first bird to the last
+off the ground 3.0 to 3.7 s; the last is down after 64 to 65 s (geese) and 73 to 74 (lapwings). Pace through the air 17.0 and 11.0 m/s, each its kind's. No bird jumps: the largest step from frame to frame is .81 m (geese) and .61 (lapwings), what their pace down the wind makes; the largest change
+of speed 14.1 m/s2 (in a banked turn or at the landing), the fastest turn .75 rad a second. In the worlds looked at the middle of a flock comes no nearer to the eye than 45 m, most stay beyond 80.
+Picture of 1366x768 in 1205, the eye drifting, each frame painted with the flock and without it: pixels that flicker 10379 and 10319 while it rests, 15433 and 14528 as it goes up, 8509 and 6467 while it wheels; beside the birds' own strokes 10318, 14518 and 6347, no more than without. What is more is wings that beat.
+Firefox, 2021x1025, world 1205 (`tools/bench.html?seeds=1205&still=1&rise=1`, new), with the 644 geese and without them, ms a frame: at rest 14.4 and 14.0, two seconds after the alarm 14.7 and 14.1, at 12 s 13.9 and 13.8, at 25 s 14.6 and 14.5, at 45 s 16.3 and 15.3; the budget is 25.
+Through a whole rising it kept 30.0 frames a second, 33 ms from one to the next, the slowest 1% 33 and the longest 42, the same three figures as while they rest: no frame jolts. The world as it opens 14.6 ms, on main 14.3. Making a crowd's world takes some 0.1 to 0.3 s longer.
+
+**To look for:** 1205 (a prairie marsh, after 4.3 minutes: six stills `71_1205_-3.jpg`, `_3`, `_10`, `_20`, `_30`, `_45`, seconds from the alarm), 2 (4.0), 268 (3.3 and 10.3), 124 (lapwings, 1.7), 302 (rain, 0.7). Whether one sees it when nobody says so; whether the sheet turns light and dark enough; whether
+once or twice in a round is too seldom. In a wood (56) the flock is half behind the trees. Now and then one bird of the edge passes the eye at some ten metres (302 at 10.5 minutes). They are not mirrored in the water, and make no sound.
+
+**Seen at all.** The flock and the lines of step 69 are laid out for what the eye has before it on its loop, and it was hardly ever on its loop: of the 8 risings and 8 passages in 1205, 2, 63 and 268 it was off on a look of its own
+at nearly every one. It sets out no more when one is due within 130 seconds (`due` in `main.js`): in ten worlds it is then at every rising on its loop, and at most a third of the time away from a line; two to four looks closer
+are left in thirteen minutes. Of 15 risings in eight worlds, counted with the eye as it really goes, in a picture of 16 by 9: 69% of the flock is in it over the 70 seconds after the alarm (the middle one; the least 22%, 268 at 10.3 minutes).
 
 ## 51. Fireflies in a forest at night (removed)
 

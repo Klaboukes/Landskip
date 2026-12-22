@@ -1,8 +1,8 @@
 # Roadmap: the land, its skies and its animals
 
-Steps 69 to 73: the picture itself, and what happens in it (33, 34, 55 to 58 and 68 are built: `ROADMAP-ARCHIVE.md`). Their status and their order are in the table of `ROADMAP.md`; what a frame may cost is under "The budget" there.
+Steps 70, 72 and 73: the picture itself, and what happens in it (33, 34, 55 to 58, 68, 69 and 71 are built: `ROADMAP-ARCHIVE.md`). Their status and their order are in the table of `ROADMAP.md`; what a frame may cost is under "The budget" there.
 
-## What happens in a world (70 to 73; 69, the geese, is built: `ROADMAP-ARCHIVE.md`)
+## What happens in a world (70, 72, 73; 69, the geese, and 71, the flock that rises, are built: `ROADMAP-ARCHIVE.md`)
 
 Set on 2026-12-20, when the owner closed the spectacles (`ROADMAP-ARCHIVE.md`): "only the Starlings are really worth keeping ... the Starlings are set in the sky of a world that this project was created for, while the rest need
 it's own scenes and worlds". **The rule: something that happens is welcome only if it can happen in a world as the seed lays it, with nothing built for it.** No region, shape, light or loop of the eye is made for it; the landscape stays
@@ -14,19 +14,10 @@ it good, within the budget of that world.
 The owner named the first three on 2026-12-20, and asked whether some of the dropped spectacles could come back this way: the flamingos (48), the snow geese (49) and the sardines (60) can, as 72, 71 and 73. Not the bats (50: they need a
 cave) and not yet the herd under its dust (61: large animals in tens of thousands, against "few large animals"; it could come back as dust over a herd the land can feed).
 
-## 71. A flock that rises from the marsh
-
-Was step 49 (snow geese lifting off a marsh), in a world of its own; now in the wetlands, deltas and lake shores the seed gives. Birds that rest on the water and the mud in a crowd (snow geese on the prairie marsh in spring and autumn;
-lapwings, dunlins or knots on a temperate shore) go up all at once, wheel as one sheet that shows light and dark as it turns, and come down again where they were. Something sets them off, and need not be seen: an eagle over the marsh
-is enough. After 69: it shares the birds in flight. Its own: the same birds on the ground and in the air (those that rest are those that rise, none appears); the moment of rising runs through the crowd as a wave, not all in one frame;
-between two risings they rest for minutes.
-
-Done when: in a seeded wetland the flock rises, wheels and settles, the count on the ground before and after is the same, and the owner finds it good in motion.
-
 ## 72. A band of flamingos along a lake
 
 Was step 48 (flamingos on a soda lake), in a world of its own; now on the lakes the savanna already has. Lesser flamingos (*Phoeniconaias minor*; in `nature.js`, standing and flying) stand as a pink band along a shore: thousands, far
-off a mass of colour that becomes birds as the eye comes near, mirrored in still water, feeding in step. Now and then a sheet of them runs over the water and goes up (the rising of 71). The same for the greater flamingo on a lagoon of
+off a mass of colour that becomes birds as the eye comes near, mirrored in still water, feeding in step. Now and then a sheet of them runs over the water and goes up (the rising of 71: `rising.js` takes any group with `crowd` in it, and `CROWDS` in `crowds.js` a row for each kind; a flamingo runs before it is off, which it does not do yet, and thousands need a leaner bird far off). The same for the greater flamingo on a lagoon of
 the Mediterranean. Left out of the old step: the soda lake, its bare hills and its steam. To settle first: whether a lake of the savanna can feed such a crowd ("a world that could be": they sieve algae from alkaline water, so only where
 the region has such a lake).
 

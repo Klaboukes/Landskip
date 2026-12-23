@@ -31,8 +31,8 @@ const DEAD = [0.3, 0.2, 0.11],
    thick, 0 to 1), tall (how high the grass of the place is), stones (how many lie about), heads [{d, col, m}], leaves
    (colours of the trees' leaves), shade(x, z): how deep the shadow of a tree lies there (0 to 1), cones: conifers grow
    in this world, salt: the water below is the sea, wrack: the colour of the weed it leaves, ripe: how far the grass is
-   in seed (0 to 1); put: the brush, born(): when the next mark is put down, R: dice, heightAt: the height of the
-   ground */
+   in seed (0 to 1), smallLeaves: the trees' leaves are those of a mangrove; put: the brush, born(): when the next mark
+   is put down, R: dice, heightAt: the height of the ground */
 /* where the stones lie: not spread evenly but gathered, in stretches a few steps wide with hardly any between them, and
    in a line along the water where the waves leave them */
 const stony = (worldX, worldZ, above) =>
@@ -466,12 +466,21 @@ export function sward(put, born, R, heightAt, corners, step) {
         } else {
           const leaf =
               step.leaves.length && R() < step.fresh ? step.leaves[Math.floor(R() * step.leaves.length)] : DEAD,
-            colour = shade(mix3(leaf, DEAD, between(0, 0.5)), between(0.75, 1.25));
-          flat(
-            randomRank(), x, z, between(0.09, 0.17), R() * TAU, between(0.05, 0.09), colour, tip(colour), 2, 0.15,
-            [groundNormal[0] + between(-0.4, 0.4), groundNormal[1], groundNormal[2] + between(-0.4, 0.4)], 0.035,
-            between(-0.3, 0.3)
-          );
+            colour = shade(mix3(leaf, DEAD, between(0, 0.5)), between(0.75, 1.25)),
+            /* a leaf of the mangrove, some 10 cm long and half as wide: beside it crabs of 5 cm run, that tell its size.
+               Two lie where elsewhere one does, or the mud under the trees is bare */
+            small = step.smallLeaves;
+          for (let k = 0; k < (small ? 2 : 1); k++) {
+            const leafX = x + (k ? between(-0.25, 0.25) : 0),
+              leafZ = z + (k ? between(-0.25, 0.25) : 0);
+            flat(
+              randomRank(), leafX, leafZ, small ? between(0.07, 0.12) : between(0.09, 0.17), R() * TAU,
+              small ? between(0.032, 0.052) : between(0.05, 0.09), k ? times(colour, between(0.85, 1.15)) : colour,
+              tip(colour), 2, 0.15,
+              [groundNormal[0] + between(-0.4, 0.4), groundNormal[1], groundNormal[2] + between(-0.4, 0.4)],
+              small ? 0.02 : 0.035, between(-0.3, 0.3)
+            );
+          }
         }
       } else if (R() < step.stones * (1 - 0.75 * thick) * stony(worldX, worldZ, above))
         pebble(x, z, y, 0.018 + 0.095 * Math.pow(R(), 3.4), groundColour, groundNormal, lightShare);

@@ -896,7 +896,7 @@ function* nearGround(steps, startI, startJ, ownDice, strokeLayer) {
         grass: grass ? Math.min(1, (grass.def.sparse || 1) * 0.95) : 0,
         tall: grass ? Math.min(0.36, Math.max(0.12, (grass.def.h[0] + grass.def.h[1]) * 0.24)) : 0.12, stones, heads,
         leaves, shade: shadowAt, cones, salt, wrack, ripe: W.snow ? 0 : RIPE[W.season] || 1,
-        fresh: W.season === 'autumn' ? 0.85 : 0.15
+        fresh: W.season === 'autumn' ? 0.85 : 0.15, smallLeaves: W.biome === 'mangrove'
       });
     }
 }

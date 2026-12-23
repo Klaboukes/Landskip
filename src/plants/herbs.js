@@ -1833,7 +1833,8 @@ export function cushion(
     },
     domeHeight = half => Math.max(height * 0.9, half * 0.7),
     /* what creeps: hardly a hand high */
-    creeps = !dome && !inRows && height < 0.2 && (build.body === 'leafy' || build.body === 'pad');
+    creeps = !dome && !inRows && height < 0.2 && (build.body === 'leafy' || build.body === 'pad'),
+    heath = build.body === 'heath';
   if (!closeUp) {
     /* from far off one soft touch: in the colour of its flowers, or, where what it bears is berries, of its leaf (a
        crowberry's was the black of its berries: a dark oval on the meadow, which showed once the tufts stood in
@@ -1934,7 +1935,8 @@ export function cushion(
           0.55,
           sway * 0.5,
           sway * 1.5,
-          0.4,
+          /* hardly any light comes through a heather's bells: at .4 a heath glowed pink against a red sun */
+          0.31,
           0.15,
           0.5
         );
@@ -2066,7 +2068,8 @@ export function cushion(
             BODY + 0.05 * i, [point[0], point[1] - height * 0.15, point[2]],
             [point[0], point[1] + height * 0.12, point[2]],
             [point[0] + dx * u * 0.06, point[1] + height * (build.long || 0.4), point[2] + dz * u * 0.06],
-            0.03 + height * 0.06, dabColour, light(dabColour), 2, 0.3, sway, sway * 2.4, 0.4, 0.3, 0.8, NEARGO
+            0.03 + height * 0.06, dabColour, light(dabColour), 2, 0.3, sway, sway * 2.4, heath ? 0.31 : 0.4, 0.3, 0.8,
+            NEARGO
           );
         else
           dab(
@@ -2171,7 +2174,7 @@ export function cushion(
             stroke(
               FINE, [spot[0], spot[1] - length * 0.14, spot[2]], spot, [spot[0], spot[1] + length * 0.16, spot[2]],
               width * (1.2 - 0.3 * fraction), times(flowerColour, between(0.85, 1.15)), light(flowerColour), 2, 0.2,
-              sway * 2, sway * 2.2, 0.4, 0.2
+              sway * 2, sway * 2.2, heath ? 0.31 : 0.4, 0.2
             );
           }
         }

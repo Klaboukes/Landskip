@@ -1018,18 +1018,15 @@ function lightOn(nx, ny, nz, vis, y) {
     }
   } else for (let i = 0; i < 3; i++) lightValue[i] = SUNC[i] * direct + AMBIENT[i] * up + BOUNCE[i];
 }
-export function lit(albedo, n, visible, y, gain = 1) {
-  lightOn(n[0], n[1], n[2], visible, y);
-  const colour = [
 /* before a storm (brassy, 0 to 1) the low sun under the wall of cloud goes through a leaf as well as onto it: what is
    green and lies in the sun turns yellow and glows, as sand does by itself; a wood stood there as dark paint (world 11).
    Not in a day that passes: there the paint outlives the storm */
 let brassy = 0;
+export function lit(albedo, n, visible, y, gain = 1) {
+  lightOn(n[0], n[1], n[2], visible, y);
+  const colour = [
     albedo[0] * lightValue[0] * gain, albedo[1] * lightValue[1] * gain, albedo[2] * lightValue[2] * gain
   ];
-  if (day) colour[3] = tagOf(n, visible);
-  return colour;
-}
   if (brassy > 0 && albedo[1] > albedo[0]) {
     const facing = n[0] * SUN[0] + n[1] * SUN[1] + n[2] * SUN[2],
       through =
@@ -1037,6 +1034,9 @@ let brassy = 0;
     colour[0] *= 1 + 0.75 * through;
     colour[1] *= 1 + 0.42 * through;
   }
+  if (day) colour[3] = tagOf(n, visible);
+  return colour;
+}
 /* IN A DAY THAT PASSES a colour takes with it what light it was painted in (its fourth number): the way it faces and how
    much of the sun it had, so that the brush can give it another (relit in brush.js). Three times 40 steps, 16 steps,
    and 8 for how much the mark glows, in one number. mix3 and times (world.js) and the painters' own colour sums hand
@@ -2142,14 +2142,6 @@ const waterStrokes = layer(14000);
 }
 const waterMesh = hang(strokeMesh(waterStrokes, strokeMat(COMMON, ['WATER'], {blend: true, minPx: 2}), 4), 6);
 
-/* FALLING SNOW: flakes in two boxes that repeat round the eye, the near ones small and few, the further ones larger and
-   soft. Each is a touch of pale paint that falls slowly and sways (the brush moves them: SNOW); a world's sky says how
-   many of them fall */
-const flakeStrokes = layer(12600);
-{
-  const R = mkRng(9),
-    between = (a, b) => a + (b - a) * R();
-  for (const [span, near, far, count, minWidth, maxWidth] of [
 /* THE CRACKS IN THE ICE: where a lake is frozen far enough out, long dark lines run over it, a little crooked, now and
    then one forks off, and along some the ice has been pressed up into a pale ridge. They lie there once and for all, as
    the land does */
@@ -2211,6 +2203,14 @@ function paintCracks() {
   }
 }
 
+/* FALLING SNOW: flakes in two boxes that repeat round the eye, the near ones small and few, the further ones larger and
+   soft. Each is a touch of pale paint that falls slowly and sways (the brush moves them: SNOW); a world's sky says how
+   many of them fall */
+const flakeStrokes = layer(12600);
+{
+  const R = mkRng(9),
+    between = (a, b) => a + (b - a) * R();
+  for (const [span, near, far, count, minWidth, maxWidth] of [
     [70, 5, 27, 4500, 0.13, 0.25], [230, 21, 96, 8000, 0.42, 0.8]
   ])
     for (let i = 0; i < count; i++) {
@@ -2735,6 +2735,8 @@ export function setWorld(world, time) {
   broadMesh.sync();
   paintSky();
   paintFar();
+  paintCracks();
+  crackMesh.sync();
   if (hooks.world) hooks.world(world, time);
   beginShades();
 }
@@ -2743,8 +2745,6 @@ function seen(region, mirrored) {
   sphere.center.set(region.cx, mirrored ? 2 * SEA - region.cy : region.cy, region.cz);
   sphere.radius = region.rad;
   return frustum.intersectsSphere(sphere);
-  paintCracks();
-  crackMesh.sync();
 }
 /* which way the eye looks, from how its head is turned */
 export function look() {
@@ -2949,6 +2949,7 @@ function paintPicture(air, water, piece = null) {
   uniforms.uGrain.value = uniforms.uPiece.value.z > 1 ? 0.13 : 0;
   seaMesh.visible = waterMesh.visible = !UNDER && !DIVED;
   snowMesh.visible = snowFalls && !DIVED;
+  crackMesh.visible = crackStrokes.n > 0;
   for (const region of regions) {
     if (region.off) continue;
     const visible = region.d < sight + region.rad && seen(region, false);
@@ -2957,7 +2958,6 @@ function paintPicture(air, water, piece = null) {
       region.l1.M.coarse(0);
     }
     if (region.l2) region.l2.M.visible = visible && region.d < 62 + region.rad;
-  crackMesh.visible = crackStrokes.n > 0;
     if (region.pl) {
       for (const part of region.pl.parts) {
         part.M.visible = visible && part.M.geometry.instanceCount > 0 && (!part.cut || pieceSeen(part));

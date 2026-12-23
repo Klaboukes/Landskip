@@ -846,11 +846,11 @@ void main() {
   birth += uT0;
   /* the sky is never finished: each of its strokes is painted again, in the colour the sky has there by then, every two
      minutes or so */
+  /* how far one stroke of the sky is lighter or darker than the next: hardly where snow falls out of it */
+  float unlike = uBank.w < -1.5 ? .16 - .1 * min(uBank.z / .7, 1.) : .16;
   /* a6.w: a mark of the sky that keeps its own colour: the moon; a star (a soft round light) and the breath of light
      under the stars, which are hidden where a cloud stands before them. A star comes on slowly */
   if (shape > 3.5 && a6.w > .5) {
-    vec3 skyDir = normalize(start + end);
-    op *= 1. - .97 * cloudCov(skyDir, cloudDen(skyDir, uTime), max(dot(skyDir, uSun), 0.), bankAt(skyDir));
 #ifdef DAY
     /* the stars go round as the sun and the moon do, about the pole of this sky (uHeaven: where it stands, and how far
        they have gone since the world opened); some set and others come up */
@@ -861,6 +861,8 @@ void main() {
     middle = HEAVEN(middle);
     end = HEAVEN(end);
 #endif
+    vec3 skyDir = normalize(start + end);
+    op *= 1. - .97 * cloudCov(skyDir, cloudDen(skyDir, uTime), max(dot(skyDir, uSun), 0.), bankAt(skyDir));
     if (shape > 4.5) dur *= 7.;
 #ifdef DAY
     /* they come out as the sky goes dark, and pale round the moon, wherever it stands. The light under them is given
@@ -871,8 +873,6 @@ void main() {
       return;
     }
     if (shape < 4.5) c1 = c2 = c1 + mix(uSky[2], uSky[4], smoothstep(.05, .5, skyDir.y));
-  /* how far one stroke of the sky is lighter or darker than the next: hardly where snow falls out of it */
-  float unlike = uBank.w < -1.5 ? .16 - .1 * min(uBank.z / .7, 1.) : .16;
 #endif
   }
 #ifdef DAY
@@ -1662,22 +1662,6 @@ ${curtainGLSL}
           / max(lightOf(uLit0, facing, vis, footY), vec3(1e-4));
 #else
       vec3 change = relit(facing, vis, footY, shade);
-#endif
-      c1 *= change;
-      c2 *= change;
-      c1 *= min(1., 1.15 / max(max(c1.r, c1.g), max(c1.b, 1e-3)));
-      c2 *= min(1., 1.15 / max(max(c2.r, c2.g), max(c2.b, 1e-3)));
-    }
-#else
-    vec2 shade = RELIT == 3 ? vec2(0.) : shadeOf(tShade, centre.xz);
-    vec3 change = relit(a5.xyz, shade.x, footY, shade);
-    c1 *= change;
-    c2 *= change;
-#endif
-#ifdef FAR
-    /* a far range: a4.z how light, a4.x how steep it goes up along itself: the side toward the light is the light one */
-    if (a7.z > 1.5) {
-      vec2 way = normalize(centre.xz),
 #ifndef HERB
       /* the bright touches and the dark heart of a crown were laid for the sun it was painted under. Once that has gone
          round (moved), the side toward the light is lifted a little and the other one sinks, so that the crown is
@@ -1687,9 +1671,9 @@ ${curtainGLSL}
             / (straight + dot(uLit1[2], vec3(.3, .5, .2)) + 1e-4);
       change *= 1. + moved * (dot(facing, facing) < .2 ? .12 : .34 * (dot(facing, uLit1[0]) - .1));
 #endif
-        sun = normalize(uSun.xz + vec2(1e-5));
-      float side = -clamp((way.x * sun.y - way.y * sun.x) * 6., -1., 1.);
-      vec3 land = mix(uFar[0], uFar[1], clamp(.5 + side * a4.x, 0., 1.) * .6);
+#endif
+      c1 *= change;
+      c2 *= change;
 #ifndef FAR
       /* where little is left of the light a mark was painted in, little is left of its colour: by the moon a yellow
          crown is a pale one, not yellow. In a world that opens at night nothing is lost: there it was painted so */
@@ -1704,6 +1688,22 @@ ${curtainGLSL}
         c2 = mix(c2, light2 * lamp, .55 * lost) * (1. - .4 * lost * smoothstep(.03, .2, light2));
       }
 #endif
+      c1 *= min(1., 1.15 / max(max(c1.r, c1.g), max(c1.b, 1e-3)));
+      c2 *= min(1., 1.15 / max(max(c2.r, c2.g), max(c2.b, 1e-3)));
+    }
+#else
+    vec2 shade = RELIT == 3 ? vec2(0.) : shadeOf(tShade, centre.xz);
+    vec3 change = relit(a5.xyz, shade.x, footY, shade);
+    c1 *= change;
+    c2 *= change;
+#endif
+#ifdef FAR
+    /* a far range: a4.z how light, a4.x how steep it goes up along itself: the side toward the light is the light one */
+    if (a7.z > 1.5) {
+      vec2 way = normalize(centre.xz),
+        sun = normalize(uSun.xz + vec2(1e-5));
+      float side = -clamp((way.x * sun.y - way.y * sun.x) * 6., -1., 1.);
+      vec3 land = mix(uFar[0], uFar[1], clamp(.5 + side * a4.x, 0., 1.) * .6);
       c1 = land * a3.x;
       c2 = land * a4.z;
     }

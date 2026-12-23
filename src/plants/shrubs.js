@@ -364,7 +364,7 @@ function crown(centre, headRadius, leaf, sunlight, frame, def, scale) {
             fanDirection[0] * cosSpread + sideX * sinSpread, fanDirection[1] * cosSpread,
             fanDirection[2] * cosSpread + sideZ * sinSpread
           ],
-          segmentLength = fanLength * between(0.85, 1.05),
+          segmentLength = fanLength * between(0.88, 1.08),
           hang = segmentLength * (0.12 + 0.3 * Math.abs(sinSpread)) * (0.5 + frame.droop * 2);
         const segmentEnd = [
           fanBase[0] + segmentDirection[0] * segmentLength, fanBase[1] + segmentDirection[1] * segmentLength - hang,

@@ -17,13 +17,13 @@ import {FAUNA, ashore} from '../world/nature.js';
 import {amble, beast, feed, mouth, reachTop, travel} from './beasts.js';
 import {wade, wader, wash} from './waders.js';
 import {paddle, swimmer} from './swimmers.js';
-import {crawl, crawler} from './crawlers.js';
+import {crawl, crawler, groundBed} from './crawlers.js';
 import {glide, glider, pulse, jelly, glideSpeed} from './gliders.js';
 import {school, swim, fish, fishSpeed, crowded} from './fishes.js';
 import {fly, flier, heading, lead, stops} from './fliers.js';
 import {surface, cetacean, blows, water, splash, shade, SHOWS, underSpine, isWhale, whaleFrame} from './whales.js';
 import {swarmWorld, swarmStep, swarm} from './swarm.js';
-import {clearSkeins, paintSkein, hangSkeins, skein} from './skeins.js';
+import {clearSkeins, paintSkein, hangSkeins, skein, farBird} from './skeins.js';
 import {clearCrowds, paintCrowd, hangCrowds, crowdAt, sinceAlarm} from './rising.js';
 import {bandWorld, flamingos, membersOf, paintBand} from './flamingos.js';
 import {shoalWorld, shoalStep, shoal, shoalAway} from './shoal.js';
@@ -959,6 +959,7 @@ function waders(group, def, time, dt, cosView) {
 function crawlers(group, def, time, dt, cosView) {
   const far = Math.max(130, 90 * zoom);
   if (!group.show && !visible(group.x, heightAt(group.x, group.z), group.z, far + group.rad, -1)) return;
+  groundBed(shadowLayer, crawlLayer, opacity, birth, group, def);
   for (const animal of group.list) {
     crawl(group, animal, def, dt, group.show ? anywhere : fits, time);
     if (!visible(animal.x, animal.y, animal.z, far, cosView)) continue;
@@ -1404,7 +1405,8 @@ hooks.step = (dt, time, cosView) => {
     if (falcon && opacity > 0 && visible(falcon.a.x, falcon.a.y, falcon.a.z, 700, cosView)) {
       seenRow = 0;
       mark(falcon.a.x, falcon.a.y, falcon.a.z, falcon.d.span, falcon.d.span * 0.45);
-      flier(bodyLayer, wingLayer, opacity, birth, falcon.a, falcon.d, time - startTime);
+      const {x, y, z} = falcon.a;
+      farBird(falcon.a, falcon.d, time - startTime, opacity, Math.hypot(x - cam.x, y - cam.y, z - cam.z));
     }
   }
   bodyMesh.sync();

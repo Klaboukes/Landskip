@@ -1278,7 +1278,9 @@ const FACES = {'': -1, point: -1, small: -1, beak: -1, mouth: 0.36, big: 0.3, hu
 function head(animal, def, build, size, depth, sideColour, topColour, bellyColour, blendColour, rightSign, rightSeen) {
   const headKind = build.hd,
     thickness = build.wd * depth,
-    dark = times(sideColour, 0.55);
+    dark = times(sideColour, 0.55),
+    /* from well above the line of the mouth lies under the head: painted, it hung beside it like a whisker */
+    mouthSeen = 1 - smooth(0.45, 0.7, setNormal(0, 1, 0));
   if (headKind === 'point') {
     strokeIndex = 18;
     laySide(
@@ -1358,7 +1360,7 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
     laySide(
       stroke(
         -0.004, -0.08, rightSign * thickness * 0.2, 0.03, -0.09, rightSign * thickness * 0.4, 0.075, -0.1,
-        rightSign * thickness * 0.48, depth * 0.03, dark, dark, 1, 0.4, DETAIL, levelFins * sideSeen
+        rightSign * thickness * 0.48, depth * 0.03, dark, dark, 1, 0.4, DETAIL, levelFins * sideSeen * mouthSeen
       ),
       0.03
     );
@@ -1398,8 +1400,8 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
     laySide(
       stroke(
         0.01, -0.06, rightSign * thickness * 0.3, 0.08, -0.13, rightSign * thickness * 0.45, 0.15, -0.18,
-        rightSign * thickness * 0.45, depth * 0.04, dark, dark, 1, 0.4, DETAIL, levelFins * smooth(0.25, 0.55,
-        rightSeen)
+        rightSign * thickness * 0.45, depth * 0.04, dark, dark, 1, 0.4, DETAIL,
+        levelFins * smooth(0.25, 0.55, rightSeen) * mouthSeen
       ),
       0.08
     );

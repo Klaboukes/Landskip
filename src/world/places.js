@@ -90,7 +90,7 @@ export function rareFirst(entries) {
     marksWith = new Map();
     for (const place of PLACES) {
       const here = (place.parts ? partsAt(place) : [null]).map(part => inPart(BIOMES[place.biome], part)),
-        lists = here.flatMap(land => [land.fauna, land.reef?.fauna, land.gardens?.fauna]),
+        lists = here.flatMap(land => [land.fauna, land.smallLife, land.reef?.fauna, land.gardens?.fauna]),
         names = new Set(lists.flatMap(list => list || []).map(key => FAUNA[key].name));
       for (const name of names) marksWith.set(name, (marksWith.get(name) || 0) + 1);
     }

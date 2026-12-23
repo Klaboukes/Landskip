@@ -233,15 +233,25 @@ export const FAUNA = {
 /* what an island here has in place of the lists of its region (tropical in nature.js) */
 export const OWN = {
   titles: {coast: 'Palm shore', island: 'Caribbean island', bay: 'Caribbean bay', archipelago: 'Caribbean cays'},
-  trees: ['coconut', 'royalpalm', 'thatchpalm', 'seagrape', 'gumbolimbo', 'geiger', 'pinktrumpet', 'lignumvitae'],
-  treeN: [5, 7],
-  shrubs: ['redmangrove', 'hibiscus', 'frangipani', 'cocoplum'],
-  low: ['beachgrass', 'giantswordfern', 'railroadvine', 'beachspiderlily', 'goldenrodsea', 'baybean'],
+  trees: [
+    'coconut', 'royalpalm', 'thatchpalm', 'seagrape', 'gumbolimbo', 'geiger', 'pinktrumpet', 'lignumvitae', 'buttonwood',
+    'mahogany'
+  ],
+  treeN: [6, 8],
+  shrubs: ['redmangrove', 'hibiscus', 'frangipani', 'cocoplum', 'baycedar', 'sealavender', 'buttonsage'],
+  low: [
+    'beachgrass', 'giantswordfern', 'railroadvine', 'beachspiderlily', 'goldenrodsea', 'baybean', 'seapurslane', 'seaoxeye',
+    'wildheliconia', 'porterweed', 'creepingoxeye'
+  ],
   fauna: [
     'pelican', 'frigatebird', 'amflamingo', 'egret', 'dolphin', 'humpback', 'brownbooby', 'royaltern', 'whitetailtropic', 'sootytern',
     'noddy', 'roseate', 'tricolored', 'osprey', 'spinner', 'bulldogbat'
   ],
-  faunaN: [8, 11]
+  faunaN: [8, 11],
+  smallLife: [
+    'laughinggull', 'sandwichtern', 'whitecrownedpigeon', 'caribbeanmartin', 'whiteibis', 'blackneckedstilt', 'willet', 'turnstone',
+    'greatblue', 'snowyegret', 'yellowcrowned', 'bahamapintail'
+  ]
 };
 
 /* THE SEA: as `reef` of tropical in nature.js, where every name in it is said */

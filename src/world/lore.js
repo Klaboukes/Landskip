@@ -6,6 +6,7 @@ import {LORE as midsea} from './midsea.js';
 import {LORE as cortez} from './cortez.js';
 import {LORE as kelpcoast} from './kelpcoast.js';
 import {LORE as shore} from './shore.js';
+import {LORE as plenty} from './plenty.js';
 
 const ANIMALS = `
 Moose: It wades into lakes to eat water plants, and can close its nostrils and dive for them. The bull grows his whole antlers anew every summer.
@@ -654,7 +655,7 @@ Long-spined sea urchin: Its spines turn slowly to point at whatever comes near. 
 
 /* by the name a kind has in nature.js, which is how the lists hold it (visit.js) */
 export const LORE = new Map(
-  (ANIMALS + PLANTS + LOW + caribbean + midsea + cortez + kelpcoast + shore)
+  (ANIMALS + PLANTS + LOW + caribbean + midsea + cortez + kelpcoast + shore + plenty)
     .split('\n')
     .filter(Boolean)
     .map(line => {

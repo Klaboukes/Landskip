@@ -171,7 +171,8 @@ Great Barrier Reef, a kelp forest off California, and the blue deep over a seamo
 trees, shrubs, grasses and flowers, and its own animals: herds that graze, birds in flight, waders in the shallows, swans and
 ducks on the water, crabs and sanderlings along the sea, whales and dolphins out on it; under water corals, sea fans and
 kelp, schools of fish, rays, turtles and jellyfish. All of them are real species; `src/world/nature.js` is the list, with
-those of four seas, and of the shore, in files of their own beside it (`caribbean.js`, `midsea.js`, `cortez.js`, `kelpcoast.js`, `shore.js`).
+those of four seas, and of the shore, in files of their own beside it (`caribbean.js`, `midsea.js`, `cortez.js`, `kelpcoast.js`, `shore.js`), and
+more small life for every region with land in `plenty.js`.
 
 **Trees and shrubs.** A tree grows as its kind does: an oak's broad crown on crooked limbs, a beech's tall
 egg, a birch's white trunk under leaf that hangs, a Scots pine's clouds of needles high on a bare trunk, a stone pine's dome, a spruce's
@@ -198,8 +199,9 @@ crane is of the first alone, the crested ibis of the last; a savanna is a soda l
 tundra is Arctic Canada, Greenland or Svalbard; a coral island is of the Caribbean or of the South Seas. What a part has is in `src/world/parts.js`; where every kind was looked up, and what is still open, in
 [docs/RANGES.md](docs/RANGES.md).
 
-**Which kinds, and when.** A world takes some of its region's kinds: about eight trees
-and shrubs, six grasses and flowers, a few kinds that cover the ground (mosses, clover, daisies, crowberry) and ten animals, each only in the seasons it is really there: in winter the bears and marmots
+**Which kinds, and when.** A world takes some of its region's kinds: about eleven trees
+and shrubs, ten grasses and flowers, a few kinds that cover the ground (mosses, clover, daisies, crowberry) and seventeen animals: some ten of the larger ones, and besides them the small life of the place (partridges and quails, doves, martins, terns, shanks, ducks,
+rabbits: `smallLife` in `nature.js`, fewer where little grows), each only in the seasons it is really there: in winter the bears and marmots
 sleep, the cranes, most geese and ducks have flown, and the whales of the polar sea have gone out to the ice edge.
 The herds that stay graze where they have scraped the snow away with a
 hoof, and the lichen and the sedge under it show; muskoxen graze where the wind has blown the ground bare. A hare crouches over its long hind legs, hops, and sits up to look about, the mountain hare white in winter; a marmot sits bolt upright on
@@ -327,6 +329,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/world/stories.js` | What is worth knowing of every place on the globe, two short parts each, for its card and its panel |
 | `src/world/coasts.js` | The coasts of the Earth in some seven hundred points, put down by hand |
 | `src/world/lore.js` | Something worth knowing of every kind, a line each, for its label |
+| `src/world/plenty.js` | More small life for the land: game birds, doves, gulls and terns, shanks, ducks, small quadrupeds, and the flowers and shrubs that came with them |
 | `src/world/shore.js` | The small animals of the sea's shore, and on which coast and in which season each lives |
 | `src/world/passage.js` | Who passes over on the way elsewhere (geese, cranes): which kinds, how many, when, and from which side |
 | `src/world/crowds.js` | The crowds that rest by the water and rise now and then (snow geese, lapwings): which kinds, how many, where each bird rests, and when they go up |

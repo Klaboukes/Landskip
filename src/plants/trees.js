@@ -119,7 +119,8 @@ const KIND = {
   Chilopsis: 'thorn', Balanites: 'thorn', Bursera: 'thorn', Rhizophora: 'mangrove', Bruguiera: 'mangrove',
   Heritiera: 'sundari', Avicennia: 'avicennia', Excoecaria: 'low', Betula: 'birch', 'Betula pubescens': 'downy',
   'Bursera simaruba': 'plane', Coccoloba: 'low', Cordia: 'fruit', Tabebuia: 'fruit', Guaiacum: 'holm', Aesculus: 'low',
-  'Quercus agrifolia': 'oak', Hesperocyparis: 'cypress', 'Betula papyrifera': 'paper', 'Betula platyphylla': 'downy', Sonneratia: 'keora'
+  'Quercus agrifolia': 'oak', Hesperocyparis: 'cypress', 'Betula papyrifera': 'paper', 'Betula platyphylla': 'downy', Sonneratia: 'keora',
+  Morinda: 'fruit', 'Cordia subcordata': 'dense', Conocarpus: 'low', Swietenia: 'dense', Xylocarpus: 'fig'
 };
 /* the outline of a crown: its half-width at t (0 its foot, 1 its top) as a share of the widest, which is at c; p: how
    full (2 round, more boxy) */

@@ -188,8 +188,11 @@ export const REGION = {
   seasons: {spring: 3, summer: 2},
   season: {
     /* the gray whales pass in spring on their way north; the gulls that breed in the Gulf come in summer */
-    spring: {name: 'spring', ground: {grassA: rgb(0.24, 0.4, 0.1), grassB: rgb(0.34, 0.42, 0.13)}, away: ['heermann', 'humpback']},
-    summer: {name: 'golden summer', away: ['graywhale']}
+    spring: {
+      name: 'spring', ground: {grassA: rgb(0.24, 0.4, 0.1), grassB: rgb(0.34, 0.42, 0.13)},
+      away: ['heermann', 'humpback', 'eleganttern', 'sooty']
+    },
+    summer: {name: 'golden summer', away: ['graywhale', 'surfscoter']}
   },
   layouts: {coast: 1.6, bay: 1.4, island: 1, archipelago: 0.8},
   titles: {coast: 'Kelp coast', bay: 'Kelp bay', island: 'Kelp island', archipelago: 'Channel islands'},
@@ -201,19 +204,31 @@ export const REGION = {
     grassB: rgb(0.54, 0.43, 0.19)
   },
   far: [1, 5],
-  cover: 0.7,
-  woodAt: 0.48,
+  cover: 0.8,
+  woodAt: 0.45,
   boulders: 50,
   trees: ['montereycypress', 'montereypine', 'torreypine', 'liveoak', 'buckeye', 'bishoppine', 'islandironwood'],
   treeN: [3, 5],
-  shrubs: ['ceanothus', 'toyon', 'coyotebrush', 'californiasage', 'bushlupine', 'monkeyflower', 'giantcoreopsis'],
-  low: ['needlegrass', 'californiapoppy', 'skylupine', 'goldfields', 'seasidedaisy', 'farewell', 'redsandverbena', 'beachstrawberry', 'thrift'],
-  flowerN: [5, 7],
+  shrubs: [
+    'ceanothus', 'toyon', 'coyotebrush', 'californiasage', 'bushlupine', 'monkeyflower', 'giantcoreopsis', 'dunebuckwheat',
+    'lemonadeberry'
+  ],
+  shrubN: [4, 6],
+  low: [
+    'needlegrass', 'californiapoppy', 'skylupine', 'goldfields', 'seasidedaisy', 'farewell', 'redsandverbena', 'beachstrawberry', 'thrift',
+    'douglasiris', 'tidytips', 'coastpaintbrush', 'bluedicks', 'blueeyedgrass', 'checkerbloom', 'yarrow'
+  ],
+  flowerN: [8, 10],
   fauna: [
     'pelican', 'westerngull', 'heermann', 'brandt', 'graywhale', 'humpback', 'whitesided', 'muledeer', 'elk', 'coyote', 'bobcat', 'redtail',
     'turkeyvulture', 'condor', 'osprey', 'greatblue', 'snowyegret', 'blackoyster', 'longbilled', 'baldeagle', 'islandfox'
   ],
   faunaN: [9, 12],
+  smallLife: [
+    'californiaquail', 'violetgreen', 'cliffswallow', 'whitethroated', 'mourningdove', 'redwing', 'raven', 'commonmurre', 'eleganttern',
+    'sooty', 'westerngrebe', 'surfscoter', 'willet', 'godwit', 'blackturnstone', 'egret', 'brushrabbit'
+  ],
+  smallN: [8, 10],
   reef: REEF
 };
 export const LORE = `

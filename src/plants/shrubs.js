@@ -67,12 +67,16 @@ const PALM = {
   cordyline: {
     stems: 3, strap: 2.2, lean: 0.12, bow: 0.3, top: 0.68, fronds: 11, arch: 0.75, droop: 0.4, tw: 0.35, len: 1
   },
+  /* a trunk with a skirt of dead leaves, and a tuft of stiff blades on every head */
+  yucca: {
+    stems: 2, strap: 1, lean: 0.22, bow: 0.3, top: 0.62, fronds: 18, arch: 0.8, droop: 0.05, tw: 0.5, skirt: 1, dead: 1, len: 0.8
+  },
   fern: {low: 1, fronds: 11, arch: 0.85, droop: 0.6, len: 1.1}
 };
 const PKIND = {
   Cocos: 'cocos', Roystonea: 'royal', Thrinax: 'thrinax', 'Phoenix theophrasti': 'phoenix', 'Phoenix reclinata': 'reclinata', 'Phoenix paludosa': 'paludosa',
   Phoenix: 'phoenix', Hyphaene: 'hyphaene', Washingtonia: 'washingtonia', Pandanus: 'pandanus', Nypa: 'nypa',
-  Cordyline: 'cordyline', Acrostichum: 'fern'
+  Cordyline: 'cordyline', Acrostichum: 'fern', Yucca: 'yucca'
 };
 
 /* the cacti that stand as columns: w how thick a stem is (of h); arms: a saguaro's arms that leave the stem and turn
@@ -147,7 +151,8 @@ const BKIND = {
   Nandina: 'vase', Lespedeza: 'spray', Enkianthus: 'vase', Shepherdia: 'vase', Ericameria: 'wands', Elaeagnus: 'vase',
   Rhus: 'vase', Alnus: 'vase', Acanthus: 'spikes', Plumeria: 'vase', Chrysobalanus: 'drape', Heteromeles: 'egg',
   Ceanothus: 'broad', Baccharis: 'mound', Arctostaphylos: 'vase', Diplacus: 'thicket', Leptosyne: 'elder',
-  Eriogonum: 'mound', Lupinus: 'spikes'
+  Eriogonum: 'mound', Lupinus: 'spikes', Chamaedaphne: 'heath', Corylus: 'vase', Pemphis: 'broad', Vitex: 'drape', Sophora: 'vase',
+  Suriana: 'egg', Heliotropium: 'mound', Lantana: 'thicket', Ambrosia: 'sage', Aegiceras: 'egg', Volkameria: 'drape'
 };
 
 const frames = new Map();

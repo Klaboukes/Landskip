@@ -25,7 +25,7 @@ export const PARTS = {
     {key: 'fennoscandia', where: 'Norway, Sweden and Finland', weight: 2, not: ['larch', 'siberianfir', 'siberianspruce']},
     {
       key: 'russia', where: 'the taiga beyond the Urals', layouts: ['lakes', 'plain', 'hills', 'river', 'wetland', 'valley'],
-      inland: 1, not: ['spruce', 'minke']
+      inland: 1, not: ['spruce', 'minke', 'europeangoldenplover']
     }
   ],
   savanna: [
@@ -43,7 +43,7 @@ export const PARTS = {
     /* the one place where the great animals of the savanna come down to the sea */
     {
       key: 'saadani', where: 'Saadani, on the coast of Tanzania', layouts: ['coast', 'bay'],
-      not: ['gazelle', 'cheetah', 'flamingoflight']
+      not: ['gazelle', 'cheetah', 'flamingoflight', 'superbstarling', 'whitefrontedbeeeater', 'dikdik']
     }
   ],
   tropical: [
@@ -53,38 +53,45 @@ export const PARTS = {
   mediterranean: [
     {
       key: 'west', where: 'the western Mediterranean', layouts: ['bay', 'island', 'archipelago', 'coast', 'hills', 'river', 'plain'],
-      not: ['datepalm', 'cyclamen', 'krikri', 'goldenjackal', 'monkseal', 'camargue']
+      not: ['datepalm', 'cyclamen', 'krikri', 'goldenjackal', 'monkseal', 'camargue', 'chukar']
     },
     {
       key: 'camargue', where: 'the Camargue, where the Rhone meets the sea', weight: 2, layouts: ['delta'],
-      not: ['datepalm', 'cyclamen', 'krikri', 'goldenjackal', 'monkseal', 'mouflon']
+      not: ['datepalm', 'cyclamen', 'krikri', 'goldenjackal', 'monkseal', 'mouflon', 'chukar']
     },
-    {key: 'east', where: 'the eastern Mediterranean', not: ['corkoak', 'lavender', 'camargue', 'goldenwrack']}
+    {
+      key: 'east', where: 'the eastern Mediterranean',
+      not: ['corkoak', 'lavender', 'camargue', 'goldenwrack', 'redleg', 'rabbit']
+    }
   ],
   desert: [
     /* the desert of the saguaro, inland; the sea worlds of the region are Baja's, a land with a sea on both sides */
     {
       key: 'sonora', where: 'the Sonoran Desert', weight: 2, layouts: ['plain', 'hills', 'river', 'valley'], inland: 1,
-      not: ['boojum', 'fanpalm']
+      not: [
+        'boojum', 'fanpalm', 'datilillo', 'californiaquail', 'yellowfooted', 'eleganttern', 'brownbooby',
+        'snowyegret', 'willet', 'godwit', 'longbilled', 'americanoystercatcher'
+      ]
     },
     {
       key: 'baja', where: 'Baja California', bySea: 'Baja California, on the Gulf', layouts: ['bay', 'island', 'coast', 'plain', 'hills'],
-      not: ['saguaro', 'penstemon']
+      not: ['saguaro', 'penstemon', 'soaptree', 'gambelquail']
     }
   ],
   tundra: [
     {key: 'canada', where: 'Arctic Canada', not: ['avens', 'pinkfoot', 'barnacle', 'reindeer']},
     {
       key: 'greenland', where: 'Greenland',
-      not: ['sandhill', 'sandhillflight', 'tundraswan', 'arcticlupine', 'reindeer']
+      not: ['sandhill', 'sandhillflight', 'tundraswan', 'arcticlupine', 'reindeer', 'americangoldenplover']
     },
     /* a few low plants, one deer and no other grazer; the sea is open far into autumn */
     {
       key: 'svalbard', where: 'Svalbard', seasons: ['summer', 'autumn'],
       layouts: ['lakes', 'archipelago', 'bay', 'island', 'coast', 'plain', 'wetland', 'river', 'hills'],
       not: [
-        'arcticwillow', 'rosebay', 'bearberry', 'cottongrass', 'arcticlupine', 'lousewort', 'riverbeauty', 'arcticavens',
-        'caribou', 'muskox', 'arctichare', 'arcticwolf', 'raven', 'snowgoose', 'tundraswan', 'sandhill', 'sandhillflight'
+        'arcticwillow', 'rosebay', 'bearberry', 'cottongrass', 'arcticlupine', 'lousewort', 'riverbeauty',
+        'arcticavens', 'caribou', 'muskox', 'arctichare', 'arcticwolf', 'raven', 'snowgoose', 'tundraswan',
+        'sandhill', 'sandhillflight', 'americangoldenplover', 'longspur'
       ]
     }
   ],
@@ -93,11 +100,12 @@ export const PARTS = {
       key: 'hokkaido', where: 'Hokkaido, in the north of Japan',
       titles: {hills: 'Forest hills of the north', river: 'Northern river', plain: 'Fields of the north'},
       not: [
-        'cherry', 'blackpine', 'sugi', 'bamboo', 'hinoki', 'redpine', 'zelkova', 'camphor', 'kaki', 'camellia', 'hydrangea',
-        'nandina', 'enkianthus', 'spiderlily', 'nogiku', 'macaque', 'serow', 'moonbear', 'boar', 'toki', 'whitenaped',
-        'whitenapedflight', 'littleegret', 'stimpsonghost'
+        'cherry', 'blackpine', 'sugi', 'bamboo', 'hinoki', 'redpine', 'zelkova', 'camphor', 'kaki', 'camellia',
+        'hydrangea', 'nandina', 'enkianthus', 'spiderlily', 'nogiku', 'macaque', 'serow', 'moonbear', 'boar', 'toki',
+        'whitenaped', 'whitenapedflight', 'littleegret', 'stimpsonghost', 'greenpheasant', 'azuremagpie',
+        'goldbandlily'
       ],
-      away: {winter: ['whitefront', 'beangoose', 'heron', 'osprey']}
+      away: {winter: ['whitefront', 'beangoose', 'heron', 'osprey', 'greystarling', 'turtledove', 'coot', 'grebe']}
     },
     {
       key: 'honshu', where: 'Honshu, in Japan', weight: 2,
@@ -112,16 +120,18 @@ export const PARTS = {
       key: 'kyushu', where: 'Kyushu, in the south of Japan', seasons: ['spring', 'summer', 'autumn'],
       layouts: ['archipelago', 'bay', 'island', 'coast', 'hills', 'river', 'valley', 'plain'],
       not: [
-        'sargentcherry', 'ezomatsu', 'todomatsu', 'whitebirch', 'katakuri', 'jprimrose', 'kisuge', 'mizubasho', 'redcrowned',
-        'stellers', 'eagle', 'toki', 'serow', 'moonbear', 'brownbear', 'mountainhare', 'whooper', 'whitefront', 'beangoose'
+        'sargentcherry', 'ezomatsu', 'todomatsu', 'whitebirch', 'katakuri', 'jprimrose', 'kisuge', 'mizubasho',
+        'redcrowned', 'stellers', 'eagle', 'toki', 'serow', 'moonbear', 'brownbear', 'mountainhare', 'whooper',
+        'whitefront', 'beangoose', 'azuremagpie', 'goldbandlily'
       ]
     },
     {
       key: 'sado', where: 'Sado, the island of the crested ibis', weight: 0.5, layouts: ['island', 'coast', 'bay', 'plain'],
       not: [
-        'ezomatsu', 'todomatsu', 'whitebirch', 'camphor', 'nandina', 'enkianthus', 'nogiku', 'redcrowned', 'stellers', 'eagle',
-        'whitenaped', 'whitenapedflight', 'macaque', 'serow', 'moonbear', 'brownbear', 'redfox', 'sika', 'boar', 'mountainhare',
-        'uralowl'
+        'ezomatsu', 'todomatsu', 'whitebirch', 'camphor', 'nandina', 'enkianthus', 'nogiku', 'redcrowned',
+        'stellers', 'eagle', 'whitenaped', 'whitenapedflight', 'macaque', 'serow', 'moonbear', 'brownbear', 'redfox',
+        'sika', 'boar', 'mountainhare', 'uralowl', 'azuremagpie', 'goldbandlily', 'turnstone', 'dunlin',
+        'blackheadedgull'
       ],
       away: {spring: ['whooper', 'whitefront', 'beangoose']}
     }
@@ -129,25 +139,35 @@ export const PARTS = {
   prairie: [
     {
       key: 'parkland', where: 'the aspen parkland of Canada', layouts: ['lakes', 'plain', 'hills', 'river', 'wetland'],
-      not: ['ponderosa', 'rmjuniper', 'lodgepole', 'sagebrush', 'swiftfox', 'jackrabbit', 'bobcat']
+      not: [
+        'ponderosa', 'rmjuniper', 'lodgepole', 'sagebrush', 'swiftfox', 'jackrabbit', 'bobcat', 'prairiechicken',
+        'prairiedog', 'milkweed', 'switchgrass'
+      ]
     },
     {
       key: 'shortgrass', where: 'the shortgrass plains of the west', layouts: ['plain', 'hills', 'river'],
-      not: ['bluespruce', 'paperbirch', 'lodgepole', 'wolfwillow', 'paintbrush', 'wolf', 'moose', 'blackbear'],
+      not: [
+        'bluespruce', 'paperbirch', 'lodgepole', 'wolfwillow', 'paintbrush', 'wolf', 'moose', 'blackbear',
+        'sharptail', 'godwit', 'milkweed'
+      ],
       away: {summer: ['sandhill']}
     },
     {
       key: 'tallgrass', where: 'the tallgrass prairie of Kansas and Nebraska', layouts: ['plain', 'hills', 'river', 'wetland'],
       titles: {wetland: 'Prairie marsh'},
       not: [
-        'bluespruce', 'paperbirch', 'lodgepole', 'ponderosa', 'rmjuniper', 'wolfwillow', 'sagebrush', 'paintbrush', 'wolf', 'moose',
-        'blackbear', 'elk', 'swiftfox', 'pronghorn', 'muledeer', 'goldeneagle'
+        'bluespruce', 'paperbirch', 'lodgepole', 'ponderosa', 'rmjuniper', 'wolfwillow', 'sagebrush', 'paintbrush',
+        'wolf', 'moose', 'blackbear', 'elk', 'swiftfox', 'pronghorn', 'muledeer', 'goldeneagle', 'sharptail',
+        'godwit', 'longbilled', 'raven', 'prairiedog', 'woodlily'
       ],
       away: {summer: ['sandhill']}
     },
     {
       key: 'rockies', where: 'the foot of the Rocky Mountains', layouts: ['valley'],
-      not: ['whooping', 'swiftfox', 'jackrabbit', 'buroak', 'greenash', 'sumac']
+      not: [
+        'whooping', 'swiftfox', 'jackrabbit', 'buroak', 'greenash', 'sumac', 'prairiechicken', 'prairiedog',
+        'milkweed', 'switchgrass'
+      ]
     }
   ],
   alpine: [
@@ -162,13 +182,14 @@ export const PARTS = {
   kelpcoast: [
     {
       key: 'central', where: 'Monterey and Big Sur', layouts: ['coast', 'bay'],
-      not: ['torreypine', 'islandironwood', 'redsandverbena', 'islandfox', ...SOUTHERN_SEA]
+      not: ['torreypine', 'islandironwood', 'redsandverbena', 'islandfox', ...SOUTHERN_SEA, 'lemonadeberry']
     },
     {
       key: 'channel', where: 'the Channel Islands of California', layouts: ['island', 'archipelago'],
       not: [
-        'montereycypress', 'montereypine', 'buckeye', 'ceanothus', 'monkeyflower', 'skylupine', 'farewell', 'beachstrawberry',
-        'muledeer', 'elk', 'coyote', 'bobcat', 'condor', ...CENTRAL_SEA
+        'montereycypress', 'montereypine', 'buckeye', 'ceanothus', 'monkeyflower', 'skylupine', 'farewell',
+        'beachstrawberry', 'muledeer', 'elk', 'coyote', 'bobcat', 'condor', ...CENTRAL_SEA, 'californiaquail',
+        'brushrabbit', 'redwing', 'douglasiris'
       ]
     }
   ]
@@ -205,7 +226,7 @@ export function inPart(region, part) {
     keep = key => !part.not.includes(key),
     here = {...whole, where: part.where, titles: {...whole.titles, ...(part.titles || {})},
       inland: whole.inland || part.inland};
-  for (const list of ['trees', 'shrubs', 'low', 'fauna']) if (whole[list]) here[list] = whole[list].filter(keep);
+  for (const list of ['trees', 'shrubs', 'low', 'fauna', 'smallLife']) if (whole[list]) here[list] = whole[list].filter(keep);
   if (whole.shore) here.shore = whole.shore.filter(([key]) => keep(key));
   for (const sea of ['reef', 'gardens']) if (whole[sea]) here[sea] = lifeOf(whole[sea], keep);
   if (part.away) {

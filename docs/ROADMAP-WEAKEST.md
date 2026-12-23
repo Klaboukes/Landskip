@@ -12,4 +12,4 @@ What went out is in this file's history: 13 rows later on 2026-12-23 (`git show 
 
 | What | What is wrong | Step | File |
 | --- | --- | --- | --- |
-| Nothing now | | | |
+| Little auk, murres in the air | One frame for both: the wings are too broad and long for an auk's, and they beat three times a second where a real one's are a blur | 28 | `fliers.js` |

@@ -930,6 +930,9 @@ const NEAR = 60;
    fish the larger the school */
 /* few large animals: the larger a kind that walks, the fewer of it a world holds. Crowds are for the small */
 const few = def => (def.form !== 'quad' ? 1e9 : def.size >= 1.8 ? 8 : def.size >= 1 ? 24 : def.size >= 0.7 ? 40 : 1e9);
+/* small life: what a world may have more of without filling it with herds, hunters or great birds that sail (animals) */
+const SMALL_UNDER = {quad: 0.5, wader: 0.9, swim: 1, flock: 1e9};
+const isSmall = def => !def.hunt && (def.size || 0) < (SMALL_UNDER[def.form] || 0);
 const crowd = def =>
   def.n[1] < 12
     ? 1
@@ -1185,30 +1188,27 @@ function animals(W, R) {
   const gone =
     (region.season[W.season] || {}).away ||
     []; /* the kinds that are away this season: birds that have flown, animals asleep, whales in other seas */
-  const kinds = some(
-      R,
-      region.fauna.filter(key => {
-        const def = FAUNA[key];
-        return (
-          (!def.when || def.when.includes(W.season)) &&
-          !gone.includes(key) &&
-          !hidden(W, def) &&
-          !(scene && scene.cast.includes(key))
-        );
-      }),
-      999
-    ).filter(key => !(FAUNA[key].passing && !resting(W, FAUNA[key]))) /* cranes on their way: passages, below */,
-    want = draw(R, region.faunaN);
-  for (const key of kinds) {
-    if (W.fauna.length >= want) break;
+  const here = key => {
+      const def = FAUNA[key];
+      return (
+        (!def.when || def.when.includes(W.season)) && !gone.includes(key) && !hidden(W, def) && !(scene && scene.cast.includes(key))
+      );
+    },
+    /* cranes on their way: passages, below */
+    passing = key => FAUNA[key].passing && !resting(W, FAUNA[key]);
+  /* the groups of one kind, laid by these dice. close: small life, laid by the loop of the eye, as the animals of the shore
+     are: a partridge more than 30 m off is a speck of 8 px. Of some places the first that is near enough for its size, or
+     else the nearest; not where another group stands. A flock has the middle of its round inside the loop, so that it
+     comes by */
+  const settle = (key, R, close = false) => {
     const awake = FAUNA[key],
       def = asNow(W, awake),
       rest = resting(W, awake),
       kind = {key, def: def},
       air = IN_THE_AIR[def.form];
-    if (awake.needs && !can(awake.needs)) continue;
+    if (awake.needs && !can(awake.needs)) return;
     /* cranes that fly by day and cranes that stand are the same birds on their roost */
-    if (rest && def.form === 'wader' && W.fauna.some(other => other.def.latin === def.latin)) continue;
+    if (rest && def.form === 'wader' && W.fauna.some(other => other.def.latin === def.latin)) return;
     const walks = def.form === 'quad',
       thin = walks ? lean : 0,
       groupCount = (def.groups ? draw(R, def.groups) : 1) + Math.round(draw(R, more(def)) * (1 - 0.8 * thin)),
@@ -1242,6 +1242,13 @@ function animals(W, R) {
               : lerp(90, 190, R()),
           cx = midX + (R() - 0.5) * 2 * spread,
           cz = midZ + (R() - 0.5) * 2 * spread;
+        if (close && !def.rad) {
+          const [trackX, trackZ] = trackAt(W, R() * TAU),
+            inward = lerp(0.35, 0.8, R());
+          radius = lerp(70, 120, R());
+          cx = lerp(midX, trackX, inward);
+          cz = lerp(midZ, trackZ, inward);
+        }
         /* under water: what hangs over one place, or sails round one, has that place on the loop of the eye or a little
            inside it, where it looks; a school that travels goes round the middle on a loop as wide as the eye's, and
            crosses its way again and again */
@@ -1270,19 +1277,33 @@ function animals(W, R) {
         continue;
       }
       /* of some places the one furthest from the other sort; a group that finds none clear of it is not there */
+      const clear = def.hunt ? 80 : 60,
+        nearEnough = 14 + 30 * def.size;
       let place = null,
-        far = -1;
+        far = -1,
+        nearest = 1e9;
       for (let tries = 0; tries < 16; tries++) {
-        const found = find(def.hab) || (def.hab === 'crag' ? find('meadow') : null);
+        const found = find(def.hab, null, 0, R) || (def.hab === 'crag' ? find('meadow', null, 0, R) : null);
         if (!found) break;
         const off = walks ? apart(found[0], found[1], !!def.hunt) : 1e9;
+        if (close) {
+          const taken = groups.some(
+              group => !group.air && Math.hypot(group.x - found[0], group.z - found[1]) < group.rad + 10
+            ),
+            away = fromLoop(found[0], found[1]) + (taken ? 60 : 0);
+          if (off < clear || away >= nearest) continue;
+          nearest = away;
+          far = off;
+          place = found;
+          if (away < nearEnough) break;
+          continue;
+        }
         if (off > far) {
           far = off;
           place = found;
         }
         if (off > 80) break;
       }
-      const clear = def.hunt ? 80 : 60;
       if (!place || far < clear) break;
       animals += n;
       mine += n;
@@ -1359,6 +1380,26 @@ function animals(W, R) {
       placed++;
     }
     if (placed) W.fauna.push(kind);
+  };
+  const kinds = some(R, region.fauna.filter(here), 999).filter(key => !passing(key)),
+    want = draw(R, region.faunaN);
+  for (const key of kinds) {
+    if (W.fauna.length >= want) break;
+    settle(key, R);
+  }
+  /* THE SMALL LIFE BESIDES (the owner, 2026-12-23: the land had far less in it than the sea). After the rest and by dice of
+     their own, so that the herds, the hunters and the great birds are as many as they were, and stand where they stood:
+     kinds that the region has for this alone (smallLife), and the small ones of its fauna that were not drawn. Fewer
+     where little grows. Not at a spectacle, where the picture is another's */
+  if (region.smallLife && !scene) {
+    const smallDice = mkRng(W.seed * 7879 + 43),
+      others = [...new Set([...region.smallLife, ...region.fauna.filter(key => isSmall(FAUNA[key]))])].filter(here),
+      wantSmall = Math.round(draw(smallDice, region.smallN) * (1 - 0.3 * lean)),
+      before = W.fauna.length;
+    for (const key of some(smallDice, others, 999)) {
+      if (W.fauna.length >= before + wantSmall) break;
+      if (!passing(key) && !W.fauna.some(kind => kind.def.latin === FAUNA[key].latin)) settle(key, smallDice, true);
+    }
   }
   /* the kinds of a spectacle: in the list of who lives here, each with a group that holds none: where they are is the
      spectacle's own (swarm.js) */

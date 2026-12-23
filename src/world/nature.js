@@ -29,6 +29,7 @@ import * as midsea from './midsea.js';
 import * as cortez from './cortez.js';
 import * as kelpcoast from './kelpcoast.js';
 import * as shore from './shore.js';
+import * as plenty from './plenty.js';
 
 export const FLORA = {
   /* conifers */
@@ -1165,7 +1166,11 @@ const AIR = {
   /* what flies at night: an owl that quarters the ground some 5, a nightjar 7, a small bat 5 (4 to 7 as it hunts), a
      free-tailed bat and the great fruit bats 10 */
   Tyto: 5, Strix: 6, Caprimulgus: 7, Chordeiles: 8, Pipistrellus: 5, Tadarida: 10, Eidolon: 10, Pteropus: 9, Noctilio: 6,
-  Haliastur: 10, Milvus: 9.5, Gygis: 9, Nipponoluciola: 0.5
+  Haliastur: 10, Milvus: 9.5, Gygis: 9, Nipponoluciola: 0.5,
+  /* pigeons and auks are fast for their size, martins and marsh terns slow */
+  Columba: 16, Patagioenas: 16, Ducula: 15, Streptopelia: 14, Spilopelia: 13, Trichoglossus: 14, Uria: 18, Alle: 15, Coloeus: 12.5,
+  Turdus: 12.5, Fulmarus: 13, Ardenna: 13, Delichon: 10, Progne: 10, Tachycineta: 10, Petrochelidon: 10, Ptyonoprogne: 10,
+  Chlidonias: 9
 };
 export const flightPace = def => AIR[def.latin.split(' ')[0]] || 12;
 export const FAUNA = {
@@ -2363,8 +2368,9 @@ Object.assign(FAUNA, {
 });
 /* THE SEAS that have a file of their own, with all that lives in and by them: the Caribbean, the Mediterranean under the
    surface, the Gulf of California and the kelp coast of California. Each gives its kinds here, and its sea (REEF) and
-   what else it has to its region (BIOMES, below). shore.js: the small animals of the water's edge in all of them */
-for (const sea of [caribbean, midsea, cortez, kelpcoast, shore]) {
+   what else it has to its region (BIOMES, below). shore.js: the small animals of the water's edge in all of them;
+   plenty.js: more small life for every region with land */
+for (const sea of [caribbean, midsea, cortez, kelpcoast, shore, plenty]) {
   /* a key that is there already would take the other kind's place without a word: Japan's red spider lily went so for a day */
   for (const [table, own] of [[FLORA, sea.FLORA || {}], [LOW, sea.LOW || {}], [FAUNA, sea.FAUNA]]) {
     const twice = Object.keys(own).filter(key => Object.hasOwn(table, key));
@@ -2383,7 +2389,8 @@ for (const [k, n] of Object.entries({
    titles: what such a world is called. hill: how high the land rises, from and to. cover: how thick the woods are,
    woodAt: how much of the land they take (lower: more). far: how many ranges stand on the horizon. peaks: real
    mountains stand round it far off instead (peaks.js), but where the sea is in the way. treeN, shrubN, flowerN, faunaN:
-   how many kinds one world takes, from and to. under: a part of the sea, seen from below the surface: how far above the
+   how many kinds one world takes, from and to. smallLife, smallN: the small animals a world has besides (small in
+   world.js), and how many kinds of them. under: a part of the sea, seen from below the surface: how far above the
    floor the surface lies, and how fast the light goes out. ice, in a season: the lakes are frozen, out to where the
    water is that deep: 99 is all of them; less leaves the middle of a river or a deep lake open. sky: its weather: how
    much more or less often than elsewhere each kind of sky comes (SKIES in world.js: noon, grey, mist, rain, storm,
@@ -2456,7 +2463,10 @@ export const BIOMES = {
       winter: {
         name: 'deep winter', snow: 1, ice: 99, sky: {noon: 0, night: 1.8, snow: 1.2},
         looks: {silver: 2, rose: 2, jade: 1},
-        away: ['brownbear', 'whooper', 'loon', 'crane', 'beangoose', 'mallard', 'goldeneye', 'osprey', 'minke']
+        away: [
+          'brownbear', 'whooper', 'loon', 'crane', 'beangoose', 'mallard', 'goldeneye', 'osprey', 'minke',
+          'greenshank', 'europeangoldenplover', 'greenwinged', 'wigeon', 'goosander', 'fieldfare', 'commongull'
+        ]
       }
     },
     layouts: {
@@ -2480,28 +2490,42 @@ export const BIOMES = {
     boulders: 70,
     trees: [
       'spruce', 'scotspine', 'birch', 'larch', 'rowan', 'euaspen', 'downybirch', 'greyalder', 'goatwillow',
-      'siberianfir', 'siberianspruce'
+      'siberianfir', 'siberianspruce', 'birdcherry'
     ],
-    treeN: [4, 7],
-    shrubs: ['juniper', 'labtea', 'tealeafwillow', 'dwarfbirch'],
+    treeN: [5, 8],
+    shrubs: ['juniper', 'labtea', 'tealeafwillow', 'dwarfbirch', 'leatherleaf'],
+    shrubN: [3, 5],
     low: [
-      'grass', 'tuftedhair', 'reed', 'fireweed', 'cottongrass', 'heather', 'lingonberry', 'cloudberry', 'globeflower',
-      'cranesbill', 'bilberry', 'harebell', 'haircap', 'woodmoss', 'crowberry', 'woodsorrel', 'silverweed'
+      'grass', 'tuftedhair', 'reed', 'fireweed', 'cottongrass', 'heather', 'lingonberry', 'cloudberry',
+      'globeflower', 'cranesbill', 'bilberry', 'harebell', 'haircap', 'woodmoss', 'crowberry', 'woodsorrel',
+      'silverweed', 'marshmarigold', 'spottedorchid', 'yarrow'
     ],
+    flowerN: [6, 9],
     fauna: [
       'moose', 'reindeer', 'brownbear', 'whooper', 'loon', 'crane', 'beangoose', 'eagle', 'raven', 'mallard', 'wolf',
       'redfox', 'mountainhare', 'lynx', 'osprey', 'goldeneye', 'tern', 'minke', 'craneflight',
       'uralowl'
     ],
-    faunaN: [7, 11]
+    faunaN: [7, 11],
+    smallLife: [
+      'ptarmigan', 'whiteptarmigan', 'blackgrouse', 'fieldfare', 'waxwing', 'redpoll', 'hoodedcrow', 'commongull',
+      'greenshank', 'europeangoldenplover', 'greenwinged', 'wigeon', 'goosander'
+    ],
+    smallN: [7, 9]
   },
   temperate: {
     title: 'Oak and heath coast',
     where: 'the Atlantic side of Europe',
     seasons: {spring: 3, summer: 3, autumn: 3, winter: 0.8},
     season: {
-      spring: {name: 'spring', ground: {grassA: rgb(0.2, 0.38, 0.08), grassB: rgb(0.3, 0.42, 0.1)}},
-      summer: {name: 'high summer'},
+      spring: {
+        name: 'spring', ground: {grassA: rgb(0.2, 0.38, 0.08), grassB: rgb(0.3, 0.42, 0.1)},
+        away: ['fieldfare']
+      },
+      summer: {
+        name: 'high summer',
+        away: ['fieldfare', 'wigeon']
+      },
       autumn: {name: 'autumn', ground: {grassA: rgb(0.3, 0.3, 0.09), grassB: rgb(0.44, 0.3, 0.1)}},
       winter: {
         name: 'winter', snow: 0.75, sky: {noon: 0, snow: 0.8}, looks: {silver: 2, rose: 2},
@@ -2532,20 +2556,27 @@ export const BIOMES = {
       'hornbeam', 'fieldmaple', 'lime', 'crabapple', 'holly', 'yew'
     ],
     treeN: [5, 8],
-    shrubs: ['gorse', 'juniper', 'blackthorn', 'dogrose', 'elder', 'scotchbroom'],
+    shrubs: ['gorse', 'juniper', 'blackthorn', 'dogrose', 'elder', 'scotchbroom', 'hazel'],
+    shrubN: [3, 5],
     low: [
       'grass', 'yorkshirefog', 'reed', 'bulrush', 'heather', 'bluebell', 'poppy', 'buttercup', 'oxeye', 'foxglove',
       'cowslip', 'cornflower', 'meadowcranesbill', 'thrift', 'daffodil', 'woodanemone', 'redclover', 'cuckooflower',
-      'yellowiris', 'scabious', 'haircap', 'whiteclover', 'daisy', 'plantain', 'woodsorrel', 'silverweed', 'strawberry'
+      'yellowiris', 'scabious', 'haircap', 'whiteclover', 'daisy', 'plantain', 'woodsorrel', 'silverweed',
+      'strawberry', 'meadowsweet', 'loosestrife', 'yarrow'
     ],
-    flowerN: [5, 7],
+    flowerN: [8, 10],
     fauna: [
       'reddeer', 'fallow', 'pony', 'muteswan', 'heron', 'gull', 'buzzard', 'greylag', 'mallard', 'raven', 'roe',
       'redfox', 'brownhare', 'boar', 'rook', 'starling', 'lapwing', 'swallow', 'redkite', 'grebe', 'tuftedduck', 'coot',
       'oystercatcher', 'curlew', 'littleegret', 'spoonbill', 'gannet', 'porpoise', 'cormorant', 'barnowl', 'nightjar',
       'pipistrelle', 'craneflight'
     ],
-    faunaN: [8, 12]
+    faunaN: [8, 12],
+    smallLife: [
+      'partridge', 'goldfinch', 'woodpigeon', 'jackdaw', 'fieldfare', 'blackheadedgull', 'housemartin', 'commontern',
+      'kestrel', 'redshank', 'greenwinged', 'wigeon', 'shelduck', 'rabbit'
+    ],
+    smallN: [8, 10]
   },
   savanna: {
     title: 'Savanna',
@@ -2581,19 +2612,27 @@ export const BIOMES = {
       'acacia', 'baobab', 'deserdate', 'fevertree', 'sausagetree', 'marula', 'doumpalm', 'wilddate', 'sycamorefig',
       'candelabra'
     ],
-    treeN: [4, 6],
+    treeN: [4, 7],
     shrubs: ['whistlingthorn', 'waitabit', 'toothbrush', 'sodomapple'],
+    shrubN: [3, 4],
     low: [
       'oatgrass', 'rhodesgrass', 'elephantgrass', 'papyrus', 'flamelily', 'aloe', 'lionsear', 'fireball',
-      'devilsthorn', 'tissuepaper', 'pyjamalily'
+      'devilsthorn', 'tissuepaper', 'pyjamalily', 'dayflower', 'bluepentanisia', 'aspilia', 'gutenbergia',
+      'couchgrass'
     ],
+    flowerN: [7, 9],
     fauna: [
       'elephant', 'zebra', 'wildebeest', 'gazelle', 'lesserflamingo', 'vulture', 'crownedcrane',
       'flamingoflight', 'lion', 'impala', 'buffalo', 'warthog', 'hippo', 'cheetah', 'hyena', 'baboon', 'eland',
       'jackal', 'ostrich', 'marabou', 'secretarybird', 'sacredibis', 'quelea', 'cattleegret', 'bateleur', 'fisheagle',
       'egyptiangoose', 'whitepelican', 'barnowl', 'strawbat'
     ],
-    faunaN: [9, 13]
+    faunaN: [9, 13],
+    smallLife: [
+      'guineafowl', 'superbstarling', 'littleswift', 'whitefrontedbeeeater', 'capedove', 'yellowbilledstork',
+      'africanspoonbill', 'smithlapwing', 'heron', 'stilt', 'glossyibis', 'redbilledteal', 'dikdik'
+    ],
+    smallN: [8, 10]
   },
   tropical: {
     title: 'Coral island',
@@ -2611,21 +2650,33 @@ export const BIOMES = {
       grassA: rgb(0.13, 0.32, 0.07), grassB: rgb(0.2, 0.38, 0.09), water: rgb(0.006, 0.075, 0.085)
     },
     far: [0, 2],
-    cover: 1,
-    woodAt: 0.47,
+    cover: 1.35,
+    woodAt: 0.42,
     wind: 1.2,
     trees: [
-      'coconut', 'seaalmond', 'breadfruit', 'pandanus', 'casuarina', 'heliotrope', 'barringtonia', 'portia', 'pisonia'
+      'coconut', 'seaalmond', 'breadfruit', 'pandanus', 'casuarina', 'heliotrope', 'barringtonia', 'portia',
+      'pisonia', 'noni', 'beachcordia'
     ],
-    treeN: [4, 6],
-    shrubs: ['mangrove', 'hibiscus', 'naupaka', 'tiare', 'tiplant'],
-    low: ['beachgrass', 'swordfern', 'morningglory', 'beachdaisy', 'beachpea', 'beachlily'],
-    flowerN: [3, 5],
+    treeN: [5, 8],
+    shrubs: [
+      'mangrove', 'hibiscus', 'naupaka', 'tiare', 'tiplant', 'pemphis', 'beachvitex', 'silverbush', 'gloryberry'
+    ],
+    shrubN: [5, 7],
+    low: [
+      'beachgrass', 'swordfern', 'morningglory', 'beachdaisy', 'beachpea', 'beachlily', 'groundorchid',
+      'beachspurge', 'batflower', 'seapurslane', 'baybean'
+    ],
+    flowerN: [6, 8],
     fauna: [
       'greatfrigate', 'whitetern', 'dolphin', 'humpback', 'booby', 'tropicbird', 'sootytern', 'noddy', 'reefheron',
       'goldenplover', 'spinner', 'pacificfox'
     ],
     faunaN: [7, 10],
+    smallLife: [
+      'crestedtern', 'blacknapedtern', 'brownbooby', 'pacificswallow', 'pacificpigeon', 'lorikeet', 'turnstone',
+      'tattler', 'whimbrel', 'swamphen', 'pacificduck'
+    ],
+    smallN: [8, 10],
     /* THE REEF ROUND THE ISLAND, seen from above through the water: corals that stand in patches on the bed of the
        lagoon and along the shore, and what swims over them. Its kinds are those of the Pacific, so an island of the
        South Seas has it; one of the Caribbean has that sea's own (caribbean.js, by parts.js). What each word means:
@@ -2668,10 +2719,13 @@ export const BIOMES = {
     seasons: {spring: 2.5, summer: 3, autumn: 1.5},
     season: {
       spring: {name: 'spring', ground: {grassA: rgb(0.3, 0.42, 0.12), grassB: rgb(0.42, 0.44, 0.15)}},
-      summer: {name: 'summer'},
+      summer: {
+        name: 'summer',
+        away: ['greenwinged']
+      },
       autumn: {
         name: 'autumn', ground: {grassA: rgb(0.46, 0.42, 0.19), grassB: rgb(0.38, 0.38, 0.15)},
-        away: ['swift', 'whitestork', 'kite', 'stilt', 'nightheron']
+        away: ['swift', 'whitestork', 'kite', 'stilt', 'nightheron', 'squacco', 'purpleheron']
       }
     },
     layouts: {bay: 1.6, island: 1, archipelago: 1.2, coast: 1.4, hills: 1.6, river: 0.6, delta: 0.7, plain: 0.6},
@@ -2696,17 +2750,24 @@ export const BIOMES = {
     ],
     treeN: [5, 8],
     shrubs: ['broom', 'oleander', 'myrtle', 'rockrose', 'mastic', 'rosemary', 'treespurge'],
+    shrubN: [4, 6],
     low: [
       'thatchgrass', 'wildoat', 'reed', 'giantreed', 'lavender', 'poppy', 'wildfennel', 'oxeye', 'crowndaisy', 'asphodel',
       'seadaffodil', 'thyme', 'crownanemone', 'cyclamen', 'ivycyclamen', 'seasquill', 'borage', 'daisy', 'plantain'
     ],
-    flowerN: [5, 7],
+    flowerN: [8, 10],
     fauna: [
       'flamingo', 'camargue', 'krikri', 'yellowgull', 'swift', 'whitestork', 'kite', 'dolphin', 'fallow', 'boar',
       'mouflon', 'goldenjackal', 'griffon', 'eleonora', 'beeeater', 'shearwater', 'cormorant', 'littleegret', 'stilt',
       'glossyibis', 'finwhale', 'mallard', 'craneflight', 'barnowl', 'nightjar', 'pipistrelle', 'nightheron'
     ],
     faunaN: [8, 12],
+    smallLife: [
+      'redleg', 'chukar', 'housemartin', 'goldfinch', 'jackdaw', 'kestrel', 'blackheadedgull', 'commontern',
+      'swallow', 'starling', 'redshank', 'piedavocet', 'squacco', 'purpleheron', 'heron', 'pochard', 'greenwinged',
+      'coot', 'grebe', 'rabbit'
+    ],
+    smallN: [8, 11],
     reef: midsea.REEF
   },
   desert: {
@@ -2716,7 +2777,9 @@ export const BIOMES = {
     seasons: {spring: 2.5, summer: 2},
     season: {
       spring: {name: 'desert spring'},
-      summer: {name: 'summer', sky: {rain: 2, storm: 2}, away: ['heermann']}
+      summer: {
+        name: 'summer', sky: {rain: 2, storm: 2}, away: ['heermann', 'godwit', 'longbilled', 'eleganttern']
+      }
     },
     layouts: {bay: 0.8, island: 0.3, coast: 1, plain: 2, hills: 1.6, river: 0.7, valley: 0.8},
     titles: {
@@ -2739,11 +2802,17 @@ export const BIOMES = {
       'elephanttree', 'senita', 'fanpalm'
     ],
     treeN: [5, 8],
-    shrubs: ['creosote', 'brittlebush', 'jojoba', 'cholla', 'pricklypear', 'chuparosa', 'fairyduster', 'barrelcactus'],
-    low: [
-      'bunchgrass', 'bushmuhly', 'marigold', 'desertlupine', 'goldpoppy', 'sandverbena', 'duneprimrose', 'owlsclover',
-      'globemallow', 'penstemon', 'chicory'
+    shrubs: [
+      'creosote', 'brittlebush', 'jojoba', 'cholla', 'pricklypear', 'chuparosa', 'fairyduster', 'barrelcactus',
+      'bursage', 'soaptree', 'datilillo'
     ],
+    shrubN: [5, 8],
+    low: [
+      'bunchgrass', 'bushmuhly', 'marigold', 'desertlupine', 'goldpoppy', 'sandverbena', 'duneprimrose',
+      'owlsclover', 'globemallow', 'penstemon', 'chicory', 'summerpoppy', 'sacreddatura', 'chinchweed',
+      'desertzinnia', 'desertsenna'
+    ],
+    flowerN: [6, 9],
     fauna: [
       'bighorn', 'muledeer', 'coyote', 'turkeyvulture', 'pelican', 'finwhale', 'hawk', 'egret', 'javelina',
       'pronghorn', 'kitfox', 'jackrabbit', 'bobcat', 'roadrunner', 'whitewingeddove', 'redtail', 'heermann',
@@ -2751,6 +2820,12 @@ export const BIOMES = {
       'ambarnowl', 'lessernighthawk', 'freetail'
     ],
     faunaN: [8, 12],
+    smallLife: [
+      'gambelquail', 'californiaquail', 'whitethroated', 'violetgreen', 'mourningdove', 'raven', 'yellowfooted',
+      'eleganttern', 'brownbooby', 'snowyegret', 'willet', 'godwit', 'longbilled', 'americanoystercatcher',
+      'cottontail'
+    ],
+    smallN: [6, 8],
     reef: cortez.REEF
   },
   tundra: {
@@ -2769,7 +2844,9 @@ export const BIOMES = {
         looks: {rose: 2, silver: 1.6, jade: 1.4},
         away: [
           'sandhill', 'snowgoose', 'tern', 'jaeger', 'brant', 'dunlin', 'tundraswan', 'redthroated', 'eider',
-          'kingeider', 'longtail', 'glaucous', 'snowbunting', 'beluga', 'bowhead', 'narwhal', 'pinkfoot', 'barnacle'
+          'kingeider', 'longtail', 'glaucous', 'snowbunting', 'beluga', 'bowhead', 'narwhal', 'pinkfoot', 'barnacle',
+          'longspur', 'kittiwake', 'fulmar', 'littleauk', 'brunnich', 'blackguillemot', 'turnstone',
+          'purplesandpiper', 'ringedplover', 'americangoldenplover', 'redphalarope'
         ]
       }
     },
@@ -2795,18 +2872,25 @@ export const BIOMES = {
     trees: [],
     treeN: [0, 0],
     shrubs: ['dwarfbirch', 'arcticwillow', 'crowberry', 'rosebay', 'bellheather', 'bearberry', 'bogbilberry'],
-    shrubN: [3, 5],
+    shrubN: [4, 6],
     low: [
-      'sedge', 'arcticgrass', 'cottongrass', 'scheuchzer', 'saxifrage', 'arcticpoppy', 'mosscampion', 'avens', 'arcticavens',
-      'arcticlupine',
-      'lousewort', 'riverbeauty', 'reindeerlichen', 'bistort', 'fringemoss', 'crowberry', 'dwarfwillow'
+      'sedge', 'arcticgrass', 'cottongrass', 'scheuchzer', 'saxifrage', 'arcticpoppy', 'mosscampion', 'avens',
+      'arcticavens', 'arcticlupine', 'lousewort', 'riverbeauty', 'reindeerlichen', 'bistort', 'fringemoss',
+      'crowberry', 'dwarfwillow', 'mountainsorrel', 'tuftedsaxifrage', 'marshsaxifrage', 'alpinemouseear',
+      'arcticarnica'
     ],
+    flowerN: [7, 9],
     fauna: [
       'caribou', 'reindeer', 'muskox', 'polarbear', 'arcticfox', 'snowgoose', 'tern', 'beluga', 'bowhead', 'eider', 'raven',
       'arctichare', 'arcticwolf', 'snowyowl', 'gyrfalcon', 'tundraswan', 'kingeider', 'longtail', 'redthroated',
       'sandhill', 'jaeger', 'snowbunting', 'brant', 'narwhal', 'glaucous', 'dunlin', 'sandhillflight', 'pinkfoot', 'barnacle'
     ],
-    faunaN: [8, 12]
+    faunaN: [8, 12],
+    smallLife: [
+      'rockptarmigan', 'snowptarmigan', 'longspur', 'kittiwake', 'fulmar', 'littleauk', 'brunnich', 'blackguillemot',
+      'turnstone', 'purplesandpiper', 'ringedplover', 'americangoldenplover', 'redphalarope'
+    ],
+    smallN: [6, 8]
   },
   japan: {
     title: 'Maple and cherry hills',
@@ -2814,11 +2898,16 @@ export const BIOMES = {
     seasons: {spring: 3, summer: 1.6, autumn: 3, winter: 1.4},
     season: {
       spring: {name: 'cherry blossom', ground: {grassA: rgb(0.22, 0.38, 0.09), grassB: rgb(0.3, 0.42, 0.12)}},
-      summer: {name: 'summer', away: ['whooper', 'whitefront', 'beangoose']},
+      summer: {
+        name: 'summer', away: [
+          'whooper', 'whitefront', 'beangoose', 'greenwinged', 'wigeon', 'pintail', 'tuftedduck', 'dunlin',
+          'turnstone', 'blackheadedgull'
+        ]
+      },
       autumn: {name: 'maple season', ground: {grassA: rgb(0.2, 0.31, 0.09), grassB: rgb(0.3, 0.34, 0.11)}},
       winter: {
         name: 'snow country', snow: 1, sky: {noon: 0, snow: 1.3}, looks: {silver: 2, rose: 2, jade: 1},
-        away: ['moonbear', 'brownbear', 'nightheron', 'boar']
+        away: ['moonbear', 'brownbear', 'nightheron', 'boar', 'streaked']
       }
     },
     layouts: {
@@ -2845,17 +2934,25 @@ export const BIOMES = {
     ],
     treeN: [5, 8],
     shrubs: ['azalea', 'camellia', 'hydrangea', 'kerria', 'nandina', 'bushclover', 'enkianthus'],
+    shrubN: [3, 5],
     low: [
       'grass', 'sasa', 'reed', 'iris', 'susuki', 'spiderlily', 'nanohana', 'kikyo', 'katakuri', 'jprimrose',
-      'ominaeshi', 'kisuge', 'mizubasho', 'nogiku', 'haircap', 'woodmoss', 'woodsorrel'
+      'ominaeshi', 'kisuge', 'mizubasho', 'nogiku', 'haircap', 'woodmoss', 'woodsorrel', 'goldbandlily'
     ],
+    flowerN: [6, 9],
     fauna: [
       'redcrowned', 'sika', 'whooper', 'mandarin', 'kite', 'egret', 'heron', 'macaque', 'serow', 'redfox', 'moonbear',
       'tanuki', 'stellers', 'whitenaped', 'toki', 'whitefront', 'blacktailedgull', 'jcrow', 'spotbill', 'cormorant',
       'whitesided', 'beangoose', 'whitenapedflight', 'nightheron', 'boar', 'uralowl', 'jpipistrelle', 'littleegret', 'osprey',
       'brownbear', 'mountainhare', 'eagle'
     ],
-    faunaN: [8, 12]
+    faunaN: [8, 12],
+    smallLife: [
+      'greenpheasant', 'greystarling', 'azuremagpie', 'turtledove', 'brambling', 'swallow', 'asianmartin',
+      'carrioncrow', 'kestrel', 'blackheadedgull', 'streaked', 'turnstone', 'dunlin', 'greenwinged', 'wigeon',
+      'pintail', 'tuftedduck', 'mallard', 'coot', 'grebe'
+    ],
+    smallN: [8, 11]
   },
   prairie: {
     title: 'Prairie and aspen parkland',
@@ -2864,7 +2961,10 @@ export const BIOMES = {
     season: {
       spring: {name: 'spring', ground: {grassA: rgb(0.3, 0.4, 0.11), grassB: rgb(0.4, 0.42, 0.14)}},
       summer: {name: 'summer', away: ['snowgoose', 'whooping']},
-      autumn: {name: 'fall', ground: {grassA: rgb(0.64, 0.47, 0.18), grassB: rgb(0.56, 0.36, 0.13)}},
+      autumn: {
+        name: 'fall', ground: {grassA: rgb(0.64, 0.47, 0.18), grassB: rgb(0.56, 0.36, 0.13)},
+        away: ['godwit', 'longbilled']
+      },
       winter: {
         name: 'winter',
         snow: 0.8,
@@ -2873,7 +2973,8 @@ export const BIOMES = {
         looks: {silver: 2, rose: 2},
         away: [
           'sandhill', 'whooping', 'snowgoose', 'ampelican', 'greatblue', 'avocet', 'franklin', 'teal', 'pintail',
-          'redwing', 'swainson', 'turkeyvulture', 'blackbear', 'ambarnowl'
+          'redwing', 'swainson', 'turkeyvulture', 'blackbear', 'ambarnowl', 'mourningdove', 'killdeer', 'godwit',
+          'longbilled', 'americancoot', 'canvasback', 'americanwigeon'
         ]
       }
     },
@@ -2899,18 +3000,26 @@ export const BIOMES = {
     ],
     treeN: [4, 7],
     shrubs: ['sagebrush', 'woodsrose', 'buffaloberry', 'rabbitbrush', 'wolfwillow', 'sumac'],
+    shrubN: [3, 5],
     low: [
       'bluestem', 'bluegrama', 'reed', 'bulrush', 'lupine', 'paintbrush', 'sunflower', 'goldenrod', 'coneflower',
-      'blazingstar', 'prairiesmoke', 'blanketflower', 'pasque', 'bergamot', 'smoothaster', 'pussytoes', 'silverweed'
+      'blazingstar', 'prairiesmoke', 'blanketflower', 'pasque', 'bergamot', 'smoothaster', 'pussytoes', 'silverweed',
+      'blackeyedsusan', 'prairieclover', 'milkweed', 'woodlily', 'yarrow', 'switchgrass', 'littlebluestem'
     ],
-    flowerN: [5, 7],
+    flowerN: [8, 10],
     fauna: [
       'bison', 'pronghorn', 'elk', 'baldeagle', 'sandhill', 'canadagoose', 'trumpeter', 'coyote', 'mallard',
       'whitetail', 'muledeer', 'swiftfox', 'wolf', 'moose', 'blackbear', 'redtail', 'swainson', 'goldeneagle',
       'ampelican', 'greatblue', 'avocet', 'snowgoose', 'whooping', 'redwing', 'franklin', 'teal', 'pintail',
       'turkeyvulture', 'sandhillflight', 'ambarnowl', 'nighthawk', 'redfox', 'jackrabbit', 'bobcat'
     ],
-    faunaN: [8, 12]
+    faunaN: [8, 12],
+    smallLife: [
+      'prairiechicken', 'sharptail', 'hornedlark', 'americancrow', 'raven', 'mourningdove', 'swallow',
+      'cliffswallow', 'blacktern', 'americankestrel', 'killdeer', 'godwit', 'longbilled', 'americancoot',
+      'canvasback', 'americanwigeon', 'prairiedog'
+    ],
+    smallN: [8, 11]
   },
   alpine: {
     title: 'Alpine valley',
@@ -2920,11 +3029,14 @@ export const BIOMES = {
       spring: {
         name: 'spring', ground: {grassA: rgb(0.22, 0.4, 0.09), grassB: rgb(0.32, 0.42, 0.12)}, away: ['griffon']
       },
-      summer: {name: 'summer'},
+      summer: {
+        name: 'summer',
+        away: ['greenwinged']
+      },
       autumn: {name: 'autumn', ground: {grassA: rgb(0.4, 0.36, 0.1), grassB: rgb(0.5, 0.36, 0.1)}},
       winter: {
         name: 'winter', snow: 1, ice: 1.7, sky: {noon: 0, snow: 1.2}, looks: {silver: 2, rose: 2, azure: 1},
-        away: ['marmot', 'brownbear', 'griffon']
+        away: ['marmot', 'brownbear', 'griffon', 'cragmartin']
       }
     },
     peaks: 1,
@@ -2944,18 +3056,26 @@ export const BIOMES = {
     trees: ['spruce', 'eularch', 'arolla', 'silverfir', 'beech', 'sycamore', 'rowan', 'birch', 'greyalder'],
     treeN: [4, 7],
     shrubs: ['mugo', 'greenalder', 'alpenrose', 'juniper'],
+    shrubN: [3, 4],
     low: [
       'alpinegrass', 'grass', 'cottongrass', 'heather', 'mosscampion', 'globeflower', 'bilberry', 'gentian',
       'alpinepasque', 'arnica', 'edelweiss', 'alpineaster', 'crocus', 'forgetmenot', 'yellowgentian', 'bellflower',
-      'whiteclover', 'dwarfwillow', 'crowberry', 'strawberry', 'woodmoss'
+      'whiteclover', 'dwarfwillow', 'crowberry', 'strawberry', 'woodmoss', 'martagon', 'alpineclover', 'monkshood',
+      'marshmarigold', 'fireweed', 'yarrow'
     ],
-    flowerN: [5, 7],
+    flowerN: [8, 10],
     fauna: [
       'ibex', 'chamois', 'reddeer', 'roe', 'marmot', 'brownbear', 'wolf', 'redfox', 'mountainhare', 'lynx',
       'goldeneagle', 'lammergeier', 'griffon', 'chough', 'alpineswift', 'raven', 'mallard', 'tuftedduck', 'muteswan',
       'heron', 'tawnyowl', 'pipistrelle', 'boar'
     ],
-    faunaN: [8, 12]
+    faunaN: [8, 12],
+    smallLife: [
+      'rockptarmigan', 'snowptarmigan', 'blackgrouse', 'fieldfare', 'snowfinch', 'goldfinch', 'brambling',
+      'cragmartin', 'housemartin', 'woodpigeon', 'carrioncrow', 'kestrel', 'goosander', 'greenwinged', 'coot',
+      'grebe'
+    ],
+    smallN: [7, 9]
   },
   mangrove: {
     title: 'Mangrove forest',
@@ -2982,17 +3102,23 @@ export const BIOMES = {
     cover: 1.5,
     woodAt: 0.3,
     wind: 0.8,
-    trees: ['sundari', 'greymangrove', 'looproot', 'gewa', 'keora', 'nipa', 'kankra', 'hental'],
-    treeN: [5, 7],
-    shrubs: ['goran', 'seaholly', 'leatherfern', 'hibiscus'],
-    low: ['wildrice', 'karka', 'seapurslane', 'morningglory', 'beachdaisy'],
-    flowerN: [2, 3],
+    trees: ['sundari', 'greymangrove', 'looproot', 'gewa', 'keora', 'nipa', 'kankra', 'hental', 'cannonball'],
+    treeN: [5, 8],
+    shrubs: ['goran', 'seaholly', 'leatherfern', 'hibiscus', 'rivermangrove', 'gloryberry'],
+    shrubN: [3, 5],
+    low: ['wildrice', 'karka', 'seapurslane', 'morningglory', 'beachdaisy', 'commonderris'],
+    flowerN: [3, 5],
     fauna: [
       'tiger', 'chital', 'boar', 'rhesus', 'irrawaddy', 'adjutant', 'egret', 'littleegret', 'blackheadedibis',
       'openbill', 'purpleheron', 'brahminy', 'seaeagle', 'osprey', 'whistlingduck', 'littlecormorant', 'parakeet',
       'brownheadedgull', 'largetailed', 'flyingfox', 'nightheron'
     ],
-    faunaN: [8, 11]
+    faunaN: [8, 11],
+    smallLife: [
+      'junglefowl', 'junglemyna', 'greenbeeeater', 'spotteddove', 'whiskeredtern', 'cormorant', 'whimbrel', 'curlew',
+      'redshank', 'pondheron', 'redwattled', 'heron'
+    ],
+    smallN: [7, 9]
   },
   reef: {
     title: 'Coral reef',

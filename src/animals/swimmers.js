@@ -100,7 +100,8 @@ const BUILD = {
 const KIND = {
   Cygnus: 'swan', Alopochen: 'goose', Dendrocygna: 'goose', Anas: 'dabbler', Spatula: 'dabbler', Aix: 'dabbler',
   Aythya: 'diver', Bucephala: 'diver', Clangula: 'diver', Somateria: 'eider', Gavia: 'loon', Podiceps: 'grebe',
-  Fulica: 'coot', Pelecanus: 'pelican'
+  Fulica: 'coot', Pelecanus: 'pelican', Mareca: 'dabbler', Tadorna: 'goose', Netta: 'diver', Mergus: 'diver', Melanitta: 'eider',
+  Aechmophorus: 'grebe', Cepphus: 'diver', Phalaropus: 'dabbler'
 };
 /* a whistling duck: a duck that stands tall on the water, its neck upright and as thick as a duck's, a large head; an
    Egyptian goose: a thick neck of middle length, a small head, the stern high */
@@ -117,7 +118,23 @@ const GENERA = {
   Spatula: {bk: 0.11, bkw: 0.03},
   Bucephala: {hd: 0.13, hl: 0.14, bk: 0.07},
   Clangula: {bk: 0.06, hd: 0.09},
-  Aythya: {hd: 0.11}
+  Aythya: {hd: 0.11},
+  /* a wigeon: a round head and a short bill */
+  Mareca: {hd: 0.1, bk: 0.07, bkw: 0.03},
+  Tadorna: {
+    nl: 0.23, nw: 0.095, nt: 0.07, up: [0.05, 0.215], rest: [0.02, 0.12], bow: 0.15, kink: 0.04, bh: 0.2, stern: 0.5, hl: 0.105, hd: 0.08,
+    bk: 0.085, bkw: 0.036, bill: 'duck'
+  },
+  Netta: {hd: 0.135, hl: 0.15, bk: 0.085, bkw: 0.03, bh: 0.15, stern: 0.05},
+  /* a goosander: long and low, a thin red bill with a hook, a mane down the nape */
+  Mergus: {bl: 0.68, bh: 0.125, bw: 0.13, nl: 0.17, nw: 0.1, nt: 0.08, up: [0.06, 0.165], rest: [0.03, 0.08], hl: 0.13, hd: 0.085, bk: 0.11, bkw: 0.02, bill: 'dagger'},
+  Melanitta: {bl: 0.62, bh: 0.15, hl: 0.15, hd: 0.095, bk: 0.095, bkw: 0.055},
+  /* the western grebe carries the longest neck of them all, straight as a stick */
+  Aechmophorus: {nl: 0.4, nw: 0.05, nt: 0.04, up: [0.03, 0.39], rest: [0, 0.16], bow: 0.12, kink: 0.03, hl: 0.095, bk: 0.115},
+  /* an auk on the water: short and high-backed, a thin pointed bill */
+  Cepphus: {bl: 0.6, bh: 0.16, bw: 0.15, stern: 0.2, nl: 0.13, nw: 0.12, nt: 0.09, up: [0.05, 0.15], hl: 0.12, hd: 0.085, bk: 0.095, bkw: 0.02, bill: 'dagger'},
+  /* a wader that swims: it rides high as a cork */
+  Phalaropus: {bl: 0.6, bh: 0.2, bw: 0.13, stern: 0.4, nl: 0.19, nw: 0.085, nt: 0.06, up: [0.04, 0.19], hl: 0.1, hd: 0.075, bk: 0.115, bkw: 0.018, bill: 'dagger'}
 };
 function makeBuild(def) {
   const genus = def.latin.split(' ')[0],

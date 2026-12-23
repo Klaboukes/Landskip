@@ -121,6 +121,24 @@ Parts: `fennoscandia` Norway, Sweden and Finland; `russia` the taiga beyond the 
 | larch | Siberian larch, *Larix sibirica* | russia | Wikipedia; WCVP; EUFORGEN; GBIF 1901 | in that part only |
 | siberianfir | Siberian fir, *Abies sibirica* | russia | Wikipedia; WCVP; EUFORGEN; GBIF 1535 | in that part only |
 | siberianspruce | Siberian spruce, *Picea obovata* | russia | Wikipedia; WCVP; GBIF 1733 | added |
+| birdcherry | Bird cherry, *Prunus padus* | all | sightings only (GBIF Fennoscandia 100589, Western Siberia 4450) | added |
+| leatherleaf | Leatherleaf, *Chamaedaphne calyculata* | all | sightings only (GBIF Fennoscandia 9958, Western Siberia 1141) | added |
+| marshmarigold | Marsh marigold, *Caltha palustris* | all | sightings only (GBIF Fennoscandia 147973, Western Siberia 1871) | added |
+| spottedorchid | Heath spotted orchid, *Dactylorhiza maculata* | all | sightings only (GBIF Fennoscandia 173794, Western Siberia 1207) | added |
+| yarrow | Yarrow, *Achillea millefolium* | all | sightings only (GBIF Fennoscandia 203673, Western Siberia 2818) | added |
+| ptarmigan | Willow ptarmigan, *Lagopus lagopus* | all | sightings only (GBIF Fennoscandia 151828, Western Siberia 236) | added |
+| whiteptarmigan | Willow ptarmigan in winter, *Lagopus lagopus* | all | sightings only (GBIF Fennoscandia 151828, Western Siberia 236) | added |
+| blackgrouse | Black grouse, *Lyrurus tetrix* | all | sightings only (GBIF Fennoscandia 260132, Western Siberia 1050) | added |
+| fieldfare | Fieldfare, *Turdus pilaris* | all | sightings only (GBIF Fennoscandia 1368590, Western Siberia 15882) | added |
+| waxwing | Bohemian waxwing, *Bombycilla garrulus* | all | sightings only (GBIF Fennoscandia 552476, Western Siberia 8040) | added |
+| redpoll | Redpoll, *Acanthis flammea* | all | sightings only (GBIF Fennoscandia 1507712, Western Siberia 5083) | added |
+| hoodedcrow | Hooded crow, *Corvus cornix* | all | sightings only (GBIF Fennoscandia 1530577, Western Siberia 17904) | added |
+| commongull | Common gull, *Larus canus* | all | sightings only (GBIF Fennoscandia 1299898, Western Siberia 9700) | added |
+| greenshank | Common greenshank, *Tringa nebularia* | all | sightings only (GBIF Fennoscandia 448837, Western Siberia 643) | added |
+| europeangoldenplover | European golden plover, *Pluvialis apricaria* | fennoscandia | sightings only (GBIF Fennoscandia 280744, Western Siberia 98) | added |
+| greenwinged | Eurasian teal, *Anas crecca* | all | sightings only (GBIF Fennoscandia 795846, Western Siberia 3498) | added |
+| wigeon | Eurasian wigeon, *Mareca penelope* | all | sightings only (GBIF Fennoscandia 577959, Western Siberia 3996) | added |
+| goosander | Goosander, *Mergus merganser* | all | sightings only (GBIF Fennoscandia 836325, Western Siberia 1288) | added |
 
 ## temperate
 
@@ -212,6 +230,24 @@ One land, the Atlantic side of Europe.
 | shorecrab | Common shore crab, *Carcinus maenas* | there | sightings only (GBIF 139000) | lives there, spring to autumn (step 57) |
 | sanderling | Sanderling, *Calidris alba* | there | sightings only (GBIF 275000) | lives there, not in summer (step 57) |
 | craneflight | Common crane, *Grus grus* | there | Wikipedia; GBIF 387027 | passes over, spring and autumn (step 69) |
+| hazel | Hazel, *Corylus avellana* | all | sightings only (GBIF 985859) | added |
+| meadowsweet | Meadowsweet, *Filipendula ulmaria* | all | sightings only (GBIF 795439) | added |
+| loosestrife | Purple loosestrife, *Lythrum salicaria* | all | sightings only (GBIF 508657) | added |
+| yarrow | Yarrow, *Achillea millefolium* | all | sightings only (GBIF 1107519) | added |
+| partridge | Grey partridge, *Perdix perdix* | all | sightings only (GBIF 373710) | added |
+| goldfinch | European goldfinch, *Carduelis carduelis* | all | sightings only (GBIF 3191062) | added |
+| woodpigeon | Common wood pigeon, *Columba palumbus* | all | sightings only (GBIF 5837143) | added |
+| jackdaw | Western jackdaw, *Coloeus monedula* | all | sightings only (GBIF 2839808) | added |
+| fieldfare | Fieldfare, *Turdus pilaris* | all | sightings only (GBIF 704308) | added |
+| blackheadedgull | Black-headed gull, *Chroicocephalus ridibundus* | all | sightings only (GBIF 3281700) | added |
+| housemartin | Western house martin, *Delichon urbicum* | all | sightings only (GBIF 1039860) | added |
+| commontern | Common tern, *Sterna hirundo* | all | sightings only (GBIF 746049) | added |
+| kestrel | Common kestrel, *Falco tinnunculus* | all | sightings only (GBIF 2710872) | added |
+| redshank | Common redshank, *Tringa totanus* | all | sightings only (GBIF 1339917) | added |
+| greenwinged | Eurasian teal, *Anas crecca* | all | sightings only (GBIF 1596778) | added |
+| wigeon | Eurasian wigeon, *Mareca penelope* | all | sightings only (GBIF 1120726) | added |
+| shelduck | Common shelduck, *Tadorna tadorna* | all | sightings only (GBIF 1489397) | added |
+| rabbit | European rabbit, *Oryctolagus cuniculus* | all | sightings only (GBIF 519767) | added |
 
 ## savanna
 
@@ -276,6 +312,24 @@ Parts: `sodalakes` the Rift Valley of East Africa; `plains` the plains of East A
 | papyrus | Papyrus, *Cyperus papyrus* | plains, saadani | papyrus dies in salt water and the soda lakes are salt (a search's summary); GBIF 103 | in those parts only |
 | pinkghost | Pink ghost crab, *Ocypode ryderi* | saadani | sightings only (GBIF 169) | in that part only (step 57) |
 | sanderling | Sanderling, *Calidris alba* | saadani | sightings only (GBIF 2250) | in that part only (step 57) |
+| dayflower | Tropical spiderwort, *Commelina benghalensis* | all | sightings only (GBIF 293) | added |
+| bluepentanisia | Blue pentanisia, *Pentanisia ouranogyne* | all | sightings only (GBIF 236) | added |
+| aspilia | Wild sunflower of Africa, *Aspilia mossambicensis* | all | sightings only (GBIF 298) | added |
+| gutenbergia | Gutenbergia, *Gutenbergia cordifolia* | all | sightings only (GBIF 129) | added |
+| couchgrass | Star grass, *Cynodon dactylon* | all | sightings only (GBIF 203) | added |
+| guineafowl | Helmeted guineafowl, *Numida meleagris* | all | sightings only (GBIF 39223) | added |
+| superbstarling | Superb starling, *Lamprotornis superbus* | sodalakes, plains | sightings only (GBIF 70269) | added |
+| littleswift | Little swift, *Apus affinis* | all | sightings only (GBIF 31081) | added |
+| whitefrontedbeeeater | White-fronted bee-eater, *Merops bullockoides* | sodalakes, plains | sightings only (GBIF 8717) | added |
+| capedove | Ring-necked dove, *Streptopelia capicola* | all | sightings only (GBIF 56596) | added |
+| yellowbilledstork | Yellow-billed stork, *Mycteria ibis* | all | sightings only (GBIF 26511) | added |
+| africanspoonbill | African spoonbill, *Platalea alba* | all | sightings only (GBIF 16968) | added |
+| smithlapwing | Blacksmith lapwing, *Vanellus armatus* | all | sightings only (GBIF 31874) | added |
+| heron | Grey heron, *Ardea cinerea* | all | sightings only (GBIF 33632) | added |
+| stilt | Black-winged stilt, *Himantopus himantopus* | all | sightings only (GBIF 17862) | added |
+| glossyibis | Glossy ibis, *Plegadis falcinellus* | all | sightings only (GBIF 9862) | added |
+| redbilledteal | Red-billed teal, *Anas erythrorhyncha* | all | sightings only (GBIF 9642) | added |
+| dikdik | Kirk's dik-dik, *Madoqua kirkii* | sodalakes, plains | sightings only (GBIF 1714) | added |
 
 ## tropical
 
@@ -447,6 +501,46 @@ Parts: `caribbean` the Caribbean; `southseas` the Solomon Islands and Vanuatu.
 | sanderling | Sanderling, *Calidris alba* | caribbean | sightings only (GBIF 21600) | in that part only (step 57) |
 | hornedghost | Horned ghost crab, *Ocypode ceratophthalmus* | southseas | sightings only (GBIF 164) | in that part only (step 57) |
 | strawberryhermit | Strawberry hermit crab, *Coenobita perlatus* | southseas | sightings only (GBIF 365) | in that part only (step 57) |
+| noni | Noni, *Morinda citrifolia* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 106) | added |
+| beachcordia | Beach cordia, *Cordia subcordata* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 77) | added |
+| pemphis | Small-leaved mangrove, *Pemphis acidula* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 71) | added |
+| beachvitex | Arabian lilac, *Vitex trifolia* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 35) | added |
+| silverbush | Silver bush, *Sophora tomentosa* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 25) | added |
+| gloryberry | Beach glorybower, *Volkameria inermis* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 26) | added |
+| groundorchid | Philippine ground orchid, *Spathoglottis plicata* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 54) | added |
+| beachspurge | Beach spurge, *Euphorbia atoto* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 32) | added |
+| batflower | Polynesian arrowroot, *Tacca leontopetaloides* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 38) | added |
+| seapurslane | Sea purslane, *Sesuvium portulacastrum* | all | sightings only (GBIF, Solomon Islands and Vanuatu 23, Caribbean 2044) | added |
+| crestedtern | Greater crested tern, *Thalasseus bergii* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 863) | added |
+| blacknapedtern | Black-naped tern, *Sterna sumatrana* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 268) | added |
+| pacificswallow | Pacific swallow, *Hirundo tahitica* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 48) | added |
+| pacificpigeon | Pacific imperial pigeon, *Ducula pacifica* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 1277) | added |
+| lorikeet | Coconut lorikeet, *Trichoglossus haematodus* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 3402) | added |
+| turnstone | Ruddy turnstone, *Arenaria interpres* | all | sightings only (GBIF, Solomon Islands and Vanuatu 291, Caribbean 40295) | added |
+| tattler | Wandering tattler, *Tringa incana* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 308) | added |
+| whimbrel | Whimbrel, *Numenius phaeopus* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 359) | added |
+| swamphen | Australasian swamphen, *Porphyrio melanotus* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 313) | added |
+| pacificduck | Pacific black duck, *Anas superciliosa* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 428) | added |
+| buttonwood | Buttonwood, *Conocarpus erectus* | caribbean | sightings only (GBIF, Caribbean 2162) | added |
+| mahogany | West Indian mahogany, *Swietenia mahagoni* | caribbean | sightings only (GBIF, Caribbean 618) | added |
+| baycedar | Bay cedar, *Suriana maritima* | caribbean | sightings only (GBIF, Caribbean 955) | added |
+| sealavender | Sea lavender, *Heliotropium gnaphalodes* | caribbean | sightings only (GBIF, Caribbean 814) | added |
+| buttonsage | Button sage, *Lantana involucrata* | caribbean | sightings only (GBIF, Caribbean 1612) | added |
+| seaoxeye | Sea oxeye daisy, *Borrichia arborescens* | caribbean | sightings only (GBIF, Caribbean 539) | added |
+| wildheliconia | Wild plantain, *Heliconia bihai* | caribbean | sightings only (GBIF, Caribbean 424) | added |
+| porterweed | Blue porterweed, *Stachytarpheta jamaicensis* | caribbean | sightings only (GBIF, Caribbean 1130) | added |
+| creepingoxeye | Creeping oxeye, *Sphagneticola trilobata* | caribbean | sightings only (GBIF, Caribbean 1336) | added |
+| laughinggull | Laughing gull, *Leucophaeus atricilla* | caribbean | sightings only (GBIF, Caribbean 55785) | added |
+| sandwichtern | Sandwich tern, *Thalasseus sandvicensis* | caribbean | sightings only (GBIF, Caribbean 22251) | added |
+| whitecrownedpigeon | White-crowned pigeon, *Patagioenas leucocephala* | caribbean | sightings only (GBIF, Caribbean 48692) | added |
+| caribbeanmartin | Caribbean martin, *Progne dominicensis* | caribbean | sightings only (GBIF, Caribbean 27142) | added |
+| whiteibis | American white ibis, *Eudocimus albus* | caribbean | sightings only (GBIF, Caribbean 11402) | added |
+| blackneckedstilt | Black-necked stilt, *Himantopus mexicanus* | caribbean | sightings only (GBIF, Caribbean 68189) | added |
+| willet | Willet, *Tringa semipalmata* | caribbean | sightings only (GBIF, Caribbean 15117) | added |
+| greatblue | Great blue heron, *Ardea herodias* | caribbean | sightings only (GBIF, Caribbean 37348) | added |
+| snowyegret | Snowy egret, *Egretta thula* | caribbean | sightings only (GBIF, Caribbean 73079) | added |
+| yellowcrowned | Yellow-crowned night heron, *Nyctanassa violacea* | caribbean | sightings only (GBIF, Caribbean 36715) | added |
+| bahamapintail | White-cheeked pintail, *Anas bahamensis* | caribbean | sightings only (GBIF, Caribbean 34842) | added |
 
 ## mediterranean
 
@@ -572,6 +666,26 @@ Parts: `west` the western Mediterranean; `camargue` the Camargue, where the Rhon
 | monkseal | Mediterranean monk seal, *Monachus monachus* | east | Wikipedia; GBIF 285 | in that part only |
 | medshorecrab | Mediterranean shore crab, *Carcinus aestuarii* | all | sightings only (GBIF 1476) | lives there (step 57) |
 | sanderling | Sanderling, *Calidris alba* | all | sightings only (GBIF 22800) | lives there, spring and autumn (step 57) |
+| redleg | Red-legged partridge, *Alectoris rufa* | west, camargue | sightings only (GBIF west 99113, east 117) | added |
+| chukar | Chukar, *Alectoris chukar* | east | sightings only (GBIF west 161, east 12710) | added |
+| housemartin | Western house martin, *Delichon urbicum* | all | sightings only (GBIF west 194386, east 30734) | added |
+| goldfinch | European goldfinch, *Carduelis carduelis* | all | sightings only (GBIF west 492523, east 47748) | added |
+| jackdaw | Western jackdaw, *Coloeus monedula* | all | sightings only (GBIF west 181385, east 20214) | added |
+| kestrel | Common kestrel, *Falco tinnunculus* | all | sightings only (GBIF west 337669, east 41940) | added |
+| blackheadedgull | Black-headed gull, *Chroicocephalus ridibundus* | all | sightings only (GBIF west 284680, east 17622) | added |
+| commontern | Common tern, *Sterna hirundo* | all | sightings only (GBIF west 63588, east 8276) | added |
+| swallow | Barn swallow, *Hirundo rustica* | all | sightings only (GBIF west 657445, east 65519) | added |
+| starling | Common starling, *Sturnus vulgaris* | all | sightings only (GBIF west 382917, east 16637) | added |
+| redshank | Common redshank, *Tringa totanus* | all | sightings only (GBIF west 66920, east 8973) | added |
+| piedavocet | Pied avocet, *Recurvirostra avosetta* | all | sightings only (GBIF west 77313, east 5784) | added |
+| squacco | Squacco heron, *Ardeola ralloides* | all | sightings only (GBIF west 41499, east 12359) | added |
+| purpleheron | Purple heron, *Ardea purpurea* | all | sightings only (GBIF west 63590, east 9420) | added |
+| heron | Grey heron, *Ardea cinerea* | all | sightings only (GBIF west 335129, east 31171) | added |
+| pochard | Red-crested pochard, *Netta rufina* | all | sightings only (GBIF west 58507, east 2066) | added |
+| greenwinged | Eurasian teal, *Anas crecca* | all | sightings only (GBIF west 96761, east 9238) | added |
+| coot | Eurasian coot, *Fulica atra* | all | sightings only (GBIF west 206181, east 21495) | added |
+| grebe | Great crested grebe, *Podiceps cristatus* | all | sightings only (GBIF west 114832, east 9543) | added |
+| rabbit | European rabbit, *Oryctolagus cuniculus* | west, camargue | sightings only (GBIF west 53301, east 57) | added |
 
 ## desert
 
@@ -676,6 +790,29 @@ Parts: `sonora` the Sonoran Desert; `baja` Baja California. Since 2026-12-22 `so
 | fanpalm | California fan palm, *Washingtonia filifera* | baja | Wikipedia; WCVP; GBIF 4773 | in that part only |
 | mexicanfiddler | Mexican fiddler crab, *Leptuca crenulata* | all | sightings only (GBIF 153) | lives there (step 57) |
 | sanderling | Sanderling, *Calidris alba* | all | sightings only (GBIF 3900) | lives there, spring (step 57) |
+| bursage | White bursage, *Ambrosia dumosa* | all | sightings only (GBIF Sonora 639, Baja 215) | added |
+| soaptree | Soaptree yucca, *Yucca elata* | sonora | sightings only (GBIF Sonora 6746, Baja 5) | added |
+| datilillo | Datilillo, *Yucca valida* | baja | sightings only (GBIF Sonora 33, Baja 786) | added |
+| summerpoppy | Summer poppy, *Kallstroemia grandiflora* | all | sightings only (GBIF Sonora 2376, Baja 352) | added |
+| sacreddatura | Sacred datura, *Datura wrightii* | all | sightings only (GBIF Sonora 2432, Baja 136) | added |
+| chinchweed | Chinchweed, *Pectis papposa* | all | sightings only (GBIF Sonora 1156, Baja 454) | added |
+| desertzinnia | Desert zinnia, *Zinnia acerosa* | all | sightings only (GBIF Sonora 1385, Baja 27) | added |
+| desertsenna | Desert senna, *Senna covesii* | all | sightings only (GBIF Sonora 3628, Baja 344) | added |
+| gambelquail | Gambel's quail, *Callipepla gambelii* | sonora | sightings only (GBIF Sonora 410049, Baja 2765) | added |
+| californiaquail | California quail, *Callipepla californica* | baja | sightings only (GBIF Sonora 19, Baja 10569) | added |
+| whitethroated | White-throated swift, *Aeronautes saxatalis* | all | sightings only (GBIF Sonora 34398, Baja 776) | added |
+| violetgreen | Violet-green swallow, *Tachycineta thalassina* | all | sightings only (GBIF Sonora 45775, Baja 5356) | added |
+| mourningdove | Mourning dove, *Zenaida macroura* | all | sightings only (GBIF Sonora 842831, Baja 12782) | added |
+| raven | Common raven, *Corvus corax* | all | sightings only (GBIF Sonora 380686, Baja 15265) | added |
+| yellowfooted | Yellow-footed gull, *Larus livens* | baja | sightings only (GBIF Sonora 1980, Baja 18551) | added |
+| eleganttern | Elegant tern, *Thalasseus elegans* | baja | sightings only (GBIF Sonora 1197, Baja 5131) | added |
+| brownbooby | Brown booby, *Sula leucogaster* | baja | sightings only (GBIF Sonora 85, Baja 148) | added |
+| snowyegret | Snowy egret, *Egretta thula* | baja | sightings only (GBIF Sonora 82122, Baja 20794) | added |
+| willet | Willet, *Tringa semipalmata* | baja | sightings only (GBIF Sonora 6108, Baja 15722) | added |
+| godwit | Marbled godwit, *Limosa fedoa* | baja | sightings only (GBIF Sonora 2993, Baja 11828) | added |
+| longbilled | Long-billed curlew, *Numenius americanus* | baja | sightings only (GBIF Sonora 9650, Baja 10996) | added |
+| americanoystercatcher | American oystercatcher, *Haematopus palliatus* | baja | sightings only (GBIF Sonora 1174, Baja 8216) | added |
+| cottontail | Desert cottontail, *Sylvilagus audubonii* | all | sightings only (GBIF Sonora 7072, Baja 420) | added |
 
 ## tundra
 
@@ -735,6 +872,24 @@ Parts: `canada` Arctic Canada; `greenland` Greenland; `svalbard` Svalbard.
 | pinkfoot | Pink-footed goose, *Anser brachyrhynchus* | greenland, svalbard | Wikipedia; GBIF, Greenland 650, Svalbard 8933 | added |
 | barnacle | Barnacle goose, *Branta leucopsis* | greenland, svalbard | Wikipedia; GBIF, Greenland 582, Svalbard 13527 | added |
 | reindeer | Reindeer, *Rangifer tarandus* | svalbard | Wikipedia; GBIF, Svalbard 3568 | added |
+| mountainsorrel | Mountain sorrel, *Oxyria digyna* | all | sightings only (GBIF Canada 726, Greenland 2081, Svalbard 1388) | added |
+| tuftedsaxifrage | Tufted saxifrage, *Saxifraga caespitosa* | all | sightings only (GBIF Canada 5677, Greenland 7690, Svalbard 9588) | added |
+| marshsaxifrage | Marsh saxifrage, *Saxifraga hirculus* | all | sightings only (GBIF Canada 456, Greenland 411, Svalbard 975) | added |
+| alpinemouseear | Alpine mouse-ear, *Cerastium alpinum* | all | sightings only (GBIF Canada 216, Greenland 2007, Svalbard 74) | added |
+| arcticarnica | Narrow-leaved arnica, *Arnica angustifolia* | all | sightings only (GBIF Canada 261, Greenland 361, Svalbard 124) | added |
+| rockptarmigan | Rock ptarmigan, *Lagopus muta* | all | sightings only (GBIF Canada 2125, Greenland 8304, Svalbard 3565) | added |
+| snowptarmigan | Rock ptarmigan in winter, *Lagopus muta* | all | sightings only (GBIF Canada 2125, Greenland 8304, Svalbard 3565) | added |
+| longspur | Lapland longspur, *Calcarius lapponicus* | canada, greenland | sightings only (GBIF Canada 7466, Greenland 2462, Svalbard 112) | added |
+| kittiwake | Black-legged kittiwake, *Rissa tridactyla* | all | sightings only (GBIF Canada 5334, Greenland 22894, Svalbard 13102) | added |
+| fulmar | Northern fulmar, *Fulmarus glacialis* | all | sightings only (GBIF Canada 9038, Greenland 31788, Svalbard 10686) | added |
+| littleauk | Little auk, *Alle alle* | all | sightings only (GBIF Canada 4855, Greenland 4329, Svalbard 7683) | added |
+| brunnich | Thick-billed murre, *Uria lomvia* | all | sightings only (GBIF Canada 5401, Greenland 5408, Svalbard 8635) | added |
+| blackguillemot | Black guillemot, *Cepphus grylle* | all | sightings only (GBIF Canada 2172, Greenland 14661, Svalbard 13739) | added |
+| turnstone | Ruddy turnstone, *Arenaria interpres* | all | sightings only (GBIF Canada 1032, Greenland 10480, Svalbard 1249) | added |
+| purplesandpiper | Purple sandpiper, *Calidris maritima* | all | sightings only (GBIF Canada 443, Greenland 7688, Svalbard 12909) | added |
+| ringedplover | Common ringed plover, *Charadrius hiaticula* | all | sightings only (GBIF Canada 605, Greenland 11633, Svalbard 5128) | added |
+| americangoldenplover | American golden plover, *Pluvialis dominica* | canada | sightings only (GBIF Canada 3545, Greenland 149, Svalbard 5) | added |
+| redphalarope | Red phalarope, *Phalaropus fulicarius* | all | sightings only (GBIF Canada 1905, Greenland 633, Svalbard 4838) | added |
 
 ## japan
 
@@ -818,6 +973,27 @@ Parts: `hokkaido` Hokkaido, in the north of Japan; `honshu` Honshu, in Japan; `k
 | toki | Crested ibis, *Nipponia nippon* | sado | nippon.com / The Star on crested ibis (a search's summary); GBIF 333 | in that part only; since 2026 also let out in Noto, on Honshu |
 | stimpsonghost | Stimpson’s ghost crab, *Ocypode stimpsoni* | honshu, kyushu, sado | sightings only (GBIF 133) | lives there, summer and autumn (step 57) |
 | sanderling | Sanderling, *Calidris alba* | all | sightings only (GBIF 3765) | lives there, spring and autumn (step 57) |
+| goldbandlily | Golden-rayed lily, *Lilium auratum* | honshu | sightings only (GBIF Hokkaido 1, Honshu 1083, Kyushu 0, Sado 4) | added |
+| greenpheasant | Green pheasant, *Phasianus versicolor* | honshu, kyushu, sado | sightings only (GBIF Hokkaido 8, Honshu 12544, Kyushu 289, Sado 64) | added |
+| greystarling | White-cheeked starling, *Spodiopsar cineraceus* | all | sightings only (GBIF Hokkaido 1529, Honshu 80939, Kyushu 3800, Sado 74) | added |
+| azuremagpie | Azure-winged magpie, *Cyanopica cyanus* | honshu | sightings only (GBIF Hokkaido 1, Honshu 18769, Kyushu 2, Sado 0) | added |
+| turtledove | Oriental turtle dove, *Streptopelia orientalis* | all | sightings only (GBIF Hokkaido 4848, Honshu 91549, Kyushu 5491, Sado 157) | added |
+| brambling | Brambling, *Fringilla montifringilla* | all | sightings only (GBIF Hokkaido 694, Honshu 6067, Kyushu 782, Sado 32) | added |
+| swallow | Barn swallow, *Hirundo rustica* | all | sightings only (GBIF Hokkaido 536, Honshu 51975, Kyushu 3233, Sado 180) | added |
+| asianmartin | Asian house martin, *Delichon dasypus* | all | sightings only (GBIF Hokkaido 650, Honshu 10760, Kyushu 418, Sado 29) | added |
+| carrioncrow | Carrion crow, *Corvus corone* | all | sightings only (GBIF Hokkaido 11909, Honshu 89628, Kyushu 6749, Sado 176) | added |
+| kestrel | Common kestrel, *Falco tinnunculus* | all | sightings only (GBIF Hokkaido 174, Honshu 7990, Kyushu 936, Sado 13) | added |
+| blackheadedgull | Black-headed gull, *Chroicocephalus ridibundus* | hokkaido, honshu, kyushu | sightings only (GBIF Hokkaido 1725, Honshu 15169, Kyushu 1009, Sado 3) | added |
+| streaked | Streaked shearwater, *Calonectris leucomelas* | all | sightings only (GBIF Hokkaido 307, Honshu 2880, Kyushu 116, Sado 7) | added |
+| turnstone | Ruddy turnstone, *Arenaria interpres* | hokkaido, honshu, kyushu | sightings only (GBIF Hokkaido 581, Honshu 3498, Kyushu 523, Sado 0) | added |
+| dunlin | Dunlin, *Calidris alpina* | hokkaido, honshu, kyushu | sightings only (GBIF Hokkaido 1420, Honshu 6201, Kyushu 2429, Sado 1) | added |
+| greenwinged | Eurasian teal, *Anas crecca* | all | sightings only (GBIF Hokkaido 2619, Honshu 59676, Kyushu 6631, Sado 96) | added |
+| wigeon | Eurasian wigeon, *Mareca penelope* | all | sightings only (GBIF Hokkaido 3049, Honshu 42236, Kyushu 7294, Sado 68) | added |
+| pintail | Northern pintail, *Anas acuta* | all | sightings only (GBIF Hokkaido 2284, Honshu 25359, Kyushu 2848, Sado 49) | added |
+| tuftedduck | Tufted duck, *Aythya fuligula* | all | sightings only (GBIF Hokkaido 2479, Honshu 32044, Kyushu 1971, Sado 55) | added |
+| mallard | Mallard, *Anas platyrhynchos* | all | sightings only (GBIF Hokkaido 7804, Honshu 64146, Kyushu 11155, Sado 97) | added |
+| coot | Eurasian coot, *Fulica atra* | all | sightings only (GBIF Hokkaido 995, Honshu 49390, Kyushu 3943, Sado 16) | added |
+| grebe | Great crested grebe, *Podiceps cristatus* | all | sightings only (GBIF Hokkaido 1166, Honshu 16785, Kyushu 1523, Sado 22) | added |
 
 ## prairie
 
@@ -894,6 +1070,30 @@ Parts: `parkland` the aspen parkland of Canada; `shortgrass` the shortgrass plai
 | jackrabbit | Black-tailed jackrabbit, *Lepus californicus* | shortgrass, tallgrass | Wikipedia; GBIF 2276 | added |
 | bobcat | Bobcat, *Lynx rufus* | shortgrass, tallgrass, rockies | Wikipedia; GBIF 3725 | added |
 | lodgepole | Lodgepole pine, *Pinus contorta* | rockies | Wikipedia; WCVP; GBIF 1062 | in that part only |
+| blackeyedsusan | Black-eyed Susan, *Rudbeckia hirta* | all | sightings only (GBIF parkland 305, shortgrass 209, tallgrass 669, Rockies 56) | added |
+| prairieclover | Purple prairie clover, *Dalea purpurea* | all | sightings only (GBIF parkland 918, shortgrass 572, tallgrass 754, Rockies 865) | added |
+| milkweed | Common milkweed, *Asclepias syriaca* | tallgrass | sightings only (GBIF parkland 9, shortgrass 14, tallgrass 1526, Rockies 1) | added |
+| woodlily | Wood lily, *Lilium philadelphicum* | parkland, shortgrass, rockies | sightings only (GBIF parkland 1208, shortgrass 32, tallgrass 3, Rockies 1570) | added |
+| yarrow | Yarrow, *Achillea millefolium* | all | sightings only (GBIF parkland 1791, shortgrass 619, tallgrass 845, Rockies 3847) | added |
+| switchgrass | Switchgrass, *Panicum virgatum* | shortgrass, tallgrass | sightings only (GBIF parkland 5, shortgrass 455, tallgrass 649, Rockies 0) | added |
+| littlebluestem | Little bluestem, *Schizachyrium scoparium* | all | sightings only (GBIF parkland 122, shortgrass 474, tallgrass 492, Rockies 87) | added |
+| prairiechicken | Greater prairie chicken, *Tympanuchus cupido* | shortgrass, tallgrass | sightings only (GBIF parkland 57, shortgrass 2499, tallgrass 4161, Rockies 5) | added |
+| sharptail | Sharp-tailed grouse, *Tympanuchus phasianellus* | parkland, rockies | sightings only (GBIF parkland 8977, shortgrass 1711, tallgrass 42, Rockies 2126) | added |
+| hornedlark | Horned lark, *Eremophila alpestris* | all | sightings only (GBIF parkland 29243, shortgrass 101847, tallgrass 24284, Rockies 16874) | added |
+| americancrow | American crow, *Corvus brachyrhynchos* | all | sightings only (GBIF parkland 218527, shortgrass 163632, tallgrass 136088, Rockies 232913) | added |
+| raven | Common raven, *Corvus corax* | parkland, shortgrass, rockies | sightings only (GBIF parkland 171650, shortgrass 51145, tallgrass 7, Rockies 293502) | added |
+| mourningdove | Mourning dove, *Zenaida macroura* | all | sightings only (GBIF parkland 63157, shortgrass 233453, tallgrass 205268, Rockies 46575) | added |
+| swallow | Barn swallow, *Hirundo rustica* | all | sightings only (GBIF parkland 61118, shortgrass 117402, tallgrass 93232, Rockies 44433) | added |
+| cliffswallow | American cliff swallow, *Petrochelidon pyrrhonota* | all | sightings only (GBIF parkland 13503, shortgrass 58882, tallgrass 33195, Rockies 28305) | added |
+| blacktern | Black tern, *Chlidonias niger* | all | sightings only (GBIF parkland 31312, shortgrass 6612, tallgrass 9901, Rockies 13184) | added |
+| americankestrel | American kestrel, *Falco sparverius* | all | sightings only (GBIF parkland 17896, shortgrass 105314, tallgrass 38575, Rockies 35950) | added |
+| killdeer | Killdeer, *Charadrius vociferus* | all | sightings only (GBIF parkland 82252, shortgrass 139091, tallgrass 107364, Rockies 90536) | added |
+| godwit | Marbled godwit, *Limosa fedoa* | parkland, rockies | sightings only (GBIF parkland 24722, shortgrass 4697, tallgrass 3218, Rockies 13526) | added |
+| longbilled | Long-billed curlew, *Numenius americanus* | parkland, shortgrass, rockies | sightings only (GBIF parkland 4369, shortgrass 4927, tallgrass 535, Rockies 5752) | added |
+| americancoot | American coot, *Fulica americana* | all | sightings only (GBIF parkland 100490, shortgrass 95215, tallgrass 46264, Rockies 94449) | added |
+| canvasback | Canvasback, *Aythya valisineria* | all | sightings only (GBIF parkland 43064, shortgrass 16668, tallgrass 10477, Rockies 30019) | added |
+| americanwigeon | American wigeon, *Mareca americana* | all | sightings only (GBIF parkland 73132, shortgrass 56103, tallgrass 22580, Rockies 97169) | added |
+| prairiedog | Black-tailed prairie dog, *Cynomys ludovicianus* | shortgrass | sightings only (GBIF parkland 3, shortgrass 3171, tallgrass 207, Rockies 6) | added |
 
 ## alpine
 
@@ -958,6 +1158,28 @@ Parts: `alps` the Alps; `trentino` the Alps of Trentino.
 | pipistrelle | Common pipistrelle, *Pipistrellus pipistrellus* | all | sightings only (GBIF 31137) | lives there |
 | boar | Wild boar, *Sus scrofa* | all | sightings only (GBIF 98840) | added |
 | brownbear | Brown bear, *Ursus arctos* | trentino | Trentino large carnivore reports / WWF (a search's summary); GBIF 2131 | in that part only |
+| martagon | Martagon lily, *Lilium martagon* | all | sightings only (GBIF 39269) | added |
+| alpineclover | Alpine clover, *Trifolium alpinum* | all | sightings only (GBIF 20726) | added |
+| monkshood | Monkshood, *Aconitum napellus* | all | sightings only (GBIF 19826) | added |
+| marshmarigold | Marsh marigold, *Caltha palustris* | all | sightings only (GBIF 65430) | added |
+| fireweed | Fireweed, *Chamaenerion angustifolium* | all | sightings only (GBIF 48032) | added |
+| yarrow | Yarrow, *Achillea millefolium* | all | sightings only (GBIF 76460) | added |
+| rockptarmigan | Rock ptarmigan, *Lagopus muta* | all | sightings only (GBIF 20888) | added |
+| snowptarmigan | Rock ptarmigan in winter, *Lagopus muta* | all | sightings only (GBIF 20888) | added |
+| blackgrouse | Black grouse, *Lyrurus tetrix* | all | sightings only (GBIF 39006) | added |
+| fieldfare | Fieldfare, *Turdus pilaris* | all | sightings only (GBIF 100878) | added |
+| snowfinch | White-winged snowfinch, *Montifringilla nivalis* | all | sightings only (GBIF 24981) | added |
+| goldfinch | European goldfinch, *Carduelis carduelis* | all | sightings only (GBIF 230509) | added |
+| brambling | Brambling, *Fringilla montifringilla* | all | sightings only (GBIF 22506) | added |
+| cragmartin | Eurasian crag martin, *Ptyonoprogne rupestris* | all | sightings only (GBIF 78372) | added |
+| housemartin | Western house martin, *Delichon urbicum* | all | sightings only (GBIF 126415) | added |
+| woodpigeon | Common wood pigeon, *Columba palumbus* | all | sightings only (GBIF 302567) | added |
+| carrioncrow | Carrion crow, *Corvus corone* | all | sightings only (GBIF 369696) | added |
+| kestrel | Common kestrel, *Falco tinnunculus* | all | sightings only (GBIF 198695) | added |
+| goosander | Goosander, *Mergus merganser* | all | sightings only (GBIF 67544) | added |
+| greenwinged | Eurasian teal, *Anas crecca* | all | sightings only (GBIF 26860) | added |
+| coot | Eurasian coot, *Fulica atra* | all | sightings only (GBIF 239241) | added |
+| grebe | Great crested grebe, *Podiceps cristatus* | all | sightings only (GBIF 159671) | added |
 
 ## mangrove
 
@@ -1005,6 +1227,22 @@ One land, the Sundarbans.
 | nightheron | Black-crowned night heron, *Nycticorax nycticorax* | there | sightings only (GBIF 5936) | lives there |
 | rosefiddler | Rose fiddler crab, *Tubuca rosea* | there | sightings only (GBIF 224) | lives there (step 57) |
 | mudskipper | Blue-spotted mudskipper, *Boleophthalmus boddarti* | there | sightings only (GBIF 143) | lives there (step 57) |
+| cannonball | Cannonball mangrove, *Xylocarpus granatum* | all | sightings only (GBIF 19) | added |
+| rivermangrove | River mangrove, *Aegiceras corniculatum* | all | sightings only (GBIF 8) | added |
+| gloryberry | Beach glorybower, *Volkameria inermis* | all | sightings only (GBIF 10) | added |
+| commonderris | Common derris, *Derris trifoliata* | all | sightings only (GBIF 10) | added |
+| junglefowl | Red junglefowl, *Gallus gallus* | all | sightings only (GBIF 1117) | added |
+| junglemyna | Jungle myna, *Acridotheres fuscus* | all | sightings only (GBIF 5848) | added |
+| greenbeeeater | Asian green bee-eater, *Merops orientalis* | all | sightings only (GBIF 6151) | added |
+| spotteddove | Spotted dove, *Spilopelia chinensis* | all | sightings only (GBIF 20042) | added |
+| whiskeredtern | Whiskered tern, *Chlidonias hybrida* | all | sightings only (GBIF 188) | added |
+| cormorant | Great cormorant, *Phalacrocorax carbo* | all | sightings only (GBIF 1324) | added |
+| whimbrel | Whimbrel, *Numenius phaeopus* | all | sightings only (GBIF 1724) | added |
+| curlew | Eurasian curlew, *Numenius arquata* | all | sightings only (GBIF 1419) | added |
+| redshank | Common redshank, *Tringa totanus* | all | sightings only (GBIF 1246) | added |
+| pondheron | Indian pond heron, *Ardeola grayii* | all | sightings only (GBIF 11561) | added |
+| redwattled | Red-wattled lapwing, *Vanellus indicus* | all | sightings only (GBIF 2162) | added |
+| heron | Grey heron, *Ardea cinerea* | all | sightings only (GBIF 935) | added |
 
 ## reef
 
@@ -1227,6 +1465,32 @@ Parts: `central` Monterey and Big Sur; `channel` the Channel Islands of Californ
 | giantseabass | Giant sea bass, *Stereolepis gigas* | channel | Wikipedia; iNaturalist 284 | in that part only |
 | garibaldi | Garibaldi, *Hypsypops rubicundus* | channel | Wikipedia; Monterey Bay Aquarium garibaldi; iNaturalist 3317 | in that part only |
 | hornshark | Horn shark, *Heterodontus francisci* | channel | Wikipedia; iNaturalist 1158 | in that part only |
+| dunebuckwheat | Seacliff buckwheat, *Eriogonum parvifolium* | all | sightings only (GBIF Monterey 1983, Channel Islands 706) | added |
+| lemonadeberry | Lemonade berry, *Rhus integrifolia* | channel | sightings only (GBIF Monterey 44, Channel Islands 4215) | added |
+| douglasiris | Douglas iris, *Iris douglasiana* | central | sightings only (GBIF Monterey 1659, Channel Islands 1) | added |
+| tidytips | Tidy tips, *Layia platyglossa* | all | sightings only (GBIF Monterey 676, Channel Islands 386) | added |
+| coastpaintbrush | Coast paintbrush, *Castilleja affinis* | all | sightings only (GBIF Monterey 1106, Channel Islands 1013) | added |
+| bluedicks | Blue dicks, *Dipterostemon capitatus* | all | sightings only (GBIF Monterey 2508, Channel Islands 2415) | added |
+| blueeyedgrass | Blue-eyed grass, *Sisyrinchium bellum* | all | sightings only (GBIF Monterey 2777, Channel Islands 1129) | added |
+| checkerbloom | Checkerbloom, *Sidalcea malviflora* | all | sightings only (GBIF Monterey 1795, Channel Islands 241) | added |
+| yarrow | Yarrow, *Achillea millefolium* | all | sightings only (GBIF Monterey 3024, Channel Islands 962) | added |
+| californiaquail | California quail, *Callipepla californica* | central | sightings only (GBIF Monterey 84467, Channel Islands 17489) | added |
+| violetgreen | Violet-green swallow, *Tachycineta thalassina* | all | sightings only (GBIF Monterey 54323, Channel Islands 3707) | added |
+| cliffswallow | American cliff swallow, *Petrochelidon pyrrhonota* | all | sightings only (GBIF Monterey 37018, Channel Islands 21962) | added |
+| whitethroated | White-throated swift, *Aeronautes saxatalis* | all | sightings only (GBIF Monterey 10171, Channel Islands 20468) | added |
+| mourningdove | Mourning dove, *Zenaida macroura* | all | sightings only (GBIF Monterey 125203, Channel Islands 148886) | added |
+| redwing | Red-winged blackbird, *Agelaius phoeniceus* | central | sightings only (GBIF Monterey 83048, Channel Islands 48839) | added |
+| raven | Common raven, *Corvus corax* | all | sightings only (GBIF Monterey 97929, Channel Islands 107105) | added |
+| commonmurre | Common murre, *Uria aalge* | all | sightings only (GBIF Monterey 33697, Channel Islands 2932) | added |
+| eleganttern | Elegant tern, *Thalasseus elegans* | all | sightings only (GBIF Monterey 21993, Channel Islands 14062) | added |
+| sooty | Sooty shearwater, *Ardenna grisea* | all | sightings only (GBIF Monterey 17334, Channel Islands 7836) | added |
+| westerngrebe | Western grebe, *Aechmophorus occidentalis* | all | sightings only (GBIF Monterey 36491, Channel Islands 25565) | added |
+| surfscoter | Surf scoter, *Melanitta perspicillata* | all | sightings only (GBIF Monterey 52804, Channel Islands 17816) | added |
+| willet | Willet, *Tringa semipalmata* | all | sightings only (GBIF Monterey 31273, Channel Islands 33221) | added |
+| godwit | Marbled godwit, *Limosa fedoa* | all | sightings only (GBIF Monterey 36106, Channel Islands 19954) | added |
+| blackturnstone | Black turnstone, *Arenaria melanocephala* | all | sightings only (GBIF Monterey 33872, Channel Islands 7852) | added |
+| egret | Great egret, *Ardea alba* | all | sightings only (GBIF Monterey 81394, Channel Islands 51265) | added |
+| brushrabbit | Brush rabbit, *Sylvilagus bachmani* | central | sightings only (GBIF Monterey 2477, Channel Islands 318) | added |
 
 ## deep
 

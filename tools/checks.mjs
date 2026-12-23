@@ -293,7 +293,7 @@ try {
   const ranges = readFileSync(new URL('../docs/RANGES.md', import.meta.url), 'utf8').replaceAll('\r', '');
   /* every kind that the lists of a region name, on its land, in its sea and in its gardens */
   const kindsOf = of => {
-    const keys = [...(of.trees || []), ...(of.shrubs || []), ...(of.low || []), ...(of.fauna || []), ...(of.shore || []).map(([key]) => key)];
+    const keys = [...(of.trees || []), ...(of.shrubs || []), ...(of.low || []), ...(of.fauna || []), ...(of.smallLife || []), ...(of.shore || []).map(([key]) => key)];
     for (const sea of [of.reef, of.gardens]) if (sea) {
       keys.push(...(sea.trees || []), ...(sea.fauna || []), ...(sea.shoals || []), ...sea.garden.flatMap(([kinds]) => kinds));
       keys.push(...[...(sea.lead || []), ...sea.between, ...(sea.forest ? sea.forest.kelps : [])].map(([key]) => key));
@@ -324,6 +324,7 @@ try {
     named(region, 'shrubs', of.shrubs, FLORA);
     named(region, 'low', of.low, LOW);
     named(region, 'fauna', of.fauna, FAUNA);
+    named(region, 'smallLife', of.smallLife, FAUNA);
     for (const place of [of, ...(PARTS[region] || []).map(part => part.own || {})])
       named(region, 'shore', (place.shore || []).map(([key]) => key), FAUNA);
     if (of.gardens) {
@@ -341,6 +342,7 @@ try {
       named(region, `${part.key}.shrubs`, own.shrubs, FLORA);
       named(region, `${part.key}.low`, own.low, LOW);
       named(region, `${part.key}.fauna`, own.fauna, FAUNA);
+      named(region, `${part.key}.smallLife`, own.smallLife, FAUNA);
       for (const key of [...part.not, ...Object.values(part.away || {}).flat()]) if (!everywhere.has(key)) fault(`${region}, ${part.key}: "${key}" is not on the lists of the region`);
       for (const layout of part.layouts || []) if (!(layout in of.layouts)) fault(`${region}, ${part.key}: the region has no ${layout}`);
       for (const season of [...(part.seasons || []), ...Object.keys(part.away || {})]) if (!(season in of.seasons)) fault(`${region}, ${part.key}: the region has no ${season}`);

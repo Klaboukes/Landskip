@@ -315,21 +315,26 @@ export function sward(put, born, R, heightAt, corners, step) {
           midColour = shade(baseColour, between(0.92, 1.03) * tone, lightUp),
           /* a spray is a dry brush flicked up and out: toward its tip only the fuller bristles still mark, which are
              its blades. With a full brush each was one fat blade, a chip of paint (until 2026-12-23) */
-          width = between(0.06, 0.1) + height * 0.1;
+          width = between(0.05, 0.08) + height * 0.09;
         put(
           randomRank(1.6), [x, y - 0.06, z], [x + leanX * 0.12, y + height * 0.32, z + leanZ * 0.12],
           [x + leanX * 0.6, y + height * 0.85, z + leanZ * 0.6], width * 1.5, darkColour, times(darkColour, 1.1), 1,
           0.9, 0, height * 0.1, 0.2, 0, 0.4, 0, REACH
         );
-        for (let k = 0; k < 2; k++) {
-          const bladeX = x + between(-0.13, 0.13),
-            bladeZ = z + between(-0.13, 0.13),
-            bladeScale = between(0.8, 1.1);
+        /* three, slim and each leaning its own way, that come to a point: two broad ones side by side, seen from very
+           low, were chips whose end was a comb */
+        for (let k = 0; k < 3; k++) {
+          const bladeX = x + between(-0.16, 0.16),
+            bladeZ = z + between(-0.16, 0.16),
+            bladeScale = between(0.7, 1.15),
+            turn = between(-0.5, 0.5),
+            goX = leanX - leanZ * turn,
+            goZ = leanZ + leanX * turn;
           put(
             randomRank(1.1), [bladeX, y - 0.04, bladeZ],
-            [bladeX + leanX * 0.3, y + height * 0.75 * bladeScale, bladeZ + leanZ * 0.3],
-            [bladeX + leanX * 1.2 * bladeScale, y + height * 1.25 * bladeScale, bladeZ + leanZ * 1.2 * bladeScale],
-            width, midColour, tip(midColour), 1, 1.15, 0, height * 0.3, 0.35, 0, 0.4, 0, REACH
+            [bladeX + goX * 0.3, y + height * 0.75 * bladeScale, bladeZ + goZ * 0.3],
+            [bladeX + goX * 1.2 * bladeScale, y + height * 1.3 * bladeScale, bladeZ + goZ * 1.2 * bladeScale],
+            width * 0.62, midColour, tip(midColour), 1, 0.45, 0, height * 0.3, 0.35, 0, 0.4, 0, REACH
           );
         }
         /* from some 16 units, and whole at 8: one or two single blades, thin, of uneven height, in tones close to the

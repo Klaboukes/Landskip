@@ -40,7 +40,8 @@ const capped = colour => {
    belly lies under the middle; taper: how much narrower the shell is behind (a loggerhead's is heart-shaped); nf: where
    the neck leaves the shell; hl, hw: the head's length and width; ff, fs: where the front flippers leave the body
    (forward, out); fl, fc: their length and chord; e0: how they are held (radians, less: down), amp: how far they row up
-   and down, back: how far back they are swept; hf, hs, hlen: where the hind flippers are, and how long. A RAY. dl: how
+   and down, back: how far back they are swept; hf, hs, hlen: where the hind flippers are, and how long; keel: the three
+   rows of knobs along the shell of a young one, and the teeth on its hind edge. A RAY. dl: how
    long the disc is; le: where its leading edge meets the head; tf: where the wing tips are (forward of the middle;
    less: back); bulge: how far the leading edge bows out (more: a rounder wing), hollow: how far the trailing edge
    curves in (less: a sickle); hp, hw, hup: how far the head stands out before the disc, how wide it is, how high it
@@ -57,7 +58,7 @@ const capped = colour => {
    rings seen through the bell; stripes: dark rays on the bell; warts: pale dots on it */
 const TURTLE = {
   type: 'turtle', sl: 0.56, sw: 0.21, sh: 0.122, sb: 0.05, taper: 0.1, nf: 0.27, hl: 0.12, hw: 0.055, ff: 0.21,
-  fs: 0.12, fl: 0.37, fc: 0.1, e0: -0.25, amp: 0.6, back: -0.6, hf: -0.22, hs: 0.08, hlen: 0.11, pace: 0.55,
+  fs: 0.12, fl: 0.37, fc: 0.1, e0: -0.25, amp: 0.6, back: -0.6, hf: -0.22, hs: 0.08, hlen: 0.11, keel: 0, pace: 0.55,
   stride: 1.1,
   turn: 0.2, glide: 0.2
 };
@@ -835,6 +836,42 @@ function turtle(animal, def, build, size, time) {
         headWidth * 0.32, eyeColour, eyeColour, 3, 0.3, 0.012, fineShown * (1 - smooth(0.7, 0.95, aheadAbs))
       );
     }
+  }
+  /* A YOUNG ONE: knobs in three rows, each leaning back, highest on the hump, and the hind edge of the shell in teeth */
+  if (build.keel) {
+    const knobColour = times(shellTop, 0.8),
+      knobTip = shade(def.pale || def.shell, lightTop, 0.95),
+      toothColour = mix3(shellMid, times(shellTop, 0.85), 0.5);
+    for (let row = -1; row <= 1; row++)
+      for (let k = 0; k < 5; k++) {
+        const share = 0.33 - k * 0.17,
+          forward = shellLength * share,
+          across = row * shellHalfWidth * 0.5 * (1 - 1.6 * Math.max(0, -share)),
+          /* the dome under the knob, and how high it stands on it */
+          dome = shellHeight * (0.98 - 1.7 * share * share) * (row ? 0.8 : 1),
+          tall = build.keel * shellHeight * (row ? 0.16 : 0.26) * (1 - 1.3 * Math.abs(share + 0.05));
+        strokeIndex = 50 + (row + 1) * 5 + k;
+        stroke(
+          forward + shellLength * 0.085, dome - shellHeight * 0.05, across, forward - shellLength * 0.005, dome + tall * 0.5, across,
+          forward - shellLength * 0.085, dome + tall, across, shellHalfWidth * (row ? 0.12 : 0.16), knobColour, mix3(knobColour, knobTip, 0.35),
+          1, 0.25, row * eyeSide > 0 ? 0.014 : 0.011, massShown * alongFade * smooth(-0.3, 0.1, upToEye)
+        );
+      }
+    for (let side = -1; side <= 1; side += 2)
+      for (let k = 0; k < 4; k++) {
+        const turn = 0.22 + k * 0.34,
+          back = Math.cos(turn),
+          out = Math.sin(turn),
+          at = reach => [-shellLength * 0.5 * back * reach, side * shellHalfWidth * 0.9 * out * reach],
+          root = at(0.86),
+          tip = at(1.03);
+        strokeIndex = 66 + (side + 1) * 2 + k;
+        const tooth = stroke(
+          root[0] + shellLength * 0.03, shellHeight * 0.08, root[1], (root[0] + tip[0]) / 2, shellHeight * 0.06, (root[1] + tip[1]) / 2,
+          tip[0] - shellLength * 0.02, 0, tip[1], shellLength * 0.1, toothColour, times(toothColour, 1.12), 1, 0.2, 0.002, massShown
+        );
+        layOn(tooth, 0, 1, 0, 0.28);
+      }
   }
   if (detailShown <= 0) return;
   /* NEAR BY. The plates of the shell: a row down the middle, a row on each side, light and dark streaks; its pale

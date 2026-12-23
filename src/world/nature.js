@@ -2279,7 +2279,9 @@ Object.assign(FAUNA, {
   }),
   /* the young ones, that feed round the Azores for years before they go back to the beach where they hatched */
   youngloggerhead: glider('Loggerhead sea turtle', 'Caretta caretta', 0.5, [1, 2], rgb(0.42, 0.28, 0.16), {
-    shell: rgb(0.44, 0.27, 0.13), belly: rgb(0.82, 0.68, 0.4), mark: rgb(0.32, 0.17, 0.08), pale: rgb(0.76, 0.6, 0.34), alt: [20, 40]
+    shell: rgb(0.44, 0.27, 0.13), belly: rgb(0.82, 0.68, 0.4), mark: rgb(0.32, 0.17, 0.08), pale: rgb(0.76, 0.6, 0.34), alt: [20, 40],
+    /* a shell nearly as broad as it is long, a head large for its body, long flippers */
+    fr: {sl: 0.5, sw: 0.218, sh: 0.112, taper: 0.45, hl: 0.17, hw: 0.1, nf: 0.24, ff: 0.19, fl: 0.42, fc: 0.115, hlen: 0.13, keel: 1}
   }),
   mauvestinger: jelly('Mauve stinger', 'Pelagia noctiluca', 0.1, [14, 34], rgb(0.8, 0.45, 0.7), {
     wart: rgb(0.92, 0.66, 0.86), tent: rgb(0.72, 0.36, 0.62), arm: rgb(0.86, 0.52, 0.76), alt: [10, 35], long: 1

@@ -635,12 +635,15 @@ function broad(x, y, z, height, plant, sunlight, density, build) {
   /* the limbs. A leader goes on up the middle and each mass hangs on a bough from it; else the trunk parts into main
      limbs, each mass on one */
   const hidden = bare || build.airy > 0.3 ? 1 : 2.5,
-    limbSunlight = bare ? sunlight : sunlight * 0.6; /* in leaf the limbs stand in the shade of the crown */
+    limbSunlight = bare ? sunlight : sunlight * 0.6 /* in leaf the limbs stand in the shade of the crown */,
+    /* and have little of the light of the sky there either: a pale bark (a birch's, an ash's) lay on the dark leaf as a
+       sabre */
+    innerBark = bare ? def.trunk : times(def.trunk, 0.6);
   /* where a bough ends in its mass a twig runs on from it to the leaf: seen near by, where the leaf has gaps (bare, the
      twigs of winter are painted with the mass) */
   const sprig = (end, mass) => {
     if (bare) return;
-    const barkColour = lit(def.trunk, [0, 0.4, 0], limbSunlight, end[1]);
+    const barkColour = lit(innerBark, [0, 0.4, 0], limbSunlight, end[1]);
     {
       const outward = norm([mass.ne[0] + between(-0.9, 0.9), between(-0.1, 0.9), mass.ne[2] + between(-0.9, 0.9)]),
         depth = between(0.55, 0.85),
@@ -673,7 +676,7 @@ function broad(x, y, z, height, plant, sunlight, density, build) {
         ],
         end,
         stem.w * 0.32 * (1 - branchT * 0.5),
-        def.trunk,
+        innerBark,
         limbSunlight
       );
       sprig(end, mass);
@@ -724,7 +727,7 @@ function broad(x, y, z, height, plant, sunlight, density, build) {
         ],
         end,
         best.w * 0.5,
-        def.trunk,
+        innerBark,
         limbSunlight
       );
       sprig(end, mass);

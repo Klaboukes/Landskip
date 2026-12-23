@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import {
   REGION, REGIONS, AREA_HALF, HALF, TAU, SEA, lerp, smooth, mix3, times, mkRng, woodAt, fieldAt, fbm, handOn
 } from '../world/world.js';
-import {STROKE_SIZE, layer, put, lie, more, strokeMesh, strokeMat} from '../paint/brush.js';
+import {STROKE_SIZE, layer, put, lie, more, leafage, strokeMesh, strokeMat} from '../paint/brush.js';
 import {tree} from './trees.js';
 import {plant} from './shrubs.js';
 import {rooted, floor as floorP, scarce} from './seabed.js';
@@ -313,13 +313,13 @@ function farForm(x, y, z, height, species, lightShare) {
   }
   stroke(
     [x, crownY - radiusY * 0.8, z], [x, crownY, z], [x, crownY + radiusY * 0.8, z], r * 2.1, darkColour,
-    vary(times(darkColour, 1.2), 0.15), 3, dry, sway * 0.8, sway, 0.2, 0
+    vary(times(darkColour, 1.2), 0.15), W.under ? 3 : leafage(2, r * 2.1, 0.4), dry, sway * 0.8, sway, 0.2, 0
   );
   stroke(
     [x + SUNH[0] * r * 0.35, crownY - radiusY * 0.1, z + SUNH[2] * r * 0.35],
     [x + SUNH[0] * r * 0.35, crownY + radiusY * 0.3, z + SUNH[2] * r * 0.35],
     [x + SUNH[0] * r * 0.3, crownY + radiusY * 0.75, z + SUNH[2] * r * 0.3], r * 1.3, lightColour,
-    vary(times(lightColour, 1.15), 0.2), 3, dry + 0.1, sway * 0.8, sway, 0.3, 0
+    vary(times(lightColour, 1.15), 0.2), W.under ? 3 : leafage(0, r * 1.3, 0.4), dry + 0.1, sway * 0.8, sway, 0.3, 0
   );
 }
 /* how high a plant stands (firstRoll: the first of its own dice), and how wide and how long its shadow lies on land */

@@ -1834,9 +1834,10 @@ vec4 wholeW(float u, float v, float asp, vec2 offset) {
    mark's, or it would be a clean lozenge; and its two ends are broken as its sides are, where a leaf-shaped mark would
    come to a point (inside: how far inside from its sides, of its width here; the ends count in half-widths). Broken by
    some pixels, not by a share of its width: a large one (the body of a spruce through the long lens) was eaten half
-   away in streaks and stood as a veil */
+   away in streaks and stood as a veil. A mass of some 30 to 70 pixels, a tree at 60 m, is broken deepest: with less it
+   was a disc with a soft rim, and the tree a stick with balls on it */
 float wholeRim(float inside, float v, float asp, vec4 bristle, vec4 broad) {
-  float loose = clamp(24. / max(vPx, 1.), .35, 1.);
+  float loose = clamp(48. / max(vPx, 1.), .35, 1.);
   return smoothstep(0., .3 + .12 * loose, min(inside, min(v, 1. - v) * asp * 1.4)
       + ((broad.g - .5) * .9 + (bristle.r - .5) * .45) * loose);
 }

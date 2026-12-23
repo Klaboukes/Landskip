@@ -758,6 +758,17 @@ vec3 shAt(vec3 pl, vec3 own, float on, out float roll) {
   float r = sqrt(dot(out3, out3) + .7);
   p += out3 / r * (pow(r * r * r + open * open * open, 1. / 3.) - r);
   roll += .7 * open / max(uShH.w, .01) * exp(-r * .3) * sin(ahead * .5 + own.z);
+  /* close before the sea lion and behind it they also part for the eye that looks at it, or they hide the hole */
+  vec3 sight = lion - cameraPosition;
+  float lionFar = max(length(sight), .1);
+  sight /= lionFar;
+  d = p - cameraPosition;
+  float before = dot(d, sight);
+  open = SHSIDE * smoothstep(6., 12., lionFar) * smoothstep(lionFar - 10., lionFar - 2., before)
+      * (1. - smoothstep(lionFar + 1., lionFar + 8., before));
+  out3 = d - sight * before + (own - .5) * .5;
+  r = sqrt(dot(out3, out3) + 1.);
+  p += out3 / r * (pow(r * r * r + open * open * open, 1. / 3.) - r);
   d = p - cameraPosition;
   r = max(length(d), .05);
   p += d / r * (pow(r * r * r + SHEYE, 1. / 3.) - r);
@@ -780,17 +791,6 @@ vec3 waterCol(vec3 M, float k, float depth, float ruf) {
   return mix(waterBody(depth) * .7, refl, F * (1. - .45 * shoal(depth)) * (1. - .6 * ruf)) * (.86 + .28 * r1);
 }
 #endif
-  /* close before the sea lion and behind it they also part for the eye that looks at it, or they hide the hole */
-  vec3 sight = lion - cameraPosition;
-  float lionFar = max(length(sight), .1);
-  sight /= lionFar;
-  d = p - cameraPosition;
-  float before = dot(d, sight);
-  open = SHSIDE * smoothstep(6., 12., lionFar) * smoothstep(lionFar - 10., lionFar - 2., before)
-      * (1. - smoothstep(lionFar + 1., lionFar + 8., before));
-  out3 = d - sight * before + (own - .5) * .5;
-  r = sqrt(dot(out3, out3) + 1.);
-  p += out3 / r * (pow(r * r * r + open * open * open, 1. / 3.) - r);
 void main() {
   float surf = 0.,
     deep = 99.,
@@ -1282,6 +1282,8 @@ ${curtainGLSL}
       depth = len * SHDEEP,
       thick = depth * .55;
     vec3 mirrored = 2. * seen * flank - v;
+    /* a flank is round: its upper half mirrors what is above it, so that upright too it is lighter than the water */
+    mirrored = normalize(mirrored + vec3(0., .55, 0.));
     float sunward = max(dot(mirrored, uSun), 0.);
     float toSun = dot(normalize(mirrored.xz + vec2(1e-4)), normalize(uSun.xz + vec2(1e-5)));
     vec3 silver = mix(seaCol(mirrored, clamp(.5 + .5 * toSun, 0., 1.)),
@@ -1369,8 +1371,6 @@ ${curtainGLSL}
     middle = 2. * vec3(mid.x, midY + .3, mid.y) - .5 * (start + end);
     op *= uCast.y * smoothstep(.2, .36, shadeOf(tShade, foot).y) * smoothstep(uSea + .05, uSea + .2, midY);
   }
-    /* a flank is round: its upper half mirrors what is above it, so that upright too it is lighter than the water */
-    mirrored = normalize(mirrored + vec3(0., .55, 0.));
 #endif
   /* how much the finer wave breaks a puff up: much in low growth, little in a tree, whose limbs must go together where
      they join */

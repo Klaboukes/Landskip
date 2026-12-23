@@ -63,7 +63,7 @@ const TURTLE = {
 };
 const RAY = {
   type: 'ray', dl: 0.42, le: 0.42, tf: -0.06, bulge: 1.3, hollow: 0.7, hp: 0.02, hw: 0.16, hup: 0, ceph: 0.1, tl: 0.22,
-  tw: 0.02, th: 0.055, amp: 0.13, lagS: 1.1, lagC: 1, pace: 0.9, stride: 1.3, turn: 0.22, glide: 0.35
+  tw: 0.02, th: 0.055, amp: 0.13, lagS: 1.3, lagC: 0.55, pace: 0.9, stride: 1.3, turn: 0.22, glide: 0.35
 };
 const JELLY = {
   type: 'jelly', bh: 0.26, sq: 0.16, per: 2.5, arms: 4, al: 0.36, aw: 0.18, ar: 0.1, buttons: 0, yolk: 0,
@@ -71,7 +71,10 @@ const JELLY = {
 };
 const BUILD = {
   turtle: {},
-  manta: {},
+  /* a manta's wing is broad far out, its leading edge bowed and its tip swept back; the beat runs out along it, so that the
+     tip is still going up when the root goes down: from the side a bent sheet, not a fin. The bands of it stay together,
+     or from before each stood by itself */
+  manta: {bulge: 1.9, hollow: 0.58, tf: -0.1, lagS: 2, lagC: 0.5, amp: 0.14},
   eagle: {
     dl: 0.56, tf: -0.1, bulge: 1.1, hollow: 0.65, hp: 0.12, hw: 0.07, hup: 0.012, ceph: 0, tl: 1.6, tw: 0.012, th: 0.07,
     amp: 0.14, glide: 0.25, stride: 1, pace: 0.85
@@ -940,7 +943,7 @@ function ray(animal, def, build, size, time) {
     for (let band = 2; band >= 0; band--) {
       const chord = [0.17, 0.5, 0.83][band],
         pointAt = s => lerp(leadingEdge(s), trailingEdge(s), chord),
-        w = (leadingEdge(0.2) - trailingEdge(0.2)) * 0.42,
+        w = (leadingEdge(0.2) - trailingEdge(0.2)) * 0.5,
         s0 = 0.03,
         s1 = 0.5,
         s2 = 1,

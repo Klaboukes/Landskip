@@ -3,26 +3,37 @@
 <head>
 <meta charset="utf-8">
 <title>Landskip: the logo</title>
-<!-- Paints the logo with the project's own brush: the sky, the glow, the sun and the land, one stroke each. pictures/logo.png and pictures/favicon.png are pictures of this page at 1024 x 1024,
-     made smaller: to change the logo, change STROKES, take the picture again on a clear ground and cut the icon closer. -->
+<!-- Paints the logo with the project's own brush: the sky, the glow, the sun and the land, one stroke each (logo.js). To
+     change the logo, change the strokes there and open this page with ?save=1 on tools/serve.py: it writes logo and icon
+     beside the pictures of PW.shot (as .jpg, whatever they are). Put them in pictures/ as logo.png and favicon.png, and
+     make those of the wait again too (ground.html). -->
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.js"}}</script>
 <style>html,body{margin:0;overflow:hidden;background:transparent}canvas{display:block}</style>
 </head>
 <body>
 <script type="module">
-import {line, round, paintFlat} from './flat.js';
-/* the sky, the glow, the sun as one stroke that goes round, and the land. The bristles of the sun run round with it, so
-   that it does not look like the glow under it; its yellow is deep enough for the light on its paint to show */
-const STROKES = [
-  line(8.6, 77, 50, 79.7, 90.5, 76.1, 25.2, ['#7a6cae', '#9484c4'], .22, .21),
-  line(91.4, 56.3, 50, 57.2, 8.6, 55.4, 27, ['#f0905a', '#f8b26c'], .22, .47),
-  round(59, 44.5, 10, -.6, 3.75, 20.6, ['#f9d688', '#ffebb0'], .55),
-  line(8.6, 24.8, 48.2, 33.8, 92.3, 23, 32.4, ['#4f7a3a', '#75a048'], .16, .63)
-];
-/* ?only=2 paints one stroke alone, in the order they are laid (0 the sky, 1 the glow, 2 the sun, 3 the land): the page
-   paints the logo from these while a world is made (wait.css, pictures/wait/) */
-const only = new URLSearchParams(location.search).get('only');
-document.body.append(paintFlat(only === null ? STROKES : [STROKES[+only]], 1024));
+import {NAMES, paintOne} from './logo.js';
+
+/* cut: the part of the logo that is shown, from its left and its top, and how much of it, in hundredths of its side */
+const picture = (size, [left, top, side]) => {
+  const sheet = document.createElement('canvas');
+  sheet.width = sheet.height = size;
+  const pen = sheet.getContext('2d');
+  pen.imageSmoothingQuality = 'high';
+  pen.drawImage(whole, left * 10.24, top * 10.24, side * 10.24, side * 10.24, 0, 0, size, size);
+  document.body.append(sheet);
+  return sheet;
+};
+const whole = document.createElement('canvas');
+whole.width = whole.height = 1024;
+for (const name of NAMES) whole.getContext('2d').drawImage(paintOne(name, 1024), 0, 0);
+const sheets = {logo: picture(512, [0, 0, 100]), favicon: picture(64, [3, 3, 94])};
+if (new URLSearchParams(location.search).has('save'))
+  for (const [name, sheet] of Object.entries(sheets)) {
+    const body = await new Promise(resolve => sheet.toBlob(resolve));
+    await fetch('/shot?name=brand-' + name, {method: 'POST', body});
+  }
+window.done = true;
 </script>
 </body>
 </html>

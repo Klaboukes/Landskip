@@ -5,7 +5,7 @@
 // is painted on the canvas of the picture, after the picture, or, where there is no world yet, on a ground of its
 // own.
 import * as THREE from 'three';
-import {layer, put, lie, uniforms, commonGLSL, strokeMesh, strokeMat, GROUND} from './brush.js';
+import {layer, put, lie, uniforms, commonGLSL, strokeMesh, strokeMat, GROUND, uGround} from './brush.js';
 import {debug} from './paint.js';
 import {LANDS, ISLES, LAKES, isLand} from '../world/coasts.js';
 import {mkRng, clamp, lerp, smooth, TAU} from '../world/world.js';
@@ -442,7 +442,8 @@ const sheet = new THREE.Mesh(
     new THREE.ShaderMaterial({
       glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false, transparent: true,
       uniforms: {
-        tPic: {value: null}, uShow: {value: 1}, uPlace: {value: new THREE.Vector4(1, 1, 0, 0)}, uBare: {value: 0}
+        tPic: {value: null}, uShow: {value: 1}, uPlace: {value: new THREE.Vector4(1, 1, 0, 0)}, uBare: {value: 0},
+        uGround
       },
       vertexShader: `
 uniform vec4 uPlace;
@@ -458,9 +459,10 @@ layout(location = 0) out highp vec4 oCol;
 in vec2 vAt;
 uniform sampler2D tPic;
 uniform float uShow, uBare;
+${GROUND}
 void main() {
   vec4 color = texture(tPic, vAt);
-  if (uBare > .5) color = vec4(${GROUND}, 1.);
+  if (uBare > .5) color = vec4(bareGround(vAt.y), 1.);
   float dither = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) - .5;
   vec3 seen = pow(clamp(color.rgb / max(color.a, 1e-4), 0., 1.), vec3(1. / 2.2));
   oCol = vec4(seen + dither / 255., 1.) * (color.a * uShow);

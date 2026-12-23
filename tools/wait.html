@@ -1,20 +1,56 @@
 <!doctype html>
-<html lang="en" class="waits">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <title>Landskip: the wait</title>
-<!-- The logo as it is painted while a world is made (src/wait.css), alone and round after round, on its pale ground
-     (GROUND in brush.js): for looking at it without waiting for a world. What is painted is taken from index.html, so that there is one
-     of it. ?at=4.2 holds it still at that second of its round of ten. -->
+<!-- What is painted while a world is made (src/wait.css), alone and round after round: for looking at it without waiting
+     for a world. It is taken from index.html, so that there is one of it. ?seed=29 gives it the colours of that world
+     (src/paint/coming.js), &sky=night those under another sky, ?at=4.2 holds it still at that second of its round of ten.
+     ?many=24 shows the colours of so many worlds side by side, from ?seed on. -->
 <base href="../">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
 <link rel="stylesheet" href="src/wait.css">
-<style>html,body{margin:0;height:100%;overflow:hidden;background:#e3e8eb}</style>
+<style>
+@font-face{font-family:Brush;src:url(fonts/LandskipBrush-Regular.woff2) format('woff2')}
+html,body{margin:0;height:100%;overflow:hidden;background:#e3e8eb}
+#many{display:grid;grid-template-columns:repeat(6,1fr);font:12px sans-serif}
+#many>div{position:relative;overflow:hidden;height:16.667vh}
+#many>div>section{width:100vw;height:100vh;transform:scale(.16667);transform-origin:0 0}
+#many>div>span{position:absolute;left:4px;bottom:3px;background:#fffc;padding:0 3px}
+</style>
 </head>
 <body>
+<canvas id="gl" hidden></canvas>
 <script type="module">
-const page = new DOMParser().parseFromString(await (await fetch('index.html')).text(), 'text/html');
-document.body.append(document.importNode(page.getElementById('wait'), true));
-const at = new URLSearchParams(location.search).get('at');
+import {coloursOf} from './src/paint/coming.js';
+import {lightOf} from './src/world/world.js';
+import {begin, colourIn} from './src/wait.js';
+const asked = new URLSearchParams(location.search),
+  many = +asked.get('many'),
+  at = asked.get('at') ?? (many ? 3 : null),
+  seed = +asked.get('seed') || 1,
+  options = {};
+for (const name of ['sky', 'biome', 'season', 'layout']) if (asked.has(name)) options[name] = asked.get(name);
+const page = new DOMParser().parseFromString(await (await fetch('index.html')).text(), 'text/html'),
+  wait = () => document.importNode(page.getElementById('wait'), true);
+if (many) {
+  const all = document.createElement('div');
+  all.id = 'many';
+  document.body.append(all);
+  for (let i = seed; i < seed + many; i++) {
+    const world = lightOf(i, options),
+      tile = document.createElement('div');
+    tile.innerHTML = `<section></section>
+      <span>${i} ${world.biome}, ${world.season}, ${world.layout}, ${world.light.a}, ${world.sky.kind}</span>`;
+    tile.firstChild.append(wait());
+    colourIn(tile, coloursOf(i, options));
+    all.append(tile);
+  }
+  document.documentElement.classList.add('waits');
+} else {
+  document.body.append(wait());
+  begin(coloursOf(seed, options));
+}
 if (at !== null)
   for (const animation of document.getAnimations()) {
     animation.pause();

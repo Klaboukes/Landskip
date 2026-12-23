@@ -1,5 +1,7 @@
-/* THE WAIT: before a world is painted the canvas goes softly to a pale ground (GROUND in brush.js, the veil in paint.js),
-   over it comes the white paint the panels stand on, and on that the logo is painted, stroke by stroke as it was laid (tools/logo.html): the sky, the glow, the sun, the land.
+/* THE WAIT: before a world is painted the canvas goes softly to a ground in the colours of that world
+   (coming.js; GROUND in brush.js, the veil in paint.js), over it six broad strokes are laid, there and back, and on those
+   the logo is painted, stroke by stroke as it was laid: the sky, the glow, the sun, the land, and under it the name. All
+   the strokes are painted by tools/ground.html. The ground was white for a day: a lot of it (the owner, 2026-12-23).
    It is given the time to become whole, every time: a world that is made sooner waits under the ground (main.js), and
    for one that takes longer the logo stands, goes pale after some seconds and is painted again. wait.js says when: `waits`
    on the html, then `waited` while it goes. Until 2026-12-23 it was painted on the brown canvas for as long as the world
@@ -9,35 +11,57 @@
    here is one the browser plays without the page, which it does for transform and opacity alone. A stroke is drawn by a
    window that slides along it (.wipe) while what is in it slides back as far, so that the paint stands still and the
    window uncovers it; the sun in slices that come one after the other and do not move (.ray). No delay is used, which
-   a browser may keep to itself until its time has come: every animation runs the whole round of ten seconds, and what
-   it does when is in its keyframes.
+   a browser may keep to itself until its time has come: every animation runs from the first moment on, and what it does
+   when is in its keyframes.
 
-   --u: a hundredth of the logo's side. The numbers are those of tools/logo.html, with y down: the sun's middle at
+   --u: a hundredth of the logo's side. The numbers are those of tools/logo.js, with y down: the sun's middle at
    59, 55.5; its stroke begins at 34.4 degrees under the right and goes round 249 against the clock */
-/* a visit with a number in its address begins on the ground: the canvas has it from its first frame on */
-html:is(.waits,.waited),html:is(.waits,.waited) body{background:#e3e8eb}
+/* a visit with a number in its address begins on a plain pale ground, for as long as the scripts take to come (fresh); then
+   the colours come over it (tinted, wait.js). --top, --middle, --foot: those of the world to come; --strokes: how much of the
+   strokes is seen on them, --pale: 1 where the name has to be pale */
+:root{--top:#e3e8eb;--middle:#e3e8eb;--foot:#e3e8eb;--strokes:1;--pale:0}
+html.fresh,html.fresh body{background:#e3e8eb}
+.fresh.waits #gl{visibility:hidden}
 #wait{position:fixed;inset:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .9s ease;--u:clamp(1.6px,.44vmin,5px)}
 .waits #wait{opacity:1;transition:none}
 /* nothing of the page stands over the logo: the name there is still that of the world that was left, and it would become
-   the next one's in one step. What a world's opening shows, it shows when the ground lifts (greet in main.js) */
-html.waits body .ui{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s ease,visibility 0s .5s}
+   the next one's in one step. What a world's opening shows (greet in main.js), it shows when the ground has lifted, not
+   while it lifts: its words are pale, and stood on the white as grey smudges (the owner's picture, 2026-12-23) */
+html:is(.fresh,.waits,.waited) body .ui{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s ease,visibility 0s .5s}
 #wait .logo{position:absolute;left:50%;top:50%;width:calc(var(--u)*100);height:calc(var(--u)*100);
- margin:calc(var(--u)*-50) 0 0 calc(var(--u)*-50)}
-/* THE GROUND of the wait is the paint the panels stand on (.wash in index.html), over the whole screen: the same broad
-   strokes, their ragged ends past the edges, in the colour they have by day (the owner, 2026-12-23). Not --paper, which
-   follows the light of a world: that is set anew in the frame a world is made, and the paint would change colour under
-   the logo in one step. #e3e8eb above and GROUND in brush.js are what this paint is on the whole */
-#wait .paint{position:absolute;inset:-7% -9%;
- background:url(../pictures/ui/wash.webp) 0 0/100% 100%,rgb(247,249,251);background-blend-mode:multiply}
+ margin:calc(var(--u)*-57) 0 0 calc(var(--u)*-50)}
+/* THE GROUND of the wait. First its colours (.paint), the same as the canvas has under it (bareGround in brush.js), and on
+   them the strokes (.coat), each past both sides of the screen: only the light and the shade in their paint, seen
+   through, so that they fit every colour. They keep their own shape on every screen: what does not fit is cut off,
+   never drawn out. The picture of the panels, stretched over the whole screen, looked like planks. The colours are set as
+   the wait begins and stay till it is gone (wait.js) */
+#wait .paint{position:absolute;inset:0;background:linear-gradient(var(--top),var(--middle),var(--foot))}
+#wait .coat{position:absolute;left:-5vw;width:110vw;--high:max(32vh,18.6vw);height:var(--high);margin-top:calc(var(--high)*-.5)}
+#wait .coats{position:absolute;inset:0;opacity:var(--strokes)}
+#wait .coat{opacity:.75}
+#wait .coat img{width:100%;height:100%;object-fit:cover}
+#wait .coat:nth-child(1){top:5%;--lasts:1.5s}
+#wait .coat:nth-child(2){top:23%;--lasts:1.6s}
+#wait .coat:nth-child(3){top:41%;--lasts:1.7s}
+#wait .coat:nth-child(4){top:59%;--lasts:1.8s}
+#wait .coat:nth-child(5){top:77%;--lasts:1.9s}
+#wait .coat:nth-child(6){top:95%;--lasts:2s}
 #wait i{position:absolute;display:block}
-#wait img{position:absolute;display:block;left:0;top:0;width:calc(var(--u)*100);height:calc(var(--u)*100);max-width:none}
+#wait .logo img{position:absolute;display:block;left:0;top:0;width:calc(var(--u)*100);height:calc(var(--u)*100);max-width:none}
 
-/* a straight stroke: the window is as wide as the stroke is long */
-#wait .wipe{position:absolute;top:0;height:100%;left:calc(var(--u)*7);width:calc(var(--u)*86);overflow:hidden}
+/* a straight stroke: the window is as wide as the stroke is long. Its edge is sharp: with a soft one (a mask on the
+   window) Firefox does not move it while the page stands still, and no stroke came at all (2026-12-23) */
+#wait .wipe{position:absolute;top:0;height:100%;left:calc(var(--u)*4);width:calc(var(--u)*91);overflow:hidden}
 #wait .wipe i{inset:0}
-#wait .wipe img{left:calc(var(--u)*-7)}
+#wait .logo .wipe img{left:calc(var(--u)*-4)}
 #wait .land{left:calc(var(--u)*4);width:calc(var(--u)*95)}
-#wait .land img{left:calc(var(--u)*-4)}
+#wait .logo .land img{left:calc(var(--u)*-4)}
+
+/* the name under it, in the font of the page */
+#wait b{position:absolute;left:0;right:0;top:calc(var(--u)*91);text-align:center;color:#1f2b35;
+ font:400 calc(var(--u)*19)/1 Brush,cursive}
+/* the same in pale paint, over it, on a dark ground */
+#wait em{position:absolute;inset:0;font-style:normal;color:#edf2f7;opacity:var(--pale)}
 
 /* the sun's stroke goes round, and a window that turns is not carried on by Firefox while the page stands still: the
    sun stayed a wedge until the world was made (the owner's picture, 2026-12-23). So it lies there in sixteen parts,
@@ -68,13 +92,23 @@ html.waits body .ui{opacity:0;visibility:hidden;pointer-events:none;transition:o
 :is(.waits,.waited) #wait :is(.wipe,i){will-change:transform}
 :is(.waits,.waited) #wait :is(.logo,.ray){will-change:opacity}
 :is(.waits,.waited) #wait .logo{animation-name:wait-pales}
-/* the paint comes once, softly, and stays: if the logo is painted again it is painted on the same paint. It comes in
+/* the ground comes once, softly, and stays: if the logo is painted again it is painted on the same paint. It comes in
    the second half of the time the canvas takes to go to its ground (the veil in main.js, 1.1 seconds): the canvas has
    then gone most of the way to the same white, and the two together are no steeper than the veil alone (both from the
-   first moment on: 2.3 against 1.7 a frame, Firefox, 2026-12-23). It goes with the whole (#wait) */
+   first moment on: 2.3 against 1.7 a frame, Firefox, 2026-12-23). It goes with the whole (#wait).
+   The strokes are begun when the picture under them is mostly gone, one a little after the other from the top down. Each
+   comes softly out of the tone it is laid on, whole: uncovered from one side to the other, as the logo's are, their
+   straight edges as wide as the screen ran over it. --lasts: when a stroke is there; it is begun at 45 hundredths of that */
 :is(.waits,.waited) #wait .paint{animation:wait-paint 1.1s linear both;will-change:opacity}
+.fresh:not(.tinted) #wait :is(.coats,em,.paint){animation:none}
+.fresh:not(.tinted) #wait .paint{opacity:0}
+.fresh.tinted #wait .paint{animation:wait-tint .9s ease both}
+.fresh.tinted #wait .coats{animation:wait-thins .9s ease both;will-change:opacity}
+.fresh.tinted #wait em{animation:wait-pale .9s ease both;will-change:opacity}
+:is(.waits,.waited) #wait .coat{animation:wait-coat var(--lasts) linear both;will-change:opacity}
 :is(.waits,.waited) #wait .sky{animation-name:wait-sky}
 :is(.waits,.waited) #wait .sky i{animation-name:wait-sky-back}
+:is(.waits,.waited) #wait b{animation:wait-name 10s linear infinite both;will-change:opacity}
 :is(.waits,.waited) #wait .glow{animation-name:wait-glow}
 :is(.waits,.waited) #wait .glow i{animation-name:wait-glow-back}
 :is(.waits,.waited) #wait .land{animation-name:wait-land}
@@ -96,39 +130,44 @@ html.waits body .ui{opacity:0;visibility:hidden;pointer-events:none;transition:o
 :is(.waits,.waited) #wait .ray:nth-child(17){animation-name:wait-ray-14}
 :is(.waits,.waited) #wait .ray:nth-child(18){animation-name:wait-ray-15}
 
-/* the round, in hundredths of its ten seconds: the ground comes in the first eleven, and the sky is begun when most of
-   it is there; the sky 8 to 13, the glow 12 to 17 from the right, the sun 16 to 22, the land 21 to 26. A stroke is begun
-   as the one before it comes to rest. Whole at 2.6 seconds, and wait.js lets it stand a moment before the ground may
-   lift (WHOLE). If the world is not there yet it stands until 82, is pale at 94, and begins again. What is set back at
-   the end is set back unseen */
+/* the round, in hundredths of its ten seconds: the ground comes in the first eleven, its strokes from 7 to 20, and the
+   sky is begun when those behind it are mostly there; the sky 11 to 16, the glow 14.5 to 19.5 from the right, the sun 18 to 24,
+   the land 22.5 to 27.5. A stroke is begun as the one before it comes to rest. Whole at 2.75 seconds, and wait.js lets it
+   stand a moment before the ground may lift (WHOLE). If the world is not there yet it stands until 82, is pale at 94, and
+   begins again. What is set back at the end is set back unseen */
 @keyframes wait-pales{0%,82%{opacity:1}94%,100%{opacity:0}}
 @keyframes wait-paint{0%,50%{opacity:0;animation-timing-function:cubic-bezier(.42,0,.58,1)}100%{opacity:1}}
-@keyframes wait-sky{0%,8%{transform:translateX(-100%);animation-timing-function:cubic-bezier(.4,0,.3,1)}13%,100%{transform:translateX(0)}}
-@keyframes wait-sky-back{0%,8%{transform:translateX(100%);animation-timing-function:cubic-bezier(.4,0,.3,1)}13%,100%{transform:translateX(0)}}
-@keyframes wait-glow{0%,12%{transform:translateX(100%);animation-timing-function:cubic-bezier(.4,0,.3,1)}17%,100%{transform:translateX(0)}}
-@keyframes wait-glow-back{0%,12%{transform:translateX(-100%);animation-timing-function:cubic-bezier(.4,0,.3,1)}17%,100%{transform:translateX(0)}}
-@keyframes wait-land{0%,21%{transform:translateX(-100%);animation-timing-function:cubic-bezier(.4,0,.3,1)}26%,100%{transform:translateX(0)}}
-@keyframes wait-land-back{0%,21%{transform:translateX(100%);animation-timing-function:cubic-bezier(.4,0,.3,1)}26%,100%{transform:translateX(0)}}
-/* the sun's stroke, 16 to 22: its slices come one after the other, each in under a tenth of a second and two or three
+@keyframes wait-coat{0%,45%{opacity:0;animation-timing-function:cubic-bezier(.42,0,.58,1)}100%{opacity:.75}}
+@keyframes wait-tint{0%{opacity:0}100%{opacity:1}}
+@keyframes wait-thins{0%{opacity:1}100%{opacity:var(--strokes)}}
+@keyframes wait-pale{0%{opacity:0}100%{opacity:var(--pale)}}
+@keyframes wait-name{0%,23%{opacity:0;animation-timing-function:cubic-bezier(.42,0,.58,1)}28.5%,100%{opacity:1}}
+@keyframes wait-sky{0%,11%{transform:translateX(-100%);animation-timing-function:cubic-bezier(.4,0,.3,1)}16%,100%{transform:translateX(0)}}
+@keyframes wait-sky-back{0%,11%{transform:translateX(100%);animation-timing-function:cubic-bezier(.4,0,.3,1)}16%,100%{transform:translateX(0)}}
+@keyframes wait-glow{0%,14.5%{transform:translateX(100%);animation-timing-function:cubic-bezier(.4,0,.3,1)}19.5%,100%{transform:translateX(0)}}
+@keyframes wait-glow-back{0%,14.5%{transform:translateX(-100%);animation-timing-function:cubic-bezier(.4,0,.3,1)}19.5%,100%{transform:translateX(0)}}
+@keyframes wait-land{0%,22.5%{transform:translateX(-100%);animation-timing-function:cubic-bezier(.4,0,.3,1)}27.5%,100%{transform:translateX(0)}}
+@keyframes wait-land-back{0%,22.5%{transform:translateX(100%);animation-timing-function:cubic-bezier(.4,0,.3,1)}27.5%,100%{transform:translateX(0)}}
+/* the sun's stroke, 18 to 24: its slices come one after the other, each in under a tenth of a second and two or three
    at a time, so that the edge of the paint that goes round is soft; slower at the beginning and at the end */
-@keyframes wait-ray-0{0%,16.00%{opacity:0}16.90%,100%{opacity:1}}
-@keyframes wait-ray-1{0%,16.24%{opacity:0}17.14%,100%{opacity:1}}
-@keyframes wait-ray-2{0%,16.52%{opacity:0}17.42%,100%{opacity:1}}
-@keyframes wait-ray-3{0%,16.83%{opacity:0}17.73%,100%{opacity:1}}
-@keyframes wait-ray-4{0%,17.18%{opacity:0}18.08%,100%{opacity:1}}
-@keyframes wait-ray-5{0%,17.55%{opacity:0}18.45%,100%{opacity:1}}
-@keyframes wait-ray-6{0%,17.94%{opacity:0}18.84%,100%{opacity:1}}
-@keyframes wait-ray-7{0%,18.35%{opacity:0}19.25%,100%{opacity:1}}
-@keyframes wait-ray-8{0%,18.75%{opacity:0}19.65%,100%{opacity:1}}
-@keyframes wait-ray-9{0%,19.16%{opacity:0}20.06%,100%{opacity:1}}
-@keyframes wait-ray-10{0%,19.55%{opacity:0}20.45%,100%{opacity:1}}
-@keyframes wait-ray-11{0%,19.92%{opacity:0}20.82%,100%{opacity:1}}
-@keyframes wait-ray-12{0%,20.27%{opacity:0}21.17%,100%{opacity:1}}
-@keyframes wait-ray-13{0%,20.58%{opacity:0}21.48%,100%{opacity:1}}
-@keyframes wait-ray-14{0%,20.86%{opacity:0}21.76%,100%{opacity:1}}
-@keyframes wait-ray-15{0%,21.10%{opacity:0}22.00%,100%{opacity:1}}
+@keyframes wait-ray-0{0%,18.00%{opacity:0}18.90%,100%{opacity:1}}
+@keyframes wait-ray-1{0%,18.24%{opacity:0}19.14%,100%{opacity:1}}
+@keyframes wait-ray-2{0%,18.52%{opacity:0}19.42%,100%{opacity:1}}
+@keyframes wait-ray-3{0%,18.83%{opacity:0}19.73%,100%{opacity:1}}
+@keyframes wait-ray-4{0%,19.18%{opacity:0}20.08%,100%{opacity:1}}
+@keyframes wait-ray-5{0%,19.55%{opacity:0}20.45%,100%{opacity:1}}
+@keyframes wait-ray-6{0%,19.94%{opacity:0}20.84%,100%{opacity:1}}
+@keyframes wait-ray-7{0%,20.35%{opacity:0}21.25%,100%{opacity:1}}
+@keyframes wait-ray-8{0%,20.75%{opacity:0}21.65%,100%{opacity:1}}
+@keyframes wait-ray-9{0%,21.16%{opacity:0}22.06%,100%{opacity:1}}
+@keyframes wait-ray-10{0%,21.55%{opacity:0}22.45%,100%{opacity:1}}
+@keyframes wait-ray-11{0%,21.92%{opacity:0}22.82%,100%{opacity:1}}
+@keyframes wait-ray-12{0%,22.27%{opacity:0}23.17%,100%{opacity:1}}
+@keyframes wait-ray-13{0%,22.58%{opacity:0}23.48%,100%{opacity:1}}
+@keyframes wait-ray-14{0%,22.86%{opacity:0}23.76%,100%{opacity:1}}
+@keyframes wait-ray-15{0%,23.10%{opacity:0}24.00%,100%{opacity:1}}
 
 /* whoever has asked their machine for less movement gets the logo whole, coming and going softly */
 @media (prefers-reduced-motion:reduce){
- :is(.waits,.waited) #wait :is(.paint,.logo,.wipe,.ray,i){animation:none}
+ :is(.waits,.waited) #wait :is(.paint,.coat,.logo,.wipe,.ray,i,b){animation:none}
  .waits #wait{transition:opacity .9s ease .8s}}

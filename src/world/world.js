@@ -3323,14 +3323,15 @@ function skyOf(W, {kind, askMoon, rolls}) {
   /* which way the eye looks as the world opens (firstGaze; in a world that begins off its loop: at the group it begins
      at), and which way its gaze turns from there (turns): a sun before the eye stands a little ahead of the gaze, and
      comes into the picture */
-  const startAngle = W.eye.dir * W.eye.start * TAU,
+  const startAngle = W.eye ? W.eye.dir * W.eye.start * TAU : 0,
     gazeBearing = angle => {
+      if (!W.eye) return 0; /* lightOf */
       const view = eyeAt(W, angle);
       return Math.atan2(view[3] - view[0], -(view[4] - view[1]));
     },
-    first = W.eye.first,
+    first = W.eye && W.eye.first,
     firstGaze = first ? Math.atan2(first.lx - first.x, -(first.lz - first.z)) : gazeBearing(startAngle),
-    turns = Math.sin(gazeBearing(startAngle + W.eye.dir * 0.25) - firstGaze) < 0 ? -1 : 1;
+    turns = Math.sin(gazeBearing(startAngle + (W.eye ? W.eye.dir : 1) * 0.25) - firstGaze) < 0 ? -1 : 1;
   /* and low enough to stand in it: the picture ends some 13 degrees over the skyline (paint.js adds el to the look's
      own height, and never goes under 7.5) */
   const before = () => {
@@ -3555,8 +3556,8 @@ export function kindOf(seed, scene) {
     part = partDrawn(seed, drawn);
   return {biome, season, layout, scene: drawn.scene, part: part && part.key};
 }
-export function makeWorld(seed, opt = {}) {
-  seed = seed >>> 0 || 1;
+/* a world as far as its light and the colours of its ground, before any land is laid */
+function begun(seed, opt) {
   const drawn = dice(seed, opt),
     R = drawn.R,
     W = {seed, nx: drawn.nx, nz: drawn.nz};
@@ -3568,8 +3569,7 @@ export function makeWorld(seed, opt = {}) {
   W.season = drawn.season;
   const season = region.season[W.season] || {};
   W.layout = drawn.layout;
-  const shape = LAYOUTS[W.layout],
-    layout = W.layout;
+  const shape = LAYOUTS[W.layout];
   W.hill = lerp(region.hill[0], region.hill[1], R());
   W.under = !!shape.under;
   W.reach = shape.reach || 165;
@@ -3591,6 +3591,20 @@ export function makeWorld(seed, opt = {}) {
   W.ground = {...region.ground, ...(season.ground || {})};
   W.snow = season.snow || 0;
   W.ice = region.under ? 0 : season.ice || 0;
+  return {W, R, region, season};
+}
+/* WHAT LIGHT A WORLD WILL HAVE, and what ground, found without making it, by the same dice: what is laid on the screen
+   while it is made has its colours (coming.js). There is no eye yet, so which way the sun stands is not known */
+export function lightOf(seed, opt = {}) {
+  const {W} = begun(seed >>> 0 || 1, opt);
+  skyOf(W, skyKind(W, opt.sky));
+  return W;
+}
+export function makeWorld(seed, opt = {}) {
+  seed = seed >>> 0 || 1;
+  const {W, R, region, season} = begun(seed, opt),
+    layout = W.layout,
+    shape = LAYOUTS[layout];
   W.far = Math.round(lerp(region.far[0], region.far[1], R())) + (layout === 'valley' ? 4 : 0);
   W.farH = lerp(0.6, 1.3, R()) * (layout === 'valley' ? 1.5 : 1);
   /* in a mountain valley: how high the trees go, and from where the snow lies all year (in winter it lies everywhere)

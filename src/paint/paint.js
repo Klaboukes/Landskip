@@ -17,7 +17,7 @@ import {
 } from '../world/world.js';
 import {
   STROKE_SIZE, layer, put, lie, more, uniforms, commonGLSL, strokeMesh, strokeMat, plainMat, weather, passing, FINE, fine,
-  GROUND
+  GROUND, uGround
 } from './brush.js';
 import {paintPeaks} from './peaks.js';
 import {openShower, moveShower} from './curtain.js';
@@ -461,8 +461,8 @@ function windowIn(look) {
 }
 /* where snow falls the sky is one closed grey: it falls between the eye and wherever the sun may stand, and the cream
    that a grey day has on that side lay along the foot of the sky and on the far land as a yellow stain */
-function snowedIn(look, sky) {
-  const shut = UNDER ? 0 : 0.85 * smooth(0, 0.3, sky.snow || 0);
+function snowedIn(look, sky, under = UNDER) {
+  const shut = under ? 0 : 0.85 * smooth(0, 0.3, sky.snow || 0);
   if (!shut) return look;
   const colours = look.sky,
     like = {1: colours[0], 3: colours[2], 9: colours[5], 10: colours[6]};
@@ -472,6 +472,12 @@ function snowedIn(look, sky) {
       like[i] ? mix3(colour, like[i], shut) : i === 7 || i === 8 ? times(colour, 1 - 0.7 * shut) : colour
     )
   };
+}
+/* the palette of a world that is not on the easel yet (lightOf in world.js), as near as its colours need it */
+export function lookOf({light, sky, under}) {
+  const look = snowedIn(mixLook(LOOKS[light.a] || LOOKS.golden, LOOKS[light.b] || LOOKS.golden, light.t), sky, under);
+  if (under) seaSky(look, sky);
+  return look;
 }
 function setLight(given) {
   const worldLight = given ? given.light : lightAs || W.light,
@@ -2292,7 +2298,7 @@ postScene.add(
     new THREE.ShaderMaterial({
       glslVersion: THREE.GLSL3,
       uniforms: {
-        ...varnish, uExpo: uniforms.uExpo, uGlow: uniforms.uGlow, uVeil, tNoise: uniforms.tNoise, uLine,
+        ...varnish, uExpo: uniforms.uExpo, uGlow: uniforms.uGlow, uVeil, uGround, tNoise: uniforms.tNoise, uLine,
         uTime: uniforms.uTime
       },
       depthTest: false,
@@ -2307,6 +2313,7 @@ layout(location = 0) out highp vec4 oCol;
 uniform sampler2D tPic, tBelow, tGlow, tGlowBelow, tNoise;
 uniform vec4 uWhole;
 uniform float uGlowLod, uExpo, uGlow, uVeil, uLine, uTime;
+${GROUND}
 /* a picture, and the light that spreads a little in its varnish: the brightest paint glows into what is next to it */
 vec3 look(sampler2D t, sampler2D whole, vec2 uv) {
   vec3 glow = (textureLod(whole, uv, uGlowLod + 3.).rgb + textureLod(whole, uv, uGlowLod + 4.).rgb
@@ -2331,8 +2338,8 @@ void main() {
   color = mix(color / strongest * mapped, vec3(mapped), smoothstep(1.2, 5., strongest) * .55);
   vec2 offset = uv - .5;
   color *= 1. - .3 * pow(dot(offset, offset) * 2., 1.4);
-  /* the veil: the pale ground, which one world goes back to before the next is painted */
-  color = mix(color, ${GROUND}, uVeil);
+  /* the veil: the ground, which one world goes back to before the next is painted */
+  color = mix(color, bareGround(clamp(uv.y, 0., 1.)), uVeil);
   /* a nudge of half a level, another for every pixel and the same in every frame, breaks up the steps of 256 levels in
      smooth dark water */
   float dither = fract(52.9829189 * fract(dot(pixel, vec2(.06711056, .00583715)))) - .5;
@@ -2396,6 +2403,12 @@ export function setPixels(share, finerTo = 1) {
   quality = share;
   finerWished = finerTo;
   resize();
+}
+/* the colours of the ground (coming.js). While some of it lies over the picture they go over into the new ones, so that
+   nothing changes colour in one step: somebody may ask for another world while the last is still coming up */
+export function groundIn(colours, dt) {
+  const share = uVeil.value > 0 && uVeil.value < 1 ? 1 - Math.exp(-dt * 5) : 1;
+  uGround.value.forEach((colour, i) => colour.lerp(new THREE.Vector3(...colours[i]), share));
 }
 export function setVeil(amount) {
   uVeil.value = amount;

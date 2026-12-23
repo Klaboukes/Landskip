@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Landskip: the paint of the wait</title>
+<!-- Paints what the page lays on the screen while a world is made (src/wait.css), with the project's own brush: the six
+     broad strokes of the ground, and the four strokes of the logo, each alone. The ground's
+     strokes have no colour, only their light and shade: the colour is that of the world to come. The files in
+     pictures/wait come from here: open this page with ?save=1 on tools/serve.py, which writes them beside the pictures of PW.shot (as .jpg,
+     whatever they are), and put them in pictures/wait under their own names, as .webp. -->
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js"}}</script>
+<style>body{margin:12px;background:#e3e8eb}canvas{display:block;margin-bottom:8px}</style>
+</head>
+<body>
+<script type="module">
+import {line, paintFlat} from './flat.js';
+import {NAMES, paintOne} from './logo.js';
+
+/* THE GROUND: wide strokes there and back, each a little bent and no two alike. They run
+   past both sides of the screen and are never drawn out: a small picture stretched over the screen looked like planks
+   (the owner, 2026-12-23). Thin paint: the logo is to be the only thing that one looks at.
+   What is kept of them is where the paint is lighter than on the whole (EVEN), as white that is seen through, and where
+   it is darker, as a dark that is */
+const AIR = ['#ffffff', '#dfe8ee'],
+  EVEN = 0.93,
+  LIGHTER = 4.2,
+  DARKER = 1.5,
+  SHADE = [24, 36, 52],
+  WIDE = 1600,
+  HIGH = 270,
+  BENDS = [1.5, -1.3, 0.8, -1.7, 1.2, -0.9];
+const show = (name, wide, high, paint) => {
+  const sheet = document.createElement('canvas');
+  [sheet.width, sheet.height] = [wide, high];
+  const pen = sheet.getContext('2d');
+  pen.imageSmoothingQuality = 'high';
+  paint(pen);
+  document.body.append(sheet);
+  return [name, sheet];
+};
+const sheets = BENDS.map((bend, i) => {
+  const [from, to] = i % 2 ? [104, -4] : [-4, 104],
+    stroke = line(from, 50 - bend, 50, 50 + bend * 1.6, to, 50 - bend * 0.7, 12.6, AIR, 0.06, 0.17 + i * 0.137),
+    painted = paintFlat([stroke], 2048, {relief: 3.5}),
+    band = (2048 * HIGH) / WIDE;
+  return show('ground-' + i, WIDE, HIGH, pen => {
+    pen.drawImage(painted, 0, 1024 - band / 2, 2048, band, 0, 0, WIDE, HIGH);
+    const sheet = pen.getImageData(0, 0, WIDE, HIGH),
+      dots = sheet.data;
+    for (let at = 0; at < dots.length; at += 4) {
+      const off = (dots[at] * 0.3 + dots[at + 1] * 0.59 + dots[at + 2] * 0.11) / 255 - EVEN,
+        [r, g, b] = off > 0 ? [255, 255, 255] : SHADE;
+      /* in steps too small to be seen: a third of the bytes */
+      dots[at + 3] = Math.round((dots[at + 3] * Math.min(0.6, off > 0 ? off * LIGHTER : -off * DARKER)) / 7) * 7;
+      [dots[at], dots[at + 1], dots[at + 2]] = [r, g, b];
+    }
+    pen.putImageData(sheet, 0, 0);
+  });
+});
+for (const name of NAMES) {
+  const painted = paintOne(name, 1600);
+  sheets.push(show(name, 800, 800, pen => pen.drawImage(painted, 0, 0, 800, 800)));
+}
+if (new URLSearchParams(location.search).has('save'))
+  for (const [name, sheet] of sheets) {
+    const body = await new Promise(resolve => sheet.toBlob(resolve, 'image/webp', name.startsWith('ground') ? 0.3 : 0.88));
+    await fetch('/shot?name=wait-' + name, {method: 'POST', body});
+  }
+window.done = true;
+</script>
+</body>
+</html>

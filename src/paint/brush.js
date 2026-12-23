@@ -865,7 +865,13 @@ void main() {
     end = HEAVEN(end);
 #endif
     vec3 skyDir = normalize(start + end);
-    op *= 1. - .97 * cloudCov(skyDir, cloudDen(skyDir, uTime), max(dot(skyDir, uSun), 0.), bankAt(skyDir));
+    /* the clouds one sees are strokes, laid up to two minutes ago, and each stands for all it covers: a star goes well
+       before the middle of a cloud comes to it, and stays away until the paint of one that has gone by is renewed */
+    float sunward = max(dot(skyDir, uSun), 0.),
+      bank = bankAt(skyDir),
+      veiled = max(cloudCov(skyDir, cloudDen(skyDir, uTime), sunward, bank),
+          cloudCov(skyDir, cloudDen(skyDir, uTime - 60.), sunward, bank));
+    op *= 1. - smoothstep(.04, .42, veiled);
     if (shape > 4.5) dur *= 7.;
 #ifdef DAY
     /* they come out as the sky goes dark, and pale round the moon, wherever it stands. The light under them is given

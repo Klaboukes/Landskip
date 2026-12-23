@@ -119,7 +119,8 @@ let stroke = null,
   skin = null,
   size = 1,
   seed = 0,
-  bodyDetail = 1;
+  bodyDetail = 1,
+  fineDetail = 1;
 export function begin(animal, animalSize, hand, view, detail, shadeOf) {
   stroke = hand.stroke;
   ink = hand.ink;
@@ -127,6 +128,7 @@ export function begin(animal, animalSize, hand, view, detail, shadeOf) {
   size = animalSize;
   seed = animal.seed;
   bodyDetail = detail.bodyDetail;
+  fineDetail = detail.fineDetail;
   eyeAlong = view.ahead;
   eyeUp = view.over;
   eyeSide = view.beside;
@@ -209,8 +211,9 @@ export function strip(tube, u0, u1, u2, round0, round1, own, tone, lift, share, 
 }
 /* a round part (a leg, the trunk) as the eye has it: strips side by side across what it sees, the middle one last. A
    broad stroke has a broad soft edge, that one sees through: the outline is laid with narrow ones. They do not end at
-   one height, or a leg wears trousers */
-export function column(tube, u0, u1, u2, own, tone, lift, share, spare, shape) {
+   one height, or a leg wears trousers. Small on the picture one stroke is enough, the one that lies under them: the
+   others come in with full (0 to 1) */
+export function column(tube, u0, u1, u2, own, tone, lift, share, spare, shape, full = fineDetail) {
   const tall = through(tube.high, tube.n, u1),
     wide = through(tube.broad, tube.n, u1),
     runAlong = through(tube.along, tube.n, u1 + 0.1) - through(tube.along, tube.n, u1 - 0.1),
@@ -219,12 +222,18 @@ export function column(tube, u0, u1, u2, own, tone, lift, share, spare, shape) {
     eyeOut = (-runUp * eyeAlong + runAlong * eyeUp) / run,
     toward = Math.atan2(eyeSide / wide, eyeOut / tall);
   /* what lies between them is filled first, with a whole stroke: where those on it run to a point one saw through */
-  strip(tube, u0, u1, u2 - 0.55, toward - 1, toward + 1, own + 3, tone * 0.98, lift - 0.012, share, 0.95);
+  strip(
+    tube, u0, u1, u2 - 0.55 * full, toward - 1.1, toward + 1.1, own + 3, tone * 0.98, lift - 0.012, share,
+    lerp(1.15, 0.95, full)
+  );
+  if (full <= 0) return;
   for (let k = 0; k < 3; k++) {
     const middle = toward + [-1, 1, 0][k] * 0.95,
       end = u2 + (u2 - u1) * 0.3 * (hash(seed, own + k + 400) - 0.7);
-    strip(tube, u0, u1, end, middle - 0.5, middle + 0.5, own + k, tone, lift + (k === 2 ? 0.004 : 0), share, spare, 0,
-      shape);
+    strip(
+      tube, u0, u1, end, middle - 0.5, middle + 0.5, own + k, tone, lift + (k === 2 ? 0.004 : 0), share * full,
+      spare, 0, shape
+    );
   }
 }
 /* what fills a mass from inside, a little smaller than it is: a round that no eye sees past */

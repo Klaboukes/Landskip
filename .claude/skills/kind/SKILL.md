@@ -87,16 +87,17 @@ options, the worlds to use and its traps. Underneath it are `PW.census.parade` (
   2026-12-21. Do not add such a kind.
 - **Which way to paint a body?** Three stand ready; choose before the first stroke:
   - *Known by its coat* (zebra, tiger, cheetah): the coat laid out on one skin, `hides.js` (the next point but one).
-  - *Heavy and plain* (elephant, hippo, lion, buffalo, eland, swine, bears, moose, horses): tubes, `tubes.js`, with the forms in `heavies.js`. A new
+  - *Heavy and plain* (elephant, hippo, lion, buffalo, eland, swine, bears, moose, horses, deer): tubes, `tubes.js`, with the forms in `heavies.js`. A new
     one of these is a row in `FORMS` there and what it has besides (horns, a mane).
-  - *Slender, or small on the picture* (deer, dogs, hares): leaves over a frame, in `beasts.js`.
+  - *Slender, or small on the picture* (antelopes, goats, dogs, hares): leaves over a frame, in `beasts.js`.
 - **A closed skin of tubes.** Each part (the trunk with the neck, a leg, the skull) is a line with a height and a breadth at every knot;
   strips of skin lie round it, as wide as the eye has their place. What went wrong, so that it need not again: strokes *under* the skin
   must reach the outline (0.6 to 0.7 of the way out, along the back, the belly, the croup and the crest of the neck), or one sees through a
   crack; a strip seen end-on or folded double fades (`unfolded`) and rings across the tube (`cap`) stand for it; a tube ends round, not
   in a point; a short neck straight down is lost under the breast, so a head on the ground is put out before the feet; every
   stroke has a rim, so on a small animal narrow strips side by side make planks of its flank: there a few broad ones stand for them. Look at
-  65 px as well as at 200 (`S.round` with `px: 65`).
+  65 px as well as at 200 (`S.round` with `px: 65`). A leg three pixels wide is one stroke, not four: count the strokes and time them in node
+  (`beast` from `beasts.js` into a layer of its own, with `tools/headless.mjs`), where the graphics card of another session does not disturb it.
 - An animal known by its coat (a zebra, a tiger, a cheetah) has its coat laid out first: `hides.js`. The body is one skin between a line of the back
   and a line of the belly, with places (u, v) on it, and the marks lie round it on both flanks. Marks in the middle plane of the body are one line
   down the spine from above and from behind.
@@ -170,7 +171,8 @@ A new kind is held to the same standard as a reworked one, and is never a copy o
    `cushion`, `grass`). Use that; read the comment above it for what each number means.
 3. **Which build?** In a family that has frames (`beasts.js`: `FRAMES` and `FRAME_OF_GENUS`), find the build of its genus.
    - Its genus is listed: write the kind in `nature.js` with its own numbers and marks. Done with the code.
-   - Its genus is not listed but a build fits (a new deer): add the genus to `FRAME_OF_GENUS`.
+   - Its genus is not listed but a build fits (a new deer): add the genus to `FRAME_OF_GENUS`;
+     a deer gets a row in `DEER` (`deer.js`) for its antlers, rump, tail and neck.
    - No build fits (an okapi, a kangaroo, a rhinoceros): a **new build**. Work out the few traits of its outline (section 1),
      give it a row in `FRAMES`, and whatever it has besides in `extras`. A kangaroo does not walk on four legs: a new way of
      moving is a new family, with a file of its own (section 3).

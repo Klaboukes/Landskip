@@ -1487,7 +1487,7 @@ function fingers(x, y, z, height, def, albedo) {
 function flowerpot(x, y, z, height, def, albedo) {
   const halfWidth = height * def.w * 0.5,
     stoneHeight = height * 0.62,
-    count = 72,
+    count = 64,
     tintedAlbedo = vary(albedo, 0.1);
   heart(x, y - height * 0.15, y + stoneHeight * 0.9, z, halfWidth * 1.2, def.trunk, 0.6);
   hide([x, y, z], halfWidth * 0.78, stoneHeight, 14, def.trunk, {ao: 0.45, low: 0.15});
@@ -1518,7 +1518,8 @@ function flowerpot(x, y, z, height, def, albedo) {
     fringeFrom = -1e6;
     const across = perpendicular(direction, null, 0);
     /* from afar one touch; near by the arms, that run out past a smaller, darker one to blunt tips, through its middle from
-       side to side, all in the plane of the head */
+       side to side, all in the plane of the head. Four to a head and the last to be drawn: with six that stayed on from afar
+       the reef of world 14 took 2 ms a frame more */
     const inner = dark(discColour, 0.8);
     stroke(
       i % 2 ? 0.7 : 0.3, offset(head, across, -radius * 0.74), offset(head, direction, radius * 0.1), offset(head, across, radius * 0.74),
@@ -1526,15 +1527,15 @@ function flowerpot(x, y, z, height, def, albedo) {
     );
     const other = norm(cross(direction, across)),
       turned = R() * TAU;
-    for (let k = 0; k < 6; k++) {
-      const turn = turned + (k * Math.PI) / 6,
+    for (let k = 0; k < 4; k++) {
+      const turn = turned + (k * Math.PI) / 4 + between(-0.08, 0.08),
         reach = radius * between(0.98, 1.2),
         ray = [0, 1, 2].map(q => (across[q] * Math.cos(turn) + other[q] * Math.sin(turn)) * reach),
         droop = k % 2 ? 0.05 : -0.12,
         armColour = k % 2 ? discColour : light(discColour),
         end = sign => [0, 1, 2].map(q => head[q] + sign * ray[q] + direction[q] * radius * droop);
       stroke(
-        k < 3 ? 0.8 : 1.6, end(-1), offset(head, direction, radius * 0.16), end(1), radius * 0.27, armColour, light(armColour), 0, 0.05,
+        3, end(-1), offset(head, direction, radius * 0.16), end(1), radius * 0.36, armColour, light(armColour), 0, 0.05,
         0.35, 0.05, direction
       );
     }

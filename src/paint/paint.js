@@ -16,7 +16,8 @@ import {
   valueNoise, fbm, groundAt, woodAt, fieldAt, reefAt, gardenAt, LAYOUTS
 } from '../world/world.js';
 import {
-  STROKE_SIZE, layer, put, lie, more, uniforms, commonGLSL, strokeMesh, strokeMat, plainMat, weather, passing, FINE, fine
+  STROKE_SIZE, layer, put, lie, more, uniforms, commonGLSL, strokeMesh, strokeMat, plainMat, weather, passing, FINE, fine,
+  GROUND
 } from './brush.js';
 import {paintPeaks} from './peaks.js';
 import {openShower, moveShower} from './curtain.js';
@@ -2302,8 +2303,8 @@ void main() {
   color = mix(color / strongest * mapped, vec3(mapped), smoothstep(1.2, 5., strongest) * .55);
   vec2 offset = uv - .5;
   color *= 1. - .3 * pow(dot(offset, offset) * 2., 1.4);
-  /* the veil: the bare canvas, which one world goes back to before the next is painted */
-  color = mix(color, vec3(.21, .165, .115) * .8, uVeil);
+  /* the veil: the pale ground, which one world goes back to before the next is painted */
+  color = mix(color, ${GROUND}, uVeil);
   /* a nudge of half a level, another for every pixel and the same in every frame, breaks up the steps of 256 levels in
      smooth dark water */
   float dither = fract(52.9829189 * fract(dot(pixel, vec2(.06711056, .00583715)))) - .5;

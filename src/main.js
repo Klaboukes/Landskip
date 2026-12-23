@@ -15,6 +15,7 @@ import {comesOver} from './animals/skeins.js';
 import {visit, visitOf, meet, names, send, tend, space, OWN, ponder, pondering, drop, wheel} from './eye/visit.js';
 import {fill, mark, tone, caption, describe, count, say, turnTo, isOnTop} from './ui.js';
 import * as atlas from './atlas.js';
+import * as wait from './wait.js';
 import {uniforms} from './paint/brush.js';
 import {nears, shower} from './paint/curtain.js';
 import * as sound from './sound/sound.js';
@@ -363,6 +364,9 @@ function another(seed, opt) {
     nextWorld = freshSeed().seed;
     nextOptions = {};
   }
+  /* the canvas goes to its pale ground, and on it the logo is painted while the world is made (wait.js); from the
+     opening the globe has to go first */
+  wait.begin(!W && atlas.isOn() ? 450 : 0);
 }
 
 /* what stands over the picture shows as long as the mouse moves and some three seconds after; an open panel, which
@@ -695,6 +699,13 @@ function frame(stamp) {
   /* the canvas is bare: what a frame takes here is measured, of the world that is left, or of one just laid on */
   if (nextWorld && W && veil + dt / 1.1 >= 1) pace.leaves(paintAgain);
   if (pace.holdsCanvas()) pace.asks(veil > 0.9 ? paintAgain : null);
+  /* the world is made, and the logo not yet whole: the world waits under the ground with its clock standing still, so
+     that it is painted on from its first stroke when the ground lifts. Only here, in the frames of the screen: a world
+     that is stepped by hand (PW.run, the checks) does not wait */
+  if (W && !nextWorld && veil >= 1 && !wait.whole()) {
+    lastPainted = 0;
+    return;
+  }
   const began = performance.now();
   step(dt);
   const gap = lastPainted ? stamp - lastPainted : 0,
@@ -724,7 +735,7 @@ function step(dt) {
   now += dt;
   if (atlas.before(dt, nextWorld)) return;
   pace.move(dt);
-  /* another world: the canvas goes bare, the new world is laid on it */
+  /* another world: the canvas goes to its pale ground, the new world is laid on it */
   if (nextWorld) {
     veil = Math.min(1, veil + dt / 1.1);
     if (veil >= 1) {
@@ -732,7 +743,10 @@ function step(dt) {
       openWorld(nextWorld);
       nextWorld = 0;
     }
-  } else if (veil > 0) veil = Math.max(0, veil - dt / 1.6);
+  } else if (veil > 0) {
+    wait.end(); /* the ground lifts, and the logo goes with it */
+    veil = Math.max(0, veil - dt / 1.6);
+  }
   paint.setVeil(veil * veil * (3 - 2 * veil));
   place(dt);
   countRound();
@@ -766,7 +780,10 @@ try {
     /* index.html has laid the ground of the globe already if the address has no number */
     for (const name of ['opening', 'earth']) document.documentElement.classList.toggle(name, !a);
     if (a) another(a.seed, a.scene ? {scene: a.scene} : null);
-    else atlas.open(was);
+    else {
+      wait.end(); /* an address that is no number: index.html took it for one */
+      atlas.open(was);
+    }
   }
   requestAnimationFrame(frame);
 } catch (e) {

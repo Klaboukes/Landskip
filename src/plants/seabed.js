@@ -1211,7 +1211,7 @@ function fan(x, y, z, height, def, albedo, build) {
       stroke(
         i ? 0.5 : 0, pointAt(i ? 0.24 : 0.12), pointAt(i ? 0.55 : 0.55), pointAt(i ? 0.9 - 0.1 * Math.abs(shift) : 1),
         halfWidth * 2 * scale, colour, light(colour), leafage(2, halfWidth * 2 * scale, height * 0.023), 0.1, 0.5, 0, face, 0,
-        0.4 + 0.16 * build.veil
+        build.veil > 0.6 ? 0.42 : 0.4 + 0.16 * build.veil
       );
     }
   }
@@ -1248,20 +1248,44 @@ function fan(x, y, z, height, def, albedo, build) {
       toward(foot, stem, between(0.75, 1)), direction, length, width, build.k, options, tintedAlbedo, i % 2 ? 0.5 : 0
     );
   }
-  if (build.veil > 0.6)
-    for (let i = 0; i < 26; i++) {
-      /* near by, the meshes of the net: cross ties from branch to branch */
-      const shift = between(-0.9, 0.9),
-        t = Math.sqrt(between(0.2, 0.92)) * (1 - 0.3 * shift * shift),
-        point = [x + along[0] * halfWidth * shift * t, y + height * t, z + along[2] * halfWidth * shift * t],
-        angle = between(-1, 1),
-        direction = [along[0] * Math.cos(angle), Math.sin(angle), along[2] * Math.cos(angle)],
-        colour = shade(tintedAlbedo, [0, 0.7, 0], point[1], between(0.9, 1.15));
-      stroke(
-        2.4, offset(point, direction, height * 0.055), offset(point, UP_NORMAL, height * 0.012),
-        offset(point, direction, -height * 0.055), height * 0.009, colour, colour, 0, 0.1, 0.4
-      );
+  if (build.veil > 0.6) {
+    /* near by, the net itself over the whole face: fine threads that part from the foot as the ribs do, and between them
+       short ones across, row over row, each row set off against the one below it as bricks are, so that the holes are
+       meshes and not a web's rings. Far off they go, and the sheet behind them is what is left */
+    const open = 0.92 * clamp(def.w, 0.6, 1.2),
+      threads = 16,
+      rows = 12,
+      onFace = (turn, reach, lift = 0) => {
+        const spread = turn / open,
+          far = height * reach * (1 - 0.1 * spread * spread);
+        return [
+          x + along[0] * Math.sin(turn) * far, y + height * (0.13 + lift) + Math.cos(turn) * far,
+          z + along[2] * Math.sin(turn) * far
+        ];
+      },
+      thread = (rank, from, middle, to) => {
+        const colour = shade(vary(dark(tintedAlbedo, 0.86), 0.12), [0, 0.7, 0], middle[1], between(0.92, 1.06));
+        stroke(rank, from, middle, to, height * 0.0058, colour, colour, 0, 0.05, 0.4);
+      };
+    for (let i = 0; i < threads; i++) {
+      const turn = ((i + 0.5) / threads * 2 - 1) * open + between(-0.03, 0.03),
+        bow = between(-0.06, 0.06);
+      thread(2, onFace(turn * 0.9, 0.22), onFace(turn + bow, 0.52), onFace(turn, between(0.74, 0.84)));
     }
+    for (let row = 0; row < rows; row++) {
+      const reach = 0.26 + (0.54 * row) / (rows - 1),
+        pieces = 5 + Math.round(row * 0.6);
+      for (let k = 0; k < pieces; k++) {
+        const middle = ((k + (row % 2 ? 0.25 : 0.75)) / pieces * 2 - 1) * open,
+          half = (open / pieces) * between(0.75, 1),
+          slant = between(-0.03, 0.03);
+        thread(
+          2.3 + 0.3 * (k % 2), onFace(middle - half, reach - slant), onFace(middle, reach + between(-0.012, 0.022)),
+          onFace(middle + half, reach + slant)
+        );
+      }
+    }
+  }
 }
 /* A BOTTLEBRUSH CORAL: long stems that bow over with the water, with side branches on both sides like the barbs of a
    feather */

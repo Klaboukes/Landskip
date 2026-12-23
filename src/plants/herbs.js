@@ -15,7 +15,7 @@
 // distance from which it comes in (RANK and HERB in brush.js), so that one way of painting runs over into the other and
 // nothing pops.
 import {TAU, lerp, times, mix3, mkRng, handOn} from '../world/world.js';
-import {W, lit, SUN, SUNH, norm, GLINT, snowAt, normalAt} from '../paint/paint.js';
+import {W, lit, SUN, SUNH, SUNK, shadowLength, norm, GLINT, snowAt, normalAt} from '../paint/paint.js';
 import {leafage} from '../paint/brush.js';
 
 /* the brush that flora.js lends: brush(rank, start, middle, end, width, colour, colour 2, shape, dry, sway of start,
@@ -70,7 +70,7 @@ const FINE = 0.935,
    head: what it carries: airy (an open cloud of tiny spikelets), plume (a soft narrow one), brush (a bristly spike),
    fingers (spikes from one point), flag (combs that stand out sideways), nod (hanging spikelets), tuft (bunches of red
    spikelets down the stem), dark (a sedge's small dark spikes); hn: how many stems of them; hc: their colour; fern,
-   sasa: fronds, broad leaves on canes */
+   sasa: fronds, broad leaves on canes; hummock: a round cushion of stiff needles on bare earth (spinifex) */
 const GBASE = {
   turf: 0, n: 4, fine: 3, wide: 1, fan: 0.5, stiff: 0.4, head: 'airy', hn: 1, hc: [0.5, 0.42, 0.26], tall: 1.15, body: 1
 };
@@ -93,14 +93,15 @@ const GRASS = {
   cynodon: {turf: 1, fine: 3, wide: 0.8, fan: 0.8, head: 'fingers', fingers: 4, hc: [0.42, 0.38, 0.24], tall: 1.1},
   panicum: {fine: 4, fan: 0.4, stiff: 0.55, head: 'airy', hn: 2, hc: [0.55, 0.36, 0.28], tall: 1.25},
   schizachyrium: {fine: 5, wide: 0.7, fan: 0.35, stiff: 0.8, head: 'plume', hn: 1, hc: [0.62, 0.46, 0.34], tall: 1.05},
-  fern: {fern: 1, head: ''}, sasa: {sasa: 1, head: ''}
+  fern: {fern: 1, head: ''}, sasa: {sasa: 1, head: ''},
+  triodia: {hummock: 1, head: ''}
 };
 const GKIND = {
   Poa: 'poa', Festuca: 'festuca', Deschampsia: 'deschampsia', Holcus: 'holcus', Themeda: 'themeda',
   Andropogon: 'andropogon', Carex: 'carex', Paspalum: 'paspalum', Hilaria: 'hilaria', Chloris: 'chloris',
   Cenchrus: 'cenchrus', Avena: 'avena', Muhlenbergia: 'muhlenbergia', Bouteloua: 'bouteloua', Porteresia: 'porteresia',
   Nephrolepis: 'fern', Sasa: 'sasa', Stipa: 'avena', Hyparrhenia: 'andropogon', Cynodon: 'cynodon',
-  Panicum: 'panicum', Schizachyrium: 'schizachyrium'
+  Panicum: 'panicum', Schizachyrium: 'schizachyrium', Triodia: 'triodia'
 };
 
 /* REEDS. leaf: ranks (blades that leave the culm in turn and arch over), straight (blades as tall as the plant), none;
@@ -345,6 +346,13 @@ const FLOWER = {
   Dalea: {head: 'spike', len: 0.14, w: 0.3, fl: 'brush', dense: 1, st: 5, lf: 'feather', ll: 0.18, leaves: 6},
   Sidalcea: {head: 'spike', len: 0.45, w: 0.14, open: 1, fl: 'cup', st: 3, lf: 'lobed', ll: 0.3},
   Spathoglottis: {head: 'spray', r: 0.018, per: 5, st: 2, lf: 'strap', ll: 0.9, lw: 0.08, lc: [0.13, 0.28, 0.08]},
+  /* the red centre of Australia (redcentre.js): paper daisies, a fried egg on a stalk, a fat furry spike, a blue ball */
+  Rhodanthe: {head: 'rays', r: 0.022, n: 11, pw: 0.5, up: 0.12, hub: [0.85, 0.55, 0.05], hr: 0.42, st: 6, lf: 'stem', ll: 0.22, lw: 0.14, lc: GREY},
+  Schoenia: {head: 'rays', r: 0.02, n: 10, pw: 0.55, up: 0.15, hub: [0.9, 0.66, 0.12], hr: 0.4, per: 3, st: 4, lf: 'rosette', ll: 0.3, lw: 0.2, lc: GREY},
+  Polycalymma: {head: 'rays', r: 0.026, n: 10, pw: 0.6, up: 0.04, hub: [0.96, 0.7, 0.06], hr: 0.62, st: 5, lf: 'stem', ll: 0.24, lw: 0.1, lc: GREY},
+  Ptilotus: {head: 'spike', len: 0.3, w: 0.3, fl: 'brush', dense: 1, pale: 0.35, st: 4, lf: 'rosette', ll: 0.25, lw: 0.4, lc: [0.22, 0.28, 0.16]},
+  Trichodesma: {r: 0.014, n: 5, pw: 0.75, up: 0.15, nod: 0.5, hub: [0.9, 0.86, 0.75], hr: 0.2, per: 6, st: 3, lf: 'stem', ll: 0.2, lw: 0.25, lc: GREY},
+  Brunonia: {head: 'ball', r: 0.013, n: 9, st: 4, lf: 'rosette', ll: 0.35, lw: 0.2, lc: GREY},
   /* lilies: a turk's cap that hangs with its petals rolled back, a cup held up to the sky, a great open trumpet */
   Lilium: {r: 0.03, n: 6, pw: 0.34, up: 1, nod: 1, back: 1, hub: [0.5, 0.2, 0.1], hr: 0.14, per: 5, st: 1, lf: 'stem', ll: 0.16, lw: 0.25, leaves: 7},
   'Lilium philadelphicum': {r: 0.036, n: 6, pw: 0.45, up: 0.8, hub: [0.3, 0.07, 0.02], hr: 0.2, st: 2, lf: 'stem', ll: 0.18, lw: 0.14, leaves: 6},
@@ -390,6 +398,10 @@ const CUSHION = {
   Empetrum: {body: 'heath', lc: [0.1, 0.2, 0.06], fl: 'berries', nf: 5, fr: 0.006},
   'Salix herbacea': {lc: [0.14, 0.3, 0.07], fl: 'none'}, Hylocomium: {body: 'pad', lc: [0.22, 0.27, 0.07], fl: 'none'},
   Fragaria: {lc: [0.1, 0.27, 0.06], fl: 'berries', nf: 4, fr: 0.008},
+  Ptilotus: {body: 'dome', lc: [0.36, 0.38, 0.31], fl: 'balls', nf: 11, fr: 0.013},
+  Rhodanthe: {body: 'dome', lc: [0.24, 0.3, 0.18], fl: 'rays', nf: 13, fr: 0.017},
+  Calandrinia: {body: 'runner', lc: [0.2, 0.3, 0.12], fl: 'cups', nf: 8, fr: 0.02, fleshy: 1},
+  Swainsona: {body: 'runner', lc: [0.26, 0.32, 0.24], fl: 'peas', nf: 4, fr: 0.034, big: 1},
   Sesuvium: {body: 'runner', lc: [0.2, 0.28, 0.08], fl: 'stars', nf: 4, fr: 0.01, fleshy: 1},
   /* more of the land (plenty.js) */
   'Trifolium alpinum': {lc: [0.12, 0.26, 0.08], fl: 'balls', nf: 7, fr: 0.014, stalk: 1},
@@ -545,6 +557,7 @@ export function grass(
     c2 = [tuftColour[0] * 1.17 + 0.01 * GLINT[0], tuftColour[1] * 1.15 + 0.01 * GLINT[1], tuftColour[2] * 1.07];
   if (build.fern) return fern(x, groundY, z, height, albedo, normal);
   if (build.sasa) return sasa(x, groundY, z, height, albedo, normal);
+  if (build.hummock) return hummock(x, groundY, z, height, albedo, normal, floorColour, groundAt, ripeness);
   const spread = build.turf ? 0.55 : 0.1 + 0.1 * height,
     startAngle = plantDice() * TAU;
   const blade = (rank, width, bladeColour, c2, k) => {
@@ -796,6 +809,88 @@ function ear(build, stem, height, albedo) {
         twig(pointAt(t), direction, 0.05 + height * 0.07, 0.016 + height * 0.03, t, headTint());
       }
   }
+}
+/* SPINIFEX: a round cushion of stiff needles, as wide as it is high or wider, that stands by itself on bare earth. Its
+   shadow lies on the earth beside it, its foot is dark, the side toward the sun pale gold, and needles stand out of it
+   all round and make its edge. Its colour is its own, not the ground's (col, of the kind); floorColour: the earth */
+function hummock(x, y, z, height, albedo, normal, floorColour, groundAt, ripeness) {
+  const radius = height * plantBetween(0.85, 1.4),
+    startAngle = plantDice() * TAU,
+    spine = (rank, width, tone, k, count, long) => {
+      const angle = startAngle + k * 2.4 + between(-0.25, 0.25),
+        up = (k + 0.5) / count,
+        out = Math.sqrt(1 - up * up * 0.8),
+        dx = Math.cos(angle),
+        dz = Math.sin(angle),
+        foot = [x + dx * radius * out * 0.5, y + height * (0.12 + 0.42 * up), z + dz * radius * out * 0.5],
+        tip = [
+          x + dx * radius * out * between(0.9, 1.12) * long, y + height * (0.3 + 0.75 * up) * between(0.9, 1.15) * long,
+          z + dz * radius * out * between(0.9, 1.12) * long
+        ],
+        colour = shade(vary(albedo, 0.14), norm([dx * out + SUNH[0] * 0.2, 0.25 + up * 0.8, dz * out + SUNH[2] * 0.2]), tone);
+      stroke(rank, foot, mid(foot, tip), tip, width, times(colour, 0.8), light(colour), 1, 0.4, 0, height * 0.05, 0.35, 0, 0.6);
+    };
+  if (level) {
+    for (let k = 0; k < 13; k++) spine(FINE * between(0.985, 1.005), 0.012 + height * 0.022, between(0.82, 1.2), k, 13, 1.05);
+    return;
+  }
+  /* the shadow on the earth, as long as the sun is low and as dark as it shines */
+  if (SUNK > 0.05 && seen > 0.2) {
+    const long = radius * 0.75 + Math.min(height * shadowLength * 0.4, radius),
+      endX = x - SUNH[0] * long,
+      endZ = z - SUNH[2] * long,
+      dark = lit(floorColour, normal, seen * (1 - 0.7 * SUNK), lightY, 0.95);
+    stroke(
+      TURF * touchDice(), [x + SUNH[0] * radius * 0.9, y + 0.02, z + SUNH[2] * radius * 0.9],
+      [(x + endX) / 2, groundAt((x + endX) / 2, (z + endZ) / 2) + 0.03, (z + endZ) / 2],
+      [endX, groundAt(endX, endZ) + 0.02, endZ], radius * 1.6, dark, dark, 0, 0.35, 0, 0, 0, 0, 0.1, 0, 1, normal
+    );
+  }
+  const dark = shade(times(albedo, 0.62), norm([-SUNH[0] * 0.7, 0.35, -SUNH[2] * 0.7]), 0.95),
+    body = shade(albedo, norm([SUNH[0] * 0.3, 0.8, SUNH[2] * 0.3]), between(0.92, 1.02)),
+    pale = light(shade(vary(albedo, 0.1), norm([SUN[0], SUN[1] + 0.5, SUN[2]]), between(0.98, 1.1))),
+    mark = (rank, lift, aside, wide, high, c1, c2, whole) => {
+      const centreX = x + SUNH[0] * radius * aside,
+        centreZ = z + SUNH[2] * radius * aside,
+        middle = y + height * lift;
+      stroke(
+        rank, [centreX, middle - high * height * 0.5, centreZ], [centreX, middle, centreZ],
+        [centreX, middle + high * height * 0.5, centreZ], radius * wide, c1, c2,
+        whole ? 2 : leafage(0, radius * wide, 0.07 + height * 0.1), whole ? 0.2 : 0.45, 0, height * 0.02, 0.2, 0, 0.35
+      );
+    };
+  /* its top as one sees it from above: the marks that stand upright are slivers from there, and a plain of spinifex was
+     only its shadows */
+  for (const [rank, up, wide, c1, c2] of [[0.5, 0.42, 1.95, body, dark], [1.2, 0.72, 1.25, pale, body]]) {
+    const shift = up * 0.2 * radius,
+      reach = radius * wide * 0.5,
+      topX = x + SUNH[0] * shift,
+      topZ = z + SUNH[2] * shift,
+      topY = y + height * up;
+    stroke(
+      TURF * rank * (0.6 + 0.4 * touchDice()), [topX + SUNH[0] * reach, topY - height * 0.1, topZ + SUNH[2] * reach],
+      [topX, topY, topZ], [topX - SUNH[0] * reach, topY - height * 0.1, topZ - SUNH[2] * reach], radius * wide, c1, c2,
+      leafage(0, radius * wide, 0.08 + height * 0.12), 0.4, 0, 0, 0.1, 0, 0.3, 0, 1, [0, 1, 0]
+    );
+  }
+  mark(TURF * touchDice(), 0.34, -0.05, 2, 0.95, dark, mix3(dark, body, 0.6), true);
+  mark(TURF * (1 + touchDice()), 0.5, 0.12, 1.75, 0.8, body, pale);
+  mark(TURF * (1.4 + touchDice()), 0.66, 0.3, 1.05, 0.5, pale, times(pale, 1.08));
+  for (let k = 0; k < 9; k++) spine(0.16 + 0.5 * touchDice(), 0.02 + height * 0.04, between(0.88, 1.14), k, 9, 1);
+  /* in seed, after the rain: thin straws high over it */
+  if (ripeness > 0.5 && ripeness < 1)
+    for (let k = 0; k < 2; k++) {
+      const angle = startAngle + k * 1.9,
+        dx = Math.cos(angle),
+        dz = Math.sin(angle),
+        tall = height * between(1.3, 1.75),
+        tip = [x + dx * radius * 0.9, y + tall, z + dz * radius * 0.9],
+        foot = [x + dx * radius * 0.25, y + height * 0.6, z + dz * radius * 0.25];
+      stroke(
+        0.3 + 0.35 * touchDice(), foot, mid(foot, tip), tip, 0.012 + height * 0.014, times(pale, 0.85), pale, 1, 0.5, 0,
+        height * 0.16, 0.4, 0, 0.4
+      );
+    }
 }
 /* a sword fern: fronds that rise from one crown and arch over, leaflets on both sides */
 function fern(x, y, z, height, albedo, normal) {
@@ -2274,6 +2369,25 @@ export function cushion(
           FINE, offset(point, axis, radius * 0.12), radius * 0.4, times(flowerColour, 0.5), times(flowerColour, 0.6),
           sway
         );
+        break;
+      /* Sturt's desert pea: a red flame that stands up, another that hangs down, and the black boss between them; five or
+         six of them hang round one stalk */
+      case 'peas':
+        for (let k = 0; k < 5; k++) {
+          const angle = k * 1.26 + i,
+            outX = Math.cos(angle),
+            outZ = Math.sin(angle),
+            boss = [point[0] + outX * radius * 0.8, point[1] + radius * 0.75, point[2] + outZ * radius * 0.8],
+            red = shade(vary(colour, 0.2), norm([outX * 0.5, 0.6, outZ * 0.5]), between(0.9, 1.15));
+          for (const [up, out] of [[1.25, 0.1], [-1.35, 0.55]])
+            stroke(
+              FINE * between(0.985, 1), boss,
+              [boss[0] + outX * radius * out * 0.8, boss[1] + up * radius * 0.5, boss[2] + outZ * radius * out * 0.8],
+              [boss[0] + outX * radius * out, boss[1] + up * radius, boss[2] + outZ * radius * out], radius * 0.62, red,
+              times(red, 1.12), 2, 0.12, sway, sway, 0.35
+            );
+          dab(FINE * 1.002, offset(boss, [outX, 0, outZ], radius * 0.12), radius * 0.3, times(red, 0.05), times(red, 0.07), sway);
+        }
         break;
       case 'rays':
         ring(point, axis, radius, 8, 0.08, 0.42, colour, 0, sway);

@@ -20,6 +20,7 @@ import {
   GROUND, uGround
 } from './brush.js';
 import {paintPeaks} from './peaks.js';
+import {paintRanges} from './ranges.js';
 import {openShower, moveShower} from './curtain.js';
 import {makeBeams} from './beams.js';
 import {makeBergs} from './bergs.js';
@@ -1191,12 +1192,18 @@ export function groundAlb(x, z, height, ny) {
     n4 = fbm(noiseX * 0.33 + 9, noiseZ * 0.33, 2);
   const rock = mix3(ground.rock, ground.rock2, smooth(0.3, 0.7, n2 + (n1 - 0.5) * 0.6));
   let colour = meadowAlb(x, z);
+  /* bare earth with hummocks of grass on it (tufts, their colour): past where they are painted one by one a touch in
+     five has it, or the far land would be all earth */
+  if (ground.tufts)
+    colour = mix3(colour, ground.tufts, 0.75 * smooth(0.55, 0.7, n3) * smooth(0.34, 0.52, n1) * smooth(1.4, 2.6, elevation));
   if (elevation > 1.1)
     for (const field of FIELDS) {
       const amount = fieldMask(field, x, z, elevation);
       /* a field of flowers in touches: most of the ground hardly tinted, one stroke in five with far more, so that it
          is still a field past where its flowers are painted, and near by the ground between them keeps its green */
-      const touches = field.tint < 0.2 ? 0.6 + 1.7 * smooth(0.52, 0.78, n3) : 0.75 + 0.5 * n4;
+      const touches = ground.tufts
+        ? 0.15 + 3 * smooth(0.58, 0.8, n3) /* on bare earth hardly a veil, and more in the touches */
+        : field.tint < 0.2 ? 0.6 + 1.7 * smooth(0.52, 0.78, n3) : 0.75 + 0.5 * n4;
       if (amount > 0) colour = mix3(colour, field.col, amount * field.tint * touches);
     }
   /* the flowers that stand in stretches (stand in flora.js: the same sums) are painted one by one only near the eye,
@@ -1204,7 +1211,7 @@ export function groundAlb(x, z, height, ny) {
      that has more of it */
   if (elevation > 0.9 && BLOOMS.length) {
     const woods = smooth(biome.woodAt, biome.woodAt + 0.13, woodAt(W, x, z)) * Math.min(1, biome.cover),
-      flowers = 0.1 + 0.3 * smooth(0.5, 0.8, n3);
+      flowers = (0.1 + 0.3 * smooth(0.5, 0.8, n3)) * (ground.tufts ? 0.4 : 1) /* on bare red earth a veil of blue is a mauve ground */;
     for (const bloom of BLOOMS) {
       const patch = fieldAt(W, x, z, bloom.k + 5),
         amount =
@@ -2011,6 +2018,12 @@ function paintFar() {
   farStrokes.n = 0;
   if (W.peaks) {
     paintPeaks(farStrokes, W);
+    farMesh.sync();
+    return;
+  }
+  /* low ranges of bare rock, in the colour of that rock (ranges.js) */
+  if (W.biomeDef.ranges) {
+    paintRanges(farStrokes, W);
     farMesh.sync();
     return;
   }

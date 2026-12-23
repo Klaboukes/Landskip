@@ -240,7 +240,7 @@ function land(W, R) {
     wetLevel = lerp(0.44, 0.52, R());
   const basin = lerp(102, 128, R()),
     basinShape = lerp(0.8, 1.15, R()),
-    mountainHeight = lerp(70, 115, R()),
+    mountainHeight = lerp(70, 115, R()) * (W.biomeDef.worn || 1),
     secondPass = R() < 0.5 ? sunBearing + lerp(2, 4.2, R()) : null,
     tarn = R() < 0.65,
     tarnBearing = R() * TAU,
@@ -260,6 +260,10 @@ function land(W, R) {
       slope = (bend1 / bendLength1) * Math.cos(angle1) + (bend2 / bendLength2) * Math.cos(angle2);
     return Math.abs(across - bend1 * Math.sin(angle1) - bend2 * Math.sin(angle2)) / Math.sqrt(1 + slope * slope);
   };
+  const poolDice = mkRng(W.seed * 6563 + 17),
+    poolLength = lerp(70, 105, poolDice()),
+    poolStart = poolDice() * TAU,
+    poolAt = along => smooth(0.45, 0.85, Math.sin(along / (poolLength / 2.6) + poolStart));
   /* the broad shapes: hills as they were, softer and wider ones for hill country, mountains round a valley, the reefs
      of a sea floor */
   const hillNoise = (x, z) => smooth(0.3, 0.74, fbm(x * 0.0075 + oz, z * 0.0075 + ox, 3));
@@ -407,6 +411,8 @@ function land(W, R) {
           );
       }
       if (region.dry && layout !== 'river') cut = Math.max(cut, WASH);
+      /* a river that seldom runs (pools, of its region): its bed is sand, with a still pool left here and there */
+      else if (region.pools && layout === 'river') cut = Math.max(cut, lerp(WASH, -0.24, poolAt(turnedX)));
       /* the bank of a river or a pond rises half as fast as the water in it deepens: a gentle bank, and water deep
          enough to swim in */
       inland = Math.min(
@@ -564,11 +570,11 @@ function plant(W, R) {
   /* the shrubs of a thicket stand shoulder to shoulder: each is drawn toward the nearest of a set of places some 13 m
      apart, a third to two thirds of the way, by the place. Sown one to a cell of 4.2 m, as they are, they stood as far
      from each other as they are wide, and from high up a thicket was a sprinkling of dots. None is added or lost. Not
-     in a desert, where shrubs do stand apart (each keeps the water about it to itself), nor to where the kind does not
+     in a desert (or a region that says apart), where shrubs do stand apart (each keeps the water about it to itself), nor to where the kind does not
      grow, nor onto steep ground */
   const THICKET = 13;
   const gathered = (x, z, def) => {
-    if (W.under || W.biome === 'desert') return [x, z];
+    if (W.under || W.biome === 'desert' || region.apart) return [x, z];
     const column = Math.floor(x / THICKET),
       row = Math.floor(z / THICKET),
       own = (i, j, k) => hash2(i * 3 + W.seed * 7 + k * 911, j * 5 + k * 577);
@@ -635,7 +641,9 @@ function plant(W, R) {
             fromMiddle = Math.abs(stand - (0.3 + 0.4 * middle));
           weight *= 0.25 + 1.6 * Math.exp(-fromMiddle * fromMiddle * 90);
           /* in a wood, or alone in the open */
-          const cover = def.solo
+          const cover = def.bank /* along the water and the washes, wherever they run */
+            ? def.bank
+            : def.solo
             ? region.cover *
               0.16 *
               def.solo *
@@ -3646,8 +3654,18 @@ export function makeWorld(seed, opt = {}) {
           ? def.leaf.all
           : def.leaf.summer
       : null;
-  const trees = some(R, region.trees.filter(key => atHeight(region, layout, key)), draw(R, region.treeN)),
-    shrubs = some(R, (region.shrubs || []).filter(key => atHeight(region, layout, key)), draw(R, region.shrubN || [2, 4]));
+  /* always: the trees without which it would not be that place, first of all */
+  const trees = [
+      ...(region.always || []),
+      ...some(R, region.trees.filter(key => atHeight(region, layout, key) && !(region.always || []).includes(key)), draw(R, region.treeN))
+    ],
+    alwaysShrubs = region.alwaysShrubs || [],
+    shrubs = [
+      ...alwaysShrubs,
+      ...some(
+        R, (region.shrubs || []).filter(key => atHeight(region, layout, key) && !alwaysShrubs.includes(key)), draw(R, region.shrubN || [2, 4])
+      )
+    ];
   W.flora = [...trees, ...shrubs].map((key, i) => {
     const def = FLORA[key];
     return {

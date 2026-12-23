@@ -25,7 +25,7 @@ import {leafage} from '../paint/brush.js';
    one dark heart for the whole crown, so that it reads as one mass (none in an open crown); airy: the crown is open,
    its limbs show through it; droop: the leaf hangs in curtains; gnarl: crooked limbs; flare: the foot of the trunk
    spreads; tw: how thick the trunk is; lean: how far it may lean; tiers: level layers of leaf (shape tiers); bark:
-   'birch' white with dark marks */
+   'birch' white with dark marks, 'gum' smooth and pale all round, its own shade on one side */
 const BASE = {
   stems: 1, clear: 0.3, lead: 0, limbs: 3, rise: 0.85, deep: 0.68, shape: 'dome', cw: 1, lumps: 5, lump: 0.55,
   flat: 0.82, dabs: 5, lights: 2, body: 1, airy: 0, droop: 0, gnarl: 0, flare: 0, tw: 1, lean: 0.04, tiers: 0, bark: ''
@@ -83,6 +83,21 @@ const BROAD = {
     needle: 1, gnarl: 0.35, flare: 0.5, tw: 1.4, lean: 0.14, airy: 0.25, body: 0
   },
   avicennia: {clear: 0.2, limbs: 4, rise: 0.6, deep: 0.66, lumps: 6, lump: 0.5, dabs: 4, lights: 1, gnarl: 0.3},
+  /* the gums: smooth pale limbs that climb steeply out of one trunk and carry their leaf in separate clouds at their
+     ends, with sky between; the river red gum heavier, its limbs crooked and wide */
+  gum: {
+    clear: 0.36, limbs: 4, rise: 1.05, deep: 0.56, shape: 'dome', lumps: 11, lump: 0.25, flat: 0.95, dabs: 4, airy: 0.42, body: 0,
+    droop: 0.15, gnarl: 0.18, tw: 0.95, lean: 0.12, bark: 'gum'
+  },
+  redgum: {
+    clear: 0.24, limbs: 5, rise: 0.8, deep: 0.68, lumps: 14, lump: 0.24, flat: 1, dabs: 4, airy: 0.42, body: 0,
+    droop: 0.25, gnarl: 0.3, flare: 0.5, tw: 1.45, lean: 0.12, bark: 'gum'
+  },
+  /* mulga: several stems that rise like the ribs of a fan turned over, the leaf along their upper half */
+  mulga: {
+    stems: 3, clear: 0.2, limbs: 4, rise: 1.15, deep: 0.7, shape: 'vase', lumps: 10, lump: 0.27, flat: 1.1, dabs: 4, airy: 0.42,
+    body: 0, tw: 0.6, lean: 0.04
+  },
   /* the birches: a slender leader, white bark, a narrow crown */
   birch: {
     clear: 0.3, lead: 1, limbs: 5, rise: 0.9, deep: 0.7, shape: 'egg', lumps: 8, lump: 0.62, dabs: 4, droop: 0.55,
@@ -120,6 +135,8 @@ const KIND = {
   Heritiera: 'sundari', Avicennia: 'avicennia', Excoecaria: 'low', Betula: 'birch', 'Betula pubescens': 'downy',
   'Bursera simaruba': 'plane', Coccoloba: 'low', Cordia: 'fruit', Tabebuia: 'fruit', Guaiacum: 'holm', Aesculus: 'low',
   'Quercus agrifolia': 'oak', Hesperocyparis: 'cypress', 'Betula papyrifera': 'paper', 'Betula platyphylla': 'downy', Sonneratia: 'keora',
+  Corymbia: 'gum', 'Eucalyptus camaldulensis': 'redgum', Eucalyptus: 'mulga', Acacia: 'mulga', 'Acacia estrophiolata': 'willow',
+  Hakea: 'olive',
   Morinda: 'fruit', 'Cordia subcordata': 'dense', Conocarpus: 'low', Swietenia: 'dense', Xylocarpus: 'fig'
 };
 /* the outline of a crown: its half-width at t (0 its foot, 1 its top) as a share of the widest, which is at c; p: how
@@ -148,9 +165,11 @@ const PINE = {
   red: {clear: 0.5, plates: 4, plate: 0.7, thick: 0.38, reach: 0.6, crook: 0.13, lean: 0.1},
   lodge: {clear: 0.55, plates: 5, plate: 0.55, thick: 0.6, reach: 0.45, crook: 0.01, cw: 1.1},
   arolla: {clear: 0.12, plates: 7, plate: 0.7, thick: 0.6, reach: 0.35, crook: 0.02},
-  shoak: {clear: 0.34, plates: 5, plate: 0.62, thick: 0.45, reach: 0.65, crook: 0.06, droop: 1, tufts: 8}
+  shoak: {clear: 0.34, plates: 5, plate: 0.62, thick: 0.45, reach: 0.65, crook: 0.06, droop: 1, tufts: 8},
+  desertoak: {clear: 0.3, plates: 7, plate: 0.6, thick: 0.75, reach: 0.45, crook: 0.05, droop: 1, tufts: 8}
 };
 const PKIND = {
+  Allocasuarina: 'desertoak',
   'Pinus sylvestris': 'sylv', 'Pinus ponderosa': 'ponderosa', 'Pinus thunbergii': 'black', 'Pinus halepensis': 'aleppo',
   'Pinus radiata': 'aleppo', 'Pinus torreyana': 'ponderosa', 'Pinus muricata': 'black', 'Pinus densiflora': 'red',
   'Pinus contorta': 'lodge', 'Pinus cembra': 'arolla', Casuarina: 'shoak'
@@ -239,7 +258,8 @@ let paintStroke = null,
   treeHeight = 1,
   swayAmount = 0,
   needleLeaf = 0,
-  leafSpray = 0;
+  leafSpray = 0,
+  paleBark = false;
 /* a mark of leaf: its paint in flecks the size of a spray of this tree's leaves (leafSpray, in metres; none: a whole
    mark) */
 const leafFlecks = (shape, width) => (leafSpray ? leafage(shape, width, leafSpray) : shape);
@@ -268,6 +288,21 @@ const lighter = (colour, silver) =>
 /* wood: a trunk, a limb or a bough from start through middle to end, width wide at start: its shaded body, and on a
    thick one the side the sun is on */
 function wood(rank, start, middle, end, width, bark, sunlight, lightBark, shape = 1) {
+  /* the smooth pale bark of a gum: the whole of it takes the light of the sky and most of the sun's, and only the edge
+     away from the sun is in shade. Painted dark with a light on it, as rough bark is, a ghost gum was a grey tree */
+  if (paleBark) {
+    const pale = lit(lightBark || bark, norm([SUNH[0] * 0.75, 0.45, SUNH[2] * 0.75]), sunlight, middle[1], 1.02),
+      shaded = lit(bark, norm([-SUNH[0], 0.35, -SUNH[2]]), sunlight, middle[1], 0.9),
+      shift = -width * 0.3,
+      aside = [SUNH[0] * shift, 0, SUNH[2] * shift];
+    stroke(rank, start, middle, end, width, vary(pale, 0.05), vary(pale, 0.09), shape, 0.22);
+    if (width > 0.09)
+      stroke(
+        Math.max(rank, 1), add(start, aside), add(middle, times(aside, 0.9)), add(end, times(aside, 0.5)), width * 0.45,
+        shaded, mix3(shaded, pale, 0.25), shape, 0.55
+      );
+    return;
+  }
   const dark = lit(bark, [-SUNH[0], 0.15, -SUNH[2]], sunlight, middle[1]);
   stroke(rank, start, middle, end, width, vary(dark, 0.12), vary(dark, 0.25), shape, 0.3);
   if (width > 0.17) {
@@ -498,6 +533,7 @@ function lump(centre, halfWidth, halfHeight, facing, albedo, sunlight, build, bl
 
 /* A BROADLEAF TREE (and a birch): stems and limbs that hold a crown of a few masses of leaf */
 function broad(x, y, z, height, plant, sunlight, density, build) {
+  paleBark = build.bark === 'gum';
   const def = plant.def,
     leaf = oneOf(plant.leaf),
     bloom = oneOf(plant.bloom),
@@ -663,10 +699,10 @@ function broad(x, y, z, height, plant, sunlight, density, build) {
     hidden = bare || open ? 1 : 2.5,
     /* the crown stands clear of the fork, or one looks through it: without its limbs it would float */
     holding = bare || open || 1 - build.deep - build.clear > 0.06 ? HOLDS : 1,
-    limbSunlight = bare ? sunlight : sunlight * 0.6 /* in leaf the limbs stand in the shade of the crown */,
+    limbSunlight = bare || paleBark ? sunlight : sunlight * 0.6 /* in leaf the limbs stand in the shade of the crown */,
     /* and have little of the light of the sky there either: a pale bark (a birch's, an ash's) lay on the dark leaf as a
        sabre */
-    innerBark = bare ? def.trunk : times(def.trunk, 0.6);
+    innerBark = bare || paleBark ? def.trunk : times(def.trunk, 0.6);
   /* where a bough ends in its mass a twig runs on from it to the leaf: seen near by, where the leaf has gaps (bare, the
      twigs of winter are painted with the mass) */
   const sprig = (end, mass) => {
@@ -811,6 +847,7 @@ function broad(x, y, z, height, plant, sunlight, density, build) {
 
 /* A PINE: a trunk that bends where its kind bends it, bare up to its crown, and clouds of needles on boughs */
 function pine(x, y, z, height, plant, sunlight, density, build) {
+  paleBark = false;
   const def = plant.def,
     leaf = oneOf(plant.leaf),
     crownRadius = height * def.w * build.cw * between(0.9, 1.1),

@@ -136,6 +136,11 @@ const BUSH = {
   stilts: {lumps: 5, lump: 0.6, flat: 0.75, stilts: 1, stems: 0, lift: 0},
   elder: {lumps: 6, lump: 0.5, flat: 0.8, stems: 5, arch: 0.3, lift: 0.12, heads: 2},
   heads: {lump: 0.64, flat: 0.8, heads: 1, leaf: 1.3}, spikes: {lumps: 5, lump: 0.56, flat: 0.7, dabs: 2, fine: 0, spikes: 3},
+  /* a great old hummock of spinifex: one low cushion bristling with needles */
+  hummock: {
+    lumps: 4, lump: 0.7, flat: 0.72, crown: 1.05, spread: 1.1, stems: 0, lift: 0, dabs: 1, fine: 0, leaf: 0.6, shoots: 30,
+    long: 0.36, wide: 0.075, up: 0.55
+  },
   pads: {cact: 'pads'}, cholla: {cact: 'cholla'}, barrel: {cact: 'barrel'}
 };
 const BKIND = {
@@ -152,6 +157,7 @@ const BKIND = {
   Rhus: 'vase', Alnus: 'vase', Acanthus: 'spikes', Plumeria: 'vase', Chrysobalanus: 'drape', Heteromeles: 'egg',
   Ceanothus: 'broad', Baccharis: 'mound', Arctostaphylos: 'vase', Diplacus: 'thicket', Leptosyne: 'elder',
   Eriogonum: 'mound', Lupinus: 'spikes', Chamaedaphne: 'heath', Corylus: 'vase', Pemphis: 'broad', Vitex: 'drape', Sophora: 'vase',
+  Triodia: 'hummock', Senna: 'airy', Eremophila: 'thicket', Acacia: 'vase', Maireana: 'dome', Ptilotus: 'mound',
   Suriana: 'egg', Heliotropium: 'mound', Lantana: 'thicket', Ambrosia: 'sage', Aegiceras: 'egg', Volkameria: 'drape'
 };
 

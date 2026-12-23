@@ -1012,7 +1012,8 @@ function* nearGround(steps, startI, startJ, ownDice, strokeLayer, roomFor) {
           if (thickness > 0.03) heads.push({d: lowKind.def, col: colOf(lowKind.def), m: Math.min(1, thickness)});
         }
       sward(layOn, born, ownDice, heightAt, four, {
-        grass: grass ? Math.min(1, (grass.def.sparse || 1) * 0.95) : 0,
+        /* spinifex stands on bare earth: no short grass grows between (bare) */
+        grass: grass ? Math.min(1, (grass.def.sparse || 1) * 0.95) * (grass.def.bare ? 0 : 1) : 0,
         tall:
           (grass ? Math.min(0.36, Math.max(0.12, (grass.def.h[0] + grass.def.h[1]) * 0.24)) : 0.12) *
           Math.max(0.45, roomFor(x, z)),
@@ -1067,7 +1068,7 @@ hooks.herbs = function* (tile, level, early) {
       ? floorP(layOn, level, id, def, x, z, height, colour, normal, lightShare, heightAt)
       : def.kind === 'grass'
         ? grassP(
-          layOn, level, id, def, x, z, height, albedo, normal, lightShare, heightAt, ripeness,
+          layOn, level, id, def, x, z, height, colour || albedo, normal, lightShare, heightAt, ripeness,
           level ? albedo : groundAlb(x, z, heightAt(x, z), normal[1])
         )
         : def.kind === 'reed'

@@ -522,6 +522,35 @@ function plant(W, R) {
     landKinds = flora.filter(entry => !entry.reef && !entry.garden).length; /* the corals of a reef round the land come after (corals) */
   if (!kinds) return;
   const place = (x, z, kind, size) => plants.push({x, z, y: groundAt(W, x, z), species: kind, s: size, r: R()});
+  /* the shrubs of a thicket stand shoulder to shoulder: each is drawn toward the nearest of a set of places some 13 m
+     apart, a third to two thirds of the way, by the place. Sown one to a cell of 4.2 m, as they are, they stood as far
+     from each other as they are wide, and from high up a thicket was a sprinkling of dots. None is added or lost. Not
+     in a desert, where shrubs do stand apart (each keeps the water about it to itself), nor to where the kind does not
+     grow, nor onto steep ground */
+  const THICKET = 13;
+  const gathered = (x, z, def) => {
+    if (W.under || W.biome === 'desert') return [x, z];
+    const column = Math.floor(x / THICKET),
+      row = Math.floor(z / THICKET),
+      own = (i, j, k) => hash2(i * 3 + W.seed * 7 + k * 911, j * 5 + k * 577);
+    let nearest = 1e9,
+      to = [x, z];
+    for (let j = row - 1; j <= row + 1; j++)
+      for (let i = column - 1; i <= column + 1; i++) {
+        const middleX = (i + own(i, j, 0)) * THICKET,
+          middleZ = (j + own(i, j, 1)) * THICKET,
+          distance = Math.hypot(middleX - x, middleZ - z),
+          pull = lerp(0.35, 0.66, own(i, j, 2));
+        if (distance < nearest) {
+          nearest = distance;
+          to = [lerp(x, middleX, pull), lerp(z, middleZ, pull)];
+        }
+      }
+    const height = groundAt(W, ...to) - SEA,
+      lowest = def.e ? def.e[0] : 0.9,
+      highest = def.e ? def.e[1] : 999;
+    return height < lowest || height > highest || normalAt(W, ...to)[1] < 0.9 ? [x, z] : to;
+  };
   for (let pass = 0; pass < 2; pass++) {
     const small = pass === 1,
       cell = small ? 4.2 : 6.2,
@@ -591,7 +620,7 @@ function plant(W, R) {
         }
         if (best < 0) continue;
         place(
-          x, z, best,
+          ...(small ? gathered(x, z, flora[best].def) : [x, z]), best,
           lerp(0.62, 1.12, Math.pow(rollSize, 0.8)) * (0.85 + 0.3 * smooth(region.woodAt, region.woodAt + 0.25, wood))
         );
       }

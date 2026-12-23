@@ -465,9 +465,9 @@ vec3 skyCol(vec3 d, float t) {
      sky (a bank all round: uBank.w under -1) is one even grey: its cloud has hardly a light and a dark side, and no
      warmth where the sun stands behind it */
 #ifdef DAY
-  float even = uBank.w < -1.5 ? .86 * min(uBank.z / .7, 1.) : 0.;
+  float even = uBank.w < -1.5 ? .95 * min(uBank.z / .7, 1.) : 0.;
 #else
-  float even = uBank.w < -1.5 ? .86 : 0.;
+  float even = uBank.w < -1.5 ? .95 : 0.;
 #endif
   float lift = clamp((density - densityNear) * 7. * (1. - even) + .42, 0., 1.) * (1. - .55 * bank);
   vec3 dark = mix(uSky[5], uSky[9], pow(sunCos, 2.5) * (1. - even)) * (1. - .3 * bank);
@@ -846,6 +846,8 @@ void main() {
        without the sky it lies on */
     op *= uStars * (1. - .92 * pow(max(dot(skyDir, uMoon), 0.), 9.));
     if (shape < 4.5) c1 = c2 = c1 + mix(uSky[2], uSky[4], smoothstep(.05, .5, skyDir.y));
+  /* how far one stroke of the sky is lighter or darker than the next: hardly where snow falls out of it */
+  float unlike = uBank.w < -1.5 ? .16 - .1 * min(uBank.z / .7, 1.) : .16;
 #endif
   }
 #ifdef DAY
@@ -868,7 +870,7 @@ void main() {
     float elapsed = uTime - birth;
     if (elapsed < 0.) op = 0.;
     if (!stays) op *= 1. - smoothstep(a7.x - 7., a7.x - 1.5, elapsed);
-    c1 = skyCol(skyDir, stays ? uTime : birth) * (1. + (h11(seed * 2.3 + a7.y) - .5) * .16);
+    c1 = skyCol(skyDir, stays ? uTime : birth) * (1. + (h11(seed * 2.3 + a7.y) - .5) * unlike);
     c2 = c1 * vec3(1.09, 1.05, 1.);
     dur *= 2.2;
   }
@@ -881,8 +883,8 @@ void main() {
     if (elapsed < 0.) op = 0.;
     birth += cycles * period;
     hasOld = cycles > .5 ? 1. : 0.;
-    c1 = skyCol(skyDir, birth) * (1. + (h11(seed * 2.3 + cycles * .37) - .5) * .16);
-    old = skyCol(skyDir, birth - period) * (1. + (h11(seed * 2.3 + (cycles - 1.) * .37) - .5) * .16);
+    c1 = skyCol(skyDir, birth) * (1. + (h11(seed * 2.3 + cycles * .37) - .5) * unlike);
+    old = skyCol(skyDir, birth - period) * (1. + (h11(seed * 2.3 + (cycles - 1.) * .37) - .5) * unlike);
     c2 = c1 * vec3(1.09, 1.05, 1.);
     dur *= 2.2;
   }

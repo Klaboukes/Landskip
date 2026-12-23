@@ -455,12 +455,26 @@ function windowIn(look) {
         : colour
   );
 }
+/* where snow falls the sky is one closed grey: it falls between the eye and wherever the sun may stand, and the cream
+   that a grey day has on that side lay along the foot of the sky and on the far land as a yellow stain */
+function snowedIn(look, sky) {
+  const shut = UNDER ? 0 : 0.85 * smooth(0, 0.3, sky.snow || 0);
+  if (!shut) return look;
+  const colours = look.sky,
+    like = {1: colours[0], 3: colours[2], 9: colours[5], 10: colours[6]};
+  return {
+    ...look, far: [look.far[0], mix3(look.far[1], look.far[0], shut * 0.6)],
+    sky: colours.map((colour, i) =>
+      like[i] ? mix3(colour, like[i], shut) : i === 7 || i === 8 ? times(colour, 1 - 0.7 * shut) : colour
+    )
+  };
+}
 function setLight(given) {
   const worldLight = given ? given.light : lightAs || W.light,
     sky = given ? given.sky : W.sky || {},
     lookA = LOOKS[worldLight.a] || LOOKS.golden,
     lookB = LOOKS[worldLight.b] || lookA,
-    look = (LIGHT = given && !lightAs ? given.look : mixLook(lookA, lookB, worldLight.t));
+    look = (LIGHT = snowedIn(given && !lightAs ? given.look : mixLook(lookA, lookB, worldLight.t), sky));
   if (UNDER && !given) seaSky(look, sky);
   /* under the sea of a reef round the land: the water has no more light than there is over it. At night a lagoon in
      its own light shone */
@@ -2112,12 +2126,12 @@ const flakeStrokes = layer(12600);
   const R = mkRng(9),
     between = (a, b) => a + (b - a) * R();
   for (const [span, near, far, count, minWidth, maxWidth] of [
-    [70, 5, 27, 4500, 0.12, 0.2], [230, 21, 90, 8000, 0.3, 0.5]
+    [70, 5, 27, 4500, 0.13, 0.25], [230, 21, 96, 8000, 0.42, 0.8]
   ])
     for (let i = 0; i < count; i++) {
       const at = put(
         flakeStrokes, (R() - 0.5) * span, (R() - 0.5) * span, (R() - 0.5) * span, 0, 0, 0, span, near, far,
-        between(minWidth, maxWidth), [1, 1, 1], [1, 1, 1], 5, 0, 0.5, between(0.4, 0.8), R()
+        between(minWidth, maxWidth), [1, 1, 1], [1, 1, 1], 5, 0, 0.5, between(0.55, 0.95), R()
       ),
         data = flakeStrokes.a;
       data[at + 4] = between(0.1, 0.45);

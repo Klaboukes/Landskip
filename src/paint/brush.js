@@ -195,6 +195,7 @@ export const uniforms = {
   uSurge: {value: new THREE.Vector3()},
   uShadow: {value: 0.7},
   uBack: {value: 0},
+  uMeadow: {value: 0} /* how much grass the land has, for the flat ground under the strokes (a stroke has its own) */,
   uRipple: {value: 0.8},
   uRelief: {value: 1.7},
   uExpo: {value: 0.8},
@@ -243,6 +244,7 @@ uniform vec3 uSurge, uSun, uWaterC, uLit, uTint, uPale, uGlint, uFlake, uSky[11]
 uniform float uBed, uUnder, uClear, uTop;
 uniform vec4 uOut, uBank, uMist, uSnow, uGale;
 uniform sampler2D tNoise, tH;
+uniform float uMeadow;
 float sq(float x) {
   return x * x;
 }
@@ -310,6 +312,16 @@ vec3 relit(vec3 n, float vis, float y, vec2 shade) {
   return lightOf(uLit1, n, now, y) / max(lightOf(uLit0, n, vis, y), vec3(1e-4));
 }
 #endif
+/* THE GROUND TOWARD A LOW SUN (uBack). What stands on it turns its shaded side to the eye there and has the light coming
+   through it (thru, below); the ground under it does as much: grass (grassy: how much of it stands here) goes darker and
+   warmer toward the sun and a little lighter away from it, bare ground, whose grain shades itself, a little of the same.
+   So far off, where the tufts thin out, a meadow is not alike from both sides. way: from the eye to the place */
+vec3 groundBack(vec2 way, float grassy) {
+  float align = dot(normalize(way + vec2(1e-5)), normalize(uSun.xz + vec2(1e-5))),
+    back = uBack * smoothstep(-.25, .9, align);
+  return vec3(1. - mix(.18, .54, grassy) * back + mix(.04, .1, grassy) * uBack * (1. - smoothstep(-.9, .1, align)))
+      + vec3(1.5, 1.2, .4) * uTint * (.16 * grassy * back * smoothstep(.15, 1., align));
+}
 /* outside the map the ground goes on: from the height at the edge over to the sea bed (uBed) and down in a long slope,
    or, on the side where the land goes on (uOut: which way, from where, how high), to the level of that land. The same
    sum as groundAt in world.js */
@@ -1566,7 +1578,7 @@ ${curtainGLSL}
   float align = dot(normalize(viewDir.xz + vec2(1e-5)), normalize(uSun.xz + vec2(1e-5))),
     backness = uBack * smoothstep(-.25, .9, align);
   vec3 thru = (1. - .5 * backness + .1 * uBack * (1. - smoothstep(-.9, .1, align))
-      + (min(max(a6.z - .3, 0.) * 5., .6) * backness * smoothstep(.15, 1., align)
+      + (min(max(a6.z - .3, 0.) * 5., .38) * backness * smoothstep(.15, 1., align)
       + (uUnder > .5 ? a6.z * pow(max(dot(viewDir, uSun), 0.), 3.) : 0.)) * vec3(1.5, 1.2, .4) * uTint)
       * dapple(centre.xz);
   c1 *= thru;
@@ -1578,7 +1590,12 @@ ${curtainGLSL}
 #define LEEMOST .09
   vec3 thru = (1. + a6.z * pow(max(dot(viewDir, uSun), 0.), 3.) * vec3(1.5, 1.2, .4) * uTint) * dapple(centre.xz);
 #ifdef GRASS
-  thru = bedCol(thru);
+  thru = bedCol(thru) * groundBack(viewDir.xz, a7.x);
+#elif defined(RANK)
+  /* trees, shrubs and boulders: what of them the eye sees toward a low sun lies in their own shade, a little darker
+     than each was painted by the way it faces; what is thin still glows round the sun */
+  thru *= 1. - .3 * uBack * smoothstep(-.25, .9, dot(normalize(viewDir.xz + vec2(1e-5)),
+      normalize(uSun.xz + vec2(1e-5))));
 #endif
   c1 *= thru;
   c2 *= thru;

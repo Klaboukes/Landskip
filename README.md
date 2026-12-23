@@ -332,6 +332,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/world/plenty.js` | More small life for the land: game birds, doves, gulls and terns, shanks, ducks, small quadrupeds, and the flowers and shrubs that came with them |
 | `src/world/shore.js` | The small animals of the sea's shore, and on which coast and in which season each lives |
 | `src/world/passage.js` | Who passes over on the way elsewhere (geese, cranes): which kinds, how many, when, and from which side |
+| `src/world/ponds.js` | The birds on the water, spread over it: how many a pond has room for, how deep each kind keeps to, and who sits on the bank |
 | `src/world/crowds.js` | The crowds that rest by the water and rise now and then (snow geese, lapwings): which kinds, how many, where each bird rests, and when they go up |
 | `src/world/bands.js` | The band of flamingos along a shore: in which worlds, along which stretch of shallow water, where each bird stands, and when a sheet of them goes up |
 | `src/world/shower.js` | The shower that crosses open land: in which worlds, how large, which way it goes and when, laid where the eye sees it come and go |
@@ -359,6 +360,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/animals/swimmers.js` | The birds on the water (swans, geese, ducks, loons, grebes, coots, pelicans): the frame of each kind, how it paddles, feeds and dives, how it is painted where it meets the water, and the wake it leaves |
 | `src/animals/fliers.js` | Birds in the air (geese, gulls, terns, swifts and starlings in flocks; vultures, eagles, storks and the others that soar): the frame of each kind, its wing and how it beats or is held, the shape a flock keeps, how each is painted |
 | `src/animals/skeins.js` | A line of geese or cranes that passes over: how it holds together and bends, where each bird of it is, how it is painted far off |
+| `src/animals/resting.js` | How such a crowd rests between two risings: slow streams through it, who swims about and who sleeps, which way each lies, how it holds its neck, and all heads up before they go |
 | `src/animals/rising.js` | A crowd that goes up at once, wheels and comes down where it was: the way the flock flies, where each bird is at any moment, and one hand that paints it on the ground and in the air |
 | `src/animals/timely.js` | In a day that passes: whether a rising or a line of geese that was laid out ahead still suits the hour and the weather when its time comes |
 | `src/animals/flamingos.js` | The band of flamingos, thousands of birds of seven strokes: what the brush is told of them (`BAND` in `brush.js` puts each in its place and moves it), and the same sum for the eye |

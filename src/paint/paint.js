@@ -24,6 +24,7 @@ import {paintRanges} from './ranges.js';
 import {openShower, moveShower} from './curtain.js';
 import {makeBeams} from './beams.js';
 import {makeBergs} from './bergs.js';
+import {sandShare, sandColour, sandLit, bakeOpen, openAt, faceOf, brushWay, clearOf, duneSkin, duneStrokes} from './sands.js';
 import {bergFoot, guanoAt} from '../world/icecoast.js';
 import {dayOf, dayAt, wayTo, underWater, hourOf, wordsAt, weatherOf} from '../world/day.js';
 import {whenOf} from '../world/hours.js';
@@ -1251,6 +1252,13 @@ export function groundAlb(x, z, height, ny) {
     elevation > 0
       ? mix3(ground.sand, colour, smooth(0.5, 2.3, elevation + (n1 - 0.5) * 2))
       : mix3(ground.sand, mix3(ground.sand, ground.bed || BED_COLOR, 0.62), smooth(1, 20, -elevation + (n1 - 0.5) * 8));
+  /* dunes: their sand, and the pale clay of the pans between them (world/dunes.js) */
+  if (W.dunes && elevation > 0) {
+    const pan = W.dunes.panAt(x, z);
+    if (pan > 0) colour = mix3(colour, times(ground.pan, 0.9 + 0.2 * n4 - 0.1 * smooth(0.55, 0.75, n1)), pan);
+    const sand = sandShare(W.dunes, x, z);
+    if (sand > 0) colour = mix3(colour, sandColour(W, x, z, W.dunes.near(x, z)), sand);
+  }
   /* a reef round an island (world.js: corals): where the corals stand, the bed is the dark rock they grow on. That is
      how a reef shows from the air, the dark in a pale lagoon, and from much further than its corals are seen one by
      one */
@@ -1346,6 +1354,7 @@ const EDGE_COUNT = RINGS.length,
       : i >= EDGE_COUNT + GRID
         ? HALF + RINGS[i - EDGE_COUNT - GRID]
         : ((i - EDGE_COUNT) * MAP) / (GRID - 1) - HALF;
+let terrainMesh = null; /* the ground as flat tone; the far dunes have a skin of the same stuff (duneMesh) */
 const terrainPositions = new Float32Array(TERRAIN_GRID * TERRAIN_GRID * 3),
   terrainColours = new Float32Array(TERRAIN_GRID * TERRAIN_GRID * 3),
   terrainGeometry = new THREE.BufferGeometry();
@@ -1365,7 +1374,7 @@ const terrainPositions = new Float32Array(TERRAIN_GRID * TERRAIN_GRID * 3),
   terrainGeometry.setAttribute('position', new THREE.BufferAttribute(terrainPositions, 3));
   terrainGeometry.setAttribute('color', new THREE.BufferAttribute(terrainColours, 3));
   terrainGeometry.setIndex(new THREE.BufferAttribute(indices, 1));
-  hang(
+  terrainMesh = hang(
     new THREE.Mesh(
       terrainGeometry,
       plainMat(
@@ -1431,12 +1440,14 @@ function paintTerrain() {
         normal = normalAt(x, z),
         albedo = groundAlb(x, z, height, normal[1]),
         outside = Math.max(Math.abs(x), Math.abs(z)) - HALF;
-      const colour = lit(
+      const colour = (W.dunes && W.dunes.at(x, z) > 0.6 ? sandLit : lit)(
         albedo, normal, outside > 0 ? (outside < 200 && height > SEA ? sunVis(x, height + 0.4, z) : 1) : shadeAt(x, z),
         height, 0.92
       );
       terrainPositions[at] = x;
-      terrainPositions[at + 1] = height;
+      /* far off this net is too coarse for a dune: there it lies under the dunes' own skin */
+      terrainPositions[at + 1] =
+        W.dunes && outside > AREA_HALF - HALF ? height - Math.min(0.2 * W.dunes.at(x, z), 9) : height;
       terrainPositions[at + 2] = z;
       terrainColours[at] = colour[0];
       terrainColours[at + 1] = colour[1];
@@ -1446,6 +1457,26 @@ function paintTerrain() {
   if (day) terrainFacing.needsUpdate = true;
   terrainGeometry.attributes.position.needsUpdate = true;
   terrainGeometry.attributes.color.needsUpdate = true;
+}
+
+/* DUNES (sands.js): the skin of the far ones, and the strokes along their crests */
+const duneLayer = layer(4000);
+let duneMesh = null,
+  duneLines = null;
+function paintDunes() {
+  if (duneMesh) {
+    scene.remove(duneMesh);
+    duneMesh.geometry.dispose();
+    duneMesh = null;
+  }
+  if (duneLines) duneLines.visible = !!W.dunes;
+  if (!W.dunes) return;
+  const geometry = new THREE.BufferGeometry();
+  duneSkin(W, geometry, day);
+  duneMesh = hang(new THREE.Mesh(geometry, terrainMesh.material), 3);
+  if (!duneLines) duneLines = hang(strokeMesh(duneLayer, groundMaterials[0], 6), 4.25);
+  duneStrokes(W, duneLayer, startTime);
+  duneLines.sync();
 }
 
 /* Three sizes of stroke. The broad ones cover the whole world in one layer. The middle ones belong to a region
@@ -1495,6 +1526,13 @@ const bedRun = (x, z) => valueNoise((x + W.nx) * 0.012, (z + W.nz) * 0.012) * TA
 /* which way the brush sweeps over level land: one way over a wide stretch, turning slowly from one stretch to the next
  */
 const sweep = (x, z) => fbm((x + W.nz) * 0.006 + 7, (z + W.nx) * 0.006, 2) * TAU * 1.5;
+/* a stroke of the ground on a dune: where it lies, clear of the crest (at: clearOf), and whether it is so close under it
+   that its light must be reckoned from that side alone; null where there is no dune */
+function onDune(x, z, roll, len, width) {
+  const place = W.dunes.near(x, z);
+  if (place.h < 0.6) return null;
+  return {at: clearOf(place, x, z, brushWay(place, roll), len, width), close: place.off < 5};
+}
 function buildGround(k, lv, strokes, base, early, time) {
   const level = GROUND_LEVELS[lv],
     count = level.n * level.n,
@@ -1522,11 +1560,17 @@ function buildGround(k, lv, strokes, base, early, time) {
   for (let order = 0; order < count; order++) {
     let len = between(level.len[0], level.len[1]),
       widthRatio = between(level.wk[0], level.wk[1]);
-    const slot = (order * step) % count,
-      x = x0 + ((slot % level.n) + R()) * cell,
-      z = z0 + (((slot / level.n) | 0) + R()) * cell,
-      height = heightAt(x, z),
-      normal = normalAt(x, z),
+    const slot = (order * step) % count;
+    let x = x0 + ((slot % level.n) + R()) * cell,
+      z = z0 + (((slot / level.n) | 0) + R()) * cell;
+    /* on a dune the brush goes its own way, and no stroke lies across the crest (sands.js) */
+    const sand = W.dunes ? onDune(x, z, R(), len, len * widthRatio) : null;
+    if (sand) {
+      [x, z, , len] = sand.at;
+      widthRatio = sand.at[4] / len;
+    }
+    const height = heightAt(x, z),
+      normal = sand && sand.close ? faceOf(W.dunes.near(x, z)) : normalAt(x, z),
       elevation = height - SEA,
       steep = 1 - normal[1];
     /* rock runs down the fall line, sand runs along the water. The rest is swept as the sky is: along the lie of
@@ -1558,9 +1602,9 @@ function buildGround(k, lv, strokes, base, early, time) {
           : Math.abs(elevation) < 3
             ? fallAngle + Math.PI / 2 + (R() - 0.5) * 0.3
             : meadow + (R() - 0.5) * (lv ? 0.8 : 0.55);
-    dx = Math.cos(angle);
-    dz = Math.sin(angle);
-    if (!bed && steep <= 0.2 && Math.abs(elevation) >= 3 && R() < 0.25) {
+    dx = Math.cos(sand ? sand.at[2] : angle);
+    dz = Math.sin(sand ? sand.at[2] : angle);
+    if (!sand && !bed && steep <= 0.2 && Math.abs(elevation) >= 3 && R() < 0.25) {
       len *= between(1.5, 2.3);
       widthRatio *= 0.62;
     }
@@ -1574,7 +1618,9 @@ function buildGround(k, lv, strokes, base, early, time) {
       tilt = (R() - 0.5) * level.v * 0.6,
       gain = lv ? between(0.9, 1.12) : 1;
     const albedo = groundAlb(x, z, height, normal[1]),
-      colour = lit(albedo, normal, shadeAt(x, z), height, gain);
+      colour = sand
+        ? sandLit(albedo, normal, openAt(x, z), height, gain)
+        : lit(albedo, normal, W.dunes ? openAt(x, z) : shadeAt(x, z), height, gain);
     const startX = x - dx * halfLen,
       startZ = z - dz * halfLen,
       endX = x + dx * halfLen,
@@ -1608,6 +1654,7 @@ function buildGround(k, lv, strokes, base, early, time) {
     if (grassy && elevation > 0.9 && steep < 0.4)
       strokes.a[at + 28] =
         grassy *
+        (W.dunes ? 1 - W.dunes.bareAt(x, z) : 1) *
         smooth(0.9, 2.3, elevation) *
         (1 - smooth(0.16, 0.4, steep)) *
         (1 - 0.75 * smooth(treeline, treeline + 45, elevation)) *
@@ -2773,6 +2820,7 @@ export function setWorld(world, time) {
   openShower(world);
   setLights();
   bakeShade();
+  if (W.dunes) bakeOpen();
   beginDay();
   uploadHeights();
   paintTerrain();
@@ -2791,6 +2839,7 @@ export function setWorld(world, time) {
   broadMesh.sync();
   paintSky();
   paintFar();
+  paintDunes();
   bergs.paint(W);
   paintCracks();
   crackMesh.sync();

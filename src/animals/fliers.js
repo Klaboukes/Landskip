@@ -259,7 +259,9 @@ const KIND = {
   Melopsittacus: 'parakeet', Eolophus: 'cockatoo', Cacatua: 'cockatoo', Calyptorhynchus: 'cockatoo', Nymphicus: 'parakeet',
   /* what flies at night (hours.js) */
   Tyto: 'owl', Strix: 'owl', Caprimulgus: 'nightjar', Chordeiles: 'nightjar', Eurostopodus: 'nightjar', Pipistrellus: 'bat', Tadarida: 'bat',
-  Noctilio: 'bat', Eidolon: 'fruitbat', Pteropus: 'fruitbat'
+  Noctilio: 'bat', Eidolon: 'fruitbat', Pteropus: 'fruitbat',
+  /* of the dry south of Africa (namib.js) */
+  Torgos: 'vulture', Melierax: 'buzzard', Pterocles: 'dove'
 };
 const GENERA = {
   Ciconia: {nl: 0.15, mode: 'soar', gl: 0.95, fg: 0.12},
@@ -329,6 +331,19 @@ const GENERA = {
     bb: 0.13, bf: 0.09, bd: 0.055, bw: 0.05, hl: 0.055, hd: 0.04, bk: 0.045, bkw: 0.012, tl: 0.085, tw: 0.04, ar: 0.4,
     c0: 0.21, c1: 0.17, c2: 0.02, af: 0.1, hb: 0.42, amp: 0.5
   },
+  /* a sandgrouse: a pigeon's body on long pointed wings, two thin feathers for a tail */
+  Pterocles: {bd: 0.075, bw: 0.07, hl: 0.05, hd: 0.045, bk: 0.02, c0: 0.17, c1: 0.145, c2: 0.03, tl: 0.2, tw: 0.035, tail: 'diamond',
+    gl: 0.05},
+  /* the lappet-faced vulture: the broadest wings of all, a short tail, a huge bill */
+  Torgos: {c0: 0.225, c1: 0.24, c2: 0.14, fing: 7, fl: 0.08, hold: [0.08, 0.02], hl: 0.045, hd: 0.035, bk: 0.03, bkw: 0.02, tl: 0.11},
+  /* a chanting goshawk: long in the wing for its kin, and in the tail */
+  Melierax: {tl: 0.23, tw: 0.055, c0: 0.17, c1: 0.16, c2: 0.07, hold: [0.12, 0.03]},
+  Philetairus: {
+    bb: 0.13, bf: 0.08, bd: 0.06, bw: 0.055, hl: 0.055, hd: 0.05, bk: 0.026, bkw: 0.02, bill: 'heavy', tl: 0.1,
+    tw: 0.04, ar: 0.46, c0: 0.2, c1: 0.17, c2: 0.06, af: 0.06, hb: 0.2, amp: 0.6
+  },
+  Onychognathus: {bb: 0.14, bf: 0.09, bd: 0.055, bw: 0.05, hl: 0.055, hd: 0.042, bk: 0.036, bkw: 0.012, tl: 0.17, ar: 0.42, c0: 0.2,
+    c1: 0.18, c2: 0.05},
   Quelea: {
     bb: 0.13, bf: 0.08, bd: 0.06, bw: 0.055, hl: 0.055, hd: 0.048, bk: 0.026, bkw: 0.022, bill: 'heavy', tl: 0.11,
     tw: 0.04, ar: 0.46, c0: 0.2, c1: 0.17, c2: 0.06, af: 0.06, hb: 0.2, amp: 0.6
@@ -928,7 +943,8 @@ function setLevels(size, distance) {
 /* THE PLUMAGE, from nature.js: col the back and the upper wing, under the belly and the lining of the wing below, fore
    the upper wing along its front edge (a greylag's pale forewing), flight the long feathers of the wing (above, and
    below unless flightu says), tip the tips of the long feathers of the hand, head and tailc (or pale for both: an
-   eagle's), bill, legc, carpal (a dark patch at the wrist below). A crane's long neck: head is the colour of it, stripe
+   eagle's), bill, legc, carpal (a dark patch at the wrist below), lining (the fore half of the wing below,
+   where it has not the colour of the belly). A crane's long neck: head is the colour of it, stripe
    runs from the eye down both its sides, and cap lies on the crown */
 function plumage(def) {
   if (def._fp) return def._fp;
@@ -938,7 +954,7 @@ function plumage(def) {
     /* the feet a goose lets down are those it walks on */
     walks = frame(def).kind === 'goose' && !def.legc ? ashore(def) : null;
   return (def._fp = {
-    cov: colour, fore: def.fore || colour, und: under, fl: flight,
+    cov: colour, fore: def.fore || colour, und: under, lin: def.lining || under, fl: flight,
     flu: def.flightu || def.flight || mix3(colour, under, 0.5), hand: def.flight || colour,
     handu: def.flightu || def.flight || mix3(colour, under, 0.5), tip: def.tip || null,
     hd: def.head || def.pale || colour, tl: def.tailc || def.pale || colour,
@@ -1403,7 +1419,7 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
       upperShown = wingFacing >= 0,
       wingDim = k ? 1 : 0.86;
     /* a bat's wing is one skin (build.ears: a bat) */
-    const foreColour = shade(build.ears ? colours.fl : upperShown ? colours.fore : colours.und, wingLight, wingDim),
+    const foreColour = shade(build.ears ? colours.fl : upperShown ? colours.fore : colours.lin, wingLight, wingDim),
       flightColour = shade(upperShown ? colours.fl : colours.flu, wingLight, wingDim),
       handColour = shade(upperShown ? colours.hand : colours.handu, wingLight, wingDim),
       tipColour = colours.tip ? shade(colours.tip, wingLight, wingDim) : handColour,

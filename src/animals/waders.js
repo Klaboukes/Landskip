@@ -153,6 +153,13 @@ const BUILD = {
   },
   /* a grouse, a partridge, a quail: a round heavy body on short legs, a small head on a short neck, a stub of a bill. It
      walks on with its head low, pecking, and stands up to look about */
+  /* a bustard: a heavy level body on strong bare legs, a long thick neck held upright, no hind toe */
+  bustard: {
+    tib: 0.19, tar: 0.21, kx: 0.02, bl: 0.6, bd: 0.27, bw: 0.13, tilt: 0.12, lean: 0.4, drop: 0.03, nbf: 0.38, nbu: 0.2, nl: 0.32,
+    nw: 0.1, nt: 0.07, up: [0.05, 0.32], rest: [0.06, 0.14], bow: 0.2, kink: 0.03, hl: 0.1, hd: 0.06, bk: 0.07, bkw: 0.022,
+    bill: 'heavy', bc: 0.15, face: -0.05, feed: -1.1, fth: 0.5, tw: 0.026, toe: 0.07, lat: 0.05, lift: 0.05, pace: 0.55, str: 1.35,
+    turn: 0.5, bob: 0.2, hk: 2.4, mode: 'peck'
+  },
   fowl: {
     tib: 0.13, tar: 0.13, kx: 0.02, bl: 0.74, bd: 0.4, bw: 0.18, tilt: 0.2, lean: 0.4, drop: 0.03, nbf: 0.38, nbu: 0.22, nl: 0.2,
     nw: 0.21, nt: 0.13, up: [0.08, 0.17], rest: [0.05, 0.09], bow: 0.2, kink: 0.03, hl: 0.135, hd: 0.115, bk: 0.05, bkw: 0.04,
@@ -171,6 +178,7 @@ const KIND = {
   Ardeola: 'heron', Nyctanassa: 'heron', Mycteria: 'stork', Eudocimus: 'ibis', Tringa: 'small', Arenaria: 'small', Charadrius: 'small',
   Limosa: 'small', Vanellus: 'small', Porphyrio: 'small', Lagopus: 'fowl', Lyrurus: 'fowl', Perdix: 'fowl', Alectoris: 'fowl',
   Numida: 'fowl', Callipepla: 'fowl', Phasianus: 'fowl', Tympanuchus: 'fowl', Gallus: 'fowl',
+  Neotis: 'bustard',
   Dromaius: 'emu', Ardeotis: 'bustard', Ocyphaps: 'fowl', Geophaps: 'fowl'
 };
 const GENERA = {

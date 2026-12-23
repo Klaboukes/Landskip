@@ -14,6 +14,7 @@ import {showers} from './shower.js';
 import {fungi} from './fungi.js';
 import {bandRises, bands} from './bands.js';
 import {takeSardines, greatSchool} from './school.js';
+import {dunesOf, panTrees} from './dunes.js';
 
 /* the map is MAP wide and has its heights on a grid; the ground that is painted (AREA, in regions of REGION) reaches
    past it on every side, for the worlds whose land goes on beyond the map */
@@ -108,6 +109,8 @@ export const LAYOUTS = {
   island: {}, bay: {}, archipelago: {}, atoll: {}, coast: {out: 0.5, reach: 112},
   delta: {out: 0.5, reach: 112}, lakes: {out: 1, reach: 112}, plain: {out: 1, reach: 112}, hills: {out: 1, reach: 112},
   river: {out: 1, reach: 112}, valley: {out: 1, reach: 90}, wetland: {out: 1, reach: 112},
+  /* sand dunes round a floor of grass and clay pans (dunes.js) */
+  dunes: {out: 1, reach: 84},
   reef: {out: 1, under: 1, reach: 100}, bank: {out: 1, under: 1, reach: 100}
 };
 /* WHAT HAPPENS in a world: many small things that move as one, in a world the seed gives. A world of that region and
@@ -152,6 +155,11 @@ export function groundAt(W, x, z) {
     cz = clamp(z, -HALF, HALF),
     past = Math.hypot(x - cx, z - cz),
     side = smooth(-80, 80, x * out.dx + z * out.dz - out.off);
+  /* dunes are known at every place: the floor goes over the edge without them, and they stand on it */
+  if (W.dunes) {
+    const floor = lerp(out.base, hAt(W, cx, cz) - W.dunes.at(cx, cz), Math.exp(-past / 45));
+    return floor + W.rise(x, z) * smooth(0, 70, past) + W.dunes.at(x, z);
+  }
   const height = lerp(lerp(W.bed, out.base, side), hAt(W, cx, cz), Math.exp(-past / 45)) - past * 0.1 * (1 - side);
   /* between the two, round the water's edge, the ground is that sum alone: there the sea sheet must find the very
      ground the land has */
@@ -282,7 +290,9 @@ function land(W, R) {
     }
     return Math.pow(smooth(basin - 30, basin + 175, off), 1.4) * share * (1 - 0.6 * smooth(520, 1050, off));
   };
-  const hillShare = {plain: 0.3, delta: 0.3, wetland: 0.1, river: 0.8}[layout] || 1,
+  if (layout === 'dunes') dunesOf(W);
+  else if (W.biomeDef.rim && W.biomeDef.rim.includes(layout)) dunesOf(W, true);
+  const hillShare = {plain: 0.3, delta: 0.3, wetland: 0.1, river: 0.8, dunes: 0.12}[layout] || 1,
     hillHeight = clamp(W.hill * 1.1, 8, 17),
     region = W.biomeDef;
   W.rise =
@@ -312,7 +322,7 @@ function land(W, R) {
                   0.5 * hillNoise(x, z) +
                   0.3 * smooth(region.woodAt - 0.06, region.woodAt + 0.2, woodAt(W, x, z)))
             : (x, z) => W.hill * hillShare * hillNoise(x, z);
-  const rollShare = {delta: 0.5, wetland: 0.4, plain: 0.7}[layout] || 1;
+  const rollShare = {delta: 0.5, wetland: 0.4, plain: 0.7, dunes: 0.5}[layout] || 1;
   for (let j = 0; j < GRID; j++)
     for (let i = 0; i < GRID; i++) {
       const x = (i / (GRID - 1)) * MAP - HALF,
@@ -376,7 +386,8 @@ function land(W, R) {
         inland = 0.8;
         if (!region.dry) cut = (pondLevel - fbm(x * 0.0095 + ox * 3, z * 0.0095 + oz * 3, 2)) * 2 + 0.05;
         if (brook) cut = Math.min(cut, (river(turnedX, turnedZ) - 3.4) / 34);
-      } else if (layout === 'hills') {
+      } else if (layout === 'dunes') inland = 1;
+      else if (layout === 'hills') {
         inland = 1;
         if (!region.dry) cut = (pondLevel + 0.02 - fbm(x * 0.0095 + ox * 3, z * 0.0095 + oz * 3, 2)) * 2 + 0.05;
       } else if (layout === 'lakes') {
@@ -455,6 +466,12 @@ function land(W, R) {
         height =
           -(3.2 * -inland + 26 * smooth(0.1, 1.1, -inland)) +
           (fbm(x * 0.045 + ox, z * 0.045 + oz, 2) - 0.5) * 1.2 * smooth(0, 0.2, -inland);
+      /* a pan is flat, and lies a hand's breadth lower than the land about it */
+      if (W.dunes) {
+        const pan = W.dunes.panAt(x, z);
+        if (pan > 0) height = lerp(height, 3.4, pan);
+        height += W.dunes.at(x, z);
+      }
       heights[j * GRID + i] = SEA + height;
     }
   /* past the edge: the level of the sea bed there is what the edges that lie under water have on average; the land that
@@ -565,7 +582,7 @@ function plant(W, R) {
   W.stubs = [];
   const flora = W.flora,
     kinds = flora.length,
-    landKinds = flora.filter(entry => !entry.reef && !entry.garden).length; /* the corals of a reef round the land come after (corals) */
+    landKinds = flora.filter(entry => !entry.reef && !entry.garden && !entry.own).length; /* the corals of a reef round the land come after (corals) */
   const place = (x, z, kind, size) => plants.push({x, z, y: groundAt(W, x, z), species: kind, s: size, r: R()});
   /* the shrubs of a thicket stand shoulder to shoulder: each is drawn toward the nearest of a set of places some 13 m
      apart, a third to two thirds of the way, by the place. Sown one to a cell of 4.2 m, as they are, they stood as far
@@ -613,6 +630,7 @@ function plant(W, R) {
         if (height < -0.6 || height > treeline + 6) continue;
         const normal = normalAt(W, x, z);
         if (normal[1] < 0.9) continue;
+        if (W.dunes && W.dunes.bareAt(x, z) > 0.55) continue;
         const thin =
           (1 - smooth(HALF + 60, AREA_HALF - 4, Math.max(Math.abs(x), Math.abs(z)))) *
           (1 - smooth(treeline - 12, treeline + 6, height));
@@ -627,7 +645,7 @@ function plant(W, R) {
         for (let kind = 0; kind < kinds; kind++) {
           const entry = flora[kind],
             def = entry.def;
-          if (entry.reef || entry.garden || (def.small || false) !== small) {
+          if (entry.reef || entry.garden || entry.own || (def.small || false) !== small) {
             weights.push(0);
             continue;
           }
@@ -684,13 +702,18 @@ function plant(W, R) {
     for (const plant of plants) plant.r /= share;
   }
   if (W.reef) corals(W);
+  /* the dead trees of a clay pan stand there and nowhere else (dunes.js) */
+  const ownKind = flora.findIndex(entry => entry.own);
+  if (ownKind >= 0)
+    for (const {x, z, s, r} of panTrees(W, (px, pz) => offLoop(W, px, pz)[0] > 8))
+      W.plants.push({x, z, y: groundAt(W, x, z), species: ownKind, s, r});
   for (const plant of W.plants)
     byRegion[
       clamp(Math.floor((plant.z + AREA_HALF) / REGION), 0, REGIONS - 1) * REGIONS +
         clamp(Math.floor((plant.x + AREA_HALF) / REGION), 0, REGIONS - 1)
     ].push(plant);
   /* boulders, where the land has them */
-  if (region.boulders) {
+  if (region.boulders && W.layout !== 'dunes') {
     const n = Math.floor(region.boulders * (0.6 + 0.8 * R()));
     W.boulders = [];
     for (let i = 0; i < n * 4 && W.boulders.length < n; i++) {
@@ -699,6 +722,32 @@ function plant(W, R) {
         height = hAt(W, x, z) - SEA;
       if (height < -0.3 || height > 60) continue;
       W.boulders.push({x, z, y: hAt(W, x, z), s: lerp(0.6, 2.4, R() * R()), r: R()});
+    }
+  }
+  if (region.outcrops && region.outcrops[W.layout]) outcrops(W, region.outcrops[W.layout]);
+}
+
+/* WHERE THE ROCK COMES OUT: heaps of boulders on the higher ground, large ones in the middle and small ones that have
+   rolled off them, n of them (outcrops in a region's words, by shape). By dice of their own */
+function outcrops(W, n) {
+  const R = mkRng(W.seed * 8887 + 29);
+  for (let tries = 0, heaps = 0; tries < n * 6 && heaps < n; tries++) {
+    const x = (R() - 0.5) * MAP * 0.9,
+      z = (R() - 0.5) * MAP * 0.9,
+      way = R() * Math.PI,
+      many = 4 + Math.floor(R() * 9),
+      size = lerp(1.1, 2.6, R());
+    if (offLoop(W, x, z)[0] < 9 || hAt(W, x, z) < SEA + 1) continue;
+    heaps++;
+    for (let i = 0; i < many; i++) {
+      const out = i ? size * lerp(0.8, 4.2, R()) : 0,
+        angle = R() * TAU,
+        along = Math.cos(angle) * out * 1.5,
+        aside = Math.sin(angle) * out * 0.7,
+        rockX = x + Math.cos(way) * along - Math.sin(way) * aside,
+        rockZ = z + Math.sin(way) * along + Math.cos(way) * aside,
+        s = i ? size * lerp(0.25, 0.85, R()) : size;
+      W.boulders.push({x: rockX, z: rockZ, y: hAt(W, rockX, rockZ), s, r: R()});
     }
   }
 }
@@ -998,7 +1047,7 @@ export function eyeAt(W, angle) {
   const lookY = Math.max(
     Math.max(groundAt(W, lookX, lookZ), SEA) + 3,
     want + Math.hypot(lookX - x, lookZ - z) *
-      (W.layout === 'valley' ? 0.02 : deep ? 0.05 : W.under ? lookUpAt(W, angle) : out ? -0.17 : -9)
+      (W.layout === 'valley' ? 0.02 : W.dunes ? (W.layout === 'dunes' ? -0.035 : -0.07) : deep ? 0.05 : W.under ? lookUpAt(W, angle) : out ? -0.17 : -9)
   );
   if (W.creek)
     return [x, z, want, lookX, lookZ, lerp(lookY, want - Math.hypot(lookX - x, lookZ - z) * 0.035, creekLow(W, angle))];
@@ -1316,7 +1365,7 @@ function animals(W, R) {
       const def = FAUNA[key];
       return (
         !def.laid && (!def.when || def.when.includes(W.season)) && !gone.includes(key) && !hidden(W, def) &&
-        !(scene && scene.cast.includes(key))
+        atHeight(region, W.layout, key) && !(scene && scene.cast.includes(key))
       );
     },
     /* cranes on their way: passages, below */
@@ -3600,7 +3649,7 @@ function begun(seed, opt) {
     a: first, b: Object.keys(others).length ? pick(R, others) : first, t: lerp(0, 0.45, R()), el: (R() - 0.5) * 7,
     az: R() * TAU, cloud: lerp(-0.07, 0.1, R()), wind: lerp(0.5, 1.3, R()) * (region.wind || 1)
   };
-  W.ground = {...region.ground, ...(season.ground || {})};
+  W.ground = {...region.ground, ...((region.grounds && region.grounds[W.layout]) || {}), ...(season.ground || {})};
   W.snow = season.snow || 0;
   W.ice = region.under ? 0 : season.ice || 0;
   return {W, R, region, season};
@@ -3673,6 +3722,8 @@ export function makeWorld(seed, opt = {}) {
       bloom: (def.bloom && (def.bloom[W.season] || def.bloom.all)) || null
     };
   });
+  if (region.panTree && W.dunes && W.dunes.pans.length)
+    W.flora.push({key: region.panTree, def: FLORA[region.panTree], share: 1, leaf: null, bloom: null, own: true});
   /* the corals of a reef round the land, after the plants of the land and by dice of their own */
   if (W.reef) {
     const reefDice = mkRng(seed * 5639 + 13);

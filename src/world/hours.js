@@ -85,7 +85,7 @@ export const KEEPS = {
     'blackbarsoldier', 'longspinesquirrel'
   ],
   dark: [
-    'nightjar', 'spottednightjar', 'nighthawk', 'lessernighthawk', 'largetailed', 'pipistrelle', 'jpipistrelle', 'freetail', 'strawbat', 'flyingfox',
+    'nightjar', 'spottednightjar', 'nighthawk', 'lessernighthawk', 'largetailed', 'pipistrelle', 'jpipistrelle', 'freetail', 'egyptianfreetail', 'strawbat', 'flyingfox',
     'pacificfox', 'bulldogbat'
   ]
 };

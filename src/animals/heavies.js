@@ -1,5 +1,6 @@
-// The hippopotamus, the lion, the buffalo, the eland, the swine, the bears, the moose and the horses: closed bodies
-// with hardly a mark on them. Until 2026-12-23 they were painted as loose leaves, whose points stood out over the back
+// The hippopotamus, the lion, the buffalo, the eland, the swine, the bears, the moose, the horses and the deer: closed
+// bodies with hardly a mark on them (what a deer has: deer.js).
+// Until 2026-12-23 they were painted as loose leaves, whose points stood out over the back
 // and the flank. Now each is laid out in tubes (tubes.js), as the elephant is: the trunk with the neck, four legs and a
 // skull. The trunk takes its lines of back and belly from the build in beasts.js, so a boar and a warthog differ by
 // their own numbers; what they are told apart by (horns, tusks, a mane) is in the forms below and in the few functions
@@ -10,6 +11,7 @@ import {
   begin, cap, column, core, fill, hash, lightOf, makeTube, mark, onRing, onTube, ringAt, spot, strip, through, tint,
   unfolded
 } from './tubes.js';
+import {DEER, antlers, coatMarks, neckHair, rump} from './deer.js';
 
 const PI = Math.PI,
   BLACK = [0.045, 0.04, 0.036];
@@ -115,7 +117,40 @@ const FORMS = {
     ],
     foot: 'hoof', tail: 'stub', tailLong: 0.06, eye: [0.29, 0.085, 0.115, 0.036], belly: [0.9, 0.9, 0.9], low: 0.9,
     fur: 0.9, arch: 0, sock: 1
+  },
+  deer: {
+    round: 0.62, neck: [0.17, 0.108, 0.078], thin: 0.72, large: 1,
+    hind: [[0.125, 0.085], [0.138, 0.088], [0.058, 0.044], [0.034, 0.029], [0.02, 0.019], [0.03, 0.026]],
+    fore: [[0.12, 0.076], [0.074, 0.058], [0.04, 0.035], [0.03, 0.027], [0.02, 0.019], [0.03, 0.026]],
+    skull: [
+      [-0.1, 0, 0.16, 0.125], [0.1, 0.02, 0.205, 0.155], [0.32, -0.01, 0.18, 0.135], [0.58, -0.045, 0.125, 0.092],
+      [0.82, -0.065, 0.1, 0.08], [0.95, -0.075, 0.088, 0.074], [1.01, -0.08, 0.052, 0.05]
+    ],
+    foot: 'hoof', tail: 'rump', tailLong: 0, eye: [0.28, 0.07, 0.13, 0.05], belly: [1, 1, 1], low: 0.8,
+    fur: 0, arch: 0, sock: 0
   }
+};
+/* a roe is small, with a short face; a reindeer thick in the neck, blunt in the muzzle, on broad hooves */
+FORMS.roe = {
+  ...FORMS.deer,
+  neck: [0.155, 0.095, 0.075],
+  skull: [
+    [-0.1, 0, 0.18, 0.14], [0.1, 0.03, 0.235, 0.175], [0.32, 0, 0.205, 0.15], [0.56, -0.045, 0.14, 0.1],
+    [0.78, -0.07, 0.112, 0.088], [0.91, -0.08, 0.1, 0.082], [0.97, -0.085, 0.06, 0.056]
+  ],
+  eye: [0.28, 0.08, 0.145, 0.06]
+};
+FORMS.caribou = {
+  ...FORMS.deer,
+  round: 0.66,
+  neck: [0.185, 0.135, 0.1],
+  hind: [[0.13, 0.09], [0.15, 0.098], [0.072, 0.054], [0.038, 0.033], [0.024, 0.023], [0.042, 0.038]],
+  fore: [[0.13, 0.082], [0.09, 0.068], [0.052, 0.043], [0.036, 0.033], [0.024, 0.023], [0.042, 0.038]],
+  skull: [
+    [-0.1, 0, 0.17, 0.13], [0.1, 0.02, 0.21, 0.16], [0.32, -0.01, 0.19, 0.14], [0.58, -0.035, 0.15, 0.11],
+    [0.82, -0.05, 0.132, 0.106], [0.95, -0.06, 0.122, 0.1], [1.02, -0.07, 0.075, 0.07]
+  ],
+  fur: 0.6
 };
 /* a warthog's face is broad and flat, and broad again at the end of its nose */
 const WARTHOG_BROAD = [1.1, 1.3, 1.45, 1.35, 1.4, 1.35, 1.2];
@@ -133,6 +168,8 @@ function tubesOf(def, build) {
       return [x * def.len, build.top(x) - under - half, half, deepest * form.round * wide];
     });
   own = {
+    /* a deer without a row of its own is marked as a red one */
+    deer: form.tail === 'rump' ? DEER[def.latin] || DEER['Cervus elaphus'] : null,
     trunk: makeTube([...knots, ...form.neck.map(half => [0, 0, half, half * form.thin])]),
     hind: makeTube(form.hind.map(([a, b]) => [0, 0, a, b])),
     fore: makeTube(form.fore.map(([a, b]) => [0, 0, a, b])),
@@ -155,13 +192,18 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
     kind = build.kind,
     form = FORMS[kind],
     tubes = tubesOf(def, build),
-    {trunk, skull} = tubes,
+    {trunk, skull, deer} = tubes,
     seed = animal.seed,
     grown = animal.male && animal.s > 0.8,
     isManed = kind === 'cat' && def.ruff && grown,
     coat = kind === 'ox' ? times(mix3(def.coat, def.coat2, 0.8), 1.12)
-      : mix3(def.coat, def.coat2, kind === 'eland' ? 0.05 : kind === 'horse' ? 0.1 : 0.35),
-    belly = kind === 'horse' ? def.coat2 : [coat[0] * form.belly[0], coat[1] * form.belly[1], coat[2] * form.belly[2]],
+      : mix3(def.coat, def.coat2, kind === 'eland' ? 0.05 : kind === 'horse' ? 0.1
+        /* a spotted one is from afar what its spots and its coat make together */
+        : deer ? (def.mark ? 0.22 * (1 - fineDetail) : 0.05) : 0.35),
+    maneLong = deer ? (grown ? deer.mane : deer.manes) : 0,
+    neckCoat = maneLong && deer.neck ? deer.neck : coat,
+    belly = deer ? deer.belly
+      : kind === 'horse' ? def.coat2 : [coat[0] * form.belly[0], coat[1] * form.belly[1], coat[2] * form.belly[2]],
     flat = Math.hypot(eyeAlong, eyeSide) || 1,
     headLong = parts.headLong * form.large,
     headA = (x, y) => headAlong + (faceCos * x - faceSin * y) * headLong,
@@ -185,14 +227,22 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
   }
   /* for an eye before it or behind it what lies along the trunk is a sliver on its edge: there rings stand for it */
   const trunkShare = bodyDetail * (1 - smooth(0.86, 0.96, Math.abs(eyeAlong)));
-  const under = r => tint(mix3(coat, belly, smooth(0.1, -0.85, Math.cos(r))));
+  const shoulderCoat = neckCoat === coat ? coat : mix3(coat, neckCoat, 0.16);
+  const under = (r, m) => {
+    const top = m === 3 ? neckCoat : m === 2 ? shoulderCoat : coat;
+    /* a deer is pale below only between its legs, in an edge along the flank; its neck is of one colour */
+    tint(mix3(top, belly, deer ? (m === 3 ? 0 : smooth(-0.35, -0.75, Math.cos(r))) : smooth(0.1, -0.85, Math.cos(r))));
+  };
   tint(coat);
   fill(trunk.along[2], trunk.up[2], 0.15, trunk.high[2] * 0.95, trunk.broad[2] * 0.85, 20, 0.95);
   fill(trunk.along[4], trunk.up[4], 0.24, trunk.high[4] * 0.88, trunk.broad[4] * 0.85, 21, 0.95);
+  tint(mix3(coat, neckCoat, 0.7));
   fill(trunk.along[6], trunk.up[6], 0.12, trunk.high[6] * 0.88, trunk.broad[6] * 0.85, 22, 0.95);
   /* nearly as light as the skin: darker, they show between its strips, and from afar the flank looks laid of planks */
+  tint(coat);
   core(trunk, 0.8, 3, 5, 1.2, 24, 0.95);
   core(trunk, 3, 5, 7, 1.15, 25, 0.95);
+  tint(neckCoat);
   core(trunk, 5.6, 7.4, 9, 1.1, 26, 0.95, true);
   /* and along the back and the belly, where the edge of those runs dry: the whole length, then the croup and the crest
      of the neck, which are rounder than one stroke of that length can bend. [the place of its beginning, middle and
@@ -207,7 +257,7 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
           ringAt(trunk, u);
           onRing(s < 0 ? PI : 0, at, s < 0 ? onBelly : onBack);
         },
-        colour = shade(coat, s < 0 ? 0.82 : 1);
+        colour = shade(own === 83 ? neckCoat : coat, s < 0 ? 0.82 : 1);
       inside(u0, 0);
       inside(u1, 3);
       inside(u2, 6);
@@ -229,17 +279,20 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
         first = (r - 0.5 + 0.5 * (m & 1)) * step,
         /* below, a row ends where the next begins: its point would hang out under the throat */
         end = m > 1 && Math.cos(first + step / 2) < -0.2 ? [5.9, 8.1][m - 2] : Math.min(8.8, u2 + uneven);
-      under(first + step / 2);
+      under(first + step / 2, m);
       strip(
         trunk, Math.max(0, u0 + uneven), u1, end, first, first + step, 30 + m * ROUND + r, 1, 0.01 + 0.002 * m,
         trunkShare, m ? 1.55 : 1.3, (first > PI || first < -0.01 ? 0.12 : -0.12) * (m === 3 ? 0 : 1)
       );
     }
   }
-  tint(mix3(coat, belly, 0.15));
+  tint(deer ? coat : mix3(coat, belly, 0.15));
   if (broadly > 0) {
     column(trunk, 0, 2.5, 5.3, 930, 1, 0.017, broadly, 1.35, 0);
-    column(trunk, 4.3, 6.3, 8.9, 940, 1, 0.0175, broadly * unfolded(), 1.3, 0);
+    if (deer) tint(neckCoat);
+    /* a neck of another colour begins at the neck, not on the shoulder */
+    const later = neckCoat === coat ? 0 : 1;
+    column(trunk, 4.3 + later, 6.3 + 0.7 * later, 8.9, 940, 1, 0.0175, broadly * unfolded(), 1.3, 0);
   }
   tint(coat);
   /* the spine, over the edges of the rows: from above, a crack between two of them lies there */
@@ -252,10 +305,14 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
   } else {
     cap(trunk, 2, 62, 0.88, 0.004, bodyDetail);
     cap(trunk, 5, 65, 0.94, 0.008, bodyDetail);
+    tint(mix3(coat, neckCoat, 0.6));
     cap(trunk, 6.3, 68, 1, 0.012, bodyDetail);
+    tint(neckCoat);
     cap(trunk, 7.5, 71, 1, 0.014, bodyDetail);
   }
+  tint(coat);
   if (kind === 'eland') elandCoat();
+  if (deer) paleBelow();
   hair();
   for (let i = 0; i < 4; i++) leg(i);
   tail();
@@ -263,7 +320,37 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
   if (isManed) mane();
   if (kind === 'horse') crest();
   if (kind === 'moose') bell();
+  if (deer) {
+    coatMarks(deer, def, trunk, seed, view, ink, shade, detail);
+    if (maneLong) neckHair(deer, trunk, coat, maneLong, seed, view, ink, shade, fineDetail);
+    if (deer.throat) bib();
+  }
   head();
+
+  /* the pale belly of a deer, for a small one, whose rows of skin are not there yet */
+  function paleBelow() {
+    const colour = shade(belly, 0.78);
+    ink(76);
+    onTube(trunk, 1.7, PI, 0);
+    onTube(trunk, 3.6, PI, 3);
+    onTube(trunk, 5.6, PI, 6);
+    mark(
+      spot[0], spot[1] + 0.03, 0, spot[3], spot[4] + 0.022, 0, spot[6], spot[7] + 0.03, 0, 0.055, colour, colour, 2,
+      0.3, 0.024, midDetail * smooth(0.2, 0.6, Math.abs(eyeSide)) * 0.9
+    );
+  }
+  /* and the white under the throat of some; with the head down it lies between the neck and the legs */
+  function bib() {
+    const colour = shade(deer.throat, 0.92);
+    ink(228);
+    onTube(trunk, 8.95, PI, 0);
+    onTube(trunk, 8.4, PI, 3);
+    onTube(trunk, 7.5, PI, 6);
+    mark(
+      spot[0], spot[1] + 0.02, 0, spot[3], spot[4] + 0.012, 0, spot[6], spot[7] + 0.01, 0, 0.055, colour, colour, 2,
+      0.45, 0.026, midDetail * unfolded() * smooth(-0.05, 0.2, headUp - neckUp)
+    );
+  }
 
   /* the coat as hair that lies back along the flank: a little lighter and darker than the skin under it, no more */
   function hair() {
@@ -323,12 +410,12 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
     tint(lower);
     core(tube, 5, 4, 2.6, 1, at + 10, tone * 0.9);
     /* it ends well under the thigh: higher up, dark patches of it show through */
-    column(tube, 5, 4.1, 3.1, at, tone, 0.012, bodyDetail, 1.3, 0);
+    column(tube, 5, 4.1, 3.1, at, tone, 0.012, bodyDetail, 1.3, 0, largeDetail);
     tint(mix3(lower, upper, form.sock ? 0.95 : 0.55));
     core(tube, 1.6, 2.6, 3.5, 1, at + 11, tone * 0.9);
-    column(tube, 1.3, 2.4, 3.6, at + 4, tone, 0.015, bodyDetail, 1.45, form.sock ? 2 : 0);
+    column(tube, 1.3, 2.4, 3.6, at + 4, tone, 0.015, bodyDetail, 1.45, form.sock ? 2 : 0, largeDetail);
     tint(upper);
-    column(tube, 0, 1.1, 2.7, at + 14, tone, 0.022, bodyDetail, 1.6, 2);
+    column(tube, 0, 1.1, 2.7, at + 14, tone, 0.022, bodyDetail, 1.6, 2, largeDetail);
     /* its strips begin side by side, in a gable on the flank: the round of the haunch or the shoulder goes over that */
     const round = shade(upper, tone * lightOf(0, 0.35, own)),
       wide = Math.hypot(tube.high[0] * eyeSide, tube.broad[0] * eyeAlong) / flat,
@@ -397,6 +484,7 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
     if (form.tail === 'none') return;
     if (form.tail === 'hair') return hairTail();
     if (form.tail === 'stub') return stub();
+    if (form.tail === 'rump') return rump(deer, def, build, time, animal, view, parts, ink, shade, detail);
     const long = form.tailLong,
       swing = Math.sin(time * 1.3 + animal.ph) * 0.06 * long,
       rootAlong = -0.47 * def.len,
@@ -633,6 +721,7 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
     if (kind === 'ox') return times(coat, 0.7);
     if (kind === 'horse') return def.muz;
     if (kind === 'moose') return mix3(coat, [0.24, 0.2, 0.165], 0.42);
+    if (deer) return build.look.muz ? mix3(def.darkneck || coat, build.look.muz, 0.5) : coat;
     if (kind !== 'bear' || def.latin === 'Ursus maritimus') return coat;
     return def.muz || mix3(times(coat, 1.45), [0.45, 0.32, 0.2], 0.14);
   }
@@ -645,7 +734,7 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
       skull.high[k] = high * headLong;
       skull.broad[k] = tubes.broad[k] * headLong;
     }
-    const face = kind === 'ox' ? times(coat, 1.16) : kind === 'moose' ? times(coat, 1.25) : coat,
+    const face = kind === 'ox' ? times(coat, 1.16) : kind === 'moose' ? times(coat, 1.25) : def.darkneck || coat,
       muzzle = muzzleOf(),
       last = skull.n - 1;
     tint(face);
@@ -655,8 +744,13 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
     /* a hippopotamus has a muzzle as deep as its cheek, and blunt: strips alone run to a bill */
     if (kind === 'hippo')
       fill(headA(0.86, -0.125), headU(0.86, -0.125), 0.19 * headLong, skull.high[5], skull.broad[5] * 0.94, 304, 1);
-    /* the face, then the skull over its end; the muzzle takes its own colour */
-    for (let m = 0; m < 3; m++) {
+    /* the face, then the skull over its end; the muzzle takes its own colour. A small one is two strokes, which lie
+       over those until they are whole */
+    if (largeDetail < 1) {
+      column(skull, last, 4.4, 2.4, 950, 1.02, 0.034, bodyDetail * (1 - largeDetail), 1.2, 0, 0);
+      column(skull, 0, 1.4, 3.2, 954, 1.02, 0.035, bodyDetail * (1 - largeDetail), 1.2, 0, 0);
+    }
+    for (let m = 0; m < 3 && largeDetail > 0; m++) {
       const [u0, u1, u2] = [[last, 4.6, 3], [1.6, 2.9, 4.3], [0, 1.1, 2.6]][m];
       for (let r = 0; r < 8; r++) {
         const first = (r - 0.5 * (m & 1)) * (PI / 4),
@@ -704,10 +798,11 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
         );
       }
       /* the mealy ring round the eye of an Exmoor pony */
-      if (def.ring)
+      const ring = def.ring || (deer && build.look.ring);
+      if (ring)
         onHead(
           eyeX - 0.075, eyeY - 0.008, s * (z - 0.01), eyeX, eyeY + 0.002, s * z, eyeX + 0.075, eyeY - 0.016,
-          s * (z - 0.01), 0.085, shade(def.ring, light), shade(def.ring, light), 2, 0.2, 0.048, fineDetail * seen
+          s * (z - 0.01), 0.085, shade(ring, light), shade(ring, light), 2, 0.2, 0.048, fineDetail * seen
         );
       if (kind === 'cat')
         onHead(
@@ -727,6 +822,8 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
     if (kind === 'ox') buffaloHorn(s, light, own);
     if (kind === 'eland') elandHorn(s, light, own);
     if (kind === 'moose' && grown) palm(s, light, own);
+    if (deer && midDetail > 0 && (grown || deer.hers))
+      antlers(deer, build.face, s, light, grown ? 1 : deer.hers, ink, shade, onHead, midDetail);
     if (kind === 'pig') swine(s, light, seen, own);
     if (midDetail <= 0) return;
     /* the nostril */
@@ -734,7 +831,8 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
       [nx, ny, nz, big] = {
         hippo: [0.93, 0.15, 0.14, 0.05], cat: [0.92, -0.02, 0.045, 0.03], ox: [0.99, -0.07, 0.075, 0.055],
         eland: [0.98, -0.05, 0.05, 0.04], pig: [1.035, -0.11, 0.035, 0.035], bear: [0.84, -0.04, 0.03, 0.025],
-        horse: [0.94, -0.02, 0.07, 0.045], moose: [0.98, -0.07, 0.09, 0.055]
+        horse: [0.94, -0.02, 0.07, 0.045], moose: [0.98, -0.07, 0.09, 0.055],
+        deer: [0.985, -0.045, 0.045, 0.036], roe: [0.945, -0.045, 0.05, 0.042], caribou: [0.98, -0.04, 0.06, 0.04]
       }[kind];
     ink(362 + own);
     onHead(
@@ -767,7 +865,13 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
     else if (kind === 'eland') ear(-0.02, 0.09, 0.1, -0.13, 0.14, 0.28, -0.18, 0.13, 0.46, 0.15);
     else if (kind === 'horse') ear(0, 0.15, 0.07, -0.09, 0.27, 0.1, -0.16, 0.37, 0.095, 0.115);
     else if (kind === 'moose') ear(-0.02, 0.12, 0.1, -0.17, 0.23, 0.2, -0.3, 0.28, 0.27, 0.15);
-    else if (kind === 'bear') ear(-0.02, 0.29, 0.24, -0.04, 0.42, 0.29, -0.05, 0.5, 0.3, 0.21, 0.1);
+    else if (deer) {
+      const long = deer.ear;
+      ear(
+        -0.01, 0.12, 0.1, -0.11 - 0.03 * long, 0.13 + 0.13 * long, 0.12 + 0.13 * long, -0.14 - 0.08 * long,
+        0.13 + 0.27 * long, 0.12 + 0.25 * long, 0.12 + 0.05 * long
+      );
+    } else if (kind === 'bear') ear(-0.02, 0.29, 0.24, -0.04, 0.42, 0.29, -0.05, 0.5, 0.3, 0.21, 0.1);
     else {
       const long = (def.ear || 1) * (def.tusk > 1 ? 1.1 : 1.35);
       ear(0.02, 0.15, 0.13, -0.04, 0.15 + 0.2 * long, 0.2, -0.08, 0.15 + 0.38 * long, 0.23, 0.2);
@@ -921,12 +1025,35 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
         1.02, -0.02, 0, 1.045, -0.12, 0, 1.02, -0.22, 0, lerp(0.07, 0.19, front), disc, disc, 0, 0.12, 0.05, midDetail
       );
     }
+    if (deer) {
+      const {chin, brow, pad} = build.look,
+        nose = kind === 'roe' ? 0.92 : 0.965;
+      if (brow) {
+        const dark1 = shade(mix3(coat, brow, 0.6), 1);
+        onHead(0.12, 0.22, 0, 0.36, 0.16, 0, 0.66, 0.075, 0, 0.12, dark1, dark1, 2, 0.35, 0.034, midDetail);
+      }
+      if (chin) {
+        const pale = shade(chin, 0.84);
+        ink(403);
+        onHead(
+          nose - 0.4, -0.185, 0, nose - 0.16, -0.17, 0, nose + 0.01, -0.13, 0, 0.09, pale, pale, 2, 0.25, 0.036,
+          midDetail
+        );
+      }
+      ink(404);
+      onHead(
+        nose - 0.03, 0.005, 0, nose + 0.035, -0.04, 0, nose + 0.05, -0.1, 0, 0.05 + 0.2 * pad, dark, dark, 2, 0.15,
+        0.045, midDetail
+      );
+    }
     if (kind !== 'cat' && kind !== 'bear' && fineDetail > 0) {
       /* the line of the lips; a hippopotamus has a long one, that turns up at its end */
       const [x0, y0, x1, y1, x2, y2] = {
         hippo: [1.02, -0.24, 0.72, -0.27, 0.36, -0.12], ox: [0.97, -0.17, 0.84, -0.17, 0.68, -0.15],
         eland: [0.98, -0.14, 0.86, -0.14, 0.7, -0.12], pig: [0.98, -0.2, 0.76, -0.2, 0.5, -0.16],
-        horse: [0.98, -0.13, 0.87, -0.145, 0.72, -0.13], moose: [1.01, -0.24, 0.86, -0.215, 0.64, -0.15]
+        horse: [0.98, -0.13, 0.87, -0.145, 0.72, -0.13], moose: [1.01, -0.24, 0.86, -0.215, 0.64, -0.15],
+        deer: [0.97, -0.13, 0.86, -0.135, 0.7, -0.12], roe: [0.93, -0.145, 0.82, -0.15, 0.66, -0.13],
+        caribou: [0.98, -0.15, 0.86, -0.155, 0.7, -0.14]
       }[kind];
       for (let s = -1; s <= 1; s += 2) {
         const out = tubes.broad[4] * 0.92;

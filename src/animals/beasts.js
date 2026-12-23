@@ -60,7 +60,7 @@ const capped = colour => {
    back; upfore: it gets up fore legs first, as a dog or a horse does, not rump first as a cow;
    hide: its body, legs, mane and tail are painted by hides.js, in the shape of that name (a zebra, a tiger, a cheetah), an
    elephant's by elephants.js, that of the hippopotamus, the lion, the buffalo, the eland, the swine, the bears, the
-   moose and the horses (heavy), and their heads, by heavies.js */
+   moose, the horses and the deer (heavy), and their heads, by heavies.js */
 const BASE_FRAME = {
   croup: 1.02,
   dip: 0.04,
@@ -132,7 +132,8 @@ const BASE_FRAME = {
   hgu: 0,
   lied: 0
 };
-/* THE FACES OF THE HOOFED ANIMALS, by genus (hoofed, in HEAD below, paints them all). In head depths: skull, nose: how
+/* THE FACES OF THE HOOFED ANIMALS, by genus (hoofed, in HEAD below, paints them; those of the deer are painted by
+   heavies.js, which takes the colours and the pad from here). In head depths: skull, nose: how
    deep the head is at the cheek and at the muzzle; broad, snout: how broad it is there, seen from before; droop: how far
    the nose falls below the line of the face; pad: how large the bare dark nose is (0: a horse has nostrils only). Then
    the colours, null where that part has the colour of the head: muz the end of the muzzle, chin under it, ring round the
@@ -169,7 +170,10 @@ const lookOf = def => {
 };
 
 const FRAMES = {
-  deer: {head: 'hoofed'},
+  deer: {head: 'far', hide: 'heavy', up: 0.88, nl: 1.2, nbu: 0.77, dip: 0.025, tuck: 0.84},
+  roe: {head: 'far', hide: 'heavy', up: 0.98, nl: 1.16, nbu: 0.77, croup: 1.05, dip: 0.015, tuck: 0.84},
+  /* a reindeer carries its head before it, no higher than its back */
+  caribou: {head: 'far', hide: 'heavy', up: 0.36, nl: 1.14, nbu: 0.76, croup: 0.99, dip: 0.02, tuck: 0.92, face: -0.62},
   antelope: {
     head: 'hoofed', flare: 0.7, wd: 0.52, str: 1.15, sw: 0.3, pace: 1.15, up: 1.05, arm: 0.11, gask: 0.15, can: 0.042, nk: 0.5, tuck: 0.74},
   goat: {
@@ -481,7 +485,7 @@ const FRAMES = {
 /* which frame a kind is built on, by its genus */
 const FRAME_OF_GENUS = {
   Bison: 'bison', Ovibos: 'muskox', Syncerus: 'ox', Taurotragus: 'eland', Connochaetes: 'gnu', Alces: 'moose',
-  Equus: 'horse', Loxodonta: 'elephant', Eudorcas: 'antelope', Aepyceros: 'antelope',
+  Equus: 'horse', Capreolus: 'roe', Rangifer: 'caribou', Loxodonta: 'elephant', Eudorcas: 'antelope', Aepyceros: 'antelope',
   Antilocapra: 'antelope', Ovis: 'goat', Capra: 'goat', Rupicapra: 'goat', Capricornis: 'goat', Ursus: 'bear',
   Vulpes: 'dog', Urocyon: 'islandfox', Canis: 'dog', Lupulella: 'dog', Nyctereutes: 'tanuki',
   Crocuta: 'hyena', Lynx: 'lynx', Panthera: 'cat', Acinonyx: 'cheetah', Sus: 'pig',
@@ -1394,6 +1398,7 @@ const HIDE_HAND = {
   hideDetail = {bodyDetail: 0, midDetail: 0, fineDetail: 0, largeDetail: 0};
 /* what heavies.js is told: where the neck leaves the body and where the skull is, which way the face points; and what
    elephants.js is told: where its skull is and how it is tilted, where it is when the head is carried high */
+const LONG_NECK = {horse: 1, moose: 1, deer: 1, roe: 1, caribou: 1};
 const heavyParts = {
   neckAlong: 0, neckUp: 0, headAlong: 0, headUp: 0, faceCos: 1, faceSin: 0, headLong: 0, ground: 0, lying: 0,
   gallop: 0
@@ -1793,8 +1798,8 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
     faceCos = Math.cos(faceAngle),
     faceSin = Math.sin(faceAngle);
   /* a heavy animal with its head on the ground puts it out before its feet: its short neck straight down is folded
-     under its breast. A horse and a moose have a neck long enough */
-  const hasShortNeck = build.hide === 'heavy' && kind !== 'horse' && kind !== 'moose',
+     under its breast. A horse, a moose and the deer have a neck long enough */
+  const hasShortNeck = build.hide === 'heavy' && !LONG_NECK[kind],
     putOut = hasShortNeck ? 0.2 * (1 - (1 - grazeShare) * (1 - napShare)) : 0,
     pollAlong = (neckBaseAlong + putOut + neckLength * Math.cos(neckAngle)) * size,
     pollUp = (neckBaseUp + neckLength * Math.sin(neckAngle)) * size,
@@ -3592,32 +3597,6 @@ function extras(
       hornStroke(0.02, 0.1, 0.1, 0, 0.5, 0.14, -0.2, 0.62, 0.18, headLengthMetres * 0.07, darkColour, 1);
     else hornStroke(0.02, 0.1, 0.1, -0.2, 0.62, 0.3, -0.1, 1.2, 0.2, headLengthMetres * 0.07 + 0.012, darkColour, 1);
   }
-  if (def.antler && grown) {
-    const antlerColour = shade([0.36, 0.3, 0.21], nearShade),
-      antlerWidth = size * 0.025 + 0.02;
-    strokeIndex = 96;
-    if (def.antler === 'palm') {
-      hornStroke(-0.02, 0.06, 0.14, -0.08, 0.3, 0.5, -0.1, 0.55, 0.85, antlerWidth * 1.4, antlerColour, 0);
-      hornStroke(-0.5, 0.6, 0.9, -0.1, 0.62, 1.0, 0.36, 0.74, 0.9, headLengthMetres * 0.34, antlerColour, 2);
-      hornStroke(-0.3, 0.66, 0.95, -0.38, 0.9, 1.0, -0.42, 1.1, 1.0, antlerWidth, antlerColour, 1);
-      hornStroke(0.1, 0.68, 0.95, 0.16, 0.9, 1.0, 0.24, 1.08, 1.0, antlerWidth, antlerColour, 1);
-      hornStroke(0.3, 0.7, 0.9, 0.42, 0.86, 0.95, 0.52, 1.0, 0.95, antlerWidth, antlerColour, 1);
-      /* the blade runs along the animal, and to an eye before it is a sliver: there it is painted across, with its
-         points */
-      if (faceOn > 0) {
-        hornStroke(
-          0, 0.42, 0.62, 0, 0.62, 0.98, 0, 1.0, 1.22, headLengthMetres * 0.36, antlerColour, 2, faceOn
-        );
-        hornStroke(0, 0.62, 0.86, 0, 0.84, 0.86, 0, 1.0, 0.92, antlerWidth, antlerColour, 1, faceOn);
-        hornStroke(0, 0.6, 1.0, 0, 0.7, 1.24, 0, 0.88, 1.38, antlerWidth, antlerColour, 1, faceOn);
-      }
-    } else {
-      hornStroke(-0.02, 0.1, 0.14, -0.35, 0.85, 0.5, 0.05, 1.45, 0.7, antlerWidth, antlerColour, 1);
-      hornStroke(-0.18, 0.6, 0.4, 0.08, 0.75, 0.5, 0.34, 1.0, 0.5, antlerWidth * 0.8, antlerColour, 1);
-      hornStroke(-0.22, 0.9, 0.55, -0.4, 1.1, 0.62, -0.52, 1.38, 0.62, antlerWidth * 0.75, antlerColour, 1);
-      hornStroke(0, 0.2, 0.16, 0.2, 0.3, 0.2, 0.4, 0.52, 0.22, antlerWidth * 0.75, antlerColour, 1);
-    }
-  }
   /* the neck from the withers to the poll, for what grows along it */
   const witherAlong = 0.22 * bodyLength,
     witherUp = (topLine(0.22) - 0.02) * size;
@@ -3708,8 +3687,8 @@ function extras(
   if (def.mark === 'spot') spots(animal, def, build, size, bodyLength, bodyDepth, midDetail, nearShade, shade, headParts);
 }
 
-/* THE SPOTS of the coat, in its second pigment, each animal its own (stripes, and a cheetah's spots: hides.js): a deer's
-   pale ones in rows along its flank, a hyena's dark blots, no two of a size, on its neck and its thighs as well. They lie
+/* THE SPOTS of the coat, in its second pigment, each animal its own (stripes, and a cheetah's spots: hides.js; a
+   deer's: deer.js): a hyena's dark blots, no two of a size, on its neck and its thighs as well. They lie
    round the body on both flanks, not in its middle: from above or from behind those would stand in one line down the
    spine. A dab as long as it is wide is round: a shorter one hangs as a drop; it lies across the picture, or from before
    it is a dash */
@@ -3719,9 +3698,8 @@ function spots(animal, def, build, size, bodyLength, bodyDepth, midDetail, nearS
     markColour = shade(def.coat2, nearShade),
     faintColour = shade(mix3(def.coat2, def.coat, 0.4), nearShade),
     seed = animal.seed,
-    inRows = build.foot === 'hoof',
-    spotCount = inRows ? 36 : 24,
-    w = bodyDepth * (inRows ? 0.075 : 0.105),
+    spotCount = 24,
+    w = bodyDepth * 0.105,
     halfWidth = bodyDepth * 0.27,
     eyeSide = (-aheadZ * toEyeX + aheadX * toEyeZ) / size,
     eyeAhead = (aheadX * toEyeX + aheadZ * toEyeZ) / size,
@@ -3732,25 +3710,23 @@ function spots(animal, def, build, size, bodyLength, bodyDepth, midDetail, nearS
     dab = (own, along, height, out, width, share) => {
       if (share <= 0) return;
       const half = width * 0.55,
-        colour = !inRows && hash(seed, own + 60) < 0.35 ? faintColour : markColour;
+        colour = hash(seed, own + 60) < 0.35 ? faintColour : markColour;
       strokeIndex = own;
       stroke(
         along - half * acrossAlong, height, out - half * acrossOut, along, height + w * 0.04, out,
         along + half * acrossAlong, height, out + half * acrossOut, width, colour, colour, 3, 0.3, 0.16, share
       );
     },
-    sized = own => (inRows ? 0.75 + 0.5 * hash(seed, own + 40) : 0.55 + 0.85 * hash(seed, own + 40));
+    sized = own => 0.55 + 0.85 * hash(seed, own + 40);
   for (let flank = -1; flank <= 1; flank += 2) {
     for (let i = 0; i < spotCount; i++) {
       const own = flank > 0 ? i : i + 300,
         row = i % 4,
         along = lerp(
           -0.44, 0.4,
-          (((i - row) / 4 + 0.25 * row + hash(seed, own) * (inRows ? 0.5 : 0.7)) / (spotCount / 4)) % 1
+          (((i - row) / 4 + 0.25 * row + hash(seed, own) * 0.7) / (spotCount / 4)) % 1
         ),
-        heightShare = inRows
-          ? lerp(0.3, 0.9, (row + 0.2 + hash(seed, own + 20) * 0.6) / 4)
-          : lerp(0.2, 0.94, (row + hash(seed, own + 20)) / 4),
+        heightShare = lerp(0.2, 0.94, (row + hash(seed, own + 20)) / 4),
         upward = 2 * heightShare - 1,
         outward = Math.sqrt(1 - upward * upward),
         /* how far this place of the skin is turned to the eye */
@@ -3761,13 +3737,13 @@ function spots(animal, def, build, size, bodyLength, bodyDepth, midDetail, nearS
         midDetail * smooth(0.25, 0.55, facing) * lerp(0.35, 1, headParts.alongShare)
       );
     }
-    /* the thigh, down to over the hock, and a hyena's neck: they go with the leg and with the head */
+    /* the thigh, down to over the hock, and the neck: they go with the leg and with the head */
     const leg = (flank < 0 ? 0 : 2) * 5,
       seen = midDetail * smooth(0.1, 0.45, flank * eyeSide),
-      thighSpots = inRows ? 6 : 8;
+      thighSpots = 8;
     for (let i = 0; i < thighSpots; i++) {
       const own = 800 + i + (flank > 0 ? 0 : 20),
-        t = lerp(0.12, inRows ? 0.62 : 0.9, (i + 0.5 * hash(seed, own)) / thighSpots),
+        t = lerp(0.12, 0.9, (i + 0.5 * hash(seed, own)) / thighSpots),
         aside = (((i * 0.618) % 1) - 0.5) * lerp(0.3, 0.1, t) * size;
       dab(
         own, lerp(-0.38 * bodyLength, (legAlong[leg + 1] + legAlong[leg + 2]) * 0.5, t) + aside,
@@ -3775,7 +3751,7 @@ function spots(animal, def, build, size, bodyLength, bodyDepth, midDetail, nearS
         w * sized(own) * 0.85, seen
       );
     }
-    for (let i = 0; !inRows && i < 7; i++) {
+    for (let i = 0; i < 7; i++) {
       const own = 850 + i + (flank > 0 ? 0 : 20),
         t = lerp(0.05, 0.8, (i + 0.5 * hash(seed, own)) / 7),
         down = (((i * 0.618) % 1) - 0.4) * bodyDepth * 0.42;
@@ -3784,14 +3760,13 @@ function spots(animal, def, build, size, bodyLength, bodyDepth, midDetail, nearS
         flank * halfWidth * lerp(0.8, 0.55, t), w * sized(own) * 0.75, seen
       );
     }
-    /* from behind they lie down both sides of the rump, from before down both shoulders: a hyena's all over, a deer's
-       only out to the sides, for its breast is plain */
+    /* from behind they lie down both sides of the rump, from before down both shoulders */
     const rear = headParts.end < 0;
     for (let i = 0; headParts.across > 0 && i < 9; i++) {
       const own = 900 + i + (flank > 0 ? 0 : 20) + (rear ? 0 : 50),
         t = lerp(0.1, rear ? 0.98 : 0.8, (i + 0.6 * hash(seed, own)) / 9),
         place = rear ? -0.34 : 0.34,
-        out = lerp(inRows && !rear ? 0.56 : 0.42, 1, ((i * 0.618) % 1) * 0.75 + 0.25 * hash(seed, own + 10)) * Math.sin(PI * lerp(0.3, 0.75, t));
+        out = lerp(0.42, 1, ((i * 0.618) % 1) * 0.75 + 0.25 * hash(seed, own + 10)) * Math.sin(PI * lerp(0.3, 0.75, t));
       dab(
         own, place * bodyLength * 1.2, lerp(topLine(place), bottomLine(place) - 0.06, t) * size,
         flank * out * bodyDepth * build.wd * 0.5, w * sized(own) * 0.85, midDetail * headParts.across

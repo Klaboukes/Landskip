@@ -176,7 +176,7 @@ const GENERA = {
   /* a screamer: as heavy as a goose, high on thick legs, a small head with a ragged crest, a hen's bill */
   Chauna: {
     tib: 0.15, tar: 0.17, bl: 0.6, bd: 0.31, bw: 0.15, tilt: 0.16, nl: 0.27, nw: 0.1, nt: 0.058, up: [0.06, 0.25], rest: [0.03, 0.12],
-    hl: 0.085, hd: 0.066, bk: 0.045, bkw: 0.032, toe: 0.12, tw: 0.034, crest: 'quill', ring: [0.42, 0.62], str: 1.2
+    hl: 0.085, hd: 0.066, bk: 0.045, bkw: 0.032, toe: 0.12, tw: 0.034, crest: 'quill', ring: [0.42, 0.62], str: 1.75
   },
   /* a jacana: a small hen on stilts, with toes as long as its legs, that share its weight over a leaf */
   Jacana: {
@@ -1000,7 +1000,7 @@ const legKnee = new Float64Array(6),
   TOES_THREE = [-0.5, 0, 0.5];
 
 /* where a foot of it comes down: on the ground, or, of one that walks on lily pads (treads), on what lies on the water */
-const footing = (build, x, z) => (build.treads ? Math.max(heightAt(x, z), SEA + 0.04) : heightAt(x, z));
+const footing = (build, x, z) => (build.treads ? Math.max(heightAt(x, z), SEA + 0.06) : heightAt(x, z));
 
 /* how many feathers cover the folded wing of one that stands large: two rows of them */
 const WING_FEATHERS = 12;

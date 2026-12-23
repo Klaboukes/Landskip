@@ -18,12 +18,12 @@ const float = (name, latin, how, h0, h1, wide, deep, col, leaf, more = {}) => ({
 
 export const FLORA = {
   /* on the islands of trees */
-  pinkipe: tree('Pink ipê', 'Handroanthus impetiginosus', 'round', 9, 16, 0.44,
+  pinkipe: tree('Pink ipê', 'Handroanthus heptaphyllus', 'round', 9, 16, 0.44,
     {dry: 0, wet: rgb(0.08, 0.19, 0.055)}, rgb(0.17, 0.13, 0.115),
     {bloom: {dry: [rgb(0.86, 0.2, 0.52), rgb(0.9, 0.29, 0.6), rgb(0.8, 0.17, 0.5)]}, solo: 3, stray: 1.5, e: [0.9, 999], sheds: 1}
   ),
   paratudo: tree('Yellow ipê', 'Tabebuia aurea', 'round', 5, 9, 0.46,
-    {dry: 0, wet: rgb(0.17, 0.25, 0.13)}, rgb(0.27, 0.23, 0.18),
+    {dry: 0, wet: rgb(0.12, 0.24, 0.085)}, rgb(0.27, 0.23, 0.18),
     {bloom: {dry: [rgb(0.97, 0.74, 0.06), rgb(0.96, 0.68, 0.05)]}, solo: 4, e: [0.4, 2.6], sheds: 1}
   ),
   caranda: tree('Caranda palm', 'Copernicia alba', 'palm', 7, 14, 0.17, evergreen(rgb(0.2, 0.29, 0.2)), rgb(0.27, 0.24, 0.21), {
@@ -42,7 +42,7 @@ export const FLORA = {
   anttree: tree('Ant tree', 'Triplaris gardneriana', 'round', 8, 14, 0.2, {
     dry: [rgb(0.62, 0.14, 0.13), rgb(0.66, 0.26, 0.2), rgb(0.1, 0.2, 0.06)], wet: rgb(0.09, 0.22, 0.06)
   }, rgb(0.42, 0.38, 0.33)),
-  lixeira: tree('Sandpaper tree', 'Curatella americana', 'round', 3, 5.5, 0.55, evergreen(rgb(0.2, 0.25, 0.1)), rgb(0.3, 0.24, 0.18), {solo: 2}),
+  lixeira: tree('Sandpaper tree', 'Curatella americana', 'round', 3, 5.5, 0.55, evergreen(rgb(0.13, 0.22, 0.07)), rgb(0.3, 0.24, 0.18), {solo: 1.2}),
   /* along the water */
   bushmorningglory: shrub('Bush morning glory', 'Ipomoea carnea', 1, 2.2, 1, evergreen(rgb(0.16, 0.3, 0.09)), {
     bloom: {all: rgb(0.93, 0.62, 0.8)}, solo: 5, e: [-0.35, 1.3]
@@ -76,7 +76,7 @@ export const LOW = {
   melochia: flower('Pink melochia', 'Melochia simplex', 0.3, 0.6, rgb(0.9, 0.5, 0.74), null, 'field'),
   marshmallow: flower('Marsh hibiscus', 'Hibiscus furcellatus', 0.9, 1.6, rgb(0.92, 0.44, 0.62), WET, 'meadow'),
   milkwort: flower('Pantanal milkwort', 'Polygala molluginifolia', 0.15, 0.35, rgb(0.86, 0.5, 0.86), null, 'field'),
-  heliotrope: flower('Indian heliotrope', 'Heliotropium indicum', 0.25, 0.5, rgb(0.74, 0.68, 0.94), DRY, 'shore'),
+  indianheliotrope: flower('Indian heliotrope', 'Heliotropium indicum', 0.25, 0.5, rgb(0.74, 0.68, 0.94), DRY, 'shore'),
   parrotheliconia: flower('Parrot heliconia', 'Heliconia psittacorum', 0.7, 1.3, rgb(0.97, 0.42, 0.12), null, 'wood'),
   waterprimrose: cushion('Creeping water primrose', 'Ludwigia peploides', 0.1, 0.22, rgb(0.98, 0.83, 0.12), null, 'shore'),
   /* on the water */
@@ -177,7 +177,7 @@ export const REGION = {
   },
   /* still: no surf; dark: how much sooner than other water it hides its bed: it lies a hand deep over mud and mirrors the sky */
   still: 1,
-  dark: 7,
+  dark: 16,
   banks: {sand: [0, 0.6], grass: [0.2, 0.75]},
   layouts: {wetland: 3, lakes: 1.6, river: 1.3, plain: 1.2},
   titles: {wetland: 'Flooded plain', lakes: 'Bays of the Pantanal', river: 'River in the Pantanal', plain: 'Plain of the Pantanal'},
@@ -199,7 +199,7 @@ export const REGION = {
   shrubN: [2, 3],
   low: [
     'mimosograss', 'foxtailgrass', 'pantanalrice', 'piri', 'taboa', 'thalia', 'burhead', 'primrosewillow', 'melochia', 'marshmallow', 'milkwort',
-    'heliotrope', 'parrotheliconia', 'waterprimrose'
+    'indianheliotrope', 'parrotheliconia', 'waterprimrose'
   ],
   flowerN: [5, 7],
   float: {victoria: 1, aguape: 0.9, camalote: 0.7, waterpoppy: 0.6, waterlettuce: 0.35},
@@ -255,7 +255,7 @@ Greater rhea: It cannot fly, but runs with its wings spread for a sail. The male
 Wattled jacana: Its toes are so long that it walks on floating leaves. The male alone hatches the eggs and leads the young.
 White-faced whistling duck: It whistles as it flies, by night as much as by day. It lives in Africa as well.
 Hyacinth macaw: It is the largest parrot that flies. It lives almost wholly on the nuts of two palms, and pairs stay together for life.
-Toco toucan: Its great bill weighs next to nothing. The blood that runs through it lets the bird lose heat.
+Toco toucan: Its great bill is hollow and light. The blood that runs through it lets the bird lose heat.
 Monk parakeet: It is the only parrot that builds a nest of sticks. Many pairs live in one, each with a door of its own.
 Black skimmer: Its lower bill is the longer one. It flies with that in the water and snaps shut when it touches a fish.
 Large-billed tern: It nests on the sandbanks that the rivers lay bare in the dry season.
@@ -268,5 +268,5 @@ export const PLACE = {
   name: 'The Pantanal',
   at: [-18, -57],
   story: 'It is the largest wetland on Earth that lies inland. Every year the rains let the Paraguay river rise over a plain so flat that the water takes months to drain away. | In the dry season it shrinks to pools full of fish, and the birds come by the thousand.',
-  good: []
+  good: [256, 253, 567, 157, 189]
 };

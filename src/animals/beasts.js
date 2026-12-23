@@ -298,7 +298,7 @@ const FRAMES = {
   /* a capybara: a barrel on short legs, its rump round and without a tail, hardly a neck, the head carried level */
   capybara: {
     flare: 0,
-    up: 0.2, nl: 0.95, croup: 1, dip: -0.06, rump: 0.16, tuck: 1.02, nbu: 0.7, face: -0.2, hdd: 0.6, mz: 0.9, nk: 0.95, arm: 0.2,
+    up: 0.34, nl: 0.95, croup: 1, dip: -0.06, rump: 0.16, tuck: 1.02, nbu: 0.7, face: -0.2, hdd: 0.6, mz: 0.9, nk: 0.95, arm: 0.2,
     gask: 0.22, can: 0.1, fh: 0.05, lat: 0.11, lift: 0.05, tail: 'none', ear: 0.35, pace: 1.05, turn: 0.7, foot: 'paw', col: 0.6,
     wd: 0.86, upfore: 1, head: 'far', hide: 'heavy'
   },

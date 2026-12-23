@@ -189,7 +189,7 @@ export const uniforms = {
   uGlint: {value: new THREE.Vector3(0.1, 0.1, 0.1)},
   uSnow: {value: new THREE.Vector4(0, 0, 0, 1)},
   uFlake: {value: new THREE.Vector3(1, 1, 1)},
-  uBeam: {value: new THREE.Vector4(1e9, 0, 0, 0)},
+  uBeam: {value: new THREE.Vector2(1e9, 0)},
   uBeamC: {value: new THREE.Vector3(1, 1, 1)},
   uWind: {value: 1},
   uGale: {value: new THREE.Vector4(1, 0, 0, 0)},
@@ -197,6 +197,7 @@ export const uniforms = {
   uSwell: {value: new THREE.Vector2(1, 0)},
   uSurge: {value: new THREE.Vector3()},
   uShadow: {value: 0.7},
+  uPools: {value: new THREE.Vector2()},
   uBack: {value: 0},
   uMeadow: {value: 0} /* how much grass the land has, for the flat ground under the strokes (a stroke has its own) */,
   uRipple: {value: 0.8},
@@ -240,24 +241,31 @@ export const uniforms = {
 
 export const OUTPUT = 'layout(location=0) out highp vec4 oCol;';
 /* THE GROUND one world goes back to before the next is painted, and on which the logo is painted meanwhile (wait.css):
-   the white paint the panels stand on, which wait.css lays over the whole screen; #e3e8eb is what that is on the whole.
-   Here as glsl, in the numbers of the picture before its last step to the screen (the colour to the power 2.2). It was
-   the brown of the bare canvas until 2026-12-23 */
-export const GROUND = 'vec3(.7745, .8122, .8368)';
+   an even tone, on which wait.css lays six broad strokes.
+   Here as glsl: up is how high on the screen, and it comes in the numbers of the picture before its last step to the
+   screen (the colour to the power 2.2). uGround: its colour at the top, in the middle and at the foot, as the page has
+   them (coming.js): those of the world to come. It was the brown of the bare canvas until 2026-12-23, then white */
+const PLAIN = [0.89, 0.91, 0.922];
+export const uGround = {value: [0, 1, 2].map(() => new THREE.Vector3(...PLAIN))};
+export const GROUND = /* glsl */ `
+uniform vec3 uGround[3];
+vec3 bareGround(float up) {
+  return pow(up > .5 ? mix(uGround[1], uGround[0], up * 2. - 1.) : mix(uGround[2], uGround[1], up * 2.), vec3(2.2));
+}
+`;
 export const commonGLSL = (mapSize, gridSize) => /* glsl */ `
 uniform float uIce, uSurf;
 uniform vec3 uIceS, uIceB;
 uniform float uTime, uT0, uMirror, uWash, uTone, uHaze, uSea, uCloud, uCloudS, uWind, uPuff, uShadow, uBack, uExpo;
-uniform vec2 uRes, uSwell;
+uniform vec2 uRes, uSwell, uPools;
 uniform vec3 uPiece;
 uniform float uGrain;
 uniform vec3 uSurge, uSun, uWaterC, uLit, uTint, uPale, uGlint, uFlake, uSky[11];
 uniform float uBed, uUnder, uClear, uTop;
 uniform vec4 uOut, uBank, uMist, uSnow, uGale;
 #ifdef BEAM
-/* the light in the water (beams.js): how high the surface lies, how strong the shafts are, how strong the light that
-   dances on the surface; and its colour */
-uniform vec4 uBeam;
+/* the light that dances on the surface (beams.js): how high that lies, how broad its marks grow; and its colour */
+uniform vec2 uBeam;
 uniform vec3 uBeamC;
 #endif
 uniform sampler2D tNoise, tH;
@@ -423,6 +431,18 @@ float caust(vec2 p) {
     band = 1. - smoothstep(0., .13, abs(first - second));
   return band * band;
 }
+/* under a canopy of kelp (uPools: how much of the sun it keeps, 0 in a world without one, and how high the surface lies)
+   the sun comes down through its gaps: what stands in it is bright and warm, what stands beside it lies in the cool
+   shade. A place has the light of where the sun's way to it comes through the surface, so a gap lights a slanting row of
+   leaves, the fish that swims through it and a pool on the floor. The canopy hardly stirs: a pool goes a hand's breadth
+   in a second */
+vec3 pools(vec3 p) {
+  if (uPools.x <= 0.) return vec3(1.);
+  vec2 through = p.xz + uSun.xz / max(uSun.y, .3) * max(uPools.y - p.y, 0.);
+  float gap = textureLod(tNoise, through * .0085 + uTime * vec2(.0005, -.0003), 0.).r * .7
+      + textureLod(tNoise, through * .024 + vec2(.4, .1) - uTime * vec2(.0007, .0004), 0.).g * .3;
+  return mix(vec3(1.), mix(vec3(.42, .56, .66), vec3(1.75, 1.6, 1.25), smoothstep(.4, .63, gap)), uPools.x);
+}
 /* under a bank of heavy cloud the land lies in its shade: far off on the bank's side of the eye, as the wall of a storm
    or the cloud that rains stands over the far land and not over the near (uBank; a snow sky is a bank all round, and
    its light is the cloud's already) */
@@ -438,7 +458,14 @@ vec3 dapple(vec2 p) {
 #else
 #define UNDERCLOUD
 #endif
-  return uUnder > .5 ? vec3(1. + (caust(p) - .3) * uShadow)
+  /* THROUGH: ice that the light comes through (bergs.js). The net falls on what lies below, not on the underside of a
+     floe, and strokes as wide as those, each lit as its middle is, would flash as it goes over them */
+#ifdef THROUGH
+#define NET vec3(1. - .15 * uShadow)
+#else
+#define NET vec3(1. + (caust(p) - .3) * uShadow)
+#endif
+  return uUnder > .5 ? NET
       : mix(vec3(1.), vec3(.58, .64, .78), 1. - (1. - cloudSh(p)) * (1. - bankSh(p))) UNDERCLOUD;
 }
 /* the bed of a reef's sea is painted once, in the light it has from the air: without its red and too blue (lightOn in
@@ -1030,47 +1057,46 @@ void main() {
   }
 #endif
 #ifdef BEAM
-  /* THE LIGHT IN THE WATER (beams.js), in a tile that repeats round the eye. a0: the place in the tile, how long or how
-     far down it reaches, width; a1: which way a mark of the surface is turned, how it is bowed, its own number; a2: the
-     tile, near edge, far edge; a3.x: 0 a shaft, 1 a mark on the surface. Both are light added to the picture, so they
-     need no colour of what lies behind them, and both come and go with a slow swell of noise, never at once */
+  /* THE LIGHT ON THE SURFACE, SEEN FROM BELOW (beams.js), in a tile that repeats round the eye. a0: the place in the
+     tile, how long, how wide; a1: how far a mark is turned from level, how it is bowed; a2: the tile, near edge, far edge. A
+     mark grows broad where the swell of a slow noise passes and narrows to nothing after it: it never fades. Close under
+     the surface (the Antarctic, some five metres) the marks are smaller and begin nearer; where they would be seen along
+     the surface there are none, or they stand at the skyline as white hairs */
   {
-    float tile = a2.x,
-      kind = a3.x;
     vec2 place = a0.xy;
-    /* a shaft is placed by where it passes the height of the eye: it stands at a slant, and must not go through the lens */
-    vec2 slant = kind < .5 ? uSun.xz / max(uSun.y, .3) * max(uBeam.x - cameraPosition.y, 0.) : vec2(0.),
-      round0 = cameraPosition.xz + slant;
-    place += floor((round0 - place) / tile + .5) * tile;
-    float eyeDist = distance(place, round0);
-    op *= smoothstep(a2.y * .55, a2.y, eyeDist) * (1. - smoothstep(a2.z * .7, a2.z, eyeDist))
+    place += floor((cameraPosition.xz - place) / a2.x + .5) * a2.x;
+    float eyeDist = distance(place, cameraPosition.xz),
+      swell = textureLod(tNoise, place * .013 + vec2(uTime * .0021, uTime * -.0016), 0.).r,
+      fine = textureLod(tNoise, place * .041 + vec2(uTime * -.003, uTime * .0024), 0.).g,
+      sunward;
+    vec2 toward = normalize(place - cameraPosition.xz + vec2(1e-4)),
+      level = vec2(-toward.y, toward.x) * cos(a1.x) + toward * sin(a1.x);
+    sunward = clamp(.5 + .5 * dot(toward, normalize(uSun.xz + vec2(1e-5))), 0., 1.);
+    float over = max(uBeam.x - cameraPosition.y, .1),
+      size = clamp(over / 14., .15, 1.),
+      near = a2.y * size;
+    float broad = uBeam.y * smoothstep(.09, .22, over / max(eyeDist, .1))
+        * smoothstep(.42, .66, swell * .65 + fine * .35 + .12 * sunward * sunward)
+        * smoothstep(near * .55, near, eyeDist) * (1. - smoothstep(a2.z * .6, a2.z, eyeDist))
         * smoothstep(3., 9., uTime - uT0);
-    float swell = textureLod(tNoise, place * (kind < .5 ? .0071 : .013) + vec2(uTime * .0021, uTime * -.0016), 0.).r;
-    vec3 top = vec3(place.x, uBeam.x, place.y);
-    vec2 toward = normalize(place - cameraPosition.xz + vec2(1e-4));
-    float sunward = clamp(.5 + .5 * dot(toward, normalize(uSun.xz + vec2(1e-5))), 0., 1.);
-    if (kind < .5) {
-      op *= uBeam.y * smoothstep(.4, .62, swell) * (.35 + .65 * sunward);
-      start = top + uSun * 1.;
-      end = top - uSun * a0.z;
-      middle = (start + end) * .5;
-    } else {
-      op *= uBeam.z * (.18 + .82 * smoothstep(.42, .62, swell)) * (.4 + .6 * sunward * sunward);
-      top.y += .35 * sin(uTime * .5 + place.x * .11 + place.y * .07);
-      vec2 along = vec2(cos(a1.x), sin(a1.x));
-      start = top - vec3(along.x, 0., along.y) * a0.z * .5;
-      end = top + vec3(along.x, 0., along.y) * a0.z * .5;
-      middle = top + vec3(-along.y, 0., along.x) * a1.y * a0.z;
-      surfaceNormal = vec3(0., -1., 0.);
-    }
-    if (op <= .003) {
+    if (broad <= .01) {
       gl_Position = vec4(2., 2., 2., 1.);
       return;
     }
+    vec3 top = vec3(place.x, uBeam.x + .35 * sin(uTime * .5 + place.x * .11 + place.y * .07), place.y),
+      along = vec3(level.x, 0., level.y) * a0.z * size * (.35 + .65 * broad);
+    width *= broad * size;
+    start = top - along * .5;
+    end = top + along * .5;
+    middle = top + vec3(-along.z, 0., along.x) * a1.y;
+    surfaceNormal = vec3(0., -1., 0.);
     birth = -1e3;
-    /* the water takes the red out of it on the way, and in the end all of it */
-    float hides = 1. - exp(-distance(kind < .5 ? place - slant : place, cameraPosition.xz) * uHaze * .8);
-    c1 = c2 = uBeamC * (.85 + .3 * h11(seed * 5.3)) * mix(vec3(1.), vec3(.5, .86, 1.), hides) * (1. - hides);
+    /* through the water between, as all that is seen in it */
+    vec3 hazeKeep, hazeAdd;
+    hazeOf(top, hazeKeep, hazeAdd);
+    c1 = uBeamC * (.78 + .3 * h11(seed * 5.3));
+    c2 = (c1 * 1.14) * hazeKeep + hazeAdd;
+    c1 = c1 * hazeKeep + hazeAdd;
   }
 #endif
 #ifdef CURTAIN
@@ -1798,7 +1824,7 @@ ${curtainGLSL}
   vec3 thru = (1. - .5 * backness + .1 * uBack * (1. - smoothstep(-.9, .1, align))
       + (min(max(a6.z - .3, 0.) * 5., .38) * backness * smoothstep(.15, 1., align)
       + (uUnder > .5 ? a6.z * pow(max(dot(viewDir, uSun), 0.), 3.) : 0.)) * vec3(1.5, 1.2, .4) * uTint)
-      * dapple(centre.xz);
+      * dapple(centre.xz) * pools(centre);
   c1 *= thru;
   c2 *= thru;
 #else
@@ -1806,7 +1832,8 @@ ${curtainGLSL}
 #define GUSTFROM 5.
 #define PALEMOST .1
 #define LEEMOST .09
-  vec3 thru = (1. + a6.z * pow(max(dot(viewDir, uSun), 0.), 3.) * vec3(1.5, 1.2, .4) * uTint) * dapple(centre.xz);
+  vec3 thru = (1. + a6.z * pow(max(dot(viewDir, uSun), 0.), 3.) * vec3(1.5, 1.2, .4) * uTint) * dapple(centre.xz)
+      * pools(centre);
 #ifdef GRASS
   thru = bedCol(thru) * groundBack(viewDir.xz, a7.x);
 #elif defined(RANK)
@@ -2059,6 +2086,13 @@ float laid(float cover, float u, float v, float asp, float shape, float dry, vec
     /* a stroke of water is far wider than it looks, seen along the surface, and its round end comes out as a straight
        edge: both ends are drawn out into bristles of unequal length */
     cover *= smoothstep(0., .5, min(fromStart * .7, fromEnd) - (bristle.r * 1.1 + broad.b * .5 - .35) * 1.3);
+#endif
+#ifdef TAIL
+    /* a stroke that is looked at from near (the logo, tools/flat.js): it does not stop at the end of its ribbon, in a
+       straight cut, but each bristle runs dry where its own paint is spent */
+    vec2 lane = vec2(u * .9, vP.y * 3.7);
+    float spent = texture(tNoise, lane).r * .5 + texture(tNoise, lane * vec2(2.7, 1.) + .31).g * .5;
+    cover *= smoothstep(0., .45, fromEnd - .05 - .35 * u * u - 1.2 * spent);
 #endif
   }
 #ifdef LENS

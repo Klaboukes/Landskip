@@ -139,6 +139,8 @@ Parts: `fennoscandia` Norway, Sweden and Finland; `russia` the taiga beyond the 
 | marshmarigold | Marsh marigold, *Caltha palustris* | all | sightings only (GBIF Fennoscandia 147973, Western Siberia 1871) | added |
 | spottedorchid | Heath spotted orchid, *Dactylorhiza maculata* | all | sightings only (GBIF Fennoscandia 173794, Western Siberia 1207) | added |
 | yarrow | Yarrow, *Achillea millefolium* | all | sightings only (GBIF Fennoscandia 203673, Western Siberia 2818) | added |
+| fairyring | Fairy ring champignon, *Marasmius oreades* | all | sightings only (GBIF 1129) | lives there |
+| flyagaric | Fly agaric, *Amanita muscaria* | all | sightings only (GBIF 11416) | lives there |
 | ptarmigan | Willow ptarmigan, *Lagopus lagopus* | all | sightings only (GBIF Fennoscandia 151828, Western Siberia 236) | added |
 | whiteptarmigan | Willow ptarmigan in winter, *Lagopus lagopus* | all | sightings only (GBIF Fennoscandia 151828, Western Siberia 236) | added |
 | blackgrouse | Black grouse, *Lyrurus tetrix* | all | sightings only (GBIF Fennoscandia 260132, Western Siberia 1050) | added |
@@ -247,6 +249,9 @@ One land, the Atlantic side of Europe.
 | meadowsweet | Meadowsweet, *Filipendula ulmaria* | all | sightings only (GBIF 795439) | added |
 | loosestrife | Purple loosestrife, *Lythrum salicaria* | all | sightings only (GBIF 508657) | added |
 | yarrow | Yarrow, *Achillea millefolium* | all | sightings only (GBIF 1107519) | added |
+| puffball | Giant puffball, *Calvatia gigantea* | there | sightings only (GBIF 11292) | lives there |
+| fairyring | Fairy ring champignon, *Marasmius oreades* | there | sightings only (GBIF 24578) | lives there |
+| flyagaric | Fly agaric, *Amanita muscaria* | there | sightings only (GBIF 200104) | lives there |
 | partridge | Grey partridge, *Perdix perdix* | all | sightings only (GBIF 373710) | added |
 | goldfinch | European goldfinch, *Carduelis carduelis* | all | sightings only (GBIF 3191062) | added |
 | woodpigeon | Common wood pigeon, *Columba palumbus* | all | sightings only (GBIF 5837143) | added |
@@ -987,6 +992,7 @@ Parts: `hokkaido` Hokkaido, in the north of Japan; `honshu` Honshu, in Japan; `k
 | stimpsonghost | Stimpson’s ghost crab, *Ocypode stimpsoni* | honshu, kyushu, sado | sightings only (GBIF 133) | lives there, summer and autumn (step 57) |
 | sanderling | Sanderling, *Calidris alba* | all | sightings only (GBIF 3765) | lives there, spring and autumn (step 57) |
 | goldbandlily | Golden-rayed lily, *Lilium auratum* | honshu | sightings only (GBIF Hokkaido 1, Honshu 1083, Kyushu 0, Sado 4) | added |
+| flyagaric | Fly agaric, *Amanita muscaria* | hokkaido, honshu | sightings only (GBIF 168; none in the boxes of Kyushu and Sado) | in those parts only |
 | greenpheasant | Green pheasant, *Phasianus versicolor* | honshu, kyushu, sado | sightings only (GBIF Hokkaido 8, Honshu 12544, Kyushu 289, Sado 64) | added |
 | greystarling | White-cheeked starling, *Spodiopsar cineraceus* | all | sightings only (GBIF Hokkaido 1529, Honshu 80939, Kyushu 3800, Sado 74) | added |
 | azuremagpie | Azure-winged magpie, *Cyanopica cyanus* | honshu | sightings only (GBIF Hokkaido 1, Honshu 18769, Kyushu 2, Sado 0) | added |
@@ -1088,6 +1094,9 @@ Parts: `parkland` the aspen parkland of Canada; `shortgrass` the shortgrass plai
 | milkweed | Common milkweed, *Asclepias syriaca* | tallgrass | sightings only (GBIF parkland 9, shortgrass 14, tallgrass 1526, Rockies 1) | added |
 | woodlily | Wood lily, *Lilium philadelphicum* | parkland, shortgrass, rockies | sightings only (GBIF parkland 1208, shortgrass 32, tallgrass 3, Rockies 1570) | added |
 | yarrow | Yarrow, *Achillea millefolium* | all | sightings only (GBIF parkland 1791, shortgrass 619, tallgrass 845, Rockies 3847) | added |
+| puffball | Giant puffball, *Calvatia gigantea* | tallgrass | sightings only (GBIF 78; the parkland and the foot of the Rockies 5 each, the shortgrass 2) | in that part only |
+| fairyring | Fairy ring champignon, *Marasmius oreades* | all | sightings only (GBIF 318) | lives there |
+| flyagaric | Fly agaric, *Amanita muscaria* | parkland, rockies | sightings only (GBIF 382; its birches and spruces are not in the other two) | in those parts only |
 | switchgrass | Switchgrass, *Panicum virgatum* | shortgrass, tallgrass | sightings only (GBIF parkland 5, shortgrass 455, tallgrass 649, Rockies 0) | added |
 | littlebluestem | Little bluestem, *Schizachyrium scoparium* | all | sightings only (GBIF parkland 122, shortgrass 474, tallgrass 492, Rockies 87) | added |
 | prairiechicken | Greater prairie chicken, *Tympanuchus cupido* | shortgrass, tallgrass | sightings only (GBIF parkland 57, shortgrass 2499, tallgrass 4161, Rockies 5) | added |
@@ -1178,6 +1187,9 @@ Parts: `alps` the Alps; `trentino` the Alps of Trentino.
 | marshmarigold | Marsh marigold, *Caltha palustris* | all | sightings only (GBIF 65430) | added |
 | fireweed | Fireweed, *Chamaenerion angustifolium* | all | sightings only (GBIF 48032) | added |
 | yarrow | Yarrow, *Achillea millefolium* | all | sightings only (GBIF 76460) | added |
+| puffball | Giant puffball, *Calvatia gigantea* | all | sightings only (GBIF 299) | lives there |
+| fairyring | Fairy ring champignon, *Marasmius oreades* | all | sightings only (GBIF 2130) | lives there |
+| flyagaric | Fly agaric, *Amanita muscaria* | all | sightings only (GBIF 10834) | lives there |
 | rockptarmigan | Rock ptarmigan, *Lagopus muta* | all | sightings only (GBIF 20888) | added |
 | snowptarmigan | Rock ptarmigan in winter, *Lagopus muta* | all | sightings only (GBIF 20888) | added |
 | blackgrouse | Black grouse, *Lyrurus tetrix* | all | sightings only (GBIF 39006) | added |
@@ -1374,6 +1386,8 @@ Parts: `central` Monterey and Big Sur; `channel` the Channel Islands of Californ
 | plumose | Giant plumose anemone, *Metridium farcimen* | central | Wikipedia; iNaturalist 115 | in that part only |
 | turkishtowel | Turkish towel, *Chondracanthus corymbiferus* | all | sightings only (iNaturalist 46) | lives there |
 | splitkelp | Southern stiff kelp, *Laminaria setchellii* | all | sightings only (iNaturalist, none at the islands) | open: at the Channel Islands? |
+| pinkrock | Pink coralline crust, *Crusticorallina muricata* | all | looked for and not found under this name | open: which name it goes by |
+| sandcastle | Sandcastle worm, *Phragmatopoma californica* | all | sightings only (iNaturalist 2384) | lives there |
 | redgorgonian | Red gorgonian, *Leptogorgia chilensis* | channel | ZooKeys 860 (2019), read as a search's summary: Anacapa Island and south; GBIF | in that part only |
 | goldengorgonian | California golden gorgonian, *Muricea californica* | channel | ZooKeys 860 (2019), read as a search's summary: Point Conception and south; GBIF | in that part only |
 | garibaldi | Garibaldi, *Hypsypops rubicundus* | channel | Wikipedia; Monterey Bay Aquarium garibaldi; iNaturalist 3317 | in that part only |
@@ -1536,3 +1550,28 @@ One land, the west coast of the Antarctic Peninsula in its summer (November to F
 | antarcticshag | Antarctic shag, *Leucocarbo bransfieldensis* | there | sightings only (GBIF 953) | added |
 | stormpetrel | Wilson's storm petrel, *Oceanites oceanicus* | there | sightings only (GBIF 11061) | added |
 | sheathbill | Snowy sheathbill, *Chionis albus* | there | sightings only (GBIF 6107) | added |
+| strapweed | Giant strap weed, *Himantothallus grandifolius* | there | sightings only (GBIF 1200) | added |
+| menziesii | Menzies' sour weed, *Desmarestia menziesii* | there | sightings only (GBIF 158) | added |
+| iridaea | Antarctic rainbow weed, *Iridaea cordata* | there | sightings only (GBIF 1288) | added |
+| palmaria | Antarctic dulse, *Palmaria decipiens* | there | sightings only (GBIF 802) | added |
+| icecrust | Antarctic coralline crust, *Clathromorphum obtectulum* | there | sightings only (GBIF 19) | added |
+| dendrilla | Antarctic yellow sponge, *Dendrilla antarctica* | there | sightings only (GBIF 867) | added |
+| mycale | Antarctic volcano sponge, *Mycale acerata* | there | sightings only (GBIF 864) | added |
+| cactussponge | Cactus sponge, *Isodictya erinacea* | there | sightings only (GBIF 82) | added |
+| icesoftcoral | Antarctic soft coral, *Alcyonium antarcticum* | there | sightings only (GBIF 16) | added |
+| seasquirt | Warty sea squirt, *Cnemidocarpa verrucosa* | there | sightings only (GBIF 1153) | added |
+| iceanemone | Antarctic anemone, *Urticinopsis antarctica* | there | sightings only (GBIF 12) | added |
+| odontaster | Antarctic red star, *Odontaster validus* | there | sightings only (GBIF 2061) | added |
+| brucestar | Antarctic brooding star, *Diplasterias brucei* | there | sightings only (GBIF 836) | added |
+| sunstar | Antarctic sun star, *Labidiaster annulatus* | there | sightings only (GBIF 1022) | added |
+| iceurchin | Antarctic sea urchin, *Sterechinus neumayeri* | there | sightings only (GBIF 1972) | added |
+| icefeatherstar | Antarctic feather star, *Promachocrinus kerguelensis* | there | sightings only (GBIF 426) | added |
+| leopardseal | Leopard seal, *Hydrurga leptonyx* | there | sightings only (GBIF 6668) | added |
+| weddellunder | Weddell seal, *Leptonychotes weddellii* | there | sightings only (GBIF 47751) | added |
+| blackrockcod | Black rockcod, *Notothenia coriiceps* | there | sightings only (GBIF 269) | added |
+| emeraldrockcod | Emerald rockcod, *Trematomus bernacchii* | there | sightings only (GBIF 120) | added |
+| mackerelicefish | Mackerel icefish, *Champsocephalus gunnari* | there | sightings only (GBIF 212) | added |
+| silverfish | Antarctic silverfish, *Pleuragramma antarctica* | there | sightings only (GBIF 202) | added |
+| krill | Antarctic krill, *Euphausia superba* | there | sightings only (GBIF 129182) | added |
+| antarcticjelly | Antarctic jellyfish, *Diplulmaris antarctica* | there | sightings only (GBIF 6) | added |
+| giantjelly | Giant Antarctic jellyfish, *Desmonema glaciale* | there | sightings only (GBIF 19) | added |

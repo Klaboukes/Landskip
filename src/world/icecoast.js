@@ -7,7 +7,7 @@
 // flat on top with steep walls; one that has turned over is smooth, or worn to points; the ice that shows is about a
 // tenth of it, and those near the shore stand on the bottom.
 import {
-  GRID, HALF, MAP, SEA, TAU, clamp, draw, fbm, gazeAt, groundAt, lerp, mkRng, normalAt, pick, smooth, trackAt
+  GRID, HALF, MAP, SEA, TAU, clamp, draw, eyeAt, fbm, gazeAt, groundAt, lerp, mkRng, normalAt, pick, smooth, trackAt
 } from './world.js';
 import {FAUNA} from './nature.js';
 import {viewsOf} from './crowds.js';
@@ -102,7 +102,7 @@ export function iceberg(W) {
   }
   /* the shoals: only on the map; further out nobody swims */
   for (const {x, z, r} of W.bergs) {
-    const reach = r * 1.5,
+    const reach = r * 1.3,
       cell = MAP / (GRID - 1),
       from = at => clamp(Math.floor((at - reach + HALF) / cell), 0, GRID - 1),
       to = at => clamp(Math.ceil((at + reach + HALF) / cell), 0, GRID - 1);
@@ -111,7 +111,7 @@ export function iceberg(W) {
       for (let i = from(x); i <= to(x); i++) {
         const off = Math.hypot(i * cell - HALF - x, j * cell - HALF - z) / r,
           at = j * GRID + i;
-        W.h[at] = Math.max(W.h[at], lerp(W.h[at], SEA - SHOAL, 1 - smooth(0.88, 1.5, off)));
+        W.h[at] = Math.max(W.h[at], lerp(W.h[at], SEA - SHOAL, 1 - smooth(0.84, 1.2, off)));
       }
   }
 }
@@ -120,9 +120,149 @@ export function bergFoot(W, x, z) {
   let most = 0;
   for (const berg of W.bergs || []) {
     const off = Math.hypot(berg.x - x, berg.z - z);
-    if (off < berg.r * 1.5) most = Math.max(most, 1 - smooth(1, 1.45, off / berg.r));
+    if (off < berg.r * 1.4) most = Math.max(most, 1 - smooth(1, 1.3, off / berg.r));
   }
   return most;
+}
+
+/* THE SHAPE OF A FLOE, which the brush paints and everything that swims keeps clear of. No two are alike: a slab with some
+   straight sides, longer than it is wide (slim), or, when small, a round pan that rubbed along others (pan); a larger one
+   has broken into pieces, each with a height and a depth of its own. Where two were pressed together there is a ridge of
+   blocks, a little above the ice and far more below it; where they drifted apart a crack.
+   pieces: {corners: [x, z] round its edge, up: how high it stands over the water, deep: how far it goes down};
+   ridges: {x, z, dx, dz (its direction), half: half its length, high, deep}; deep: the deepest of it all,
+   with what bulges out of its underside (bulge: up to so many times as deep, LUMP in bergs.js) */
+const SLAB = {
+  slim: [0.5, 0.92], sides: [4, 6], pan: 0.18, panTo: 1.6, crack: [0.1, 0.55], ridged: 0.55, ridgeFrom: 2.6,
+  deep: [0.45, 1.6], keel: [1.3, 2.7], sail: [0.35, 0.95], bulge: 1.45
+};
+/* the part of a polygon on one side of a line through (x, z), whose normal points to the side that is kept */
+function partOf(corners, x, z, normalX, normalZ) {
+  const side = ([cx, cz]) => (cx - x) * normalX + (cz - z) * normalZ,
+    part = [];
+  corners.forEach((corner, i) => {
+    const next = corners[(i + 1) % corners.length],
+      a = side(corner),
+      b = side(next);
+    if (a >= 0) part.push(corner);
+    if (a * b < 0) part.push([0, 1].map(k => lerp(corner[k], next[k], a / (a - b))));
+  });
+  return part;
+}
+const middleOf = corners => [0, 1].map(k => corners.reduce((sum, corner) => sum + corner[k], 0) / corners.length);
+const wideOf = corners => {
+  const [x, z] = middleOf(corners);
+  return corners.reduce((most, corner) => Math.max(most, Math.hypot(corner[0] - x, corner[1] - z)), 0);
+};
+function floeAt(W, x, z, r, own) {
+  const R = mkRng(own + 77),
+    turn = R() * TAU,
+    pan = r < SLAB.panTo && R() < SLAB.pan,
+    slim = pan ? lerp(0.82, 1, R()) : lerp(...SLAB.slim, R()),
+    count = pan ? 10 : SLAB.sides[0] + Math.floor(R() * (SLAB.sides[1] - SLAB.sides[0] + 1)),
+    thick = lerp(0.16, 0.42, Math.min(1, r / 6)),
+    /* never so deep that it would lie on the bed */
+    room = Math.max(0.25, (SEA - groundAt(W, x, z)) * 0.5),
+    size = r * 0.94;
+  const corners = Array.from({length: count}, (_, i) => {
+    const angle = ((i + (pan ? 0.2 : 0.85) * (R() - 0.5)) / count) * TAU,
+      out = size * lerp(pan ? 0.95 : 0.84, 1, R()),
+      along = Math.cos(angle) * out,
+      across = Math.sin(angle) * out * slim;
+    return [x + Math.cos(turn) * along - Math.sin(turn) * across, z + Math.sin(turn) * along + Math.cos(turn) * across];
+  });
+  let parts = [corners];
+  const ridges = [],
+    cuts = r < 1.4 ? 0 : r < 3 ? (R() < 0.45 ? 1 : 0) : 1 + Math.floor(R() * Math.min(4, r / 2.4));
+  for (let cut = 0; cut < cuts; cut++) {
+    parts.sort((a, b) => wideOf(b) - wideOf(a));
+    const largest = parts.shift(),
+      [midX, midZ] = middleOf(largest),
+      wide = wideOf(largest),
+      bearing = R() * TAU,
+      normalX = Math.cos(bearing),
+      normalZ = Math.sin(bearing),
+      off = (R() - 0.5) * wide * 0.7,
+      lineX = midX + normalX * off,
+      lineZ = midZ + normalZ * off,
+      ridge = r > SLAB.ridgeFrom && R() < SLAB.ridged,
+      apart = ridge ? 0 : lerp(...SLAB.crack, R()) / 2;
+    for (const way of [1, -1]) {
+      const part = partOf(largest, lineX, lineZ, normalX * way, normalZ * way);
+      if (part.length > 2) parts.push(part.map(([cx, cz]) => [cx + normalX * way * apart, cz + normalZ * way * apart]));
+    }
+    if (!ridge) continue;
+    /* as long as the line is inside the piece */
+    const along = largest.map(([cx, cz], i) => {
+      const [nextX, nextZ] = largest[(i + 1) % largest.length],
+        a = (cx - lineX) * normalX + (cz - lineZ) * normalZ,
+        b = (nextX - lineX) * normalX + (nextZ - lineZ) * normalZ,
+        t = a / (a - b);
+      return a * b < 0 ? -(lerp(cx, nextX, t) - lineX) * normalZ + (lerp(cz, nextZ, t) - lineZ) * normalX : null;
+    }).filter(at => at !== null);
+    if (along.length < 2) continue;
+    const from = Math.min(...along),
+      to = Math.max(...along);
+    ridges.push({
+      x: lineX - normalZ * (from + to) / 2, z: lineZ + normalX * (from + to) / 2, dx: -normalZ, dz: normalX,
+      half: (to - from) / 2, high: lerp(...SLAB.sail, R()), deep: Math.min(room, lerp(...SLAB.keel, R()))
+    });
+  }
+  const pieces = parts.map(part => ({
+    corners: part, up: thick * lerp(0.65, 1.4, R()),
+    deep: Math.min(room, lerp(...SLAB.deep, Math.min(1, r / 7)) * lerp(0.65, 1.35, R()))
+  }));
+  const deep = Math.max(...pieces.map(piece => piece.deep * SLAB.bulge + 0.1), ...ridges.map(ridge => ridge.deep + 0.1));
+  return {x, z, r, own, thick, pieces, ridges, deep};
+}
+/* how high the ice stands at a place on a floe, where that lies at least so far (room) from the edge and the cracks; else null */
+function iceAt(floe, x, z, room) {
+  for (const {corners, up} of floe.pieces) {
+    const [midX, midZ] = middleOf(corners);
+    let within = 1e9;
+    corners.forEach(([fromX, fromZ], i) => {
+      const [toX, toZ] = corners[(i + 1) % corners.length],
+        long = Math.hypot(toX - fromX, toZ - fromZ) || 1,
+        side = (px, pz) => ((toX - fromX) * (pz - fromZ) - (toZ - fromZ) * (px - fromX)) / long;
+      within = Math.min(within, side(x, z) * Math.sign(side(midX, midZ)));
+    });
+    if (within >= room) return SEA + up;
+  }
+  return null;
+}
+/* HOW DEEP THE ICE GOES over a place in the sea, in metres under the surface: 0 where the water is open, and rising
+   gently toward a floe from a few metres off, so that what swims after it goes down in good time (LID.near) */
+const LID = {near: 3.4, half: 240};
+const lidOf = (floes, x, z) => {
+  let deep = 0;
+  for (const floe of floes) {
+    const off = Math.hypot(floe.x - x, floe.z - z) - floe.r;
+    if (off < LID.near) deep = Math.max(deep, floe.deep * (1 - smooth(0.4, LID.near, off)));
+  }
+  return deep;
+};
+/* the same for the whole sea, a value to a metre: for the many that ask each frame (iceOver) */
+function layLid(W) {
+  const n = LID.half * 2;
+  W.lid = new Float32Array(n * n);
+  for (const floe of W.floes) {
+    const reach = Math.ceil(floe.r + LID.near);
+    for (let j = Math.max(0, Math.floor(floe.z) - reach + LID.half); j <= Math.min(n - 1, Math.floor(floe.z) + reach + LID.half); j++)
+      for (let i = Math.max(0, Math.floor(floe.x) - reach + LID.half); i <= Math.min(n - 1, Math.floor(floe.x) + reach + LID.half); i++)
+        W.lid[j * n + i] = Math.max(W.lid[j * n + i], lidOf([floe], i - LID.half, j - LID.half));
+  }
+}
+export function iceOver(W, x, z) {
+  if (!W.lid) return 0;
+  const n = LID.half * 2,
+    atX = x + LID.half,
+    atZ = z + LID.half,
+    i = Math.floor(atX),
+    j = Math.floor(atZ);
+  if (i < 0 || j < 0 || i > n - 2 || j > n - 2) return 0;
+  const at = j * n + i,
+    u = atX - i;
+  return lerp(lerp(W.lid[at], W.lid[at + 1], u), lerp(W.lid[at + n], W.lid[at + n + 1], u), atZ - j);
 }
 
 /* THE FLOES: flat pieces of sea ice, in fields where the wind has driven them together, with open water between. r:
@@ -141,7 +281,6 @@ export function floes(W) {
     const x = (R() - 0.5) * 2 * FLOE.most,
       z = (R() - 0.5) * 2 * FLOE.most,
       r = lerp(FLOE.from, FLOE.to, R() ** 2.6),
-      turn = R() * TAU,
       own = Math.floor(R() * 1e9),
       roll = R(),
       field = fbm(x * 0.013 + W.nz, z * 0.013 + W.nx, 3);
@@ -155,7 +294,7 @@ export function floes(W) {
           other => Math.hypot(other.x - x, other.z - z) < (other.r + r) * 1.04
         );
     if (touches) continue;
-    const floe = {x, z, r, turn, own, thick: lerp(0.16, 0.42, Math.min(1, r / 6))};
+    const floe = floeAt(W, x, z, r, own);
     W.floes.push(floe);
     cells.set(key(x, z), [...(cells.get(key(x, z)) || []), floe]);
   }
@@ -277,6 +416,7 @@ export function colony(W) {
     walkers: Math.round(spots.length * lerp(0.08, 0.13, R())),
     chicks: W.season === 'summer'
   };
+  W.floes = W.floes.filter(floe => W.colony.swim.every(([sx, sz]) => Math.hypot(sx - floe.x, sz - floe.z) > floe.r + LANE));
   const kind = {key, def};
   W.fauna.push(kind);
   W.groups.push({
@@ -284,9 +424,11 @@ export function colony(W) {
     rad: Math.min(main.a, 6), ph: 0, colony: W.colony
   });
 }
+/* where they swim they keep a lane open, so wide to both sides: they dive no deeper than a man's height there, and a floe
+   goes as deep */
+const LANE = 3;
 /* THE ROUND THEY SWIM, from the end of the path out over deep water and back to it: places a metre or so apart, each with
-   how deep it is there and whether ice lies over it. The longest that has water enough all along, straight out or a
-   little to one side */
+   how deep it is there. The longest that has water enough all along, straight out or a little to one side */
 function swimRound(W, path) {
   const [endX, endZ] = path[path.length - 1],
     [beforeX, beforeZ] = path[path.length - 3],
@@ -307,7 +449,7 @@ function swimRound(W, path) {
           z = endZ + Math.sin(bearing) * far + Math.cos(bearing) * side,
           deep = SEA - groundAt(W, x, z);
         if (deep < 0.85) shallow++;
-        round.push([x, z, deep, W.floes.some(floe => Math.hypot(floe.x - x, floe.z - z) < floe.r + 1.6)]);
+        round.push([x, z, deep]);
       }
       if (!shallow) return round;
       if (!best || shallow / n < best.share) best = {round, share: shallow / n};
@@ -452,7 +594,7 @@ export function haulOut(W) {
       places = [];
     if (def.on === 'floe') {
       for (const floe of W.floes)
-        if (floe.r > HAUL.floe) places.push({x: floe.x, z: floe.z, r: floe.r * 0.55, y: SEA + floe.thick, floe});
+        if (floe.r > HAUL.floe) places.push({x: floe.x, z: floe.z, r: floe.r * 0.75, floe});
     } else
       for (let x = -HALF * 0.8; x < HALF * 0.8; x += HAUL.step)
         for (let z = -HALF * 0.8; z < HALF * 0.8; z += HAUL.step) {
@@ -467,22 +609,179 @@ export function haulOut(W) {
       if (!left || place.score < 0.8) break;
       if (!clear(place.x, place.z)) continue;
       const hauled = [],
-        many = place.floe ? Math.min(draw(R, def.n), Math.floor(place.r / 1.1)) : draw(R, def.n);
-      for (let tries = 0; tries < 60 && hauled.length < many; tries++) {
+        many = place.floe ? Math.min(draw(R, def.n), Math.floor(place.r / 1.6)) : draw(R, def.n);
+      for (let tries = 0; tries < 120 && hauled.length < many; tries++) {
         const angle = R() * TAU,
           off = Math.sqrt(R()) * place.r,
           x = place.x + Math.cos(angle) * off,
           z = place.z + Math.sin(angle) * off,
-          height = groundAt(W, x, z) - SEA;
-        if (!place.floe && (height < 0.3 || height > 2.4)) continue;
+          /* on a floe they lie whole on one piece of it, not over a crack */
+          height = place.floe ? iceAt(place.floe, x, z, def.size * 0.55) - SEA : groundAt(W, x, z) - SEA;
+        if (place.floe ? height < 0 : height < 0.3 || height > 2.4) continue;
         if (hauled.some(other => Math.hypot(other[0] - x, other[1] - z) < def.size * 0.75)) continue;
-        hauled.push([x, z, place.floe ? place.y : SEA + height, R() * TAU, R()]);
+        hauled.push([x, z, SEA + height, R() * TAU, R()]);
       }
       if (!hauled.length) continue;
       left--;
       taken.push([place.x, place.z]);
       if (!W.fauna.includes(kind)) W.fauna.push(kind);
       W.groups.push({species: kind, n: hauled.length, air: false, x: place.x, z: place.z, rad: place.r, ph: 0, hauled});
+    }
+  }
+}
+
+/* THE GREAT BERGS IN THE OFFING: on the side where the sea is open (W.peaks.open) some flat ones, broken off an ice shelf,
+   stand on the horizon, small with distance. So far out nothing swims or walks: they are there to be seen */
+const OFFING = {from: 460, to: 1900, high: [16, 38], wide: [1.6, 5]};
+export function offing(W) {
+  W.offing = [];
+  const {open} = W.peaks || {};
+  if (!open || !W.biomeDef.offing) return;
+  const R = mkRng(W.seed * 7433 + 11),
+    count = draw(R, W.biomeDef.offing);
+  for (let i = 0; i < count; i++) {
+    const bearing = open.az + ((i + R()) / count * 2 - 1) * open.wide * 0.95,
+      off = lerp(OFFING.from, OFFING.to, R() ** 0.8),
+      h = lerp(...OFFING.high, R());
+    W.offing.push({
+      kind: R() < 0.75 ? 'table' : 'peak', x: Math.sin(bearing) * off, z: -Math.cos(bearing) * off,
+      r: h * lerp(...OFFING.wide, R() ** 1.5), h, turn: R() * TAU, tilt: R() * 0.12, blue: 0, own: Math.floor(R() * 1e9)
+    });
+  }
+}
+
+/* WHERE THE EYE GOES DOWN THROUGH THE SURFACE and comes up again there is open water: no floe stands on its lens. room:
+   metres kept clear, near: how close to the surface that counts. (A dive is not laid through a floe with a seal on it) */
+const CROSSING = {room: 5, near: 3.2};
+export function openWay(W) {
+  if (!W.eye.dives || !W.floes) return;
+  const seconds = 780,
+    crossed = [];
+  for (const [middle, wide] of W.eye.dives)
+    for (let k = -Math.round(wide); k <= wide; k++) {
+      const [x, z, high] = eyeAt(W, (W.eye.dir * (middle + k) * TAU) / seconds);
+      if (Math.abs(high - SEA) < CROSSING.near) crossed.push([x, z]);
+    }
+  const open = floe => crossed.every(([x, z]) => Math.hypot(floe.x - x, floe.z - z) > floe.r + CROSSING.room);
+  W.floes = W.floes.filter(open);
+  /* and in between a roof: a field of floes over the way it swims and before it, with leads of open water through which
+     the light falls (lid: how many, in antarctic.js) */
+  const R = mkRng(W.seed * 7687 + 41);
+  for (const way of W.reef.ways) {
+    const middle = way.slice(Math.floor(way.length * 0.25), Math.ceil(way.length * 0.75));
+    let left = W.reef.sea.lid || 0;
+    for (let tries = 0; tries < 1500 && left > 0; tries++) {
+      const [x, z, , toX, toZ] = middle[Math.floor(R() * middle.length)],
+        ahead = lerp(-8, 46, R()),
+        aside = (R() - 0.5) * 60,
+        /* some great ones first, then smaller and smaller between them */
+        r = lerp(1, tries < 40 ? 12 : 7, R() ** (tries < 40 ? 0.8 : 1.6)) * (tries < 200 ? 1 : 0.6),
+        floe = {x: x + toX * ahead - toZ * aside, z: z + toZ * ahead + toX * aside, r};
+      if (SEA - groundAt(W, floe.x, floe.z) < 2.2 || !open(floe)) continue;
+      if (W.bergs.some(berg => Math.hypot(berg.x - floe.x, berg.z - floe.z) < berg.r * 1.12 + r)) continue;
+      if (W.floes.some(other => Math.hypot(other.x - floe.x, other.z - floe.z) < (other.r + r) * 1.05)) continue;
+      /* not over the water where those of the colony come and go */
+      if (W.colony && W.colony.swim.some(([swimX, swimZ]) => Math.hypot(swimX - floe.x, swimZ - floe.z) < r + LANE)) continue;
+      W.floes.push(floeAt(W, floe.x, floe.z, r, Math.floor(R() * 1e9)));
+      left--;
+    }
+  }
+}
+
+/* PENGUINS AT THEIR HUNTING, where the eye swims (W.reef.ways): small parties that go round and round in a long loop
+   before it, along the bed and under the floes, and up to the surface once in a round for a breath. Without them the eye
+   would meet one only by luck. long, wide: half of the loop's length and breadth; off: how far before the eye its middle
+   lies; shifts: how far along its way; from, to: how deep they go (never nearer the bed than above); parties: how many
+   to a loop, birds: in each. They go under the ice, not through it: aside: how far a bird flies beside the loop at the
+   most; below: how much deeper than the ice over it the loop lies; steep: how steeply it may go down to that.
+   W.colony.hunts: {ring: places [x, y, z] all round, long: metres round, parties: [{at: where on the round, 0 to 1,
+   birds, own}]} */
+const HUNT = {
+  shapes: [[30, 9.5, 13.5], [24, 8.5, 12.5], [18, 7.5, 11.5], [13, 6, 10]], shifts: [0, 9, -9, 18, -18],
+  from: 2.4, to: 7, above: 1.3, least: 3.4, parties: [4, 5], birds: [4, 9], places: 180,
+  aside: 2.2, below: 1.35, steep: 0.5
+};
+export function hunts(W) {
+  if (W.colony && W.reef && W.reef.ways) layHunts(W);
+  if (W.floes) layLid(W);
+}
+function layHunts(W) {
+  const R = mkRng(W.seed * 7561 + 29);
+  W.colony.hunts = [];
+  for (const way of W.reef.ways) {
+    const [midX, midZ, , toX, toZ] = way[way.length >> 1],
+      count = draw(R, HUNT.parties),
+      swing = R() * TAU,
+      parties = Array.from({length: count}, (_, i) => ({
+        at: (i + 0.5 * R()) / count, birds: draw(R, HUNT.birds), own: R()
+      }));
+    /* the largest loop that has water enough all round, and no berg in it; where the shore is near on one side it lies
+       further along the way (shifts), or on the other side of the eye */
+    const tries = HUNT.shapes.flatMap(([long, wide, off]) =>
+      [1, -1].flatMap(side => HUNT.shifts.map(shift => [long, wide, off * side, shift])));
+    for (const [long, wide, off, shift] of tries) {
+      const ring = Array.from({length: HUNT.places}, (_, i) => {
+        const angle = (i / HUNT.places) * TAU,
+          ahead = off + Math.cos(angle) * wide * (1 + 0.16 * Math.sin(angle * 3 + swing)),
+          along = Math.sin(angle) * long + shift;
+        return [midX + toX * ahead - toZ * along, 0, midZ + toZ * ahead + toX * along];
+      });
+      const deep = ring.map(([x, , z]) => SEA - groundAt(W, x, z));
+      if (deep.some(depth => depth < HUNT.least)) continue;
+      if (ring.some(([x, , z]) => W.bergs.some(berg => Math.hypot(berg.x - x, berg.z - z) < berg.r * 1.34 + HUNT.aside))) continue;
+      /* where they come up: the place furthest from ice, on the far side of the loop; and round it the water is open */
+      let breath = 0,
+        most = -1;
+      ring.forEach(([x, , z], i) => {
+        if (Math.cos((i / HUNT.places) * TAU) < 0.1) return;
+        const clear = W.floes.reduce((least, floe) => Math.min(least, Math.hypot(floe.x - x, floe.z - z) - floe.r), 12);
+        if (clear > most) [breath, most] = [i, clear];
+      });
+      const [breathX, , breathZ] = ring[breath],
+        lain = W.groups.filter(group => group.hauled);
+      W.floes = W.floes.filter(floe => {
+        if (lain.some(({cx, cz}) => Math.hypot(cx - floe.x, cz - floe.z) < floe.r)) return true;
+        if (Math.hypot(floe.x - breathX, floe.z - breathZ) < floe.r + 5.5) return false;
+        /* nor any floe that leaves them no room over the bed */
+        return ring.every(([x, , z], i) =>
+          Math.hypot(floe.x - x, floe.z - z) > floe.r + LID.near || deep[i] - HUNT.above > floe.deep + HUNT.below + 0.3);
+      });
+      let depths = ring.map((_, i) => {
+        const t = (i / HUNT.places) * TAU,
+          fromBreath = Math.abs(((i - breath + HUNT.places * 1.5) % HUNT.places) - HUNT.places / 2) / HUNT.places,
+          dives = lerp(HUNT.from, HUNT.to, 0.5 + 0.32 * Math.sin(t * 2 + swing) + 0.18 * Math.sin(t * 5 + swing * 2)),
+          floor = Math.min(...[-6, -3, 0, 3, 6].map(k => deep[(i + k + HUNT.places) % HUNT.places])) - HUNT.above;
+        return lerp(0.12, Math.min(dives, floor), smooth(0.012, 0.13, fromBreath));
+      });
+      for (let round = 0; round < 5; round++)
+        depths = depths.map((depth, i) =>
+          (depths[(i + HUNT.places - 1) % HUNT.places] + depth * 2 + depths[(i + 1) % HUNT.places]) / 4);
+      /* and under the ice: how deep it must be there, coming down to it from both sides */
+      const step = Math.hypot(ring[1][0] - ring[0][0], ring[1][2] - ring[0][2]),
+        ice = ring.map(([x, , z], i) => {
+          const [nextX, , nextZ] = ring[(i + 1) % HUNT.places],
+            far = Math.hypot(nextX - x, nextZ - z) || 1,
+            over = Math.max(...[-1, 0, 1].map(side =>
+              lidOf(W.floes, x - ((nextZ - z) / far) * side * HUNT.aside, z + ((nextX - x) / far) * side * HUNT.aside)));
+          return over > 0.02 ? over + HUNT.below : 0;
+        });
+      const under = ice.map((_, i) => {
+        let least = 0;
+        for (let k = -20; k <= 20; k++)
+          least = Math.max(least, ice[(i + k + HUNT.places) % HUNT.places] - Math.max(0, Math.abs(k) - 1) * step * HUNT.steep);
+        return least;
+      });
+      depths = depths.map((depth, i) => Math.max(depth, under[i]));
+      for (let round = 0; round < 6; round++)
+        depths = depths.map((depth, i) => Math.max(ice[i],
+          (depths[(i + HUNT.places - 1) % HUNT.places] + depth * 2 + depths[(i + 1) % HUNT.places]) / 4));
+      ring.forEach((place, i) => (place[1] = SEA - depths[i]));
+      const round = ring.reduce((sum, at, i) => {
+        const next = ring[(i + 1) % HUNT.places];
+        return sum + Math.hypot(next[0] - at[0], next[1] - at[1], next[2] - at[2]);
+      }, 0);
+      W.colony.hunts.push({ring, long: round, parties});
+      break;
     }
   }
 }

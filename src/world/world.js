@@ -8,8 +8,9 @@ import {windOf, swellOf} from './wind.js';
 import {passers, passages} from './passage.js';
 import {crowds} from './crowds.js';
 import {spreadOut} from './ponds.js';
-import {colony, floes, haulOut, iceberg} from './icecoast.js';
+import {colony, floes, haulOut, hunts, iceberg, offing, openWay} from './icecoast.js';
 import {showers} from './shower.js';
+import {fungi} from './fungi.js';
 import {bandRises, bands} from './bands.js';
 import {takeSardines, greatSchool} from './school.js';
 
@@ -94,6 +95,9 @@ const REEF_LAND = {atoll: 0.1, archipelago: 0.12};
    fauna, shoals, garden: who swims there: large ones, schools, those of the gardens.
    water: its light, two of the LOOKS mixed (a, b, t) and how thick it is (haze); clear: how far one sees into it from the
    air; fall: how fast the light goes out on the way down; rock: the colour its bed has from the air (all in paint.js) */
+/* landFirst: the land is as large as without such a sea (but where land says so), and the eye goes about it as about any land (wideRound: false),
+   low passes and all; it only dives besides (the Antarctic, whose land has the penguins) */
+const wideRound = W => !!W.reef && !W.reef.sea.landFirst;
 const SHELF = {out: 4, by: 0.2, uneven: 2.6, edge: 0.6, drop: 24};
 /* THE SHAPES a world can have. The first four have the sea all round: they are for lands that lie by a sea, and no
    part of the Earth that is far from one has them (inland, in parts.js; tools/checks.mjs looks). out: the land goes on
@@ -409,7 +413,10 @@ function land(W, R) {
       );
       /* a reef with land on it (W.reef): the land is small, a few low islands, and the picture is the water round
          them (the owner, 2026-12-21) */
-      if (W.reef && !shape.out) inland -= {...REEF_LAND, ...W.reef.sea.land}[layout] || W.reef.sea.less || 0.55;
+      if (W.reef && !shape.out)
+        inland -= W.reef.sea.landFirst
+          ? W.reef.sea.land[layout] || 0
+          : {...REEF_LAND, ...W.reef.sea.land}[layout] || W.reef.sea.less || 0.55;
       if (!shape.out) inland = Math.min(inland, (214 - Math.max(Math.abs(x), Math.abs(z))) / 45);
       let height;
       if (inland > 0) {
@@ -488,7 +495,7 @@ function middle(W) {
       if (heights[j * GRID + i] > SEA + 0.5) spread += (i * cell - HALF - midX) ** 2 + (j * cell - HALF - midZ) ** 2;
   W.mid = [midX, midZ];
   /* round a reef with a little land on it the loop is wide: the eye goes out over the corals */
-  W.ring = Math.min(clamp((count ? Math.sqrt(spread / count) : 100) * 1.02 + 18, W.reef ? 105 : 80, 165), W.reach);
+  W.ring = Math.min(clamp((count ? Math.sqrt(spread / count) : 100) * 1.02 + 18, wideRound(W) ? 105 : 80, 165), W.reach);
 }
 
 /* the way the ground faces */
@@ -534,7 +541,7 @@ export function inBelt(W, key, height) {
   const up = height / W.treeline;
   return (belt[0] ? smooth(belt[0] - 0.12, belt[0] + 0.04, up) : 1) * (1 - smooth(belt[1] - 0.04, belt[1] + 0.12, up));
 }
-const atHeight = (region, layout, key) => {
+export const atHeight = (region, layout, key) => {
   const belt = region.belts && region.belts[key],
     up = region.stands && region.stands[layout];
   return !belt || up === undefined || (up >= belt[0] && up <= belt[1]);
@@ -937,7 +944,7 @@ export function highAt(W, x, z, swell, swell2) {
       : W.under
         ? Math.min(ground + 3 + 4 * swell + 3 * swell2, W.surf - 3.5)
         : ground + wood + (
-          (9 + 8 * swell + 6 * swell2) * (W.scene ? 0.42 : 1) + (W.reef ? (W.reef.sea.high ?? REEF_HIGH) : 0)
+          (9 + 8 * swell + 6 * swell2) * (W.scene ? 0.42 : 1) + (wideRound(W) ? (W.reef.sea.high ?? REEF_HIGH) : 0)
         ) * (1 - 0.5 * gladeAt(W, x, z)),
     deep
   ];
@@ -950,7 +957,7 @@ export function gazeAt(W, angle) {
   if (scene) return [scene.x + 14 * Math.sin(angle * 2 + path.p2), scene.z + 14 * Math.cos(angle * 3 + path.p4)];
   const out = LAYOUTS[W.layout].out,
     lookAngle = angle + path.dir * ((out ? 2.2 : 0.95) + 0.3 * Math.sin(angle * 3 + path.p4)),
-    lookRadius = W.ring * ((out ? 0.45 : W.reef ? 0.6 : 0.3) + 0.14 * Math.sin(angle * 2 + path.p2));
+    lookRadius = W.ring * ((out ? 0.45 : wideRound(W) ? 0.6 : 0.3) + 0.14 * Math.sin(angle * 2 + path.p2));
   if (W.creek) {
     const low = creekLow(W, angle),
       [aheadX, aheadZ] = trackAt(W, angle + path.dir * CREEK.ahead);
@@ -989,8 +996,11 @@ export function eyeAt(W, angle) {
   if (!dip) return [x, z, want, lookX, lookZ, lookY];
   /* low over open land (dips): it looks a little down, so that the skyline stays in the upper part of the picture and
      the ground before it fills the lower */
-  const y = lerp(want, DIP_HEIGHT, dip);
-  return [x, z, y, lookX, lookZ, lerp(lookY, y - Math.hypot(lookX - x, lookZ - z) * DIP.look, dip)];
+  const y = lerp(want, DIP_HEIGHT, dip),
+    /* under a sea with something over the eye to see (ice) it looks less steeply down there (look, in its dive) */
+    level = W.reef && W.reef.sea.dive && W.reef.sea.dive.look,
+    steep = level === undefined || level === null ? DIP.look : lerp(level, DIP.look, smooth(SEA - 3, SEA + 7, y));
+  return [x, z, y, lookX, lookZ, lerp(lookY, y - Math.hypot(lookX - x, lookZ - z) * steep, dip)];
 }
 /* how far the eye has come down at th of its loop, 0 to 1 (W.eye.dip, laid by dips below); DIP_HEIGHT: how high it is
    there when all the way down */
@@ -1071,6 +1081,18 @@ function more(def) {
                 : alone
                   ? [1, 2]
                   : [3, 5];
+}
+/* which way the sea lies from here: the side on which most of the map is water (a bearing, as the sun's) */
+function seaward(W) {
+  let x = 0,
+    z = 0;
+  for (let j = 0; j < GRID; j++)
+    for (let i = 0; i < GRID; i++)
+      if (W.h[j * GRID + i] < SEA) {
+        x += i - (GRID - 1) / 2;
+        z += j - (GRID - 1) / 2;
+      }
+  return Math.atan2(x, -z);
 }
 /* THE OPEN SEA: the deep water that runs on to the edge of the map where the sea lies. A lake is not it, however deep:
    no whale in a mountain lake, no gannets over a pond on the plain. null where the land goes on all round, and in a
@@ -2413,7 +2435,8 @@ export const reefRoom = (W, depth) => Math.max(depth - diveOf(W).deep - 1.1, dep
    their middles are (apart). Reckoned, no dice; where the loop finds no such water it stays up */
 export const DIVE = {deep: 2.6, floor: 1.6, coral: 1, top: 1.5, times: 2, stay: 44, ramp: 50, apart: 200};
 const diveOf = W => ({...DIVE, ...(W.reef && W.reef.sea.dive)});
-function dives(W) {
+/* taken: the seconds the eye has other business (dips): [the middle, how far to both sides] */
+function dives(W, taken = []) {
   const DIVE = diveOf(W),
     path = W.eye,
     seconds = 780,
@@ -2474,20 +2497,33 @@ function dives(W) {
   }
   /* a stretch: all of it, and the last of the way down and the first of the way up, where it is near the water
      already, over water that lets it under */
-  const startSecond = Math.round(path.start * seconds);
+  const startSecond = Math.round(path.start * seconds),
+    seals = W.groups.filter(group => group.hauled),
+    swimmers = W.colony ? W.colony.swim : [];
   const stretchesOf = (half, later, ramp, top) => {
     const reach = half + 4 + ramp * 0.3,
       stretches = [];
     for (let i = 0; i < seconds; i += 3) {
-      let fits = gap(i, startSecond + 30) > half + ramp + later,
+      let fits =
+          gap(i, startSecond + 30) > half + ramp + later &&
+          taken.every(([middle, wide]) => gap(i, middle) > half + 4 + ramp + wide),
         score = 0;
       for (let k = -Math.round(reach); fits && k <= reach; k++) {
         const at = wrap(i + k);
         if (heights[at] > SEA - top || over[at] > SEA - top * 0.8) fits = false;
+        /* not down through the floe of a seal */
+        if (seals.some(({x, z}) => Math.hypot(way[at][0] - x, way[at][1] - z) < 15)) fits = false;
         /* corals and homes of fish count, and most of all that the bed can bear a garden */
         if (Math.abs(k) <= half) score += corals[at] * 0.2 + 60 * fertile[at];
       }
       if (!fits) continue;
+      /* where the penguins swim */
+      if (swimmers.some(([x, z]) => Math.hypot(way[i][0] - x, way[i][1] - z) < 45)) score += 600;
+      /* and where a berg stands before it, down to the bed */
+      for (const berg of W.bergs || []) {
+        const off = Math.hypot(way[i][0] - berg.x, way[i][1] - berg.z) - berg.r;
+        if (off < 32) score += 250;
+      }
       for (const group of W.groups)
         if (group.reef) {
           const [x, z] = way[i];
@@ -2533,6 +2569,7 @@ function dives(W) {
     loopHeights[at] = heights[i];
   }
   path.dip = {w: depths, y: loopHeights, at: got.map(stretch => stretch.i), dive: true};
+  path.dives = got.map(stretch => [stretch.i, half + 4 + ramp]);
   /* the way it swims, second by second, with the ends where it still comes down or rises: [x, z, how high, the way it
      looks]; and what stands under it is kept low */
   W.reef.ways = got.map(stretch => {
@@ -2900,6 +2937,8 @@ function gardenLife(W) {
             z = z0 + lookZ * far + lookX * aside,
             depth = (under ? W.surf : SEA) - groundAt(W, x, z);
           if ((!under && (depth < shallowest || depth > deepest)) || wayFrom(x, z) < clear) continue;
+          /* nor inside a berg, which goes down to the bed */
+          if (W.bergs && W.bergs.some(berg => Math.hypot(berg.x - x, berg.z - z) < berg.r * 1.34 + Math.min(radius, 8))) continue;
           /* the clouds stand apart; one or two fish by themselves go about among them */
           const reach = school ? Math.min(radius, 5) : 0;
           if (homes.some(home => Math.hypot(home[0] - x, home[1] - z) < 3 + (home[2] && reach ? (home[2] + reach) * 0.6 : 0)))
@@ -2985,12 +3024,13 @@ function grazers(W) {
    stays up */
 export const DIP = {low: 0.5, over: 5, times: 3, stay: 50, ramp: 65, apart: 190, most: 8.5, look: 0.115, slow: 0.35};
 function dips(W, view) {
-  const path = W.eye;
-  path.dip = null;
+  const path = W.eye,
+    both = !!W.reef && !wideRound(W);
+  path.dip = path.dives = null;
   /* nor over a reef: from low down the water is a mirror, and the corals are seen from steep above. There it goes
      under instead */
-  if (W.reef) dives(W);
-  if (W.under || W.scene || W.reef || W.creek || W.layout === 'valley') return;
+  if (W.reef && !both) dives(W);
+  if (W.under || W.scene || (W.reef && !both) || W.creek || W.layout === 'valley') return;
   const seconds = 780,
     sizes = W.flora.map(kind => [kind.def.h[0], kind.def.h[1], kind.def.w || 0.3]),
     loop = [],
@@ -3093,11 +3133,18 @@ function dips(W, view) {
     path.start = wrap(opening.i) / seconds;
     path.first = null;
   } else view = 'high';
+  /* where it both dives and has land to go low over: the dive comes first, but for the opening, and the other low
+     passes keep clear of it */
+  const low = stretch => [wrap(stretch.i + half), half + 4 + DIP.ramp];
+  if (both) dives(W, got.map(low));
+  const dive = path.dip,
+    dry = stretch =>
+      (path.dives || []).every(([middle, wide]) => gap(low(stretch)[0], middle) > wide + half + 4 + DIP.ramp);
   /* a world that opens high stays so for its first minute */
   const startSecond = Math.round(path.start * seconds),
     clear = stretch => view === 'low' || gap(stretch.i + half, startSecond + 30) > half + DIP.ramp + 30;
   for (const stretch of stretches.sort((a, b) => b.s - a.s))
-    if (got.length < DIP.times && got.every(other => gap(other.i, stretch.i) >= DIP.apart) && clear(stretch))
+    if (got.length < DIP.times && got.every(other => gap(other.i, stretch.i) >= DIP.apart) && clear(stretch) && dry(stretch))
       got.push(stretch);
   if (!got.length) return;
   const depths = new Float64Array(seconds),
@@ -3106,11 +3153,12 @@ function dips(W, view) {
     let depth = 0;
     for (const stretch of got)
       depth = Math.max(depth, 1 - smooth(half + 4, half + 4 + DIP.ramp, gap(i, stretch.i + half)));
-    const at = path.dir > 0 ? i : wrap(-i);
-    depths[at] = depth;
-    loopHeights[at] = heights[i];
+    const at = path.dir > 0 ? i : wrap(-i),
+      dives = !!dive && dive.w[at] > 0;
+    depths[at] = dives ? dive.w[at] : depth;
+    loopHeights[at] = dives ? dive.y[at] : heights[i];
   }
-  path.dip = {w: depths, y: loopHeights, at: got.map(stretch => stretch.i)};
+  path.dip = {w: depths, y: loopHeights, at: got.map(stretch => stretch.i), dive: !!dive};
 }
 /* A WORLD THAT BEGINS OFF THE LOOP. Where the best place on the loop shows no group on the ground or the water (a coral
    island: its waders stand on the shore, and the loop looks across the middle), the eye begins at such a group instead:
@@ -3275,14 +3323,15 @@ function skyOf(W, {kind, askMoon, rolls}) {
   /* which way the eye looks as the world opens (firstGaze; in a world that begins off its loop: at the group it begins
      at), and which way its gaze turns from there (turns): a sun before the eye stands a little ahead of the gaze, and
      comes into the picture */
-  const startAngle = W.eye.dir * W.eye.start * TAU,
+  const startAngle = W.eye ? W.eye.dir * W.eye.start * TAU : 0,
     gazeBearing = angle => {
+      if (!W.eye) return 0; /* lightOf */
       const view = eyeAt(W, angle);
       return Math.atan2(view[3] - view[0], -(view[4] - view[1]));
     },
-    first = W.eye.first,
+    first = W.eye && W.eye.first,
     firstGaze = first ? Math.atan2(first.lx - first.x, -(first.lz - first.z)) : gazeBearing(startAngle),
-    turns = Math.sin(gazeBearing(startAngle + W.eye.dir * 0.25) - firstGaze) < 0 ? -1 : 1;
+    turns = Math.sin(gazeBearing(startAngle + (W.eye ? W.eye.dir : 1) * 0.25) - firstGaze) < 0 ? -1 : 1;
   /* and low enough to stand in it: the picture ends some 13 degrees over the skyline (paint.js adds el to the look's
      own height, and never goes under 7.5) */
   const before = () => {
@@ -3507,8 +3556,8 @@ export function kindOf(seed, scene) {
     part = partDrawn(seed, drawn);
   return {biome, season, layout, scene: drawn.scene, part: part && part.key};
 }
-export function makeWorld(seed, opt = {}) {
-  seed = seed >>> 0 || 1;
+/* a world as far as its light and the colours of its ground, before any land is laid */
+function begun(seed, opt) {
   const drawn = dice(seed, opt),
     R = drawn.R,
     W = {seed, nx: drawn.nx, nz: drawn.nz};
@@ -3520,8 +3569,7 @@ export function makeWorld(seed, opt = {}) {
   W.season = drawn.season;
   const season = region.season[W.season] || {};
   W.layout = drawn.layout;
-  const shape = LAYOUTS[W.layout],
-    layout = W.layout;
+  const shape = LAYOUTS[W.layout];
   W.hill = lerp(region.hill[0], region.hill[1], R());
   W.under = !!shape.under;
   W.reach = shape.reach || 165;
@@ -3543,6 +3591,20 @@ export function makeWorld(seed, opt = {}) {
   W.ground = {...region.ground, ...(season.ground || {})};
   W.snow = season.snow || 0;
   W.ice = region.under ? 0 : season.ice || 0;
+  return {W, R, region, season};
+}
+/* WHAT LIGHT A WORLD WILL HAVE, and what ground, found without making it, by the same dice: what is laid on the screen
+   while it is made has its colours (coming.js). There is no eye yet, so which way the sun stands is not known */
+export function lightOf(seed, opt = {}) {
+  const {W} = begun(seed >>> 0 || 1, opt);
+  skyOf(W, skyKind(W, opt.sky));
+  return W;
+}
+export function makeWorld(seed, opt = {}) {
+  seed = seed >>> 0 || 1;
+  const {W, R, region, season} = begun(seed, opt),
+    layout = W.layout,
+    shape = LAYOUTS[layout];
   W.far = Math.round(lerp(region.far[0], region.far[1], R())) + (layout === 'valley' ? 4 : 0);
   W.farH = lerp(0.6, 1.3, R()) * (layout === 'valley' ? 1.5 : 1);
   /* in a mountain valley: how high the trees go, and from where the snow lies all year (in winter it lies everywhere)
@@ -3627,7 +3689,8 @@ export function makeWorld(seed, opt = {}) {
       const def = growsAs(key, W);
       return (!def.when || def.when.includes(W.season)) && atHeight(region, layout, key);
     }),
-    isBase = key => LOW[key].kind === 'grass' || LOW[key].kind === 'reed',
+    /* the fungi have places of their own (fungi.js) */
+    isBase = key => LOW[key].kind === 'grass' || LOW[key].kind === 'reed' || LOW[key].kind === 'fungus',
     flowers = lows.filter(key => !isBase(key) && !LOW[key].floor),
     floorDice = mkRng(W.seed * 7 + 3),
     floor = some(floorDice, lows.filter(key => LOW[key].floor), 4);
@@ -3660,13 +3723,17 @@ export function makeWorld(seed, opt = {}) {
       snow: lerp(330, 390, peakDice()) - (W.season === 'summer' ? 0 : 90)
     };
     /* mountains across the water, white to the shore (antarctic.js) */
-    if (strait) for (const part of ['h', 'tree', 'snow']) W.peaks[part] = lerp(...strait[part], peakDice());
+    if (strait) {
+      for (const part of ['h', 'tree', 'snow']) W.peaks[part] = lerp(...strait[part], peakDice());
+      W.peaks.open = {az: seaward(W), wide: lerp(...strait.open, peakDice())};
+    }
   }
   const drawnSky = skyKind(W, opt.sky);
   W.when = whenOf(drawnSky.kind);
   animals(W, R);
   colony(W);
   haulOut(W);
+  offing(W);
   if (region.gardens) {
     W.garden = {ways: stretches(W)};
     gardens(W);
@@ -3682,8 +3749,10 @@ export function makeWorld(seed, opt = {}) {
   const low = mkRng(seed * 4271 + 23)() < DIP.low && !(W.when.hour === 'night' && W.eye.sought);
   dips(W, opt.view === 'low' || opt.view === 'high' ? opt.view : low ? 'low' : 'high');
   if (W.reef) {
+    openWay(W);
     gardens(W);
     gardenLife(W);
+    hunts(W);
   }
   shoreLife(W, W.groups);
   skyOf(W, drawnSky);
@@ -3695,6 +3764,7 @@ export function makeWorld(seed, opt = {}) {
   crowds(W);
   bandRises(W);
   showers(W);
+  fungi(W);
   W.title = (region.titles && region.titles[layout]) || region.title;
   W.sub = [season.name || W.season, hour(W)].join(', ');
   W.where = (W.reef && W.part && W.part.bySea) || region.where;

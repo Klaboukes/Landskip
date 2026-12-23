@@ -60,9 +60,12 @@ some hundreds of greater flamingos do the same ([`#590`](https://klaboukes.githu
 On the shore of the Antarctic Peninsula five to eighteen hundred gentoo, Adélie or chinstrap penguins nest in ragged groups, on rock their droppings have stained pink. They call in waves, preen, mend their
 nests, stand up and turn round; others stand about in knots or stroll between the groups. Parties go down the path to the sea, wade in, lie down on the water, dive and leap out further off, and come home again.
 Icebergs lie aground where the eye looks longest, blue on the side away from the sun; crabeater seals lie on the floes between them, Weddell seals on the beach, and killer whales,
-humpbacks and minkes go round where the water is free of ice (`#48`, `#133`, and `#284` under snow).
+humpbacks and minkes go round where the water is free of ice (`#48`, `#133`, and `#284` under snow). Mountains of ice stand round it, but to one side lies the open sea, with great flat bergs on the horizon.
 
-In a kelp forest the sun comes down in shafts between the stems, and the eye looks up at the surface now and then. In a mangrove it goes along the creeks, three or four metres over the water, past the
+In nine of ten of those worlds the eye goes under the ice too. The icebergs go on down as blue walls to the bed they stand on, the floes, slabs broken and pushed up into ridges, hang down as deep as three metres and let the light through, and the penguins that waddle on land
+fly past in small parties, under the ice and round the bergs, each with a thread of bubbles behind it. Below them lie giant strap weed, sponges, sea stars and urchins; Weddell seals, a leopard seal now and then, krill, icefish and jellyfish pass (`#48` after a minute and a half; `#407` and `#153` later on their way).
+
+In a kelp forest the sun comes down through gaps in the canopy, so that one kelp stands gold in the light and the next dark in the shade, with pools of sun on the floor between them; and the eye looks up at the surface now and then. In a mangrove it goes along the creeks, three or four metres over the water, past the
 roots and the bare mud of the ebb. On the coast of California and on a coral island it comes down into a few clearings on its way.
 
 Over some open land, the prairie from spring to autumn, the savanna in its wet season and the tundra in summer and autumn, a shower crosses: a broad cloud with a dark foot and grey curtains of rain under it, that comes up on
@@ -196,6 +199,10 @@ heads, poppies and daisies on their stems, spikes of lupine and foxglove, beds o
 is what is out in that season: strawberries flower in spring and bear in summer. In the Alps beech and hazel stand low, arolla pine and alpenrose under the last trees. The ground
 between them is swept as the sky is: along the lie of the land, and over level ground one way over a wide stretch, with a long stroke among the short ones.
 
+**Fungi.** In summer and autumn giant puffballs lie white in the short grass, and fairy ring champignons stand along a ring of
+darker, thicker grass, fed by the fungus under it; in autumn fly agarics come up in troops under birches, pines, spruces and larches, the young ones a red
+egg, the old ones nearly flat. They stand where the eye comes nearest, and none where snow lies.
+
 **Herds.** Herds stand where their food grows: grazers on the grass, not on
 the sand or the rock, browsers among the trees and shrubs, boars in the wood, and waders in still shallows where no surf runs. What an animal eats changes with the season: elands, elephants and impalas graze after the rains and go to the trees when the grass has dried, an
 elephant lifting its trunk to the leaves; red deer, sika and mountain hares browse where snow lies. Ibex, chamois and bighorn sheep are only where there are crags. No herd stands on top of another of its kind.
@@ -326,7 +333,8 @@ far behind the pastures and the rivers of the foothills.
 | --- | --- |
 | `index.html`, `src/main.js` | The page and its style, the keys, and when the eye looks closer by itself |
 | `src/atlas.js`, `src/atlas.css` | The Earth to choose a world from, before the first world and over the picture of one: what a click on a mark, a name or a season does, and what happens when nobody chooses |
-| `src/wait.js`, `src/wait.css` | The wait for a world: the picture goes softly to white, the paint the panels stand on laid over the whole screen, and on it the logo is painted large, stroke by stroke, whole every time, by animations the browser plays without the page, which stands still while a world is made; a world made sooner waits under the ground |
+| `src/paint/coming.js` | The colours of the world to come, for that ground: its sky, the foot of its sky, its land or sea, found from its number before it is made (`lightOf` in `world.js`); `tools/wait.html?many=30` shows those of thirty worlds |
+| `src/wait.js`, `src/wait.css` | The wait for a world: the picture goes softly to a ground in the colours of the world to come, six broad strokes are laid over it, and on those the logo is painted large, stroke by stroke, with the name under it, whole every time, by animations the browser plays without the page, which stands still while a world is made; a world made sooner waits under the ground |
 | `src/ui.js` | What lies over the picture: the panel of the place with its story and its two lists, each with the label of one kind on top, the colour of the paint the panels stand on (dimmer in a night world), and the words in the middle |
 | `src/sketch.js` | A kind's portrait for its label: a few strokes on the page, from the kind's own build and pigments |
 | `src/eye/eye.js` | The eye: the loop it goes, how it is steered off it, keeps its height and clear of what stands in its way, and finds its way back; and how it goes to a place it is sent to |
@@ -345,15 +353,16 @@ far behind the pastures and the rivers of the foothills.
 | `src/world/ponds.js` | The birds on the water, spread over it: how many a pond has room for, how deep each kind keeps to, and who sits on the bank |
 | `src/world/crowds.js` | The crowds that rest by the water and rise now and then (snow geese, lapwings): which kinds, how many, where each bird rests, and when they go up |
 | `src/world/bands.js` | The band of flamingos along a shore: in which worlds, along which stretch of shallow water, where each bird stands, and when a sheet of them goes up |
-| `src/world/antarctic.js` | The shore of the Antarctic Peninsula: its kinds, its seasons and its stories |
+| `src/world/antarctic.js` | The shore of the Antarctic Peninsula and the bed of its sea: its kinds, its seasons and its stories |
 | `src/world/icecoast.js` | What lies on that shore: icebergs where the eye looks longest, floes, the colony of penguins with its path to the sea, the seals that lie out of the water |
+| `src/world/fungi.js` | The puffballs, the fairy rings and the fly agarics: in which worlds, where the eye sees them, and each one's age and size |
 | `src/world/shower.js` | The shower that crosses open land: in which worlds, how large, which way it goes and when, laid where the eye sees it come and go |
 | `src/world/hours.js` | Who is about: what each kind does by day, with a low sun and at night, and in what weather a bird flies |
 | `src/world/school.js` | The great school of a kelp forest: how many sardines, how large, and the course they swim, laid where the eye sees it early and well |
 | `src/world/wind.js` | The wind: which way it blows and how hard, and the gusts and the puffs that travel through it, as one sum for the brush, the weather and the animals; and the swell under water |
 | `src/sound/ear.js`, `src/sound/voices.js`, `src/sound/sound.js` | What can be heard from where the eye is, in numbers; the sound of it, made of noise; and when it is on |
 | `src/paint/brush.js` | The brush: every mark is one stroke, drawn by one shader |
-| `src/paint/beams.js` | The shafts of sun under water, and the marks of light on the surface seen from below |
+| `src/paint/beams.js` | The light under water: the marks of it on the surface, seen from below, and how strong the pools of sun under a canopy of kelp are |
 | `src/paint/bergs.js` | The ice on the sea and the stones of the ice coast: bodies with faces, each lit by the way it lies |
 | `src/paint/pace.js` | The picture a machine can carry: how long a frame takes here, and how many strokes and pixels are painted for it |
 | `src/paint/photo.js` | The photograph: how large, in which pieces it is painted and joined, and the file |
@@ -365,12 +374,14 @@ far behind the pastures and the rivers of the foothills.
 | `src/plants/trees.js` | The trees with a crown (broadleaf trees, birches, pines, spruces and firs, umbrella thorns, the baobab): the frame of each genus, and how it is painted as masses of leaf on limbs |
 | `src/plants/shrubs.js` | What carries no crown on a trunk (palms, bamboo, cacti, cypresses, shrubs): the frame of each genus, and how it is painted |
 | `src/plants/herbs.js` | The low growth of the land (grasses, reeds, flowers, cushions): the frame of each habit, painted in single touches from far and petal by petal through the lens |
+| `src/plants/fungi.js` | How the fungi are painted: a ball or a cap laid as strips from the crown down, round from every side, and the green of a fairy ring |
 | `src/plants/sward.js` | The ground close to the eye, down to the water: short grass and single blades, wet sand and what the water leaves, driftwood, pebbles, old leaves under the trees |
 | `src/plants/seabed.js` | What grows under water and what sits on the floor there (corals, sea fans, sponges, anemones, kelps, sea grass, clams, sea stars): the frame of each growth form, and how it is painted |
 | `src/animals/beasts.js` | The four-legged animals: the frame of each kind, how it walks with its feet on the ground, trots, gallops and swims with its head up, how it is painted |
 | `src/animals/hides.js` | The zebra, the tiger and the cheetah: their body as one skin from the hock to the poll, with stripes or spots laid round it |
 | `src/animals/elephants.js` | The elephant: its barrel, skull, legs and trunk as closed masses with the skin laid round them, the ears that grow from the skull, how the trunk feeds |
-| `src/animals/heavies.js` | The hippopotamus, lion, buffalo, eland, swine, bears, moose and horses: closed bodies, with a mane, horns, antlers, tusks or a crest |
+| `src/animals/heavies.js` | The hippopotamus, lion, buffalo, eland, swine, bears, moose, horses and deer: closed bodies, with a mane, horns, antlers, tusks or a crest |
+| `src/animals/deer.js` | What tells one deer from another: the antlers of each species, the neck of a stag or a reindeer, the rump and the tail, the spots |
 | `src/animals/tubes.js` | What `elephants.js` and `heavies.js` paint with: a tube through each part, with strips of skin round it |
 | `src/animals/waders.js` | The waders (cranes, herons, storks, flamingos, ibises, the small waders of the shore) and the big birds that walk the plains: the frame of each kind, how it stalks and feeds, how it is painted |
 | `src/animals/crawlers.js` | Crabs, hermit crabs and mudskippers: the frame of each, how it walks sideways, waves, or rows on its fins, runs for its burrow and comes out again, how it is painted |
@@ -387,9 +398,9 @@ far behind the pastures and the rivers of the foothills.
 | `src/animals/gliders.js` | Turtles, rays and jellyfish: the frame of each kind, how a turtle rows, a ray flies and a jellyfish pulses, how each is painted |
 | `src/animals/whales.js` | Whales and dolphins: the frame of each kind, how it comes up to breathe, rolls, blows, leaps and dives, and how it is painted above the water and under it |
 | `src/animals/fishes.js` | Fish, and the seals and sea lions: the frame of each family, where it bends as it swims, how a school weaves, how each is painted with its marks |
-| `pictures/logo.png`, `pictures/favicon.png` | The logo, and the same cut closer for the browser tab; `tools/logo.html` paints it with the project's own brush |
+| `pictures/logo.png`, `pictures/favicon.png` | The logo, and the same cut closer for the browser tab; `tools/logo.html?save=1` paints both with the project's own brush, from the strokes in `tools/logo.js` |
 | `pictures/ui/` | The icons, the wash of paint under the panels and the strokes under what can be chosen, painted with the same brush by `tools/icons.html` (`tools/flat.js` lays it flat, for the logo and the letters as well) |
-| `pictures/wait/` | The logo's four strokes, each alone (`tools/logo.html?only=0` to `3`, made smaller to 800x800): what is painted while a world is made. If the logo changes, these are made again |
+| `pictures/wait/` | The six strokes of the ground, which have light and shade and no colour of their own, and the logo's four, each alone: what is painted while a world is made. `tools/ground.html?save=1` makes them; the logo's strokes themselves are in `tools/logo.js`, and if they change these are made again |
 | `pictures/places/` | One painted picture of each region, for the card of a place on the opening screen (`hang` in `atlas.js`); a new region needs one, 640x360, by its key in `nature.js`. A mark with a name of its own (`places.js`) has its own as well, by the region and its first part: `tundra-svalbard` |
 | `pictures/` | The pictures in this file, and `preview.jpg`, which a shared link shows (`index.html` names it) |
 | `tools/checks.mjs` | What is checked without a browser, by hand or by GitHub on every pull request: the modules, that a seed fixes its world, the names and lore of every kind |

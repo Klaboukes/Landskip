@@ -607,6 +607,9 @@ Dwarf willow: It is a tree a few centimetres high, with its trunk under the grou
 Glittering wood-moss: It grows one step a year, each above the last, so its age can be counted. It carpets the floor of the northern forest.
 Wild strawberry: The berry is small and tastes stronger than a garden one. The seeds sit on the outside, some two hundred to a berry.
 Reindeer lichen: It is not a plant but a fungus and an alga living as one. It grows only a few millimetres a year.
+Giant puffball: It holds millions of millions of spores, and hardly one of them becomes a puffball. It swells from a pea to a football in some ten days.
+Fairy ring champignon: The ring grows outward by a hand or so a year, feeding the grass above it as it goes. Dried up in the sun, it revives in the rain.
+Fly agaric: It trades with its tree, water and minerals for sugar, root to root. The white flecks are scraps of the veil it broke out of.
 Alpine bistort: It carries small bulbs below its flowers, which grow into new plants. Ptarmigan and reindeer seek them out.
 Field mustard: It paints Japanese fields yellow in spring. Turnips, pak choi and Chinese cabbage all come from this one species.
 Balloon flower: Its buds swell like little balloons and then spring open. Korean cooks use its root.

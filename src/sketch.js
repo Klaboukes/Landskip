@@ -36,7 +36,7 @@ export function pair(W, entry) {
     c2 = first(record && record.bloom) || c1;
   } else {
     c1 = first(now(def.col)) || W.ground.grassA;
-    c2 = def.kind === 'flower' || def.kind === 'cushion' ? W.ground.grassA : c1;
+    c2 = ['flower', 'cushion', 'fungus'].includes(def.kind) ? W.ground.grassA : c1;
   }
   c1 = col(c1, [0.4, 0.35, 0.3]);
   c2 = col(c2, c1);
@@ -722,6 +722,27 @@ function low(def, colour, grass, sea) {
     stroke([54, GY - 3], [80, GY - 28], [106, GY - 3], 12, colour);
     for (let i = 0; i < 8; i++)
       dot([60 + R() * 40, GY - 5 - R() * 12], 3, colour.map(v => v * 1.4 + 0.05));
+    return;
+  }
+  if (kind === 'fungus') {
+    const pale = [0.86, 0.82, 0.72],
+      lighter = colour.map(v => v * 1.3 + 0.03);
+    if (/^Calvatia/.test(def.latin)) {
+      dot([66, GY - 17], 36, mul(colour, 0.72));
+      dot([63, GY - 20], 27, colour);
+      dot([104, GY - 9], 20, mul(colour, 0.8));
+      dot([102, GY - 11], 13, colour);
+    } else {
+      const flecked = /^Amanita/.test(def.latin);
+      for (const [x, tall, wide] of flecked ? [[68, 42, 23], [102, 25, 15]] : [[52, 24, 10], [76, 34, 13], [101, 27, 11]]) {
+        line([x, GY], [x, GY - tall], wide * 0.3, pale);
+        stroke([x - wide, GY - tall + 3], [x, GY - tall - wide * 0.9], [x + wide, GY - tall + 3], wide * 0.55, colour);
+        stroke([x - wide * 0.5, GY - tall - 3], [x, GY - tall - wide * 0.7], [x + wide * 0.3, GY - tall - 4], wide * 0.2, lighter);
+        if (flecked)
+          for (let i = 0; i < 6; i++) dot([x + (i - 2.5) * wide * 0.3, GY - tall - wide * (0.16 + 0.2 * R())], wide * 0.13, pale);
+      }
+    }
+    for (let i = 0; i < 6; i++) line([48 + i * 13, GY], [46 + i * 13 + R() * 6, GY - 7 - R() * 5], 1.6, grass);
     return;
   }
   if (kind === 'cushion') {

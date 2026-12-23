@@ -9,7 +9,7 @@
 // `rooted` paints what stands (FLORA in nature.js), `floor` what is low (LOW): that at two levels, as herbs.js does: 0
 // from where the eye drifts, 1 the fine touches, only where the lens comes near.
 import {TAU, SEA, lerp, clamp, times, mix3, mkRng, handOn} from '../world/world.js';
-import {W, SURF, lit, SUN, SUNH, norm, GLINT} from '../paint/paint.js';
+import {W, SURF, heightAt, lit, SUN, SUNH, norm, GLINT} from '../paint/paint.js';
 import {leafage} from '../paint/brush.js';
 import {surgeAt} from '../world/wind.js';
 
@@ -71,6 +71,7 @@ const along = (start, middle, end, t) => {
   return out;
 };
 const shade = (albedo, normal, y, brightness = 1) => lit(albedo, normal, seen, y, brightness);
+const multiplied = (colour, by) => colour.map((v, i) => v * by[i]);
 const pale = (colour, amount) => mix3(colour, [0.95, 0.93, 0.88], amount),
   dark = (colour, factor) => times(colour, factor),
   light = colour => handOn([
@@ -297,6 +298,8 @@ const FORM = {
   cystoseira: {how: weedBush, plain: 1, stems: 9, leaves: 8, leaf: 0.24, broad: 0.22, floats: 0, sw: 0.5},
   /* turkish towel, a red alga: a few broad blades, as wide as a hand */
   towel: {how: weedBush, plain: 1.1, stems: 6, leaves: 4, leaf: 0.46, broad: 0.5, floats: 0, sw: 0.4},
+  dulse: {how: weedBush, plain: 1.1, stems: 8, leaves: 4, leaf: 0.5, broad: 0.26, floats: 0, sw: 0.5},
+  straps: {how: strapWeed, plain: 1.05, sw: 0.35},
   /* the plumose anemone: a tall smooth column and a crown of fine fingers */
   plumose: {how: plumose, column: 0.72, sw: 0.25},
   fanworm: {how: fanWorm, sw: 0.2},
@@ -323,6 +326,9 @@ const KIND = {
   'Lithophyllum stictiforme': 'ledges', Spongia: 'puff', Anemonia: 'carpet', Sabella: 'fanworm', Pinna: 'pen',
   /* the Gulf of California */
   Sargassum: 'sargasso', Pavona: 'ridges', Pacifigorgia: 'net', Tubastraea: 'flowerpot', Antipathes: 'plume',
+  /* the Antarctic */
+  Himantothallus: 'straps', Desmarestia: 'plume', Iridaea: 'towel', Palmaria: 'dulse', Clathromorphum: 'crusted', Dendrilla: 'stubs',
+  Mycale: 'stony', Isodictya: 'antlers', Alcyonium: 'posy', Cnemidocarpa: 'nest', Urticinopsis: 'rosette',
   /* the coast of California */
   Crusticorallina: 'crusted', Phragmatopoma: 'honeycomb', Metridium: 'plumose', Chondracanthus: 'towel', Urticina: 'rosette', Stephanocystis: 'sargasso', Pterygophora: 'hand'
 };
@@ -1947,18 +1953,23 @@ function holdfast(x, y, z, radius, albedo) {
   }
 }
 /* GIANT KELP: ropes that wind up from one foot toward the day, blades all along them, each on its small float,
-   streaming with the water; at the surface the ropes lie over and go on under it */
+   streaming with the water; at the surface the ropes lie over and go on under it. In a world under water it is seen from
+   near by and from the side: more ropes and blades there, close as in a plume and most of them on the side the water
+   goes to, for blades in pairs at even steps made a ladder of it. One kelp is greener and the next more amber, and its
+   oldest blades, low down, are brown and tattered */
 function giant(x, y, z, height, def, albedo) {
   const room = Math.max(kelpTop() - 0.7 - y, 2),
     usedHeight = Math.min(height, room),
     atSurface = usedHeight >= room - 0.01,
-    ropeCount = 2 + Math.floor(R() * 2),
+    ropeCount = 2 + Math.floor(R() * (W.under ? 3 : 2)),
     swellX = Math.cos(swellBearing),
     swellZ = Math.sin(swellBearing),
     startAngle = R() * TAU,
     twist = between(1.5, 3) * (R() < 0.5 ? 1 : -1);
   plantHeight = usedHeight;
   swellSway = gives(usedHeight * 0.12, y + usedHeight);
+  const own = W.under ? mix3(times(albedo, 0.86), multiplied(albedo, [1.3, 0.92, 0.6]), R()) : albedo,
+    old = multiplied(albedo, [0.86, 0.6, 0.5]);
   holdfast(x, y, z, 0.45, def.trunk);
   for (let rope = 0; rope < ropeCount; rope++) {
     const ropeHeight = usedHeight * (rope ? between(0.55, 0.96) : 1),
@@ -1981,18 +1992,25 @@ function giant(x, y, z, height, def, albedo) {
         ropeColour, light(ropeColour), 0, 0.05, 0.3
       );
     /* round land the water is lower and the eye nearer: more blades, and smaller ones, on each rope */
-    const bladeCount = Math.round(W.under ? 6 + ropeHeight * 1.15 : 6 + ropeHeight * 1.8),
+    const bladeCount = Math.round(W.under ? 7 + ropeHeight * 1.75 : 6 + ropeHeight * 1.8),
       bladeLength = W.under ? 0.92 + height * 0.022 : 0.86;
     let side = rope % 2 ? 1 : -1;
     for (let i = 0; i < bladeCount; i++) {
       const t = 0.07 + 0.92 * Math.pow((i + between(0.2, 0.8)) / bladeCount, 0.9),
         point = ropeAt(t);
       side = -side;
-      const angle = swellBearing + side * between(0.35, 1.35),
-        length = bladeLength * between(0.75, 1.2) * (t < 0.15 ? 0.7 : 1);
+      const angle = swellBearing + side * (W.under ? 2.3 * Math.pow(R(), 1.5) + 0.1 : between(0.35, 1.35)),
+        /* every third leads: it is larger, and what is left of the foliage far off (KELP_KEPT in flora.js). A kelp kept
+           hardly more than its ropes there, and on a machine that paints with fewer strokes the forest was bare poles
+           from some 30 m on (the owner's picture, 2026-12-23) */
+        spread = !W.under ? between(0.75, 1.2) : i % 3 === 0 ? between(0.85, 1.4) : between(0.55, 1.25),
+        length = bladeLength * spread * (t < 0.15 ? 0.7 : 1),
+        aged = W.under ? clamp(0.75 - t * 2.6 + between(-0.3, 0.3), 0, 1) : 0;
       blade(
-        i % 3 === 0 ? 0.5 : i % 3 === 1 ? 1 : 2, point, angle, length, length * 0.18, between(-0.12, 0.38), albedo,
-        lerp(0.85, 1.06, t), 0.3, between(0, 0.16), 1
+        i % 3 === 0 ? 0.5 : i % 3 === 1 ? 1 : 2, point, angle, length,
+        length * (W.under ? between(0.17, 0.25) : 0.18),
+        W.under ? between(-0.5, 0.34) : between(-0.12, 0.38), aged ? mix3(own, old, aged) : own,
+        lerp(0.85, 1.06, t) * (W.under ? between(0.8, 1.16) : 1), 0.3, between(0, 0.16), 1
       );
       if (i % 2) {
         const floatColour = shade(light(albedo), [0, 0.8, 0], point[1], 1.1),
@@ -2008,8 +2026,8 @@ function giant(x, y, z, height, def, albedo) {
       /* the canopy */
       const ropeTop = ropeAt(1),
         fan = between(-0.5, 0.5),
-        canopyLength = usedHeight * between(0.16, 0.28) * (W.under ? 1 : 1.9),
-        canopyBlades = W.under ? 7 : 13,
+        canopyLength = usedHeight * between(0.16, 0.28) * (W.under ? 1.35 : 1.9),
+        canopyBlades = 13,
         tip = [
           ropeTop[0] + Math.cos(swellBearing + fan) * canopyLength, kelpTop() - 0.75 + between(-0.2, 0.1),
           ropeTop[2] + Math.sin(swellBearing + fan) * canopyLength
@@ -2021,7 +2039,7 @@ function giant(x, y, z, height, def, albedo) {
           length = bladeLength * between(0.7, 1.1);
         blade(
           i % 2 ? 1 : 0.5, point, swellBearing + fan + (i % 2 ? 1 : -1) * between(0.3, 1.1), length, length * 0.24,
-          between(0.1, 0.4), albedo, 1.1, 0.4, 0
+          between(0.1, 0.4), own, 1.1, 0.4, 0
         );
       }
     }
@@ -2211,6 +2229,47 @@ function handKelp(x, y, z, height, def, albedo) {
       [top[0] + Math.cos(angle) * height * 0.16, top[1] + height * 0.16, top[2] + Math.sin(angle) * height * 0.16],
       height * 0.07, goldColour, light(goldColour), 2, 0.1, 0.6
     );
+  }
+}
+/* A STRAP WEED: from one holdfast a few straps, each as broad as a door and several metres long, that rise in a bow and then
+   lie along the bed, over whatever is there, with waves in them and a rim that shows lighter. height: that of the bow;
+   the straps are as long as the kind is wide (w) */
+function strapWeed(x, y, z, height, def, albedo) {
+  const count = 4 + Math.floor(R() * 3),
+    startAngle = R() * TAU;
+  holdfast(x, y, z, 0.16 + height * 0.1, def.trunk);
+  for (let i = 0; i < count; i++) {
+    const angle = startAngle + ((i + between(-0.3, 0.3)) * TAU) / count,
+      reach = height * def.w * between(0.75, 1.5),
+      wide = clamp(reach * between(0.14, 0.24), 0.16, 0.8),
+      turn = between(-0.5, 0.5),
+      own = vary(albedo, 0.16),
+      pieces = 4,
+      /* where it is so far along: up in a bow, and down to the ground it lies on */
+      at = share => {
+        const bearing = angle + turn * share,
+          px = x + Math.cos(bearing) * reach * share,
+          pz = z + Math.sin(bearing) * reach * share,
+          bow = height * Math.sin(Math.PI * Math.min(1, share * 1.5 + 0.08)) * (share < 0.62 ? 1 : 0),
+          wave = 0.07 * height * (1 + Math.sin(share * 13 + i * 2));
+        return [px, heightAt(px, pz) + 0.06 + 0.04 * i + bow + wave, pz];
+      };
+    for (let k = 0; k < pieces; k++) {
+      const from = at(k / pieces),
+        middle = at((k + 0.5) / pieces),
+        to = at((k + 1.12) / pieces),
+        rise = (to[1] - from[1]) / (Math.hypot(to[0] - from[0], to[2] - from[2]) || 1),
+        normal = norm([-Math.cos(angle) * rise, 1, -Math.sin(angle) * rise]),
+        colour = shade(own, normal, middle[1], between(0.88, 1.12)),
+        broad = wide * (k === 0 ? 0.6 : k === pieces - 1 ? 0.8 : 1);
+      stroke(k ? 0.5 : 0, from, middle, to, broad, colour, light(colour), k === pieces - 1 ? 1 : 0, 0.08, 0.5, 0, normal);
+      /* the rim, where the light comes through it */
+      const rim = shade(mix3(own, [0.8, 0.56, 0.2], 0.4), normal, middle[1], 1.1),
+        lift = offset([0, 0, 0], normal, 0.025),
+        aside = [-Math.sin(angle) * broad * 0.36, 0, Math.cos(angle) * broad * 0.36],
+        edge = point => [point[0] + aside[0] + lift[0], point[1] + lift[1], point[2] + aside[2] + lift[2]];
+      stroke(2, edge(from), edge(middle), edge(to), broad * 0.16, rim, light(rim), 0, 0.4, 0.6, 0, normal);
+    }
   }
 }
 /* A SOUTHERN SEA PALM: a stem that forks at its top into two short arms, each with a tuft of toothed straps that arch
@@ -2604,7 +2663,10 @@ const LOW_FORMS = {
   Lithophyllum: {how: rhodoliths}, Padina: {how: peacock}, Peyssonnelia: {how: crust},
   Oreaster: {how: star, r: 1.5, w: 0.8, skin: 1, few: 0.3}, Pentaceraster: {how: star, r: 1.5, w: 0.75, skin: 1, few: 0.35},
   Nidorellia: {how: star, r: 1.4, w: 1, skin: 2, few: 0.35}, Phataria: {how: star, r: 1.8, w: 0.32, skin: 0, few: 0.4},
-  Echinaster: {how: star, r: 1.9, w: 0.3, skin: 0, few: 0.4}, Patiria: {how: star, r: 1.5, w: 1.1, web: 1, skin: 1, few: 0.5}
+  Echinaster: {how: star, r: 1.9, w: 0.3, skin: 0, few: 0.4}, Patiria: {how: star, r: 1.5, w: 1.1, web: 1, skin: 1, few: 0.5},
+  Odontaster: {how: star, r: 1.4, w: 0.8, web: 1, skin: 0, few: 0.7}, Diplasterias: {how: star, r: 1.7, w: 0.46, skin: 1, few: 0.4},
+  Labidiaster: {how: star, r: 1.7, w: 0.13, web: 1, skin: 0, arms: 22, few: 0.25}, Sterechinus: {how: urchin, species: 0.8, n: 26},
+  Promachocrinus: {how: feathers, few: 0.3}
 };
 const lows = new Map();
 /* one at (x, z), height high, on ground that faces normal; groundAt: the height of the ground; baseColour its
@@ -2998,7 +3060,7 @@ function feathers(x, y, z, height, baseColour, normal, build) {
   }
 }
 /* A SEA STAR: five arms that lie on the ground as it goes, one or two of them bent; armWidth: how broad an arm (of its
-   length), web: short arms joined by a web; skin: 1 fine points, 2 a net of pale spines */
+   length), web: short arms joined by a web; arms: how many, where not five; skin: 1 fine points, 2 a net of pale spines */
 function star(x, y, z, height, baseColour, normal, build, groundAt) {
   const radius = height * build.r,
     startAngle = plantDice() * TAU,
@@ -3009,9 +3071,10 @@ function star(x, y, z, height, baseColour, normal, build, groundAt) {
     const discColour = shade(baseColour, normal, y, 1);
     floorDisc(0.08, [centre[0], centre[1] + 0.008, centre[2]], radius * 0.52, discColour, null, normal);
   }
-  for (let i = 0; i < 5; i++) {
-    const angle = startAngle + (i * TAU) / 5 + plantBetween(-0.1, 0.1),
-      bend = plantBetween(-0.35, 0.35),
+  const arms = build.arms || 5;
+  for (let i = 0; i < arms; i++) {
+    const angle = startAngle + (i * TAU) / arms + plantBetween(-0.1, 0.1) * (5 / arms),
+      bend = plantBetween(-0.35, 0.35) * (5 / arms),
       armPoint = (reach, angleShift) => {
         const px = x + Math.cos(angle + angleShift) * radius * reach,
           pz = z + Math.sin(angle + angleShift) * radius * reach;

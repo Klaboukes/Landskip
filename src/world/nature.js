@@ -6,8 +6,10 @@
 // (crown, as a share of the
 // height), leaf by season (all: every season; 0: bare; a list of colours: each tree takes one), bloom by season, trunk,
 //   e (how high above the water it stands, from and to), solo (stands alone in the open), small (a shrub).
+//   How high up a mountain it stands is said by the region (belts).
 //   What stands on the sea floor is in the same list: corals and sponges (dome, fan, wands, umbrella), kelp.
-// A low plant: kind (grass, reed, flower, cushion, plume), col, h, when (seasons), where (meadow, field, shore, wood).
+// A low plant: kind (grass, reed, flower, cushion, plume), col, h, when (seasons), where (meadow, field, shore, wood),
+//   shift (what is otherwise in a season or a region: growsAs), fl (what it bears, where that is not what its genus has).
 // An animal: form (quad, flock, soar, wader, swim, whale, dolphin; under water school, glide, jelly), hab (where its
 // group lives:
 // meadow, wood, crag, shore, shallows, water, channel, sea), n (how many in a group), groups (how many groups), needs
@@ -197,7 +199,7 @@ export const FLORA = {
   },
   paloverde: {
     name: 'Blue palo verde', latin: 'Parkinsonia florida', form: 'round', h: [4.5, 7.5], w: 0.55, leaf: {all: rgb(0.24, 0.32, 0.12)},
-    bloom: {spring: rgb(0.95, 0.78, 0.08)}, trunk: rgb(0.22, 0.3, 0.13), airy: 1, solo: 2.5
+    bloom: {spring: rgb(0.95, 0.78, 0.08)}, trunk: rgb(0.22, 0.3, 0.13), airy: 1, e: [0.5, 9], solo: 2.5
   },
   /* trees of the savanna */
   acacia: {
@@ -219,7 +221,7 @@ export const FLORA = {
   },
   datepalm: {
     name: 'Cretan date palm', latin: 'Phoenix theophrasti', form: 'palm', h: [7, 11], w: 0.42, leaf: {all: rgb(0.07, 0.15, 0.05)},
-    trunk: rgb(0.2, 0.15, 0.11), stout: 1, solo: 0.8
+    trunk: rgb(0.2, 0.15, 0.11), stout: 1, e: [0.6, 5], solo: 0.8
   },
   bamboo: {
     name: 'Moso bamboo', latin: 'Phyllostachys edulis', form: 'bamboo', h: [10, 16], w: 0.2, leaf: {all: rgb(0.16, 0.3, 0.07)},
@@ -244,7 +246,7 @@ export const FLORA = {
   },
   gorse: {
     name: 'Gorse', latin: 'Ulex europaeus', form: 'shrub', small: true, h: [1, 2], w: 0.8, leaf: {all: rgb(0.07, 0.14, 0.05)},
-    bloom: {spring: rgb(0.95, 0.72, 0.04), summer: rgb(0.9, 0.68, 0.05)}, trunk: rgb(0.14, 0.1, 0.08), solo: 1.8
+    bloom: {spring: rgb(0.95, 0.72, 0.04)}, trunk: rgb(0.14, 0.1, 0.08), solo: 1.8
   },
   dwarfbirch: {
     name: 'Dwarf birch', latin: 'Betula nana', form: 'shrub', small: true, h: [0.5, 1.1], w: 1,
@@ -252,7 +254,7 @@ export const FLORA = {
     solo: 4
   },
   arcticwillow: {
-    name: 'Arctic willow', latin: 'Salix arctica', form: 'shrub', small: true, h: [0.4, 0.9], w: 1.1,
+    name: 'Arctic willow', latin: 'Salix arctica', form: 'shrub', small: true, h: [0.12, 0.3], w: 3,
     leaf: {summer: rgb(0.2, 0.3, 0.1), autumn: rgb(0.8, 0.6, 0.08), winter: 0}, trunk: rgb(0.14, 0.1, 0.08), solo: 3.4
   },
   whistlingthorn: {
@@ -265,7 +267,7 @@ export const FLORA = {
   },
   hibiscus: {
     name: 'Sea hibiscus', latin: 'Hibiscus tiliaceus', form: 'shrub', small: true, h: [1.6, 3.2], w: 0.8, leaf: {all: rgb(0.07, 0.2, 0.05)},
-    bloom: {summer: rgb(0.95, 0.7, 0.1)}, trunk: rgb(0.16, 0.12, 0.1), solo: 2.4
+    bloom: {summer: rgb(0.95, 0.7, 0.1)}, trunk: rgb(0.16, 0.12, 0.1), e: [0.4, 6], solo: 2.4
   },
   broom: {
     name: 'Spanish broom', latin: 'Spartium junceum', form: 'shrub', small: true, h: [1.2, 2.4], w: 0.8, leaf: {all: rgb(0.1, 0.2, 0.07)},
@@ -273,7 +275,7 @@ export const FLORA = {
   },
   oleander: {
     name: 'Oleander', latin: 'Nerium oleander', form: 'shrub', small: true, h: [1.6, 3], w: 0.8, leaf: {all: rgb(0.06, 0.14, 0.05)},
-    bloom: {summer: rgb(0.92, 0.36, 0.5), spring: rgb(0.92, 0.36, 0.5)}, trunk: rgb(0.14, 0.12, 0.1), e: [0.6, 4], solo: 2.2
+    bloom: {summer: rgb(0.92, 0.36, 0.5)}, trunk: rgb(0.14, 0.12, 0.1), e: [0.6, 4], solo: 2.2
   },
   creosote: {
     name: 'Creosote bush', latin: 'Larrea tridentata', form: 'shrub', small: true, h: [0.9, 1.8], w: 0.9,
@@ -598,7 +600,7 @@ Object.assign(FLORA, {
   ),
   /* shrubs */
   labtea: shrub('Labrador tea', 'Rhododendron tomentosum', 0.5, 1.1, 1, evergreen(rgb(0.06, 0.13, 0.06)), {
-    bloom: {summer: rgb(0.95, 0.95, 0.9)}, solo: 3
+    bloom: {summer: rgb(0.95, 0.95, 0.9)}, e: [0.2, 4.5], solo: 3
   }),
   tealeafwillow: shrub(
     'Tea-leaved willow', 'Salix phylicifolia', 1.2, 2.6, 0.9, {summer: rgb(0.1, 0.22, 0.07), autumn: rgb(0.75, 0.6, 0.1), winter: 0},
@@ -874,7 +876,7 @@ export const LOW = {
   },
   cottongrass: {
     name: 'Cotton grass', latin: 'Eriophorum angustifolium', kind: 'flower', h: [0.35, 0.6], col: rgb(0.95, 0.95, 0.9),
-    when: ['summer', 'autumn'], where: 'shore'
+    when: ['summer'], where: 'shore'
   },
   scheuchzer: flower(
     "Scheuchzer's cotton grass", 'Eriophorum scheuchzeri', 0.15, 0.3, rgb(0.96, 0.96, 0.93), ['summer', 'autumn'], 'shore'
@@ -889,7 +891,7 @@ export const LOW = {
   },
   poppy: {
     name: 'Corn poppy', latin: 'Papaver rhoeas', kind: 'flower', h: [0.4, 0.7], col: rgb(0.9, 0.08, 0.04), when: ['spring', 'summer'],
-    where: 'field'
+    where: 'field', shift: {temperate: {when: ['summer']}}
   },
   buttercup: {
     name: 'Meadow buttercup', latin: 'Ranunculus acris', kind: 'flower', h: [0.3, 0.55], col: rgb(0.98, 0.8, 0.05),
@@ -944,7 +946,7 @@ export const LOW = {
     when: ['spring'], where: 'field'
   },
   iris: {
-    name: 'Japanese iris', latin: 'Iris ensata', kind: 'flower', h: [0.6, 0.95], col: rgb(0.4, 0.2, 0.75), when: ['summer', 'spring'],
+    name: 'Japanese iris', latin: 'Iris ensata', kind: 'flower', h: [0.6, 0.95], col: rgb(0.4, 0.2, 0.75), when: ['summer'],
     where: 'shore', spike: 1
   },
   susuki: {
@@ -996,7 +998,7 @@ Object.assign(LOW, {
     where: 'shore'
   },
   /* the north */
-  cloudberry: cushion('Cloudberry', 'Rubus chamaemorus', 0.1, 0.22, rgb(0.92, 0.5, 0.1), ['summer', 'autumn'], 'shore'),
+  cloudberry: cushion('Cloudberry', 'Rubus chamaemorus', 0.1, 0.22, rgb(0.92, 0.5, 0.1), ['summer'], 'shore'),
   globeflower: flower('Globeflower', 'Trollius europaeus', 0.4, 0.7, rgb(0.98, 0.84, 0.1), ['summer', 'spring'], 'meadow'),
   cranesbill: flower('Wood cranesbill', 'Geranium sylvaticum', 0.35, 0.6, rgb(0.6, 0.3, 0.75), ['summer', 'spring'], 'meadow'),
   bilberry: cushion('Bilberry', 'Vaccinium myrtillus', 0.2, 0.4, rgb(0.6, 0.1, 0.08), ['autumn'], 'wood'),
@@ -1057,17 +1059,23 @@ Object.assign(LOW, {
     'White clover', 'Trifolium repens', 0.06, 0.14, rgb(0.93, 0.92, 0.84), ['spring', 'summer', 'autumn'], 'meadow', {floor: 1}
   ),
   pussytoes: cushion(
-    'Field pussytoes', 'Antennaria neglecta', 0.04, 0.12, rgb(0.9, 0.88, 0.8), ['spring', 'summer', 'autumn'], 'meadow', {floor: 1}
+    'Field pussytoes', 'Antennaria neglecta', 0.04, 0.12, rgb(0.9, 0.88, 0.8), ['spring', 'summer', 'autumn'], 'meadow', {
+      floor: 1, shift: {summer: {fl: 'none', col: rgb(0.3, 0.36, 0.27)}, autumn: {fl: 'none', col: rgb(0.32, 0.35, 0.26)}}
+    }
   ),
   silverweed: cushion(
-    'Silverweed', 'Potentilla anserina', 0.05, 0.12, rgb(0.97, 0.85, 0.1), ['spring', 'summer', 'autumn'], 'shore', {floor: 1}
+    'Silverweed', 'Potentilla anserina', 0.05, 0.12, rgb(0.97, 0.85, 0.1), ['spring', 'summer', 'autumn'], 'shore', {
+      floor: 1, shift: {autumn: {fl: 'none', col: rgb(0.24, 0.3, 0.16)}}
+    }
   ),
   daisy: cushion('Common daisy', 'Bellis perennis', 0.04, 0.1, rgb(0.96, 0.96, 0.93), ['spring', 'summer', 'autumn'], 'meadow', {floor: 1}),
   plantain: cushion(
     'Ribwort plantain', 'Plantago lanceolata', 0.1, 0.25, rgb(0.42, 0.36, 0.24), ['spring', 'summer', 'autumn'], 'meadow', {floor: 1}
   ),
   woodsorrel: cushion(
-    'Wood sorrel', 'Oxalis acetosella', 0.05, 0.1, rgb(0.95, 0.93, 0.94), ['spring', 'summer', 'autumn'], 'wood', {floor: 1}
+    'Wood sorrel', 'Oxalis acetosella', 0.05, 0.1, rgb(0.95, 0.93, 0.94), ['spring', 'summer', 'autumn'], 'wood', {
+      floor: 1, shift: {summer: {fl: 'none', col: rgb(0.14, 0.33, 0.08)}, autumn: {fl: 'none', col: rgb(0.17, 0.3, 0.08)}}
+    }
   ),
   crowberry: cushion('Crowberry', 'Empetrum nigrum', 0.08, 0.2, rgb(0.04, 0.04, 0.06), null, 'meadow', {floor: 1}),
   dwarfwillow: cushion(
@@ -1075,7 +1083,9 @@ Object.assign(LOW, {
   ),
   woodmoss: cushion('Glittering wood-moss', 'Hylocomium splendens', 0.04, 0.1, rgb(0.4, 0.45, 0.12), null, 'wood', {floor: 1}),
   strawberry: cushion(
-    'Wild strawberry', 'Fragaria vesca', 0.06, 0.15, rgb(0.85, 0.1, 0.08), ['spring', 'summer', 'autumn'], 'wood', {floor: 1}
+    'Wild strawberry', 'Fragaria vesca', 0.06, 0.15, rgb(0.85, 0.1, 0.08), ['spring', 'summer', 'autumn'], 'wood', {
+      floor: 1, shift: {spring: {fl: 'cups', col: rgb(0.95, 0.95, 0.9)}, autumn: {fl: 'none', col: rgb(0.13, 0.26, 0.06)}}
+    }
   ),
   bistort: flower('Alpine bistort', 'Bistorta vivipara', 0.1, 0.25, rgb(0.95, 0.9, 0.92), ['summer'], 'meadow', {spike: 1}),
   /* Japan */
@@ -1139,7 +1149,8 @@ Object.assign(LOW, {
    wint: its coat in winter, where that turns white (the mountain hare).
    mouse: a fox that hunts mice and lemmings by ear: it stands and listens, then leaps and comes down on them nose first
    (beasts.js). In winter: lichen, it scrapes the snow off lichen (the reindeer); bare, it grazes where the wind has
-   blown the ground bare (the muskox). eats: browse (the leaves and twigs of trees and shrubs: a moose, the
+   blown the ground bare (the muskox). shift: what is otherwise in a season, under snow or in one region (asThere, below).
+   eats: browse (the leaves and twigs of trees and shrubs: a moose, the
    chital of the Sundarbans that eat what the monkeys drop of the keora trees) or wood (what lies on the floor of a
    wood: a boar's roots and mast); the rest graze, but for the hunters (hunt) and nograze kinds. A wader: size is its
    height as it stands (a small one's: its length, bill to tail); its frame is in waders.js, by its genus. two: where
@@ -1188,13 +1199,13 @@ export const FAUNA = {
     antler: 'branch', pale: 1, lichen: 1, groups: [1, 3], spread: 1.4
   }),
   reddeer: quad('Red deer', 'Cervus elaphus', 1.3, [4, 10], 'meadow', rgb(0.3, 0.15, 0.07), rgb(0.36, 0.2, 0.1), {
-    antler: 'branch', groups: [1, 2]
+    antler: 'branch', groups: [1, 2], shift: {snow: {eats: 'browse'}}
   }),
   fallow: quad('Fallow deer', 'Dama dama', 0.95, [4, 9], 'meadow', rgb(0.36, 0.2, 0.09), rgb(0.62, 0.5, 0.38), {
     antler: 'branch', mark: 'spot', groups: [1, 2]
   }),
   sika: quad('Sika deer', 'Cervus nippon', 0.9, [3, 8], 'meadow', rgb(0.34, 0.18, 0.08), rgb(0.6, 0.48, 0.36), {
-    antler: 'branch', mark: 'spot', groups: [1, 2]
+    antler: 'branch', mark: 'spot', groups: [1, 2], shift: {snow: {eats: 'browse'}}
   }),
   pony: quad('Exmoor pony', 'Equus ferus caballus', 1.3, [4, 9], 'meadow', rgb(0.2, 0.1, 0.05), rgb(0.3, 0.17, 0.08), {
     len: 1.3, deep: 0.52, neck: 0.5, na: 0.75, head: 0.42, mane: rgb(0.05, 0.04, 0.04), tail: 1, muz: rgb(0.36, 0.25, 0.15),
@@ -1206,7 +1217,10 @@ export const FAUNA = {
   ),
   elephant: quad(
     'African elephant', 'Loxodonta africana', 3.1, [3, 7], 'meadow', rgb(0.19, 0.17, 0.16), rgb(0.26, 0.23, 0.21),
-    {len: 1.15, deep: 0.66, leg: 0.44, neck: 0.1, na: 0.15, head: 0.42, trunk: 1, ears: 1, thick: 1, groups: [1, 2]}
+    {
+      len: 1.15, deep: 0.66, leg: 0.44, neck: 0.1, na: 0.15, head: 0.42, trunk: 1, ears: 1, thick: 1, groups: [1, 2],
+      shift: {dry: {eats: 'browse'}}
+    }
   ),
   zebra: quad('Plains zebra', 'Equus quagga', 1.35, [6, 14], 'meadow', rgb(0.78, 0.76, 0.72), rgb(0.05, 0.05, 0.05), {
     len: 1.1, deep: 0.5, neck: 0.5, na: 0.7, head: 0.42, mane: rgb(0.08, 0.08, 0.08), tail: 1, mark: 'stripe', groups: [1, 2]
@@ -1255,15 +1269,15 @@ export const FAUNA = {
     len: 1.45, deep: 0.4, leg: 0.56, neck: 0.32, na: 0.35, head: 0.36, brush: 1, groups: [1, 1]
   }),
   bighorn: quad(
-    'Desert bighorn sheep', 'Ovis canadensis nelsoni', 1.0, [3, 8], 'meadow', rgb(0.4, 0.29, 0.2), rgb(0.56, 0.45, 0.34),
-    {deep: 0.52, neck: 0.3, na: 0.6, horn: 2, pale: 1, groups: [1, 2]}
+    'Desert bighorn sheep', 'Ovis canadensis nelsoni', 1.0, [3, 8], 'crag', rgb(0.4, 0.29, 0.2), rgb(0.56, 0.45, 0.34),
+    {deep: 0.52, neck: 0.3, na: 0.6, horn: 2, pale: 1, groups: [1, 2], needs: 'crag'}
   ),
   muledeer: quad(
     'Mule deer', 'Odocoileus hemionus', 1.0, [2, 6], 'meadow', rgb(0.36, 0.27, 0.19), rgb(0.48, 0.38, 0.28),
     {antler: 'branch', pale: 1, groups: [1, 1], eats: 'browse'}
   ),
   krikri: quad('Wild goat', 'Capra aegagrus', 0.8, [3, 8], 'meadow', rgb(0.4, 0.3, 0.2), rgb(0.2, 0.14, 0.1), {
-    deep: 0.5, neck: 0.3, na: 0.6, horn: 2, groups: [1, 2]
+    deep: 0.5, neck: 0.3, na: 0.6, horn: 2, groups: [1, 2], eats: 'browse'
   }),
   /* birds on the wing, in flocks (flock), and the large birds that soar (soarer): span is the wing span; vee: they fly
      in a V, swirl: they wheel in a cloud, else a loose crowd; glide: how much of the time they sail. How fast each
@@ -1521,7 +1535,7 @@ Object.assign(FAUNA, {
   }),
   mountainhare: quad(
     'Mountain hare', 'Lepus timidus', 0.3, [1, 3], 'meadow', rgb(0.31, 0.28, 0.25), rgb(0.44, 0.41, 0.37),
-    {...hare, ear: 1.75, wint: rgb(0.86, 0.86, 0.84), groups: [1, 3]}
+    {...hare, ear: 1.75, wint: rgb(0.86, 0.86, 0.84), groups: [1, 3], shift: {snow: {eats: 'browse'}}}
   ),
   lynx: quad('Eurasian lynx', 'Lynx lynx', 0.65, [1, 1], 'wood', rgb(0.5, 0.38, 0.24), rgb(0.6, 0.5, 0.36), {
     ...cat, len: 1.2, deep: 0.42, leg: 0.6, tail: 0, fleck: rgb(0.2, 0.14, 0.08), muz: rgb(0.72, 0.68, 0.6)
@@ -1540,7 +1554,7 @@ Object.assign(FAUNA, {
     ...cat, ruff: rgb(0.3, 0.17, 0.07), groups: [1, 1]
   }),
   impala: quad('Impala', 'Aepyceros melampus', 0.9, [8, 20], 'meadow', rgb(0.6, 0.34, 0.14), rgb(0.84, 0.76, 0.62), {
-    horn: 1, pale: 1, groups: [1, 2]
+    horn: 1, pale: 1, groups: [1, 2], shift: {dry: {eats: 'browse'}}
   }),
   buffalo: quad(
     'African buffalo', 'Syncerus caffer', 1.5, [6, 16], 'meadow', rgb(0.07, 0.06, 0.055), rgb(0.12, 0.1, 0.09),
@@ -1564,7 +1578,7 @@ Object.assign(FAUNA, {
     ...monkey, len: 1.2, deep: 0.42, leg: 0.58, head: 0.36, face: rgb(0.1, 0.09, 0.085), ruff: rgb(0.36, 0.34, 0.24), groups: [1, 1]
   }),
   eland: quad('Common eland', 'Taurotragus oryx', 1.6, [4, 10], 'meadow', rgb(0.56, 0.44, 0.3), rgb(0.66, 0.56, 0.42), {
-    deep: 0.56, neck: 0.3, na: 0.4, head: 0.34, hump: 0.1, horn: 1, groups: [1, 1]
+    deep: 0.56, neck: 0.3, na: 0.4, head: 0.34, hump: 0.1, horn: 1, groups: [1, 1], shift: {dry: {eats: 'browse'}}
   }),
   jackal: quad(
     'Black-backed jackal', 'Lupulella mesomelas', 0.42, [1, 2], 'meadow', rgb(0.56, 0.36, 0.18), rgb(0.2, 0.19, 0.18),
@@ -1585,7 +1599,10 @@ Object.assign(FAUNA, {
   }),
   jackrabbit: quad(
     'Black-tailed jackrabbit', 'Lepus californicus', 0.32, [1, 3], 'meadow', rgb(0.46, 0.4, 0.3), rgb(0.58, 0.52, 0.4),
-    {...hare, len: 1.36, deep: 0.43, ear: 3.7, scut: rgb(0.05, 0.045, 0.04), groups: [1, 3]}
+    {
+      ...hare, len: 1.36, deep: 0.43, ear: 3.7, scut: rgb(0.05, 0.045, 0.04), groups: [1, 3],
+      shift: {autumn: {eats: 'browse'}, winter: {eats: 'browse'}}
+    }
   ),
   bobcat: quad('Bobcat', 'Lynx rufus', 0.5, [1, 1], 'meadow', rgb(0.52, 0.4, 0.28), rgb(0.62, 0.52, 0.4), {
     ...cat, len: 1.25, deep: 0.44, leg: 0.58, tail: 0, fleck: rgb(0.15, 0.1, 0.065), bars: 1, muz: rgb(0.72, 0.68, 0.6)
@@ -1629,10 +1646,10 @@ Object.assign(FAUNA, {
     'American black bear', 'Ursus americanus', 0.95, [1, 2], 'wood', rgb(0.05, 0.04, 0.04), rgb(0.1, 0.08, 0.07), {...bear, groups: [1, 1]}
   ),
   ibex: quad('Alpine ibex', 'Capra ibex', 0.9, [4, 10], 'crag', rgb(0.4, 0.31, 0.22), rgb(0.52, 0.43, 0.32), {
-    deep: 0.54, neck: 0.3, na: 0.6, horn: 2, groups: [1, 2]
+    deep: 0.54, neck: 0.3, na: 0.6, horn: 2, groups: [1, 2], needs: 'crag'
   }),
   chamois: quad('Chamois', 'Rupicapra rupicapra', 0.78, [4, 10], 'crag', rgb(0.3, 0.2, 0.12), rgb(0.56, 0.46, 0.34), {
-    neck: 0.34, na: 0.7, horn: 1, groups: [1, 2]
+    neck: 0.34, na: 0.7, horn: 1, groups: [1, 2], needs: 'crag'
   }),
   marmot: quad('Alpine marmot', 'Marmota marmota', 0.2, [3, 9], 'meadow', rgb(0.4, 0.31, 0.2), rgb(0.54, 0.42, 0.27), {
     len: 2.1, deep: 0.8, leg: 0.2, neck: 0.1, na: 0.3, head: 0.5, thick: 1, muz: rgb(0.43, 0.36, 0.26), burrow: 0.17,
@@ -2399,7 +2416,8 @@ for (const [k, n] of Object.entries({
    much more or less often than elsewhere each kind of sky comes (SKIES in world.js: noon, grey, mist, rain, storm,
    snow, night ...; 0 for never), for the region and again for a season. inland: far from any sea (parts.js). dry: no ponds and
    no brooks, sandy washes instead (WASH in world.js). sunTop: the highest the sun stands there, in
-   degrees. */
+   degrees. belts: how high up a mountain a kind stands, from and to, as a share of the way to where the trees end
+   (inBelt in world.js); stands: how high up the land lies as a whole, in the shapes that are no valley. */
 /* the hunters: they keep away from the herds, and the herds from them (hunt) */
 for (const k of [
   'polarbear', 'brownbear', 'blackbear', 'moonbear', 'wolf', 'arcticwolf', 'coyote', 'lynx', 'bobcat', 'lion',
@@ -2451,6 +2469,24 @@ export function asleep(def) {
       ...def, hover: 1, asleep: 1, speed: 0.04, alt: [0.3, 0.6], rad: [3 + def.size * 4, 6 + def.size * 8], _f: undefined, _w: undefined
     })
   );
+}
+/* WHAT A KIND DOES OTHERWISE IN THIS WORLD (def.shift): in a season, where snow lies, or in one region it eats something
+   else or stands on other ground. An eland, an elephant and an impala graze the green grass after the rains and browse
+   when it has dried; red deer, sika and mountain hares live on twigs and bark under snow, a jackrabbit on shrubs in the
+   cold half of the year; a long-billed curlew breeds on the dry prairie and winters on the shore. The kind itself where
+   nothing differs, else always the same other one */
+const shifted = new Map();
+export const asThere = (key, W) => shiftedTo(FAUNA[key], key, W);
+/* and a low plant: a strawberry flowers in spring, bears in summer and has only its leaves in autumn */
+export const growsAs = (key, W) => shiftedTo(LOW[key], key, W);
+function shiftedTo(def, key, W) {
+  const shift = def.shift;
+  if (!shift) return def;
+  const names = [W.season, W.snow ? 'snow' : '', W.biome].filter(name => shift[name]);
+  if (!names.length) return def;
+  const id = [key, ...names].join(' ');
+  if (!shifted.has(id)) shifted.set(id, Object.assign({...def, _b: undefined, _w: undefined}, ...names.map(name => shift[name])));
+  return shifted.get(id);
 }
 /* when each kind is about, and in what weather: hours.js */
 setHabits(FAUNA);
@@ -3059,8 +3095,18 @@ export const BIOMES = {
     boulders: 70,
     trees: ['spruce', 'eularch', 'arolla', 'silverfir', 'beech', 'sycamore', 'rowan', 'birch', 'greyalder'],
     treeN: [4, 7],
-    shrubs: ['mugo', 'greenalder', 'alpenrose', 'juniper'],
+    shrubs: ['mugo', 'greenalder', 'alpenrose', 'juniper', 'hazel'],
     shrubN: [3, 4],
+    /* beech and hazel below, arolla pine and alpenrose under the last trees: by real heights, where the trees end
+       at some 2300 m and the valley lies at 700. The pasture is high up, the river in the foothills low */
+    belts: {
+      beech: [0, 0.5], hazel: [0, 0.5], sycamore: [0, 0.6], silverfir: [0, 0.6], greyalder: [0, 0.6], birch: [0, 0.7],
+      eularch: [0.25, 9], greenalder: [0.5, 9], arolla: [0.55, 9], mugo: [0.55, 9], alpenrose: [0.55, 9],
+      strawberry: [0, 0.6], whiteclover: [0, 0.7], martagon: [0, 0.75], yellowgentian: [0.2, 9], bellflower: [0.3, 9],
+      alpinepasque: [0.4, 9], forgetmenot: [0.5, 9], alpineaster: [0.5, 9], alpineclover: [0.5, 9],
+      crowberry: [0.55, 9], edelweiss: [0.6, 9], mosscampion: [0.7, 9], dwarfwillow: [0.7, 9]
+    },
+    stands: {hills: 0.78, river: 0.12},
     low: [
       'alpinegrass', 'grass', 'cottongrass', 'heather', 'mosscampion', 'globeflower', 'bilberry', 'gentian',
       'alpinepasque', 'arnica', 'edelweiss', 'alpineaster', 'crocus', 'forgetmenot', 'yellowgentian', 'bellflower',

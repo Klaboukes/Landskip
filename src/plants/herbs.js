@@ -421,6 +421,7 @@ export function habit(def) {
         : def.kind === 'cushion'
           ? {...CBASE, ...pick(CUSHION)}
           : {...FBASE, ...(pick(FLOWER) || {})};
+  if (def.fl) build.fl = def.fl;
   frames.set(def, build);
   return build;
 }

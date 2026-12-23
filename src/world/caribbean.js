@@ -15,7 +15,7 @@ export const FLORA = {
   ),
   gumbolimbo: tree('Gumbo-limbo', 'Bursera simaruba', 'round', 9, 15, 0.55, evergreen(rgb(0.09, 0.23, 0.06)), rgb(0.46, 0.22, 0.12)),
   geiger: tree('Geiger tree', 'Cordia sebestena', 'round', 4, 7, 0.55, evergreen(rgb(0.07, 0.19, 0.05)), rgb(0.2, 0.16, 0.12), {
-    bloom: {all: rgb(0.95, 0.3, 0.06)}
+    bloom: {all: rgb(0.95, 0.3, 0.06)}, e: [0.6, 10]
   }),
   pinktrumpet: tree('Pink trumpet tree', 'Tabebuia heterophylla', 'round', 7, 12, 0.45, evergreen(rgb(0.1, 0.22, 0.07)),
     rgb(0.26, 0.22, 0.18), {bloom: {all: rgb(0.92, 0.55, 0.72)}}
@@ -26,7 +26,7 @@ export const FLORA = {
   frangipani: shrub('White frangipani', 'Plumeria alba', 1.6, 3.2, 0.95, evergreen(rgb(0.13, 0.28, 0.09)), {
     bloom: {all: rgb(0.97, 0.95, 0.86)}
   }),
-  cocoplum: shrub('Coco plum', 'Chrysobalanus icaco', 0.9, 2, 1.2, evergreen([rgb(0.11, 0.25, 0.06), rgb(0.26, 0.17, 0.07)]), {solo: 3}),
+  cocoplum: shrub('Coco plum', 'Chrysobalanus icaco', 0.9, 2, 1.2, evergreen([rgb(0.11, 0.25, 0.06), rgb(0.26, 0.17, 0.07)]), {e: [0.5, 8], solo: 3}),
   redmangrove: shrub('Red mangrove', 'Rhizophora mangle', 1.8, 3.4, 1, evergreen(rgb(0.09, 0.22, 0.06)), {
     trunk: rgb(0.3, 0.2, 0.14), e: [0.1, 0.9], solo: 3
   }),

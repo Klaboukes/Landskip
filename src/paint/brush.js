@@ -481,16 +481,25 @@ vec3 skyCol(vec3 d, float t) {
 float shoal(float depth) {
   return exp(-sq(max(depth, 0.) * uClear / 6.5));
 }
-/* ICE on the lakes in a hard winter (uIce: out to where the water is that deep; 0: none): snow lying on it in drifts,
-   grey-blue ice between, under the light of the world (uIceS, uIceB) and the shadows of the clouds */
+/* ICE on the lakes in a hard winter (uIce: out to where the water is that deep; 0: none): snow lying on it in drifts
+   that the wind has drawn out along its way, swept grey-blue ice between, under the light of the world (uIceS, uIceB)
+   and the shadows of the clouds. Its cracks are strokes (paintCracks in paint.js) */
 float iceAt(vec2 p, float depth) {
   if (uIce <= 0.) return 0.;
   float n = textureLod(tNoise, p * .021, 0.).r;
   return smoothstep(uIce + .3, uIce - .3, depth + (n - .5) * .9);
 }
 vec3 iceCol(vec2 p) {
-  vec4 n = textureLod(tNoise, p * .0137 + vec2(.31, .17), 0.);
-  return mix(uIceB, uIceS, smoothstep(.35, .62, n.r * .7 + n.g * .3)) * dapple(p);
+  vec2 q = vec2(dot(p, uGale.xy) * .013, dot(p, vec2(-uGale.y, uGale.x)) * .047);
+  vec4 n = textureLod(tNoise, q + vec2(.31, .17), 0.);
+  return mix(uIceB, uIceS, .12 + .88 * smoothstep(.28, .6, n.r * .65 + n.g * .35)) * dapple(p);
+}
+/* where the ice ends in open water. x: how thin it is, toward its edge: no snow stays on it there, it is dark and wet;
+   y: the water before it, which is the darkest of the lake: between white and white the eye sees down into it */
+vec2 iceEdge(vec2 p, float depth) {
+  if (uIce <= 0. || uIce > 50.) return vec2(0.);
+  float past = depth + (textureLod(tNoise, p * .021, 0.).r - .5) * .9 - uIce;
+  return vec2(smoothstep(-.75, -.1, past), smoothstep(-.3, .1, past) * smoothstep(2.6, .3, past));
 }
 vec3 waterBody(float depth) {
   return mix(uWaterC, uLit * .55, .8 * shoal(depth));
@@ -1756,8 +1765,9 @@ ${curtainGLSL}
   vec3 pale = uPale * (.8 + .35 * h11(seed * 5.3));
   vec3 hazeKeep, hazeAdd;
   hazeOf(centre, hazeKeep, hazeAdd);
-  vec3 ice = iceCol(centre.xz) * (.9 + .2 * h11(seed * 4.1));
-  float paw = 1. - .5 * gust;
+  vec2 rim = iceEdge(centre.xz, deep);
+  vec3 ice = mix(iceCol(centre.xz), uIceB * .62, rim.x * .8) * (.9 + .2 * h11(seed * 4.1));
+  float paw = (1. - .5 * gust) * (1. - .55 * rim.y);
   c1 = mix(mix(waterCol(centre, seed + cycles * .61, deep, gust) * paw, pale, surf * .62), ice, icy) * hazeKeep
       + hazeAdd;
   old = mix(mix(waterCol(centre, seed + (cycles - 1.) * .61, deep, gust) * paw, pale, surf * .62), ice, icy)

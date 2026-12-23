@@ -996,9 +996,11 @@ function lightOn(nx, ny, nz, vis, y) {
     lightValue[2] = SUNC[2] * direct * depthFadeRoot + AMBIENT[2] * up * depthFadeRoot + BOUNCE[2] * depthFadeRoot;
     return;
   }
-  const straight = direct * (0.5 + 0.5 * vis);
-  direct *= y < SEA ? 0.6 + 0.4 * vis : vis;
-  if (y < SEA) {
+  const straight = direct * (0.5 + 0.5 * vis),
+    /* a frozen shore: what shows of the bed there, between the snow and the ice, is not seen through water */
+    drowned = y < (W.ice ? SEA - 0.3 : SEA);
+  direct *= drowned ? 0.6 + 0.4 * vis : vis;
+  if (drowned) {
     /* how fast the light goes out on the way down: a sea whose shelf lies deep may have its own (fall, in nature.js) */
     const fallOff = Math.exp(-(SEA - y) * bedFall),
       soft = 0.45 + 0.55 * fallOff;
@@ -2084,7 +2086,9 @@ const seaMesh = hang(
             color = mix(color, uPale * (.85 + .3 * foamNoise.g), foam * .5);
             alpha = max(alpha, foam * .6);
             /* a frozen lake: the ice over all of it, nothing of the mirror */
-            color = mix(color, iceCol(vW.xz) * (.96 + .08 * noise.b), iceAmount);
+            vec2 rim = iceEdge(vW.xz, depth);
+            color = mix(color * (1. - .55 * rim.y), mix(iceCol(vW.xz), uIceB * .62, rim.x * .8) * (.96 + .08 * noise.b),
+                iceAmount);
             alpha = mix(alpha, 1., iceAmount);
             /* the water's edge follows the height of the ground and runs out softly, so it never shows where two
                surfaces cut each other */
@@ -2138,6 +2142,67 @@ const flakeStrokes = layer(12600);
   const R = mkRng(9),
     between = (a, b) => a + (b - a) * R();
   for (const [span, near, far, count, minWidth, maxWidth] of [
+/* THE CRACKS IN THE ICE: where a lake is frozen far enough out, long dark lines run over it, a little crooked, now and
+   then one forks off, and along some the ice has been pressed up into a pale ridge. They lie there once and for all, as
+   the land does */
+const CRACK = [0.13, 0.2, 0.26],
+  RIDGE = [0.8, 0.83, 0.88],
+  crackStrokes = layer(700),
+  crackMesh = hang(strokeMesh(crackStrokes, strokeMat(COMMON, ['WORLD', 'RELIT 1'], {blend: true, minPx: 1.4}), 4), 6.1);
+crackMesh.visible = false;
+function paintCracks() {
+  crackStrokes.n = 0;
+  if (!W.ice || UNDER) return;
+  const R = mkRng(W.seed * 43 + 19),
+    up = [0, 1, 0],
+    y = SEA + 0.06,
+    holds = (x, z) => {
+      const depth = SEA - heightAt(x, z);
+      return depth > 0.15 && depth < W.ice - 0.7;
+    },
+    mark = (from, to, off, width, albedo, opacity, birth) => {
+      const long = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1,
+        aside = [(-(to[1] - from[1]) / long) * off, ((to[0] - from[0]) / long) * off],
+        bow = (R() - 0.5) * 0.08,
+        x0 = from[0] + aside[0],
+        z0 = from[1] + aside[1],
+        x2 = to[0] + aside[0],
+        z2 = to[1] + aside[1],
+        colour = lit(albedo, up, shadeAt((x0 + x2) / 2, (z0 + z2) / 2), SEA + 0.1);
+      const at = put(
+        crackStrokes, x0, y, z0, (x0 + x2) / 2 - (z2 - z0) * bow, y, (z0 + z2) / 2 + (x2 - x0) * bow, x2, y, z2, width,
+        colour, times(colour, 1.1), 2, birth, lerp(0.2, 0.5, R()), opacity, R()
+      );
+      lie(crackStrokes, at, up);
+    };
+  const run = (x, z, heading, left, width, birth) => {
+    const pressed = R() < 0.45,
+      side = R() < 0.5 ? -1 : 1;
+    while (left > 0 && crackStrokes.n < 660) {
+      const step = lerp(5, 15, R()),
+        to = [x + Math.cos(heading) * step, z + Math.sin(heading) * step];
+      if (!holds(...to) || !holds((x + to[0]) / 2, (z + to[1]) / 2)) return;
+      /* it runs a little past its end, so that two lengths of it join */
+      const past = [to[0] + Math.cos(heading) * 0.5, to[1] + Math.sin(heading) * 0.5];
+      if (pressed) mark([x, z], past, side * width * 1.5, width * 2.4, RIDGE, 0.7, birth);
+      mark([x, z], past, 0, width, CRACK, 0.75, birth);
+      if (width > 0.14 && R() < 0.22) {
+        const forks = heading + (R() < 0.5 ? -1 : 1) * lerp(0.5, 1.1, R());
+        run(...to, forks, left * 0.5, width * 0.6, birth + 0.3);
+      }
+      [x, z] = to;
+      heading += (R() - 0.5) * 0.7;
+      left -= step;
+      birth += 0.12;
+    }
+  };
+  for (let i = 0; i < 260 && crackStrokes.n < 560; i++) {
+    const x = (R() - 0.5) * 420,
+      z = (R() - 0.5) * 420;
+    if (holds(x, z)) run(x, z, R() * TAU, lerp(30, 110, R()), lerp(0.14, 0.34, R()), startTime + 4 + R() * 2);
+  }
+}
+
     [70, 5, 27, 4500, 0.13, 0.25], [230, 21, 96, 8000, 0.42, 0.8]
   ])
     for (let i = 0; i < count; i++) {
@@ -2670,6 +2735,8 @@ function seen(region, mirrored) {
   sphere.center.set(region.cx, mirrored ? 2 * SEA - region.cy : region.cy, region.cz);
   sphere.radius = region.rad;
   return frustum.intersectsSphere(sphere);
+  paintCracks();
+  crackMesh.sync();
 }
 /* which way the eye looks, from how its head is turned */
 export function look() {
@@ -2817,7 +2884,7 @@ function ranksFrom() {
 }
 function paintMirror() {
   /* the mirror image: the same world upside down, seen with the same eye */
-  snowMesh.visible = false;
+  snowMesh.visible = crackMesh.visible = false;
   if (!UNDER && !DIVED) {
     uniforms.uMirror.value = -1;
     seaMesh.visible = waterMesh.visible = false;
@@ -2882,6 +2949,7 @@ function paintPicture(air, water, piece = null) {
       region.l1.M.coarse(0);
     }
     if (region.l2) region.l2.M.visible = visible && region.d < 62 + region.rad;
+  crackMesh.visible = crackStrokes.n > 0;
     if (region.pl) {
       for (const part of region.pl.parts) {
         part.M.visible = visible && part.M.geometry.instanceCount > 0 && (!part.cut || pieceSeen(part));

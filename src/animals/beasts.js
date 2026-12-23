@@ -124,7 +124,7 @@ const BASE_FRAME = {
 };
 const FRAMES = {
   deer: {},
-  antelope: {flare: 0.7, pace: 1.15, up: 1.05, arm: 0.11, gask: 0.15, can: 0.042, nk: 0.5, tuck: 0.74},
+  antelope: {flare: 0.7, str: 1.15, sw: 0.3, pace: 1.15, up: 1.05, arm: 0.11, gask: 0.15, can: 0.042, nk: 0.5, tuck: 0.74},
   goat: {
     pace: 0.97, up: 0.75, nl: 1.1, croup: 1, dip: 0.01, tuck: 0.92, hdd: 0.55, arm: 0.14, can: 0.055, ear: 0.8, nk: 0.66
   },
@@ -202,17 +202,17 @@ const FRAMES = {
     flare: 0.92,
     dk: 1.12,
     pace: 1.3, up: 0.6, nl: 0.78, croup: 0.97, dip: 0.02, tuck: 0.66, nbu: 0.8, face: -0.2, hdd: 0.6, mz: 0.45,
-    nk: 0.86, arm: 0.12, gask: 0.16, can: 0.07, fh: 0.05, tail: 'brush', ear: 0.9, foot: 'paw', head: 'dog'
+    nk: 0.86, arm: 0.12, gask: 0.16, can: 0.07, fh: 0.05, tail: 'brush', ear: 0.9, foot: 'paw', head: 'dog', str: 1.27, sw: 0.34
   },
   /* a fox no larger than a cat: short legs under a deep coat, grey, with rust on its neck, its ears and its legs */
   islandfox: {
     pace: 1.2, up: 0.6, nl: 0.75, croup: 0.98, dip: 0.02, tuck: 0.74, nbu: 0.8, face: -0.2, hdd: 0.66, mz: 0.42,
     nk: 0.82, arm: 0.14, gask: 0.18, can: 0.085, fh: 0.05, tail: 'brush', ear: 0.85, foot: 'paw', head: 'dog', dk: 1.2,
-    flare: 0.9, furleg: 0.95
+    flare: 0.9, furleg: 0.95, str: 1.25, sw: 0.34
   },
   hyena: {
     pace: 1.17, up: 0.55, nl: 1.1, croup: 0.8, dip: 0, tuck: 0.7, nbu: 0.8, face: -0.3, hdd: 0.7, mz: 0.6, nk: 0.92,
-    arm: 0.14, gask: 0.16, can: 0.08, fh: 0.05, tail: 'tuft', ear: 0.6, foot: 'paw', head: 'dog'
+    arm: 0.14, gask: 0.16, can: 0.08, fh: 0.05, tail: 'tuft', ear: 0.6, foot: 'paw', head: 'dog', str: 1.2, sw: 0.32
   },
   bear: {
     flare: 0,

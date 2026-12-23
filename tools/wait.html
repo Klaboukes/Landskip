@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" class="waits">
+<head>
+<meta charset="utf-8">
+<title>Landskip: the wait</title>
+<!-- The logo as it is painted while a world is made (src/wait.css), alone and round after round, on its pale ground
+     (GROUND in brush.js): for looking at it without waiting for a world. What is painted is taken from index.html, so that there is one
+     of it. ?at=4.2 holds it still at that second of its round of ten. -->
+<base href="../">
+<link rel="stylesheet" href="src/wait.css">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#a9c0ce}</style>
+</head>
+<body>
+<script type="module">
+const page = new DOMParser().parseFromString(await (await fetch('index.html')).text(), 'text/html');
+document.body.append(document.importNode(page.getElementById('wait'), true));
+const at = new URLSearchParams(location.search).get('at');
+if (at !== null)
+  for (const animation of document.getAnimations()) {
+    animation.pause();
+    animation.currentTime = at * 1000;
+  }
+</script>
+</body>
+</html>

@@ -5,7 +5,7 @@
 // is painted on the canvas of the picture, after the picture, or, where there is no world yet, on a ground of its
 // own.
 import * as THREE from 'three';
-import {layer, put, lie, uniforms, commonGLSL, strokeMesh, strokeMat} from './brush.js';
+import {layer, put, lie, uniforms, commonGLSL, strokeMesh, strokeMat, GROUND} from './brush.js';
 import {debug} from './paint.js';
 import {LANDS, ISLES, isLand} from '../world/coasts.js';
 import {mkRng, clamp, lerp, smooth, TAU} from '../world/world.js';
@@ -405,7 +405,7 @@ void main() {
   gl_Position = vec4(position.xy * uPlace.xy + uPlace.zw, 0., 1.);
 }
 `,
-      /* uBare: the bare canvas of the picture (the veil in paint.js), on which a world is begun */
+      /* uBare: the ground of the picture (the veil in paint.js), on which a world is begun */
       fragmentShader: `
 layout(location = 0) out highp vec4 oCol;
 in vec2 vAt;
@@ -413,7 +413,7 @@ uniform sampler2D tPic;
 uniform float uShow, uBare;
 void main() {
   vec4 color = texture(tPic, vAt);
-  if (uBare > .5) color = vec4(vec3(.21, .165, .115) * .8, 1.);
+  if (uBare > .5) color = vec4(${GROUND}, 1.);
   float dither = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) - .5;
   vec3 seen = pow(clamp(color.rgb / max(color.a, 1e-4), 0., 1.), vec3(1. / 2.2));
   oCol = vec4(seen + dither / 255., 1.) * (color.a * uShow);

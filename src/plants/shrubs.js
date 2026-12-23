@@ -138,8 +138,8 @@ const BUSH = {
   heads: {lump: 0.64, flat: 0.8, heads: 1, leaf: 1.3}, spikes: {lumps: 5, lump: 0.56, flat: 0.7, dabs: 2, fine: 0, spikes: 3},
   /* a great old hummock of spinifex: one low cushion bristling with needles */
   hummock: {
-    lumps: 4, lump: 0.7, flat: 0.72, crown: 1.05, spread: 1.1, stems: 0, lift: 0, dabs: 1, fine: 0, leaf: 0.6, shoots: 30,
-    long: 0.36, wide: 0.075, up: 0.55
+    lumps: 7, lump: 0.48, flat: 0.62, crown: 1.05, spread: 1.1, stems: 0, lift: 0, dabs: 2, fine: 1, leaf: 0.38, shoots: 44,
+    long: 0.42, wide: 0.05, up: 0.55
   },
   pads: {cact: 'pads'}, cholla: {cact: 'cholla'}, barrel: {cact: 'barrel'}
 };

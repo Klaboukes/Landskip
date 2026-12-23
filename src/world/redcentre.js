@@ -35,7 +35,7 @@ export const FLORA = {
   ),
   /* the shrubs */
   oldspinifex: shrub('Giant grey spinifex', 'Triodia longiceps', 0.8, 1.5, 2.1,
-    evergreen([rgb(0.5, 0.45, 0.25), rgb(0.42, 0.42, 0.26)]), {solo: 3.4}
+    evergreen([rgb(0.43, 0.4, 0.22), rgb(0.35, 0.37, 0.22)]), {solo: 3.4}
   ),
   silversenna: shrub('Silver senna', 'Senna artemisioides', 1, 2.2, 0.95,
     evergreen([rgb(0.34, 0.37, 0.3), rgb(0.3, 0.34, 0.27)]), {bloom: {wet: rgb(0.95, 0.72, 0.08)}, silver: 1, solo: 2}
@@ -71,8 +71,8 @@ export const LOW = {
 /* hop: it goes on two feet with its tail for a counterweight (kangaroos.js); its size is its height upright, coat a
    buck's, coat2 a doe's. The rest as nature.js has it over its FAUNA */
 export const FAUNA = {
-  redkangaroo: quad('Red kangaroo', 'Osphranter rufus', 1.5, [4, 9], 'meadow', rgb(0.5, 0.21, 0.105), rgb(0.31, 0.285, 0.285), {
-    hop: 1, len: 0.8, legc: rgb(0.62, 0.52, 0.45), groups: [1, 3], spread: 1.9
+  redkangaroo: quad('Red kangaroo', 'Osphranter rufus', 1.5, [3, 8], 'meadow', rgb(0.57, 0.3, 0.18), rgb(0.35, 0.325, 0.325), {
+    hop: 1, len: 0.8, legc: rgb(0.62, 0.52, 0.45), groups: [1, 2], spread: 1.9
   }),
   euro: quad('Common wallaroo', 'Osphranter robustus', 1.2, [1, 3], 'meadow', rgb(0.33, 0.16, 0.1), rgb(0.4, 0.27, 0.19), {
     hop: 1, len: 0.8, legc: rgb(0.17, 0.115, 0.09), groups: [1, 2], spread: 1.6
@@ -81,24 +81,25 @@ export const FAUNA = {
     len: 1.4, deep: 0.4, leg: 0.57, neck: 0.32, na: 0.4, head: 0.36, brush: 1, nograze: 1, hunt: 1, groups: [1, 1],
     legc: rgb(0.76, 0.6, 0.42)
   }),
-  emu: wader('Emu', 'Dromaius novaehollandiae', 1.7, [2, 6], rgb(0.2, 0.155, 0.12), {
+  emu: wader('Emu', 'Dromaius novaehollandiae', 1.7, [2, 5], rgb(0.2, 0.155, 0.12), {
+    groups: [1, 2],
     col2: rgb(0.105, 0.11, 0.125), legc: rgb(0.2, 0.18, 0.17), hab: 'meadow', two: 'neck', bill: rgb(0.1, 0.1, 0.1),
     cheek: rgb(0.3, 0.42, 0.52)
   }),
-  ausbustard: wader('Australian bustard', 'Ardeotis australis', 1.05, [1, 3], rgb(0.32, 0.225, 0.15), {
+  ausbustard: wader('Australian bustard', 'Ardeotis australis', 1.05, [1, 2], rgb(0.32, 0.225, 0.15), {
     col2: rgb(0.82, 0.8, 0.76), legc: rgb(0.62, 0.56, 0.4), hab: 'meadow', groups: [1, 2], two: 'neck belly',
     crown: rgb(0.06, 0.055, 0.05), bill: rgb(0.62, 0.58, 0.48)
   }),
-  crestedpigeon: wader('Crested pigeon', 'Ocyphaps lophotes', 0.33, [3, 9], rgb(0.4, 0.36, 0.34), {
+  crestedpigeon: wader('Crested pigeon', 'Ocyphaps lophotes', 0.33, [3, 7], rgb(0.4, 0.36, 0.34), {
     col2: rgb(0.46, 0.42, 0.42), legc: rgb(0.62, 0.24, 0.22), hab: 'meadow', groups: [1, 2], two: 'neck belly',
     plume: rgb(0.1, 0.09, 0.09), bill: rgb(0.12, 0.11, 0.11), prim: rgb(0.3, 0.24, 0.2)
   }),
-  spinifexpigeon: wader('Spinifex pigeon', 'Geophaps plumifera', 0.22, [4, 12], rgb(0.58, 0.26, 0.11), {
+  spinifexpigeon: wader('Spinifex pigeon', 'Geophaps plumifera', 0.22, [4, 10], rgb(0.58, 0.26, 0.11), {
     col2: rgb(0.56, 0.27, 0.13), legc: rgb(0.3, 0.2, 0.18), hab: 'meadow', groups: [1, 2], two: 'neck belly',
     plume: rgb(0.62, 0.36, 0.18), bill: rgb(0.12, 0.1, 0.1), fleck: rgb(0.16, 0.09, 0.06)
   }),
-  whitefacedheron: wader('White-faced heron', 'Egretta novaehollandiae', 0.65, [1, 2], rgb(0.44, 0.48, 0.54), {
-    col2: rgb(0.47, 0.5, 0.55), legc: rgb(0.62, 0.55, 0.24), groups: [1, 2], cheek: rgb(0.94, 0.94, 0.92),
+  whitefacedheron: wader('White-faced heron', 'Egretta novaehollandiae', 0.65, [1, 2], rgb(0.3, 0.34, 0.4), {
+    col2: rgb(0.33, 0.36, 0.42), legc: rgb(0.62, 0.55, 0.24), groups: [1, 2], cheek: rgb(0.94, 0.94, 0.92),
     bill: rgb(0.12, 0.12, 0.13)
   }),
   whiteheadedstilt: wader('Pied stilt', 'Himantopus leucocephalus', 0.42, [3, 8], rgb(0.94, 0.94, 0.93), {
@@ -117,19 +118,19 @@ export const FAUNA = {
     bill: rgb(0.3, 0.34, 0.38), feet: rgb(0.5, 0.4, 0.2)
   }),
   /* a cloud of them wheels as one, green as it turns to the light: down to water in the morning */
-  budgerigar: flock('Budgerigar', 'Melopsittacus undulatus', 0.3, [60, 130], rgb(0.34, 0.62, 0.1), {
+  budgerigar: flock('Budgerigar', 'Melopsittacus undulatus', 0.3, [60, 120], rgb(0.34, 0.62, 0.1), {
     under: rgb(0.36, 0.76, 0.12), flight: rgb(0.2, 0.26, 0.12), flightu: rgb(0.48, 0.62, 0.22), head: rgb(0.86, 0.8, 0.22),
-    tailc: rgb(0.08, 0.22, 0.34), glide: 0.1, swirl: 1, alt: [5, 15], groups: [1, 2]
+    tailc: rgb(0.08, 0.22, 0.34), glide: 0.1, swirl: 1, alt: [5, 15], groups: [1, 1]
   }),
   galah: flock('Galah', 'Eolophus roseicapilla', 0.75, [12, 30], rgb(0.62, 0.63, 0.66), {
     under: rgb(0.86, 0.33, 0.42), flight: rgb(0.34, 0.34, 0.37), flightu: rgb(0.45, 0.42, 0.45), head: rgb(0.92, 0.62, 0.66),
-    tailc: rgb(0.4, 0.4, 0.43), bill: rgb(0.86, 0.82, 0.74), glide: 0.15, alt: [6, 17]
+    tailc: rgb(0.4, 0.4, 0.43), bill: rgb(0.86, 0.82, 0.74), groups: [1, 1], glide: 0.15, alt: [6, 17]
   }),
   corella: flock('Little corella', 'Cacatua sanguinea', 0.92, [14, 34], rgb(0.93, 0.93, 0.91), {
-    under: rgb(0.93, 0.92, 0.86), flightu: rgb(0.92, 0.88, 0.62), bill: rgb(0.8, 0.78, 0.74), glide: 0.2, alt: [8, 20]
+    under: rgb(0.93, 0.92, 0.86), flightu: rgb(0.92, 0.88, 0.62), bill: rgb(0.8, 0.78, 0.74), groups: [1, 1], glide: 0.2, alt: [8, 20]
   }),
   blackcockatoo: flock('Red-tailed black cockatoo', 'Calyptorhynchus banksii', 1.15, [5, 14], rgb(0.045, 0.04, 0.045), {
-    tailc: rgb(0.52, 0.065, 0.035), bill: rgb(0.16, 0.16, 0.17), glide: 0.3, alt: [9, 22]
+    tailc: rgb(0.52, 0.065, 0.035), bill: rgb(0.16, 0.16, 0.17), groups: [1, 1], glide: 0.3, alt: [9, 22]
   }),
   cockatiel: flock('Cockatiel', 'Nymphicus hollandicus', 0.45, [10, 24], rgb(0.4, 0.4, 0.42), {
     under: rgb(0.45, 0.45, 0.47), flight: rgb(0.22, 0.22, 0.24), head: rgb(0.86, 0.78, 0.36), glide: 0.1, alt: [7, 18]
@@ -166,7 +167,7 @@ export const REGION = {
     dry: {name: 'the dry'},
     wet: {
       name: 'after the rain', sky: {rain: 2, storm: 2.5, grey: 2},
-      ground: {grassA: rgb(0.44, 0.15, 0.06), grassB: rgb(0.36, 0.25, 0.08), tufts: rgb(0.42, 0.44, 0.16)}
+      ground: {grassA: rgb(0.44, 0.15, 0.06), grassB: rgb(0.42, 0.2, 0.075), tufts: rgb(0.42, 0.44, 0.16)}
     }
   },
   layouts: {plain: 2.4, hills: 1.4, river: 2, valley: 0.9},
@@ -181,11 +182,11 @@ export const REGION = {
     grassA: rgb(0.5, 0.15, 0.055), grassB: rgb(0.6, 0.23, 0.085), tufts: rgb(0.68, 0.52, 0.24)
   },
   far: [3, 5],
-  cover: 0.42,
+  cover: 0.35,
   woodAt: 0.52,
   boulders: 34,
   wind: 0.6,
-  trees: ['ghostgum', 'desertoak', 'mulga', 'bloodwood', 'centralironwood', 'corkwood'],
+  trees: ['ghostgum', 'riverredgum', 'desertoak', 'mulga', 'bloodwood', 'centralironwood', 'corkwood'],
   always: ['ghostgum', 'riverredgum'],
   treeN: [4, 5],
   shrubs: ['oldspinifex', 'silversenna', 'turkeybush', 'witchettybush', 'umbrellabush'],
@@ -200,12 +201,12 @@ export const REGION = {
     'redkangaroo', 'emu', 'budgerigar', 'galah', 'wedgetail', 'kite', 'dingo', 'euro', 'ausbustard', 'blackcockatoo', 'corella',
     'auspelican', 'whitefacedheron', 'spottednightjar'
   ],
-  faunaN: [6, 8],
+  faunaN: [5, 7],
   smallLife: [
     'zebrafinch', 'crestedpigeon', 'spinifexpigeon', 'cockatiel', 'fairymartin', 'rainbowbeeeater', 'whistlingkite',
     'whiteheadedstilt', 'greyteal', 'blackduck'
   ],
-  smallN: [5, 7]
+  smallN: [4, 6]
 };
 export const LORE = `
 Ghost gum: Its bark comes off in thin flakes, and the new skin under it is white and powdery. The painter Albert Namatjira made it known the world over.
@@ -257,6 +258,6 @@ Whistling kite: It whistles as it flies, a long falling note and then a quick ri
 Spotted nightjar: It makes no nest: its one egg lies on the bare ground. By day it sits among dry leaves, and is seen only when it flies.
 `;
 export const PLACE = {
-  name: 'The red centre', at: [-24, 133], good: [],
+  name: 'The red centre', at: [-24, 133], good: [109, 144, 391, 410, 440],
   story: 'The earth is red because the iron in it has rusted. The ranges are what is left of high mountains, worn down over some three hundred million years. | The Finke is one of the oldest rivers on Earth, and mostly a bed of dry sand. Rain may stay away for years, and when it comes the seeds that waited cover the plain with flowers.'
 };

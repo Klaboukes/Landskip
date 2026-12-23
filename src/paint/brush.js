@@ -241,10 +241,18 @@ export const uniforms = {
 
 export const OUTPUT = 'layout(location=0) out highp vec4 oCol;';
 /* THE GROUND one world goes back to before the next is painted, and on which the logo is painted meanwhile (wait.css):
-   the white paint the panels stand on, which wait.css lays over the whole screen; #e3e8eb is what that is on the whole.
-   Here as glsl, in the numbers of the picture before its last step to the screen (the colour to the power 2.2). It was
-   the brown of the bare canvas until 2026-12-23 */
-export const GROUND = 'vec3(.7745, .8122, .8368)';
+   an even tone, on which wait.css lays six broad strokes.
+   Here as glsl: up is how high on the screen, and it comes in the numbers of the picture before its last step to the
+   screen (the colour to the power 2.2). uGround: its colour at the top, in the middle and at the foot, as the page has
+   them (coming.js): those of the world to come. It was the brown of the bare canvas until 2026-12-23, then white */
+const PLAIN = [0.89, 0.91, 0.922];
+export const uGround = {value: [0, 1, 2].map(() => new THREE.Vector3(...PLAIN))};
+export const GROUND = /* glsl */ `
+uniform vec3 uGround[3];
+vec3 bareGround(float up) {
+  return pow(up > .5 ? mix(uGround[1], uGround[0], up * 2. - 1.) : mix(uGround[2], uGround[1], up * 2.), vec3(2.2));
+}
+`;
 export const commonGLSL = (mapSize, gridSize) => /* glsl */ `
 uniform float uIce, uSurf;
 uniform vec3 uIceS, uIceB;
@@ -2078,6 +2086,13 @@ float laid(float cover, float u, float v, float asp, float shape, float dry, vec
     /* a stroke of water is far wider than it looks, seen along the surface, and its round end comes out as a straight
        edge: both ends are drawn out into bristles of unequal length */
     cover *= smoothstep(0., .5, min(fromStart * .7, fromEnd) - (bristle.r * 1.1 + broad.b * .5 - .35) * 1.3);
+#endif
+#ifdef TAIL
+    /* a stroke that is looked at from near (the logo, tools/flat.js): it does not stop at the end of its ribbon, in a
+       straight cut, but each bristle runs dry where its own paint is spent */
+    vec2 lane = vec2(u * .9, vP.y * 3.7);
+    float spent = texture(tNoise, lane).r * .5 + texture(tNoise, lane * vec2(2.7, 1.) + .31).g * .5;
+    cover *= smoothstep(0., .45, fromEnd - .05 - .35 * u * u - 1.2 * spent);
 #endif
   }
 #ifdef LENS

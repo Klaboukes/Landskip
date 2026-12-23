@@ -1,5 +1,6 @@
 // The project's own brush laid flat on a clear ground: no eye, no air, no light of a world. For what is painted once and
-// kept as a picture: the logo (logo.html), the icons and the wash of the panels (icons.html), the letters (letters.html).
+// kept as a picture: the logo (logo.html), the icons and the wash of the panels (icons.html), the letters (letters.html)
+// and what is laid while a world is made (ground.html).
 import * as THREE from 'three';
 import {STROKE_SIZE, layer, put, lie, uniforms, commonGLSL, strokeMesh, strokeMat} from '../src/paint/brush.js';
 
@@ -53,8 +54,8 @@ export const path = (points, width, pressed, [c1, c2], dry, seed, dab = false) =
 
 /* the brush's own paint (its fragment shader). What that takes in has to be given here too: the list is the one of VS in
    brush.js */
-const flatMaterial = () => {
-  const material = strokeMat(commonGLSL(1000, 2), ['WORLD'], {
+const flatMaterial = tails => {
+  const material = strokeMat(commonGLSL(1000, 2), tails ? ['WORLD', 'TAIL'] : ['WORLD'], {
     blend: true, depthTest: false, uniforms: {tCourse: {value: null}}
   });
   material.vertexShader = `in vec4 a0; in vec4 a1; in vec4 a2; in vec4 a3; in vec4 a4; in vec4 a5;
@@ -93,22 +94,23 @@ void main() {
 };
 
 /* one picture of these strokes, the later over the earlier, as a canvas of its own. All are painted on one easel: a
-   browser gives a page some sixteen at most, and an alphabet is more */
-let renderer = null,
-  paint = null;
-export function paintFlat(strokes, size) {
+   browser gives a page some sixteen at most, and an alphabet is more. tails: a straight stroke runs dry at its end,
+   bristle by bristle; relief: how much body the paint has */
+let renderer = null;
+const paints = {};
+export function paintFlat(strokes, size, {tails = false, relief = 8} = {}) {
   const laid = layer(strokes.length);
   for (const stroke of strokes) stroke(laid);
   if (!renderer) {
     renderer = new THREE.WebGLRenderer({alpha: true, antialias: true, preserveDrawingBuffer: true});
     renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
     renderer.setClearColor(0, 0);
-    paint = flatMaterial();
   }
+  const paint = (paints[tails] = paints[tails] || flatMaterial(tails));
   renderer.setPixelRatio(1);
   renderer.setSize(size, size);
   uniforms.uRes.value.set(size, size);
-  uniforms.uRelief.value = 8;
+  uniforms.uRelief.value = relief;
   uniforms.uMirror.value = 1;
   const rows = laid.courses || [new Array((PIECES + 1) * 4).fill(0)],
     courses = new THREE.DataTexture(

@@ -16,6 +16,7 @@ import {visit, visitOf, meet, names, send, tend, space, OWN, ponder, pondering, 
 import {fill, mark, tone, caption, describe, count, say, turnTo, isOnTop} from './ui.js';
 import * as atlas from './atlas.js';
 import * as wait from './wait.js';
+import {coloursOf} from './paint/coming.js';
 import {uniforms} from './paint/brush.js';
 import {nears, shower} from './paint/curtain.js';
 import * as sound from './sound/sound.js';
@@ -26,6 +27,7 @@ let W = null,
   now = 0,
   last = 0,
   veil = 1,
+  coming = null, /* the colours of the world last asked for */
   nextWorld = 0; /* next: the number of the world that waits for the canvas to be bare */
 const store = {
   get() {
@@ -284,7 +286,6 @@ function setDay(on) {
 }
 function openWorld(seed) {
   const options = {...nextOptions};
-  if (askSky && !options.sky) options.sky = askSky;
   if (askView && !options.view) options.view = askView;
   W = makeWorld(seed, options);
   nextOptions = {};
@@ -408,8 +409,10 @@ function another(seed, opt) {
     nextWorld = freshSeed().seed;
     nextOptions = {};
   }
-  /* the canvas goes to its pale ground, and on it the logo is painted while the world is made (wait.js) */
-  wait.begin();
+  if (askSky && !nextOptions.sky) nextOptions = {...nextOptions, sky: askSky};
+  /* the canvas goes to a ground in the colours of that world, and on it the logo is painted while it is made (wait.js) */
+  coming = coloursOf(nextWorld, nextOptions);
+  wait.begin(coming);
 }
 
 /* what stands over the picture shows as long as the mouse moves and some three seconds after; an open panel, which
@@ -779,6 +782,13 @@ function frame(stamp) {
   accumulated += elapsed;
   if (accumulated < frameMs - 1) return;
   const dt = Math.min(accumulated, 100) / 1000;
+  /* the page stands still from the frame in which a world is made: not before the logo is being painted. That is later than
+     the ground on the first world of a visit, and on one asked for while the ground still lifted from the last.
+     The globe goes on moving: it has its own time to go */
+  if (nextWorld && !atlas.isOn() && (!W || veil + dt / 1.1 >= 1) && !wait.taken()) {
+    lastPainted = 0;
+    return;
+  }
   accumulated = accumulated > frameMs * 3 ? 0 : accumulated - frameMs;
   /* the canvas is bare: what a frame takes here is measured, of the world that is left, or of one just laid on */
   if (nextWorld && W && veil + dt / 1.1 >= 1) pace.leaves(paintAgain);
@@ -818,9 +828,10 @@ atlas.setUp({
 });
 function step(dt) {
   now += dt;
+  if (coming) paint.groundIn(coming.ground, dt);
   if (atlas.before(dt, nextWorld)) return;
   pace.move(dt);
-  /* another world: the canvas goes to its pale ground, the new world is laid on it */
+  /* another world: the canvas goes to its ground, the new world is laid on it */
   if (nextWorld) {
     veil = Math.min(1, veil + dt / 1.1);
     if (veil >= 1) {
@@ -866,7 +877,7 @@ try {
     for (const name of ['opening', 'earth']) document.documentElement.classList.toggle(name, !a);
     if (a) another(a.seed, a.scene ? {scene: a.scene} : null);
     else {
-      wait.end(); /* an address that is no number: index.html took it for one */
+      wait.none(); /* an address that is no number: index.html took it for one */
       atlas.open(was);
     }
   }

@@ -333,7 +333,8 @@ far behind the pastures and the rivers of the foothills.
 | --- | --- |
 | `index.html`, `src/main.js` | The page and its style, the keys, and when the eye looks closer by itself |
 | `src/atlas.js`, `src/atlas.css` | The Earth to choose a world from, before the first world and over the picture of one: what a click on a mark, a name or a season does, and what happens when nobody chooses |
-| `src/wait.js`, `src/wait.css` | The wait for a world: the picture goes softly to white, the paint the panels stand on laid over the whole screen, and on it the logo is painted large, stroke by stroke, whole every time, by animations the browser plays without the page, which stands still while a world is made; a world made sooner waits under the ground |
+| `src/paint/coming.js` | The colours of the world to come, for that ground: its sky, the foot of its sky, its land or sea, found from its number before it is made (`lightOf` in `world.js`); `tools/wait.html?many=30` shows those of thirty worlds |
+| `src/wait.js`, `src/wait.css` | The wait for a world: the picture goes softly to a ground in the colours of the world to come, six broad strokes are laid over it, and on those the logo is painted large, stroke by stroke, with the name under it, whole every time, by animations the browser plays without the page, which stands still while a world is made; a world made sooner waits under the ground |
 | `src/ui.js` | What lies over the picture: the panel of the place with its story and its two lists, each with the label of one kind on top, the colour of the paint the panels stand on (dimmer in a night world), and the words in the middle |
 | `src/sketch.js` | A kind's portrait for its label: a few strokes on the page, from the kind's own build and pigments |
 | `src/eye/eye.js` | The eye: the loop it goes, how it is steered off it, keeps its height and clear of what stands in its way, and finds its way back; and how it goes to a place it is sent to |
@@ -397,9 +398,9 @@ far behind the pastures and the rivers of the foothills.
 | `src/animals/gliders.js` | Turtles, rays and jellyfish: the frame of each kind, how a turtle rows, a ray flies and a jellyfish pulses, how each is painted |
 | `src/animals/whales.js` | Whales and dolphins: the frame of each kind, how it comes up to breathe, rolls, blows, leaps and dives, and how it is painted above the water and under it |
 | `src/animals/fishes.js` | Fish, and the seals and sea lions: the frame of each family, where it bends as it swims, how a school weaves, how each is painted with its marks |
-| `pictures/logo.png`, `pictures/favicon.png` | The logo, and the same cut closer for the browser tab; `tools/logo.html` paints it with the project's own brush |
+| `pictures/logo.png`, `pictures/favicon.png` | The logo, and the same cut closer for the browser tab; `tools/logo.html?save=1` paints both with the project's own brush, from the strokes in `tools/logo.js` |
 | `pictures/ui/` | The icons, the wash of paint under the panels and the strokes under what can be chosen, painted with the same brush by `tools/icons.html` (`tools/flat.js` lays it flat, for the logo and the letters as well) |
-| `pictures/wait/` | The logo's four strokes, each alone (`tools/logo.html?only=0` to `3`, made smaller to 800x800): what is painted while a world is made. If the logo changes, these are made again |
+| `pictures/wait/` | The six strokes of the ground, which have light and shade and no colour of their own, and the logo's four, each alone: what is painted while a world is made. `tools/ground.html?save=1` makes them; the logo's strokes themselves are in `tools/logo.js`, and if they change these are made again |
 | `pictures/places/` | One painted picture of each region, for the card of a place on the opening screen (`hang` in `atlas.js`); a new region needs one, 640x360, by its key in `nature.js`. A mark with a name of its own (`places.js`) has its own as well, by the region and its first part: `tundra-svalbard` |
 | `pictures/` | The pictures in this file, and `preview.jpg`, which a shared link shows (`index.html` names it) |
 | `tools/checks.mjs` | What is checked without a browser, by hand or by GitHub on every pull request: the modules, that a seed fixes its world, the names and lore of every kind |

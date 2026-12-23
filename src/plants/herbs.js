@@ -15,12 +15,13 @@
 // distance from which it comes in (RANK and HERB in brush.js), so that one way of painting runs over into the other and
 // nothing pops.
 import {TAU, lerp, times, mix3, mkRng, handOn} from '../world/world.js';
-import {W, lit, SUN, SUNH, norm, GLINT, snowAt} from '../paint/paint.js';
+import {W, lit, SUN, SUNH, norm, GLINT, snowAt, normalAt} from '../paint/paint.js';
 import {leafage} from '../paint/brush.js';
 
 /* the brush that flora.js lends: brush(rank, start, middle, end, width, colour, colour 2, shape, dry, sway of start,
-   sway of end, light through, glow, grow, from, reach). grow: how much broader it gets far off; from: how far off it
-   comes in (a share of the way, 0 always there); reach: how much further than the grass it shows */
+   sway of end, light through, glow, grow, from, reach, normal of the surface it lies on). grow: how much broader it
+   gets far off; from: how far off it comes in (a share of the way, 0 always there); reach: how much further than the
+   grass it shows */
 let lentBrush = null,
   plantDice = Math.random,
   touchDice = Math.random,
@@ -376,10 +377,10 @@ export function habit(def) {
 /* a stroke from a through m to b */
 const stroke = (
   rank, start, middle, end, width, c1, c2, shape, dry, swayStart, swayEnd, translucent = 0.3, glow = 0, grow = 0,
-  from = 0, reach = 1
+  from = 0, reach = 1, normal = undefined
 ) =>
   lentBrush(
-    rank, start, middle, end, width, c1, c2, shape, dry, swayStart, swayEnd, translucent, glow, grow, from, reach
+    rank, start, middle, end, width, c1, c2, shape, dry, swayStart, swayEnd, translucent, glow, grow, from, reach, normal
   );
 /* a small dab round c: r its half-size */
 const dab = (rank, centre, r, c1, c2, sway, shape = 3, flat = 0, glow = 0.3, grow = 0.5, from = 0, reach = 1) => {
@@ -478,7 +479,9 @@ function farmark(def, x, y, z, height, colour, size = 1, reach = 1) {
 
 /* A GRASS at (x, z), height tall, on ground of height groundAt: albedo the colour of the meadow there.
    ripeness: how far its heads are out (0 none, spring; 1 full) */
-export function grass(brush, closeUp, seed, def, x, z, height, albedo, normal, seenValue, groundAt, ripeness) {
+export function grass(
+  brush, closeUp, seed, def, x, z, height, albedo, normal, seenValue, groundAt, ripeness, floorColour = albedo
+) {
   lentBrush = brush;
   level = closeUp;
   seen = seenValue;
@@ -486,8 +489,8 @@ export function grass(brush, closeUp, seed, def, x, z, height, albedo, normal, s
   touchDice = mkRng(seed + closeUp * 7919 + 1);
   const build = habit(def),
     groundY = (lightY = groundAt(x, z)),
-    tuftColour = shade(albedo, normal, between(0.95, 1.2)),
-    c2 = [tuftColour[0] * 1.22 + 0.01 * GLINT[0], tuftColour[1] * 1.2 + 0.01 * GLINT[1], tuftColour[2] * 1.1];
+    tuftColour = shade(albedo, normal, between(0.93, 1.14)),
+    c2 = [tuftColour[0] * 1.17 + 0.01 * GLINT[0], tuftColour[1] * 1.15 + 0.01 * GLINT[1], tuftColour[2] * 1.07];
   if (build.fern) return fern(x, groundY, z, height, albedo, normal);
   if (build.sasa) return sasa(x, groundY, z, height, albedo, normal);
   const spread = build.turf ? 0.55 : 0.1 + 0.1 * height,
@@ -530,10 +533,14 @@ export function grass(brush, closeUp, seed, def, x, z, height, albedo, normal, s
        Upright, so that none is ever seen end-on: a sliver of a mark flickers through the lens.
        None where snow lies (sward.js has the same measure): there is no short grass there for it to stand for, and
        brown patches came up out of the white as the eye rose and sank into it again as it came down */
-    const turf = (rank, markX, markZ, thickness, width, darken, lightColour) => {
+    /* half in the colour of the ground it stands on (floorColour), which a field of flowers or a dry stretch has
+       tinted: in the meadow's own green or straw alone these marks lay on such ground as pale lozenges */
+    const turfColour = shade(mix3(albedo, floorColour, 0.6), normal, between(0.92, 1.06));
+    const turf = (rank, markX, markZ, thickness, width, darken, brighten) => {
       if (snowAt(markX, markZ) > 0.45) return;
       const y = groundAt(markX, markZ) + thickness * 0.3,
-        darkColour = [tuftColour[0] * darken, tuftColour[1] * darken, tuftColour[2] * darken];
+        darkColour = times(turfColour, darken),
+        lightColour = times(turfColour, brighten);
       stroke(
         rank, [markX, y - thickness * 0.5, markZ], [markX + between(-0.1, 0.1), y, markZ + between(-0.1, 0.1)],
         [markX, y + thickness * 0.5, markZ], width, darkColour, lightColour, leafage(2, width, 0.03 + height * 0.04),
@@ -542,9 +549,7 @@ export function grass(brush, closeUp, seed, def, x, z, height, albedo, normal, s
     };
     {
       const thickness = Math.min(1, Math.max(0.55, height * 1.3)) * build.body;
-      turf(TURF * touchDice(), x, z, thickness, (1.4 + thickness * 0.65) * between(0.8, 1.2), between(0.82, 0.92), [
-        tuftColour[0] * 1.06, tuftColour[1] * 1.06, tuftColour[2] * 1.02
-      ]);
+      turf(TURF * touchDice(), x, z, thickness, (1.4 + thickness * 0.65) * between(0.8, 1.2), between(0.86, 0.94), 1.06);
     }
     {
       const aroundAngle = touchDice() * TAU,
@@ -552,13 +557,13 @@ export function grass(brush, closeUp, seed, def, x, z, height, albedo, normal, s
         thickness = Math.min(0.9, Math.max(0.5, height * 1.1)) * build.body;
       turf(
         TURF + TURF * touchDice(), x + Math.cos(aroundAngle) * distance, z + Math.sin(aroundAngle) * distance,
-        thickness, (1.15 + thickness * 0.65) * between(0.8, 1.2), between(0.84, 0.96), tuftColour
+        thickness, (1.15 + thickness * 0.65) * between(0.8, 1.2), between(0.88, 0.98), 1
       );
     }
     for (let k = 0; k < build.n; k++)
       blade(
         touchDice() * 0.62, (0.035 + height * 0.055) * build.wide, k % 2 ? c2 : tuftColour,
-        k % 2 ? [c2[0] * 1.12, c2[1] * 1.12, c2[2] * 1.1] : c2, k
+        k % 2 ? [c2[0] * 1.06, c2[1] * 1.06, c2[2] * 1.05] : c2, k
       );
     /* the heads as one touch each: a sheen of their colour over the meadow */
     if (ripeness > 0 && build.head)
@@ -1785,12 +1790,25 @@ export function cushion(
     dx = inRows ? rowX : Math.cos(startAngle),
     dz = inRows ? rowZ : Math.sin(startAngle),
     sway = height * 0.1;
-  const leafColour = build.body === 'puffs' ? colour : mix3(mix3(build.lc, albedo, 0.2), colour, build.red),
+  const dome = build.body === 'pad' && build.fl !== 'none',
+    leafColour =
+      build.body === 'puffs' ? colour : mix3(mix3(build.lc, albedo, dome ? 0.4 : 0.2), colour, build.red),
     tone = (normal, brightness) => shade(vary(leafColour, 0.16), normal, brightness),
     bloomBase = shade(colour, upNormal, between(0.9, 1.12)),
     heartColour = shade(build.hub, upNormal);
   const onStone = build.stone && stone && plantDice() < build.stone ? 1 : 0,
     baseY = y + (onStone ? 0.07 + height * 0.35 : 0);
+  /* a moss campion or a saxifrage is some tight domes of a hand or two across, close together: [x, z, half-width] of
+     each. The first is the largest, and sits on the stone where there is one */
+  const domes = [];
+  if (dome)
+    for (let i = 0; i < 4; i++) {
+      const angle = startAngle + i * 2.1 + plantBetween(-0.5, 0.5),
+        distance = i ? moundRadius * plantBetween(0.45, 0.85) : 0;
+      domes.push([
+        x + Math.cos(angle) * distance, z + Math.sin(angle) * distance, moundRadius * (i ? plantBetween(0.2, 0.36) : 0.46)
+      ]);
+    }
   /* on the mound: a place u along and v across (-1 to 1), and how high it stands there */
   const onMound = (u, v, heightScale = 1) => [
     x + dx * u * moundRadius - dz * v * moundRadius * 0.8,
@@ -1801,21 +1819,37 @@ export function cushion(
       const angle = touchDice() * TAU,
         radius = Math.sqrt(touchDice()) * 0.95;
       return [Math.cos(angle) * radius, Math.sin(angle) * radius];
-    };
+    },
+    /* a place on one of the domes, share of the way up it */
+    onDome = (i, share = 1) => {
+      const [domeX, domeZ, half] = domes[i % domes.length],
+        angle = touchDice() * TAU,
+        out = Math.sqrt(touchDice()) * 0.85;
+      return [
+        domeX + Math.cos(angle) * out * half,
+        (i % domes.length ? groundAt(domeX, domeZ) : baseY) + domeHeight(half) * share * (1 - out * out * 0.6),
+        domeZ + Math.sin(angle) * out * half
+      ];
+    },
+    domeHeight = half => Math.max(height * 0.9, half * 0.7),
+    /* what creeps: hardly a hand high */
+    creeps = !dome && !inRows && height < 0.2 && (build.body === 'leafy' || build.body === 'pad');
   if (!closeUp) {
     /* from far off one soft touch: in the colour of its flowers, or, where what it bears is berries, of its leaf (a
        crowberry's was the black of its berries: a dark oval on the meadow, which showed once the tufts stood in
        patches, step 58) */
     {
       const halfLength = inRows ? 0.8 : moundRadius * 0.95,
-        patchColour = shade(build.fl === 'berries' ? leafColour : colour, upNormal, between(0.88, 1.12));
+        patchColour = shade(
+          build.fl === 'berries' ? leafColour : build.fl === 'none' ? mix3(leafColour, albedo, 0.55) : colour, upNormal,
+          between(0.88, 1.12)
+        );
       stroke(
         0, [x - dx * halfLength, y + height * 0.45, z - dz * halfLength], [x, y + height * 0.75, z],
         [x + dx * halfLength, y + height * 0.45, z + dz * halfLength], height * 1.5 + 0.25, patchColour,
-        light(patchColour), 3, 0.4, 0, 0.04, 0.2, 0.3, 0, FARIN
+        build.fl === 'none' ? patchColour : light(patchColour), 3, 0.4, 0, 0.04, 0.2, 0.3, 0, FARIN
       );
     }
-    const dome = build.body === 'pad' && build.fl !== 'none';
     if (onStone) {
       /* the stone it sits on: its dark side, and its top in the light. A dome covers the top: of its stone only the
          side shows */
@@ -1932,20 +1966,53 @@ export function cushion(
         );
       }
     } else if (dome) {
-      /* a tight dome, close to the ground: the whole of it in its shade, and three soft touches of light on it */
-      const darkColour = shade(vary(leafColour, 0.12), [-SUNH[0] * 0.15, 0.6, -SUNH[2] * 0.15], 0.8);
-      stroke(
-        0.08, [x, baseY - height * 0.5, z], [x, baseY + height * 0.2, z], [x, baseY + height * 0.95, z],
-        moundRadius * 1.9, darkColour, times(darkColour, 1.2), 3, 0.2, 0, 0, 0.1
-      );
-      for (let i = 0; i < 3; i++) {
-        const u = (i - 1) * 0.5,
-          point = onMound(u, (i % 2) * 0.3 - 0.1, 0.72),
-          colour = tone([SUNH[0] * 0.4, 0.85, SUNH[2] * 0.4], between(0.95, 1.12));
+      /* each dome: the whole of it in its shade, and a soft touch of light on the side of the sun. Its half-width was
+         the whole plant's, and from the height the eye has a dome a metre wide and a hand high was a dark sliver */
+      domes.forEach(([domeX, domeZ, half], i) => {
+        const footY = i ? groundAt(domeX, domeZ) : baseY,
+          high = domeHeight(half),
+          darkColour = shade(vary(leafColour, 0.12), [-SUNH[0] * 0.15, 0.7, -SUNH[2] * 0.15], 0.92),
+          lightColour = tone([SUNH[0] * 0.4, 0.85, SUNH[2] * 0.4], between(0.98, 1.12));
         stroke(
-          0.12 + 0.08 * i, [point[0], point[1] - height * 0.36, point[2]], point,
-          [point[0], point[1] + height * 0.24, point[2]], moundRadius * 0.95, times(colour, 0.85), colour, 3, 0.35, 0,
-          0, 0.2, 0, 0.25
+          0.08 + 0.06 * i, [domeX, footY - high * 0.35, domeZ], [domeX, footY + high * 0.3, domeZ],
+          [domeX, footY + high, domeZ], half * 2, darkColour, times(darkColour, 1.3), 3, 0.2, 0, 0, 0.1
+        );
+        stroke(
+          0.12 + 0.06 * i, [domeX + SUNH[0] * half * 0.2, footY + high * 0.2, domeZ + SUNH[2] * half * 0.2],
+          [domeX + SUNH[0] * half * 0.22, footY + high * 0.6, domeZ + SUNH[2] * half * 0.22],
+          [domeX + SUNH[0] * half * 0.2, footY + high * 0.98, domeZ + SUNH[2] * half * 0.2], half * 1.4,
+          times(lightColour, 0.88), lightColour, 3, 0.35, 0, 0, 0.2, 0, 0.15
+        );
+      });
+    } else if (creeps) {
+      /* what creeps: a soft stain on the ground in its shade, and on it small tufts of leaf (of a moss, low hummocks)
+         that stand by themselves, those at the rim closer to the meadow's colour, so that the patch has no edge. As one
+         body and six broad marks, each four times as wide as high, it was a bundle of dark slivers on the grass
+         wherever the eye looked flat along it */
+      const moss = build.body === 'pad',
+        stain = shade(mix3(leafColour, albedo, 0.45), upNormal, 0.86);
+      stroke(
+        0.08, [x - dx * moundRadius * 0.9, y + 0.03, z - dz * moundRadius * 0.9], [x, y + 0.04, z],
+        [x + dx * moundRadius * 0.9, y + 0.03, z + dz * moundRadius * 0.9], moundRadius * 1.7, stain,
+        times(stain, 1.08), 4, 0.2, 0, 0, 0.1, 0, 0, 0, 1, normalAt(x, z)
+      );
+      for (let i = 0, count = moss ? 7 : 9; i < count; i++) {
+        const angle = startAngle + i * 2.4,
+          out = Math.sqrt((i + 0.4) / count) * between(0.85, 1.15),
+          tuftX = x + Math.cos(angle) * out * moundRadius,
+          tuftZ = z + Math.sin(angle) * out * moundRadius,
+          tuftY = groundAt(tuftX, tuftZ),
+          high = Math.max(moss ? 0.05 : 0.07, height * between(0.75, 1.2)) * (1.1 - 0.3 * out),
+          wide = moss ? between(0.18, 0.3) : between(0.13, 0.22) * (build.big ? 1.25 : 1),
+          sunward = Math.cos(angle) * SUNH[0] + Math.sin(angle) * SUNH[2],
+          tuftColour = shade(
+            vary(mix3(leafColour, albedo, 0.12 + 0.3 * out), 0.16),
+            [SUNH[0] * 0.35 * sunward, 0.8, SUNH[2] * 0.35 * sunward], between(0.92, 1.1)
+          );
+        stroke(
+          0.1 + 0.07 * i, [tuftX, tuftY - high * 0.3, tuftZ], [tuftX, tuftY + high * 0.4, tuftZ],
+          [tuftX + between(-0.03, 0.03), tuftY + high, tuftZ + between(-0.03, 0.03)], wide, times(tuftColour, 0.8),
+          tuftColour, moss ? 3 : leafage(0, wide, build.big ? 0.05 : 0.03), 0.35, 0, sway, 0.25, 0, 0.35
         );
       }
     } else {
@@ -1991,7 +2058,7 @@ export function cushion(
         lift = build.stalk ? 1.5 : build.fl === 'spikes' ? 1.1 : 1;
       for (let i = 0; i < bloomCount; i++) {
         const [u, v] = randomSpot(),
-          point = onMound(u, v, lift),
+          point = dome ? onDome(i) : onMound(u, v, lift),
           dabColour = shade(vary(colour, 0.12), upNormal, between(0.88, 1.15)),
           radius = build.fl === 'berries' ? 0.024 : (build.body === 'pad' ? 0.013 : 0.03) + build.fr * 1.1;
         if (build.fl === 'spikes')
@@ -2058,7 +2125,7 @@ export function cushion(
         c2, light(c2), 1, 0.5, 0, 0, 0.2
       );
     } else {
-      const point = onMound(u, v, 0.85),
+      const point = dome ? onDome(i, 0.9) : onMound(u, v, 0.85),
         length = build.body === 'pad' ? 0.022 : build.big ? 0.07 : 0.04;
       stroke(
         FINE, point, [point[0] + cosAngle * length * 0.5, point[1] + length * 0.45, point[2] + sinAngle * length * 0.5],
@@ -2072,7 +2139,7 @@ export function cushion(
     radius = build.fr * HEAD_SCALE;
   for (let i = 0; i < bloomCount; i++) {
     const [u, v] = randomSpot(),
-      point = onMound(u, v, build.stalk ? 0.6 : 1),
+      point = dome ? onDome(i) : onMound(u, v, build.stalk ? 0.6 : 1),
       flowerColour = shade(vary(colour, 0.15), upNormal, between(0.9, 1.12)),
       axis = norm([dx * u * 0.5 - dz * v * 0.5, 1, dz * u * 0.5 + dx * v * 0.5]);
     if (build.body === 'runner') point[1] = groundAt(point[0], point[2]) + height * between(0.7, 1.1);

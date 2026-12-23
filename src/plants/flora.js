@@ -917,7 +917,10 @@ hooks.herbs = function* (tile, level, early) {
     W.under
       ? floorP(layOn, level, id, def, x, z, height, colour, normal, lightShare, heightAt)
       : def.kind === 'grass'
-        ? grassP(layOn, level, id, def, x, z, height, albedo, normal, lightShare, heightAt, ripeness)
+        ? grassP(
+          layOn, level, id, def, x, z, height, albedo, normal, lightShare, heightAt, ripeness,
+          level ? albedo : groundAlb(x, z, heightAt(x, z), normal[1])
+        )
         : def.kind === 'reed'
           ? reedP(layOn, level, id, def, x, z, height, colour, lightShare, heightAt, ripeness)
           : def.kind === 'cushion'

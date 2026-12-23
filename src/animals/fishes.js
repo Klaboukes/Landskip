@@ -1482,8 +1482,10 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
     strokeIndex = 17;
     laySide(
       stroke(
-        horned ? 0.004 : 0.02, -0.2, rightSign * thickness * 0.3, 0.035, -0.26, rightSign * thickness * 0.42, 0.075, -0.25,
-        rightSign * thickness * 0.46, depth * 0.05, dark, dark, 1, 0.4, DETAIL, levelFins * sideSeen
+        horned ? 0.028 : 0.02, -0.2, rightSign * thickness * 0.3, horned ? 0.045 : 0.035, -0.26, rightSign * thickness * 0.42, 0.075, -0.25,
+        rightSign * thickness * 0.46, depth * 0.05, dark, dark, 1, 0.4, DETAIL,
+        /* it lies right under the snout: out of sight sooner than another's */
+        levelFins * sideSeen * (1 - smooth(0.12, 0.35, setNormal(0, 1, 0)))
       ),
       0.04
     );
@@ -1491,16 +1493,17 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
       for (let k = -1; k < 2; k += 2) {
         strokeIndex = 15 + (k + 1) / 2;
         stroke(
-          0.035, 0.28, k * thickness * 0.24, 0.1, 0.52, k * thickness * 0.27, 0.19, 0.4, k * thickness * 0.2, depth * 0.2, topColour,
+          0.06, 0.2, k * thickness * 0.24, 0.11, 0.42, k * thickness * 0.26, 0.19, 0.36, k * thickness * 0.2, depth * 0.2, topColour,
           blendColour, 2, 0.3, k === rightSign ? HEAD : FLANK, levelBody
         );
       }
     if (build.brb)
       for (let k = -1; k < 2; k += 2) {
         strokeIndex = 15 + (k + 1) / 2;
+        /* from in the snout, or they hang loose under it; no lower than the belly, for it lies on the bed */
         stroke(
-          0.012, -0.24, k * thickness * 0.13, 0.0, -0.42, k * thickness * 0.17, 0.006, -0.62, k * thickness * 0.2, size * 0.012,
-          mix3(sideColour, dark, 0.4), dark, 1, 0.3, DETAIL, levelFins
+          0.045, -0.08, k * thickness * 0.13, 0.012, -0.24, k * thickness * 0.17, 0.008, -0.42, k * thickness * 0.19, size * 0.012,
+          mix3(sideColour, dark, 0.25), mix3(sideColour, dark, 0.7), 1, 0.15, DETAIL, levelFins
         );
       }
   } else if (headKind === 'flat') {

@@ -71,7 +71,8 @@ const FINE = 0.935,
    head: what it carries: airy (an open cloud of tiny spikelets), plume (a soft narrow one), brush (a bristly spike),
    fingers (spikes from one point), flag (combs that stand out sideways), nod (hanging spikelets), tuft (bunches of red
    spikelets down the stem), dark (a sedge's small dark spikes); hn: how many stems of them; hc: their colour; fern,
-   sasa: fronds, broad leaves on canes; hummock: a round cushion of stiff needles on bare earth (spinifex) */
+   sasa: fronds, broad leaves on canes; hummock: a round cushion of stiff needles on bare earth (spinifex);
+   tussock: a sheaf that stands by itself on bare ground and falls open to all sides (ichu) */
 const GBASE = {
   turf: 0, n: 4, fine: 3, wide: 1, fan: 0.5, stiff: 0.4, head: 'airy', hn: 1, hc: [0.5, 0.42, 0.26], tall: 1.15, body: 1
 };
@@ -95,14 +96,16 @@ const GRASS = {
   panicum: {fine: 4, fan: 0.4, stiff: 0.55, head: 'airy', hn: 2, hc: [0.55, 0.36, 0.28], tall: 1.25},
   schizachyrium: {fine: 5, wide: 0.7, fan: 0.35, stiff: 0.8, head: 'plume', hn: 1, hc: [0.62, 0.46, 0.34], tall: 1.05},
   fern: {fern: 1, head: ''}, sasa: {sasa: 1, head: ''},
-  triodia: {hummock: 1, head: ''}
+  triodia: {hummock: 1, head: ''},
+  ichu: {tussock: 1, fan: 0.55, head: 'plume'}, fescue: {tussock: 1, fan: 0.85, head: ''}
 };
 const GKIND = {
   Poa: 'poa', Festuca: 'festuca', Deschampsia: 'deschampsia', Holcus: 'holcus', Themeda: 'themeda',
   Andropogon: 'andropogon', Carex: 'carex', Paspalum: 'paspalum', Hilaria: 'hilaria', Chloris: 'chloris',
   Cenchrus: 'cenchrus', Avena: 'avena', Muhlenbergia: 'muhlenbergia', Bouteloua: 'bouteloua', Porteresia: 'porteresia',
   Nephrolepis: 'fern', Sasa: 'sasa', Stipa: 'avena', Hyparrhenia: 'andropogon', Cynodon: 'cynodon',
-  Panicum: 'panicum', Schizachyrium: 'schizachyrium', Triodia: 'triodia'
+  Panicum: 'panicum', Schizachyrium: 'schizachyrium', Triodia: 'triodia',
+  Jarava: 'ichu', 'Festuca orthophylla': 'fescue'
 };
 
 /* REEDS. leaf: ranks (blades that leave the culm in turn and arch over), straight (blades as tall as the plant), none;
@@ -402,6 +405,13 @@ const CUSHION = {
   Ptilotus: {body: 'dome', lc: [0.36, 0.38, 0.31], fl: 'balls', nf: 11, fr: 0.013},
   Rhodanthe: {body: 'dome', lc: [0.24, 0.3, 0.18], fl: 'rays', nf: 13, fr: 0.017},
   Calandrinia: {body: 'runner', lc: [0.2, 0.3, 0.12], fl: 'cups', nf: 8, fr: 0.02, fleshy: 1},
+  /* the Altiplano (altiplano.js): cushions of a bog and of stony ground, and a cactus that grows as a cushion */
+  Distichia: {body: 'pad', lc: [0.17, 0.36, 0.06], fl: 'none'}, Oxychloe: {body: 'pad', lc: [0.26, 0.38, 0.1], fl: 'stars', nf: 5, fr: 0.012},
+  Pycnophyllum: {body: 'pad', lc: [0.42, 0.44, 0.13], fl: 'none', stone: 0.3},
+  Cumulopuntia: {body: 'pad', lc: [0.6, 0.47, 0.2], fl: 'cups', nf: 5, fr: 0.03},
+  Nototriche: {body: 'pad', lc: [0.32, 0.37, 0.26], fl: 'cups', nf: 9, fr: 0.017, stone: 0.2},
+  Werneria: {body: 'pad', lc: [0.16, 0.33, 0.07], fl: 'rays', nf: 10, fr: 0.014},
+  Gentiana: {body: 'pad', lc: [0.2, 0.34, 0.08], fl: 'stars', nf: 9, fr: 0.012},
   Swainsona: {body: 'runner', lc: [0.26, 0.32, 0.24], fl: 'peas', nf: 4, fr: 0.034, big: 1},
   Sesuvium: {body: 'runner', lc: [0.2, 0.28, 0.08], fl: 'stars', nf: 4, fr: 0.01, fleshy: 1},
   /* more of the land (plenty.js) */
@@ -428,7 +438,7 @@ export function habit(def) {
     pick = table => table[def.latin] || table[genus];
   build =
     def.kind === 'grass'
-      ? {...GBASE, ...GRASS[GKIND[genus] || 'poa']}
+      ? {...GBASE, ...GRASS[GKIND[def.latin] || GKIND[genus] || 'poa']}
       : def.kind === 'reed'
         ? {...(pick(REED) || REED.Phragmites)}
         : def.kind === 'cushion'
@@ -558,6 +568,7 @@ export function grass(
     c2 = [tuftColour[0] * 1.17 + 0.01 * GLINT[0], tuftColour[1] * 1.15 + 0.01 * GLINT[1], tuftColour[2] * 1.07];
   if (build.fern) return fern(x, groundY, z, height, albedo, normal);
   if (build.sasa) return sasa(x, groundY, z, height, albedo, normal);
+  if (build.tussock) return tussock(x, groundY, z, height, albedo, normal, floorColour, groundAt, build);
   if (build.hummock) return hummock(x, groundY, z, height, albedo, normal, floorColour, groundAt, ripeness);
   const spread = build.turf ? 0.55 : 0.1 + 0.1 * height,
     startAngle = plantDice() * TAU;
@@ -810,6 +821,62 @@ function ear(build, stem, height, albedo) {
         twig(pointAt(t), direction, 0.05 + height * 0.07, 0.016 + height * 0.03, t, headTint());
       }
   }
+}
+/* ICHU: a sheaf of stiff straw out of one foot, upright in the heart and falling open to all sides, dark and matted below
+   and bright where the light goes through its tips. It stands by itself; between two lies bare ground */
+function tussock(x, y, z, height, albedo, normal, floorColour, groundAt, build) {
+  const startAngle = plantDice() * TAU,
+    blade = (rank, width, k, count, tone, long, bright) => {
+      const share = Math.sqrt((k + 0.5) / count),
+        angle = startAngle + k * 2.4 + between(-0.3, 0.3),
+        lean = height * build.fan * share * between(0.8, 1.2) * long,
+        dx = Math.cos(angle),
+        dz = Math.sin(angle),
+        tall = height * (1 - 0.42 * share * share) * between(0.88, 1.12) * long,
+        root = height * 0.12 * share,
+        colour = shade(vary(albedo, 0.16), norm([dx * share + SUNH[0] * 0.35, 0.55, dz * share + SUNH[2] * 0.35]), tone);
+      stroke(
+        rank, [x + dx * root, y - 0.03, z + dz * root], [x + dx * lean * 0.4, y + tall * 0.68, z + dz * lean * 0.4],
+        [x + dx * lean, y + tall * 0.93, z + dz * lean], width, colour, bright ? light(colour) : times(colour, 1.12), 1, 0.4, 0,
+        height * 0.14, 0.55, 0, 0.7
+      );
+    };
+  if (level) {
+    for (let k = 0; k < 12; k++) blade(FINE * between(0.985, 1.005), 0.01 + height * 0.02, k, 12, between(0.85, 1.25), 1.08, true);
+    if (build.head)
+      for (let k = 0; k < 3; k++) {
+        /* its plumes: soft, silver, bent over with the wind */
+        const angle = startAngle + k * 2.1,
+          reach = height * between(0.25, 0.5),
+          top = [x + Math.cos(angle) * reach, y + height * between(1.05, 1.25), z + Math.sin(angle) * reach],
+          plume = light(shade(mix3(albedo, [0.86, 0.8, 0.66], 0.5), UP_NORMAL(), 1.05));
+        stroke(
+          FINE * between(0.985, 1), [x + (top[0] - x) * 0.6, y + height * 0.82, z + (top[2] - z) * 0.6],
+          mid([x + (top[0] - x) * 0.6, y + height * 0.9, z + (top[2] - z) * 0.6], top), top, 0.02 + height * 0.05, plume,
+          times(plume, 1.1), 1, 0.6, height * 0.12, height * 0.2, 0.6, 0, 0.5
+        );
+      }
+    return;
+  }
+  if (SUNK > 0.05 && seen > 0.2) {
+    const long = height * 0.35 + Math.min(height * shadowLength * 0.45, height * 1.6),
+      endX = x - SUNH[0] * long,
+      endZ = z - SUNH[2] * long,
+      dark = lit(floorColour, normal, seen * (1 - 0.7 * SUNK), lightY, 0.92);
+    stroke(
+      TURF * touchDice(), [x + SUNH[0] * height * 0.25, y + 0.02, z + SUNH[2] * height * 0.25],
+      [(x + endX) / 2, groundAt((x + endX) / 2, (z + endZ) / 2) + 0.03, (z + endZ) / 2],
+      [endX, groundAt(endX, endZ) + 0.02, endZ], height * 0.75, dark, dark, 2, 0.35, 0, 0, 0, 0, 0.1, 0, 1, normal
+    );
+  }
+  /* the heart, dark at its foot, and the sheaves of it that fall open; the side toward the sun and the tips are gold */
+  const heart = shade(times(albedo, 0.55), norm([-SUNH[0] * 0.6, 0.4, -SUNH[2] * 0.6]), 0.95);
+  stroke(
+    TURF * touchDice(), [x, y - 0.05, z], [x, y + height * 0.3, z], [x, y + height * 0.62, z], height * 0.62, heart,
+    times(heart, 1.25), 2, 0.4, 0, height * 0.05, 0.2, 0, 0.35
+  );
+  for (let k = 0; k < 6; k++) blade(TURF * (0.6 + 1.3 * touchDice()), height * between(0.2, 0.3), k, 6, k % 2 ? 0.94 : 1.06, 1, k > 2);
+  for (let k = 0; k < 7; k++) blade(0.18 + 0.45 * touchDice(), 0.02 + height * 0.05, k, 7, between(0.92, 1.18), 1.06, true);
 }
 /* SPINIFEX: a round cushion of stiff needles, as wide as it is high or wider, that stands by itself on bare earth. Its
    shadow lies on the earth beside it, its foot is dark, the side toward the sun pale gold, and needles stand out of it

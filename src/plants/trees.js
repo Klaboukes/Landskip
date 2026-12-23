@@ -99,6 +99,11 @@ const BROAD = {
     stems: 3, clear: 0.2, limbs: 4, rise: 1.15, deep: 0.7, shape: 'vase', lumps: 10, lump: 0.33, flat: 0.95, dabs: 4, airy: 0.42, leaf: 0.6,
     body: 0, tw: 0.6, lean: 0.04
   },
+  /* queñoa: low and crooked, several red stems that wind apart, a dense dark cap of small leaf in cushions */
+  quenoa: {
+    stems: 3, clear: 0.2, limbs: 4, rise: 0.75, deep: 0.62, shape: 'flat', cw: 1.05, lumps: 9, lump: 0.4, flat: 0.7, dabs: 4, airy: 0.35,
+    leaf: 0.5, body: 0, gnarl: 1, flare: 0.4, tw: 1.5, lean: 0.12
+  },
   /* the birches: a slender leader, white bark, a narrow crown */
   birch: {
     clear: 0.3, lead: 1, limbs: 5, rise: 0.9, deep: 0.7, shape: 'egg', lumps: 8, lump: 0.62, dabs: 4, droop: 0.55,
@@ -137,7 +142,7 @@ const KIND = {
   'Bursera simaruba': 'plane', Coccoloba: 'low', Cordia: 'fruit', Tabebuia: 'fruit', Guaiacum: 'holm', Aesculus: 'low',
   'Quercus agrifolia': 'oak', Hesperocyparis: 'cypress', 'Betula papyrifera': 'paper', 'Betula platyphylla': 'downy', Sonneratia: 'keora',
   Corymbia: 'gum', 'Eucalyptus camaldulensis': 'redgum', Eucalyptus: 'mulga', Acacia: 'mulga', 'Acacia estrophiolata': 'willow',
-  Hakea: 'olive',
+  Hakea: 'olive', Polylepis: 'quenoa',
   Morinda: 'fruit', 'Cordia subcordata': 'dense', Conocarpus: 'low', Swietenia: 'dense', Xylocarpus: 'fig'
 };
 /* the outline of a crown: its half-width at t (0 its foot, 1 its top) as a share of the widest, which is at c; p: how

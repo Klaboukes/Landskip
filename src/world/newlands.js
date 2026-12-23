@@ -8,8 +8,9 @@
 //
 // Besides these it needs its picture in pictures/places, by its key, and its table in docs/RANGES.md.
 import * as redcentre from './redcentre.js';
+import * as altiplano from './altiplano.js';
 
-export const LANDS = {redcentre};
+export const LANDS = {redcentre, altiplano};
 
 /* WHICH NUMBERS LIE THERE. The regions that were there before them are drawn as they always were, and then some of the
    numbers go to a later one instead, by dice of their own: as many as these weigh among them all. So a number keeps its

@@ -164,6 +164,9 @@ export const uniforms = {
   uSea: {value: 0},
   uWaterC: {value: new THREE.Vector3(0.012, 0.045, 0.065)},
   uLit: {value: new THREE.Vector3(0.1, 0.2, 0.25)},
+  /* water with a colour of its own (a lagoon red with algae): that colour under this light, and how much of it shows
+     against the sky that lies in it; under 0 the other way, a sheet so still that it is all mirror. 0: any other water */
+  uBrine: {value: new THREE.Vector4(0, 0, 0, 0)},
   uBed: {value: -30},
   uClear: {value: 1},
   uTop: {value: 1e9},
@@ -262,6 +265,7 @@ uniform vec3 uPiece;
 uniform float uGrain;
 uniform vec3 uSurge, uSun, uWaterC, uLit, uTint, uPale, uGlint, uFlake, uSky[11];
 uniform float uBed, uUnder, uClear, uTop;
+uniform vec4 uBrine;
 uniform vec4 uOut, uBank, uMist, uSnow, uGale;
 #ifdef BEAM
 /* the light that dances on the surface (beams.js): how high that lies, how broad its marks grow; and its colour */
@@ -548,7 +552,12 @@ vec2 iceEdge(vec2 p, float depth) {
   return vec2(smoothstep(-.75, -.1, past), smoothstep(-.3, .1, past) * smoothstep(2.6, .3, past));
 }
 vec3 waterBody(float depth) {
-  return mix(uWaterC, uLit * .55, .8 * shoal(depth));
+  return mix(mix(uWaterC, uLit * .55, .8 * shoal(depth)), uBrine.rgb, max(uBrine.a, 0.));
+}
+/* how much of the sky lies in the water (F: by how steeply the eye looks down on it): less over the shallows, less in
+   water that has a colour of its own, more on a sheet that is all mirror */
+float mirrorShare(float F, float depth) {
+  return mix(F * (1. - .45 * shoal(depth)) * (1. - .62 * max(uBrine.a, 0.)), .3 + .7 * sqrt(F), max(-uBrine.a, 0.));
 }
 /* what lies between the eye and a thing: water over what is under the surface, and air, thicker low down and the colour
    of the horizon. Of the thing's own colour the share keep is left, and added is put on: a stroke asks once for both
@@ -860,8 +869,12 @@ vec3 waterCol(vec3 M, float k, float depth, float ruf) {
   float r1 = h11(k * 5.3),
     r2 = h11(k * 8.9 + .3) - .5;
   vec2 off = vec2((r1 - .5) * .035, r2 > 0. ? r2 * r2 * 4. * uRipple : -r2 * r2 * .5);
+  /* a still sheet has hardly a ripple */
+  float still = max(-uBrine.a, 0.);
+  off *= 1. - .85 * still;
+  ruf *= 1. - .7 * still;
   vec3 refl = textureLod(tRefl, clamp(s + off, .003, .997), 1.5).rgb;
-  return mix(waterBody(depth) * .7, refl, F * (1. - .45 * shoal(depth)) * (1. - .6 * ruf)) * (.86 + .28 * r1);
+  return mix(waterBody(depth) * (.7 + .3 * max(uBrine.a, 0.)), refl, mirrorShare(F, depth) * (1. - .6 * ruf)) * mix(.86 + .28 * r1, .96 + .06 * r1, still);
 }
 #endif
 void main() {

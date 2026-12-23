@@ -85,10 +85,13 @@ const PKIND = {
    (a senita) */
 const CACTUS = {
   saguaro: {w: 0.06, arms: 1}, cardon: {w: 0.07, trunk: 0.2, branch: 7}, organ: {w: 0.045, stems: 11, spread: 0.24},
-  senita: {w: 0.04, stems: 13, spread: 0.2, shaggy: 1}, candelabra: {w: 0.04, trunk: 0.42, branch: 15, crown: 0.3}
+  senita: {w: 0.04, stems: 13, spread: 0.2, shaggy: 1}, candelabra: {w: 0.04, trunk: 0.42, branch: 15, crown: 0.3},
+  /* the cardón of the Andes: a stout column in a fleece of golden spines, and many arms that leave it low and climb beside it */
+  pasacana: {w: 0.085, arms: 1, fleece: [0.62, 0.5, 0.27]}
 };
 const CKIND = {
-  Carnegiea: 'saguaro', Pachycereus: 'cardon', Stenocereus: 'organ', Lophocereus: 'senita', Euphorbia: 'candelabra'
+  Carnegiea: 'saguaro', Pachycereus: 'cardon', Stenocereus: 'organ', Lophocereus: 'senita', Euphorbia: 'candelabra',
+  Leucostele: 'pasacana'
 };
 
 /* THE SHRUBS, by habit. lumps: how many masses of leaf, lump: how large one is (of the shrub's half-width), flat: how
@@ -141,6 +144,7 @@ const BUSH = {
     lumps: 7, lump: 0.48, flat: 0.62, crown: 1.05, spread: 1.1, stems: 0, lift: 0, dabs: 2, fine: 1, leaf: 0.38, shoots: 44,
     long: 0.42, wide: 0.05, up: 0.55
   },
+  yareta: {cact: 'yareta', stems: 0, lift: 0},
   pads: {cact: 'pads'}, cholla: {cact: 'cholla'}, barrel: {cact: 'barrel'}
 };
 const BKIND = {
@@ -157,6 +161,7 @@ const BKIND = {
   Rhus: 'vase', Alnus: 'vase', Acanthus: 'spikes', Plumeria: 'vase', Chrysobalanus: 'drape', Heteromeles: 'egg',
   Ceanothus: 'broad', Baccharis: 'mound', Arctostaphylos: 'vase', Diplacus: 'thicket', Leptosyne: 'elder',
   Eriogonum: 'mound', Lupinus: 'spikes', Chamaedaphne: 'heath', Corylus: 'vase', Pemphis: 'broad', Vitex: 'drape', Sophora: 'vase',
+  Azorella: 'yareta', Parastrephia: 'needle', 'Baccharis tola': 'thicket', Adesmia: 'spiny', Chuquiraga: 'needle',
   Triodia: 'hummock', Senna: 'airy', Eremophila: 'thicket', Acacia: 'vase', Maireana: 'dome', Ptilotus: 'mound',
   Suriana: 'egg', Heliotropium: 'mound', Lantana: 'thicket', Ambrosia: 'sage', Aegiceras: 'egg', Volkameria: 'drape'
 };
@@ -694,8 +699,23 @@ function cactus(x, y, z, height, specimen, sunlight, frame) {
   }
   /* a saguaro: one column, and in an old one arms that leave it at a third to a half of its height, go out a little and
      turn up */
+  const fleeced = (tip, middle, foot, wide, rank) => {
+    if (!frame.fleece) return;
+    /* its spines are so many that its edges are gold, most where the light comes through them */
+    const gold = lit(frame.fleece, [SUNH[0] * 0.8, 0.5, SUNH[2] * 0.8], sunlight, middle[1], 1.05),
+      dim = lit(times(frame.fleece, 0.7), [-SUNH[0] * 0.6, 0.4, -SUNH[2] * 0.6], sunlight, middle[1], 0.95);
+    for (const side of [-1, 1]) {
+      const shift = [SUNH[0] * wide * 0.36 * side, 0, SUNH[2] * wide * 0.36 * side],
+        tone = side > 0 ? gold : dim;
+      stroke(rank, add(raise(tip, wide * 0.1), times(shift, 0.6)), add(middle, shift), add(foot, shift), wide * 0.36, tone, times(tone, 1.15), 0, 0.72);
+    }
+    stroke(rank, raise(tip, wide * 0.28), tip, raise(tip, -wide * 0.7), wide * 0.95, gold, times(gold, 1.12), 2, 0.55);
+  };
   pillar([x, y + height, z], [x, y + height * 0.5, z], [x, y - 0.3, z], width, colour, sunlight, 0, 2);
-  const armCount = height > 5.5 ? Math.floor(R() * (height > 8 ? 5 : 3.2)) : 0;
+  fleeced([x, y + height, z], [x, y + height * 0.5, z], [x, y - 0.3, z], width, 1);
+  const armCount = frame.fleece
+    ? height > 4 ? Math.floor(1 + R() * (height > 6 ? 6 : 3)) : 0
+    : height > 5.5 ? Math.floor(R() * (height > 8 ? 5 : 3.2)) : 0;
   for (let i = 0; i < armCount; i++) {
     const angle = startAngle + i * 2.4 + between(-0.4, 0.4),
       dx = Math.cos(angle),
@@ -707,6 +727,7 @@ function cactus(x, y, z, height, specimen, sunlight, frame) {
       corner = [x + dx * r * 1.04, armStartY - width * 0.4, z + dz * r * 1.04],
       foot = [x + dx * width * 0.15, armStartY, z + dz * width * 0.15];
     pillar(tip, elbow(tip, corner, foot), foot, width * 0.78, colour, sunlight, 0.5, 1);
+    fleeced(tip, elbow(tip, corner, foot), foot, width * 0.78, 1.5);
   }
 }
 
@@ -1547,6 +1568,57 @@ function barrel(x, y, z, height, specimen, sunlight) {
 
 /* paint a plant without a crown on a trunk at (x, y, z), height high, with the hand of trees.js. Gives false where
    this file does not paint that kind (what grows under water) */
+/* YARETA: a cushion as hard as wood, that has swollen over the stones for a thousand years: domes that press against each
+   other, smooth, of the brightest green there is up there, with dark seams between them and here and there a dead brown
+   patch. Each dome is three broad strokes that arch over it, its shaded side, its body and its light */
+function yareta(x, y, z, height, specimen, sunlight) {
+  const radius = height * specimen.def.w * between(0.85, 1.2),
+    leaf = oneOf(specimen.leaf) || oneOf(specimen.def.leaf.all),
+    startAngle = R() * TAU,
+    stretch = between(0.65, 1),
+    domes = [[0, 0, 0.62, 1]];
+  for (let k = 0, count = 6 + Math.floor(R() * 4); k < count; k++) {
+    const angle = startAngle + (k * TAU) / count + between(-0.25, 0.25),
+      off = between(0.5, 0.78);
+    domes.push([Math.cos(angle) * off, Math.sin(angle) * off * stretch, between(0.32, 0.5), between(0.45, 0.78)]);
+  }
+  for (const [index, [offX, offZ, wide, high]] of domes.entries()) {
+    const cx = x + offX * radius,
+      cz = z + offZ * radius,
+      foot = heightAt(cx, cz),
+      half = wide * radius,
+      top = height * high,
+      dead = index && R() < 0.1,
+      green = vary(dead ? [0.26, 0.19, 0.1] : leaf, 0.12),
+      arch = (rank, angle, share, up, aside, facing, gain, dry) => {
+        const dx = Math.cos(angle) * half * share,
+          dz = Math.sin(angle) * half * share,
+          mx = cx + SUNH[0] * half * aside,
+          mz = cz + SUNH[2] * half * aside,
+          tone = lit(green, norm(facing), sunlight, foot + top, gain),
+          wideOf = Math.min(half * share * 1.35, top * (0.7 + 0.5 * share));
+        stroke(
+          rank, [mx - dx, foot + top * (up - 0.42), mz - dz], [mx, foot + top * up, mz], [mx + dx, foot + top * (up - 0.42), mz + dz],
+          wideOf, tone, times(tone, 1.08), 0, 0.16
+        );
+      };
+    for (let k = 0; k < 2; k++)
+      arch(index ? 0.3 : 0, startAngle + index + k * 1.57, 1, 0.42, -0.06, [-SUNH[0] * 0.75, 0.3, -SUNH[2] * 0.75], 0.62, 0.1);
+    for (let k = 0; k < 2; k++) arch(0.6, startAngle + index * 1.7 + k * 1.57, 0.84, 0.6, 0.05, [SUNH[0] * 0.25, 0.85, SUNH[2] * 0.25], 0.98, 0.15);
+    arch(1, startAngle + index * 2.3, 0.52, 0.8, 0.24, [SUN[0], SUN[1] + 0.35, SUN[2]], 1.14, 0.3);
+    /* the grain of it: small rosettes */
+    for (let k = 0; k < 4; k++) {
+      const angle = R() * TAU,
+        out = between(0.15, 0.7),
+        px = cx + Math.cos(angle) * half * out,
+        pz = cz + Math.sin(angle) * half * out,
+        py = foot + top * (0.96 - 0.55 * out * out),
+        tone = lit(times(green, between(0.8, 1.25)), norm([Math.cos(angle) * out, 0.8, Math.sin(angle) * out]), sunlight, py, 1),
+        size = half * between(0.1, 0.18);
+      stroke(3, [px - size, py, pz], [px, py + size * 0.5, pz], [px + size, py, pz], size * 1.1, tone, times(tone, 1.1), 2, 0.3);
+    }
+  }
+}
 export function plant(brush, dice, x, y, z, height, specimen, sunlight, density) {
   if (W.under) return false;
   const frame = build(specimen.def);
@@ -1577,6 +1649,7 @@ export function plant(brush, dice, x, y, z, height, specimen, sunlight, density)
   else if (kind === 'wands') wands(x, y, z, height, specimen, sunlight);
   else if (frame.cact === 'pads') pads(x, y, z, height, specimen, sunlight);
   else if (frame.cact === 'cholla') cholla(x, y, z, height, specimen, sunlight);
+  else if (frame.cact === 'yareta') yareta(x, y, z, height, specimen, sunlight);
   else if (frame.cact === 'barrel') barrel(x, y, z, height, specimen, sunlight);
   else bush(x, y, z, height, specimen, sunlight, density, frame);
   return true;

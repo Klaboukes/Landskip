@@ -34,6 +34,7 @@ import * as kelpcoast from './kelpcoast.js';
 import * as antarctic from './antarctic.js';
 import * as shore from './shore.js';
 import * as plenty from './plenty.js';
+import {LANDS} from './newlands.js';
 
 export const FLORA = {
   /* conifers */
@@ -2394,8 +2395,8 @@ Object.assign(FAUNA, {
 /* THE SEAS that have a file of their own, with all that lives in and by them: the Caribbean, the Mediterranean under the
    surface, the Gulf of California and the kelp coast of California. Each gives its kinds here, and its sea (REEF) and
    what else it has to its region (BIOMES, below). shore.js: the small animals of the water's edge in all of them;
-   plenty.js: more small life for every region with land */
-for (const sea of [caribbean, midsea, cortez, kelpcoast, antarctic, shore, plenty]) {
+   plenty.js: more small life for every region with land; LANDS: the regions that came later, each whole in its own file */
+for (const sea of [caribbean, midsea, cortez, kelpcoast, antarctic, shore, plenty, ...Object.values(LANDS)]) {
   /* a key that is there already would take the other kind's place without a word: Japan's red spider lily went so for a day */
   for (const [table, own] of [[FLORA, sea.FLORA || {}], [LOW, sea.LOW || {}], [FAUNA, sea.FAUNA]]) {
     const twice = Object.keys(own).filter(key => Object.hasOwn(table, key));
@@ -3273,7 +3274,8 @@ export const BIOMES = {
     gardens: kelpcoast.GARDENS
   },
   kelpcoast: kelpcoast.REGION,
-  antarctic: antarctic.REGION
+  antarctic: antarctic.REGION,
+  ...Object.fromEntries(Object.entries(LANDS).map(([key, land]) => [key, land.REGION]))
 };
 /* who lives on the shore, by region (shore.js); on the trade-wind islands by ocean: parts.js */
 for (const [place, kinds] of Object.entries(shore.SHORES)) if (BIOMES[place]) BIOMES[place].shore = kinds;

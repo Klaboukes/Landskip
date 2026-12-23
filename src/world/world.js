@@ -2,6 +2,7 @@
 // plants in the same places and the same animals every time, and another world for another number.
 // Nothing here draws anything; paint.js paints what this file describes.
 import {BIOMES, FLORA, LOW, FAUNA, flightPace, asThere, growsAs, ashore, roosting, asleep} from './nature.js';
+import {LANDS, laterLand} from './newlands.js';
 import {PARTS, partsFor, partOf, inPart} from './parts.js';
 import {doing, whenOf} from './hours.js';
 import {windOf, swellOf} from './wind.js';
@@ -3520,11 +3521,14 @@ export function isAbout(def, shown, when) {
    the one the dice gave, or a sky (SKIES): for looking at a kind of world */
 /* the first throws of a seed: its region, season and shape. kindOf gives them without making the world, for choosing a
    seed unlike the worlds seen last (freshSeed in main.js) */
+const weightsOf = among =>
+  Object.fromEntries(Object.entries(BIOMES).filter(([key]) => among(key)).map(([key, region]) => [key, region.weight || 1]));
 function dice(seed, opt = {}) {
   const R = mkRng(seed * 9973 + 7),
     drawn = {R, nx: R() * 900, nz: R() * 900},
     asked = SCENES[opt.scene];
-  drawn.biome = pick(R, Object.fromEntries(Object.entries(BIOMES).map(([key, region]) => [key, region.weight || 1])));
+  drawn.biome = pick(R, weightsOf(key => !LANDS[key]));
+  drawn.biome = laterLand(seed, weightsOf(key => LANDS[key]), weightsOf(key => !LANDS[key])) || drawn.biome;
   if (BIOMES[opt.biome]) drawn.biome = opt.biome;
   if (asked) drawn.biome = asked.biome;
   const region = BIOMES[drawn.biome],

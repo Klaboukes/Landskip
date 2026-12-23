@@ -10,8 +10,9 @@
 // and joins the loop again.
 // BY HAND the keys W, A, S, D, E, Q, the wheel, or a hand on the picture while it looks closer by itself (hand): it is
 // taken over where it is, at the height and with the lens it has,
-// and flies where it looks, also up and down. It is kept off the ground and the water by a hand's breadth (NEAR), out
-// of the trunks, and inside the painted land: nothing else holds it.
+// and flies where it looks, also up and down; E and Q lift and lower it and leave the view as it is. A tap is a small
+// step, a key held gathers speed (SWIFT). It is kept off the ground and the water by a hand's breadth (NEAR), out
+// of the trunks, and inside the painted land, along whose rim it glides (RIM): nothing else holds it.
 // SENT visit.js sends it to a plant or an animal: goal is then where it is to stand and how high, and goes on as that
 // moves; gaze is what it turns its head to.
 //
@@ -41,17 +42,33 @@ export const FAST = 7.4,
   RISESEA = 1.4,
   TAUP = 1.25,
   TAUG = 0.6,
-  TURN = (20 * TAU) / 360,
-  TILT = (12 * TAU) / 360,
+  TURN = (45 * TAU) / 360,
+  TILT = (25 * TAU) / 360,
   HOME = (5.7 * TAU) / 360,
   WAIT = 8;
-/* BY HAND it answers sooner: TAUPH, TAUGH are TAUP and TAUG while it is steered and some seconds after (QUICK); the
-   springs go from the one to the other over a few tenths of a second, so the acceleration does not jump. HOLD: how many
-   seconds after the last hand on it an eye left where a hand put it makes for its loop again */
-export const TAUPH = 0.5,
-  TAUGH = 0.3,
+/* BY HAND it answers sooner: TAUPH, TAUGH are TAUP and TAUG while it is steered and some seconds after (QUICK), and
+   its height goes by TAUPH too (the owner, 2026-12-23: sluggish; a height took over four seconds to answer). The
+   springs take the quicker pace at once (regear: the acceleration does not jump) and lose it over a few tenths of a
+   second. HOLD: how many seconds after the last hand on it an eye left where a hand put it makes for its loop again */
+export const TAUPH = 0.2,
+  TAUGH = 0.2,
   QUICK = 3,
   HOLD = 30;
+/* HOW FAST A HAND MOVES IT. The first moments of a key count for less (NUDGE, over the first .4 s), so that a tap sets a
+   picture right by a small step. A key that is held gathers speed: from a second and a half to four and a half it goes
+   from FAST to SWIFT, where there is room for it (roomy): well over the ground, with no animals close by, and with the
+   lens open */
+export const SWIFT = 13,
+  SWIFTSEA = 8,
+  NUDGE = 0.5,
+  MORE = 0.4;
+/* FOLLOW: while it flies ahead or back its head turns to where the mouse cursor stands on the picture (aim): so much of
+   the angle to it a second, so that what lies under the cursor comes to the middle. STEADY: so near the middle it goes
+   straight on (radians, through its own lens) */
+export const FOLLOW = 1.1,
+  STEADY = 0.05;
+/* RIM: over so many units before the edge of what it may visit the way out bends into a way along it */
+export const RIM = 25;
 /* GAZE: how fast the head turns to what the eye is sent to, through the eye's own lens; through a longer one as much
    slower as that enlarges. It and HOME stay under the eight degrees a second that the picture may slip by */
 export const GAZE = (6.6 * TAU) / 360;
@@ -75,6 +92,12 @@ const RATE_POSITION = 1 / TAUP,
   wrapAngle = angle => Math.atan2(Math.sin(angle), Math.cos(angle)),
   softLimit = (x, limit) => limit * Math.tanh(x / limit);
 
+/* the same spring at another rate, from one moment to the next: it is where it was, as fast, and gathers or loses speed
+   as it did */
+function regear(spring, from, to) {
+  const acceleration = from * from * (spring.c - spring.d) - 2 * from * spring.v;
+  spring.c = spring.d + (acceleration + 2 * to * spring.v) / to / to;
+}
 /* a value d with its speed v that goes after its carrot c: the exact way of a critically damped spring, the same at any
    frame rate. Its speed is never more than the carrot's was, and left alone it comes to rest at c without going past it
    */
@@ -96,15 +119,24 @@ function shift(spring, sign, place, speed, acceleration, rate) {
 
 /* px, pz, gy, gp: where the eye is and how its head is turned. On the loop they are counted from where the loop has it,
    so that all four are nothing when nobody steers; away from it (free) they are the place and the bearing
-   themselves. push: [right, ahead, up], turn: [right, up], each -1 to 1 */
+   themselves. push: [right, ahead, up], turn: to the right, tilt: up, each -1 to 1 */
+/* run, turned: how many seconds a key has moved it, or turned its head; more: the speed it has gathered over its own
+   pace (x, y, z), which comes and goes softly (MORE seconds); company: how far off the nearest animals are (main.js
+   tells it); side: which way it glides along the rim (-1 to 1); rim: how much of its way out the rim takes just now (0
+   to 1; main.js says so on the picture); aim: the angle from the middle of the picture to the mouse cursor, right and
+   up, or null when it does not steer (main.js); aimed: for how much of that it goes (0 to 1) */
 /* calm: it is out by itself (CALM); hand: it is steered, or rests where a hand left it; roll: how many seconds the
    wheel still draws it back and up (below 0: in and down), rolled: how many it has, all told */
 export const eye = {
   t: 0, dir: 1, period: 780, x: 0, y: 30, z: 0, vy: 0, lookY: 4, vl: 0, yb: 0, pb: 0, yaw: 0, pitch: 0, zoom: 1,
   held: false, idle: 9, pause: false, fixed: false, free: false, goal: null, gaze: null, gk: 0, gs: 0, push: [0, 0, 0],
-  turn: [0, 0], keys: false, px: newSpring(), pz: newSpring(), gy: newSpring(), gp: newSpring(), go: {d: 1, v: 0, c: 1},
-  yc: 30, hr: 0, over: false, wy: 0.5, base: null, still: 0, calm: false, hand: false, roll: 0, rolled: 0
+  turn: 0, tilt: 0, keys: false, px: newSpring(), pz: newSpring(), gy: newSpring(), gp: newSpring(),
+  go: {d: 1, v: 0, c: 1},
+  yc: 30, hr: 0, over: false, wy: 0.5, base: null, still: 0, calm: false, hand: false, roll: 0, rolled: 0,
+  run: 0, turned: 0, more: [0, 0, 0], company: 1e9, side: 0, rim: 0,
+  aim: null, aimed: 0
 };
+const heightSpring = newSpring(); /* y, vy and yc, for as long as it takes to reckon with them */
 let positionRate = RATE_POSITION,
   gazeRate = RATE_GAZE,
   W = null,
@@ -139,6 +171,9 @@ export function enter(world, kelpStand, treePost) {
   state.wy = 0.5;
   state.still = 0;
   state.roll = state.rolled = 0;
+  state.run = state.turned = state.side = 0;
+  state.more = [0, 0, 0];
+  state.company = 1e9;
   positionRate = RATE_POSITION;
   gazeRate = RATE_GAZE;
   /* how far out it may be steered: as far as the world lets an eye wander, and as far as its loop ever does (past that
@@ -362,6 +397,53 @@ function between(dt, x, y, z, vx, vz, cx, cz, ux, uz, far) {
   return [ux * forward - uz * sideways, uz * forward + ux * sideways];
 }
 
+/* THE RIM. The eye used to stop dead there, with the key still down (the owner, 2026-12-23: stuck at the map's edge).
+   Now what it loses of its way out it gets along the rim, to the side it leans to already, so that it goes on. Its head
+   turns with the rim, some three degrees a second: looking always the same way it would glide to where that way points
+   straight out, and hang there. outwardAt: how near the rim a place is (0 to 1), and the way out from there. A way back
+   in is never touched */
+const outward = [0, 0, 0];
+function outwardAt(x, z) {
+  const fromMidX = x - W.mid[0],
+    fromMidZ = z - W.mid[1],
+    fromMid = Math.hypot(fromMidX, fromMidZ) || 1;
+  outward[0] = smooth(maxReach - RIM, maxReach, fromMid);
+  outward[1] = fromMidX / fromMid;
+  outward[2] = fromMidZ / fromMid;
+  return outward;
+}
+function alongRim(dt, x, z, ux, uz) {
+  const [near, outX, outZ] = outwardAt(x, z),
+    speed = Math.hypot(ux, uz),
+    out = ux * outX + uz * outZ,
+    along = uz * outX - ux * outZ;
+  if (!near || out <= 0) {
+    eye.side = 0;
+    return [ux, uz];
+  }
+  /* it changes sides only for a clear lean to the other, and softly: straight out it would waver */
+  const lean = along / speed,
+    from = Math.sign(eye.side) || Math.sign(lean) || 1,
+    to = Math.abs(lean) > 0.2 ? Math.sign(lean) : from;
+  eye.rim = (near * out) / speed;
+  eye.side = eye.side ? clamp(eye.side + to * dt * 1.6, -1, 1) : from;
+  const outNow = out * (1 - near),
+    alongNow = lerp(along, eye.side * Math.sqrt(Math.max(0, speed * speed - outNow * outNow)), near);
+  eye.gy.c += ((near * smooth(0, 0.3, out / speed) * alongNow) / Math.hypot(x - W.mid[0], z - W.mid[1])) * dt;
+  return [outX * outNow - outZ * alongNow, outZ * outNow + outX * alongNow];
+}
+/* is there room to go fast (0 to 1): not near the ground, nor close to animals, nor through a long lens, nor out over
+   the rim */
+function roomy(clearance, ux, uz) {
+  const under = W.under,
+    [near, outX, outZ] = outwardAt(eye.px.c, eye.pz.c),
+    out = Math.max(0, ux * outX + uz * outZ) / (Math.hypot(ux, uz) || 1);
+  return (
+    smooth(under ? 1.5 : 3, under ? 7 : 16, clearance) * smooth(10, 35, eye.company) * smooth(2.5, 1.2, eye.zoom) *
+    (1 - near * out)
+  );
+}
+
 /* off the loop: from what moved it there */
 function leave() {
   const state = eye,
@@ -470,9 +552,11 @@ export function ride(dt, pace = 1) {
     keyUp += rollPull * 0.8;
   }
   const pushed = keyRight || keyAhead || keyUp;
+  state.rim = 0;
+  state.run = state.push.some(Boolean) ? Math.min(state.run + dt, 9) : Math.max(0, state.run - dt * 6);
   if (state.held || state.keys || state.goal) state.idle = 0;
   else state.idle += dt;
-  if (pushed || (state.calm && state.goal && (state.turn[0] || state.turn[1]))) take();
+  if (pushed || (state.calm && state.goal && (state.turn || state.tilt))) take();
   else if (state.goal) state.hand = false;
   if ((state.hand || (state.goal && !state.pause)) && !state.free) {
     leave();
@@ -489,8 +573,26 @@ export function ride(dt, pace = 1) {
   {
     const quick = (state.hand || state.keys) && state.idle < QUICK,
       blend = Math.min(1, dt / 0.4);
-    positionRate += ((quick ? RATE_POSITION_HAND : RATE_POSITION) - positionRate) * blend;
-    gazeRate += ((quick ? RATE_GAZE_HAND : RATE_GAZE) - gazeRate) * blend;
+    if (quick && positionRate < RATE_POSITION_HAND) {
+      for (const spring of [state.px, state.pz]) regear(spring, positionRate, RATE_POSITION_HAND);
+      positionRate = RATE_POSITION_HAND;
+    }
+    if (quick && gazeRate < RATE_GAZE_HAND) {
+      for (const spring of [state.gy, state.gp]) regear(spring, gazeRate, RATE_GAZE_HAND);
+      gazeRate = RATE_GAZE_HAND;
+    }
+    if (quick && state.hand && state.wy < RATE_POSITION_HAND) {
+      heightSpring.d = state.y;
+      heightSpring.v = state.vy;
+      heightSpring.c = state.yc;
+      regear(heightSpring, state.wy, RATE_POSITION_HAND);
+      state.yc = heightSpring.c;
+      state.wy = RATE_POSITION_HAND;
+    }
+    if (!quick) {
+      positionRate += (RATE_POSITION - positionRate) * blend;
+      gazeRate += (RATE_GAZE - gazeRate) * blend;
+    }
   }
   pace *= slowed(state.t); /* low over the land it goes slower (reckoned once it is known where on the loop it is) */
   let loopX = 0,
@@ -518,6 +620,7 @@ export function ride(dt, pace = 1) {
     let ux = 0,
       uz = 0,
       uy = 0,
+      faster = 0,
       loopCarrotX = 0,
       loopCarrotZ = 0,
       vx = 0,
@@ -528,12 +631,12 @@ export function ride(dt, pace = 1) {
       if (pushed) {
         /* it flies where it looks, up and down too; slower near the ground, and through a long lens, but not by all
            that the lens enlarges: what one looks at through it is far off */
+        const clearance = state.y - least(loopX + state.px.d, loopZ + state.pz.d),
+          ownPace = under ? FASTSEA : FAST;
         topSpeed =
-          (under ? FASTSEA : FAST) *
-          Math.min(
-            lerp(LOWPACE, 1, smooth(0, under ? 4 : 8, state.y - least(loopX + state.px.d, loopZ + state.pz.d))),
-            Math.pow(state.zoom, -0.4)
-          );
+          ownPace *
+          Math.min(lerp(LOWPACE, 1, smooth(0, under ? 4 : 8, clearance)), Math.pow(state.zoom, -0.4)) *
+          (state.run ? lerp(NUDGE, 1, smooth(0, 0.4, state.run)) : 1);
         const strength = Math.hypot(keyRight, keyAhead, keyUp),
           sinYaw = Math.sin(state.gy.d),
           cosYaw = Math.cos(state.gy.d),
@@ -541,7 +644,11 @@ export function ride(dt, pace = 1) {
         topSpeed /= Math.max(1, strength);
         ux = (sinYaw * cosPitch * keyAhead + cosYaw * keyRight) * topSpeed;
         uz = (-cosYaw * cosPitch * keyAhead + sinYaw * keyRight) * topSpeed;
-        uy = (Math.sin(state.gp.d) * keyAhead + keyUp * 0.7) * topSpeed;
+        uy = Math.sin(state.gp.d) * keyAhead * topSpeed;
+        /* straight up and down it keeps its pace: that is for setting a picture right */
+        if (keyAhead || keyRight)
+          faster =
+            ((under ? SWIFTSEA : SWIFT) / ownPace - 1) * smooth(1.5, 4.5, state.run) * roomy(clearance, ux, uz);
       } else if (state.goal && !state.pause) {
         const goal = state.goal,
           dx = goal.x + ((goal.vx || 0) * 2) / positionRate - state.px.c,
@@ -570,6 +677,12 @@ export function ride(dt, pace = 1) {
           state.still = 0;
         }
       }
+      [ux, uy, uz].forEach((speed, i) => {
+        state.more[i] += (speed * faster * (pushed ? 1 : 0) - state.more[i]) * Math.min(1, dt / MORE);
+      });
+      ux += state.more[0];
+      uy += state.more[1] + (pushed ? keyUp * 0.7 * topSpeed : 0);
+      uz += state.more[2];
     } else {
       const [aheadX, aheadZ] = track(state.t + 0.2),
         [behindX, behindZ] = track(state.t - 0.2),
@@ -594,16 +707,18 @@ export function ride(dt, pace = 1) {
         actualVz = vz + state.pz.v,
         carrotX = loopCarrotX + state.px.c,
         carrotZ = loopCarrotZ + state.pz.c;
-      /* the edge of what it may visit: it comes to a stop there, or goes on along it */
+      /* the edge of what it may visit: a hand is led along it, and past it nothing goes */
       if (state.free) {
+        if (pushed) [ux, uz] = alongRim(dt, state.px.c, state.pz.c, ux, uz);
+        else state.side = 0;
         const fromMidX = state.px.c - W.mid[0],
           fromMidZ = state.pz.c - W.mid[1],
           fromMid = Math.hypot(fromMidX, fromMidZ) || 1,
-          outward = (ux * fromMidX + uz * fromMidZ) / fromMid,
+          out = (ux * fromMidX + uz * fromMidZ) / fromMid,
           allowed = maxReach - fromMid;
-        if (outward > allowed) {
-          ux += (fromMidX / fromMid) * (allowed - outward);
-          uz += (fromMidZ / fromMid) * (allowed - outward);
+        if (out > allowed) {
+          ux += (fromMidX / fromMid) * (allowed - out);
+          uz += (fromMidZ / fromMid) * (allowed - out);
         }
       }
       if (state.free || carrotDistance > 3 || Math.hypot(state.px.d, state.pz.d) > 3)
@@ -621,15 +736,19 @@ export function ride(dt, pace = 1) {
         const path = ahead(x, z, actualVx, actualVz, carrotX, carrotZ, ux, uz, 99, 10, 0.6, aheadForClimb),
           leastHere = least(x, z),
           ceiling = under ? W.surf - 0.9 : high(x, z, [1, 1]) + SKY,
-          climbRate = under ? CLIMB * 0.6 : CLIMB;
+          climbRate = under ? CLIMB * 0.6 : CLIMB,
+          /* how long before a rise it has to begin, and how long it takes to get going: by the spring of its height */
+          early = 2 / state.wy + 0.3,
+          delay = Math.max(0.5, 1.28 / state.wy);
         let need = leastHere,
           slowFactor = 1;
         for (let i = 0; i < 10; i++) {
           const seconds = (i + 1) * 0.6,
             floor = least(path[i * 2], path[i * 2 + 1]),
             rise = floor - state.y;
-          need = Math.max(need, floor - climbRate * 0.6 * Math.max(0, seconds - 2.8));
-          if (rise > 0) slowFactor = Math.min(slowFactor, seconds / (1.6 * Math.min(1, rise / 0.6) + rise / climbRate));
+          need = Math.max(need, floor - climbRate * 0.6 * Math.max(0, seconds - early));
+          if (rise > 0)
+            slowFactor = Math.min(slowFactor, seconds / (delay * Math.min(1, rise / 0.6) + rise / climbRate));
         }
         const toNeed = (need - state.yc) * 4,
           toTop = (ceiling - state.yc) * 1.5;
@@ -697,13 +816,17 @@ export function ride(dt, pace = 1) {
     state.yc = loopHeight + state.hr;
   }
   /* the height is a damped spring too, so that a step in the ground ahead becomes a slow swell; off the loop, where it
-     goes faster, a somewhat quicker one */
+     goes faster, a somewhat quicker one, and by hand as quick as the rest */
   {
-    const step = Math.min(dt, 0.1),
-      rate = (state.wy +=
-        ((state.over ? 0.8 : 0.5) - state.wy) * (state.over || state.wy > 0.5001 ? Math.min(1, dt / 1.5) : 1));
-    state.vy += (rate * rate * (state.yc - state.y) - 2 * rate * state.vy) * step;
-    state.y += state.vy * step;
+    if (!(state.hand && state.idle < QUICK))
+      state.wy +=
+        ((state.over ? 0.8 : 0.5) - state.wy) * (state.over || state.wy > 0.5001 ? Math.min(1, dt / 1.5) : 1);
+    heightSpring.d = state.y;
+    heightSpring.v = state.vy;
+    heightSpring.c = state.yc;
+    follow(heightSpring, state.wy, Math.min(dt, 0.1));
+    state.y = heightSpring.d;
+    state.vy = heightSpring.v;
     if (state.hand) {
       const floor = lowest(W, loopX + state.px.d, loopZ + state.pz.d, NEAR.least, 0.5, !W.under && !W.reef);
       if (state.y < floor) {
@@ -736,9 +859,22 @@ export function head(dt, yawOffset, pitchOffset, zoom, near = 1) {
     onLoop = state.free ? 0 : 1;
   state.zoom = zoom;
   state.near = near;
-  state.gy.c += ((state.turn[0] * TURN) / zoom) * dt;
-  state.gp.c += ((state.turn[1] * TILT) / zoom) * dt;
-  if (onLoop && !state.held && !state.turn[0] && !state.turn[1]) {
+  state.turned = state.turn || state.tilt ? state.turned + dt : 0;
+  const turnStep = (lerp(NUDGE, 1, smooth(0, 0.4, state.turned)) / zoom) * dt;
+  state.gy.c += state.turn * TURN * turnStep;
+  state.gp.c += state.tilt * TILT * turnStep;
+  if (state.aim && !onLoop && !state.held) {
+    const [toRight, toUp] = state.aim,
+      size = Math.hypot(toRight, toUp),
+      steady = STEADY / zoom;
+    state.aimed = Math.min(1, state.aimed + dt / 0.5);
+    if (size > steady) {
+      const amount = FOLLOW * (1 - steady / size) * state.aimed * dt;
+      state.gy.c += toRight * amount;
+      state.gp.c += toUp * amount;
+    }
+  } else state.aimed = 0;
+  if (onLoop && !state.held && !state.turn && !state.tilt) {
     const loopTurn = state.base ? Math.hypot(state.base.v[2], state.base.v[3]) : 0,
       maxTurn = state.calm
         ? clamp(CALM.gaze * 1.1 - loopTurn, CALM.gaze * 0.25, CALM.gaze)
@@ -753,7 +889,7 @@ export function head(dt, yawOffset, pitchOffset, zoom, near = 1) {
   else state.gk = state.gs = 0;
   const loopYaw = onLoop * (state.yb + yawOffset),
     loopPitch = onLoop * (state.pb + pitchOffset);
-  if (state.turn[1] || !onLoop) state.gp.c = clamp(state.gp.c, -1.1 - loopPitch, 0.8 - loopPitch);
+  if (state.tilt || !onLoop) state.gp.c = clamp(state.gp.c, -1.1 - loopPitch, 0.8 - loopPitch);
   follow(state.gy, gazeRate, dt);
   follow(state.gp, gazeRate, dt);
   state.yaw = loopYaw + state.gy.d;
@@ -778,7 +914,7 @@ export function head(dt, yawOffset, pitchOffset, zoom, near = 1) {
 function look(dt, zoom) {
   const state = eye,
     gaze = state.gaze;
-  if (state.held || state.turn[0] || state.turn[1] || gaze.off) {
+  if (state.held || state.turn || state.tilt || gaze.off) {
     state.gk = 0;
     return;
   }

@@ -63,7 +63,13 @@ level, straight down, random keys with the wheel, and the way back. Over 8, 15, 
 the height goes on from where it was, and the lens draws in by some 8% at the most, where it was still drawing in. The table below is from before: of it the heights over the ground and the trees, the distance to a kelp's blades and the lens that opens no longer hold
 for a steered eye.
 
-W, A, S, D move the eye off its loop and the arrow keys turn its head (`eye.js`); thirty seconds after the last key (`HOLD`) it goes back. Steer it by real keys, so that
+Since 2026-12-23 (the owner: sluggish, and stuck at the map's edge) all springs of a steered eye, its height too, go by .2 s; a tap is a small step (`NUDGE`), a key held gathers speed where there is room (`SWIFT`,
+`roomy`), and at the rim the way out bends into a way along it, the head turning with it (`RIM`, `alongRim`). `node --import ./tools/headless.mjs tools/rim.mjs 8` measures the answers and the rim; over 8, 15, 5: E 90% of its speed in .9 s and
+gone in .8, W .6 s to half of its gathered speed and gone in 1.0, a tap .3 to .4 units; 24 of 24 came to the rim, none stood still (29 of 64 did before), the head turning 4.2 °/s at the most.
+`tools/steered.mjs` over 8, 14, 15, 30, 113: speed 13, acceleration with random keys up to 31 (opposite keys at full speed; one key let go 10 to 17), `eye.hard` never needed. `SWIFT` is as high as the painting can follow: at 16 some 4% of the low growth 52 to 82 units off
+was not painted yet on the palm shore 168, at 13 none (flown level at 17 units over the ground, counted in node with the page's own time for a frame).
+
+W, A, S, D, E, Q move the eye off its loop and the arrow keys turn its head (`eye.js`); while W or S is held it also turns to the mouse cursor, once that has moved (`followed` in `main.js`, `FOLLOW` in `eye.js`: 40 °/s with the cursor at the side of the picture); thirty seconds after the last key (`HOLD`) it goes back. Steer it by real keys, so that
 the keys are tested with it, and log it as above, at 30 and at 60 frames a second; `PW.near.off=true` keeps closer looks out of it:
 
 ```js

@@ -5,9 +5,10 @@
 // stays where it was put, and the body travels on over it. It stands, goes a little way, stands again, and now and
 // then runs for its burrow and is gone for a while. They are a few centimetres long: far off a crab is a dab with a
 // line for each side's legs, and what only shows from near by comes in softly as it stands larger on the picture.
-import {TAU, SEA, lerp, smooth, times, mix3} from '../world/world.js';
+// And the sand or the mud round them, for the lens that is near enough to see a crab (THE GROUND THEY LIVE ON).
+import {TAU, SEA, lerp, mkRng, smooth, times, mix3} from '../world/world.js';
 import {put, lie, uniforms} from '../paint/brush.js';
-import {heightAt, normalAt, groundAlb, shadeAt, lit, SUNH, cam, day} from '../paint/paint.js';
+import {heightAt, normalAt, groundAlb, shadeAt, lit, LIGHT, SUNH, cam, day} from '../paint/paint.js';
 
 const random = Math.random,
   PI = Math.PI,
@@ -520,6 +521,185 @@ function onGround(layer, animal, build, size, show) {
       alongZ * wide, wide * 1.3, heap, 0.004, 0.5 * show, 0.5 + k * 0.11
     );
   lying(animal.hx, animal.hz, alongX * wide * 0.8, alongZ * wide * 0.8, wide * 1.25, mouth, 0.006, 0.95 * show, 0.7);
+}
+
+/* THE GROUND THEY LIVE ON. The strokes of the land are metres long, and through the lens that shows a crab there was
+   nothing on the sand but the crab. So each group has a bed of small marks, laid once by dice of its own place: ripples
+   of the sand, or a wet shine on mud; grit, bits of shell, what the tide left; the tracks they made, and round the door
+   of one that sieves its food the little balls it dropped, in rays. The marks do not move. Each comes in softly as it
+   stands larger on the picture, so that from the eye's own height none is there. How many of each to a square metre
+   (balls, tracks: to an animal). ripples: how long, in metres */
+const BED = {
+  ghost: {ripples: 5, long: 0.55, grit: 9, shells: 1.1, weed: 0.5, wet: 0, tracks: 2, balls: 9},
+  fiddler: {ripples: 2, long: 0.22, grit: 12, shells: 0.5, weed: 0.3, wet: 2.4, tracks: 0, balls: 24},
+  shore: {ripples: 4, long: 0.4, grit: 12, shells: 1.6, weed: 3, wet: 0.5, tracks: 1, balls: 0},
+  hermit: {ripples: 11, long: 0.34, grit: 22, shells: 3, weed: 1, wet: 0, tracks: 1, balls: 0},
+  skipper: {ripples: 2, long: 0.3, grit: 5, shells: 0.8, weed: 0.4, wet: 3, tracks: 2, balls: 0}
+};
+const SHELLS = [[0.86, 0.82, 0.72], [0.8, 0.62, 0.52], [0.24, 0.22, 0.27], [0.92, 0.9, 0.86]],
+  WEED = [[0.16, 0.13, 0.06], [0.24, 0.17, 0.08], [0.13, 0.17, 0.06]],
+  GRIT = [[0.3, 0.27, 0.24], [0.62, 0.57, 0.5], [0.45, 0.36, 0.28]],
+  PATCH = 0.9, /* marks are kept by squares so wide, those out of the picture are passed over as one */
+  beds = new WeakMap();
+function bedOf(group, def, build) {
+  const plan = BED[build.kind],
+    R = mkRng((Math.floor(group.x * 97) ^ Math.floor(group.z * 131)) + 11),
+    from = (a, b) => a + (b - a) * R(),
+    pick = list => list[Math.floor(R() * list.length)],
+    patches = new Map(),
+    reach = group.rad * 1.2 + 0.4;
+  /* kind: 0 lies on the ground, soft; 1 stands on it and has edges. big: what of it shows, in metres; the colour is a
+     share of the ground's own (tone), or one of its own; shine: how much of the sky it gives back */
+  const mark = (kind, x, z, angle, length, width, how) => {
+    const y = heightAt(x, z);
+    if (y < SEA + 0.015) return;
+    const normal = normalAt(x, z),
+      ground = groundAlb(x, z, y, normal[1]);
+    /* where grass begins there are no ripples, and no track is seen */
+    if (!kind && ground[1] > ground[0]) return;
+    const key = Math.floor(x / PATCH) * 4096 + Math.floor(z / PATCH);
+    if (!patches.has(key)) patches.set(key, {
+      x: (Math.floor(x / PATCH) + 0.5) * PATCH, y, z: (Math.floor(z / PATCH) + 0.5) * PATCH, marks: []
+    });
+    patches.get(key).marks.push({
+      kind, x, y, z, normal, dx: Math.cos(angle) * length * 0.5, dz: Math.sin(angle) * length * 0.5, length, width,
+      bend: how.bend || 0, up: how.up || 0, shape: how.shape || (kind ? 2 : 4), opacity: how.opacity || 1,
+      big: how.big || Math.max(width, length * 0.4), albedo: how.albedo || times(ground, how.tone || 1),
+      shine: how.shine || 0, seed: R(), colour: null
+    });
+  };
+  /* along the water's edge, where a mark lies with it */
+  const middle = normalAt(group.x, group.z),
+    edge = Math.atan2(middle[0], -middle[2]);
+  const scatter = (often, lay) => {
+    for (let n = Math.min(often * Math.PI * reach * reach, 900); n > R(); n--) {
+      const angle = R() * TAU,
+        off = Math.sqrt(R()) * reach;
+      lay(group.x + Math.cos(angle) * off, group.z + Math.sin(angle) * off);
+    }
+  };
+  scatter(plan.ripples, (x, z) => {
+    const long = plan.long * from(0.6, 1.5),
+      way = edge + from(-0.22, 0.22),
+      wide = long * from(0.09, 0.16),
+      bend = from(-0.05, 0.05);
+    /* the lee side in its own shade, and the crest beside it */
+    mark(0, x, z, way, long, wide, {tone: 0.84, opacity: 0.5, bend});
+    mark(0, x - Math.sin(way) * wide * 0.8, z + Math.cos(way) * wide * 0.8, way + 0.02, long * 0.9, wide * 0.8,
+      {tone: 1.12, opacity: 0.38, bend});
+  });
+  scatter(plan.wet, (x, z) => mark(0, x, z, edge + from(-0.3, 0.3), plan.long * from(0.8, 2), plan.long * from(0.2, 0.5),
+    {tone: 0.8, shine: from(0.25, 0.5), opacity: 0.55, bend: from(-0.1, 0.1)}));
+  scatter(plan.grit, (x, z) => {
+    const size = def.size * from(0.03, 0.085);
+    mark(1, x, z, R() * TAU, size * 1.5, size, {albedo: pick(GRIT), up: 0.25, big: size, opacity: 0.9});
+  });
+  scatter(plan.shells, (x, z) => {
+    const size = from(0.012, 0.03),
+      angle = R() * TAU,
+      colour = times(pick(SHELLS), from(0.8, 1));
+    mark(0, x - SUNH[0] * size * 0.3, z - SUNH[2] * size * 0.3, angle, size * 1.5, size * 0.9, {tone: 0.6, big: size});
+    mark(1, x, z, angle, size * 1.3, size, {albedo: colour, up: 0.3, big: size});
+    mark(1, x, z, angle, size * 1.05, size * 0.3, {albedo: times(colour, 0.74), up: 0.42, big: size, opacity: 0.7});
+  });
+  scatter(plan.weed * 0.3, (x, z) => {
+    const colour = pick(WEED),
+      turn = edge + from(-0.5, 0.5);
+    for (let n = 3 + R() * 5; n > 0; n--) {
+      const long = from(0.05, 0.16);
+      mark(1, x + from(-0.07, 0.07), z + from(-0.07, 0.07), turn + from(-0.7, 0.7), long, from(0.005, 0.011), {
+        albedo: times(colour, from(0.8, 1.3)), up: 0.6, bend: from(-0.35, 0.35), shape: 1, big: long * 0.25
+      });
+    }
+  });
+  for (const animal of group.list) {
+    const doorX = animal.hx,
+      doorZ = animal.hz;
+    /* what a crab sieved: rows of balls, from the door outward, each row as far as it went that time */
+    for (let k = 0, rays = 3 + Math.floor(R() * 3), turn = R() * TAU; k < plan.balls; k++) {
+      const off = (0.35 + ((k / rays) | 0) * from(0.16, 0.3) + from(0, 0.12)) * def.size * 1.5,
+        angle = turn + ((k % rays) / rays) * 4.6 + from(-0.13, 0.13),
+        ball = build.kind === 'fiddler' ? from(0.0045, 0.0075) : from(0.008, 0.014);
+      mark(1, doorX + Math.cos(angle) * off, doorZ + Math.sin(angle) * off, R() * TAU, ball * 1.25, ball,
+        {tone: from(0.95, 1.35), up: 0.5, big: ball, opacity: 0.95});
+    }
+    /* its tracks: a row of pricks on either side; one that drags a shell, or its belly, leaves a furrow between them */
+    for (let track = 0; track < plan.tracks; track++) {
+      let x = doorX,
+        z = doorZ,
+        way = R() * TAU,
+        bend = from(-0.12, 0.12);
+      const pace = def.size * 0.3,
+        wide = def.size * (build.fish ? 0.14 : build.foot * 0.85),
+        steps = from(10, 26);
+      for (let k = 0; k < steps; k++) {
+        bend = lerp(bend, from(-0.2, 0.2), 0.2);
+        way += bend;
+        x += Math.cos(way) * pace;
+        z += Math.sin(way) * pace;
+        for (const side of [-1, 1])
+          for (let foot = 0; foot < (build.fish || build.house ? 1 : 2); foot++) {
+            const out = side * wide * (1 - foot * 0.3) + from(-0.03, 0.03) * def.size,
+              on = (foot * 0.5 + from(-0.12, 0.12)) * pace;
+            mark(0, x - Math.sin(way) * out + Math.cos(way) * on, z + Math.cos(way) * out + Math.sin(way) * on,
+              way + side * 0.7, def.size * 0.1, def.size * 0.05, {tone: 0.66, opacity: 0.6, big: def.size * 0.07});
+          }
+        if (build.fish || build.house) mark(0, x, z, way, pace * 1.3, def.size * (build.house ? 0.16 : 0.07),
+          {tone: 0.8, opacity: 0.45, big: def.size * 0.1});
+      }
+    }
+  }
+  return [...patches.values()];
+}
+/* the marks of the bed that are in the picture, into the two layers: before the animals themselves */
+export function groundBed(softLayer, layer, opacity, birthSecond, group, def) {
+  const build = crawlFrame(def),
+    lens = 0.4663 / Math.tan((cam.fov * PI) / 360),
+    away = Math.hypot(group.x - cam.x, group.z - cam.z);
+  /* too far off for the largest of them, or not begun yet */
+  if (group.show || !group.list[0].ft || (0.045 * lens) / Math.max(away - group.rad * 1.2, 1) < 0.003) return;
+  if (!beds.has(group)) beds.set(group, bedOf(group, def, build));
+  const aheadX = Math.sin(cam.yaw) * Math.cos(cam.pitch),
+    aheadY = Math.sin(cam.pitch),
+    aheadZ = -Math.cos(cam.yaw) * Math.cos(cam.pitch),
+    wide = Math.tan((cam.fov * PI) / 360) * 2.4; /* half the picture's height, and out to its corners */
+  for (const patch of beds.get(group)) {
+    const px = patch.x - cam.x,
+      py = patch.y - cam.y,
+      pz = patch.z - cam.z,
+      ahead = px * aheadX + py * aheadY + pz * aheadZ;
+    if (ahead < -PATCH) continue;
+    if (Math.hypot(px - aheadX * ahead, py - aheadY * ahead, pz - aheadZ * ahead) > ahead * wide + PATCH * 1.6) continue;
+    for (const mark of patch.marks) {
+      const vx = cam.x - mark.x,
+        vy = cam.y - mark.y,
+        vz = cam.z - mark.z,
+        dist = Math.hypot(vx, vy, vz) || 1,
+        /* what lies flat is seen from its edge by a low eye: a thread of light, that would sparkle */
+        big = mark.kind ? mark.big : Math.min(mark.big, (mark.width * 2 * vy) / dist),
+        show = opacity * mark.opacity * smooth(0.0035, 0.009, (big * lens) / dist);
+      if (show < 0.01) continue;
+      if (!mark.colour || day) {
+        const colour = lit(mark.albedo, mark.kind ? [SUNH[0] * 0.4, 0.8, SUNH[2] * 0.4] : mark.normal,
+          shadeAt(mark.x, mark.z), mark.y).slice(0, 3);
+        mark.colour = capped(mark.shine ? mix3(colour, LIGHT.sky[0], mark.shine) : colour);
+      }
+      const near = Math.min(CLEAR / dist, 0.12),
+        keep = 1 - near,
+        rise = mark.y + (mark.kind ? mark.up * mark.width : 0.003),
+        /* it bends aside at its middle */
+        sideX = -mark.dz * mark.bend,
+        sideZ = mark.dx * mark.bend,
+        index = put(
+          mark.kind ? layer : softLayer,
+          mark.x - mark.dx + vx * near, rise + vy * near, mark.z - mark.dz + vz * near,
+          mark.x + sideX + vx * near, rise + vy * near, mark.z + sideZ + vz * near,
+          mark.x + mark.dx + vx * near, rise + vy * near, mark.z + mark.dz + vz * near,
+          mark.width * keep, mark.colour, mark.colour, mark.shape, birthSecond, 0.3, show, mark.seed
+        );
+      if (!mark.kind) lie(softLayer, index, mark.normal);
+    }
+  }
 }
 
 /* one leg or arm, in two parts: from the body up to the knee, and down to the foot, thinner. All six in metres */

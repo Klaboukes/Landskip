@@ -404,17 +404,17 @@ function paintBird(bird, own, def, build, stance, opacity, distance, time) {
     /* how large it stands on the picture, lens and all: what only a near one shows */
     share = ((size / distance) * 0.4663) / Math.tan((cam.fov * Math.PI) / 360),
     fine = smooth(0.014, 0.03, share) * standing;
-  /* its image in the water: from its foot toward the eye, as deep on the picture as it is high */
+  /* its image in the water: a pale streak under it, toward the eye */
   if (own.afloat && fine > 0.02) {
     const flat = Math.hypot(toX, toZ) || 1,
-      wide = Math.min((size * stance.deep * 1.5) / Math.max(toY, 0.12), size * 0.9),
-      off = wide * 0.3,
+      wide = size * stance.body * 0.8,
+      off = wide * 0.25,
       mx = bird.x + (toX / flat) * off,
       mz = bird.z + (toZ / flat) * off,
       image = times(bodyColour, 0.72),
       index = put(
         birdLayer, mx - cosH * half, SEA + 0.02, mz - sinH * half, mx, SEA + 0.02, mz, mx + cosH * half, SEA + 0.02,
-        mz + sinH * half, wide, image, image, 2, startTime - 60, 0.6, opacity * fine * 0.34, (seed + 0.77) % 1
+        mz + sinH * half, wide, image, image, 2, startTime - 60, 0.6, opacity * fine * 0.42, (seed + 0.77) % 1
       );
     lie(birdLayer, index, UP);
   }

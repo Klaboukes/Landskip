@@ -122,7 +122,7 @@ export const PARTS = {
       not: [
         'sargentcherry', 'ezomatsu', 'todomatsu', 'whitebirch', 'katakuri', 'jprimrose', 'kisuge', 'mizubasho',
         'redcrowned', 'stellers', 'eagle', 'toki', 'serow', 'moonbear', 'brownbear', 'mountainhare', 'whooper',
-        'whitefront', 'beangoose', 'azuremagpie', 'goldbandlily'
+        'whitefront', 'beangoose', 'azuremagpie', 'goldbandlily', 'flyagaric'
       ]
     },
     {
@@ -131,7 +131,7 @@ export const PARTS = {
         'ezomatsu', 'todomatsu', 'whitebirch', 'camphor', 'nandina', 'enkianthus', 'nogiku', 'redcrowned',
         'stellers', 'eagle', 'whitenaped', 'whitenapedflight', 'macaque', 'serow', 'moonbear', 'brownbear', 'redfox',
         'sika', 'boar', 'mountainhare', 'uralowl', 'azuremagpie', 'goldbandlily', 'turnstone', 'dunlin',
-        'blackheadedgull'
+        'blackheadedgull', 'flyagaric'
       ],
       away: {spring: ['whooper', 'whitefront', 'beangoose']}
     }
@@ -141,14 +141,14 @@ export const PARTS = {
       key: 'parkland', where: 'the aspen parkland of Canada', layouts: ['lakes', 'plain', 'hills', 'river', 'wetland'],
       not: [
         'ponderosa', 'rmjuniper', 'lodgepole', 'sagebrush', 'swiftfox', 'jackrabbit', 'bobcat', 'prairiechicken',
-        'prairiedog', 'milkweed', 'switchgrass'
+        'prairiedog', 'milkweed', 'switchgrass', 'puffball'
       ]
     },
     {
       key: 'shortgrass', where: 'the shortgrass plains of the west', layouts: ['plain', 'hills', 'river'],
       not: [
         'bluespruce', 'paperbirch', 'lodgepole', 'wolfwillow', 'paintbrush', 'wolf', 'moose', 'blackbear',
-        'sharptail', 'godwit', 'milkweed'
+        'sharptail', 'godwit', 'milkweed', 'puffball', 'flyagaric'
       ],
       away: {summer: ['sandhill']}
     },
@@ -158,7 +158,7 @@ export const PARTS = {
       not: [
         'bluespruce', 'paperbirch', 'lodgepole', 'ponderosa', 'rmjuniper', 'wolfwillow', 'sagebrush', 'paintbrush',
         'wolf', 'moose', 'blackbear', 'elk', 'swiftfox', 'pronghorn', 'muledeer', 'goldeneagle', 'sharptail',
-        'godwit', 'longbilled', 'raven', 'prairiedog', 'woodlily'
+        'godwit', 'longbilled', 'raven', 'prairiedog', 'woodlily', 'flyagaric'
       ],
       away: {summer: ['sandhill']}
     },
@@ -166,7 +166,7 @@ export const PARTS = {
       key: 'rockies', where: 'the foot of the Rocky Mountains', layouts: ['valley'],
       not: [
         'whooping', 'swiftfox', 'jackrabbit', 'buroak', 'greenash', 'sumac', 'prairiechicken', 'prairiedog',
-        'milkweed', 'switchgrass'
+        'milkweed', 'switchgrass', 'puffball'
       ]
     }
   ],

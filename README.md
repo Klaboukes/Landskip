@@ -60,7 +60,10 @@ some hundreds of greater flamingos do the same ([`#590`](https://klaboukes.githu
 On the shore of the Antarctic Peninsula five to eighteen hundred gentoo, Adélie or chinstrap penguins nest in ragged groups, on rock their droppings have stained pink. They call in waves, preen, mend their
 nests, stand up and turn round; others stand about in knots or stroll between the groups. Parties go down the path to the sea, wade in, lie down on the water, dive and leap out further off, and come home again.
 Icebergs lie aground where the eye looks longest, blue on the side away from the sun; crabeater seals lie on the floes between them, Weddell seals on the beach, and killer whales,
-humpbacks and minkes go round where the water is free of ice (`#48`, `#133`, and `#284` under snow).
+humpbacks and minkes go round where the water is free of ice (`#48`, `#133`, and `#284` under snow). Mountains of ice stand round it, but to one side lies the open sea, with great flat bergs on the horizon.
+
+In nine of ten of those worlds the eye goes under the ice too. The icebergs go on down as blue walls to the bed they stand on, the floes, slabs broken and pushed up into ridges, hang down as deep as three metres and let the light through, and the penguins that waddle on land
+fly past in small parties, under the ice and round the bergs, each with a thread of bubbles behind it. Below them lie giant strap weed, sponges, sea stars and urchins; Weddell seals, a leopard seal now and then, krill, icefish and jellyfish pass (`#48` after a minute and a half; `#407` and `#153` later on their way).
 
 In a kelp forest the sun comes down through gaps in the canopy, so that one kelp stands gold in the light and the next dark in the shade, with pools of sun on the floor between them; and the eye looks up at the surface now and then. In a mangrove it goes along the creeks, three or four metres over the water, past the
 roots and the bare mud of the ebb. On the coast of California and on a coral island it comes down into a few clearings on its way.
@@ -192,11 +195,17 @@ layers, a broom's green rods, a mangrove on its roots. A wood keeps its leaf, it
 the shaded side of a spruce or a shrub takes the colour of the light the sky gives. A tree past the edge of the land the eye travels over is that tree too, in its first few strokes, so a far wood holds when the eye looks at it through its long lens. Shrubs stand in thickets, with open ground between them.
 
 **The meadow.** Near the eye, and through its lens, the meadow comes apart into its plants: tussocks with their seed
-heads, poppies and daisies on their stems, spikes of lupine and foxglove, beds of reeds and papyrus. Tufts and loose flowers stand in patches, thick here and thin there. The ground
+heads, poppies and daisies on their stems, spikes of lupine and foxglove, beds of reeds and papyrus. Tufts and loose flowers stand in patches, thick here and thin there. What grows
+is what is out in that season: strawberries flower in spring and bear in summer. In the Alps beech and hazel stand low, arolla pine and alpenrose under the last trees. The ground
 between them is swept as the sky is: along the lie of the land, and over level ground one way over a wide stretch, with a long stroke among the short ones.
 
+**Fungi.** In summer and autumn giant puffballs lie white in the short grass, and fairy ring champignons stand along a ring of
+darker, thicker grass, fed by the fungus under it; in autumn fly agarics come up in troops under birches, pines, spruces and larches, the young ones a red
+egg, the old ones nearly flat. They stand where the eye comes nearest, and none where snow lies.
+
 **Herds.** Herds stand where their food grows: grazers on the grass, not on
-the sand or the rock, browsers among the trees and shrubs, boars in the wood, and waders in still shallows where no surf runs. No herd stands on top of another of its kind.
+the sand or the rock, browsers among the trees and shrubs, boars in the wood, and waders in still shallows where no surf runs. What an animal eats changes with the season: elands, elephants and impalas graze after the rains and go to the trees when the grass has dried, an
+elephant lifting its trunk to the leaves; red deer, sika and mountain hares browse where snow lies. Ibex, chamois and bighorn sheep are only where there are crags. No herd stands on top of another of its kind.
 A moose or a deer stands at a shrub with its mouth in the leaves. A fox stands still, listening, then leaps and comes down
 nose first on a mouse. When a lion or a wolf comes near, the heads of a herd come up, and if it comes nearer the herd walks off. Swans and Egyptian geese graze
 on the grass by the water, and a V of geese or cranes now and then comes down, grazes for a few minutes, and goes up again. A flamingo sleeps on one leg, its head on its back.
@@ -343,8 +352,9 @@ far behind the pastures and the rivers of the foothills.
 | `src/world/ponds.js` | The birds on the water, spread over it: how many a pond has room for, how deep each kind keeps to, and who sits on the bank |
 | `src/world/crowds.js` | The crowds that rest by the water and rise now and then (snow geese, lapwings): which kinds, how many, where each bird rests, and when they go up |
 | `src/world/bands.js` | The band of flamingos along a shore: in which worlds, along which stretch of shallow water, where each bird stands, and when a sheet of them goes up |
-| `src/world/antarctic.js` | The shore of the Antarctic Peninsula: its kinds, its seasons and its stories |
+| `src/world/antarctic.js` | The shore of the Antarctic Peninsula and the bed of its sea: its kinds, its seasons and its stories |
 | `src/world/icecoast.js` | What lies on that shore: icebergs where the eye looks longest, floes, the colony of penguins with its path to the sea, the seals that lie out of the water |
+| `src/world/fungi.js` | The puffballs, the fairy rings and the fly agarics: in which worlds, where the eye sees them, and each one's age and size |
 | `src/world/shower.js` | The shower that crosses open land: in which worlds, how large, which way it goes and when, laid where the eye sees it come and go |
 | `src/world/hours.js` | Who is about: what each kind does by day, with a low sun and at night, and in what weather a bird flies |
 | `src/world/school.js` | The great school of a kelp forest: how many sardines, how large, and the course they swim, laid where the eye sees it early and well |
@@ -363,6 +373,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/plants/trees.js` | The trees with a crown (broadleaf trees, birches, pines, spruces and firs, umbrella thorns, the baobab): the frame of each genus, and how it is painted as masses of leaf on limbs |
 | `src/plants/shrubs.js` | What carries no crown on a trunk (palms, bamboo, cacti, cypresses, shrubs): the frame of each genus, and how it is painted |
 | `src/plants/herbs.js` | The low growth of the land (grasses, reeds, flowers, cushions): the frame of each habit, painted in single touches from far and petal by petal through the lens |
+| `src/plants/fungi.js` | How the fungi are painted: a ball or a cap laid as strips from the crown down, round from every side, and the green of a fairy ring |
 | `src/plants/sward.js` | The ground close to the eye, down to the water: short grass and single blades, wet sand and what the water leaves, driftwood, pebbles, old leaves under the trees |
 | `src/plants/seabed.js` | What grows under water and what sits on the floor there (corals, sea fans, sponges, anemones, kelps, sea grass, clams, sea stars): the frame of each growth form, and how it is painted |
 | `src/animals/beasts.js` | The four-legged animals: the frame of each kind, how it walks with its feet on the ground, trots, gallops and swims with its head up, how it is painted |

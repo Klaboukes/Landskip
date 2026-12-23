@@ -37,7 +37,17 @@ export function paintPeaks(strokes, W) {
     side = (x, z, r) => {
       let offset = Math.atan2(x, -z) - SUNAZ;
       offset -= Math.round(offset / TAU) * TAU;
+      /* where they stand across a strait, one side is the open sea (open: which way, and how far to both sides): toward
+         it they come down to the water in capes */
+      let stands = 1;
+      if (peaks.open) {
+        let off = Math.atan2(x, -z) - peaks.open.az;
+        off = Math.abs(off - Math.round(off / TAU) * TAU);
+        off += 0.5 * (valueNoise((x / r) * 4 + peaks.z, (z / r) * 4 + r * 0.0011) - 0.5);
+        stands = smooth(peaks.open.wide, peaks.open.wide + 0.55, off);
+      }
       return (
+        stands *
         lerp(0.5, 1.1, smooth(0.25, 0.7, valueNoise((x / r) * 1.7 + peaks.x, (z / r) * 1.7 + peaks.z))) *
         lerp(1, lowSun, Math.exp((-offset * offset) / 0.3))
       );

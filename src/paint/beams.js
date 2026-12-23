@@ -30,13 +30,18 @@ export function makeBeams(COMMON, hang) {
   const mesh = hang(strokeMesh(strokes, strokeMat(COMMON, ['BEAM'], {blend: true, minPx: 2}), 6), 1.5);
   mesh.sync();
   mesh.visible = false;
-  /* the light of the world on the easel. W: the world; look: its light (setLight); surface: how high that lies */
-  return function light(W, look, kind, surface) {
-    mesh.visible = !!W.under;
+  /* the light of the world on the easel. W: the world; look: its light (setLight); surface: how high that lies;
+     wet: this is the light under the water (in a sea of a world of the land that is one of two: setLights) */
+  return function light(W, look, kind, surface, wet) {
+    mesh.visible = !!W.under || !!(W.reef && W.reef.sea.roof);
     const [broad, apart] = STRONG[kind] || STRONG.fair;
     /* pools (in nature.js): how much of the sun a canopy keeps from what is under it */
     uniforms.uPools.value.set(W.under ? (W.biomeDef.pools || 0) * apart : 0, surface);
     if (!mesh.visible) return;
+    if (!wet) {
+      uniforms.uBeam.value.set(surface, 0);
+      return;
+    }
     const window = look.sky[4],
       sun = look.sun,
       colour = window.map((v, i) => v + 0.3 * sun[i] * clamp(v * 1.6, 0, 1.2));

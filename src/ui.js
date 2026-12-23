@@ -78,9 +78,11 @@ export function count(names, W, pick) {
   const {who, grows} = names,
     said = (list, one, many) => `${list.length} ${list.length === 1 ? one : many}`,
     looks = rareFirst(who.filter(entry => entry.go !== false)).slice(0, LOOKS),
-    shows = W.seed + looks.map(entry => entry.name).join();
+    shows = W.seed + looks.map(entry => entry.name).join(),
+    /* a fungus is no plant, though it stands in their list */
+    fungi = grows.some(entry => entry.defs[0].kind === 'fungus') ? ' and fungi' : '';
   byId('lives').textContent =
-    `${said(who, 'kind of animal', 'kinds of animals')}, ${said(grows, 'kind of plant', 'kinds of plants')}`;
+    `${said(who, 'kind of animal', 'kinds of animals')}, ${said(grows, 'kind of plant', 'kinds of plants')}${fungi}`;
   for (const [leaf, list] of [['who', who], ['grows', grows]])
     document.querySelector(`[data-leaf=${leaf}] small`).textContent = list.length;
   if (shows === looksShown) {
@@ -126,7 +128,8 @@ const BEASTS = [
 const low = def => !!def.kind,
   PLANTS = [
     ['Trees', def => !low(def) && !def.small && def.form !== 'cactus'], ['Cacti', def => def.form === 'cactus'],
-    ['Shrubs', def => !low(def)], ['Grasses and reeds', def => def.kind !== 'flower' && def.kind !== 'cushion'],
+    ['Shrubs', def => !low(def)], ['Grasses and reeds', def => !['flower', 'cushion', 'fungus'].includes(def.kind)],
+    ['Fungi and lichens', def => def.kind === 'fungus' || /^(Cladonia|Usnea|Rusavskia) /.test(def.latin)],
     ['Flowers and low plants', () => true]
   ];
 const SEABED = [
@@ -135,7 +138,7 @@ const SEABED = [
 ];
 /* round an island with a reef, what grows under its sea comes before the trees, in three groups: as one it had 22 names,
    more than a screen is high (the owner, 2026-12-21) */
-const SOFT = /(fan|whip|gorgonian|leather|carnation|sponge|anemone|sea plume|sea rod|red coral|worm)/i,
+const SOFT = /(fan|whip|gorgonian|leather|carnation|sponge|anemone|sea plume|sea rod|red coral|worm|soft coral|squirt|crust)/i,
   /* seaweeds that stand as a shrub or a kelp does (weed, in the seas' own files) */
   weed = def => def.form === 'kelp' || !!def.weed;
 /* and a reef under water with gardens (W.garden), whose corals are as many */

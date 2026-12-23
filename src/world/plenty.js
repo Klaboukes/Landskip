@@ -67,7 +67,9 @@ export const LOW = {
   ),
   meadowsweet: flower('Meadowsweet', 'Filipendula ulmaria', 0.7, 1.2, rgb(0.95, 0.92, 0.78), ['summer'], 'shore'),
   loosestrife: flower('Purple loosestrife', 'Lythrum salicaria', 0.8, 1.3, rgb(0.76, 0.2, 0.55), ['summer'], 'shore', {spike: 1}),
-  yarrow: flower('Yarrow', 'Achillea millefolium', 0.3, 0.6, rgb(0.94, 0.92, 0.88), ['spring', 'summer', 'autumn'], 'meadow'),
+  yarrow: flower('Yarrow', 'Achillea millefolium', 0.3, 0.6, rgb(0.94, 0.92, 0.88), ['summer', 'autumn'], 'meadow', {
+    shift: {kelpcoast: {when: ['spring', 'summer']}}
+  }),
   martagon: flower('Martagon lily', 'Lilium martagon', 0.8, 1.3, rgb(0.76, 0.35, 0.5), ['summer'], 'meadow'),
   alpineclover: cushion('Alpine clover', 'Trifolium alpinum', 0.08, 0.16, rgb(0.84, 0.36, 0.56), ['summer'], 'meadow'),
   monkshood: flower('Monkshood', 'Aconitum napellus', 0.8, 1.4, rgb(0.26, 0.2, 0.68), ['summer', 'autumn'], 'shore', {spike: 1}),
@@ -492,7 +494,7 @@ export const FAUNA = {
   /* SMALL ANIMALS OF THE GRASS */
   rabbit: quad('European rabbit', 'Oryctolagus cuniculus', 0.2, [3, 9], 'meadow', rgb(0.42, 0.34, 0.25), rgb(0.62, 0.56, 0.48), RABBIT),
   cottontail: quad('Desert cottontail', 'Sylvilagus audubonii', 0.18, [1, 4], 'meadow', rgb(0.5, 0.42, 0.31), rgb(0.72, 0.67, 0.58), {...RABBIT, ear: 2.1}),
-  brushrabbit: quad('Brush rabbit', 'Sylvilagus bachmani', 0.16, [1, 4], 'meadow', rgb(0.36, 0.28, 0.2), rgb(0.55, 0.49, 0.41), {...RABBIT, ear: 1.5}),
+  brushrabbit: quad('Brush rabbit', 'Sylvilagus bachmani', 0.16, [1, 4], 'meadow', rgb(0.36, 0.28, 0.2), rgb(0.55, 0.49, 0.41), {...RABBIT, ear: 1.5, eats: 'browse'}),
   dikdik: quad("Kirk's dik-dik", 'Madoqua kirkii', 0.38, [1, 2], 'meadow', rgb(0.46, 0.36, 0.25), rgb(0.72, 0.65, 0.55), {
     horn: 1, pale: 1, groups: [2, 4], eats: 'browse'
   }),

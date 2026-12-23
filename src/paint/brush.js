@@ -450,7 +450,14 @@ vec3 dapple(vec2 p) {
 #else
 #define UNDERCLOUD
 #endif
-  return uUnder > .5 ? vec3(1. + (caust(p) - .3) * uShadow)
+  /* THROUGH: ice that the light comes through (bergs.js). The net falls on what lies below, not on the underside of a
+     floe, and strokes as wide as those, each lit as its middle is, would flash as it goes over them */
+#ifdef THROUGH
+#define NET vec3(1. - .15 * uShadow)
+#else
+#define NET vec3(1. + (caust(p) - .3) * uShadow)
+#endif
+  return uUnder > .5 ? NET
       : mix(vec3(1.), vec3(.58, .64, .78), 1. - (1. - cloudSh(p)) * (1. - bankSh(p))) UNDERCLOUD;
 }
 /* the bed of a reef's sea is painted once, in the light it has from the air: without its red and too blue (lightOn in
@@ -1044,7 +1051,9 @@ void main() {
 #ifdef BEAM
   /* THE LIGHT ON THE SURFACE, SEEN FROM BELOW (beams.js), in a tile that repeats round the eye. a0: the place in the
      tile, how long, how wide; a1: how far a mark is turned from level, how it is bowed; a2: the tile, near edge, far edge. A
-     mark grows broad where the swell of a slow noise passes and narrows to nothing after it: it never fades */
+     mark grows broad where the swell of a slow noise passes and narrows to nothing after it: it never fades. Close under
+     the surface (the Antarctic, some five metres) the marks are smaller and begin nearer; where they would be seen along
+     the surface there are none, or they stand at the skyline as white hairs */
   {
     vec2 place = a0.xy;
     place += floor((cameraPosition.xz - place) / a2.x + .5) * a2.x;
@@ -1055,16 +1064,20 @@ void main() {
     vec2 toward = normalize(place - cameraPosition.xz + vec2(1e-4)),
       level = vec2(-toward.y, toward.x) * cos(a1.x) + toward * sin(a1.x);
     sunward = clamp(.5 + .5 * dot(toward, normalize(uSun.xz + vec2(1e-5))), 0., 1.);
-    float broad = uBeam.y * smoothstep(.42, .66, swell * .65 + fine * .35 + .12 * sunward * sunward)
-        * smoothstep(a2.y * .55, a2.y, eyeDist) * (1. - smoothstep(a2.z * .6, a2.z, eyeDist))
+    float over = max(uBeam.x - cameraPosition.y, .1),
+      size = clamp(over / 14., .15, 1.),
+      near = a2.y * size;
+    float broad = uBeam.y * smoothstep(.09, .22, over / max(eyeDist, .1))
+        * smoothstep(.42, .66, swell * .65 + fine * .35 + .12 * sunward * sunward)
+        * smoothstep(near * .55, near, eyeDist) * (1. - smoothstep(a2.z * .6, a2.z, eyeDist))
         * smoothstep(3., 9., uTime - uT0);
     if (broad <= .01) {
       gl_Position = vec4(2., 2., 2., 1.);
       return;
     }
     vec3 top = vec3(place.x, uBeam.x + .35 * sin(uTime * .5 + place.x * .11 + place.y * .07), place.y),
-      along = vec3(level.x, 0., level.y) * a0.z * (.35 + .65 * broad);
-    width *= broad;
+      along = vec3(level.x, 0., level.y) * a0.z * size * (.35 + .65 * broad);
+    width *= broad * size;
     start = top - along * .5;
     end = top + along * .5;
     middle = top + vec3(-along.z, 0., along.x) * a1.y;

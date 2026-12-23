@@ -643,7 +643,7 @@ function* plants(entry) {
     while (!lowPlants) yield;
     for (const def of entry.defs)
       for (const spot of lowPlants.get(def) || [])
-        candidates.push({d: def, x: spot.x, z: spot.z, h: spot.h, w: lowWide(def, spot.h)});
+        candidates.push({d: def, x: spot.x, z: spot.z, h: spot.h, w: spot.w || lowWide(def, spot.h)});
   } else
     for (const plant of W.plants) {
       const def = W.flora[plant.species].def;

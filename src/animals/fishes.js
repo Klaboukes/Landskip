@@ -22,6 +22,7 @@
 // stripes, spots, the tips
 // of its fins) are in nature.js.
 import {TAU, lerp, smooth, times, mix3, WAY_AT, way, wideOf, weave} from '../world/world.js';
+import {iceOver} from '../world/icecoast.js';
 import {put, lie} from '../paint/brush.js';
 import {heightAt, lit, cam, SURF, W, GLINT} from '../paint/paint.js';
 
@@ -121,6 +122,11 @@ const BUILD = {
   },
   chub: {mx: 0.42, wd: 0.4, dor: [[0.26, 0.8, 0.2, 0]], anal: [[0.58, 0.8, 0.2, 0]], tsp: 0.45, amp: 0.06},
   herring: {mx: 0.4, wd: 0.5, dor: [[0.4, 0.52, 0.28, 0.01]], anal: [[0.68, 0.78, 0.12, 0]], tsp: 0.6, amp: 0.07},
+  /* krill: a bowed little body with great black eyes, a fringe of legs under it that never rests, a fan of a tail */
+  krill: {
+    eye: 0.09, mx: 0.3, wd: 0.6, hd: 'mouth', round: 1, dor: [], anal: [[0.26, 0.74, 0.5, 0.02]], tail: 'trunc', tl: 0.16, tsp: 0.3, amp: 0.04,
+    bp: 4, idle: 0.6, pec: [0.2, 0, 0, '']
+  },
   /* a soldierfish, a squirrelfish: the great eye of a fish of the night, a blunt head, a spiny fin and a soft one
      behind it, a thin tail stalk and a deep fork */
   squirrel: {
@@ -266,6 +272,14 @@ const KIND = {
   Mullus: 'herring',
   Dicentrarchus: 'bass',
   Monachus: 'seal',
+  /* the Antarctic */
+  Leptonychotes: 'seal',
+  Hydrurga: 'seal',
+  Notothenia: 'bass',
+  Trematomus: 'bass',
+  Champsocephalus: 'herring',
+  Pleuragramma: 'herring',
+  Euphausia: 'krill',
   /* the Gulf of California */
   Prionurus: 'tang',
   Johnrandallia: 'butterfly',
@@ -285,6 +299,10 @@ const KIND = {
   Holocentrus: 'squirrel'
 };
 const GENERA = {
+  /* a leopard seal is long and low, with a great head like a reptile's and long fore flippers; a Weddell seal is a barrel
+     with a small head */
+  Hydrurga: {mx: 0.4, nk: 0.1, tp: 0.36, pec: [0.3, 0.2, 0.3, 'flip']},
+  Leptonychotes: {mx: 0.42, nk: 0.06},
   Myripristis: {hu: 0.08, mx: 0.36},
   Holocentrus: {ped: 0.07, tl: 0.26, dor: [[0.27, 0.6, 0.24, 0], [0.62, 0.75, 0.6, 0.1]]},
   Zanclus: {sn: 0.13, tail: 'lunate', tsp: 0.75, tw: 0.22},
@@ -545,7 +563,8 @@ export function swim(group, animal, def, dt, time, fresh) {
       animal.fs === undefined || fresh ? animal.fy : animal.fs + (animal.fy - animal.fs) * Math.min(1, dt * 1.2);
     targetY = Math.max(targetY, animal.fs + size * 0.8);
   }
-  targetY = Math.min(targetY, SURF - 1.2 - size * 0.3);
+  /* under the ice, where there is any over it */
+  targetY = Math.min(targetY, SURF - Math.max(1.2, iceOver(W, animal.x, animal.z) + 0.5) - size * 0.3);
   if (fresh) {
     animal.y = animal.targetY = targetY;
     animal.vy = 0;
@@ -678,7 +697,8 @@ function hover(group, animal, def, build, size, dt, time, fresh) {
     const lowest = animal.fy + size * build.low;
     targetY = def.asleep ? lowest : Math.max(targetY, lowest);
   }
-  targetY = Math.min(targetY, SURF - 1.2 - size * 0.3);
+  /* under the ice, where there is any over it */
+  targetY = Math.min(targetY, SURF - Math.max(1.2, iceOver(W, animal.x, animal.z) + 0.5) - size * 0.3);
   if (animal.y === null || animal.y === undefined) {
     animal.y = animal.targetY = targetY;
     animal.vy = 0;

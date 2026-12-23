@@ -22,6 +22,10 @@ export const flower = (name, latin, h0, h1, col, when, where, more = {}) => ({
 export const cushion = (name, latin, h0, h1, col, when, where, more = {}) => ({
   name, latin, kind: 'cushion', h: [h0, h1], col, ...(when ? {when} : {}), where, ...more
 });
+/* a mushroom: h how high it stands, where: with trees (wood) or in open grass (meadow); fungi.js says how it grows */
+export const fungus = (name, latin, h0, h1, col, when, where, more = {}) => ({
+  name, latin, kind: 'fungus', h: [h0, h1], col, when, where, ...more
+});
 export const grass = (name, latin, h0, h1, more = {}) => ({name, latin, kind: 'grass', h: [h0, h1], where: 'meadow', ...more});
 /* the animals: what their numbers mean stands above FAUNA in nature.js */
 export const quad = (name, latin, size, n, hab, coat, coat2, more = {}) => ({

@@ -92,11 +92,12 @@ export async function poses(name,k,x,z,o={}){const F=await import('../src/world/
    above, or lose its head when it grazes. px (190): its height at the shoulder. views: which of ROUND, by name; without it all of them.
      await S.world(7,{biome:'tundra',layout:'plain',season:'summer',sky:'fair'});await S.round('hippo-round',['hippo','zebra'])
    [name, the way round it from its nose, how steeply the eye looks down, what it does] */
-const LIES = {lies: 1, lieShare: 1, li1: 1}, GRAZES = {g: 1, g1: 1, grazes: 1};
+const LIES = {lies: 1, lieShare: 1, li1: 1}, GRAZES = {g: 1, g1: 1, grazes: 1}, LEAVES = {b: 1, b1: 1, bu: 1.1, g: 0, g1: 0, grazes: 0};
 const ROUND = [
   ['side', 0.5, 0.07], ['side, from above', 0.45, 0.35], ['ahead', 0.27, 0.12], ['front', 0.03, 0.1], ['behind', 0.75, 0.3],
   ['rear', 0.97, 0.3], ['far flank', -0.4, 0.15], ['grazes', 0.45, 0.1, GRAZES], ['grazes, ahead', 0.17, 0.12, GRAZES],
-  ['lies', 0.4, 0.15, LIES], ['sleeps', 0.35, 0.15, {...LIES, napShare: 1, na1: 1}], ['gallops', 0.45, 0.1, 'gallop']
+  ['lies', 0.4, 0.15, LIES], ['sleeps', 0.35, 0.15, {...LIES, napShare: 1, na1: 1}], ['gallops', 0.45, 0.1, 'gallop'],
+  ['at the leaves', 0.45, 0.1, LEAVES], ['at the leaves, ahead', 0.17, 0.12, LEAVES], ['at a shrub', 0.45, 0.1, {...LEAVES, bu: 0.6}]
 ];
 export async function round(name, keys, {x = -60, z = 105, px = 190, views = null, cols = 6, male = true} = {}) {
   const {FAUNA} = await import('../src/world/nature.js'),

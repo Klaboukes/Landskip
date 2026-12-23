@@ -1462,7 +1462,7 @@ function toDrink(group, def) {
 
 /* what the painters of the ice coast ask for (icefolk.js) */
 const lent = cosView => ({
-  visible: (x, y, z, far) => visible(x, y, z, far, cosView), mark, shadeAt, shadow, bodyLayer, waterLayer, opacity, birth,
+  visible: (x, y, z, far) => visible(x, y, z, far, cosView), mark, shadeAt, shadow, bodyLayer, waterLayer, fishLayer, throughWater, opacity, birth,
   scale: zoom * 0.4663, day,
   /* the sky on the water at a place, as the eye has it before it, and the pale of foam in this light */
   waterColours(x, z) {
@@ -1518,7 +1518,7 @@ hooks.step = (dt, time, cosView) => {
     const full = opacity;
     for (const group of allGroups) {
       seenRow = group.g.air ? 0 : 2;
-      lightReef(SEA_FORMS[group.d.form] ? SUNKEN : 0);
+      lightReef(SEA_FORMS[group.d.form] || group.g.colony ? SUNKEN : 0); /* penguins swim, too */
       if (everyone) opacity = full * smooth(0, 1, (group.of || group).there);
       if (group.of) {
         const saved = opacity;

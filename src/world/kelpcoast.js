@@ -17,7 +17,9 @@ export const FLORA = {
     bloom: {summer: rgb(0.95, 0.93, 0.86)}
   }),
   liveoak: tree('Coast live oak', 'Quercus agrifolia', 'round', 7, 13, 0.68, evergreen(rgb(0.06, 0.12, 0.04)), rgb(0.2, 0.17, 0.14)),
-  buckeye: tree('California buckeye', 'Aesculus californica', 'round', 4.5, 8, 0.8, evergreen([rgb(0.14, 0.27, 0.08), rgb(0.2, 0.28, 0.1)]),
+  buckeye: tree('California buckeye', 'Aesculus californica', 'round', 4.5, 8, 0.8,
+    /* it drops its leaves in the dry of summer, sooner or later: some stand brown while others still flower */
+    {spring: [rgb(0.14, 0.27, 0.08), rgb(0.2, 0.28, 0.1)], summer: [rgb(0.16, 0.26, 0.09), rgb(0.22, 0.26, 0.09), rgb(0.27, 0.19, 0.09)]},
     rgb(0.5, 0.48, 0.44), {bloom: {summer: rgb(0.96, 0.9, 0.84)}}
   ),
   ceanothus: shrub('Blueblossom', 'Ceanothus thyrsiflorus', 1.4, 3, 1.1, evergreen(rgb(0.06, 0.16, 0.05)), {bloom: {spring: rgb(0.34, 0.42, 0.92)}}),
@@ -30,7 +32,9 @@ export const FLORA = {
   monkeyflower: shrub('Bush monkeyflower', 'Diplacus aurantiacus', 0.5, 1.1, 1, evergreen(rgb(0.14, 0.26, 0.07)), {
     bloom: {spring: rgb(0.98, 0.6, 0.24), summer: rgb(0.98, 0.6, 0.24)}, solo: 2
   }),
-  giantcoreopsis: shrub('Giant coreopsis', 'Leptosyne gigantea', 0.9, 2, 0.8, evergreen(rgb(0.2, 0.34, 0.08)), {bloom: {spring: rgb(0.99, 0.84, 0.05)}, solo: 2}),
+  giantcoreopsis: shrub('Giant coreopsis', 'Leptosyne gigantea', 0.9, 2, 0.8, {spring: rgb(0.2, 0.34, 0.08), summer: 0}, {
+    bloom: {spring: rgb(0.99, 0.84, 0.05)}, solo: 2
+  }),
   /* in the forest: seaweeds of the floor, and what grows between. weed: a seaweed, for the lists of the panel */
   bladderchain: tree('Bladder chain wrack', 'Stephanocystis osmundacea', 'dome', 0.8, 2, 0.6, evergreen([rgb(0.5, 0.36, 0.1), rgb(0.42, 0.33, 0.12)]),
     rgb(0.3, 0.21, 0.08), {weed: 1}
@@ -82,7 +86,8 @@ export const FAUNA = {
     col2: rgb(0.09, 0.07, 0.06), legc: rgb(0.86, 0.68, 0.6), hab: 'shore', two: 'belly', bill: rgb(0.95, 0.28, 0.08), groups: [1, 2]
   }),
   longbilled: wader('Long-billed curlew', 'Numenius americanus', 0.6, [3, 10], rgb(0.62, 0.48, 0.33), {
-    col2: rgb(0.78, 0.6, 0.42), legc: rgb(0.45, 0.48, 0.52), hab: 'shore', two: 'belly', bill: rgb(0.26, 0.18, 0.14), streak: rgb(0.24, 0.16, 0.1)
+    col2: rgb(0.78, 0.6, 0.42), legc: rgb(0.45, 0.48, 0.52), hab: 'shore', two: 'belly', bill: rgb(0.26, 0.18, 0.14), streak: rgb(0.24, 0.16, 0.1),
+    shift: {prairie: {hab: 'meadow'}}
   }),
   snowyegret: wader('Snowy egret', 'Egretta thula', 0.6, [2, 6], rgb(0.96, 0.96, 0.95), {
     legc: rgb(0.08, 0.08, 0.08), feet: rgb(0.95, 0.8, 0.15), bill: rgb(0.08, 0.08, 0.08), plume: rgb(0.96, 0.96, 0.95)

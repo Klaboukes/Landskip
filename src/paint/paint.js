@@ -13,7 +13,7 @@ import * as THREE from 'three';
 import {swellPhases} from '../world/wind.js';
 import {
   MAP, GRID, REGIONS, REGION, REGION_COUNT, HALF, AREA_HALF, TAU, SEA, clamp, lerp, smooth, mix3, times, mkRng,
-  valueNoise, fbm, groundAt, woodAt, fieldAt, reefAt, gardenAt, LAYOUTS
+  valueNoise, fbm, groundAt, woodAt, fieldAt, reefAt, gardenAt, LAYOUTS, inBelt
 } from '../world/world.js';
 import {
   STROKE_SIZE, layer, put, lie, more, uniforms, commonGLSL, strokeMesh, strokeMat, plainMat, weather, passing, FINE, fine,
@@ -622,7 +622,9 @@ function setLight(given) {
     uniforms.uIceS.value.set(snowLit[0], snowLit[1], snowLit[2]);
     uniforms.uIceB.value.set(iceLit[0], iceLit[1], iceLit[2]);
   }
-  if (!lightAs) lightWater(W, look, sky.kind, SURF);
+  /* the light on the surface seen from below: in a world under water, and under the ice of a sea the eye dives into (roof),
+     where only the set of the water has it (setLights) */
+  if (!lightAs || (W.reef && W.reef.sea.roof)) lightWater(W, look, sky.kind, lightAs ? SEA - 0.4 : SURF, UNDER);
   uniforms.uWaterC.value.set(waterColour[0], waterColour[1], waterColour[2]);
   uniforms.uLit.value.set(...lightIn.map(v => Math.max(0.004, level + (v - level) * contrast)));
 }
@@ -1108,7 +1110,8 @@ export function fieldMask(field, x, z, elevation) {
     smooth(field.th, field.th + 0.07, fieldAt(W, x, z, field.k)) *
     smooth(1.1, 2.4, elevation) *
     (1 - 0.85 * smooth(biome.woodAt - 0.02, biome.woodAt + 0.1, woodAt(W, x, z)) * Math.min(1, biome.cover * 1.2)) *
-    (UNDER ? 1 - 0.8 * gardenAt(W, x, z) : 1)
+    (UNDER ? 1 - 0.8 * gardenAt(W, x, z) : 1) *
+    inBelt(W, field.low.key, elevation)
   );
 }
 /* the meadow: two colours in patches, and over wide stretches a drier, paler ground or a darker, lusher one */
@@ -2253,7 +2256,9 @@ const flakeStrokes = layer(12600);
 const snowMesh = hang(strokeMesh(flakeStrokes, strokeMat(COMMON, ['SNOW'], {blend: true, minPx: 3}), 1), 8.6);
 snowMesh.visible = false;
 const lightWater = makeBeams(COMMON, hang);
-const paintBergs = makeBergs(COMMON, hang, {lit, glowOf, SUN, startTime: () => startTime});
+const bergs = makeBergs(COMMON, hang, {
+  lit, glowOf, SUN, startTime: () => startTime, under: UNDER_THE_SEA, lightReef, heightAt
+});
 
 /* =====================================================================
    THE EASEL
@@ -2760,7 +2765,7 @@ export function setWorld(world, time) {
   broadMesh.sync();
   paintSky();
   paintFar();
-  paintBergs(W);
+  bergs.paint(W);
   paintCracks();
   crackMesh.sync();
   if (hooks.world) hooks.world(world, time);
@@ -3014,6 +3019,7 @@ function paintPicture(air, water, piece = null) {
     for (const t of region.tiles) showTile(t, visible, lensZoom, piece);
   }
   /* from under a reef's sea no sun, moon or star is seen: they are the last strokes of the sky */
+  bergs.seen(!DIVED);
   if (lightSets) skyMesh.geometry.instanceCount = DIVED ? Math.min(SKY_COUNT, skyStrokes.n) : skyStrokes.n;
   renderer.setRenderTarget(air);
   renderer.clear();
@@ -3035,6 +3041,7 @@ function paintPicture(air, water, piece = null) {
     }
     lightOf(true);
     seaMesh.visible = waterMesh.visible = snowMesh.visible = false;
+    bergs.seen(false);
     skyMesh.geometry.instanceCount = Math.min(SKY_COUNT, skyStrokes.n);
     camera.position.y = Math.min(cam.y, SEA - LENS_CLEAR);
     camera.updateMatrixWorld();

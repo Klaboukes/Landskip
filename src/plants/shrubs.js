@@ -154,7 +154,7 @@ const BKIND = {
   Ceanothus: 'broad', Baccharis: 'mound', Arctostaphylos: 'vase', Diplacus: 'thicket', Leptosyne: 'elder',
   Eriogonum: 'mound', Lupinus: 'spikes', Chamaedaphne: 'heath', Corylus: 'vase', Pemphis: 'broad', Vitex: 'drape', Sophora: 'vase',
   Suriana: 'egg', Heliotropium: 'mound', Lantana: 'thicket', Ambrosia: 'sage', Aegiceras: 'egg', Volkameria: 'drape',
-  Acanthosicyos: 'rods', Tetraena: 'mound', Rhigozum: 'thorn', Arthraerua: 'rods', Tamarix: 'wands', Parkinsonia: 'airy'
+  Acanthosicyos: 'spiny', Tetraena: 'mound', Rhigozum: 'thorn', Arthraerua: 'wands', Tamarix: 'wands', Parkinsonia: 'airy'
 };
 
 const frames = new Map();

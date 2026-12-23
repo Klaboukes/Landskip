@@ -921,7 +921,7 @@ function setLevels(size, distance) {
 /* THE PLUMAGE, from nature.js: col the back and the upper wing, under the belly and the lining of the wing below, fore
    the upper wing along its front edge (a greylag's pale forewing), flight the long feathers of the wing (above, and
    below unless flightu says), tip the tips of the long feathers of the hand, head and tailc (or pale for both: an
-   eagle's), bill, legc, carpal (a dark patch at the wrist below). A crane's long neck: head is the colour of it, stripe
+   eagle's), bill, legc, carpal (a dark patch at the wrist below), lining (the fore half of the wing below, where it has not the colour of the belly). A crane's long neck: head is the colour of it, stripe
    runs from the eye down both its sides, and cap lies on the crown */
 function plumage(def) {
   if (def._fp) return def._fp;
@@ -931,7 +931,7 @@ function plumage(def) {
     /* the feet a goose lets down are those it walks on */
     walks = frame(def).kind === 'goose' && !def.legc ? ashore(def) : null;
   return (def._fp = {
-    cov: colour, fore: def.fore || colour, und: under, fl: flight,
+    cov: colour, fore: def.fore || colour, und: under, lin: def.lining || under, fl: flight,
     flu: def.flightu || def.flight || mix3(colour, under, 0.5), hand: def.flight || colour,
     handu: def.flightu || def.flight || mix3(colour, under, 0.5), tip: def.tip || null,
     hd: def.head || def.pale || colour, tl: def.tailc || def.pale || colour,
@@ -1396,7 +1396,7 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
       upperShown = wingFacing >= 0,
       wingDim = k ? 1 : 0.86;
     /* a bat's wing is one skin (build.ears: a bat) */
-    const foreColour = shade(build.ears ? colours.fl : upperShown ? colours.fore : colours.und, wingLight, wingDim),
+    const foreColour = shade(build.ears ? colours.fl : upperShown ? colours.fore : colours.lin, wingLight, wingDim),
       flightColour = shade(upperShown ? colours.fl : colours.flu, wingLight, wingDim),
       handColour = shade(upperShown ? colours.hand : colours.handu, wingLight, wingDim),
       tipColour = colours.tip ? shade(colours.tip, wingLight, wingDim) : handColour,

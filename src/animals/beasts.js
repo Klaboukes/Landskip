@@ -3557,15 +3557,17 @@ function flankMarks(def, build, size, bodyLength, detail, nearShade, shade) {
   const deep = (build.top(0) - build.bot(0)) * size,
     band = shade(def.flank, nearShade),
     white = shade(def.coat2, nearShade * 0.94),
-    under = along => build.bot(along) * size;
+    /* a gemsbok has it at the edge of the belly, a springbok halfway up its side */
+    high = def.pale ? 0.14 : 0,
+    under = along => build.bot(along) * size + deep * high;
   strokeIndex = 520;
   stroke(
     -0.36 * bodyLength, under(-0.36) + deep * 0.14, 0, 0, under(0) + deep * 0.07, 0, 0.33 * bodyLength, under(0.33) + deep * 0.14, 0,
-    deep * 0.2, white, white, 2, 0.4, 0.05, detail
+    deep * (0.2 + high * 1.6), white, white, 2, 0.4, 0.05, detail
   );
   stroke(
     -0.37 * bodyLength, under(-0.37) + deep * 0.36, 0, -0.02 * bodyLength, under(0) + deep * 0.2, 0, 0.35 * bodyLength,
-    under(0.35) + deep * 0.33, 0, deep * 0.15, band, times(band, 1.15), 0, 0.35, 0.055, detail
+    under(0.35) + deep * 0.33, 0, deep * 0.17, band, times(band, 1.15), 0, 0.35, 0.055, detail
   );
 }
 /* WHAT MAKES A GEMSBOK: black above the knee and the hock and white below it, a black line down the throat, a black patch over the

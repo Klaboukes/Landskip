@@ -36,8 +36,9 @@ function crest(from, bearing, length, step, swing, tall) {
   return points;
 }
 
-/* the dunes of a world: W.dunes = {crests, at, near, panAt, bareAt} */
-export function dunesOf(W) {
+/* the dunes of a world: W.dunes = {crests, at, near, panAt, bareAt}. rim: they stand on the horizon alone, over one half of
+   it, where a plain ends against the sand */
+export function dunesOf(W, rim = false) {
   const R = mkRng(W.seed * 6701 + 29),
     between = (a, b) => lerp(a, b, R()),
     /* the wind that built them is the wind of the world (windOf: the same throw) */
@@ -115,10 +116,16 @@ export function dunesOf(W) {
       );
     }
   };
-  const streets = R() < 0.4,
+  const streets = !rim && R() < 0.4,
     /* the way out: where the floor goes on between the dunes and only far ones close it */
     open = R() * TAU;
-  if (streets) {
+  if (rim) {
+    for (const [n, near, far, low, high, step] of [[5, 640, 740, 60, 92, 17], [8, 940, 1100, 100, 160, 34]])
+      for (let i = 0; i < n; i++) {
+        const height = between(low, high) * scale;
+        star(open + (Math.PI * 1.15 * (i + between(-0.3, 0.3))) / n, between(near, far), height, step, height * between(2.4, 3));
+      }
+  } else if (streets) {
     const way = open;
     for (const side of [1, -1]) {
       long(side * between(272, 312), way, between(54, 78) * scale, 9, true);
@@ -268,7 +275,7 @@ export function dunesOf(W) {
   /* THE PANS: flat floors of pale clay, white in the sun, where a river that seldom runs ends against the dunes. Each is
      a few rounds run together; panAt: how much of one there is at a place, with an edge that wanders */
   const pans = [],
-    panCount = 2 + Math.floor(R() * 2);
+    panCount = rim ? 0 : 2 + Math.floor(R() * 2);
   for (let i = 0; i < panCount; i++) {
     const bearing = open + Math.PI + (TAU * (i + between(-0.2, 0.2))) / panCount,
       off = between(38, 92),

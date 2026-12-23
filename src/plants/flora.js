@@ -389,7 +389,8 @@ const wideOf = (def, height) =>
   def.form === 'wands' ||
   def.form === 'bamboo' ||
   def.form === 'kelp' ||
-  def.form === 'fan'
+  def.form === 'fan' ||
+  def.form === 'snag'
     ? height * 0.18
     : def.form === 'spire'
       ? height * def.w * 1.5

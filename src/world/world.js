@@ -287,6 +287,7 @@ function land(W, R) {
     return Math.pow(smooth(basin - 30, basin + 175, off), 1.4) * share * (1 - 0.6 * smooth(520, 1050, off));
   };
   if (layout === 'dunes') dunesOf(W);
+  else if (W.biomeDef.rim && W.biomeDef.rim.includes(layout)) dunesOf(W, true);
   const hillShare = {plain: 0.3, delta: 0.3, wetland: 0.1, river: 0.8, dunes: 0.12}[layout] || 1,
     hillHeight = clamp(W.hill * 1.1, 8, 17),
     region = W.biomeDef;
@@ -695,7 +696,7 @@ function plant(W, R) {
   if (W.reef) corals(W);
   /* the dead trees of a clay pan stand there and nowhere else (dunes.js) */
   const ownKind = flora.findIndex(entry => entry.own);
-  if (ownKind >= 0 && W.dunes)
+  if (ownKind >= 0)
     for (const {x, z, s, r} of panTrees(W, (px, pz) => offLoop(W, px, pz)[0] > 8))
       W.plants.push({x, z, y: groundAt(W, x, z), species: ownKind, s, r});
   for (const plant of W.plants)
@@ -704,7 +705,7 @@ function plant(W, R) {
         clamp(Math.floor((plant.x + AREA_HALF) / REGION), 0, REGIONS - 1)
     ].push(plant);
   /* boulders, where the land has them */
-  if (region.boulders) {
+  if (region.boulders && W.layout !== 'dunes') {
     const n = Math.floor(region.boulders * (0.6 + 0.8 * R()));
     W.boulders = [];
     for (let i = 0; i < n * 4 && W.boulders.length < n; i++) {
@@ -713,6 +714,32 @@ function plant(W, R) {
         height = hAt(W, x, z) - SEA;
       if (height < -0.3 || height > 60) continue;
       W.boulders.push({x, z, y: hAt(W, x, z), s: lerp(0.6, 2.4, R() * R()), r: R()});
+    }
+  }
+  if (region.outcrops && region.outcrops[W.layout]) outcrops(W, region.outcrops[W.layout]);
+}
+
+/* WHERE THE ROCK COMES OUT: heaps of boulders on the higher ground, large ones in the middle and small ones that have
+   rolled off them, n of them (outcrops in a region's words, by shape). By dice of their own */
+function outcrops(W, n) {
+  const R = mkRng(W.seed * 8887 + 29);
+  for (let tries = 0, heaps = 0; tries < n * 6 && heaps < n; tries++) {
+    const x = (R() - 0.5) * MAP * 0.9,
+      z = (R() - 0.5) * MAP * 0.9,
+      way = R() * Math.PI,
+      many = 4 + Math.floor(R() * 9),
+      size = lerp(1.1, 2.6, R());
+    if (offLoop(W, x, z)[0] < 9 || hAt(W, x, z) < SEA + 1) continue;
+    heaps++;
+    for (let i = 0; i < many; i++) {
+      const out = i ? size * lerp(0.8, 4.2, R()) : 0,
+        angle = R() * TAU,
+        along = Math.cos(angle) * out * 1.5,
+        aside = Math.sin(angle) * out * 0.7,
+        rockX = x + Math.cos(way) * along - Math.sin(way) * aside,
+        rockZ = z + Math.sin(way) * along + Math.cos(way) * aside,
+        s = i ? size * lerp(0.25, 0.85, R()) : size;
+      W.boulders.push({x: rockX, z: rockZ, y: hAt(W, rockX, rockZ), s, r: R()});
     }
   }
 }
@@ -1012,7 +1039,7 @@ export function eyeAt(W, angle) {
   const lookY = Math.max(
     Math.max(groundAt(W, lookX, lookZ), SEA) + 3,
     want + Math.hypot(lookX - x, lookZ - z) *
-      (W.layout === 'valley' ? 0.02 : W.dunes ? -0.035 : deep ? 0.05 : W.under ? lookUpAt(W, angle) : out ? -0.17 : -9)
+      (W.layout === 'valley' ? 0.02 : W.dunes ? (W.layout === 'dunes' ? -0.035 : -0.07) : deep ? 0.05 : W.under ? lookUpAt(W, angle) : out ? -0.17 : -9)
   );
   if (W.creek)
     return [x, z, want, lookX, lookZ, lerp(lookY, want - Math.hypot(lookX - x, lookZ - z) * 0.035, creekLow(W, angle))];
@@ -3614,7 +3641,7 @@ function begun(seed, opt) {
     a: first, b: Object.keys(others).length ? pick(R, others) : first, t: lerp(0, 0.45, R()), el: (R() - 0.5) * 7,
     az: R() * TAU, cloud: lerp(-0.07, 0.1, R()), wind: lerp(0.5, 1.3, R()) * (region.wind || 1)
   };
-  W.ground = {...region.ground, ...(season.ground || {})};
+  W.ground = {...region.ground, ...((region.grounds && region.grounds[W.layout]) || {}), ...(season.ground || {})};
   W.snow = season.snow || 0;
   W.ice = region.under ? 0 : season.ice || 0;
   return {W, R, region, season};
@@ -3677,7 +3704,7 @@ export function makeWorld(seed, opt = {}) {
       bloom: (def.bloom && (def.bloom[W.season] || def.bloom.all)) || null
     };
   });
-  if (region.panTree && W.dunes)
+  if (region.panTree && W.dunes && W.dunes.pans.length)
     W.flora.push({key: region.panTree, def: FLORA[region.panTree], share: 1, leaf: null, bloom: null, own: true});
   /* the corals of a reef round the land, after the plants of the land and by dice of their own */
   if (W.reef) {

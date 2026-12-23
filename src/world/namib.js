@@ -14,7 +14,7 @@ export const FLORA = {
   quivertree: tree('Quiver tree', 'Aloidendron dichotomum', 'quiver', 3, 6.5, 0.72, evergreen(rgb(0.25, 0.34, 0.25)), rgb(0.62, 0.45, 0.26), {
     solo: 2.6, bloom: {dry: rgb(0.95, 0.76, 0.12)}
   }),
-  shepherdstree: tree("Shepherd's tree", 'Boscia albitrunca', 'round', 3, 5, 0.62, evergreen(rgb(0.2, 0.26, 0.12)), rgb(0.72, 0.68, 0.6), {solo: 0.8}),
+  shepherdstree: tree("Shepherd's tree", 'Boscia albitrunca', 'round', 3, 5, 0.62, evergreen(rgb(0.29, 0.34, 0.18)), rgb(0.72, 0.68, 0.6), {solo: 0.8}),
   nara: shrub('!Nara', 'Acanthosicyos horridus', 0.9, 1.5, 1.9, evergreen(rgb(0.24, 0.34, 0.1)), {solo: 1.3}),
   dollarbush: shrub('Dollar bush', 'Tetraena stapffii', 0.4, 0.8, 1.2, evergreen(rgb(0.36, 0.42, 0.18)), {solo: 1.6}),
   pencilbush: shrub('Pencil bush', 'Arthraerua leubnitziae', 0.4, 0.8, 1.3, evergreen(rgb(0.36, 0.38, 0.22)), {solo: 1.4}),
@@ -45,7 +45,7 @@ export const FAUNA = {
     deep: 0.5, leg: 0.53, neck: 0.36, na: 0.55, head: 0.35, horn: 1, ear: 0.95, thick: 1, legc: rgb(0.84, 0.81, 0.76), mane: rgb(0.05, 0.045, 0.045),
     flank: rgb(0.05, 0.045, 0.045), groups: [1, 2], shift: {dry: {eats: 'browse'}}
   }),
-  springbok: quad('Springbok', 'Antidorcas marsupialis', 0.76, [8, 18], 'meadow', rgb(0.62, 0.36, 0.17), PALE, {
+  springbok: quad('Springbok', 'Antidorcas marsupialis', 0.76, [8, 18], 'meadow', rgb(0.58, 0.37, 0.21), PALE, {
     horn: 1, pale: 1, flank: rgb(0.2, 0.09, 0.045), legc: rgb(0.74, 0.6, 0.46), groups: [1, 2], shift: {dry: {eats: 'browse'}}
   }),
   mountainzebra: quad("Hartmann's mountain zebra", 'Equus zebra', 1.4, [4, 9], 'meadow', rgb(0.82, 0.78, 0.7), rgb(0.06, 0.05, 0.05), {
@@ -71,7 +71,9 @@ export const FAUNA = {
   sociableweaver: flock('Sociable weaver', 'Philetairus socius', 0.27, [30, 80], rgb(0.5, 0.4, 0.28), {
     under: rgb(0.72, 0.62, 0.48), bill: rgb(0.55, 0.6, 0.66), glide: 0.1, swirl: 1, alt: [3, 9]
   }),
-  piedcrow: flock('Pied crow', 'Corvus albus', 0.95, [2, 6], rgb(0.035, 0.035, 0.045), {under: rgb(0.8, 0.8, 0.78), alt: [8, 22]}),
+  piedcrow: flock('Pied crow', 'Corvus albus', 0.95, [2, 6], rgb(0.035, 0.035, 0.045), {
+    under: PALE, lining: rgb(0.05, 0.05, 0.06), head: rgb(0.035, 0.035, 0.045), tailc: rgb(0.035, 0.035, 0.045), flight: rgb(0.03, 0.03, 0.04), flightu: rgb(0.09, 0.09, 0.1), alt: [8, 22]
+  }),
   palewinged: flock('Pale-winged starling', 'Onychognathus nabouroup', 0.42, [8, 22], rgb(0.04, 0.045, 0.07), {
     flight: rgb(0.78, 0.6, 0.36), flightu: rgb(0.85, 0.7, 0.48), swirl: 1, alt: [8, 24]
   }),
@@ -92,11 +94,13 @@ export const REGION = {
     dry: {name: 'dry season'},
     wet: {
       name: 'after the rains', sky: {rain: 2.5, storm: 2, grey: 2},
-      ground: {grassA: rgb(0.5, 0.52, 0.34), grassB: rgb(0.6, 0.55, 0.36)}
+      ground: {grassA: rgb(0.46, 0.51, 0.38), grassB: rgb(0.58, 0.56, 0.44)}
     }
   },
   layouts: {dunes: 3.4, plain: 1, hills: 1.1},
   titles: {dunes: 'Sand sea', plain: 'Gravel plains', hills: 'Stony hills'},
+  /* where the gravel plain ends the sand sea begins: its dunes stand on the horizon */
+  rim: ['plain'],
   hill: [8, 16],
   looks: {golden: 2, ember: 1.5, rose: 1.4, silver: 0.8, azure: 0.5},
   sky: {noon: 0.6, mist: 1, grey: 0.15, rain: 0.2, storm: 0.3, night: 1.2},
@@ -105,10 +109,15 @@ export const REGION = {
     grassA: rgb(0.86, 0.76, 0.54), grassB: rgb(0.8, 0.64, 0.43),
     dune: rgb(0.8, 0.44, 0.2), dune2: rgb(0.62, 0.23, 0.08), pan: rgb(0.93, 0.89, 0.82)
   },
+  grounds: {
+    plain: {sand: rgb(0.76, 0.64, 0.5), grassA: rgb(0.88, 0.8, 0.6), grassB: rgb(0.82, 0.68, 0.48)},
+    hills: {sand: rgb(0.52, 0.38, 0.28), rock: rgb(0.36, 0.25, 0.2), rock2: rgb(0.52, 0.38, 0.29), grassA: rgb(0.74, 0.62, 0.42), grassB: rgb(0.6, 0.42, 0.28)}
+  },
+  outcrops: {hills: 46, plain: 5},
   far: [0, 2],
   cover: 0.16,
   woodAt: 0.6,
-  boulders: 6,
+  boulders: 60,
   wind: 0.8,
   /* the sand sea lies low, the plains higher, the stony hills at the foot of the escarpment: what keeps to which */
   stands: {dunes: 0.1, plain: 0.5, hills: 0.9},

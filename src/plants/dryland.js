@@ -21,14 +21,15 @@ export function quiver(dice, x, y, z, height, plant, sunlight) {
     leaf = plant.leaf,
     width = height * between(0.15, 0.19),
     leanAngle = R() * TAU,
+    levels = height > 4.2 ? 3 : 2,
     lean = height * between(0.01, 0.05),
-    fork = [x + Math.cos(leanAngle) * lean, y + height * between(0.36, 0.48), z + Math.sin(leanAngle) * lean],
+    fork = [x + Math.cos(leanAngle) * lean, y + height * between(0.32, 0.42), z + Math.sin(leanAngle) * lean],
     trunk = fork[1] - y,
     dark = lit(def.trunk, [-SUNH[0], 0.15, -SUNH[2]], sunlight, y + trunk / 2),
     bright = lit(times(def.trunk, 1.35), [SUNH[0] * 0.8, 0.3, SUNH[2] * 0.8], sunlight, y + trunk / 2),
     sunward = share => [SUNH[0] * width * share, 0, SUNH[2] * width * share];
   /* the trunk: one mark that is broad at the ground, and one as wide as its neck up to the fork */
-  stroke(0, [x, y - trunk * 0.22, z], [x, y + trunk * 0.4, z], raise(fork, trunk * 0.3), width, vary(dark, 0.1), vary(dark, 0.2), 1, 0.15);
+  stroke(0, [x, y - trunk * 0.22, z], [x, y + trunk * 0.4, z], raise(fork, height * 0.02), width, vary(dark, 0.1), vary(dark, 0.2), 1, 0.15);
   stroke(0, [x, y + trunk * 0.1, z], toward([x, y, z], fork, 0.6), raise(fork, height * 0.03), width * 0.52, dark, vary(dark, 0.2), 0, 0.15);
   stroke(
     0.6, add([x, y - trunk * 0.1, z], sunward(0.22)), add(toward([x, y, z], fork, 0.5), sunward(0.2)), add(fork, sunward(0.1)),
@@ -61,44 +62,43 @@ export function quiver(dice, x, y, z, height, plant, sunlight) {
     const turn = R() * TAU;
     for (const side of [0, Math.PI]) {
       /* the two go apart about the way the branch had, and all of them turn up toward the light */
-      const spread = between(0.36, 0.56),
+      const spread = between(0.42, 0.62),
         ax = Math.sin(slant) * Math.cos(bearing) + Math.cos(turn + side) * spread,
         az = Math.sin(slant) * Math.sin(bearing) + Math.sin(turn + side) * spread,
         flat = Math.hypot(ax, az);
       branch(
-        end, Math.min(Math.atan2(flat, Math.cos(slant) + 0.32), 1.25), Math.atan2(az, ax), length * between(0.64, 0.84),
-        thick * 0.68, left - 1
+        end, Math.min(Math.atan2(flat, Math.cos(slant) + 0.24), 1.3), Math.atan2(az, ax), length * between(0.62, 0.86),
+        thick * 0.7, left - 1
       );
     }
   };
-  const limbs = R() < 0.55 ? 3 : 2,
+  const limbs = R() < 0.4 ? 4 : 3,
     first = R() * TAU;
   for (let i = 0; i < limbs; i++)
     branch(
-      fork, between(0.5, 0.8), first + (i / limbs) * TAU + between(-0.25, 0.25), height * between(0.19, 0.24), width * 0.44,
-      height > 3.4 ? 2 : 1
+      fork, between(0.45, 0.85), first + (i / limbs) * TAU + between(-0.25, 0.25), height * (levels > 2 ? between(0.15, 0.2) : between(0.19, 0.25)), width * 0.42, levels
     );
   /* the tufts: a dark heart, and leaves that stand out from it all round, their tips turned in */
-  const long = height * 0.052 + 0.13;
+  const long = height * 0.05 + (levels > 2 ? 0.18 : 0.14);
   for (const {at, way} of tips) {
-    const heart = faces(lit(times(leaf, 0.7), [-SUNH[0] * 0.5, 0.4, -SUNH[2] * 0.5], sunlight * 0.6, at[1]), [0, 0.4, 0], sunlight * 0.6);
+    const heart = faces(lit(times(leaf, 0.82), [-SUNH[0] * 0.3, 0.6, -SUNH[2] * 0.3], sunlight * 0.7, at[1]), [0, 0.6, 0], sunlight * 0.7);
     stroke(
-      0.5, [at[0] - long * 0.95, at[1] - long * 0.1, at[2]], raise(at, long * 0.35), [at[0] + long * 0.95, at[1] - long * 0.1, at[2]],
-      long * 1.1, heart, vary(heart, 0.2), 2, 0.25, 0.1
+      HOLDS, [at[0] - long * 0.75, at[1], at[2]], raise(at, long * 0.42), [at[0] + long * 0.75, at[1], at[2]],
+      long * 0.9, heart, vary(heart, 0.2), 2, 0.25, 0.1
     );
     const turn = R() * TAU,
       count = 9;
     for (let i = 0; i < count; i++) {
       const angle = turn + (i / count) * TAU,
-        rise = i % 3 ? between(0.15, 0.55) : between(0.8, 1.1),
+        rise = i % 3 ? between(0.3, 0.75) : between(1, 1.5),
         out = norm([Math.cos(angle) + way[0] * 0.5, rise, Math.sin(angle) + way[2] * 0.5]),
-        reach = long * between(0.95, 1.25),
+        reach = long * between(1.05, 1.4),
         tip = [at[0] + out[0] * reach, at[1] + out[1] * reach + long * 0.12, at[2] + out[2] * reach],
         middle = [at[0] + out[0] * reach * 0.62, at[1] + out[1] * reach * 0.42, at[2] + out[2] * reach * 0.62],
-        colour = lit(vary(leaf, 0.2), norm([out[0], out[1] + 0.35, out[2]]), sunlight, at[1], 1.08);
-      stroke(i < 4 ? 0.8 : i < 7 ? 1.6 : 2.5, at, middle, tip, long * 0.36, colour, vary(times(colour, 1.2), 0.1), 1, 0.25, 0.25);
+        colour = lit(vary(leaf, 0.2), norm([out[0], out[1] + 0.35, out[2]]), sunlight, at[1], 1.15);
+      stroke(i < 4 ? 0.8 : i < 7 ? 1.6 : 2.5, at, middle, tip, long * 0.42, colour, vary(times(colour, 1.2), 0.1), 1, 0.25, 0.25);
     }
-    if (plant.bloom && R() < 0.6) {
+    if (plant.bloom && R() < 0.45) {
       const flower = lit(vary(plant.bloom, 0.12), [SUNH[0] * 0.4, 0.7, SUNH[2] * 0.4], sunlight, at[1]);
       stroke(1, raise(at, long * 0.6), raise(at, long * 1.25), raise(at, long * 2), long * 0.34, flower, times(flower, 1.15), 2, 0.4, 0.2);
     }
@@ -128,30 +128,37 @@ export function snag(dice, x, y, z, height, plant, sunlight) {
       from = i ? toward([x, y, z], fork, between(0.72, 1)) : fork,
       long = height * (i ? between(0.3, 0.52) : between(0.5, 0.62)),
       flat = i ? between(0.5, 0.95) : between(0.1, 0.35);
-    /* three pieces, each off the way of the last: out, up, and to one side */
+    /* two or three pieces, each off the way of the last. Every one is a tapering mark that begins inside the one before
+       it and runs on past the knee as a dead spur, so that no limb is a chain of sticks */
     let at = from,
       way = [Math.cos(bearing) * flat, 1 - flat * 0.55, Math.sin(bearing) * flat],
-      wide = thick * (i ? 0.56 : 0.72);
-    for (let piece = 0; piece < 3; piece++) {
-      const step = long * [0.42, 0.36, 0.34][piece],
-        turned = norm([way[0] + between(-0.62, 0.62), way[1] + between(-0.35, 0.4), way[2] + between(-0.62, 0.62)]),
-        end = [at[0] + turned[0] * step, at[1] + Math.max(turned[1], -0.05) * step, at[2] + turned[2] * step],
-        middle = [(at[0] + end[0]) / 2 + between(-0.09, 0.09) * step, (at[1] + end[1]) / 2 + between(-0.04, 0.12) * step, (at[2] + end[2]) / 2 + between(-0.09, 0.09) * step];
-      wood(piece && (i > 1 || piece > 1) ? HOLDS : 0, toward(at, middle, -0.1), middle, end, wide, def.trunk, sunlight, def.trunk2, piece < 2 ? 0 : 1);
+      wide = thick * (i ? 0.62 : 0.86);
+    const pieces = i ? 2 : 3;
+    for (let piece = 0; piece < pieces; piece++) {
+      const step = long * [0.5, 0.42, 0.36][piece],
+        turned = norm([way[0] + between(-0.5, 0.5), way[1] + between(-0.25, 0.4), way[2] + between(-0.5, 0.5)]),
+        knee = [at[0] + turned[0] * step, at[1] + Math.max(turned[1], 0.05) * step, at[2] + turned[2] * step],
+        spur = [
+          knee[0] + (turned[0] + between(-0.4, 0.4)) * step * 0.55, knee[1] + (turned[1] + between(-0.3, 0.3)) * step * 0.5,
+          knee[2] + (turned[2] + between(-0.4, 0.4)) * step * 0.55
+        ],
+        root = [at[0] - turned[0] * wide * 0.7, at[1] - Math.max(turned[1], 0) * wide * 0.9, at[2] - turned[2] * wide * 0.7];
+      wood(i > 1 || piece > 1 ? HOLDS : 0, root, toward(at, knee, 0.75), spur, wide * 1.25, def.trunk, sunlight, def.trunk2, 1);
       /* a finger from the knee, bent, some with one more */
-      if (piece || R() < 0.5) {
+      for (let k = 0; k < 2; k++) {
         const angle = R() * TAU,
-          finger = step * between(0.6, 1.05),
-          tip = [end[0] + Math.cos(angle) * finger * 0.75, end[1] + finger * between(0.05, 0.75), end[2] + Math.sin(angle) * finger * 0.75],
-          knee = [lerp(end[0], tip[0], 0.6), lerp(end[1], tip[1], 0.25), lerp(end[2], tip[2], 0.6)];
-        wood(1, toward(end, knee, -0.15), knee, tip, wide * 0.42, def.trunk, sunlight, def.trunk2);
+          finger = step * between(0.5, 0.95),
+          foot = toward(at, knee, between(0.45, 0.95)),
+          tip = [foot[0] + Math.cos(angle) * finger * 0.75, foot[1] + finger * between(0.05, 0.7), foot[2] + Math.sin(angle) * finger * 0.75],
+          bend = [lerp(foot[0], tip[0], 0.6), lerp(foot[1], tip[1], 0.2), lerp(foot[2], tip[2], 0.6)];
+        wood(1 + k, toward(foot, bend, -0.1), bend, tip, wide * 0.42, def.trunk, sunlight, def.trunk2);
         const twig = angle + between(-1.2, 1.2),
-          last = [knee[0] + Math.cos(twig) * finger * 0.45, knee[1] + finger * between(0.1, 0.5), knee[2] + Math.sin(twig) * finger * 0.45];
-        wood(2, knee, toward(knee, last, 0.5), last, wide * 0.2, def.trunk, sunlight, def.trunk2);
+          last = [bend[0] + Math.cos(twig) * finger * 0.45, bend[1] + finger * between(0.1, 0.5), bend[2] + Math.sin(twig) * finger * 0.45];
+        wood(2, bend, toward(bend, last, 0.5), last, wide * 0.2, def.trunk, sunlight, def.trunk2);
       }
-      at = end;
+      at = toward(at, knee, 0.94);
       way = turned;
-      wide *= 0.68;
+      wide *= 0.62;
     }
   }
 }

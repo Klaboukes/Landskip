@@ -126,8 +126,9 @@ export function passages(W, keys, hill) {
    water, and by the last light they come in from where they fed, one loose flock after another, all the same way; after
    sunrise they go out again. Only in a day that passes: these flocks are laid out as its day begins (fauna.js), for a
    kind that lives here by day and is gone by night (hours.js), and the world itself has nothing of them. They fly as
-   those that pass over do (skeins.js), but in no line (loose), over the wood or the water they make for and on out of
-   sight: none comes down here.
+   those that pass over do (skeins.js), but in no line (loose). Those that sleep in a wood come down into its crowns, each
+   in a tree of its own choice (perches), and out of them in the morning; those that sleep on the water go over it and on
+   out of sight.
    TO_WATER, TO_WOOD: by genus. evening, morning: how high the sun stands as each flock is nearest, in degrees, the last
    of them before it is night; high: how high over the hills, in metres; aside: how far off the common way; most: birds
    in a flock; places, ways: of so many places to sleep and so many ways to each, the one is taken that the eye on its
@@ -175,7 +176,8 @@ function homeward(W, day, key, R) {
     }
   /* each flock laid over the place they make for, on their common way: out as in, the other way round */
   const lay = ([x, z], heading) =>
-    flocks.map(({rises, aside, over, ...flock}) => {
+    flocks.map(({aside, over, ...flock}) => {
+      const {rises} = flock;
       const way = rises ? heading + Math.PI : heading,
         vx = Math.cos(way) * pace + wx,
         vz = Math.sin(way) * pace + wz,
@@ -186,7 +188,8 @@ function homeward(W, day, key, R) {
     });
   let best = null,
     most = -1;
-  let place = null;
+  let place = null,
+    settled = null;
   for (let i = 0; i < HOMING.places * HOMING.ways; i++) {
     if (i % HOMING.ways === 0) place = roostNear(W, TO_WATER.includes(genus(def)), R);
     const heading = R() * TAU;
@@ -199,24 +202,45 @@ function homeward(W, day, key, R) {
     if (shown > most) {
       most = shown;
       best = list;
+      settled = place;
     }
   }
   if (!best || !best.length) return null;
+  if (!TO_WATER.includes(genus(def))) {
+    const perches = crowns(W, ...settled);
+    if (perches.length) for (const line of best) line.perches = perches;
+  }
   return {
     species: {key, def}, n: Math.max(...best.map(line => line.n)), air: true, cx: W.mid[0], cz: W.mid[1], rad: 150,
     ph: 0, alt: 40, dir: 1, r: R(), pass: {period: DAY, list: best, home: true}
   };
 }
+/* how high a tree is; 0 for a shrub, in which none of them sleeps */
+function treeHigh(W, plant) {
+  const {def} = W.flora[plant.species];
+  return def.small || plant.reef ? 0 : def.h[1] * (plant.s || 1);
+}
+/* the crowns of a wood that birds come down into: x, y, z, a little under the top of each tree near its middle */
+function crowns(W, x, z) {
+  const found = [];
+  for (const plant of W.plants) {
+    const tall = treeHigh(W, plant);
+    if (tall < 5 || Math.abs(plant.x - x) > 24 || Math.abs(plant.z - z) > 24) continue;
+    found.push([plant.x, plant.y + tall * 0.62, plant.z, tall * 0.13]);
+  }
+  return found;
+}
 /* a place such birds would sleep at: over the water, or where trees stand close; null if a few throws find none */
 function roostNear(W, water, R) {
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 40; i++) {
     const [x, z] = [0, 1].map(k => W.mid[k] + (R() - 0.5) * 2 * HOMING.reach);
     if (water) {
       if (hAt(W, x, z) < SEA - 0.3) return [x, z];
       continue;
     }
     let trees = 0;
-    for (const plant of W.plants) if (Math.abs(plant.x - x) < 20 && Math.abs(plant.z - z) < 20) trees++;
+    for (const plant of W.plants)
+      if (Math.abs(plant.x - x) < 20 && Math.abs(plant.z - z) < 20 && treeHigh(W, plant) >= 5) trees++;
     if (trees > 5) return [x, z];
   }
   return null;

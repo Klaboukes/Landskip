@@ -101,8 +101,8 @@ const BROAD = {
     body: 0, tw: 0.6, lean: 0.02, bark: 'birch'
   },
   keora: {
-    clear: 0.3, lead: 1, limbs: 5, rise: 0.55, deep: 0.7, shape: 'egg', lumps: 6, lump: 0.55, dabs: 4, lights: 1,
-    droop: 0.7, airy: 0.35, body: 0, tw: 0.85
+    clear: 0.28, lead: 1, limbs: 5, rise: 0.55, deep: 0.72, shape: 'egg', lumps: 7, lump: 0.7, flat: 1.1, dabs: 4,
+    droop: 0.5, tw: 0.85
   }
 };
 /* which frame a kind is built on: by its full name where a genus holds more than one habit, else by its genus */

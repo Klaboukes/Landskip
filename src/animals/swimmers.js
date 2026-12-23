@@ -978,6 +978,24 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
         tipColour, tipColour, 1, 0.022 + nearWing, shown
       );
     }
+    /* where it goes into the water: a round body does not end there in a straight cut. On the side toward the eye the
+       water stands up round it a little, dark in its shade and then pale, and bends down in the middle as the body
+       bulges, a little more and a little less as it paddles */
+    const round = lerp(bodyHeight * 0.86, halfWidth, endOn),
+      lap = 1 + 0.12 * Math.sin(time * 2.3 + animal.ph),
+      collar = (own, out, up, width, colour, reach, opacity) => {
+        const cosReach = Math.cos(reach),
+          sinReach = Math.sin(reach);
+        strokeIndex = own;
+        stroke(
+          (facing * cosReach - sideSeen * sinReach) * out, up + round * 0.3, (sideSeen * cosReach + facing * sinReach) * out,
+          facing * out, up - round * 0.05, sideSeen * out,
+          (facing * cosReach + sideSeen * sinReach) * out, up + round * 0.3, (sideSeen * cosReach - facing * sinReach) * out,
+          width, colour, colour, 1, 0.35, 0.06, opacity
+        );
+      };
+    collar(250, round * 1.16, round * 0.1, round * 0.42 * lap, times(skyColour, 0.6), 1.5, share);
+    collar(251, round * 1.3, round * 0.03, round * 0.13 * lap, times(skyColour, 1.05), 1.2, share * 0.7);
   }
   strokeIndex = 3;
   stroke(

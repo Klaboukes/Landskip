@@ -25,13 +25,14 @@ export const TURN = 2.7;
    least, in metres, besides its own size; least: how long it must show, in steps (STEP); wet: a part of its place, or
    of the ground this far round it, is water; open: how much of the ground there must do; clear: how far from the eye
    the edge of the flock stays, in metres; aloft: about how long they are up; rest: the least from one rising to the
-   next; soonest: when the first may be; most: how many in a round; looks: of how many places it is asked whether trees
+   next; plainly, fair: what a rising must show at least, summed over its steps, and as a share of the best; clearly: how well its
+   place shows as it goes up; soonest: when the first may be; most: how many in a round; looks: of how many places it is asked whether trees
    hide them, apart: how far those are from each other at least */
 export const UNSEEN = ['storm', 'mist'];
 export const LOOP = 780;
 const PLACE = {
   near: 24, least: 5, step: 8, wet: 30, open: 0.6, clear: 30, aloft: 70, rest: 190, soonest: 40, most: 4, looks: 14,
-  apart: 40
+  apart: 40, fair: 0.3, plainly: 2.5, clearly: 0.35
 };
 
 /* how well a place shows in the picture at each moment of the round, STEP seconds apart: ahead, and as far off as they
@@ -46,7 +47,7 @@ export function shownAt(views, x, z, height, turn) {
       across = Math.abs(dx * (lookZ - eyeZ) - dz * (lookX - eyeX)) / far;
     if (ahead < turn || across > ahead * 0.55) return 0;
     const up = Math.atan2(height + 8 - eyeY, ahead) - Math.atan2(lookY - eyeY, far);
-    return Math.abs(up) < 0.36 ? smooth(turn, turn * 2.3, ahead) * smooth(turn * 7.2, turn * 3.2, ahead) : 0;
+    return Math.abs(up) < 0.36 ? smooth(turn, turn * 2.3, ahead) * smooth(turn * 6, turn * 2.9, ahead) : 0;
   });
 }
 /* the same with the trees that stand before it (posts: x, z, how high the top is, how wide it is): three lines from the
@@ -113,10 +114,12 @@ export function risesOf(W, views, shown, x, z, radius, turn, plain) {
     }),
     rises = [],
     apart = (a, b) => Math.min(Math.abs(a - b), LOOP - Math.abs(a - b));
+  /* and one that would show far less than the best of them is left out: that would be a flock seen small and faint */
+  const best = Math.max(...worth.slice(PLACE.soonest / STEP));
   while (rises.length < PLACE.most) {
     let next = -1;
     for (let i = PLACE.soonest / STEP; i < worth.length; i++)
-      if (worth[i] > (next < 0 ? 1 : worth[next]) && rises.every(at => apart(at, i * STEP) >= PLACE.rest)) next = i;
+      if (worth[i] > (next < 0 ? Math.max(PLACE.plainly, best * PLACE.fair) : worth[next]) && rises.every(at => apart(at, i * STEP) >= PLACE.rest)) next = i;
     if (next < 0) break;
     rises.push(next * STEP);
   }
@@ -183,9 +186,10 @@ export function crowds(W) {
     if (looked.some(other => Math.hypot(other.x - place.x, other.z - place.z) < PLACE.apart)) continue;
     looked.push(place);
     const past = pastTrees(views, place.shown, posts, place.x, place.z, place.height, radius),
-      /* at least two of the three lines to it are open as it goes up, and a moment later */
-      open = past.map((share, i) => share >= place.shown[i] * (OVER + (1 - OVER) * 0.6)),
-      plain = open.map((_, i) => open[i] && open[(i + 1) % open.length]),
+      /* it is in the picture, not too small, and at least two of the three lines to it are open: as it goes up, and for
+         ten seconds after */
+      open = past.map((share, i) => share > PLACE.clearly && share >= place.shown[i] * (OVER + (1 - OVER) * 0.6)),
+      plain = open.map((_, i) => open[i] && open[(i + 1) % open.length] && open[(i + 2) % open.length]),
       sum = past.reduce((a, b) => a + b, 0);
     if (sum <= most) continue;
     const times = risesOf(W, views, past, place.x, place.z, radius, turn, plain);

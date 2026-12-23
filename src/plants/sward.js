@@ -317,7 +317,8 @@ export function sward(put, born, R, heightAt, corners, step) {
              its blades. With a full brush each was one fat blade, a chip of paint (until 2026-12-23) */
           width = between(0.05, 0.08) + height * 0.09;
         put(
-          randomRank(1.6), [x, y - 0.06, z], [x + leanX * 0.12, y + height * 0.32, z + leanZ * 0.12],
+          /* its broad end lies in the ground: standing on it, before the eye, it was a wedge with a blunt foot */
+          randomRank(1.6), [x, y - 0.05 - height * 0.2, z], [x + leanX * 0.12, y + height * 0.32, z + leanZ * 0.12],
           [x + leanX * 0.6, y + height * 0.85, z + leanZ * 0.6], width * 1.5, darkColour, times(darkColour, 1.1), 1,
           0.9, 0, height * 0.1, 0.2, 0, 0.4, 0, REACH
         );

@@ -83,13 +83,58 @@ function cloudOf(line) {
     wide = Math.sqrt(line.n),
     birds = Array.from({length: line.n}, () => ({
       back: (R() ** 1.7 * 2.1 - 0.4) * wide, aside: (R() + R() - 1) * wide * 0.8, up: (R() + R() - 1) * wide * 0.22,
-      turn: lerp(0.16, 0.36, R()), phase: R() * TAU
+      turn: lerp(0.16, 0.36, R()), phase: R() * TAU, tree: R(), out: [R() - 0.5, R() - 0.5, R() - 0.5]
     })),
     clouds = [{at: birds, birds}];
   known.set(line, clouds);
   return clouds;
 }
+/* DOWN INTO THE TREES (line.perches, passage.js). A bird flies on with its flock until it is so near its tree that,
+   slowing down evenly, it comes to rest in the crown: BRAKES seconds of it; it has begun to sink and to turn aside SINKS
+   seconds before that. In the crown it is gone among the leaves within GONE_IN seconds. In the morning it is the same way,
+   the other way round. Reckoned along the way of the flock and across it. settling: how much of it is still to be seen */
+const BRAKES = 6.5,
+  SINKS = 13,
+  GONE_IN = 1.4,
+  even = u => u * u * u * (u * (u * 6 - 15) + 10);
+let settling = 1;
+function placeHome(line, one, size, since, fx, fz, out) {
+  const back = line.rises ? -1 : 1,
+    time = since * back,
+    pace = Math.hypot(line.vx, line.vz),
+    ux = (line.vx / pace) * back,
+    uz = (line.vz / pace) * back,
+    room = Math.max(1.5, ROOM * size),
+    [treeX, treeY, treeZ, wide] = line.perches[Math.floor(one.tree * line.perches.length)],
+    toX = treeX + one.out[0] * 2 * wide - line.x,
+    toZ = treeZ + one.out[1] * 2 * wide - line.z,
+    /* its place in the flock, as if it held still there */
+    ownX = -fx * room * one.back - fz * room * one.aside,
+    ownZ = -fz * room * one.back + fx * room * one.aside,
+    ownAlong = ownX * ux + ownZ * uz,
+    ownAcross = ownZ * ux - ownX * uz,
+    treeAlong = toX * ux + toZ * uz,
+    treeAcross = toZ * ux - toX * uz,
+    rests = (treeAlong - ownAlong) / pace + BRAKES / 2,
+    brakes = rests - BRAKES,
+    left = Math.min(1, Math.max(0, (rests - time) / BRAKES)),
+    free = 1 - even(Math.min(1, Math.max(0, (time - brakes + SINKS) / SINKS))),
+    down = even(Math.min(1, Math.max(0, (time - brakes + SINKS) / (SINKS + BRAKES)))),
+    drift = room * free * 0.5 * sin(since * one.turn + one.phase),
+    sway = room * free * (0.6 * sin(since * one.turn * 0.8 + one.phase * 2) + 0.7 * sin(since * 0.07 + one.back * 0.3)),
+    along = drift + (time < brakes ? ownAlong + pace * time : treeAlong - pace * BRAKES * (left ** 3 - left ** 4 / 2)),
+    across = sway + lerp(ownAcross, treeAcross, down);
+  settling = 1 - smooth(rests - 0.2, rests + GONE_IN, time);
+  out[0] = line.x + ux * along - uz * across;
+  out[1] = lerp(
+    line.y + free * 2 * sin(since * 0.05 + line.own * TAU) +
+      room * (one.up + free * 0.25 * sin(since * one.turn * 1.2 + one.phase * 3)),
+    treeY + one.out[2] * wide * 2, down
+  );
+  out[2] = line.z + uz * along + ux * across;
+}
 function placeLoose(line, one, size, since, fx, fz, out) {
+  if (line.perches) return placeHome(line, one, size, since, fx, fz, out);
   const room = Math.max(1.5, ROOM * size),
     lag = room * (one.back + 0.5 * sin(since * one.turn + one.phase)),
     sways = 0.6 * sin(since * one.turn * 0.8 + one.phase * 2) + 0.7 * sin(since * 0.07 + one.back * 0.3),
@@ -166,6 +211,7 @@ const P0 = [0, 0, 0],
   EPS = 0.1;
 export function skein(group, def, time) {
   const line = lineAt(group.g.pass, time);
+  settling = 1;
   return line ? along(group, def, time, line, passing[1]) : 0;
 }
 function along(group, def, time, line, since) {
@@ -173,16 +219,19 @@ function along(group, def, time, line, since) {
     pace = Math.hypot(line.vx - line.wx, line.vz - line.wz),
     fx = (line.vx - line.wx) / pace,
     fz = (line.vz - line.wz) / pace;
+  /* one that comes to rest in a tree still heads the way it came */
+  const onward = line.perches ? 1.2 : 0;
   let k = 0;
   for (const string of line.loose ? cloudOf(line) : stringsOf(line))
     for (let i = 0; i < string.at.length; i++) {
       const bird = group.list[k++];
       place(line, string, i, bird, def.span, since - EPS, fx, fz, P0);
-      place(line, string, i, bird, def.span, since, fx, fz, P1);
       place(line, string, i, bird, def.span, since + EPS, fx, fz, P2);
-      const vx = (P2[0] - P0[0]) / (2 * EPS) - line.wx,
+      place(line, string, i, bird, def.span, since, fx, fz, P1);
+      bird.settling = settling;
+      const vx = (P2[0] - P0[0]) / (2 * EPS) - line.wx + fx * onward,
         vy = (P2[1] - P0[1]) / (2 * EPS),
-        vz = (P2[2] - P0[2]) / (2 * EPS) - line.wz,
+        vz = (P2[2] - P0[2]) / (2 * EPS) - line.wz + fz * onward,
         ax = (P2[0] - 2 * P1[0] + P0[0]) / (EPS * EPS),
         az = (P2[2] - 2 * P1[2] + P0[2]) / (EPS * EPS);
       bird.x = P1[0];
@@ -239,6 +288,7 @@ export function paintSkein(group, def, time, opacity, seen) {
      Their hours are those of the day, not counted from when the world opened, and they go in any weather */
   for (const line of pass.list) {
     const since = sinceNearest(line, pass, time + dayAhead);
+    settling = 1;
     if (isOver(line, since))
       paintBirds(group, def, time, opacity, seen, along(group, def, time, line, since));
   }
@@ -248,9 +298,9 @@ function paintBirds(group, def, time, opacity, seen, count) {
   for (let i = 0; i < count; i++) {
     const bird = group.list[i],
       distance = Math.hypot(bird.x - cam.x, bird.y - cam.y, bird.z - cam.z);
-    if (distance > SKEIN.GONE || !seen(bird, distance)) continue;
+    if (bird.settling <= 0.01 || distance > SKEIN.GONE || !seen(bird, distance)) continue;
     bird.dim = dim;
-    farBird(bird, def, time, opacity * (1 - smooth(SKEIN.DIM, SKEIN.GONE, distance)), distance);
+    farBird(bird, def, time, opacity * bird.settling * (1 - smooth(SKEIN.DIM, SKEIN.GONE, distance)), distance);
   }
 }
 /* one bird far off against the sky, in thin paint: also the falcon at a murmuration (swarm.js), which in the paint of

@@ -365,12 +365,13 @@ far behind the pastures and the rivers of the foothills.
 | `src/animals/whales.js` | Whales and dolphins: the frame of each kind, how it comes up to breathe, rolls, blows, leaps and dives, and how it is painted above the water and under it |
 | `src/animals/fishes.js` | Fish, and the seals and sea lions: the frame of each family, where it bends as it swims, how a school weaves, how each is painted with its marks |
 | `pictures/logo.png`, `pictures/favicon.png` | The logo, and the same cut closer for the browser tab; `tools/logo.html` paints it with the project's own brush |
-| `pictures/ui/` | The icons, the wash of paint under the panels and the strokes under what can be chosen, painted with the same brush by `tools/icons.html` (`tools/flat.js` lays it flat, for the logo as well) |
+| `pictures/ui/` | The icons, the wash of paint under the panels and the strokes under what can be chosen, painted with the same brush by `tools/icons.html` (`tools/flat.js` lays it flat, for the logo and the letters as well) |
 | `pictures/wait/` | The logo's four strokes, each alone (`tools/logo.html?only=0` to `3`, made smaller to 800x800): what is painted while a world is made. If the logo changes, these are made again |
 | `pictures/places/` | One painted picture of each region, for the card of a place on the opening screen (`hang` in `atlas.js`); a new region needs one, 640x360, by its key in `nature.js`. A mark with a name of its own (`places.js`) has its own as well, by the region and its first part: `tundra-svalbard` |
 | `pictures/` | The pictures in this file, and `preview.jpg`, which a shared link shows (`index.html` names it) |
 | `tools/checks.mjs` | What is checked without a browser, by hand or by GitHub on every pull request: the modules, that a seed fixes its world, the names and lore of every kind |
-| `vendor/` | three.js and two fonts |
+| `fonts/` | The font Landskip Brush, in which every word on the page is written: `.ttf` to install, `.woff2` for a page, its licence and how to use it elsewhere. `tools/letters.html` paints its letters (`tools/letters.js`) with the project's own brush, `tools/letters.py` makes the font of them |
+| `vendor/` | three.js |
 
 ## Thanks
 
@@ -384,4 +385,6 @@ and pass it on, and who passes on a changed version gives its source along under
 
 The name Landskip and its logo say which version is this one. Under section 7(e) of the licence no right is given to use them as the name or the mark of another version.
 
-What is in `vendor/` keeps its own licence: three.js is under the MIT licence, the two fonts under the SIL Open Font License. Their texts lie beside them.
+The font in `fonts/` is apart from this: it is under the SIL Open Font License ([fonts/OFL.txt](fonts/OFL.txt)), so that any project may use it, also one that is not free software.
+
+What is in `vendor/` keeps its own licence: three.js is under the MIT licence. Its text lies beside it.

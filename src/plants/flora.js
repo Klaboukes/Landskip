@@ -834,6 +834,19 @@ const DOWN = [12, 25, 45, 70, 100],
   WRACK = {
     tropical: [0.3, 0.2, 0.06], mangrove: [0.3, 0.2, 0.06], desert: [0.3, 0.2, 0.06], mediterranean: [0.24, 0.18, 0.09]
   };
+/* how long a fallen leaf is, in metres: the blade, or the leaflet where a leaf falls apart; by the species, else its genus */
+const LEAF_LENGTH = {
+  Betula: 0.05, Sorbus: 0.055, Populus: 0.055, 'Populus deltoides': 0.09, Alnus: 0.08, Salix: 0.08, Quercus: 0.1,
+  'Quercus ilex': 0.05, 'Quercus suber': 0.05, 'Quercus agrifolia': 0.045, 'Quercus macrocarpa': 0.18,
+  'Quercus crispula': 0.14, Fagus: 0.08, Crataegus: 0.045, Fraxinus: 0.075, Prunus: 0.09, Carpinus: 0.08, Acer: 0.07,
+  'Acer pseudoplatanus': 0.14, Tilia: 0.06, Malus: 0.06, Ilex: 0.07, Vachellia: 0.03, Adansonia: 0.1, Balanites: 0.035,
+  Kigelia: 0.13, Sclerocarya: 0.05, Ficus: 0.1, 'Ficus carica': 0.18, Terminalia: 0.2, Artocarpus: 0.35,
+  Heliotropium: 0.16, Barringtonia: 0.3, Thespesia: 0.12, Pisonia: 0.2, Olea: 0.055, Ceratonia: 0.05, Arbutus: 0.08,
+  Cercis: 0.09, Platanus: 0.17, Punica: 0.06, Parkinsonia: 0.025, Prosopis: 0.025, Olneya: 0.025, Chilopsis: 0.11,
+  Bursera: 0.025, Magnolia: 0.12, Cinnamomum: 0.09, Diospyros: 0.13, Zelkova: 0.08, Cercidiphyllum: 0.07,
+  Amelanchier: 0.04, Heritiera: 0.15, Avicennia: 0.09, Rhizophora: 0.13, Excoecaria: 0.07, Sonneratia: 0.08,
+  Bruguiera: 0.15, Aesculus: 0.12, Lyonothamnus: 0.11
+};
 function* nearGround(steps, startI, startJ, ownDice, strokeLayer) {
   const kinds = lowKinds(),
     {B, grasses} = kinds,
@@ -841,8 +854,11 @@ function* nearGround(steps, startI, startJ, ownDice, strokeLayer) {
     grid = [],
     leaves = [];
   for (const species of W.flora) {
-    if (species.def.small || !species.leaf || species.def.form === 'spire') continue;
-    for (const colour of Array.isArray(species.leaf[0]) ? species.leaf : [species.leaf]) leaves.push(colour);
+    /* no leaf falls from a conifer or a cactus */
+    if (species.def.small || !species.leaf || ['spire', 'pine', 'column', 'cactus'].includes(species.def.form)) continue;
+    const latin = species.def.latin,
+      length = LEAF_LENGTH[latin] || LEAF_LENGTH[latin.split(' ')[0]] || 0.08;
+    for (const colour of Array.isArray(species.leaf[0]) ? species.leaf : [species.leaf]) leaves.push({colour, length});
   }
   for (let j = 0; j < corners; j++)
     for (let i = 0; i < corners; i++) {
@@ -896,7 +912,7 @@ function* nearGround(steps, startI, startJ, ownDice, strokeLayer) {
         grass: grass ? Math.min(1, (grass.def.sparse || 1) * 0.95) : 0,
         tall: grass ? Math.min(0.36, Math.max(0.12, (grass.def.h[0] + grass.def.h[1]) * 0.24)) : 0.12, stones, heads,
         leaves, shade: shadowAt, cones, salt, wrack, ripe: W.snow ? 0 : RIPE[W.season] || 1,
-        fresh: W.season === 'autumn' ? 0.85 : 0.15, smallLeaves: W.biome === 'mangrove'
+        fresh: W.season === 'autumn' ? 0.85 : 0.15
       });
     }
 }

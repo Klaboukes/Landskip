@@ -1335,32 +1335,34 @@ const HIDE_HAND = {
   hideView = {side: 1, ahead: 0, beside: 0, over: 0},
   hideDetail = {bodyDetail: 0, midDetail: 0, fineDetail: 0};
 
-/* THE LEGS OF ONE THAT LIES, in place of where fold or plant put them (jointsAlong, jointsUp; share: how far it lies).
-   A hoofed animal has its fore legs folded under its chest, the hoof back by the elbow; a cat, a dog or a hare lays its
-   fore paws out before it. The hind legs are folded at its side: the stifle forward, the hock behind it on the ground,
-   the foot forward again. The bones keep the length they have */
-function foldUnder(chain, isFore, build, lengthShare, ground, share) {
+/* THE LEGS OF ONE THAT LIES, in place of where fold or plant put them (jointsAlong, jointsUp; share: how far it lies;
+   the ground is at ground, and falls by slope along the body). A hoofed animal has its fore legs folded under its chest,
+   the hoof back by the elbow (stretched: one of them lies out before it, as a cow has it now and then); one with paws
+   lays its fore legs out before it. The hind legs are folded at its side: the stifle forward, the hock behind it on the
+   ground, the foot forward again. The bones keep the length they have */
+function foldUnder(chain, isFore, build, lengthShare, ground, slope, share, stretched) {
   const put = (joint, along, up) => {
     jointsAlong[joint] = lerp(jointsAlong[joint], along, share);
-    jointsUp[joint] = lerp(jointsUp[joint], up, share);
+    jointsUp[joint] = lerp(jointsUp[joint], up + ground - along * slope, share);
   };
   if (isFore) {
     const forearm = chain.len[2],
       cannon = chain.len[3],
-      elbow = chain.rf + 0.01 * lengthShare,
-      paws = build.foot === 'pad';
-    put(1, chain.rf + 0.13 * lengthShare, ground + 0.17);
-    put(2, elbow, ground + 0.09);
-    put(3, elbow + forearm * 0.95, ground + (paws ? 0.03 : 0.05));
-    put(4, elbow + forearm * 0.95 + cannon * (paws ? 0.95 : -0.95), ground + 0.025);
+      paws = build.foot !== 'hoof',
+      out = paws || stretched,
+      elbow = chain.rf + (paws ? 0.05 : 0.01) * lengthShare;
+    put(1, chain.rf + 0.13 * lengthShare, 0.17);
+    put(2, elbow, paws ? 0.06 : 0.09);
+    put(3, elbow + forearm * 0.95, paws ? 0.05 : stretched ? 0.075 : 0.05);
+    put(4, elbow + forearm * 0.95 + cannon * (out ? 0.95 : -0.95), 0.025);
   } else {
     const shank = chain.plant ? chain.sh : chain.len[1],
       foot = chain.plant ? chain.ft : chain.len[2],
       stifle = chain.rf + 0.19 * lengthShare,
       hock = stifle - shank * 0.93;
-    put(1, stifle, ground + 0.13);
-    put(2, hock, ground + 0.045);
-    put(3, hock + foot * 0.95, ground + 0.025);
+    put(1, stifle, 0.13);
+    put(2, hock, 0.045);
+    put(3, hock + foot * 0.95, 0.025);
   }
 }
 /* A LEG THICK WITH FUR (a lynx's), leg: which of the four. Two leaves, one inside the other, so that no end of a stroke
@@ -1425,8 +1427,16 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
   aheadZ = Math.sin(animal.h);
   originX = animal.x;
   /* one that lies is lower by as much as its belly is off the ground; groundUp: where the ground is, from there */
+  /* how far its fore legs and its hind legs have folded: a cow goes down on its knees first and gets up rump first, so in
+     between its rump is the higher end; one with paws, or a horse, has its forehand the higher */
   const lieShare = animal.lieShare || 0,
-    lieGround = build.lied * lieShare;
+    lieEarly = lerp(lieShare, smooth(0, 0.62, lieShare), 0.7),
+    lieLate = lerp(lieShare, smooth(0.38, 1, lieShare), 0.7),
+    lieFore = build.upfore ? lieLate : lieEarly,
+    lieHind = build.upfore ? lieEarly : lieLate,
+    /* up: how the body leans then; down: where the ground is from there, under its middle */
+    lieLean = (build.lied * (lieHind - lieFore)) / (build.hf[1] - build.hf[0]),
+    lieGround = build.lied * lieHind + lieLean * build.hf[0];
   originY = animal.by + (animal.gy || 0) - lieGround * size;
   originZ = animal.z;
   const viewX = cam.x - animal.x,
@@ -1498,7 +1508,7 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
     farCapeColour = shade(capeAlbedo, farShade),
     darkColour = shade(times(headAlbedo, 0.32), nearShade),
     paleColour = def.pale ? shade(def.coat2, nearShade) : null;
-  pitch = animal.pitch + (animal.gp || 0) + (animal.hu || 0) * (build.swt || 0.1);
+  pitch = animal.pitch + (animal.gp || 0) + (animal.hu || 0) * (build.swt || 0.1) + lieLean;
   const gallop = animal.gal || 0; /* one that swims lies in the water with its forehand high */
   /* THE LEGS: fold each from its root on the body to where its foot is */
   const feet = animal.ft,
@@ -1552,15 +1562,20 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
         chain, swingLift * (1 + 0.9 * gallop), rootAlong, rootUp,
         along - (isFore ? 0.005 : 0.012) * lengthShare + build.fh * 0.5 * swingLift, up + build.fh
       );
-    if (lieShare > 0) foldUnder(chain, isFore, build, lengthShare, lieGround, lieShare);
+    const legLies = isFore ? lieFore : lieHind;
+    if (legLies > 0)
+      foldUnder(
+        chain, isFore, build, lengthShare, lieGround, lieLean, legLies,
+        animal.seed < 0.42 && i === (animal.seed < 0.2 ? 1 : 3)
+      );
     for (let j = 0; j <= chain.n; j++) {
       legAlong[i * 5 + j] = jointsAlong[j] * size;
       legUp[i * 5 + j] = jointsUp[j] * size;
       legSide[i * 5 + j] = lerp(rootSide, footOut / size, j / chain.n) * size;
     }
-    footAlong[i] = lerp(along, jointsAlong[chain.n], lieShare) * size;
-    footUp[i] = lerp(up, lieGround + 0.012, lieShare) * size;
-    footSide[i] = -footDx * aheadZ + footDz * aheadX;
+    footAlong[i] = lerp(along, jointsAlong[chain.n], legLies) * size;
+    footUp[i] = lerp(up, lieGround + 0.012 - jointsAlong[chain.n] * lieLean, legLies) * size;
+    footSide[i] = footOut;
   }
   const far = bodyDetail <= 0;
   /* HOW FAR THE TRUNK IS SEEN END-ON. What lies along it is no more than the butt of a stroke there, a shard across the
@@ -1686,16 +1701,21 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
     neckAngleBrowse = browsing ? lerp(neckAngleUp, reachNeck, browse) : neckAngleUp,
     faceAngleBrowse = browsing ? lerp(build.face, reachFace, browse) : build.face,
     napShare = animal.napShare || 0,
+    /* a bison, an ox, a muskox: the head hangs below the back; lying down it has to be held up, or it is in the ground */
+    hangsHead = build.foot === 'hoof' && build.up < 0.3,
     neckAngleNap = napShare
       ? Math.asin(clamp((lieGround + headDepth * 0.55 - neckBaseUp) / neckLength, -1, Math.sin(neckAngleUp)))
       : 0,
     neckAngle =
       lerp(lerp(neckAngleBrowse, neckAngleGraze, grazeShare), neckAngleNap, napShare) +
       nod * (1 - browse) +
-      headRaise * (Math.max(neckAngleUp, build.swn || 0.92) - neckAngleUp) -
+      headRaise * (Math.max(neckAngleUp, build.swn || 0.92) - neckAngleUp) +
+      /* one that lies awake looks about over its paws */
+      (build.foot !== 'hoof' ? 0.45 : hangsHead ? 0.5 : 0.1) * lieShare * (1 - napShare) * (1 - grazeShare) -
       sitTurn * build.sitn,
     faceAngle =
       lerp(lerp(faceAngleBrowse, build.graze, grazeShare), -0.1, napShare) +
+      (hangsHead ? 0.45 : 0) * lieShare * (1 - napShare) * (1 - grazeShare) +
       headRaise * ((build.swf || -0.12) - build.face) -
       sitTurn,
     faceCos = Math.cos(faceAngle),
@@ -1857,7 +1877,8 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
       isPad
         ? legUp[base + lowerJoint] + boneUp * 0.14
         : lerp(legUp[base + lowerJoint], legUp[base + lastJoint], down),
-      legSide[base + lowerJoint], (isFore ? build.arm : build.gask) * size, upperColour, endColour, 1, 0.3, 0, 1
+      legSide[base + lowerJoint], (isFore ? build.arm : build.gask) * size * (1 - 0.3 * lieShare), upperColour, endColour,
+      1, 0.3, 0, 1
     );
     if (build.foot === 'pad') {
       /* a bear's leg is one mass, from inside the shoulder or the thigh to a long flat paw */
@@ -1958,7 +1979,7 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
         -0.49 * bodyLength + w * 0.34 + carried * 0.2, lerp(topLine(-0.45) * size, hockUp, 0.42),
         (side0 + legSide[joint + 2]) * 0.5, hockAlong + w * 0.05, hockUp + w * 0.1, legSide[joint + 2],
         w * (build.furleg && !isIslandFox ? 0.84 : 0.62), c1, build.furleg ? mix3(c1, c2, 0.3) : c2, 2, 0.3, 0,
-        bodyDetail
+        bodyDetail * (1 - lieHind)
       );
       /* the thigh, from the croup, as broad as from the stifle to the buttock, down into the gaskin, whose colour it
          takes on; legs of another colour (a moose's) keep it to themselves */
@@ -1969,8 +1990,23 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
         mix3(
           c1, nearSide ? legColour : farLegColour,
           def.legc ? 0.08 : isIslandFox ? 0.35 : build.furleg ? 0 : 0.6
-        ), 2, 0.3, 0.004, bodyDetail
+        ), 2, 0.3, 0.004, bodyDetail * (1 - lieHind)
       );
+      /* of one that lies the haunch is one mass with the rump, from the croup forward and down to the stifle on the
+         ground, and the buttock behind it goes down to the hock */
+      if (lieHind > 0) {
+        strokeIndex = 164 + (flank + 1);
+        stroke(
+          -0.47 * bodyLength, topLine(-0.45) * size - w * 0.42, side0, -0.49 * bodyLength + w * 0.26,
+          lerp(topLine(-0.45) * size, hockUp, 0.5), side0, -0.4 * bodyLength + w * 0.1, hockUp + w * 0.02,
+          legSide[joint + 2], w * 0.72, c1, mix3(c1, c2, 0.4), 2, 0.3, 0, bodyDetail * lieHind
+        );
+        stroke(
+          -0.44 * bodyLength, topLine(-0.44) * size - w * (0.34 + sunk), side0, lerp(-0.4 * bodyLength, stifleAlong, 0.48),
+          lerp(topLine(-0.36) * size, stifleUp, 0.52), side0, stifleAlong + w * 0.12, stifleUp - w * 0.12,
+          legSide[joint + 1], w * 1.02 * endOn, c1, mix3(c1, c2, 0.4), 2, 0.3, 0.004, bodyDetail * lieHind
+        );
+      }
     }
     {
       strokeIndex = 40 + (flank + 1) * 2 + (build.th ? 1 : 2); /* its own marks, whatever the haunch was painted with */
@@ -2027,13 +2063,18 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
       tailRootUp = (topLine(-0.47) - 0.03) * size,
       tailSwing = Math.sin(time * 1.3 + animal.ph) * size * 0.04,
       tailKind = build.tail,
-      tailColour = shade(def.mane || times(def.coat, 0.6), nearShade);
+      tailColour = shade(def.mane || times(def.coat, 0.6), nearShade),
+      /* of one that lies the tail is on the ground: no lower than that */
+      floor = lieHind > 0 ? (lieGround - lieLean * -0.55 * lengthShare + 0.03) * size : -1e9,
+      onFloor = up => (up < floor ? lerp(up, floor, lieHind) : up);
     strokeIndex = 54;
     if (tailKind === 'tuft' || tailKind === 'thin')
       stroke(
         tailRootAlong, tailRootUp, 0, tailRootAlong - 0.05 * size,
-        tailRootUp - (tailKind === 'thin' ? 0.14 : 0.26) * size, tailSwing, tailRootAlong - 0.035 * size,
-        tailRootUp - (tailKind === 'thin' ? 0.3 : 0.5) * size, tailSwing * 2, size * 0.035, tailColour, tailColour, 1,
+        onFloor(tailRootUp - (tailKind === 'thin' ? 0.14 : 0.26) * size), tailSwing,
+        tailRootAlong - lerp(0.035, 0.2, lieHind) * size,
+        onFloor(tailRootUp - (tailKind === 'thin' ? 0.3 : 0.5) * size), tailSwing * 2, size * 0.035, tailColour,
+        tailColour, 1,
         0.4, 0, bodyDetail
       );
     else if (tailKind === 'switch') {
@@ -2051,8 +2092,9 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
       );
     } else if (tailKind === 'hair')
       stroke(
-        tailRootAlong, tailRootUp, 0, tailRootAlong - 0.1 * size, tailRootUp - 0.24 * size, tailSwing,
-        tailRootAlong - 0.07 * size, tailRootUp - 0.62 * size, tailSwing * 2, size * 0.13, tailColour, tailColour, 1,
+        tailRootAlong, tailRootUp, 0, tailRootAlong - 0.1 * size, onFloor(tailRootUp - 0.24 * size), tailSwing,
+        tailRootAlong - lerp(0.07, 0.3, lieHind) * size, onFloor(tailRootUp - 0.62 * size), tailSwing * 2,
+        size * 0.13, tailColour, tailColour, 1,
         0.45, 0, bodyDetail
       );
     else if (tailKind === 'brush')
@@ -2063,8 +2105,9 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
       );
     else if (tailKind === 'long')
       stroke(
-        tailRootAlong, tailRootUp, 0, tailRootAlong - 0.24 * size, tailRootUp - 0.4 * size, tailSwing,
-        tailRootAlong - 0.46 * size, tailRootUp - 0.3 * size, tailSwing * 2, size * 0.06, bodyColour1, bodyColour1, 0,
+        tailRootAlong, tailRootUp, 0, tailRootAlong - 0.24 * size, onFloor(tailRootUp - 0.4 * size), tailSwing,
+        tailRootAlong - lerp(0.46, 0.62, lieHind) * size, onFloor(tailRootUp - lerp(0.3, 0.42, lieHind) * size),
+        tailSwing * lerp(2, 3, lieHind), size * 0.06, bodyColour1, bodyColour1, 0,
         0.3, 0, bodyDetail
       );
     else if (tailKind === 'bob')
@@ -2127,11 +2170,15 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
   if (build.tail === 'tuft') {
     const tailRootAlong = -0.47 * bodyLength,
       tailRootUp = (topLine(-0.47) - 0.03) * size,
-      tailSwing = Math.sin(time * 1.3 + animal.ph) * size * 0.04;
+      tailSwing = Math.sin(time * 1.3 + animal.ph) * size * 0.04,
+      out = lieHind * 0.18 * size,
+      floor = lieHind > 0 ? (lieGround + lieLean * 0.55 * lengthShare + 0.035) * size : -1e9,
+      onFloor = up => (up < floor ? lerp(up, floor, lieHind) : up);
     strokeIndex = 67;
     stroke(
-      tailRootAlong - 0.04 * size, tailRootUp - 0.42 * size, tailSwing * 1.7, tailRootAlong - 0.035 * size,
-      tailRootUp - 0.5 * size, tailSwing * 2, tailRootAlong - 0.03 * size, tailRootUp - 0.6 * size, tailSwing * 2.3,
+      tailRootAlong - 0.04 * size - out * 0.7, onFloor(tailRootUp - 0.42 * size), tailSwing * 1.7,
+      tailRootAlong - 0.035 * size - out, onFloor(tailRootUp - 0.5 * size), tailSwing * 2,
+      tailRootAlong - 0.03 * size - out * 1.4, onFloor(tailRootUp - 0.6 * size), tailSwing * 2.3,
       size * 0.075, darkColour, darkColour, 2, 0.4, 0, midDetail
     );
   }

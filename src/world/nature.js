@@ -2424,7 +2424,9 @@ for (const [k, n] of Object.entries({
    snow, night ...; 0 for never), for the region and again for a season. inland: far from any sea (parts.js). dry: no ponds and
    no brooks, sandy washes instead (WASH in world.js). sunTop: the highest the sun stands there, in
    degrees. belts: how high up a mountain a kind stands, from and to, as a share of the way to where the trees end
-   (inBelt in world.js); stands: how high up the land lies as a whole, in the shapes that are no valley. */
+   (inBelt in world.js); stands: how high up the land lies as a whole, in the shapes that are no valley. Of the dry
+   lands (namib.js): grounds: other colours of the ground in one shape; outcrops: heaps of rock, how many in which shape;
+   rim: the shapes with dunes on their horizon; panTree: the dead tree that stands on the clay pans of the dunes. */
 /* the hunters: they keep away from the herds, and the herds from them (hunt) */
 for (const k of [
   'polarbear', 'brownbear', 'blackbear', 'moonbear', 'wolf', 'arcticwolf', 'coyote', 'lynx', 'bobcat', 'lion',

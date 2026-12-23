@@ -1575,3 +1575,54 @@ One land, the west coast of the Antarctic Peninsula in its summer (November to F
 | krill | Antarctic krill, *Euphausia superba* | there | sightings only (GBIF 129182) | added |
 | antarcticjelly | Antarctic jellyfish, *Diplulmaris antarctica* | there | sightings only (GBIF 6) | added |
 | giantjelly | Giant Antarctic jellyfish, *Desmonema glaciale* | there | sightings only (GBIF 19) | added |
+
+## namib
+
+One land, the Namib of Namibia between the Kuiseb and the Orange with the foot of the escarpment. GBIF: the box 22 to 27° S, 14 to 17° E (2026-12-24). The sand sea, the gravel plains and the stony hills are its three shapes; a kind that keeps to some of them has them named.
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| camelthorn | Camelthorn, *Vachellia erioloba* | the sand sea, the plains | sightings only (GBIF 708) | added |
+| quivertree | Quiver tree, *Aloidendron dichotomum* | the hills | sightings only (GBIF 334) | added |
+| shepherdstree | Shepherd's tree, *Boscia albitrunca* | all | sightings only (GBIF 144) | added |
+| deadthorn | Dead camelthorn, *Vachellia erioloba* | the white pans | sightings only (GBIF 708) | added |
+| nara | !Nara, *Acanthosicyos horridus* | the sand sea | sightings only (GBIF 480) | added |
+| dollarbush | Dollar bush, *Tetraena stapffii* | the sand sea, the plains | sightings only (GBIF 444) | added |
+| waitabit | Wait-a-bit thorn, *Senegalia mellifera* | the hills | sightings only (GBIF 80) | lives there |
+| pencilbush | Pencil bush, *Arthraerua leubnitziae* | the plains | sightings only (GBIF 282) | added |
+| trumpetthorn | Three-thorn, *Rhigozum trichotomum* | the plains, the hills | sightings only (GBIF 73) | added |
+| damaraspurge | Damara milkbush, *Euphorbia damarana* | the plains, the hills | sightings only (GBIF 33) | added |
+| welwitschia | Welwitschia, *Welwitschia mirabilis* | the plains | sightings only (GBIF 509) | added |
+| bushmangrass | Tall bushman grass, *Stipagrostis ciliata* | all | sightings only (GBIF 177) | added |
+| silkygrass | Silky bushman grass, *Stipagrostis uniplumis* | all | sightings only (GBIF 76) | added |
+| dubbeltjie | Zeyher's devil's thorn, *Tribulus zeyheri* | all | sightings only (GBIF 84) | added |
+| goldencleome | Yellow mouse-whiskers, *Cleome foliosa* | all | sightings only (GBIF 59) | added |
+| desertsesame | Desert sesame, *Sesamum capense* | all | sightings only (GBIF 41) | added |
+| desertrose | Desert rose, *Hermannia stricta* | all | sightings only (GBIF 33) | added |
+| duikerroot | Duiker's root, *Grielum sinuatum* | all | sightings only (GBIF 47) | added |
+| whitegazania | White gazania, *Gazania jurineifolia* | all | sightings only (GBIF 80) | added |
+| vermeerbos | Vermeerbos, *Geigeria ornativa* | all | sightings only (GBIF 152) | added |
+| duneparsley | Dune succulent, *Trianthema hereroensis* | the sand sea | sightings only (GBIF 19) | added |
+| iceplant | Giant ice plant, *Mesembryanthemum guerichianum* | all | sightings only (GBIF 134) | added |
+| krantzaloe | Sand aloe, *Aloe asperifolia* | the plains | sightings only (GBIF 144) | added |
+| hereroaloe | Herero aloe, *Aloe hereroensis* | the plains, the hills | sightings only (GBIF 101) | added |
+| gemsbok | Gemsbok, *Oryx gazella* | all | sightings only (GBIF 1152) | added |
+| springbok | Springbok, *Antidorcas marsupialis* | all | sightings only (GBIF 656) | added |
+| mountainzebra | Hartmann's mountain zebra, *Equus zebra* | the plains, the hills | sightings only (GBIF 16) | added |
+| ostrich | Common ostrich, *Struthio camelus* | all | sightings only (GBIF 3714) | lives there |
+| jackal | Black-backed jackal, *Lupulella mesomelas* | all | sightings only (GBIF 504) | lives there |
+| batearedfox | Bat-eared fox, *Otocyon megalotis* | the sand sea, the plains | sightings only (GBIF 111) | added |
+| ludwigsbustard | Ludwig's bustard, *Neotis ludwigii* | the plains | sightings only (GBIF 1216) | added |
+| secretarybird | Secretarybird, *Sagittarius serpentarius* | all | sightings only (GBIF 317) | lives there |
+| lappetvulture | Lappet-faced vulture, *Torgos tracheliotos* | all | sightings only (GBIF 752) | added |
+| chantinggoshawk | Pale chanting goshawk, *Melierax canorus* | all | sightings only (GBIF 3944) | added |
+| vulture | White-backed vulture, *Gyps africanus* | all | sightings only (GBIF 969) | lives there |
+| egyptianfreetail | Egyptian free-tailed bat, *Tadarida aegyptiaca* | all | sightings only (GBIF 15) | added |
+| sociableweaver | Sociable weaver, *Philetairus socius* | the sand sea, the plains | sightings only (GBIF 5059) | added |
+| sandgrouse | Namaqua sandgrouse, *Pterocles namaqua* | all | sightings only (GBIF 3466) | added |
+| piedcrow | Pied crow, *Corvus albus* | all | sightings only (GBIF 3906) | added |
+| palewinged | Pale-winged starling, *Onychognathus nabouroup* | the hills | sightings only (GBIF 4165) | added |
+| rockmartin | Rock martin, *Ptyonoprogne fuligula* | the plains, the hills | sightings only (GBIF 4268) | added |
+| capedove | Ring-necked dove, *Streptopelia capicola* | all | sightings only (GBIF 4341) | lives there |
+| littleswift | Little swift, *Apus affinis* | all | sightings only (GBIF 1346) | lives there |
+| guineafowl | Helmeted guineafowl, *Numida meleagris* | all | sightings only (GBIF 2469) | lives there |

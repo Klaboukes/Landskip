@@ -21,7 +21,7 @@ export function quiver(dice, x, y, z, height, plant, sunlight) {
     leaf = plant.leaf,
     width = height * between(0.15, 0.19),
     leanAngle = R() * TAU,
-    levels = height > 4.2 ? 3 : 2,
+    levels = height > 4.8 ? 3 : 2,
     lean = height * between(0.01, 0.05),
     fork = [x + Math.cos(leanAngle) * lean, y + height * between(0.32, 0.42), z + Math.sin(leanAngle) * lean],
     trunk = fork[1] - y,
@@ -87,7 +87,7 @@ export function quiver(dice, x, y, z, height, plant, sunlight) {
       long * 0.9, heart, vary(heart, 0.2), 2, 0.25, 0.1
     );
     const turn = R() * TAU,
-      count = 9;
+      count = levels > 2 ? 6 : 8;
     for (let i = 0; i < count; i++) {
       const angle = turn + (i / count) * TAU,
         rise = i % 3 ? between(0.3, 0.75) : between(1, 1.5),
@@ -96,7 +96,7 @@ export function quiver(dice, x, y, z, height, plant, sunlight) {
         tip = [at[0] + out[0] * reach, at[1] + out[1] * reach + long * 0.12, at[2] + out[2] * reach],
         middle = [at[0] + out[0] * reach * 0.62, at[1] + out[1] * reach * 0.42, at[2] + out[2] * reach * 0.62],
         colour = lit(vary(leaf, 0.2), norm([out[0], out[1] + 0.35, out[2]]), sunlight, at[1], 1.15);
-      stroke(i < 4 ? 0.8 : i < 7 ? 1.6 : 2.5, at, middle, tip, long * 0.42, colour, vary(times(colour, 1.2), 0.1), 1, 0.25, 0.25);
+      stroke(i < 3 ? 0.8 : i < 6 ? 1.6 : 2.5, at, middle, tip, long * 0.46, colour, vary(times(colour, 1.2), 0.1), 1, 0.25, 0.25);
     }
     if (plant.bloom && R() < 0.45) {
       const flower = lit(vary(plant.bloom, 0.12), [SUNH[0] * 0.4, 0.7, SUNH[2] * 0.4], sunlight, at[1]);

@@ -12,7 +12,7 @@ export const FLORA = {
   ),
   deadthorn: tree('Dead camelthorn', 'Vachellia erioloba', 'snag', 4, 8, 0.7, null, rgb(0.085, 0.062, 0.055), {trunk2: rgb(0.2, 0.14, 0.11)}),
   quivertree: tree('Quiver tree', 'Aloidendron dichotomum', 'quiver', 3, 6.5, 0.72, evergreen(rgb(0.25, 0.34, 0.25)), rgb(0.62, 0.45, 0.26), {
-    solo: 2.6, bloom: {dry: rgb(0.95, 0.76, 0.12)}
+    solo: 1.5, bloom: {dry: rgb(0.95, 0.76, 0.12)}
   }),
   shepherdstree: tree("Shepherd's tree", 'Boscia albitrunca', 'round', 3, 5, 0.62, evergreen(rgb(0.29, 0.34, 0.18)), rgb(0.72, 0.68, 0.6), {solo: 0.8}),
   nara: shrub('!Nara', 'Acanthosicyos horridus', 0.9, 1.5, 1.9, evergreen(rgb(0.24, 0.34, 0.1)), {solo: 1.3}),
@@ -94,7 +94,7 @@ export const REGION = {
     dry: {name: 'dry season'},
     wet: {
       name: 'after the rains', sky: {rain: 2.5, storm: 2, grey: 2},
-      ground: {grassA: rgb(0.46, 0.51, 0.38), grassB: rgb(0.58, 0.56, 0.44)}
+      ground: {grassA: rgb(0.48, 0.48, 0.38), grassB: rgb(0.6, 0.51, 0.4)}
     }
   },
   layouts: {dunes: 3.4, plain: 1, hills: 1.1},
@@ -106,14 +106,14 @@ export const REGION = {
   sky: {noon: 0.6, mist: 1, grey: 0.15, rain: 0.2, storm: 0.3, night: 1.2},
   ground: {
     sand: rgb(0.74, 0.58, 0.42), rock: rgb(0.34, 0.22, 0.16), rock2: rgb(0.44, 0.3, 0.22),
-    grassA: rgb(0.86, 0.76, 0.54), grassB: rgb(0.8, 0.64, 0.43),
-    dune: rgb(0.8, 0.44, 0.2), dune2: rgb(0.62, 0.23, 0.08), pan: rgb(0.93, 0.89, 0.82)
+    grassA: rgb(0.82, 0.68, 0.45), grassB: rgb(0.77, 0.58, 0.38),
+    dune: rgb(0.8, 0.44, 0.2), dune2: rgb(0.62, 0.23, 0.08), pan: rgb(0.84, 0.79, 0.71)
   },
   grounds: {
     plain: {sand: rgb(0.76, 0.64, 0.5), grassA: rgb(0.88, 0.8, 0.6), grassB: rgb(0.82, 0.68, 0.48)},
-    hills: {sand: rgb(0.52, 0.38, 0.28), rock: rgb(0.36, 0.25, 0.2), rock2: rgb(0.52, 0.38, 0.29), grassA: rgb(0.74, 0.62, 0.42), grassB: rgb(0.6, 0.42, 0.28)}
+    hills: {sand: rgb(0.52, 0.38, 0.28), rock: rgb(0.62, 0.46, 0.36), rock2: rgb(0.72, 0.55, 0.43), grassA: rgb(0.74, 0.62, 0.42), grassB: rgb(0.6, 0.42, 0.28)}
   },
-  outcrops: {hills: 46, plain: 5},
+  outcrops: {hills: 34, plain: 5},
   far: [0, 2],
   cover: 0.16,
   woodAt: 0.6,
@@ -124,8 +124,8 @@ export const REGION = {
   belts: {
     camelthorn: [0, 0.6], quivertree: [0.8, 1], shepherdstree: [0, 1], nara: [0, 0.2], dollarbush: [0, 0.6], pencilbush: [0.4, 0.6],
     welwitschia: [0.4, 0.6], damaraspurge: [0.4, 1], trumpetthorn: [0.4, 1], waitabit: [0.8, 1], hereroaloe: [0.4, 1], krantzaloe: [0.4, 0.6],
-    duneparsley: [0, 0.2], mountainzebra: [0.8, 1], palewinged: [0.8, 1], rockmartin: [0.8, 1], sociableweaver: [0, 0.6], ludwigsbustard: [0.4, 0.6],
-    batearedfox: [0.4, 1], secretarybird: [0, 0.6]
+    duneparsley: [0, 0.2], mountainzebra: [0.4, 1], palewinged: [0.8, 1], rockmartin: [0.4, 1], sociableweaver: [0, 0.6],
+    ludwigsbustard: [0.4, 0.6], batearedfox: [0, 0.6]
   },
   panTree: 'deadthorn',
   trees: ['camelthorn', 'quivertree', 'shepherdstree'],
@@ -139,7 +139,7 @@ export const REGION = {
   flowerN: [3, 5],
   fauna: [
     'gemsbok', 'springbok', 'mountainzebra', 'ostrich', 'jackal', 'batearedfox', 'ludwigsbustard', 'secretarybird', 'lappetvulture',
-    'chantinggoshawk', 'vulture', 'barnowl', 'egyptianfreetail'
+    'chantinggoshawk', 'vulture', 'egyptianfreetail'
   ],
   faunaN: [6, 8],
   smallLife: ['sociableweaver', 'sandgrouse', 'piedcrow', 'palewinged', 'rockmartin', 'capedove', 'littleswift', 'guineafowl'],
@@ -189,5 +189,5 @@ export const PLACE = {
   story:
     'It has been dry here for some 55 million years. Few deserts are as old. | ' +
     'The fog of the cold sea is all the water many plants and beetles get. The dunes stand up to 300 metres high.',
-  good: []
+  good: [167, 256, 358, 183, 66]
 };

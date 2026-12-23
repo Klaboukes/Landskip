@@ -1357,7 +1357,7 @@ function animals(W, R) {
       const def = FAUNA[key];
       return (
         !def.laid && (!def.when || def.when.includes(W.season)) && !gone.includes(key) && !hidden(W, def) &&
-        !(scene && scene.cast.includes(key))
+        atHeight(region, W.layout, key) && !(scene && scene.cast.includes(key))
       );
     },
     /* cranes on their way: passages, below */

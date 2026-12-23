@@ -1568,7 +1568,7 @@ function attend(plan, dt) {
   if (plan.G && plan.G.going && state.own && state.ph !== 'out') out('gone'); /* its hour is over (fauna.js) */
   const goal = eye.goal,
     group = plan.G,
-    hand = eye.held || eye.turn[0] || eye.turn[1];
+    hand = eye.held || eye.turn || eye.tilt;
   state.hand = hand ? 2.5 : Math.max(0, state.hand - dt);
   const air = plan.mode === 'air';
   if (!air) plan.aim(lookPoint);

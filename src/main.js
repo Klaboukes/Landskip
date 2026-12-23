@@ -78,9 +78,51 @@ function setEye() {
   }
   place(0);
 }
+/* how far off the nearest animals are, birds in the air left out: near them a steered eye does not go faster. Of a
+   great group some twelve are looked at, spread over it */
+let companyIn = 0;
+function nearestAnimal(x, y, z) {
+  let nearest = 1e9;
+  for (const {g: entry, list} of groups()) {
+    if (entry.air) continue;
+    for (let i = 0; i < list.length; i += Math.ceil(list.length / 12))
+      nearest = Math.min(nearest, Math.hypot(list[i].x - x, list[i].y - y, list[i].z - z) || 1e9);
+  }
+  return nearest;
+}
+/* THE CURSOR STEERS while the eye flies ahead or back: its head turns to it (FOLLOW in eye.js). Only once the mouse has
+   moved in the flight, or a cursor left at rest in a corner would turn it unasked; and not on an open panel. Sideways,
+   up and down the view stays as it is, to set a picture right. steers: the mouse has moved so; rested: for how many
+   seconds the eye has not flown */
+const cursor = {x: 0, y: 0, steers: false, rested: 0};
+const flies = () => eye.push[1] !== 0 && !atlas.isOn() && !(isOpen() && isAwake());
+function followed(dt) {
+  const flying = flies();
+  cursor.rested = flying ? 0 : cursor.rested + dt;
+  if (cursor.rested > 1) cursor.steers = false;
+  const steers = flying && cursor.steers;
+  paint.canvas.classList.toggle('steer', steers);
+  if (!steers) return null;
+  const perPixel = (2 * TAN25) / visit.zoom / innerHeight;
+  return [Math.atan((cursor.x - innerWidth / 2) * perPixel), Math.atan((innerHeight / 2 - cursor.y) * perPixel)];
+}
+/* AT THE EDGE of what it may visit the eye bends off (alongRim in eye.js), which looks like a fault to whoever does not
+   know why: it is said once, and again only when it has been away from there for some seconds. offRim: how many */
+const OFF_RIM = 5;
+let offRim = OFF_RIM;
+function tellRim(dt) {
+  if (eye.rim > 0.5) {
+    if (offRim >= OFF_RIM) say('The edge of this world', 4);
+    offRim = 0;
+  } else if (eye.rim < 0.1) offRim += dt;
+}
 function place(dt) {
   if (eye.fixed) return;
   tend(dt, now); /* visit.zoom: the lens */
+  if (eye.keys && (companyIn -= dt) <= 0) {
+    companyIn = 0.3;
+    eye.company = nearestAnimal(eye.x, eye.y, eye.z);
+  }
   if (ride(dt))
     ownLook.wait = Math.max(
       ownLook.wait, 12
@@ -88,7 +130,9 @@ function place(dt) {
   cam.x = eye.x;
   cam.y = eye.y;
   cam.z = eye.z;
+  tellRim(dt);
   wander(dt);
+  eye.aim = followed(dt);
   head(dt, 0, 0, visit.zoom);
   cam.yaw = eye.yaw;
   cam.pitch = eye.pitch;
@@ -415,8 +459,24 @@ document.addEventListener(
   },
   true
 );
-for (const eventName of ['mousemove', 'touchstart', 'focusin'])
-  addEventListener(eventName, () => awake(), {passive: true});
+for (const eventName of ['touchstart', 'focusin']) addEventListener(eventName, () => awake(), {passive: true});
+/* a mouse that steers does not bring the buttons over the picture (followed) */
+addEventListener(
+  'mousemove',
+  e => {
+    const moved = Math.hypot(e.clientX - cursor.x, e.clientY - cursor.y);
+    cursor.x = e.clientX;
+    cursor.y = e.clientY;
+    if (!isTouch() && flies()) {
+      stirredAt = performance.now();
+      if (moved > 0) cursor.steers = true;
+    } else awake();
+  },
+  {passive: true}
+);
+document.documentElement.addEventListener?.('mouseleave', () => {
+  cursor.steers = false;
+});
 /* one panel at a time; what opens it puts it away as well, unless it asks for another leaf of it, and shows one that was
    open and had gone. No id: the open one is put away */
 function togglePanel(id, leaf) {
@@ -473,19 +533,27 @@ $('strokes').onclick = () => {
 };
 /* THE KEYS. Those that steer go by their place on the keyboard (code), so that they lie the same under the hand where
    the letters do not; the others by their letter, or by their place where the keyboard writes no Latin ones. With Ctrl,
-   Alt or the Windows key a key is the browser's. keysDown: those held now */
-const STEER = {
-  KeyW: ['push', 1, 1], KeyS: ['push', 1, -1], KeyD: ['push', 0, 1], KeyA: ['push', 0, -1], KeyE: ['push', 2, 1],
-  KeyQ: ['push', 2, -1], ArrowRight: ['turn', 0, 1], ArrowLeft: ['turn', 0, -1], ArrowUp: ['turn', 1, 1],
-  ArrowDown: ['turn', 1, -1]
-},
+   Alt or the Windows key a key is the browser's. The letters move the eye, the arrows turn its head.
+   keysDown: those held now */
+const RIGHT = 0,
+  AHEAD = 1,
+  UP = 2,
+  TURN = 3,
+  TILT = 4,
+  STEER = {
+    KeyW: [AHEAD, 1], KeyS: [AHEAD, -1], KeyD: [RIGHT, 1], KeyA: [RIGHT, -1], KeyE: [UP, 1], KeyQ: [UP, -1],
+    ArrowUp: [TILT, 1], ArrowDown: [TILT, -1], ArrowRight: [TURN, 1], ArrowLeft: [TURN, -1]
+  },
   keysDown = new Set();
 function steer() {
-  eye.push[0] = eye.push[1] = eye.push[2] = eye.turn[0] = eye.turn[1] = 0;
+  const sums = [0, 0, 0, 0, 0];
   for (const code of keysDown) {
-    const [field, index, amount] = STEER[code];
-    eye[field][index] += amount;
+    const [way, amount] = STEER[code];
+    sums[way] = clamp(sums[way] + amount, -1, 1);
   }
+  eye.tilt = sums.pop();
+  eye.turn = sums.pop();
+  eye.push = sums;
   eye.keys = keysDown.size > 0;
 }
 /* what Space will do next, on its icon */

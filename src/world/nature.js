@@ -1798,7 +1798,7 @@ Object.assign(FAUNA, {
     bill: rgb(0.7, 0.6, 0.5), fem: rgb(0.32, 0.25, 0.18), fem2: rgb(0.56, 0.5, 0.43)
   }),
   marabou: wader('Marabou stork', 'Leptoptilos crumenifer', 1.35, [2, 6], rgb(0.2, 0.21, 0.24), {
-    col2: rgb(0.9, 0.9, 0.88), legc: rgb(0.7, 0.7, 0.7), hab: 'shore', two: 'belly', face: rgb(0.78, 0.58, 0.52),
+    col2: rgb(0.9, 0.9, 0.88), legc: rgb(0.3, 0.29, 0.3), hab: 'shore', two: 'belly', face: rgb(0.78, 0.58, 0.52),
     bill: rgb(0.72, 0.66, 0.56)
   }),
   secretarybird: wader('Secretarybird', 'Sagittarius serpentarius', 1.25, [1, 2], rgb(0.6, 0.6, 0.62), {

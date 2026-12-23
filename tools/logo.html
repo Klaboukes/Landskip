@@ -19,7 +19,10 @@ const STROKES = [
   round(59, 44.5, 10, -.6, 3.75, 20.6, ['#f9d688', '#ffebb0'], .55),
   line(8.6, 24.8, 48.2, 33.8, 92.3, 23, 32.4, ['#4f7a3a', '#75a048'], .16, .63)
 ];
-document.body.append(paintFlat(STROKES, 1024));
+/* ?only=2 paints one stroke alone, in the order they are laid (0 the sky, 1 the glow, 2 the sun, 3 the land): the page
+   paints the logo from these while a world is made (wait.css, pictures/wait/) */
+const only = new URLSearchParams(location.search).get('only');
+document.body.append(paintFlat(only === null ? STROKES : [STROKES[+only]], 1024));
 </script>
 </body>
 </html>

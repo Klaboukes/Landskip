@@ -1,0 +1,94 @@
+/* THE WAIT: before a world is painted the canvas goes softly to a pale ground (GROUND in brush.js, the veil in paint.js),
+   and on it the logo is painted, stroke by stroke as it was laid (tools/logo.html): the sky, the glow, the sun, the land.
+   It is given the time to become whole, every time: a world that is made sooner waits under the ground (main.js), and
+   for one that takes longer the logo stands, goes pale after some seconds and is painted again. wait.js says when: `waits`
+   on the html, then `waited` while it goes. Until 2026-12-23 it was painted on the brown canvas for as long as the world
+   took, which on a free machine is a second: a third of the first stroke (the owner's recording of that day).
+
+   While the world is made the page stands still, for one to some five seconds: its script is busy. So every movement
+   here is one the browser plays without the page, which it does for transform and opacity alone. A stroke is drawn by a
+   window that slides along it (.wipe) while what is in it slides back as far, so that the paint stands still and the
+   window uncovers it; the sun by a half of the plane that turns about its middle (.turn) while the paint in it turns
+   back. No delay is used, which a browser may keep to itself until its time has come: every animation runs the whole
+   round of ten seconds, and what it does when is in its keyframes.
+
+   --u: a hundredth of the logo's side. The numbers are those of tools/logo.html, with y down: the sun's middle at
+   59, 55.5; its stroke begins at 34.4 degrees under the right and goes round 249 against the clock */
+/* a visit with a number in its address begins on the ground: the canvas has it from its first frame on */
+html:is(.waits,.waited),html:is(.waits,.waited) body{background:#a9c0ce}
+#wait{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .9s ease;--u:clamp(1.3px,.2vmin,2.1px)}
+.waits #wait{opacity:1;transition:none}
+#wait .logo{position:absolute;left:50%;top:50%;width:calc(var(--u)*100);height:calc(var(--u)*100);
+ margin:calc(var(--u)*-50) 0 0 calc(var(--u)*-50)}
+#wait i{position:absolute;display:block}
+#wait img{position:absolute;display:block;left:0;top:0;width:calc(var(--u)*100);height:calc(var(--u)*100);max-width:none}
+
+/* a straight stroke: the window is as wide as the stroke is long */
+#wait .wipe{position:absolute;top:0;height:100%;left:calc(var(--u)*7);width:calc(var(--u)*86);overflow:hidden}
+#wait .wipe i{inset:0}
+#wait .wipe img{left:calc(var(--u)*-7)}
+#wait .land{left:calc(var(--u)*4);width:calc(var(--u)*95)}
+#wait .land img{left:calc(var(--u)*-4)}
+
+/* the sun. .half: the half of the plane over a line through the sun's middle, which is the middle of its foot; turned, it
+   is the half the brush goes through first (.first: three degrees before the stroke begins, so that the edge of the
+   window does not cut the edge of the paint), and the other half (.second: a little over the line, so that no seam shows
+   between the two). .turn in it is such a half too, and begins as the other one: nothing shows. As it turns, a wedge
+   opens. The paint in it (i) is turned back by as much as the two are turned together, and so stands as it was painted */
+#wait .half,#wait .turn{position:absolute;width:calc(var(--u)*64);height:calc(var(--u)*32);overflow:hidden;
+ transform-origin:calc(var(--u)*32) calc(var(--u)*32)}
+#wait .half{left:calc(var(--u)*27);top:calc(var(--u)*23.5)}
+#wait .turn{left:0;top:0}
+#wait .turn i{left:calc(var(--u)*-27);top:calc(var(--u)*-23.5);width:calc(var(--u)*100);height:calc(var(--u)*100);
+ transform-origin:calc(var(--u)*59) calc(var(--u)*55.5)}
+#wait .first{transform:rotate(37.38deg)}
+#wait .first i{transform:rotate(-37.38deg)}
+#wait .second{height:calc(var(--u)*32.6);transform:rotate(-142.62deg)}
+#wait .second .turn{transform:rotate(104.76deg)}
+#wait .second i{transform:rotate(37.86deg)}
+
+/* WHAT MOVES. Without these the logo stands whole: every animation ends as the rules above have it. The window and the
+   paint in it are given the same times and the same easing, or the paint would slide while it is uncovered */
+:is(.waits,.waited) #wait :is(.logo,.wipe,.half,.turn,i){animation:10s linear infinite both}
+:is(.waits,.waited) #wait :is(.wipe,.turn,i){will-change:transform}
+:is(.waits,.waited) #wait :is(.logo,.half){will-change:opacity}
+:is(.waits,.waited) #wait .logo{animation-name:wait-pales}
+:is(.waits,.waited) #wait .sky{animation-name:wait-sky}
+:is(.waits,.waited) #wait .sky i{animation-name:wait-sky-back}
+:is(.waits,.waited) #wait .glow{animation-name:wait-glow}
+:is(.waits,.waited) #wait .glow i{animation-name:wait-glow-back}
+:is(.waits,.waited) #wait .land{animation-name:wait-land}
+:is(.waits,.waited) #wait .land i{animation-name:wait-land-back}
+:is(.waits,.waited) #wait .first{animation-name:wait-first}
+:is(.waits,.waited) #wait .first .turn{animation-name:wait-first-turn}
+:is(.waits,.waited) #wait .first i{animation-name:wait-first-back}
+:is(.waits,.waited) #wait .second{animation-name:wait-second}
+:is(.waits,.waited) #wait .second .turn{animation-name:wait-second-turn}
+:is(.waits,.waited) #wait .second i{animation-name:wait-second-back}
+
+/* the round, in hundredths of its ten seconds: the ground comes in the first eleven, and the sky is begun when most of
+   it is there; the sky 8 to 13, the glow 12 to 17 from the right, the sun 16 to 22, the land 21 to 26. A stroke is begun
+   as the one before it comes to rest. Whole at 2.6 seconds, and wait.js lets it stand a moment before the ground may
+   lift (WHOLE). If the world is not there yet it stands until 82, is pale at 94, and begins again. What is set back at
+   the end is set back unseen */
+@keyframes wait-pales{0%,82%{opacity:1}94%,100%{opacity:0}}
+@keyframes wait-sky{0%,8%{transform:translateX(-100%);animation-timing-function:cubic-bezier(.4,0,.3,1)}13%,100%{transform:translateX(0)}}
+@keyframes wait-sky-back{0%,8%{transform:translateX(100%);animation-timing-function:cubic-bezier(.4,0,.3,1)}13%,100%{transform:translateX(0)}}
+@keyframes wait-glow{0%,12%{transform:translateX(100%);animation-timing-function:cubic-bezier(.4,0,.3,1)}17%,100%{transform:translateX(0)}}
+@keyframes wait-glow-back{0%,12%{transform:translateX(-100%);animation-timing-function:cubic-bezier(.4,0,.3,1)}17%,100%{transform:translateX(0)}}
+@keyframes wait-land{0%,21%{transform:translateX(-100%);animation-timing-function:cubic-bezier(.4,0,.3,1)}26%,100%{transform:translateX(0)}}
+@keyframes wait-land-back{0%,21%{transform:translateX(100%);animation-timing-function:cubic-bezier(.4,0,.3,1)}26%,100%{transform:translateX(0)}}
+/* the sun's stroke goes through its first half, 180 degrees, and 75 on into the second: the brush gathers speed in the one
+   and loses it in the other, and where the two meet (20.23) it goes as fast in both. A half is there only once its turn
+   has come: before that the edges of the two windows would lie on each other and show as a hair */
+@keyframes wait-first{0%,15.99%{opacity:0}16%,100%{opacity:1}}
+@keyframes wait-first-turn{0%,16%{transform:rotate(180deg);animation-timing-function:cubic-bezier(.45,0,.8,.74)}20.23%,100%{transform:rotate(0deg)}}
+@keyframes wait-first-back{0%,16%{transform:rotate(-217.38deg);animation-timing-function:cubic-bezier(.45,0,.8,.74)}20.23%,100%{transform:rotate(-37.38deg)}}
+@keyframes wait-second{0%,20.22%{opacity:0}20.23%,100%{opacity:1}}
+@keyframes wait-second-turn{0%,20.23%{transform:rotate(180deg);animation-timing-function:cubic-bezier(.2,.26,.6,1)}22%,100%{transform:rotate(104.76deg)}}
+@keyframes wait-second-back{0%,20.23%{transform:rotate(-37.38deg);animation-timing-function:cubic-bezier(.2,.26,.6,1)}22%,100%{transform:rotate(37.86deg)}}
+
+/* whoever has asked their machine for less movement gets the logo whole, coming and going softly */
+@media (prefers-reduced-motion:reduce){
+ :is(.waits,.waited) #wait :is(.logo,.wipe,.half,.turn,i){animation:none}
+ .waits #wait{transition:opacity .9s ease .8s}}

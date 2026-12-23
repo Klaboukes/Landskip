@@ -2146,6 +2146,54 @@ function begin(W) {
   W.eye.sought = night && largest < FIRST.under;
   first(W, largest, sizes);
   if (W.eye.sought && !W.eye.first) overhead(W, firstView);
+  for (const group of W.groups) if (group.species.def.quarters) stoops(W, group);
+}
+/* how high the foremost stone of a boulder stands over the ground (boulder in flora.js) */
+export const stoneTop = rock => rock.s * (0.6 + 0.4 * ((rock.r * 7.31) % 1));
+const STONE_TOP = 0.88; /* its painted top, in shares of that */
+/* WHERE A HUNTER THAT QUARTERS THE GROUND COMES DOWN (group.stoop; fliers.js follows it): it drops into the grass on what
+   it heard or saw there, sits a while, and goes on. at, every: how far along its way, in metres, the first time and
+   from one to the next; spots: the places in turn, a third of its round apart: x, z, and top, how high the stone is that
+   it sits on, where one stands beside its way (0: on the ground). Each on dry and even land, clear of trees, and rather
+   where little grows, or it is lost in the grass. By dice of
+   its own, when its round has its place */
+function stoops(W, group) {
+  const R = mkRng(W.seed * 9133 + 7 + W.groups.indexOf(group)),
+    pace = flightPace(group.species.def),
+    round = TAU * group.rad,
+    from = pace * lerp(26, 40, R());
+  let best = null,
+    bestScore = 0;
+  for (let k = 0; k < 24; k++) {
+    const at = from + (k * round) / 72,
+      spots = [];
+    let score = 0;
+    for (let j = 0; j < 3; j++) {
+      const [x, z] = there(group, (at + (j * round) / 3) / pace),
+        heights = [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2]].map(([dx, dz]) => groundAt(W, x + dx, z + dz)),
+        low = Math.min(...heights);
+      if (low < SEA + 0.25 || Math.max(...heights) - low > 1.6 || browseAt(W, x, z, 3)) continue;
+      const stone =
+        group.n === 1 &&
+        W.boulders.find(rock => rock.s > 0.8 && rock.s < 2 && Math.hypot(rock.x - x, rock.z - z) < 9);
+      spots.push(stone ? {j, x: stone.x, z: stone.z, top: stoneTop(stone) * STONE_TOP} : {j, x, z, top: 0});
+      score += stone ? 1.8 : 1 + 0.6 * (1 - grownAt(W, x, z));
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      best = {at, spots};
+    }
+  }
+  if (!best) return;
+  /* all three places in turn, or, where not all are fit, the one that is, a round or two later again */
+  const all = best.spots.length === 3,
+    rounds = Math.max(1, Math.round((pace * 60) / round));
+  group.stoop = {
+    at: best.at + (all ? 0 : (best.spots[0].j * round) / 3),
+    every: round * (rounds + (all ? 1 / 3 : 0)),
+    stay: lerp(12, 24, R()),
+    spots: all ? best.spots : [best.spots[0]]
+  };
 }
 /* A NIGHT THAT BEGINS WITH NOBODY IN VIEW, on the loop or off it (a coral island, whose gulls are on their roost): one
    of the flocks that are out then goes over just as the picture is whole. Its round keeps its size and is laid so that

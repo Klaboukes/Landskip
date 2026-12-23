@@ -7,7 +7,7 @@
 // seabed.js. What is left here paints the boulders and the far forms.
 import * as THREE from 'three';
 import {
-  REGION, REGIONS, AREA_HALF, HALF, TAU, SEA, lerp, smooth, mix3, times, mkRng, woodAt, fieldAt, fbm, handOn
+  REGION, REGIONS, AREA_HALF, HALF, TAU, SEA, lerp, smooth, mix3, times, mkRng, woodAt, fieldAt, fbm, handOn, stoneTop
 } from '../world/world.js';
 import {STROKE_SIZE, layer, put, lie, more, leafage, strokeMesh, strokeMat} from '../paint/brush.js';
 import {tree} from './trees.js';
@@ -222,7 +222,7 @@ function boulder(rock, lightShare) {
   for (let i = 0; i < count; i++) {
     const offsetX = i ? between(-0.6, 0.6) * size : 0,
       offsetZ = i ? between(-0.6, 0.6) * size : 0,
-      r = size * between(0.6, 1) * (i ? 0.7 : 1),
+      r = i ? size * between(0.6, 1) * 0.7 : stoneTop(rock),
       centre = [rock.x + offsetX, heightAt(rock.x + offsetX, rock.z + offsetZ) + r * 0.4, rock.z + offsetZ];
     const darkColour = lit(ground.rock, [-SUNH[0] * 0.6, 0.2, -SUNH[2] * 0.6], lightShare * 0.6, centre[1], 0.85),
       lightColour = lit(

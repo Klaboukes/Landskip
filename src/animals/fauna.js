@@ -841,7 +841,9 @@ function flock1(group, def, time, dt, cosView) {
     lead(group, def, time, leadPoint);
     const targetHeight = heightOver(entry, def, leadPoint[0], leadPoint[1]);
     group.y = group.y === null ? targetHeight : group.y + (targetHeight - group.y) * Math.min(1, dt * follows(def));
-    if (!visible(leadPoint[0], group.y, leadPoint[1], 520 + entry.rad * 0.5, cosView - 0.3)) return;
+    /* too far off to see; whether it is in the view each bird is asked by itself (birds): with the leader out of the
+       picture the others may be in the middle of it */
+    if (!visible(leadPoint[0], group.y, leadPoint[1], 520 + entry.rad * 0.5, -2)) return;
   }
   birds(group, def, time, cosView);
 }

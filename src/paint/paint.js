@@ -390,12 +390,12 @@ function seaSky(look, sky) {
         : i === 7 || i === 8
           ? multiply(colour, [2.4, 1.35, 0.5])
           : i === 1
-            ? multiply(colour, [2.1, 1.3, 0.6])
+            ? multiply(colour, [2.5, 0.95, 0.45])
             : i === 0
-              ? multiply(colour, [0.46, 0.55, 0.84])
+              ? multiply(colour, [0.52, 0.4, 0.74])
               : i === 2
-                ? multiply(colour, [0.5, 0.5, 0.66])
-                : multiply(colour, [0.95, 0.8, 0.66])
+                ? multiply(colour, [0.5, 0.42, 0.62])
+                : multiply(colour, [0.9, 0.58, 0.7])
     );
     look.net = 0.85;
   } else if (sky.kind === 'grey') {
@@ -412,6 +412,9 @@ function seaSky(look, sky) {
     look.net = 0.05;
   } else if (sky.kind === 'night') {
     const moonLight = lerp(0.7, 1, sky.moon.lit);
+    /* the moon stands where it stands over land, and its light is bent as the low sun's is: its pool hangs not
+       overhead but on one side, and an eye that looks level sees the water there grow lighter upward */
+    look.el = 48;
     look.sun = multiply(look.sun, times([0.2, 0.29, 0.46], moonLight));
     look.amb = multiply(look.amb, [0.045, 0.085, 0.2]);
     look.bnc = multiply(look.bnc, [0.07, 0.12, 0.26]);
@@ -1326,7 +1329,7 @@ const terrainPositions = new Float32Array(TERRAIN_GRID * TERRAIN_GRID * 3),
             if (uMirror < 0. && vW.y < uSea) discard;
             if (uUnder > .5 && vW.y > uTop) discard;
             vec3 color = max(vC, 0.) * (.82 + .36 * texture(tNoise, vW.xz * .021).r);
-            color = clouded(bedCol(color), vW.xz);
+            color = clouded(bedCol(color), vW.xz) * groundBack(vW.xz - cameraPosition.xz, uMeadow);
 #ifdef SHOWER
             color = wetted(color, vW, 1.);
 #endif
@@ -1444,6 +1447,7 @@ function buildGround(k, lv, strokes, base, early, time) {
               Math.max(W.low.reduce((s, entry) => s + entry.amount, 0), 1e-6)
         ) * (W.low.some(entry => entry.def.kind === 'grass') ? 1 : 0),
     treeline = W.treeline || 1e9;
+  uniforms.uMeadow.value = grassy * (W.snow ? 0.3 : 1);
   for (let order = 0; order < count; order++) {
     let len = between(level.len[0], level.len[1]),
       widthRatio = between(level.wk[0], level.wk[1]);
@@ -2591,7 +2595,7 @@ export function setWorld(world, time) {
     .filter(entry => entry.def.where === 'field' || (entry.def.kind === 'cushion' && entry.def.where === 'meadow'))
     .map(entry => ({
       k: entry.k, col: colOf(entry.def), th: lerp(0.6, 0.5, entry.amount),
-      tint: entry.def.kind === 'grass' ? 0.55 : entry.def.kind === 'cushion' ? 0.22 : 0.1, low: entry
+      tint: entry.def.tint ? entry.def.tint : entry.def.kind === 'grass' ? 0.55 : entry.def.kind === 'cushion' ? 0.22 : 0.1, low: entry
     }));
   {
     let sum = [0, 0, 0],

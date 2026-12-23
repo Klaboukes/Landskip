@@ -784,8 +784,8 @@ function plumage(def) {
     handu: def.flightu || def.flight || mix3(colour, under, 0.5), tip: def.tip || null,
     hd: def.head || def.pale || colour, tl: def.tailc || def.pale || colour,
     tlu: def.tailc || def.pale || mix3(colour, under, 0.4), bill: def.bill || [0.16, 0.14, 0.13],
-    leg: def.legc || (walks && walks.legc) || [0.2, 0.17, 0.15], carpal: def.carpal || null, face: def.face || null, stripe: def.stripe || null,
-    cap: def.cap || null
+    leg: def.legc || (walks && walks.legc) || [0.2, 0.17, 0.15], carpal: def.carpal || null, face: def.face || null,
+    stripe: def.stripe || null, cap: def.cap || null
   });
 }
 

@@ -607,6 +607,8 @@ function runWithWaves(group, animal, def, size, time, fits) {
    another place on its group's ground. It starts and stops slowly, and turns no faster than it walks. fits(def, x, z)
    says whether its kind may stand there. In snow (food) a bird that feeds on the land feeds only where the ground is
    bare: food (fauna.js) holds those stretches */
+/* how fast it walks, in metres a second */
+const cruiseOf = (build, size) => build.pace * Math.sqrt(size);
 /* a flock that sleeps through this hour, each on one leg; an ostrich does not stand so */
 const rests = (group, def) => !!group.g.rest && !def.latin.startsWith('Struthio');
 let groupRests = false;
@@ -618,11 +620,16 @@ export function wade(group, animal, def, dt, fits, food, time) {
     groupRests = rests(group, def);
     stand(animal, def, size, build);
   }
-  const cruise = build.pace * Math.sqrt(size),
-    stride = (build.tib + build.tar) * size * build.str,
+  /* run: it has just come down out of the air and runs out its speed (landed, in fauna.js): that says where it is, and
+     the legs keep up with it, in steps the longer the faster it goes */
+  const run = animal.run,
+    cruise = Math.max(cruiseOf(build, size), run ? run.v : 0),
+    stride =
+      (build.tib + build.tar) * size * build.str * (run ? 1 + 1.6 * smooth(1, 3.5, run.v / cruiseOf(build, size)) : 1),
     land = def.hab !== 'shallows',
     snow = !!(food && food.on && land);
   let wantSpeed = 0;
+  if (run) animal.t = 1;
   animal.t -= dt;
   if (build.mode === 'surf' && !group.show) runWithWaves(group, animal, def, size, time, fits);
   if (animal.st) {
@@ -749,9 +756,18 @@ export function wade(group, animal, def, dt, fits, food, time) {
   animal.h += animal.w * dt;
   animal.v1 += (wantSpeed - animal.v1) * Math.min(1, dt * build.brisk);
   animal.v += (animal.v1 - animal.v) * Math.min(1, dt * build.brisk);
-  const moved = animal.v * dt;
-  animal.x += Math.cos(animal.h) * moved;
-  animal.z += Math.sin(animal.h) * moved;
+  let moved = animal.v * dt;
+  if (run) {
+    moved = Math.hypot(run.x - animal.x, run.z - animal.z);
+    animal.x = run.x;
+    animal.z = run.z;
+    animal.h = run.h;
+    animal.v = animal.v1 = run.v;
+    animal.w = 0;
+  } else {
+    animal.x += Math.cos(animal.h) * moved;
+    animal.z += Math.sin(animal.h) * moved;
+  }
   animal.cycle +=
     (moved + Math.abs(animal.w) * dt * 0.25 * size) / (stride * (0.55 + 0.45 * Math.min(1, animal.v / cruise)));
   animal.walk += ((animal.st === 1 ? 1 : 0) - animal.walk) * Math.min(1, dt * 1.2);

@@ -382,14 +382,26 @@ const pathPoint = [0, 0];
 /* A FLOCK THAT COMES DOWN (g.land, world.js): how far along its way it is at a time. It flies on at its pace, slows
    over the last SLOW seconds before its place, stands there for g.land.stay, and is off again. All of it follows from
    the time alone, so that the eye can reckon with it. Out in stopTimes: 0 how long until it stands (or 0), 1 how long
-   since it left, 2 which stop this is, counted from 0 (-1 while none is near), 3 how long it has stood */
+   since it left, 2 which stop this is, counted from 0 (-1 while none is near), 3 how long it has stood, 4 the clock of
+   this stop: 0 when it stands, less before.
+   The birds do not come to a stand together: each has its own time after that of the flock (lateBy), the front of the V
+   first. One that is late slows down as much sooner as it stops later, and so comes to the same place. TOUCH seconds
+   before it stands still its feet reach the ground, and it runs out what speed it has left (landed, in fauna.js) */
 const SLOW = 9,
   OFF = 7,
   DOWN = 17,
   CLIMB = 20,
   ramp = u => u * u * u - (u * u * u * u) / 2,
-  stopTimes = [1e9, 1e9, -1, 0];
-function distanceAt(entry, speed, t) {
+  TOUCH = 3,
+  stopTimes = [1e9, 1e9, -1, 0, -1e9];
+const lateBy = (animal, i) => TOUCH + Math.ceil((i % 13) / 2) * 0.65 + Math.floor(i / 13) * 1.3 + animal.r * 0.8;
+/* how long until this bird stands still: 0 when it does, 1e9 when it has gone again */
+const untilStill = (entry, animal, i) =>
+  stopTimes[4] >= entry.land.stay ? 1e9 : Math.max(0, lateBy(animal, i) - stopTimes[4]);
+/* how long its feet have been on the ground, when the flock has stood for so long; less than 0: not yet */
+export const sinceTouch = (animal, i, stood) => stood - lateBy(animal, i) + TOUCH;
+export const RUNS_OUT = TOUCH;
+function distanceAt(entry, speed, t, late = 0) {
   const landing = entry.land;
   if (!landing) return t * speed;
   const period = landing.stay + OFF / 2 + landing.every / speed + SLOW / 2,
@@ -402,8 +414,10 @@ function distanceAt(entry, speed, t) {
     local > landing.stay ? local - landing.stay : local >= 0 ? 0 : stop > 0 ? local + period - landing.stay : 1e9;
   stopTimes[2] = stop;
   stopTimes[3] = local >= 0 && local < landing.stay ? local : 0;
-  if (local < -SLOW) return stop ? stopPoint - speed * (-local - SLOW / 2) : t * speed;
-  if (local < 0) return stopPoint - speed * SLOW * ramp(-local / SLOW);
+  stopTimes[4] = local;
+  const slows = SLOW + 2 * late;
+  if (local < -SLOW - late) return stop ? stopPoint - speed * (-local - SLOW / 2) : t * speed;
+  if (local < late) return stopPoint - speed * slows * ramp((late - local) / slows);
   if (local < landing.stay) return stopPoint;
   const since = local - landing.stay;
   return since < OFF ? stopPoint + speed * OFF * ramp(since / OFF) : stopPoint + speed * (since - OFF / 2);
@@ -424,11 +438,13 @@ export function lands(group, def, t, secs) {
 }
 /* how much of its height it has at that time, 0 on the ground; each bird a little sooner or later than the next. The
    first of a V starts down first and the ends of its arms last, or it would sink as one stiff thing */
-const aloftNow = (animal, i) =>
-  Math.min(
-    smooth(0.4 + animal.r, DOWN + 2 - Math.ceil((i % 13) / 2) + animal.r2, stopTimes[0]),
-    stopTimes[1] > 1e8 ? 1 : smooth(0.2 + animal.r * 1.2, CLIMB, stopTimes[1])
-  );
+const aloftNow = (entry, animal, i) => {
+  const comes = smooth(TOUCH, DOWN + 2 - Math.ceil((i % 13) / 2) * 0.5 + animal.r2, untilStill(entry, animal, i)),
+    stands = stopTimes[4] >= 0 && stopTimes[4] < entry.land.stay;
+  return stands || stopTimes[1] > 1e8
+    ? comes
+    : Math.min(comes, smooth(0.2 + animal.r * 1.2, CLIMB, stopTimes[1]));
+};
 export const heading = (group, def, t, out = pathPoint) => {
   const entry = group.g,
     bearing = entry.ph + (entry.dir * distanceAt(entry, speed(group, def), t)) / entry.rad;
@@ -527,10 +543,9 @@ function place(group, def, build, animal, i, t, out) {
     return;
   }
   const coming = entry.land && !group.show,
-    distance = coming ? distanceAt(entry, speed, t) : t * speed,
-    aloft = coming ? aloftNow(animal, i) : 1,
+    distance = coming ? distanceAt(entry, speed, t, lateBy(animal, i)) : t * speed,
+    aloft = coming ? aloftNow(entry, animal, i) : 1,
     bearing = entry.ph + (entry.dir * (distance - lag)) / entry.rad;
-  if (coming && stopTimes[0] === 0 && stopTimes[1] === 0) rise = 0;
   path(entry, bearing, pathPoint);
   const x = pathPoint[0],
     z = pathPoint[1];
@@ -586,15 +601,18 @@ export function fly(group, def, time) {
     coming = entry.land && !group.show;
   speed(group, def);
   let groupHeading = 0,
-    untilStand = 0,
     sinceOff = 1e9;
   if (coming) {
     groupHeading = heading(group, def, time);
-    untilStand = stopTimes[0];
-    sinceOff = stopTimes[1];
+    if (stopTimes[4] >= entry.land.stay || stopTimes[4] < 0) sinceOff = stopTimes[1];
   }
   for (let i = 0; i < group.list.length; i++) {
     const animal = group.list[i];
+    let untilStand = 1e9;
+    if (coming) {
+      distanceAt(entry, group.v, time);
+      untilStand = untilStill(entry, animal, i);
+    }
     place(group, def, build, animal, i, time - EPS, P0);
     place(group, def, build, animal, i, time, P1);
     place(group, def, build, animal, i, time + EPS, P2);
@@ -637,17 +655,21 @@ export function fly(group, def, time) {
           : smooth(-0.15, 0.15, Math.sin(beatTime * build.fg + animal.ph * 5) - (2 * build.gl - 1));
     /* down on held wings, and at the last it stands up on its tail and beats against its own fall */
     if (coming && untilStand < DOWN) {
-      animal.am *= 1 - 0.9 * smooth(DOWN, DOWN - 3, untilStand) * smooth(2.2, 4, untilStand);
-      animal.pitch += 0.55 * smooth(3.4, 1.2, untilStand) * smooth(-0.1, 0.6, untilStand);
+      animal.am *= 1 - 0.9 * smooth(DOWN, DOWN - 3, untilStand) * smooth(TOUCH + 1.6, TOUCH + 3.6, untilStand);
+      animal.pitch += 0.55 * smooth(TOUCH + 2.6, TOUCH + 0.6, untilStand) * smooth(TOUCH - 1.2, TOUCH, untilStand);
     } else if (coming && sinceOff < CLIMB) animal.pitch += 0.2 * smooth(0, 1, sinceOff) * smooth(6, 2, sinceOff);
     if (coming && build.kind === 'goose') {
       /* geese whiffle: some of them roll from side to side on the way down, to lose height sooner */
       if (animal.r2 > 0.45 && untilStand < DOWN)
         animal.ro +=
-          0.75 * Math.sin(untilStand * (1.9 + 0.5 * animal.seed) + animal.ph) * smooth(DOWN - 3, DOWN - 7, untilStand) *
-          smooth(4, 6.5, untilStand);
-      /* the feet come down before the ground does, and are drawn up again soon after it is off */
-      animal.feet = Math.max(smooth(5.5, 3, untilStand), smooth(2.4, 0.8, sinceOff));
+          0.75 * Math.sin(untilStand * (1.9 + 0.5 * animal.seed) + animal.ph) * smooth(DOWN - 2, DOWN - 6, untilStand) *
+          smooth(TOUCH + 2.5, TOUCH + 5, untilStand);
+      /* the feet come down before the ground does, and give way to those it runs on; they are drawn up again soon after
+         it is off */
+      animal.feet = Math.max(
+        smooth(TOUCH + 4, TOUCH + 1.5, untilStand) * smooth(TOUCH - 0.4, TOUCH - 0.1, untilStand),
+        smooth(2.4, 0.8, sinceOff)
+      );
     }
   }
 }
@@ -1118,7 +1140,10 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
     colours = plumage(def);
   bodyStrokes = strokes = layer;
   flatStrokes = flatLayer;
-  strokeOpacity = opacity;
+  /* sheds: of one that has touched down, the body has gone over into that of the bird that stands there (landed, in
+     fauna.js); the wings beat on */
+  const bodyOpacity = opacity * (1 - (animal.sheds || 0));
+  strokeOpacity = bodyOpacity;
   strokeBirth = birth;
   strokeSeed = animal.seed;
   strokeIndex = 0;
@@ -1203,6 +1228,7 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
   /* THE WINGS, the far one first: each from the shoulder to the wrist and on to the tip, bent there. They lie flat: in
      a layer of their own, with no round body to the strokes */
   strokes = flatStrokes;
+  strokeOpacity = opacity;
   for (let k = 0; k < 2; k++) {
     const wingSign = k ? side : -side;
     wing(build, size, wingSign, animal.cycle, animal.am, damp);
@@ -1373,6 +1399,7 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
   }
   strokes = bodyStrokes;
   if (levelBody <= 0) return;
+  strokeOpacity = bodyOpacity;
   /* NEAR BY. The body: its mass, then across it where it is seen head-on or from behind */
   strokeIndex = 50;
   stroke(

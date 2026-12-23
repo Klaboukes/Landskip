@@ -192,11 +192,13 @@ layers, a broom's green rods, a mangrove on its roots. A wood keeps its leaf, it
 the shaded side of a spruce or a shrub takes the colour of the light the sky gives. A tree past the edge of the land the eye travels over is that tree too, in its first few strokes, so a far wood holds when the eye looks at it through its long lens. Shrubs stand in thickets, with open ground between them.
 
 **The meadow.** Near the eye, and through its lens, the meadow comes apart into its plants: tussocks with their seed
-heads, poppies and daisies on their stems, spikes of lupine and foxglove, beds of reeds and papyrus. Tufts and loose flowers stand in patches, thick here and thin there. The ground
+heads, poppies and daisies on their stems, spikes of lupine and foxglove, beds of reeds and papyrus. Tufts and loose flowers stand in patches, thick here and thin there. What grows
+is what is out in that season: strawberries flower in spring and bear in summer. In the Alps beech and hazel stand low, arolla pine and alpenrose under the last trees. The ground
 between them is swept as the sky is: along the lie of the land, and over level ground one way over a wide stretch, with a long stroke among the short ones.
 
 **Herds.** Herds stand where their food grows: grazers on the grass, not on
-the sand or the rock, browsers among the trees and shrubs, boars in the wood, and waders in still shallows where no surf runs. No herd stands on top of another of its kind.
+the sand or the rock, browsers among the trees and shrubs, boars in the wood, and waders in still shallows where no surf runs. What an animal eats changes with the season: elands, elephants and impalas graze after the rains and go to the trees when the grass has dried, an
+elephant lifting its trunk to the leaves; red deer, sika and mountain hares browse where snow lies. Ibex, chamois and bighorn sheep are only where there are crags. No herd stands on top of another of its kind.
 A moose or a deer stands at a shrub with its mouth in the leaves. A fox stands still, listening, then leaps and comes down
 nose first on a mouse. When a lion or a wolf comes near, the heads of a herd come up, and if it comes nearer the herd walks off. Swans and Egyptian geese graze
 on the grass by the water, and a V of geese or cranes now and then comes down, grazes for a few minutes, and goes up again. A flamingo sleeps on one leg, its head on its back.

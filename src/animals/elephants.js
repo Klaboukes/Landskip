@@ -44,11 +44,27 @@ const barrel = makeTube(BARREL),
 
 /* THE TRUNK keeps its length and bends along it. Its way at a place t from the root (0) to the tip (1), as an angle
    from straight down, forward of it: it leaves the face as the face runs (face), hangs, and its end curls forward
-   (curl); to the mouth it rolls up under itself until the tip is between the lips (toMouth 1) */
+   (curl); to the mouth it rolls up under itself until the tip is between the lips (toMouth 1). To the leaves of a tree it
+   swings out before the face and up (raised: the angle its end has then, past PI / 2 is up) */
 const TRUNK_LONG = 0.67,
   TRUNK_STEPS = 24;
 const trunkWay = (t, face, curl, toMouth) =>
   lerp(face * (1 - smooth(0, 0.4, t)) + curl * smooth(0.3, 1, t), face - 3.9 * smooth(0.35, 0.95, t), toMouth);
+const raisedWay = (t, face, raised) => lerp(face, raised, smooth(0, 0.55, t));
+/* the angle with which the raised tip is just so far above the root (rise): halved nine times, as the curl below */
+function raiseFor(face, rise) {
+  let low = 0,
+    high = 2.9;
+  for (let n = 0; n < 9; n++) {
+    const raised = (low + high) / 2;
+    let up = 0;
+    for (let i = 0; i < TRUNK_STEPS; i++)
+      up -= (Math.cos(raisedWay((i + 0.5) / TRUNK_STEPS, face, raised)) * TRUNK_LONG) / TRUNK_STEPS;
+    if (up < rise) low = raised;
+    else high = raised;
+  }
+  return (low + high) / 2;
+}
 /* the curl with which the hanging tip is just so far below the root (drop): half as much and half again, until it fits
    */
 function curlFor(face, drop) {
@@ -67,11 +83,12 @@ function curlFor(face, drop) {
 
 /* one elephant. hand, view and detail as for hides.js (view.sunAlong, view.sunSide: the sun as the animal has it);
    parts: the poll (pollAlong, pollUp), how far the face is tilted from how it is carried (tilt), where
-   the ground is under it (ground), how far its head is down to feed (graze) and how far it lies (lying) */
+   the ground is under it (ground), how far its head is down to feed (graze), how far it is feeding at a tree (browse) and
+   how high the leaves are there (leaf), and how far it lies (lying) */
 export function elephant(animal, def, build, size, time, hand, view, detail, shade, parts) {
   const {ink, legAlong, legUp, legSide, footAlong, footUp, footSide} = hand,
     {bodyDetail, midDetail, fineDetail, largeDetail} = detail,
-    {pollAlong, pollUp, tilt, ground, graze, lying} = parts,
+    {pollAlong, pollUp, tilt, ground, graze, browse, leaf, lying} = parts,
     {ahead: eyeAlong, over: eyeUp, beside: eyeSide} = view,
     seed = animal.seed,
     skin = mix3(def.coat, def.coat2, 0.45),
@@ -259,15 +276,16 @@ export function elephant(animal, def, build, size, time, hand, view, detail, sha
   column(jaw, 0, 1.2, 3, 218, 0.92, 0.012, bodyDetail, 1.6, 1);
 
   /* THE TRUNK: down from the face to near the ground (trunkWay). While it feeds the end gathers on the ground and goes
-     up to the mouth and back, again and again; else it sways */
+     up to the mouth and back, again and again; at a tree the same, from the leaves; else it sways */
   {
     const calm = Math.sin(time * 0.5 + animal.ph),
       cycle = (time / 9 + animal.ph) % 1,
-      toMouth = graze * (1 - lying) * smooth(0.45, 0.62, cycle) * (1 - smooth(0.74, 0.92, cycle)),
+      toMouth = Math.max(graze, browse) * (1 - lying) * smooth(0.45, 0.62, cycle) * (1 - smooth(0.74, 0.92, cycle)),
       rootAlong = headA(0.245, -0.215),
       rootUp = headU(0.245, -0.215),
       face = Math.atan2(headA(0.32, -0.46) - rootAlong, rootUp - headU(0.32, -0.46)),
-      curl = curlFor(face, rootUp - ground - lerp(0.1, 0.03, graze)) + 0.08 * calm * (1 - graze);
+      curl = curlFor(face, rootUp - ground - lerp(0.1, 0.03, graze)) + 0.08 * calm * (1 - graze),
+      raised = browse > 0.01 ? raiseFor(face, leaf + 0.03 * Math.sin(time * 1.7 + animal.ph) - rootUp) : 0;
     let along = rootAlong,
       up = rootUp;
     for (let i = 0; i <= TRUNK_STEPS; i++) {
@@ -278,7 +296,9 @@ export function elephant(animal, def, build, size, time, hand, view, detail, sha
         trunk.up[k] = up;
         trunk.side[k] = 0.03 * calm * t * t * (1 - graze);
       }
-      const way = trunkWay(t + 0.5 / TRUNK_STEPS, face, curl, toMouth);
+      const at = t + 0.5 / TRUNK_STEPS,
+        hanging = trunkWay(at, face, curl, toMouth),
+        way = raised ? lerp(hanging, raisedWay(at, face, raised), browse * (1 - toMouth)) : hanging;
       along += (Math.sin(way) * TRUNK_LONG) / TRUNK_STEPS;
       up -= (Math.cos(way) * TRUNK_LONG) / TRUNK_STEPS;
     }
@@ -345,12 +365,16 @@ export function elephant(animal, def, build, size, time, hand, view, detail, sha
   }
 
   /* AN EAR: a sheet from its hinge to its rim, painted in strokes that sweep round with that rim. It swings
-     out from the neck and back, slowly, as an elephant cools itself */
+     out from the neck and back, slowly, as an elephant cools itself. When the head is lifted it hangs on, and turns
+     about the top of its hinge by a third as much */
   function ear(s, near) {
     const beat = Math.sin(time * 0.9 + animal.ph * 2 + 0.25 * s),
       swing = 0.5 + 0.16 * beat * (0.6 + 0.4 * Math.sin(time * 0.23 + animal.ph)),
       out = Math.sin(swing),
       rimCount = EAR_RIM.length,
+      hang = tilt > 0 ? tilt * 0.35 : tilt,
+      hangCos = Math.cos(hang),
+      hangSin = Math.sin(hang),
       hingeSide = up => s * (0.142 - 0.1 * smooth(-0.12, -0.32, up)),
       /* reach: 0 at the hinge, 1 at the rim; q: along the rim. The sheet curls in toward the shoulder at its rim */
       onEar = (reach, q, at) => {
@@ -362,8 +386,8 @@ export function elephant(animal, def, build, size, time, hand, view, detail, sha
           back = rimBack * reach,
           up = lerp(hingeUp, rimUp, reach),
           x = 0.085 - 0.02 * (q / (rimCount - 1)) - back * Math.cos(swing);
-        spot[at] = headA(x, up);
-        spot[at + 1] = headU(x, up);
+        spot[at] = headA(0.085, 0.075) + (x - 0.085) * hangCos - (up - 0.075) * hangSin;
+        spot[at + 1] = headU(0.085, 0.075) + (x - 0.085) * hangSin + (up - 0.075) * hangCos;
         spot[at + 2] = hingeSide(hingeUp) + s * (back * out + 0.035 * Math.sin(PI * Math.min(1, reach)));
       },
       /* the sheet faces out from the body and a little forward */
@@ -374,18 +398,18 @@ export function elephant(animal, def, build, size, time, hand, view, detail, sha
         (facing > 0 ? 1.13 : 0.92),
       seenWide = Math.max(0.16, Math.abs(facing));
     const at = 270 + (s + 1) * 24;
-    /* its shade on the neck and the shoulder, under the rim */
+    /* its shade on the neck and the shoulder, under the rim; none at the foot of it, where there is only air behind */
     if (midDetail > 0 && near > 0) {
       const dim = shade(skin, 0.76);
       for (let k = 0; k < 2; k++) {
-        const q = 3.1 + k * 2.2;
+        const q = 2.6 + k * 1.6;
         onEar(1.04, q, 0);
         onEar(1.05, q + 1.2, 3);
         onEar(1.02, q + 2.4, 6);
         ink(at + 20 + k);
         mark(
           spot[0], spot[1] - 0.012, spot[2] - s * 0.05, spot[3], spot[4] - 0.012, spot[5] - s * 0.05, spot[6],
-          spot[7] - 0.012, spot[8] - s * 0.05, 0.05, dim, dim, 2, 0.3, 0.05, midDetail * smooth(0.1, 0.5, near) * 0.8
+          spot[7] - 0.012, spot[8] - s * 0.05, 0.05, dim, dim, 2, 0.3, 0.05, midDetail * smooth(0.1, 0.5, near) * 0.8 * (1 - smooth(0.02, 0.2, tilt))
         );
       }
     }

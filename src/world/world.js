@@ -1,7 +1,7 @@
 // The world: everything that a number decides. makeWorld(seed) gives the same land, the same light, the same
 // plants in the same places and the same animals every time, and another world for another number.
 // Nothing here draws anything; paint.js paints what this file describes.
-import {BIOMES, FLORA, LOW, FAUNA, flightPace, ashore, roosting, asleep} from './nature.js';
+import {BIOMES, FLORA, LOW, FAUNA, flightPace, asThere, growsAs, ashore, roosting, asleep} from './nature.js';
 import {PARTS, partsFor, partOf, inPart} from './parts.js';
 import {doing, whenOf} from './hours.js';
 import {windOf, swellOf} from './wind.js';
@@ -524,6 +524,21 @@ export function fieldAt(W, x, z, k) {
   return fbm(x * 0.014 + W.nx * (2.1 + k), z * 0.014 + W.nz * (1.3 + k * 0.7), 3);
 }
 
+/* HOW HIGH UP A MOUNTAIN A KIND STANDS (belts, of its region in nature.js), as a share of the way to where the trees
+   end. inBelt: how much of it grows at a height above the water, 0 to 1, in a valley, where the land itself goes up
+   through the belts. atHeight: whether it is there at all, in a land that lies at one height (stands) */
+export function inBelt(W, key, height) {
+  const belts = W.biomeDef.belts,
+    belt = belts && W.layout === 'valley' && belts[key];
+  if (!belt) return 1;
+  const up = height / W.treeline;
+  return (belt[0] ? smooth(belt[0] - 0.12, belt[0] + 0.04, up) : 1) * (1 - smooth(belt[1] - 0.04, belt[1] + 0.12, up));
+}
+const atHeight = (region, layout, key) => {
+  const belt = region.belts && region.belts[key],
+    up = region.stands && region.stands[layout];
+  return !belt || up === undefined || (up >= belt[0] && up <= belt[1]);
+};
 /* THE PLANTS. Trees stand in woods and groves with open land between; within a wood one or two kinds lead. Each kind
    keeps to the ground it is known for on Earth: the shore, the wet low land, the dry heights, the open. Where the land
    goes on past the map the plants do too, thinning out toward the edge of what is painted. */
@@ -605,7 +620,8 @@ function plant(W, R) {
           const lowest = def.e ? def.e[0] : 0.9,
             highest = def.e ? def.e[1] : 999;
           let weight =
-            entry.share * smooth(lowest - 0.4, lowest + 0.6, height) * (1 - smooth(highest - 1, highest + 3, height));
+            entry.share * smooth(lowest - 0.4, lowest + 0.6, height) * (1 - smooth(highest - 1, highest + 3, height)) *
+            inBelt(W, entry.key, height);
           /* each kind has its own part of the stand noise, so that a wood is mostly of one or two kinds */
           const middle = (kind + 0.5) / landKinds,
             fromMiddle = Math.abs(stand - (0.3 + 0.4 * middle));
@@ -1237,17 +1253,19 @@ function animals(W, R) {
             ? height > 1.5 && height < W.treeline && normal[1] > 0.95
             : hab === 'crag'
               ? height > 16 && normal[1] > 0.78 && normal[1] < 0.95
-              : hab === 'shore'
-                ? height > 0.5 && height < 2.6 && normal[1] > 0.97
-                : hab === 'shallows'
-                  ? !W.ice && height < -0.12 && height > -0.55
-                  : hab === 'water'
-                    ? height < -Math.max(1.1, W.ice + 0.7) && height > -9 && Math.hypot(x, z) < 200
-                    : hab === 'channel'
-                      ? height < -3.4
-                      : hab === 'sea'
-                        ? height < -9 && toSea(x, z)
-                        : false;
+              : hab === 'pasture' /* the grass between the crags, never the floor of the valley */
+                ? height > 10 && height < W.treeline + 60 && normal[1] > 0.93
+                : hab === 'shore'
+                  ? height > 0.5 && height < 2.6 && normal[1] > 0.97
+                  : hab === 'shallows'
+                    ? !W.ice && height < -0.12 && height > -0.55
+                    : hab === 'water'
+                      ? height < -Math.max(1.1, W.ice + 0.7) && height > -9 && Math.hypot(x, z) < 200
+                      : hab === 'channel'
+                        ? height < -3.4
+                        : hab === 'sea'
+                          ? height < -9 && toSea(x, z)
+                          : false;
       if (ok && (!def || fed(def, hab, x, z, radius))) return [x, z];
     }
     return null;
@@ -1277,7 +1295,7 @@ function animals(W, R) {
      else the nearest; not where another group stands. A flock has the middle of its round inside the loop, so that it
      comes by */
   const settle = (key, R, close = false) => {
-    const awake = FAUNA[key],
+    const awake = asThere(key, W),
       def = asNow(W, awake),
       rest = resting(W, awake),
       kind = {key, def: def},
@@ -1359,7 +1377,7 @@ function animals(W, R) {
         far = -1,
         nearest = 1e9;
       for (let tries = 0; tries < 16; tries++) {
-        const found = find(def.hab, null, 0, R) || (def.hab === 'crag' ? find('meadow', null, 0, R) : null);
+        const found = find(def.hab, null, 0, R) || (def.hab === 'crag' ? find('pasture', null, 0, R) : null);
         if (!found) break;
         const off = walks ? apart(found[0], found[1], !!def.hunt) : 1e9;
         if (close) {
@@ -1396,7 +1414,7 @@ function animals(W, R) {
           for (let tries = 0; tries < 16; tries++) {
             const found =
               find(def.hab, def, radius, foodDice, near) ||
-              (def.hab === 'crag' ? find('meadow', def, radius, foodDice, near) : null);
+              (def.hab === 'crag' ? find('pasture', def, radius, foodDice, near) : null);
             if (!found) break;
             const off = walks ? apart(found[0], found[1], !!def.hunt) : 1e9;
             if (off > betterFar) {
@@ -3562,8 +3580,8 @@ export function makeWorld(seed, opt = {}) {
           ? def.leaf.all
           : def.leaf.summer
       : null;
-  const trees = some(R, region.trees, draw(R, region.treeN)),
-    shrubs = some(R, region.shrubs || [], draw(R, region.shrubN || [2, 4]));
+  const trees = some(R, region.trees.filter(key => atHeight(region, layout, key)), draw(R, region.treeN)),
+    shrubs = some(R, (region.shrubs || []).filter(key => atHeight(region, layout, key)), draw(R, region.shrubN || [2, 4]));
   W.flora = [...trees, ...shrubs].map((key, i) => {
     const def = FLORA[key];
     return {
@@ -3606,8 +3624,8 @@ export function makeWorld(seed, opt = {}) {
     }
   }
   const lows = (region.low || []).filter(key => {
-      const def = LOW[key];
-      return !def.when || def.when.includes(W.season);
+      const def = growsAs(key, W);
+      return (!def.when || def.when.includes(W.season)) && atHeight(region, layout, key);
     }),
     isBase = key => LOW[key].kind === 'grass' || LOW[key].kind === 'reed',
     flowers = lows.filter(key => !isBase(key) && !LOW[key].floor),
@@ -3619,10 +3637,10 @@ export function makeWorld(seed, opt = {}) {
     ...some(R, lows.filter(key => LOW[key].kind === 'reed'), 1)
   ];
   W.low = [...base, ...some(R, flowers, draw(R, region.flowerN || [4, 6]))].map((key, i) => ({
-    key: key, def: LOW[key], k: i, amount: lerp(0.6, 1, R())
+    key: key, def: growsAs(key, W), k: i, amount: lerp(0.6, 1, R())
   }));
   /* and what covers the ground between them, by dice of its own: it changes nothing else of the world */
-  for (const key of floor) W.low.push({key: key, def: LOW[key], k: W.low.length, amount: lerp(0.6, 1, floorDice())});
+  for (const key of floor) W.low.push({key: key, def: growsAs(key, W), k: W.low.length, amount: lerp(0.6, 1, floorDice())});
   W.treeH = 0;
   for (const kind of W.flora)
     if (!kind.def.small && !kind.def.solo && !kind.reef) W.treeH = Math.max(W.treeH, kind.def.h[1] * 0.9);

@@ -13,7 +13,7 @@ import * as THREE from 'three';
 import {swellPhases} from '../world/wind.js';
 import {
   MAP, GRID, REGIONS, REGION, REGION_COUNT, HALF, AREA_HALF, TAU, SEA, clamp, lerp, smooth, mix3, times, mkRng,
-  valueNoise, fbm, groundAt, woodAt, fieldAt, reefAt, gardenAt, LAYOUTS
+  valueNoise, fbm, groundAt, woodAt, fieldAt, reefAt, gardenAt, LAYOUTS, inBelt
 } from '../world/world.js';
 import {
   STROKE_SIZE, layer, put, lie, more, uniforms, commonGLSL, strokeMesh, strokeMat, plainMat, weather, passing, FINE, fine,
@@ -1108,7 +1108,8 @@ export function fieldMask(field, x, z, elevation) {
     smooth(field.th, field.th + 0.07, fieldAt(W, x, z, field.k)) *
     smooth(1.1, 2.4, elevation) *
     (1 - 0.85 * smooth(biome.woodAt - 0.02, biome.woodAt + 0.1, woodAt(W, x, z)) * Math.min(1, biome.cover * 1.2)) *
-    (UNDER ? 1 - 0.8 * gardenAt(W, x, z) : 1)
+    (UNDER ? 1 - 0.8 * gardenAt(W, x, z) : 1) *
+    inBelt(W, field.low.key, elevation)
   );
 }
 /* the meadow: two colours in patches, and over wide stretches a drier, paler ground or a darker, lusher one */

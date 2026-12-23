@@ -7,7 +7,8 @@
 // seabed.js. What is left here paints the boulders and the far forms.
 import * as THREE from 'three';
 import {
-  REGION, REGIONS, AREA_HALF, HALF, TAU, SEA, lerp, smooth, mix3, times, mkRng, woodAt, fieldAt, fbm, handOn, stoneTop
+  REGION, REGIONS, AREA_HALF, HALF, TAU, SEA, lerp, smooth, mix3, times, mkRng, woodAt, fieldAt, fbm, handOn, stoneTop,
+  inBelt
 } from '../world/world.js';
 import {STROKE_SIZE, layer, put, lie, more, leafage, strokeMesh, strokeMat} from '../paint/brush.js';
 import {tree, HOLDS} from './trees.js';
@@ -21,7 +22,7 @@ import {
   FIELDS, SUN, SUNH, shadowLength, glowOf, faces, HEART, day, SURF, UNDER_THE_SEA, colOf, hooks, hang, COMMON,
   lightReef, RANKD, RANKC, keepAt, builtFor, RANKL, LOWLOD, dropTile, regions, scene
 } from '../paint/paint.js';
-import {FLORA, LOW} from '../world/nature.js';
+import {FLORA, LOW, growsAs} from '../world/nature.js';
 
 /* reefMaterial: for the corals of a reef round the land, which the water colours by their depth (SUNK in brush.js) */
 const reefMaterial = strokeMat(COMMON, ['WORLD', 'LENS 1.', 'RANK', 'CULL', 'SUNK', 'RELIT 2'], {
@@ -656,7 +657,7 @@ export function lineup(keys, x = 0, z = 0, options = {}) {
           : null;
     lineupPlants = {W, plantsIn: W.plantsIn.map(() => []), flora: [], low: []};
     for (const key of keys) {
-      const lowDef = LOW[key];
+      const lowDef = LOW[key] && growsAs(key, {season, biome: W.biome, snow: W.snow});
       if (lowDef) {
         const gap = options.gap || 2,
           count = options.n || 7;
@@ -752,10 +753,14 @@ const layOn = (
 const UP_NORMAL = [0, 1, 0];
 /* how thick the flowers and cushions of one kind (lowKind, of W.low) stand at a place: in its fields, under the trees,
    along the shore or in stretches of the open */
-function stand(lowKind, x, z, above, wood) {
+const stand = (lowKind, x, z, above, wood) => {
+  const thickness = standAnywhere(lowKind, x, z, above, wood);
+  return thickness > 0 ? thickness * inBelt(W, lowKind.key, above) : thickness;
+};
+function standAnywhere(lowKind, x, z, above, wood) {
   const field = FIELDS.find(other => other.low === lowKind),
     def = lowKind.def;
-  if (field) return fieldMask(field, x, z, above) * 1.5;
+  if (field) return fieldMask(field, x, z, above) * 1.5; /* its belt too is in there: it colours the ground */
   if (def.floor)
     return def.where === 'shore'
       ? (1 - smooth(1.8, 3.6, above)) * smooth(0.5, 0.6, fieldAt(W, x, z, lowKind.k + 5)) * 0.6

@@ -50,6 +50,21 @@ bobcat; in the Alps the boar; in Svalbard the reindeer (it had caribou); on the 
 
 **Seasons:** the raccoon dog of Japan and the grey heron of the Alps stay in winter; the geese and swans of Honshu are gone by the cherry blossom, those of Hokkaido by winter; the sandhill cranes are not on the southern plains in summer.
 
+**Food and ground** (2026-12-23, `shift`, `eats` and `needs` in `nature.js`). Every four-legged kind and every wader and water bird was gone through for what it eats and where it stands; those in doubt were looked up in a search's
+summaries, not in the papers. Changed: eland, elephant and impala browse in the dry season and graze after the rains; red deer, sika and mountain hare browse under snow, the black-tailed jackrabbit in autumn and winter; the wild goat of Crete
+browses (four fifths shrubs in spring, Theodorou 1971); the brush rabbit keeps to the brush; ibex, chamois and desert bighorn are only in worlds with crags, and never on the floor of the valley; the long-billed curlew
+stands on the dry grass where it breeds (the prairie). Left as it was: the pronghorn, which eats herbs and low shrubs but in the open, where grazers stand.
+
+**When and where the plants grow** (2026-12-23, `leaf`, `bloom`, `when`, `e`, `shift` and `belts`). Every plant was gone through for its size, its ground, its leaves and its flowers.
+The doubtful ones were looked up, in summaries of searches, not in the floras themselves; where no source is named below it is common knowledge. Changed:
+*in flower:* gorse in spring only (its main season; it flowers in winter too, thinly), the corn poppy of the temperate north in summer, oleander and *Iris ensata* in summer, yarrow from summer (in California from spring);
+cotton grass and cloudberry no longer in autumn. Strawberry flowers in spring, bears in summer and has only leaves in autumn; wood sorrel flowers in spring, field pussytoes in spring, silverweed until summer.
+*in leaf:* giant coreopsis is bare in summer; some California buckeyes are brown then. *size:* the arctic willow is a mat of 12 to 30 cm, not a bush of 40 to 90.
+*ground:* Labrador tea on wet land, sea hibiscus, coco plum and Geiger tree by the shore, blue palo verde low along the washes, the Cretan date palm low by the water.
+*the Alps:* beech, sycamore, silver fir and hazel (new) low down, larch higher, arolla pine, mountain pine, green alder and alpenrose under the treeline, edelweiss and moss campion at the top; the river in the
+foothills has the low kinds and the pasture the high ones. Not sure: when the heads of *E. scheuchzeri* are shed (left in autumn); how high sea hibiscus, coco plum and Geiger tree go.
+Left as it was: trees of the temperate and northern woods stand at about half to two thirds of the height they can reach.
+
 **Savanna by the sea.** It is true in one place: Saadani in Tanzania, where a park of the savanna reaches the beach. Wildebeest, zebra, elephant, buffalo, giraffe and lion are there, gazelle and cheetah are not. The lesser flamingo is
 seen there too, by the mouth of the Wami; its great flocks are on the soda lakes. So a bay or a coast is Saadani, and an island is no longer drawn.
 
@@ -1112,6 +1127,7 @@ Parts: `alps` the Alps; `trentino` the Alps of Trentino.
 | greenalder | Green alder, *Alnus alnobetula* | all | WCVP; GBIF 21534 | lives there |
 | alpenrose | Alpenrose, *Rhododendron ferrugineum* | all | WCVP; GBIF 36688 | lives there |
 | juniper | Common juniper, *Juniperus communis* | all | WCVP; GBIF 47285 | lives there |
+| hazel | Hazel, *Corylus avellana* | all | EUNIS F3.173 (hazel thickets of the inner Alps and their edge) | added, low down only |
 | alpinegrass | Alpine meadow-grass, *Poa alpina* | all | WCVP; GBIF 34490 | lives there |
 | grass | Meadow grass, *Poa pratensis* | all | WCVP; GBIF 39940 | lives there |
 | cottongrass | Cotton grass, *Eriophorum angustifolium* | all | WCVP; GBIF 29127 | lives there |

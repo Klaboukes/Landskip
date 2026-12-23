@@ -139,6 +139,8 @@ Parts: `fennoscandia` Norway, Sweden and Finland; `russia` the taiga beyond the 
 | marshmarigold | Marsh marigold, *Caltha palustris* | all | sightings only (GBIF Fennoscandia 147973, Western Siberia 1871) | added |
 | spottedorchid | Heath spotted orchid, *Dactylorhiza maculata* | all | sightings only (GBIF Fennoscandia 173794, Western Siberia 1207) | added |
 | yarrow | Yarrow, *Achillea millefolium* | all | sightings only (GBIF Fennoscandia 203673, Western Siberia 2818) | added |
+| fairyring | Fairy ring champignon, *Marasmius oreades* | all | sightings only (GBIF 1129) | lives there |
+| flyagaric | Fly agaric, *Amanita muscaria* | all | sightings only (GBIF 11416) | lives there |
 | ptarmigan | Willow ptarmigan, *Lagopus lagopus* | all | sightings only (GBIF Fennoscandia 151828, Western Siberia 236) | added |
 | whiteptarmigan | Willow ptarmigan in winter, *Lagopus lagopus* | all | sightings only (GBIF Fennoscandia 151828, Western Siberia 236) | added |
 | blackgrouse | Black grouse, *Lyrurus tetrix* | all | sightings only (GBIF Fennoscandia 260132, Western Siberia 1050) | added |
@@ -247,6 +249,9 @@ One land, the Atlantic side of Europe.
 | meadowsweet | Meadowsweet, *Filipendula ulmaria* | all | sightings only (GBIF 795439) | added |
 | loosestrife | Purple loosestrife, *Lythrum salicaria* | all | sightings only (GBIF 508657) | added |
 | yarrow | Yarrow, *Achillea millefolium* | all | sightings only (GBIF 1107519) | added |
+| puffball | Giant puffball, *Calvatia gigantea* | there | sightings only (GBIF 11292) | lives there |
+| fairyring | Fairy ring champignon, *Marasmius oreades* | there | sightings only (GBIF 24578) | lives there |
+| flyagaric | Fly agaric, *Amanita muscaria* | there | sightings only (GBIF 200104) | lives there |
 | partridge | Grey partridge, *Perdix perdix* | all | sightings only (GBIF 373710) | added |
 | goldfinch | European goldfinch, *Carduelis carduelis* | all | sightings only (GBIF 3191062) | added |
 | woodpigeon | Common wood pigeon, *Columba palumbus* | all | sightings only (GBIF 5837143) | added |
@@ -987,6 +992,7 @@ Parts: `hokkaido` Hokkaido, in the north of Japan; `honshu` Honshu, in Japan; `k
 | stimpsonghost | Stimpson’s ghost crab, *Ocypode stimpsoni* | honshu, kyushu, sado | sightings only (GBIF 133) | lives there, summer and autumn (step 57) |
 | sanderling | Sanderling, *Calidris alba* | all | sightings only (GBIF 3765) | lives there, spring and autumn (step 57) |
 | goldbandlily | Golden-rayed lily, *Lilium auratum* | honshu | sightings only (GBIF Hokkaido 1, Honshu 1083, Kyushu 0, Sado 4) | added |
+| flyagaric | Fly agaric, *Amanita muscaria* | hokkaido, honshu | sightings only (GBIF 168; none in the boxes of Kyushu and Sado) | in those parts only |
 | greenpheasant | Green pheasant, *Phasianus versicolor* | honshu, kyushu, sado | sightings only (GBIF Hokkaido 8, Honshu 12544, Kyushu 289, Sado 64) | added |
 | greystarling | White-cheeked starling, *Spodiopsar cineraceus* | all | sightings only (GBIF Hokkaido 1529, Honshu 80939, Kyushu 3800, Sado 74) | added |
 | azuremagpie | Azure-winged magpie, *Cyanopica cyanus* | honshu | sightings only (GBIF Hokkaido 1, Honshu 18769, Kyushu 2, Sado 0) | added |
@@ -1088,6 +1094,9 @@ Parts: `parkland` the aspen parkland of Canada; `shortgrass` the shortgrass plai
 | milkweed | Common milkweed, *Asclepias syriaca* | tallgrass | sightings only (GBIF parkland 9, shortgrass 14, tallgrass 1526, Rockies 1) | added |
 | woodlily | Wood lily, *Lilium philadelphicum* | parkland, shortgrass, rockies | sightings only (GBIF parkland 1208, shortgrass 32, tallgrass 3, Rockies 1570) | added |
 | yarrow | Yarrow, *Achillea millefolium* | all | sightings only (GBIF parkland 1791, shortgrass 619, tallgrass 845, Rockies 3847) | added |
+| puffball | Giant puffball, *Calvatia gigantea* | tallgrass | sightings only (GBIF 78; the parkland and the foot of the Rockies 5 each, the shortgrass 2) | in that part only |
+| fairyring | Fairy ring champignon, *Marasmius oreades* | all | sightings only (GBIF 318) | lives there |
+| flyagaric | Fly agaric, *Amanita muscaria* | parkland, rockies | sightings only (GBIF 382; its birches and spruces are not in the other two) | in those parts only |
 | switchgrass | Switchgrass, *Panicum virgatum* | shortgrass, tallgrass | sightings only (GBIF parkland 5, shortgrass 455, tallgrass 649, Rockies 0) | added |
 | littlebluestem | Little bluestem, *Schizachyrium scoparium* | all | sightings only (GBIF parkland 122, shortgrass 474, tallgrass 492, Rockies 87) | added |
 | prairiechicken | Greater prairie chicken, *Tympanuchus cupido* | shortgrass, tallgrass | sightings only (GBIF parkland 57, shortgrass 2499, tallgrass 4161, Rockies 5) | added |
@@ -1178,6 +1187,9 @@ Parts: `alps` the Alps; `trentino` the Alps of Trentino.
 | marshmarigold | Marsh marigold, *Caltha palustris* | all | sightings only (GBIF 65430) | added |
 | fireweed | Fireweed, *Chamaenerion angustifolium* | all | sightings only (GBIF 48032) | added |
 | yarrow | Yarrow, *Achillea millefolium* | all | sightings only (GBIF 76460) | added |
+| puffball | Giant puffball, *Calvatia gigantea* | all | sightings only (GBIF 299) | lives there |
+| fairyring | Fairy ring champignon, *Marasmius oreades* | all | sightings only (GBIF 2130) | lives there |
+| flyagaric | Fly agaric, *Amanita muscaria* | all | sightings only (GBIF 10834) | lives there |
 | rockptarmigan | Rock ptarmigan, *Lagopus muta* | all | sightings only (GBIF 20888) | added |
 | snowptarmigan | Rock ptarmigan in winter, *Lagopus muta* | all | sightings only (GBIF 20888) | added |
 | blackgrouse | Black grouse, *Lyrurus tetrix* | all | sightings only (GBIF 39006) | added |

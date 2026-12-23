@@ -8,7 +8,8 @@
 //   e (how high above the water it stands, from and to), solo (stands alone in the open), small (a shrub).
 //   How high up a mountain it stands is said by the region (belts).
 //   What stands on the sea floor is in the same list: corals and sponges (dome, fan, wands, umbrella), kelp.
-// A low plant: kind (grass, reed, flower, cushion, plume), col, h, when (seasons), where (meadow, field, shore, wood),
+// A low plant: kind (grass, reed, flower, cushion, plume; fungus, which is none but stands among them), col, h,
+//   when (seasons), where (meadow, field, shore, wood),
 //   shift (what is otherwise in a season or a region: growsAs), fl (what it bears, where that is not what its genus has).
 // An animal: form (quad, flock, soar, wader, swim, whale, dolphin; under water school, glide, jelly), hab (where its
 // group lives:
@@ -23,7 +24,7 @@
 // light goes out).
 
 import {
-  rgb, tree, shrub, evergreen, deciduous, flower, cushion, grass, quad, flock, soarer, wader, swimmer, fish, glider, jelly
+  rgb, tree, shrub, evergreen, deciduous, flower, cushion, fungus, grass, quad, flock, soarer, wader, swimmer, fish, glider, jelly
 } from './kinds.js';
 import {setHabits} from './hours.js';
 import * as caribbean from './caribbean.js';
@@ -1087,6 +1088,10 @@ Object.assign(LOW, {
       floor: 1, shift: {spring: {fl: 'cups', col: rgb(0.95, 0.95, 0.9)}, autumn: {fl: 'none', col: rgb(0.13, 0.26, 0.06)}}
     }
   ),
+  /* fungi (fungi.js: where each stands) */
+  puffball: fungus('Giant puffball', 'Calvatia gigantea', 0.18, 0.45, rgb(0.92, 0.89, 0.8), ['summer', 'autumn'], 'meadow'),
+  fairyring: fungus('Fairy ring champignon', 'Marasmius oreades', 0.04, 0.08, rgb(0.74, 0.52, 0.3), ['summer', 'autumn'], 'meadow'),
+  flyagaric: fungus('Fly agaric', 'Amanita muscaria', 0.1, 0.24, rgb(0.82, 0.07, 0.025), ['autumn'], 'wood'),
   bistort: flower('Alpine bistort', 'Bistorta vivipara', 0.1, 0.25, rgb(0.95, 0.9, 0.92), ['summer'], 'meadow', {spike: 1}),
   /* Japan */
   nanohana: flower('Field mustard', 'Brassica rapa', 0.6, 1, rgb(0.98, 0.86, 0.08), ['spring'], 'field'),
@@ -2537,7 +2542,7 @@ export const BIOMES = {
     low: [
       'grass', 'tuftedhair', 'reed', 'fireweed', 'cottongrass', 'heather', 'lingonberry', 'cloudberry',
       'globeflower', 'cranesbill', 'bilberry', 'harebell', 'haircap', 'woodmoss', 'crowberry', 'woodsorrel',
-      'silverweed', 'marshmarigold', 'spottedorchid', 'yarrow'
+      'silverweed', 'marshmarigold', 'spottedorchid', 'yarrow', 'fairyring', 'flyagaric'
     ],
     flowerN: [6, 9],
     fauna: [
@@ -2601,7 +2606,7 @@ export const BIOMES = {
       'grass', 'yorkshirefog', 'reed', 'bulrush', 'heather', 'bluebell', 'poppy', 'buttercup', 'oxeye', 'foxglove',
       'cowslip', 'cornflower', 'meadowcranesbill', 'thrift', 'daffodil', 'woodanemone', 'redclover', 'cuckooflower',
       'yellowiris', 'scabious', 'haircap', 'whiteclover', 'daisy', 'plantain', 'woodsorrel', 'silverweed',
-      'strawberry', 'meadowsweet', 'loosestrife', 'yarrow'
+      'strawberry', 'meadowsweet', 'loosestrife', 'yarrow', 'puffball', 'fairyring', 'flyagaric'
     ],
     flowerN: [8, 10],
     fauna: [
@@ -2977,7 +2982,7 @@ export const BIOMES = {
     shrubN: [3, 5],
     low: [
       'grass', 'sasa', 'reed', 'iris', 'susuki', 'spiderlily', 'nanohana', 'kikyo', 'katakuri', 'jprimrose',
-      'ominaeshi', 'kisuge', 'mizubasho', 'nogiku', 'haircap', 'woodmoss', 'woodsorrel', 'goldbandlily'
+      'ominaeshi', 'kisuge', 'mizubasho', 'nogiku', 'haircap', 'woodmoss', 'woodsorrel', 'goldbandlily', 'flyagaric'
     ],
     flowerN: [6, 9],
     fauna: [
@@ -3044,7 +3049,8 @@ export const BIOMES = {
     low: [
       'bluestem', 'bluegrama', 'reed', 'bulrush', 'lupine', 'paintbrush', 'sunflower', 'goldenrod', 'coneflower',
       'blazingstar', 'prairiesmoke', 'blanketflower', 'pasque', 'bergamot', 'smoothaster', 'pussytoes', 'silverweed',
-      'blackeyedsusan', 'prairieclover', 'milkweed', 'woodlily', 'yarrow', 'switchgrass', 'littlebluestem'
+      'blackeyedsusan', 'prairieclover', 'milkweed', 'woodlily', 'yarrow', 'switchgrass', 'littlebluestem',
+      'puffball', 'fairyring', 'flyagaric'
     ],
     flowerN: [8, 10],
     fauna: [
@@ -3104,14 +3110,15 @@ export const BIOMES = {
       eularch: [0.25, 9], greenalder: [0.5, 9], arolla: [0.55, 9], mugo: [0.55, 9], alpenrose: [0.55, 9],
       strawberry: [0, 0.6], whiteclover: [0, 0.7], martagon: [0, 0.75], yellowgentian: [0.2, 9], bellflower: [0.3, 9],
       alpinepasque: [0.4, 9], forgetmenot: [0.5, 9], alpineaster: [0.5, 9], alpineclover: [0.5, 9],
-      crowberry: [0.55, 9], edelweiss: [0.6, 9], mosscampion: [0.7, 9], dwarfwillow: [0.7, 9]
+      crowberry: [0.55, 9], edelweiss: [0.6, 9], mosscampion: [0.7, 9], dwarfwillow: [0.7, 9],
+      puffball: [0, 0.5], fairyring: [0, 0.75]
     },
     stands: {hills: 0.78, river: 0.12},
     low: [
       'alpinegrass', 'grass', 'cottongrass', 'heather', 'mosscampion', 'globeflower', 'bilberry', 'gentian',
       'alpinepasque', 'arnica', 'edelweiss', 'alpineaster', 'crocus', 'forgetmenot', 'yellowgentian', 'bellflower',
       'whiteclover', 'dwarfwillow', 'crowberry', 'strawberry', 'woodmoss', 'martagon', 'alpineclover', 'monkshood',
-      'marshmarigold', 'fireweed', 'yarrow'
+      'marshmarigold', 'fireweed', 'yarrow', 'puffball', 'fairyring', 'flyagaric'
     ],
     flowerN: [8, 10],
     fauna: [

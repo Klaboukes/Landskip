@@ -14,4 +14,4 @@ What went out is in this file's history: 13 rows later on 2026-12-23 (`git show 
 | --- | --- | --- | --- |
 | Little auk, murres in the air | One frame for both: the wings are too broad and long for an auk's, and they beat three times a second where a real one's are a blur | 28 | `fliers.js` |
 | Weddell and crabeater seals, from straight ahead | The strokes along the body meet in a fan behind the head, a little like a shell; from every other side it is a seal | 29 | `icefolk.js` |
-| Moose, pony, camargue | A dark, pointed triangle on the flank behind the shoulder: the body is still loose leaves, where the heavy animals have had a closed skin since 2026-12-23 (`tubes.js`) | 27 | `beasts.js` |
+| Red deer, and likely its near kin on the same frame | The tail is a blade that stands over the croup, and with the head down the neck meets the withers in a point (seen beside the ponies, 2026-12-23) | 27 | `beasts.js` |

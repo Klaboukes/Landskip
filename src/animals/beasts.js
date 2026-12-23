@@ -59,8 +59,8 @@ const capped = colour => {
    wd: how broad its trunk is, as a share of how deep it is; hmp: how much of its hump stands out over the line of its
    back; upfore: it gets up fore legs first, as a dog or a horse does, not rump first as a cow;
    hide: its body, legs, mane and tail are painted by hides.js, in the shape of that name (a zebra, a tiger, a cheetah), an
-   elephant's by elephants.js, that of the hippopotamus, the lion, the buffalo, the eland, the swine and the bears
-   (heavy), and their heads, by heavies.js */
+   elephant's by elephants.js, that of the hippopotamus, the lion, the buffalo, the eland, the swine, the bears, the
+   moose and the horses (heavy), and their heads, by heavies.js */
 const BASE_FRAME = {
   croup: 1.02,
   dip: 0.04,
@@ -150,8 +150,6 @@ const LOOKS = {
   Odocoileus: {
     pad: 0.34, muz: [0.4, 0.33, 0.26], chin: [0.84, 0.8, 0.72], ring: [0.62, 0.54, 0.44], brow: [0.15, 0.1, 0.07]
   },
-  Alces: {skull: 0.86, nose: 0.74, broad: 0.62, snout: 0.62, droop: 0.16, pad: 0.16, muz: [0.15, 0.12, 0.1]},
-  Equus: {nose: 0.55, broad: 0.8, snout: 0.5, pad: 0},
   Eudorcas: {
     skull: 0.96, nose: 0.46, snout: 0.4, pad: 0.24, chin: [0.86, 0.8, 0.7], ring: [0.86, 0.8, 0.7],
     band: [0.07, 0.05, 0.04], brow: [0.42, 0.2, 0.09]
@@ -178,7 +176,7 @@ const FRAMES = {
     head: 'hoofed', pace: 0.97, up: 0.75, nl: 1.1, croup: 1, dip: 0.01, tuck: 0.92, hdd: 0.55, arm: 0.14, can: 0.055, ear: 0.8, nk: 0.66
   },
   horse: {
-    head: 'hoofed', pace: 1.1, up: 0.8, nl: 1.15, croup: 1, dip: 0.05, tuck: 0.9, nbu: 0.83, face: -0.95, hdd: 0.44, mz: 0.62, nk: 0.7,
+    head: 'far', hide: 'heavy', pace: 1.1, up: 0.68, nl: 1.02, croup: 1, dip: 0.05, tuck: 0.9, nbu: 0.83, face: -0.95, hdd: 0.44, mz: 0.62, nk: 0.7,
     arm: 0.15, gask: 0.2, can: 0.06, tail: 'hair', ear: 0.55, upfore: 1
   },
   bison: {
@@ -210,7 +208,7 @@ const FRAMES = {
     arm: 0.24, gask: 0.24, can: 0.11, lat: 0.11, tail: 'none', ear: 0.4, earup: 0, pace: 0.84, head: 'muskox'
   },
   moose: {
-    head: 'hoofed', pace: 0.95, up: 0.5, nl: 1.2, croup: 0.93, dip: 0.02, tuck: 0.8, nbu: 0.74, face: -0.75, hdd: 0.5, mz: 0.85,
+    head: 'far', hide: 'heavy', pace: 0.95, dk: 0.88, up: 0.28, nl: 1.2, croup: 0.93, dip: 0.02, tuck: 0.8, nbu: 0.74, face: -0.75, hdd: 0.5, mz: 0.85,
     nk: 0.6, arm: 0.13, gask: 0.17, can: 0.06, ear: 1.1
   },
   elephant: {
@@ -1390,7 +1388,8 @@ const HIDE_HAND = {
 /* what heavies.js is told: where the neck leaves the body and where the skull is, which way the face points; and what
    elephants.js is told: where its skull is and how it is tilted, where it is when the head is carried high */
 const heavyParts = {
-  neckAlong: 0, neckUp: 0, headAlong: 0, headUp: 0, faceCos: 1, faceSin: 0, headLong: 0, ground: 0, lying: 0
+  neckAlong: 0, neckUp: 0, headAlong: 0, headUp: 0, faceCos: 1, faceSin: 0, headLong: 0, ground: 0, lying: 0,
+  gallop: 0
 };
 const elephantParts = {
   pollAlong: 0, pollUp: 0, restAlong: 0, restUp: 0, tilt: 0, ground: 0, graze: 0, lying: 0
@@ -1787,8 +1786,9 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
     faceCos = Math.cos(faceAngle),
     faceSin = Math.sin(faceAngle);
   /* a heavy animal with its head on the ground puts it out before its feet: its short neck straight down is folded
-     under its breast */
-  const putOut = build.hide === 'heavy' ? 0.2 * (1 - (1 - grazeShare) * (1 - napShare)) : 0,
+     under its breast. A horse and a moose have a neck long enough */
+  const hasShortNeck = build.hide === 'heavy' && kind !== 'horse' && kind !== 'moose',
+    putOut = hasShortNeck ? 0.2 * (1 - (1 - grazeShare) * (1 - napShare)) : 0,
     pollAlong = (neckBaseAlong + putOut + neckLength * Math.cos(neckAngle)) * size,
     pollUp = (neckBaseUp + neckLength * Math.sin(neckAngle)) * size,
     headLengthMetres = headLength * size,
@@ -1891,6 +1891,7 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
       own.headLong = headLength;
       own.ground = lieGround;
       own.lying = lieShare;
+      own.gallop = gallop;
       heavy(animal, def, build, size, time, HIDE_HAND, hideView, hideDetail, shade, own);
       return;
     }
@@ -1962,9 +1963,7 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
       isPad = build.th > 0 && !isFore,
       /* the forearm and the gaskin grow out of the body, and thin out on the cannon below the joint: it is one leg */
       rise = isPad ? 0 : 0.25,
-      down = isPad ? 0 : 0.3,
-      /* a moose is pale only below the hock and the knee */
-      endColour = kind === 'moose' ? upperColour : colour;
+      down = isPad ? 0 : 0.3;
     stroke(
       lerp(legAlong[base + upperJoint], legAlong[base + upperJoint - 1], rise),
       lerp(legUp[base + upperJoint], legUp[base + upperJoint - 1], rise), legSide[base + upperJoint],
@@ -1976,7 +1975,7 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
       isPad
         ? legUp[base + lowerJoint] + boneUp * 0.14
         : lerp(legUp[base + lowerJoint], legUp[base + lastJoint], down),
-      legSide[base + lowerJoint], (isFore ? build.arm : build.gask) * size * (1 - 0.3 * lieShare), upperColour, endColour,
+      legSide[base + lowerJoint], (isFore ? build.arm : build.gask) * size * (1 - 0.3 * lieShare), upperColour, colour,
       1, 0.3, 0, legShown
     );
     stroke(
@@ -2062,7 +2061,7 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
         bodyDetail * (1 - lieHind)
       );
       /* the thigh, from the croup, as broad as from the stifle to the buttock, down into the gaskin, whose colour it
-         takes on; legs of another colour (a moose's) keep it to themselves */
+         takes on; legs of another colour (a musk ox's) keep it to themselves */
       stroke(
         -0.35 * bodyLength, topLine(-0.35) * size - w * (0.55 + sunk), side0, -0.37 * bodyLength + carried * 0.5,
         lerp(topLine(-0.37) * size, stifleUp, 0.7), (side0 + legSide[joint + 1]) * 0.5,
@@ -2158,13 +2157,7 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
         tailRootAlong - 0.06 * size - stream * 0.52, tailRootUp - 0.64 * size + stream * 0.3, tailSwing * 2,
         size * 0.075, tailColour, tailColour, 2, 0.45, 0, bodyDetail
       );
-    } else if (tailKind === 'hair')
-      stroke(
-        tailRootAlong, tailRootUp, 0, tailRootAlong - 0.1 * size, onFloor(tailRootUp - 0.24 * size), tailSwing,
-        tailRootAlong - lerp(0.07, 0.3, lieHind) * size, onFloor(tailRootUp - 0.62 * size), tailSwing * 2,
-        size * 0.13, tailColour, tailColour, 1,
-        0.45, 0, bodyDetail
-      );
+    }
     else if (tailKind === 'brush')
       stroke(
         tailRootAlong + 0.03 * size, tailRootUp - 0.03 * size, 0, tailRootAlong - 0.2 * size, tailRootUp - 0.14 * size,
@@ -2550,7 +2543,7 @@ const HEAD = {
   },
   /* a dog (wolf, fox, jackal): a skull with a stop before it, a long muzzle that tapers to a dark nose, pricked ears,
      larger on the small kinds. A hyena on the same skull: a blunt dark muzzle and round ears */
-  /* a deer, an antelope, a goat, a horse, an ox: one skull, on which LOOKS says how deep, how broad and what colour. From
+  /* a deer, an antelope, a goat: one skull, on which LOOKS says how deep, how broad and what colour. From
      beside it, it narrows from the round cheek to a blunt muzzle; from before it is as broad as the real one between the
      eyes, and narrows to the nose */
   hoofed(
@@ -2620,8 +2613,8 @@ const HEAD = {
         earColour = shade(times(headAlbedo, 0.72), nearShade),
         innerColour = shade(mix3(headAlbedo, look.chin || times(headAlbedo, 1.5), 0.5), nearShade),
         earBack = build.earup ? 0.1 : 0.06,
-        earRise = build.earup ? (build.kind === 'horse' ? 1.15 : 0.8) : 0.1,
-        earOut = build.earup ? (build.kind === 'horse' ? 0.22 : 0.56) : 0.95;
+        earRise = build.earup ? 0.8 : 0.1,
+        earOut = build.earup ? 0.56 : 0.95;
       for (let s = -1; s <= 1; s += 2) {
         const rootZ = s * look.broad * 0.34;
         strokeIndex = 252 + (s + 1) * 2;
@@ -3640,25 +3633,6 @@ function extras(
     muskoxCoat(
       animal, def, build, size, bodyLength, bodyDepth, midDetail, fineDetail, side, nearShade, shade, headParts
     );
-  else if (def.mane) {
-    const maneColour = shade(def.mane, nearShade);
-    strokeIndex = 110;
-    stroke(
-      witherAlong + size * 0.06, witherUp, 0,
-      (witherAlong + size * 0.06 + pollAlong) * 0.5 - bodyDepth * build.nk * 0.05,
-      (witherUp + pollUp) * 0.5 + bodyDepth * build.nk * 0.05, 0, pollAlong - headLengthMetres * 0.02,
-      pollUp + headLengthMetres * 0.04, 0, size * 0.07, maneColour, maneColour, 0, 0.45, 0.05, midDetail
-    );
-    if (kind === 'horse')
-      stroke(
-        pollAlong - headLengthMetres * 0.05, pollUp + headLengthMetres * 0.08, 0,
-        pollAlong + faceCos * headLengthMetres * 0.18 - faceSin * headDepthMetres * 0.3,
-        pollUp + faceSin * headLengthMetres * 0.18 + faceCos * headDepthMetres * 0.3, side * headDepthMetres * 0.1,
-        pollAlong + faceCos * headLengthMetres * 0.36 - faceSin * headDepthMetres * 0.2,
-        pollUp + faceSin * headLengthMetres * 0.36 + faceCos * headDepthMetres * 0.2, side * headDepthMetres * 0.15,
-        size * 0.06, maneColour, maneColour, 1, 0.5, 0.07, midDetail
-      );
-  }
   if (kind === 'bison' || (kind === 'goat' && def.horn > 1 && def.latin.startsWith('Capra'))) {
     const beardColour = shade(times(headParts.headA, 0.7), nearShade),
       /* its root lies inside the chin: a pointed stroke that begins under it hangs loose */
@@ -3721,18 +3695,6 @@ function extras(
         );
       }
     }
-  }
-  /* a moose's bell: a flap of skin and hair under its throat, rooted in it */
-  if (kind === 'moose') {
-    const bellColour = shade(times(def.coat, 0.8), nearShade),
-      bellAlong = headMidAlong + faceCos * headLengthMetres * 0.14 + faceSin * headDepthMetres * 0.18,
-      bellUp = headMidUp + faceSin * headLengthMetres * 0.14 - faceCos * headDepthMetres * 0.18;
-    strokeIndex = 128;
-    stroke(
-      bellAlong, bellUp, 0, bellAlong - headLengthMetres * 0.02, bellUp - headLengthMetres * 0.28, 0,
-      bellAlong + headLengthMetres * 0.01, bellUp - headLengthMetres * 0.48, 0, headLengthMetres * 0.17, bellColour,
-      bellColour, 1, 0.5, 0.03, midDetail
-    );
   }
   if (def.mark === 'spot') spots(animal, def, build, size, bodyLength, bodyDepth, midDetail, nearShade, shade, headParts);
 }

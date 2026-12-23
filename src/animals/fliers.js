@@ -422,10 +422,11 @@ export function lands(group, def, t, secs) {
   }
   return false;
 }
-/* how much of its height it has at that time, 0 on the ground; each bird a little sooner or later than the next */
-const aloftNow = animal =>
+/* how much of its height it has at that time, 0 on the ground; each bird a little sooner or later than the next. The
+   first of a V starts down first and the ends of its arms last, or it would sink as one stiff thing */
+const aloftNow = (animal, i) =>
   Math.min(
-    smooth(0.4 + animal.r, DOWN, stopTimes[0]),
+    smooth(0.4 + animal.r, DOWN + 2 - Math.ceil((i % 13) / 2) + animal.r2, stopTimes[0]),
     stopTimes[1] > 1e8 ? 1 : smooth(0.2 + animal.r * 1.2, CLIMB, stopTimes[1])
   );
 export const heading = (group, def, t, out = pathPoint) => {
@@ -527,7 +528,7 @@ function place(group, def, build, animal, i, t, out) {
   }
   const coming = entry.land && !group.show,
     distance = coming ? distanceAt(entry, speed, t) : t * speed,
-    aloft = coming ? aloftNow(animal) : 1,
+    aloft = coming ? aloftNow(animal, i) : 1,
     bearing = entry.ph + (entry.dir * (distance - lag)) / entry.rad;
   if (coming && stopTimes[0] === 0 && stopTimes[1] === 0) rise = 0;
   path(entry, bearing, pathPoint);
@@ -639,6 +640,15 @@ export function fly(group, def, time) {
       animal.am *= 1 - 0.9 * smooth(DOWN, DOWN - 3, untilStand) * smooth(2.2, 4, untilStand);
       animal.pitch += 0.55 * smooth(3.4, 1.2, untilStand) * smooth(-0.1, 0.6, untilStand);
     } else if (coming && sinceOff < CLIMB) animal.pitch += 0.2 * smooth(0, 1, sinceOff) * smooth(6, 2, sinceOff);
+    if (coming && build.kind === 'goose') {
+      /* geese whiffle: some of them roll from side to side on the way down, to lose height sooner */
+      if (animal.r2 > 0.45 && untilStand < DOWN)
+        animal.ro +=
+          0.75 * Math.sin(untilStand * (1.9 + 0.5 * animal.seed) + animal.ph) * smooth(DOWN - 3, DOWN - 7, untilStand) *
+          smooth(4, 6.5, untilStand);
+      /* the feet come down before the ground does, and are drawn up again soon after it is off */
+      animal.feet = Math.max(smooth(5.5, 3, untilStand), smooth(2.4, 0.8, sinceOff));
+    }
   }
 }
 
@@ -1530,6 +1540,26 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
       stroke(
         f0, -halfDepth * 0.55, sign * halfWidth * 0.3, (f0 + f1) * 0.5, -halfDepth * 0.45, sign * halfWidth * 0.2, f1,
         -halfDepth * 0.3, sign * halfWidth * 0.12, legWidth, legColour, legColour, 0, 0.25, 0.02, levelBody
+      );
+    }
+  }
+  /* the feet of a goose that comes down, let down and held out before it (fly) */
+  if (animal.feet > 0.01) {
+    const legColour = shade(colours.leg, sideLight),
+      down = animal.feet;
+    strokeIndex = 72;
+    for (let sign = -1; sign <= 1; sign += 2) {
+      const hipX = -backLength * 0.25,
+        out = halfWidth * 0.5 * sign,
+        footX = lerp(-backLength * 0.6, backLength * 0.3, down),
+        footY = -halfDepth * (0.8 + 1.1 * down);
+      stroke(
+        hipX, -halfDepth * 0.6, out, (hipX + footX) * 0.5 - backLength * 0.06, (footY - halfDepth * 0.6) * 0.5, out,
+        footX, footY, out, 0.018 * size, legColour, legColour, 0, 0.25, 0.022, levelFins * smooth(0, 0.3, down)
+      );
+      stroke(
+        footX - 0.008 * size, footY, out, footX + 0.016 * size, footY + 0.008 * size, out, footX + 0.045 * size,
+        footY + 0.022 * size, out, 0.032 * size, legColour, legColour, 2, 0.25, 0.023, levelFins * smooth(0, 0.3, down)
       );
     }
   }

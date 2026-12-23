@@ -71,7 +71,10 @@ export function paintRanges(strokes, W) {
       if (high < 5) continue;
       const rock = mix3(ground.rock, ground.rock2, 0.3);
       lay(
-        [place(u - 2.4 / columns, crest(u - 1.6 / columns) * 0.5), place(u, high * 0.5), place(u + 2.4 / columns, crest(u + 1.6 / columns) * 0.5)],
+        [
+          place(u - 2.4 / columns, crest(u - 1.6 / columns) * 0.5), place(u, high * 0.5),
+          place(u + 2.4 / columns, crest(u + 1.6 / columns) * 0.5)
+        ],
         high * 0.86, rock, face(u, 0.3), 0.86, 0, 0.2, high * 0.5
       );
     }

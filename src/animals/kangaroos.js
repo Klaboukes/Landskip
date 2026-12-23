@@ -314,7 +314,9 @@ export const rooTall = animal =>
 export const hopFrame = def => ({pace: 5.2, beat: 1 / beatOf(def.size)});
 
 /* THE PAINTING */
-const RUMP = [[-0.1, 0.095, 0.085], [0.02, 0.135, 0.115], [0.15, 0.132, 0.115], [0.28, 0.108, 0.098], [0.39, 0.09, 0.083]],
+const RUMP = [
+    [-0.1, 0.095, 0.085], [0.02, 0.135, 0.115], [0.15, 0.132, 0.115], [0.28, 0.108, 0.098], [0.39, 0.09, 0.083]
+  ],
   THROAT = [[0.12, 0.07, 0.056], [0.6, 0.056, 0.046], [1.05, 0.05, 0.042]],
   /* the skull along the face, in shares of its length: [along, up, half its height, half its breadth] */
   FACE = [
@@ -561,8 +563,8 @@ export function roo(strokes, baseOpacity, born, animal, def, time) {
       const u = lerp(0.6, 4.6, (k * 0.618) % 1),
         round = lerp(-1.9, 1.9, (k * 0.7549) % 1);
       strip(
-        trunk, u + 0.35, u, u - 0.35, round - 0.14, round + 0.14, 90 + k, k & 1 ? 1.09 : 0.9, 0.022, largeDetail * 0.6, 1,
-        round > 0 ? 0.08 : -0.08, 1
+        trunk, u + 0.35, u, u - 0.35, round - 0.14, round + 0.14, 90 + k, k & 1 ? 1.09 : 0.9, 0.022,
+        largeDetail * 0.6, 1, round > 0 ? 0.08 : -0.08, 1
       );
     }
   }
@@ -658,8 +660,8 @@ export function roo(strokes, baseOpacity, born, animal, def, time) {
     strokeIndex = ink + 30;
     mark(
       hipAlong - 0.03, hipUp + 0.1, own * 0.1, lerp(hipAlong, kneeAlong, 0.35), lerp(hipUp, kneeUp, 0.35), own * 0.125,
-      lerp(hipAlong, kneeAlong, 0.8), lerp(hipUp, kneeUp, 0.8) - 0.03, own * 0.11, 0.19, round, shade(coat, tone * 0.9), 2,
-      0.25, 0.026, bodyDetail * smooth(0.05, 0.35, own * view.beside) * (1 - 0.6 * lies)
+      lerp(hipAlong, kneeAlong, 0.8), lerp(hipUp, kneeUp, 0.8) - 0.03, own * 0.11, 0.19, round,
+      shade(coat, tone * 0.9), 2, 0.25, 0.026, bodyDetail * smooth(0.05, 0.35, own * view.beside) * (1 - 0.6 * lies)
     );
     /* its toes are dark: the long middle one, and its claw */
     if (fineDetail > 0) {
@@ -755,8 +757,8 @@ export function roo(strokes, baseOpacity, born, animal, def, time) {
         inner = shade(mix3(coat, [0.7, 0.58, 0.5], 0.55), 0.92);
       strokeIndex = 330 + s * 3;
       onHead(
-        0.03, 0.12, s * 0.1, 0.02 - back * 0.4, 0.46, s * 0.23, 0.02 - back, 0.86, s * 0.26, 0.23, light1, light1, 2, 0.12,
-        0.03, bodyDetail
+        0.03, 0.12, s * 0.1, 0.02 - back * 0.4, 0.46, s * 0.23, 0.02 - back, 0.86, s * 0.26, 0.23, light1, light1, 2,
+        0.12, 0.03, bodyDetail
       );
       if (fineDetail > 0 && view.ahead > -0.1)
         onHead(
@@ -805,8 +807,8 @@ export function roo(strokes, baseOpacity, born, animal, def, time) {
         shade(muzzle, 0.95), 2, 0.25, 0.043, seen * 0.8
       );
       onHead(
-        EYE[0] - 0.06, EYE[1], z, EYE[0], EYE[1] + 0.02, z * 1.04, EYE[0] + 0.065, EYE[1] - 0.012, z, 0.085, dark, dark, 2,
-        0, 0.046, seen
+        EYE[0] - 0.06, EYE[1], z, EYE[0], EYE[1] + 0.02, z * 1.04, EYE[0] + 0.065, EYE[1] - 0.012, z, 0.085, dark, dark,
+        2, 0, 0.046, seen
       );
     }
     strokeIndex = 366;

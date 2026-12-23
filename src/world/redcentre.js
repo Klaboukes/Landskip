@@ -71,7 +71,7 @@ export const LOW = {
 /* hop: it goes on two feet with its tail for a counterweight (kangaroos.js); its size is its height upright, coat a
    buck's, coat2 a doe's. The rest as nature.js has it over its FAUNA */
 export const FAUNA = {
-  redkangaroo: quad('Red kangaroo', 'Osphranter rufus', 1.5, [3, 8], 'meadow', rgb(0.57, 0.3, 0.18), rgb(0.35, 0.325, 0.325), {
+  redkangaroo: quad('Red kangaroo', 'Osphranter rufus', 1.5, [3, 8], 'meadow', rgb(0.55, 0.26, 0.145), rgb(0.35, 0.325, 0.325), {
     hop: 1, len: 0.8, legc: rgb(0.62, 0.52, 0.45), groups: [1, 2], spread: 1.9
   }),
   euro: quad('Common wallaroo', 'Osphranter robustus', 1.2, [1, 3], 'meadow', rgb(0.33, 0.16, 0.1), rgb(0.4, 0.27, 0.19), {

@@ -311,13 +311,15 @@ export function sward(put, born, R, heightAt, corners, step) {
           leanZ = Math.sin(angle) * leanLength,
           lightUp = [SUNH[0] * 0.3, 0.9, SUNH[2] * 0.3],
           tone = lerp(1.07, 0.9, patchy);
-        const darkColour = shade(baseColour, between(0.78, 0.87) * tone, lightUp),
+        const darkColour = shade(baseColour, between(0.84, 0.92) * tone, lightUp),
           midColour = shade(baseColour, between(0.92, 1.03) * tone, lightUp),
-          width = between(0.05, 0.09) + height * 0.07;
+          /* a spray is a dry brush flicked up and out: toward its tip only the fuller bristles still mark, which are
+             its blades. With a full brush each was one fat blade, a chip of paint (until 2026-12-23) */
+          width = between(0.06, 0.1) + height * 0.1;
         put(
           randomRank(1.6), [x, y - 0.06, z], [x + leanX * 0.12, y + height * 0.32, z + leanZ * 0.12],
-          [x + leanX * 0.6, y + height * 0.85, z + leanZ * 0.6], width * 1.25, darkColour, times(darkColour, 1.1), 1,
-          0.3, 0, height * 0.1, 0.2, 0, 0.4, 0, REACH
+          [x + leanX * 0.6, y + height * 0.85, z + leanZ * 0.6], width * 1.5, darkColour, times(darkColour, 1.1), 1,
+          0.9, 0, height * 0.1, 0.2, 0, 0.4, 0, REACH
         );
         for (let k = 0; k < 2; k++) {
           const bladeX = x + between(-0.13, 0.13),
@@ -325,9 +327,9 @@ export function sward(put, born, R, heightAt, corners, step) {
             bladeScale = between(0.8, 1.1);
           put(
             randomRank(1.1), [bladeX, y - 0.04, bladeZ],
-            [bladeX + leanX * 0.25, y + height * 0.62 * bladeScale, bladeZ + leanZ * 0.25],
-            [bladeX + leanX * bladeScale, y + height * bladeScale, bladeZ + leanZ * bladeScale], width, midColour,
-            tip(midColour), 1, 0.3, 0, height * 0.25, 0.35, 0, 0.4, 0, REACH
+            [bladeX + leanX * 0.3, y + height * 0.75 * bladeScale, bladeZ + leanZ * 0.3],
+            [bladeX + leanX * 1.2 * bladeScale, y + height * 1.25 * bladeScale, bladeZ + leanZ * 1.2 * bladeScale],
+            width, midColour, tip(midColour), 1, 1.15, 0, height * 0.3, 0.35, 0, 0.4, 0, REACH
           );
         }
         /* from some 16 units, and whole at 8: one or two single blades, thin, of uneven height, in tones close to the

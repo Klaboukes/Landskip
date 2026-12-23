@@ -15,7 +15,7 @@ import {
 } from '../paint/paint.js';
 import {FAUNA, ashore} from '../world/nature.js';
 import {amble, beast, feed, mouth, reachTop, travel} from './beasts.js';
-import {wade, wader} from './waders.js';
+import {wade, wader, wash} from './waders.js';
 import {paddle, swimmer} from './swimmers.js';
 import {crawl, crawler} from './crawlers.js';
 import {glide, glider, pulse, jelly, glideSpeed} from './gliders.js';
@@ -940,6 +940,8 @@ function landed(group, def, time) {
 
 /* THE WADERS: the group here; how each walks and feeds and how it is painted is in waders.js */
 function waders(group, def, time, dt, cosView) {
+  /* the wash of the waves that a flock on the edge of the water runs from (waders.js) */
+  if (def.hab === 'swash' && !group.show) wash(waterLayer, opacity, birth, group, time);
   for (const animal of group.list) {
     const size = def.size * animal.s * SIZE_SCALE;
     wade(group, animal, def, dt, group.show ? anywhere : fits, group.show ? null : FOOD, time);

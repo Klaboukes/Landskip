@@ -442,9 +442,13 @@ function step(animal, size, build, dt, cruise, stride) {
 }
 
 /* A SANDERLING RUNS WITH THE WAVES: down after the water as it draws back, there it picks along the edge, and up again
-   before the next. The whole flock goes by one wave, each a moment earlier or later. every: seconds from wave to wave;
-   up: from what part of that the water comes; run: how far up the sand they go, in metres */
-const SWASH = {every: 10, up: 0.6, run: [0.6, 1.4]};
+   before the next. The whole flock goes by one wave, each a moment earlier or later. every: seconds from wave to wave,
+   and where along the shore the wave is (swashAt): those of the slow swell the surf is painted by (lap, in the shader of
+   the sea, paint.js), but along one flock the wave comes in nearly at once (along); up: from what part of that the water
+   comes; run: how far up the sand they go, in metres */
+const SWASH = {every: TAU / 0.45, up: 0.6, run: [0.6, 1.4], along: 0.4},
+  swashAt = (x, z, group) =>
+    ((lerp(group.x, x, SWASH.along) * 0.21 + lerp(group.z, z, SWASH.along) * 0.17) / TAU);
 /* the place nearest x, z that lies height above the water; downX, downZ: the way down from there */
 let shoreX = 0,
   shoreZ = 0,
@@ -463,8 +467,103 @@ function shoreAt(x, z, height) {
   shoreX = x;
   shoreZ = z;
 }
+/* THE WASH IT RUNS FROM: a thin sheet of water that runs up the sand where the flock is, close behind the birds, with a
+   line of pale foam at its edge, draws back slower than it came and leaves the sand wet behind it. A few strokes laid on
+   the beach, by the same clock as the birds. Once for each flock: the places along the water's edge, each with the way
+   down, how the sand lies there, and how much it still counts (less toward both ends) */
+const WASH = {places: 21, apart: 0.85, comes: 0.04, rises: 0.17, falls: 0.42, reach: 0.95};
+function washPlaces(group) {
+  const list = [];
+  shoreAt(group.x, group.z, 0.01);
+  let x = shoreX,
+    z = shoreZ;
+  const half = (WASH.places - 1) / 2;
+  for (const way of [-1, 1]) {
+    shoreAt(group.x, group.z, 0.01);
+    x = shoreX;
+    z = shoreZ;
+    for (let k = way < 0 ? 1 : 0; k <= half; k++) {
+      if (k > 0) shoreAt(x - downZ * way * WASH.apart, z + downX * way * WASH.apart, 0.01);
+      x = shoreX;
+      z = shoreZ;
+      const place = {
+        x, z, downX, downZ, normal: [...normalAt(x - downX * 0.4, z - downZ * 0.4)],
+        share: 1 - smooth(0.45, 1, k / (half + 0.5)), run: 0, reach: 0, foam: 0, wet: 0, frontX: 0, frontY: 0, frontZ: 0
+      };
+      if (way < 0) list.unshift(place);
+      else list.push(place);
+    }
+  }
+  return list;
+}
+export function wash(layer, opacity, birthSecond, group, time) {
+  const vx = cam.x - group.x,
+    vz = cam.z - group.z,
+    shown = opacity * (1 - smooth(70, 110, Math.hypot(vx, vz) * Math.tan((cam.fov * PI) / 360) * 2.14));
+  if (shown <= 0.004) return;
+  const places = group.wash || (group.wash = washPlaces(group)),
+    flat = Math.hypot(vx, vz) || 1,
+    sunSide = clamp(0.5 - (0.5 * (vx * SUNH[0] + vz * SUNH[2])) / flat, 0, 1),
+    sky = mix3(LIGHT.sky[0], LIGHT.sky[1], sunSide),
+    pale = capped([
+      LIGHT.pale[0] * LIGHT.tint[0], LIGHT.pale[1] * LIGHT.tint[1], LIGHT.pale[2] * LIGHT.tint[2]
+    ]),
+    foam = mix3(sky, pale, 0.75);
+  for (const [i, place] of places.entries()) {
+    const wave = time / SWASH.every + swashAt(place.x, place.z, group) - SWASH.up - WASH.comes,
+      since = wave - Math.floor(wave),
+      /* each wave runs up in tongues of its own, broader than one place */
+      own = hash(0.37, Math.floor(wave) % 97),
+      reach = WASH.reach * (0.84 + 0.16 * Math.sin(i * (0.5 + 0.3 * own) + own * TAU));
+    const up = clamp(since / WASH.rises, 0, 1),
+      down = clamp((since - WASH.rises) / WASH.falls, 0, 1);
+    place.run = reach * (since < WASH.rises ? up * (2 - up) : 1 - down * down * (3 - 2 * down));
+    /* the foam at the edge is strongest as it comes and thins out as it draws back; the wet sand shines on after it */
+    place.foam = smooth(0, 0.04, since) * (1 - smooth(WASH.rises, WASH.rises + WASH.falls * 0.9, since)) * place.share;
+    place.wet = smooth(0, WASH.rises, since) * (1 - smooth(WASH.rises + WASH.falls * 0.6, 1, since)) * place.share;
+    place.reach = reach * (since < WASH.rises ? up * (2 - up) : 1);
+    place.frontX = place.x - place.downX * place.run;
+    place.frontZ = place.z - place.downZ * place.run;
+    place.frontY = Math.max(heightAt(place.frontX, place.frontZ), SEA) + 0.012;
+  }
+  const lay = (x0, y0, z0, x1, y1, z1, x2, y2, z2, width, c1, c2, shape, dry, share, seed, normal) => {
+    if (share <= 0.004) return;
+    lie(
+      layer, put(layer, x0, y0, z0, x1, y1, z1, x2, y2, z2, width, c1, c2, shape, birthSecond, dry, shown * share, seed),
+      normal
+    );
+  };
+  const sheet = (place, reach, width, colour, share, seed) => {
+    const x0 = place.x + place.downX * 0.5,
+      z0 = place.z + place.downZ * 0.5,
+      x2 = place.x - place.downX * reach,
+      z2 = place.z - place.downZ * reach,
+      y0 = Math.max(heightAt(x0, z0), SEA) + 0.008,
+      y2 = Math.max(heightAt(x2, z2), SEA) + 0.008;
+    lay(
+      x0, y0, z0, (x0 + x2) / 2, (y0 + y2) / 2 + 0.004, (z0 + z2) / 2, x2, y2, z2, width, colour, colour, 4, 0.2, share,
+      seed, place.normal
+    );
+  };
+  for (const [i, place] of places.entries()) {
+    const seed = (group.x * 0.013 + i * 0.137 + 1000) % 1;
+    sheet(place, place.reach + 0.15, WASH.apart * 2.4, times(sky, 0.62), 0.26 * place.wet, seed);
+    sheet(
+      place, place.run + 0.08, WASH.apart * 2.4, sky, 0.5 * Math.min(place.foam * 1.6, place.share), (seed + 0.31) % 1
+    );
+  }
+  for (const [i, place] of places.entries()) {
+    const last = places[Math.max(0, i - 1)],
+      next = places[Math.min(places.length - 1, i + 1)],
+      seed = (group.z * 0.017 + i * 0.193 + 1000) % 1;
+    lay(
+      last.frontX, last.frontY, last.frontZ, place.frontX, place.frontY, place.frontZ, next.frontX, next.frontY,
+      next.frontZ, 0.08, foam, pale, 2, 0.5, 0.75 * place.foam, seed, place.normal
+    );
+  }
+}
 function runWithWaves(group, animal, def, size, time, fits) {
-  if (animal.beat === undefined) animal.beat = (animal.x + animal.z) * 0.03 + animal.r * 0.07;
+  if (animal.beat === undefined) animal.beat = swashAt(animal.x, animal.z, group) + animal.r * 0.07;
   const wave = time / SWASH.every + animal.beat,
     comes = wave - Math.floor(wave) > SWASH.up ? 1 : 0,
     turned = comes !== animal.comes;

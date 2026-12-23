@@ -17,11 +17,13 @@
 <meta property="og:image:alt" content="A maple wood in autumn colours by a lake with swans, painted in rough strokes">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="pictures/favicon.png">
+<link rel="preload" href="fonts/LandskipBrush-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
 <style>
-@font-face{font-family:Hand;src:url(vendor/fonts/nothing-you-could-do.woff2) format('woff2');font-display:swap}
-@font-face{font-family:Sans;src:url(vendor/fonts/alegreya-sans-500.woff2) format('woff2');font-display:swap}
-html,body{margin:0;height:100%;overflow:hidden;background:#2b2219;color:#f3e9d6;font:15px/1.35 Sans,system-ui,sans-serif}
+/* all words are written with the brush of the picture (fonts/, made by tools/letters.py). No letter-spacing: with it a browser no longer gives two of
+   one letter in a word each a painting of its own */
+@font-face{font-family:Brush;src:url(fonts/LandskipBrush-Regular.woff2) format('woff2');font-display:swap}
+html,body{margin:0;height:100%;overflow:hidden;background:#2b2219;color:#f3e9d6;font:15px/1.35 Brush,system-ui,sans-serif}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
 #gl.drag{cursor:grabbing}
 /* everything over the picture shows only while the mouse moves, and comes and goes slowly */
@@ -38,8 +40,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #3d6b8c;outline-offset:1p
 /* AT THE LEFT what is told: the name of the world, which opens the panel of the place. AT THE RIGHT what is done: the
    icons. IN THE MIDDLE what the eye is on its way to, and a word on what a key has done */
 #name{left:36px;bottom:28px;max-width:min(38vw,520px);color:var(--light);text-shadow:var(--shade)}
-#name h1{font:400 36px/1.15 Hand,cursive;margin:0 0 4px;letter-spacing:.5px}
-#name button{text-align:left;letter-spacing:inherit;text-shadow:inherit}
+#name h1{font:400 38px/1.15 Brush,cursive;margin:0 0 4px}
+#name button{text-align:left;text-shadow:inherit}
 #name button::after{content:'';position:absolute;inset:-10px -16px}
 #name button:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px;text-decoration-color:rgba(242,245,247,.6)}
 #name button:focus-visible{outline-color:var(--light)}
@@ -49,7 +51,7 @@ body:has(#about.open) #name{opacity:0;visibility:hidden;transition:opacity .3s e
  color:var(--light);text-shadow:var(--shade);font-size:15.5px;line-height:26px;opacity:0;transition:opacity 1.4s ease}
 #cap.on{opacity:1;transition:opacity 2.4s ease}
 #cap small{font-size:inherit;transition:opacity 2s ease}#cap.there small{opacity:.5}
-#cap b{font:400 21px/26px Hand,cursive;letter-spacing:.5px;margin-left:7px}
+#cap b{font:400 22px/26px Brush,cursive;margin-left:7px}
 #say.on{opacity:1;transition:opacity .5s ease}
 body.awake:has(.panel.open) #cap,body.awake:has(#about.open) #say,#say.on~#cap{opacity:0;transition:opacity .3s ease}
 #bar{right:26px;bottom:16px;display:flex;gap:6px;color:var(--light)}
@@ -85,7 +87,7 @@ body:has(#more.open) #bar button::after{display:none}
 #about{left:40px;bottom:36px;width:350px;padding:14px 14px 10px}
 #more{right:46px;bottom:100px;width:350px;padding:14px 12px 10px}
 body.awake .panel:not(.open){opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility 0s .3s}
-.panel h2{font:400 28px/1.2 Hand,cursive;letter-spacing:.5px;margin:0 40px 1px 0}
+.panel h2{font:400 30px/1.2 Brush,cursive;margin:0 40px 1px 0}
 .panel p{margin:0}
 .soft,.panel small{color:var(--soft);font-size:14px}
 .shut{position:absolute;right:8px;top:12px;width:32px;height:32px;color:var(--soft);transition:color .3s;z-index:1}
@@ -144,7 +146,7 @@ kbd{font:inherit;font-size:12.5px;line-height:1;display:inline-block;min-width:1
 .face{transition:opacity .32s ease}.face.in{opacity:0}.face.out{position:absolute;left:0;right:0;top:0;opacity:0;pointer-events:none}
 .pic{height:126px;--much:.24;margin-bottom:9px}
 .pic svg{display:block;width:100%;height:100%}
-.label h4{font:400 22px/1.2 Hand,cursive;margin:0 6px 2px}
+.label h4{font:400 23px/1.2 Brush,cursive;margin:0 6px 2px}
 .label i{display:block;margin:0 6px;font-size:13px;color:var(--soft)}
 .label p{margin:6px 6px 0;font-size:14.5px;line-height:1.38}
 .label small{display:block;margin:7px 6px 0;font-size:13px}

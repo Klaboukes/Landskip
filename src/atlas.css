@@ -18,15 +18,15 @@ html.earth:not(.leaving) #bar,html.earth:not(.leaving) #more.open{opacity:1;visi
 .earth .icon{filter:brightness(.24) drop-shadow(0 0 5px rgba(247,249,251,.8))}
 #ball{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 #ball.mark{cursor:pointer}#ball:active{cursor:grabbing}
-#tag{position:absolute;left:0;top:0;opacity:0;transition:opacity .25s ease;pointer-events:none;font:400 21px/1 Hand,cursive;color:#fff;white-space:nowrap;padding:2px 0 0 20px;margin-top:-13px;text-shadow:0 1px 3px rgba(12,27,40,.85),0 0 12px rgba(12,27,40,.7),0 0 24px rgba(12,27,40,.5)}
+#tag{position:absolute;left:0;top:0;opacity:0;transition:opacity .25s ease;pointer-events:none;font:400 22px/1 Brush,cursive;color:#fff;white-space:nowrap;padding:2px 0 0 20px;margin-top:-13px;text-shadow:0 1px 3px rgba(12,27,40,.85),0 0 12px rgba(12,27,40,.7),0 0 24px rgba(12,27,40,.5)}
 #tag.on{opacity:1}
 #brand{color:#1c2c39}.opening #brand{display:flex;align-items:center;gap:12px}
 #brand img{display:block;flex:none}
-#brand h1{font:400 38px/1.1 Hand,cursive;margin:0;letter-spacing:.5px}
+#brand h1{font:400 42px/1.1 Brush,cursive;margin:0}
 #brand p{margin:0;font-size:14.5px;line-height:1.3}
 #earth{color:var(--ink);box-sizing:border-box}
 #earth ul{list-style:none;padding:0;margin:0}
-#earth h2{font:400 24px/1.2 Hand,cursive;letter-spacing:.5px;margin:0 0 2px}
+#earth h2{font:400 25px/1.2 Brush,cursive;margin:0 0 2px}
 #earth .place p,#earth .ask p{margin:0;font-size:14px;line-height:1.35}
 #earth .ask p,#earth .where{color:var(--soft)}
 #earth .where{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
@@ -48,7 +48,7 @@ html.earth:not(.leaving) #bar,html.earth:not(.leaving) #more.open{opacity:1;visi
 .earth{--edge:36px;--side:352px;--row:clamp(1px,calc((100vh - 640px)/36),6px)}
 #earth.wash::before,#earth.wash::after{content:none}
 .earth #brand{left:var(--edge);top:24px;gap:14px}
-#brand img{width:74px;height:74px}#brand h1{font-size:46px;line-height:1}#brand p{font-size:16px;margin-top:2px}
+#brand img{width:74px;height:74px}#brand h1{font-size:54px;line-height:1}#brand p{font-size:16px;margin-top:2px}
 .earth #ball{left:var(--side);right:var(--side);top:20px;bottom:20px}
 .earth #earth{left:var(--edge);top:36px;bottom:28px;width:330px;display:flex;flex-direction:column;color:#1c2c39}
 .opening #earth{top:132px}

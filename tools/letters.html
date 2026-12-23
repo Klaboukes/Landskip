@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Landskip Brush: the letters</title>
+<!-- Paints the letters of the font Landskip Brush (letters.js) with the project's own brush, each twice, that two of one
+     letter in a word are not the same. Open this page with ?save=1 on tools/serve.py, which writes every letter as a
+     picture beside those of PW.shot (as .jpg; they are .png); then python tools/letters.py makes the font of them. -->
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js"}}</script>
+<style>body{margin:12px;background:#a9c0ce}canvas{width:96px;height:96px}</style>
+</head>
+<body>
+<script type="module">
+import {path, paintFlat} from './flat.js';
+import {BRUSH, LETTERS} from './letters.js';
+
+/* the picture of a letter: 120 units of the em wide and high, from 20 left of where it begins and 32 under its line
+   (letters.py has the same three numbers) */
+const WIDE = 120, LEFT = 20, UNDER = 32, SIZE = 1024;
+const save = new URLSearchParams(location.search).has('save');
+/* for the font in one grey, in which only the body of the paint is seen: letters.py cuts its furrows out */
+const INK = save ? ['#808080', '#808080'] : ['#1c2c39', '#33485a'];
+const dice = seed => () => {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+};
+/* one stroke as it is written in letters.js, by a hand that never does it twice alike */
+function stroke(text, random) {
+  const [, dot, broad, dry, course] = text.match(/^(o)?(?:w([\d.]+))? ?(?:d([\d.]+) )? ?(.*)$/),
+    width = BRUSH * (+broad || 1),
+    shake = () => (random() - 0.5) * 2.2;
+  let points = course.split(' ').map(point => point.split(',').map(value => +value + shake()));
+  if (dot) {
+    const [[x, y]] = points;
+    points = [[x - width * 0.62, y + 1], [x, y], [x + width * 0.62, y - 1]];
+  }
+  points = points.map(([x, y]) => [((x + LEFT) / WIDE) * 100, ((y + UNDER) / WIDE) * 100]);
+  /* set down lightly, pressed, and lifted: never twice the same */
+  const pressed = dot ? [1.2, 1.2, 1.2] : [0.8 + random() * 0.2, 1.06 + random() * 0.1, 0.7 + random() * 0.25];
+  return path(points, (width / WIDE) * 100, pressed, INK, dot ? 0 : +dry || 0.2 + random() * 0.2, random(), !!dot);
+}
+const sent = [];
+/* now and then one is never answered: it is sent again */
+async function send(name, body, tries = 4) {
+  try {
+    await fetch('/shot?name=' + name, {method: 'POST', body, signal: AbortSignal.timeout(2500)});
+  } catch (fault) {
+    if (!tries) throw fault;
+    await send(name, body, tries - 1);
+  }
+}
+let done = 0;
+for (const [letter, strokes] of Object.entries(LETTERS))
+  for (const turn of [0, 1]) {
+    const code = letter.codePointAt(0),
+      random = dice(code * 7 + turn * 9173 + 11);
+    random();
+    const picture = paintFlat(strokes.map(text => stroke(text, random)), SIZE);
+    document.body.append(picture);
+    done++;
+    if (!save) continue;
+    /* sent while the next are painted, eight at a time */
+    sent.push(new Promise(resolve => picture.toBlob(resolve, 'image/png'))
+      .then(body => send(`letter-${code.toString(16)}-${turn}`, body)));
+    if (sent.length % 8 === 0) await Promise.all(sent);
+  }
+await Promise.all(sent);
+window.done = done;
+</script>
+</body>
+</html>

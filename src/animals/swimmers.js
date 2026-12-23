@@ -106,7 +106,7 @@ const KIND = {
    Egyptian goose: a thick neck of middle length, a small head, the stern high */
 const GENERA = {
   Dendrocygna: {
-    bl: 0.58, nl: 0.24, nw: 0.09, nt: 0.07, up: [0.05, 0.215], rest: [0.03, 0.12], bow: 0.12, kink: 0.03, bh: 0.18,
+    bl: 0.58, nl: 0.24, nw: 0.115, nt: 0.09, up: [0.05, 0.215], rest: [0.03, 0.12], bow: 0.12, kink: 0.03, bh: 0.18,
     stern: 0.3, tl: 0.04, hl: 0.12, hd: 0.085, bk: 0.085, bkw: 0.034, bill: 'duck', face: -0.1
   },
   Alopochen: {
@@ -187,25 +187,31 @@ function solve(pose, build, feedMode, reach, alert, dive, nod, sleep) {
     headUp = lerp(headUp, lift + build.hd * 0.3, headEase);
     headAngle = lerp(headAngle, -0.4, headEase);
   }
-  /* asleep: the neck laid back over the shoulders, the head on the back, the bill in the feathers */
-  if (sleep > 0) {
-    const blend = ease(sleep);
-    headAlong = lerp(headAlong, -0.02 * build.bl, blend);
-    headUp = lerp(headUp, build.bh + build.hd * 0.25, blend);
-    headAngle = lerp(headAngle, 2.95, blend);
+  /* asleep: the neck laid back over the shoulders, the head on the back, the bill in the feathers. A duck's head lies
+     just behind its neck, a swan's further back */
+  const asleep = sleep > 0 ? ease(sleep) : 0;
+  if (asleep > 0) {
+    headAlong = lerp(headAlong, (build.nl > 0.2 ? -0.05 : 0.13) * build.bl, asleep);
+    headUp = lerp(headUp, build.bh * 0.98 + build.hd * (build.nl > 0.2 ? 0.28 : 0.34), asleep);
+    headAngle = lerp(headAngle, 3.05, asleep);
   }
   /* the neck is shorter than its length: the middle of it is bent out to the side bow says */
   const neckDx = headAlong - baseAlong,
     neckDy = headUp - baseUp,
     neckLength = Math.hypot(neckDx, neckDy) || 1e-6,
-    bendOut = Math.sqrt(Math.max(0, build.nl * build.nl * 0.25 - neckLength * neckLength * 0.25)) *
-      lerp(build.bow, -0.62, sleep);
+    bendOut = Math.sqrt(Math.max(0, build.nl * build.nl * 0.25 - neckLength * neckLength * 0.25)) * build.bow;
   pose[0] = tilt;
   pose[1] = lift;
   pose[2] = baseAlong;
   pose[3] = baseUp;
   pose[4] = (baseAlong + headAlong) * 0.5 - (neckDy / neckLength) * bendOut;
   pose[5] = (baseUp + headUp) * 0.5 + (neckDx / neckLength) * bendOut;
+  /* a neck laid back lies close along the back: what is too long of it is folded away in the feathers, not an open loop
+     over the bird */
+  if (asleep > 0) {
+    pose[4] = lerp(pose[4], lerp(baseAlong, headAlong, 0.4) + build.nw * 0.2, asleep);
+    pose[5] = lerp(pose[5], build.nl > 0.2 ? build.bh * 0.92 + build.nt * 0.3 : build.bh * 0.85, asleep);
+  }
   pose[6] = headAlong;
   pose[7] = headUp;
   pose[8] = headAngle;
@@ -826,7 +832,8 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
     facing = (aheadX * vx + aheadZ * vz) / flatDist,
     frontShare = endOn * smooth(0, 0.5, facing),
     backShare = endOn * smooth(0, 0.5, -facing),
-    tippedUp = animal.pm === 'upend' ? ease(animal.g) : 0;
+    tippedUp = animal.pm === 'upend' ? ease(animal.g) : 0,
+    asleep = animal.sl > 0 ? ease(animal.sl) : 0;
   /* seen from before or behind and from low, a folded wing is a stroke seen end on, a flap beside the body: there the
      two are painted as one mass across the back (wingsMerged, below) */
   const wingsMerged = lerp(smooth(0.12, 0.5, Math.abs(sideSeen)), 1, smooth(0.3, 0.6, elevation));
@@ -858,24 +865,41 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
     alongAt(-0.48, ratio * (0.42 + stern * 0.45)), upAt(-0.48, ratio * (0.42 + stern * 0.45)), 0,
     lerp(bodyHeight * 0.85, halfWidth * 2, elevation), topColour, times(topColour, 1.05), 1, 0.3, 0.004, showMasses
   );
+  /* from the side the breast is round before the flank, in its own colour */
+  if (endOn < 1) {
+    strokeIndex = 43;
+    stroke(
+      alongAt(0.27, ratio * 0.84), upAt(0.27, ratio * 0.84), flankOffset * 0.45, alongAt(0.45, ratio * 0.3),
+      upAt(0.45, ratio * 0.3), flankOffset * 0.5, alongAt(0.31, -ratio * 0.35), upAt(0.31, -ratio * 0.35),
+      flankOffset * 0.5, bodyHeight * 0.9, times(breastColour, 1.05), breastColour, 2, 0.3, 0.009,
+      showMasses * (1 - endOn) * (1 - tippedUp)
+    );
+  }
   if (endOn > 0) {
+    /* seen end on it is a dome on the water, as broad as the bird */
     strokeIndex = 2;
     stroke(
-      alongAt(0.32, ratio * 0.38), upAt(0.32, ratio * 0.38), -halfWidth * 0.75, alongAt(0.4, ratio * 0.42),
-      upAt(0.4, ratio * 0.42), 0, alongAt(0.32, ratio * 0.38), upAt(0.32, ratio * 0.38), halfWidth * 0.75,
-      bodyHeight * 1.05, breastColour, times(breastColour, 1.05), 2, 0.3, 0.008, showMasses * endOn
+      alongAt(0.34, ratio * 0.98), upAt(0.34, ratio * 0.98), 0, alongAt(0.38, ratio * 0.26), upAt(0.38, ratio * 0.26), 0,
+      alongAt(0.34, -ratio * 0.5), upAt(0.34, -ratio * 0.5), 0, halfWidth * 2.1,
+      frontShare > 0 ? times(breastColour, 1.06) : backColour, frontShare > 0 ? breastColour : backColour, 2, 0.3, 0.008,
+      showMasses * endOn
     );
-    /* from before or behind: the back and the folded wings across it, behind the breast; from behind the stern
-       below them */
-    if (wingsMerged < 1) {
-      strokeIndex = 37;
-      stroke(
-        alongAt(-0.05, ratio * 0.66), upAt(-0.05, ratio * 0.66), -halfWidth * 0.78, alongAt(-0.05, ratio * 0.92),
-        upAt(-0.05, ratio * 0.92), 0, alongAt(-0.05, ratio * 0.66), upAt(-0.05, ratio * 0.66), halfWidth * 0.78,
-        bodyHeight * 0.62, backColour, times(backColour, 1.06), 2, 0.3, 0.004,
-        showMasses * endOn * (1 - wingsMerged) * (1 - tippedUp)
-      );
-    }
+    /* from before or behind: the folded wings, that round the body off on both sides; from behind the stern below
+       them */
+    if (wingsMerged < 1)
+      for (let sign = -1; sign <= 1; sign += 2) {
+        const wingColour = shade(colours.bk, wingShade(sign * 0.6)),
+          at = frontShare > 0 ? 0.3 : -0.15;
+        strokeIndex = 58 + (sign + 1) / 2;
+        /* from behind each covers its half of the back */
+        stroke(
+          alongAt(at, ratio * 1.02), upAt(at, ratio * 1.02), sign * halfWidth * 0.24, alongAt(at, ratio * 0.7),
+          upAt(at, ratio * 0.7), sign * halfWidth * lerp(0.76, 0.6, backShare), alongAt(at, ratio * 0.08),
+          upAt(at, ratio * 0.08), sign * halfWidth * lerp(0.84, 0.66, backShare),
+          halfWidth * lerp(0.5, 0.84, backShare), times(wingColour, 1.06), wingColour, 2, 0.3, 0.012,
+          showMasses * endOn * (1 - wingsMerged) * (1 - tippedUp)
+        );
+      }
     if (backShare > 0) {
       strokeIndex = 38;
       stroke(
@@ -889,7 +913,7 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
   /* TIPPED UP: what stands out of the water is the hind half of the body, broad where it meets the water and narrowing
      to the tail: a wedge */
   if (tippedUp > 0) {
-    const wedgeColour = mix3(sternColour, flankColour, 0.5);
+    const wedgeColour = mix3(sternColour, flankColour, 0.8);
     strokeIndex = 39;
     stroke(
       alongAt(0.03, ratio * 0.15), upAt(0.03, ratio * 0.15), flankOffset * 0.5, alongAt(-0.22, ratio * 0.2),
@@ -948,7 +972,8 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
       stroke(
         alongAt(-0.14, ratio * 0.56), upAt(-0.14, ratio * 0.56), wingSide * 1.1, alongAt(-0.22, ratio * 0.59),
         upAt(-0.22, ratio * 0.59), wingSide * 1.1, alongAt(-0.3, ratio * 0.62), upAt(-0.3, ratio * 0.62),
-        wingSide * 1.05, bodyHeight * 0.26, specColour, specColour, 2, 0.3, wingLift + 0.005, showDetail
+        wingSide * 1.05, bodyHeight * 0.26, specColour, specColour, 2, 0.3, wingLift + 0.005,
+        showDetail * (1 - tippedUp) * wingsMerged
       );
     }
     if (colours.sail && showDetail > 0) {
@@ -992,7 +1017,7 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
   /* THE NECK: thick where it leaves the body; in one curve, or in two parts that each bend a little (a swan's S) and
      overlap */
   {
-    const kink = build.kink,
+    const kink = build.kink * (1 - 0.6 * asleep),
       neckWidth = build.nw * unit,
       neckThin = build.nt * unit,
       neckEndColour = neckColour;
@@ -1038,11 +1063,11 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
       );
     }
   }
-  const headAlongAt = (x, height) => headAlong + (x * headCos - height * headSin) * headLength,
-    headUpAt = (x, height) =>
-      headUp +
-      (x * headSin + height * headCos) *
-        headLength; /* a place on the head: forward from the back of the skull, and up, in head lengths */
+  /* a place on the head: forward from the back of the skull, and up, in head lengths. A sleeping bird has turned its
+     head round over its shoulder, not tipped it over: its crown is up still (upright) */
+  const upright = 1 - 2 * smooth(0.35, 0.65, asleep),
+    headAlongAt = (x, height) => headAlong + (x * headCos - height * upright * headSin) * headLength,
+    headUpAt = (x, height) => headUp + (x * headSin + height * upright * headCos) * headLength;
   strokeIndex = 12;
   stroke(
     headAlongAt(-0.25, 0.05), headUpAt(-0.25, 0.05), 0, headAlongAt(0.4, 0.08), headUpAt(0.4, 0.08), 0,
@@ -1055,6 +1080,7 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
     const billBase = 0.9,
       billShare = billLength / headLength,
       billWidth = build.bkw * unit,
+      billShown = 1 - asleep,
       billTipColour = times(billColour, 0.88);
     strokeIndex = 13;
     if (build.bill === 'pouch') {
@@ -1063,21 +1089,21 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
       stroke(
         headAlongAt(billBase - 0.2, 0), headUpAt(billBase - 0.2, 0), 0, headAlongAt(billBase + billShare * 0.5, -0.02),
         headUpAt(billBase + billShare * 0.5, -0.02), 0, headAlongAt(billBase + billShare, -0.06),
-        headUpAt(billBase + billShare, -0.06), 0, billWidth * 0.75, billColour, billTipColour, 0, 0.3, 0.024, 1
+        headUpAt(billBase + billShare, -0.06), 0, billWidth * 0.75, billColour, billTipColour, 0, 0.3, 0.024, billShown
       );
       stroke(
         headAlongAt(billBase - 0.1, -0.25), headUpAt(billBase - 0.1, -0.25), 0,
         headAlongAt(billBase + billShare * 0.4, -0.45 - 0.4 * animal.g),
         headUpAt(billBase + billShare * 0.4, -0.45 - 0.4 * animal.g), 0,
         headAlongAt(billBase + billShare * 0.85, -0.15), headUpAt(billBase + billShare * 0.85, -0.15), 0, pouchWidth,
-        pouchColour, times(pouchColour, 0.9), 2, 0.3, 0.022, 1
+        pouchColour, times(pouchColour, 0.9), 2, 0.3, 0.022, billShown
       );
     } else if (build.bill === 'wedge')
       stroke(
         headAlongAt(billBase - 0.35, 0.12), headUpAt(billBase - 0.35, 0.12), 0,
         headAlongAt(billBase + billShare * 0.35, -0.05), headUpAt(billBase + billShare * 0.35, -0.05), 0,
         headAlongAt(billBase + billShare, -0.15), headUpAt(billBase + billShare, -0.15), 0, billWidth * 1.3, billColour,
-        billTipColour, 1, 0.3, 0.024, 1
+        billTipColour, 1, 0.3, 0.024, billShown
       );
     else {
       const width = build.bill === 'goose' ? billWidth * 1.25 : build.bill === 'dagger' ? billWidth : billWidth * 1.05,
@@ -1087,7 +1113,7 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
         headAlongAt(billBase + billShare * 0.5, -0.1), headUpAt(billBase + billShare * 0.5, -0.1), 0,
         headAlongAt(billBase + billShare, -0.13 + (build.face > 0 ? 0.1 : 0)),
         headUpAt(billBase + billShare, -0.13 + (build.face > 0 ? 0.1 : 0)), 0, width, billColour, billTipColour,
-        billShape, 0.3, 0.024, 1
+        billShape, 0.3, 0.024, billShown
       );
     }
     /* a mute swan's black knob, a coot's white shield and a king eider's orange one, a whooper's yellow wedge */
@@ -1097,7 +1123,7 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
       stroke(
         headAlongAt(billBase - 0.15, 0.05), headUpAt(billBase - 0.15, 0.05), 0, headAlongAt(billBase, 0.1),
         headUpAt(billBase, 0.1), 0, headAlongAt(billBase + 0.12, 0.04), headUpAt(billBase + 0.12, 0.04), 0,
-        headDepth * (build.kind === 'swan' ? 0.55 : 0.5), knobColour, knobColour, 3, 0.3, 0.028, showMasses
+        headDepth * (build.kind === 'swan' ? 0.55 : 0.5), knobColour, knobColour, 3, 0.3, 0.028, showMasses * billShown
       );
     }
     /* a bill of two colours: its tip (a whooper's black one, a spot-billed duck's yellow one) */
@@ -1112,7 +1138,7 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
         headUpAt(billBase + billShare * 0.78, -0.12 + tipLift * 0.75), 0,
         headAlongAt(billBase + billShare * 1.01, -0.13 + tipLift),
         headUpAt(billBase + billShare * 1.01, -0.13 + tipLift), 0, build.bkw * unit * 0.95, tipColour, tipColour,
-        build.bill === 'dagger' || build.bill === 'goose' ? 1 : 0, 0.3, 0.028, showMasses
+        build.bill === 'dagger' || build.bill === 'goose' ? 1 : 0, 0.3, 0.028, showMasses * billShown
       );
     }
     if (colours.shield) {
@@ -1121,7 +1147,7 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
       stroke(
         headAlongAt(billBase - 0.05, 0.02), headUpAt(billBase - 0.05, 0.02), 0, headAlongAt(billBase - 0.2, 0.2),
         headUpAt(billBase - 0.2, 0.2), 0, headAlongAt(billBase - 0.35, 0.3), headUpAt(billBase - 0.35, 0.3), 0,
-        headDepth * 0.45, shieldColour, shieldColour, 1, 0.3, 0.03, showMasses
+        headDepth * 0.45, shieldColour, shieldColour, 1, 0.3, 0.03, showMasses * billShown
       );
     }
   }
@@ -1144,9 +1170,23 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
       strokeIndex = 19;
       stroke(
         billMidAlong, billMidUp, -billHalfWidth, billMidAlong, billMidUp - build.bkw * unit * 0.15, 0, billMidAlong,
-        billMidUp, billHalfWidth, build.bkw * unit * 1.3, billColour, times(billColour, 0.88), 2, 0.3, 0.03, frontShare
+        billMidUp, billHalfWidth, build.bkw * unit * 1.3, billColour, times(billColour, 0.88), 2, 0.3, 0.03,
+        frontShare * (1 - asleep)
       );
     }
+  }
+  /* asleep, the feathers of the back close over the bill and the cheeks */
+  if (asleep > 0) {
+    const coverSide = flankOffset * 0.35;
+    strokeIndex = 230;
+    for (let k = 0; k < 2; k++)
+      stroke(
+        headAlongAt(0.95 - 0.3 * k, -0.5), headUpAt(0.95 - 0.3 * k, -0.5) + bodyHeight * 0.04, coverSide,
+        headAlongAt(1.75 - 0.35 * k, -0.12), headUpAt(1.75 - 0.35 * k, -0.12), coverSide,
+        headAlongAt(2.7 - 0.2 * k, -0.6), Math.min(headUpAt(2.7, -0.6), upAt(-0.4, ratio * 0.7)), coverSide,
+        headDepth * (1.1 - 0.25 * k), backColour, times(backColour, k ? 0.94 : 1.05), 2, 0.35, 0.032 + 0.002 * k,
+        showMasses * asleep
+      );
   }
   const headPoint = (x, height) => [headAlongAt(x, height), headUpAt(x, height)],
     sideOffset = sideSeen * headDepth * 0.3;
@@ -1189,21 +1229,22 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
      the back; a cap, a line through the eye, a patch on the cheek, a pale stripe over the eye, the throat; a crest, a
      grebe's ear tufts and ruff, a tufted duck's tuft */
   if (colours.mott !== null || colours.scal !== null) {
-    const mottleColour = colours.mott !== null ? shade(colours.mott, nearShade) : null,
+    const mottleColour = colours.mott !== null ? shade(mix3(colours.mott, colours.fl, 0.25), nearShade) : null,
       scaleColour = colours.scal !== null ? shade(colours.scal, nearShade) : null,
       scaleSide = (sideSeen < 0 ? -1 : 1) * halfWidth * 0.5 + flankOffset * 0.3,
       mottleShare = showDetail * smooth(0.15, 0.5, Math.abs(sideSeen));
     strokeIndex = 44;
     if (mottleColour !== null)
-      for (let k = 0; k < 7; k++) {
+      for (let k = 0; k < 10; k++) {
+        /* slim crescents that lie back along the flank, in three rows */
         const jitter = hash(animal.seed, k),
-          x = 0.3 - k * 0.1 + (jitter - 0.5) * 0.06,
-          height = ratio * ((k % 2 ? 0.13 : 0.33) + (hash(animal.seed, k + 9) - 0.5) * 0.1),
-          width = bodyHeight * (0.15 + 0.1 * jitter);
+          x = 0.36 - k * 0.075 + (jitter - 0.5) * 0.05,
+          height = ratio * (0.1 + (k % 3) * 0.16 + (hash(animal.seed, k + 9) - 0.5) * 0.08),
+          width = bodyHeight * (0.09 + 0.05 * jitter);
         stroke(
-          alongAt(x, height), upAt(x, height), flankOffset * 1.04, alongAt(x - 0.03, height - ratio * 0.03),
-          upAt(x - 0.03, height - ratio * 0.03), flankOffset * 1.04, alongAt(x - 0.065, height - ratio * 0.1),
-          upAt(x - 0.065, height - ratio * 0.1), flankOffset * 1.02, width, mottleColour, mottleColour, 1, 0.35, 0.013,
+          alongAt(x, height), upAt(x, height), flankOffset * 1.04, alongAt(x - 0.035, height - ratio * 0.07),
+          upAt(x - 0.035, height - ratio * 0.07), flankOffset * 1.04, alongAt(x - 0.085, height - ratio * 0.05),
+          upAt(x - 0.085, height - ratio * 0.05), flankOffset * 1.02, width, mottleColour, mottleColour, 2, 0.35, 0.013,
           mottleShare
         );
       }
@@ -1236,7 +1277,10 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
   strokeIndex = 20;
   if (colours.crown) dab(-0.15, 0.35, 0.3, 0.45, 0.8, 0.3, headDepth * 0.45, shade(colours.crown, nearShade), 2, 0.03);
   if (colours.cheek)
-    dab(0.35, -0.05, 0.5, -0.08, 0.65, -0.1, headDepth * 0.55, shade(colours.cheek, nearShade), 3, 0.034);
+    dab(
+      0.35, -0.05, 0.5, -0.08, 0.65, -0.1, headDepth * 0.55, shade(colours.cheek, nearShade), 3, 0.034,
+      showDetail * (build.kind === 'pelican' ? 1 - asleep : 1)
+    );
   if (colours.line !== null)
     dab(0.05, 0.12, 0.45, 0.17, 0.9, 0.1, headDepth * 0.15, shade(colours.line, nearShade), 1, 0.037);
   if (colours.brow) dab(0.0, 0.25, 0.35, 0.3, 0.7, 0.22, headDepth * 0.18, shade(colours.brow, nearShade), 1, 0.036);
@@ -1300,7 +1344,7 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
       stroke(
         footAlong, footUp, sign * halfWidth * 0.4, footAlong - bodyLength * 0.08,
         footUp + bodyLength * (0.06 + sign * swing * 0.04), sign * halfWidth * 0.6, footAlong - bodyLength * 0.14,
-        footUp + bodyLength * 0.1, sign * halfWidth * 0.7, halfWidth * 0.5, feetColour, feetColour, 1, 0.3, 0.02,
+        footUp + bodyLength * 0.1, sign * halfWidth * 0.7, halfWidth * 0.3, feetColour, feetColour, 1, 0.3, 0.02,
         showDetail * share
       );
     }
@@ -1308,11 +1352,19 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
   /* the eye */
   strokeIndex = 36;
   {
-    const eyePoint = headPoint(0.45, 0.12);
-    stroke(
-      eyePoint[0] - headLength * 0.025, eyePoint[1], sideSeen * headDepth * 0.42, eyePoint[0], eyePoint[1],
-      sideSeen * headDepth * 0.42, eyePoint[0] + headLength * 0.025, eyePoint[1], sideSeen * headDepth * 0.42,
-      headDepth * 0.22, colours.eye ? shade(colours.eye, nearShade) : darkColour, darkColour, 3, 0.3, 0.04, showFine
-    );
+    /* from before it has two; asleep they are shut */
+    const eyePoint = headPoint(0.45, 0.12),
+      nearSign = sideSeen < 0 ? -1 : 1;
+    for (let sign = -1; sign <= 1; sign += 2) {
+      const share = (sign === nearSign ? 1 - backShare : frontShare) * (1 - asleep),
+        eyeSide = lerp(sideSeen * headDepth * 0.42, sign * headDepth * 0.42, frontShare);
+      if (share <= 0) continue;
+      strokeIndex = sign === nearSign ? 36 : 35;
+      stroke(
+        eyePoint[0] - headLength * 0.025, eyePoint[1], eyeSide, eyePoint[0], eyePoint[1], eyeSide,
+        eyePoint[0] + headLength * 0.025, eyePoint[1], eyeSide, headDepth * 0.22,
+        colours.eye ? shade(colours.eye, nearShade) : darkColour, darkColour, 3, 0.3, 0.04, showFine * share
+      );
+    }
   }
 }

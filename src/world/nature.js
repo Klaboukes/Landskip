@@ -1978,8 +1978,8 @@ Object.assign(FAUNA, {
     feet: rgb(0.4, 0.42, 0.45)
   }),
   whistlingduck: swimmer('Lesser whistling duck', 'Dendrocygna javanica', 0.42, [6, 16], rgb(0.52, 0.28, 0.13), {
-    col2: rgb(0.6, 0.5, 0.38), neckc: rgb(0.56, 0.44, 0.3), crown: rgb(0.28, 0.19, 0.12), back: rgb(0.2, 0.14, 0.09),
-    scal: rgb(0.7, 0.44, 0.2), breast: rgb(0.58, 0.42, 0.26), stern: rgb(0.46, 0.21, 0.09), tail: rgb(0.14, 0.1, 0.08),
+    col2: rgb(0.52, 0.41, 0.29), neckc: rgb(0.46, 0.33, 0.21), crown: rgb(0.2, 0.13, 0.09), back: rgb(0.2, 0.14, 0.09),
+    scal: rgb(0.7, 0.44, 0.2), breast: rgb(0.54, 0.35, 0.19), stern: rgb(0.46, 0.21, 0.09), tail: rgb(0.14, 0.1, 0.08),
     bill: rgb(0.2, 0.2, 0.22), feet: rgb(0.25, 0.25, 0.27)
   }),
   littlecormorant: flock('Little cormorant', 'Microcarbo niger', 0.9, [4, 12], rgb(0.05, 0.05, 0.05), {

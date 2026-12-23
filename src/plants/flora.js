@@ -15,6 +15,8 @@ import {tree, HOLDS} from './trees.js';
 import {plant} from './shrubs.js';
 import {rooted, floor as floorP, scarce} from './seabed.js';
 import {sward} from './sward.js';
+import {champignon, isLarge, large, lush, ringTurf} from './fungi.js';
+import {ringAt} from '../world/fungi.js';
 import {guanoAt} from '../world/icecoast.js';
 import {grass as grassP, reed as reedP, flower as flowerP, cushion as cushionP} from './herbs.js';
 import {
@@ -609,6 +611,27 @@ hooks.plants = function* (region, early) {
       brokenTrunk(stub, shadeAt(stub.x, stub.z));
       castShade(stub.x, stub.z, Math.min(stub.tall * shadowLength, 14), 0.5, 0.7, stub.tall, 24);
     }
+  /* the puffballs and the fly agarics (fungi.js) */
+  const mushrooms = lineupPlants
+    ? lineupPlants.low.map(low => ({def: low.d, each: [{x: low.x, z: low.z, h: low.hh, seed: low.id}]}))
+    : W.fungi;
+  for (const {def, each} of mushrooms) {
+    if (!isLarge(def)) continue;
+    let dark = null;
+    for (const body of each) {
+      if (Math.abs(body.x - region.cx) > REGION / 2 || Math.abs(body.z - region.cz) > REGION / 2) continue;
+      strokes = layerAt(body.x, body.z, layers);
+      random = mkRng(body.seed);
+      birth = Math.max(early ? startTime + 7 + random() * 3 : 0, NOW + LATE + random());
+      const y = heightAt(body.x, body.z),
+        lightShare = shadeAt(body.x, body.z) * (1 - (dark ||= shades(body.x, body.z, 4))(body.x, body.z));
+      large(
+        brush, body.seed, def, body.x, y, body.z, body.h, colOf(def), meadowAlb(body.x, body.z), lightShare, body.age, body.turn
+      );
+      castShade(body.x, body.z, Math.min(body.h * shadowLength, 1.2), body.h * 1.1, 0.6, body.h, 1.2);
+    }
+    if (dark) yield;
+  }
   yield;
   const parts = [];
   for (const cellLayers of [layers, reefLayers])
@@ -776,7 +799,7 @@ function lowKinds() {
   return {
     B: W.biomeDef, grasses: W.low.filter(kind => kind.def.kind === 'grass'),
     reed: W.low.find(kind => kind.def.kind === 'reed'),
-    flowers: W.low.filter(kind => kind.def.kind !== 'grass' && kind.def.kind !== 'reed'), rc: Math.cos(rowAngle),
+    flowers: W.low.filter(kind => !['grass', 'reed', 'fungus'].includes(kind.def.kind)), rc: Math.cos(rowAngle),
     rs: Math.sin(rowAngle)
   };
 }
@@ -870,8 +893,15 @@ export function* plots(r) {
     fromJ = Math.max(0, stepOf(midZ - r)),
     toJ = Math.min(REGIONS * LOW_STEPS - 1, stepOf(midZ + r));
   for (const kind of W.low) found.set(kind.def, []);
+  /* the fungi stand where the world has laid them. A ring is looked at whole; of a troop the tallest, with a little room
+     round it: with the whole troop in the picture each was a speck */
+  for (const group of W.fungi)
+    if (Math.hypot(group.x - midX, group.z - midZ) <= r) {
+      const one = isLarge(group.def) ? group.each.reduce((a, b) => (a.h > b.h ? a : b)) : group;
+      found.get(group.def).push({x: one.x, z: one.z, h: one.h, w: one.w || Math.max(0.5, one.h * 1.3), few: 1});
+    }
   for (const full of [0, 1]) {
-    if (full && ![...found.values()].some(v => v.length < 3)) break;
+    if (full && ![...found].some(([def, v]) => def.kind !== 'fungus' && v.length < 3)) break;
     const stride = full ? 1 : 3;
     let count = 0;
     for (let j = fromJ; j <= toJ; j += stride)
@@ -917,7 +947,8 @@ const LEAF_LENGTH = {
   Amelanchier: 0.04, Heritiera: 0.15, Avicennia: 0.09, Rhizophora: 0.13, Excoecaria: 0.07, Sonneratia: 0.08,
   Bruguiera: 0.15, Aesculus: 0.12, Lyonothamnus: 0.11
 };
-function* nearGround(steps, startI, startJ, ownDice, strokeLayer) {
+/* roomFor: how high grass may stand at a place, as a share (short round the fungi) */
+function* nearGround(steps, startI, startJ, ownDice, strokeLayer, roomFor) {
   const kinds = lowKinds(),
     {B, grasses} = kinds,
     corners = steps + 1,
@@ -980,11 +1011,41 @@ function* nearGround(steps, startI, startJ, ownDice, strokeLayer) {
         }
       sward(layOn, born, ownDice, heightAt, four, {
         grass: grass ? Math.min(1, (grass.def.sparse || 1) * 0.95) : 0,
-        tall: grass ? Math.min(0.36, Math.max(0.12, (grass.def.h[0] + grass.def.h[1]) * 0.24)) : 0.12, stones, heads,
+        tall:
+          (grass ? Math.min(0.36, Math.max(0.12, (grass.def.h[0] + grass.def.h[1]) * 0.24)) : 0.12) *
+          Math.max(0.45, roomFor(x, z)),
+        stones, heads,
         leaves, shade: shadowAt, cones, salt, wrack, ripe: W.snow ? 0 : RIPE[W.season] || 1,
         fresh: W.season === 'autumn' ? 0.85 : 0.15
       });
     }
+}
+/* the green band of a fairy ring, the part of it that lies within a tile; near by, tufts of the meadow's own grass in
+   it, short and dark. ground: the colour, the slope and the light that begin has found there */
+function paintRing(group, within, begin, level, {grasses}, ground) {
+  const ringDice = mkRng(group.each[0].seed),
+    grass = grasses[0],
+    step = 0.3 / group.r;
+  for (let bearing = 0, i = 0; bearing < TAU; bearing += step, i++) {
+    const off = group.r + (ringDice() - 0.5) * 0.4,
+      id = 1 + Math.floor(ringDice() * 1e9),
+      tall = 0.13 + 0.1 * ringDice(),
+      strength = ringAt(group, bearing),
+      x = group.x + Math.cos(bearing) * off,
+      z = group.z + Math.sin(bearing) * off;
+    if (strength < 0.15 || !within(x, z)) continue;
+    begin(x, z, normalAt(x, z), heightAt(x, z) - SEA);
+    const [albedo, normal, lightShare] = ground();
+    if (!level)
+      ringTurf(
+        layOn, id, x, z, -Math.sin(bearing), Math.cos(bearing), i % 2 ? 0.7 : 0.95, albedo, strength, lightShare, normal,
+        heightAt
+      );
+    if (level && grass) {
+      const green = lush(albedo, strength);
+      grassP(layOn, level, id, grass.def, x, z, tall, green, normal, lightShare, heightAt, 0, green);
+    }
+  }
 }
 hooks.herbs = function* (tile, level, early) {
   const strokeLayer = layer(level > 1 ? 5000 : level ? 4000 : 2500),
@@ -1014,7 +1075,9 @@ hooks.herbs = function* (tile, level, early) {
               layOn, level, id, def, x, z, height, colour, albedo, lightShare, heightAt, def.rows ? rc : undefined, rs,
               W.ground.rock2 || W.ground.rock
             )
-            : flowerP(layOn, level, id, def, x, z, height, colour, albedo, lightShare, heightAt);
+            : def.kind === 'fungus'
+              ? isLarge(def) || champignon(layOn, level, id, x, z, height, colour, lightShare, heightAt)
+              : flowerP(layOn, level, id, def, x, z, height, colour, albedo, lightShare, heightAt);
   if (lineupPlants && lineupPlants.W !== W) lineupPlants = null;
   if (lineupPlants && level < 2)
     for (const lowPlant of lineupPlants.low)
@@ -1037,8 +1100,30 @@ hooks.herbs = function* (tile, level, early) {
       birth = Math.max(early ? startTime + 7 + random() * 3.5 : 0, NOW + random() * 1.2);
       albedo = above < 0.9 || W.under ? 0 : W.snow ? [0.5, 0.42, 0.26] : meadowAlb(x, z);
     }; /* by the clock of this frame: the tile may have been begun some frames ago */
+  /* the fungi whose place reaches into this tile: nothing stands on them, and the grass round them is short. They like
+     grazed turf, and in tall grass none was seen */
+  const fungi = lineupPlants
+      ? []
+      : W.fungi.filter(
+        group =>
+          Math.abs(group.x - tile.cx) < tile.half + group.w + 3 && Math.abs(group.z - tile.cz) < tile.half + group.w + 3
+      ),
+    roomFor = (x, z) => {
+      let share = 1;
+      for (const group of fungi) {
+        const off = Math.hypot(x - group.x, z - group.z);
+        if (group.r) share = Math.min(share, lerp(0.42, 1, smooth(group.r + 0.8, group.r + 3, off)));
+        else if (off < group.w + 3)
+          for (const body of group.each) {
+            const clear = Math.hypot(x - body.x, z - body.z);
+            if (clear < 0.15 + body.h) return 0;
+            share = Math.min(share, lerp(0.45, 1, smooth(0.6 + body.h, 2.4 + body.h, clear)));
+          }
+      }
+      return share;
+    };
   if (level > 1) {
-    if (!lineupPlants) yield* nearGround(steps, startI, startJ, ownDice, strokeLayer);
+    if (!lineupPlants) yield* nearGround(steps, startI, startJ, ownDice, strokeLayer, roomFor);
   } else if (!lineupPlants)
     for (let j = 0; j < steps; j++)
       for (let i = 0; i < steps; i++) {
@@ -1047,10 +1132,28 @@ hooks.herbs = function* (tile, level, early) {
           strokes = strokeLayer;
           random = ownDice;
         }
-        sow(startI + i, startJ + j, kinds, begin, (def, id, x, z, height) =>
-          paintOne(def, id, x, z, height, colOf(def), albedo, normal, lightShare)
-        );
+        sow(startI + i, startJ + j, kinds, begin, (def, id, x, z, height) => {
+          const share = fungi.length ? roomFor(x, z) : 1;
+          const tall = def.kind === 'grass' ? height * share : height;
+          if (share) paintOne(def, id, x, z, tall, colOf(def), albedo, normal, lightShare);
+        });
       }
+  if (level < 2)
+    for (const group of fungi) {
+      yield;
+      strokes = strokeLayer;
+      random = ownDice;
+      const within = (x, z) =>
+        x >= tile.cx - tile.half && x < tile.cx + tile.half && z >= tile.cz - tile.half && z < tile.cz + tile.half;
+      if (group.r) paintRing(group, within, begin, level, kinds, () => [albedo, normal, lightShare]);
+      for (const body of isLarge(group.def) ? [] : group.each)
+        if (within(body.x, body.z)) {
+          begin(body.x, body.z, normalAt(body.x, body.z), heightAt(body.x, body.z) - SEA);
+          champignon(
+            layOn, level, body.seed, body.x, body.z, body.h, colOf(group.def), lightShare, heightAt, body.age, body.turn
+          );
+        }
+    }
   const count = strokeLayer.n;
   if (!count) return {M: null};
   yield;

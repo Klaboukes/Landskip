@@ -10,6 +10,7 @@ import {crowds} from './crowds.js';
 import {spreadOut} from './ponds.js';
 import {colony, floes, haulOut, hunts, iceberg, offing, openWay} from './icecoast.js';
 import {showers} from './shower.js';
+import {fungi} from './fungi.js';
 import {bandRises, bands} from './bands.js';
 import {takeSardines, greatSchool} from './school.js';
 
@@ -540,7 +541,7 @@ export function inBelt(W, key, height) {
   const up = height / W.treeline;
   return (belt[0] ? smooth(belt[0] - 0.12, belt[0] + 0.04, up) : 1) * (1 - smooth(belt[1] - 0.04, belt[1] + 0.12, up));
 }
-const atHeight = (region, layout, key) => {
+export const atHeight = (region, layout, key) => {
   const belt = region.belts && region.belts[key],
     up = region.stands && region.stands[layout];
   return !belt || up === undefined || (up >= belt[0] && up <= belt[1]);
@@ -3674,7 +3675,8 @@ export function makeWorld(seed, opt = {}) {
       const def = growsAs(key, W);
       return (!def.when || def.when.includes(W.season)) && atHeight(region, layout, key);
     }),
-    isBase = key => LOW[key].kind === 'grass' || LOW[key].kind === 'reed',
+    /* the fungi have places of their own (fungi.js) */
+    isBase = key => LOW[key].kind === 'grass' || LOW[key].kind === 'reed' || LOW[key].kind === 'fungus',
     flowers = lows.filter(key => !isBase(key) && !LOW[key].floor),
     floorDice = mkRng(W.seed * 7 + 3),
     floor = some(floorDice, lows.filter(key => LOW[key].floor), 4);
@@ -3748,6 +3750,7 @@ export function makeWorld(seed, opt = {}) {
   crowds(W);
   bandRises(W);
   showers(W);
+  fungi(W);
   W.title = (region.titles && region.titles[layout]) || region.title;
   W.sub = [season.name || W.season, hour(W)].join(', ');
   W.where = (W.reef && W.part && W.part.bySea) || region.where;

@@ -199,6 +199,10 @@ heads, poppies and daisies on their stems, spikes of lupine and foxglove, beds o
 is what is out in that season: strawberries flower in spring and bear in summer. In the Alps beech and hazel stand low, arolla pine and alpenrose under the last trees. The ground
 between them is swept as the sky is: along the lie of the land, and over level ground one way over a wide stretch, with a long stroke among the short ones.
 
+**Fungi.** In summer and autumn giant puffballs lie white in the short grass, and fairy ring champignons stand along a ring of
+darker, thicker grass, fed by the fungus under it; in autumn fly agarics come up in troops under birches, pines, spruces and larches, the young ones a red
+egg, the old ones nearly flat. They stand where the eye comes nearest, and none where snow lies.
+
 **Herds.** Herds stand where their food grows: grazers on the grass, not on
 the sand or the rock, browsers among the trees and shrubs, boars in the wood, and waders in still shallows where no surf runs. What an animal eats changes with the season: elands, elephants and impalas graze after the rains and go to the trees when the grass has dried, an
 elephant lifting its trunk to the leaves; red deer, sika and mountain hares browse where snow lies. Ibex, chamois and bighorn sheep are only where there are crags. No herd stands on top of another of its kind.
@@ -350,6 +354,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/world/bands.js` | The band of flamingos along a shore: in which worlds, along which stretch of shallow water, where each bird stands, and when a sheet of them goes up |
 | `src/world/antarctic.js` | The shore of the Antarctic Peninsula and the bed of its sea: its kinds, its seasons and its stories |
 | `src/world/icecoast.js` | What lies on that shore: icebergs where the eye looks longest, floes, the colony of penguins with its path to the sea, the seals that lie out of the water |
+| `src/world/fungi.js` | The puffballs, the fairy rings and the fly agarics: in which worlds, where the eye sees them, and each one's age and size |
 | `src/world/shower.js` | The shower that crosses open land: in which worlds, how large, which way it goes and when, laid where the eye sees it come and go |
 | `src/world/hours.js` | Who is about: what each kind does by day, with a low sun and at night, and in what weather a bird flies |
 | `src/world/school.js` | The great school of a kelp forest: how many sardines, how large, and the course they swim, laid where the eye sees it early and well |
@@ -368,6 +373,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/plants/trees.js` | The trees with a crown (broadleaf trees, birches, pines, spruces and firs, umbrella thorns, the baobab): the frame of each genus, and how it is painted as masses of leaf on limbs |
 | `src/plants/shrubs.js` | What carries no crown on a trunk (palms, bamboo, cacti, cypresses, shrubs): the frame of each genus, and how it is painted |
 | `src/plants/herbs.js` | The low growth of the land (grasses, reeds, flowers, cushions): the frame of each habit, painted in single touches from far and petal by petal through the lens |
+| `src/plants/fungi.js` | How the fungi are painted: a ball or a cap laid as strips from the crown down, round from every side, and the green of a fairy ring |
 | `src/plants/sward.js` | The ground close to the eye, down to the water: short grass and single blades, wet sand and what the water leaves, driftwood, pebbles, old leaves under the trees |
 | `src/plants/seabed.js` | What grows under water and what sits on the floor there (corals, sea fans, sponges, anemones, kelps, sea grass, clams, sea stars): the frame of each growth form, and how it is painted |
 | `src/animals/beasts.js` | The four-legged animals: the frame of each kind, how it walks with its feet on the ground, trots, gallops and swims with its head up, how it is painted |

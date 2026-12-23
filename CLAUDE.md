@@ -1,7 +1,8 @@
 # Landskip
 
 A seeded, procedurally painted world to watch: rough brush strokes, real plants and animals of one region of the Earth, a slow
-drifting eye. No game, no story, no simulation. See `README.md` for what it does and which file holds what.
+drifting eye. No game, no story, no simulation. See `README.md` for what it does and how the folders are laid out, `docs/WORLDS.md` for what a world can have in it;
+a file says at its head what it holds.
 
 The game this grew from (evolution, stories, saves) was dropped on 2026-12-14 and is kept only as a reference, at tag
 `pre-reset-2026-12-14` and branch `old-world-quiet-trial`. Do not read it for direction.
@@ -51,6 +52,9 @@ The game this grew from (evolution, stories, saves) was dropped on 2026-12-14 an
   measuring; the owner looks in Firefox. First make sure that port serves your worktree, or it shows another session's code.
 - **One bench at a time**, over all sessions: they share one graphics card, and another that paints spoils the numbers. `tools/bench.ps1` and `tools/checks.mjs` wait for each other by themselves (`tools/turns.mjs`),
   so start a bench in the background. For a measurement of your own, in the pane say, take a turn first: `node tools/turns.mjs hold 10 "what for"`.
+- **Talk to the owner by the `caveman` skill** (the owner, 2026-12-23), in every session, from the first message until they say "normal mode". It is for that talk alone: what goes into the project (source and its
+  comments, these files, `lore.js` and other words on the page, commits, pull requests) is written as before. Short is not less: what was measured and what was not checked is still said.
+  Where the skill is not there: short words, short sentences, no filler.
 - Test a change with `/check`. The owner judges by eye, in motion: when they send a screen recording, `/recording` reads it.
 - Adding a plant or an animal, or reworking how one is painted or moves, goes by `/kind`: one standard for all of them, so
   that no session invents its own. `beasts.js` is the example.

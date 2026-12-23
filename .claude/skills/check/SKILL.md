@@ -6,7 +6,7 @@ argument-hint: "[nothing for what was changed | world | picture | motion | eye |
 
 # Check
 
-What needs no browser is in `tools/checks.mjs`; the rest is measured by hand. These are the measures that have caught real faults. Run the ones that fit what was touched; with `all`, every one. Each measure has a file of its own beside this one (`world.md`, `picture.md`, `motion.md`, `eye.md`, `speed.md`, `page.md`, `sound.md`): read only those the table names. The skies are a part of `picture.md`; an eye that is steered, and one sent to a name, are parts of `eye.md`.
+What needs no browser is in `tools/checks.mjs`; the rest is measured by hand. These are the measures that have caught real faults. Run the ones that fit what was touched; with `all`, every one. Each measure has a file of its own beside this one (`world.md`, `picture.md`, `motion.md`, `eye.md`, `speed.md`, `page.md`, `sound.md`): read only those the table names. A new figure takes the place of the old one there; git keeps the old. The skies are a part of `picture.md`; an eye that is steered, and one sent to a name, are parts of `eye.md`.
 
 | Touched | Run |
 | --- | --- |

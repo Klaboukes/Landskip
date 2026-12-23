@@ -45,7 +45,7 @@ export const NAMES = {
   alpine: 'The Alps', mangrove: 'Sundarbans', reef: 'Great Barrier Reef', kelp: 'Kelp forest', kelpcoast: 'California',
   antarctic: 'Antarctica'
 };
-/* WORLDS KNOWN TO BE GOOD: those README.md shows or names, each looked at. Who asks for a region or a season for the
+/* WORLDS KNOWN TO BE GOOD: those README.md and docs/WORLDS.md name, each looked at. Who asks for a region or a season for the
    first time gets such a one, where there is one. By their numbers alone: where they lie is asked of kindOf, so a
    number that a change to world.js sends to another region is simply offered there. Look the list through after such
    a change */

@@ -237,13 +237,16 @@ export function fill(along, up, long, tall, wide, own, tone) {
 }
 /* and the same along a tube, from one end of it to the other: one stroke through its middle, under all that lies on
    the skin. Between two strokes on the skin there may be a crack, and through a crack one must see the animal.
-   bends: it may be folded double as the eye has it (a neck that is let down), and fades then */
+   Seen from its end it is a shard across the animal: there it gives way to the caps. bends: it may be folded double as
+   the eye has it (a neck that is let down), and fades then */
 export function core(tube, u0, u1, u2, share, own, tone, bends = false) {
   const high = through(tube.high, tube.n, u1),
     broad = through(tube.broad, tube.n, u1),
     runAlong = through(tube.along, tube.n, u2) - through(tube.along, tube.n, u0),
     runUp = through(tube.up, tube.n, u2) - through(tube.up, tube.n, u0),
-    eyeOut = (-runUp * eyeAlong + runAlong * eyeUp) / (Math.hypot(runAlong, runUp) || 1),
+    run = Math.hypot(runAlong, runUp) || 1,
+    eyeOut = (-runUp * eyeAlong + runAlong * eyeUp) / run,
+    endOn = smooth(0.88, 0.97, Math.abs(runAlong * eyeAlong + runUp * eyeUp) / run),
     half = Math.hypot(high * eyeSide, broad * eyeOut) / (Math.hypot(eyeSide, eyeOut) || 1),
     colour = shade(skin, tone);
   for (let k = 0; k < 3; k++) {
@@ -255,7 +258,7 @@ export function core(tube, u0, u1, u2, share, own, tone, bends = false) {
   ink(own);
   mark(
     spot[0], spot[1], spot[2], spot[3], spot[4], spot[5], spot[6], spot[7], spot[8], half * 2 * share, colour, colour,
-    0, 0, -0.02, bodyDetail * (bends ? unfolded() : 1)
+    0, 0, -0.02, bodyDetail * (1 - endOn) * (bends ? unfolded() : 1)
   );
 }
 /* the end of a tube, for an eye that looks along it: there the strips along it are slivers, and this is what one sees:

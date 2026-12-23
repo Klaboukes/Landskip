@@ -146,6 +146,7 @@ export function visitOf(world, tell) {
   for (const plant of W.plants) usedDefs.add(W.flora[plant.species].def);
   for (const flora of W.flora) if (usedDefs.has(flora.def)) addName(grows, flora.def, 'plant');
   for (const lowPlant of W.low) addName(grows, lowPlant.def, 'low');
+  for (const floating of W.afloat || []) addName(grows, floating.def, 'low');
   for (const group of W.groups) addName(who, group.species.def, 'beast');
   names = {who, grows};
   met = new Map(who.map(entry => [entry.name, entry]));

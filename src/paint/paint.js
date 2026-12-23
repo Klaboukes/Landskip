@@ -23,6 +23,7 @@ import {paintPeaks} from './peaks.js';
 import {openShower, moveShower} from './curtain.js';
 import {makeBeams} from './beams.js';
 import {makeBergs} from './bergs.js';
+import {makeAfloat} from '../plants/afloat.js';
 import {bergFoot, guanoAt} from '../world/icecoast.js';
 import {dayOf, dayAt, wayTo, underWater, hourOf, wordsAt, weatherOf} from '../world/day.js';
 import {whenOf} from '../world/hours.js';
@@ -624,7 +625,7 @@ function setLight(given) {
       snowLit = lit(SNOW, upNormal, 1, SEA + 0.1, 0.97),
       iceLit = lit([0.36, 0.44, 0.5], upNormal, 1, SEA);
     uniforms.uIce.value = UNDER ? 0 : W.ice || 0;
-    uniforms.uSurf.value = W.biomeDef.creeks ? 0.12 : 1; /* no surf runs up a creek */
+    uniforms.uSurf.value = W.biomeDef.creeks ? 0.12 : W.biomeDef.still ? 0.03 : 1; /* no surf runs up a creek, nor on still water (still) */
     uniforms.uIceS.value.set(snowLit[0], snowLit[1], snowLit[2]);
     uniforms.uIceB.value.set(iceLit[0], iceLit[1], iceLit[2]);
   }
@@ -1110,11 +1111,12 @@ export let CANOPY = [
 ]; /* the woods seen from far off, as one tone: what this world's trees have for leaves */
 export const colOf = def => (def.col && !Array.isArray(def.col) ? def.col[W.season] || def.col.all : def.col);
 export function fieldMask(field, x, z, elevation) {
-  if (elevation < 1.1) return 0;
+  const from = W.banks.grass[0] + 0.2;
+  if (elevation < from) return 0;
   const biome = W.biomeDef;
   return (
     smooth(field.th, field.th + 0.07, fieldAt(W, x, z, field.k)) *
-    smooth(1.1, 2.4, elevation) *
+    smooth(from, W.banks.sand[1] + 0.1, elevation) *
     (1 - 0.85 * smooth(biome.woodAt - 0.02, biome.woodAt + 0.1, woodAt(W, x, z)) * Math.min(1, biome.cover * 1.2)) *
     (UNDER ? 1 - 0.8 * gardenAt(W, x, z) : 1) *
     inBelt(W, field.low.key, elevation)
@@ -1191,7 +1193,7 @@ export function groundAlb(x, z, height, ny) {
     n4 = fbm(noiseX * 0.33 + 9, noiseZ * 0.33, 2);
   const rock = mix3(ground.rock, ground.rock2, smooth(0.3, 0.7, n2 + (n1 - 0.5) * 0.6));
   let colour = meadowAlb(x, z);
-  if (elevation > 1.1)
+  if (elevation > W.banks.grass[0] + 0.2)
     for (const field of FIELDS) {
       const amount = fieldMask(field, x, z, elevation);
       /* a field of flowers in touches: most of the ground hardly tinted, one stroke in five with far more, so that it
@@ -1242,7 +1244,7 @@ export function groundAlb(x, z, height, ny) {
   }
   colour =
     elevation > 0
-      ? mix3(ground.sand, colour, smooth(0.5, 2.3, elevation + (n1 - 0.5) * 2))
+      ? mix3(ground.sand, colour, smooth(...W.banks.sand, elevation + (n1 - 0.5) * (W.banks.sand[1] - W.banks.sand[0]) * 1.11))
       : mix3(ground.sand, mix3(ground.sand, ground.bed || BED_COLOR, 0.62), smooth(1, 20, -elevation + (n1 - 0.5) * 8));
   /* a reef round an island (world.js: corals): where the corals stand, the bed is the dark rock they grow on. That is
      how a reef shows from the air, the dark in a pale lagoon, and from much further than its corals are seen one by
@@ -1598,10 +1600,10 @@ function buildGround(k, lv, strokes, base, early, time) {
       R()
     );
     lie(strokes, at, normal);
-    if (grassy && elevation > 0.9 && steep < 0.4)
+    if (grassy && elevation > W.banks.grass[0] && steep < 0.4)
       strokes.a[at + 28] =
         grassy *
-        smooth(0.9, 2.3, elevation) *
+        smooth(W.banks.grass[0], W.banks.sand[1], elevation) *
         (1 - smooth(0.16, 0.4, steep)) *
         (1 - 0.75 * smooth(treeline, treeline + 45, elevation)) *
         (1 - snowAt(x, z));
@@ -2265,6 +2267,7 @@ const lightWater = makeBeams(COMMON, hang);
 const bergs = makeBergs(COMMON, hang, {
   lit, glowOf, SUN, startTime: () => startTime, under: UNDER_THE_SEA, lightReef, heightAt
 });
+const afloat = makeAfloat(COMMON, hang, {lit, glowOf, startTime: () => startTime});
 
 /* =====================================================================
    THE EASEL
@@ -2708,7 +2711,7 @@ export function setWorld(world, time) {
   attenuation = world.att || 0;
   bedFall = (world.reef && world.reef.sea.fall) || 0.05;
   uniforms.uUnder.value = UNDER ? 1 : 0;
-  uniforms.uClear.value = world.reef ? world.reef.sea.clear || REEF_CLEAR : 1;
+  uniforms.uClear.value = world.reef ? world.reef.sea.clear || REEF_CLEAR : world.biomeDef.dark || 1;
   uniforms.uBed.value = world.bed;
   uniforms.uOut.value.set(world.out.dx, world.out.dz, world.out.off, world.out.base);
   seaMesh.visible = waterMesh.visible = !UNDER;
@@ -2779,6 +2782,7 @@ export function setWorld(world, time) {
   paintSky();
   paintFar();
   bergs.paint(W);
+  afloat.paint(W);
   paintCracks();
   crackMesh.sync();
   if (hooks.world) hooks.world(world, time);
@@ -3033,6 +3037,7 @@ function paintPicture(air, water, piece = null) {
   }
   /* from under a reef's sea no sun, moon or star is seen: they are the last strokes of the sky */
   bergs.seen(!DIVED);
+  afloat.seen(!DIVED);
   if (lightSets) skyMesh.geometry.instanceCount = DIVED ? Math.min(SKY_COUNT, skyStrokes.n) : skyStrokes.n;
   renderer.setRenderTarget(air);
   renderer.clear();
@@ -3055,6 +3060,7 @@ function paintPicture(air, water, piece = null) {
     lightOf(true);
     seaMesh.visible = waterMesh.visible = snowMesh.visible = false;
     bergs.seen(false);
+    afloat.seen(false);
     skyMesh.geometry.instanceCount = Math.min(SKY_COUNT, skyStrokes.n);
     camera.position.y = Math.min(cam.y, SEA - LENS_CLEAR);
     camera.updateMatrixWorld();

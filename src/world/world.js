@@ -2155,8 +2155,7 @@ const STONE_TOP = 0.88; /* its painted top, in shares of that */
    it heard or saw there, sits a while, and goes on. at, every: how far along its way, in metres, the first time and
    from one to the next; spots: the places in turn, a third of its round apart: x, z, and top, how high the stone is that
    it sits on, where one stands beside its way (0: on the ground). Each on dry and even land, clear of trees, and rather
-   where little grows, or it is lost in the grass. By dice of
-   its own, when its round has its place */
+   where little grows, or it is lost in the grass. By dice of its own, when its round has its place */
 function stoops(W, group) {
   const R = mkRng(W.seed * 9133 + 7 + W.groups.indexOf(group)),
     pace = flightPace(group.species.def),

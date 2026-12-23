@@ -259,7 +259,7 @@ surface, each a picture of its own: gold-green water and a warm floor under a lo
 water that is nearly black, with the reef in the moon's silver before it.
 
 Who is about goes by the hour and the weather. At night the vultures, swifts and gulls are gone; deer, elephants and boar go on feeding, gazelles and bison lie down, geese and cranes stand asleep in the shallows and swans
-float with the head laid back. A barn owl goes low over the meadow, bats fly round the trees or over in a stream, and on a reef the parrotfish sleep on the floor while red soldierfish come out. Lions lie by day. No bird that
+float with the head laid back. A barn owl goes low over the meadow, drops into the grass or on a stone, looks about and flies on, bats fly round the trees or over in a stream, and on a reef the parrotfish sleep on the floor while red soldierfish come out. Lions lie by day. No bird that
 sails on warm air is up under a closed sky, in rain or snow, or before a storm.
 
 On the sand and the mud by the sea live small ones, a few centimetres across, each on its own coast: ghost crabs that run sideways for their burrow, fiddler crabs in crowds on the mangrove's mud, the

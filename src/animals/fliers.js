@@ -70,8 +70,8 @@ const capped = colour => {
    far it rocks from side to side as it sails (a turkey vulture); form: the shape a flock keeps (line: one behind the
    other; else as the kind says, a V or a loose crowd). How fast it flies is in nature.js (AIR). ears: a bat, and how
    long they are; swerve: how far one that hunts insects throws itself from its circle, after one and the next (m); sits:
-   how steeply it sits (radians: an owl upright, a nightjar along the ground); hen: the breast of the females where it is not the male's (a frigatebird's); angled: the wing has a
-   sharp bend at the wrist (a gull's), not one curve; wave: how far the front edge of a broad wing stands forward at the
+   how steeply it sits (radians: an owl upright, a nightjar along the ground); hen: the breast of the females where it is
+   not the male's (a frigatebird's); angled: the wing has a sharp bend at the wrist (a gull's), not one curve; wave: how far the front edge of a broad wing stands forward at the
    wrist (a vulture's); b1, b2: how broad it is halfway the arm and halfway the hand, where its back edge is no plain
    curve: it bulges at the feathers of the arm and is drawn in at the body and before the fingers (an eagle's; c2 is then
    its breadth where the fingers begin). 0: a plain curve */
@@ -383,8 +383,8 @@ const pathPoint = [0, 0];
 /* do the bats throw themselves about: not for the eye, which follows the middle of it (birdAt) */
 let swerves = true;
 /* A FLOCK THAT COMES DOWN (g.land, world.js): how far along its way it is at a time. It flies on at its pace, slows
-   over the last 9 seconds before its place (FLOCK_STOPS: and is at its pace again after 7), stands there for g.land.stay, and is off again. All of it follows from
-   the time alone, so that the eye can reckon with it. Out in stopTimes: 0 how long until it stands (or 0), 1 how long
+   over the last 9 seconds before its place, stands there for g.land.stay, and is off again, at its pace after 7 (FLOCK_STOPS). All of
+   it follows from the time alone, so that the eye can reckon with it. Out in stopTimes: 0 how long until it stands (or 0), 1 how long
    since it left, 2 which stop this is, counted from 0 (-1 while none is near), 3 how long it has stood, 4 the clock of
    this stop: 0 when it stands, less before.
    The birds do not come to a stand together: each has its own time after that of the flock (lateBy), the front of the V
@@ -440,8 +440,8 @@ export function lands(group, def, t, secs) {
   }
   return false;
 }
-/* A HUNTER THAT DROPS ON ITS PREY (g.stoop, world.js): an owl or a nightjar glides, checks and drops into the grass within
-   three seconds, sits there or on a stone beside its way, and goes on. It keeps the same clock as a flock that comes
+/* A HUNTER THAT DROPS ON ITS PREY (g.stoop, world.js): an owl or a nightjar glides, checks and drops into the grass
+   within three seconds, sits there or on a stone beside its way, and goes on. It keeps the same clock as a flock that comes
    down. Out in hunterTimes: 0 how long until it sits (0: it does; 1e9: gone again), 1 how long since it left; the second
    of two a little after the first. Returned: how far along its way it is */
 const hunterTimes = [1e9, 1e9];
@@ -1767,7 +1767,8 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
         tall = 0.06 + 0.09 * sits;
       strokeThrough(
         onFace(faceAt, headDepth * (0.14 + tall), out, spot0), onFace(faceAt, headDepth * 0.14, out, spot1),
-        onFace(faceAt, headDepth * (0.14 - tall), out, spot2), headDepth * 0.24, eyeColour, eyeColour, 3, 0.3, 0.04, eyesSeen
+        onFace(faceAt, headDepth * (0.14 - tall), out, spot2), headDepth * 0.24, eyeColour, eyeColour, 3, 0.3, 0.04,
+        eyesSeen
       );
     }
     return;

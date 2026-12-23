@@ -17,7 +17,7 @@ The 45 rows reworked in the review of all kinds went out on 2026-12-22: the owne
 | Tube sponges | Reworked on 2026-12-23. Tubes of every length with knobs, a lip and a mouth. Still: the lip is a little ragged from 3 m | 32 | `seabed.js` (`columns`) |
 | Giant kelp near the eye | Reworked on 2026-12-23. Puckered blades with a broken edge, and more of them. Still: the folds are flecks, not ridges | 32 | `seabed.js` (`giant`) |
 | Groupers and rockfish | Reworked on 2026-12-23. Each a build, fins and blotches of its own, and a face from before. Still: the Gulf and the golden grouper are near relatives | 29 | `fishes.js` |
-| Nurse shark, horn shark | Reworked on 2026-12-23. They rested by day already; new are barbels, blunt heads and a body that lies with the slope of the bed. Still: the place one rests in does not avoid the corals (its snout is in one in 144) | 29 | `fishes.js` |
+| Nurse shark, horn shark | Reworked on 2026-12-23. They rested by day already; new are barbels, blunt heads and a body that lies with the slope of the bed. One that sleeps lies clear of the corals and does not stir. No weak spot known | 29 | `fishes.js` |
 | Marabou | Reworked on 2026-12-23. Dark, thin legs, 1.5 steps a second as the real one. No weak spot known | 28 | `waders.js` |
 | Fish close to the lens | Reworked on 2026-12-23. Fins and marks melt into one shape, which then fades. Judged from stills, to judge in motion | 29 | `fauna.js` (`schools`) |
 | The great school of sardines | Reworked on 2026-12-23. More silver, clearer in green water, and the school parts toward the eye, so that the hole round the sea lion shows from the side (`SIDE`). Still: broadside the lower half is dark. To judge in motion, whether it flows (609) | 73 | `shoal.js`, `brush.js` (`SHOAL`) |
@@ -39,11 +39,14 @@ The 45 rows reworked in the review of all kinds went out on 2026-12-22: the owne
 | Secretarybird | Reworked on 2026-12-23. From before an orange face, spread quills and black thighs. No weak spot known | 6, 28 | `waders.js` |
 | Roadrunner | Reworked on 2026-12-23. A tail of three feathers, white at the tips. Still: small at 60 px | 6, 28 | `waders.js` |
 | Golden plover, dunlin | Reworked on 2026-12-23. A breast between two wings, the head clear of the body. No weak spot known | 6, 28 | `waders.js` |
-| Curlew, common crane, ostrich | Reworked on 2026-12-23. Shoulders and joined legs. Still: from straight ahead the curlew's bill is a dark stroke, its curve does not show | 6, 28 | `waders.js` |
+| Curlew, common crane, ostrich | Reworked on 2026-12-23. Shoulders and joined legs; the ostrich, the ibises and the spoonbills step as often as the real ones. Still: from straight ahead the curlew's bill is a dark stroke, its curve does not show | 6, 28 | `waders.js` |
 | Female ducks | Reworked on 2026-12-23. Each a brown, marks and a bill of her own. Still: at 60 px pintail and mallard are close | 11, 28 | `swimmers.js` |
 | Whistling duck, Egyptian goose | Reworked on 2026-12-23. The whistling duck's neck is thicker and browner. No weak spot known | 11, 28 | `swimmers.js` |
 | Ducks tipping up | Reworked on 2026-12-23. Tail, vent, crossed wing tips, paddling feet, rings in the water. Still: cut off straight at the water line | 11, 28 | `swimmers.js` |
 | Birds on the water, from the front | Reworked on 2026-12-23. A domed breast with the wings as shoulders; the wake has a dark side. Still: not judged on really pale water | 11, 28 | `swimmers.js` |
+| Owls, nightjars | Reworked on 2026-12-23. They glide, drop into the grass or on a stone beside their way, sit there 12 to 24 seconds (an owl upright, turning its head), and go on. Still: in tall grass one that sits cannot be seen; none sits in a tree | 34 | `fliers.js`, `world.js` (`stoops`) |
+| Bats, nighthawks | Reworked on 2026-12-23. They throw themselves from their circle after insects. Still: the beat stays at 3 a second (the owner's word for small ones; a real pipistrelle 12) | 34 | `fliers.js` |
+| Young loggerhead | Reworked on 2026-12-23. A build of its own: a broad shell with three rows of knobs and a toothed edge, a large head, long flippers. Still: from before the knobs do not show | 68 | `gliders.js` |
 | Manta | Reworked on 2026-12-23. A bent, swept wing with a beat that runs out along it. Still: for a moment of each beat a triangle from the side, which is its true shape | 14, 29 | `gliders.js` |
 | Humphead wrasse | Reworked on 2026-12-23. A hump, thick lips, upright scale lines, a face; looked at from above. No weak spot known | 13, 29 | `fishes.js` |
 | Giant sea bass, grouper | Reworked on 2026-12-23. They differ in build. No weak spot known | 13, 29 | `fishes.js` |
@@ -71,6 +74,7 @@ The 45 rows reworked in the review of all kinds went out on 2026-12-22: the owne
 | Small birds that wheel (swallow, quelea, dove, parakeet, snow bunting) | Reworked on 2026-12-23. Their names are tried again every 40 seconds, so that a link comes when one can be followed. Still: a look at the whole flock was tried and undone (it was mostly empty sky) | 21 | `visit.js` (`birds`) |
 | The eye's own look at a herd among trees or in tall grass | Gone over on 2026-12-23. Measured again (`tools/hidden.js`): over a quarter hidden in 0 of 69 views (30), 2 of 36 (8) and 4 of 29 (23: a marabou's legs in the grass). Nothing changed. Still: seen from rather high | 26 | `visit.js` (`tightLens`, `legsSeen`, `standPlaces`), `sight.js` |
 | The eye's own look on a coral island | Gone over on 2026-12-23. Out of date: 9 or 10 looks in twenty minutes (3, 6, 27). Nothing changed | 26 | `visit.js` (`OWN.roam`), `world.js` (`track`) |
+| Fallen leaves | Reworked on 2026-12-23. As long as those of the tree they fell from, more of them where they are small; pines and cacti drop none. No weak spot known | 30 | `flora.js` (`LEAF_LENGTH`), `sward.js` |
 | A storm over a wood | Reworked on 2026-12-23. Green leaves in the low sun turn yellow and glow before the dark wall (11). Still: not in a day that passes | 20, 33 | `paint.js` (`setLight`, `LOOKS.storm`), `brush.js` (`bankSh`) |
 | Small four-legged animals walking (fox, jackal, gazelle) | Reworked on 2026-12-23. Strides 1.15 to 1.27 of the height for antelopes, dogs, foxes and the hyena: steps 1 to 10% above the true figure. Still: the island fox 14% below | 25, 27 | `beasts.js` (`FRAMES`) |
 | Heron, crane, stork walking | Reworked on 2026-12-23. Within 10% of the true steps. Still: the night heron 2.2 for 1.2 a second (short legs; the figure may not fit it) | 25, 28 | `waders.js` |

@@ -1303,17 +1303,18 @@ export const FAUNA = {
      through a region (when); passage.js says when a line of them comes. On the ground they are the waders below */
   craneflight: flock('Common crane', 'Grus grus', 2.2, [7, 17], rgb(0.5, 0.5, 0.52), {
     under: rgb(0.56, 0.56, 0.58), flight: rgb(0.08, 0.08, 0.09), head: rgb(0.14, 0.14, 0.15), bill: rgb(0.45, 0.42, 0.38),
-    legc: rgb(0.1, 0.1, 0.1), vee: 1, alt: [34, 60], passing: 1,
+    stripe: rgb(0.88, 0.88, 0.86), cap: rgb(0.6, 0.13, 0.1), legc: rgb(0.1, 0.1, 0.1), vee: 1, alt: [34, 60], passing: 1,
     when: ['spring', 'autumn'], passes: ['spring', 'autumn']
   }),
-  sandhillflight: flock('Sandhill crane', 'Antigone canadensis', 1.9, [7, 17], rgb(0.45, 0.46, 0.48), {
-    under: rgb(0.52, 0.52, 0.53), flight: rgb(0.26, 0.26, 0.28), head: rgb(0.52, 0.5, 0.48), bill: rgb(0.15, 0.14, 0.14),
-    legc: rgb(0.1, 0.1, 0.1), vee: 1, alt: [34, 60], passing: 1,
+  sandhillflight: flock('Sandhill crane', 'Antigone canadensis', 1.9, [7, 17], rgb(0.47, 0.45, 0.42), {
+    under: rgb(0.55, 0.54, 0.51), flight: rgb(0.27, 0.26, 0.25), flightu: rgb(0.4, 0.39, 0.38), head: rgb(0.55, 0.53, 0.5),
+    tip: rgb(0.14, 0.14, 0.14), cap: rgb(0.62, 0.12, 0.1), bill: rgb(0.15, 0.14, 0.14), legc: rgb(0.1, 0.1, 0.1), vee: 1,
+    alt: [34, 60], passing: 1,
     when: ['spring', 'autumn'], passes: ['spring', 'autumn']
   }),
   whitenapedflight: flock('White-naped crane', 'Antigone vipio', 2.05, [5, 11], rgb(0.36, 0.37, 0.4), {
-    fore: rgb(0.7, 0.71, 0.74), under: rgb(0.34, 0.35, 0.38), flight: rgb(0.1, 0.1, 0.11), head: rgb(0.93, 0.93, 0.92),
-    bill: rgb(0.6, 0.6, 0.5), legc: rgb(0.8, 0.45, 0.5), vee: 1, alt: [34, 60], passing: 1, when: ['autumn'],
+    fore: rgb(0.7, 0.71, 0.74), under: rgb(0.3, 0.31, 0.34), flight: rgb(0.1, 0.1, 0.11), head: rgb(0.93, 0.93, 0.92),
+    stripe: rgb(0.3, 0.31, 0.34), face: rgb(0.7, 0.16, 0.12), bill: rgb(0.6, 0.6, 0.5), legc: rgb(0.8, 0.45, 0.5), vee: 1, alt: [34, 60], passing: 1, when: ['autumn'],
     passes: ['autumn']
   }),
   /* birds that sail on the air above the land */

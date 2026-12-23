@@ -30,7 +30,7 @@
 import {TAU, lerp, smooth, times, mix3} from '../world/world.js';
 import {put, lie} from '../paint/brush.js';
 import {heightAt, lit, cam, WIND} from '../paint/paint.js';
-import {flightPace} from '../world/nature.js';
+import {ashore, flightPace} from '../world/nature.js';
 
 const PI = Math.PI,
   clamp = (x, a, b) => (x < a ? a : x > b ? b : x),
@@ -309,8 +309,17 @@ const GENERA = {
    The white-tailed: wings like a barn door, hardly narrower anywhere, a heavy bill, a short wedge of a tail. The bald:
    longer and more even wings held flat, a round tail. The golden: narrow at the body, its back edge an S, its wings in a
    shallow V, a longer tail. Steller's: a paddle, broadest in the middle, a long wedge of a tail and a huge bill. The
-   African fish eagle: broad blunt wings and a very short round tail. The white-bellied: bulging most, in a V */
+   African fish eagle: broad blunt wings and a very short round tail. The white-bellied: bulging most, in a V.
+   And the cranes. The sandhill: a shorter neck, bill and legs, slimmer wings, and a stroke up that is a quick flick. The
+   white-naped: the longest neck and legs, and a narrow hand */
 const SPECIES = {
+  'Antigone canadensis': {
+    nl: 0.165, nw: 0.024, hl: 0.042, hd: 0.028, bk: 0.062, bkw: 0.013, lg: 0.14, c0: 0.2, c1: 0.2, c2: 0.12, fl: 0.055,
+    down: 0.7, amp: 0.36
+  },
+  'Antigone vipio': {
+    nl: 0.245, nw: 0.026, hl: 0.044, hd: 0.028, bk: 0.085, lg: 0.215, c0: 0.23, c1: 0.215, c2: 0.115, fl: 0.065
+  },
   'Haliaeetus albicilla': {
     c0: 0.205, b1: 0.25, c1: 0.246, b2: 0.228, c2: 0.2, fing: 7, af: 0.14, hb: 0.12, hold: [0.03, 0.01], nl: 0.045,
     bk: 0.045, bkw: 0.026, tl: 0.085, tw: 0.07
@@ -750,19 +759,23 @@ function setLevels(size, distance) {
 /* THE PLUMAGE, from nature.js: col the back and the upper wing, under the belly and the lining of the wing below, fore
    the upper wing along its front edge (a greylag's pale forewing), flight the long feathers of the wing (above, and
    below unless flightu says), tip the tips of the long feathers of the hand, head and tailc (or pale for both: an
-   eagle's), bill, legc, carpal (a dark patch at the wrist below) */
+   eagle's), bill, legc, carpal (a dark patch at the wrist below). A crane's long neck: head is the colour of it, stripe
+   runs from the eye down both its sides, and cap lies on the crown */
 function plumage(def) {
   if (def._fp) return def._fp;
   const colour = def.col,
     under = def.under || colour,
-    flight = def.flight || times(colour, 0.85);
+    flight = def.flight || times(colour, 0.85),
+    /* the feet a goose lets down are those it walks on */
+    walks = frame(def).kind === 'goose' && !def.legc ? ashore(def) : null;
   return (def._fp = {
     cov: colour, fore: def.fore || colour, und: under, fl: flight,
     flu: def.flightu || def.flight || mix3(colour, under, 0.5), hand: def.flight || colour,
     handu: def.flightu || def.flight || mix3(colour, under, 0.5), tip: def.tip || null,
     hd: def.head || def.pale || colour, tl: def.tailc || def.pale || colour,
     tlu: def.tailc || def.pale || mix3(colour, under, 0.4), bill: def.bill || [0.16, 0.14, 0.13],
-    leg: def.legc || [0.2, 0.17, 0.15], carpal: def.carpal || null, face: def.face || null
+    leg: def.legc || (walks && walks.legc) || [0.2, 0.17, 0.15], carpal: def.carpal || null, face: def.face || null, stripe: def.stripe || null,
+    cap: def.cap || null
   });
 }
 
@@ -1405,6 +1418,26 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
     headX - headLength * 0.62, headY + headDepth * 0.05, 0, headX, headY + headDepth * 0.1, 0, headX + headLength * 0.5,
     billY, 0, headDepth * (owl ? 1.45 : 1.35), headColour, headColour, owl ? 3 : 2, 0.25, 0.033, levelBody
   );
+  if (colours.stripe) {
+    const stripeColour = shade(colours.stripe, sideLight),
+      out = build.nw * size * 0.45;
+    strokeIndex = 57;
+    stroke(
+      headX - headLength * 0.05, headY + headDepth * 0.15, side * out, lerp(frontLength, headX, 0.55),
+      lerp(halfDepth * 0.25, headY, 0.55) + build.nw * size * 0.15, side * out, frontLength * 0.8, halfDepth * 0.45,
+      side * out, build.nw * size * 0.85, stripeColour, stripeColour, 2, 0.2, 0.0345,
+      levelBody * (1 - smooth(0.8, 0.97, upSeen))
+    );
+  }
+  if (colours.cap) {
+    const capColour = shade(colours.cap, sideLight);
+    strokeIndex = 58;
+    stroke(
+      headX - headLength * 0.3, headY + headDepth * 0.42, 0, headX + headLength * 0.05, headY + headDepth * 0.5, 0,
+      headX + headLength * 0.45, headY + headDepth * 0.15, 0, headDepth * 0.55, capColour, capColour, 2, 0.2, 0.0355,
+      levelFins * (above ? 1 : 1 - smooth(0.5, 0.8, upSeen))
+    );
+  }
   strokeIndex = 55;
   {
     const billWidth = build.bkw * size;

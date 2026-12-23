@@ -256,10 +256,11 @@ export function bands(W) {
     path.push([...line.points[i], Math.max(widths.left[i], 0.4), Math.max(widths.right[i], 0.4)]);
   }
   /* a place for each: how far along, and how far across as a share of how far the band reaches there. On a net of
-     triangles, each bird well off its knot; the band is thick in some places and thin in others, and frayed at its
-     sides and ends */
+     triangles, each bird well off its knot. The band is no ribbon: to either side it swells out to where the water ends
+     and draws in to a third of that, it is thick in some places and thin in others, and frayed at its sides and
+     ends */
   const spots = [],
-    room = band.room,
+    room = band.room * 0.78,
     end = best.length * ALONG;
   for (let row = 0; row * room * 0.87 < end; row++)
     for (let k = -Math.ceil(band.wide / room); k <= band.wide / room; k++) {
@@ -268,10 +269,11 @@ export function bands(W) {
         keep = R(),
         [x, z, left, right] = path[clamp(Math.round((s + MARGIN) / ALONG), 0, path.length - 1)],
         share = off > 0 ? off / left : off / right,
-        thick = fbm(s * 0.045 + W.nx, off * 0.12 + W.nz, 2),
+        thick = smooth(0.3, 0.68, fbm(s * 0.045 + W.nx, off * 0.12 + W.nz, 2)),
+        reach = lerp(0.3, 1.12, smooth(0.34, 0.6, fbm(s * 0.035 + (off > 0 ? 31 : 7), W.nx + (off > 0 ? 3 : 11), 2))),
         frayed = fbm(x * 0.09 + 17, z * 0.09 + share, 2);
-      if (Math.abs(share) > 0.72 + 0.56 * frayed || Math.abs(share) > 1) continue;
-      if (keep > smooth(0, 26 * (0.4 + frayed), Math.min(s, end - s)) * (0.42 + 1.1 * thick)) continue;
+      if (Math.abs(share) > reach * (0.72 + 0.56 * frayed) || Math.abs(share) > 1) continue;
+      if (keep > smooth(0, 26 * (0.4 + frayed), Math.min(s, end - s)) * (0.3 + 0.9 * thick)) continue;
       spots.push([s + MARGIN, clamp(share, -1, 1)]);
     }
   if (spots.length < band.n[0] * 0.8) return;

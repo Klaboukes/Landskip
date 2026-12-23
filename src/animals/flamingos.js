@@ -17,15 +17,20 @@ import {lastRise, sinceAlarm, waysOf} from './rising.js';
    once). STRIDE: metres of two steps, in heights of the bird. HIP: how high the middle of its body is as it stands (the
    legs of its frame in waders.js), AFLOAT: how high over the water as it swims, in the same measure. RUN: seconds it
    runs over the water before it is off; CLIMB, SINK: how long the sheet goes up and comes down; WIDER, LEAN: how far it
-   opens in the air, how steep it leans; ALARM: metres a second at which the alarm runs through it (rising.js has the
-   same for geese) */
+   opens in the air, how steep it leans, SPREAD: how long it takes for both, FURTHEST: metres that the outer birds go
+   aside for it at most, or they would fly faster than a flamingo does; ALARM: metres a second at which the alarm runs
+   through it (rising.js has the same for geese) */
 const FLAMINGO = {
   WAVE: 0.16, SHARP: 0.985, STRIDE: 0.5, HIP: 0.56, AFLOAT: 0.1, RUN: 2.6, CLIMB: 11, SINK: 15, WIDER: 1.5, LEAN: 0.34,
-  ALARM: 21
+  SPREAD: 21, FURTHEST: 11, ALARM: 21
 };
 const MOST_BIRDS = 4400,
   STROKES = 7,
   WING_STROKES = 4,
+  /* on the water: two half rings round the legs of each, SPLASHES of one of the sheet, two at each step it runs */
+  RING = 12,
+  SPLASH = 13,
+  SPLASHES = 10,
   /* the strokes that stand for the band from afar: their number, and for how many birds each of them */
   TONE = 11,
   TONE_BIRDS = 7,
@@ -40,7 +45,7 @@ const UNIFORMS = {
   uBnW: {value: pathTexture}, uBnF: {value: wayTexture}, uBnA: {value: new THREE.Vector4()},
   uBnT: {value: new THREE.Vector4()}, uBnS: {value: new THREE.Vector4()}, uBnC: {value: new THREE.Vector4()},
   uBnK: {value: new THREE.Vector4()}, uBnUp: {value: new THREE.Vector3()}, uBnLow: {value: new THREE.Vector3()},
-  uBnTip: {value: new THREE.Vector3()}, uBnLit: {value: new THREE.Vector3(1, 1, 1)}
+  uBnTip: {value: new THREE.Vector3()}, uBnW2: {value: 0}, uBnLean: {value: 0}, uBnLit: {value: new THREE.Vector3(1, 1, 1)}
 };
 const strokes = layer(16),
   mesh = hang(
@@ -50,7 +55,7 @@ const strokes = layer(16),
         COMMON,
         [
           'WORLD', 'BAND', 'FLOAT', 'FORM',
-          ...['WAVE', 'SHARP', 'STRIDE', 'RUN', 'CLIMB', 'SINK', 'WIDER', 'LEAN'].map(
+          ...['WAVE', 'SHARP', 'STRIDE', 'RUN', 'CLIMB', 'SINK', 'SPREAD'].map(
             name => 'BN' + name + ' ' + FLAMINGO[name].toFixed(4)
           )
         ],
@@ -100,7 +105,7 @@ export function bandWorld(world) {
   if (sheet) {
     const base = Math.max(heightAt(sheet.x, sheet.z), SEA),
       crowd = {own: band.own, wind: band.wind, rises: band.rises};
-    ({ways, chosen} = waysOf({g: {crowd}}, def, sheet.x, sheet.z, base));
+    ({ways, chosen} = waysOf({g: {crowd, rad: sheet.rad}}, def, sheet.x, sheet.z, base));
     chosen.forEach((which, row) => {
       const way = ways[which];
       for (let i = 0; i < WAY; i++) {
@@ -110,6 +115,8 @@ export function bandWorld(world) {
     });
     wayTexture.needsUpdate = true;
     sheet.base = base;
+    UNIFORMS.uBnW2.value = Math.min(FLAMINGO.WIDER - 1, FLAMINGO.FURTHEST / sheet.rad);
+    UNIFORMS.uBnLean.value = Math.min(FLAMINGO.LEAN * FLAMINGO.WIDER, FLAMINGO.FURTHEST / sheet.rad);
     const fromX = sheet.x + Math.cos(sheet.alarm) * sheet.rad,
       fromZ = sheet.z + Math.sin(sheet.alarm) * sheet.rad;
     for (const i of sheet.birds) {
@@ -147,17 +154,17 @@ export function bandWorld(world) {
   };
   dye();
   const count = Math.min(band.spots.length, MOST_BIRDS),
-    most = count * (STROKES + 1) + (sheet ? sheet.birds.length * WING_STROKES : 0);
+    most = count * (STROKES + 3) + (sheet ? sheet.birds.length * (WING_STROKES + SPLASHES) : 0);
   if (strokes.max < most) {
     strokes.a = new Float32Array(most * STROKE_SIZE);
     strokes.max = most;
   }
   const data = strokes.a,
-    stroke = (bird, part, c1, c2) => {
+    stroke = (bird, part, c1, c2, which = 0) => {
       const o = strokes.n++ * STROKE_SIZE;
       data.fill(0, o, o + STROKE_SIZE);
-      data.set([bird.along, bird.across, bird.s, bird.ph, ...bird.own, (bird.own[0] + part * 0.137) % 1], o);
-      data.set([part, bird.late, 0, -1e3, ...times(c1, bird.tone), SHAPES[part], ...times(c2, bird.tone), 0.12], o + 8);
+      data.set([bird.along, bird.across, bird.s, bird.ph, ...bird.own, (bird.own[0] + part * 0.137 + which * 0.311) % 1], o);
+      data.set([part, bird.late, which, -1e3, ...times(c1, bird.tone), SHAPES[part], ...times(c2, bird.tone), 0.12], o + 8);
       data[o + 23] = 1;
     };
   for (let i = 0; i < count; i++) {
@@ -170,6 +177,11 @@ export function bandWorld(world) {
   }
   /* first the tone of the whole, that the birds stand on; not of the sheet, which leaves */
   for (let i = 0; i < count; i += TONE_BIRDS) if (birds[i].late < 0) stroke(birds[i], TONE, ...coloursOf(0.35)[0]);
+  /* then the water, that they stand in */
+  for (const bird of birds) {
+    for (let k = 0; k < 2; k++) stroke(bird, RING, none, none, k);
+    if (bird.late >= 0) for (let k = 0; k < SPLASHES; k++) stroke(bird, SPLASH, none, none, k);
+  }
   for (const bird of birds) {
     const colours = coloursOf(bird.pale);
     for (let part = 0; part < STROKES; part++) stroke(bird, part, ...colours[part]);
@@ -178,7 +190,7 @@ export function bandWorld(world) {
   mesh.sync();
 }
 /* the body and the bill are leaves, pointed at both ends, the neck and the legs flat, a wing's hand a flick */
-const SHAPES = [2, 2, 0, 0, 1, 0, 0, 1, 1, 1, 1, 0];
+const SHAPES = [2, 2, 0, 0, 1, 0, 0, 1, 1, 1, 1, 0, 2, 2];
 
 /* the line along the shore at a place along it: x, z, how far the band reaches to either side of it */
 function lineAt(along, out) {
@@ -187,6 +199,15 @@ function lineAt(along, out) {
     share = Math.min(pos - cell, 1);
   for (let k = 0; k < 4; k++) out[k] = lerp(pathData[cell * 4 + k], pathData[cell * 4 + 4 + k], share);
   return out;
+}
+/* how far aside of its own line it has strayed, and how fast it does (bnStray in the shader) */
+const strays = [0, 0];
+function strayAt(time, {along, across}) {
+  const a = along * 0.23 + across * 1.3 + 2 * Math.sin(along * 0.071) + time * 0.083,
+    b = along * 0.11 - across * 1.1 + 4 - time * 0.13,
+    most = 1 - 0.5 * Math.abs(across);
+  strays[0] = most * (1.1 * Math.sin(a) + 0.7 * Math.sin(b));
+  strays[1] = most * (1.1 * 0.083 * Math.cos(a) - 0.7 * 0.13 * Math.cos(b));
 }
 const here = [0, 0, 0, 0],
   before = [0, 0, 0, 0],
@@ -211,13 +232,17 @@ export function bandAt(i, time, out = {}, standing = false) {
   const length = Math.hypot(tx, tz) || 1;
   tx /= length;
   tz /= length;
+  strayAt(time, bird);
   const across = bird.across * (bird.across > 0 ? here[2] : here[3]) +
-    0.25 * Math.sin(time * (0.1 + 0.08 * r2) + r0 * TAU);
+      0.25 * Math.sin(time * (0.1 + 0.08 * r2) + r0 * TAU) + strays[0],
+    way0 = clamp(goes, -1, 1),
+    loose = r2 * 2 - 1;
   out.x = here[0] - tz * across;
   out.z = here[1] + tx * across;
   const ground = heightAt(out.x, out.z);
   out.y = Math.max(ground, SEA + (FLAMINGO.AFLOAT - FLAMINGO.HIP) * bird.s);
-  out.h = Math.atan2(tz, tx) + (1 - clamp(goes, -1, 1)) * (TAU / 4) * (r1 < 0.5 ? 1 : -1) + (r2 - 0.5) * 0.5 +
+  out.h = Math.atan2(tz, tx) + (1 - way0) * (TAU / 4) * (r1 < 0.5 ? 1 : -1) +
+    way0 * Math.atan2(strays[1], (A.x * A.y) / Math.asin(sharp)) + 0.4 * loose + 0.9 * loose ** 3 +
     0.12 * Math.sin(time * 0.19 + bird.ph);
   out.v = Math.abs(goes) * band.pace;
   out.aloft = 0;
@@ -226,21 +251,23 @@ export function bandAt(i, time, out = {}, standing = false) {
     way = ways[chosen[riseAt(time)]],
     left = way.seconds - since;
   if (since <= 0 || left <= 0) return out;
-  const {RUN, CLIMB, SINK, WIDER, LEAN} = FLAMINGO,
+  const {RUN, CLIMB, SINK, SPREAD} = FLAMINGO,
     flown = [curve(way.x, since * 10), curve(way.z, since * 10)],
     open = smooth(RUN, RUN + CLIMB, since) * smooth(1, SINK, left),
+    spread = smooth(RUN, RUN + SPREAD, since) * smooth(1, 1 + SPREAD, left),
     climbed = smooth(RUN * 0.7, RUN + CLIMB, since) * smooth(0.8, SINK, left),
     turn = UNIFORMS.uBnS.value.w,
     leanAt = turn + since * 0.085,
     relX = out.x - UNIFORMS.uBnC.value.x,
     relZ = out.z - UNIFORMS.uBnC.value.y,
-    breath = (WIDER - 1 + 0.14 * Math.sin(since * 0.21 + turn)) * open;
+    wider = UNIFORMS.uBnW2.value,
+    breath = wider * (1 + 0.4 * Math.sin(since * 0.16 + turn)) * spread;
   out.x += flown[0] + relX * breath + 0.6 * bird.s * Math.sin(since * 0.7 + bird.ph) * open;
   out.z += flown[1] + relZ * breath + 0.6 * bird.s * Math.sin(since * 0.6 + bird.ph * 2.3) * open;
   out.y =
     lerp(out.y, sheet.base, open) + (way.high + 2 * Math.sin(since * 0.13 + turn) * open) * climbed +
-    open * (LEAN * WIDER * (relX * Math.cos(leanAt) + relZ * Math.sin(leanAt)) +
-      (0.5 * Math.sin(since * 0.8 + bird.ph * 1.7) + 4 * (r2 - 0.5)) * bird.s);
+    spread * UNIFORMS.uBnLean.value * (relX * Math.cos(leanAt) + relZ * Math.sin(leanAt)) +
+    open * ((0.5 * Math.sin(since * 0.8 + bird.ph * 1.7) + 4 * (r2 - 0.5)) * bird.s);
   out.aloft = smooth(0, 0.9, since) * smooth(0, 1.3, left);
   const stands = 1 - smooth(0, 1.6, since) * smooth(0, 2, left),
     leaves = since < left,

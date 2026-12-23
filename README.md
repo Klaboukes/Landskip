@@ -22,9 +22,9 @@ the water goes to and fro under it, in sets of higher and lower waves. The sea g
 swing, the fingers of an anemone stream one way and then the other, each as far as it gives; the corals of stone stand still. In the deep little of it is left.
 
 The light of a world stands still: a seed's evening stays an evening. Press T, and its day goes by instead. The world opens under its own sky, and from there the sun goes on: down,
-through dusk into a night with a moon and stars, and up again, a whole day in twenty minutes; in summer on the tundra it only sinks to the skyline. Shadows turn and lengthen, the hills' shade goes round
+through dusk into a night with a moon and stars that turn, and up again, a whole day in twenty minutes; in summer on the tundra it only sinks to the skyline. Shadows turn and lengthen, the hills' shade goes round
 the valley, and under water the light comes and goes with the day above. The weather drifts with it, a spell of some minutes at a time and as often as the region and the season have it: the sky closes
-and opens, rain hangs far off, a storm's wall stands over against a low sun, snow falls where snow lies, and on some mornings mist fills the low ground until the sun has burnt it off. The animals go by it: herds move to the water at dusk, some lie down for the night, the birds of the day go and those of the night
+and opens, rain hangs far off, a storm's wall stands over against a low sun, snow falls where snow lies, and on some mornings mist fills the low ground until the sun has burnt it off. The animals go by it: herds move to the water at dusk, some lie down for the night, in about half the worlds gulls, crows, egrets or others fly in to roost in the last light and out again after sunrise, the birds of the day go and those of the night
 come, and so do the fish of a reef; none comes or goes where the eye would see it happen from near by. The list of names has those that are there at the time.
 
 The picture goes by the machine it is painted on. What grows far off is painted with fewer strokes than what is near; a strong machine paints more of them (or finer pixels, on a screen larger than 1920x1080), a weak one fewer, and with fewer pixels. The page finds out

@@ -90,7 +90,7 @@ in two regions, as of 2026-12-15:
 | storm: the sky before one | 11 temperate, 60 desert |
 | snow that falls | 28 prairie, 216 Japan (125 an Alpine valley) |
 | night | 3 coral island (waxing moon), 30 savanna (half), 53 prairie (full), 119 coral island (thin), 73 savanna (half moon, mist) |
-| under water: a low sun, a grey sky, a night | 40 kelp and 45 reef; 14 reef and 5 kelp; 275 reef (thin moon) and 133 the deep (full) |
+| under water: a low sun, a grey sky, a night | 45 reef; 14 reef; 275 reef (thin moon) and 133 the deep (full) |
 
 After a change to the sky, the light, or to how any family is painted, look at every sky in two regions, as the world opens and a minute on, and measure:
 
@@ -145,7 +145,7 @@ to 48 as it comes up and blows; a single frame may have a thousand (a fleck of t
 
 A crowd that moves as one (`swarm.js`: the murmuration, `#murmuration-7`): `PW.census.swarm.state()` says where the flock is in its round, `.pace(300)` how fast 300 of its birds fly now (the middle one near the kind's
 `flightPace`: 10.5 to 12.4 m/s through a round on 2026-12-20, for a starling's 11), `.middle()` where the cloud is. Take the flicker count with the cloud and without it (`geometry.instanceCount=0` on the mesh of render order 7.3), eye
-still: 13,860 against 727 of 1.23 million with 93,000 birds; 20,448 with 56,000 when a far bird was a dot in its own size and not a dash along its flight (`DASH` in `swarm.js`). `PW.live(seconds)` runs the time on where the pane is hidden and the world is slow. A seed that gives the starlings by itself: 389.
+still: 13,860 against 727 of 1.23 million with 93,000 birds (since 2026-12-23, a dash of eight frames, 505 of 786 thousand where it was 3,239 or more); 20,448 with 56,000 when a far bird was a dot in its own size and not a dash along its flight (`DASH` in `swarm.js`). `PW.live(seconds)` runs the time on where the pane is hidden and the world is slow. A seed that gives the starlings by itself: 389.
 
 A band of flamingos (`flamingos.js`, `BAND` in `brush.js`; seeds 470, 314, 590): `PW.census.flamingos` has its birds, `band` (the line along the shore, `rises`: when a sheet goes up) and `bandAt(i, t)`, where bird i is t seconds after the world opened, the same sum as the
 shader's. Without the band: `mesh.geometry.instanceCount=0`. Count flicker while no sheet is up: running and beating birds count too (seed 470 from 120 m, eye still: 4,370 pixels four seconds after the alarm, 69 at rest, 60 without the band).

@@ -5,7 +5,7 @@ What is still to be done, in the order it is best done. Begun on 2026-12-14. A s
 | # | Step | Status | After | Section in |
 | --- | --- | --- | --- | --- |
 | 65 | The picture a machine can carry, and a photograph | busy: built on 2026-12-22; left are a card that is really weak and the owner's eye | | `ARCHIVE` |
-| 74 | A second sweep: what was weakest in the steps of 2026-12-22 | to do | | `SWEEP` |
+| 74 | A second sweep: what was weakest in the steps of 2026-12-22 | busy: B to H and J built on 2026-12-23 with every row of `WEAKEST`; left are A, the loggerhead of I and the owner's eye | | `SWEEP` |
 | 37 | It runs on a real phone | to do | 65 | `PUBLIC` |
 | 40 | The picture on GitHub | to do (the owner) | | `PUBLIC` |
 | 41 | The first posts | to do (the owner) | 37, 40 | `PUBLIC` |

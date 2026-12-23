@@ -122,6 +122,22 @@ const BUILD = {
     bk: 0.05, bkw: 0.032, bill: 'heavy', face: -0.1, feed: -1.2, fth: 0.55, tw: 0.026, thw: 3.4, toe: 0.06, lat: 0.05,
     pace: 0.78, str: 1.7, bob: 0.14, mode: 'peck', tail: 'plume'
   },
+  /* an emu: the ostrich's stride under a shaggy round body that hangs down behind like a haycock, the neck feathered
+     and thicker, no plumes. It carries its neck a little forward as it goes */
+  emu: {
+    tib: 0.2, tar: 0.23, kh: 0.93, kx: 0.02, bl: 0.54, bd: 0.38, bw: 0.18, tilt: 0.3, lean: 0.3, nbf: 0.42, nbu: 0.2,
+    nl: 0.36, nw: 0.075, nt: 0.04, up: [0.08, 0.31], rest: [0.09, 0.2], bow: -0.35, kink: 0.06, hl: 0.07, hd: 0.05,
+    bk: 0.05, bkw: 0.03, bill: 'heavy', face: -0.12, feed: -1.2, fth: 0.6, tw: 0.026, thw: 3.4, toe: 0.07, lat: 0.05,
+    pace: 0.78, str: 1.65, bob: 0.14, mode: 'peck', tail: 'short'
+  },
+  /* a bustard: a heavy level body on stout legs, a long thick neck, and its bill held up as if the world were beneath it.
+     It stalks, step by step */
+  bustard: {
+    tib: 0.17, tar: 0.2, bl: 0.58, bd: 0.27, bw: 0.125, tilt: 0.14, lean: 0.28, nbf: 0.42, nbu: 0.28, nl: 0.34, nw: 0.085,
+    nt: 0.058, up: [0.06, 0.32], rest: [0.05, 0.26], bow: -0.2, kink: 0.04, hl: 0.085, hd: 0.055, bk: 0.07, bkw: 0.028,
+    face: 0.14, feed: -1.1, fth: 0.55, tw: 0.024, thw: 3, toe: 0.05, lat: 0.05, pace: 0.6, str: 1.3, bob: 0.2, mode: 'peck',
+    tail: 'long', tln: 0.42, tup: 0.05
+  },
   secretary: {
     tib: 0.25, tar: 0.27, bl: 0.42, bd: 0.215, bw: 0.1, tilt: 0.18, lean: 0.3, nbf: 0.42, nbu: 0.28, nl: 0.215,
     nw: 0.088, nt: 0.064, up: [0.07, 0.19], rest: [0.05, 0.13], bow: -0.3, kink: 0.04, hl: 0.1, hd: 0.076, bk: 0.06,
@@ -154,7 +170,8 @@ const KIND = {
   Recurvirostra: 'small', Calidris: 'small', Struthio: 'ostrich', Sagittarius: 'secretary', Geococcyx: 'roadrunner',
   Ardeola: 'heron', Nyctanassa: 'heron', Mycteria: 'stork', Eudocimus: 'ibis', Tringa: 'small', Arenaria: 'small', Charadrius: 'small',
   Limosa: 'small', Vanellus: 'small', Porphyrio: 'small', Lagopus: 'fowl', Lyrurus: 'fowl', Perdix: 'fowl', Alectoris: 'fowl',
-  Numida: 'fowl', Callipepla: 'fowl', Phasianus: 'fowl', Tympanuchus: 'fowl', Gallus: 'fowl'
+  Numida: 'fowl', Callipepla: 'fowl', Phasianus: 'fowl', Tympanuchus: 'fowl', Gallus: 'fowl',
+  Dromaius: 'emu', Ardeotis: 'bustard', Ocyphaps: 'fowl', Geophaps: 'fowl'
 };
 const GENERA = {
   Egretta: {bd: 0.15, bw: 0.06, nw: 0.042, nt: 0.028, bk: 0.12, bkw: 0.016, pace: 0.5, str: 1.55},
@@ -213,6 +230,15 @@ const GENERA = {
     tw: 0.026, str: 1.35
   },
   Callipepla: {crest: 'shag', tilt: 0.3},
+  /* pigeons of the dry country, that walk on the ground: a tall thin crest, a small head that nods at every step */
+  Ocyphaps: {
+    tib: 0.09, tar: 0.1, bl: 0.6, bd: 0.27, bw: 0.13, tilt: 0.14, nl: 0.17, nw: 0.15, nt: 0.09, up: [0.06, 0.14], rest: [0.05, 0.09],
+    hl: 0.1, hd: 0.085, bkw: 0.026, tw: 0.022, toe: 0.07, pace: 0.5, bob: 0.9, tail: 'long', tln: 0.85, tup: 0.08, crest: 'shag'
+  },
+  Geophaps: {
+    tib: 0.1, tar: 0.11, bl: 0.68, bd: 0.34, bw: 0.16, tilt: 0.24, nl: 0.17, nw: 0.17, nt: 0.1, up: [0.06, 0.15], rest: [0.05, 0.09],
+    hl: 0.11, hd: 0.095, bkw: 0.028, tw: 0.024, toe: 0.07, pace: 0.6, bob: 0.9, tail: 'long', tln: 0.4, tup: 0.1, crest: 'shag'
+  },
   Balearica: {bk: 0.065, bkw: 0.025, crest: 'crown'},
   Leptoptilos: {
     bk: 0.28, bkw: 0.075, bd: 0.24, tilt: 0.35, nl: 0.24, nw: 0.07, up: [0.06, 0.14], rest: [0.06, 0.08], face: -0.7,

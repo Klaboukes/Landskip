@@ -1575,3 +1575,58 @@ One land, the west coast of the Antarctic Peninsula in its summer (November to F
 | krill | Antarctic krill, *Euphausia superba* | there | sightings only (GBIF 129182) | added |
 | antarcticjelly | Antarctic jellyfish, *Diplulmaris antarctica* | there | sightings only (GBIF 6) | added |
 | giantjelly | Giant Antarctic jellyfish, *Desmonema glaciale* | there | sightings only (GBIF 19) | added |
+
+## redcentre
+
+One land, the ranges and the plains round Alice Springs and Uluru, in the dry and after rain. GBIF: the box 21 to 26.5° S, 129.5 to 136.5° E (2026-12-24). Left out for want of sightings there: the brolga (49), the golden billy buttons (*Senecio gregorii*, 0).
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| ghostgum | Ghost gum, *Corymbia aparrerinja* | there | sightings only (GBIF 968) | added |
+| desertoak | Desert oak, *Allocasuarina decaisneana* | there | sightings only (GBIF 650) | added |
+| mulga | Mulga, *Acacia aneura* | there | sightings only (GBIF 1957) | added |
+| riverredgum | River red gum, *Eucalyptus camaldulensis* | there | sightings only (GBIF 940) | added |
+| bloodwood | Desert bloodwood, *Corymbia opaca* | there | sightings only (GBIF 142) | added |
+| centralironwood | Southern ironwood, *Acacia estrophiolata* | there | sightings only (GBIF 1379) | added |
+| corkwood | Long-leaf corkwood, *Hakea lorea* | there | sightings only (GBIF 1384) | added |
+| oldspinifex | Giant grey spinifex, *Triodia longiceps* | there | sightings only (GBIF 332) | added |
+| silversenna | Silver senna, *Senna artemisioides* | there | sightings only (GBIF 7932) | added |
+| turkeybush | Crimson turkey bush, *Eremophila latrobei* | there | sightings only (GBIF 2892) | added |
+| witchettybush | Witchetty bush, *Acacia kempeana* | there | sightings only (GBIF 2719) | added |
+| umbrellabush | Umbrella bush, *Acacia ligulata* | there | sightings only (GBIF 1098) | added |
+| spinifex | Hard spinifex, *Triodia basedowii* | there | sightings only (GBIF 951) | added |
+| softspinifex | Soft spinifex, *Triodia pungens* | there | sightings only (GBIF 746) | added |
+| whitesunray | Common white sunray, *Rhodanthe floribunda* | there | sightings only (GBIF 1070) | added |
+| goldensunray | Charles's golden sunray, *Rhodanthe charsleyae* | there | sightings only (GBIF 476) | added |
+| pinkeverlasting | Pink everlasting, *Schoenia cassiniana* | there | sightings only (GBIF 364) | added |
+| parakeelya | Broad-leaved parakeelya, *Calandrinia balonensis* | there | sightings only (GBIF 553) | added |
+| desertpea | Sturt's desert pea, *Swainsona formosa* | there | sightings only (GBIF 99) | added |
+| poachedegg | Poached egg daisy, *Polycalymma stuartii* | there | sightings only (GBIF 516) | added |
+| mullamulla | Pink mulla mulla, *Ptilotus exaltatus* | there | sightings only (GBIF 765) | added |
+| silvertails | Silver tails, *Ptilotus obovatus* | there | sightings only (GBIF 2051) | added |
+| camelbush | Camel bush, *Trichodesma zeylanicum* | there | sightings only (GBIF 1132) | added |
+| bluepincushion | Blue pincushion, *Brunonia australis* | there | sightings only (GBIF 521) | added |
+| redkangaroo | Red kangaroo, *Osphranter rufus* | there | sightings only (GBIF 3561) | added |
+| euro | Common wallaroo, *Osphranter robustus* | there | sightings only (GBIF 6235) | added |
+| dingo | Dingo, *Canis lupus dingo* | there | sightings only (GBIF 19 under this name, 2493 as *Canis familiaris*) | added |
+| emu | Emu, *Dromaius novaehollandiae* | there | sightings only (GBIF 989) | added |
+| ausbustard | Australian bustard, *Ardeotis australis* | there | sightings only (GBIF 1199) | added |
+| crestedpigeon | Crested pigeon, *Ocyphaps lophotes* | there | sightings only (GBIF 25427) | added |
+| spinifexpigeon | Spinifex pigeon, *Geophaps plumifera* | there | sightings only (GBIF 4175) | added |
+| whitefacedheron | White-faced heron, *Egretta novaehollandiae* | there | sightings only (GBIF 6497) | added |
+| whiteheadedstilt | Pied stilt, *Himantopus leucocephalus* | there | sightings only (GBIF 5875) | added |
+| auspelican | Australian pelican, *Pelecanus conspicillatus* | there | sightings only (GBIF 603) | added |
+| greyteal | Grey teal, *Anas gracilis* | there | sightings only (GBIF 9200) | added |
+| blackduck | Pacific black duck, *Anas superciliosa* | there | sightings only (GBIF 6866) | added |
+| budgerigar | Budgerigar, *Melopsittacus undulatus* | there | sightings only (GBIF 19378) | added |
+| galah | Galah, *Eolophus roseicapilla* | there | sightings only (GBIF 17123) | added |
+| corella | Little corella, *Cacatua sanguinea* | there | sightings only (GBIF 3867) | added |
+| blackcockatoo | Red-tailed black cockatoo, *Calyptorhynchus banksii* | there | sightings only (GBIF 3981) | added |
+| cockatiel | Cockatiel, *Nymphicus hollandicus* | there | sightings only (GBIF 5540) | added |
+| zebrafinch | Zebra finch, *Taeniopygia guttata* | there | sightings only (GBIF 33993) | added |
+| fairymartin | Fairy martin, *Petrochelidon ariel* | there | sightings only (GBIF 5186) | added |
+| rainbowbeeeater | Rainbow bee-eater, *Merops ornatus* | there | sightings only (GBIF 8259) | added |
+| wedgetail | Wedge-tailed eagle, *Aquila audax* | there | sightings only (GBIF 5583) | added |
+| whistlingkite | Whistling kite, *Haliastur sphenurus* | there | sightings only (GBIF 10202) | added |
+| spottednightjar | Spotted nightjar, *Eurostopodus argus* | there | sightings only (GBIF 807) | added |
+| kite | Black kite, *Milvus migrans* | there | sightings only (GBIF 12730) | added |

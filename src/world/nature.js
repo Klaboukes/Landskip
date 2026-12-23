@@ -1190,7 +1190,8 @@ const AIR = {
   /* pigeons and auks are fast for their size, martins and marsh terns slow */
   Columba: 16, Patagioenas: 16, Ducula: 15, Streptopelia: 14, Spilopelia: 13, Trichoglossus: 14, Uria: 18, Alle: 15, Coloeus: 12.5,
   Turdus: 12.5, Fulmarus: 13, Ardenna: 13, Delichon: 10, Progne: 10, Tachycineta: 10, Petrochelidon: 10, Ptyonoprogne: 10,
-  Chlidonias: 9
+  Chlidonias: 9,
+  Melopsittacus: 13, Eolophus: 13, Cacatua: 13, Calyptorhynchus: 11, Nymphicus: 15, Taeniopygia: 11, Eurostopodus: 7
 };
 export const flightPace = def => AIR[def.latin.split(' ')[0]] || 12;
 export const FAUNA = {

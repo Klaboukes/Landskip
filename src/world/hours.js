@@ -35,6 +35,7 @@ export const KEEPS = {
     'krikri', 'mouflon', 'pronghorn', 'pony', 'camargue', 'elephant', 'buffalo', 'eland', 'wildebeest', 'zebra', 'muskox',
     'boar', 'javelina', 'polarbear', 'brownbear', 'blackbear', 'wolf', 'arcticwolf', 'coyote', 'jackal', 'goldenjackal',
     'redfox', 'arcticfox', 'islandfox', 'arctichare', 'lynx', 'bobcat', 'tiger',
+    'redkangaroo', 'euro', 'dingo',
     /* birds that feed by the tide, or by touch, whatever the hour; ducks, that feed at night as much as by day; and
        two that stay on the wing over the sea */
     'flamingo', 'lesserflamingo', 'amflamingo', 'heron', 'greatblue', 'reefheron', 'spoonbill', 'roseate', 'oystercatcher',
@@ -42,7 +43,7 @@ export const KEEPS = {
     'tuftedduck', 'mandarin', 'snowyowl', 'sootytern', 'shearwater', 'sanderling', 'greenwinged', 'wigeon', 'americanwigeon', 'redbilledteal',
     'pacificduck', 'bahamapintail', 'pochard', 'shelduck', 'canvasback', 'redshank', 'greenshank', 'willet', 'godwit', 'whimbrel',
     'purplesandpiper', 'piedavocet', 'blackneckedstilt', 'europeangoldenplover', 'americangoldenplover', 'ringedplover', 'killdeer',
-    'americanoystercatcher', 'yellowcrowned', 'smithlapwing', 'redwattled',
+    'americanoystercatcher', 'yellowcrowned', 'smithlapwing', 'redwattled', 'whiteheadedstilt', 'greyteal', 'blackduck', 'whitefacedheron',
     /* a colony of penguins is never still: in its summer the night is hardly dark, and one of each pair is always at sea */
     'gentoo', 'adelie', 'chinstrap',
     /* rabbits and a small antelope, about most in the dusk */
@@ -84,7 +85,7 @@ export const KEEPS = {
     'blackbarsoldier', 'longspinesquirrel'
   ],
   dark: [
-    'nightjar', 'nighthawk', 'lessernighthawk', 'largetailed', 'pipistrelle', 'jpipistrelle', 'freetail', 'strawbat', 'flyingfox',
+    'nightjar', 'spottednightjar', 'nighthawk', 'lessernighthawk', 'largetailed', 'pipistrelle', 'jpipistrelle', 'freetail', 'strawbat', 'flyingfox',
     'pacificfox', 'bulldogbat'
   ]
 };

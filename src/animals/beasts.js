@@ -15,6 +15,7 @@ import {heightAt, lit, SUNH, cam, W} from '../paint/paint.js';
 import {hide} from './hides.js';
 import {elephant} from './elephants.js';
 import {heavy} from './heavies.js';
+import {rooTall} from './kangaroos.js';
 
 const random = Math.random,
   PI = Math.PI,
@@ -892,6 +893,7 @@ export function travel(animal, def, dt, targetX, targetZ, want, accel, carryHigh
    crouches: .8); one that sits up (animal.sitShare) has its shoulders where the turn about its hips carries them, as
    the painting has it (beast: sita, sitd): a marmot upright is taller than it stands, a baboon on its haunches lower */
 export function tallNow(animal, def) {
+  if (def.hop) return rooTall(animal);
   const build = def._b;
   if (!build) return 1;
   const onAllFours = Math.max(build.top(0.2), build.top(-0.47)) - build.lied * (animal.lieShare || 0),

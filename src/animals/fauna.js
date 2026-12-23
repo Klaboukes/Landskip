@@ -17,6 +17,7 @@ import {
 import {FAUNA, ashore} from '../world/nature.js';
 import {sitsAt, swimsFrom} from '../world/ponds.js';
 import {amble, beast, feed, mouth, reachTop, travel} from './beasts.js';
+import {bound, roo} from './kangaroos.js';
 import {wade, wader, wash} from './waders.js';
 import {paddle, swimmer, waterline} from './swimmers.js';
 import {crawl, crawler, groundBed} from './crawlers.js';
@@ -707,7 +708,8 @@ function quads(group, def, time, dt, cosView) {
   if (def.burrow) burrow(group, def, cosView);
   for (const animal of group.list) {
     const size = def.size * animal.s * SIZE_SCALE;
-    if (group.show && group.g.v)
+    if (def.hop) bound(group, animal, def, dt, group.show ? anywhere : group.fit || fits, group.show ? group.g.v : 0);
+    else if (group.show && group.g.v)
       travel(
         animal, def, dt, animal.x + Math.cos(group.g.h) * 50, animal.z + Math.sin(group.g.h) * 50, group.g.v, 0.7, 0
       );
@@ -719,7 +721,7 @@ function quads(group, def, time, dt, cosView) {
     mark(animal.x, animal.y, animal.z, size);
     animal.sv = shadeAt(animal.x, animal.z);
     const dist = distance;
-    beast(bodyLayer, opacity, birth, animal, def, time);
+    (def.hop ? roo : beast)(bodyLayer, opacity, birth, animal, def, time);
     if (dist < 200) shadow(animal, def.len * size, size * (1 - 0.45 * (animal.lieShare || 0)));
   }
 }

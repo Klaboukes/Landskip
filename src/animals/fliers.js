@@ -214,6 +214,12 @@ const BUILD = {
     c0: 0.18, c1: 0.16, c2: 0.04, af: 0.15, hb: 0.4, tl: 0.28, tw: 0.03, tail: 'wedge', bk: 0.02, bkw: 0.018,
     bill: 'hook', amp: 0.45, fq: 3
   },
+  /* a cockatoo: broad round wings, a large blunt head with a hooked bill, a broad tail. A galah rows along with deep
+     quick strokes and tips from side to side; a black cockatoo beats slowly, as if it were heavier than it is */
+  cockatoo: {
+    bb: 0.14, bf: 0.09, bd: 0.062, bw: 0.056, hl: 0.07, hd: 0.066, c0: 0.23, c1: 0.22, c2: 0.09, af: 0.1, hb: 0.28, tl: 0.17,
+    tw: 0.06, tail: 'fan', bk: 0.022, bkw: 0.022, bill: 'hook', amp: 0.55, fq: 3
+  },
   /* a nightjar: long wings and a long tail, a large flat head with hardly a bill; it beats slowly and sails, silent */
   nightjar: {
     bb: 0.13, bf: 0.07, bd: 0.045, bw: 0.045, nl: 0, hl: 0.07, hd: 0.045, bk: 0.01, bkw: 0.01, tl: 0.2, tw: 0.055,
@@ -250,8 +256,9 @@ const KIND = {
   Coloeus: 'corvid', Rissa: 'gull', Chlidonias: 'tern', Fulmarus: 'shearwater', Ardenna: 'shearwater',
   Macronectes: 'shearwater', Pagodroma: 'shearwater', Daption: 'shearwater', Oceanites: 'shearwater', Leucocarbo: 'cormorant', Chionis: 'dove', Uria: 'auk', Alle: 'auk',
   Delichon: 'swallow', Progne: 'swallow', Tachycineta: 'swallow', Petrochelidon: 'swallow', Ptyonoprogne: 'swallow', Aeronautes: 'swift',
+  Melopsittacus: 'parakeet', Eolophus: 'cockatoo', Cacatua: 'cockatoo', Calyptorhynchus: 'cockatoo', Nymphicus: 'parakeet',
   /* what flies at night (hours.js) */
-  Tyto: 'owl', Strix: 'owl', Caprimulgus: 'nightjar', Chordeiles: 'nightjar', Pipistrellus: 'bat', Tadarida: 'bat',
+  Tyto: 'owl', Strix: 'owl', Caprimulgus: 'nightjar', Chordeiles: 'nightjar', Eurostopodus: 'nightjar', Pipistrellus: 'bat', Tadarida: 'bat',
   Noctilio: 'bat', Eidolon: 'fruitbat', Pteropus: 'fruitbat'
 };
 const GENERA = {
@@ -326,6 +333,15 @@ const GENERA = {
     bb: 0.13, bf: 0.08, bd: 0.06, bw: 0.055, hl: 0.055, hd: 0.048, bk: 0.026, bkw: 0.022, bill: 'heavy', tl: 0.11,
     tw: 0.04, ar: 0.46, c0: 0.2, c1: 0.17, c2: 0.06, af: 0.06, hb: 0.2, amp: 0.6
   },
+  /* a budgerigar: small and slender, pointed in wing and tail; a zebra finch: a quelea, smaller and shorter; a black
+     cockatoo: the longer tail */
+  Melopsittacus: {bd: 0.05, bw: 0.045, hl: 0.055, hd: 0.046, c0: 0.17, c1: 0.14, c2: 0.03, tl: 0.27, tw: 0.026},
+  Taeniopygia: {
+    bb: 0.14, bf: 0.09, bd: 0.066, bw: 0.06, hl: 0.06, hd: 0.052, bk: 0.026, bkw: 0.024, bill: 'heavy', tl: 0.12, tw: 0.04,
+    ar: 0.46, c0: 0.21, c1: 0.18, c2: 0.06, af: 0.06, hb: 0.2, amp: 0.6
+  },
+  Calyptorhynchus: {tl: 0.23, tw: 0.065, c0: 0.22, c1: 0.21, c2: 0.11, amp: 0.45},
+  Nymphicus: {hl: 0.055, hd: 0.046, c0: 0.17, c1: 0.15, c2: 0.035, tl: 0.26, tw: 0.03},
   Agelaius: {
     bb: 0.14, bf: 0.08, bd: 0.055, bw: 0.05, hl: 0.055, hd: 0.04, bk: 0.038, bkw: 0.015, tl: 0.2, tw: 0.05, tail: 'fan',
     ar: 0.45, c0: 0.21, c1: 0.2, c2: 0.06, af: 0.07, hb: 0.24, amp: 0.55
@@ -355,6 +371,10 @@ const GENERA = {
    And the cranes. The sandhill: a shorter neck, bill and legs, slimmer wings, and a stroke up that is a quick flick. The
    white-naped: the longest neck and legs, and a narrow hand */
 const SPECIES = {
+  /* a wedge-tailed eagle: long in the wing, that it holds up in a V, and long in the tail, which comes to a point */
+  'Aquila audax': {
+    c0: 0.19, b1: 0.22, c1: 0.215, b2: 0.2, c2: 0.16, fing: 7, hold: [0.16, 0.04], tl: 0.2, tw: 0.065, tail: 'diamond'
+  },
   'Antigone canadensis': {
     nl: 0.165, nw: 0.024, hl: 0.042, hd: 0.028, bk: 0.062, bkw: 0.013, lg: 0.14, c0: 0.2, c1: 0.2, c2: 0.12, fl: 0.055,
     down: 0.7, amp: 0.36

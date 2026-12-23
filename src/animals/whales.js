@@ -1971,7 +1971,7 @@ export function shade(waterLayer, op, birthTime, animal, def, time) {
     for (let s = -1; s <= 1; s += 2)
       patch(
         3, s * bodyHalf, 4, s * (bodyHalf + flipperLength * 0.5), 5, s * (bodyHalf + flipperLength * 0.8),
-        flipperLength * 0.25 * Math.min(acrossStretch, 1.6), c, 0.55, 2
+        flipperLength * 0.25 * Math.min(acrossStretch, 1.6), c, 0.3, 2
       );
   }
 }

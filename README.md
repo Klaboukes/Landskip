@@ -65,10 +65,10 @@ humpbacks and minkes go round where the water is free of ice (`#48`, `#133`, and
 In a kelp forest the sun comes down in shafts between the stems, and the eye looks up at the surface now and then. In a mangrove it goes along the creeks, three or four metres over the water, past the
 roots and the bare mud of the ebb. On the coast of California and on a coral island it comes down into a few clearings on its way.
 
-Over some open land, the prairie from spring to autumn, the savanna in its wet season and the tundra in summer and autumn, a shower crosses: a small cloud with a dark foot and a grey curtain of rain under it, that comes up on
+Over some open land, the prairie from spring to autumn, the savanna in its wet season and the tundra in summer and autumn, a shower crosses: a broad cloud with a dark foot and grey curtains of rain under it, that comes up on
 the wind from far off, at the wind's own pace. The land under it darkens and what stands behind it is veiled; before it runs a gust, and behind it the light comes back on ground that is wet and shines here and there until it has dried.
 It goes by beside the eye and not over it, and comes again every thirteen minutes
-([`#748`](https://klaboukes.github.io/Landskip/#748) after two and a half minutes, [`#717`](https://klaboukes.github.io/Landskip/#717) after four and a half, [`#42`](https://klaboukes.github.io/Landskip/#42) after nine and a half).
+([`#748`](https://klaboukes.github.io/Landskip/#748) after two minutes, [`#717`](https://klaboukes.github.io/Landskip/#717) after four and a half, [`#42`](https://klaboukes.github.io/Landskip/#42) after three and a half).
 
 In a kelp forest by day the Pacific sardines (*Sardinops sagax*), where a seed has them, are one great school of some forty thousand. From afar
 it is a shade in the water that keeps its shape, lies longer or rounder, and turns as one; a wave of leaning goes over it now and then, and where

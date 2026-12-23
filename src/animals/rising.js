@@ -203,9 +203,10 @@ export function waysOf(group, def, cx, cz, base) {
     }
   }
   /* which of its ways it goes, each time: the one where the eye, left alone on its own way (LOOP: seconds a round), has
-     it longest in the picture, but not in its face (FACE: metres) */
+     it longest in the picture, but not in its face (FACE: metres from the nearest of them) */
   const LOOP = 780,
-    FACE = 40,
+    FACE = 26,
+    reach = (group.g.rad || 0) * WIDER,
     chosen = crowd.rises.map(at => {
       const worth = ways.map(way => {
         let sum = 0;
@@ -217,7 +218,7 @@ export function waysOf(group, def, cx, cz, base) {
             ahead = (toX * (lookX - x) + toZ * (lookZ - z)) / far,
             across = Math.abs(toX * (lookZ - z) - toZ * (lookX - x)) / far;
           sum += smooth(0.95, 0.65, across / Math.max(ahead, 1)) * smooth(400, 200, ahead);
-          if (Math.hypot(toX, toZ) < FACE) sum -= 100;
+          if (Math.hypot(toX, toZ) < FACE + reach) sum -= 100;
         }
         return sum;
       });
@@ -342,10 +343,10 @@ export function crowdAt(group, def, time) {
 
 /* THE PAINT: one hand for the bird on the ground and in the air, so that the one becomes the other: its body, its neck
    and head, and two wings that come out of it. A sheet of them shows the upper side of the wings or the lower as it
-   banks, and that is what makes it light or dark. A bird near the eye in the air is painted whole, by flier (fliers.js)
-   */
+   banks, and that is what makes it light or dark. A bird near the eye in the air is painted whole, by flier (fliers.js).
+   One that swims is cut where the water is (FLOAT), and the water has its body again, pale, on the eye's side of it. */
 const birdLayer = layer(4000),
-  birdMesh = hang(strokeMesh(birdLayer, strokeMat(COMMON, ['WORLD'], {blend: true, minPx: 1.5}), 4), 7.3),
+  birdMesh = hang(strokeMesh(birdLayer, strokeMat(COMMON, ['WORLD', 'FLOAT'], {blend: true, minPx: 1.5}), 4), 7.3),
   shadowLayer = layer(900),
   shadowMesh = hang(strokeMesh(shadowLayer, strokeMat(COMMON, ['WORLD'], {blend: true, minPx: 1.5}), 2), 4.7);
 const FULL_LIGHT = [1, 1, 1],
@@ -356,10 +357,11 @@ const FULL_LIGHT = [1, 1, 1],
   up3 = [0, 0, 0],
   down3 = [0, 0, 0],
   flat3 = [0, 0, 0];
-/* how a kind stands: its length and height in spans, and where its head is */
+/* how a kind stands: its length and height in spans, and where its head is; thin: how thick the neck is, as a share of
+   the body; crest: how long the feathers on its head are */
 const STANCE = {
-  goose: {body: 0.3, deep: 0.14, leg: 0.11, neck: 0.17},
-  lapwing: {body: 0.2, deep: 0.12, leg: 0.1, neck: 0.07}
+  goose: {body: 0.33, deep: 0.135, leg: 0.11, neck: 0.18, thin: 0.36, crest: 0},
+  lapwing: {body: 0.23, deep: 0.115, leg: 0.1, neck: 0.075, thin: 0.6, crest: 0.09}
 };
 function paintBird(bird, own, def, build, stance, opacity, distance, time) {
   const size = def.span * bird.s,
@@ -383,9 +385,12 @@ function paintBird(bird, own, def, build, stance, opacity, distance, time) {
     above = up3[0] * toX + up3[1] * toY + up3[2] * toZ,
     /* which side of it the eye sees: from the one to the other over some degrees, not at once */
     top = smooth(-0.14, 0.14, above),
-    topLight = lit(FULL_LIGHT, up3, sun, bird.y),
+    /* one that swims has its feet under the water, but it is in the light of the air: in that of the water below, a
+       flock of white geese was turquoise */
+    lightY = Math.max(bird.y, SEA + 0.05),
+    topLight = lit(FULL_LIGHT, up3, sun, lightY),
     /* what is under it gets its light from the side as well, or a white bird would be black from below */
-    underLight = mix3(lit(FULL_LIGHT, down3, sun, bird.y), lit(FULL_LIGHT, [toX, 0.2, toZ], sun, bird.y), 0.45),
+    underLight = mix3(lit(FULL_LIGHT, down3, sun, lightY), lit(FULL_LIGHT, [toX, 0.2, toZ], sun, lightY), 0.45),
     under = def.under || def.col,
     /* a bird on the ground is seen from its side as well: its flank */
     bodyColour = mix3(colour(under, underLight), colour(def.col, topLight), aloft > 0 ? lerp(0.75, top, aloft) : 0.75);
@@ -395,7 +400,24 @@ function paintBird(bird, own, def, build, stance, opacity, distance, time) {
     midY = bird.y + size * (standing * (legs + stance.deep * 0.5)),
     half = size * stance.body * 0.5,
     rise = Math.sin(bird.pitch) * half;
-  const lift = size * 0.04;
+  const lift = size * 0.04,
+    /* how large it stands on the picture, lens and all: what only a near one shows */
+    share = ((size / distance) * 0.4663) / Math.tan((cam.fov * Math.PI) / 360),
+    fine = smooth(0.014, 0.03, share) * standing;
+  /* its image in the water: from its foot toward the eye, as deep on the picture as it is high */
+  if (own.afloat && fine > 0.02) {
+    const flat = Math.hypot(toX, toZ) || 1,
+      wide = Math.min((size * stance.deep * 1.5) / Math.max(toY, 0.12), size * 0.9),
+      off = wide * 0.3,
+      mx = bird.x + (toX / flat) * off,
+      mz = bird.z + (toZ / flat) * off,
+      image = times(bodyColour, 0.72),
+      index = put(
+        birdLayer, mx - cosH * half, SEA + 0.02, mz - sinH * half, mx, SEA + 0.02, mz, mx + cosH * half, SEA + 0.02,
+        mz + sinH * half, wide, image, image, 2, startTime - 60, 0.6, opacity * fine * 0.34, (seed + 0.77) % 1
+      );
+    lie(birdLayer, index, UP);
+  }
   put(
     birdLayer, bird.x - cosH * half * 1.25, midY - rise - standing * size * 0.015, bird.z - sinH * half * 1.25, bird.x,
     midY, bird.z, bird.x + cosH * half, midY + rise + standing * size * 0.02, bird.z + sinH * half, size * stance.deep,
@@ -418,8 +440,42 @@ function paintBird(bird, own, def, build, stance, opacity, distance, time) {
     fy + high * 0.62 + toY * lift,
     fz + sinH * ahead * 0.45 + toZ * lift, fx + cosH * ahead + toX * lift, fy + high + toY * lift,
     fz + sinH * ahead + toZ * lift,
-    size * stance.deep * 0.5, headColour, headColour, 0, startTime - 60, 0.25, opacity, (seed + 0.31) % 1
+    size * stance.deep * lerp(0.5, stance.thin, fine), headColour, headColour, 0, startTime - 60, 0.25, opacity,
+    (seed + 0.31) % 1
   );
+  if (standing > 0.02) {
+    /* a dark bird with a white belly: that line is what is seen of it on brown land */
+    if (def.under && !own.afloat) {
+      const belly = colour(def.under, mix3(underLight, topLight, 0.45)),
+        low = midY - size * stance.deep * 0.33;
+      put(
+        birdLayer, bird.x - cosH * half * 0.95 + toX * lift, low + toY * lift, bird.z - sinH * half * 0.95 + toZ * lift,
+        bird.x + toX * lift, low - size * 0.012 + toY * lift, bird.z + toZ * lift, bird.x + cosH * half * 0.6 + toX * lift,
+        low + size * 0.01 + toY * lift, bird.z + sinH * half * 0.6 + toZ * lift, size * stance.deep * 0.5, belly, belly, 2,
+        startTime - 60, 0.25, opacity * standing, (seed + 0.83) % 1
+      );
+    }
+    if (fine > 0.02) {
+      /* the head, and before it the bill; behind it the feathers of a crest */
+      const tipX = fx + cosH * ahead + toX * lift * 1.3,
+        tipY = fy + high + toY * lift * 1.3,
+        tipZ = fz + sinH * ahead + toZ * lift * 1.3,
+        down = lerp(0.1, 0.9, feeds),
+        reachOf = far => [tipX + cosH * far * size, tipY - down * far * size, tipZ + sinH * far * size],
+        stretch = (from, to, width, dye, shape, rise, seedAt) => {
+          const a = reachOf(from),
+            b = reachOf(to);
+          put(
+            birdLayer, a[0], a[1] + rise * size, a[2], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + rise * size * 0.35,
+            (a[2] + b[2]) / 2, b[0], b[1], b[2], width * size, dye, dye, shape, startTime - 60, 0.2, opacity * fine,
+            (seed + seedAt) % 1
+          );
+        };
+      if (def.bill) stretch(0.028, 0.075, 0.028, colour(def.bill, topLight), 1, 0, 0.91);
+      stretch(-0.032, 0.045, 0.06, headColour, 2, 0, 0.87);
+      if (stance.crest) stretch(-stance.crest, 0.01, 0.014, headColour, 1, 0.05, 0.95);
+    }
+  }
   /* folded, the dark tips of the wings lie over the tail */
   const tip = def.tip || def.flight || def.col;
   if (standing > 0.02) {

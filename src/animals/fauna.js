@@ -1096,11 +1096,11 @@ function schools(group, def, time, dt, cosView) {
       underSpine(animal, def);
       cetacean(fishLayer, opacity, birth, animal, def, time);
     } else {
-      /* right before the lens a fish fades, as a coral does: at an arm's length it swept over the whole picture in a
-         second (2026-12-21) */
-      const before = smooth(0.3 + size * 0.8, 0.7 + size * 1.5, dist),
-        shows = opacity * smooth(faint[0], faint[1], screenSize) * throughWater(animal) * before;
-      if (shows > 0.02) fish(fishLayer, shows, birth, animal, def, time, group.q);
+      /* right before the lens a fish goes, as a coral does: at an arm's length it swept over the whole picture in a
+         second (2026-12-21). It melts into one soft shape first (melt in fishes.js) */
+      const melt = 1 - smooth(0.3 + size * 0.8, 0.9 + size * 1.8, dist),
+        shows = opacity * smooth(faint[0], faint[1], screenSize) * throughWater(animal);
+      if (shows > 0.02) fish(fishLayer, shows, birth, animal, def, time, group.q, melt);
     }
   }
 }

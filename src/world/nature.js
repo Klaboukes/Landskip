@@ -2059,9 +2059,9 @@ Object.assign(FAUNA, {
   batfish: fish('Longfin batfish', 'Platax teira', 0.5, [5, 14], rgb(0.7, 0.7, 0.66), {
     col2: rgb(0.2, 0.2, 0.2), mk: [['b', 0.06, 0.17, 0.02], ['b', 0.28, 0.42, 0.03]], deep: 0.9, alt: [6, 13], speed: 0.5
   }),
-  humphead: fish('Humphead wrasse', 'Cheilinus undulatus', 1.3, [1, 2], rgb(0.15, 0.5, 0.5), {
-    col2: rgb(0.1, 0.35, 0.45), belly: rgb(0.3, 0.6, 0.55),
-    mk: [['s', 0.03, 0.2, 0.55, 0.05], ['s', 0.04, 0.2, -0.1, 0.05], ['p', 30, 0.05, 0.3, 0.82, -0.7, 0.8]], deep: 0.45, alt: [4, 9],
+  humphead: fish('Humphead wrasse', 'Cheilinus undulatus', 1.3, [1, 2], rgb(0.13, 0.4, 0.4), {
+    col2: rgb(0.05, 0.2, 0.26), belly: rgb(0.26, 0.5, 0.42), tail: rgb(0.16, 0.44, 0.4),
+    mk: [['s', 0.1, 0.24, 0.42, 0.035], ['s', 0.1, 0.23, 0.2, 0.03], ['k', 34, 0.26, 0.82, -0.7, 0.8], ['t', rgb(0.42, 0.58, 0.28)]], deep: 0.45, alt: [4, 9],
     speed: 0.8
   }),
   blacktip: fish('Blacktip reef shark', 'Carcharhinus melanopterus', 1.5, [1, 3], rgb(0.5, 0.45, 0.4), {
@@ -2216,7 +2216,7 @@ Object.assign(FAUNA, {
   /* what the Great Barrier Reef has and the island's reef has not */
   potatocod: fish('Potato cod', 'Epinephelus tukula', 1.5, [1, 2], rgb(0.42, 0.39, 0.33), {
     col2: rgb(0.13, 0.12, 0.11), belly: rgb(0.54, 0.5, 0.43), finc: rgb(0.24, 0.22, 0.2), tail: rgb(0.34, 0.32, 0.29),
-    mk: [['p', 13, 0.17, 0.3, 0.78, -0.62, 0.72], ['p', 7, 0.06, 0.05, 0.26, -0.3, 0.6]], deep: 0.37, alt: [2, 4], speed: 0.7,
+    mk: [['m', 14, 0.15, 0.26, 0.8, -0.66, 0.78, 1, 1.2], ['p', 9, 0.05, 0.03, 0.26, -0.4, 0.7]], deep: 0.37, alt: [2, 4], speed: 0.7,
     hover: 1, rad: [6, 12], groups: [1, 2]
   }),
   coraltrout: fish('Common coral trout', 'Plectropomus leopardus', 0.6, [1, 3], rgb(0.84, 0.24, 0.12), {
@@ -2266,7 +2266,7 @@ Object.assign(FAUNA, {
     mk: [['s', 0.06, 0.82, 0.15, 0.1], ['b', 0.02, 0.09, -0.06, rgb(0.2, 0.18, 0.14)]], deep: 0.28, alt: [8, 20], speed: 1.2
   }),
   grouper: fish('Dusky grouper', 'Epinephelus marginatus', 0.9, [1, 2], rgb(0.3, 0.24, 0.18), {
-    col2: rgb(0.5, 0.45, 0.3), mk: [['p', 10, 0.2, 0.2, 0.8, -0.3, 0.7]], deep: 0.38, alt: [2, 5], speed: 0.6, hover: 1, rad: [10, 22],
+    col2: rgb(0.5, 0.45, 0.3), mk: [['m', 15, 0.13, 0.16, 0.84, -0.6, 0.8, 0.6, 1.7]], deep: 0.38, alt: [2, 5], speed: 0.6, hover: 1, rad: [10, 22],
     groups: [1, 3]
   }),
   devilray: glider('Sicklefin devil ray', 'Mobula tarapacana', 3, [4, 10], rgb(0.25, 0.28, 0.2), {

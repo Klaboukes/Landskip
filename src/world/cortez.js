@@ -86,7 +86,7 @@ export const FAUNA = {
     speed: 0.7, hover: 1, rad: [7, 12], groups: [2, 3]
   }),
   goldengroup: fish('Gulf grouper', 'Mycteroperca jordani', 1.1, [1, 1], rgb(0.4, 0.37, 0.33), {
-    col2: rgb(0.24, 0.21, 0.18), belly: rgb(0.56, 0.52, 0.46), mk: [['p', 9, 0.2, 0.24, 0.76, -0.2, 0.7]], deep: 0.32, alt: [2, 4], speed: 0.6, hover: 1,
+    col2: rgb(0.24, 0.21, 0.18), belly: rgb(0.56, 0.52, 0.46), mk: [['m', 10, 0.17, 0.2, 0.8, -0.2, 0.75, 0.45, 1.5]], deep: 0.32, alt: [2, 4], speed: 0.6, hover: 1,
     rad: [8, 13], groups: [1, 1]
   }),
   panamicporkfish: fish('Panamic porkfish', 'Anisotremus taeniatus', 0.25, [30, 80], rgb(0.99, 0.82, 0.14), {

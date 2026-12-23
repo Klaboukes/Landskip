@@ -95,4 +95,36 @@ export function afloat(W) {
     if (places.length) found.push({key, def, places});
   }
   if (found.length) W.afloat = found;
+  settleOnPads(W, R);
+}
+
+/* WHO WALKS ON THEM (treads, of a kind: a jacana): its groups are moved to a bed the eye comes by, on the leaves that
+   bear a bird. W.pads: those leaves by the square of PAD_CELL metres they lie in, or null */
+const PAD_CELL = 3;
+const squareOf = (x, z) => Math.floor(x / PAD_CELL) + ',' + Math.floor(z / PAD_CELL);
+function settleOnPads(W, R) {
+  W.pads = null;
+  const walkers = W.groups.filter(group => group.species.def.treads),
+    leaves = (W.afloat || []).filter(kind => kind.def.float !== 'pads').flatMap(kind => kind.places);
+  if (!walkers.length || leaves.length < 30) return;
+  W.pads = new Map();
+  for (const leaf of leaves) {
+    const square = squareOf(leaf.x, leaf.z);
+    if (!W.pads.has(square)) W.pads.set(square, []);
+    W.pads.get(square).push(leaf);
+  }
+  const near = leaves.filter(leaf => leaf.off > 5 && leaf.off < 26 && leaf.rim < 0.5),
+    from = near.length ? near : leaves;
+  for (const group of walkers) {
+    const leaf = from[Math.floor(R() * from.length)];
+    group.x = leaf.x;
+    group.z = leaf.z;
+  }
+}
+export function onPads(W, x, z) {
+  for (let i = -1; i <= 1; i++)
+    for (let j = -1; j <= 1; j++)
+      for (const leaf of W.pads.get(squareOf(x + i * PAD_CELL, z + j * PAD_CELL)) || [])
+        if (Math.hypot(leaf.x - x, leaf.z - z) < leaf.r * 0.9) return true;
+  return false;
 }

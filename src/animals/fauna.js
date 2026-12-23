@@ -5,6 +5,7 @@
 // its back now and then. Under water fish go round in schools or hang over a coral, rays and turtles glide, jellyfish
 // drift.
 // Nobody is in a hurry.
+import {onPads} from '../world/afloat.js';
 import {TAU, SEA, MAP, lerp, smooth, times, mix3, mkRng, grownAt, diet, guestsAt, isAbout} from '../world/world.js';
 import {doing, whenOf} from '../world/hours.js';
 import {homing} from '../world/passage.js';
@@ -165,6 +166,8 @@ function fits(def, x, z) {
     );
   /* what lives on the shore (shore.js) keeps to its band of it */
   if (def.band) return above > def.band[0] && above < def.band[1];
+  /* one that walks on lily pads keeps to them, where there are any */
+  if (def.treads && W.pads) return onPads(W, x, z);
   /* a wader in the shallows stands where the water is no deeper than its legs carry it clear; a small one also on the
      wet shore */
   if (form === 'wader')

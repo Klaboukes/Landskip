@@ -32,7 +32,7 @@ export const KEEPS = {
   both: [
     /* that graze or browse by day and by night, most at dusk and at dawn; hunters that go when they are hungry */
     'moose', 'reindeer', 'caribou', 'reddeer', 'fallow', 'sika', 'roe', 'elk', 'muledeer', 'whitetail', 'chital', 'serow',
-    'krikri', 'mouflon', 'pronghorn', 'pony', 'camargue', 'elephant', 'buffalo', 'eland', 'wildebeest', 'zebra', 'muskox',
+    'capybara', 'marshdeer', 'krikri', 'mouflon', 'pronghorn', 'pony', 'camargue', 'elephant', 'buffalo', 'eland', 'wildebeest', 'zebra', 'muskox',
     'boar', 'javelina', 'polarbear', 'brownbear', 'blackbear', 'wolf', 'arcticwolf', 'coyote', 'jackal', 'goldenjackal',
     'redfox', 'arcticfox', 'islandfox', 'arctichare', 'lynx', 'bobcat', 'tiger',
     /* birds that feed by the tide, or by touch, whatever the hour; ducks, that feed at night as much as by day; and

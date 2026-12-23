@@ -85,6 +85,19 @@ const FORMS = {
     foot: 'hoof', tail: 'thin', tailLong: 0.33, eye: [0.3, 0.1, 0.14, 0.036], belly: [0.94, 0.94, 0.94], low: 0.72,
     fur: 0.8, arch: 0, sock: 0
   },
+  /* a capybara: the muzzle as deep as the cheek and cut off square, the eye, the ear and the nostril in one line along
+     the top, as one that lies in the water needs them */
+  capybara: {
+    round: 0.88, neck: [0.3, 0.27, 0.235], thin: 0.86, large: 1.16,
+    hind: [[0.19, 0.13], [0.21, 0.15], [0.125, 0.1], [0.075, 0.066], [0.056, 0.052], [0.062, 0.06]],
+    fore: [[0.18, 0.12], [0.135, 0.105], [0.09, 0.078], [0.066, 0.06], [0.052, 0.05], [0.06, 0.06]],
+    skull: [
+      [-0.16, 0, 0.26, 0.23], [0.06, 0.02, 0.3, 0.24], [0.3, 0.005, 0.3, 0.215], [0.54, -0.03, 0.285, 0.19],
+      [0.76, -0.05, 0.275, 0.18], [0.9, -0.06, 0.255, 0.17], [0.95, -0.065, 0.2, 0.145]
+    ],
+    foot: 'paw', tail: 'none', tailLong: 0, eye: [0.36, 0.2, 0.18, 0.036], belly: [1.12, 1.12, 1.1], low: 0.72,
+    fur: 0.7, arch: 0, sock: 0
+  },
   bear: {
     round: 0.84, neck: [0.255, 0.185, 0.128], thin: 0.92, large: 1.1,
     hind: [[0.17, 0.13], [0.21, 0.15], [0.155, 0.125], [0.112, 0.105], [0.098, 0.095], [0.1, 0.1]],
@@ -406,7 +419,7 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
     tube.up[5] = y + 0.02;
     tube.side[5] = z;
     const upper = coat,
-      lower = form.sock ? def.legc : times(coat, form.low);
+      lower = form.sock || def.stockings ? def.legc : times(coat, form.low);
     tint(lower);
     core(tube, 5, 4, 2.6, 1, at + 10, tone * 0.9);
     /* it ends well under the thigh: higher up, dark patches of it show through */
@@ -718,6 +731,7 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
     if (kind === 'cat') return mix3(def.coat2, [0.86, 0.8, 0.68], 0.5);
     if (kind === 'hippo') return mix3(coat, [0.56, 0.36, 0.33], 0.12);
     if (kind === 'pig') return times(coat, 0.8);
+    if (kind === 'capybara') return times(coat, 0.7);
     if (kind === 'ox') return times(coat, 0.7);
     if (kind === 'horse') return def.muz;
     if (kind === 'moose') return mix3(coat, [0.24, 0.2, 0.165], 0.42);
@@ -742,7 +756,7 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
     core(skull, 0.3, 1.8, 3.4, 0.9, 301, 0.92);
     core(skull, 2.6, 4, last, 0.95, 302, 0.92);
     /* a hippopotamus has a muzzle as deep as its cheek, and blunt: strips alone run to a bill */
-    if (kind === 'hippo')
+    if (kind === 'hippo' || kind === 'capybara')
       fill(headA(0.86, -0.125), headU(0.86, -0.125), 0.19 * headLong, skull.high[5], skull.broad[5] * 0.94, 304, 1);
     /* the face, then the skull over its end; the muzzle takes its own colour. A small one is two strokes, which lie
        over those until they are whole */
@@ -829,7 +843,7 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
     /* the nostril */
     const hole = shade(BLACK, 1.2),
       [nx, ny, nz, big] = {
-        hippo: [0.93, 0.15, 0.14, 0.05], cat: [0.92, -0.02, 0.045, 0.03], ox: [0.99, -0.07, 0.075, 0.055],
+        hippo: [0.93, 0.15, 0.14, 0.05], capybara: [0.9, 0.12, 0.12, 0.04], cat: [0.92, -0.02, 0.045, 0.03], ox: [0.99, -0.07, 0.075, 0.055],
         eland: [0.98, -0.05, 0.05, 0.04], pig: [1.035, -0.11, 0.035, 0.035], bear: [0.84, -0.04, 0.03, 0.025],
         horse: [0.94, -0.02, 0.07, 0.045], moose: [0.98, -0.07, 0.09, 0.055],
         deer: [0.985, -0.045, 0.045, 0.036], roe: [0.945, -0.045, 0.05, 0.042], caribou: [0.98, -0.04, 0.06, 0.04]
@@ -860,6 +874,7 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
         );
       };
     if (kind === 'hippo') ear(-0.02, 0.2, 0.19, -0.05, 0.33, 0.23, -0.06, 0.42, 0.25, 0.14, 0.11);
+    else if (kind === 'capybara') ear(-0.01, 0.24, 0.16, -0.05, 0.34, 0.19, -0.08, 0.42, 0.2, 0.15, 0.09);
     else if (kind === 'cat') ear(0, 0.2, 0.2, -0.05, 0.37, 0.28, -0.07, 0.47, 0.29, 0.21);
     else if (kind === 'ox') ear(-0.02, 0.02, 0.16, -0.07, -0.1, 0.42, -0.06, -0.3, 0.6, 0.24, 0.13);
     else if (kind === 'eland') ear(-0.02, 0.09, 0.1, -0.13, 0.14, 0.28, -0.18, 0.13, 0.46, 0.15);
@@ -1049,7 +1064,7 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
     if (kind !== 'cat' && kind !== 'bear' && fineDetail > 0) {
       /* the line of the lips; a hippopotamus has a long one, that turns up at its end */
       const [x0, y0, x1, y1, x2, y2] = {
-        hippo: [1.02, -0.24, 0.72, -0.27, 0.36, -0.12], ox: [0.97, -0.17, 0.84, -0.17, 0.68, -0.15],
+        hippo: [1.02, -0.24, 0.72, -0.27, 0.36, -0.12], capybara: [0.94, -0.19, 0.82, -0.215, 0.66, -0.18], ox: [0.97, -0.17, 0.84, -0.17, 0.68, -0.15],
         eland: [0.98, -0.14, 0.86, -0.14, 0.7, -0.12], pig: [0.98, -0.2, 0.76, -0.2, 0.5, -0.16],
         horse: [0.98, -0.13, 0.87, -0.145, 0.72, -0.13], moose: [1.01, -0.24, 0.86, -0.215, 0.64, -0.15],
         deer: [0.97, -0.13, 0.86, -0.135, 0.7, -0.12], roe: [0.93, -0.145, 0.82, -0.15, 0.66, -0.13],

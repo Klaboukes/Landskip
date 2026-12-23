@@ -97,11 +97,11 @@ export const LOW = {
   })
 };
 export const FAUNA = {
-  capybara: quad('Capybara', 'Hydrochoerus hydrochaeris', 0.55, [4, 11], 'shore', rgb(0.42, 0.27, 0.155), rgb(0.5, 0.35, 0.21), {
-    len: 1.75, deep: 0.72, leg: 0.36, neck: 0.18, na: 0.16, head: 0.52, thick: 1, ear: 0.34, groups: [2, 4]
+  capybara: quad('Capybara', 'Hydrochoerus hydrochaeris', 0.55, [4, 11], 'shore', rgb(0.25, 0.145, 0.075), rgb(0.33, 0.2, 0.11), {
+    len: 1.5, deep: 0.7, leg: 0.36, neck: 0.16, na: 0.3, head: 0.56, thick: 1, ear: 0.34, groups: [2, 3], few: 1
   }),
-  marshdeer: quad('Marsh deer', 'Blastocerus dichotomus', 1.15, [1, 3], 'shore', rgb(0.62, 0.3, 0.11), rgb(0.7, 0.42, 0.2), {
-    antler: 'branch', len: 1.1, legc: rgb(0.09, 0.07, 0.06), groups: [1, 2]
+  marshdeer: quad('Marsh deer', 'Blastocerus dichotomus', 1.15, [1, 3], 'shore', rgb(0.47, 0.215, 0.08), rgb(0.55, 0.32, 0.15), {
+    antler: 'branch', len: 1.1, legc: rgb(0.09, 0.07, 0.06), stockings: 1, groups: [1, 2]
   }),
   /* that wade */
   jabiru: wader('Jabiru', 'Jabiru mycteria', 1.4, [1, 5], WHITE, {
@@ -120,8 +120,8 @@ export const FAUNA = {
     neckc: rgb(0.66, 0.66, 0.65), collar: BLACK, face: rgb(0.8, 0.24, 0.18), plume: rgb(0.3, 0.3, 0.31), bill: rgb(0.2, 0.2, 0.2),
     legc: rgb(0.86, 0.42, 0.34), hab: 'shore', groups: [1, 2]
   }),
-  rhea: wader('Greater rhea', 'Rhea americana', 1.45, [2, 6], rgb(0.42, 0.37, 0.31), {
-    col2: rgb(0.72, 0.68, 0.62), neckc: rgb(0.36, 0.31, 0.27), face: rgb(0.5, 0.44, 0.38), two: 'belly', legc: rgb(0.55, 0.5, 0.43),
+  rhea: wader('Greater rhea', 'Rhea americana', 1.45, [2, 6], rgb(0.23, 0.195, 0.16), {
+    col2: rgb(0.34, 0.3, 0.25), neckc: rgb(0.2, 0.17, 0.145), face: rgb(0.5, 0.44, 0.38), two: 'belly', legc: rgb(0.4, 0.36, 0.3),
     bill: rgb(0.45, 0.4, 0.34), hab: 'meadow', groups: [1, 2]
   }),
   jacana: wader('Wattled jacana', 'Jacana jacana', 0.24, [2, 5], rgb(0.42, 0.13, 0.055), {
@@ -130,15 +130,16 @@ export const FAUNA = {
   }),
   /* on the water */
   whitefacedduck: swimmer('White-faced whistling duck', 'Dendrocygna viduata', 0.45, [6, 18], rgb(0.5, 0.36, 0.22), {
-    head: BLACK, col2: rgb(0.94, 0.93, 0.9), back: rgb(0.3, 0.2, 0.12), bill: rgb(0.08, 0.08, 0.09)
+    col2: rgb(0.94, 0.93, 0.9), neckc: rgb(0.42, 0.17, 0.08), crown: BLACK, back: rgb(0.26, 0.18, 0.11), scal: rgb(0.6, 0.45, 0.28),
+    breast: rgb(0.42, 0.17, 0.08), stern: BLACK, tail: BLACK, bill: rgb(0.08, 0.08, 0.09), feet: rgb(0.25, 0.27, 0.3)
   }),
   /* in the air */
-  hyacinthmacaw: flock('Hyacinth macaw', 'Anodorhynchus hyacinthinus', 1.3, [2, 6], rgb(0.045, 0.12, 0.62), {
-    under: rgb(0.04, 0.1, 0.46), flight: rgb(0.04, 0.09, 0.44), tailc: rgb(0.04, 0.1, 0.5), face: rgb(0.98, 0.8, 0.08), bill: BLACK,
+  hyacinthmacaw: flock('Hyacinth macaw', 'Anodorhynchus hyacinthinus', 1.3, [2, 6], rgb(0.055, 0.2, 0.86), {
+    under: rgb(0.05, 0.17, 0.72), flight: rgb(0.05, 0.13, 0.66), flightu: rgb(0.06, 0.13, 0.5), tailc: rgb(0.06, 0.17, 0.78), bill: rgb(0.07, 0.07, 0.08),
     alt: [10, 22], groups: [2, 3]
   }),
   toucan: flock('Toco toucan', 'Ramphastos toco', 0.75, [1, 4], rgb(0.035, 0.035, 0.04), {
-    head: rgb(0.95, 0.94, 0.9), bill: rgb(0.97, 0.5, 0.05), alt: [8, 18], groups: [1, 2]
+    head: rgb(0.95, 0.94, 0.9), cap: BLACK, bill: rgb(0.97, 0.5, 0.05), alt: [8, 18], groups: [1, 2]
   }),
   monkparakeet: flock('Monk parakeet', 'Myiopsitta monachus', 0.48, [8, 20], rgb(0.22, 0.5, 0.12), {
     under: rgb(0.5, 0.56, 0.42), flight: rgb(0.12, 0.24, 0.5), head: rgb(0.6, 0.62, 0.58), bill: rgb(0.85, 0.6, 0.4), alt: [9, 20]
@@ -171,13 +172,13 @@ export const REGION = {
     wet: {
       name: 'high water', sky: {rain: 1.8, storm: 1.6, grey: 1.4, mist: 0.8, noon: 0.7}, looks: {jade: 1.2, golden: 1.2, silver: 1},
       ground: {grassA: rgb(0.17, 0.37, 0.075), grassB: rgb(0.27, 0.42, 0.1)},
-      banks: {sand: [-0.05, 0.25], grass: [0.06, 0.4]}, away: ['blackskimmer', 'largebilledtern', 'jabiru']
+      banks: {sand: [-0.4, 0.02], grass: [0.05, 0.3]}, away: ['blackskimmer', 'largebilledtern', 'jabiru']
     }
   },
   /* still: no surf; dark: how much sooner than other water it hides its bed: it lies a hand deep over mud and mirrors the sky */
   still: 1,
   dark: 7,
-  banks: {sand: [0.15, 1.1], grass: [0.35, 1.1]},
+  banks: {sand: [0, 0.6], grass: [0.2, 0.75]},
   layouts: {wetland: 3, lakes: 1.6, river: 1.3, plain: 1.2},
   titles: {wetland: 'Flooded plain', lakes: 'Bays of the Pantanal', river: 'River in the Pantanal', plain: 'Plain of the Pantanal'},
   hill: [2, 5],
@@ -185,7 +186,7 @@ export const REGION = {
   sky: {mist: 1.7, noon: 0.8, grey: 0.4, rain: 0.3, storm: 0.4},
   ground: {
     sand: rgb(0.56, 0.47, 0.33), rock: rgb(0.33, 0.28, 0.23), rock2: rgb(0.4, 0.33, 0.25), grassA: rgb(0.3, 0.38, 0.11),
-    grassB: rgb(0.48, 0.42, 0.16), water: rgb(0.03, 0.05, 0.035)
+    grassB: rgb(0.42, 0.42, 0.15), water: rgb(0.03, 0.05, 0.035)
   },
   far: [2, 5],
   cover: 0.9,
@@ -195,7 +196,7 @@ export const REGION = {
   trees: ['pinkipe', 'paratudo', 'caranda', 'acuri', 'cambara', 'figueira', 'inga', 'anttree', 'lixeira'],
   treeN: [7, 8],
   shrubs: ['bushmorningglory', 'redcombretum', 'canjiqueira', 'candlebush'],
-  shrubN: [3, 4],
+  shrubN: [2, 3],
   low: [
     'mimosograss', 'foxtailgrass', 'pantanalrice', 'piri', 'taboa', 'thalia', 'burhead', 'primrosewillow', 'melochia', 'marshmallow', 'milkwort',
     'heliotrope', 'parrotheliconia', 'waterprimrose'

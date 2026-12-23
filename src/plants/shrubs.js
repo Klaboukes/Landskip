@@ -64,7 +64,7 @@ const PALM = {
   royal: {lean: 0.015, bow: 0.04, top: 0.86, fronds: 16, arch: 0.5, droop: 0.7, tw: 1.45, len: 0.9},
   thrinax: {fan: 1, lean: 0.08, bow: 0.25, top: 0.86, fronds: 14, arch: 0.4, droop: 0.3, tw: 0.7, dead: 1},
   /* a caranda: a slender grey stem, and a small round head of stiff fans on it, the dead ones under the live */
-  copernicia: {fan: 1, lean: 0.03, bow: 0.1, top: 0.92, fronds: 17, arch: 0.42, droop: 0.06, tw: 0.62, dead: 1},
+  copernicia: {fan: 1, lean: 0.03, bow: 0.1, top: 0.92, fronds: 22, arch: 0.33, droop: 0.05, tw: 0.62, dead: 1},
   /* an acuri: long feathers that rise steeply from a short stout trunk set with stubs, and arch over */
   attalea: {lean: 0.04, bow: 0.1, top: 0.5, fronds: 16, arch: 0.95, droop: 0.55, tw: 1.7, dead: 1, boots: 1},
   nypa: {low: 1, fronds: 9, arch: 0.55, droop: 0.5, len: 1.5},

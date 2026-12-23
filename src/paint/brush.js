@@ -2211,8 +2211,12 @@ void main() {
   }
 #endif
 #ifdef CURTAIN
-  /* the marks of the rain thin out toward the ground: a pale one ended there in a straight edge along the land */
-  cover *= smoothstep(uSea, uSea + uShowers.x * .32, vY);
+  /* the marks of the rain thin out toward the ground: a pale one ended there in a straight edge along the land; and
+     toward the cloud, where their pale points stood before its foot like spires */
+  if (shape > 1.5) { /* not those of the cloud */
+    float up = (vY - uSea) / uShowers.x;
+    cover *= smoothstep(0., .32, up) * smoothstep(.95, .5, up);
+  }
 #endif
   /* no mark puts out more than the picture holds (the disc of the sun with the body of its paint on it came to 4 and
      more, and to 4.8 in the mirror): the brightest keep their hue and stop at 3.7 */

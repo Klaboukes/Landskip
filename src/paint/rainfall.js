@@ -35,7 +35,7 @@ float rainAt(vec2 p) {
    away from the light */
 float showerSh(vec2 p) {
   vec2 q = inShower(p + normalize(uSun.xz + vec2(1e-5)) * uShower.z * .3);
-  return uShower.w * smoothstep(1.75, .8, length(q) + (ragged(q) - .5) * .6);
+  return uShower.w * smoothstep(1.4, .8, length(q) + (ragged(q) - .5) * .6);
 }
 vec3 showered(vec2 p) {
   return mix(vec3(1.), vec3(.44, .5, .62), showerSh(p));
@@ -79,14 +79,14 @@ float rainOn(vec2 way, float far, float slope, out float ahead) {
   vec2 to = uShower.xy - cameraPosition.xz;
   ahead = dot(to, way);
   float up = clamp((cameraPosition.y - uSea + slope * max(ahead, 0.)) / uShowers.x, 0., 1.1);
-  to += uGale.xy * (uShower.z * .5 * up);
+  to += uGale.xy * (uShowers.x * .5 * up);
   ahead = dot(to, way);
   float aside = (way.x * to.y - way.y * to.x) / uShower.z,
     s = uShower.z * .66;
   if (slope > 0.) far = min(far, max(uShowers.x - cameraPosition.y + uSea, 0.) / slope);
   vec4 folds = textureLod(tNoise, vec2(aside * .21 + uFolds, up * .05 + uFolds * .7), 0.);
   float edge = aside * (1. + (folds.r - .5) * .7);
-  return uShower.w * 3.8 * exp(-edge * edge * 2.) * (.4 + 1.2 * folds.g) * max(passed((far - ahead) / s)
+  return uShower.w * 3.8 * exp(-edge * edge * 1.5) * (.4 + 1.2 * folds.g) * max(passed((far - ahead) / s)
       + passed(ahead / s), 0.) * .5;
 }
 /* the dark under the foot of the cloud, seen on a way */
@@ -154,7 +154,7 @@ export const curtainGLSL = /* glsl */ `
     float half1 = a1.x * R * .5;
     if (kind > 1.5) {
       /* the rain hangs from the cloud and trails behind it */
-      vec3 hang = vec3(uGale.x, 0., uGale.y) * (R * .5);
+      vec3 hang = vec3(uGale.x, 0., uGale.y) * (uShowers.x * .5);
       start = middlePoint + hang + vec3(0., uShowers.x * (.95 - q.y), 0.);
       end = middlePoint - vec3(0., uShowers.x * (q.y + a2.y), 0.);
       middle = (start + end) * .5 + right * a1.z * R;

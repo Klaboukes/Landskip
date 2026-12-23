@@ -21,14 +21,15 @@ const SHAPES = ['lakes', 'plain', 'hills', 'river', 'wetland'],
   WIND = 0.5;
 export const UNFIT = ['storm', 'mist', 'snow', 'grey'];
 
-/* radius: of the rain on the ground, in metres, and base: how high the foot of the cloud stands over the sea: a small,
-   low shower, so that the eye sees all of it while it is still far off. far: how far off it begins and ends, grows:
-   seconds in which it thickens and thins there. aside: how far beside the middle of the eye's loop it may go by; clear:
-   how much room there is at least between its edge and the eye; soonest, latest: when it is nearest, in seconds after the
+/* radius: of the rain on the ground, in metres, and base: how high the foot of the cloud stands over the sea: a low
+   shower, so that the eye sees all of it while it is still far off, but some three times as wide as it is high: one as
+   wide as high was a stem under a cap, the cloud of a bomb. far: how far off it begins and ends, grows: seconds in which
+   it thickens and thins there. aside: how far from the middle of the eye's loop its edge may go by; clear: how much room
+   there is at least between its edge and the eye; soonest, latest: when it is nearest, in seconds after the
    world opened, and it comes again every round; least: how much the eye must see of it, in steps (STEP): coming, near by,
    going off, and of the wet land behind it */
 const COURSE = {
-  radius: [120, 175], base: [210, 270], far: 2300, grows: 70, aside: [170, 420], clear: 45, soonest: 110, latest: 600,
+  radius: [300, 420], base: [200, 250], far: 2500, grows: 70, aside: [50, 300], clear: 45, soonest: 110, latest: 600,
   least: [4, 5, 3, 3]
 };
 const STEP = 5;
@@ -36,7 +37,7 @@ const STEP = 5;
    after it is nearest the shower is over the land itself */
 const ALOFT = 75,
   LINE = 60,
-  OVERHEAD = 45;
+  OVERHEAD = 60;
 
 /* is something else about to happen while it goes over the land? Asked for this round of the eye and the next ones: the
    lines of geese have a round of their own */
@@ -91,7 +92,7 @@ export function showers(W) {
     most = 0;
   for (let at = COURSE.soonest; at <= COURSE.latest; at += 2 * STEP) {
     if (clashes(W, at)) continue;
-    for (let aside = COURSE.aside[0]; aside <= COURSE.aside[1]; aside += 25)
+    for (let aside = radius + COURSE.aside[0]; aside <= radius + COURSE.aside[1]; aside += 25)
       for (const side of [-1, 1]) {
         const x = W.mid[0] - windZ * aside * side,
           z = W.mid[1] + windX * aside * side,

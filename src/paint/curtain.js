@@ -12,11 +12,15 @@ import {COMMON, hang} from './paint.js';
 
 /* how many strokes: the foot of the cloud, its side, the rain. dries: seconds until most of the wet is gone; gust: how
    hard it blows before it, beside the strongest gust of a hard wind (1) */
-const FOOT = 150,
-  SIDE = 300,
-  RAIN = 46,
+const FOOT = 260,
+  SIDE = 520,
+  RAIN = 84,
   DRIES = 110,
   GUST = 1;
+/* the cloud: how many heads, and how far out its rim is, in radii of the rain: hardly wider than the rain, or the rain
+   is a stem under it. The strokes of its foot reach past the rim by half their length */
+const HEADS = 7,
+  RIM = 1.05;
 
 /* the shower of the world on the easel as it is now, for the sound as well: x, z, rain (0 to 1), radius. off: for
    measuring the same view without it */
@@ -34,42 +38,52 @@ function paintCloud(own) {
       to.a.set([kind, 0, 0], at + 8);
     };
   cloud.n = rain.n = 0;
-  /* its heads: three or four domes, so that its top is no single heap */
-  const heads = Array.from({length: 4}, (_, i) => {
-    const angle = own * TAU + (i * TAU) / 4 + R();
-    return [Math.cos(angle) * 0.75, Math.sin(angle) * 0.75, lerp(0.7, 1.25, R())];
+  /* its heads: domes of all sizes round its middle, one of them a tower that stands off it, over a low shelf: one heap
+     in the middle of it is the cap of a mushroom */
+  const heads = Array.from({length: HEADS}, (_, i) => {
+    const angle = own * TAU + (i * TAU) / HEADS + R() * 0.7,
+      out = lerp(0.35, 0.85, R());
+    return [
+      Math.cos(angle) * out, Math.sin(angle) * out, i ? lerp(0.6, 1.4, R()) : lerp(1.6, 2, R()), lerp(0.4, 0.6, R())
+    ];
   });
+  /* how far its rim is out on that side: it is not a circle */
+  const rim = angle =>
+    RIM * (1 + 0.13 * Math.sin(2 * angle + own * 40) + 0.09 * Math.sin(3 * angle + own * 90));
   const top = (x, z) =>
     Math.max(
-      ...heads.map(([hx, hz, high]) => high * Math.sqrt(Math.max(0, 1 - ((x - hx) ** 2 + (z - hz) ** 2) / 1.35)))
+      0.4 * Math.sqrt(Math.max(0, 1 - (x * x + z * z) / rim(Math.atan2(z, x)) ** 2)),
+      ...heads.map(
+        ([hx, hz, high, wide]) => high * Math.sqrt(Math.max(0, 1 - ((x - hx) ** 2 + (z - hz) ** 2) / wide ** 2))
+      )
     );
   /* the side first, from its rim up over the heads, then the foot over it: seen from below and beside, the foot stands
      before what is behind it */
   const side = [];
   for (let i = 0; i < SIDE * 3 && side.length < SIDE; i++) {
     const angle = R() * TAU,
-      out = Math.sqrt(lerp(0.2, 1, R())) * 1.75,
+      out = Math.sqrt(lerp(0.1, 1, R())) * rim(angle),
       x = Math.cos(angle) * out,
       z = Math.sin(angle) * out,
       high = top(x, z);
-    if (high < 0.12) continue;
+    if (high < 0.06) continue;
     side.push([x, 1 + high * Math.pow(R(), 0.8), z, high]);
   }
   side.sort((a, b) => a[1] - b[1]);
   for (const [x, y, z, high] of side) {
     const up = (y - 1) / high;
     lay(
-      cloud, x, y, z, lerp(0.2, 0.36, R()), lerp(0.5, 0.95, R()) * lerp(1.1, 0.8, up), (R() - 0.5) * 0.7,
-      lerp(0, 0.16, R()), 1, lerp(0.92, 1.08, R()), smooth(0.05, 1, up) * lerp(0.7, 1.1, R()), 0, lerp(0.25, 0.5, R()),
+      cloud, x, y, z, lerp(0.09, 0.18, R()), lerp(0.28, 0.6, R()) * lerp(1.2, 0.7, up), (R() - 0.5) * 0.7,
+      lerp(0, 0.08, R()), 1, lerp(0.92, 1.08, R()), smooth(0.05, 1, up) * lerp(0.7, 1.1, R()), 0, lerp(0.25, 0.5, R()),
       lerp(0.7, 0.95, R())
     );
   }
   for (let i = 0; i < FOOT; i++) {
     const angle = R() * TAU,
-      out = Math.sqrt(R()) * 1.7;
+      out = Math.sqrt(R()) * rim(angle);
     lay(
-      cloud, Math.cos(angle) * out, 1 + R() * 0.1, Math.sin(angle) * out, lerp(0.13, 0.24, R()), lerp(0.6, 1.2, R()),
-      (R() - 0.5) * 0.16, (R() - 0.5) * 0.08, 0, lerp(0.88, 1.06, R()), 0.1 * R(), 0, lerp(0.25, 0.5, R()),
+      cloud, Math.cos(angle) * out, 1 + R() * 0.1, Math.sin(angle) * out, lerp(0.06, 0.12, R()), lerp(0.35, 0.7, R()),
+      (R() - 0.5) * 0.12, (R() - 0.5) * 0.04, 0, lerp(0.88, 1.06, R()), 0.1 * R(), 0, lerp(0.25, 0.5, R()),
       lerp(0.7, 0.95, R())
     );
   }
@@ -77,12 +91,12 @@ function paintCloud(own) {
      paint that broke off along the bristles blinked as the rain went on (some 60 pixels of 0.92 million a frame) */
   for (let i = 0; i < RAIN; i++) {
     const angle = R() * TAU,
-      out = Math.sqrt(R()) * 0.85,
+      out = Math.sqrt(R()) * 1.1,
       soft = i % 2 > 0,
       opacity = soft ? lerp(0.22, 0.42, R()) : lerp(0.12, 0.26, R());
     lay(
-      rain, Math.cos(angle) * out, lerp(0, 0.12, R()), Math.sin(angle) * out, lerp(0.16, 0.36, R()), 1, 0,
-      (R() - 0.5) * 0.12, 2, lerp(0.8, 1.07, R()), 0, soft ? 4 : 2, 0, opacity
+      rain, Math.cos(angle) * out, lerp(0, 0.12, R()), Math.sin(angle) * out, lerp(0.07, 0.2, R()), 1, 0,
+      (R() - 0.5) * 0.05, 2, lerp(0.8, 1.07, R()), 0, soft ? 4 : 2, 0, opacity
     );
     if (!soft) rain.a[(rain.n - 1) * STROKE_SIZE + 9] = 0.22;
   }
@@ -129,7 +143,7 @@ void main() {
   if (d.y < .02) discard;
   float far = max(uShowers.x - cameraPosition.y + uSea, 1.) * flat1 / d.y;
   vec2 q = inShower(cameraPosition.xz + way * far);
-  float cover = uShower.w * .9 * smoothstep(1.7, 1.25, length(q) + (ragged(q) - .5) * .5);
+  float cover = uShower.w * .9 * smoothstep(1.2, .85, length(q) + (ragged(q) - .5) * .5);
   if (cover < .002) discard;
   float air = .92 * (1. - exp(-far * uHaze * .3));
   oCol = vec4(mix(footCol(way), airCol(vec3(way.x, .03, way.y)), air) * cover, cover);`);

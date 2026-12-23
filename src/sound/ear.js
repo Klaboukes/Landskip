@@ -266,7 +266,7 @@ export function heard(place, eye, t, skyNow, shower) {
       const dx = shower.x - eye.x,
         dz = shower.z - eye.z,
         far = Math.hypot(dx, dz) + 1,
-        off = Math.max(far - shower.radius * 0.6, 0) / SHOWER_REACH,
+        off = Math.max(far - shower.radius + 60, 0) / SHOWER_REACH,
         toRight = (dx * rightX + dz * rightZ) / far,
         ahead = (dx * rightZ - dz * rightX) / far,
         hush =

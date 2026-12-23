@@ -244,7 +244,7 @@ function boulder(rock, lightShare) {
 /* the shadow a thing throws: a soft dark stroke on the ground, away from the sun, in the colour the ground has in the
    shade. tall, longest: how tall the thing is, and the longest its shadow gets (none: one that does not change): in a
    day that passes the light goes round, and the brush lays the shadow by where it stands (CAST) */
-function castShade(x, z, length, width, opacity, tall, longest) {
+function castShade(x, z, length, width, opacity, tall, longest, own) {
   if (!day && shadeAt(x, z) < 0.35) return;
   const startX = x + SUNH[0] * length * 0.12,
     startZ = z + SUNH[2] * length * 0.12,
@@ -255,7 +255,7 @@ function castShade(x, z, length, width, opacity, tall, longest) {
     midHeight = heightAt(midX, midZ);
   if (day ? heightAt(x, z) < SEA - 1 : midHeight < SEA + 0.15) return;
   const normal = normalAt(midX, midZ),
-    colour = lit(groundAlb(midX, midZ, midHeight, normal[1]), normal, 0, midHeight, 0.8),
+    colour = own || lit(groundAlb(midX, midZ, midHeight, normal[1]), normal, 0, midHeight, 0.8),
     index = put(
       shadowStrokes, startX, heightAt(startX, startZ) + 0.28, startZ, midX, midHeight + 0.3, midZ, endX,
       Math.max(heightAt(endX, endZ), SEA) + 0.28, endZ, width, colour, times(colour, 1.12), 4, birth - 0.3, 0.3,
@@ -437,7 +437,7 @@ hooks.plants = function* (region, early) {
         : 1,
     layers = [],
     reefLayers = [] /* the corals of a reef round the land, apart: they are painted before the sea (UNDER_THE_SEA) */,
-    shadowLayer = layer(Math.max(16, list.length + 8)),
+    shadowLayer = layer(Math.max(16, list.length * 2 + 8)),
     layerAt = (x, z, layers) => {
       const cellOf = v => Math.min(pieces - 1, Math.max(0, Math.floor((v / REGION + 0.5) * pieces))),
         index = pieces < 2 ? 0 : cellOf(z - region.cz) * pieces + cellOf(x - region.cx);
@@ -518,6 +518,20 @@ hooks.plants = function* (region, early) {
         placed.x, placed.z, longOf(def, height), Math.max(wide, 0.5), def.form === 'shrub' ? 0.6 : 0.74,
         height * longer(def), 46 * longer(def)
       );
+    /* what grows low between the shrubs of a thicket: a soft dark patch about the foot of each, of the meadow and some
+       of its leaf, that runs into those of the next. Without it a thicket seen from high up on a bright meadow was
+       dark dots on green. Not in the snow or on sand, where nothing does */
+    if (def.form === 'shrub' && species.leaf && !W.snow && !W.under) {
+      const albedo = groundAlb(placed.x, placed.z, placed.y, 1),
+        green = smooth(0.02, 0.09, albedo[1] - albedo[0]);
+      if (green > 0.1) {
+        const patch = Math.max(wide, 0.5) * 2.4 + 2.5;
+        castShade(
+          placed.x, placed.z, patch * 0.75, patch, 0.85 * green, 0, 0,
+          lit(mix3(albedo, oneOf(species.leaf), 0.4), [0, 1, 0], shadeAt(placed.x, placed.z), placed.y, 0.5)
+        );
+      }
+    }
   }
   yield;
   shadowStrokes = shadowLayer;

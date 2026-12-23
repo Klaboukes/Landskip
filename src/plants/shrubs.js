@@ -1116,8 +1116,8 @@ function bush(x, y, z, height, specimen, sunlight, density, frame) {
             glintZ = Math.sin(glintAngle) * r * 0.7;
           stroke(
             0.5, [point[0] - glintX, point[1] - mass.ry * 0.25, point[2] - glintZ], raise(point, mass.ry * 0.2),
-            [point[0] + glintX, point[1] + mass.ry * 0.25, point[2] + glintZ], Math.min(r * 1.2, mass.ry * 1.3),
-            litColour, vary(times(litColour, 1.16), 0.14), leafage(0, r * 1.2, spray), 0.45, 0.35
+            [point[0] + glintX, point[1] + mass.ry * 0.25, point[2] + glintZ], Math.min(r * 1.4, mass.ry * 1.5),
+            litColour, vary(times(litColour, 1.16), 0.14), leafage(0, r * 1.4, spray), 0.35, 0.35
           );
         }
         lump(

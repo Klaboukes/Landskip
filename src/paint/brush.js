@@ -262,9 +262,9 @@ ${gustGLSL}
    wave on a field in full sun needs three times the change of one on dull ground */
 #define GALEWT(c) clamp(.2+1.5*max(max((c).r,(c).g),(c).b)*uExpo,.45,2.)
 /* the shade right behind a puff, on a field: where the sun burns it out a lighter tone is hardly another tone, so there
-   the wave is made of its dark side, up to two and a half times as deep. Not in crowns: those were too much for the
-   owner before the field was enough */
-#define LEEWT(c) (GALEWT(c)*(1.+1.5*smoothstep(.3,.85,max(max((c).r,(c).g),(c).b)*uExpo)))
+   the wave is made of its dark side, up to twice as deep (at two and a half a field near by went a dull brown). Not in
+   crowns: those were too much for the owner before the field was enough */
+#define LEEWT(c) (GALEWT(c)*(1.+.9*smoothstep(.3,.85,max(max((c).r,(c).g),(c).b)*uExpo)))
 /* what a mark turns toward as a puff bends it: lighter, in its own colour, with a third of the way to its grey. All the
    way to grey, as it first was, a field of straw turned white (the owner, 2026-12-20) */
 #define PALED(c) (mix((c), vec3(dot((c), vec3(.3, .5, .2))), .3) * 1.16)
@@ -1758,7 +1758,7 @@ ${curtainGLSL}
     float l2 = 0.,
       g2 = gustAt(p.xz),
       p2 = puffAt(p.xz, .6, l2);
-    vGale = vec2(.3 * g2 + p2 * (.5 + .3 * g2), l2 * (.65 + .2 * g2)) * a7.x;
+    vGale = vec2(.3 * g2 + p2 * (.5 + .3 * g2), l2 * (.58 + .2 * g2)) * a7.x;
   }
 #endif
   vY = uSea + (p.y - uSea) * uMirror;

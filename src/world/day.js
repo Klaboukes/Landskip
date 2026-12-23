@@ -89,6 +89,9 @@ export function dayOf(W, sunNow, bearing) {
   return {
     top, low, opens, start: shareOf(opens), sunAt, turnOf, shareOf, night, home: sunNow, bearing, noon,
     moon: shape, stars: sky.stars || lerp(0.75, 1, rolls[6]) * (1.15 - 0.5 * shape.lit),
+    /* the pole the stars go round, over against the sun at noon and as high as the region lies from the equator: low in
+       the warm ones */
+    pole: wayTo(top >= 66 ? 14 : 48, noon + Math.PI),
     moonAt: turn => moonTop - (moonTop - edge) * fallAt(turn),
     moonNoon: noon + (night ? 0 : lerp(-0.5, 0.5, rolls[7])),
     evening: rolls[8] < 0.62 ? 'golden' : 'jade', dawn: rolls[9] < 0.6 ? 'rose' : 'golden'

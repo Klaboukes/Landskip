@@ -224,6 +224,7 @@ export const uniforms = {
   uDeep: {value: new THREE.Vector3(0, 0, 0.05)},
   uMoon: {value: new THREE.Vector3(0, -1, 0)},
   uStars: {value: 0},
+  uHeaven: {value: new THREE.Vector4(0, 1, 0, 0)},
   uFar: {value: new Float32Array(6)},
   uVeils: {value: 0},
   /* a shower that crosses the land (rainfall.js has what they say, curtain.js sets them) */
@@ -253,6 +254,7 @@ uniform vec3 uLit0[4], uLit1[4], uDeep, uMoon, uFar[2];
 uniform sampler2D tShade, tShade2;
 uniform float uShadeAt, uStars, uVeils;
 uniform vec2 uCast;
+uniform vec4 uHeaven;
 #endif
 ${showerGLSL}
 /* a gust and a puff of the wind at a place on the map, 0 to 1: the same sums as gustAt and puffAt in wind.js, written
@@ -849,11 +851,25 @@ void main() {
   if (shape > 3.5 && a6.w > .5) {
     vec3 skyDir = normalize(start + end);
     op *= 1. - .97 * cloudCov(skyDir, cloudDen(skyDir, uTime), max(dot(skyDir, uSun), 0.), bankAt(skyDir));
+#ifdef DAY
+    /* the stars go round as the sun and the moon do, about the pole of this sky (uHeaven: where it stands, and how far
+       they have gone since the world opened); some set and others come up */
+    float turnSin = sin(uHeaven.w),
+      turnCos = cos(uHeaven.w);
+#define HEAVEN(v) (v * turnCos + cross(uHeaven.xyz, v) * turnSin + uHeaven.xyz * (dot(uHeaven.xyz, v) * (1. - turnCos)))
+    start = HEAVEN(start);
+    middle = HEAVEN(middle);
+    end = HEAVEN(end);
+#endif
     if (shape > 4.5) dur *= 7.;
 #ifdef DAY
     /* they come out as the sky goes dark, and pale round the moon, wherever it stands. The light under them is given
        without the sky it lies on */
-    op *= uStars * (1. - .92 * pow(max(dot(skyDir, uMoon), 0.), 9.));
+    op *= uStars * (1. - .92 * pow(max(dot(skyDir, uMoon), 0.), 9.)) * smoothstep(.012, .2, skyDir.y);
+    if (op <= .002) {
+      gl_Position = vec4(2., 2., 2., 1.);
+      return;
+    }
     if (shape < 4.5) c1 = c2 = c1 + mix(uSky[2], uSky[4], smoothstep(.05, .5, skyDir.y));
   /* how far one stroke of the sky is lighter or darker than the next: hardly where snow falls out of it */
   float unlike = uBank.w < -1.5 ? .16 - .1 * min(uBank.z / .7, 1.) : .16;

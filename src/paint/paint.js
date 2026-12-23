@@ -785,6 +785,7 @@ function passDay(time) {
   wayTo(at.moon, at.moonAz, MOON);
   uniforms.uMoon.value.set(MOON[0], MOON[1], MOON[2]);
   uniforms.uStars.value = smooth(-6, -14, at.sun);
+  uniforms.uHeaven.value.set(...day.pole, day.opens - at.turn);
   uniforms.uFar.value.set(look.far[0], 0);
   uniforms.uFar.value.set(look.far[1], 3);
   uniforms.uVeils.value = sky.veils;
@@ -1600,7 +1601,7 @@ function regionShape(r) {
    THE SKY
    Long strokes on a dome, swept round the sun; repainted by the brush for as long as one watches.
    ===================================================================== */
-const skyStrokes = layer(6600),
+const skyStrokes = layer(9600),
   farStrokes = layer(700),
   SKY_COUNT = 3600;
 /* born: when it is laid, if it is not one of the first; round: the how manieth time */
@@ -1731,26 +1732,30 @@ function paintMoon(R, e1, e2, moon = W.sky.moon, way = SUN, disc = LIGHT.disc) {
 }
 /* THE STARS: soft round lights, each of its own size and brightness, most of them faint. They do not sparkle: a star is
    a mark that stays as it was painted. A third of them stand along one slanting band across the sky, as the Milky Way
-   does, and under them lies its light: many small soft patches, brightest and widest round one place along it (toward
-   the galaxy's middle), parted there in two by a dark lane, and a dust of faint stars in it (step 33: 26 wide strokes
-   read as grey smudges). They pale toward the rim of the sky and round the moon, and a cloud that drifts before one
+   does, and under them lies its light: many small soft patches in clouds with gaps between them, brightest and widest
+   round one place along it (toward the galaxy's middle), parted there in two by a dark lane, and a dust of faint stars
+   in it (step 33: 26 wide strokes read as grey smudges; even all along it was a beam of smoke, and mauve). A full moon
+   drowns most of it. They pale toward the rim of the sky and round the moon, and a cloud that drifts before one
    hides it (the brush). Their colour is the moon's, a little warmer or cooler from one to the next */
 function paintStars() {
-  const count = Math.round(1500 * (day ? day.stars : W.sky.stars)),
+  /* in a day that passes the sky turns: the stars that are under the land as the world opens are painted as well */
+  const round = day ? 2 : 1,
+    count = Math.round(1500 * (day ? day.stars : W.sky.stars)) * round,
     R = mkRng(W.seed * 31 + 7),
     baseColour = LOOKS.moon.disc[0],
     pole = norm([R() - 0.5, 0.3 + R() * 0.45, R() - 0.5]),
     bandX = norm(cross(pole, [0, 1, 0])),
     bandY = cross(pole, bandX);
-  /* in a day that passes the moon goes on, and the brush knows where it is */
+  /* in a day that passes the stars and the moon go on, and the brush knows where they are */
   const lost = dir =>
-    smooth(0.012, 0.2, dir[1]) * (day ? 1 : 1 - 0.92 * Math.pow(Math.max(dot(dir, SUN), 0), 9));
+    day ? 1 : smooth(0.012, 0.2, dir[1]) * (1 - 0.92 * Math.pow(Math.max(dot(dir, SUN), 0), 9));
   /* where along the band its middle is: the highest place of it, so that it stands in the sky and not under the land */
   const core = Math.atan2(bandY[1], bandX[1]),
     nearCore = angle => Math.exp(-((Math.atan2(Math.sin(angle - core), Math.cos(angle - core)) / 0.8) ** 2)),
     bandAt = (angle, off) =>
       norm(add(add(times(bandX, Math.cos(angle)), times(bandY, Math.sin(angle))), times(pole, off)));
-  for (let i = 0; i < 420; i++) {
+  const drowned = 1 - 0.55 * smooth(0.35, 1, (day ? day.moon : W.sky.moon).lit);
+  for (let i = 0; i < 560; i++) {
     const angle = core + (R() + R() + R() - 1.5) * 2.7,
       bulge = nearCore(angle),
       spread = (R() + R() + R() - 1.5) * (0.07 + 0.05 * bulge),
@@ -1758,10 +1763,13 @@ function paintStars() {
       off = spread + Math.sign(spread || 1) * 0.028 * bulge,
       dir = bandAt(angle, off),
       fade = lost(dir),
-      len = 0.05 + 0.08 * R(),
-      slant = (R() - 0.5) * 0.4,
-      width = (0.035 + 0.045 * R()) * (1 + 0.5 * bulge),
-      shade = 0.036 * (0.6 + 0.8 * R()) * (1 + 1.2 * bulge) * Math.exp(-((spread / 0.11) ** 2)),
+      len = 0.03 + 0.055 * R(),
+      slant = (R() - 0.5) * 0.7,
+      width = (0.026 + 0.036 * R()) * (1 + 0.4 * bulge),
+      clouds = smooth(0.36, 0.62, fbm(angle * 3.1 + 40, off * 16 + 7, 3)),
+      shade =
+        0.05 * drowned * (0.12 + 1.05 * clouds) * (0.6 + 0.8 * R()) * (1 + 0.9 * bulge) *
+        Math.exp(-((spread / 0.11) ** 2)),
       roll = R(),
       birth = 2.5 + R() * 3,
       seed = R();
@@ -1775,7 +1783,7 @@ function paintStars() {
          it, or it reads as smoke before the stars */
       colour = add(
         day ? ZERO : mix3(LIGHT.sky[2], LIGHT.sky[4], smooth(0.05, 0.5, dir[1])),
-        multiply(times(baseColour, shade), roll < 0.3 ? [1.05, 0.98, 0.9] : [0.85, 0.96, 1.2])
+        multiply(times(baseColour, shade), roll < 0.25 ? [0.98, 0.98, 0.92] : [0.66, 0.94, 1.12])
       );
     const at = put(
       skyStrokes, p0[0], p0[1], p0[2], dir[0], dir[1], dir[2], p2[0], p2[1], p2[2], width, colour, colour, 4, birth,
@@ -1789,7 +1797,7 @@ function paintStars() {
       dir = bandAt(angle, (R() + R() - 1) * (0.09 + 0.05 * nearCore(angle))),
       fade = lost(dir),
       width = 0.0042 + 0.002 * R(),
-      colour = times(baseColour, 0.1 + 0.16 * R()),
+      colour = times(baseColour, (0.1 + 0.16 * R()) * drowned),
       birth = 3 + R() * 6,
       seed = R();
     if (fade < 0.04) continue;
@@ -1808,7 +1816,7 @@ function paintStars() {
       const angle = R() * TAU,
         off = (R() + R() + R() - 1.5) * 0.17;
       dir = norm(add(add(times(bandX, Math.cos(angle)), times(bandY, Math.sin(angle))), times(pole, off)));
-    } else dir = skyAt(R() * TAU, R());
+    } else dir = skyAt(R() * TAU, day ? R() * 2 - 1 : R());
     const brightness = Math.pow(R(), 4.5),
       width = 0.0056 + 0.0064 * brightness + 0.0016 * R(),
       hue = R(),

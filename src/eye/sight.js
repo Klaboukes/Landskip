@@ -148,7 +148,7 @@ export function hidden(herd, eyeX, eyeY, eyeZ, plants = W.plants) {
   for (let i = 0; i < herd.mem.length && i < 24; i++) {
     const animal = herd.mem[i];
     heightNow = standingHeight * tallNow(animal, herd.G.d);
-    if (blockedAt(animal.x, animal.z, swims ? SEA : Math.max(animal.y, SEA)))
+    if (blockedAt(animal.x, animal.z, Math.max(animal.y, SEA)))
       return true; /* one that wades or swims: from the water up */
     if (animal.st > 0 && animal.targetX !== undefined) {
       const goalDx = animal.targetX - animal.x,

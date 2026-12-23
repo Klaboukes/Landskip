@@ -41,6 +41,8 @@ PW.near.off=true;for(let s=0;s<20;s++){PW.free();PW.drift(25,5);const c={...PW.c
 PW.free();PW.near.off=false;out
 ```
 
+The scan, the black light and one loop of the eye for several worlds in one go: `tools/scan.js` (some 20 s a world; how to call it stands at its head). Pictures of worlds along their loop on one sheet: `tools/tour.js`. One animal or place from several sides on one sheet: `tools/around.js`.
+
 `bad` holds the first of them: which buffer, the pixel (counted from the bottom left), its colour, and the view to give to `PW.look` to see it again. The picture buffer holds half floats: read it into a `Uint16Array` as above, a `Float32Array` comes back as zeros.
 
 To find which layer a bad pixel comes from: for a layer of strokes, set its mesh's `geometry.instanceCount` to 0 and scan again (`mesh.visible` is set again every frame and proves nothing; a layer that is filled again every frame, like the animals, gets its count back). The flat ground, the sea sheet and the sky dome are not strokes and are missed that way. Paint one mesh alone instead, after a whole frame has set the light:
@@ -90,7 +92,7 @@ in two regions, as of 2026-12-15:
 | storm: the sky before one | 11 temperate, 60 desert |
 | snow that falls | 28 prairie, 216 Japan (125 an Alpine valley) |
 | night | 3 coral island (waxing moon), 30 savanna (half), 53 prairie (full), 119 coral island (thin), 73 savanna (half moon, mist) |
-| under water: a low sun, a grey sky, a night | 45 reef; 14 reef; 275 reef (thin moon) and 133 the deep (full) |
+| under water: a low sun, a grey sky, a night | 45 reef; 14 reef; 275 reef (thin moon) |
 
 After a change to the sky, the light, or to how any family is painted, look at every sky in two regions, as the world opens and a minute on, and measure:
 

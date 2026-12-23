@@ -17,6 +17,8 @@ From `p`: speed and acceleration from first and second differences, the turn fro
 | Tilt | 1.0 °/s | 2 |
 | Least height over the ground | 9 units | not under 6 |
 
+Lower on purpose: a low view (`dips`) comes to 5, and along the creeks of a mangrove (`W.creek`, since 2026-12-23) the eye goes 3 to 5 over the water the whole way: pan 1.5 °/s there. Over a reef round the land it dives, so its least height is below zero: look at the places over land alone.
+
 Now and then the eye looks closer at a herd (`wander` in `main.js`): it goes there and the lens draws in, up to eight times. That turn is part of the measure, so log the lens too (`PW.eye.zoom`) and take the turn times the lens: through a long lens the picture slips that much faster. `PW.near.off=true` keeps the eye from looking closer, to measure the loop alone; animals do not walk during `PW.drift`. On 2026-12-14, over eight worlds on land, the worst of each:
 
 | | Measured | At most |

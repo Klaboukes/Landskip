@@ -225,8 +225,46 @@ function quad(def, c1, c2) {
   }
 }
 
+/* A PENGUIN, upright, its front half turned to one; a downy chick at its feet */
+function penguin(def, c1) {
+  const front = def.col2,
+    dark = mul(c1, 1.5);
+  ground();
+  stroke([92, 16], [102, 40], [95, GY - 3], 26, c1);
+  stroke([86, 25], [82, 46], [87, GY - 4], 19, front);
+  line([97, GY - 6], [107, GY - 1], 4, c1);
+  stroke([88, 17], [87, 12], [83, 11], 14, c1);
+  line([78, 12], [69, 13], 3.4, def.bill);
+  stroke([99, 26], [109, 41], [108, 55], 6, dark);
+  stroke([77, 27], [70, 40], [70, 51], 5, c1);
+  for (const x of [82, 94]) line([x, GY - 1], [x - 9, GY], 4, def.feet);
+  if (def.brow) line([84, 6], [90, 6], 4, front);
+  if (def.ring) dot([82, 10], 5, front);
+  if (def.strap) {
+    dot([80, 14], 9, front);
+    stroke([90, 13], [85, 20], [77, 19], 1.6, c1);
+  }
+  dot([82, 10], 2.4, DARK);
+  dot([56, GY - 9], 16, [0.34, 0.34, 0.35]);
+  dot([53, GY - 20], 9, [0.2, 0.2, 0.21]);
+}
+/* A SEAL that lies on the ice */
+function hauled(def, c1) {
+  ground();
+  stroke([140, GY - 5], [92, GY - 30], [44, GY - 12], 27, c1);
+  stroke([132, GY - 5], [92, GY - 11], [50, GY - 7], 12, def.col2);
+  stroke([52, GY - 13], [42, GY - 19], [34, GY - 19], 15, c1);
+  line([31, GY - 17], [27, GY - 16], 7, mul(c1, 0.85));
+  for (const y of [-2, -9]) line([140, GY - 5], [153, GY + y], 5, mul(c1, 0.75));
+  stroke([66, GY - 9], [72, GY - 4], [82, GY - 1], 6, mul(c1, 0.65));
+  for (let i = 0; i < 12; i++) dot([60 + i * 6, GY - 14 - R() * 12 * Math.sin(((i + 1) / 13) * Math.PI)], 2 + R() * 2, def.blotch);
+  dot([34, GY - 22], 3.4, DARK);
+  dot([26, GY - 17], 3, DARK);
+}
+
 /* A BIRD ON LONG LEGS, by the frame waders.js has for its genus */
 function wader(def, c1) {
+  if (def.laid) return penguin(def, c1);
   const build = wadeFrame(def),
     leg = build.tib + build.tar,
     scale = Math.min(
@@ -283,6 +321,7 @@ function wader(def, c1) {
 /* A CRAB, seen from before, by the frame crawlers.js has: its legs, its back, its eyes and claws; a hermit in its shell, and a
    mudskipper from the side */
 function crawl(def, c1) {
+  if (def.laid) return hauled(def, c1);
   const build = crawlFrame(def),
     marks = col(def.back2, mul(c1, 0.6)),
     legColour = col(def.legs, c1),

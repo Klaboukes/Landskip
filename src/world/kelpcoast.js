@@ -170,6 +170,9 @@ export const REEF = {
 };
 /* the same life in the gardens of the kelp forest under water (as `gardens` of the Great Barrier Reef, reef in nature.js) */
 export const GARDENS = {
+  /* THE FOREST ITSELF (forest in world.js): its two tall kelps stand in groves beside the way of the eye, not strewn over
+     the whole floor. Every such world has the giant kelp: by the dice alone one in nine had no forest */
+  forest: {kelps: [['giantkelp', 1], ['bullkelp', 0.3]], every: 4.6, most: 720},
   between: [
     ['redgorgonian', 1.1], ['goldengorgonian', 1], ['hydrocoral', 0.9], ['puffball', 0.4], ['greenanemone', 0.6], ['fisheater', 0.5], ['plumose', 0.8],
     ['turkishtowel', 1.5], ['bladderchain', 1], ['splitkelp', 0.8], ['strawberryanemone', 1.3], ['calliarthron', 0.8]
@@ -206,6 +209,7 @@ export const REGION = {
   far: [1, 5],
   cover: 0.8,
   woodAt: 0.45,
+  glades: 3,
   boulders: 50,
   trees: ['montereycypress', 'montereypine', 'torreypine', 'liveoak', 'buckeye', 'bishoppine', 'islandironwood'],
   treeN: [3, 5],

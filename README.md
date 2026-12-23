@@ -9,7 +9,7 @@
 A painted world: a picture to leave open and look at now and then. It paints a small world in rough brush strokes: a sky, a sea, gentle land,
 the trees and flowers of one region of the Earth, and the animals that live there. A slow eye drifts round it, and now and
 then leaves its way a little for a herd, or for waders in the shallows: it goes to a place from which they stand clear of the
-grass and the trees, looks closer, and drifts back. Some worlds lie under water: a reef, a kelp forest, the deep. There it
+grass and the trees, looks closer, and drifts back. Some worlds lie under water: a reef, a kelp forest. There it
 swims over to a fish that hovers at its coral, a turtle or a cloud of small fish over the reef.
 
 A wind blows through each world, one way, fixed by its seed. On a windy day it comes in puffs, one every few seconds: waves of light and
@@ -19,7 +19,7 @@ whale's blow go the same way; a bird that rests turns to face it, and one that s
 
 Under water, and on the reef of a coral island, the swell does what the wind does on land: every eight seconds or so a wave passes overhead and
 the water goes to and fro under it, in sets of higher and lower waves. The sea grass lies over and comes up again, sea fans nod, whips and kelp
-swing, the fingers of an anemone stream one way and then the other, each as far as it gives; the corals of stone stand still. In the deep little of it is left.
+swing, the fingers of an anemone stream one way and then the other, each as far as it gives; the corals of stone stand still.
 
 The light of a world stands still: a seed's evening stays an evening. Press T, and its day goes by instead. The world opens under its own sky, and from there the sun goes on: down,
 through dusk into a night with a moon and stars that turn, and up again, a whole day in twenty minutes; in summer on the tundra it only sinks to the skyline. Shadows turn and lengthen, the hills' shade goes round
@@ -56,6 +56,14 @@ rest for minutes ([`#2`](https://klaboukes.github.io/Landskip/#2) and [`#1205`](
 Along the soda lakes of the Rift Valley, three in four of them, two to four thousand lesser flamingos stand in the shallows: from afar a pink ribbon along the shore, from near by birds, heads down, that wade slowly all the same way and then all back.
 Now and then a few hundred at one end run over the water, go up, wheel and come down again, while the others feed on ([`#314`](https://klaboukes.github.io/Landskip/#314) after two minutes, [`#470`](https://klaboukes.github.io/Landskip/#470) after four). In the Camargue
 some hundreds of greater flamingos do the same ([`#590`](https://klaboukes.github.io/Landskip/#590)).
+
+On the shore of the Antarctic Peninsula five to eighteen hundred gentoo, Adélie or chinstrap penguins nest in ragged groups, on rock their droppings have stained pink. They call in waves, preen, mend their
+nests, stand up and turn round; others stand about in knots or stroll between the groups. Parties go down the path to the sea, wade in, lie down on the water, dive and leap out further off, and come home again.
+Icebergs lie aground where the eye looks longest, blue on the side away from the sun; crabeater seals lie on the floes between them, Weddell seals on the beach, and killer whales,
+humpbacks and minkes go round where the water is free of ice (`#48`, `#133`, and `#284` under snow).
+
+In a kelp forest the sun comes down in shafts between the stems, and the eye looks up at the surface now and then. In a mangrove it goes along the creeks, three or four metres over the water, past the
+roots and the bare mud of the ebb. On the coast of California and on a coral island it comes down into a few clearings on its way.
 
 Over some open land, the prairie from spring to autumn, the savanna in its wet season and the tundra in summer and autumn, a shower crosses: a small cloud with a dark foot and a grey curtain of rain under it, that comes up on
 the wind from far off, at the wind's own pace. The land under it darkens and what stands behind it is veiled; before it runs a gust, and behind it the light comes back on ground that is wet and shines here and there until it has dried.
@@ -166,12 +174,12 @@ visit that sky: `fair`, `before`, `behind`, `noon`, `grey`, `mist`, `rain`, `sto
 ## What there is
 
 Fifteen regions: boreal lake country, temperate woodland, savanna, coral island, Mediterranean shore, desert shore, the kelp coast
-of California, Arctic tundra, the hills of Japan, prairie, the Alps, the mangroves of the Sundarbans, and three under water: the
-Great Barrier Reef, a kelp forest off California, and the blue deep over a seamount of the Azores. Each has its seasons, its own
+of California, Arctic tundra, the hills of Japan, prairie, the Alps, the mangroves of the Sundarbans, the shore of the Antarctic
+Peninsula with its icebergs and penguins, and two under water: the Great Barrier Reef and a kelp forest off California. Each has its seasons, its own
 trees, shrubs, grasses and flowers, and its own animals: herds that graze, birds in flight, waders in the shallows, swans and
 ducks on the water, crabs and sanderlings along the sea, whales and dolphins out on it; under water corals, sea fans and
 kelp, schools of fish, rays, turtles and jellyfish. All of them are real species; `src/world/nature.js` is the list, with
-those of four seas, and of the shore, in files of their own beside it (`caribbean.js`, `midsea.js`, `cortez.js`, `kelpcoast.js`, `shore.js`), and
+those of four seas, and of the shore, in files of their own beside it (`caribbean.js`, `midsea.js`, `cortez.js`, `kelpcoast.js`, `shore.js`), those of the ice in `antarctic.js`, and
 more small life for every region with land in `plenty.js`.
 
 **Trees and shrubs.** A tree grows as its kind does: an oak's broad crown on crooked limbs, a beech's tall
@@ -335,12 +343,16 @@ far behind the pastures and the rivers of the foothills.
 | `src/world/ponds.js` | The birds on the water, spread over it: how many a pond has room for, how deep each kind keeps to, and who sits on the bank |
 | `src/world/crowds.js` | The crowds that rest by the water and rise now and then (snow geese, lapwings): which kinds, how many, where each bird rests, and when they go up |
 | `src/world/bands.js` | The band of flamingos along a shore: in which worlds, along which stretch of shallow water, where each bird stands, and when a sheet of them goes up |
+| `src/world/antarctic.js` | The shore of the Antarctic Peninsula: its kinds, its seasons and its stories |
+| `src/world/icecoast.js` | What lies on that shore: icebergs where the eye looks longest, floes, the colony of penguins with its path to the sea, the seals that lie out of the water |
 | `src/world/shower.js` | The shower that crosses open land: in which worlds, how large, which way it goes and when, laid where the eye sees it come and go |
 | `src/world/hours.js` | Who is about: what each kind does by day, with a low sun and at night, and in what weather a bird flies |
 | `src/world/school.js` | The great school of a kelp forest: how many sardines, how large, and the course they swim, laid where the eye sees it early and well |
 | `src/world/wind.js` | The wind: which way it blows and how hard, and the gusts and the puffs that travel through it, as one sum for the brush, the weather and the animals; and the swell under water |
 | `src/sound/ear.js`, `src/sound/voices.js`, `src/sound/sound.js` | What can be heard from where the eye is, in numbers; the sound of it, made of noise; and when it is on |
 | `src/paint/brush.js` | The brush: every mark is one stroke, drawn by one shader |
+| `src/paint/beams.js` | The shafts of sun under water, and the marks of light on the surface seen from below |
+| `src/paint/bergs.js` | The ice on the sea and the stones of the ice coast: bodies with faces, each lit by the way it lies |
 | `src/paint/pace.js` | The picture a machine can carry: how long a frame takes here, and how many strokes and pixels are painted for it |
 | `src/paint/photo.js` | The photograph: how large, in which pieces it is painted and joined, and the file |
 | `src/paint/paint.js` | Sky, land, water, light, the weather (the moon and the stars, rain far off, falling snow), and the picture as a whole |
@@ -364,6 +376,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/animals/rising.js` | A crowd that goes up at once, wheels and comes down where it was: the way the flock flies, where each bird is at any moment, and one hand that paints it on the ground and in the air |
 | `src/animals/timely.js` | In a day that passes: whether a rising or a line of geese that was laid out ahead still suits the hour and the weather when its time comes |
 | `src/animals/flamingos.js` | The band of flamingos, thousands of birds of seven strokes: what the brush is told of them (`BAND` in `brush.js` puts each in its place and moves it), and the same sum for the eye |
+| `src/animals/icefolk.js` | The penguins of a colony and those that walk to the sea, and the seals on the ice: where each is follows from the time alone |
 | `src/animals/swarm.js` | A crowd that moves as one (the starlings of the murmuration, tens of thousands, a stroke each): the track a flock flies, laid out by distance so that every bird keeps its pace, the round of a flock from coming in to falling into the reeds, and the falcon that goes at it. The brush puts each bird in its place (`SWARM` in `brush.js`) |
 | `src/animals/shoal.js` | The great school of sardines, in the same way (`SHOAL` in `brush.js`): a stroke for a fish from afar, a whole fish near by, how the school swells, leans and shines, the sea lion's round about it and through it, and which fish are near enough to be painted whole |
 | `src/animals/gliders.js` | Turtles, rays and jellyfish: the frame of each kind, how a turtle rows, a ray flies and a jellyfish pulses, how each is painted |

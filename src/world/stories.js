@@ -29,7 +29,7 @@ mangrove: This is the largest mangrove forest on Earth, and twice a day the tide
 reef: The largest thing that living animals have built: it goes on for more than two thousand kilometres. | On a few nights a year, some days after a full moon, most of its corals let go of their eggs at once.
 kelp: Giant kelp can grow half a metre in a day, from a floor some thirty metres down up to the light. | Sea otters eat the urchins that eat the kelp. Where the otters were hunted out, whole forests disappeared.
 kelpcoast: Cold water wells up from the deep along this coast. It feeds the sea, and cools the air, so that fog comes in over the shore in summer. | Grey whales pass close by twice a year, between the Arctic and the lagoons of Baja California.
-deep: A seamount is a mountain that does not reach the surface: an old volcano in the middle of the ocean. | The currents that strike it bring up food from below, and the animals of the open sea gather round it.
+antarctic: Most of the ice on Earth lies on this land, in places more than four kilometres thick. Only its rim is ever bare. | All winter the sea here freezes over. In summer it is full of krill, and nearly every animal of this coast lives on that.
 `;
 
 export const STORY = new Map(

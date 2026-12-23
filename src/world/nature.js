@@ -28,6 +28,7 @@ import * as caribbean from './caribbean.js';
 import * as midsea from './midsea.js';
 import * as cortez from './cortez.js';
 import * as kelpcoast from './kelpcoast.js';
+import * as antarctic from './antarctic.js';
 import * as shore from './shore.js';
 import * as plenty from './plenty.js';
 
@@ -570,7 +571,7 @@ Object.assign(FLORA, {
   ),
   greymangrove: tree(
     'Grey mangrove', 'Avicennia officinalis', 'round', 6, 11, 0.6, evergreen([rgb(0.14, 0.22, 0.13), rgb(0.1, 0.2, 0.09)]),
-    rgb(0.3, 0.3, 0.28), {e: [-0.5, 2.2], silver: 1, stray: 2, cover: 1.3}
+    rgb(0.3, 0.3, 0.28), {e: [-0.5, 2.2], silver: 1, stray: 2, cover: 1.3, pencils: 0.3}
   ),
   looproot: tree(
     'Loop-root mangrove', 'Rhizophora mucronata', 'round', 6, 10, 0.6, evergreen(rgb(0.045, 0.14, 0.04)), rgb(0.24, 0.14, 0.1),
@@ -582,7 +583,7 @@ Object.assign(FLORA, {
   ),
   keora: tree(
     'Mangrove apple', 'Sonneratia apetala', 'birch', 9, 15, 0.3, evergreen(rgb(0.14, 0.26, 0.1)), rgb(0.3, 0.27, 0.24),
-    {trunk2: rgb(0.16, 0.14, 0.12), e: [-0.4, 2], stray: 2, cover: 1.2}
+    {trunk2: rgb(0.16, 0.14, 0.12), e: [-0.4, 2], stray: 2, cover: 1.2, pencils: 0.6}
   ),
   nipa: tree('Nipa palm', 'Nypa fruticans', 'palm', 4, 7, 0.75, evergreen(rgb(0.08, 0.2, 0.05)), rgb(0.2, 0.16, 0.1), {
     low: 1, e: [-0.4, 1], solo: 3
@@ -829,7 +830,8 @@ Object.assign(FLORA, {
     'Giant green anemone', 'Anthopleura xanthogrammica', 0.3, 0.6, 1.6, evergreen(rgb(0.2, 0.7, 0.4)),
     {trunk: rgb(0.2, 0.4, 0.3), solo: 0, cover: 0.3, lush: 1}
   ),
-  /* THE DEEP: a seamount of the Azores */
+  /* a seamount of the Azores: that world, the blue deep, gave way to the Antarctic (antarctic.js) on 2026-12-23. What lived in
+     it alone (these three, and the whales, tunas and sharks marked deep in FAUNA) is in no region now, and painted still */
   blackcoral: tree(
     'Black coral', 'Antipathella wollastoni', 'wands', 0.8, 1.8, 0.8, evergreen(rgb(0.75, 0.75, 0.7)), rgb(0.78, 0.76, 0.7),
     {twigs: 9, thick: 1.3}
@@ -1159,6 +1161,7 @@ const AIR = {
   Anser: 17, Branta: 17, Grus: 15, Antigone: 15, Phalacrocorax: 15, Microcarbo: 14, Zenaida: 15, Psittacula: 15, Morus: 15, Sula: 14,
   Phoeniconaias: 14, Terathopius: 14, Pelecanus: 13, Aquila: 13, Larus: 12, Falco: 12, Stercorarius: 12,
   Tachymarptis: 12, Vanellus: 11, Quelea: 12, Phaethon: 12, Calonectris: 12, Plectrophenax: 12, Agelaius: 12,
+  Macronectes: 15, Pagodroma: 12, Daption: 12, Oceanites: 10, Leucocarbo: 15, Chionis: 13,
   Haliaeetus: 12, Pandion: 12, Gypaetus: 12, Icthyophaga: 12, Corvus: 11.5, Leucophaeus: 11, Chroicocephalus: 11,
   Apus: 11, Sturnus: 11, Bubulcus: 11, Merops: 11, Pyrrhocorax: 11, Gyps: 11, Ciconia: 11, Sterna: 10.5,
   Onychoprion: 10.5, Buteo: 10.5, Anous: 10, Hirundo: 10, Thalasseus: 10.5, Gymnogyps: 13, Urile: 15,
@@ -2370,7 +2373,7 @@ Object.assign(FAUNA, {
    surface, the Gulf of California and the kelp coast of California. Each gives its kinds here, and its sea (REEF) and
    what else it has to its region (BIOMES, below). shore.js: the small animals of the water's edge in all of them;
    plenty.js: more small life for every region with land */
-for (const sea of [caribbean, midsea, cortez, kelpcoast, shore, plenty]) {
+for (const sea of [caribbean, midsea, cortez, kelpcoast, antarctic, shore, plenty]) {
   /* a key that is there already would take the other kind's place without a word: Japan's red spider lily went so for a day */
   for (const [table, own] of [[FLORA, sea.FLORA || {}], [LOW, sea.LOW || {}], [FAUNA, sea.FAUNA]]) {
     const twice = Object.keys(own).filter(key => Object.hasOwn(table, key));
@@ -2652,6 +2655,7 @@ export const BIOMES = {
     far: [0, 2],
     cover: 1.35,
     woodAt: 0.42,
+    glades: 3,
     wind: 1.2,
     trees: [
       'coconut', 'seaalmond', 'breadfruit', 'pandanus', 'casuarina', 'heliotrope', 'barringtonia', 'portia',
@@ -3088,13 +3092,15 @@ export const BIOMES = {
         away: ['osprey', 'brownheadedgull']
       }
     },
-    layouts: {wetland: 2.2, delta: 1.5, coast: 0.8, archipelago: 0.5},
-    titles: {delta: 'Mangrove delta', coast: 'Mangrove shore', archipelago: 'Mangrove islands'},
+    layouts: {wetland: 2.4, delta: 2.2, coast: 0.3, archipelago: 0.3},
+    /* the eye goes along a creek, down between the trees (carveCreek in world.js) */
+    creeks: 1,
+    titles: {wetland: 'Mangrove creeks', delta: 'Mangrove delta', coast: 'Mangrove shore', archipelago: 'Mangrove islands'},
     hill: [1, 3],
     looks: {jade: 1.5, silver: 1.3, golden: 1.3, rose: 1, ember: 0.8, azure: 1},
     sky: {mist: 1.3, grey: 1.2, rain: 1.2},
     ground: {
-      sand: rgb(0.4, 0.34, 0.26), rock: rgb(0.3, 0.26, 0.22), rock2: rgb(0.38, 0.33, 0.27),
+      sand: rgb(0.25, 0.21, 0.165), rock: rgb(0.3, 0.26, 0.22), rock2: rgb(0.38, 0.33, 0.27),
       grassA: rgb(0.16, 0.3, 0.08), grassB: rgb(0.26, 0.32, 0.11), water: rgb(0.03, 0.06, 0.045),
       bed: rgb(0.26, 0.22, 0.16)
     },
@@ -3183,7 +3189,8 @@ export const BIOMES = {
     under: {over: [16, 24], att: 0.022},
     hill: [4, 9],
     looks: {green: 2, emerald: 1.4},
-    sky: {grey: 1.6},
+    /* now and then the eye looks up along the kelps, to the light (eyeAt in world.js): by so much of the way it looks far */
+    lookUp: 0.36,
     ground: {
       sand: rgb(0.62, 0.58, 0.48), rock: rgb(0.25, 0.24, 0.22), rock2: rgb(0.36, 0.33, 0.3),
       grassA: rgb(0.42, 0.4, 0.32), grassB: rgb(0.5, 0.42, 0.3)
@@ -3194,10 +3201,10 @@ export const BIOMES = {
     boulders: 90,
     wind: 1.1,
     trees: [
-      'giantkelp', 'bullkelp', 'featherboa', 'seapalm', 'redgorgonian', 'goldengorgonian', 'hydrocoral', 'puffball', 'walkingkelp',
+      'featherboa', 'seapalm', 'redgorgonian', 'goldengorgonian', 'hydrocoral', 'puffball', 'walkingkelp',
       'bladderchain'
     ],
-    treeN: [6, 8],
+    treeN: [5, 7],
     shrubs: ['greenanemone'],
     shrubN: [1, 1],
     low: ['surfgrass', 'strawberryanemone', 'calliarthron', 'purpleurchin', 'redurchin', 'ochrestar', 'batstar'],
@@ -3211,38 +3218,7 @@ export const BIOMES = {
     gardens: kelpcoast.GARDENS
   },
   kelpcoast: kelpcoast.REGION,
-  deep: {
-    title: 'The blue deep',
-    where: 'a seamount of the Azores',
-    weight: 0.6,
-    seasons: {summer: 1},
-    season: {summer: {name: 'calm sea'}},
-    layouts: {bank: 1},
-    under: {over: [60, 95], att: 0.011},
-    hill: [14, 30],
-    looks: {indigo: 2, blue: 0.6},
-    sky: {night: 0.5},
-    ground: {
-      sand: rgb(0.55, 0.55, 0.56), rock: rgb(0.2, 0.2, 0.22), rock2: rgb(0.3, 0.3, 0.33), grassA: rgb(0.4, 0.4, 0.42),
-      grassB: rgb(0.3, 0.3, 0.34)
-    },
-    far: [0, 0],
-    cover: 1.2,
-    woodAt: 0.44,
-    boulders: 90,
-    wind: 0.5,
-    trees: ['blackcoral', 'bushyblack', 'goldenkelp'],
-    treeN: [3, 3],
-    shrubs: [],
-    shrubN: [0, 0],
-    low: ['yellowzoanthid', 'purplestar', 'longspine'],
-    flowerN: [2, 3],
-    fauna: [
-      'spermwhale', 'finwhaledeep', 'blueshark', 'whaleshark', 'bluefin', 'bluejack', 'commondolphin', 'sunfish',
-      'yellowmouth', 'amberjack', 'grouper', 'devilray', 'youngloggerhead', 'mauvestinger'
-    ],
-    faunaN: [8, 11]
-  }
+  antarctic: antarctic.REGION
 };
 /* who lives on the shore, by region (shore.js); on the trade-wind islands by ocean: parts.js */
 for (const [place, kinds] of Object.entries(shore.SHORES)) if (BIOMES[place]) BIOMES[place].shore = kinds;

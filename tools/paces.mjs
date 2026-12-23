@@ -17,6 +17,7 @@ const genus=d=>d.latin.split(' ')[0],r2=x=>x===null||x===undefined?null:+x.toFix
 
 /* what the code gives. A frame that is not exported is built by calling something of its file that builds it first (an older version exports less) */
 function ours(k,d){const f=d.form,S=d.size||d.span;
+ if(d.laid)return null; /* penguins and hauled seals go by icefolk.js: PACE and STEP there, .55 m/s at 3.2 steps a second, as a gentoo walks; PACES: 2.1 m/s under water, 2.7 leaping */
  if(f==='quad'){if(!d._b)try{BE.mouth(d,S)}catch{}const B=d._b,v=B.pace*1.15*Math.sqrt(S);return{pace:v,beat:v/((B.str||.9)*S),turn:B.turn}}
  if(f==='wader'){if(!d._w)try{WA.wade({},{s:1},d,0,()=>true,null,0)}catch{}const B=d._w,v=B.pace*Math.sqrt(S);return{pace:v,beat:2*v/((B.tib+B.tar)*S*(B.str||1.05)),bob:B.hk===undefined?B.bob*.7:B.bob,frame:B.kind}}
  if(f==='crawl'){const B=CW.crawlFrame(d);return{pace:B.pace,beat:B.fish?1/.58:B.pace/(B.stride*S),frame:B.kind}}
@@ -44,11 +45,11 @@ const WD={Phoenicopterus:[.45,1.2],Phoeniconaias:[.4,1.4],Ardea:[.3,1.2],Nyctico
 const CRB={Ocypode:[.25,3],Tubuca:[.06,2.6],Leptuca:[.05,3.5],Carcinus:[.12,2.3],Coenobita:[.04,1.5],Boleophthalmus:[.08,1.7]};
 const SWM={Cygnus:.7,Gavia:.75,Aix:.45,Somateria:.65,Anas:.5,Bucephala:.5,Podiceps:.55,Aythya:.5,Fulica:.45,Alopochen:.55,Pelecanus:.65,Clangula:.5,Spatula:.4,Dendrocygna:.45,
  Mareca:.45,Tadorna:.5,Netta:.5,Mergus:.6,Melanitta:.55,Aechmophorus:.65,Cepphus:.45,Phalaropus:.25};
-const AIRB={Columba:5,Patagioenas:5.5,Ducula:4.5,Streptopelia:6,Spilopelia:6.5,Coloeus:4.8,Rissa:3.2,Chlidonias:3.5,Fulmarus:4,Ardenna:4.5,Uria:9,Alle:12,Delichon:7,Progne:6,Tachycineta:7,Petrochelidon:7,Ptyonoprogne:6,Aeronautes:8,Trichoglossus:9,Turdus:9,
+const AIRB={Macronectes:2.8,Pagodroma:5,Daption:4.7,Oceanites:7,Leucocarbo:4.9,Chionis:5.5,Columba:5,Patagioenas:5.5,Ducula:4.5,Streptopelia:6,Spilopelia:6.5,Coloeus:4.8,Rissa:3.2,Chlidonias:3.5,Fulmarus:4,Ardenna:4.5,Uria:9,Alle:12,Delichon:7,Progne:6,Tachycineta:7,Petrochelidon:7,Ptyonoprogne:6,Aeronautes:8,Trichoglossus:9,Turdus:9,
  Bombycilla:11,Acanthis:16,Carduelis:16,Fringilla:16,Montifringilla:12,Calcarius:14,Eremophila:11,Lamprotornis:11,Spodiopsar:11,Acridotheres:9,Cyanopica:8,Microcarbo:6,Tyto:3.5,Strix:3.3,Caprimulgus:4,Chordeiles:4,Pipistrellus:12,Tadarida:8,Eidolon:3.8,Pteropus:2.8,Noctilio:6,Thalasseus:3.4,Gymnogyps:1.9,Urile:4.8,Larus:2.7,Grus:2.6,Antigone:2.8,Sterna:4,Gygis:4.5,Apus:8,Anser:4,Branta:4.2,Pelecanus:2.5,Phoeniconaias:4,Sturnus:11,Corvus:3.8,Vanellus:3.8,Hirundo:7,Morus:3.5,Quelea:13,Bubulcus:3.8,Sula:3.8,Phaethon:4.5,
  Onychoprion:3.8,Anous:4,Merops:6.5,Calonectris:3.6,Phalacrocorax:4.7,Zenaida:7,Plectrophenax:12,Agelaius:10,Leucophaeus:3.5,Pyrrhocorax:4.5,Tachymarptis:7,Psittacula:8.5,Chroicocephalus:3.4,
  Gyps:2.4,Cathartes:2.6,Haliaeetus:2.6,Buteo:3.5,Milvus:2.9,Fregata:2.4,Ciconia:2.7,Parabuteo:3.6,Pandion:3.3,Terathopius:3,Falco:4.8,Bubo:3,Stercorarius:3.8,Aquila:2.8,Gypaetus:2.3,Haliastur:3.3,Icthyophaga:2.6},
- AIRV={Columba:16,Patagioenas:16,Ducula:15,Streptopelia:14,Spilopelia:13,Coloeus:12.5,Rissa:12.5,Chlidonias:9,Fulmarus:13,Ardenna:13,Uria:19,Alle:15,Delichon:10,Progne:10,Tachycineta:10,Petrochelidon:10,Ptyonoprogne:10,Aeronautes:12,Trichoglossus:14,Turdus:12.5,Microcarbo:14,Tyto:5,Strix:6,Caprimulgus:7,Chordeiles:8,Pipistrellus:5,Tadarida:10,Eidolon:10,Pteropus:9,Noctilio:6,Thalasseus:10.5,Gymnogyps:13,Urile:15,Anser:17,Branta:17,Grus:15,Antigone:15,Phalacrocorax:15,Zenaida:15,Psittacula:15,Morus:15,Falco:12,Sula:14,Phoeniconaias:14,Terathopius:14,Pelecanus:13,Stercorarius:13,Aquila:13,Larus:12,Tachymarptis:12,Vanellus:12,
+ AIRV={Macronectes:15,Pagodroma:12,Daption:12,Oceanites:10,Leucocarbo:15,Chionis:13,Columba:16,Patagioenas:16,Ducula:15,Streptopelia:14,Spilopelia:13,Coloeus:12.5,Rissa:12.5,Chlidonias:9,Fulmarus:13,Ardenna:13,Uria:19,Alle:15,Delichon:10,Progne:10,Tachycineta:10,Petrochelidon:10,Ptyonoprogne:10,Aeronautes:12,Trichoglossus:14,Turdus:12.5,Microcarbo:14,Tyto:5,Strix:6,Caprimulgus:7,Chordeiles:8,Pipistrellus:5,Tadarida:10,Eidolon:10,Pteropus:9,Noctilio:6,Thalasseus:10.5,Gymnogyps:13,Urile:15,Anser:17,Branta:17,Grus:15,Antigone:15,Phalacrocorax:15,Zenaida:15,Psittacula:15,Morus:15,Falco:12,Sula:14,Phoeniconaias:14,Terathopius:14,Pelecanus:13,Stercorarius:13,Aquila:13,Larus:12,Tachymarptis:12,Vanellus:12,
  Quelea:12,Phaethon:12,Calonectris:12,Plectrophenax:12,Agelaius:12,Haliaeetus:12,Pandion:12,Gypaetus:12,Icthyophaga:12,Corvus:11.5,Leucophaeus:11,Chroicocephalus:11,Apus:11,Sturnus:11,Bubulcus:11,Merops:11,
  Pyrrhocorax:11,Gyps:11,Ciconia:11,Sterna:10.5,Onychoprion:10.5,Buteo:10.5,Anous:10,Hirundo:10,Cathartes:10,Fregata:10,Parabuteo:10,Bubo:10,Haliastur:10,Milvus:9.5,Gygis:9};
 const FISH={fusilier:1.2,bluetang:.7,moorishidol:.5,bannerfish:.45,trevally:1.2,barracuda:1,parrotfish:.7,batfish:.5,humphead:.8,blacktip:.9,blacksmith:.5,senorita:.5,sheephead:.6,leopardshark:.6,
@@ -57,7 +58,7 @@ const FISH={fusilier:1.2,bluetang:.7,moorishidol:.5,bannerfish:.45,trevally:1.2,
  creolewrasse:.9,yellowtailsnapper:.8,atlanticbluetang:.7,stoplight:.7,midnightparrot:.8,greatbarracuda:.8,horseeye:1.2,caribreefshark:.9,nurseshark:.5,bogue:.7,salema:.7,saddled:.7,gilthead:.7,dentex:.9,seabass:.8,
  monkseal:1.5,yellowtailsurgeon:.6,bumpparrot:.7,topsmelt:.6,hornshark:.3};
 const GLD={Chelonia:[.6,.35],Caretta:[.5,.35],Aetobatus:[.9,.5],Myliobatis:[.7,.6],Rhinoptera:[.8,.9],Hypanus:[.5,.6],Dasyatis:[.4,.8],Urobatis:[.3,1.2]},GLK={manta:[1,.25],devilray:[1.1,.3],oceanicmanta:[1,.18],munkray:[1,.8]},JEL={Aurelia:.4,Chrysaora:.35,Pelagia:.9};
-const CET={Megaptera:1.8,Eschrichtius:2,Balaena:1.3,Delphinapterus:1.5,Monodon:1.4,Tursiops:2.5,Phocoena:1.6,Stenella:2.8,Lagenorhynchus:3,Orcaella:1.3},CETK={minke:2.2,finwhale:3};
+const CET={Megaptera:1.8,Eschrichtius:2,Balaena:1.3,Delphinapterus:1.5,Monodon:1.4,Tursiops:2.5,Phocoena:1.6,Stenella:2.8,Lagenorhynchus:3,Orcaella:1.3,Orcinus:2.5},CETK={minke:2.2,finwhale:3};
 function real(k,d,o){const g=genus(d),f=d.form,S=d.size||d.span;
  if(f==='quad')return{pace:QK[k]||Q[g],beat:1.05/Math.pow(S,.6)};
  if(f==='wader'){const t=WD[g];return t?{pace:t[0],beat:t[1]}:{}}

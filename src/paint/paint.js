@@ -21,6 +21,9 @@ import {
 } from './brush.js';
 import {paintPeaks} from './peaks.js';
 import {openShower, moveShower} from './curtain.js';
+import {makeBeams} from './beams.js';
+import {makeBergs} from './bergs.js';
+import {bergFoot, guanoAt} from '../world/icecoast.js';
 import {dayOf, dayAt, wayTo, underWater, hourOf, wordsAt, weatherOf} from '../world/day.js';
 import {whenOf} from '../world/hours.js';
 import {palettes, lightAt, throws} from './daylight.js';
@@ -300,7 +303,7 @@ export const LOOKS = {
     [0.14, 0.32, 0.2],
     [0.05, 0.05, 0.03],
     [
-      [0.07, 0.24, 0.15], [0.17, 0.36, 0.15], [0.025, 0.1, 0.07], [0.2, 0.42, 0.2], [0.7, 0.85, 0.45], ZERO, ZERO,
+      [0.03, 0.155, 0.125], [0.12, 0.28, 0.1], [0.015, 0.07, 0.055], [0.25, 0.44, 0.15], [0.8, 0.9, 0.42], ZERO, ZERO,
       [0.5, 0.45, 0.12], [0.7, 0.6, 0.2], ZERO, ZERO
     ],
     [1, 1, 1],
@@ -315,7 +318,7 @@ export const LOOKS = {
     [0.1, 0.34, 0.3],
     [0.04, 0.05, 0.04],
     [
-      [0.03, 0.25, 0.22], [0.07, 0.34, 0.26], [0.012, 0.1, 0.1], [0.1, 0.42, 0.34], [0.5, 0.85, 0.66], ZERO, ZERO,
+      [0.014, 0.165, 0.165], [0.055, 0.27, 0.19], [0.008, 0.07, 0.075], [0.13, 0.45, 0.32], [0.55, 0.88, 0.62], ZERO, ZERO,
       [0.3, 0.45, 0.25], [0.5, 0.6, 0.35], ZERO, ZERO
     ],
     [1, 1, 1],
@@ -401,14 +404,14 @@ function seaSky(look, sky) {
     look.net = 0.85;
   } else if (sky.kind === 'grey') {
     const dull = (colour, amount) => mix3(colour, [luma(colour), luma(colour), luma(colour)], amount);
-    look.sun = times(dull(look.sun, 0.7), 0.3);
-    look.amb = times(dull(look.amb, 0.55), 0.95);
+    look.sun = times(dull(look.sun, 0.45), 0.5);
+    look.amb = times(dull(look.amb, 0.3), 0.92);
     each((colour, i) =>
       i === 4
         ? times(dull(colour, 0.85), 0.6)
         : i === 7 || i === 8
           ? times(dull(colour, 0.8), 0.06)
-          : times(dull(colour, 0.62), 0.7)
+          : times(dull(colour, 0.34), i === 2 ? 0.45 : i === 3 ? 0.95 : 0.7)
     );
     look.net = 0.05;
   } else if (sky.kind === 'night') {
@@ -615,9 +618,11 @@ function setLight(given) {
       snowLit = lit(SNOW, upNormal, 1, SEA + 0.1, 0.97),
       iceLit = lit([0.36, 0.44, 0.5], upNormal, 1, SEA);
     uniforms.uIce.value = UNDER ? 0 : W.ice || 0;
+    uniforms.uSurf.value = W.biomeDef.creeks ? 0.12 : 1; /* no surf runs up a creek */
     uniforms.uIceS.value.set(snowLit[0], snowLit[1], snowLit[2]);
     uniforms.uIceB.value.set(iceLit[0], iceLit[1], iceLit[2]);
   }
+  if (!lightAs) lightWater(W, look, sky.kind, SURF);
   uniforms.uWaterC.value.set(waterColour[0], waterColour[1], waterColour[2]);
   uniforms.uLit.value.set(...lightIn.map(v => Math.max(0.004, level + (v - level) * contrast)));
 }
@@ -1142,6 +1147,11 @@ function snowOf(elevation, steep, n1, n2, n3, n4) {
       smooth(W.snowline - 16, W.snowline + 12, elevation + (n1 - 0.5) * 22 + (n2 - 0.5) * 14) *
         (1 - smooth(0.5, 0.8, steep + (n3 - 0.5) * 0.1))
     );
+  /* below it, on an ice coast, what is left of the winter: drifts that shrink toward the sea */
+  if (W.biomeDef.snowline && elevation > 1)
+    snow = Math.max(
+      snow, smooth(0.6, 0.66, n2 * 0.75 + n1 * 0.4 + 0.1 * smooth(2, W.snowline, elevation) - 0.12 + (n4 - 0.5) * 0.12)
+    );
   return snow;
 }
 /* how much snow lies at one place (0 to 1): for the animals that graze there (fauna.js) */
@@ -1156,6 +1166,9 @@ export function snowAt(x, z) {
     fbm(noiseX * 0.33 + 9, noiseZ * 0.33, 2)
   );
 }
+const GUANO = [0.4, 0.25, 0.2],
+  GUANO_PALE = [0.62, 0.5, 0.44],
+  BERG_FOOT = [0.5, 0.78, 0.86];
 export function groundAlb(x, z, height, ny) {
   const ground = W.ground,
     biome = W.biomeDef,
@@ -1232,6 +1245,14 @@ export function groundAlb(x, z, height, ny) {
   {
     const snowAmount = snowOf(elevation, steep, n1, n2, n3, n4);
     if (snowAmount > 0) colour = mix3(colour, SNOW, snowAmount * 0.96);
+  }
+  /* what a colony of penguins has trodden and stained, on the stone and on the snow; and the foot of a berg under water */
+  if (W.colony && elevation > 0) {
+    const stained = guanoAt(W, x, z);
+    if (stained > 0) colour = mix3(colour, mix3(GUANO, GUANO_PALE, n4), stained * (0.55 + 0.3 * n3));
+  } else if (W.bergs && W.bergs.length && elevation < 0) {
+    const foot = bergFoot(W, x, z);
+    if (foot > 0) colour = mix3(colour, BERG_FOOT, foot * 0.85);
   }
   if (elevation > 0) {
     const wet = 1 - smooth(0.05, 0.8, elevation);
@@ -2092,7 +2113,7 @@ const seaMesh = hang(
               reach = .1 + .22 * lap + (noise.g - .5) * .3;
             float foam = smoothstep(reach + .2, reach - .05, depth)
                 * smoothstep(.44, .64, foamNoise.r * .65 + foamNoise.b * .35);
-            foam *= 1. - iceAmount;
+            foam *= (1. - iceAmount) * uSurf;
             color = mix(color, uPale * (.85 + .3 * foamNoise.g), foam * .5);
             alpha = max(alpha, foam * .6);
             /* a frozen lake: the ice over all of it, nothing of the mirror */
@@ -2231,6 +2252,8 @@ const flakeStrokes = layer(12600);
 }
 const snowMesh = hang(strokeMesh(flakeStrokes, strokeMat(COMMON, ['SNOW'], {blend: true, minPx: 3}), 1), 8.6);
 snowMesh.visible = false;
+const lightWater = makeBeams(COMMON, hang);
+const paintBergs = makeBergs(COMMON, hang, {lit, glowOf, SUN, startTime: () => startTime});
 
 /* =====================================================================
    THE EASEL
@@ -2698,7 +2721,7 @@ export function setWorld(world, time) {
   FIELDS = world.low
     .filter(entry => entry.def.where === 'field' || (entry.def.kind === 'cushion' && entry.def.where === 'meadow'))
     .map(entry => ({
-      k: entry.k, col: colOf(entry.def), th: lerp(0.6, 0.5, entry.amount),
+      k: entry.k, col: colOf(entry.def), th: lerp(0.6, 0.5, entry.amount) + (entry.def.rare || 0),
       tint: entry.def.tint ? entry.def.tint : entry.def.kind === 'grass' ? 0.55 : entry.def.kind === 'cushion' ? 0.22 : 0.1, low: entry
     }));
   {
@@ -2737,6 +2760,7 @@ export function setWorld(world, time) {
   broadMesh.sync();
   paintSky();
   paintFar();
+  paintBergs(W);
   paintCracks();
   crackMesh.sync();
   if (hooks.world) hooks.world(world, time);

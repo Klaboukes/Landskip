@@ -1202,7 +1202,7 @@ export function groundAlb(x, z, height, ny) {
       /* a field of flowers in touches: most of the ground hardly tinted, one stroke in five with far more, so that it
          is still a field past where its flowers are painted, and near by the ground between them keeps its green */
       const touches = ground.tufts
-        ? 0.15 + 3 * smooth(0.58, 0.8, n3) /* on bare earth hardly a veil, and more in the touches */
+        ? 0.1 + 1.3 * smooth(0.58, 0.8, n3) /* on bare earth hardly a veil, and more in the touches */
         : field.tint < 0.2 ? 0.6 + 1.7 * smooth(0.52, 0.78, n3) : 0.75 + 0.5 * n4;
       if (amount > 0) colour = mix3(colour, field.col, amount * field.tint * touches);
     }

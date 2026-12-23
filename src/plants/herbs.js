@@ -15,6 +15,7 @@
 // distance from which it comes in (RANK and HERB in brush.js), so that one way of painting runs over into the other and
 // nothing pops.
 import {TAU, lerp, times, mix3, mkRng, handOn} from '../world/world.js';
+const PI = Math.PI;
 import {W, lit, SUN, SUNH, SUNK, shadowLength, norm, GLINT, snowAt, normalAt} from '../paint/paint.js';
 import {leafage} from '../paint/brush.js';
 
@@ -824,7 +825,7 @@ function hummock(x, y, z, height, albedo, normal, floorColour, groundAt, ripenes
         dz = Math.sin(angle),
         foot = [x + dx * radius * out * 0.5, y + height * (0.12 + 0.42 * up), z + dz * radius * out * 0.5],
         tip = [
-          x + dx * radius * out * between(0.9, 1.12) * long, y + height * (0.3 + 0.75 * up) * between(0.9, 1.15) * long,
+          x + dx * radius * out * between(0.9, 1.12) * long, y + height * (0.2 + 0.88 * up) * between(0.9, 1.15) * long,
           z + dz * radius * out * between(0.9, 1.12) * long
         ],
         colour = shade(vary(albedo, 0.14), norm([dx * out + SUNH[0] * 0.2, 0.25 + up * 0.8, dz * out + SUNH[2] * 0.2]), tone);
@@ -848,34 +849,26 @@ function hummock(x, y, z, height, albedo, normal, floorColour, groundAt, ripenes
   }
   const dark = shade(times(albedo, 0.62), norm([-SUNH[0] * 0.7, 0.35, -SUNH[2] * 0.7]), 0.95),
     body = shade(albedo, norm([SUNH[0] * 0.3, 0.8, SUNH[2] * 0.3]), between(0.92, 1.02)),
-    pale = light(shade(vary(albedo, 0.1), norm([SUN[0], SUN[1] + 0.5, SUN[2]]), between(0.98, 1.1))),
-    mark = (rank, lift, aside, wide, high, c1, c2, whole) => {
-      const centreX = x + SUNH[0] * radius * aside,
-        centreZ = z + SUNH[2] * radius * aside,
-        middle = y + height * lift;
-      stroke(
-        rank, [centreX, middle - high * height * 0.5, centreZ], [centreX, middle, centreZ],
-        [centreX, middle + high * height * 0.5, centreZ], radius * wide, c1, c2,
-        whole ? 2 : leafage(0, radius * wide, 0.07 + height * 0.1), whole ? 0.2 : 0.45, 0, height * 0.02, 0.2, 0, 0.35
-      );
-    };
-  /* its top as one sees it from above: the marks that stand upright are slivers from there, and a plain of spinifex was
-     only its shadows */
-  for (const [rank, up, wide, c1, c2] of [[0.5, 0.42, 1.95, body, dark], [1.2, 0.72, 1.25, pale, body]]) {
-    const shift = up * 0.2 * radius,
-      reach = radius * wide * 0.5,
-      topX = x + SUNH[0] * shift,
-      topZ = z + SUNH[2] * shift,
-      topY = y + height * up;
+    pale = light(shade(vary(albedo, 0.1), norm([SUN[0], SUN[1] + 0.5, SUN[2]]), between(0.98, 1.1)));
+  /* the cushion: broad marks that arch over it from edge to edge, three ways across, so that it is round from every side
+     and from above. As upright marks it was a bowl: the brush ends in a straight cut, and that was its top */
+  const arch = (rank, k, wide, up, aside, c1, c2, whole) => {
+    const angle = startAngle + (k * PI) / 3,
+      reach = radius * wide,
+      dx = Math.cos(angle) * reach,
+      dz = Math.sin(angle) * reach,
+      topX = x + SUNH[0] * radius * aside,
+      topZ = z + SUNH[2] * radius * aside,
+      width = height * 0.85 * (0.5 + 0.5 * wide);
     stroke(
-      TURF * rank * (0.6 + 0.4 * touchDice()), [topX + SUNH[0] * reach, topY - height * 0.1, topZ + SUNH[2] * reach],
-      [topX, topY, topZ], [topX - SUNH[0] * reach, topY - height * 0.1, topZ - SUNH[2] * reach], radius * wide, c1, c2,
-      leafage(0, radius * wide, 0.08 + height * 0.12), 0.4, 0, 0, 0.1, 0, 0.3, 0, 1, [0, 1, 0]
+      rank, [topX - dx, y + height * (up - 0.36), topZ - dz], [topX, y + height * up, topZ],
+      [topX + dx, y + height * (up - 0.36), topZ + dz], width, c1, c2, whole ? 0 : leafage(0, width, 0.07 + height * 0.1),
+      0.4, 0, height * 0.02, 0.2, 0, 0.35
     );
-  }
-  mark(TURF * touchDice(), 0.34, -0.05, 2, 0.95, dark, mix3(dark, body, 0.6), true);
-  mark(TURF * (1 + touchDice()), 0.5, 0.12, 1.75, 0.8, body, pale);
-  mark(TURF * (1.4 + touchDice()), 0.66, 0.3, 1.05, 0.5, pale, times(pale, 1.08));
+  };
+  for (let k = 0; k < 3; k++) arch(TURF * touchDice(), k, 1, 0.46, -0.04, k ? dark : mix3(dark, body, 0.4), mix3(dark, body, 0.7), true);
+  for (let k = 0; k < 2; k++) arch(TURF * (1 + touchDice()), k + 0.5, 0.8, 0.6, 0.14, body, pale);
+  arch(TURF * (1.4 + touchDice()), 2.2, 0.5, 0.74, 0.28, pale, times(pale, 1.08));
   for (let k = 0; k < 9; k++) spine(0.16 + 0.5 * touchDice(), 0.02 + height * 0.04, between(0.88, 1.14), k, 9, 1);
   /* in seed, after the rain: thin straws high over it */
   if (ripeness > 0.5 && ripeness < 1)

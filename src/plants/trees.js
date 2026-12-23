@@ -25,7 +25,8 @@ import {leafage} from '../paint/brush.js';
    one dark heart for the whole crown, so that it reads as one mass (none in an open crown); airy: the crown is open,
    its limbs show through it; droop: the leaf hangs in curtains; gnarl: crooked limbs; flare: the foot of the trunk
    spreads; tw: how thick the trunk is; lean: how far it may lean; tiers: level layers of leaf (shape tiers); bark:
-   'birch' white with dark marks, 'gum' smooth and pale all round, its own shade on one side */
+   'birch' white with dark marks, 'gum' smooth and pale all round, its own shade on one side; leaf: how
+   large the flecks of its leaf are, in metres (0.32): larger ones keep a thin crown ragged from far off */
 const BASE = {
   stems: 1, clear: 0.3, lead: 0, limbs: 3, rise: 0.85, deep: 0.68, shape: 'dome', cw: 1, lumps: 5, lump: 0.55,
   flat: 0.82, dabs: 5, lights: 2, body: 1, airy: 0, droop: 0, gnarl: 0, flare: 0, tw: 1, lean: 0.04, tiers: 0, bark: ''
@@ -86,16 +87,16 @@ const BROAD = {
   /* the gums: smooth pale limbs that climb steeply out of one trunk and carry their leaf in separate clouds at their
      ends, with sky between; the river red gum heavier, its limbs crooked and wide */
   gum: {
-    clear: 0.36, limbs: 4, rise: 1.05, deep: 0.56, shape: 'dome', lumps: 11, lump: 0.25, flat: 0.95, dabs: 4, airy: 0.42, body: 0,
+    clear: 0.36, limbs: 4, rise: 1.05, deep: 0.56, shape: 'dome', lumps: 10, lump: 0.33, flat: 0.72, dabs: 4, airy: 0.42, leaf: 0.95, body: 0,
     droop: 0.15, gnarl: 0.18, tw: 0.95, lean: 0.12, bark: 'gum'
   },
   redgum: {
-    clear: 0.24, limbs: 5, rise: 0.8, deep: 0.68, lumps: 14, lump: 0.24, flat: 1, dabs: 4, airy: 0.42, body: 0,
+    clear: 0.24, limbs: 5, rise: 0.8, deep: 0.68, lumps: 13, lump: 0.31, flat: 0.78, dabs: 4, airy: 0.42, leaf: 1.1, body: 0,
     droop: 0.25, gnarl: 0.3, flare: 0.5, tw: 1.45, lean: 0.12, bark: 'gum'
   },
   /* mulga: several stems that rise like the ribs of a fan turned over, the leaf along their upper half */
   mulga: {
-    stems: 3, clear: 0.2, limbs: 4, rise: 1.15, deep: 0.7, shape: 'vase', lumps: 10, lump: 0.27, flat: 1.1, dabs: 4, airy: 0.42,
+    stems: 3, clear: 0.2, limbs: 4, rise: 1.15, deep: 0.7, shape: 'vase', lumps: 10, lump: 0.33, flat: 0.95, dabs: 4, airy: 0.42, leaf: 0.6,
     body: 0, tw: 0.6, lean: 0.04
   },
   /* the birches: a slender leader, white bark, a narrow crown */

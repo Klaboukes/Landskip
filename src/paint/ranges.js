@@ -89,12 +89,12 @@ export function paintRanges(strokes, W) {
       );
     }
     /* the beds of the rock, that run along it: a ledge in the light, its shade under it */
-    for (const [at, gain] of [[0.9, 1.16], [0.72, 0.8], [0.6, 1.08]])
-      for (let i = 0; i < columns; i += 3) {
+    for (const [at, gain] of [[0.985, 1.05], [0.9, 1.16], [0.72, 0.8], [0.6, 1.08]])
+      for (let i = 0; i < columns; i += at > 0.95 ? 1.5 : 3) {
         const u = (i + between(0, 2)) / columns,
           reach = between(1.6, 3) / columns,
           high = crest(u);
-        if (high < 25 || R() < 0.25) continue;
+        if (high < 25 || (at < 0.95 && R() < 0.25)) continue;
         lay(
           [place(u - reach, crest(u - reach) * at, 12), place(u, high * at, 12), place(u + reach, crest(u + reach) * at, 12)],
           high * between(0.05, 0.09), ground.rock2, face(u, gain > 1 ? 0.8 : 0.1), gain, 1, 0.6, high * at

@@ -171,7 +171,8 @@ const KIND = {
   Ardeola: 'heron', Nyctanassa: 'heron', Mycteria: 'stork', Eudocimus: 'ibis', Tringa: 'small', Arenaria: 'small', Charadrius: 'small',
   Limosa: 'small', Vanellus: 'small', Porphyrio: 'small', Lagopus: 'fowl', Lyrurus: 'fowl', Perdix: 'fowl', Alectoris: 'fowl',
   Numida: 'fowl', Callipepla: 'fowl', Phasianus: 'fowl', Tympanuchus: 'fowl', Gallus: 'fowl',
-  Dromaius: 'emu', Ardeotis: 'bustard', Ocyphaps: 'fowl', Geophaps: 'fowl'
+  Dromaius: 'emu', Ardeotis: 'bustard', Ocyphaps: 'fowl', Geophaps: 'fowl',
+  Phoenicoparrus: 'flamingo', Rhea: 'emu', Chloephaga: 'goose', Tinamotis: 'fowl'
 };
 const GENERA = {
   Egretta: {bd: 0.15, bw: 0.06, nw: 0.042, nt: 0.028, bk: 0.12, bkw: 0.016, pace: 0.5, str: 1.55},
@@ -245,6 +246,11 @@ const GENERA = {
     tw: 0.018, thw: 3.4, pace: 0.52, str: 1.32, bald: 1
   },
   Anastomus: {bk: 0.17},
+  Phoenicoparrus: {bk: 0.07, bkw: 0.038, tar: 0.26},
+  /* a rhea: a level oval body with the wings laid over it like a cloak, a longer and thinner neck than an emu's */
+  Rhea: {tib: 0.2, tar: 0.24, bl: 0.52, bd: 0.34, bw: 0.17, tilt: 0.14, nl: 0.4, nw: 0.06, nt: 0.036, up: [0.05, 0.35], rest: [0.08, 0.2]},
+  /* a tinamou: a hen without a tail, on a thin neck */
+  Tinamotis: {bl: 0.76, bd: 0.42, tilt: 0.12, nl: 0.27, nw: 0.12, nt: 0.075, up: [0.07, 0.23], hl: 0.11, hd: 0.08, bkw: 0.03},
   Phoeniconaias: {bk: 0.075},
   Platalea: {bill: 'spoon', bc: 0, bk: 0.25, bkw: 0.026, mode: 'sweep'},
   Numenius: {

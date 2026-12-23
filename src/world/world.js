@@ -3669,6 +3669,12 @@ function lagoon(W, lagoons) {
   const key = pick(mkRng(W.seed * 7451 + 31), Object.fromEntries(open.map(([name, one]) => [name, one.weight || 1])));
   W.lagoon = {key, ...lagoons[key]};
   W.ground = {...W.ground, ...(W.lagoon.ground || {})};
+  /* who does not live by it: nothing feeds in the green one, and there is no grass on the plain of salt */
+  if (W.lagoon.not) {
+    const lives = keys => keys.filter(one => !W.lagoon.not.includes(one)),
+      region = W.biomeDef;
+    W.biomeDef = {...region, fauna: lives(region.fauna), smallLife: lives(region.smallLife || [])};
+  }
   if (W.lagoon.still) W.light.wind *= 1 - W.lagoon.still;
 }
 /* WHAT LIGHT A WORLD WILL HAVE, and what ground, found without making it, by the same dice: what is laid on the screen

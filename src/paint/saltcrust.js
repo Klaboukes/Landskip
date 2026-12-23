@@ -53,7 +53,7 @@ export function paintCrust(strokes, W, from) {
             );
           lie(strokes, at, up);
         };
-      mark(width * 0.62, 0.03, width * (0.9 + 0.8 * across), mix3(WHITE, SHADE, clamp(0.35 + 0.65 * across * SUNK, 0, 1)), up, 0.86, 0.75);
+      mark(width * 0.62, 0.03, width * (0.9 + 0.8 * across), mix3(WHITE, SHADE, clamp(0.6 + 0.4 * across * SUNK, 0, 1)), up, 0.8, 0.85);
       mark(0, 0.05, width, WHITE, [SUNH[0] * 0.45, 0.9, SUNH[2] * 0.45], 1.08, 0.95);
     },
     rows = Math.ceil(REACH / row),

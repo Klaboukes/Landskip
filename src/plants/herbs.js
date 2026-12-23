@@ -875,8 +875,20 @@ function tussock(x, y, z, height, albedo, normal, floorColour, groundAt, build) 
     TURF * touchDice(), [x, y - 0.05, z], [x, y + height * 0.3, z], [x, y + height * 0.62, z], height * 0.62, heart,
     times(heart, 1.25), 2, 0.4, 0, height * 0.05, 0.2, 0, 0.35
   );
-  for (let k = 0; k < 6; k++) blade(TURF * (0.6 + 1.3 * touchDice()), height * between(0.2, 0.3), k, 6, k % 2 ? 0.94 : 1.06, 1, k > 2);
-  for (let k = 0; k < 7; k++) blade(0.18 + 0.45 * touchDice(), 0.02 + height * 0.05, k, 7, between(0.92, 1.18), 1.06, true);
+  for (let k = 0; k < 4; k++) {
+    const angle = startAngle + k * 1.57,
+      dx = Math.cos(angle),
+      dz = Math.sin(angle),
+      reach = height * build.fan * 0.42,
+      wide = height * between(0.42, 0.56),
+      tone = shade(vary(albedo, 0.1), norm([dx * 0.5 + SUNH[0] * 0.3, 0.6, dz * 0.5 + SUNH[2] * 0.3]), k % 2 ? 0.86 : 1.02);
+    stroke(
+      TURF * (0.5 + 1.3 * touchDice()), [x + dx * height * 0.05, y, z + dz * height * 0.05],
+      [x + dx * reach * 0.45, y + height * 0.45, z + dz * reach * 0.45], [x + dx * reach, y + height * between(0.78, 0.92), z + dz * reach],
+      wide, tone, times(tone, 1.2), leafage(2, wide, 0.02 + height * 0.05), 0.5, 0, height * 0.1, 0.5, 0, 0.4
+    );
+  }
+  for (let k = 0; k < 14; k++) blade(0.16 + 0.5 * touchDice(), 0.012 + height * 0.026, k, 14, between(0.9, 1.22), 1.08, true);
 }
 /* SPINIFEX: a round cushion of stiff needles, as wide as it is high or wider, that stands by itself on bare earth. Its
    shadow lies on the earth beside it, its foot is dark, the side toward the sun pale gold, and needles stand out of it

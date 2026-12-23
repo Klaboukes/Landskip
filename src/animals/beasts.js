@@ -158,6 +158,7 @@ const LOOKS = {
   },
   Aepyceros: {skull: 0.94, nose: 0.46, snout: 0.4, pad: 0.24, chin: [0.84, 0.76, 0.62], ring: [0.84, 0.76, 0.62]},
   Antilocapra: {nose: 0.52, snout: 0.46, muz: [0.12, 0.08, 0.06], chin: [0.88, 0.82, 0.72], brow: [0.15, 0.09, 0.06]},
+  Vicugna: {skull: 0.92, nose: 0.44, broad: 0.74, snout: 0.38, pad: 0.12, chin: [0.84, 0.77, 0.66], ring: [0.8, 0.7, 0.55]},
   Ovis: {nose: 0.6, snout: 0.5, pad: 0.12, muz: [0.68, 0.61, 0.52], chin: [0.68, 0.61, 0.52]},
   Capra: {nose: 0.56, snout: 0.46, pad: 0.2, brow: [0.27, 0.19, 0.13]},
   Rupicapra: {nose: 0.54, snout: 0.46, pad: 0.22, chin: [0.74, 0.62, 0.46], band: [0.07, 0.05, 0.04], brow: [0.72, 0.6, 0.44]},
@@ -484,6 +485,14 @@ const FRAMES = {
   }
 };
 /* which frame a kind is built on, by its genus */
+/* a vicuña: the slimmest of the camels. A light level body on long thin legs, a neck as long as its legs that stands
+   nearly upright, thin as a pipe, and on it a small wedge of a head with long ears */
+FRAMES.vicuna = {
+  head: 'hoofed', flare: 0.5, wd: 0.54, str: 1.1, sw: 0.3, pace: 1.1, up: 1.24, nl: 1.24, nk: 0.44, nbf: 0.42, nbu: 0.76, croup: 1, dip: 0.015,
+  rump: 0.1, tuck: 0.72, face: -0.3, graze: -1.25, hdd: 0.5, arm: 0.115, gask: 0.165, can: 0.042, ear: 1.05, tail: 'flag'
+};
+/* a viscacha: a marmot's body with a hare's ears, that sits upright on its rock with its long tail curled behind it */
+FRAMES.viscacha = {...FRAMES.marmot, tail: 'curl', head: 'hare', ear: 0.75, hdd: 0.72, mz: 0.7, sit: 0.85, sita: 1.05, wd: 0.86, rump: 0.36};
 const FRAME_OF_GENUS = {
   Bison: 'bison', Ovibos: 'muskox', Syncerus: 'ox', Taurotragus: 'eland', Connochaetes: 'gnu', Alces: 'moose',
   Equus: 'horse', Capreolus: 'roe', Rangifer: 'caribou', Loxodonta: 'elephant', Eudorcas: 'antelope', Aepyceros: 'antelope',
@@ -492,7 +501,7 @@ const FRAME_OF_GENUS = {
   Crocuta: 'hyena', Lynx: 'lynx', Panthera: 'cat', Acinonyx: 'cheetah', Sus: 'pig',
   Phacochoerus: 'pig', Dicotyles: 'pig', Hippopotamus: 'hippo', Lepus: 'hare',
   Marmota: 'marmot', Papio: 'baboon', Macaca: 'monkey', Oryctolagus: 'hare', Sylvilagus: 'hare',
-  Cynomys: 'marmot', Madoqua: 'antelope'
+  Cynomys: 'marmot', Madoqua: 'antelope', Vicugna: 'vicuna', Lagidium: 'viscacha', Lycalopex: 'dog'
 };
 
 /* a leg as a chain of bones, from where they lie when the animal stands (joints: along the body and up). Each
@@ -3402,6 +3411,44 @@ function bushTail(animal, def, build, size, bodyLength, bodyDepth, time, midDeta
     );
   sitting = was;
 }
+/* a viscacha's tail: as long as its body, thick with coarse hair, rolled up at the end where it goes about; where it sits
+   it hangs down over the edge of the stone */
+function curlTail(animal, def, build, size, bodyLength, bodyDepth, midDetail, nearShade, shade) {
+  const sitShare = animal.sitShare || 0,
+    groundUp = animal.by - originY + 0.05 * size,
+    long = 1.5 * size,
+    colour = shade(times(def.coat, 0.82), nearShade),
+    dark = shade(def.tailc || times(def.coat, 0.35), nearShade);
+  strokeIndex = 170;
+  turn(-0.46 * bodyLength, (build.top(-0.46) - 0.12) * size);
+  const rootAlong = turnedAlong,
+    rootUp = turnedUp,
+    was = sitting;
+  sitting = 0;
+  const kneeAlong = rootAlong - long * lerp(0.5, 0.3, sitShare),
+    kneeUp = lerp(rootUp - 0.12 * size, groundUp + 0.02 * size, sitShare),
+    tipAlong = rootAlong - long * lerp(0.44, 0.62, sitShare),
+    tipUp = lerp(rootUp + 0.42 * size, groundUp + 0.08 * size, sitShare),
+    wide = bodyDepth * 0.26;
+  stroke(rootAlong + 0.08 * size, rootUp + 0.02 * size, 0, (rootAlong + kneeAlong) / 2, lerp(rootUp, kneeUp, 0.4), 0, kneeAlong, kneeUp, 0,
+    wide, colour, times(colour, 0.85), 2, 0.4, 0, 1);
+  stroke(kneeAlong + 0.12 * size, lerp(kneeUp, rootUp, 0.25), 0, kneeAlong - 0.16 * size, lerp(kneeUp, tipUp, 0.4), 0, tipAlong, tipUp, 0,
+    wide * 1.15, dark, times(dark, 1.3), 2, 0.5, 0.01, 1);
+  sitting = was;
+}
+/* a vicuña's bib: long white hair that hangs from its breast between the fore legs, and the white of its belly */
+function vicunaCoat(def, build, size, bodyLength, bodyDepth, midDetail, nearShade, shade) {
+  const white = shade(def.coat2, nearShade),
+    shaded = shade(times(def.coat2, 0.78), nearShade),
+    breastUp = lerp(build.bot(0.3), build.top(0.3), 0.42) * size,
+    foot = (build.bot(0.3) - 0.13) * size;
+  strokeIndex = 170;
+  for (const [out, colour, wide] of [[0.39, shaded, 0.15], [0.43, white, 0.14], [0.36, white, 0.12]])
+    stroke(
+      out * bodyLength, breastUp, 0, (out + 0.015) * bodyLength, lerp(breastUp, foot, 0.5), 0, (out - 0.03) * bodyLength,
+      foot + (0.43 - out) * size * 0.5, 0, wide * size, colour, times(colour, 0.93), 2, 0.5, 0.05, midDetail
+    );
+}
 /* a raccoon dog: dark along the back and in a broad saddle over the shoulders, straw-coloured long hair on its flanks and
    out from its cheeks, a dark throat and chest */
 function tanukiCoat(
@@ -3619,7 +3666,9 @@ function extras(
       tanukiCoat(
         animal, def, build, size, bodyLength, bodyDepth, midDetail, fineDetail, side, nearShade, shade, headParts
       );
-  } else if (kind === 'muskox')
+  } else if (build.tail === 'curl') curlTail(animal, def, build, size, bodyLength, bodyDepth, midDetail, nearShade, shade);
+  else if (kind === 'vicuna') vicunaCoat(def, build, size, bodyLength, bodyDepth, midDetail, nearShade, shade);
+  else if (kind === 'muskox')
     muskoxCoat(
       animal, def, build, size, bodyLength, bodyDepth, midDetail, fineDetail, side, nearShade, shade, headParts
     );

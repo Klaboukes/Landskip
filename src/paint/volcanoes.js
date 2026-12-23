@@ -90,9 +90,24 @@ export function paintVolcanoes(strokes, W) {
           0, 0, air, glowOf(colour, 0)
         );
       };
+    /* a swell: long flat strokes, pointed at both ends, that lie over each other */
+    if (low) {
+      for (let i = 0; i < 9; i++) {
+        const long = foot * lerp(0.95, 0.35, i / 9) * between(0.8, 1),
+          aside = (foot - long) * between(-0.7, 0.7),
+          y = high * lerp(0.1, 0.62, i / 9),
+          at = along => {
+            const [x, , z] = place(Math.PI / 2, aside + along * long, 0);
+            return [x, SEA + y * (along ? 0.7 : 1), z];
+          },
+          turn = clamp(aside / foot, -1, 1) + between(-0.3, 0.3);
+        lay([at(-1), at(0), at(1)], high * between(0.55, 0.8), rockAt(turn, foot * 0.5), faces(turn, foot * 0.4), between(0.95, 1.06), 2, 0.2, y);
+      }
+      continue;
+    }
     /* the shape: strokes along the line of each flank from the top to the foot, their upper edge that line, and the rows
        under them, so that no sky shows through and the outline is long and even */
-    const RUNS = low ? 5 : 8;
+    const RUNS = 8;
     for (const edge of [-1, 1])
       for (let run = RUNS - 1; run >= 0; run--) {
         const r0 = lerp(crater * 0.4, foot, Math.pow(run / RUNS, 1.25)),
@@ -105,8 +120,8 @@ export function paintVolcanoes(strokes, W) {
           faces(turn * 0.8, rm), 1, 0, 0.12, heightAt(rm), 0.05);
       }
     /* what fills it: broad strokes straight down from under the crater, that spread as it does */
-    const FILL = low ? 9 : 15;
-    for (const [top, end] of low ? [[0.02, 0.75]] : [[0.38, 0.98], [0.12, 0.62], [0, 0.3]])
+    const FILL = 15;
+    for (const [top, end] of [[0.38, 0.98], [0.12, 0.62], [0, 0.3]])
       for (let i = 0; i < FILL; i++) {
         const turn = lerp(-1.3, 1.3, (i + 0.5) / FILL),
           r0 = lerp(crater * 0.8, foot, top),
@@ -116,15 +131,6 @@ export function paintVolcanoes(strokes, W) {
         lay([place(turn, r0, heightAt(r0) * 0.97), place(turn, rm), place(turn, r1)], wide, rockAt(turn, rm), faces(turn, rm), 1, 0, 0.1,
           heightAt(rm), 0.05);
       }
-    if (low) {
-      for (let i = 0; i < 26; i++) {
-        const turn = between(-1.25, 1.25),
-          r = foot * between(0.1, 0.75);
-        lay([place(turn - 0.09, r), place(turn, r * 0.98), place(turn + 0.09, r)], high * between(0.1, 0.22), rockAt(turn, r),
-          faces(turn, r), between(0.92, 1.1), 0, 0.5, heightAt(r));
-      }
-      continue;
-    }
     /* its flanks: long strokes that run down it, each lit by the way its gully looks and in the rock it lies on */
     for (let i = 0; i < 130; i++) {
       const turn = lerp(-1.4, 1.4, ((i * 0.618034) % 1) * 0.96 + 0.04 * R()),
@@ -140,18 +146,22 @@ export function paintVolcanoes(strokes, W) {
     }
     /* the snow about its top, that reaches down the gullies: more of it on the side away from the sun's course */
     const line = lerp(205, 250, valueNoise(noise, 3.5));
-    if (high > line)
-      for (let i = 0; i < 64; i++) {
-        const turn = lerp(-1.45, 1.45, (i + R()) / 64),
-          deep = smooth(0.35, 1.1, gully(turn)),
-          reach = clamp(((high - line) / high) * (0.45 + 1.1 * deep) * between(0.7, 1.1), 0.04, 0.6),
-          r0 = crater * between(0.75, 1),
-          r1 = lerp(crater, foot, reach * 0.62),
-          rm = (r0 + r1) / 2,
-          wide = Math.max(4.5, ((2.9 * rm) / 64) * between(1.1, 2) * Math.max(0.3, Math.cos(turn)));
-        lay([place(turn, r0, heightAt(r0) - wide * 0.4), place(turn, rm), place(turn, r1)], wide, SNOW, faces(turn, rm), between(0.93, 1.03),
-          i % 3 ? 2 : 0, between(0.25, 0.55), heightAt(rm), 0.05);
-      }
+    if (high > line) {
+      const share = (high - line) / high;
+      /* a cap that lies closed about the crater, then what runs out of it, long here and short there */
+      for (const [count, deepest, broadest] of [[17, 0.3, 2.3], [23, 0.75, 1.25]])
+        for (let i = 0; i < count; i++) {
+          const turn = lerp(-1.42, 1.42, (i + between(0.2, 0.8)) / count),
+            deep = smooth(0.35, 1.1, gully(turn)),
+            reach = clamp(share * (0.5 + 1.1 * deep) * between(0.6, 1.15) * deepest * 1.5, 0.03, 0.42),
+            r0 = crater * between(0.7, 0.95),
+            r1 = lerp(crater, foot, reach),
+            rm = (r0 + r1) / 2,
+            wide = Math.max(4, ((2.84 * rm) / count) * broadest * between(0.7, 1.25) * Math.max(0.25, Math.cos(turn)));
+          lay([place(turn, r0, heightAt(r0) - wide * 0.35), place(turn, rm), place(turn, r1)], wide, SNOW, faces(turn, rm), between(0.95, 1.03),
+            i % 2 ? 2 : 0, between(0.12, 0.45), heightAt(rm), 0.05);
+        }
+    }
     /* the lip of the crater, seen from below: the far rim in shade behind the near one */
     lay([place(-1.5, crater * 1.05, high * 0.972), place(0, crater, high * 0.962), place(1.5, crater * 1.05, high * 0.972)], high * 0.035,
       high > line ? SNOW : rock[1], [0, 1, 0], 0.92, 0, 0.2, high, 0.05);

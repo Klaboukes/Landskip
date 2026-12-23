@@ -644,7 +644,7 @@ function setLight(given) {
       snowLit = lit(SNOW, upNormal, 1, SEA + 0.1, 0.97),
       iceLit = lit([0.36, 0.44, 0.5], upNormal, 1, SEA);
     uniforms.uIce.value = UNDER ? 0 : W.ice || 0;
-    uniforms.uSurf.value = W.biomeDef.creeks ? 0.12 : 1; /* no surf runs up a creek */
+    uniforms.uSurf.value = W.lagoon ? (W.ground.own < 0 ? 0 : 0.1) : W.biomeDef.creeks ? 0.12 : 1; /* no surf runs up a creek, nor over a salt lake */
     uniforms.uIceS.value.set(snowLit[0], snowLit[1], snowLit[2]);
     uniforms.uIceB.value.set(iceLit[0], iceLit[1], iceLit[2]);
   }
@@ -1274,7 +1274,7 @@ export function groundAlb(x, z, height, ny) {
   }
   colour =
     elevation > 0
-      ? mix3(ground.sand, colour, smooth(0.5, 2.3, elevation + (n1 - 0.5) * 2))
+      ? mix3(ground.sand, colour, ground.salt ? smooth(0.45, 1.5, elevation + (n1 - 0.5) * 1.5) : smooth(0.5, 2.3, elevation + (n1 - 0.5) * 2))
       : ground.brine /* a salt lake: what colours its water lies on its bed as well */
         ? mix3(ground.sand, ground.brine, smooth(0.02, 0.3, -elevation + (n1 - 0.5) * 0.25))
         : mix3(ground.sand, mix3(ground.sand, ground.bed || BED_COLOR, 0.62), smooth(1, 20, -elevation + (n1 - 0.5) * 8));

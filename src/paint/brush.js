@@ -225,6 +225,8 @@ export const uniforms = {
   uMoon: {value: new THREE.Vector3(0, -1, 0)},
   uStars: {value: 0},
   uHeaven: {value: new THREE.Vector4(0, 1, 0, 0)},
+  /* how far night has come (0 to 1) in a world that opened by day, and was painted then */
+  uNight: {value: 0},
   uFar: {value: new Float32Array(6)},
   uVeils: {value: 0},
   /* a shower that crosses the land (rainfall.js has what they say, curtain.js sets them) */
@@ -255,6 +257,7 @@ uniform sampler2D tShade, tShade2;
 uniform float uShadeAt, uStars, uVeils;
 uniform vec2 uCast;
 uniform vec4 uHeaven;
+uniform float uNight;
 #endif
 ${showerGLSL}
 /* a gust and a puff of the wind at a place on the map, 0 to 1: the same sums as gustAt and puffAt in wind.js, written
@@ -1676,10 +1679,12 @@ ${curtainGLSL}
       c2 *= change;
 #ifndef FAR
       /* where little is left of the light a mark was painted in, little is left of its colour: by the moon a yellow
-         crown is a pale one, not yellow. In a world that opens at night nothing is lost: there it was painted so */
+         crown is a pale one, not yellow. In a world that opens at night nothing is lost: there it was painted so.
+         The hour counts as well (uNight): a leaf that was painted in the shade and now faces the moon has lost no light,
+         and stood out as orange as by day (world 29, whose moon comes from over against its first sun) */
       {
         const vec3 LUMA = vec3(.3, .5, .2);
-        float lost = smoothstep(.62, .2, dot(change, LUMA)),
+        float lost = max(smoothstep(.62, .2, dot(change, LUMA)), .9 * uNight),
           light1 = dot(c1, LUMA),
           light2 = dot(c2, LUMA);
         vec3 lamp = uLit1[1] + uLit1[2];

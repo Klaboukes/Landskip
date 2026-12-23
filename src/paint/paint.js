@@ -785,6 +785,7 @@ function passDay(time) {
   wayTo(at.moon, at.moonAz, MOON);
   uniforms.uMoon.value.set(MOON[0], MOON[1], MOON[2]);
   uniforms.uStars.value = smooth(-6, -14, at.sun);
+  uniforms.uNight.value = day.night ? 0 : smooth(-1, -15, at.sun);
   uniforms.uHeaven.value.set(...day.pole, day.opens - at.turn);
   uniforms.uFar.value.set(look.far[0], 0);
   uniforms.uFar.value.set(look.far[1], 3);

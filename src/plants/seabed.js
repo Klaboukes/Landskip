@@ -1910,17 +1910,21 @@ function blade(rank, foot, angle, length, width, droop, albedo, brightness = 1, 
       vary(albedo, 0.2), norm([cosAngle * 0.4, 0.75, sinAngle * 0.4]), foot[1], brightness * between(0.86, 1.16)
     );
   stroke(rank, foot, middle, tip, width, colour, light(colour), 2, 0.22, 0.75, 0, null, loose);
-  /* near by, a giant kelp's blade is puckered all over: two marks as long as it is, broken into flecks, a dark one that
-     goes out over its edge, so that the edge is no clean line, and a light one in it. They lie and sway as the blade does,
-     and go with it where it comes close before the lens: folds painted one by one were left hanging in the water there */
+  /* near by, a giant kelp's blade is puckered all over: a dark mark as long as it is, broken into flecks, that goes out
+     over its edge, so that the edge is no clean line. It lies and sways as the blade does, and goes with it where it comes
+     close before the lens: folds painted one by one were left hanging in the water there */
   if (crinkled) {
     const broad = width * 1.22,
       shadow = dark(colour, 0.74),
       shine = light(light(colour));
     stroke(rank + 1, foot, middle, tip, broad, shadow, colour, leafage(2, broad, length * 0.045), 0.2, 0.75, 0, null, loose);
-    stroke(
-      rank + 1.3, foot, middle, tip, width * 0.92, shine, shine, leafage(2, width * 0.92, length * 0.035), 0.2, 0.75, 0, null, loose
-    );
+    /* and its folds are ridges, as long as the blade: a lit edge with a dark furrow beside it. Each has the blade's own
+       foot and tip and only its middle to one side, so that it cannot leave the blade as that sways */
+    const aside = (share, up) => [middle[0] - sinAngle * width * share, middle[1] + width * up, middle[2] + cosAngle * width * share],
+      flip = between(-1, 1) < 0 ? -1 : 1;
+    stroke(rank + 1.3, foot, aside(flip * 0.3, 0.26), tip, width * 0.24, shine, light(colour), 1, 0.4, 0.75, 0, null, loose);
+    stroke(rank + 1.3, foot, aside(flip * 0.1, 0.06), tip, width * 0.16, dark(colour, 0.6), shadow, 1, 0.4, 0.75, 0, null, loose);
+    stroke(rank + 1.6, foot, aside(-flip * 0.24, -0.24), tip, width * 0.2, shine, colour, 1, 0.45, 0.75, 0, null, loose);
   }
 }
 /* the foot of a kelp: a knot of roots that grips the rock */

@@ -1189,11 +1189,12 @@ export const FAUNA = {
     antler: 'branch', mark: 'spot', groups: [1, 2]
   }),
   pony: quad('Exmoor pony', 'Equus ferus caballus', 1.3, [4, 9], 'meadow', rgb(0.2, 0.1, 0.05), rgb(0.3, 0.17, 0.08), {
-    len: 1.3, deep: 0.52, neck: 0.5, na: 0.75, head: 0.42, mane: rgb(0.05, 0.04, 0.04), tail: 1, groups: [1, 1]
+    len: 1.3, deep: 0.52, neck: 0.5, na: 0.75, head: 0.42, mane: rgb(0.05, 0.04, 0.04), tail: 1, muz: rgb(0.36, 0.25, 0.15),
+    ring: rgb(0.32, 0.2, 0.11), groups: [1, 1]
   }),
   camargue: quad(
     'Camargue horse', 'Equus ferus caballus', 1.4, [4, 9], 'shore', rgb(0.8, 0.78, 0.72), rgb(0.66, 0.64, 0.6),
-    {len: 1.3, deep: 0.5, neck: 0.5, na: 0.75, head: 0.42, mane: rgb(0.7, 0.68, 0.62), tail: 1, groups: [1, 1]}
+    {len: 1.3, deep: 0.5, neck: 0.5, na: 0.75, head: 0.42, mane: rgb(0.7, 0.68, 0.62), tail: 1, muz: rgb(0.3, 0.27, 0.26), groups: [1, 1]}
   ),
   elephant: quad(
     'African elephant', 'Loxodonta africana', 3.1, [3, 7], 'meadow', rgb(0.19, 0.17, 0.16), rgb(0.26, 0.23, 0.21),
@@ -1576,7 +1577,7 @@ Object.assign(FAUNA, {
   }),
   jackrabbit: quad(
     'Black-tailed jackrabbit', 'Lepus californicus', 0.32, [1, 3], 'meadow', rgb(0.46, 0.4, 0.3), rgb(0.58, 0.52, 0.4),
-    {...hare, ear: 3, scut: rgb(0.05, 0.045, 0.04), groups: [1, 3]}
+    {...hare, len: 1.36, deep: 0.43, ear: 3.7, scut: rgb(0.05, 0.045, 0.04), groups: [1, 3]}
   ),
   bobcat: quad('Bobcat', 'Lynx rufus', 0.5, [1, 1], 'meadow', rgb(0.52, 0.4, 0.28), rgb(0.62, 0.52, 0.4), {
     ...cat, len: 1.25, deep: 0.44, leg: 0.58, tail: 0, fleck: rgb(0.15, 0.1, 0.065), bars: 1, muz: rgb(0.72, 0.68, 0.6)
@@ -1626,7 +1627,8 @@ Object.assign(FAUNA, {
     neck: 0.34, na: 0.7, horn: 1, groups: [1, 2]
   }),
   marmot: quad('Alpine marmot', 'Marmota marmota', 0.2, [3, 9], 'meadow', rgb(0.4, 0.31, 0.2), rgb(0.54, 0.42, 0.27), {
-    len: 2.1, deep: 0.8, leg: 0.2, neck: 0.1, na: 0.3, head: 0.5, thick: 1, muz: rgb(0.43, 0.36, 0.26), groups: [1, 3]
+    len: 2.1, deep: 0.8, leg: 0.2, neck: 0.1, na: 0.3, head: 0.5, thick: 1, muz: rgb(0.43, 0.36, 0.26), burrow: 0.17,
+    groups: [1, 3]
   }),
   tiger: quad(
     'Bengal tiger', 'Panthera tigris tigris', 1.0, [1, 1], 'shore', rgb(0.75, 0.4, 0.08), rgb(0.06, 0.05, 0.04),

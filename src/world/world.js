@@ -517,6 +517,7 @@ function plant(W, R) {
     reach = LAYOUTS[W.layout].out ? AREA_HALF : HALF;
   let plants = (W.plants = []);
   W.boulders = [];
+  W.stubs = [];
   const flora = W.flora,
     kinds = flora.length,
     landKinds = flora.filter(entry => !entry.reef && !entry.garden).length; /* the corals of a reef round the land come after (corals) */
@@ -607,8 +608,8 @@ function plant(W, R) {
         }
         /* how likely a tree stands here: the cover of the kinds that fit, less where hardly any does */
         /* shrubs stand in thickets with bare ground between them, not sprinkled evenly over it (step 58): thick where
-           this noise is high, a tenth as many elsewhere, about as many in all */
-        const clump = small ? 0.1 + 2.3 * smooth(0.44, 0.6, fbm(x * 0.036 + W.nz * 2.3, z * 0.036 + W.nx * 1.9, 2)) : 1;
+           this noise is high, hardly any elsewhere (alone on a bright meadow, seen from high up, one is a dot), about as many in all */
+        const clump = small ? 0.035 + 2.4 * smooth(0.44, 0.6, fbm(x * 0.036 + W.nz * 2.3, z * 0.036 + W.nx * 1.9, 2)) : 1;
         if (total <= 0 || roll > (total / fits) * clamp(fits / 0.6, 0, 1) * thin * clump) continue;
         let left = rollKind * total;
         for (let kind = 0; kind < kinds; kind++) {
@@ -2150,6 +2151,7 @@ function begin(W) {
 }
 /* how high the foremost stone of a boulder stands over the ground (boulder in flora.js) */
 export const stoneTop = rock => rock.s * (0.6 + 0.4 * ((rock.r * 7.31) % 1));
+const STUB_OWLS = /^(Tyto|Strix) /; /* a snowy owl hunts over open ground and sits on it, or on a stone */
 const STONE_TOP = 0.88; /* its painted top, in shares of that */
 /* WHERE A HUNTER THAT QUARTERS THE GROUND COMES DOWN (group.stoop; fliers.js follows it): it drops into the grass on what
    it heard or saw there, sits a while, and goes on. at, every: how far along its way, in metres, the first time and
@@ -2163,6 +2165,8 @@ function stoops(W, group) {
     from = pace * lerp(26, 40, R());
   let best = null,
     bestScore = 0;
+  /* an owl where trees grow has an old stub to sit on, the foot of a tree that broke long ago, at one of its places */
+  const stubs = STUB_OWLS.test(group.species.def.latin) && W.plants.length > 300;
   for (let k = 0; k < 24; k++) {
     const at = from + (k * round) / 72,
       spots = [];
@@ -2173,6 +2177,7 @@ function stoops(W, group) {
         low = Math.min(...heights);
       if (low < SEA + 0.25 || Math.max(...heights) - low > 1.6 || browseAt(W, x, z, 3)) continue;
       const stone =
+        !stubs &&
         group.n === 1 &&
         W.boulders.find(rock => rock.s > 0.8 && rock.s < 2 && Math.hypot(rock.x - x, rock.z - z) < 9);
       spots.push(stone ? {j, x: stone.x, z: stone.z, top: stoneTop(stone) * STONE_TOP} : {j, x, z, top: 0});
@@ -2184,6 +2189,28 @@ function stoops(W, group) {
     }
   }
   if (!best) return;
+  if (stubs) {
+    /* the one the eye's way passes neither too near nor too far, the stub never in its way */
+    const gaps = best.spots.map(({x, z}) => {
+      let nearest = 1e9;
+      for (let i = 0; i < 240; i++) {
+        const [eyeX, eyeZ] = trackAt(W, (i / 240) * TAU);
+        nearest = Math.min(nearest, Math.hypot(eyeX - x, eyeZ - z));
+      }
+      return nearest;
+    });
+    let chosen = -1;
+    gaps.forEach((gap, i) => {
+      const {x, z} = best.spots[i];
+      if (gap > 14 && browseAt(W, x, z, 9) < 3 && (chosen < 0 || gap < gaps[chosen])) chosen = i;
+    });
+    if (chosen >= 0) {
+      const spot = best.spots[chosen],
+        tall = lerp(2.4, 3.8, R());
+      W.stubs.push({x: spot.x, z: spot.z, tall, r: R()});
+      spot.top = tall;
+    }
+  }
   /* all three places in turn, or, where not all are fit, the one that is, a round or two later again */
   const all = best.spots.length === 3,
     rounds = Math.max(1, Math.round((pace * 60) / round));

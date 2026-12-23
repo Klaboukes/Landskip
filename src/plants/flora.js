@@ -241,6 +241,45 @@ function boulder(rock, lightShare) {
     );
   }
 }
+/* the foot of a tree that broke off long ago: grey bare wood, thick at the ground, its top splintered, a dead limb or two,
+   and the side the light is on. An owl sits on it: its top is flat and stands where the world says */
+const OLD_WOOD = [0.27, 0.245, 0.215];
+function brokenTrunk(stub, lightShare) {
+  const {x, z, tall} = stub,
+    foot = heightAt(x, z),
+    thick = 0.3 + tall * 0.05,
+    darkColour = lit(OLD_WOOD, [-SUNH[0] * 0.7, 0.2, -SUNH[2] * 0.7], lightShare, foot + tall * 0.6),
+    lightColour = lit(times(OLD_WOOD, 1.45), [SUNH[0] * 0.8, 0.35, SUNH[2] * 0.8], lightShare, foot + tall * 0.6),
+    up = (share, dx = 0, dz = 0) => [x + dx, foot + tall * share, z + dz];
+  /* its foot spreads into the ground */
+  stroke(up(-0.14), up(0.14), up(0.5), thick * 1.55, darkColour, darkColour, 1, 0.35, 0, 0, 0, 0);
+  stroke(up(-0.06), up(0.5), up(1), thick, darkColour, times(darkColour, 1.15), 0, 0.3, 0, 0, 0, 0);
+  const sideX = SUNH[0] * thick * 0.24,
+    sideZ = SUNH[2] * thick * 0.24;
+  stroke(up(-0.08, sideX, sideZ), up(0.5, sideX, sideZ), up(0.97, sideX, sideZ), thick * 0.5, lightColour,
+    times(lightColour, 1.1), 0, 0.6, 0, 0, 0, 0);
+  /* a tone between the two, so that it is round and not two boards */
+  stroke(up(-0.08, sideX * 0.2, sideZ * 0.2), up(0.4, sideX * 0.2, sideZ * 0.2), up(0.94, sideX * 0.2, sideZ * 0.2), thick * 0.34,
+    mix3(darkColour, lightColour, 0.45), mix3(darkColour, lightColour, 0.35), 0, 0.6, 0, 0, 0, 0);
+  /* the splinters stand to one side of where it sits */
+  const bearing = random() * TAU;
+  for (let i = 0; i < 3; i++) {
+    const angle = bearing + (i - 1) * 0.6,
+      out = thick * 0.34,
+      dx = Math.cos(angle) * out,
+      dz = Math.sin(angle) * out;
+    stroke(up(0.84, dx * 0.7, dz * 0.7), up(0.98, dx, dz), up(1, dx * 1.2, dz * 1.2 ).map((v, k) => v + (k === 1 ? between(0.12, 0.34) : 0)),
+      thick * 0.3, i % 2 ? lightColour : darkColour, times(darkColour, 1.3), 1, 0.4, 0, 0, 0, 0);
+  }
+  for (let i = 0; i < 2; i++) {
+    const angle = bearing + 2.4 + i * 1.7 + between(-0.3, 0.3),
+      long = between(0.5, 1.1),
+      from = between(0.45, 0.8);
+    stroke(up(from), up(from, Math.cos(angle) * long * 0.55, Math.sin(angle) * long * 0.55).map((v, k) => v + (k === 1 ? 0.1 : 0)),
+      up(from, Math.cos(angle) * long, Math.sin(angle) * long).map((v, k) => v + (k === 1 ? long * 0.45 : 0)),
+      thick * 0.3, darkColour, times(darkColour, 1.3), 1, 0.4, 0, 0, 0, 0);
+  }
+}
 /* the shadow a thing throws: a soft dark stroke on the ground, away from the sun, in the colour the ground has in the
    shade. tall, longest: how tall the thing is, and the longest its shadow gets (none: one that does not change): in a
    day that passes the light goes round, and the brush lays the shadow by where it stands (CAST) */
@@ -544,6 +583,16 @@ hooks.plants = function* (region, early) {
       birth = Math.max(early ? startTime + 3.5 + random() * 3 : 0, NOW + LATE + random());
       boulder(rock, shadeAt(rock.x, rock.z));
       castShade(rock.x, rock.z, Math.min(rock.s * 0.9 * shadowLength, 8), rock.s * 1.3, 0.7, rock.s * 0.9, 8);
+    }
+  /* the stubs an owl sits on (world.js) */
+  if (!lineupPlants)
+    for (const stub of W.stubs) {
+      if (Math.abs(stub.x - region.cx) > REGION / 2 || Math.abs(stub.z - region.cz) > REGION / 2) continue;
+      strokes = layerAt(stub.x, stub.z, layers);
+      random = mkRng(stub.r * 1e9);
+      birth = Math.max(early ? startTime + 3.5 + random() * 3 : 0, NOW + LATE + random());
+      brokenTrunk(stub, shadeAt(stub.x, stub.z));
+      castShade(stub.x, stub.z, Math.min(stub.tall * shadowLength, 14), 0.5, 0.7, stub.tall, 24);
     }
   yield;
   const parts = [];

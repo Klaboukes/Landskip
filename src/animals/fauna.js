@@ -15,9 +15,10 @@ import {
   lightReef, SURF, cam, viewAhead, hooks, hang, COMMON, LIGHT, WIND, hourNow, skyNow, isEvening
 } from '../paint/paint.js';
 import {FAUNA, ashore} from '../world/nature.js';
+import {sitsAt, swimsFrom} from '../world/ponds.js';
 import {amble, beast, feed, mouth, reachTop, travel} from './beasts.js';
 import {wade, wader, wash} from './waders.js';
-import {paddle, swimmer} from './swimmers.js';
+import {paddle, swimmer, waterline} from './swimmers.js';
 import {crawl, crawler, groundBed} from './crawlers.js';
 import {glide, glider, pulse, jelly, glideSpeed} from './gliders.js';
 import {school, swim, fish, fishSpeed, crowded} from './fishes.js';
@@ -171,7 +172,7 @@ function fits(def, x, z) {
       : def.hab === 'meadow'
         ? above > 0.9 && normalAt(x, z)[1] > 0.92
         : above < (def.size < 0.5 ? 0.25 : -0.03) && above > -Math.min(0.7, 0.36 * def.size);
-  if (form === 'swim') return above < -Math.max(0.9, W.ice ? W.ice + 0.35 : 0);
+  if (form === 'swim') return above < -Math.max(swimsFrom(def), W.ice ? W.ice + 0.35 : 0);
   return above < -5;
 }
 
@@ -238,6 +239,7 @@ function settleIn(world, entries, R) {
       }
       group.list.push(animal);
     }
+    if (entry.bank) ontoBank(world, group, entry.bank);
     if (entry.band) group.members = membersOf(entry, entry.n);
     allGroups.push(group);
     if (diet(def) === 'browse') group.twigs = twigs(world, group);
@@ -309,6 +311,28 @@ function settleIn(world, entries, R) {
       /* what is there from the first is painted on after the land */
       for (const spot of group.pat) spot.from = Math.max(spot.from, startTime + 4.5);
     }
+}
+/* those of a group of water birds that sit on the bank (ponds.js): each on a place of its own, clear of the others, most
+   of them facing much the same way. By dice of their own. One that finds no place swims with the rest */
+function ontoBank(world, group, bank) {
+  /* (y: a little over the ground, whose strokes lie on it) */
+  const R = mkRng(world.seed * 3271 + Math.round(bank.x * 16) + Math.round(bank.z * 16) * 61),
+    facing = R() * TAU,
+    seated = [];
+  for (const animal of group.list) {
+    if (seated.length >= bank.n) break;
+    const size = group.d.size * animal.s;
+    for (let tries = 0; tries < 40; tries++) {
+      const angle = R() * TAU,
+        off = Math.sqrt(R()) * bank.rad,
+        x = bank.x + Math.cos(angle) * off,
+        z = bank.z + Math.sin(angle) * off;
+      if (!sitsAt(world, x, z) || seated.some(other => Math.hypot(other.x - x, other.z - z) < size * 1.25)) continue;
+      Object.assign(animal, {x, z, y: heightAt(x, z) + 0.03 + 0.05 * size, h: facing + (R() - 0.5) * 2.2, sits: 1});
+      seated.push(animal);
+      break;
+    }
+  }
 }
 /* what a herd of browsers has to eat on its ground: the shrubs, and the trees that hang low enough for it (beasts.js,
    twig): each [x, z, its foot, how high its leaf begins, how high it goes, half its width] */
@@ -551,7 +575,7 @@ function upkeep(group, dt, cosView) {
 }
 
 /* the shadow of an animal on the ground, in the colour the ground has in the shade */
-function shadow(animal, bodyLength, size) {
+function shadow(animal, bodyLength, size, over = 0.14) {
   /* in a day that passes it comes and goes with the light, and takes its colour from it */
   const strength = day ? uniforms.uCast.value.y * smooth(0.2, 0.45, animal.sv) : 1;
   if (day ? strength < 0.01 : animal.sv < 0.4) return;
@@ -572,8 +596,8 @@ function shadow(animal, bodyLength, size) {
     midX = (startX + endX) / 2,
     midZ = (startZ + endZ) / 2;
   const index = put(
-    shadowLayer, startX, animal.y + 0.14, startZ, midX, Math.max(heightAt(midX, midZ), SEA) + 0.16, midZ, endX,
-    Math.max(heightAt(endX, endZ), SEA) + 0.14, endZ, bodyLength * 0.8, animal.sc, animal.sc, 4, birth, 0.3,
+    shadowLayer, startX, animal.y + over, startZ, midX, Math.max(heightAt(midX, midZ), SEA) + over + 0.02, midZ,
+    endX, Math.max(heightAt(endX, endZ), SEA) + over, endZ, bodyLength * 0.8, animal.sc, animal.sc, 4, birth, 0.3,
     0.62 * opacity * strength, animal.seed
   );
   lie(shadowLayer, index, animal.sn);
@@ -1066,11 +1090,13 @@ function swims(group, def, time, dt, cosView) {
   for (const animal of group.list) {
     const size = def.size * animal.s * SIZE_SCALE;
     paddle(group, animal, def, dt, fits, time);
-    if (!visible(animal.x, SEA + size * 0.15, animal.z, 280, cosView)) continue;
+    const footY = waterline(animal);
+    if (!visible(animal.x, footY + size * 0.15, animal.z, 280, cosView)) continue;
     const dist = distance;
-    if (animal.dv < 0.985) mark(animal.x, SEA, animal.z, size, size * 0.6);
+    if (animal.dv < 0.985) mark(animal.x, footY, animal.z, size, size * 0.6);
     animal.sv = shadeAt(animal.x, animal.z);
     swimmer(swimmerLayer, waterLayer, opacity, birth, animal, def, time, 1 - smooth(110, 150, dist));
+    if (animal.sits && dist < 200) shadow(animal, size * 0.6, size * 0.3, 0.02);
   }
 }
 
@@ -1537,7 +1563,7 @@ export function herds(only, mem) {
     const size = (def.size || def.span) * (underwater ? 1 : SIZE_SCALE),
       clusterRadius = Math.max(size * 5, underwater ? 1.5 : 3.5),
       posX = animal => (underwater ? animal.px : animal.x),
-      posY = animal => (underwater ? animal.py : form === 'swim' ? SEA : animal.y),
+      posY = animal => (underwater ? animal.py : form === 'swim' ? waterline(animal) : animal.y),
       posZ = animal => (underwater ? animal.pz : animal.z);
     let members = mem;
     if (!members) {

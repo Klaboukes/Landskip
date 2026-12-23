@@ -7,6 +7,7 @@ import {doing, whenOf} from './hours.js';
 import {windOf, swellOf} from './wind.js';
 import {passers, passages} from './passage.js';
 import {crowds} from './crowds.js';
+import {spreadOut} from './ponds.js';
 import {showers} from './shower.js';
 import {bandRises, bands} from './bands.js';
 import {takeSardines, greatSchool} from './school.js';
@@ -1411,7 +1412,10 @@ function animals(W, R) {
         species: kind, n: 0, air: true, cast: true, cx: scene.x, cz: scene.z, rad: 120, ph: 0, alt: 50, dir: 1, r: 0.5
       });
     }
-  if (!W.under) onLand(W, groups, find, apart);
+  if (!W.under) {
+    spreadOut(W, groups);
+    onLand(W, groups, find, apart);
+  }
   /* who goes over on its way elsewhere (passage.js): the lines are laid once the wind is known (makeWorld) */
   W.passers = passers(W, groups, key => gone.includes(key) || hidden(W, FAUNA[key]));
   if (W.reef) {
@@ -1730,6 +1734,7 @@ function onLand(W, G, find, apart) {
         group.z = found[1];
         group.rad = radius;
         group.ashore = true;
+        delete group.bank;
         break;
       }
     } else if (def.form === 'flock' && def.vee && !W.snow) {

@@ -1,4 +1,4 @@
-// A FLOCK THAT RISES: some hundreds of birds that rest on a marsh or a shore, all facing the wind, go up at once, wheel
+// A FLOCK THAT RISES: some hundreds of birds that rest on a marsh or a shore (resting.js) go up at once, wheel
 // over it as one sheet, light as it turns one way and dark as it turns the other, and come down again, each on the spot
 // it left. Who, where and when is the world's (crowds.js). The birds on the ground are the birds in the air: each has
 // one place at each time, that follows from the time alone, so none can be lost or added, and none can jump. How it is
@@ -14,6 +14,7 @@ import {TURN, UNSEEN} from '../world/crowds.js';
 import {layer, put, lie, strokeMesh, strokeMat, uniforms} from '../paint/brush.js';
 import {W, COMMON, SUNH, cam, day, hang, heightAt, lit, shadeAt, startTime} from '../paint/paint.js';
 import {flier, flyFrame} from './fliers.js';
+import {driftOf, poseOf, restOf, restful, turnTo} from './resting.js';
 import {inTime} from './timely.js';
 
 /* seconds: OFF, how long a bird takes to come to its pace, DOWN, how long it slows down before it stands; CLIMB, SINK:
@@ -230,23 +231,28 @@ export function waysOf(group, def, cx, cz, base) {
 /* what is reckoned once for a crowd: its way, and for each bird its spot from the middle, how long after the first it
    goes */
 const known = new WeakMap();
+/* how much a bird of this size swims where the ground is so high: 0 it stands, 1 it swims */
+const swimsAt = (ground, size) => smooth(SEA - size * 0.07, SEA - size * 0.15, ground);
 function planOf(group, def) {
   if (known.has(group.g)) return known.get(group.g);
   const {crowd, cx, cz, rad} = group.g,
     base = Math.max(heightAt(cx, cz), SEA),
     {ways, chosen} = waysOf(group, def, cx, cz, base),
     size = def.span,
+    stance = stanceOf(def),
     fromX = cx + Math.cos(crowd.alarm) * rad,
     fromZ = cz + Math.sin(crowd.alarm) * rad,
     birds = crowd.spots.map(([x, z], i) => {
       const bird = group.list[i],
         ground = heightAt(x, z);
       return {
-        x, z, dx: x - cx, dz: z - cz, ground: Math.max(ground, SEA - size * 0.02), afloat: ground < SEA - size * 0.12,
-        late: Math.hypot(x - fromX, z - fromZ) / WAVE + bird.r * 0.7, faces: (bird.r2 - 0.5) * 0.7, shade: shadeAt(x, z)
+        x, z, dx: x - cx, dz: z - cz, ground: Math.max(ground, SEA - size * 0.02), afloat: swimsAt(ground, size),
+        late: Math.hypot(x - fromX, z - fromZ) / WAVE + bird.r * 0.7, faces: (bird.r2 - 0.5) * 0.7, shade: shadeAt(x, z),
+        young: bird.r > 1 - stance.young
       };
     });
-  const plan = {ways, chosen, birds, base, turn: crowd.own * TAU};
+  const streams = restOf(birds, crowd.own, crowd.wind, stance.roams);
+  const plan = {ways, chosen, birds, base, streams, turn: crowd.own * TAU};
   known.set(group.g, plan);
   return plan;
 }
@@ -270,13 +276,24 @@ export function sinceAlarm(crowd, time) {
   return since;
 }
 
+/* and how long it is until the next */
+function tillAlarm(crowd, time) {
+  let till = 1e9;
+  for (const at of crowd.rises) {
+    const wait = time < at ? at - time : crowd.period - ((time - at) % crowd.period);
+    if (wait < till && goesUp(time + wait)) till = wait;
+  }
+  return till;
+}
+
 /* every bird of the crowd at a time (seconds since the world opened), into group.list: where it is (x, y, z), which way
    it heads (h), how it banks (ro) and pitches, how fast it flies (v), its beat (cycle, am), and how much it flies
    (aloft: 0 it stands, 1 its wings are out). Gives how many are up */
 export function crowdAt(group, def, time) {
-  const {ways, chosen, birds, base, turn} = planOf(group, def),
+  const {ways, chosen, birds, base, streams, turn} = planOf(group, def),
     {crowd} = group.g,
     since = sinceAlarm(crowd, time),
+    till = tillAlarm(crowd, time),
     way = ways[chosen[lastRise]],
     high = way.high,
     build = flyFrame(def),
@@ -288,19 +305,30 @@ export function crowdAt(group, def, time) {
       bird = group.list[i],
       t = since - own.late,
       left = way.seconds - t;
-    /* on the ground it faces the wind, each a little otherwise, and turns its body a little now and then */
-    const faces = own.faces + 0.16 * Math.sin(time * 0.11 + bird.ph) * Math.sin(time * 0.037 + bird.ph * 2);
+    /* where it rests now: the way it flies begins and ends there */
+    const drift = driftOf(streams, own, time),
+      homeX = own.x + drift.dx,
+      homeZ = own.z + drift.dz,
+      height = heightAt(homeX, homeZ);
+    own.ground = Math.max(height, SEA - size * 0.02);
+    own.afloat = swimsAt(height, size);
+    own.pace = Math.hypot(drift.vx, drift.vz);
+    own.goes = Math.atan2(drift.vz, drift.vx);
     if (t <= 0 || left <= 0) {
-      bird.x = own.x;
+      /* the alarm has gone and has not come to it yet, or it is down since -left seconds */
+      const rest = t <= 0 ? restful(own, -t, 1e9) : restful(own, till + own.late, -left);
+      bird.x = homeX;
       bird.y = own.ground;
-      bird.z = own.z;
-      bird.h = upwind + faces;
+      bird.z = homeZ;
+      bird.h = turnTo(own, time, drift, rest, upwind + own.faces);
+      poseOf(own, time, drift, rest);
       bird.ro = bird.pitch = bird.v = bird.aloft = 0;
       bird.am = 1;
       bird.cycle = time * build.hz + bird.ph;
       continue;
     }
     up++;
+    poseOf(own, time, drift, 0);
     const tick = Math.min(Math.floor(t / TICK), way.count - 2),
       share = t / TICK - tick,
       share2 = share * share,
@@ -321,15 +349,24 @@ export function crowdAt(group, def, time) {
     const swayX = 0.7 * size * Math.sin(t * 0.7 + bird.ph) * opened,
       swayZ = 0.7 * size * Math.sin(t * 0.6 + bird.ph * 2.3) * opened,
       swayY = (0.6 * Math.sin(t * 0.8 + bird.ph * 1.7) + 5 * (bird.r2 - 0.5)) * size * opened;
-    bird.x = own.x + flownX + own.dx * breath + swayX;
-    bird.z = own.z + flownZ + own.dz * breath + swayZ;
+    bird.x = homeX + flownX + own.dx * breath + swayX;
+    bird.z = homeZ + flownZ + own.dz * breath + swayZ;
     bird.y =
       lerp(own.ground, base, opened) + (high + 2.5 * Math.sin(t * 0.13 + turn) * opened) * climbed +
       lean * opened + swayY;
     /* its wings are out before it leaves the ground, and folded when it stands */
     bird.aloft = smooth(0, 0.7, t) * smooth(0, 0.9, left);
     const stands = 1 - smooth(0, 2, t) * smooth(0, 2.5, left);
+    /* it leaves the way it lay, if it had not come round to the wind yet */
+    const leaves = left > way.seconds / 2,
+      saw = time - own.turned >= 0 && time - own.turned < way.seconds,
+      faces = leaves && saw ? Math.atan2(Math.sin(own.h - upwind), Math.cos(own.h - upwind)) : own.faces;
     bird.h = lerp(way.h[tick], way.h[tick + 1], share) + faces * stands;
+    if (left < 0.5) {
+      own.h = bird.h;
+      own.turned = time;
+      own.spin = 0;
+    }
     bird.ro = lerp(way.roll[tick], way.roll[tick + 1], share) + 0.12 * Math.sin(t * 0.9 + bird.ph) * opened;
     bird.v = lerp(way.v[tick], way.v[tick + 1], share);
     /* it stands up on its tail as it leaves and as it comes in */
@@ -350,6 +387,7 @@ const birdLayer = layer(4000),
   shadowLayer = layer(900),
   shadowMesh = hang(strokeMesh(shadowLayer, strokeMat(COMMON, ['WORLD'], {blend: true, minPx: 1.5}), 2), 4.7);
 const FULL_LIGHT = [1, 1, 1],
+  WAKE = [0.6, 0.7, 0.72],
   UP = [0, 1, 0],
   colour = (albedo, light, scale = 1) => [
     albedo[0] * light[0] * scale, albedo[1] * light[1] * scale, albedo[2] * light[2] * scale
@@ -358,12 +396,16 @@ const FULL_LIGHT = [1, 1, 1],
   down3 = [0, 0, 0],
   flat3 = [0, 0, 0];
 /* how a kind stands: its length and height in spans, and where its head is; thin: how thick the neck is, as a share of
-   the body; crest: how long the feathers on its head are */
+   the body; crest: how long the feathers on its head are; roams: how much of what resting.js has for a crowd it does;
+   young: how many are birds of the year, in their grey coat */
 const STANCE = {
-  goose: {body: 0.33, deep: 0.135, leg: 0.11, neck: 0.18, thin: 0.36, crest: 0},
-  lapwing: {body: 0.23, deep: 0.115, leg: 0.1, neck: 0.075, thin: 0.6, crest: 0.09}
+  goose: {body: 0.33, deep: 0.135, leg: 0.11, neck: 0.18, thin: 0.36, crest: 0, roams: 1, young: 0.24},
+  lapwing: {body: 0.23, deep: 0.115, leg: 0.1, neck: 0.075, thin: 0.6, crest: 0.09, roams: 0.45, young: 0}
 };
-function paintBird(bird, own, def, build, stance, opacity, distance, time) {
+const stanceOf = def => STANCE[flyFrame(def).kind] || STANCE.goose;
+/* the young of the year are grey, not white: how much of the light they give back, and of the blue in it */
+const YOUNG = [0.74, 0.73, 0.75];
+function paintBird(bird, own, def, build, stance, opacity, distance) {
   const size = def.span * bird.s,
     aloft = bird.aloft,
     cosH = Math.cos(bird.h),
@@ -391,12 +433,13 @@ function paintBird(bird, own, def, build, stance, opacity, distance, time) {
     topLight = lit(FULL_LIGHT, up3, sun, lightY),
     /* what is under it gets its light from the side as well, or a white bird would be black from below */
     underLight = mix3(lit(FULL_LIGHT, down3, sun, lightY), lit(FULL_LIGHT, [toX, 0.2, toZ], sun, lightY), 0.45),
-    under = def.under || def.col,
+    coat = own.young ? def.col.map((part, i) => part * YOUNG[i]) : def.col,
+    under = def.under || coat,
     /* a bird on the ground is seen from its side as well: its flank */
-    bodyColour = mix3(colour(under, underLight), colour(def.col, topLight), aloft > 0 ? lerp(0.75, top, aloft) : 0.75);
+    bodyColour = mix3(colour(under, underLight), colour(coat, topLight), aloft > 0 ? lerp(0.75, top, aloft) : 0.75);
   const standing = 1 - aloft,
     seed = bird.seed,
-    legs = own.afloat ? 0.02 : stance.leg,
+    legs = lerp(stance.leg, 0.02, own.afloat),
     midY = bird.y + size * (standing * (legs + stance.deep * 0.5)),
     half = size * stance.body * 0.5,
     rise = Math.sin(bird.pitch) * half;
@@ -405,7 +448,7 @@ function paintBird(bird, own, def, build, stance, opacity, distance, time) {
     share = ((size / distance) * 0.4663) / Math.tan((cam.fov * Math.PI) / 360),
     fine = smooth(0.014, 0.03, share) * standing;
   /* its image in the water: a pale streak under it, toward the eye */
-  if (own.afloat && fine > 0.02) {
+  if (own.afloat * fine > 0.02) {
     const flat = Math.hypot(toX, toZ) || 1,
       wide = size * stance.body * 0.8,
       off = wide * 0.25,
@@ -414,45 +457,67 @@ function paintBird(bird, own, def, build, stance, opacity, distance, time) {
       image = times(bodyColour, 0.72),
       index = put(
         birdLayer, mx - cosH * half, SEA + 0.02, mz - sinH * half, mx, SEA + 0.02, mz, mx + cosH * half, SEA + 0.02,
-        mz + sinH * half, wide, image, image, 2, startTime - 60, 0.6, opacity * fine * 0.42, (seed + 0.77) % 1
+        mz + sinH * half, wide, image, image, 2, startTime - 60, 0.6, opacity * fine * own.afloat * 0.42,
+        (seed + 0.77) % 1
       );
     lie(birdLayer, index, UP);
+    /* the water it parts as it paddles: two soft pale arms from its breast, behind it on either side */
+    const ahead = smooth(0.75, 0.97, Math.cos(own.goes - bird.h)),
+      /* only near: far off they are thin lines, that look like legs */
+      close = smooth(0.036, 0.07, share),
+      parts = smooth(0.14, 0.34, own.pace) * ahead * close * own.afloat * opacity * 0.3;
+    if (parts > 0.02)
+      for (const sign of [-1, 1]) {
+        const angle = own.goes + Math.PI + sign * 0.33,
+          long = size * lerp(0.6, 1.3, smooth(0.14, 0.5, own.pace)),
+          alongX = Math.cos(angle) * long,
+          alongZ = Math.sin(angle) * long,
+          fromX = bird.x + cosH * half * 0.7,
+          fromZ = bird.z + sinH * half * 0.7,
+          pale = colour(WAKE, topLight),
+          line = put(
+            birdLayer, fromX, SEA + 0.02, fromZ, fromX + alongX * 0.5, SEA + 0.02, fromZ + alongZ * 0.5, fromX + alongX,
+            SEA + 0.02, fromZ + alongZ, size * 0.13, pale, pale, 4, startTime - 60, 0.6, parts, (seed + 0.67) % 1
+          );
+        lie(birdLayer, line, UP);
+      }
   }
   put(
     birdLayer, bird.x - cosH * half * 1.25, midY - rise - standing * size * 0.015, bird.z - sinH * half * 1.25, bird.x,
     midY, bird.z, bird.x + cosH * half, midY + rise + standing * size * 0.02, bird.z + sinH * half, size * stance.deep,
     bodyColour, bodyColour, 2, startTime - 60, 0.25, opacity, seed
   );
-  /* the neck: up when it stands, down to the ground when it feeds, ahead when it flies */
-  const nods = Math.sin(time * 0.13 + bird.ph * 3) + 0.4 * Math.sin(time * 0.31 + bird.ph),
-    feeds = own.afloat ? 0 : smooth(0.1, 0.5, nods),
+  /* the neck: as it holds it at rest (poseOf in resting.js), ahead when it flies */
+  const {pose} = own,
     long = size * stance.neck,
-    ahead = lerp(lerp(0.45, 0.85, feeds), 1, aloft) * long,
-    high = lerp(lerp(0.95, -0.75, feeds), 0.05, aloft) * long,
+    ahead = lerp(pose.ahead, 1, aloft) * long,
+    high = lerp(pose.high, 0.05, aloft) * long,
+    midAhead = lerp(pose.midAhead, 0.45, aloft) * long,
+    midHigh = lerp(pose.midHigh, 0.031, aloft) * long,
     headColour = def.head
       ? colour(def.head, mix3(underLight, topLight, 0.7))
-      : mix3(colour(under, underLight), colour(def.col, topLight), 0.8),
+      : mix3(colour(under, underLight), colour(coat, topLight), 0.8),
     fx = bird.x + cosH * half * 0.8,
     fz = bird.z + sinH * half * 0.8,
     fy = midY + rise * 0.8;
   put(
-    birdLayer, fx + toX * lift, fy + toY * lift, fz + toZ * lift, fx + cosH * ahead * 0.45 + toX * lift,
-    fy + high * 0.62 + toY * lift,
-    fz + sinH * ahead * 0.45 + toZ * lift, fx + cosH * ahead + toX * lift, fy + high + toY * lift,
+    birdLayer, fx + toX * lift, fy + toY * lift, fz + toZ * lift, fx + cosH * midAhead + toX * lift,
+    fy + midHigh + toY * lift,
+    fz + sinH * midAhead + toZ * lift, fx + cosH * ahead + toX * lift, fy + high + toY * lift,
     fz + sinH * ahead + toZ * lift,
     size * stance.deep * lerp(0.5, stance.thin, fine), headColour, headColour, 0, startTime - 60, 0.25, opacity,
     (seed + 0.31) % 1
   );
   if (standing > 0.02) {
     /* a dark bird with a white belly: that line is what is seen of it on brown land */
-    if (def.under && !own.afloat) {
+    if (def.under && own.afloat < 0.98) {
       const belly = colour(def.under, mix3(underLight, topLight, 0.45)),
         low = midY - size * stance.deep * 0.33;
       put(
         birdLayer, bird.x - cosH * half * 0.95 + toX * lift, low + toY * lift, bird.z - sinH * half * 0.95 + toZ * lift,
         bird.x + toX * lift, low - size * 0.012 + toY * lift, bird.z + toZ * lift, bird.x + cosH * half * 0.6 + toX * lift,
         low + size * 0.01 + toY * lift, bird.z + sinH * half * 0.6 + toZ * lift, size * stance.deep * 0.5, belly, belly, 2,
-        startTime - 60, 0.25, opacity * standing, (seed + 0.83) % 1
+        startTime - 60, 0.25, opacity * standing * (1 - own.afloat), (seed + 0.83) % 1
       );
     }
     if (fine > 0.02) {
@@ -460,15 +525,16 @@ function paintBird(bird, own, def, build, stance, opacity, distance, time) {
       const tipX = fx + cosH * ahead + toX * lift * 1.3,
         tipY = fy + high + toY * lift * 1.3,
         tipZ = fz + sinH * ahead + toZ * lift * 1.3,
-        down = lerp(0.1, 0.9, feeds),
+        {down} = pose,
+        bare = 1 - pose.tuck,
         reachOf = far => [tipX + cosH * far * size, tipY - down * far * size, tipZ + sinH * far * size],
         stretch = (from, to, width, dye, shape, rise, seedAt) => {
           const a = reachOf(from),
             b = reachOf(to);
           put(
             birdLayer, a[0], a[1] + rise * size, a[2], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + rise * size * 0.35,
-            (a[2] + b[2]) / 2, b[0], b[1], b[2], width * size, dye, dye, shape, startTime - 60, 0.2, opacity * fine,
-            (seed + seedAt) % 1
+            (a[2] + b[2]) / 2, b[0], b[1], b[2], width * size, dye, dye, shape, startTime - 60, 0.2,
+            opacity * fine * bare, (seed + seedAt) % 1
           );
         };
       if (def.bill) stretch(0.028, 0.075, 0.028, colour(def.bill, topLight), 1, 0, 0.91);
@@ -568,7 +634,7 @@ export function paintCrowd(group, def, time, opacity, seen, groundOf) {
   if (Math.hypot(group.g.cx - cam.x, base - cam.y, group.g.cz - cam.z) > GONE + 250) return;
   crowdAt(group, def, time);
   const build = flyFrame(def),
-    stance = STANCE[build.kind] || STANCE.goose,
+    stance = stanceOf(def),
     casts = day ? uniforms.uCast.value.y : 1;
   for (let i = 0; i < birds.length; i++) {
     const bird = group.list[i],
@@ -580,8 +646,10 @@ export function paintCrowd(group, def, time, opacity, seen, groundOf) {
       whole = bird.aloft * (1 - smooth(WHOLE[0], WHOLE[1], distance));
     /* its shadow: small, on the ground beside it; gone as it leaves */
     const near = 1 - smooth(120, 200, distance),
-      dark = casts * shown * near * own.shade * smooth(3.5, 0.5, bird.y - own.ground) * (1 - bird.aloft * 0.6);
-    if (dark > 0.02 && !own.afloat) {
+      dark =
+        casts * shown * near * own.shade * smooth(3.5, 0.5, bird.y - own.ground) * (1 - bird.aloft * 0.6) *
+        (1 - own.afloat);
+    if (dark > 0.02) {
       own.under ??= groundOf(own.x, own.z);
       if (day || !own.dark) own.dark = lit(own.under[0], own.under[1], 0, own.under[2], 0.8);
       const long = def.span * 0.5,
@@ -595,7 +663,7 @@ export function paintCrowd(group, def, time, opacity, seen, groundOf) {
       lie(shadowLayer, index, UP);
     }
     const bold = lerp(1, BOLD, smooth(60, 180, distance));
-    if (whole < 0.98) paintBird(bird, own, def, build, stance, shown * bold * (1 - whole), distance, time);
+    if (whole < 0.98) paintBird(bird, own, def, build, stance, shown * bold * (1 - whole), distance);
     if (whole > 0.02) flier(birdLayer, birdLayer, shown * whole, startTime - 60, bird, def, time);
   }
 }

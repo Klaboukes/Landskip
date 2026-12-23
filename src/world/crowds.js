@@ -200,27 +200,36 @@ export function crowds(W) {
   }
   if (!best) return;
   const {x, z} = best;
-  /* a spot for each: on a net of triangles, each a little off its knot, the nearest to the middle first; the edge of
-     the crowd is not a circle */
+  /* a spot for each: on a net of triangles, each a little off its knot, the nearest to the middle first. The edge of
+     the crowd is not a circle, there is open water in it (gaps: they fill last), and some keep apart from the rest
+     (strays) */
   const spots = [],
     row = crowd.room * 0.93,
-    wide = Math.ceil((radius * 1.6) / row);
+    wide = Math.ceil((radius * 1.9) / row),
+    underEye = (spotX, spotZ) => track.some(at => Math.hypot(at[0] - spotX, at[1] - spotZ) < PLACE.near);
   for (let j = -wide; j <= wide; j++)
     for (let i = -wide; i <= wide; i++) {
       const dx = (i + (j & 1) / 2) * crowd.room * 1.07 + (R() - 0.5) * crowd.room * 0.7,
         dz = j * row + (R() - 0.5) * crowd.room * 0.7,
-        ragged = (fbm((x + dx) * 0.06 + 40, (z + dz) * 0.06 + 40, 2) - 0.5) * radius * 1.4;
-      if (fits(x + dx, z + dz) && !browseAt(W, x + dx, z + dz, 2.5)) spots.push([x + dx, z + dz, Math.hypot(dx, dz) +
-        ragged]);
+        ragged = (fbm((x + dx) * 0.06 + 40, (z + dz) * 0.06 + 40, 2) - 0.5) * radius * 2.2,
+        strays = R() ** 7 * radius,
+        gaps = smooth(0.46, 0.56, fbm((x + dx) * 0.11 + 7, (z + dz) * 0.11 + 7, 2));
+      const far = Math.hypot(dx, dz);
+      const open = R() < 0.05 ? 0 : (1 - gaps) * radius * 1.1;
+      if (far > radius * 1.9 || !fits(x + dx, z + dz)) continue;
+      if (browseAt(W, x + dx, z + dz, 2.5) || (far > radius && underEye(x + dx, z + dz))) continue;
+      spots.push([x + dx, z + dz, far + ragged + strays + open, far]);
     }
   spots.sort((a, b) => a[2] - b[2]);
   spots.length = Math.min(spots.length, n);
   if (spots.length < crowd.n[0]) return;
+  /* how large it has become: nine in ten are within it */
+  const reach = spots.map(spot => spot[3]).sort((a, b) => a - b)[Math.floor(spots.length * 0.9)];
   const kind = W.fauna.find(entry => entry.key === key) || {key, def: FAUNA[key]};
   if (!W.fauna.includes(kind)) W.fauna.push(kind);
   W.groups.push({
-    species: kind, n: spots.length, air: true, cx: x, cz: z, rad: radius, ph: 0, alt: 30, dir: R() < 0.5 ? 1 : -1,
-    r: R(),
+    species: kind, n: spots.length, air: true, cx: x, cz: z, rad: Math.max(radius, reach), ph: 0,
+    alt: 30, dir: R() < 0.5 ? 1 : -1, r: R(),
     crowd: {
       period: LOOP, rises, spots: spots.map(spot => spot.slice(0, 2)), alarm: R() * TAU, own: R(), wind: {...W.wind}
     }

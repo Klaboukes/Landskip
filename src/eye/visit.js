@@ -32,6 +32,7 @@ import {groups, aloft, turnover} from '../animals/fauna.js';
 import {birdAt, lands} from '../animals/fliers.js';
 import {breaths, sails} from '../animals/whales.js';
 import {tallNow} from '../animals/beasts.js';
+import {waterline} from '../animals/swimmers.js';
 import {crawlTall, isOut} from '../animals/crawlers.js';
 import {fishSpeed} from '../animals/fishes.js';
 import {shoalAhead} from '../animals/shoal.js';
@@ -789,7 +790,7 @@ const spotOf = (animal, def, out) => {
     out[0] = animal.x;
     out[1] =
       form === 'swim'
-        ? SEA + size * 0.18
+        ? waterline(animal) + size * 0.18
         : (animal.by !== undefined && form === 'wader' ? animal.by : animal.y) + size * (form === 'crawl' ? 0.17 : 0.55);
     out[2] = animal.z;
   }
@@ -812,7 +813,7 @@ const lookTarget = (animal, def) => {
   const size = (def.size || def.span) * (animal.s || 1),
     form = def.form;
   return form === 'swim'
-    ? {x: animal.x, y: SEA, z: animal.z, h: size * 0.35, w: size, reed: true}
+    ? {x: animal.x, y: waterline(animal), z: animal.z, h: size * 0.35, w: size, reed: true}
     : SEA_FORMS[form]
       ? {x: animal.px, y: animal.py - size * 0.2, z: animal.pz, h: size * 0.4, w: size * 0.7}
       : {

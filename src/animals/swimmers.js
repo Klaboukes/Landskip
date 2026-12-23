@@ -262,6 +262,7 @@ function start(animal, build, size, rest) {
   animal.ti = 0;
   animal.tt = 0;
   animal.rg = [];
+  animal.veer = 0; /* which way it turns from the shore */
   animal.ps = new Float64Array(10);
   animal.nod = 0;
   /* one of a group that rests (hours.js) is asleep already, but for one here and there */
@@ -272,10 +273,34 @@ function start(animal, build, size, rest) {
     animal.t = 60 + random() * 240;
   }
 }
+/* where its body meets the water, or the ground it sits on (animal.sits: ponds.js) */
+export const waterline = animal => (animal.sits ? animal.y : SEA);
+/* ONE THAT SITS ON THE BANK stays where it is: it looks about, draws its head in, or sleeps with its bill in its feathers,
+   for a minute or more each, and goes from one to the other as slowly as one that floats does */
+function sit(animal, build, dt, rest) {
+  animal.t -= dt;
+  if (animal.t <= 0) {
+    const roll = random();
+    animal.tucked = roll < (rest ? 0.85 : 0.45) ? 1 : 0;
+    animal.al = !animal.tucked && random() < 0.6 ? 1 : 0;
+    animal.t = animal.tucked ? 60 + random() * 180 : 15 + random() * 45;
+  }
+  const rate = Math.min(1, dt * 0.6);
+  animal.al1 += (animal.al - animal.al1) * rate;
+  animal.alertShown += (animal.al1 - animal.alertShown) * rate;
+  animal.sl1 += (animal.tucked - animal.sl1) * rate;
+  animal.sl += (animal.sl1 - animal.sl) * rate;
+  solve(animal.ps, build, null, 0, animal.alertShown, 0, 0, animal.sl);
+}
 export function paddle(group, animal, def, dt, fits, time) {
   const size = def.size * animal.s,
     build = frame(def);
-  if (animal.tr === undefined) start(animal, build, size, group.g.rest);
+  if (animal.tr === undefined) {
+    start(animal, build, size, group.g.rest);
+    /* some of those on the bank are asleep already */
+    if (animal.sits && animal.seed < 0.45) animal.tucked = animal.sl = animal.sl1 = 1;
+  }
+  if (animal.sits) return sit(animal, build, dt, group.g.rest);
   const bodyLength = build.bl * size,
     cruise = build.pace * Math.sqrt(size),
     maxCurve = Math.min(1 / bodyLength, build.turn / cruise);
@@ -308,10 +333,22 @@ export function paddle(group, animal, def, dt, fits, time) {
       if ((animal.lookTimer -= dt) <= 0) {
         animal.lookTimer = 0.4;
         const lookAhead = 2.4 / maxCurve + animal.v * 2;
-        if (!fits(def, animal.x + Math.cos(animal.h) * lookAhead, animal.z + Math.sin(animal.h) * lookAhead)) {
+        const clear = turned =>
+          fits(def, animal.x + Math.cos(animal.h + turned) * lookAhead, animal.z + Math.sin(animal.h + turned) * lookAhead);
+        if (clear(0) && clear(0.5) && clear(-0.5)) animal.veer = 0;
+        else if (!animal.veer) {
+          /* to one side, the one that comes free soonest, and it keeps to that until the water is clear before it: one that
+             chose anew at every look went straight on, up the bank */
+          animal.veer = random() < 0.5 ? 1 : -1;
+          for (let turned = 0.5; turned < 3; turned += 0.5)
+            if (clear(turned) !== clear(-turned)) {
+              animal.veer = clear(turned) ? 1 : -1;
+              break;
+            }
           if (!pick(group, animal, def, build, size, fits, 1)) arrive(animal, def, build, group.g.rest);
         }
       }
+      if (animal.veer) wantCurve = animal.veer * maxCurve;
     }
   } else if (animal.st === 0) {
     /* feeding: the way of its kind. The pose changes from one way to another only once the head is up */
@@ -789,7 +826,7 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
   aheadX = Math.cos(animal.h);
   aheadZ = Math.sin(animal.h);
   originX = animal.x;
-  originY = SEA + Math.sin(time * 1.1 + animal.ph * 3) * 0.006 * size;
+  originY = animal.sits ? animal.y : SEA + Math.sin(time * 1.1 + animal.ph * 3) * 0.006 * size;
   originZ = animal.z;
   const vx = cam.x - animal.x,
     vy = cam.y - originY,
@@ -802,7 +839,7 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
   const flatDist = Math.hypot(vx, vz) || 1,
     sunSide = clamp(0.5 - (0.5 * (vx * SUNH[0] + vz * SUNH[2])) / flatDist, 0, 1),
     skyColour = mix3(LIGHT.sky[0], LIGHT.sky[1], Math.pow(sunSide, 1.6));
-  if (wnear > 0)
+  if (wnear > 0 && !animal.sits)
     water(waterStrokes, animal, def, build, size, time, wnear, skyColour, 1 - smooth(0.08, 0.4, Math.abs(vy) / dist));
   if (animal.dv > 0.985) return; /* under water */
   /* how large it stands on the picture: showMasses the masses, showDetail what shows from some 16 px of bird, showFine
@@ -816,7 +853,7 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
   const sideSeen = clamp((-aheadZ * vx + aheadX * vz) / flatDist, -1, 1);
   /* THE LIGHT: the side turned to the eye is in the sun or in the shade, the far wing darker */
   const seen = animal.sv,
-    light = lit(FULL_LIGHT, [SUNH[0] * 0.35, 0.75, SUNH[2] * 0.35], seen, SEA + size, 0.86);
+    light = lit(FULL_LIGHT, [SUNH[0] * 0.35, 0.75, SUNH[2] * 0.35], seen, originY + size, 0.86);
   const sunShare = 0.5 + 0.5 * clamp((-aheadZ * SUNH[0] + aheadX * SUNH[2]) * sideSeen * 1.6, -1, 1),
     nearShade = lerp(0.76, 1.04, sunShare),
     farShade = 0.66,

@@ -88,6 +88,40 @@ export async function poses(name,k,x,z,o={}){const F=await import('../src/world/
  const V=[['side',Math.PI/2,.12,0],['three quarters',Math.PI/4,.17,0],['from before',0,.12,0],['from above',Math.PI/2,.8,0],['from behind',Math.PI*.8,.17,0],o.sit?['sits up',Math.PI/2,.12,0,1]:['head down',Math.PI/2,.12,1]];
  V.forEach((v,i)=>{const a=one(k,x,z,{...o,graze:v[3],sit:v[4],sec:v[4]?5:o.sec});aim(a,d,v[1],v[2],px,lens,v[4]?.3:0);take(g,(i%3)*cw,(i/3|0)*ch,cw,ch);label(g,v[0],(i%3)*cw+4,(i/3|0)*ch+ch-20)});
  label(g,d.name+(o.note?' · '+o.note:''),6,6,1);return send(c,name)}
+/* EVERY SIDE AND EVERY POSE of four-legged kinds, large: a row for each kind. The sheet to find faults on: a body that is closed from its side at the height of the eye may have cracks from a little
+   above, or lose its head when it grazes. px (190): its height at the shoulder. views: which of ROUND, by name; without it all of them.
+     await S.world(7,{biome:'tundra',layout:'plain',season:'summer',sky:'fair'});await S.round('hippo-round',['hippo','zebra'])
+   [name, the way round it from its nose, how steeply the eye looks down, what it does] */
+const LIES = {lies: 1, lieShare: 1, li1: 1}, GRAZES = {g: 1, g1: 1, grazes: 1};
+const ROUND = [
+  ['side', 0.5, 0.07], ['side, from above', 0.45, 0.35], ['ahead', 0.27, 0.12], ['front', 0.03, 0.1], ['behind', 0.75, 0.3],
+  ['rear', 0.97, 0.3], ['far flank', -0.4, 0.15], ['grazes', 0.45, 0.1, GRAZES], ['grazes, ahead', 0.17, 0.12, GRAZES],
+  ['lies', 0.4, 0.15, LIES], ['sleeps', 0.35, 0.15, {...LIES, napShare: 1, na1: 1}], ['gallops', 0.45, 0.1, 'gallop']
+];
+export async function round(name, keys, {x = -60, z = 105, px = 190, views = null, cols = 6, male = true} = {}) {
+  const {FAUNA} = await import('../src/world/nature.js'),
+    list = ROUND.filter(view => !views || views.includes(view[0])),
+    width = Math.round(px * 1.95), height = Math.round(px * 1.5),
+    rows = Math.ceil(list.length / cols),
+    sheet = document.createElement('canvas'), pen = sheet.getContext('2d');
+  sheet.width = width * Math.min(cols, list.length);
+  sheet.height = height * rows * keys.length;
+  for (let i = 0; i < keys.length; i++)
+    for (let j = 0; j < list.length; j++) {
+      const [what, way, up, pose] = list[j], gallops = pose === 'gallop',
+        animal = one(keys[i], x, z, {sec: j ? 1.5 : 5, male, walk: gallops, v: gallops ? 9 : 0});
+      if (!gallops) Object.assign(animal, pose);
+      aim(animal, FAUNA[keys[i]], way * Math.PI, up, px, 8, 0);
+      PW.paint.render(PW.now, 0);
+      const from = cv(), scale = from.height / 768, left = (j % cols) * width, top = (i * rows + ((j / cols) | 0)) * height;
+      pen.drawImage(
+        from, (from.width - width * scale) / 2, (from.height - height * scale) / 2, width * scale, height * scale, left, top,
+        width, height
+      );
+      label(pen, (j ? '' : FAUNA[keys[i]].name + ' · ') + what, left + 4, top + 4);
+    }
+  return send(sheet, name);
+}
 /* birds in the air as the eye has them from o.dist metres (60): a column for each kind, each picture as large as it stands on a screen 1080 high. From below through the eye's own lens (50
    degrees) and, under that, the same picture o.zoom (5) times enlarged; then from below and from the side through the lens drawn in as far as the eye draws it in by itself (o.z: 8 times, OWN.zmax in
    visit.js). What is painted of a bird goes by how large it stands on the picture, so this is what the eye gets there */
@@ -101,7 +135,9 @@ export async function far(name,keys,x,z,o={}){const F=await import('../src/world
  return send(c,name)}
 /* the world for a sheet, opened and waited for: after a reload the page opens its own world some seconds later, over one that was asked for at once (a sheet was painted in the wrong world that way).
    await S.world(12,{biome:'temperate',layout:'plain',season:'summer',sky:'fair'}) gives the world once it stands, asking again as long as another one does */
-export async function world(seed,o){const is=()=>PW.W&&PW.W.seed===seed&&Object.keys(o).every(k=>k==='sky'?(PW.W.sky&&PW.W.sky.kind)===o.sky.split(':')[0]:PW.W[k]===o[k]),nap=ms=>new Promise(r=>setTimeout(r,ms));
+export async function world(seed,o){const is=()=>PW.W&&PW.W.seed===seed&&Object.keys(o).every(k=>k==='sky'?(PW.W.sky&&PW.W.sky.kind)===o.sky.split(':')[0]:PW.W[k]===o[k]),
+  /* a page that is hidden has its timers held back, to one a minute: it waits by asking the server instead */
+  nap=async ms=>{for(const t=performance.now();performance.now()-t<ms;)await(await fetch('/index.html')).text()};
  for(let i=0;i<60&&!PW.W;i++)await nap(500);
  for(let k=0;k<5&&!is();k++){PW.another(seed,o);PW.run(3);await nap(1200);PW.run(5,10)}return PW.W}
 /* PLANTS (since step 30): trees and shrubs (keys of FLORA), each standing alone in the line-up (PW.lineup in flora.js), as the eye has them through its own lens (50 degrees) on a screen o.scr

@@ -1141,7 +1141,10 @@ export function groundAlb(x, z, height, ny) {
   if (elevation > 1.1)
     for (const field of FIELDS) {
       const amount = fieldMask(field, x, z, elevation);
-      if (amount > 0) colour = mix3(colour, field.col, amount * field.tint * (0.75 + 0.5 * n4));
+      /* a field of flowers in touches: most of the ground hardly tinted, one stroke in five with far more, so that it
+         is still a field past where its flowers are painted, and near by the ground between them keeps its green */
+      const touches = field.tint < 0.2 ? 0.6 + 1.7 * smooth(0.52, 0.78, n3) : 0.75 + 0.5 * n4;
+      if (amount > 0) colour = mix3(colour, field.col, amount * field.tint * touches);
     }
   /* the flowers that stand in stretches (stand in flora.js: the same sums) are painted one by one only near the eye,
      and from far off their meadow was plain green: a breath of their colour in the ground, and here and there a touch

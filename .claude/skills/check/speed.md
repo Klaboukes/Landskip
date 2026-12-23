@@ -10,6 +10,9 @@ of one call; `tools/checks.mjs` shares one with other checks, never with a bench
 - `node tools/turns.mjs hold 10 "the fungi in the pane"`, in the background: once its output says `your turn`, measure; stop the task when done. It ends by itself after those ten minutes.
 - `node tools/turns.mjs alone "what it is" -- node some-script.mjs` has a turn while that command runs (`shared` for work that only loads the processor).
 
+To open a world for the owner: `node tools/show.mjs <port> <seed>`, in the background; it waits for its turn too, and keeps benches off for two minutes so that the world paints itself on. **A page from localhost holds its picture still while a bench runs** (`tools/aside.js`;
+the console says so), also in the pane: that is no fault. The mouse or a key wakes it for five minutes, and the bench then does that run again. During a `hold` pages paint on, for one of them may be what is measured.
+
 What takes no turn cannot be held back: the owner's own Firefox, a pane that paints, a branch from before 2026-12-23. `bench.ps1` looks what others use of the card and the processors before each run (it waits three minutes a call at the most) and during it, and
 marks the line `NOT QUIET`, with who it was. Such a figure is a guide, no more. The line also has the card's clock, which the card sets itself: on 2026-12-23 it stayed at 855 MHz for an hour with nothing beside it, and the mangrove read 24 ms, the palm shore 27 to 33 for its 9.8.
 Figures at different clocks cannot be set side by side, and one at 855 says nothing about the 25 ms. Do not close what is someone else's.

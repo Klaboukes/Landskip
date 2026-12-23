@@ -10,7 +10,7 @@ import {
   REGION, REGIONS, AREA_HALF, HALF, TAU, SEA, lerp, smooth, mix3, times, mkRng, woodAt, fieldAt, fbm, handOn, stoneTop
 } from '../world/world.js';
 import {STROKE_SIZE, layer, put, lie, more, leafage, strokeMesh, strokeMat} from '../paint/brush.js';
-import {tree} from './trees.js';
+import {tree, HOLDS} from './trees.js';
 import {plant} from './shrubs.js';
 import {rooted, floor as floorP, scarce} from './seabed.js';
 import {sward} from './sward.js';
@@ -39,7 +39,8 @@ for (const material of [treeMaterial, reefMaterial, herbMaterial]) hang(strokeMe
 const SNOW_COLOR = [0.92, 0.92, 0.97];
 
 /* the stroke being put down: into layer strokes, at the second birth, with dice of the plant's own. currentRank: what
-   the stroke is to the plant's form, 0 its body (a trunk, the one dark stroke of a conifer or a cypress), .5 a mass of
+   the stroke is to the plant's form, 0 its body (a trunk, the one dark stroke of a conifer or a cypress), .4 a limb that
+   holds up a crown that would float without it (HOLDS in trees.js), which stays as long, .5 a mass of
    a crown blocked in, which stays nearly as long, 1 what shows of it (a dab of leaf or a light on it, the dark heart of
    a mass of leaf, a bough, a bare limb, twigs), .7 blossom, which goes a little later, 2 a small touch, a little
    sooner, 2.5 a limb inside a crown, which shows only where the leaf has gone, so it goes first, 3 a touch seen only
@@ -92,8 +93,9 @@ function stroke(p0, p1, p2, width, c1, c2, shape, dry, swayStart, swayEnd, trans
    the dark hearts kept first the far woods went dark). The ranks run evenly from 0 to 1, so that a plant that keeps a
    third keeps a third of its strokes. A plant of many strokes (a tree of trees.js) keeps no more than TREE_KEPT far
    off: its first TREE_KEPT share the ranks up to the least that is kept, the rest the others. .5: a mass of a crown
-   blocked in (trees.js), kept right after the body, so that a far crown keeps its outline. 3: a touch that only shows
-   near by (a tree's fine touches), which goes first of all.
+   blocked in (trees.js), kept right after the body, so that a far crown keeps its outline. .4: the limbs that hold a
+   crown up, between the two and on top of the number a far tree keeps, so that its crown loses nothing to them.
+   3: a touch that only shows near by (a tree's fine touches), which goes first of all.
    small: a shrub keeps no more than SHRUB_KEPT, and lets the rest go sooner, between some 80 and 190 units: it is a
    fifth of a tree's height. A coral is as small: CORAL_KEPT; and no stroke under water ranks above .85, or the last of
    them would never show in full, also close by (the fade of RANK runs .15 past the rank). Slot 29: 1 where a stroke may
@@ -105,12 +107,15 @@ function ranks(from, small) {
   const data = strokes.a,
     count = strokes.n - from,
     order = [];
+  let holding = 0;
   if (count < 1) return;
   for (let j = 0; j < count; j++) {
-    const kind = data[(from + j) * STROKE_SIZE + 28];
+    const kind = data[(from + j) * STROKE_SIZE + 28],
+      holds = Math.abs(kind - HOLDS) < 0.01;
+    if (holds) holding++;
     order.push([
-      kind < 0.4
-        ? random() * 0.1
+      kind < 0.4 || holds
+        ? random() * 0.1 + (holds ? 0.2 : 0)
         : kind < 0.6
           ? 0.5 + random() * 0.1
           : kind < 0.8
@@ -126,14 +131,22 @@ function ranks(from, small) {
     ]);
   }
   const keepRank = RANKD.z,
-    kept = Math.min(count * keepRank, small ? (W.under ? CORAL_KEPT : SHRUB_KEPT) : TREE_KEPT),
+    share = Math.min(count * keepRank, small ? (W.under ? CORAL_KEPT : SHRUB_KEPT) : TREE_KEPT),
+    kept = Math.min(count, share + holding),
+    /* the ranks a tree past the map keeps (keepFar) hold the limbs too, on top of its share */
+    first = Math.min(kept, share * FAR_SHARE + holding),
+    firstRank = keepRank * FAR_SHARE,
     topRank = W.under ? 0.85 : small ? 0.74 : 1;
   order.sort((x, y) => x[0] - y[0]);
   for (let k = 0; k < count; k++) {
     const at = (from + order[k][1]) * STROKE_SIZE;
     data[at + 29] = order[k][0] < 0.5 ? 0 : 1;
     data[at + 28] =
-      k < kept ? ((k + 0.5) / kept) * keepRank : keepRank + ((k - kept + 0.5) / (count - kept)) * (topRank - keepRank);
+      k + 0.5 < first || first === kept
+        ? ((k + 0.5) / first) * firstRank
+        : k < kept
+          ? firstRank + ((k + 0.5 - first) / (kept - first)) * (keepRank - firstRank)
+          : keepRank + ((k - kept + 0.5) / (count - kept)) * (topRank - keepRank);
   }
 }
 /* a coral has many strokes that show only near by, and a world under water some 13000 plants: where the eye never comes

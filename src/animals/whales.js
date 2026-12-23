@@ -114,6 +114,11 @@ const BUILD = {
     deep: 0.26, mx: 0.42, h0: 0.46, head: 'round', beak: 0, ns: 0, mel: 0.1, dor: [0.43, 0.57, 0.2, -0.02], span: 0.25,
     v: 1.6, a: 20, show: 0.45, nb: [2, 4], ib: 5, dive: [8, 14], leap: 0, coat: 'porpoise'
   },
+  /* the killer whale: thick, a round head, broad paddles, and the highest fin of all */
+  orca: {
+    deep: 0.23, mx: 0.38, h0: 0.44, head: 'round', beak: 0, ns: 0, mel: 0.08, dor: [0.4, 0.53, 0.8, 0.02], span: 0.27,
+    pec: [0.25, 0.16, 0], blow: 'puff', bh: 2.2, v: 2.4, a: 16, show: 0.5, nb: [3, 5], ib: 9, dive: [30, 60], dang: 30, leap: 0
+  },
   irrawaddy: {
     deep: 0.25, mx: 0.4, h0: 0.5, head: 'round', beak: 0, ns: 0, mel: 0.22, dor: [0.56, 0.64, 0.18, 0.05], v: 1.3,
     a: 16, show: 0.4, nb: [2, 3], ib: 6, dive: [10, 18], leap: 0
@@ -125,9 +130,9 @@ const KIND = {
   Megaptera: ['humpback'], Balaenoptera: ['rorqual'], Eschrichtius: ['gray'], Balaena: ['bowhead'], Physeter: ['sperm'],
   Delphinapterus: ['beluga'], Monodon: ['narwhal'], Tursiops: ['dolphin'], Delphinus: ['dolphin'],
   Stenella: ['dolphin', 'spinner'], Lagenorhynchus: ['dolphin', 'whitesided'], Phocoena: ['dolphin', 'porpoise'],
-  Orcaella: ['dolphin', 'irrawaddy']
+  Orcaella: ['dolphin', 'irrawaddy'], Orcinus: ['dolphin', 'orca']
 };
-const SPEC = {'Balaenoptera acutorostrata': 'minke'};
+const SPEC = {'Balaenoptera acutorostrata': 'minke', 'Balaenoptera bonaerensis': 'minke'};
 function makeBuild(def) {
   const genus = def.latin.split(' ')[0],
     names = KIND[genus] || ['dolphin'],
@@ -166,15 +171,20 @@ const halfWidth = (build, u, depth) =>
 /* THE WAY IT GOES. Round a ring of open water that is deep enough along all of it (the largest that fits, near where
    the world put the group), each animal of a group at its own place along it and a little to the side, one following
    the other */
-function ring(group, def, build, length) {
+export function ring(group, def, build, length) {
   const needDepth =
       def.hab === 'channel' ? 1.6 : length >= 5 ? (W.reef && def.form === 'whale' ? WHALE_DEPTH : 4) : 2.5,
     baseRadius = def.hab === 'channel' ? 14 : length >= 5 ? lerp(45, 70, random()) : lerp(30, 50, random());
+  /* among floes (icecoast.js) it needs a round with no ice over it, or it would come up through one: there it looks further
+     from its place, and for smaller rounds */
+  const ice = W.floes && W.floes.length ? W.floes : null,
+    margin = 1.5 + length * 0.3,
+    openAt = (x, z) => heightAt(x, z) < SEA - needDepth && !(ice && ice.some(floe => Math.hypot(floe.x - x, floe.z - z) < floe.r + margin));
   const fit = (cx, cz, radius) => {
     let inside = 0;
     for (let k = 0; k < 48; k++) {
       const t = (k / 48) * TAU;
-      if (heightAt(cx + Math.cos(t) * radius, cz + Math.sin(t) * radius) < SEA - needDepth) inside++;
+      if (openAt(cx + Math.cos(t) * radius, cz + Math.sin(t) * radius)) inside++;
     }
     return inside / 48;
   };
@@ -182,9 +192,9 @@ function ring(group, def, build, length) {
     bestScore = -1;
   for (const shrink of [1, 0.8, 0.62, 0.48, 0.36, 0.26]) {
     const radius = Math.max(baseRadius * shrink, length * 1.6);
-    for (let tryIndex = 0; tryIndex < 7; tryIndex++) {
-      const angle = (tryIndex * TAU) / 6,
-        off = tryIndex ? radius * 0.6 : 0,
+    for (let tryIndex = 0; tryIndex < (ice ? 90 : 7); tryIndex++) {
+      const angle = tryIndex < 7 ? (tryIndex * TAU) / 6 : tryIndex * 2.4,
+        off = tryIndex < 7 ? (tryIndex ? radius * 0.6 : 0) : tryIndex * 1.1,
         cx = group.x + Math.cos(angle) * off,
         cz = group.z + Math.sin(angle) * off,
         score = fit(cx, cz, radius) + shrink * 0.001;

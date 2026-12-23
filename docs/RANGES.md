@@ -38,8 +38,6 @@ How to read a line:
 | Gulf of California | the pink coralline of the Pacific reefs | of another ocean | more of the rest |
 | mangrove | spot-billed pelican | breeds in the south of India, Sri Lanka and Cambodia; not on the bird list of the Sundarbans | the little cormorant |
 | Barrier Reef | turtle grass, tape seagrass | they grow shallower than the bed of that sea (14 to 22 m) | paddle weed and fern seagrass |
-| Azores | whip coral, seamount gorgonian, bottlebrush coral, lace coral, bird's nest sponge | known there from below 100 m; the bank lies at 60 to 95 m | the bushy black coral |
-| Azores | the grown loggerhead | only young ones feed there | a young one, half a metre across |
 
 **Moved to a part of its region:** Japan has Hokkaido (red-crowned crane, Steller's sea eagle, no macaque), Honshu, Kyushu (white-naped crane, no snow country) and Sado (crested ibis); the taiga Scandinavia with Finland, and the
 Urals; the savanna the soda lakes (lesser flamingo), the plains and Saadani; the Mediterranean the west, the Camargue (its horses) and the east (monk seal, kri-kri, jackal, date palm); the desert Sonora (saguaro) and Baja
@@ -1492,29 +1490,33 @@ Parts: `central` Monterey and Big Sur; `channel` the Channel Islands of Californ
 | egret | Great egret, *Ardea alba* | all | sightings only (GBIF Monterey 81394, Channel Islands 51265) | added |
 | brushrabbit | Brush rabbit, *Sylvilagus bachmani* | central | sightings only (GBIF Monterey 2477, Channel Islands 318) | added |
 
-## deep
+## antarctic
 
-One land, a seamount of the Azores.
+One land, the west coast of the Antarctic Peninsula in its summer (November to February). GBIF: the box 62 to 68° S, 55 to 70° W (2026-12-23).
 
 | key | kind | where in it | checked against | verdict |
 | --- | --- | --- | --- | --- |
-| blackcoral | Black coral, *Antipathella wollastoni* | there | GBIF by depth: 133 above 100 m, none below | lives there |
-| bushyblack | Bushy black coral, *Antipathella subpinnata* | there | Braga-Henriques and others, Biogeosciences 10 (2013); GBIF, one at 40 to 100 m and four at 100 to 200 | added; open: how high up it stands |
-| goldenkelp | Golden kelp, *Laminaria ochroleuca* | there | Azores deep kelp; GBIF 135 | lives there; open: how deep |
-| yellowzoanthid | Yellow cluster anemone, *Parazoanthus axinellae* | there | sightings only (GBIF 6) | open: how deep |
-| purplestar | Purple sea star, *Ophidiaster ophidianus* | there | sightings only (GBIF 90) | lives there |
-| longspine | Long-spined sea urchin, *Centrostephanus longispinus* | there | sightings only (GBIF 10) | open: how deep |
-| spermwhale | Sperm whale, *Physeter macrocephalus* | there | sightings only (GBIF 41066) | lives there |
-| finwhaledeep | Fin whale, *Balaenoptera physalus* | there | sightings only (GBIF 6883) | lives there |
-| blueshark | Blue shark, *Prionace glauca* | there | sightings only (GBIF 221) | lives there |
-| whaleshark | Whale shark, *Rhincodon typus* | there | Santa Maria ISRA; GBIF 15 | lives there |
-| bluefin | Atlantic bluefin tuna, *Thunnus thynnus* | there | sightings only (GBIF 74) | lives there |
-| bluejack | Blue jack mackerel, *Trachurus picturatus* | there | sightings only (GBIF 2340) | lives there |
-| commondolphin | Common dolphin, *Delphinus delphis* | there | sightings only (GBIF 45251) | lives there |
-| sunfish | Ocean sunfish, *Mola mola* | there | sightings only (GBIF 23) | lives there |
-| yellowmouth | Yellowmouth barracuda, *Sphyraena viridensis* | there | sightings only (GBIF 222) | lives there |
-| amberjack | Greater amberjack, *Seriola dumerili* | there | sightings only (GBIF 12) | lives there |
-| grouper | Dusky grouper, *Epinephelus marginatus* | there | sightings only (GBIF 171) | lives there |
-| devilray | Sicklefin devil ray, *Mobula tarapacana* | there | Princess Alice ISRA; GBIF 71 | lives there |
-| youngloggerhead | Loggerhead sea turtle, *Caretta caretta* | there | GBIF 7441; that those of the Azores are young: general knowledge | added, for the grown loggerhead |
-| mauvestinger | Mauve stinger, *Pelagia noctiluca* | there | sightings only (GBIF 84) | lives there |
+| hairgrass | Antarctic hair grass, *Deschampsia antarctica* | there | sightings only (GBIF 578) | added |
+| pearlwort | Antarctic pearlwort, *Colobanthus quitensis* | there | sightings only (GBIF 427) | added |
+| hookmoss | Sickle-leaved hook-moss, *Sanionia uncinata* | there | sightings only (GBIF 1431) | added |
+| bankmoss | Strict haircap, *Polytrichum strictum* | there | sightings only (GBIF 231) | added |
+| beardlichen | Antarctic beard lichen, *Usnea antarctica* | there | sightings only (GBIF 749) | added |
+| sunburstlichen | Elegant sunburst lichen, *Rusavskia elegans* | there | sightings only (GBIF 527) | added |
+| prasiola | Crisped prasiola, *Prasiola crispa* | there | sightings only (GBIF 177) | added |
+| gentoo | Gentoo penguin, *Pygoscelis papua* | there | sightings only (GBIF 16148) | added |
+| adelie | Adélie penguin, *Pygoscelis adeliae* | there | sightings only (GBIF 14311) | added |
+| chinstrap | Chinstrap penguin, *Pygoscelis antarcticus* | there | sightings only (GBIF 10351) | added |
+| weddellseal | Weddell seal, *Leptonychotes weddellii* | there | sightings only (GBIF 47751) | added |
+| crabeater | Crabeater seal, *Lobodon carcinophaga* | there | sightings only (GBIF 56955) | added |
+| humpback | Humpback whale, *Megaptera novaeangliae* | there | sightings only (GBIF 43431) | added |
+| antarcticminke | Antarctic minke whale, *Balaenoptera bonaerensis* | there | sightings only (GBIF 181) | added |
+| orca | Killer whale, *Orcinus orca* | there | sightings only (GBIF 2407) | added |
+| giantpetrel | Southern giant petrel, *Macronectes giganteus* | there | sightings only (GBIF 8632) | added |
+| brownskua | Brown skua, *Stercorarius antarcticus* | there | sightings only (GBIF 6508) | added |
+| snowpetrel | Snow petrel, *Pagodroma nivea* | there | sightings only (GBIF 3557) | added |
+| capepetrel | Cape petrel, *Daption capense* | there | sightings only (GBIF 5651) | added |
+| kelpgull | Kelp gull, *Larus dominicanus* | there | sightings only (GBIF 10161) | added |
+| antarctictern | Antarctic tern, *Sterna vittata* | there | sightings only (GBIF 9638) | added |
+| antarcticshag | Antarctic shag, *Leucocarbo bransfieldensis* | there | sightings only (GBIF 953) | added |
+| stormpetrel | Wilson's storm petrel, *Oceanites oceanicus* | there | sightings only (GBIF 11061) | added |
+| sheathbill | Snowy sheathbill, *Chionis albus* | there | sightings only (GBIF 6107) | added |

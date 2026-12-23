@@ -14,6 +14,7 @@ import {tree, HOLDS} from './trees.js';
 import {plant} from './shrubs.js';
 import {rooted, floor as floorP, scarce} from './seabed.js';
 import {sward} from './sward.js';
+import {guanoAt} from '../world/icecoast.js';
 import {grass as grassP, reed as reedP, flower as flowerP, cushion as cushionP} from './herbs.js';
 import {
   W, startTime, NOW, heightAt, normalAt, lit, sunVis, shadeAt, SUNK, BACK, groundAlb, meadowAlb, snowAt, fieldMask,
@@ -588,7 +589,7 @@ hooks.plants = function* (region, early) {
   yield;
   shadowStrokes = shadowLayer;
   currentRank = 0;
-  if (!lineupPlants)
+  if (!lineupPlants && !W.biomeDef.bergs) /* those of an ice coast: bergs.js */
     for (const rock of W.boulders) {
       if (Math.abs(rock.x - region.cx) > REGION / 2 || Math.abs(rock.z - region.cz) > REGION / 2) continue;
       strokes = layerAt(rock.x, rock.z, layers);
@@ -785,6 +786,8 @@ function sow(ci, cj, {B, grasses, reed, flowers, rc, rs}, begin, out) {
   if (above < -0.4) return;
   const normal = normalAt(x, z);
   if (normal[1] < 0.86) return;
+  /* on an ice coast nothing grows through the snow, nor where the penguins tread */
+  if (B.snowline && (snowAt(x, z) > 0.4 || guanoAt(W, x, z) > 0.25)) return;
   begin(x, z, normal, above);
   /* reeds: beds in the shallows and on the wet shore */
   if (reed && above < 0.9) {

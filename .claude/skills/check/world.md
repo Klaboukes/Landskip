@@ -11,7 +11,7 @@ It makes seeds 1 to 50 twice, in two orders and with `Math.random` taken away, a
 
 Over 300 seeds every region and every shape (`LAYOUTS`) should turn up. Seeds for the kinds of world, as of 2026-12-14: island 3,
 bay 20, hills 2 and 118, plain 8 and 23, coast 34, delta 30 and 70, river 223 and 113, wetland 29, valley 15 and 4, reef 14, coral bank 10,
-kelp 5 and 40, the deep 48.
+kelp 5 and 40, the ice coast 48, 133, 79 (under snow), 284.
 
 After a change to where groups stand, count how many herds of grazers stand where the ground is grown (`grownAt` in `world.js`, 0.5 or
 more over half of a herd's circle) over 100 land worlds: 94.5% on 2026-12-15 (step 9), 84.1% before. `PW.census.grown()` counts it for the

@@ -399,7 +399,11 @@ const CUSHION = {
   Pectis: {body: 'pad', lc: [0.16, 0.27, 0.07], fl: 'rays', nf: 12, fr: 0.009},
   Zinnia: {body: 'dome', lc: [0.28, 0.34, 0.2], fl: 'rays', nf: 9, fr: 0.013},
   Cerastium: {body: 'pad', lc: [0.28, 0.35, 0.22], fl: 'stars', nf: 9, fr: 0.011},
-  Derris: {body: 'runner', lc: [0.07, 0.22, 0.05], fl: 'dots', nf: 6, fr: 0.01, big: 1}
+  Derris: {body: 'runner', lc: [0.07, 0.22, 0.05], fl: 'dots', nf: 6, fr: 0.01, big: 1},
+  /* the Antarctic (antarctic.js): mosses, lichens and a seaweed, that bear nothing */
+  Colobanthus: {body: 'pad', lc: [0.27, 0.42, 0.11], fl: 'none'}, Sanionia: {body: 'pad', lc: [0.36, 0.42, 0.1], fl: 'none'},
+  Usnea: {body: 'puffs', fl: 'none'}, Rusavskia: {body: 'pad', lc: [0.72, 0.31, 0.04], fl: 'none'},
+  Prasiola: {body: 'pad', lc: [0.09, 0.28, 0.08], fl: 'none'}
 };
 
 const frames = new Map();

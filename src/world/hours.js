@@ -43,6 +43,8 @@ export const KEEPS = {
     'pacificduck', 'bahamapintail', 'pochard', 'shelduck', 'canvasback', 'redshank', 'greenshank', 'willet', 'godwit', 'whimbrel',
     'purplesandpiper', 'piedavocet', 'blackneckedstilt', 'europeangoldenplover', 'americangoldenplover', 'ringedplover', 'killdeer',
     'americanoystercatcher', 'yellowcrowned', 'smithlapwing', 'redwattled',
+    /* a colony of penguins is never still: in its summer the night is hardly dark, and one of each pair is always at sea */
+    'gentoo', 'adelie', 'chinstrap',
     /* rabbits and a small antelope, about most in the dusk */
     'rabbit', 'cottontail', 'brushrabbit', 'dikdik',
     /* under water */

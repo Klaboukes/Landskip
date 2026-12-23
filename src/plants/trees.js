@@ -12,7 +12,7 @@
 // Bare in winter, the limbs and the twigs at their ends are the tree. Every point sways by its height in the tree, so
 // what joins moves
 // together. flora.js lends the brush (each stroke gets a rank there: the trunk first, what is hidden in a crown last).
-import {TAU, lerp, times, mix3, clamp, handOn} from '../world/world.js';
+import {SEA, TAU, lerp, times, mix3, clamp, handOn} from '../world/world.js';
 import {W, lit, shady, SUN, SUNH, add, norm, faces, HEART} from '../paint/paint.js';
 import {leafage} from '../paint/brush.js';
 
@@ -637,6 +637,23 @@ function broad(x, y, z, height, plant, sunlight, density, build) {
         1, [x, startY, z],
         [x + Math.cos(angle) * reach * 0.75, startY - height * 0.02, z + Math.sin(angle) * reach * 0.75],
         [endX, y - 0.4, endZ], height * 0.012 + 0.07, barkColour, times(barkColour, 1.3), 1, 0.4
+      );
+    }
+  }
+  /* and others breathe through roots that stand up out of the mud all round them, thin as pencils (an Avicennia) or as
+     tall as a knee (a Sonneratia): bare at low water */
+  if (def.pencils && y < SEA + 1.6) {
+    const barkColour = lit(times(def.trunk, 0.7), [0, 0.6, 0], sunlight * 0.7, y + 0.2);
+    for (let i = 0; i < 26; i++) {
+      const angle = R() * TAU,
+        off = height * lerp(0.05, 0.42, Math.sqrt(R())),
+        rootX = x + Math.cos(angle) * off,
+        rootZ = z + Math.sin(angle) * off,
+        tall = def.pencils * between(0.6, 1.3);
+      stroke(
+        3, [rootX, y - 0.12, rootZ], [rootX + between(-0.03, 0.03), y + tall * 0.5, rootZ],
+        [rootX + between(-0.05, 0.05), y + tall, rootZ + between(-0.05, 0.05)], 0.05 + tall * 0.05, barkColour,
+        times(barkColour, 1.25), 1, 0.25
       );
     }
   }

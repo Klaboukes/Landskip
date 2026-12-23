@@ -26,7 +26,7 @@ function heights(W, sunNow) {
   const region = W.biomeDef,
     season = region.season[W.season] || {},
     ask = {...region.sky, ...season.sky},
-    warm = /^(savanna|tropical|mangrove|reef|deep)$/.test(W.biome);
+    warm = /^(savanna|tropical|mangrove|reef)$/.test(W.biome);
   let top = warm ? 70 : W.season === 'summer' ? 60 : W.season === 'winter' ? 29 : 46;
   if (region.sunTop) top = region.sunTop + (W.season === 'summer' ? 9 : 0);
   return {top: Math.max(top, sunNow + 2), low: ask.night === 0 ? 4 : -31};

@@ -27,6 +27,7 @@ import {surface, cetacean, blows, water, splash, shade, SHOWS, underSpine, isWha
 import {swarmWorld, swarmStep, swarm} from './swarm.js';
 import {clearSkeins, paintSkein, hangSkeins, skein, farBird} from './skeins.js';
 import {clearCrowds, paintCrowd, hangCrowds, crowdAt, sinceAlarm} from './rising.js';
+import {paintColony, paintHauled} from './icefolk.js';
 import {bandWorld, flamingos, membersOf, paintBand} from './flamingos.js';
 import {shoalWorld, shoalStep, shoal, shoalAway} from './shoal.js';
 
@@ -221,7 +222,7 @@ function settleIn(world, entries, R) {
         h: R() * TAU, t: R() * 20, st: 0, grazes: R() < 0.7 ? 1 : 0, g: 0, walk: 0, ph: R() * TAU, x: 0, z: 0, y: 0,
         targetX: 0, targetZ: 0, sc: null, sn: UP_NORMAL, sx: 1e9, sz: 0, sv: 1
       };
-      if (!entry.air && !entry.band) {
+      if (!entry.air && !entry.band && !entry.colony && !entry.hauled) {
         let placed = false;
         for (let k = 0; k < 14 && !placed; k++) {
           const angle = R() * TAU,
@@ -1277,7 +1278,7 @@ const SMALL = 0.009,
   SCHOOL_FADES = 24,
   SCHOOL_FAR = 60, /* metres: from here on it may fade while it is in the picture */
   ASKED = 4; /* so many groups a frame */
-const ownWay = ({g}) => !!(g.pass || g.crowd || g.band);
+const ownWay = ({g}) => !!(g.pass || g.crowd || g.band || g.colony || g.hauled);
 export const turnover = {turns: 0, staying: null};
 const LAYERS = [
   bodyLayer, shadowLayer, blowLayer, swimmerLayer, waterLayer, jellyLayer, glideLayer, fishLayer, wingLayer, whaleLayer,
@@ -1459,11 +1460,29 @@ function toDrink(group, def) {
   return true;
 }
 
+/* what the painters of the ice coast ask for (icefolk.js) */
+const lent = cosView => ({
+  visible: (x, y, z, far) => visible(x, y, z, far, cosView), mark, shadeAt, shadow, bodyLayer, waterLayer, opacity, birth,
+  scale: zoom * 0.4663, day,
+  /* the sky on the water at a place, as the eye has it before it, and the pale of foam in this light */
+  waterColours(x, z) {
+    const vx = cam.x - x,
+      vz = cam.z - z,
+      sunSide = clamp(0.5 - (0.5 * (vx * SUNH[0] + vz * SUNH[2])) / (Math.hypot(vx, vz) || 1), 0, 1),
+      sky = mix3(LIGHT.sky[0], LIGHT.sky[1], Math.pow(sunSide, 1.6)),
+      foam = [LIGHT.pale[0] * LIGHT.tint[0], LIGHT.pale[1] * LIGHT.tint[1], LIGHT.pale[2] * LIGHT.tint[2]];
+    return {sky, pale: capped(mix3(sky, foam, 0.5))};
+  }
+});
 const PAINTERS = {
   quad: quads, flock, soar,
   wader: (group, def, time, dt, cosView) =>
-    group.members ? paintBand(group, time, opacity) : waders(group, def, time, dt, cosView),
-  crawl: crawlers, swim: swims, whale: cetaceans, dolphin: cetaceans, school: schools, glide: glides, jelly: jellies
+    group.members
+      ? paintBand(group, time, opacity)
+      : group.g.colony ? paintColony(group, def, time, lent(cosView)) : waders(group, def, time, dt, cosView),
+  crawl: (group, def, time, dt, cosView) =>
+    group.g.hauled ? paintHauled(group, def, time, lent(cosView)) : crawlers(group, def, time, dt, cosView),
+  swim: swims, whale: cetaceans, dolphin: cetaceans, school: schools, glide: glides, jelly: jellies
 };
 hooks.step = (dt, time, cosView) => {
   now = time;

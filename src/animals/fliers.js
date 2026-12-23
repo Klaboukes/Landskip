@@ -247,7 +247,8 @@ const KIND = {
   Phaethon: 'tropicbird', Apus: 'swift', Tachymarptis: 'swift', Hirundo: 'swallow', Merops: 'beeeater', Zenaida: 'dove',
   Psittacula: 'parakeet', Vanellus: 'lapwing', Thalasseus: 'tern', Gymnogyps: 'vulture', Urile: 'cormorant',
   Columba: 'dove', Patagioenas: 'dove', Ducula: 'dove', Streptopelia: 'dove', Spilopelia: 'dove', Trichoglossus: 'parakeet',
-  Coloeus: 'corvid', Rissa: 'gull', Chlidonias: 'tern', Fulmarus: 'shearwater', Ardenna: 'shearwater', Uria: 'auk', Alle: 'auk',
+  Coloeus: 'corvid', Rissa: 'gull', Chlidonias: 'tern', Fulmarus: 'shearwater', Ardenna: 'shearwater',
+  Macronectes: 'shearwater', Pagodroma: 'shearwater', Daption: 'shearwater', Oceanites: 'shearwater', Leucocarbo: 'cormorant', Chionis: 'dove', Uria: 'auk', Alle: 'auk',
   Delichon: 'swallow', Progne: 'swallow', Tachycineta: 'swallow', Petrochelidon: 'swallow', Ptyonoprogne: 'swallow', Aeronautes: 'swift',
   /* what flies at night (hours.js) */
   Tyto: 'owl', Strix: 'owl', Caprimulgus: 'nightjar', Chordeiles: 'nightjar', Pipistrellus: 'bat', Tadarida: 'bat',
@@ -286,6 +287,12 @@ const GENERA = {
   Rissa: {c0: 0.14, c1: 0.125, c2: 0.028, bd: 0.05, bk: 0.03, bkw: 0.011},
   /* a fulmar: thick in the neck, its wings held stiff and straight, broader than a shearwater's */
   Fulmarus: {bd: 0.055, bw: 0.055, nw: 0.055, hl: 0.055, hd: 0.048, c0: 0.15, c1: 0.14, c2: 0.04, hold: [0, -0.02]},
+  /* its large kin of the south: long narrow wings, a heavy bill; the small petrels: rounder, the wing short and broad */
+  Macronectes: {bd: 0.05, bw: 0.05, nw: 0.045, hl: 0.055, hd: 0.042, bk: 0.05, bkw: 0.018, c0: 0.12, c1: 0.11, c2: 0.035, fq: 3.9},
+  Pagodroma: {bd: 0.05, bw: 0.05, bk: 0.022, c0: 0.15, c1: 0.135, c2: 0.035, gl: 0.45, fq: 5},
+  Daption: {bd: 0.055, bw: 0.055, bk: 0.025, c0: 0.15, c1: 0.14, c2: 0.04, fq: 4.6},
+  Oceanites: {bd: 0.05, bw: 0.045, bk: 0.025, c0: 0.17, c1: 0.15, c2: 0.04, gl: 0.4, fq: 4.6},
+  Chionis: {bd: 0.065, bw: 0.06, c0: 0.2, c1: 0.18, tl: 0.13},
   /* the martins: the tail short, with a notch in it and no streamers */
   Delichon: {tl: 0.13, tail: 'fork', pin: 0, c0: 0.17, c1: 0.14},
   Progne: {tl: 0.14, tail: 'fork', pin: 0, bd: 0.05, bw: 0.05, c0: 0.18, c1: 0.15},

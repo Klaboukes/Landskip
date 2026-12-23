@@ -181,6 +181,7 @@ export const uniforms = {
      z), how far it has blown since time 0, how much of it comes in gusts. uPuff: how much its puffs do. uSwell: the
      way the swell runs under water, uSurge: where its waves are now (wind.js; paint.js sets them) */
   uIce: {value: 0},
+  uSurf: {value: 1}, /* how much surf runs up the shore */
   uIceS: {value: new THREE.Vector3(0.8, 0.8, 0.85)},
   uIceB: {value: new THREE.Vector3(0.3, 0.36, 0.4)},
   uBank: {value: new THREE.Vector4(1, 0, 0, 0)},
@@ -188,6 +189,8 @@ export const uniforms = {
   uGlint: {value: new THREE.Vector3(0.1, 0.1, 0.1)},
   uSnow: {value: new THREE.Vector4(0, 0, 0, 1)},
   uFlake: {value: new THREE.Vector3(1, 1, 1)},
+  uBeam: {value: new THREE.Vector4(1e9, 0, 0, 0)},
+  uBeamC: {value: new THREE.Vector3(1, 1, 1)},
   uWind: {value: 1},
   uGale: {value: new THREE.Vector4(1, 0, 0, 0)},
   uPuff: {value: 0},
@@ -242,7 +245,7 @@ export const OUTPUT = 'layout(location=0) out highp vec4 oCol;';
    the brown of the bare canvas until 2026-12-23 */
 export const GROUND = 'vec3(.7745, .8122, .8368)';
 export const commonGLSL = (mapSize, gridSize) => /* glsl */ `
-uniform float uIce;
+uniform float uIce, uSurf;
 uniform vec3 uIceS, uIceB;
 uniform float uTime, uT0, uMirror, uWash, uTone, uHaze, uSea, uCloud, uCloudS, uWind, uPuff, uShadow, uBack, uExpo;
 uniform vec2 uRes, uSwell;
@@ -251,6 +254,12 @@ uniform float uGrain;
 uniform vec3 uSurge, uSun, uWaterC, uLit, uTint, uPale, uGlint, uFlake, uSky[11];
 uniform float uBed, uUnder, uClear, uTop;
 uniform vec4 uOut, uBank, uMist, uSnow, uGale;
+#ifdef BEAM
+/* the light in the water (beams.js): how high the surface lies, how strong the shafts are, how strong the light that
+   dances on the surface; and its colour */
+uniform vec4 uBeam;
+uniform vec3 uBeamC;
+#endif
 uniform sampler2D tNoise, tH;
 uniform float uMeadow;
 float sq(float x) {
@@ -352,7 +361,7 @@ float groundH(vec2 p) {
 vec3 seaCol(vec3 d, float side) {
   vec3 color = mix(uSky[0], uSky[1], pow(side, 1.6));
   color = mix(color, uSky[2], smoothstep(0., -.75, d.y));
-  return mix(color, uSky[3], smoothstep(0., .55, d.y));
+  return mix(color, uSky[3], smoothstep(.02, .5, d.y));
 }
 /* the colour of mist seen the way v: the low air with the pale of a cloud in it, lighter toward the sun */
 vec3 mistCol(vec3 v) {
@@ -960,7 +969,7 @@ void main() {
 #endif
     markLength *= 1. - .4 * gust;
     /* surf: where the water runs out, some of the flecks turn into pale touches laid along the shore */
-    surf = (1. - smoothstep(.12, .9, depth)) * step(.2, fract(seed * 7.13)) * (1. - icy);
+    surf = (1. - smoothstep(.12, .9, depth)) * step(1. - .8 * uSurf, fract(seed * 7.13)) * (1. - icy);
     vec2 groundSlope = vec2(0.);
     if (surf > 0.) {
       groundSlope = vec2(groundH(place + vec2(1.2, 0.)) - groundH(place - vec2(1.2, 0.)),
@@ -1018,6 +1027,50 @@ void main() {
        two in three are a fleck of the snow's shade instead, as a painter sets grey flecks on a white field */
     float onLand = smoothstep(.03, -.07, normalize(q - cameraPosition).y) * step(.33, fract(seed * 7.7));
     c1 = c2 = uFlake * (.86 + .28 * h11(seed * 5.3)) * mix(vec3(1.), vec3(.2, .24, .34), onLand);
+  }
+#endif
+#ifdef BEAM
+  /* THE LIGHT IN THE WATER (beams.js), in a tile that repeats round the eye. a0: the place in the tile, how long or how
+     far down it reaches, width; a1: which way a mark of the surface is turned, how it is bowed, its own number; a2: the
+     tile, near edge, far edge; a3.x: 0 a shaft, 1 a mark on the surface. Both are light added to the picture, so they
+     need no colour of what lies behind them, and both come and go with a slow swell of noise, never at once */
+  {
+    float tile = a2.x,
+      kind = a3.x;
+    vec2 place = a0.xy;
+    /* a shaft is placed by where it passes the height of the eye: it stands at a slant, and must not go through the lens */
+    vec2 slant = kind < .5 ? uSun.xz / max(uSun.y, .3) * max(uBeam.x - cameraPosition.y, 0.) : vec2(0.),
+      round0 = cameraPosition.xz + slant;
+    place += floor((round0 - place) / tile + .5) * tile;
+    float eyeDist = distance(place, round0);
+    op *= smoothstep(a2.y * .55, a2.y, eyeDist) * (1. - smoothstep(a2.z * .7, a2.z, eyeDist))
+        * smoothstep(3., 9., uTime - uT0);
+    float swell = textureLod(tNoise, place * (kind < .5 ? .0071 : .013) + vec2(uTime * .0021, uTime * -.0016), 0.).r;
+    vec3 top = vec3(place.x, uBeam.x, place.y);
+    vec2 toward = normalize(place - cameraPosition.xz + vec2(1e-4));
+    float sunward = clamp(.5 + .5 * dot(toward, normalize(uSun.xz + vec2(1e-5))), 0., 1.);
+    if (kind < .5) {
+      op *= uBeam.y * smoothstep(.4, .62, swell) * (.35 + .65 * sunward);
+      start = top + uSun * 1.;
+      end = top - uSun * a0.z;
+      middle = (start + end) * .5;
+    } else {
+      op *= uBeam.z * (.18 + .82 * smoothstep(.42, .62, swell)) * (.4 + .6 * sunward * sunward);
+      top.y += .35 * sin(uTime * .5 + place.x * .11 + place.y * .07);
+      vec2 along = vec2(cos(a1.x), sin(a1.x));
+      start = top - vec3(along.x, 0., along.y) * a0.z * .5;
+      end = top + vec3(along.x, 0., along.y) * a0.z * .5;
+      middle = top + vec3(-along.y, 0., along.x) * a1.y * a0.z;
+      surfaceNormal = vec3(0., -1., 0.);
+    }
+    if (op <= .003) {
+      gl_Position = vec4(2., 2., 2., 1.);
+      return;
+    }
+    birth = -1e3;
+    /* the water takes the red out of it on the way, and in the end all of it */
+    float hides = 1. - exp(-distance(kind < .5 ? place - slant : place, cameraPosition.xz) * uHaze * .8);
+    c1 = c2 = uBeamC * (.85 + .3 * h11(seed * 5.3)) * mix(vec3(1.), vec3(.5, .86, 1.), hides) * (1. - hides);
   }
 #endif
 #ifdef CURTAIN

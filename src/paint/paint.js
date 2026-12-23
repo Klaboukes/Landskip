@@ -622,8 +622,8 @@ function setLight(given) {
     uniforms.uIceS.value.set(snowLit[0], snowLit[1], snowLit[2]);
     uniforms.uIceB.value.set(iceLit[0], iceLit[1], iceLit[2]);
   }
-  /* the shafts in the water: in a world under water, and under the ice of a sea the eye dives into (roof), where only the
-     set of the water has them (setLights) */
+  /* the light on the surface seen from below: in a world under water, and under the ice of a sea the eye dives into (roof),
+     where only the set of the water has it (setLights) */
   if (!lightAs || (W.reef && W.reef.sea.roof)) lightWater(W, look, sky.kind, lightAs ? SEA - 0.4 : SURF, UNDER);
   uniforms.uWaterC.value.set(waterColour[0], waterColour[1], waterColour[2]);
   uniforms.uLit.value.set(...lightIn.map(v => Math.max(0.004, level + (v - level) * contrast)));
@@ -1387,7 +1387,7 @@ const terrainPositions = new Float32Array(TERRAIN_GRID * TERRAIN_GRID * 3),
             if (uMirror < 0. && vW.y < uSea) discard;
             if (uUnder > .5 && vW.y > uTop) discard;
             vec3 color = max(vC, 0.) * (.82 + .36 * texture(tNoise, vW.xz * .021).r);
-            color = clouded(bedCol(color), vW.xz) * groundBack(vW.xz - cameraPosition.xz, uMeadow);
+            color = clouded(bedCol(color), vW.xz) * pools(vW) * groundBack(vW.xz - cameraPosition.xz, uMeadow);
 #ifdef SHOWER
             color = wetted(color, vW, 1.);
 #endif

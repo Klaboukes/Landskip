@@ -148,7 +148,7 @@ export const FAUNA = {
 };
 /* ITS SEA, that the eye dives into (REEF as the seas of kelpcoast.js and midsea.js have it; what each word means stands
    above SHELF in world.js). landFirst: the land keeps its size and the eye its way; roof: ice floats over it, which is
-   painted from below too (bergs.js), and the sun comes down between the floes in shafts (beams.js) */
+   painted from below too (bergs.js), and the light dances on the water between the floes (beams.js) */
 export const REEF = {
   landFirst: 1,
   land: {island: 0.6, archipelago: 0.15, bay: 0.12}, /* so that the way of the eye goes over water as well */

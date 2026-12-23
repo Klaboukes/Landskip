@@ -65,7 +65,7 @@ humpbacks and minkes go round where the water is free of ice (`#48`, `#133`, and
 In nine of ten of those worlds the eye goes under the ice too. The icebergs go on down as blue walls to the bed they stand on, the floes, slabs broken and pushed up into ridges, hang down as deep as three metres and let the light through, and the penguins that waddle on land
 fly past in small parties, under the ice and round the bergs, each with a thread of bubbles behind it. Below them lie giant strap weed, sponges, sea stars and urchins; Weddell seals, a leopard seal now and then, krill, icefish and jellyfish pass (`#48` after a minute and a half; `#407` and `#153` later on their way).
 
-In a kelp forest the sun comes down in shafts between the stems, and the eye looks up at the surface now and then. In a mangrove it goes along the creeks, three or four metres over the water, past the
+In a kelp forest the sun comes down through gaps in the canopy, so that one kelp stands gold in the light and the next dark in the shade, with pools of sun on the floor between them; and the eye looks up at the surface now and then. In a mangrove it goes along the creeks, three or four metres over the water, past the
 roots and the bare mud of the ebb. On the coast of California and on a coral island it comes down into a few clearings on its way.
 
 Over some open land, the prairie from spring to autumn, the savanna in its wet season and the tundra in summer and autumn, a shower crosses: a broad cloud with a dark foot and grey curtains of rain under it, that comes up on
@@ -361,7 +361,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/world/wind.js` | The wind: which way it blows and how hard, and the gusts and the puffs that travel through it, as one sum for the brush, the weather and the animals; and the swell under water |
 | `src/sound/ear.js`, `src/sound/voices.js`, `src/sound/sound.js` | What can be heard from where the eye is, in numbers; the sound of it, made of noise; and when it is on |
 | `src/paint/brush.js` | The brush: every mark is one stroke, drawn by one shader |
-| `src/paint/beams.js` | The shafts of sun under water, and the marks of light on the surface seen from below |
+| `src/paint/beams.js` | The light under water: the marks of it on the surface, seen from below, and how strong the pools of sun under a canopy of kelp are |
 | `src/paint/bergs.js` | The ice on the sea and the stones of the ice coast: bodies with faces, each lit by the way it lies |
 | `src/paint/pace.js` | The picture a machine can carry: how long a frame takes here, and how many strokes and pixels are painted for it |
 | `src/paint/photo.js` | The photograph: how large, in which pieces it is painted and joined, and the file |

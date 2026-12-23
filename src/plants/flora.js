@@ -101,12 +101,14 @@ function stroke(p0, p1, p2, width, c1, c2, shape, dry, swayStart, swayEnd, trans
    crown up, between the two and on top of the number a far tree keeps, so that its crown loses nothing to them.
    3: a touch that only shows near by (a tree's fine touches), which goes first of all.
    small: a shrub keeps no more than SHRUB_KEPT, and lets the rest go sooner, between some 80 and 190 units: it is a
-   fifth of a tree's height. A coral is as small: CORAL_KEPT; and no stroke under water ranks above .85, or the last of
+   fifth of a tree's height. A coral is as small: CORAL_KEPT; a kelp under water is a tree of several stems, each with its
+   foliage: KELP_KEPT; and no stroke under water ranks above .85, or the last of
    them would never show in full, also close by (the fade of RANK runs .15 past the rank). Slot 29: 1 where a stroke may
    grow broader as the others go (not the body: a conifer would grow fat) */
 const TREE_KEPT = 16,
   SHRUB_KEPT = 10,
-  CORAL_KEPT = 9;
+  CORAL_KEPT = 9,
+  KELP_KEPT = 54;
 function ranks(from, small) {
   const data = strokes.a,
     count = strokes.n - from,
@@ -135,7 +137,7 @@ function ranks(from, small) {
     ]);
   }
   const keepRank = RANKD.z,
-    share = Math.min(count * keepRank, small ? (W.under ? CORAL_KEPT : SHRUB_KEPT) : TREE_KEPT),
+    share = Math.min(count * keepRank, small ? (W.under ? CORAL_KEPT : SHRUB_KEPT) : W.under ? KELP_KEPT : TREE_KEPT),
     kept = Math.min(count, share + holding),
     /* the ranks a tree past the map keeps (keepFar) hold the limbs too, on top of its share */
     first = Math.min(kept, share * FAR_SHARE + holding),

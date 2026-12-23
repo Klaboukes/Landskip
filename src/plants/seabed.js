@@ -71,6 +71,7 @@ const along = (start, middle, end, t) => {
   return out;
 };
 const shade = (albedo, normal, y, brightness = 1) => lit(albedo, normal, seen, y, brightness);
+const multiplied = (colour, by) => colour.map((v, i) => v * by[i]);
 const pale = (colour, amount) => mix3(colour, [0.95, 0.93, 0.88], amount),
   dark = (colour, factor) => times(colour, factor),
   light = colour => handOn([
@@ -1952,18 +1953,23 @@ function holdfast(x, y, z, radius, albedo) {
   }
 }
 /* GIANT KELP: ropes that wind up from one foot toward the day, blades all along them, each on its small float,
-   streaming with the water; at the surface the ropes lie over and go on under it */
+   streaming with the water; at the surface the ropes lie over and go on under it. In a world under water it is seen from
+   near by and from the side: more ropes and blades there, close as in a plume and most of them on the side the water
+   goes to, for blades in pairs at even steps made a ladder of it. One kelp is greener and the next more amber, and its
+   oldest blades, low down, are brown and tattered */
 function giant(x, y, z, height, def, albedo) {
   const room = Math.max(kelpTop() - 0.7 - y, 2),
     usedHeight = Math.min(height, room),
     atSurface = usedHeight >= room - 0.01,
-    ropeCount = 2 + Math.floor(R() * 2),
+    ropeCount = 2 + Math.floor(R() * (W.under ? 3 : 2)),
     swellX = Math.cos(swellBearing),
     swellZ = Math.sin(swellBearing),
     startAngle = R() * TAU,
     twist = between(1.5, 3) * (R() < 0.5 ? 1 : -1);
   plantHeight = usedHeight;
   swellSway = gives(usedHeight * 0.12, y + usedHeight);
+  const own = W.under ? mix3(times(albedo, 0.86), multiplied(albedo, [1.3, 0.92, 0.6]), R()) : albedo,
+    old = multiplied(albedo, [0.86, 0.6, 0.5]);
   holdfast(x, y, z, 0.45, def.trunk);
   for (let rope = 0; rope < ropeCount; rope++) {
     const ropeHeight = usedHeight * (rope ? between(0.55, 0.96) : 1),
@@ -1986,18 +1992,25 @@ function giant(x, y, z, height, def, albedo) {
         ropeColour, light(ropeColour), 0, 0.05, 0.3
       );
     /* round land the water is lower and the eye nearer: more blades, and smaller ones, on each rope */
-    const bladeCount = Math.round(W.under ? 6 + ropeHeight * 1.15 : 6 + ropeHeight * 1.8),
+    const bladeCount = Math.round(W.under ? 7 + ropeHeight * 1.75 : 6 + ropeHeight * 1.8),
       bladeLength = W.under ? 0.92 + height * 0.022 : 0.86;
     let side = rope % 2 ? 1 : -1;
     for (let i = 0; i < bladeCount; i++) {
       const t = 0.07 + 0.92 * Math.pow((i + between(0.2, 0.8)) / bladeCount, 0.9),
         point = ropeAt(t);
       side = -side;
-      const angle = swellBearing + side * between(0.35, 1.35),
-        length = bladeLength * between(0.75, 1.2) * (t < 0.15 ? 0.7 : 1);
+      const angle = swellBearing + side * (W.under ? 2.3 * Math.pow(R(), 1.5) + 0.1 : between(0.35, 1.35)),
+        /* every third leads: it is larger, and what is left of the foliage far off (KELP_KEPT in flora.js). A kelp kept
+           hardly more than its ropes there, and on a machine that paints with fewer strokes the forest was bare poles
+           from some 30 m on (the owner's picture, 2026-12-23) */
+        spread = !W.under ? between(0.75, 1.2) : i % 3 === 0 ? between(0.85, 1.4) : between(0.55, 1.25),
+        length = bladeLength * spread * (t < 0.15 ? 0.7 : 1),
+        aged = W.under ? clamp(0.75 - t * 2.6 + between(-0.3, 0.3), 0, 1) : 0;
       blade(
-        i % 3 === 0 ? 0.5 : i % 3 === 1 ? 1 : 2, point, angle, length, length * 0.18, between(-0.12, 0.38), albedo,
-        lerp(0.85, 1.06, t), 0.3, between(0, 0.16), 1
+        i % 3 === 0 ? 0.5 : i % 3 === 1 ? 1 : 2, point, angle, length,
+        length * (W.under ? between(0.17, 0.25) : 0.18),
+        W.under ? between(-0.5, 0.34) : between(-0.12, 0.38), aged ? mix3(own, old, aged) : own,
+        lerp(0.85, 1.06, t) * (W.under ? between(0.8, 1.16) : 1), 0.3, between(0, 0.16), 1
       );
       if (i % 2) {
         const floatColour = shade(light(albedo), [0, 0.8, 0], point[1], 1.1),
@@ -2013,8 +2026,8 @@ function giant(x, y, z, height, def, albedo) {
       /* the canopy */
       const ropeTop = ropeAt(1),
         fan = between(-0.5, 0.5),
-        canopyLength = usedHeight * between(0.16, 0.28) * (W.under ? 1 : 1.9),
-        canopyBlades = W.under ? 7 : 13,
+        canopyLength = usedHeight * between(0.16, 0.28) * (W.under ? 1.35 : 1.9),
+        canopyBlades = 13,
         tip = [
           ropeTop[0] + Math.cos(swellBearing + fan) * canopyLength, kelpTop() - 0.75 + between(-0.2, 0.1),
           ropeTop[2] + Math.sin(swellBearing + fan) * canopyLength
@@ -2026,7 +2039,7 @@ function giant(x, y, z, height, def, albedo) {
           length = bladeLength * between(0.7, 1.1);
         blade(
           i % 2 ? 1 : 0.5, point, swellBearing + fan + (i % 2 ? 1 : -1) * between(0.3, 1.1), length, length * 0.24,
-          between(0.1, 0.4), albedo, 1.1, 0.4, 0
+          between(0.1, 0.4), own, 1.1, 0.4, 0
         );
       }
     }

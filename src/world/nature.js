@@ -3244,6 +3244,8 @@ export const BIOMES = {
     looks: {green: 2, emerald: 1.4},
     /* now and then the eye looks up along the kelps, to the light (eyeAt in world.js): by so much of the way it looks far */
     lookUp: 0.36,
+    /* the canopy keeps the sun from what is under it, but for its gaps (pools in brush.js): how much */
+    pools: 1,
     ground: {
       sand: rgb(0.62, 0.58, 0.48), rock: rgb(0.25, 0.24, 0.22), rock2: rgb(0.36, 0.33, 0.3),
       grassA: rgb(0.42, 0.4, 0.32), grassB: rgb(0.5, 0.42, 0.3)

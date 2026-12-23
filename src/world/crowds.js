@@ -87,10 +87,12 @@ export const postsOf = W =>
     return [plant.x, plant.z, plant.y + tall, Math.max(0.8, tall * 0.3)];
   });
 /* when a flock goes up, in seconds of the round: while the eye has it before it (shown), as long as it is up, and is
-   not so near that it would fly into its face. x, z, radius: its place; turn: the radius it wheels on */
-export function risesOf(W, views, shown, x, z, radius, turn) {
+   not so near that it would fly into its face. x, z, radius: its place; turn: the radius it wheels on; plain: at which
+   moments the ground it stands on is seen, if that is asked: behind a wood nobody sees it go up */
+export function risesOf(W, views, shown, x, z, radius, turn, plain) {
   const room = radius * 1.5 + PLACE.clear;
   const worth = shown.map((_, i) => {
+      if (plain && !plain[i]) return 0;
       let sum = 0,
         left = true,
         right = true;
@@ -174,20 +176,26 @@ export function crowds(W) {
   const posts = postsOf(W),
     looked = [];
   let best = null,
+    rises = null,
     most = PLACE.least;
   for (const place of places) {
     if (looked.length >= PLACE.looks) break;
     if (looked.some(other => Math.hypot(other.x - place.x, other.z - place.z) < PLACE.apart)) continue;
     looked.push(place);
-    place.shown = pastTrees(views, place.shown, posts, place.x, place.z, place.height, radius);
-    const sum = place.shown.reduce((a, b) => a + b, 0);
-    if (sum > most) {
-      most = sum;
-      best = place;
-    }
+    const past = pastTrees(views, place.shown, posts, place.x, place.z, place.height, radius),
+      /* at least two of the three lines to it are open as it goes up, and a moment later */
+      open = past.map((share, i) => share >= place.shown[i] * (OVER + (1 - OVER) * 0.6)),
+      plain = open.map((_, i) => open[i] && open[(i + 1) % open.length]),
+      sum = past.reduce((a, b) => a + b, 0);
+    if (sum <= most) continue;
+    const times = risesOf(W, views, past, place.x, place.z, radius, turn, plain);
+    if (!times.length) continue;
+    most = sum;
+    best = place;
+    rises = times;
   }
   if (!best) return;
-  const {x, z, shown} = best;
+  const {x, z} = best;
   /* a spot for each: on a net of triangles, each a little off its knot, the nearest to the middle first; the edge of
      the crowd is not a circle */
   const spots = [],
@@ -204,8 +212,6 @@ export function crowds(W) {
   spots.sort((a, b) => a[2] - b[2]);
   spots.length = Math.min(spots.length, n);
   if (spots.length < crowd.n[0]) return;
-  const rises = risesOf(W, views, shown, x, z, radius, turn);
-  if (!rises.length) return;
   const kind = W.fauna.find(entry => entry.key === key) || {key, def: FAUNA[key]};
   if (!W.fauna.includes(kind)) W.fauna.push(kind);
   W.groups.push({

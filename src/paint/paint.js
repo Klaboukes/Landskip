@@ -1384,7 +1384,7 @@ const terrainPositions = new Float32Array(TERRAIN_GRID * TERRAIN_GRID * 3),
             if (uMirror < 0. && vW.y < uSea) discard;
             if (uUnder > .5 && vW.y > uTop) discard;
             vec3 color = max(vC, 0.) * (.82 + .36 * texture(tNoise, vW.xz * .021).r);
-            color = clouded(bedCol(color), vW.xz) * groundBack(vW.xz - cameraPosition.xz, uMeadow);
+            color = clouded(bedCol(color), vW.xz) * pools(vW) * groundBack(vW.xz - cameraPosition.xz, uMeadow);
 #ifdef SHOWER
             color = wetted(color, vW, 1.);
 #endif

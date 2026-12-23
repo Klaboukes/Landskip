@@ -62,7 +62,7 @@ nests, stand up and turn round; others stand about in knots or stroll between th
 Icebergs lie aground where the eye looks longest, blue on the side away from the sun; crabeater seals lie on the floes between them, Weddell seals on the beach, and killer whales,
 humpbacks and minkes go round where the water is free of ice (`#48`, `#133`, and `#284` under snow).
 
-In a kelp forest the sun comes down in shafts between the stems, and the eye looks up at the surface now and then. In a mangrove it goes along the creeks, three or four metres over the water, past the
+In a kelp forest the sun comes down through gaps in the canopy, so that one kelp stands gold in the light and the next dark in the shade, with pools of sun on the floor between them; and the eye looks up at the surface now and then. In a mangrove it goes along the creeks, three or four metres over the water, past the
 roots and the bare mud of the ebb. On the coast of California and on a coral island it comes down into a few clearings on its way.
 
 Over some open land, the prairie from spring to autumn, the savanna in its wet season and the tundra in summer and autumn, a shower crosses: a broad cloud with a dark foot and grey curtains of rain under it, that comes up on
@@ -351,7 +351,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/world/wind.js` | The wind: which way it blows and how hard, and the gusts and the puffs that travel through it, as one sum for the brush, the weather and the animals; and the swell under water |
 | `src/sound/ear.js`, `src/sound/voices.js`, `src/sound/sound.js` | What can be heard from where the eye is, in numbers; the sound of it, made of noise; and when it is on |
 | `src/paint/brush.js` | The brush: every mark is one stroke, drawn by one shader |
-| `src/paint/beams.js` | The shafts of sun under water, and the marks of light on the surface seen from below |
+| `src/paint/beams.js` | The light under water: the marks of it on the surface, seen from below, and how strong the pools of sun under a canopy of kelp are |
 | `src/paint/bergs.js` | The ice on the sea and the stones of the ice coast: bodies with faces, each lit by the way it lies |
 | `src/paint/pace.js` | The picture a machine can carry: how long a frame takes here, and how many strokes and pixels are painted for it |
 | `src/paint/photo.js` | The photograph: how large, in which pieces it is painted and joined, and the file |

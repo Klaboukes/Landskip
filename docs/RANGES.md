@@ -1358,6 +1358,8 @@ Parts: `central` Monterey and Big Sur; `channel` the Channel Islands of Californ
 | plumose | Giant plumose anemone, *Metridium farcimen* | central | Wikipedia; iNaturalist 115 | in that part only |
 | turkishtowel | Turkish towel, *Chondracanthus corymbiferus* | all | sightings only (iNaturalist 46) | lives there |
 | splitkelp | Southern stiff kelp, *Laminaria setchellii* | all | sightings only (iNaturalist, none at the islands) | open: at the Channel Islands? |
+| pinkrock | Pink coralline crust, *Crusticorallina muricata* | all | looked for and not found under this name | open: which name it goes by |
+| sandcastle | Sandcastle worm, *Phragmatopoma californica* | all | sightings only (iNaturalist 2384) | lives there |
 | redgorgonian | Red gorgonian, *Leptogorgia chilensis* | channel | ZooKeys 860 (2019), read as a search's summary: Anacapa Island and south; GBIF | in that part only |
 | goldengorgonian | California golden gorgonian, *Muricea californica* | channel | ZooKeys 860 (2019), read as a search's summary: Point Conception and south; GBIF | in that part only |
 | garibaldi | Garibaldi, *Hypsypops rubicundus* | channel | Wikipedia; Monterey Bay Aquarium garibaldi; iNaturalist 3317 | in that part only |

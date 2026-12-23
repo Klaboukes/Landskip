@@ -36,7 +36,7 @@ export const FLORA = {
     rgb(0.3, 0.21, 0.08), {weed: 1}
   ),
   pinkrock: tree('Pink coralline crust', 'Crusticorallina muricata', 'dome', 0.6, 1.9, 1.6,
-    evergreen([rgb(0.68, 0.34, 0.44), rgb(0.6, 0.34, 0.46), rgb(0.66, 0.42, 0.42)]), rgb(0.4, 0.2, 0.28),
+    evergreen([rgb(0.8, 0.27, 0.4), rgb(0.7, 0.26, 0.44), rgb(0.78, 0.36, 0.36)]), rgb(0.4, 0.2, 0.28),
     {weed: 1}
   ),
   sandcastle: tree('Sandcastle worm', 'Phragmatopoma californica', 'dome', 0.5, 1.4, 1.9,
@@ -175,7 +175,8 @@ export const GARDENS = {
   forest: {kelps: [['giantkelp', 1], ['bullkelp', 0.3]], every: 4.6, most: 720},
   between: [
     ['redgorgonian', 1.1], ['goldengorgonian', 1], ['hydrocoral', 0.9], ['puffball', 0.4], ['greenanemone', 0.6], ['fisheater', 0.5], ['plumose', 0.8],
-    ['turkishtowel', 1.5], ['bladderchain', 1], ['splitkelp', 0.8], ['strawberryanemone', 1.3], ['calliarthron', 0.8]
+    ['turkishtowel', 1.5], ['bladderchain', 1], ['splitkelp', 0.8], ['strawberryanemone', 1.6], ['calliarthron', 0.8],
+    ['pinkrock', 2.4], ['sandcastle', 0.5], ['batstar', 0.35], ['redurchin', 0.3]
   ],
   garden: [
     [['blacksmith', 'bluerockfish'], [2, 3]], [['senorita', 'opaleye', 'halfmoon'], [3, 4]], [['garibaldi', 'blackrockfish'], [2, 3]],

@@ -94,7 +94,7 @@ const BUILD = {
     tib: 0.17, tar: 0.16, bl: 0.44, bd: 0.2, bw: 0.09, tilt: 0.18, lean: 0.5, nbf: 0.42, nbu: 0.25, nl: 0.36, nw: 0.055,
     nt: 0.04, up: [0.1, 0.24], rest: [0.06, 0.14], bow: 0.5, kink: 0.08, hl: 0.07, hd: 0.045, bk: 0.24, bkw: 0.022,
     bc: 0.7, bill: 'curve', face: -0.35, feed: -1.3, fth: 0.35, tw: 0.018, toe: 0.07, pace: 0.45, bob: 0.8, pr: 6,
-    mode: 'probe'
+    str: 1.42, mode: 'probe'
   },
   small: {
     tib: 0.12, tar: 0.15, kx: 0.02, bl: 0.52, bd: 0.25, bw: 0.11, tilt: 0.12, lean: 0.35, drop: 0.04, nbf: 0.42,
@@ -120,7 +120,7 @@ const BUILD = {
     tib: 0.22, tar: 0.24, kh: 0.93, kx: 0.02, bl: 0.47, bd: 0.33, bw: 0.16, tilt: 0.1, lean: 0.25, nbf: 0.42, nbu: 0.24,
     nl: 0.42, nw: 0.052, nt: 0.034, up: [0.06, 0.36], rest: [0.06, 0.25], bow: -0.4, kink: 0.06, hl: 0.066, hd: 0.045,
     bk: 0.05, bkw: 0.032, bill: 'heavy', face: -0.1, feed: -1.2, fth: 0.55, tw: 0.026, thw: 3.4, toe: 0.06, lat: 0.05,
-    pace: 0.78, str: 1.45, bob: 0.14, mode: 'peck', tail: 'plume'
+    pace: 0.78, str: 1.7, bob: 0.14, mode: 'peck', tail: 'plume'
   },
   secretary: {
     tib: 0.25, tar: 0.27, bl: 0.42, bd: 0.215, bw: 0.1, tilt: 0.18, lean: 0.3, nbf: 0.42, nbu: 0.28, nl: 0.215,

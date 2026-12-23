@@ -1423,8 +1423,8 @@ export const FAUNA = {
   }),
   eider: swimmer('Common eider', 'Somateria mollissima', 0.6, [5, 12], rgb(0.05, 0.05, 0.05), {
     col2: rgb(0.92, 0.92, 0.9), back: rgb(0.92, 0.92, 0.9), breast: rgb(0.92, 0.88, 0.8), crown: rgb(0.05, 0.05, 0.05),
-    cheek: rgb(0.62, 0.78, 0.52), stern: rgb(0.05, 0.05, 0.05), bill: rgb(0.6, 0.66, 0.45), fem: rgb(0.46, 0.3, 0.16),
-    femh: rgb(0.5, 0.34, 0.19), femb: rgb(0.4, 0.38, 0.3), femp: {mott: rgb(0.13, 0.08, 0.04), back: rgb(0.36, 0.23, 0.12)},
+    cheek: rgb(0.62, 0.78, 0.52), stern: rgb(0.05, 0.05, 0.05), bill: rgb(0.6, 0.66, 0.45), fem: rgb(0.24, 0.175, 0.12),
+    femh: rgb(0.27, 0.205, 0.14), femb: rgb(0.34, 0.37, 0.3), femp: {mott: rgb(0.06, 0.04, 0.03), back: rgb(0.16, 0.115, 0.08)},
     feet: rgb(0.5, 0.5, 0.3), needs: 'sea'
   }),
   mallard: swimmer('Mallard', 'Anas platyrhynchos', 0.55, [3, 9], rgb(0.66, 0.65, 0.62), {
@@ -1436,11 +1436,11 @@ export const FAUNA = {
     tail: rgb(0.85, 0.85, 0.83),
     spec: rgb(0.12, 0.18, 0.62),
     bill: rgb(0.86, 0.78, 0.22),
-    fem: rgb(0.52, 0.39, 0.24),
-    femh: rgb(0.62, 0.51, 0.36),
+    fem: rgb(0.41, 0.29, 0.165),
+    femh: rgb(0.54, 0.42, 0.28),
     femb: rgb(0.7, 0.45, 0.14),
     femp: {
-      crown: rgb(0.2, 0.14, 0.09), line: rgb(0.18, 0.13, 0.09), mott: rgb(0.2, 0.14, 0.08), back: rgb(0.36, 0.26, 0.16),
+      crown: rgb(0.16, 0.11, 0.07), line: rgb(0.15, 0.1, 0.07), mott: rgb(0.13, 0.085, 0.045), back: rgb(0.27, 0.185, 0.105),
       tail: rgb(0.78, 0.72, 0.62), tip: rgb(0.25, 0.2, 0.14)
     },
     feet: rgb(0.95, 0.5, 0.1)
@@ -1924,8 +1924,9 @@ Object.assign(FAUNA, {
   kingeider: swimmer('King eider', 'Somateria spectabilis', 0.58, [4, 12], rgb(0.06, 0.06, 0.06), {
     col2: rgb(0.62, 0.72, 0.85), back: rgb(0.08, 0.08, 0.08), breast: rgb(0.92, 0.78, 0.62), cheek: rgb(0.55, 0.75, 0.6),
     shield: rgb(0.95, 0.55, 0.1), patch: rgb(0.92, 0.92, 0.9), sail: rgb(0.06, 0.06, 0.06), bill: rgb(0.85, 0.2, 0.1),
-    fem: rgb(0.56, 0.36, 0.18), femh: rgb(0.6, 0.42, 0.24), femb: rgb(0.3, 0.28, 0.26),
-    femp: {mott: rgb(0.14, 0.09, 0.05), back: rgb(0.42, 0.27, 0.14), line: rgb(0.3, 0.2, 0.12)}, feet: rgb(0.6, 0.5, 0.3)
+    fem: rgb(0.47, 0.25, 0.1), femh: rgb(0.56, 0.36, 0.18), femb: rgb(0.08, 0.08, 0.08),
+    femp: {mott: rgb(0.1, 0.05, 0.025), back: rgb(0.26, 0.135, 0.06), line: rgb(0.2, 0.11, 0.06)}, feet: rgb(0.6, 0.5, 0.3),
+    fr: {hl: 0.14, hd: 0.105, bk: 0.075, face: -0.12, up: [0.05, 0.135]}
   }),
   longtail: swimmer('Long-tailed duck', 'Clangula hyemalis', 0.45, [5, 14], rgb(0.92, 0.92, 0.9), {
     cheek: rgb(0.25, 0.2, 0.17),
@@ -1962,11 +1963,11 @@ Object.assign(FAUNA, {
     back: rgb(0.32, 0.27, 0.22),
     spec: rgb(0.35, 0.5, 0.65),
     bill: rgb(0.12, 0.12, 0.12),
-    fem: rgb(0.5, 0.4, 0.28),
-    femh: rgb(0.56, 0.47, 0.35),
+    fem: rgb(0.35, 0.285, 0.21),
+    femh: rgb(0.44, 0.37, 0.28),
     femp: {
-      crown: rgb(0.24, 0.18, 0.12), line: rgb(0.2, 0.15, 0.1), cheek: rgb(0.86, 0.8, 0.68), mott: rgb(0.2, 0.15, 0.09),
-      back: rgb(0.32, 0.25, 0.17)
+      crown: rgb(0.18, 0.14, 0.1), line: rgb(0.15, 0.115, 0.08), cheek: rgb(0.86, 0.8, 0.68), mott: rgb(0.12, 0.09, 0.06),
+      back: rgb(0.23, 0.185, 0.135)
     },
     feet: rgb(0.9, 0.6, 0.2)
   }),

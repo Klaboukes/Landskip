@@ -40,6 +40,13 @@ let on =
 /* A BROWSER GIVES NO SOUND BEFORE A CLICK OR A KEY. Turned on by hand, that is the click; when it was left on the last
    time it begins at the first one, wherever that is */
 const GESTURES = ['pointerdown', 'pointerup', 'click', 'keydown'];
+/* did the sound run already when the press that goes on now began? (These two come before begin, which the same press
+   may set off) */
+let ranBefore = false;
+for (const gesture of ['pointerdown', 'keydown'])
+  addEventListener(gesture, () => (ranBefore = !!context && context.state === 'running'), {
+    capture: true, passive: true
+  });
 function begin() {
   if (!on || document.hidden) return;
   clearTimeout(asleep);
@@ -75,11 +82,11 @@ function hush() {
 }
 
 /* on or off by hand. One that was left on the last time and still waits for its first click is off to whoever turns
-   it: that turns it on */
+   it: that turns it on. One that runs is turned off, also in the first seconds, while its voices are still being made */
 export const isOn = () => on && (asked || !!context);
 export function toggle() {
   if (!able) return;
-  on = open || (asked && on) ? !on : true;
+  on = !(on && ranBefore);
   asked = true;
   try {
     if (!deaf) localStorage.setItem(SOUND_KEY, on ? '1' : '0');

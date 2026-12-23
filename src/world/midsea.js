@@ -132,7 +132,7 @@ export const FAUNA = {
     alt: [1.2, 2.5], speed: 0.3, hover: 1, rad: [3, 6], groups: [1, 2]
   }),
   goldengrouper: fish('Golden grouper', 'Epinephelus costae', 0.7, [1, 1], rgb(0.56, 0.46, 0.34), {
-    col2: gold, belly: rgb(0.7, 0.62, 0.5), mk: [['p', 1, 0.6, 0.55, 0.55, 0.1, 0.1]], deep: 0.32, alt: [1.5, 3], speed: 0.6, hover: 1, rad: [6, 11],
+    col2: gold, belly: rgb(0.7, 0.62, 0.5), mk: [['m', 1, 0.44, 0.5, 0.62, 0.2, 0.2, 0.8, 1.05]], deep: 0.32, alt: [1.5, 3], speed: 0.6, hover: 1, rad: [6, 11],
     groups: [1, 2]
   }),
   seabass: fish('European sea bass', 'Dicentrarchus labrax', 0.6, [4, 12], rgb(0.42, 0.5, 0.54), {

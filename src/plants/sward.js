@@ -29,7 +29,7 @@ const DEAD = [0.3, 0.2, 0.11],
 /* corners: the corners of the step (x, z, the colour of the ground, of the meadow, the way it faces, sun, height over
    the sea, how much wood, how much snow), as flora.js reckons them: [00, 10, 01, 11]; step: for the step: grass (how
    thick, 0 to 1), tall (how high the grass of the place is), stones (how many lie about), heads [{d, col, m}], leaves
-   (colours of the trees' leaves), shade(x, z): how deep the shadow of a tree lies there (0 to 1), cones: conifers grow
+   (the trees' leaves: their colour and how long they are), shade(x, z): how deep the shadow of a tree lies there (0 to 1), cones: conifers grow
    in this world, salt: the water below is the sea, wrack: the colour of the weed it leaves, ripe: how far the grass is
    in seed (0 to 1); put: the brush, born(): when the next mark is put down, R: dice, heightAt: the height of the
    ground */
@@ -311,23 +311,30 @@ export function sward(put, born, R, heightAt, corners, step) {
           leanZ = Math.sin(angle) * leanLength,
           lightUp = [SUNH[0] * 0.3, 0.9, SUNH[2] * 0.3],
           tone = lerp(1.07, 0.9, patchy);
-        const darkColour = shade(baseColour, between(0.78, 0.87) * tone, lightUp),
+        const darkColour = shade(baseColour, between(0.84, 0.92) * tone, lightUp),
           midColour = shade(baseColour, between(0.92, 1.03) * tone, lightUp),
-          width = between(0.05, 0.09) + height * 0.07;
+          /* a spray is a dry brush flicked up and out: toward its tip only the fuller bristles still mark, which are
+             its blades. With a full brush each was one fat blade, a chip of paint (until 2026-12-23) */
+          width = between(0.05, 0.08) + height * 0.09;
         put(
           randomRank(1.6), [x, y - 0.06, z], [x + leanX * 0.12, y + height * 0.32, z + leanZ * 0.12],
-          [x + leanX * 0.6, y + height * 0.85, z + leanZ * 0.6], width * 1.25, darkColour, times(darkColour, 1.1), 1,
-          0.3, 0, height * 0.1, 0.2, 0, 0.4, 0, REACH
+          [x + leanX * 0.6, y + height * 0.85, z + leanZ * 0.6], width * 1.5, darkColour, times(darkColour, 1.1), 1,
+          0.9, 0, height * 0.1, 0.2, 0, 0.4, 0, REACH
         );
-        for (let k = 0; k < 2; k++) {
-          const bladeX = x + between(-0.13, 0.13),
-            bladeZ = z + between(-0.13, 0.13),
-            bladeScale = between(0.8, 1.1);
+        /* three, slim and each leaning its own way, that come to a point: two broad ones side by side, seen from very
+           low, were chips whose end was a comb */
+        for (let k = 0; k < 3; k++) {
+          const bladeX = x + between(-0.16, 0.16),
+            bladeZ = z + between(-0.16, 0.16),
+            bladeScale = between(0.7, 1.15),
+            turn = between(-0.5, 0.5),
+            goX = leanX - leanZ * turn,
+            goZ = leanZ + leanX * turn;
           put(
             randomRank(1.1), [bladeX, y - 0.04, bladeZ],
-            [bladeX + leanX * 0.25, y + height * 0.62 * bladeScale, bladeZ + leanZ * 0.25],
-            [bladeX + leanX * bladeScale, y + height * bladeScale, bladeZ + leanZ * bladeScale], width, midColour,
-            tip(midColour), 1, 0.3, 0, height * 0.25, 0.35, 0, 0.4, 0, REACH
+            [bladeX + goX * 0.3, y + height * 0.75 * bladeScale, bladeZ + goZ * 0.3],
+            [bladeX + goX * 1.2 * bladeScale, y + height * 1.3 * bladeScale, bladeZ + goZ * 1.2 * bladeScale],
+            width * 0.62, midColour, tip(midColour), 1, 0.45, 0, height * 0.3, 0.35, 0, 0.4, 0, REACH
           );
         }
         /* from some 16 units, and whole at 8: one or two single blades, thin, of uneven height, in tones close to the
@@ -457,14 +464,23 @@ export function sward(put, born, R, heightAt, corners, step) {
             groundNormal, 0.04, between(-0.3, 0.3)
           );
         } else {
-          const leaf =
-              step.leaves.length && R() < step.fresh ? step.leaves[Math.floor(R() * step.leaves.length)] : DEAD,
-            colour = shade(mix3(leaf, DEAD, between(0, 0.5)), between(0.75, 1.25));
-          flat(
-            randomRank(), x, z, between(0.09, 0.17), R() * TAU, between(0.05, 0.09), colour, tip(colour), 2, 0.15,
-            [groundNormal[0] + between(-0.4, 0.4), groundNormal[1], groundNormal[2] + between(-0.4, 0.4)], 0.035,
-            between(-0.3, 0.3)
-          );
+          const kin = step.leaves.length ? step.leaves[Math.floor(R() * step.leaves.length)] : null,
+            leaf = kin && R() < step.fresh ? kin : null,
+            colour = shade(mix3(leaf ? leaf.colour : DEAD, DEAD, between(0, 0.5)), between(0.75, 1.25)),
+            /* as long as the leaves of these trees are, a birch's 5 cm and a sycamore's 14: what walks beside them tells
+               their size. Two or three lie where one large one would, or the ground under the trees is bare */
+            long = kin ? kin.length : 0.08;
+          for (let k = 0; k < (long < 0.07 ? 3 : long < 0.12 ? 2 : 1); k++) {
+            const leafX = x + (k ? between(-0.25, 0.25) : 0),
+              leafZ = z + (k ? between(-0.25, 0.25) : 0);
+            flat(
+              randomRank(), leafX, leafZ, long * between(0.75, 1.2), R() * TAU,
+              long * between(0.36, 0.56), k ? times(colour, between(0.85, 1.15)) : colour,
+              tip(colour), 2, 0.15,
+              [groundNormal[0] + between(-0.4, 0.4), groundNormal[1], groundNormal[2] + between(-0.4, 0.4)],
+              0.012 + long * 0.1, between(-0.3, 0.3)
+            );
+          }
         }
       } else if (R() < step.stones * (1 - 0.75 * thick) * stony(worldX, worldZ, above))
         pebble(x, z, y, 0.018 + 0.095 * Math.pow(R(), 3.4), groundColour, groundNormal, lightShare);

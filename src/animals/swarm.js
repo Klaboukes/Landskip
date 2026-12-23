@@ -39,7 +39,7 @@ import {flyFrame} from './fliers.js';
    the falcon's dive through the cloud takes, there and out again; PLACES: how many places a track is laid out in,
    TRACKS: how many tracks a world has, one flock after the other */
 export const SWARM = {
-  ARR: 56, REST: 30, FALL: 14, SPREAD: 34, LOW: 24, BED: 34, FAR: 340, SPAN: 0.39, MAX: 100000, HUNT: 12, NT: 4096,
+  ARR: 56, REST: 30, FALL: 14, SPREAD: 34, LOW: 24, BED: 34, FAR: 340, SPAN: 0.39, MAX: 100000, HUNT: 13, NT: 4096,
   NR: 4
 };
 const format = value => value.toFixed(2),
@@ -47,9 +47,10 @@ const format = value => value.toFixed(2),
   TRACKS = SWARM.NR;
 /* a bird far off is a dash along its flight (brush.js, SWARM): DASH how many frames of flight long, at 30 a second;
    SOFT how small its mark may get on the picture, in pixels (half its length). A dot that is elsewhere each frame makes
-   the cloud a grain that jumps; with these it is a tone that flows (the check skill, "Flicker", has the count) */
+   the cloud a grain that jumps; with these it is a tone that flows (the check skill, "Flicker", has the count: a dash
+   of four frames left six times as many pixels going up and down as one of eight, and the cloud is as dark) */
 const SOFT = 2.2,
-  DASH = 4;
+  DASH = 8;
 /* the tracks, a row each: where the middle of the ribbon is (across the view, up, along it; metres from the bed) and
    how far it banks there, at even steps of the way */
 const TRACK_DATA = new Float32Array(PLACES * TRACKS * 4),
@@ -100,9 +101,13 @@ const sin = Math.sin,
 const WIDE = 17,
   THICK = 9,
   DARK = 0.42;
+/* the falcon is dark before the bright sky as well (dim: what it keeps of its light); painted as a bird of a line of
+   geese is, far off (farBird in skeins.js) */
 const HAWK = {
   d: FAUNA.peregrine,
-  a: {x: 0, y: 1e4, z: 0, h: 0, pitch: 0, ro: 0, cycle: 0, am: 1, seed: 0.37, s: 1, ph: 1, v: 0, w: 0}, k: 0
+  a: {
+    x: 0, y: 1e4, z: 0, h: 0, pitch: 0, ro: 0, cycle: 0, am: 1, seed: 0.37, s: 1, ph: 1, v: 0, w: 0, dim: 0.25
+  }, k: 0
 };
 /* how far the cloud has drawn in over the bed, at a second of its round; how long the cloud is at a time: it stretches
    and gathers slowly */
@@ -378,40 +383,59 @@ function middleAt(t, o) {
 }
 
 /* THE FALCON. It goes its round high and wide over the marsh. Twice while a flock wheels (scene.hunts: how far
-   into the wheeling) it comes down: over HUNT seconds from its round into the cloud, through the middle
-   of it and out the far side, and up to its round again. Into o: where it is; gives how near the dive is, 0 to 1 */
+   into the wheeling) it comes down: over HUNT seconds into the cloud, fastest in the middle of it, and out the far side
+   in a climb, where it goes on with its round. It comes from the eye's side, over the reeds before it: a bird of a
+   metre is a speck beyond the cloud, and there it is as near as it gets. So its rounds are timed: it goes round at its
+   pace or somewhat faster, as many times as bring it to that side when it is to dive. ORBIT, HIGH: its round, metres;
+   STOOP: how far from the middle the dive begins and ends, how high over it, and how far aside of the eye's way it
+   goes, to one hand and then the other. Into o: where it is; gives how near the dive is, 0 to 1 */
+const ORBIT = 150,
+  HIGH = 80,
+  STOOP = {far: 120, high: 45, aside: 0.5};
 const bell = x => (x <= 0 || x >= 1 ? 0 : smooth(0, 0.5, x) * (1 - smooth(0.5, 1, x))),
   hawkPoint = [0, 0, 0, 0, 0];
+/* the dive of that number since the first round began: when it starts, and which way it goes (from the eye's way) */
+function diveAt(number) {
+  const hunts = scene.hunts,
+    each = ((number % hunts.length) + hunts.length) % hunts.length,
+    from = SWARM.ARR + 8,
+    to = firstDown - 45 - SWARM.HUNT;
+  return {
+    start: Math.floor(number / hunts.length) * scene.cy + lerp(from, to, hunts[each]),
+    aside: each % 2 ? -STOOP.aside : STOOP.aside
+  };
+}
 function hawkAt(t, o) {
-  const orbit = 150,
-    angle = scene.far + 2 + (t * flightPace(HAWK.d)) / orbit,
-    orbitX = cos(angle) * orbit,
-    orbitZ = sin(angle) * orbit * 0.8,
-    orbitY = 92 + 12 * sin(t * 0.11);
+  const age = t + openAt;
+  let number = Math.floor(age / scene.cy) * scene.hunts.length + scene.hunts.length - 1;
+  while (diveAt(number).start + SWARM.HUNT / 2 > age) number--;
+  /* between the dive that was and the one to come: from the far side to the near one, and whole rounds besides */
+  const last = diveAt(number),
+    next = diveAt(number + 1),
+    since = age - last.start - SWARM.HUNT,
+    gap = next.start - last.start - SWARM.HUNT,
+    half = Math.PI + next.aside - last.aside,
+    rounds = Math.max(0, Math.ceil(((gap * flightPace(HAWK.d)) / ORBIT - half) / TAU)),
+    angle = Math.PI / 2 + last.aside + ((half + rounds * TAU) * since) / gap,
+    orbitX = cos(angle) * ORBIT,
+    orbitZ = sin(angle) * ORBIT * 0.8;
   let x = scene.x - scene.uz * orbitX + scene.ux * orbitZ,
-    y = scene.y + orbitY,
+    y = scene.y + HIGH + 9 * sin(t * 0.11),
     z = scene.z + scene.ux * orbitX + scene.uz * orbitZ,
-    near = 0,
-    progress = 0;
-  const u = roundSecond(t),
-    huntFrom = SWARM.ARR + 8,
-    huntTo = firstDown - 45 - SWARM.HUNT;
-  for (const fraction of scene.hunts) {
-    const huntAt = lerp(huntFrom, huntTo, fraction);
-    if (u > huntAt && u < huntAt + SWARM.HUNT) {
-      progress = (u - huntAt) / SWARM.HUNT;
-      near = bell(progress);
-    }
-  }
-  if (near > 0) {
+    near = 0;
+  const dive = since < 0 ? last : next,
+    progress = (age - dive.start) / SWARM.HUNT;
+  if (progress > 0 && progress < 1) {
+    near = bell(progress);
     middleAt(t, hawkPoint);
-    const dx = scene.x - x,
-      dz = scene.z - z,
-      length = Math.hypot(dx, dz) || 1,
-      travel = (progress - 0.5) * 200;
-    x = lerp(x, hawkPoint[0] + (dx / length) * travel, near);
-    y = lerp(y, hawkPoint[1] - (progress - 0.5) * 50, near);
-    z = lerp(z, hawkPoint[2] + (dz / length) * travel, near);
+    const past = progress * 2 - 1,
+      travel = STOOP.far * past * (1.5 - 0.5 * past * past),
+      across = -sin(dive.aside) * travel,
+      along = cos(dive.aside) * travel,
+      onLine = smooth(0, 0.5, progress) * (1 - smooth(0.5, 1, progress));
+    x = lerp(x, hawkPoint[0] - scene.uz * across + scene.ux * along, onLine);
+    y = lerp(y, hawkPoint[1] - 6 + STOOP.high * past * past * (1 - 0.25 * past), onLine);
+    z = lerp(z, hawkPoint[2] + scene.ux * across + scene.uz * along, onLine);
   }
   o[0] = x;
   o[1] = y;

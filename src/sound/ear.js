@@ -21,6 +21,8 @@ const HIGHEST = -23,
   LEFT = 0.5;
 /* a voice as good as silent */
 export const SILENT = -80;
+/* so many decibels the surf may be over the wind before it gives way (heard) */
+const AHEAD = 2;
 
 /* THE MAP OF WHAT SOUNDS: squares of CELL metres, each with how much of it is under broad leaves, under needles, under
    grass, and under what knocks and rustles dry (reeds, palms, bamboo); and the points of the shore, STEP metres apart
@@ -236,6 +238,13 @@ export function heard(place, eye, t, skyNow, shower) {
     level.boom = Math.max(FULL.boom + decibels((sea / STRAIGHT) * wave * wave) + height, SILENT);
     side.surf = clamp((0.8 * seaAside) / (sea + 1e-9), -0.7, 0.7);
     side.boom = side.surf * 0.4;
+    /* on an island there is shore on every side, and it would drown all else, all the way round: of what the surf is
+       over the wind and what that blows through by more than AHEAD, it gives up a part and they get a part */
+    const power = voices => decibels(voices.reduce((sum, voice) => sum + Math.pow(10, level[voice] / 10), 0)),
+      blown = ['air', 'leaves', 'needles', 'grass', 'reeds'],
+      drowned = Math.max(power(['surf', 'boom']) - power(blown) - AHEAD, 0);
+    for (const voice of ['surf', 'boom']) level[voice] = Math.max(level[voice] - drowned * 0.45, SILENT);
+    for (const voice of blown) if (level[voice] > SILENT) level[voice] += drowned * 0.2;
     /* a pond laps, at its own pace, and a little more when it is ruffled */
     const lap = 0.35 + 0.65 * (0.5 + 0.3 * Math.sin(t * 2.1) + 0.2 * Math.sin(t * 1.27 + 1));
     level.lap = Math.max(FULL.lap + decibels((pond / STRAIGHT) * lap) + 6 * Math.min(blow, 1.3), SILENT);

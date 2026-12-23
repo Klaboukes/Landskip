@@ -522,6 +522,35 @@ function plant(W, R) {
     landKinds = flora.filter(entry => !entry.reef && !entry.garden).length; /* the corals of a reef round the land come after (corals) */
   if (!kinds) return;
   const place = (x, z, kind, size) => plants.push({x, z, y: groundAt(W, x, z), species: kind, s: size, r: R()});
+  /* the shrubs of a thicket stand shoulder to shoulder: each is drawn toward the nearest of a set of places some 13 m
+     apart, a third to two thirds of the way, by the place. Sown one to a cell of 4.2 m, as they are, they stood as far
+     from each other as they are wide, and from high up a thicket was a sprinkling of dots. None is added or lost. Not
+     in a desert, where shrubs do stand apart (each keeps the water about it to itself), nor to where the kind does not
+     grow, nor onto steep ground */
+  const THICKET = 13;
+  const gathered = (x, z, def) => {
+    if (W.under || W.biome === 'desert') return [x, z];
+    const column = Math.floor(x / THICKET),
+      row = Math.floor(z / THICKET),
+      own = (i, j, k) => hash2(i * 3 + W.seed * 7 + k * 911, j * 5 + k * 577);
+    let nearest = 1e9,
+      to = [x, z];
+    for (let j = row - 1; j <= row + 1; j++)
+      for (let i = column - 1; i <= column + 1; i++) {
+        const middleX = (i + own(i, j, 0)) * THICKET,
+          middleZ = (j + own(i, j, 1)) * THICKET,
+          distance = Math.hypot(middleX - x, middleZ - z),
+          pull = lerp(0.35, 0.66, own(i, j, 2));
+        if (distance < nearest) {
+          nearest = distance;
+          to = [lerp(x, middleX, pull), lerp(z, middleZ, pull)];
+        }
+      }
+    const height = groundAt(W, ...to) - SEA,
+      lowest = def.e ? def.e[0] : 0.9,
+      highest = def.e ? def.e[1] : 999;
+    return height < lowest || height > highest || normalAt(W, ...to)[1] < 0.9 ? [x, z] : to;
+  };
   for (let pass = 0; pass < 2; pass++) {
     const small = pass === 1,
       cell = small ? 4.2 : 6.2,
@@ -591,7 +620,7 @@ function plant(W, R) {
         }
         if (best < 0) continue;
         place(
-          x, z, best,
+          ...(small ? gathered(x, z, flora[best].def) : [x, z]), best,
           lerp(0.62, 1.12, Math.pow(rollSize, 0.8)) * (0.85 + 0.3 * smooth(region.woodAt, region.woodAt + 0.25, wood))
         );
       }
@@ -2117,6 +2146,53 @@ function begin(W) {
   W.eye.sought = night && largest < FIRST.under;
   first(W, largest, sizes);
   if (W.eye.sought && !W.eye.first) overhead(W, firstView);
+  for (const group of W.groups) if (group.species.def.quarters) stoops(W, group);
+}
+/* how high the foremost stone of a boulder stands over the ground (boulder in flora.js) */
+export const stoneTop = rock => rock.s * (0.6 + 0.4 * ((rock.r * 7.31) % 1));
+const STONE_TOP = 0.88; /* its painted top, in shares of that */
+/* WHERE A HUNTER THAT QUARTERS THE GROUND COMES DOWN (group.stoop; fliers.js follows it): it drops into the grass on what
+   it heard or saw there, sits a while, and goes on. at, every: how far along its way, in metres, the first time and
+   from one to the next; spots: the places in turn, a third of its round apart: x, z, and top, how high the stone is that
+   it sits on, where one stands beside its way (0: on the ground). Each on dry and even land, clear of trees, and rather
+   where little grows, or it is lost in the grass. By dice of its own, when its round has its place */
+function stoops(W, group) {
+  const R = mkRng(W.seed * 9133 + 7 + W.groups.indexOf(group)),
+    pace = flightPace(group.species.def),
+    round = TAU * group.rad,
+    from = pace * lerp(26, 40, R());
+  let best = null,
+    bestScore = 0;
+  for (let k = 0; k < 24; k++) {
+    const at = from + (k * round) / 72,
+      spots = [];
+    let score = 0;
+    for (let j = 0; j < 3; j++) {
+      const [x, z] = there(group, (at + (j * round) / 3) / pace),
+        heights = [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2]].map(([dx, dz]) => groundAt(W, x + dx, z + dz)),
+        low = Math.min(...heights);
+      if (low < SEA + 0.25 || Math.max(...heights) - low > 1.6 || browseAt(W, x, z, 3)) continue;
+      const stone =
+        group.n === 1 &&
+        W.boulders.find(rock => rock.s > 0.8 && rock.s < 2 && Math.hypot(rock.x - x, rock.z - z) < 9);
+      spots.push(stone ? {j, x: stone.x, z: stone.z, top: stoneTop(stone) * STONE_TOP} : {j, x, z, top: 0});
+      score += stone ? 1.8 : 1 + 0.6 * (1 - grownAt(W, x, z));
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      best = {at, spots};
+    }
+  }
+  if (!best) return;
+  /* all three places in turn, or, where not all are fit, the one that is, a round or two later again */
+  const all = best.spots.length === 3,
+    rounds = Math.max(1, Math.round((pace * 60) / round));
+  group.stoop = {
+    at: best.at + (all ? 0 : (best.spots[0].j * round) / 3),
+    every: round * (rounds + (all ? 1 / 3 : 0)),
+    stay: lerp(12, 24, R()),
+    spots: all ? best.spots : [best.spots[0]]
+  };
 }
 /* A NIGHT THAT BEGINS WITH NOBODY IN VIEW, on the loop or off it (a coral island, whose gulls are on their roost): one
    of the flocks that are out then goes over just as the picture is whole. Its round keeps its size and is laid so that

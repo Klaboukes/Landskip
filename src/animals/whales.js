@@ -1698,7 +1698,9 @@ const UP_NORMAL = [0, 1, 0];
 const markStrength = age => (age < 0 || age > 20 ? 0 : smooth(0, 1, age) * (1 - age / 20)),
   markRadius = (patch, age) => patch.r * (1 + age * 0.06),
   foamStrength = age => (age <= 0 || age > 2.2 ? 0 : smooth(0, 0.22, age) * (1 - smooth(0.7, 2.1, age))),
-  foamRadius = (landing, age) => (0.45 + 1.15 * smooth(0, 1.5, age)) * landing.k;
+  foamRadius = (landing, age) => (0.45 + 1.15 * smooth(0, 1.5, age)) * landing.k,
+  /* and the crown of spray over it, for the half second it stands */
+  crownStrength = age => (age <= 0 || age > 1 ? 0 : smooth(0, 0.16, age) * (1 - smooth(0.4, 1, age)));
 function share(pod, list, strengthAt, widthAt, x, z, r, time) {
   let total = 0;
   if (pod)
@@ -1788,7 +1790,7 @@ export function splash(blowLayer, waterLayer, op, birthTime, animal, def, time, 
     const carry = 1.5 * scale * smooth(0, 0.45, age),
       x = landing.x + fx * carry,
       z = landing.z + fz * carry,
-      rise = smooth(0, 0.16, age);
+      rise = smooth(0, 0.16, age) / share(pod, 'spl', crownStrength, foamRadius, landing.x, landing.z, scale, time);
     for (let j = 0; j < 7; j++) {
       const h1 = hash(sd * 31.7 + j * 7.3),
         h2 = hash(sd * 17.1 + j * 3.9),
@@ -1847,8 +1849,9 @@ export function splash(blowLayer, waterLayer, op, birthTime, animal, def, time, 
 }
 
 /* THE SHAPE UNDER THE WATER. A whale or a dolphin that swims just under the surface, between its breaths and before it
-   comes up, shows through clear water as a dark shape (a beluga and a humpback's flippers as a pale one): its body in
-   two soft strokes and its flukes, lying on the water where the eye sees each part through it (the water bends the
+   comes up, shows through clear water as a dark shape (a beluga and a humpback's flippers as a pale one): its body, a
+   breath of soft paint and in it a leaf as long and as broad as the animal, that gives it an outline, its tail stock,
+   two flukes and two flippers, lying on the water where the eye sees each part through it (the water bends the
    eye's line down, so it lies a little nearer than the animal). How much shows goes by how deep each part lies, and by
    how flat the eye looks over the water (flat, the water mirrors the sky and hides what is in it); its colour is the
    animal's in this light, gone toward the water's own with the depth. So it comes up out of the deep slowly and is
@@ -1857,11 +1860,14 @@ export const SHOWS = 6;
 const seenPoints = [0, 0, 0, 0, 0, 0, 0, 0, 0],
   waterColour = [0, 0, 0];
 let highestY = 0;
+/* i: which place of the spine, also one between two of them */
 function seen(points, rights, i, sideways, slot, eyeHeight, lift) {
-  const o = i * 3,
-    px = points[o] + rights[o] * sideways,
-    pz = points[o + 2] + rights[o + 2] * sideways,
-    py = points[o + 1] + rights[o + 1] * sideways + lift,
+  const o = clamp(Math.floor(i), 0, SEGMENTS - 1) * 3,
+    part = i - o / 3,
+    at = q => lerp(points[o + q], points[o + 3 + q], part) + lerp(rights[o + q], rights[o + 3 + q], part) * sideways,
+    px = at(0),
+    pz = at(2),
+    py = at(1) + lift,
     depthBelow = Math.max(SEA - py, 0),
     ex = cam.x - px,
     ez = cam.z - pz,
@@ -1896,22 +1902,23 @@ export function shade(waterLayer, op, birthTime, animal, def, time) {
     topColour = inLight(def.col, lightTop),
     airDepth = depth * 0.5;
   let id = 0; /* the light as it is under the surface */
-  /* what lies on the water is seen flat from a low eye: a stroke that lies across the eye's line is made broader by as
-     much, so that the shape keeps some height on the picture (alongStretch: one along the body, acrossStretch: one
-     across it) */
+  /* what lies on the water is seen flat from a low eye: a stroke that lies across the eye's line is made a little
+     broader, so that the shape keeps some height on the picture (alongStretch: one along the body, acrossStretch: one
+     across it). Not by much: made up to four times as broad, a whale was as broad as it is long, a stain without a
+     shape */
   const bx = points[0] - points[SEGMENTS * 3],
     bz = points[2] - points[SEGMENTS * 3 + 2],
     cr = (bx * dz - bz * dx) / ((Math.hypot(bx, bz) || 1) * (Math.hypot(dx, dz) || 1)),
-    stretch = clamp(0.5 / lookUp, 1, 4),
+    stretch = clamp(0.5 / lookUp, 1, 1.7),
     alongStretch = lerp(1, stretch, cr * cr),
     acrossStretch = lerp(stretch, 1, cr * cr);
   /* a stroke over three places of the spine (i, to the side by s metres): how much of it shows goes by the way through
      the water to each */
-  const patch = (i0, s0, i1, s1, i2, s2, w, colour, strength) => {
+  const patch = (i0, s0, i1, s1, i2, s2, w, colour, strength, shape = 4) => {
     highestY = -1e9;
     const onTop = s0 || s2 ? 0 : 1,
       tinted = [0, 0, 0],
-      z0 = seen(points, rights, i0, s0, 0, eyeHeight, onTop * halfDepth(build, i0 / SEGMENTS) * depth),
+      z0 = seen(points, rights, i0, s0, 0, eyeHeight, onTop * halfDepth(build, Math.max(i0, 0) / SEGMENTS) * depth),
       z1 = seen(points, rights, i1, s1, 1, eyeHeight, onTop * halfDepth(build, i1 / SEGMENTS) * depth),
       z2 = seen(points, rights, i2, s2, 2, eyeHeight, onTop * halfDepth(build, i2 / SEGMENTS) * depth),
       zp = (z0 + 2 * z1 + z2) * 0.25,
@@ -1926,29 +1933,46 @@ export function shade(waterLayer, op, birthTime, animal, def, time) {
     const index = put(
       waterLayer, seenPoints[0], SEA + 0.012, seenPoints[1], seenPoints[3], SEA + 0.012, seenPoints[4], seenPoints[6],
       SEA + 0.012, seenPoints[7], w, mix3(waterColour, tinted, 0.3 + 0.7 * t), mix3(waterColour, tinted, 0.2 + 0.7 * t),
-      4, birthTime, 0.3, op * show, (animal.seed + 0.47 + id * 0.0613) % 1
+      shape, birthTime, 0.3, op * show, (animal.seed + 0.47 + id * 0.0613) % 1
     );
     lie(waterLayer, index, UP_NORMAL);
   };
-  {
-    const w = Math.max(depth * halfDepth(build, build.mx) * 2.6, 0.9) * alongStretch;
-    patch(0, 0, 3, 0, 6, 0, w, topColour, 1);
-    patch(1, 0, 5, 0, 9, 0, w * 0.8, topColour, 0.8);
-    patch(4, 0, 7, 0, SEGMENTS, 0, w * 0.62, topColour, 0.9);
-  }
-  {
-    const halfSpan = build.span * size * 0.5;
-    patch(SEGMENTS, -halfSpan, SEGMENTS - 1, 0, SEGMENTS, halfSpan, build.tl * size * acrossStretch, topColour, 0.85);
-  }
-  /* a humpback's long flippers are pale: under the water they show first */
+  /* a humpback's long flippers are pale: under the water they show first. The body is laid over their
+     roots, so that they come out of it */
   if (build.pec[2] && def.flip) {
     const c = inLight(def.flip, lightTop),
       bodyHalf = halfWidth(build, 0.3, depth),
       flipperLength = build.pec[1] * size;
     for (let s = -1; s <= 1; s += 2)
       patch(
-        3, s * bodyHalf, 4, s * (bodyHalf + flipperLength * 0.5), 5, s * (bodyHalf + flipperLength * 0.8),
-        flipperLength * 0.25 * Math.min(acrossStretch, 2), c, 0.45
+        3, s * bodyHalf * 0.45, 4, s * (bodyHalf + flipperLength * 0.5), 5, s * (bodyHalf + flipperLength * 0.8),
+        flipperLength * 0.21 * Math.min(acrossStretch, 1.6), c, 0.24, 2
+      );
+  }
+  {
+    /* how broad it shows at a place of its spine: its back, and of its flank what the eye sees from the side */
+    const broad = u => 2 * (halfWidth(build, u, depth) + 0.7 * halfDepth(build, u) * depth) * alongStretch,
+      w = broad(build.mx),
+      core = times(topColour, 0.8);
+    patch(-0.4, 0, 3.6, 0, 9, 0, w * 1.36, topColour, 0.8);
+    patch(0, 0, 4, 0, 10, 0, w * 0.86, core, 0.46, 2);
+    patch(5.5, 0, 8, 0, SEGMENTS + 0.4, 0, broad(0.7) * 1.7, core, 0.7);
+  }
+  {
+    const halfSpan = build.span * size * 0.5,
+      flukeWidth = build.tl * size * 0.5 * acrossStretch;
+    for (let s = -1; s <= 1; s += 2)
+      patch(SEGMENTS - 0.7, 0, SEGMENTS - 0.45, s * halfSpan * 0.5, SEGMENTS + 0.1, s * halfSpan, flukeWidth, topColour, 0.7, 2);
+  }
+  /* the flippers of the others are as dark as they are, and swept back */
+  if (!(build.pec[2] && def.flip)) {
+    const at = build.pec[0] * SEGMENTS,
+      out = halfWidth(build, build.pec[0], depth),
+      long = build.pec[1] * size;
+    for (let s = -1; s <= 1; s += 2)
+      patch(
+        at, s * out * 0.6, at + 0.5 * build.pec[1] * SEGMENTS, s * (out + long * 0.45), at + build.pec[1] * SEGMENTS,
+        s * (out + long * 0.7), long * 0.36 * Math.min(acrossStretch, 1.4), topColour, 0.5, 2
       );
   }
 }

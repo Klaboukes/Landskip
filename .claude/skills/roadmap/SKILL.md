@@ -22,7 +22,7 @@ The roadmap of the old game is not a source. It is in git history and stays ther
 | File in `docs/` | What goes in it | How to read it |
 | --- | --- | --- |
 | `ROADMAP-LAND.md`, `ROADMAP-TIME.md`, `ROADMAP-PUBLIC.md` | the sections of those groups of steps | its beginning and the step's section |
-| `ROADMAP-SWEEP.md` | step 74, the second sweep, and what the first one left to do or to look at | step 74's section; the rest when a loose end is taken up |
+| `ROADMAP-SWEEP.md` | what the first sweep left to do, to measure or to look at | when a loose end is taken up |
 | `ROADMAP-WEAKEST.md` | kinds and pictures that are weak, a row each | search for the kind or the source file |
 | `ROADMAP-LATER.md` | what turns up on the way, by subject, with `(→ number)` if a step takes it up; an entry that is built goes out | search for the step's number |
 
@@ -49,5 +49,5 @@ The roadmap of the old game is not a source. It is in git history and stays ther
 2. **Measure before**, where "Done when" has a measure. How to measure is in the `check` skill.
 3. **Build**, by what `CLAUDE.md` says the owner wants and by its rules.
 4. **Measure after**: the same measure, plus `/check` for what the change could have broken. If "Done when" is not met after a real try, say so plainly with the number reached and leave the step `busy`. Never lower the goal quietly.
-5. **Put it on record**: status `done`, without waiting for the owner to look at it, and a line with the date and the measure before and after; then move it to `ROADMAP-ARCHIVE.md`. What is still weak goes into `ROADMAP-WEAKEST.md`. `README.md` where someone watching would notice the change. Commit it on a branch of its own. Pushing and merging wait for the owner's "land".
+5. **Put it on record**: status `done`, without waiting for the owner to look at it, and a line with the date and the measure before and after; then move it to `ROADMAP-ARCHIVE.md`. What is still weak and worth a rework goes into `ROADMAP-WEAKEST.md`; a row there goes out as soon as you find the kind good enough, not when the owner has looked, and comes back when they call it bad. `README.md` where someone watching would notice the change. Commit it on a branch of its own. Pushing and merging wait for the owner's "land".
 6. **Show it** as `CLAUDE.md` says under "Showing a change". Then the report, short: what you will notice now, the measure before and after, what was not checked, what to look for, and the next step by its name.

@@ -1121,7 +1121,7 @@ Object.assign(LOW, {
   redurchin: flower('Red sea urchin', 'Mesocentrotus franciscanus', 0.12, 0.24, rgb(0.6, 0.1, 0.1), null, 'meadow'),
   ochrestar: flower('Ochre sea star', 'Pisaster ochraceus', 0.08, 0.16, rgb(0.85, 0.45, 0.15), null, 'meadow'),
   batstar: flower('Bat star', 'Patiria miniata', 0.06, 0.12, rgb(0.9, 0.35, 0.15), null, 'meadow'),
-  yellowzoanthid: cushion('Yellow cluster anemone', 'Parazoanthus axinellae', 0.06, 0.14, rgb(0.95, 0.75, 0.1), null, 'field'),
+  yellowzoanthid: cushion('Yellow cluster anemone', 'Parazoanthus axinellae', 0.06, 0.14, rgb(0.95, 0.75, 0.1), null, 'field', {tint: 0.05}),
   purplestar: flower('Purple sea star', 'Ophidiaster ophidianus', 0.06, 0.12, rgb(0.6, 0.15, 0.3), null, 'meadow'),
   longspine: flower('Long-spined sea urchin', 'Centrostephanus longispinus', 0.12, 0.24, rgb(0.2, 0.08, 0.25), null, 'meadow')
 });
@@ -1303,17 +1303,18 @@ export const FAUNA = {
      through a region (when); passage.js says when a line of them comes. On the ground they are the waders below */
   craneflight: flock('Common crane', 'Grus grus', 2.2, [7, 17], rgb(0.5, 0.5, 0.52), {
     under: rgb(0.56, 0.56, 0.58), flight: rgb(0.08, 0.08, 0.09), head: rgb(0.14, 0.14, 0.15), bill: rgb(0.45, 0.42, 0.38),
-    legc: rgb(0.1, 0.1, 0.1), vee: 1, alt: [34, 60], passing: 1,
+    stripe: rgb(0.88, 0.88, 0.86), cap: rgb(0.6, 0.13, 0.1), legc: rgb(0.1, 0.1, 0.1), vee: 1, alt: [34, 60], passing: 1,
     when: ['spring', 'autumn'], passes: ['spring', 'autumn']
   }),
-  sandhillflight: flock('Sandhill crane', 'Antigone canadensis', 1.9, [7, 17], rgb(0.45, 0.46, 0.48), {
-    under: rgb(0.52, 0.52, 0.53), flight: rgb(0.26, 0.26, 0.28), head: rgb(0.52, 0.5, 0.48), bill: rgb(0.15, 0.14, 0.14),
-    legc: rgb(0.1, 0.1, 0.1), vee: 1, alt: [34, 60], passing: 1,
+  sandhillflight: flock('Sandhill crane', 'Antigone canadensis', 1.9, [7, 17], rgb(0.47, 0.45, 0.42), {
+    under: rgb(0.55, 0.54, 0.51), flight: rgb(0.27, 0.26, 0.25), flightu: rgb(0.4, 0.39, 0.38), head: rgb(0.55, 0.53, 0.5),
+    tip: rgb(0.14, 0.14, 0.14), cap: rgb(0.62, 0.12, 0.1), bill: rgb(0.15, 0.14, 0.14), legc: rgb(0.1, 0.1, 0.1), vee: 1,
+    alt: [34, 60], passing: 1,
     when: ['spring', 'autumn'], passes: ['spring', 'autumn']
   }),
   whitenapedflight: flock('White-naped crane', 'Antigone vipio', 2.05, [5, 11], rgb(0.36, 0.37, 0.4), {
-    fore: rgb(0.7, 0.71, 0.74), under: rgb(0.34, 0.35, 0.38), flight: rgb(0.1, 0.1, 0.11), head: rgb(0.93, 0.93, 0.92),
-    bill: rgb(0.6, 0.6, 0.5), legc: rgb(0.8, 0.45, 0.5), vee: 1, alt: [34, 60], passing: 1, when: ['autumn'],
+    fore: rgb(0.7, 0.71, 0.74), under: rgb(0.3, 0.31, 0.34), flight: rgb(0.1, 0.1, 0.11), head: rgb(0.93, 0.93, 0.92),
+    stripe: rgb(0.3, 0.31, 0.34), face: rgb(0.7, 0.16, 0.12), bill: rgb(0.6, 0.6, 0.5), legc: rgb(0.8, 0.45, 0.5), vee: 1, alt: [34, 60], passing: 1, when: ['autumn'],
     passes: ['autumn']
   }),
   /* birds that sail on the air above the land */
@@ -1423,8 +1424,8 @@ export const FAUNA = {
   }),
   eider: swimmer('Common eider', 'Somateria mollissima', 0.6, [5, 12], rgb(0.05, 0.05, 0.05), {
     col2: rgb(0.92, 0.92, 0.9), back: rgb(0.92, 0.92, 0.9), breast: rgb(0.92, 0.88, 0.8), crown: rgb(0.05, 0.05, 0.05),
-    cheek: rgb(0.62, 0.78, 0.52), stern: rgb(0.05, 0.05, 0.05), bill: rgb(0.6, 0.66, 0.45), fem: rgb(0.46, 0.3, 0.16),
-    femh: rgb(0.5, 0.34, 0.19), femb: rgb(0.4, 0.38, 0.3), femp: {mott: rgb(0.13, 0.08, 0.04), back: rgb(0.36, 0.23, 0.12)},
+    cheek: rgb(0.62, 0.78, 0.52), stern: rgb(0.05, 0.05, 0.05), bill: rgb(0.6, 0.66, 0.45), fem: rgb(0.24, 0.175, 0.12),
+    femh: rgb(0.27, 0.205, 0.14), femb: rgb(0.34, 0.37, 0.3), femp: {mott: rgb(0.06, 0.04, 0.03), back: rgb(0.16, 0.115, 0.08)},
     feet: rgb(0.5, 0.5, 0.3), needs: 'sea'
   }),
   mallard: swimmer('Mallard', 'Anas platyrhynchos', 0.55, [3, 9], rgb(0.66, 0.65, 0.62), {
@@ -1436,11 +1437,11 @@ export const FAUNA = {
     tail: rgb(0.85, 0.85, 0.83),
     spec: rgb(0.12, 0.18, 0.62),
     bill: rgb(0.86, 0.78, 0.22),
-    fem: rgb(0.52, 0.39, 0.24),
-    femh: rgb(0.62, 0.51, 0.36),
+    fem: rgb(0.41, 0.29, 0.165),
+    femh: rgb(0.54, 0.42, 0.28),
     femb: rgb(0.7, 0.45, 0.14),
     femp: {
-      crown: rgb(0.2, 0.14, 0.09), line: rgb(0.18, 0.13, 0.09), mott: rgb(0.2, 0.14, 0.08), back: rgb(0.36, 0.26, 0.16),
+      crown: rgb(0.16, 0.11, 0.07), line: rgb(0.15, 0.1, 0.07), mott: rgb(0.13, 0.085, 0.045), back: rgb(0.27, 0.185, 0.105),
       tail: rgb(0.78, 0.72, 0.62), tip: rgb(0.25, 0.2, 0.14)
     },
     feet: rgb(0.95, 0.5, 0.1)
@@ -1510,8 +1511,8 @@ Object.assign(FAUNA, {
     ...dog, len: 1.5, leg: 0.5, mouse: 1, groups: [1, 2]
   }),
   mountainhare: quad(
-    'Mountain hare', 'Lepus timidus', 0.3, [1, 3], 'meadow', rgb(0.4, 0.33, 0.26), rgb(0.52, 0.45, 0.36),
-    {...hare, ear: 2, wint: rgb(0.86, 0.86, 0.84), groups: [1, 3]}
+    'Mountain hare', 'Lepus timidus', 0.3, [1, 3], 'meadow', rgb(0.31, 0.28, 0.25), rgb(0.44, 0.41, 0.37),
+    {...hare, ear: 1.75, wint: rgb(0.86, 0.86, 0.84), groups: [1, 3]}
   ),
   lynx: quad('Eurasian lynx', 'Lynx lynx', 0.65, [1, 1], 'wood', rgb(0.5, 0.38, 0.24), rgb(0.6, 0.5, 0.36), {
     ...cat, len: 1.2, deep: 0.42, leg: 0.6, tail: 0, fleck: rgb(0.2, 0.14, 0.08), muz: rgb(0.72, 0.68, 0.6)
@@ -1523,8 +1524,8 @@ Object.assign(FAUNA, {
     ...pig, hump: 0.08, tusk: 1, groups: [1, 2], eats: 'wood'
   }),
   brownhare: quad(
-    'European hare', 'Lepus europaeus', 0.32, [1, 3], 'meadow', rgb(0.5, 0.38, 0.24), rgb(0.6, 0.5, 0.36),
-    {...hare, scut: rgb(0.06, 0.05, 0.045), groups: [1, 3]}
+    'European hare', 'Lepus europaeus', 0.32, [1, 3], 'meadow', rgb(0.52, 0.35, 0.19), rgb(0.62, 0.48, 0.31),
+    {...hare, ear: 2.6, scut: rgb(0.06, 0.05, 0.045), groups: [1, 3]}
   ),
   lion: quad('Lion', 'Panthera leo', 1.1, [2, 5], 'meadow', rgb(0.62, 0.46, 0.26), rgb(0.7, 0.55, 0.34), {
     ...cat, ruff: rgb(0.3, 0.17, 0.07), groups: [1, 1]
@@ -1798,7 +1799,7 @@ Object.assign(FAUNA, {
     bill: rgb(0.7, 0.6, 0.5), fem: rgb(0.32, 0.25, 0.18), fem2: rgb(0.56, 0.5, 0.43)
   }),
   marabou: wader('Marabou stork', 'Leptoptilos crumenifer', 1.35, [2, 6], rgb(0.2, 0.21, 0.24), {
-    col2: rgb(0.9, 0.9, 0.88), legc: rgb(0.7, 0.7, 0.7), hab: 'shore', two: 'belly', face: rgb(0.78, 0.58, 0.52),
+    col2: rgb(0.9, 0.9, 0.88), legc: rgb(0.3, 0.29, 0.3), hab: 'shore', two: 'belly', face: rgb(0.78, 0.58, 0.52),
     bill: rgb(0.72, 0.66, 0.56)
   }),
   secretarybird: wader('Secretarybird', 'Sagittarius serpentarius', 1.25, [1, 2], rgb(0.6, 0.6, 0.62), {
@@ -1924,8 +1925,9 @@ Object.assign(FAUNA, {
   kingeider: swimmer('King eider', 'Somateria spectabilis', 0.58, [4, 12], rgb(0.06, 0.06, 0.06), {
     col2: rgb(0.62, 0.72, 0.85), back: rgb(0.08, 0.08, 0.08), breast: rgb(0.92, 0.78, 0.62), cheek: rgb(0.55, 0.75, 0.6),
     shield: rgb(0.95, 0.55, 0.1), patch: rgb(0.92, 0.92, 0.9), sail: rgb(0.06, 0.06, 0.06), bill: rgb(0.85, 0.2, 0.1),
-    fem: rgb(0.56, 0.36, 0.18), femh: rgb(0.6, 0.42, 0.24), femb: rgb(0.3, 0.28, 0.26),
-    femp: {mott: rgb(0.14, 0.09, 0.05), back: rgb(0.42, 0.27, 0.14), line: rgb(0.3, 0.2, 0.12)}, feet: rgb(0.6, 0.5, 0.3)
+    fem: rgb(0.47, 0.25, 0.1), femh: rgb(0.56, 0.36, 0.18), femb: rgb(0.08, 0.08, 0.08),
+    femp: {mott: rgb(0.1, 0.05, 0.025), back: rgb(0.26, 0.135, 0.06), line: rgb(0.2, 0.11, 0.06)}, feet: rgb(0.6, 0.5, 0.3),
+    fr: {hl: 0.14, hd: 0.105, bk: 0.075, face: -0.12, up: [0.05, 0.135]}
   }),
   longtail: swimmer('Long-tailed duck', 'Clangula hyemalis', 0.45, [5, 14], rgb(0.92, 0.92, 0.9), {
     cheek: rgb(0.25, 0.2, 0.17),
@@ -1962,11 +1964,11 @@ Object.assign(FAUNA, {
     back: rgb(0.32, 0.27, 0.22),
     spec: rgb(0.35, 0.5, 0.65),
     bill: rgb(0.12, 0.12, 0.12),
-    fem: rgb(0.5, 0.4, 0.28),
-    femh: rgb(0.56, 0.47, 0.35),
+    fem: rgb(0.35, 0.285, 0.21),
+    femh: rgb(0.44, 0.37, 0.28),
     femp: {
-      crown: rgb(0.24, 0.18, 0.12), line: rgb(0.2, 0.15, 0.1), cheek: rgb(0.86, 0.8, 0.68), mott: rgb(0.2, 0.15, 0.09),
-      back: rgb(0.32, 0.25, 0.17)
+      crown: rgb(0.18, 0.14, 0.1), line: rgb(0.15, 0.115, 0.08), cheek: rgb(0.86, 0.8, 0.68), mott: rgb(0.12, 0.09, 0.06),
+      back: rgb(0.23, 0.185, 0.135)
     },
     feet: rgb(0.9, 0.6, 0.2)
   }),
@@ -1978,8 +1980,8 @@ Object.assign(FAUNA, {
     feet: rgb(0.4, 0.42, 0.45)
   }),
   whistlingduck: swimmer('Lesser whistling duck', 'Dendrocygna javanica', 0.42, [6, 16], rgb(0.52, 0.28, 0.13), {
-    col2: rgb(0.6, 0.5, 0.38), neckc: rgb(0.56, 0.44, 0.3), crown: rgb(0.28, 0.19, 0.12), back: rgb(0.2, 0.14, 0.09),
-    scal: rgb(0.7, 0.44, 0.2), breast: rgb(0.58, 0.42, 0.26), stern: rgb(0.46, 0.21, 0.09), tail: rgb(0.14, 0.1, 0.08),
+    col2: rgb(0.52, 0.41, 0.29), neckc: rgb(0.46, 0.33, 0.21), crown: rgb(0.2, 0.13, 0.09), back: rgb(0.2, 0.14, 0.09),
+    scal: rgb(0.7, 0.44, 0.2), breast: rgb(0.54, 0.35, 0.19), stern: rgb(0.46, 0.21, 0.09), tail: rgb(0.14, 0.1, 0.08),
     bill: rgb(0.2, 0.2, 0.22), feet: rgb(0.25, 0.25, 0.27)
   }),
   littlecormorant: flock('Little cormorant', 'Microcarbo niger', 0.9, [4, 12], rgb(0.05, 0.05, 0.05), {
@@ -2059,9 +2061,9 @@ Object.assign(FAUNA, {
   batfish: fish('Longfin batfish', 'Platax teira', 0.5, [5, 14], rgb(0.7, 0.7, 0.66), {
     col2: rgb(0.2, 0.2, 0.2), mk: [['b', 0.06, 0.17, 0.02], ['b', 0.28, 0.42, 0.03]], deep: 0.9, alt: [6, 13], speed: 0.5
   }),
-  humphead: fish('Humphead wrasse', 'Cheilinus undulatus', 1.3, [1, 2], rgb(0.15, 0.5, 0.5), {
-    col2: rgb(0.1, 0.35, 0.45), belly: rgb(0.3, 0.6, 0.55),
-    mk: [['s', 0.03, 0.2, 0.55, 0.05], ['s', 0.04, 0.2, -0.1, 0.05], ['p', 30, 0.05, 0.3, 0.82, -0.7, 0.8]], deep: 0.45, alt: [4, 9],
+  humphead: fish('Humphead wrasse', 'Cheilinus undulatus', 1.3, [1, 2], rgb(0.13, 0.4, 0.4), {
+    col2: rgb(0.05, 0.2, 0.26), belly: rgb(0.26, 0.5, 0.42), tail: rgb(0.16, 0.44, 0.4),
+    mk: [['s', 0.1, 0.24, 0.42, 0.035], ['s', 0.1, 0.23, 0.2, 0.03], ['k', 34, 0.26, 0.82, -0.7, 0.8], ['t', rgb(0.42, 0.58, 0.28)]], deep: 0.45, alt: [4, 9],
     speed: 0.8
   }),
   blacktip: fish('Blacktip reef shark', 'Carcharhinus melanopterus', 1.5, [1, 3], rgb(0.5, 0.45, 0.4), {
@@ -2216,7 +2218,7 @@ Object.assign(FAUNA, {
   /* what the Great Barrier Reef has and the island's reef has not */
   potatocod: fish('Potato cod', 'Epinephelus tukula', 1.5, [1, 2], rgb(0.42, 0.39, 0.33), {
     col2: rgb(0.13, 0.12, 0.11), belly: rgb(0.54, 0.5, 0.43), finc: rgb(0.24, 0.22, 0.2), tail: rgb(0.34, 0.32, 0.29),
-    mk: [['p', 13, 0.17, 0.3, 0.78, -0.62, 0.72], ['p', 7, 0.06, 0.05, 0.26, -0.3, 0.6]], deep: 0.37, alt: [2, 4], speed: 0.7,
+    mk: [['m', 14, 0.15, 0.26, 0.8, -0.66, 0.78, 1, 1.2], ['p', 9, 0.05, 0.03, 0.26, -0.4, 0.7]], deep: 0.37, alt: [2, 4], speed: 0.7,
     hover: 1, rad: [6, 12], groups: [1, 2]
   }),
   coraltrout: fish('Common coral trout', 'Plectropomus leopardus', 0.6, [1, 3], rgb(0.84, 0.24, 0.12), {
@@ -2266,7 +2268,7 @@ Object.assign(FAUNA, {
     mk: [['s', 0.06, 0.82, 0.15, 0.1], ['b', 0.02, 0.09, -0.06, rgb(0.2, 0.18, 0.14)]], deep: 0.28, alt: [8, 20], speed: 1.2
   }),
   grouper: fish('Dusky grouper', 'Epinephelus marginatus', 0.9, [1, 2], rgb(0.3, 0.24, 0.18), {
-    col2: rgb(0.5, 0.45, 0.3), mk: [['p', 10, 0.2, 0.2, 0.8, -0.3, 0.7]], deep: 0.38, alt: [2, 5], speed: 0.6, hover: 1, rad: [10, 22],
+    col2: rgb(0.5, 0.45, 0.3), mk: [['m', 15, 0.13, 0.16, 0.84, -0.6, 0.8, 0.6, 1.7]], deep: 0.38, alt: [2, 5], speed: 0.6, hover: 1, rad: [10, 22],
     groups: [1, 3]
   }),
   devilray: glider('Sicklefin devil ray', 'Mobula tarapacana', 3, [4, 10], rgb(0.25, 0.28, 0.2), {
@@ -2277,7 +2279,9 @@ Object.assign(FAUNA, {
   }),
   /* the young ones, that feed round the Azores for years before they go back to the beach where they hatched */
   youngloggerhead: glider('Loggerhead sea turtle', 'Caretta caretta', 0.5, [1, 2], rgb(0.42, 0.28, 0.16), {
-    shell: rgb(0.44, 0.27, 0.13), belly: rgb(0.82, 0.68, 0.4), mark: rgb(0.32, 0.17, 0.08), pale: rgb(0.76, 0.6, 0.34), alt: [20, 40]
+    shell: rgb(0.44, 0.27, 0.13), belly: rgb(0.82, 0.68, 0.4), mark: rgb(0.32, 0.17, 0.08), pale: rgb(0.76, 0.6, 0.34), alt: [20, 40],
+    /* a shell nearly as broad as it is long, a head large for its body, long flippers */
+    fr: {sl: 0.5, sw: 0.218, sh: 0.112, taper: 0.45, hl: 0.17, hw: 0.1, nf: 0.24, ff: 0.19, fl: 0.42, fc: 0.115, hlen: 0.13, keel: 1}
   }),
   mauvestinger: jelly('Mauve stinger', 'Pelagia noctiluca', 0.1, [14, 34], rgb(0.8, 0.45, 0.7), {
     wart: rgb(0.92, 0.66, 0.86), tent: rgb(0.72, 0.36, 0.62), arm: rgb(0.86, 0.52, 0.76), alt: [10, 35], long: 1

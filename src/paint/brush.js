@@ -195,6 +195,7 @@ export const uniforms = {
   uSurge: {value: new THREE.Vector3()},
   uShadow: {value: 0.7},
   uBack: {value: 0},
+  uMeadow: {value: 0} /* how much grass the land has, for the flat ground under the strokes (a stroke has its own) */,
   uRipple: {value: 0.8},
   uRelief: {value: 1.7},
   uExpo: {value: 0.8},
@@ -223,6 +224,9 @@ export const uniforms = {
   uDeep: {value: new THREE.Vector3(0, 0, 0.05)},
   uMoon: {value: new THREE.Vector3(0, -1, 0)},
   uStars: {value: 0},
+  uHeaven: {value: new THREE.Vector4(0, 1, 0, 0)},
+  /* how far night has come (0 to 1) in a world that opened by day, and was painted then */
+  uNight: {value: 0},
   uFar: {value: new Float32Array(6)},
   uVeils: {value: 0},
   /* a shower that crosses the land (rainfall.js has what they say, curtain.js sets them) */
@@ -247,6 +251,7 @@ uniform vec3 uSurge, uSun, uWaterC, uLit, uTint, uPale, uGlint, uFlake, uSky[11]
 uniform float uBed, uUnder, uClear, uTop;
 uniform vec4 uOut, uBank, uMist, uSnow, uGale;
 uniform sampler2D tNoise, tH;
+uniform float uMeadow;
 float sq(float x) {
   return x * x;
 }
@@ -255,6 +260,8 @@ uniform vec3 uLit0[4], uLit1[4], uDeep, uMoon, uFar[2];
 uniform sampler2D tShade, tShade2;
 uniform float uShadeAt, uStars, uVeils;
 uniform vec2 uCast;
+uniform vec4 uHeaven;
+uniform float uNight;
 #endif
 ${showerGLSL}
 /* a gust and a puff of the wind at a place on the map, 0 to 1: the same sums as gustAt and puffAt in wind.js, written
@@ -263,6 +270,10 @@ ${gustGLSL}
 /* how much a change of tone must be to be seen as much: the picture's curve (paint.js) flattens what is bright, so a
    wave on a field in full sun needs three times the change of one on dull ground */
 #define GALEWT(c) clamp(.2+1.5*max(max((c).r,(c).g),(c).b)*uExpo,.45,2.)
+/* the shade right behind a puff, on a field: where the sun burns it out a lighter tone is hardly another tone, so there
+   the wave is made of its dark side, up to twice as deep (at two and a half a field near by went a dull brown). Not in
+   crowns: those were too much for the owner before the field was enough */
+#define LEEWT(c) (GALEWT(c)*(1.+.9*smoothstep(.3,.85,max(max((c).r,(c).g),(c).b)*uExpo)))
 /* what a mark turns toward as a puff bends it: lighter, in its own colour, with a third of the way to its grey. All the
    way to grey, as it first was, a field of straw turned white (the owner, 2026-12-20) */
 #define PALED(c) (mix((c), vec3(dot((c), vec3(.3, .5, .2))), .3) * 1.16)
@@ -314,6 +325,16 @@ vec3 relit(vec3 n, float vis, float y, vec2 shade) {
   return lightOf(uLit1, n, now, y) / max(lightOf(uLit0, n, vis, y), vec3(1e-4));
 }
 #endif
+/* THE GROUND TOWARD A LOW SUN (uBack). What stands on it turns its shaded side to the eye there and has the light coming
+   through it (thru, below); the ground under it does as much: grass (grassy: how much of it stands here) goes darker and
+   warmer toward the sun and a little lighter away from it, bare ground, whose grain shades itself, a little of the same.
+   So far off, where the tufts thin out, a meadow is not alike from both sides. way: from the eye to the place */
+vec3 groundBack(vec2 way, float grassy) {
+  float align = dot(normalize(way + vec2(1e-5)), normalize(uSun.xz + vec2(1e-5))),
+    back = uBack * smoothstep(-.25, .9, align);
+  return vec3(1. - mix(.18, .54, grassy) * back + mix(.04, .1, grassy) * uBack * (1. - smoothstep(-.9, .1, align)))
+      + vec3(1.5, 1.2, .4) * uTint * (.16 * grassy * back * smoothstep(.15, 1., align));
+}
 /* outside the map the ground goes on: from the height at the edge over to the sea bed (uBed) and down in a long slope,
    or, on the side where the land goes on (uOut: which way, from where, how high), to the level of that land. The same
    sum as groundAt in world.js */
@@ -453,9 +474,9 @@ vec3 skyCol(vec3 d, float t) {
      sky (a bank all round: uBank.w under -1) is one even grey: its cloud has hardly a light and a dark side, and no
      warmth where the sun stands behind it */
 #ifdef DAY
-  float even = uBank.w < -1.5 ? .86 * min(uBank.z / .7, 1.) : 0.;
+  float even = uBank.w < -1.5 ? .95 * min(uBank.z / .7, 1.) : 0.;
 #else
-  float even = uBank.w < -1.5 ? .86 : 0.;
+  float even = uBank.w < -1.5 ? .95 : 0.;
 #endif
   float lift = clamp((density - densityNear) * 7. * (1. - even) + .42, 0., 1.) * (1. - .55 * bank);
   vec3 dark = mix(uSky[5], uSky[9], pow(sunCos, 2.5) * (1. - even)) * (1. - .3 * bank);
@@ -469,16 +490,25 @@ vec3 skyCol(vec3 d, float t) {
 float shoal(float depth) {
   return exp(-sq(max(depth, 0.) * uClear / 6.5));
 }
-/* ICE on the lakes in a hard winter (uIce: out to where the water is that deep; 0: none): snow lying on it in drifts,
-   grey-blue ice between, under the light of the world (uIceS, uIceB) and the shadows of the clouds */
+/* ICE on the lakes in a hard winter (uIce: out to where the water is that deep; 0: none): snow lying on it in drifts
+   that the wind has drawn out along its way, swept grey-blue ice between, under the light of the world (uIceS, uIceB)
+   and the shadows of the clouds. Its cracks are strokes (paintCracks in paint.js) */
 float iceAt(vec2 p, float depth) {
   if (uIce <= 0.) return 0.;
   float n = textureLod(tNoise, p * .021, 0.).r;
   return smoothstep(uIce + .3, uIce - .3, depth + (n - .5) * .9);
 }
 vec3 iceCol(vec2 p) {
-  vec4 n = textureLod(tNoise, p * .0137 + vec2(.31, .17), 0.);
-  return mix(uIceB, uIceS, smoothstep(.35, .62, n.r * .7 + n.g * .3)) * dapple(p);
+  vec2 q = vec2(dot(p, uGale.xy) * .013, dot(p, vec2(-uGale.y, uGale.x)) * .047);
+  vec4 n = textureLod(tNoise, q + vec2(.31, .17), 0.);
+  return mix(uIceB, uIceS, .12 + .88 * smoothstep(.28, .6, n.r * .65 + n.g * .35)) * dapple(p);
+}
+/* where the ice ends in open water. x: how thin it is, toward its edge: no snow stays on it there, it is dark and wet;
+   y: the water before it, which is the darkest of the lake: between white and white the eye sees down into it */
+vec2 iceEdge(vec2 p, float depth) {
+  if (uIce <= 0. || uIce > 50.) return vec2(0.);
+  float past = depth + (textureLod(tNoise, p * .021, 0.).r - .5) * .9 - uIce;
+  return vec2(smoothstep(-.75, -.1, past), smoothstep(-.3, .1, past) * smoothstep(2.6, .3, past));
 }
 vec3 waterBody(float depth) {
   return mix(uWaterC, uLit * .55, .8 * shoal(depth));
@@ -657,6 +687,7 @@ vec3 swAt(vec4 T4, vec4 pl, vec3 own, float ang, out float show, out float roll)
 uniform sampler2D uBnW, uBnF;
 uniform vec4 uBnA, uBnT, uBnS, uBnC, uBnK;
 uniform vec3 uBnUp, uBnLow, uBnTip;
+uniform float uBnW2, uBnLean;
 #ifdef DAY
 uniform vec3 uBnLit;   /* the light there is over the light its strokes were laid in */
 #endif
@@ -679,6 +710,15 @@ vec4 bnWay(float t, int row) {
     d = texelFetch(uBnF, ivec2(i + 2, row), 0);
   return b + .5 * f * (c - a + f * (2. * a - 5. * b + 4. * c - d + f * (3. * (b - c) + d - a)));
 }
+/* how far aside of its own line a bird has strayed by now, and how fast it does (rate): slowly in and out, all of one
+   stretch of the band together, so that each stretch has a way of its own and no neighbours come nearer */
+float bnStray(float t, vec2 place, out float rate) {
+  float a = place.x * .23 + place.y * 1.3 + 2. * sin(place.x * .071) + t * .083,
+    b = place.x * .11 - place.y * 1.1 + 4. - t * .13,
+    most = 1. - .5 * abs(place.y);
+  rate = most * (1.1 * .083 * cos(a) - .7 * .13 * cos(b));
+  return most * (1.1 * sin(a) + .7 * sin(b));
+}
 /* where a bird stands at a time: feet x, z, how far it has waded (for its steps), and which way: 1 on, -1 back */
 vec4 bnAt(float t, vec2 place, vec4 own, out vec2 tangent) {
   float u = uBnA.y * (t - place.x * BNWAVE - own.x * 7.) + uBnA.z,
@@ -689,13 +729,21 @@ vec4 bnAt(float t, vec2 place, vec4 own, out vec2 tangent) {
   vec4 here = bnLine(along);
   vec2 ahead = bnLine(along + 3.).xy - bnLine(along - 3.).xy;
   tangent = normalize(ahead + vec2(1e-5, 0.));
-  float across = place.y * (place.y > 0. ? here.z : here.w) + .25 * sin(t * (.1 + .08 * own.z) + own.x * 6.2832);
+  float rate,
+    across = place.y * (place.y > 0. ? here.z : here.w) + .25 * sin(t * (.1 + .08 * own.z) + own.x * 6.2832)
+      + bnStray(t, place, rate);
   return vec4(here.xy + vec2(-tangent.y, tangent.x) * across, far, goes);
 }
-/* and which way it heads: along the shore, and round by its own side as the band turns back */
-float bnHead(float t, vec4 stand, vec2 tangent, vec4 own) {
-  return atan(tangent.y, tangent.x) + (1. - clamp(stand.w, -1., 1.)) * 1.5708 * (own.y < .5 ? 1. : -1.)
-      + (own.z - .5) * .5 + .12 * sin(t * .19 + own.w);
+/* and which way it heads: along the shore and aside, as it goes, and round by its own side as the band turns back; most
+   nearly as their neighbours do, some well off it */
+float bnHead(float t, vec4 stand, vec2 tangent, vec2 place, vec4 own) {
+  float goes = clamp(stand.w, -1., 1.),
+    loose = own.z * 2. - 1.,
+    rate;
+  bnStray(t, place, rate);
+  return atan(tangent.y, tangent.x) + (1. - goes) * 1.5708 * (own.y < .5 ? 1. : -1.)
+      + goes * atan(rate, uBnA.x * uBnA.y / asin(BNSHARP)) + .4 * loose + .9 * loose * loose * loose
+      + .12 * sin(t * .19 + own.w);
 }
 float bnTurn(float angle) {
   return angle - 6.2832 * floor(angle / 6.2832 + .5);
@@ -746,6 +794,17 @@ vec3 shAt(vec3 pl, vec3 own, float on, out float roll) {
   float r = sqrt(dot(out3, out3) + .7);
   p += out3 / r * (pow(r * r * r + open * open * open, 1. / 3.) - r);
   roll += .7 * open / max(uShH.w, .01) * exp(-r * .3) * sin(ahead * .5 + own.z);
+  /* close before the sea lion and behind it they also part for the eye that looks at it, or they hide the hole */
+  vec3 sight = lion - cameraPosition;
+  float lionFar = max(length(sight), .1);
+  sight /= lionFar;
+  d = p - cameraPosition;
+  float before = dot(d, sight);
+  open = SHSIDE * smoothstep(6., 12., lionFar) * smoothstep(lionFar - 10., lionFar - 2., before)
+      * (1. - smoothstep(lionFar + 1., lionFar + 8., before));
+  out3 = d - sight * before + (own - .5) * .5;
+  r = sqrt(dot(out3, out3) + 1.);
+  p += out3 / r * (pow(r * r * r + open * open * open, 1. / 3.) - r);
   d = p - cameraPosition;
   r = max(length(d), .05);
   p += d / r * (pow(r * r * r + SHEYE, 1. / 3.) - r);
@@ -794,16 +853,38 @@ void main() {
   birth += uT0;
   /* the sky is never finished: each of its strokes is painted again, in the colour the sky has there by then, every two
      minutes or so */
+  /* how far one stroke of the sky is lighter or darker than the next: hardly where snow falls out of it */
+  float unlike = uBank.w < -1.5 ? .16 - .1 * min(uBank.z / .7, 1.) : .16;
   /* a6.w: a mark of the sky that keeps its own colour: the moon; a star (a soft round light) and the breath of light
      under the stars, which are hidden where a cloud stands before them. A star comes on slowly */
   if (shape > 3.5 && a6.w > .5) {
+#ifdef DAY
+    /* the stars go round as the sun and the moon do, about the pole of this sky (uHeaven: where it stands, and how far
+       they have gone since the world opened); some set and others come up */
+    float turnSin = sin(uHeaven.w),
+      turnCos = cos(uHeaven.w);
+#define HEAVEN(v) (v * turnCos + cross(uHeaven.xyz, v) * turnSin + uHeaven.xyz * (dot(uHeaven.xyz, v) * (1. - turnCos)))
+    start = HEAVEN(start);
+    middle = HEAVEN(middle);
+    end = HEAVEN(end);
+#endif
     vec3 skyDir = normalize(start + end);
-    op *= 1. - .97 * cloudCov(skyDir, cloudDen(skyDir, uTime), max(dot(skyDir, uSun), 0.), bankAt(skyDir));
+    /* the clouds one sees are strokes, laid up to two minutes ago, and each stands for all it covers: a star goes well
+       before the middle of a cloud comes to it, and stays away until the paint of one that has gone by is renewed */
+    float sunward = max(dot(skyDir, uSun), 0.),
+      bank = bankAt(skyDir),
+      veiled = max(cloudCov(skyDir, cloudDen(skyDir, uTime), sunward, bank),
+          cloudCov(skyDir, cloudDen(skyDir, uTime - 60.), sunward, bank));
+    op *= 1. - smoothstep(.04, .42, veiled);
     if (shape > 4.5) dur *= 7.;
 #ifdef DAY
     /* they come out as the sky goes dark, and pale round the moon, wherever it stands. The light under them is given
        without the sky it lies on */
-    op *= uStars * (1. - .92 * pow(max(dot(skyDir, uMoon), 0.), 9.));
+    op *= uStars * (1. - .92 * pow(max(dot(skyDir, uMoon), 0.), 9.)) * smoothstep(.012, .2, skyDir.y);
+    if (op <= .002) {
+      gl_Position = vec4(2., 2., 2., 1.);
+      return;
+    }
     if (shape < 4.5) c1 = c2 = c1 + mix(uSky[2], uSky[4], smoothstep(.05, .5, skyDir.y));
 #endif
   }
@@ -827,7 +908,7 @@ void main() {
     float elapsed = uTime - birth;
     if (elapsed < 0.) op = 0.;
     if (!stays) op *= 1. - smoothstep(a7.x - 7., a7.x - 1.5, elapsed);
-    c1 = skyCol(skyDir, stays ? uTime : birth) * (1. + (h11(seed * 2.3 + a7.y) - .5) * .16);
+    c1 = skyCol(skyDir, stays ? uTime : birth) * (1. + (h11(seed * 2.3 + a7.y) - .5) * unlike);
     c2 = c1 * vec3(1.09, 1.05, 1.);
     dur *= 2.2;
   }
@@ -840,8 +921,8 @@ void main() {
     if (elapsed < 0.) op = 0.;
     birth += cycles * period;
     hasOld = cycles > .5 ? 1. : 0.;
-    c1 = skyCol(skyDir, birth) * (1. + (h11(seed * 2.3 + cycles * .37) - .5) * .16);
-    old = skyCol(skyDir, birth - period) * (1. + (h11(seed * 2.3 + (cycles - 1.) * .37) - .5) * .16);
+    c1 = skyCol(skyDir, birth) * (1. + (h11(seed * 2.3 + cycles * .37) - .5) * unlike);
+    old = skyCol(skyDir, birth - period) * (1. + (h11(seed * 2.3 + (cycles - 1.) * .37) - .5) * unlike);
     c2 = c1 * vec3(1.09, 1.05, 1.);
     dur *= 2.2;
   }
@@ -948,7 +1029,7 @@ ${curtainGLSL}
      from bill to tail lie in one plane, which rolls as it turns. Seen on that plane it is a broad mark with pointed
      ends, the tips swept back; seen along it, a thin line: so a cloud whose birds turn their wings to the eye goes
      dark, and pales as they turn away. Far off, where a bird is a few pixels (far), its mark is a dash along its flight
-     instead, as long as it flies in two frames and a half (SWDASH, of the fifth of a second above), and no smaller than
+     instead, as long as it flies in eight frames (SWDASH, a share of the fifth of a second above), and no smaller than
      SWSOFT pixels, in thinner paint: the same paint in all, so the cloud is as dark as its birds make it. A dot that is
      in another place each frame blinks; a dash slides, and the cloud is a tone that flows, with the grain of a brush
      along the way the birds go. Its wings beat only where they can be seen to */
@@ -1011,7 +1092,9 @@ ${curtainGLSL}
      numbers of its own; a2 = which stroke this is (BNPART), how long after the alarm it goes (below 0: it is not of the
      sheet). A bird is seven strokes: body, folded wing, two of the neck, head and bill, two legs; one of the sheet has
      four more for its wings, that are there only while they are out. From afar the small ones go, each as it comes under
-     some pixels, and the body and the neck are what is left: strokes laid over each other are the pink of the band */
+     some pixels, and the body and the neck are what is left: strokes laid over each other are the pink of the band. Near
+     by the water has rings round its legs (two half rings, a2.z), and where one of the sheet runs, or comes down, a
+     splash at each of its steps (a2.z: which step, two flicks to each) */
   {
     float t = uBnT.x,
       size = a0.z,
@@ -1027,16 +1110,20 @@ ${curtainGLSL}
     float since = uBnT.z - a2.y,
       left = uBnS.x - since;
     bool isUp = a2.y >= 0. && since > 0. && left > 0.;
+    if (part > 11.5 && (uMirror < 0. || (part > 12.5 && (since < 0. || left < -2. || (since > 5. && left > 3.))))) {
+      gl_Position = vec4(2., 2., 2., 1.);
+      return;
+    }
     /* most strokes of most birds are not to be seen: too small from here, or out of the picture. They go no further, and
        cost next to nothing (without this the band took 4.5 ms a frame, seen whole from afar). A bird that is up is
        elsewhere: it is reckoned in full */
-    if (!isUp) {
+    if (!isUp && part < 12.5) {
       vec3 about = vec3(stand.x, uSea + .4, stand.y);
       vec4 clip = projectionMatrix * viewMatrix * vec4(about, 1.);
       float high = uRes.y * .5 * projectionMatrix[1][1] * size / max(distance(about, cameraPosition), .1),
         edge = clip.w + 6. * projectionMatrix[0][0];
-      bool small = part > .5 && part < 1.5 ? high < 7. : part > 3.5 && part < 6.5 ? high < 8. : part > 10.5
-          ? high > 14. : part > 6.5;
+      bool small = part > .5 && part < 1.5 ? high < 7. : part > 3.5 && part < 6.5 ? high < 8. : part > 11.5
+          ? high < 22. : part > 10.5 ? high > 14. : part > 6.5;
       if (small || clip.w < -6. || abs(clip.x) > edge) {
         gl_Position = vec4(2., 2., 2., 1.);
         return;
@@ -1048,7 +1135,7 @@ ${curtainGLSL}
       y = floorY + hip;
     /* too deep to stand: it floats, and between the two there is no step */
     y = .5 * (y + deepest + sqrt((y - deepest) * (y - deepest) + .0016));
-    float h = bnHead(t, stand, tangent, own);
+    float h = bnHead(t, stand, tangent, a0.xy, own);
     /* does it feed, or does it look up: most have their heads down nearly all the time */
     float feeds = smoothstep(-.78, -.6, sin(t * (.05 + .05 * own.x) + phase) + .35 * sin(t * .17 + own.y * 40.)),
       stepPhase = stand.z / (BNSTRIDE * size) + own.x,
@@ -1065,13 +1152,15 @@ ${curtainGLSL}
       vec4 way = bnWay(since, row);
       vec2 rel = stand.xy - uBnC.xy;
       open = smoothstep(BNRUN, BNRUN + BNCLIMB, since) * smoothstep(1., BNSINK, left);
-      float climbed = smoothstep(BNRUN * .7, BNRUN + BNCLIMB, since) * smoothstep(.8, BNSINK, left),
+      /* it comes apart, and tilts, over a longer while: the outer ones have the furthest to go for it */
+      float spread = smoothstep(BNRUN, BNRUN + BNSPREAD, since) * smoothstep(1., 1. + BNSPREAD, left),
+        climbed = smoothstep(BNRUN * .7, BNRUN + BNCLIMB, since) * smoothstep(.8, BNSINK, left),
         leanAt = uBnS.w + since * .085;
-      at += way.xy + rel * (BNWIDER - 1. + .14 * sin(since * .21 + uBnS.w)) * open
+      at += way.xy + rel * (uBnW2 + .4 * uBnW2 * sin(since * .16 + uBnS.w)) * spread
           + vec2(sin(since * .7 + phase), sin(since * .6 + phase * 2.3)) * (.6 * size * open);
       float flyY = mix(y, uBnS.z + hip, open) + (uBnS.y + 2. * sin(since * .13 + uBnS.w) * open) * climbed
-          + open * (BNLEAN * BNWIDER * dot(rel, vec2(cos(leanAt), sin(leanAt)))
-          + (.5 * sin(since * .8 + phase * 1.7) + 4. * (own.z - .5)) * size);
+          + spread * uBnLean * dot(rel, vec2(cos(leanAt), sin(leanAt)))
+          + open * ((.5 * sin(since * .8 + phase * 1.7) + 4. * (own.z - .5)) * size);
       y = flyY;
       float stands = 1. - smoothstep(0., 1.6, since) * smoothstep(0., 2., left);
       /* it turns into the wind before it runs, and out of it once it is down, by the side that was the nearer as it
@@ -1079,7 +1168,7 @@ ${curtainGLSL}
       float when = since < left ? t - since : t + left;
       vec2 tangentThen;
       vec4 standThen = bnAt(when, a0.xy, own, tangentThen);
-      float side0 = bnTurn(bnWay(since < left ? 0. : uBnS.x, row).z - bnHead(when, standThen, tangentThen, own)),
+      float side0 = bnTurn(bnWay(since < left ? 0. : uBnS.x, row).z - bnHead(when, standThen, tangentThen, a0.xy, own)),
         toFly = side0 + bnTurn(way.z - h - side0);
       h += toFly * (1. - stands);
       aloft = smoothstep(0., .9, since) * smoothstep(0., 1.3, left);
@@ -1173,6 +1262,57 @@ ${curtainGLSL}
       middle = BN(m.x, m.y, m.z);
       width = .021 * size;
       shown = smoothstep(9., 20., tall);
+    } else if (part > 12.5) {
+      /* a splash: where its foot struck the water a flick of white goes up to either side, falls over, and lies on the
+         water a moment as a pale streak */
+      float which = floor(a2.z * .5 + .1),
+        to = a2.z - which * 2. < .5 ? 1. : -1.,
+        step0 = .7 + .45 * which,
+        before = 2.3 - .45 * which,
+        age = left < 3. ? before - left : since - step0;
+      if (age <= 0. || age > 1.8) {
+        gl_Position = vec4(2., 2., 2., 1.);
+        return;
+      }
+      vec2 tangentThen;
+      vec2 spot = bnAt(t - age, a0.xy, own, tangentThen).xy
+          + bnWay(left < 3. ? uBnS.x - before : step0, int(uBnT.w) * 2).xy;
+      float up0 = age * 8. * exp(1. - age * 8.),
+        out0 = (.05 + .3 * (1. - exp(-age * 3.))) * (.7 + .6 * h11(seed * 9.1)) * size;
+      vec3 place = vec3(spot.x, uSea + .02, spot.y),
+        away = normalize(place - cameraPosition),
+        level = normalize(vec3(-away.z, 0., away.x) + vec3(1e-5, 0., 0.));
+      /* one side of it higher than the other: two alike were the wings of a small gull */
+      up0 *= to * (h11(a0.x * 5.7 + which) - .5) > 0. ? .9 : .15;
+      width = (.045 + .02 * up0) * size;
+      start = place - level * to * .04 * size;
+      middle = place + level * to * out0 * .45 + vec3(0., up0 * .2 * size, 0.);
+      end = place + level * to * out0 + vec3(0., up0 * (.02 + .2 * h11(seed * 7.9)) * size, 0.);
+      c1 = uPale * (.9 + .2 * h11(seed * 3.7));
+      c2 = mix(uPale, uSky[0], .4);
+      shown = .85 * smoothstep(0., .06, age) * pow(max(1. - age / 1.8, 0.), 1.6)
+          * smoothstep(-.02, .05, uSea - groundH(spot)) * smoothstep(9., 20., tall);
+    } else if (part > 11.5) {
+      /* the rings its legs send out: each begins where it stood then, widens and is gone */
+      float round0 = t * .42 + own.x * 7. + own.y,
+        age = fract(round0),
+        radius = (.07 + .4 * age) * size,
+        sgn = a2.z < .5 ? 1. : -1.;
+      vec2 tangentThen,
+        spot = bnAt(t - age / .42, a0.xy, own, tangentThen).xy;
+      vec3 place = vec3(spot.x, uSea + .015, spot.y);
+      vec2 away = normalize(place.xz - cameraPosition.xz + vec2(1e-5, 0.)) * radius;
+      /* a third of the round, before it and behind; at its sides it is open */
+      vec3 beyond = vec3(away.x, 0., away.y) * sgn,
+        beside = vec3(-away.y, 0., away.x) * .87;
+      start = place + beyond * .5 - beside;
+      middle = place + beyond * 2.;
+      end = place + beyond * .5 + beside;
+      width = (.03 + .03 * age) * size;
+      c1 = mix(uPale, uSky[0], .65);
+      c2 = c1;
+      shown = .42 * smoothstep(0., .15, age) * (1. - age) * (1. - aloft) * smoothstep(24., 60., tall)
+          * smoothstep(.02, .07, uSea - floorY);
     } else if (part > 10.5) {
       /* the band from afar, before its birds: a stroke of their pink along the shore, one for every so many of them,
          that is there while they are too small to be told apart and gone when they are not. It wades with its bird */
@@ -1259,6 +1399,8 @@ ${curtainGLSL}
       depth = len * SHDEEP,
       thick = depth * .55;
     vec3 mirrored = 2. * seen * flank - v;
+    /* a flank is round: its upper half mirrors what is above it, so that upright too it is lighter than the water */
+    mirrored = normalize(mirrored + vec3(0., .55, 0.));
     float sunward = max(dot(mirrored, uSun), 0.);
     float toSun = dot(normalize(mirrored.xz + vec2(1e-4)), normalize(uSun.xz + vec2(1e-5)));
     vec3 silver = mix(seaCol(mirrored, clamp(.5 + .5 * toSun, 0., 1.)),
@@ -1266,12 +1408,17 @@ ${curtainGLSL}
     /* the school shades itself: the light comes from above, and a fish with many over it has little of it, and mirrors
        the others and not the water. That is what makes a body of them from afar, light on top and dark below; near by the eye sees
        in between them, and less of it */
-    float shade = mix(.16, .33, smoothstep(6., 32., px)) + .8 * exp(-1.5 * max(sqrt(max(1. - dot(a0.xy, a0.xy), 0.)) - a0.z, 0.));
-    vec3 flankCol = mix(uShT * .6, silver, .74) * (shade * (.9 + .2 * h11(seed * 5.3))),
+    float shade = mix(.2, .4, smoothstep(6., 32., px)) + .9 * exp(-1.5 * max(sqrt(max(1. - dot(a0.xy, a0.xy), 0.)) - a0.z, 0.));
+    /* those on the eye's side of the school have open water before their flank, and mirror that */
+    vec2 eyeward = normalize(v.xz + vec2(1e-5));
+    float outside = smoothstep(-.15, .7, dot(a0.xy, vec2(dot(eyeward, uShE.xy), dot(eyeward, vec2(-uShE.y, uShE.x)))));
+    vec3 flankCol = mix(uShT * .6, silver, .74) * (mix(shade, 1., .6 * outside) * (.9 + .2 * h11(seed * 5.3))),
       backCol = uShB * shade,
       bellyCol = uShW2 * shade,
       hazeKeep, hazeAdd;
-    hazeOf(p, hazeKeep, hazeAdd);
+    /* the water between takes two thirds of what it would: in the green of a kelp forest a school thirty metres off was
+       hardly there, and it is what there is to see */
+    hazeOf(mix(cameraPosition, p, .66), hazeKeep, hazeAdd);
     birth = -1e3;
 #ifdef SHPART
     /* its strokes: from, over, to, each how far along it from the snout and how high in shares of its depth; how wide;
@@ -1528,9 +1675,34 @@ ${curtainGLSL}
           / max(lightOf(uLit0, facing, vis, footY), vec3(1e-4));
 #else
       vec3 change = relit(facing, vis, footY, shade);
+#ifndef HERB
+      /* the bright touches and the dark heart of a crown were laid for the sun it was painted under. Once that has gone
+         round (moved), the side toward the light is lifted a little and the other one sinks, so that the crown is
+         round at every hour */
+      float straight = dot(uLit1[1], vec3(.3, .5, .2)),
+        moved = smoothstep(.96, .35, dot(uLit0[0], uLit1[0])) * straight
+            / (straight + dot(uLit1[2], vec3(.3, .5, .2)) + 1e-4);
+      change *= 1. + moved * (dot(facing, facing) < .2 ? .12 : .34 * (dot(facing, uLit1[0]) - .1));
+#endif
 #endif
       c1 *= change;
       c2 *= change;
+#ifndef FAR
+      /* where little is left of the light a mark was painted in, little is left of its colour: by the moon a yellow
+         crown is a pale one, not yellow. In a world that opens at night nothing is lost: there it was painted so.
+         The hour counts as well (uNight): a leaf that was painted in the shade and now faces the moon has lost no light,
+         and stood out as orange as by day (world 29, whose moon comes from over against its first sun) */
+      {
+        const vec3 LUMA = vec3(.3, .5, .2);
+        float lost = max(smoothstep(.62, .2, dot(change, LUMA)), .9 * uNight),
+          light1 = dot(c1, LUMA),
+          light2 = dot(c2, LUMA);
+        vec3 lamp = uLit1[1] + uLit1[2];
+        lamp = mix(vec3(1.), lamp / max(dot(lamp, LUMA), 1e-4), .5);
+        c1 = mix(c1, light1 * lamp, .55 * lost) * (1. - .4 * lost * smoothstep(.03, .2, light1));
+        c2 = mix(c2, light2 * lamp, .55 * lost) * (1. - .4 * lost * smoothstep(.03, .2, light2));
+      }
+#endif
       c1 *= min(1., 1.15 / max(max(c1.r, c1.g), max(c1.b, 1e-3)));
       c2 *= min(1., 1.15 / max(max(c2.r, c2.g), max(c2.b, 1e-3)));
     }
@@ -1570,7 +1742,7 @@ ${curtainGLSL}
   float align = dot(normalize(viewDir.xz + vec2(1e-5)), normalize(uSun.xz + vec2(1e-5))),
     backness = uBack * smoothstep(-.25, .9, align);
   vec3 thru = (1. - .5 * backness + .1 * uBack * (1. - smoothstep(-.9, .1, align))
-      + (min(max(a6.z - .3, 0.) * 5., .6) * backness * smoothstep(.15, 1., align)
+      + (min(max(a6.z - .3, 0.) * 5., .38) * backness * smoothstep(.15, 1., align)
       + (uUnder > .5 ? a6.z * pow(max(dot(viewDir, uSun), 0.), 3.) : 0.)) * vec3(1.5, 1.2, .4) * uTint)
       * dapple(centre.xz);
   c1 *= thru;
@@ -1582,7 +1754,12 @@ ${curtainGLSL}
 #define LEEMOST .09
   vec3 thru = (1. + a6.z * pow(max(dot(viewDir, uSun), 0.), 3.) * vec3(1.5, 1.2, .4) * uTint) * dapple(centre.xz);
 #ifdef GRASS
-  thru = bedCol(thru);
+  thru = bedCol(thru) * groundBack(viewDir.xz, a7.x);
+#elif defined(RANK)
+  /* trees, shrubs and boulders: what of them the eye sees toward a low sun lies in their own shade, a little darker
+     than each was painted by the way it faces; what is thin still glows round the sun */
+  thru *= 1. - .3 * uBack * smoothstep(-.25, .9, dot(normalize(viewDir.xz + vec2(1e-5)),
+      normalize(uSun.xz + vec2(1e-5))));
 #endif
   c1 *= thru;
   c2 *= thru;
@@ -1613,7 +1790,11 @@ ${curtainGLSL}
 #else
   float gwt = GUSTPALE * clamp((a6.x + a6.y) * GUSTFROM, 0., 1.) * GALEWT(c1),
     sheen = min((.85 * gust + puff * (.9 + .65 * gust)) * gwt, PALEMOST),
+#ifdef HERB
+    shade = min(lee * (.6 + .3 * gust) * gwt / GALEWT(c1) * LEEWT(c1), LEEMOST);
+#else
     shade = min(lee * (.6 + .3 * gust) * gwt, LEEMOST);
+#endif
 #endif
   c1 = mix(c1, PALED(c1), sheen) * (1. - shade);
   c2 = mix(c2, PALED(c2), sheen) * (1. - shade);
@@ -1638,8 +1819,9 @@ ${curtainGLSL}
   vec3 pale = uPale * (.8 + .35 * h11(seed * 5.3));
   vec3 hazeKeep, hazeAdd;
   hazeOf(centre, hazeKeep, hazeAdd);
-  vec3 ice = iceCol(centre.xz) * (.9 + .2 * h11(seed * 4.1));
-  float paw = 1. - .5 * gust;
+  vec2 rim = iceEdge(centre.xz, deep);
+  vec3 ice = mix(iceCol(centre.xz), uIceB * .62, rim.x * .8) * (.9 + .2 * h11(seed * 4.1));
+  float paw = (1. - .5 * gust) * (1. - .55 * rim.y);
   c1 = mix(mix(waterCol(centre, seed + cycles * .61, deep, gust) * paw, pale, surf * .62), ice, icy) * hazeKeep
       + hazeAdd;
   old = mix(mix(waterCol(centre, seed + (cycles - 1.) * .61, deep, gust) * paw, pale, surf * .62), ice, icy)
@@ -1719,7 +1901,7 @@ ${curtainGLSL}
     float l2 = 0.,
       g2 = gustAt(p.xz),
       p2 = puffAt(p.xz, .6, l2);
-    vGale = vec2(.3 * g2 + p2 * (.5 + .3 * g2), l2 * (.5 + .2 * g2)) * a7.x;
+    vGale = vec2(.3 * g2 + p2 * (.5 + .3 * g2), l2 * (.58 + .2 * g2)) * a7.x;
   }
 #endif
   vY = uSea + (p.y - uSea) * uMirror;
@@ -1803,9 +1985,10 @@ vec4 wholeW(float u, float v, float asp, vec2 offset) {
    mark's, or it would be a clean lozenge; and its two ends are broken as its sides are, where a leaf-shaped mark would
    come to a point (inside: how far inside from its sides, of its width here; the ends count in half-widths). Broken by
    some pixels, not by a share of its width: a large one (the body of a spruce through the long lens) was eaten half
-   away in streaks and stood as a veil */
+   away in streaks and stood as a veil. A mass of some 30 to 70 pixels, a tree at 60 m, is broken deepest: with less it
+   was a disc with a soft rim, and the tree a stick with balls on it */
 float wholeRim(float inside, float v, float asp, vec4 bristle, vec4 broad) {
-  float loose = clamp(24. / max(vPx, 1.), .35, 1.);
+  float loose = clamp(48. / max(vPx, 1.), .35, 1.);
   return smoothstep(0., .3 + .12 * loose, min(inside, min(v, 1. - v) * asp * 1.4)
       + ((broad.g - .5) * .9 + (bristle.r - .5) * .45) * loose);
 }
@@ -1818,6 +2001,11 @@ float laid(float cover, float u, float v, float asp, float shape, float dry, vec
   if (shape < .5) {
     cover *= smoothstep(1.03, .8, length(vec2(u, 1. - min(fromStart, 1.))) + (broad.b - .5) * .24);
     load -= smoothstep(1.8, 0., fromEnd) * .55;
+#ifdef WATER
+    /* a stroke of water is far wider than it looks, seen along the surface, and its round end comes out as a straight
+       edge: both ends are drawn out into bristles of unequal length */
+    cover *= smoothstep(0., .5, min(fromStart * .7, fromEnd) - (bristle.r * 1.1 + broad.b * .5 - .35) * 1.3);
+#endif
   }
 #ifdef LENS
   /* before the lens the brush runs dry: the mark comes apart into bristles, and is never a veil that one sees through
@@ -1965,7 +2153,7 @@ void main() {
   {
     float gwt = GALEWT(color);
     color = mix(color, PALED(color), min(vGale.x * gwt, .8))
-        * (1. - min(vGale.y * gwt, .6));
+        * (1. - min(vGale.y * LEEWT(color), .6));
   }
 #endif
 #ifdef CURTAIN

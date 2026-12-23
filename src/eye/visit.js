@@ -208,6 +208,20 @@ function* register() {
   }
 }
 
+/* a name no place was found for is tried again now and then: a fast bird passes well at one moment and not at another */
+const AGAIN = 40;
+let triedAt = 0;
+const linkless = () => names.who.filter(entry => entry.go === false);
+function* again() {
+  for (const entry of linkless()) {
+    looseness = 1;
+    if (yield* planOf(entry)) {
+      entry.go = true;
+      tellAll();
+    }
+  }
+}
+
 /* A CLICK on a name */
 export function send(entry) {
   if (!entry || !entry.go) return;
@@ -1438,6 +1452,8 @@ function begin(plan, entry) {
 export function tend(dt, time) {
   now = time;
   turnover.staying = state.ph && !state.own && state.p ? state.p.G || null : null;
+  if (registering) triedAt = now;
+  else if (now - triedAt > AGAIN && linkless().length) registering = again();
   /* a few milliseconds: for what was clicked, or else for the names */
   const work = hunting || replan || musing || registering,
     started = performance.now(),

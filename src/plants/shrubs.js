@@ -349,7 +349,9 @@ function crown(centre, headRadius, leaf, sunlight, frame, def, scale) {
         1, centre, along(centre, frondMiddle, frondEnd, 0.25), fanBase, 0.04 + frondLength * 0.018, stalkColour,
         times(stalkColour, 1.2), 1, 0.4
       );
-      const segments = 5,
+      /* near by a fan has nine segments that lie over each other toward the stalk, further off five and those broader
+         (with five near by a leaf was a hand; with a round mark for its palm, a paddle) */
+      const segments = 9,
         litColour = lit(
           lighter(leaf), norm([dx * 0.5 + SUNH[0] * 0.4, 0.8, dz * 0.5 + SUNH[2] * 0.4]), sunlight * dim, fanBase[1],
           between(1, 1.08)
@@ -362,7 +364,7 @@ function crown(centre, headRadius, leaf, sunlight, frame, def, scale) {
             fanDirection[0] * cosSpread + sideX * sinSpread, fanDirection[1] * cosSpread,
             fanDirection[2] * cosSpread + sideZ * sinSpread
           ],
-          segmentLength = fanLength * between(0.85, 1.05),
+          segmentLength = fanLength * between(0.88, 1.08),
           hang = segmentLength * (0.12 + 0.3 * Math.abs(sinSpread)) * (0.5 + frame.droop * 2);
         const segmentEnd = [
           fanBase[0] + segmentDirection[0] * segmentLength, fanBase[1] + segmentDirection[1] * segmentLength - hang,
@@ -374,20 +376,17 @@ function crown(centre, headRadius, leaf, sunlight, frame, def, scale) {
             fanBase[2] + segmentDirection[2] * segmentLength * 0.5
           ];
         stroke(
-          k === 2 ? 0.5 : k === 1 || k === 3 ? 1 : 2, fanBase, segmentMiddle, segmentEnd, segmentLength * 0.26,
-          k % 2 ? c1 : litColour, k % 2 ? c2 : times(litColour, 1.06), 2, 0.4, 0.35
+          k === 4 ? 0.5 : k === 2 || k === 6 ? 1 : k % 2 ? 3 : 2, fanBase, segmentMiddle, segmentEnd,
+          segmentLength * (k % 2 ? 0.17 : 0.21), k % 4 ? c1 : litColour, k % 4 ? c2 : times(litColour, 1.06), 1, 0.45,
+          0.35
         );
-      }
-      /* threads that hang from the segments' tips (a Washingtonia's), near by */
-      if (frame.skirt) {
-        const threadStart = [
-          fanBase[0] + fanDirection[0] * fanLength, fanBase[1] + fanDirection[1] * fanLength - fanLength * 0.1,
-          fanBase[2] + fanDirection[2] * fanLength
-        ];
-        stroke(
-          3, threadStart, raise(threadStart, -fanLength * 0.15), raise(threadStart, -fanLength * 0.32), fanLength * 0.1,
-          times(c1, 0.85), c1, 2, 0.6, 0.3
-        );
+        /* a thread that hangs from the tip of a segment (a Washingtonia's), near by. They hung beside the crown, each
+           as broad as a leaf */
+        if (frame.skirt && k % 2)
+          stroke(
+            3, segmentEnd, raise(segmentEnd, -fanLength * 0.1), raise(segmentEnd, -fanLength * 0.24), 0.025,
+            times(c1, 0.9), c1, 1, 0.5, 0.3
+          );
       }
     } else if (frame.strap)
       stroke(i % 2 ? 1 : 0.5, centre, frondMiddle, frondEnd, frondLength * 0.1 * frame.strap, c1, c2, 2, 0.4, 0.45);
@@ -1117,8 +1116,8 @@ function bush(x, y, z, height, specimen, sunlight, density, frame) {
             glintZ = Math.sin(glintAngle) * r * 0.7;
           stroke(
             0.5, [point[0] - glintX, point[1] - mass.ry * 0.25, point[2] - glintZ], raise(point, mass.ry * 0.2),
-            [point[0] + glintX, point[1] + mass.ry * 0.25, point[2] + glintZ], Math.min(r * 1.2, mass.ry * 1.3),
-            litColour, vary(times(litColour, 1.16), 0.14), leafage(0, r * 1.2, spray), 0.45, 0.35
+            [point[0] + glintX, point[1] + mass.ry * 0.25, point[2] + glintZ], Math.min(r * 1.4, mass.ry * 1.5),
+            litColour, vary(times(litColour, 1.16), 0.14), leafage(0, r * 1.4, spray), 0.35, 0.35
           );
         }
         lump(

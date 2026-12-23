@@ -7,6 +7,7 @@
 // Nobody is in a hurry.
 import {TAU, SEA, MAP, lerp, smooth, times, mix3, mkRng, grownAt, diet, guestsAt, isAbout} from '../world/world.js';
 import {doing, whenOf} from '../world/hours.js';
+import {homing} from '../world/passage.js';
 import {layer, put, lie, strokeMesh, strokeMat, uniforms} from '../paint/brush.js';
 import {crownFoot} from '../plants/trees.js';
 import {
@@ -15,15 +16,15 @@ import {
 } from '../paint/paint.js';
 import {FAUNA, ashore} from '../world/nature.js';
 import {amble, beast, feed, mouth, reachTop, travel} from './beasts.js';
-import {wade, wader} from './waders.js';
+import {wade, wader, wash} from './waders.js';
 import {paddle, swimmer} from './swimmers.js';
-import {crawl, crawler} from './crawlers.js';
+import {crawl, crawler, groundBed} from './crawlers.js';
 import {glide, glider, pulse, jelly, glideSpeed} from './gliders.js';
 import {school, swim, fish, fishSpeed, crowded} from './fishes.js';
-import {fly, flier, heading, lead, stops} from './fliers.js';
+import {birdAt, fly, flier, heading, lead, RUNS_OUT, sinceTouch, stops} from './fliers.js';
 import {surface, cetacean, blows, water, splash, shade, SHOWS, underSpine, isWhale, whaleFrame} from './whales.js';
 import {swarmWorld, swarmStep, swarm} from './swarm.js';
-import {clearSkeins, paintSkein, hangSkeins, skein} from './skeins.js';
+import {clearSkeins, paintSkein, hangSkeins, skein, farBird} from './skeins.js';
 import {clearCrowds, paintCrowd, hangCrowds, crowdAt, sinceAlarm} from './rising.js';
 import {bandWorld, flamingos, membersOf, paintBand} from './flamingos.js';
 import {shoalWorld, shoalStep, shoal, shoalAway} from './shoal.js';
@@ -188,6 +189,11 @@ hooks.world = world => {
   settleIn(world, [...guestsAt(world, 'noon'), ...guestsAt(world, 'night')], mkRng(world.seed * 31 + 6));
   for (const group of allGroups) group.there = 0;
   everyone = [...own, ...allGroups];
+  allGroups = own;
+  /* and the flocks that fly in to roost and out again (homing in passage.js), which have a course of their own */
+  settleIn(world, homing(world, day, everyone.map(group => group.g)), mkRng(world.seed * 31 + 7));
+  own.push(...allGroups);
+  everyone.push(...allGroups);
   allGroups = own;
   for (const group of everyone) {
     if (group.of) continue;
@@ -822,14 +828,8 @@ function flock(group, def, time, dt, cosView) {
     return;
   }
   if (group.y === null && group.show) group.y = entry.alt;
-  let saved = opacity;
-  if (group.down) {
-    const landedBy = landed(group, def, time);
-    if (landedBy >= 1) return;
-    opacity *= 1 - landedBy;
-  }
+  if (group.down && landed(group, def, time)) return;
   flock1(group, def, time, dt, cosView);
-  opacity = saved;
 }
 /* the height a flock makes for over the place its leader is at, and how soon it is there (a share a second): over a rise
    it does not climb all of it; but an owl or a nightjar that quarters the ground keeps a few metres over the grass */
@@ -841,7 +841,9 @@ function flock1(group, def, time, dt, cosView) {
     lead(group, def, time, leadPoint);
     const targetHeight = heightOver(entry, def, leadPoint[0], leadPoint[1]);
     group.y = group.y === null ? targetHeight : group.y + (targetHeight - group.y) * Math.min(1, dt * follows(def));
-    if (!visible(leadPoint[0], group.y, leadPoint[1], 520 + entry.rad * 0.5, cosView - 0.3)) return;
+    /* too far off to see; whether it is in the view each bird is asked by itself (birds): with the leader out of the
+       picture the others may be in the middle of it */
+    if (!visible(leadPoint[0], group.y, leadPoint[1], 520 + entry.rad * 0.5, -2)) return;
   }
   birds(group, def, time, cosView);
 }
@@ -855,18 +857,24 @@ function birds(group, def, time, cosView) {
   fly(group, def, time);
   const size = def.span * BIRD_SCALE;
   for (const animal of group.list) {
-    if (!visible(animal.x, animal.y, animal.z, 520, cosView)) continue;
+    /* in: of one that comes down or goes up, how much the flying bird still shows (landed, below) */
+    const shows = opacity * (animal.in ?? 1);
+    if (shows <= 0.004 || !visible(animal.x, animal.y, animal.z, 520, cosView)) continue;
     mark(animal.x, animal.y, animal.z, size, size * 0.45);
-    flier(bodyLayer, wingLayer, opacity, birth, animal, def, time);
+    flier(bodyLayer, wingLayer, shows, birth, animal, def, time);
   }
 }
 const leadPoint = [0, 0];
 /* IT COMES DOWN, stands on the grass for some minutes, and goes up again (g.land; fliers.js has the way). On the ground
-   each bird is painted and moved as one that walks (waders.js), in the group group.down, put where the flying bird came
-   down; over FADE seconds the one is laid over the other. Before they leave they turn and walk the way they will fly,
-   and where each has got to by then is where it flies up from (ox, oz: from its place in the V). Gives how far the
-   birds that walk have taken over, 0 to 1 */
-const FADE = 0.9;
+   each bird is painted and moved as one that walks (waders.js), in the group group.down. They touch down one after the
+   other. Where one does, the bird that walks comes in at once under the one that flies, and runs along with it until it
+   stands (run); the wings above it beat on a little and then fade. Before they leave they turn and walk the way they
+   will fly, and where each has got to by then is where it flies up from (ox, oz: from its place in the V). Never are
+   both half there, or the bird would go thin for a moment. True when none of them is in the air */
+const COMES = 0.35,
+  WINGS = [0.6, 1.3],
+  FADE = 0.9;
+const finalPlace = [0, 0, 0];
 function landed(group, def, time) {
   const down = group.down,
     stopped = stops(group, def, time),
@@ -881,31 +889,52 @@ function landed(group, def, time) {
     lead(group, def, time, leadPoint);
     for (const animal of group.list) animal.ox = animal.oz = 0;
     if (group.y === null) group.y = Math.max(heightAt(leadPoint[0], leadPoint[1]), SEA) * 0.8 + group.g.alt;
-    fly(group, def, time);
-    let x = 0,
-      z = 0,
-      radius = 0;
-    down.list = group.list.map((animal, i) => ({
-      s: animal.s, seed: animal.seed, r: animal.r, r2: animal.r2, male: animal.male, h: animal.h, ph: animal.ph,
-      x: animal.x, z: animal.z, y: heightAt(animal.x, animal.z), t: 2 + animal.r * 6, st: 0,
-      grazes: animal.r2 < 0.8 ? 1 : 0, g: 0, walk: 0, targetX: 0, targetZ: 0, sc: null, sn: UP_NORMAL, sx: 1e9, sz: 0,
-      sv: 1, fl: animal
-    }));
-    for (const animal of down.list) {
-      x += animal.x;
-      z += animal.z;
-    }
-    x /= down.list.length;
-    z /= down.list.length;
-    for (const animal of down.list) radius = Math.max(radius, Math.hypot(animal.x - x, animal.z - z));
-    down.x = x;
-    down.z = z;
+    /* the ground they will have, once the last of them stands */
+    const places = group.list.map((animal, i) => {
+      birdAt(group, def, i, time + Math.max(0, RUNS_OUT - sinceTouch(animal, i, sinceLanding)), group.y, finalPlace);
+      return [finalPlace[0], finalPlace[2]];
+    });
+    let radius = 0;
+    down.x = places.reduce((sum, place) => sum + place[0], 0) / places.length;
+    down.z = places.reduce((sum, place) => sum + place[1], 0) / places.length;
+    for (const [x, z] of places) radius = Math.max(radius, Math.hypot(x - down.x, z - down.z));
     down.rad = Math.max(7, radius * 0.9);
+    down.list = [];
     group.gone = -1;
   }
-  if (!down.list.length) return 0;
   down.left = onGround ? stay - sinceLanding : 0;
   if (onGround) {
+    down.op = 1;
+    if (down.list.length < group.list.length || down.list.some(animal => animal.run)) fly(group, def, time);
+    let flying = false;
+    for (const [i, animal] of group.list.entries()) {
+      const since = sinceTouch(animal, i, sinceLanding);
+      animal.in = 1 - smooth(WINGS[0], WINGS[1], since);
+      animal.sheds = smooth(COMES * 0.5, COMES * 1.3, since);
+      if (animal.in > 0) flying = true;
+      if (since < 0) continue;
+      let walker = down.list.find(other => other.fl === animal);
+      if (!walker) {
+        walker = {
+          s: animal.s, seed: animal.seed, r: animal.r, r2: animal.r2, male: animal.male, h: animal.h, ph: animal.ph,
+          x: animal.x, z: animal.z, y: heightAt(animal.x, animal.z), t: 0, st: 0, grazes: 0, g: 0, walk: 0, targetX: 0,
+          targetZ: 0, sc: null, sn: UP_NORMAL, sx: 1e9, sz: 0, sv: 1, fl: animal, run: {x: 0, z: 0, h: 0, v: 0}
+        };
+        down.list.push(walker);
+      }
+      walker.in = smooth(0, COMES, since);
+      if (!walker.run) continue;
+      if (since < RUNS_OUT) {
+        walker.run.x = animal.x;
+        walker.run.z = animal.z;
+        walker.run.h = animal.h;
+        walker.run.v = animal.v;
+      } else {
+        walker.run = null;
+        walker.grazes = animal.r2 < 0.8 ? 1 : 0;
+        walker.t = 2 + animal.r * 6;
+      }
+    }
     if (down.left < 9) {
       const bearing = heading(group, def, time);
       for (const animal of down.list) {
@@ -917,8 +946,13 @@ function landed(group, def, time) {
         animal.targetZ = animal.z + Math.sin(bearing) * 30;
       }
     }
-    return (down.op = smooth(0, FADE, sinceLanding));
+    return !flying;
   }
+  for (const animal of group.list) {
+    animal.in = 1;
+    animal.sheds = 0;
+  }
+  if (!down.list.length) return false;
   /* they are off: each from where it stood */
   if (group.gone !== visit) {
     group.gone = visit;
@@ -933,16 +967,25 @@ function landed(group, def, time) {
   if ((sinceLeaving >= FADE && sinceLeaving < 1e8) || (toLanding < 1e8 && toLanding > 0)) {
     down.list = [];
     down.op = 0;
-    return 0;
+    return false;
   }
-  return (down.op = 1 - smooth(0, FADE, sinceLeaving));
+  for (const animal of group.list) {
+    animal.in = smooth(0, COMES, sinceLeaving);
+    animal.sheds = 1 - smooth(COMES * 0.7, COMES * 1.4, sinceLeaving);
+  }
+  down.op = 1 - smooth(COMES, FADE, sinceLeaving);
+  return false;
 }
 
 /* THE WADERS: the group here; how each walks and feeds and how it is painted is in waders.js */
 function waders(group, def, time, dt, cosView) {
+  /* the wash of the waves that a flock on the edge of the water runs from (waders.js) */
+  if (def.hab === 'swash' && !group.show) wash(waterLayer, opacity, birth, group, time);
+  const all = opacity;
   for (const animal of group.list) {
     const size = def.size * animal.s * SIZE_SCALE;
     wade(group, animal, def, dt, group.show ? anywhere : fits, group.show ? null : FOOD, time);
+    opacity = all * (animal.in ?? 1);
     if (!visible(animal.x, animal.by + size * 0.5, animal.z, 300, cosView)) continue;
     mark(animal.x, animal.by, animal.z, size, size * 0.8);
     animal.sv = shadeAt(animal.x, animal.z);
@@ -950,6 +993,7 @@ function waders(group, def, time, dt, cosView) {
     wader(bodyLayer, opacity, birth, animal, def, time);
     if (dist < 160 && animal.by > SEA + 0.03) shadow(animal, size * 0.4, size);
   }
+  opacity = all;
 }
 
 /* WHAT CRAWLS OVER SAND AND MUD: the group here; what each does, how it walks and how it is painted is in crawlers.js. They
@@ -957,6 +1001,7 @@ function waders(group, def, time, dt, cosView) {
 function crawlers(group, def, time, dt, cosView) {
   const far = Math.max(130, 90 * zoom);
   if (!group.show && !visible(group.x, heightAt(group.x, group.z), group.z, far + group.rad, -1)) return;
+  groundBed(shadowLayer, crawlLayer, opacity, birth, group, def);
   for (const animal of group.list) {
     crawl(group, animal, def, dt, group.show ? anywhere : fits, time);
     if (!visible(animal.x, animal.y, animal.z, far, cosView)) continue;
@@ -1096,11 +1141,11 @@ function schools(group, def, time, dt, cosView) {
       underSpine(animal, def);
       cetacean(fishLayer, opacity, birth, animal, def, time);
     } else {
-      /* right before the lens a fish fades, as a coral does: at an arm's length it swept over the whole picture in a
-         second (2026-12-21) */
-      const before = smooth(0.3 + size * 0.8, 0.7 + size * 1.5, dist),
-        shows = opacity * smooth(faint[0], faint[1], screenSize) * throughWater(animal) * before;
-      if (shows > 0.02) fish(fishLayer, shows, birth, animal, def, time, group.q);
+      /* right before the lens a fish goes, as a coral does: at an arm's length it swept over the whole picture in a
+         second (2026-12-21). It melts into one soft shape first (melt in fishes.js) */
+      const melt = 1 - smooth(0.3 + size * 0.8, 0.9 + size * 1.8, dist),
+        shows = opacity * smooth(faint[0], faint[1], screenSize) * throughWater(animal);
+      if (shows > 0.02) fish(fishLayer, shows, birth, animal, def, time, group.q, melt);
     }
   }
 }
@@ -1111,7 +1156,7 @@ function greatSchool(group, time, dt, cosView) {
   if (!lion || !visible(lion.x, lion.y, lion.z, sightRange, cosView)) return;
   const size = FAUNA.sealion.size;
   mark(lion.x, lion.y, lion.z, size, size * 0.5);
-  fish(fishLayer, opacity * smooth(0.3 + size * 0.8, 0.7 + size * 1.5, distance), birth, lion, FAUNA.sealion, time);
+  fish(fishLayer, opacity, birth, lion, FAUNA.sealion, time, 1, 1 - smooth(0.3 + size * 0.8, 0.9 + size * 1.8, distance));
 }
 /* RAYS AND TURTLES: the group here; how each swims and how it is painted is in gliders.js */
 function glides(group, def, time, dt, cosView) {
@@ -1402,7 +1447,8 @@ hooks.step = (dt, time, cosView) => {
     if (falcon && opacity > 0 && visible(falcon.a.x, falcon.a.y, falcon.a.z, 700, cosView)) {
       seenRow = 0;
       mark(falcon.a.x, falcon.a.y, falcon.a.z, falcon.d.span, falcon.d.span * 0.45);
-      flier(bodyLayer, wingLayer, opacity, birth, falcon.a, falcon.d, time - startTime);
+      const {x, y, z} = falcon.a;
+      farBird(falcon.a, falcon.d, time - startTime, opacity, Math.hypot(x - cam.x, y - cam.y, z - cam.z));
     }
   }
   bodyMesh.sync();

@@ -8,7 +8,8 @@
 // and the other must follow. Where a fish is follows from the time alone, but for the little way it makes for the eye.
 // THE SILVER. A sardine's flank is a mirror. Upright it shows the water beside it, and the school is a shade in the
 // water; leaning, it shows the light above, and a band of silver goes over the school with every wave of leaning. That
-// is the water's own light and nothing added: at dusk it is dim.
+// is the water's own light and nothing added: at dusk it is dim. Its flank is round, so that some of the light above lies
+// on it upright too.
 // A SEA LION goes about the school, up to the surface for air, and through the middle of it: the school opens before it
 // and closes behind it. It catches nothing that is seen.
 import * as THREE from 'three';
@@ -21,11 +22,13 @@ import {fishFrame} from './fishes.js';
 
 /* LAG: what share of the way between the head and the tail of the school a fish at the tail is behind in time; the rest
    it is behind in place alone. LION: how fast the sea lion swims about the school and through it (metres a second: it
-   travels at 2.8 to 4.2 and can do 11); OPEN: how far round it the school opens; EYE: the same for the eye; STEP: the
+   travels at 2.8 to 4.2 and can do 11); OPEN: how far round it the school opens; SIDE: the same round the line from the eye to it, close before it and behind it, so that
+   the hole is seen from the side as well; EYE: the same for the eye; STEP: the
    seconds between two places of the sea lion's round. A sardine's tail beats SHBEAT times a second */
 const LAG = 0.25,
   LION = [2.6, 4],
   OPEN = 2.4,
+  SIDE = 1.9,
   EYE = 2.3,
   STEP = 0.1,
   sardine = FAUNA.sardine,
@@ -44,7 +47,7 @@ const UNIFORMS = {
 };
 const DEFINES = [
   'SHOAL', 'SHLAG ' + format(LAG), 'SHPACE ' + format(PACE), 'SHNT ' + PLACES.toFixed(1), 'SHSIZE ' + format(sardine.size),
-  'SHDEEP ' + format(sardine.deep), 'SHLION 4.0', 'SHEYE ' + format(EYE ** 3), 'SHBEAT 5.0'
+  'SHDEEP ' + format(sardine.deep), 'SHLION 4.0', 'SHSIDE ' + format(SIDE), 'SHEYE ' + format(EYE ** 3), 'SHBEAT 5.0'
 ];
 /* afar: a soft stroke for each fish, that thins out where it is smaller than a pixel or two; near (below): the whole
    fish, solid, so that one hides another, after the pattern of this mesh, and only those parts of the school that may
@@ -205,7 +208,9 @@ function gather(t, lion, zoom) {
     wide = Math.atan((0.4663 / zoom) * (res.x / res.y)),
     high = Math.atan(0.4663 / zoom),
     ahead = [sin(cam.yaw) * cos(cam.pitch), sin(cam.pitch), -cos(cam.yaw) * cos(cam.pitch)],
-    above = [-sin(cam.yaw) * sin(cam.pitch), cos(cam.pitch), cos(cam.yaw) * sin(cam.pitch)];
+    above = [-sin(cam.yaw) * sin(cam.pitch), cos(cam.pitch), cos(cam.yaw) * sin(cam.pitch)],
+    lionFar = Math.max(Math.hypot(lion[0] - cam.x, lion[1] - cam.y, lion[2] - cam.z), 0.1),
+    toLion = [(lion[0] - cam.x) / lionFar, (lion[1] - cam.y) / lionFar, (lion[2] - cam.z) / lionFar];
   boxes.forEach((box, i) => {
     near[i].visible = any;
     if (!any) return;
@@ -225,7 +230,10 @@ function gather(t, lion, zoom) {
       before = lx * lion[3] + ly * lion[4] + lz * lion[5],
       /* where the sea lion parts them, two fish of a box may go to either side */
       parted = before > -10 && before < 7 && lx * lx + ly * ly + lz * lz - before * before < 16,
-      reach = box.reach + (parted ? OPEN : 0);
+      /* and where it parts for the eye that looks at the sea lion */
+      sight = x * toLion[0] + y * toLion[1] + z * toLion[2],
+      aside = sight > lionFar - 13 && sight < lionFar + 11 && x * x + y * y + z * z - sight * sight < 25,
+      reach = box.reach + (parted ? OPEN : 0) + (aside ? SIDE : 0);
     near[i].visible = Math.hypot(x, y, z) - reach < range && beside < reach;
   });
 }
@@ -286,6 +294,28 @@ function fishAt(index, t, eye, lion, out) {
       r = Math.sqrt(ox * ox + oy * oy + oz * oz + 0.7),
       push = (Math.cbrt(r ** 3 + open ** 3) - r) / r;
     roll += ((0.7 * open) / OPEN) * Math.exp(-0.3 * r) * sin(ahead * 0.5 + own3);
+    x += ox * push;
+    y += oy * push;
+    z += oz * push;
+  }
+  if (lion && eye) {
+    let wx = lion[0] - eye.x,
+      wy = lion[1] - eye.y,
+      wz = lion[2] - eye.z;
+    const far = Math.max(Math.hypot(wx, wy, wz), 0.1);
+    wx /= far;
+    wy /= far;
+    wz /= far;
+    const dx = x - eye.x,
+      dy = y - eye.y,
+      dz = z - eye.z,
+      along = dx * wx + dy * wy + dz * wz,
+      open = SIDE * smooth(6, 12, far) * smooth(far - 10, far - 2, along) * (1 - smooth(far + 1, far + 8, along)),
+      ox = dx - wx * along + (own1 - 0.5) * 0.5,
+      oy = dy - wy * along + (own2 - 0.5) * 0.5,
+      oz = dz - wz * along + (own3 - 0.5) * 0.5,
+      r = Math.sqrt(ox * ox + oy * oy + oz * oz + 1),
+      push = (Math.cbrt(r ** 3 + open ** 3) - r) / r;
     x += ox * push;
     y += oy * push;
     z += oz * push;

@@ -89,6 +89,9 @@ export function dayOf(W, sunNow, bearing) {
   return {
     top, low, opens, start: shareOf(opens), sunAt, turnOf, shareOf, night, home: sunNow, bearing, noon,
     moon: shape, stars: sky.stars || lerp(0.75, 1, rolls[6]) * (1.15 - 0.5 * shape.lit),
+    /* the pole the stars go round, over against the sun at noon and as high as the region lies from the equator: low in
+       the warm ones */
+    pole: wayTo(top >= 66 ? 14 : 48, noon + Math.PI),
     moonAt: turn => moonTop - (moonTop - edge) * fallAt(turn),
     moonNoon: noon + (night ? 0 : lerp(-0.5, 0.5, rolls[7])),
     evening: rolls[8] < 0.62 ? 'golden' : 'jade', dawn: rolls[9] < 0.6 ? 'rose' : 'golden'
@@ -111,6 +114,16 @@ export function dayAt(day, since) {
       : 0.5 * (1 - smooth(0, 0.35, turn)) + 0.5 * smooth(Math.PI - 0.35, Math.PI, turn),
     own: 1 - smooth(8, OWN_LIGHT, Math.abs(round)), night: smooth(EVEN + 5, DARK, sun), swap: sun < EVEN
   };
+}
+/* and the other way round: how many seconds after the world opened the sun first stands so high, going down or coming up;
+   null where it never does, as in the summer of the tundra */
+export function whenSun(day, height, rises) {
+  const swing = (day.top - day.low) / 2,
+    share = (height - day.low - swing) / swing;
+  if (Math.abs(share) > 1) return null;
+  const turn = Math.acos(share),
+    away = day.shareOf(rises ? TAU - turn : turn) - day.start;
+  return (away - Math.floor(away)) * DAY;
 }
 /* the few words for the hour (those of hour in world.js are for the light a world opens with) */
 export function wordsAt(W, day, at, weather) {

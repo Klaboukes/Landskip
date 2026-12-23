@@ -14,7 +14,7 @@
 // near by comes on top of that, the larger the bird stands on the picture.
 import {TAU, SEA, lerp, smooth, times, mix3} from '../world/world.js';
 import {put, lie} from '../paint/brush.js';
-import {heightAt, normalAt, lit, SUNH, cam, WIND} from '../paint/paint.js';
+import {heightAt, normalAt, lit, SUNH, LIGHT, cam, WIND} from '../paint/paint.js';
 
 const random = Math.random,
   PI = Math.PI,
@@ -94,7 +94,7 @@ const BUILD = {
     tib: 0.17, tar: 0.16, bl: 0.44, bd: 0.2, bw: 0.09, tilt: 0.18, lean: 0.5, nbf: 0.42, nbu: 0.25, nl: 0.36, nw: 0.055,
     nt: 0.04, up: [0.1, 0.24], rest: [0.06, 0.14], bow: 0.5, kink: 0.08, hl: 0.07, hd: 0.045, bk: 0.24, bkw: 0.022,
     bc: 0.7, bill: 'curve', face: -0.35, feed: -1.3, fth: 0.35, tw: 0.018, toe: 0.07, pace: 0.45, bob: 0.8, pr: 6,
-    mode: 'probe'
+    str: 1.42, mode: 'probe'
   },
   small: {
     tib: 0.12, tar: 0.15, kx: 0.02, bl: 0.52, bd: 0.25, bw: 0.11, tilt: 0.12, lean: 0.35, drop: 0.04, nbf: 0.42,
@@ -120,13 +120,13 @@ const BUILD = {
     tib: 0.22, tar: 0.24, kh: 0.93, kx: 0.02, bl: 0.47, bd: 0.33, bw: 0.16, tilt: 0.1, lean: 0.25, nbf: 0.42, nbu: 0.24,
     nl: 0.42, nw: 0.052, nt: 0.034, up: [0.06, 0.36], rest: [0.06, 0.25], bow: -0.4, kink: 0.06, hl: 0.066, hd: 0.045,
     bk: 0.05, bkw: 0.032, bill: 'heavy', face: -0.1, feed: -1.2, fth: 0.55, tw: 0.026, thw: 3.4, toe: 0.06, lat: 0.05,
-    pace: 0.78, str: 1.45, bob: 0.14, mode: 'peck', tail: 'plume'
+    pace: 0.78, str: 1.7, bob: 0.14, mode: 'peck', tail: 'plume'
   },
   secretary: {
     tib: 0.25, tar: 0.27, bl: 0.42, bd: 0.215, bw: 0.1, tilt: 0.18, lean: 0.3, nbf: 0.42, nbu: 0.28, nl: 0.215,
     nw: 0.088, nt: 0.064, up: [0.07, 0.19], rest: [0.05, 0.13], bow: -0.3, kink: 0.04, hl: 0.1, hd: 0.076, bk: 0.06,
     bkw: 0.044, bill: 'hook', face: -0.12, feed: -1.2, fth: 0.8, tw: 0.02, toe: 0.05, pace: 0.62, bob: 0.5,
-    mode: 'peck', tail: 'long', tln: 1.15, head: 'raptor', crest: 'quill'
+    thw: 4, mode: 'peck', tail: 'long', tln: 1.15, head: 'raptor', crest: 'quill'
   },
   roadrunner: {
     tib: 0.12, tar: 0.17, kx: 0.02, bl: 0.6, bd: 0.24, bw: 0.095, tilt: 0.3, run: 0.9, lean: 0.3, nbf: 0.42, nbu: 0.25,
@@ -146,23 +146,23 @@ const KIND = {
   Recurvirostra: 'small', Calidris: 'small', Struthio: 'ostrich', Sagittarius: 'secretary', Geococcyx: 'roadrunner'
 };
 const GENERA = {
-  Egretta: {bd: 0.15, bw: 0.06, nw: 0.042, nt: 0.028, bk: 0.12, bkw: 0.016, pace: 0.5},
+  Egretta: {bd: 0.15, bw: 0.06, nw: 0.042, nt: 0.028, bk: 0.12, bkw: 0.016, pace: 0.5, str: 1.55},
   /* a night heron: stocky, on short legs, its thick neck drawn in so that the large head sits on the shoulders */
   Nycticorax: {
     tib: 0.13, tar: 0.14, bl: 0.58, bd: 0.3, bw: 0.125, tilt: 0.38, nl: 0.2, nw: 0.15, nt: 0.115, up: [0.09, 0.1],
-    rest: [0.05, 0.04], hl: 0.14, hd: 0.105, bk: 0.14, bkw: 0.038, fth: 0.45, tw: 0.024, str: 1.1, cap: 1
+    rest: [0.05, 0.04], hl: 0.14, hd: 0.105, bk: 0.14, bkw: 0.038, fth: 0.45, tw: 0.024, str: 1.5, cap: 1
   },
   Balearica: {bk: 0.065, bkw: 0.025, crest: 'crown'},
   Leptoptilos: {
     bk: 0.28, bkw: 0.075, bd: 0.24, tilt: 0.35, nl: 0.24, nw: 0.07, up: [0.06, 0.14], rest: [0.06, 0.08], face: -0.7,
-    bald: 1
+    tw: 0.018, thw: 3.4, pace: 0.52, str: 1.32, bald: 1
   },
   Anastomus: {bk: 0.17},
   Phoeniconaias: {bk: 0.075},
   Platalea: {bill: 'spoon', bc: 0, bk: 0.25, bkw: 0.026, mode: 'sweep'},
   Numenius: {
-    tib: 0.15, tar: 0.17, bl: 0.5, tilt: 0.1, nl: 0.16, nw: 0.115, nt: 0.07, up: [0.13, 0.085], rest: [0.07, 0.03],
-    hl: 0.085, hd: 0.065, bk: 0.27, bkw: 0.022, bc: 0.8, bill: 'curve'
+    tib: 0.15, tar: 0.17, bl: 0.5, tilt: 0.14, nl: 0.19, nw: 0.1, nt: 0.06, up: [0.1, 0.145], rest: [0.07, 0.05],
+    hl: 0.085, hd: 0.07, bk: 0.27, bkw: 0.022, bc: 0.8, bill: 'curve'
   },
   Haematopus: {bk: 0.16, bkw: 0.028, tar: 0.12, mode: 'probe'},
   Pluvialis: {
@@ -177,15 +177,19 @@ const GENERA = {
     up: [0.07, 0.17], mode: 'sweep'
   },
   Calidris: {
-    tib: 0.1, tar: 0.14, str: 1.25, tilt: 0.06, nl: 0.1, nw: 0.12, nt: 0.09, up: [0.09, 0.07], rest: [0.05, 0.03],
+    tib: 0.1, tar: 0.14, str: 1.25, tilt: 0.08, nl: 0.13, nw: 0.12, nt: 0.085, up: [0.085, 0.105], rest: [0.05, 0.04],
     hl: 0.1, hd: 0.075, bk: 0.17, bkw: 0.022, bc: 0.4, bill: 'curve'
   }
 };
 /* and what one kind has unlike the others of its genus. A sanderling: a short straight bill, and it runs. At a full run
    its legs would be a blur as well: it goes half a metre a second, with some nine steps */
 const SPECIES = {
+  /* the tallest cranes go no slower for it: they step as often as the others, a little shorter for their legs */
+  'Grus japonensis': {str: 1.11},
+  'Grus americana': {str: 1.1},
+  'Antigone vipio': {str: 1.17},
   'Calidris alba': {
-    str: 2.6, nl: 0.085, nw: 0.135, up: [0.07, 0.075], bk: 0.125, bkw: 0.026, bc: 0, bill: 'spear', pace: 1.2,
+    str: 2.6, nl: 0.11, nw: 0.135, up: [0.07, 0.1], bk: 0.125, bkw: 0.026, bc: 0, bill: 'spear', pace: 1.2,
     turn: 3.4, hk: 5, pr: 9, mode: 'surf', brisk: 6
   }
 };
@@ -228,7 +232,13 @@ function plumage(def, build, female) {
     bust: hasTwo('bustle') ? c2 : times(c1, 0.82), thigh: ostrich ? leg : hasTwo('thigh') ? c2 : belly,
     flight: hasTwo('flight'),
     prim: def.prim || (hasTwo('flight') ? c2 : hasTwo('wing') ? times(c2, 0.85) : times(wing, 0.7)),
-    breast: hasTwo('neck') && build.kind === 'heron' ? c2 : belly, leg, feet: def.feet || leg,
+    /* a small wader's breast is streaked with the colour of its back, only the belly is pale; an oystercatcher's is
+       black */
+    breast: hasTwo('neck') && build.kind === 'heron' ? c2
+      : hasTwo('belly') && (build.kind === 'small' || build.kind === 'roadrunner')
+        ? mix3(c1, c2, build.genus === 'Haematopus' ? 0 : 0.45)
+        : belly,
+    leg, feet: def.feet || leg,
     bill: def.bill || times(leg, 0.9), face: def.face || null, crown: def.crown || null, plume: def.plume || null,
     tip: def.tip || null, stripe: def.stripe || null, streak: def.streak || null, fleck: def.fleck || null,
     spangle: def.spangle || null, patch: def.patch || null, brow: def.brow || null
@@ -432,9 +442,13 @@ function step(animal, size, build, dt, cruise, stride) {
 }
 
 /* A SANDERLING RUNS WITH THE WAVES: down after the water as it draws back, there it picks along the edge, and up again
-   before the next. The whole flock goes by one wave, each a moment earlier or later. every: seconds from wave to wave;
-   up: from what part of that the water comes; run: how far up the sand they go, in metres */
-const SWASH = {every: 10, up: 0.6, run: [0.6, 1.4]};
+   before the next. The whole flock goes by one wave, each a moment earlier or later. every: seconds from wave to wave,
+   and where along the shore the wave is (swashAt): those of the slow swell the surf is painted by (lap, in the shader of
+   the sea, paint.js), but along one flock the wave comes in nearly at once (along); up: from what part of that the water
+   comes; run: how far up the sand they go, in metres */
+const SWASH = {every: TAU / 0.45, up: 0.6, run: [0.6, 1.4], along: 0.4},
+  swashAt = (x, z, group) =>
+    ((lerp(group.x, x, SWASH.along) * 0.21 + lerp(group.z, z, SWASH.along) * 0.17) / TAU);
 /* the place nearest x, z that lies height above the water; downX, downZ: the way down from there */
 let shoreX = 0,
   shoreZ = 0,
@@ -453,8 +467,103 @@ function shoreAt(x, z, height) {
   shoreX = x;
   shoreZ = z;
 }
+/* THE WASH IT RUNS FROM: a thin sheet of water that runs up the sand where the flock is, close behind the birds, with a
+   line of pale foam at its edge, draws back slower than it came and leaves the sand wet behind it. A few strokes laid on
+   the beach, by the same clock as the birds. Once for each flock: the places along the water's edge, each with the way
+   down, how the sand lies there, and how much it still counts (less toward both ends) */
+const WASH = {places: 21, apart: 0.85, comes: 0.04, rises: 0.17, falls: 0.42, reach: 0.95};
+function washPlaces(group) {
+  const list = [];
+  shoreAt(group.x, group.z, 0.01);
+  let x = shoreX,
+    z = shoreZ;
+  const half = (WASH.places - 1) / 2;
+  for (const way of [-1, 1]) {
+    shoreAt(group.x, group.z, 0.01);
+    x = shoreX;
+    z = shoreZ;
+    for (let k = way < 0 ? 1 : 0; k <= half; k++) {
+      if (k > 0) shoreAt(x - downZ * way * WASH.apart, z + downX * way * WASH.apart, 0.01);
+      x = shoreX;
+      z = shoreZ;
+      const place = {
+        x, z, downX, downZ, normal: [...normalAt(x - downX * 0.4, z - downZ * 0.4)],
+        share: 1 - smooth(0.45, 1, k / (half + 0.5)), run: 0, reach: 0, foam: 0, wet: 0, frontX: 0, frontY: 0, frontZ: 0
+      };
+      if (way < 0) list.unshift(place);
+      else list.push(place);
+    }
+  }
+  return list;
+}
+export function wash(layer, opacity, birthSecond, group, time) {
+  const vx = cam.x - group.x,
+    vz = cam.z - group.z,
+    shown = opacity * (1 - smooth(70, 110, Math.hypot(vx, vz) * Math.tan((cam.fov * PI) / 360) * 2.14));
+  if (shown <= 0.004) return;
+  const places = group.wash || (group.wash = washPlaces(group)),
+    flat = Math.hypot(vx, vz) || 1,
+    sunSide = clamp(0.5 - (0.5 * (vx * SUNH[0] + vz * SUNH[2])) / flat, 0, 1),
+    sky = mix3(LIGHT.sky[0], LIGHT.sky[1], sunSide),
+    pale = capped([
+      LIGHT.pale[0] * LIGHT.tint[0], LIGHT.pale[1] * LIGHT.tint[1], LIGHT.pale[2] * LIGHT.tint[2]
+    ]),
+    foam = mix3(sky, pale, 0.75);
+  for (const [i, place] of places.entries()) {
+    const wave = time / SWASH.every + swashAt(place.x, place.z, group) - SWASH.up - WASH.comes,
+      since = wave - Math.floor(wave),
+      /* each wave runs up in tongues of its own, broader than one place */
+      own = hash(0.37, Math.floor(wave) % 97),
+      reach = WASH.reach * (0.84 + 0.16 * Math.sin(i * (0.5 + 0.3 * own) + own * TAU));
+    const up = clamp(since / WASH.rises, 0, 1),
+      down = clamp((since - WASH.rises) / WASH.falls, 0, 1);
+    place.run = reach * (since < WASH.rises ? up * (2 - up) : 1 - down * down * (3 - 2 * down));
+    /* the foam at the edge is strongest as it comes and thins out as it draws back; the wet sand shines on after it */
+    place.foam = smooth(0, 0.04, since) * (1 - smooth(WASH.rises, WASH.rises + WASH.falls * 0.9, since)) * place.share;
+    place.wet = smooth(0, WASH.rises, since) * (1 - smooth(WASH.rises + WASH.falls * 0.6, 1, since)) * place.share;
+    place.reach = reach * (since < WASH.rises ? up * (2 - up) : 1);
+    place.frontX = place.x - place.downX * place.run;
+    place.frontZ = place.z - place.downZ * place.run;
+    place.frontY = Math.max(heightAt(place.frontX, place.frontZ), SEA) + 0.012;
+  }
+  const lay = (x0, y0, z0, x1, y1, z1, x2, y2, z2, width, c1, c2, shape, dry, share, seed, normal) => {
+    if (share <= 0.004) return;
+    lie(
+      layer, put(layer, x0, y0, z0, x1, y1, z1, x2, y2, z2, width, c1, c2, shape, birthSecond, dry, shown * share, seed),
+      normal
+    );
+  };
+  const sheet = (place, reach, width, colour, share, seed) => {
+    const x0 = place.x + place.downX * 0.5,
+      z0 = place.z + place.downZ * 0.5,
+      x2 = place.x - place.downX * reach,
+      z2 = place.z - place.downZ * reach,
+      y0 = Math.max(heightAt(x0, z0), SEA) + 0.008,
+      y2 = Math.max(heightAt(x2, z2), SEA) + 0.008;
+    lay(
+      x0, y0, z0, (x0 + x2) / 2, (y0 + y2) / 2 + 0.004, (z0 + z2) / 2, x2, y2, z2, width, colour, colour, 4, 0.2, share,
+      seed, place.normal
+    );
+  };
+  for (const [i, place] of places.entries()) {
+    const seed = (group.x * 0.013 + i * 0.137 + 1000) % 1;
+    sheet(place, place.reach + 0.15, WASH.apart * 2.4, times(sky, 0.62), 0.26 * place.wet, seed);
+    sheet(
+      place, place.run + 0.08, WASH.apart * 2.4, sky, 0.5 * Math.min(place.foam * 1.6, place.share), (seed + 0.31) % 1
+    );
+  }
+  for (const [i, place] of places.entries()) {
+    const last = places[Math.max(0, i - 1)],
+      next = places[Math.min(places.length - 1, i + 1)],
+      seed = (group.z * 0.017 + i * 0.193 + 1000) % 1;
+    lay(
+      last.frontX, last.frontY, last.frontZ, place.frontX, place.frontY, place.frontZ, next.frontX, next.frontY,
+      next.frontZ, 0.08, foam, pale, 2, 0.5, 0.75 * place.foam, seed, place.normal
+    );
+  }
+}
 function runWithWaves(group, animal, def, size, time, fits) {
-  if (animal.beat === undefined) animal.beat = (animal.x + animal.z) * 0.03 + animal.r * 0.07;
+  if (animal.beat === undefined) animal.beat = swashAt(animal.x, animal.z, group) + animal.r * 0.07;
   const wave = time / SWASH.every + animal.beat,
     comes = wave - Math.floor(wave) > SWASH.up ? 1 : 0,
     turned = comes !== animal.comes;
@@ -498,6 +607,8 @@ function runWithWaves(group, animal, def, size, time, fits) {
    another place on its group's ground. It starts and stops slowly, and turns no faster than it walks. fits(def, x, z)
    says whether its kind may stand there. In snow (food) a bird that feeds on the land feeds only where the ground is
    bare: food (fauna.js) holds those stretches */
+/* how fast it walks, in metres a second */
+const cruiseOf = (build, size) => build.pace * Math.sqrt(size);
 /* a flock that sleeps through this hour, each on one leg; an ostrich does not stand so */
 const rests = (group, def) => !!group.g.rest && !def.latin.startsWith('Struthio');
 let groupRests = false;
@@ -509,11 +620,16 @@ export function wade(group, animal, def, dt, fits, food, time) {
     groupRests = rests(group, def);
     stand(animal, def, size, build);
   }
-  const cruise = build.pace * Math.sqrt(size),
-    stride = (build.tib + build.tar) * size * build.str,
+  /* run: it has just come down out of the air and runs out its speed (landed, in fauna.js): that says where it is, and
+     the legs keep up with it, in steps the longer the faster it goes */
+  const run = animal.run,
+    cruise = Math.max(cruiseOf(build, size), run ? run.v : 0),
+    stride =
+      (build.tib + build.tar) * size * build.str * (run ? 1 + 1.6 * smooth(1, 3.5, run.v / cruiseOf(build, size)) : 1),
     land = def.hab !== 'shallows',
     snow = !!(food && food.on && land);
   let wantSpeed = 0;
+  if (run) animal.t = 1;
   animal.t -= dt;
   if (build.mode === 'surf' && !group.show) runWithWaves(group, animal, def, size, time, fits);
   if (animal.st) {
@@ -640,9 +756,18 @@ export function wade(group, animal, def, dt, fits, food, time) {
   animal.h += animal.w * dt;
   animal.v1 += (wantSpeed - animal.v1) * Math.min(1, dt * build.brisk);
   animal.v += (animal.v1 - animal.v) * Math.min(1, dt * build.brisk);
-  const moved = animal.v * dt;
-  animal.x += Math.cos(animal.h) * moved;
-  animal.z += Math.sin(animal.h) * moved;
+  let moved = animal.v * dt;
+  if (run) {
+    moved = Math.hypot(run.x - animal.x, run.z - animal.z);
+    animal.x = run.x;
+    animal.z = run.z;
+    animal.h = run.h;
+    animal.v = animal.v1 = run.v;
+    animal.w = 0;
+  } else {
+    animal.x += Math.cos(animal.h) * moved;
+    animal.z += Math.sin(animal.h) * moved;
+  }
   animal.cycle +=
     (moved + Math.abs(animal.w) * dt * 0.25 * size) / (stride * (0.55 + 0.45 * Math.min(1, animal.v / cruise)));
   animal.walk += ((animal.st === 1 ? 1 : 0) - animal.walk) * Math.min(1, dt * 1.2);
@@ -821,7 +946,10 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
   const side = -aheadZ * vx + aheadX * vz < 0 ? -1 : 1; /* which side is turned to the eye: 1 its right */
   /* how far the eye is before it or behind it (0: beside it). What lies along the bird is a sliver then: its head is
      painted across */
-  const frontShare = smooth(0.7, 0.94, Math.abs(aheadX * vx + aheadZ * vz) / (Math.hypot(vx, vz) || 1));
+  const facing = (aheadX * vx + aheadZ * vz) / (Math.hypot(vx, vz) || 1),
+    frontShare = smooth(0.7, 0.94, Math.abs(facing)),
+    before = facing > 0 ? frontShare : 0,
+    behind = facing < 0 ? frontShare : 0;
   /* THE LIGHT, as on the four-legged animals: the side turned to the eye is in the sun or in the shade, the far wing
      darker, the belly in shade */
   const groundY = animal.by,
@@ -939,12 +1067,27 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
         legKnee[base + 2] * 0.8, legKneeAlong + heelDx * build.fth * 0.4, legKneeUp + heelDy * build.fth * 0.4,
         legKnee[base + 2], legKneeAlong + heelDx * build.fth, legKneeUp + heelDy * build.fth,
         lerp(legKnee[base + 2], legHeel[base + 2], build.fth), build.tw * unit * build.thw,
-        nearSide ? shade(colours.thigh, nearShade) : shade(colours.thigh, farShade), colour, 2, 0.3, 0, showMasses
+        nearSide ? shade(colours.thigh, nearShade) : shade(colours.thigh, farShade),
+        build.fth > 0.7 ? shade(colours.thigh, nearSide ? nearShade : farShade) : colour, 2, 0.3, 0, showMasses
       ),
       i ? 1 : -1,
       1,
       0
     );
+    /* from before or behind the thigh against the body is seen by its edge: there it is painted as broad as it is, or
+       the legs hang loose under the bird */
+    if (frontShare > 0) {
+      const thighColour = shade(colours.thigh, (nearSide ? nearShade : lerp(farShade, nearShade, 0.6)) * 0.94);
+      strokeIndex = 56 + i;
+      stroke(
+        legKneeAlong + (centerAlong - legKneeAlong) * 0.6, legKneeUp + (centerUp - legKneeUp) * 0.6,
+        legKnee[base + 2] * 0.9, legKneeAlong + heelDx * build.fth * 0.35, legKneeUp + heelDy * build.fth * 0.35,
+        legKnee[base + 2], legKneeAlong + heelDx * build.fth * 1.1, legKneeUp + heelDy * build.fth * 1.1,
+        lerp(legKnee[base + 2], legHeel[base + 2], build.fth), build.tw * unit * build.thw, thighColour, thighColour, 1,
+        0.3, 0, showMasses * frontShare
+      );
+      strokeIndex = 41 + i * 8;
+    }
     stroke(
       legKneeAlong + heelDx * build.fth * 0.7, legKneeUp + heelDy * build.fth * 0.7,
       lerp(legKnee[base + 2], legHeel[base + 2], build.fth * 0.7), legKneeAlong + heelDx * 0.8,
@@ -979,6 +1122,16 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
             ankleUp - toeDrop, ankleSide + Math.sin(toeAngle) * toeLength, build.tw * unit * 0.8, toeColour, toeColour,
             1, 0.3, 0, showDetail
           );
+        /* a goose's and a swan's are webbed: the skin between the toes, flat on the ground */
+        if (build.kind === 'goose' || build.kind === 'swan') {
+          strokeIndex = 230 + i;
+          stroke(
+            ankleAlong + toeLength * 0.95, ankleUp - toeDrop, ankleSide, ankleAlong + toeLength * 0.6,
+            ankleUp - toeDrop * 0.6, ankleSide, ankleAlong - toeLength * 0.1, ankleUp, ankleSide, toeLength * 0.95,
+            times(toeColour, 0.88), times(toeColour, 0.88), 1, 0.2, 0, showDetail
+          );
+          strokeIndex = 47 + i * 8;
+        }
         if (build.kind !== 'ostrich')
           stroke(
             ankleAlong, ankleUp, ankleSide, ankleAlong - toeLength * 0.18, ankleUp - toeDrop * 0.3, ankleSide,
@@ -1009,36 +1162,72 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
     );
     return;
   }
-  /* seen from before or behind, the body along it is a sliver: there it is painted across, as broad as the bird is */
+  /* seen from before or behind, the body along it is a sliver: there it is painted across, as broad as the bird is.
+     From before a round breast between the bends of the two folded wings; from behind the wings themselves, that lie
+     over the back and meet over the tail */
   if (frontShare > 0) {
-    const frontColour = shade(colours.breast, nearShade * 0.95);
+    const share = frontShare * showMasses,
+      frontColour = shade(before > 0 ? colours.breast : wingAlbedo, nearShade * 0.95);
     strokeIndex = 8;
     stroke(
       centerAlong, upAt(0, ratio * 0.56), 0, centerAlong, centerUp, 0, centerAlong, upAt(0, -ratio * 0.52), 0,
-      halfWidth * lerp(1.2, 2.3, frontShare), backColour, frontColour, 2, 0.25, 0.004, frontShare * showMasses
+      halfWidth * lerp(1.2, 2.3, frontShare), before > 0 ? mix3(backColour, frontColour, 0.6) : backColour,
+      before > 0 ? bellyColour : frontColour, 2, 0.25, 0.004, share
     );
+    for (let sign = -1; sign <= 1; sign += 2) {
+      const wingColour = shade(wingAlbedo, lerp(farShade, nearShade, sign === side ? 0.92 : 0.5));
+      strokeIndex = 240 + (sign + 1) * 2;
+      if (before > 0)
+        stroke(
+          alongAt(0.3, ratio * 0.42), upAt(0.3, ratio * 0.42), sign * halfWidth * 0.5, alongAt(0.16, ratio * 0.08),
+          upAt(0.16, ratio * 0.08), sign * halfWidth * 1.02, alongAt(0, -ratio * 0.4), upAt(0, -ratio * 0.4),
+          sign * halfWidth * 0.72, halfWidth * 0.56, wingColour, times(wingColour, 0.9), 2, 0.3, 0.026, share
+        );
+      else {
+        stroke(
+          alongAt(0.3, ratio * 0.34), upAt(0.3, ratio * 0.34), sign * halfWidth * 0.42, alongAt(-0.1, ratio * 0.1),
+          upAt(-0.1, ratio * 0.1), sign * halfWidth * 0.68, alongAt(-0.6, -ratio * 0.12), upAt(-0.6, -ratio * 0.12),
+          sign * halfWidth * 0.1, halfWidth * 1.08, wingColour, times(wingColour, 0.94), 2, 0.3, 0.026, share
+        );
+        if (build.tail !== 'plume' && build.tail !== 'bustle')
+          stroke(
+            alongAt(-0.3, ratio * 0.02), upAt(-0.3, ratio * 0.02), sign * halfWidth * 0.34, alongAt(-0.5, -ratio * 0.06),
+            upAt(-0.5, -ratio * 0.06), sign * halfWidth * 0.2, alongAt(-0.72, -ratio * 0.14), upAt(-0.72, -ratio * 0.14),
+            sign * halfWidth * 0.06, halfWidth * 0.4, shade(colours.prim, nearShade * 0.95),
+            shade(colours.prim, nearShade * 0.85), 1, 0.3, 0.032, share
+          );
+      }
+    }
   }
   strokeIndex = 1;
   stroke(
     baseAlong, baseUp, 0, alongAt(0.36, -ratio * 0.12), upAt(0.36, -ratio * 0.12), 0, alongAt(0.22, -ratio * 0.42),
     upAt(0.22, -ratio * 0.42), 0, bodyLength * 0.3, shade(colours.breast, nearShade), bellyColour, 2, 0.3, 0.01,
-    showMasses
+    showMasses * (1 - behind)
   );
   strokeIndex = 2;
   stroke(
     alongAt(-0.34, -ratio * 0.36), upAt(-0.34, -ratio * 0.36), 0, alongAt(0, -ratio * 0.44), upAt(0, -ratio * 0.44), 0,
     alongAt(0.3, -ratio * 0.36), upAt(0.3, -ratio * 0.36), 0, bodyDepth * 0.42, underColour, underColour, 2, 0.45,
-    0.015, showMasses
+    0.015, showMasses * (1 - 0.7 * behind)
   );
   /* a dark patch on the belly (a dunlin's in summer) */
   if (colours.patch) {
-    const bellyPatchColour = shade(colours.patch, nearShade * 0.9);
+    const bellyPatchColour = shade(colours.patch, nearShade * 0.9),
+      patchSide = side * halfWidth * (1 - before);
     strokeIndex = 58;
     stroke(
-      alongAt(-0.2, -ratio * 0.2), upAt(-0.2, -ratio * 0.2), side * halfWidth * 0.3, alongAt(0.02, -ratio * 0.36),
-      upAt(0.02, -ratio * 0.36), side * halfWidth * 0.35, alongAt(0.25, -ratio * 0.24), upAt(0.25, -ratio * 0.24),
-      side * halfWidth * 0.3, bodyDepth * 0.46, bellyPatchColour, bellyPatchColour, 2, 0.35, 0.017, showMasses
+      alongAt(-0.2, -ratio * 0.2), upAt(-0.2, -ratio * 0.2), patchSide * 0.3, alongAt(0.02, -ratio * 0.36),
+      upAt(0.02, -ratio * 0.36), patchSide * 0.35, alongAt(0.25, -ratio * 0.24), upAt(0.25, -ratio * 0.24),
+      patchSide * 0.3, bodyDepth * 0.46, bellyPatchColour, bellyPatchColour, 2, 0.35, 0.017, showMasses * (1 - behind)
     );
+    /* from before it lies across, low between the legs */
+    if (before > 0)
+      stroke(
+        alongAt(0.2, -ratio * 0.24), upAt(0.2, -ratio * 0.24), -halfWidth * 0.6, alongAt(0.2, -ratio * 0.34),
+        upAt(0.2, -ratio * 0.34), 0, alongAt(0.2, -ratio * 0.24), upAt(0.2, -ratio * 0.24), halfWidth * 0.6,
+        bodyDepth * 0.36, bellyPatchColour, bellyPatchColour, 2, 0.35, 0.03, showMasses * before
+      );
   }
   /* the folded wings, on each side, from the shoulder to the tips over the tail; the long feathers at their end */
   for (let sign = -1; sign <= 1; sign += 2) {
@@ -1102,7 +1291,8 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
       stroke(
         alongAt(x, height), upAt(x, height), rowSide, alongAt(x - 0.045, height - ratio * 0.02),
         upAt(x - 0.045, height - ratio * 0.02), rowSide, alongAt(x - 0.09, height - ratio * 0.06),
-        upAt(x - 0.09, height - ratio * 0.06), rowSide, bodyDepth * 0.11, colour, colour, 1, 0.35, 0.034, showDetail
+        upAt(x - 0.09, height - ratio * 0.06), rowSide, bodyDepth * 0.11, colour, colour, 1, 0.35, 0.034,
+        showDetail * (1 - 0.85 * frontShare)
       );
     }
   }
@@ -1147,12 +1337,13 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
       const t = (k + 0.5) / 6,
         x = lerp(0.4, 0.2, t) + (hash(animal.seed, 90 + k) - 0.5) * 0.04,
         height = ratio * lerp(0.28, -0.34, t),
-        streakSide = side * halfWidth * (k % 2 ? 0.5 : 0.22);
+        /* from before they are on both sides of the breast */
+        streakSide = halfWidth * lerp(side * (k % 2 ? 0.5 : 0.22), (k % 2 ? 1 : -1) * (0.2 + 0.09 * k), before);
       stroke(
         alongAt(x, height), upAt(x, height), streakSide, alongAt(x - 0.012, height - ratio * 0.07),
         upAt(x - 0.012, height - ratio * 0.07), streakSide, alongAt(x - 0.03, height - ratio * 0.14),
         upAt(x - 0.03, height - ratio * 0.14), streakSide, bodyDepth * 0.06, streakColour, streakColour, 1, 0.35, 0.03,
-        showDetail
+        showDetail * (1 - behind)
       );
     }
   }
@@ -1206,24 +1397,32 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
         x0 = -0.4,
         y0 = ratio * 0.1,
         cocked = build.tup > 0;
-      stroke(
-        alongAt(x0, y0), upAt(x0, y0), 0, alongAt(x0 - tailLength * 0.5 * cosAngle, y0 + tailLength * 0.5 * sinAngle),
-        upAt(x0 - tailLength * 0.5 * cosAngle, y0 + tailLength * 0.5 * sinAngle), 0,
-        alongAt(x0 - tailLength * cosAngle, y0 + tailLength * sinAngle),
-        upAt(x0 - tailLength * cosAngle, y0 + tailLength * sinAngle), 0, bodyDepth * (cocked ? 0.34 : 0.4), tailColour,
-        times(tailColour, 0.85), cocked ? 0 : 1, 0.35, 0, showMasses
-      );
-      if (colours.tip !== null && showDetail > 0) {
-        const tipColour = shade(colours.tip, nearShade);
+      /* a roadrunner's is a loose bundle of long feathers, spread a little: the middle ones the longest and darkest, the
+         outer ones shorter, each with a pale end */
+      const feathers = cocked ? 3 : 1;
+      for (let k = 0; k < feathers; k++) {
+        const outer = feathers === 1 ? 0 : k === 2 ? 0 : k ? 1 : -1,
+          reach = tailLength * (outer ? 0.9 : 1),
+          spread = outer * 0.07,
+          cosHere = Math.cos(tailAngle + spread),
+          sinHere = Math.sin(tailAngle + spread),
+          outSide = outer * halfWidth,
+          tone = outer ? 0.95 : cocked ? 0.62 : 1,
+          alongTail = t => alongAt(x0 - reach * t * cosHere, y0 + reach * t * sinHere),
+          upTail = t => upAt(x0 - reach * t * cosHere, y0 + reach * t * sinHere);
+        strokeIndex = k === feathers - 1 ? 7 : 250 + k * 2;
         stroke(
-          alongAt(x0 - tailLength * 0.84 * cosAngle, y0 + tailLength * 0.84 * sinAngle),
-          upAt(x0 - tailLength * 0.84 * cosAngle, y0 + tailLength * 0.84 * sinAngle), side * halfWidth * 0.2,
-          alongAt(x0 - tailLength * 0.92 * cosAngle, y0 + tailLength * 0.92 * sinAngle),
-          upAt(x0 - tailLength * 0.92 * cosAngle, y0 + tailLength * 0.92 * sinAngle), side * halfWidth * 0.2,
-          alongAt(x0 - tailLength * 1.01 * cosAngle, y0 + tailLength * 1.01 * sinAngle),
-          upAt(x0 - tailLength * 1.01 * cosAngle, y0 + tailLength * 1.01 * sinAngle), side * halfWidth * 0.2,
-          bodyDepth * 0.2, tipColour, tipColour, 2, 0.35, 0.02, showDetail
+          alongTail(0), upTail(0), outSide * 0.1, alongTail(0.5), upTail(0.5), outSide * 0.45, alongTail(1), upTail(1),
+          outSide * 0.85, bodyDepth * (cocked ? 0.27 : 0.4), times(tailColour, tone), times(tailColour, tone * 0.85),
+          cocked ? 2 : 1, 0.35, outer ? 0 : 0.008, showMasses
         );
+        if (colours.tip !== null && outer && showDetail > 0) {
+          const tipColour = shade(colours.tip, nearShade * 0.95);
+          stroke(
+            alongTail(0.8), upTail(0.8), outSide * 0.72, alongTail(0.9), upTail(0.9), outSide * 0.8, alongTail(1),
+            upTail(1), outSide * 0.86, bodyDepth * 0.13, tipColour, tipColour, 2, 0.35, 0.006, showDetail
+          );
+        }
       }
     } else
       stroke(
@@ -1321,6 +1520,14 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
       headUpAt(0.42, 0.1), headSide, headAlongAt(0.4, 0.04), headUpAt(0.4, 0.04), headSide + headDepth * 0.62,
       headDepth * 1.02, shownHeadColour, shownHeadColour, 2, 0.25, 0.0125, frontShare
     );
+    /* under it, where it stands before the breast, the shade of the chin: a head on short legs is lost in the breast
+       without it */
+    if (before > 0 && build.nl < 0.3)
+      stroke(
+        headAlongAt(0.1, -0.45), headUpAt(0.1, -0.45), headSide - headDepth * 0.5, headAlongAt(0.1, -0.62),
+        headUpAt(0.1, -0.62), headSide, headAlongAt(0.1, -0.45), headUpAt(0.1, -0.45), headSide + headDepth * 0.5,
+        headDepth * 0.42, times(neckColour, 0.72), times(neckColour, 0.72), 2, 0.3, 0.0118, before * showMasses * 0.8
+      );
   }
   /* the bill: along the head, curved down (an ibis) or up (an avocet), bent (a flamingo), broad at its end (a
      spoonbill), deep at its root and hooked (a secretarybird) */
@@ -1362,8 +1569,9 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
         billWidth * 0.6, billColour, billTipColour, 1, 0.3, 0.018, 1
       );
     } else {
+      /* from before the bill is short, and as broad as it is */
       const billCurve = build.bc * billShare * 0.18,
-        width = build.bill === 'heavy' ? billWidth * 1.05 : billWidth;
+        width = (build.bill === 'heavy' ? billWidth * 1.05 : billWidth) * (1 + 0.35 * before);
       stroke(
         headAlongAt(billBase - 0.15, 0), headUpAt(billBase - 0.15, 0), headSide,
         headAlongAt(billBase + billShare * 0.5, -billCurve), headUpAt(billBase + billShare * 0.5, -billCurve), headSide,
@@ -1389,14 +1597,18 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
   /* what tells the kind from far: the bare orange face of a secretarybird and the black quills behind its head; a
      roadrunner's shaggy crest, up when it stands and laid back as it runs */
   if (raptor && colours.face !== null) {
-    const faceColour = shade(colours.face, nearShade),
-      faceSide = headSide + side * headDepth * 0.3;
-    strokeIndex = 19;
-    stroke(
-      headAlongAt(0.36, -0.04), headUpAt(0.36, -0.04), faceSide, headAlongAt(0.7, 0.05), headUpAt(0.7, 0.05), faceSide,
-      headAlongAt(1.04, 0.04), headUpAt(1.04, 0.04), faceSide, headDepth * 0.66, faceColour, faceColour, 2, 0.3, 0.03,
-      showMasses
-    );
+    const faceColour = shade(colours.face, nearShade);
+    for (let sign = -1; sign <= 1; sign += 2) {
+      const share = sign === side ? 1 - behind : before,
+        faceSide = headSide + sign * headDepth * lerp(0.3, 0.4, before);
+      if (share <= 0) continue;
+      strokeIndex = sign === side ? 19 : 39;
+      stroke(
+        headAlongAt(0.36, -0.04), headUpAt(0.36, -0.04 + 0.3 * before), faceSide, headAlongAt(0.7, 0.05),
+        headUpAt(0.7, 0.05), faceSide, headAlongAt(1.04, 0.04), headUpAt(1.04, 0.04 - 0.34 * before), faceSide,
+        headDepth * lerp(0.66, 0.42, before), faceColour, faceColour, 2, 0.3, 0.03, showMasses * share
+      );
+    }
   }
   if (build.crest === 'quill' && colours.plume !== null) {
     const quillColour = shade(colours.plume, nearShade);
@@ -1406,11 +1618,14 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
         quillLength = headLength * (1.25 + 0.35 * hash(animal.seed, 50 + k)),
         rootAlong = headAlongAt(-0.05, 0.2 - k * 0.06),
         rootUp = headUpAt(-0.05, 0.2 - k * 0.06),
-        quillSide = headSide + (k - 2) * headDepth * 0.1;
+        /* they stand out to both sides as well: a fan behind the head from before */
+        quillSide = headSide + (k - 2) * headDepth * 0.1,
+        quillOut = (((k * 2) % 5) - 2) * headDepth * 0.42;
       stroke(
-        rootAlong + Math.cos(angle) * quillLength, rootUp + Math.sin(angle) * quillLength, quillSide,
+        rootAlong + Math.cos(angle) * quillLength, rootUp + Math.sin(angle) * quillLength, quillSide + quillOut,
         rootAlong + Math.cos(angle) * quillLength * 0.5,
-        rootUp + Math.sin(angle) * quillLength * 0.5 + quillLength * 0.04, quillSide, rootAlong, rootUp, quillSide,
+        rootUp + Math.sin(angle) * quillLength * 0.5 + quillLength * 0.04, quillSide + quillOut * 0.45, rootAlong,
+        rootUp, quillSide,
         headDepth * 0.3, quillColour, quillColour, 1, 0.4, 0.02, showMasses
       );
     }
@@ -1505,14 +1720,19 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
   }
   /* a pale stripe over the eye (a golden plover's) */
   if (colours.brow !== null) {
-    const browColour = shade(colours.brow, nearShade),
-      browSide = headSide + side * headDepth * 0.3;
-    strokeIndex = 34;
-    stroke(
-      headAlongAt(0.2, 0.24), headUpAt(0.2, 0.24), browSide, headAlongAt(0.5, 0.3), headUpAt(0.5, 0.3), browSide,
-      headAlongAt(0.85, 0.2), headUpAt(0.85, 0.2), browSide, headDepth * 0.2, browColour, browColour, 2, 0.3, 0.036,
-      showDetail
-    );
+    const browColour = shade(colours.brow, nearShade);
+    for (let sign = -1; sign <= 1; sign += 2) {
+      const share = sign === side ? 1 - behind : before,
+        browSide = headSide + sign * headDepth * 0.3,
+        slant = sign * headDepth * 0.2 * before;
+      if (share <= 0) continue;
+      strokeIndex = sign === side ? 34 : 53;
+      stroke(
+        headAlongAt(0.2, 0.24), headUpAt(0.2, 0.24), browSide + slant, headAlongAt(0.5, 0.3), headUpAt(0.5, 0.3),
+        browSide, headAlongAt(0.85, 0.2), headUpAt(0.85, 0.2), browSide - slant, headDepth * 0.2, browColour, browColour,
+        2, 0.3, 0.036, showDetail * share
+      );
+    }
   }
   /* a Canada goose: the white patch from its chin up behind the eye */
   if (colours.cheek !== null) {
@@ -1526,13 +1746,17 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
     );
   }
   /* the eye */
-  strokeIndex = 36;
-  {
-    const eyePoint = headPoint(0.42, 0.12);
+  for (let sign = -1; sign <= 1; sign += 2) {
+    /* from before it has two */
+    const share = sign === side ? 1 - behind : before,
+      eyePoint = headPoint(0.42, 0.12),
+      eyeSide = headSide + sign * headDepth * lerp(0.32, 0.4, before);
+    if (share <= 0) continue;
+    strokeIndex = sign === side ? 36 : 37;
     stroke(
-      eyePoint[0] - headLength * 0.02, eyePoint[1], headSide + side * headDepth * 0.32, eyePoint[0], eyePoint[1],
-      headSide + side * headDepth * 0.32, eyePoint[0] + headLength * 0.02, eyePoint[1],
-      headSide + side * headDepth * 0.32, headDepth * 0.24, darkColour, darkColour, 3, 0.3, 0.04, showFine
+      eyePoint[0] - headLength * 0.02, eyePoint[1], eyeSide, eyePoint[0], eyePoint[1], eyeSide,
+      eyePoint[0] + headLength * 0.02, eyePoint[1], eyeSide, headDepth * 0.24, darkColour, darkColour, 3, 0.3, 0.04,
+      showFine * share
     );
   }
 }

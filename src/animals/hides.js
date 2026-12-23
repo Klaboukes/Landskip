@@ -208,10 +208,21 @@ export function hide(animal, def, build, size, bodyLength, time, hand, view, det
     isZebra = build.hide === 'zebra',
     isTiger = build.hide === 'tiger',
     /* how far it is seen end-on: only there do the strokes along its trunk give way to the breast or the rump */
-    faceOn = smooth(0.96, 0.995, Math.abs(ahead)),
+    faceOn = smooth(0.955, 0.982, Math.abs(ahead)),
+    /* from before, what lies across the nape stands up behind the head as a comb of dark bars */
+    napeSeen = 1 - smooth(0.88, 0.97, ahead),
+    /* one that lies has its thigh folded over its shank: one round haunch, with the marks of the thigh on it */
+    lying = animal.lieShare || 0,
+    lowest = (build.lied * lying + 0.03) * size,
+    onFloor = up => (up < lowest ? lerp(up, lowest, lying) : up),
     shape = SHAPES[build.hide],
     seed = animal.seed,
     pale = def.muz,
+    /* across the picture, along the animal and out to its side: a leg is as good as round, so its bars lie as the eye
+       has them, and a spot is round from every side */
+    flat = Math.hypot(ahead, beside) || 1,
+    acrossAlong = beside / flat,
+    acrossOut = -ahead / flat,
     ground = parts.coat,
     trunkShare = bodyDetail * (1 - faceOn),
     farShade = 0.64,
@@ -281,6 +292,18 @@ export function hide(animal, def, build, size, bodyLength, time, hand, view, det
       1.7, 0.5, 0.9, 0.5, -0.05, 0.5, flank, shape.thigh * size * 1.15, shade(ground, flankShade * 0.92),
       shade(ground, flankShade * 0.88), 0, 0.12, 0.021, bodyDetail
     );
+    if (lying > 0) {
+      const base = flank < 0 ? 0 : 10,
+        c = shade(ground, flankShade * 1.02),
+        out = flank * shape.bulge[4] * size;
+      ink(154 + bit);
+      stroke(
+        -0.46 * bodyLength, (build.top(-0.45) - 0.1) * size, out * 0.8,
+        lerp(-0.42 * bodyLength, legAlong[base + 1], 0.45), lerp((build.top(-0.38) - 0.05) * size, legUp[base + 1], 0.5),
+        out, legAlong[base + 1] + 0.05 * size, legUp[base + 1] - 0.05 * size, legSide[base + 1], 0.3 * size, c, c, 2,
+        0.15, 0.045, trunkShare * seen * lying
+      );
+    }
     if (isZebra) stripes(flank, bit, flankShade, seen);
     else {
       /* a cat's shoulder blade: a long mass down into the fore leg */
@@ -292,7 +315,10 @@ export function hide(animal, def, build, size, bodyLength, time, hand, view, det
         flank * shape.bulge[7] * size, legAlong[elbow] + 0.02 * size, legUp[elbow] - 0.02 * size, legSide[elbow],
         build.arm * size * 1.25, c, c, 2, 0.15, 0.05, trunkShare * seen
       );
-      if (isTiger) tigerStripes(flank, bit, flankShade, seen);
+      if (isTiger) {
+        tigerStripes(flank, bit, flankShade, seen);
+        if (lying > 0) haunchBars(flank, bit, flankShade, seen);
+      }
       else spots(flank, bit, flankShade, seen);
     }
   }
@@ -309,7 +335,7 @@ export function hide(animal, def, build, size, bodyLength, time, hand, view, det
         share =
           (i & 1 ? fineDetail : midDetail) *
           seen *
-          (onNeck || onLeg ? 1 : 1 - faceOn);
+          (onLeg ? 1 - lying : onNeck ? napeSeen : 1 - faceOn);
       if (share <= 0) continue;
       const room = Math.hypot(
           along(backAlong, u + 0.25) - along(backAlong, u - 0.25), along(backUp, u + 0.25) - along(backUp, u - 0.25)
@@ -354,7 +380,7 @@ export function hide(animal, def, build, size, bodyLength, time, hand, view, det
         u = TIGER_STRIPES[i] + (hash(seed, own) - 0.5) * 0.2,
         onLeg = u < 2.4,
         inSight = onLeg ? Math.PI : roundSeen(u, flank),
-        share = midDetail * seen * (u > 8 || onLeg ? 1 : 1 - faceOn);
+        share = midDetail * seen * (u < 4.6 ? 1 - lying : 1) * (u > 7.6 ? napeSeen : onLeg ? 1 : 1 - faceOn);
       if (share <= 0) continue;
       const room = Math.hypot(
           along(backAlong, u + 0.25) - along(backAlong, u - 0.25), along(backUp, u + 0.25) - along(backUp, u - 0.25)
@@ -382,6 +408,31 @@ export function hide(animal, def, build, size, bodyLength, time, hand, view, det
     }
   }
 
+  /* the bars over the haunch of one that lies: across the thigh, from the rump to the stifle */
+  function haunchBars(flank, bit, flankShade, seen) {
+    const base = flank < 0 ? 0 : 10,
+      dark = shade(def.coat2, flankShade),
+      out = flank * shape.bulge[4] * size,
+      fromAlong = -0.44 * bodyLength,
+      fromUp = (build.top(-0.42) - 0.17) * size,
+      runAlong = legAlong[base + 1] - fromAlong,
+      runUp = legUp[base + 1] + 0.03 * size - fromUp,
+      run = Math.hypot(runAlong, runUp) || 1;
+    ink(420 + bit * 8);
+    for (let k = 0; k < 5; k++) {
+      const t = 0.1 + k * 0.19 + (hash(seed, 940 + k + bit * 9) - 0.5) * 0.06,
+        half = size * lerp(0.085, 0.12, Math.sin(Math.PI * t)) * lerp(0.75, 1.1, hash(seed, 960 + k + bit * 9)),
+        overAlong = (-runUp / run) * half,
+        overUp = (runAlong / run) * half,
+        x = fromAlong + runAlong * t,
+        y = fromUp + runUp * t;
+      stroke(
+        x + overAlong, y + overUp, out, x + 0.02 * size, y - 0.01 * size, out, x - overAlong * 0.8, y - overUp * 0.8, out,
+        size * 0.032, dark, dark, 1, 0.25, MARK_LIFT, midDetail * seen * lying * (1 - faceOn)
+      );
+    }
+  }
+
   /* A CHEETAH'S SPOTS: small round dabs all over it but the belly, set apart as seeds in a sunflower are */
   function spots(flank, bit, flankShade, seen) {
     const dark = shade(mix3(def.coat2, def.coat, 0.08), flankShade);
@@ -399,15 +450,18 @@ export function hide(animal, def, build, size, bodyLength, time, hand, view, det
               : lerp(7.8, 10.6, (q - 0.82) / 0.18),
         onNeck = u > 8,
         round = flank * lerp(0.12, 2.25, (i * 0.754878 + hash(seed, own + 200) * 0.12) % 1),
-        wide = size * lerp(0.03, 0.046, hash(seed, own + 400)) * (onNeck || u < 2.4 ? 0.75 : 1);
+        /* from further off the few that are painted are broader, or there is no spotted cat to see */
+        wide =
+          size * lerp(0.031, 0.048, hash(seed, own + 400)) * (onNeck || u < 2.4 ? 0.75 : 1) * lerp(1.65, 1, fineDetail);
       tile(u - 0.1, u, u + 0.1, round - 0.15, round + 0.15, 0, ahead, over, beside);
-      const turned = smooth(0.08, 0.4, tileFacing) * share * seen * (onNeck || u < 2.4 ? 1 : 1 - faceOn);
+      const turned = smooth(0.08, 0.4, tileFacing) * share * seen * (onNeck ? napeSeen : u < 2.4 ? 1 : 1 - faceOn);
       if (turned <= 0) continue;
       const half = wide * 0.55;
       ink(300 + own);
       stroke(
-        place[3] - half, place[4], place[5], place[3], place[4] + half * 0.1, place[5], place[3] + half, place[4],
-        place[5], wide * lerp(0.7, 1, tileFacing), dark, dark, 3, 0.3, MARK_LIFT, turned
+        place[3] - half * acrossAlong, place[4], place[5] - half * acrossOut, place[3], place[4] + half * 0.1, place[5],
+        place[3] + half * acrossAlong, place[4], place[5] + half * acrossOut,
+        wide * lerp(0.7, 1, tileFacing), dark, dark, 3, 0.3, MARK_LIFT, turned
       );
     }
   }
@@ -429,12 +483,7 @@ export function hide(animal, def, build, size, bodyLength, time, hand, view, det
 
   /* THE LEGS below the skin: the forearm as two strokes that draw together at the knee, a thin cannon with its joints,
      the pastern and the hoof */
-  const markAlbedo = def.coat2,
-    /* across the picture, along the animal and out to its side: a leg is as good as round, so its bars lie as the eye
-       has them */
-    flat = Math.hypot(ahead, beside) || 1,
-    acrossAlong = beside / flat,
-    acrossOut = -ahead / flat;
+  const markAlbedo = def.coat2;
   for (let i = 0; i < 4; i++) {
     const isFore = i & 1,
       base = i * 5,
@@ -524,7 +573,7 @@ export function hide(animal, def, build, size, bodyLength, time, hand, view, det
           bar(
             base + 1, knee, k * 0.24 - 0.05, build.gask * size * lerp(0.42, 0.2, k / 3),
             size * lerp(0.036, 0.024, k / 3),
-            (k & 1 ? fineDetail : midDetail) * (isNear ? faceOn : 1)
+            (k & 1 ? fineDetail : midDetail) * (isNear ? faceOn : 1) * (1 - lying)
           );
       if (isFore)
         for (let k = isZebra ? 0 : 1; k < 5; k += isZebra ? 1 : 2)
@@ -547,8 +596,9 @@ export function hide(animal, def, build, size, bodyLength, time, hand, view, det
           out = (hash(seed, i * 11 + k + 700) - 0.5) * (isFore ? build.arm : build.gask) * size * lerp(0.6, 0.25, t),
           half = size * 0.016;
         stroke(
-          x + out * acrossAlong - half, y, z + out * acrossOut, x + out * acrossAlong, y, z + out * acrossOut,
-          x + out * acrossAlong + half, y, z + out * acrossOut, size * 0.028, mark, mark, 3, 0.3, 0.05,
+          x + (out - half) * acrossAlong, y, z + (out - half) * acrossOut, x + out * acrossAlong, y,
+          z + out * acrossOut, x + (out + half) * acrossAlong, y, z + (out + half) * acrossOut, size * 0.028, mark, mark,
+          3, 0.3, 0.05,
           fineDetail * (isFore || !isNear ? 1 : faceOn)
         );
       }
@@ -591,7 +641,7 @@ export function hide(animal, def, build, size, bodyLength, time, hand, view, det
       );
       /* from behind the withers stand over the rump, with marks of their own */
       if (!before && build.hide !== 'cheetah')
-        for (let k = 0; k < 3; k++) {
+        for (let k = 0; k < (isZebra ? 3 : 1); k++) {
           const height = (0.93 + k * 0.075) * size,
             reach = half * lerp(0.8, 0.42, k / 2),
             c = shade(def.coat2, nearShade * 0.92);
@@ -617,9 +667,12 @@ export function hide(animal, def, build, size, bodyLength, time, hand, view, det
     }
     if (build.hide === 'cheetah') {
       /* small spots over the rump */
-      for (let k = 0; k < (before ? 0 : 18); k++) {
+      for (let k = 0; k < 18; k++) {
         const t = (k + 0.5) / 18,
-          x = (((k * 0.618034) % 1) * 2 - 1) * reachAt(t),
+          fromMiddle = ((k * 0.618034) % 1) * 2 - 1;
+        /* its breast is pale and plain: they lie on both shoulders */
+        if (before && Math.abs(fromMiddle) < 0.45) continue;
+        const x = fromMiddle * reachAt(t),
           y = lerp(high, low, lerp(0.05, 0.9, t)),
           s = size * 0.018;
         ink(1310 + k);
@@ -705,13 +758,13 @@ export function hide(animal, def, build, size, bodyLength, time, hand, view, det
       bowed = (a, b, c, t) => a * (1 - t) * (1 - 2 * t) + 4 * b * t * (1 - t) + c * t * (2 * t - 1),
       at = t => {
         place[0] = bowed(rootAlong, rootAlong - 0.2 * size, rootAlong - 0.46 * size, t);
-        place[1] = bowed(rootUp, rootUp - 0.4 * size, rootUp - 0.42 * size, t);
+        place[1] = bowed(rootUp, onFloor(rootUp - 0.4 * size), onFloor(rootUp - 0.42 * size), t);
         place[2] = bowed(0, swing, swing * 2, t);
       };
     ink(1410);
     stroke(
-      rootAlong + 0.03 * size, rootUp, 0, rootAlong - 0.2 * size, rootUp - 0.4 * size, swing, rootAlong - 0.46 * size,
-      rootUp - 0.42 * size, swing * 2, thick, colour, colour, 0, 0.2, 0.004, bodyDetail
+      rootAlong + 0.03 * size, rootUp, 0, rootAlong - 0.2 * size, onFloor(rootUp - 0.4 * size), swing,
+      rootAlong - 0.46 * size, onFloor(rootUp - 0.42 * size), swing * 2, thick, colour, colour, 0, 0.2, 0.004, bodyDetail
     );
     for (let k = 0; k < 5; k++) {
       const t = k < 4 ? 0.34 + k * 0.17 : 0.99;

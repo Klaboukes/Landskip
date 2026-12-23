@@ -92,16 +92,16 @@ export const FAUNA = {
     col2: rgb(0.93, 0.96, 0.97), belly: rgb(0.9, 0.93, 0.93), mk: [['s', 0.16, 0.84, 0.16, 0.18]], deep: 0.17, alt: [6, 12], speed: 0.8
   }),
   bluerockfish: fish('Blue rockfish', 'Sebastes mystinus', 0.35, [50, 130], rgb(0.24, 0.32, 0.44), {
-    col2: rgb(0.14, 0.18, 0.26), belly: rgb(0.52, 0.6, 0.68), finc: rgb(0.16, 0.2, 0.28), mk: [['p', 12, 0.14, 0.2, 0.75, 0, 0.8]], deep: 0.38,
+    col2: rgb(0.14, 0.18, 0.26), belly: rgb(0.52, 0.6, 0.68), finc: rgb(0.16, 0.2, 0.28), mk: [['m', 10, 0.12, 0.2, 0.8, 0, 0.8, 0.5, 1.7]], deep: 0.38,
     alt: [3, 8], speed: 0.4, hover: 1, rad: [6, 11], groups: [1, 2]
   }),
   /* where the water is cool, in the place of the garibaldi */
   blackrockfish: fish('Black rockfish', 'Sebastes melanops', 0.42, [6, 16], rgb(0.2, 0.22, 0.23), {
-    col2: rgb(0.08, 0.09, 0.1), belly: rgb(0.66, 0.67, 0.64), finc: rgb(0.12, 0.13, 0.14), mk: [['p', 14, 0.12, 0.18, 0.78, 0.05, 0.9]], deep: 0.36,
+    col2: rgb(0.08, 0.09, 0.1), belly: rgb(0.66, 0.67, 0.64), finc: rgb(0.12, 0.13, 0.14), mk: [['s', 0.36, 0.82, 0, 0.1, rgb(0.46, 0.48, 0.47)], ['m', 13, 0.1, 0.16, 0.8, 0.2, 0.9, 0.8, 1.5]], deep: 0.36,
     alt: [2, 6], speed: 0.4, hover: 1, rad: [4, 8], groups: [1, 2]
   }),
   kelprockfish: fish('Kelp rockfish', 'Sebastes atrovirens', 0.34, [1, 3], rgb(0.62, 0.46, 0.28), {
-    col2: rgb(0.36, 0.25, 0.14), belly: rgb(0.8, 0.68, 0.5), mk: [['p', 13, 0.14, 0.15, 0.8, -0.4, 0.75]], deep: 0.38, alt: [2, 7], speed: 0.3, hover: 1,
+    col2: rgb(0.36, 0.25, 0.14), belly: rgb(0.8, 0.68, 0.5), mk: [['m', 13, 0.15, 0.14, 0.82, -0.4, 0.8, 0.65, -1.8]], deep: 0.38, alt: [2, 7], speed: 0.3, hover: 1,
     rad: [3, 6], groups: [2, 4]
   }),
   treefish: fish('Treefish', 'Sebastes serriceps', 0.32, [1, 1], rgb(0.94, 0.78, 0.22), {
@@ -110,7 +110,7 @@ export const FAUNA = {
     alt: [1.2, 2.5], speed: 0.3, hover: 1, rad: [3, 5], groups: [1, 3]
   }),
   copperrockfish: fish('Copper rockfish', 'Sebastes caurinus', 0.4, [1, 2], rgb(0.72, 0.34, 0.16), {
-    col2: rgb(0.96, 0.86, 0.72), belly: rgb(0.94, 0.86, 0.76), mk: [['s', 0.42, 0.8, 0.1, 0.12], ['p', 9, 0.14, 0.14, 0.6, -0.2, 0.7, rgb(0.5, 0.2, 0.1)]],
+    col2: rgb(0.96, 0.86, 0.72), belly: rgb(0.94, 0.86, 0.76), mk: [['s', 0.42, 0.8, 0.1, 0.12], ['m', 8, 0.17, 0.14, 0.72, 0.05, 0.8, 0.75, -1.5, rgb(0.42, 0.16, 0.08)]],
     deep: 0.4, alt: [1.2, 2.5], speed: 0.3, hover: 1, rad: [3, 6], groups: [1, 3]
   }),
   stripedperch: fish('Striped surfperch', 'Embiotoca lateralis', 0.28, [4, 12], rgb(0.86, 0.46, 0.2), {

@@ -8,8 +8,11 @@
 // geese and cranes wait for such a wind. When each line comes, how it lies to the middle of the world, how high it goes
 // and how many birds it has are the seed's. The eye does not turn to it, but of a few ways each line could go by, the
 // one is taken that the eye on its loop has longest before it, or half of them would go over behind its back.
-import {TAU, eyeAt, lerp, mkRng, smooth} from './world.js';
+//
+// AND WHO GOES HOME FOR THE NIGHT, in a day that passes (homing, below).
+import {SEA, TAU, eyeAt, hAt, lerp, mkRng, smooth} from './world.js';
 import {FAUNA, flightPace} from './nature.js';
+import {DAY, whenSun} from './day.js';
 
 /* PASSAGES. first: when the first line is nearest to the middle of the world, in seconds after the world opened, from
    and to: it comes up out of the haze after the land is painted; gap: how long from one line to the next; many: how
@@ -117,4 +120,104 @@ export function passages(W, keys, hill) {
       r: R(), pass: {period, list: lists[k]}
     });
   });
+}
+
+/* HOME FOR THE NIGHT. Gulls, cormorants, egrets, crows, starlings and doves sleep many together, in a wood or by a
+   water, and by the last light they come in from where they fed, one loose flock after another, all the same way; after
+   sunrise they go out again. Only in a day that passes: these flocks are laid out as its day begins (fauna.js), for a
+   kind that lives here by day and is gone by night (hours.js), and the world itself has nothing of them. They fly as
+   those that pass over do (skeins.js), but in no line (loose), over the wood or the water they make for and on out of
+   sight: none comes down here.
+   TO_WATER, TO_WOOD: by genus. evening, morning: how high the sun stands as each flock is nearest, in degrees, the last
+   of them before it is night; high: how high over the hills, in metres; aside: how far off the common way; most: birds
+   in a flock; places, ways: of so many places to sleep and so many ways to each, the one is taken that the eye on its
+   loop sees most of, and a flock it has before it for long (enough) counts no more than that; reach: how far from the
+   middle of the world such a place may lie;
+   leastPace: against the wind they still come on so fast over the ground, in metres a second, or take another way */
+const TO_WATER = ['Larus', 'Leucophaeus', 'Chroicocephalus', 'Phalacrocorax', 'Microcarbo', 'Urile', 'Pelecanus'],
+  TO_WOOD = ['Bubulcus', 'Corvus', 'Sturnus', 'Agelaius', 'Zenaida', 'Psittacula'],
+  HOMING = {
+    evening: [8, 4.5, 1], morning: [2, 7], stray: 1.2, high: [18, 34], aside: 26, least: 7, most: 34,
+    places: 6, ways: 12, enough: 5, reach: 150, leastPace: 7
+  };
+const genus = def => def.latin.split(' ')[0];
+export function homing(W, day, groups) {
+  if (W.under || W.scene || W.layout === 'valley') return [];
+  const R = mkRng(W.seed * 3907 + 37),
+    kinds = [];
+  for (const {species, crowd, band} of groups) {
+    const def = FAUNA[species.key],
+      own = [...TO_WATER, ...TO_WOOD].includes(genus(def));
+    if (own && def.form === 'flock' && def.habit === 'dayhid' && !crowd && !band && !kinds.includes(species.key))
+      kinds.push(species.key);
+  }
+  const wanted = R() < 0.4 ? 2 : 1,
+    going = [];
+  while (going.length < wanted && kinds.length) going.push(kinds.splice(Math.floor(R() * kinds.length), 1)[0]);
+  return going.map(key => homeward(W, day, key, R)).filter(Boolean);
+}
+/* the flocks of one kind, as a group that passes over */
+function homeward(W, day, key, R) {
+  const def = FAUNA[key],
+    span = def.span,
+    wx = W.wind.x * W.wind.v,
+    wz = W.wind.z * W.wind.v,
+    pace = flightPace(def);
+  const flocks = [];
+  for (const rises of [false, true])
+    for (const height of rises ? HOMING.morning : HOMING.evening) {
+      const at = whenSun(day, height + (R() - 0.5) * 2 * HOMING.stray, rises);
+      if (at === null) continue;
+      flocks.push({
+        at, rises, aside: (R() - 0.5) * 2 * HOMING.aside, over: lerp(...HOMING.high, R()), own: R(), loose: true,
+        n: Math.round(Math.min(HOMING.most, Math.max(HOMING.least, lerp(def.n[0], def.n[1], R()))))
+      });
+    }
+  /* each flock laid over the place they make for, on their common way: out as in, the other way round */
+  const lay = ([x, z], heading) =>
+    flocks.map(({rises, aside, over, ...flock}) => {
+      const way = rises ? heading + Math.PI : heading,
+        vx = Math.cos(way) * pace + wx,
+        vz = Math.sin(way) * pace + wz,
+        speed = Math.hypot(vx, vz) || 1;
+      return {
+        ...flock, x: x - (vz / speed) * aside, z: z + (vx / speed) * aside, y: W.hill + over, vx, vz, wx, wz
+      };
+    });
+  let best = null,
+    most = -1;
+  let place = null;
+  for (let i = 0; i < HOMING.places * HOMING.ways; i++) {
+    if (i % HOMING.ways === 0) place = roostNear(W, TO_WATER.includes(genus(def)), R);
+    const heading = R() * TAU;
+    if (!place) continue;
+    const list = lay(place, heading);
+    if (list.some(({vx, vz}) => Math.hypot(vx, vz) < HOMING.leastPace)) continue;
+    const shown = list.reduce(
+      (sum, line, k) => sum + Math.min(HOMING.enough, shownTo(W, line, span * 0.8)) * (flocks[k].rises ? 0.5 : 1), 0
+    );
+    if (shown > most) {
+      most = shown;
+      best = list;
+    }
+  }
+  if (!best || !best.length) return null;
+  return {
+    species: {key, def}, n: Math.max(...best.map(line => line.n)), air: true, cx: W.mid[0], cz: W.mid[1], rad: 150,
+    ph: 0, alt: 40, dir: 1, r: R(), pass: {period: DAY, list: best, home: true}
+  };
+}
+/* a place such birds would sleep at: over the water, or where trees stand close; null if a few throws find none */
+function roostNear(W, water, R) {
+  for (let i = 0; i < 12; i++) {
+    const [x, z] = [0, 1].map(k => W.mid[k] + (R() - 0.5) * 2 * HOMING.reach);
+    if (water) {
+      if (hAt(W, x, z) < SEA - 0.3) return [x, z];
+      continue;
+    }
+    let trees = 0;
+    for (const plant of W.plants) if (Math.abs(plant.x - x) < 20 && Math.abs(plant.z - z) < 20) trees++;
+    if (trees > 5) return [x, z];
+  }
+  return null;
 }

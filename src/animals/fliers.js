@@ -30,7 +30,7 @@
 import {TAU, lerp, smooth, times, mix3} from '../world/world.js';
 import {put, lie} from '../paint/brush.js';
 import {heightAt, lit, cam, WIND} from '../paint/paint.js';
-import {flightPace} from '../world/nature.js';
+import {ashore, flightPace} from '../world/nature.js';
 
 const PI = Math.PI,
   clamp = (x, a, b) => (x < a ? a : x > b ? b : x),
@@ -69,8 +69,9 @@ const capped = colour => {
    beats now and then); gl: the share of the time it glides; fg: how quickly beating and gliding take turns; rock: how
    far it rocks from side to side as it sails (a turkey vulture); form: the shape a flock keeps (line: one behind the
    other; else as the kind says, a V or a loose crowd). How fast it flies is in nature.js (AIR). ears: a bat, and how
-   long they are; hen: the breast of the females where it is not the male's (a frigatebird's); angled: the wing has a
-   sharp bend at the wrist (a gull's), not one curve; wave: how far the front edge of a broad wing stands forward at the
+   long they are; swerve: how far one that hunts insects throws itself from its circle, after one and the next (m); sits:
+   how steeply it sits (radians: an owl upright, a nightjar along the ground); hen: the breast of the females where it is
+   not the male's (a frigatebird's); angled: the wing has a sharp bend at the wrist (a gull's), not one curve; wave: how far the front edge of a broad wing stands forward at the
    wrist (a vulture's); b1, b2: how broad it is halfway the arm and halfway the hand, where its back edge is no plain
    curve: it bulges at the feathers of the arm and is drawn in at the body and before the fingers (an eagle's; c2 is then
    its breadth where the fingers begin). 0: a plain curve */
@@ -78,7 +79,7 @@ const BASE = {
   bb: 0.13, bf: 0.07, bd: 0.05, bw: 0.045, nl: 0.04, na: 0, nw: 0.035, tuck: 0, hl: 0.05, hd: 0.035, bk: 0.03,
   bkw: 0.012, bc: 0, bill: 'spear', tl: 0.12, tw: 0.05, tail: 'square', pin: 0, lg: 0, rw: 0.04, ar: 0.42, c0: 0.2,
   c1: 0.19, c2: 0.08, fing: 0, fl: 0, af: 0.08, hb: 0.2, hold: [0.04, -0.02], mid: 0.08, amp: 0.5, hamp: 0.25, lag: 0.1,
-  fold: 0.3, down: 0.6, fq: 4, mode: 'row', gl: 0, fg: 0.35, rock: 0, form: '', ears: 0, hen: null,
+  fold: 0.3, down: 0.6, fq: 4, mode: 'row', gl: 0, fg: 0.35, rock: 0, form: '', ears: 0, swerve: 0, sits: 0, hen: null,
   angled: 0, wave: 0, b1: 0, b2: 0
 },
   SMALL = {small: 1, swift: 1, swallow: 1, beeeater: 1, dove: 1, parakeet: 1, nightjar: 1, bat: 1};
@@ -174,7 +175,7 @@ const BUILD = {
     bb: 0.12, bf: 0.08, bd: 0.07, bw: 0.07, nl: 0.02, nw: 0.1, hl: 0.07, hd: 0.07, bk: 0.012,
     bkw: 0.012, bill: 'hook', tl: 0.11, tw: 0.07, c0: 0.25, c1: 0.26, c2: 0.15, fing: 4, fl: 0.035, af: 0.04,
     hb: 0.12, hold: [0.02, -0.02], amp: 0.5,
-    fq: 3.5, mode: 'flap', gl: 0.4, fg: 0.3
+    fq: 3.5, mode: 'flap', gl: 0.4, fg: 0.3, sits: 1.1
   },
   skua: {
     bb: 0.11, bd: 0.045, bw: 0.045, bk: 0.025, bill: 'hook', tl: 0.12, tw: 0.04, tail: 'pins', pin: 0.22, c0: 0.15,
@@ -212,14 +213,14 @@ const BUILD = {
   nightjar: {
     bb: 0.13, bf: 0.07, bd: 0.045, bw: 0.045, nl: 0, hl: 0.07, hd: 0.045, bk: 0.01, bkw: 0.01, tl: 0.2, tw: 0.055,
     tail: 'fan', ar: 0.38, c0: 0.16, c1: 0.15, c2: 0.035, af: 0.22, hb: 0.5, hold: [0.2, 0.02], mid: 0.12, amp: 0.55,
-    hamp: 0.2, fold: 0.3, fq: 3, mode: 'flap', gl: 0.4, fg: 0.6
+    hamp: 0.2, fold: 0.3, fq: 3, mode: 'flap', gl: 0.4, fg: 0.6, sits: 0.1
   },
   /* a bat: the wing is skin, broad from the body to the wrist and bent there, its back edge drawn in to the feet; no
      neck, no bill, hardly a tail, and two ears. It never sails. A great fruit bat (fruitbat) rows on like a crow */
   bat: {
     bb: 0.11, bf: 0.05, bd: 0.05, bw: 0.045, nl: 0, hl: 0.06, hd: 0.05, bk: 0.008, bkw: 0.012, tl: 0.05, tw: 0.03,
     tail: 'wedge', ar: 0.42, c0: 0.25, c1: 0.27, c2: 0.03, af: 0.2, hb: 0.4, amp: 0.65, hamp: 0.3, fold: 0.5, fq: 3,
-    ears: 0.05
+    ears: 0.05, swerve: 0.55
   },
   fruitbat: {
     bb: 0.12, bf: 0.06, bd: 0.05, bw: 0.05, nl: 0.02, nw: 0.045, hl: 0.06, hd: 0.04, bk: 0.02, bkw: 0.016, tl: 0.02,
@@ -276,7 +277,7 @@ const GENERA = {
   /* a barn owl: slighter, its wings longer and narrower than those of an owl of the woods, its tail short */
   Tyto: {bd: 0.06, bw: 0.06, hl: 0.065, hd: 0.075, c0: 0.22, c1: 0.23, c2: 0.13, tl: 0.09, gl: 0.45},
   Strix: {c0: 0.27, c1: 0.28, c2: 0.17, fing: 5, tl: 0.13, hl: 0.08, hd: 0.08},
-  Chordeiles: {tl: 0.15, tail: 'fork', hb: 0.62, c2: 0.025},
+  Chordeiles: {tl: 0.15, tail: 'fork', hb: 0.62, c2: 0.025, swerve: 0.8},
   Tadarida: {c0: 0.2, c1: 0.2, hb: 0.5, tl: 0.09},
   Anous: {tail: 'wedge', tl: 0.14, tw: 0.04},
   /* a chough: the wing broadest at the wrist, its tip deeply fingered, a small head with a thin bill; it sails and
@@ -309,8 +310,17 @@ const GENERA = {
    The white-tailed: wings like a barn door, hardly narrower anywhere, a heavy bill, a short wedge of a tail. The bald:
    longer and more even wings held flat, a round tail. The golden: narrow at the body, its back edge an S, its wings in a
    shallow V, a longer tail. Steller's: a paddle, broadest in the middle, a long wedge of a tail and a huge bill. The
-   African fish eagle: broad blunt wings and a very short round tail. The white-bellied: bulging most, in a V */
+   African fish eagle: broad blunt wings and a very short round tail. The white-bellied: bulging most, in a V.
+   And the cranes. The sandhill: a shorter neck, bill and legs, slimmer wings, and a stroke up that is a quick flick. The
+   white-naped: the longest neck and legs, and a narrow hand */
 const SPECIES = {
+  'Antigone canadensis': {
+    nl: 0.165, nw: 0.024, hl: 0.042, hd: 0.028, bk: 0.062, bkw: 0.013, lg: 0.14, c0: 0.2, c1: 0.2, c2: 0.12, fl: 0.055,
+    down: 0.7, amp: 0.36
+  },
+  'Antigone vipio': {
+    nl: 0.245, nw: 0.026, hl: 0.044, hd: 0.028, bk: 0.085, lg: 0.215, c0: 0.23, c1: 0.215, c2: 0.115, fl: 0.065
+  },
   'Haliaeetus albicilla': {
     c0: 0.205, b1: 0.25, c1: 0.246, b2: 0.228, c2: 0.2, fing: 7, af: 0.14, hb: 0.12, hold: [0.03, 0.01], nl: 0.045,
     bk: 0.045, bkw: 0.026, tl: 0.085, tw: 0.07
@@ -370,20 +380,35 @@ export const flyFrame = frame;
    it, no tighter than its pace lets it bank; the small ones (starlings, swallows, swifts, queleas, buntings) at 6 m/s,
    as they did. A bird that soars circles on its own, slowly drifting, higher than the one before it */
 const pathPoint = [0, 0];
+/* do the bats throw themselves about: not for the eye, which follows the middle of it (birdAt) */
+let swerves = true;
 /* A FLOCK THAT COMES DOWN (g.land, world.js): how far along its way it is at a time. It flies on at its pace, slows
-   over the last SLOW seconds before its place, stands there for g.land.stay, and is off again. All of it follows from
-   the time alone, so that the eye can reckon with it. Out in stopTimes: 0 how long until it stands (or 0), 1 how long
-   since it left, 2 which stop this is, counted from 0 (-1 while none is near), 3 how long it has stood */
-const SLOW = 9,
-  OFF = 7,
+   over the last 9 seconds before its place, stands there for g.land.stay, and is off again, at its pace after 7 (FLOCK_STOPS). All of
+   it follows from the time alone, so that the eye can reckon with it. Out in stopTimes: 0 how long until it stands (or 0), 1 how long
+   since it left, 2 which stop this is, counted from 0 (-1 while none is near), 3 how long it has stood, 4 the clock of
+   this stop: 0 when it stands, less before.
+   The birds do not come to a stand together: each has its own time after that of the flock (lateBy), the front of the V
+   first. One that is late slows down as much sooner as it stops later, and so comes to the same place. TOUCH seconds
+   before it stands still its feet reach the ground, and it runs out what speed it has left (landed, in fauna.js) */
+const FLOCK_STOPS = [9, 7],
+  HUNTER_STOPS = [2.6, 2.4],
   DOWN = 17,
   CLIMB = 20,
   ramp = u => u * u * u - (u * u * u * u) / 2,
-  stopTimes = [1e9, 1e9, -1, 0];
-function distanceAt(entry, speed, t) {
-  const landing = entry.land;
+  TOUCH = 3,
+  stopTimes = [1e9, 1e9, -1, 0, -1e9];
+const lateBy = (animal, i) => TOUCH + Math.ceil((i % 13) / 2) * 0.65 + Math.floor(i / 13) * 1.3 + animal.r * 0.8;
+/* how long until this bird stands still: 0 when it does, 1e9 when it has gone again */
+const untilStill = (entry, animal, i) =>
+  stopTimes[4] >= entry.land.stay ? 1e9 : Math.max(0, lateBy(animal, i) - stopTimes[4]);
+/* how long its feet have been on the ground, when the flock has stood for so long; less than 0: not yet */
+export const sinceTouch = (animal, i, stood) => stood - lateBy(animal, i) + TOUCH;
+export const RUNS_OUT = TOUCH;
+function distanceAt(entry, speed, t, late = 0) {
+  const landing = entry.land || entry.stoop;
   if (!landing) return t * speed;
-  const period = landing.stay + OFF / 2 + landing.every / speed + SLOW / 2,
+  const [SLOW, OFF] = entry.land ? FLOCK_STOPS : HUNTER_STOPS,
+    period = landing.stay + OFF / 2 + landing.every / speed + SLOW / 2,
     into = t - (landing.at / speed + SLOW / 2),
     stop = Math.max(0, Math.floor((into + (period - landing.stay) / 2) / period)),
     local = into - stop * period,
@@ -393,8 +418,10 @@ function distanceAt(entry, speed, t) {
     local > landing.stay ? local - landing.stay : local >= 0 ? 0 : stop > 0 ? local + period - landing.stay : 1e9;
   stopTimes[2] = stop;
   stopTimes[3] = local >= 0 && local < landing.stay ? local : 0;
-  if (local < -SLOW) return stop ? stopPoint - speed * (-local - SLOW / 2) : t * speed;
-  if (local < 0) return stopPoint - speed * SLOW * ramp(-local / SLOW);
+  stopTimes[4] = local;
+  const slows = SLOW + 2 * late;
+  if (local < -SLOW - late) return stop ? stopPoint - speed * (-local - SLOW / 2) : t * speed;
+  if (local < late) return stopPoint - speed * slows * ramp((late - local) / slows);
   if (local < landing.stay) return stopPoint;
   const since = local - landing.stay;
   return since < OFF ? stopPoint + speed * OFF * ramp(since / OFF) : stopPoint + speed * (since - OFF / 2);
@@ -413,12 +440,34 @@ export function lands(group, def, t, secs) {
   }
   return false;
 }
-/* how much of its height it has at that time, 0 on the ground; each bird a little sooner or later than the next */
-const aloftNow = animal =>
-  Math.min(
-    smooth(0.4 + animal.r, DOWN, stopTimes[0]),
-    stopTimes[1] > 1e8 ? 1 : smooth(0.2 + animal.r * 1.2, CLIMB, stopTimes[1])
-  );
+/* A HUNTER THAT DROPS ON ITS PREY (g.stoop, world.js): an owl or a nightjar glides, checks and drops into the grass
+   within three seconds, sits there or on a stone beside its way, and goes on. It keeps the same clock as a flock that comes
+   down. Out in hunterTimes: 0 how long until it sits (0: it does; 1e9: gone again), 1 how long since it left; the second
+   of two a little after the first. Returned: how far along its way it is */
+const hunterTimes = [1e9, 1e9];
+function hunterAt(entry, speed, animal, i, t) {
+  const late = i ? 0.6 + animal.r : 0,
+    distance = distanceAt(entry, speed, t, late),
+    local = stopTimes[4];
+  hunterTimes[0] = local >= entry.stoop.stay ? 1e9 : Math.max(0, late - local);
+  hunterTimes[1] = local >= 0 && local < late ? 1e9 : stopTimes[1];
+  return distance;
+}
+/* how far it is down from its height, and how far it has folded its wings, 0 to 1 */
+const hunterAloft = () => Math.min(smooth(0.15, 2.3, hunterTimes[0]), smooth(0.1, 3.6, hunterTimes[1])),
+  hunterSits = () =>
+    hunterTimes[0] < 1e8
+      ? 1 - smooth(0, 0.6, hunterTimes[0])
+      : hunterTimes[1] > 0 ? 1 - smooth(0, 0.4, hunterTimes[1]) : 0;
+/* how much of its height it has at that time, 0 on the ground; each bird a little sooner or later than the next. The
+   first of a V starts down first and the ends of its arms last, or it would sink as one stiff thing */
+const aloftNow = (entry, animal, i) => {
+  const comes = smooth(TOUCH, DOWN + 2 - Math.ceil((i % 13) / 2) * 0.5 + animal.r2, untilStill(entry, animal, i)),
+    stands = stopTimes[4] >= 0 && stopTimes[4] < entry.land.stay;
+  return stands || stopTimes[1] > 1e8
+    ? comes
+    : Math.min(comes, smooth(0.2 + animal.r * 1.2, CLIMB, stopTimes[1]));
+};
 export const heading = (group, def, t, out = pathPoint) => {
   const entry = group.g,
     bearing = entry.ph + (entry.dir * distanceAt(entry, speed(group, def), t)) / entry.rad;
@@ -499,12 +548,21 @@ function place(group, def, build, animal, i, t, out) {
       out[0] += Math.cos(angle) * circle;
       out[2] += Math.sin(angle) * circle;
       out[1] = group.y + (animal.r2 - 0.5) * 16 + Math.sin(t * 0.25 + animal.ph) * 2.5;
+      if (build.swerve && swerves) {
+        const far = build.swerve,
+          own = animal.ph * 3;
+        out[0] += far * (Math.sin(t * 1.7 + own) + 0.6 * Math.sin(t * 2.9 + own * 2.3));
+        out[2] += far * (Math.sin(t * 1.5 + own * 1.7) + 0.6 * Math.sin(t * 3.1 + own));
+        out[1] += far * 0.7 * (Math.sin(t * 1.9 + own * 1.3) + 0.4 * Math.sin(t * 3.4 + own * 0.7));
+      }
     } else out[1] = group.y;
     return;
   } else if (count > 1) {
-    lag = (animal.r - 0.5) * count * size * 0.9 + Math.sin(t * 0.07 + animal.ph) * size * 1.5;
-    lateral = (animal.r2 - 0.5) * Math.sqrt(count) * size * 3 + Math.sin(t * 0.21 + animal.ph) * size;
-    rise = (animal.seed - 0.5) * Math.sqrt(count) * size * 1.2 + Math.sin(t * 0.3 + animal.ph * 3) * size * 0.6;
+    /* (two that hunt together keep their places, or they would drift where they sit) */
+    const sways = entry.stoop ? 0 : t;
+    lag = (animal.r - 0.5) * count * size * 0.9 + Math.sin(sways * 0.07 + animal.ph) * size * 1.5;
+    lateral = (animal.r2 - 0.5) * Math.sqrt(count) * size * 3 + Math.sin(sways * 0.21 + animal.ph) * size;
+    rise = (animal.seed - 0.5) * Math.sqrt(count) * size * 1.2 + Math.sin(sways * 0.3 + animal.ph * 3) * size * 0.6;
   }
   /* the line-up holding still (parade): the leader where it was put, the others in their places behind it */
   if (group.show === 1) {
@@ -517,10 +575,13 @@ function place(group, def, build, animal, i, t, out) {
     return;
   }
   const coming = entry.land && !group.show,
-    distance = coming ? distanceAt(entry, speed, t) : t * speed,
-    aloft = coming ? aloftNow(animal) : 1,
+    hunting = entry.stoop && !group.show,
+    distance = coming
+      ? distanceAt(entry, speed, t, lateBy(animal, i))
+      : hunting ? hunterAt(entry, speed, animal, i, t) : t * speed,
+    stop = stopTimes[2],
+    aloft = coming ? aloftNow(entry, animal, i) : 1,
     bearing = entry.ph + (entry.dir * (distance - lag)) / entry.rad;
-  if (coming && stopTimes[0] === 0 && stopTimes[1] === 0) rise = 0;
   path(entry, bearing, pathPoint);
   const x = pathPoint[0],
     z = pathPoint[1];
@@ -542,7 +603,27 @@ function place(group, def, build, animal, i, t, out) {
       out[1] = lerp(groundY, out[1], aloft);
     }
   }
+  if (hunting) {
+    const high = hunterAloft(),
+      spots = entry.stoop.spots,
+      spot = spots[((stop % spots.length) + spots.length) % spots.length],
+      /* aside to the stone it will sit on, and from there back to its way */
+      aside = spot.top ? 1 - Math.min(smooth(0, 6, hunterTimes[0]), smooth(0, 7, hunterTimes[1])) : 0;
+    if (aside > 0) {
+      path(entry, entry.ph + (entry.dir * (entry.stoop.at + stop * entry.stoop.every)) / entry.rad, pathPoint);
+      out[0] += (spot.x - pathPoint[0]) * aside;
+      out[2] += (spot.z - pathPoint[1]) * aside;
+    }
+    if (high < 1) {
+      const seat = spot.top
+        ? heightAt(spot.x, spot.z) + spot.top
+        : Math.max(heightAt(out[0], out[2]), 0);
+      out[1] = lerp(seat + sitsAt(build) * size, out[1], high);
+    }
+  }
 }
+/* how high the middle of one that sits is over what it sits on, in spans */
+const sitsAt = build => 0.045 + 0.13 * Math.sin(build.sits);
 
 /* each bird of the group, where it is at this time, which way it heads, how fast, how it climbs and banks; and how its
    wings go: the beat (cl, in beats) and how far it beats (am, 0: held still, gliding). From three places a tenth of a
@@ -566,25 +647,31 @@ export function birdAt(group, def, i, time, y, out) {
   const oldY = group.y;
   speed(group, def);
   group.y = y;
+  swerves = false;
   place(group, def, frame(def), group.list[i], i, time, out);
+  swerves = true;
   group.y = oldY;
   return out;
 }
 export function fly(group, def, time) {
   const build = frame(def),
     entry = group.g,
-    coming = entry.land && !group.show;
+    coming = entry.land && !group.show,
+    hunting = entry.stoop && !group.show;
   speed(group, def);
   let groupHeading = 0,
-    untilStand = 0,
     sinceOff = 1e9;
   if (coming) {
     groupHeading = heading(group, def, time);
-    untilStand = stopTimes[0];
-    sinceOff = stopTimes[1];
-  }
+    if (stopTimes[4] >= entry.land.stay || stopTimes[4] < 0) sinceOff = stopTimes[1];
+  } else if (hunting) groupHeading = heading(group, def, time);
   for (let i = 0; i < group.list.length; i++) {
     const animal = group.list[i];
+    let untilStand = 1e9;
+    if (coming) {
+      distanceAt(entry, group.v, time);
+      untilStand = untilStill(entry, animal, i);
+    }
     place(group, def, build, animal, i, time - EPS, P0);
     place(group, def, build, animal, i, time, P1);
     place(group, def, build, animal, i, time + EPS, P2);
@@ -597,7 +684,7 @@ export function fly(group, def, time) {
       accelX = (P2[0] - 2 * P1[0] + P0[0]) / (EPS * EPS),
       accelZ = (P2[2] - 2 * P1[2] + P0[2]) / (EPS * EPS),
       flatSpeed = Math.hypot(vx, vz);
-    if (coming && flatSpeed < 5) {
+    if ((coming || hunting) && flatSpeed < 5) {
       const moveHeading = flatSpeed > 0.05 ? Math.atan2(vz, vx) : groupHeading,
         share = smooth(1, 5, flatSpeed);
       animal.h =
@@ -625,11 +712,37 @@ export function fly(group, def, time) {
         : build.gl >= 1
           ? 0
           : smooth(-0.15, 0.15, Math.sin(beatTime * build.fg + animal.ph * 5) - (2 * build.gl - 1));
+    animal.sit = 0;
+    if (hunting) {
+      hunterAt(entry, group.v, animal, i, time);
+      const until = hunterTimes[0];
+      animal.sit = hunterSits();
+      /* it glides in, tips over and drops, and throws up its wings at the last */
+      animal.am *= 1 - 0.95 * smooth(5, 3.6, until) * smooth(0.3, 1, until);
+      animal.am = Math.max(animal.am, until > 1e8 ? smooth(4, 2, hunterTimes[1]) : 0);
+      animal.pitch = Math.atan2(vy, Math.max(flatSpeed, 2.5));
+      animal.pitch = clamp(animal.pitch, -0.75, 0.45) + 0.9 * smooth(1.1, 0.3, until) * (until < 1e8 ? 1 : 0);
+      animal.pitch = lerp(animal.pitch, build.sits, animal.sit);
+      animal.ro *= 1 - animal.sit;
+    }
     /* down on held wings, and at the last it stands up on its tail and beats against its own fall */
     if (coming && untilStand < DOWN) {
-      animal.am *= 1 - 0.9 * smooth(DOWN, DOWN - 3, untilStand) * smooth(2.2, 4, untilStand);
-      animal.pitch += 0.55 * smooth(3.4, 1.2, untilStand) * smooth(-0.1, 0.6, untilStand);
+      animal.am *= 1 - 0.9 * smooth(DOWN, DOWN - 3, untilStand) * smooth(TOUCH + 1.6, TOUCH + 3.6, untilStand);
+      animal.pitch += 0.55 * smooth(TOUCH + 2.6, TOUCH + 0.6, untilStand) * smooth(TOUCH - 1.2, TOUCH, untilStand);
     } else if (coming && sinceOff < CLIMB) animal.pitch += 0.2 * smooth(0, 1, sinceOff) * smooth(6, 2, sinceOff);
+    if (coming && build.kind === 'goose') {
+      /* geese whiffle: some of them roll from side to side on the way down, to lose height sooner */
+      if (animal.r2 > 0.45 && untilStand < DOWN)
+        animal.ro +=
+          0.75 * Math.sin(untilStand * (1.9 + 0.5 * animal.seed) + animal.ph) * smooth(DOWN - 2, DOWN - 6, untilStand) *
+          smooth(TOUCH + 2.5, TOUCH + 5, untilStand);
+      /* the feet come down before the ground does, and give way to those it runs on; they are drawn up again soon after
+         it is off */
+      animal.feet = Math.max(
+        smooth(TOUCH + 4, TOUCH + 1.5, untilStand) * smooth(TOUCH - 0.4, TOUCH - 0.1, untilStand),
+        smooth(2.4, 0.8, sinceOff)
+      );
+    }
   }
 }
 
@@ -726,6 +839,10 @@ const shade = (albedo, light, scale = 1) =>
   capped([
     albedo[0] * light[0] * scale * dim, albedo[1] * light[1] * scale * dim, albedo[2] * light[2] * scale * dim
   ]);
+const unit = (x, y, z) => {
+  const length = Math.hypot(x, y, z) || 1;
+  return [x / length, y / length, z / length];
+};
 const lightNormal = [0, 0, 0];
 /* the light on a surface that faces along, up and right (in the air, always in the sun) */
 function lightAt(alongPart, upPart, sidePart) {
@@ -750,19 +867,23 @@ function setLevels(size, distance) {
 /* THE PLUMAGE, from nature.js: col the back and the upper wing, under the belly and the lining of the wing below, fore
    the upper wing along its front edge (a greylag's pale forewing), flight the long feathers of the wing (above, and
    below unless flightu says), tip the tips of the long feathers of the hand, head and tailc (or pale for both: an
-   eagle's), bill, legc, carpal (a dark patch at the wrist below) */
+   eagle's), bill, legc, carpal (a dark patch at the wrist below). A crane's long neck: head is the colour of it, stripe
+   runs from the eye down both its sides, and cap lies on the crown */
 function plumage(def) {
   if (def._fp) return def._fp;
   const colour = def.col,
     under = def.under || colour,
-    flight = def.flight || times(colour, 0.85);
+    flight = def.flight || times(colour, 0.85),
+    /* the feet a goose lets down are those it walks on */
+    walks = frame(def).kind === 'goose' && !def.legc ? ashore(def) : null;
   return (def._fp = {
     cov: colour, fore: def.fore || colour, und: under, fl: flight,
     flu: def.flightu || def.flight || mix3(colour, under, 0.5), hand: def.flight || colour,
     handu: def.flightu || def.flight || mix3(colour, under, 0.5), tip: def.tip || null,
     hd: def.head || def.pale || colour, tl: def.tailc || def.pale || colour,
     tlu: def.tailc || def.pale || mix3(colour, under, 0.4), bill: def.bill || [0.16, 0.14, 0.13],
-    leg: def.legc || [0.2, 0.17, 0.15], carpal: def.carpal || null, face: def.face || null
+    leg: def.legc || (walks && walks.legc) || [0.2, 0.17, 0.15], carpal: def.carpal || null, face: def.face || null,
+    stripe: def.stripe || null, cap: def.cap || null
   });
 }
 
@@ -1095,7 +1216,10 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
     colours = plumage(def);
   bodyStrokes = strokes = layer;
   flatStrokes = flatLayer;
-  strokeOpacity = opacity;
+  /* sheds: of one that has touched down, the body has gone over into that of the bird that stands there (landed, in
+     fauna.js); the wings beat on */
+  const bodyOpacity = opacity * (1 - (animal.sheds || 0));
+  strokeOpacity = bodyOpacity;
   strokeBirth = birth;
   strokeSeed = animal.seed;
   strokeIndex = 0;
@@ -1122,9 +1246,17 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
     aheadSeen = Math.abs(facingAhead),
     above = facingUp > 0,
     side = facingRight < 0 ? -1 : 1;
-  const topLight = lightAt(0, 1, 0),
-    bellyLight = lightAt(0, -1, 0),
-    sideLight = lightAt(0, 0.2, side),
+  /* one that sits: its spread wings go, and the folded ones come along its sides; an upright one is fluffed up. What of
+     it is seen is lit as what faces the eye */
+  const sits = animal.sit || 0,
+    spread = 1 - smooth(0.3, 0.9, sits),
+    folded = smooth(0.1, 0.7, sits),
+    stout = 1 + 0.28 * folded * Math.min(1, build.sits),
+    facing = folded > 0 ? lit(FULL_LIGHT, unit(toEye[0], toEye[1] + 0.5, toEye[2]), 1, originY) : null,
+    lightHere = (up, right) => (facing ? mix3(lightAt(0, up, right), facing, folded) : lightAt(0, up, right)),
+    topLight = lightHere(1, 0),
+    bellyLight = lightHere(-1, 0),
+    sideLight = lightHere(0.2, side),
     bellySideLight = mix3(bellyLight, sideLight, 0.6);
   /* far off, small birds beat their wings less far, or they would sparkle; a large one beats as far as it does */
   const damp = build.small ? lerp(0.45, 1, levelBody) : 1;
@@ -1133,8 +1265,8 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
      by its parts take over */
   const backLength = build.bb * size,
     frontLength = build.bf * size,
-    halfDepth = build.bd * size,
-    halfWidth = build.bw * size,
+    halfDepth = build.bd * size * stout,
+    halfWidth = build.bw * size * stout,
     tailLength = build.tl * size;
   const sideColour = mix3(shade(colours.cov, sideLight), shade(colours.und, bellySideLight), 0.5),
     bodyColour = mix3(
@@ -1157,7 +1289,8 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
   } else {
     neckX = frontLength * 0.85 + Math.cos(build.na) * build.nl * size;
     neckY = halfDepth * 0.15 + Math.sin(build.na) * build.nl * size;
-    headX = neckX + build.hl * size * (owl ? 0.2 : 0.55);
+    /* (one that sits on the ground draws its head in) */
+    headX = neckX + build.hl * size * (owl ? 0.2 : 0.55 - 0.45 * folded);
     headY = neckY + Math.sin(build.na) * build.hl * size * 0.4;
     headAngle = build.na * 0.5;
   }
@@ -1180,7 +1313,8 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
   /* THE WINGS, the far one first: each from the shoulder to the wrist and on to the tip, bent there. They lie flat: in
      a layer of their own, with no round body to the strokes */
   strokes = flatStrokes;
-  for (let k = 0; k < 2; k++) {
+  strokeOpacity = opacity * spread;
+  for (let k = 0; k < 2 && spread > 0; k++) {
     const wingSign = k ? side : -side;
     wing(build, size, wingSign, animal.cycle, animal.am, damp);
     const broadBody = build.c0 * size,
@@ -1350,6 +1484,7 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
   }
   strokes = bodyStrokes;
   if (levelBody <= 0) return;
+  strokeOpacity = bodyOpacity;
   /* NEAR BY. The body: its mass, then across it where it is seen head-on or from behind */
   strokeIndex = 50;
   stroke(
@@ -1371,6 +1506,39 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
       -halfDepth * 0.1, 0, lerp(halfDepth, halfWidth * 1.7, upSeen), breastColour, breastColour, 2, 0.25, 0.034,
       levelBody * (1 - smooth(0, 0.5, facingUp))
     );
+  }
+  /* ONE THAT SITS: its feet, and the folded wings down its two sides from the shoulder to over the tail; of the far one
+     as much as the body leaves to be seen */
+  if (folded > 0) {
+    const lean = animal.pitch || 0,
+      downF = -Math.sin(lean),
+      downU = -Math.cos(lean),
+      reach = sitsAt(build) * size,
+      foldedColour = mix3(shade(colours.cov, sideLight), shade(colours.fl, sideLight), 0.35),
+      legColour = shade(mix3(colours.und, colours.leg, 0.35), sideLight, 0.85),
+      sideSeen = smooth(0.25, 0.6, Math.abs(facingRight));
+    for (let k = 0; k < 2; k++) {
+      const sign = k ? side : -side,
+        out = sign * halfWidth * 0.78,
+        lift = k ? 0.0335 : lerp(0.0335, -0.02, sideSeen);
+      strokeIndex = 170 + k * 4;
+      if (build.sits > 0.5)
+        stroke(
+          downF * reach * 0.35, downU * reach * 0.35, sign * halfWidth * 0.4, downF * reach * 0.7, downU * reach * 0.7,
+          sign * halfWidth * 0.42, downF * reach + size * 0.012, downU * reach, sign * halfWidth * 0.45, size * 0.035,
+          legColour, legColour, 0, 0.2, 0.01, folded * levelBody
+        );
+      stroke(
+        frontLength * 0.75, halfDepth * 0.35, out * 0.8, -backLength * 0.35, halfDepth * 0.3, out,
+        -backLength - tailLength * 0.55, halfDepth * 0.25, out * 0.35, halfDepth * 1.35, foldedColour,
+        times(foldedColour, 0.82), 2, 0.25, lift, folded * levelBody
+      );
+      stroke(
+        frontLength * 0.6, halfDepth * 0.6, out * 0.75, 0, halfDepth * 0.6, out * 0.95, -backLength * 0.7,
+        halfDepth * 0.45, out * 0.8, halfDepth * 0.8, shade(colours.fore, sideLight),
+        shade(colours.fore, sideLight, 0.92), 2, 0.3, lift + 0.0005, folded * levelFins
+      );
+    }
   }
   /* the neck and the head on it, the bill; a tucked neck bulges under the chin */
   const neckColour = build.tuck ? bodyColour : headColour,
@@ -1405,6 +1573,26 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
     headX - headLength * 0.62, headY + headDepth * 0.05, 0, headX, headY + headDepth * 0.1, 0, headX + headLength * 0.5,
     billY, 0, headDepth * (owl ? 1.45 : 1.35), headColour, headColour, owl ? 3 : 2, 0.25, 0.033, levelBody
   );
+  if (colours.stripe) {
+    const stripeColour = shade(colours.stripe, sideLight),
+      out = build.nw * size * 0.45;
+    strokeIndex = 57;
+    stroke(
+      headX - headLength * 0.05, headY + headDepth * 0.15, side * out, lerp(frontLength, headX, 0.55),
+      lerp(halfDepth * 0.25, headY, 0.55) + build.nw * size * 0.15, side * out, frontLength * 0.8, halfDepth * 0.45,
+      side * out, build.nw * size * 0.85, stripeColour, stripeColour, 2, 0.2, 0.0345,
+      levelBody * (1 - smooth(0.8, 0.97, upSeen))
+    );
+  }
+  if (colours.cap) {
+    const capColour = shade(colours.cap, sideLight);
+    strokeIndex = 58;
+    stroke(
+      headX - headLength * 0.3, headY + headDepth * 0.42, 0, headX + headLength * 0.05, headY + headDepth * 0.5, 0,
+      headX + headLength * 0.45, headY + headDepth * 0.15, 0, headDepth * 0.55, capColour, capColour, 2, 0.2, 0.0355,
+      levelFins * (above ? 1 : 1 - smooth(0.5, 0.8, upSeen))
+    );
+  }
   strokeIndex = 55;
   {
     const billWidth = build.bkw * size;
@@ -1500,6 +1688,26 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
       );
     }
   }
+  /* the feet of a goose that comes down, let down and held out before it (fly) */
+  if (animal.feet > 0.01) {
+    const legColour = shade(colours.leg, sideLight),
+      down = animal.feet;
+    strokeIndex = 72;
+    for (let sign = -1; sign <= 1; sign += 2) {
+      const hipX = -backLength * 0.25,
+        out = halfWidth * 0.5 * sign,
+        footX = lerp(-backLength * 0.6, backLength * 0.3, down),
+        footY = -halfDepth * (0.8 + 1.1 * down);
+      stroke(
+        hipX, -halfDepth * 0.6, out, (hipX + footX) * 0.5 - backLength * 0.06, (footY - halfDepth * 0.6) * 0.5, out,
+        footX, footY, out, 0.018 * size, legColour, legColour, 0, 0.25, 0.022, levelFins * smooth(0, 0.3, down)
+      );
+      stroke(
+        footX - 0.008 * size, footY, out, footX + 0.016 * size, footY + 0.008 * size, out, footX + 0.045 * size,
+        footY + 0.022 * size, out, 0.032 * size, legColour, legColour, 2, 0.25, 0.023, levelFins * smooth(0, 0.3, down)
+      );
+    }
+  }
   if (levelFins <= 0) return;
   /* the ears of a bat */
   if (build.ears) {
@@ -1529,23 +1737,38 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
        the head. The two eyes in it look ahead too */
     const discColour = shade(colours.face || mix3(colours.hd, colours.und, 0.6), sideLight, 1.05),
       eyeColour = times(shade(colours.hd, sideLight), 0.12),
-      faceX = headX + headLength * 0.36,
-      eyesSeen = levelDetail * smooth(0.1, 0.4, facingAhead);
+      /* one that sits looks level, whatever its body does, and turns its head from side to side; places on the face by
+         how far before the head, how far up it and how far to its right */
+      nod = sits * (animal.pitch || 0),
+      turn = sits * 0.9 * clamp(1.8 * Math.sin(time * 0.37 + animal.ph) * Math.cos(time * 0.13 + animal.ph * 3), -1, 1),
+      gaze = [Math.cos(nod) * Math.cos(turn), -Math.sin(nod) * Math.cos(turn), Math.sin(turn)],
+      crown = [Math.sin(nod), Math.cos(nod), 0],
+      across = [-Math.cos(nod) * Math.sin(turn), Math.sin(nod) * Math.sin(turn), Math.cos(turn)],
+      onFace = (before, up, right, out) => {
+        for (let k = 0; k < 3; k++)
+          out[k] = (k === 0 ? headX : k === 1 ? headY : 0) + gaze[k] * before + crown[k] * up + across[k] * right;
+        return out;
+      },
+      faceAt = headLength * 0.36,
+      eyesSeen = levelDetail * smooth(0.1, 0.4, setNormal(gaze[0], gaze[1], gaze[2]));
     strokes = flatStrokes;
     strokeIndex = 80;
     layOn(
-      stroke(
-        faceX, headY + headDepth * 0.62, 0, faceX + headLength * 0.05, headY, 0, faceX - headLength * 0.05,
-        headY - headDepth * 0.62, 0, headDepth * 1.3, discColour, discColour, 3, 0.2, 0.034, levelFins
-      ), [1, 0, 0], 0.3
+      strokeThrough(
+        onFace(faceAt, headDepth * 0.62, 0, spot0), onFace(faceAt + headLength * 0.05, 0, 0, spot1),
+        onFace(faceAt - headLength * 0.05, -headDepth * 0.62, 0, spot2), headDepth * 1.3, discColour, discColour, 3, 0.2,
+        0.034, levelFins
+      ), gaze, 0.3
     );
     strokes = bodyStrokes;
     for (let sign = -1; sign <= 1; sign += 2) {
       strokeIndex = 83 + sign;
-      stroke(
-        faceX, headY + headDepth * 0.2, sign * headDepth * 0.27, faceX, headY + headDepth * 0.14,
-        sign * headDepth * 0.27, faceX, headY + headDepth * 0.08, sign * headDepth * 0.27, headDepth * 0.24,
-        eyeColour, eyeColour, 3, 0.3, 0.04, eyesSeen
+      const out = sign * headDepth * 0.27,
+        tall = 0.06 + 0.09 * sits;
+      strokeThrough(
+        onFace(faceAt, headDepth * (0.14 + tall), out, spot0), onFace(faceAt, headDepth * 0.14, out, spot1),
+        onFace(faceAt, headDepth * (0.14 - tall), out, spot2), headDepth * 0.24, eyeColour, eyeColour, 3, 0.3, 0.04,
+        eyesSeen
       );
     }
     return;

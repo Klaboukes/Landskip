@@ -1536,3 +1536,28 @@ One land, the west coast of the Antarctic Peninsula in its summer (November to F
 | antarcticshag | Antarctic shag, *Leucocarbo bransfieldensis* | there | sightings only (GBIF 953) | added |
 | stormpetrel | Wilson's storm petrel, *Oceanites oceanicus* | there | sightings only (GBIF 11061) | added |
 | sheathbill | Snowy sheathbill, *Chionis albus* | there | sightings only (GBIF 6107) | added |
+| strapweed | Giant strap weed, *Himantothallus grandifolius* | there | sightings only (GBIF 1200) | added |
+| menziesii | Menzies' sour weed, *Desmarestia menziesii* | there | sightings only (GBIF 158) | added |
+| iridaea | Antarctic rainbow weed, *Iridaea cordata* | there | sightings only (GBIF 1288) | added |
+| palmaria | Antarctic dulse, *Palmaria decipiens* | there | sightings only (GBIF 802) | added |
+| icecrust | Antarctic coralline crust, *Clathromorphum obtectulum* | there | sightings only (GBIF 19) | added |
+| dendrilla | Antarctic yellow sponge, *Dendrilla antarctica* | there | sightings only (GBIF 867) | added |
+| mycale | Antarctic volcano sponge, *Mycale acerata* | there | sightings only (GBIF 864) | added |
+| cactussponge | Cactus sponge, *Isodictya erinacea* | there | sightings only (GBIF 82) | added |
+| icesoftcoral | Antarctic soft coral, *Alcyonium antarcticum* | there | sightings only (GBIF 16) | added |
+| seasquirt | Warty sea squirt, *Cnemidocarpa verrucosa* | there | sightings only (GBIF 1153) | added |
+| iceanemone | Antarctic anemone, *Urticinopsis antarctica* | there | sightings only (GBIF 12) | added |
+| odontaster | Antarctic red star, *Odontaster validus* | there | sightings only (GBIF 2061) | added |
+| brucestar | Antarctic brooding star, *Diplasterias brucei* | there | sightings only (GBIF 836) | added |
+| sunstar | Antarctic sun star, *Labidiaster annulatus* | there | sightings only (GBIF 1022) | added |
+| iceurchin | Antarctic sea urchin, *Sterechinus neumayeri* | there | sightings only (GBIF 1972) | added |
+| icefeatherstar | Antarctic feather star, *Promachocrinus kerguelensis* | there | sightings only (GBIF 426) | added |
+| leopardseal | Leopard seal, *Hydrurga leptonyx* | there | sightings only (GBIF 6668) | added |
+| weddellunder | Weddell seal, *Leptonychotes weddellii* | there | sightings only (GBIF 47751) | added |
+| blackrockcod | Black rockcod, *Notothenia coriiceps* | there | sightings only (GBIF 269) | added |
+| emeraldrockcod | Emerald rockcod, *Trematomus bernacchii* | there | sightings only (GBIF 120) | added |
+| mackerelicefish | Mackerel icefish, *Champsocephalus gunnari* | there | sightings only (GBIF 212) | added |
+| silverfish | Antarctic silverfish, *Pleuragramma antarctica* | there | sightings only (GBIF 202) | added |
+| krill | Antarctic krill, *Euphausia superba* | there | sightings only (GBIF 129182) | added |
+| antarcticjelly | Antarctic jellyfish, *Diplulmaris antarctica* | there | sightings only (GBIF 6) | added |
+| giantjelly | Giant Antarctic jellyfish, *Desmonema glaciale* | there | sightings only (GBIF 19) | added |

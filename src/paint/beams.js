@@ -37,10 +37,15 @@ export function makeBeams(COMMON, hang) {
   mesh.sync();
   mesh.visible = false;
   let laidFor = null;
-  /* the light of the world on the easel. W: the world; look: its light (setLight); surface: how high that lies */
-  return function light(W, look, kind, surface) {
-    mesh.visible = !!W.under;
+  /* the light of the world on the easel. W: the world; look: its light (setLight); surface: how high that lies;
+     wet: this is the light under the water (in a sea of a world of the land that is one of two: setLights) */
+  return function light(W, look, kind, surface, wet) {
+    mesh.visible = !!W.under || !!(W.reef && W.reef.sea.roof);
     if (!mesh.visible) return;
+    if (!wet) {
+      uniforms.uBeam.value.set(surface, 0, 0, 0);
+      return;
+    }
     const [shaft, mark] = STRONG[kind] || STRONG.fair,
       /* how much light there is: with none at all (the black light of the check) there are none */
       window = look.sky[4],

@@ -1662,9 +1662,32 @@ ${curtainGLSL}
     /* a far range: a4.z how light, a4.x how steep it goes up along itself: the side toward the light is the light one */
     if (a7.z > 1.5) {
       vec2 way = normalize(centre.xz),
+#ifndef HERB
+      /* the bright touches and the dark heart of a crown were laid for the sun it was painted under. Once that has gone
+         round (moved), the side toward the light is lifted a little and the other one sinks, so that the crown is
+         round at every hour */
+      float straight = dot(uLit1[1], vec3(.3, .5, .2)),
+        moved = smoothstep(.96, .35, dot(uLit0[0], uLit1[0])) * straight
+            / (straight + dot(uLit1[2], vec3(.3, .5, .2)) + 1e-4);
+      change *= 1. + moved * (dot(facing, facing) < .2 ? .12 : .34 * (dot(facing, uLit1[0]) - .1));
+#endif
         sun = normalize(uSun.xz + vec2(1e-5));
       float side = -clamp((way.x * sun.y - way.y * sun.x) * 6., -1., 1.);
       vec3 land = mix(uFar[0], uFar[1], clamp(.5 + side * a4.x, 0., 1.) * .6);
+#ifndef FAR
+      /* where little is left of the light a mark was painted in, little is left of its colour: by the moon a yellow
+         crown is a pale one, not yellow. In a world that opens at night nothing is lost: there it was painted so */
+      {
+        const vec3 LUMA = vec3(.3, .5, .2);
+        float lost = smoothstep(.62, .2, dot(change, LUMA)),
+          light1 = dot(c1, LUMA),
+          light2 = dot(c2, LUMA);
+        vec3 lamp = uLit1[1] + uLit1[2];
+        lamp = mix(vec3(1.), lamp / max(dot(lamp, LUMA), 1e-4), .5);
+        c1 = mix(c1, light1 * lamp, .55 * lost) * (1. - .4 * lost * smoothstep(.03, .2, light1));
+        c2 = mix(c2, light2 * lamp, .55 * lost) * (1. - .4 * lost * smoothstep(.03, .2, light2));
+      }
+#endif
       c1 = land * a3.x;
       c2 = land * a4.z;
     }

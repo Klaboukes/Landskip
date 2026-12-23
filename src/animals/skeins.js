@@ -8,9 +8,9 @@
 // run down them from the point to the last bird, and the string draws out and gathers. A large flock flies as two or
 // three such strings, one behind another. Where a bird is follows from the time alone. It heads the way it flies
 // through the air, at its kind's pace, and the wind carries it off that way: in a side wind it comes over at a slant.
-import {TAU, lerp, smooth, mkRng} from '../world/world.js';
+import {TAU, lerp, mix3, smooth, mkRng} from '../world/world.js';
 import {layer, strokeMesh, strokeMat} from '../paint/brush.js';
-import {COMMON, hang, cam, startTime} from '../paint/paint.js';
+import {COMMON, LIGHT, SUNH, hang, cam, lit, startTime} from '../paint/paint.js';
 import {flier, flyFrame} from './fliers.js';
 import {inTime} from './timely.js';
 
@@ -27,7 +27,8 @@ const STEP = 1.55,
   MOST = 38;
 /* against the sky a bird is dark, whatever its colours: the eye is set to the bright sky (as for the starlings,
    swarm.js). DARK: what it keeps of its light, a dark kind and a white one: at half its light a snow goose was exactly
-   as pale as the sky above the horizon, and gone. TILT: how far the wings of a bird far off are turned to the eye. Seen
+   as pale as the sky above the horizon, and gone. But where the sky behind it is darker than the bird itself (higher up,
+   or away from the sun) a white one is white, with its black hands (paler). TILT: how far the wings of a bird far off are turned to the eye. Seen
    from the side or from behind a wing that beats shows its upper side and its underside in turn, a dark flick each
    time, which a line of a third of a pixel would lose */
 const DARK = [0.4, 0.3],
@@ -164,11 +165,42 @@ export function skein(group, def, time) {
   return k;
 }
 
+/* how light a colour is; and the clear sky seen that way (skyBase in brush.js, without the glow round the sun) */
+const lightness = colour => 0.3 * colour[0] + 0.55 * colour[1] + 0.15 * colour[2];
+function skyThere(x, y, z) {
+  const sky = LIGHT.sky,
+    flat = Math.hypot(x, z) || 1,
+    side = 0.5 + (0.5 * (x * SUNH[0] + z * SUNH[2])) / flat / (Math.hypot(SUNH[0], SUNH[2]) || 1),
+    low = mix3(sky[0], sky[1], Math.max(side, 0) ** 1.6),
+    middle = mix3(sky[2], sky[3], Math.max(side, 0) ** 1.3 * 0.9);
+  return mix3(mix3(low, middle, smooth(0, 0.13, y)), sky[4], smooth(0.05, 0.5, y));
+}
+/* what a line keeps of its light: 1 where it is lighter than the sky behind it. From the one to the other quickly, for
+   between them it is as light as the sky; one answer for the whole line, or it would come apart */
+function dimOf(group, def, count) {
+  const dark = lerp(DARK[0], DARK[1], smooth(0.5, 0.9, def.col[1]));
+  if (def.col[1] < 0.6 || !count) return dark;
+  let x = 0,
+    y = 0,
+    z = 0;
+  for (let i = 0; i < count; i++) {
+    x += group.list[i].x / count;
+    y += group.list[i].y / count;
+    z += group.list[i].z / count;
+  }
+  const dx = x - cam.x,
+    dy = y - cam.y,
+    dz = z - cam.z,
+    far = Math.hypot(dx, dy, dz) || 1,
+    own = lit(def.col, [-dx / far, 0.2, -dz / far], 1, y),
+    paler = lightness(own) / Math.max(lightness(skyThere(dx / far, dy / far, dz / far)), 1e-4);
+  return lerp(dark, 1.1, smooth(1.12, 1.3, paler));
+}
 /* painted: every bird in the thin layer, by how far off it is. seen: is this place in the picture (fauna.js) */
 export const clearSkeins = () => (birdLayer.n = 0);
 export function paintSkein(group, def, time, opacity, seen) {
   const count = skein(group, def, time),
-    dim = lerp(DARK[0], DARK[1], smooth(0.5, 0.9, def.col[1]));
+    dim = dimOf(group, def, count);
   for (let i = 0; i < count; i++) {
     const bird = group.list[i],
       distance = Math.hypot(bird.x - cam.x, bird.y - cam.y, bird.z - cam.z);

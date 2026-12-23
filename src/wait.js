@@ -14,13 +14,10 @@ let began = root.classList.contains('waits') ? 0 : -WHOLE,
   leaves = false,
   asked = false;
 
-/* after: so many milliseconds from now (the globe of the opening takes longer to go than a world does: begun at once,
-   the first stroke was painted over the last of it) */
-export function begin(after = 0) {
-  /* or it is still going from the world before: begun now, its strokes would be gone at once. After that, then */
-  if (after || leaves || going) {
+export function begin() {
+  /* it is still going from the world before: begun now, its strokes would be gone at once. After that, then */
+  if (leaves || going) {
     asked = true;
-    if (after) setTimeout(() => asked && !leaves && !going && start(), after);
     return;
   }
   start();

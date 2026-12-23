@@ -1134,6 +1134,13 @@ let reachNeck = 0,
   reachFace = 0,
   reachMouth = 0;
 function reachUp(def, build, height) {
+  /* an elephant hardly lifts its head: its trunk goes up to the leaves (elephants.js), and stands as far before it */
+  if (build.hide === 'elephant') {
+    reachNeck = build.up;
+    reachFace = build.face + 0.3 * smooth(0.7, 1.15, height);
+    reachMouth = build.nbf * def.len + def.neck * build.nl + 0.55;
+    return;
+  }
   const neckLength = def.neck * build.nl,
     headLength = def.head * (build.hs || 1),
     restHeight = build.nbu + neckLength * Math.sin(build.up) + headLength * Math.sin(build.face);
@@ -1392,7 +1399,7 @@ const heavyParts = {
   gallop: 0
 };
 const elephantParts = {
-  pollAlong: 0, pollUp: 0, restAlong: 0, restUp: 0, tilt: 0, ground: 0, graze: 0, lying: 0
+  pollAlong: 0, pollUp: 0, restAlong: 0, restUp: 0, tilt: 0, ground: 0, graze: 0, browse: 0, leaf: 1, lying: 0
 };
 
 /* THE LEGS OF ONE THAT LIES, in place of where fold or plant put them (jointsAlong, jointsUp; share: how far it lies;
@@ -1904,6 +1911,8 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
       skull.tilt = faceAngle - build.face;
       skull.ground = lieGround;
       skull.graze = grazeShare;
+      skull.browse = browse;
+      skull.leaf = animal.bu;
       skull.lying = lieShare;
       elephant(animal, def, build, size, time, HIDE_HAND, hideView, hideDetail, shade, skull);
       return;

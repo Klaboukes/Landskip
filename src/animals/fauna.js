@@ -1111,7 +1111,7 @@ function greatSchool(group, time, dt, cosView) {
   if (!lion || !visible(lion.x, lion.y, lion.z, sightRange, cosView)) return;
   const size = FAUNA.sealion.size;
   mark(lion.x, lion.y, lion.z, size, size * 0.5);
-  fish(fishLayer, opacity * smooth(0.3 + size * 0.8, 0.7 + size * 1.5, distance), birth, lion, FAUNA.sealion, time);
+  fish(fishLayer, opacity, birth, lion, FAUNA.sealion, time, 1, 1 - smooth(0.3 + size * 0.8, 0.9 + size * 1.8, distance));
 }
 /* RAYS AND TURTLES: the group here; how each swims and how it is painted is in gliders.js */
 function glides(group, def, time, dt, cosView) {

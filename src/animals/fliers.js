@@ -325,7 +325,8 @@ const GENERA = {
     c0: 0.21, c1: 0.17, c2: 0.02, af: 0.1, hb: 0.42, amp: 0.5
   },
   /* a sandgrouse: a pigeon's body on long pointed wings, two thin feathers for a tail */
-  Pterocles: {bd: 0.075, bw: 0.07, hl: 0.05, hd: 0.045, bk: 0.02, c0: 0.17, c1: 0.145, c2: 0.03, tl: 0.2, tw: 0.035, tail: 'diamond', gl: 0.05},
+  Pterocles: {bd: 0.075, bw: 0.07, hl: 0.05, hd: 0.045, bk: 0.02, c0: 0.17, c1: 0.145, c2: 0.03, tl: 0.2, tw: 0.035, tail: 'diamond',
+    gl: 0.05},
   /* the lappet-faced vulture: the broadest wings of all, a short tail, a huge bill */
   Torgos: {c0: 0.225, c1: 0.24, c2: 0.14, fing: 7, fl: 0.08, hold: [0.08, 0.02], hl: 0.045, hd: 0.035, bk: 0.03, bkw: 0.02, tl: 0.11},
   /* a chanting goshawk: long in the wing for its kin, and in the tail */
@@ -334,7 +335,8 @@ const GENERA = {
     bb: 0.13, bf: 0.08, bd: 0.06, bw: 0.055, hl: 0.055, hd: 0.05, bk: 0.026, bkw: 0.02, bill: 'heavy', tl: 0.1,
     tw: 0.04, ar: 0.46, c0: 0.2, c1: 0.17, c2: 0.06, af: 0.06, hb: 0.2, amp: 0.6
   },
-  Onychognathus: {bb: 0.14, bf: 0.09, bd: 0.055, bw: 0.05, hl: 0.055, hd: 0.042, bk: 0.036, bkw: 0.012, tl: 0.17, ar: 0.42, c0: 0.2, c1: 0.18, c2: 0.05},
+  Onychognathus: {bb: 0.14, bf: 0.09, bd: 0.055, bw: 0.05, hl: 0.055, hd: 0.042, bk: 0.036, bkw: 0.012, tl: 0.17, ar: 0.42, c0: 0.2,
+    c1: 0.18, c2: 0.05},
   Quelea: {
     bb: 0.13, bf: 0.08, bd: 0.06, bw: 0.055, hl: 0.055, hd: 0.048, bk: 0.026, bkw: 0.022, bill: 'heavy', tl: 0.11,
     tw: 0.04, ar: 0.46, c0: 0.2, c1: 0.17, c2: 0.06, af: 0.06, hb: 0.2, amp: 0.6
@@ -921,7 +923,8 @@ function setLevels(size, distance) {
 /* THE PLUMAGE, from nature.js: col the back and the upper wing, under the belly and the lining of the wing below, fore
    the upper wing along its front edge (a greylag's pale forewing), flight the long feathers of the wing (above, and
    below unless flightu says), tip the tips of the long feathers of the hand, head and tailc (or pale for both: an
-   eagle's), bill, legc, carpal (a dark patch at the wrist below), lining (the fore half of the wing below, where it has not the colour of the belly). A crane's long neck: head is the colour of it, stripe
+   eagle's), bill, legc, carpal (a dark patch at the wrist below), lining (the fore half of the wing below,
+   where it has not the colour of the belly). A crane's long neck: head is the colour of it, stripe
    runs from the eye down both its sides, and cap lies on the crown */
 function plumage(def) {
   if (def._fp) return def._fp;

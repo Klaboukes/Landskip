@@ -1151,7 +1151,8 @@ Object.assign(LOW, {
    the coat, in coat2), ear (how long, 1 is a deer's), ruff (the mane of a male), fleck (the few dark spots of a lynx;
    bars: on its legs too), muz (a pale muzzle and chin), scut (a hare's tail, dark on top), face (the bare skin of a
    monkey's face and seat), mask (a raccoon dog's dark eye patches, back stripe and chest), saddle (the pale patch on a
-   muskox's back), legc (legs of another colour).
+   muskox's back), legc (legs of another colour), flank (the dark band along the side of a springbok and a gemsbok),
+   belly (its white below that band, where coat2 is not white).
    wint: its coat in winter, where that turns white (the mountain hare).
    mouse: a fox that hunts mice and lemmings by ear: it stands and listens, then leaps and comes down on them nose first
    (beasts.js). In winter: lichen, it scrapes the snow off lichen (the reindeer); bare, it grazes where the wind has

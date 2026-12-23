@@ -7,19 +7,24 @@ const PALE = rgb(0.92, 0.9, 0.86),
 
 export const FLORA = {
   camelthorn: tree(
-    'Camelthorn', 'Vachellia erioloba', 'umbrella', 6, 11, 0.8, {dry: rgb(0.22, 0.24, 0.1), wet: rgb(0.17, 0.25, 0.08)}, rgb(0.13, 0.095, 0.075),
+    'Camelthorn', 'Vachellia erioloba', 'umbrella', 6, 11, 0.8, {dry: rgb(0.22, 0.24, 0.1), wet: rgb(0.17, 0.25, 0.08)}, rgb(0.13, 0.095,
+      0.075),
     {solo: 0.75}
   ),
-  deadthorn: tree('Dead camelthorn', 'Vachellia erioloba', 'snag', 4, 8, 0.7, null, rgb(0.085, 0.062, 0.055), {trunk2: rgb(0.2, 0.14, 0.11)}),
-  quivertree: tree('Quiver tree', 'Aloidendron dichotomum', 'quiver', 3, 6.5, 0.72, evergreen(rgb(0.25, 0.34, 0.25)), rgb(0.62, 0.45, 0.26), {
+  deadthorn: tree('Dead camelthorn', 'Vachellia erioloba', 'snag', 4, 8, 0.7, null, rgb(0.085, 0.062, 0.055), {trunk2: rgb(0.2, 0.14,
+    0.11)}),
+  quivertree: tree('Quiver tree', 'Aloidendron dichotomum', 'quiver', 3, 6.5, 0.72, evergreen(rgb(0.25, 0.34, 0.25)), rgb(0.62, 0.45,
+    0.26), {
     solo: 1.5, bloom: {dry: rgb(0.95, 0.76, 0.12)}
   }),
-  shepherdstree: tree("Shepherd's tree", 'Boscia albitrunca', 'round', 3, 5, 0.62, evergreen(rgb(0.29, 0.34, 0.18)), rgb(0.72, 0.68, 0.6), {solo: 0.8}),
+  shepherdstree: tree("Shepherd's tree", 'Boscia albitrunca', 'round', 3, 5, 0.62, evergreen(rgb(0.29, 0.34, 0.18)), rgb(0.72, 0.68, 0.6),
+    {solo: 0.8}),
   nara: shrub('!Nara', 'Acanthosicyos horridus', 0.9, 1.5, 1.9, evergreen(rgb(0.24, 0.34, 0.1)), {solo: 1.3}),
   dollarbush: shrub('Dollar bush', 'Tetraena stapffii', 0.4, 0.8, 1.2, evergreen(rgb(0.36, 0.42, 0.18)), {solo: 1.6}),
   pencilbush: shrub('Pencil bush', 'Arthraerua leubnitziae', 0.4, 0.8, 1.3, evergreen(rgb(0.36, 0.38, 0.22)), {solo: 1.4}),
   trumpetthorn: shrub(
-    'Three-thorn', 'Rhigozum trichotomum', 0.6, 1.2, 1.1, {dry: rgb(0.33, 0.28, 0.2), wet: rgb(0.27, 0.33, 0.17)}, {solo: 1.1, bloom: {wet: PALE}}
+    'Three-thorn', 'Rhigozum trichotomum', 0.6, 1.2, 1.1, {dry: rgb(0.33, 0.28, 0.2), wet: rgb(0.27, 0.33, 0.17)}, {solo: 0.8,
+      bloom: {wet: PALE}}
   ),
   damaraspurge: shrub('Damara milkbush', 'Euphorbia damarana', 1, 2, 1.25, evergreen(rgb(0.36, 0.41, 0.27)), {solo: 0.9}),
   welwitschia: shrub('Welwitschia', 'Welwitschia mirabilis', 0.4, 0.75, 5, evergreen(rgb(0.27, 0.36, 0.16)), {solo: 1.8})
@@ -41,9 +46,10 @@ export const LOW = {
   hereroaloe: flower('Herero aloe', 'Aloe hereroensis', 0.5, 0.9, rgb(0.92, 0.46, 0.2), ['dry'], 'meadow', {spike: 1})
 };
 export const FAUNA = {
-  gemsbok: quad('Gemsbok', 'Oryx gazella', 1.2, [3, 9], 'meadow', rgb(0.5, 0.4, 0.32), PALE, {
-    deep: 0.5, leg: 0.53, neck: 0.36, na: 0.55, head: 0.35, horn: 1, ear: 0.95, thick: 1, legc: rgb(0.84, 0.81, 0.76), mane: rgb(0.05, 0.045, 0.045),
-    flank: rgb(0.05, 0.045, 0.045), groups: [1, 2], shift: {dry: {eats: 'browse'}}
+  gemsbok: quad('Gemsbok', 'Oryx gazella', 1.2, [3, 9], 'meadow', rgb(0.5, 0.4, 0.32), rgb(0.58, 0.48, 0.39), {
+    deep: 0.5, leg: 0.53, neck: 0.36, na: 0.55, head: 0.35, horn: 1, ear: 0.95, thick: 1, legc: rgb(0.84, 0.81, 0.76), mane: rgb(0.05,
+      0.045, 0.045),
+    flank: rgb(0.05, 0.045, 0.045), belly: PALE, groups: [1, 2], shift: {dry: {eats: 'browse'}}
   }),
   springbok: quad('Springbok', 'Antidorcas marsupialis', 0.76, [8, 18], 'meadow', rgb(0.58, 0.37, 0.21), PALE, {
     horn: 1, pale: 1, flank: rgb(0.2, 0.09, 0.045), legc: rgb(0.74, 0.6, 0.46), groups: [1, 2], shift: {dry: {eats: 'browse'}}
@@ -59,7 +65,8 @@ export const FAUNA = {
     face: rgb(0.34, 0.27, 0.23), bill: rgb(0.5, 0.48, 0.42), spangle: rgb(0.72, 0.6, 0.44), streak: rgb(0.16, 0.11, 0.08)
   }),
   lappetvulture: soarer('Lappet-faced vulture', 'Torgos tracheliotos', 2.7, rgb(0.14, 0.1, 0.08), {
-    under: rgb(0.16, 0.12, 0.1), flight: rgb(0.07, 0.06, 0.05), head: rgb(0.7, 0.42, 0.36), face: rgb(0.7, 0.42, 0.36), bill: rgb(0.42, 0.38, 0.26),
+    under: rgb(0.16, 0.12, 0.1), flight: rgb(0.07, 0.06, 0.05), head: rgb(0.7, 0.42, 0.36), face: rgb(0.7, 0.42, 0.36), bill: rgb(0.42,
+      0.38, 0.26),
     n: [1, 3]
   }),
   chantinggoshawk: soarer('Pale chanting goshawk', 'Melierax canorus', 1.1, rgb(0.5, 0.52, 0.55), {
@@ -72,7 +79,8 @@ export const FAUNA = {
     under: rgb(0.72, 0.62, 0.48), bill: rgb(0.55, 0.6, 0.66), glide: 0.1, swirl: 1, alt: [3, 9]
   }),
   piedcrow: flock('Pied crow', 'Corvus albus', 0.95, [2, 6], rgb(0.035, 0.035, 0.045), {
-    under: PALE, lining: rgb(0.05, 0.05, 0.06), head: rgb(0.035, 0.035, 0.045), tailc: rgb(0.035, 0.035, 0.045), flight: rgb(0.03, 0.03, 0.04), flightu: rgb(0.09, 0.09, 0.1), alt: [8, 22]
+    under: PALE, lining: rgb(0.05, 0.05, 0.06), head: rgb(0.035, 0.035, 0.045), tailc: rgb(0.035, 0.035, 0.045), flight: rgb(0.03, 0.03,
+      0.04), flightu: rgb(0.09, 0.09, 0.1), alt: [8, 22]
   }),
   palewinged: flock('Pale-winged starling', 'Onychognathus nabouroup', 0.42, [8, 22], rgb(0.04, 0.045, 0.07), {
     flight: rgb(0.78, 0.6, 0.36), flightu: rgb(0.85, 0.7, 0.48), swirl: 1, alt: [8, 24]
@@ -111,7 +119,8 @@ export const REGION = {
   },
   grounds: {
     plain: {sand: rgb(0.76, 0.64, 0.5), grassA: rgb(0.88, 0.8, 0.6), grassB: rgb(0.82, 0.68, 0.48)},
-    hills: {sand: rgb(0.52, 0.38, 0.28), rock: rgb(0.62, 0.46, 0.36), rock2: rgb(0.72, 0.55, 0.43), grassA: rgb(0.74, 0.62, 0.42), grassB: rgb(0.6, 0.42, 0.28)}
+    hills: {sand: rgb(0.52, 0.38, 0.28), rock: rgb(0.62, 0.46, 0.36), rock2: rgb(0.72, 0.55, 0.43), grassA: rgb(0.74, 0.62, 0.42),
+      grassB: rgb(0.6, 0.42, 0.28)}
   },
   outcrops: {hills: 34, plain: 5},
   far: [0, 2],
@@ -123,7 +132,8 @@ export const REGION = {
   stands: {dunes: 0.1, plain: 0.5, hills: 0.9},
   belts: {
     camelthorn: [0, 0.6], quivertree: [0.8, 1], shepherdstree: [0, 1], nara: [0, 0.2], dollarbush: [0, 0.6], pencilbush: [0.4, 0.6],
-    welwitschia: [0.4, 0.6], damaraspurge: [0.4, 1], trumpetthorn: [0.4, 1], waitabit: [0.8, 1], hereroaloe: [0.4, 1], krantzaloe: [0.4, 0.6],
+    welwitschia: [0.4, 0.6], damaraspurge: [0.4, 1], trumpetthorn: [0.4, 1], waitabit: [0.8, 1], hereroaloe: [0.4, 1], krantzaloe: [0.4,
+      0.6],
     duneparsley: [0, 0.2], mountainzebra: [0.4, 1], palewinged: [0.8, 1], rockmartin: [0.4, 1], sociableweaver: [0, 0.6],
     ludwigsbustard: [0.4, 0.6], batearedfox: [0, 0.6]
   },

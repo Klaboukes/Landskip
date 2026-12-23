@@ -1267,7 +1267,13 @@ function umbrella(x, y, z, height, plant, sunlight, density, build) {
   if (build.nests && height > 5.5 && R() < build.nests) {
     const limb = crown[1 + Math.floor(R() * build.limbs)];
     leafSpray = 0;
-    nest(R, toward(raise(fork, height * 0.12), into(limb), between(0.45, 0.6)), height * between(0.26, 0.4), sunlight);
+    /* it hangs clear of the leaf, between the fork and the lowest layer, out along the limb */
+    const under = toward(fork, into(limb), 0.5),
+      off = Math.hypot(under[0] - fork[0], under[2] - fork[2]) || 1,
+      out = (height * between(0.15, 0.2)) / off,
+      hung = [fork[0] + (under[0] - fork[0]) * out, fork[1] + height * between(0.11, 0.16),
+        fork[2] + (under[2] - fork[2]) * out];
+    nest(R, hung, height * between(0.27, 0.38), sunlight);
   }
 }
 

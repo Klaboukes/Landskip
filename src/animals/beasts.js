@@ -161,7 +161,8 @@ const LOOKS = {
     band: [0.05, 0.045, 0.045], brow: [0.05, 0.045, 0.045]
   },
   Antidorcas: {
-    skull: 0.95, nose: 0.46, snout: 0.4, pad: 0.18, muz: [0.92, 0.9, 0.86], chin: [0.92, 0.9, 0.86], ring: [0.92, 0.9, 0.86],
+    skull: 0.95, nose: 0.46, snout: 0.4, pad: 0.18, muz: [0.92, 0.9, 0.86], chin: [0.92, 0.9, 0.86],
+    ring: [0.92, 0.9, 0.86],
     band: [0.24, 0.11, 0.05], brow: [0.86, 0.82, 0.76]
   },
   Antilocapra: {nose: 0.52, snout: 0.46, muz: [0.12, 0.08, 0.06], chin: [0.88, 0.82, 0.72], brow: [0.15, 0.09, 0.06]},
@@ -186,7 +187,8 @@ const FRAMES = {
     head: 'hoofed', flare: 0.7, wd: 0.52, str: 1.15, sw: 0.3, pace: 1.15, up: 1.05, arm: 0.11, gask: 0.15, can: 0.042, nk: 0.5, tuck: 0.74},
   /* a gemsbok: heavier than the other antelopes, a straight back, a deep neck, a long black horse's tail */
   oryx: {
-    head: 'hoofed', flare: 0.78, wd: 0.56, str: 1.1, sw: 0.29, pace: 1.1, up: 0.8, croup: 1, dip: 0.02, arm: 0.13, gask: 0.17, can: 0.045,
+    head: 'hoofed', flare: 0.78, wd: 0.56, str: 1.1, sw: 0.29, pace: 1.1, up: 0.8, croup: 1, dip: 0.02, arm: 0.13,
+      gask: 0.17, can: 0.045,
     nk: 0.66, tuck: 0.84, tail: 'switch', hdd: 0.47
   },
   goat: {
@@ -3556,13 +3558,14 @@ function muskoxCoat(
 function flankMarks(def, build, size, bodyLength, detail, nearShade, shade) {
   const deep = (build.top(0) - build.bot(0)) * size,
     band = shade(def.flank, nearShade),
-    white = shade(def.coat2, nearShade * 0.94),
+    white = shade(def.belly || def.coat2, nearShade * 0.94),
     /* a gemsbok has it at the edge of the belly, a springbok halfway up its side */
     high = def.pale ? 0.14 : 0,
     under = along => build.bot(along) * size + deep * high;
   strokeIndex = 520;
   stroke(
-    -0.36 * bodyLength, under(-0.36) + deep * 0.14, 0, 0, under(0) + deep * 0.07, 0, 0.33 * bodyLength, under(0.33) + deep * 0.14, 0,
+    -0.36 * bodyLength, under(-0.36) + deep * 0.14, 0, 0, under(0) + deep * 0.07, 0, 0.33 * bodyLength,
+      under(0.33) + deep * 0.14, 0,
     deep * (0.2 + high * 1.6), white, white, 2, 0.4, 0.05, detail
   );
   stroke(
@@ -3591,22 +3594,26 @@ function oryxMarks(animal, def, size, bodyLength, bodyDepth, midDetail, nearShad
   }
   strokeIndex = 530;
   stroke(
-    -0.24 * bodyLength, topLine(-0.24) * size - bodyDepth * 0.05, 0, -0.38 * bodyLength, topLine(-0.38) * size - bodyDepth * 0.04, 0,
-    -0.475 * bodyLength, topLine(-0.47) * size - bodyDepth * 0.12, 0, bodyDepth * 0.13, black, black, 1, 0.4, 0.05, midDetail
+    -0.24 * bodyLength, topLine(-0.24) * size - bodyDepth * 0.05, 0, -0.38 * bodyLength,
+      topLine(-0.38) * size - bodyDepth * 0.04, 0,
+    -0.475 * bodyLength, topLine(-0.47) * size - bodyDepth * 0.12, 0, bodyDepth * 0.13, black, black, 1, 0.4, 0.05,
+      midDetail
   );
   const {pf: pollAlong, pu: pollUp, HL: long} = headParts,
     chestAlong = 0.45 * bodyLength,
     chestUp = (topLine(0.3) - 0.3) * size;
   strokeIndex = 531;
   stroke(
-    pollAlong + long * 0.12, pollUp - long * 0.42, 0, lerp(pollAlong, chestAlong, 0.5) + long * 0.03, lerp(pollUp - long * 0.4, chestUp, 0.5) - long * 0.04, 0,
+    pollAlong + long * 0.12, pollUp - long * 0.42, 0, lerp(pollAlong, chestAlong, 0.5) + long * 0.03,
+      lerp(pollUp - long * 0.4, chestUp, 0.5) - long * 0.04, 0,
     chestAlong, chestUp, 0, bodyDepth * 0.075, black, black, 1, 0.4, 0.05, midDetail * fromSide
   );
   /* the mask */
   strokeIndex = 532;
   headStroke(0.1, -0.02, 0, 0.45, -0.06, 0, 0.98, -0.1, 0, 0.62, white, white, 2, 0.25, 0.036, midDetail);
   headStroke(0.02, 0.3, 0, 0.16, 0.02, 0, 0.3, -0.36, 0, 0.24, black, black, 0, 0.3, 0.045, midDetail * fromSide);
-  headStroke(0.36, 0.26, 0, 0.56, 0.16, 0, 0.76, 0.05, 0, lerp(0.26, 0.42, faceOn), black, black, 2, 0.3, 0.05, midDetail);
+  headStroke(0.36, 0.26, 0, 0.56, 0.16, 0, 0.76, 0.05, 0, lerp(0.26, 0.42, faceOn), black, black, 2, 0.3, 0.05,
+    midDetail);
 }
 
 /* what a kind has besides: horns and antlers, a mane, a beard, a trunk, the marks of its coat */
@@ -3668,19 +3675,23 @@ function extras(
       hornStroke(0.02, 0.1, 0.1, 0, 0.5, 0.14, -0.2, 0.62, 0.18, headLengthMetres * 0.07, darkColour, 1);
     else if (kind === 'oryx')
       /* two rapiers, almost as long as its leg, in the line of the face and hardly apart */
-      hornStroke(0.04, 0.1, 0.08, -0.62, 0.95, 0.16, -1.38, 1.72, 0.27, headLengthMetres * 0.085 + 0.008, darkColour, 1);
+      hornStroke(0.04, 0.1, 0.08, -0.62, 0.95, 0.16, -1.38, 1.72, 0.27, headLengthMetres * 0.085 + 0.008, darkColour,
+        1);
     else if (def.latin.startsWith('Antidorcas')) {
       /* a lyre: up and out, and the tips turned in */
       const share = animal.male ? 1 : 0.72;
-      hornStroke(0.02, 0.1, 0.09, -0.1, 0.5 * share, 0.26, -0.16, 0.92 * share, 0.34, headLengthMetres * 0.09 + 0.01, darkColour, 0);
-      hornStroke(-0.14, 0.84 * share, 0.33, -0.12, 1.12 * share, 0.36, -0.02, 1.2 * share, 0.2, headLengthMetres * 0.055 + 0.01, darkColour, 1);
+      hornStroke(0.02, 0.1, 0.09, -0.1, 0.5 * share, 0.26, -0.16, 0.92 * share, 0.34, headLengthMetres * 0.09 + 0.01,
+        darkColour, 0);
+      hornStroke(-0.14, 0.84 * share, 0.33, -0.12, 1.12 * share, 0.36, -0.02, 1.2 * share, 0.2,
+        headLengthMetres * 0.055 + 0.01, darkColour, 1);
     } else hornStroke(0.02, 0.1, 0.1, -0.2, 0.62, 0.3, -0.1, 1.2, 0.2, headLengthMetres * 0.07 + 0.012, darkColour, 1);
   }
   /* the neck from the withers to the poll, for what grows along it */
   const witherAlong = 0.22 * bodyLength,
     witherUp = (topLine(0.22) - 0.02) * size;
   if (def.flank) flankMarks(def, build, size, bodyLength, midDetail * headParts.alongShare, nearShade, shade);
-  if (kind === 'oryx') oryxMarks(animal, def, size, bodyLength, bodyDepth, midDetail, nearShade, shade, headParts, topLine);
+  if (kind === 'oryx') oryxMarks(animal, def, size, bodyLength, bodyDepth, midDetail, nearShade, shade, headParts,
+    topLine);
   if (kind === 'gnu')
     gnuCoat(animal, def, build, size, bodyLength, bodyDepth, midDetail, fineDetail, nearShade, shade, headParts);
   else if (kind === 'lynx' || kind === 'bobcat')

@@ -29,18 +29,23 @@ export function quiver(dice, x, y, z, height, plant, sunlight) {
     bright = lit(times(def.trunk, 1.35), [SUNH[0] * 0.8, 0.3, SUNH[2] * 0.8], sunlight, y + trunk / 2),
     sunward = share => [SUNH[0] * width * share, 0, SUNH[2] * width * share];
   /* the trunk: one mark that is broad at the ground, and one as wide as its neck up to the fork */
-  stroke(0, [x, y - trunk * 0.22, z], [x, y + trunk * 0.4, z], raise(fork, height * 0.02), width, vary(dark, 0.1), vary(dark, 0.2), 1, 0.15);
-  stroke(0, [x, y + trunk * 0.1, z], toward([x, y, z], fork, 0.6), raise(fork, height * 0.03), width * 0.52, dark, vary(dark, 0.2), 0, 0.15);
+  stroke(0, [x, y - trunk * 0.22, z], [x, y + trunk * 0.4, z], raise(fork, height * 0.02), width, vary(dark, 0.1),
+    vary(dark, 0.2), 1, 0.15);
+  stroke(0, [x, y + trunk * 0.1, z], toward([x, y, z], fork, 0.6), raise(fork, height * 0.03), width * 0.52, dark,
+    vary(dark, 0.2), 0, 0.15);
   stroke(
-    0.6, add([x, y - trunk * 0.1, z], sunward(0.22)), add(toward([x, y, z], fork, 0.5), sunward(0.2)), add(fork, sunward(0.1)),
+    0.6, add([x, y - trunk * 0.1, z], sunward(0.22)), add(toward([x, y, z], fork, 0.5), sunward(0.2)), add(fork,
+      sunward(0.1)),
     width * 0.4, bright, mix3(bright, dark, 0.3), 1, 0.4
   );
   /* its bark comes off in plates with sharp edges, golden brown: a few of those edges, near by */
   for (let i = 0; i < 5; i++) {
     const at = toward([x, y, z], fork, between(0.1, 0.9)),
       off = between(-0.25, 0.25),
-      point = [at[0] + SUNH[0] * width * 0.3 - SUNH[2] * width * off, at[1], at[2] + SUNH[2] * width * 0.3 + SUNH[0] * width * off];
-    stroke(3, point, raise(point, trunk * 0.05), raise(point, trunk * between(0.09, 0.16)), width * 0.07, times(dark, 0.7), dark, 1, 0.4);
+      point = [at[0] + SUNH[0] * width * 0.3 - SUNH[2] * width * off, at[1],
+        at[2] + SUNH[2] * width * 0.3 + SUNH[0] * width * off];
+    stroke(3, point, raise(point, trunk * 0.05), raise(point, trunk * between(0.09, 0.16)), width * 0.07, times(dark,
+      0.7), dark, 1, 0.4);
   }
   /* the branches: from, the way it goes (as an angle from upright and a bearing), how long and how thick, how many forks
      are still to come */
@@ -54,7 +59,8 @@ export function quiver(dice, x, y, z, height, plant, sunlight) {
       facing = norm([Math.cos(bearing) * 0.6, 0.35, Math.sin(bearing) * 0.6]),
       bark = mix3(def.trunk, PALE, left > 1 ? 0.5 : 0.85),
       colour = lit(bark, facing, sunlight, end[1]);
-    stroke(left ? HOLDS : 1, toward(from, middle, -0.12), middle, end, thick, vary(colour, 0.1), vary(times(colour, 1.15), 0.12), 0, 0.2);
+    stroke(left ? HOLDS : 1, toward(from, middle, -0.12), middle, end, thick, vary(colour, 0.1), vary(times(colour,
+      1.15), 0.12), 0, 0.2);
     if (!left) {
       tips.push({at: end, way: norm([Math.cos(bearing) * out, up * 1.2, Math.sin(bearing) * out])});
       return;
@@ -76,12 +82,14 @@ export function quiver(dice, x, y, z, height, plant, sunlight) {
     first = R() * TAU;
   for (let i = 0; i < limbs; i++)
     branch(
-      fork, between(0.45, 0.85), first + (i / limbs) * TAU + between(-0.25, 0.25), height * (levels > 2 ? between(0.15, 0.2) : between(0.19, 0.25)), width * 0.42, levels
+      fork, between(0.45, 0.85), first + (i / limbs) * TAU + between(-0.25, 0.25),
+        height * (levels > 2 ? between(0.15, 0.2) : between(0.19, 0.25)), width * 0.42, levels
     );
   /* the tufts: a dark heart, and leaves that stand out from it all round, their tips turned in */
   const long = height * 0.05 + (levels > 2 ? 0.18 : 0.14);
   for (const {at, way} of tips) {
-    const heart = faces(lit(times(leaf, 0.82), [-SUNH[0] * 0.3, 0.6, -SUNH[2] * 0.3], sunlight * 0.7, at[1]), [0, 0.6, 0], sunlight * 0.7);
+    const heart = faces(lit(times(leaf, 0.82), [-SUNH[0] * 0.3, 0.6, -SUNH[2] * 0.3], sunlight * 0.7, at[1]), [0, 0.6,
+      0], sunlight * 0.7);
     stroke(
       HOLDS, [at[0] - long * 0.75, at[1], at[2]], raise(at, long * 0.42), [at[0] + long * 0.75, at[1], at[2]],
       long * 0.9, heart, vary(heart, 0.2), 2, 0.25, 0.1
@@ -96,11 +104,13 @@ export function quiver(dice, x, y, z, height, plant, sunlight) {
         tip = [at[0] + out[0] * reach, at[1] + out[1] * reach + long * 0.12, at[2] + out[2] * reach],
         middle = [at[0] + out[0] * reach * 0.62, at[1] + out[1] * reach * 0.42, at[2] + out[2] * reach * 0.62],
         colour = lit(vary(leaf, 0.2), norm([out[0], out[1] + 0.35, out[2]]), sunlight, at[1], 1.15);
-      stroke(i < 3 ? 0.8 : i < 6 ? 1.6 : 2.5, at, middle, tip, long * 0.46, colour, vary(times(colour, 1.2), 0.1), 1, 0.25, 0.25);
+      stroke(i < 2 ? 0.8 : i < 5 ? 1.6 : 2.5, at, middle, tip, long * 0.46, colour, vary(times(colour, 1.2), 0.1), 1,
+        0.25, 0.25);
     }
     if (plant.bloom && R() < 0.45) {
       const flower = lit(vary(plant.bloom, 0.12), [SUNH[0] * 0.4, 0.7, SUNH[2] * 0.4], sunlight, at[1]);
-      stroke(1, raise(at, long * 0.6), raise(at, long * 1.25), raise(at, long * 2), long * 0.34, flower, times(flower, 1.15), 2, 0.4, 0.2);
+      stroke(1, raise(at, long * 0.6), raise(at, long * 1.25), raise(at, long * 2), long * 0.34, flower, times(flower,
+        1.15), 2, 0.4, 0.2);
     }
   }
 }
@@ -114,13 +124,16 @@ export function snag(dice, x, y, z, height, plant, sunlight) {
     leanAngle = R() * TAU,
     lean = height * between(0.05, 0.16),
     fork = [x + Math.cos(leanAngle) * lean, y + height * between(0.2, 0.36), z + Math.sin(leanAngle) * lean];
-  wood(0, [x, y - height * 0.09, z], [lerp(x, fork[0], 0.25), lerp(y, fork[1], 0.55), lerp(z, fork[2], 0.25)], raise(fork, thick * 0.3), thick, def.trunk, sunlight, def.trunk2, 0);
+  wood(0, [x, y - height * 0.09, z], [lerp(x, fork[0], 0.25), lerp(y, fork[1], 0.55), lerp(z, fork[2], 0.25)],
+    raise(fork, thick * 0.3), thick, def.trunk, sunlight, def.trunk2, 0);
   /* the foot: roots that stand out of the clay where the wind has taken it */
   for (let i = 0; i < 3; i++) {
     const angle = leanAngle + i * 2.1 + between(-0.4, 0.4),
       reach = thick * between(1, 1.7);
-    wood(0.8, [x, y + thick * 0.9, z], [x + Math.cos(angle) * reach * 0.4, y + thick * 0.35, z + Math.sin(angle) * reach * 0.4],
-      [x + Math.cos(angle) * reach, y - 0.05, z + Math.sin(angle) * reach], thick * 0.45, def.trunk, sunlight, def.trunk2);
+    wood(0.8, [x, y + thick * 0.9, z], [x + Math.cos(angle) * reach * 0.4, y + thick * 0.35,
+      z + Math.sin(angle) * reach * 0.4],
+      [x + Math.cos(angle) * reach, y - 0.05, z + Math.sin(angle) * reach], thick * 0.45, def.trunk, sunlight,
+        def.trunk2);
   }
   const limbs = 3 + Math.floor(R() * 2);
   for (let i = 0; i < limbs; i++) {
@@ -139,21 +152,26 @@ export function snag(dice, x, y, z, height, plant, sunlight) {
         turned = norm([way[0] + between(-0.5, 0.5), way[1] + between(-0.25, 0.4), way[2] + between(-0.5, 0.5)]),
         knee = [at[0] + turned[0] * step, at[1] + Math.max(turned[1], 0.05) * step, at[2] + turned[2] * step],
         spur = [
-          knee[0] + (turned[0] + between(-0.4, 0.4)) * step * 0.55, knee[1] + (turned[1] + between(-0.3, 0.3)) * step * 0.5,
+          knee[0] + (turned[0] + between(-0.4, 0.4)) * step * 0.55, knee[1] + (turned[1] + between(-0.3,
+            0.3)) * step * 0.5,
           knee[2] + (turned[2] + between(-0.4, 0.4)) * step * 0.55
         ],
-        root = [at[0] - turned[0] * wide * 0.7, at[1] - Math.max(turned[1], 0) * wide * 0.9, at[2] - turned[2] * wide * 0.7];
-      wood(i > 1 || piece > 1 ? HOLDS : 0, root, toward(at, knee, 0.75), spur, wide * 1.25, def.trunk, sunlight, def.trunk2, 1);
+        root = [at[0] - turned[0] * wide * 0.7, at[1] - Math.max(turned[1], 0) * wide * 0.9,
+          at[2] - turned[2] * wide * 0.7];
+      wood(i > 1 || piece > 1 ? HOLDS : 0, root, toward(at, knee, 0.75), spur, wide * 1.25, def.trunk, sunlight,
+        def.trunk2, 1);
       /* a finger from the knee, bent, some with one more */
       for (let k = 0; k < 2; k++) {
         const angle = R() * TAU,
           finger = step * between(0.5, 0.95),
           foot = toward(at, knee, between(0.45, 0.95)),
-          tip = [foot[0] + Math.cos(angle) * finger * 0.75, foot[1] + finger * between(0.05, 0.7), foot[2] + Math.sin(angle) * finger * 0.75],
+          tip = [foot[0] + Math.cos(angle) * finger * 0.75, foot[1] + finger * between(0.05, 0.7),
+            foot[2] + Math.sin(angle) * finger * 0.75],
           bend = [lerp(foot[0], tip[0], 0.6), lerp(foot[1], tip[1], 0.2), lerp(foot[2], tip[2], 0.6)];
         wood(1 + k, toward(foot, bend, -0.1), bend, tip, wide * 0.42, def.trunk, sunlight, def.trunk2);
         const twig = angle + between(-1.2, 1.2),
-          last = [bend[0] + Math.cos(twig) * finger * 0.45, bend[1] + finger * between(0.1, 0.5), bend[2] + Math.sin(twig) * finger * 0.45];
+          last = [bend[0] + Math.cos(twig) * finger * 0.45, bend[1] + finger * between(0.1, 0.5),
+            bend[2] + Math.sin(twig) * finger * 0.45];
         wood(2, bend, toward(bend, last, 0.5), last, wide * 0.2, def.trunk, sunlight, def.trunk2);
       }
       at = toward(at, knee, 0.94);
@@ -172,13 +190,16 @@ export function nest(dice, [x, y, z], wide, sunlight) {
     turn = R() * TAU,
     ax = Math.cos(turn),
     az = Math.sin(turn),
-    place = (along, up, aside = 0) => [x + (ax * along - az * aside) * wide, y + up * tall, z + (az * along + ax * aside) * wide],
-    shade = faces(lit(times(STRAW, 0.72), [-SUNH[0] * 0.8, 0.1, -SUNH[2] * 0.8], sunlight * 0.5, y), [0, 0.1, 0], sunlight * 0.4),
-    under = lit(times(STRAW, 0.42), [0, -0.6, 0], sunlight * 0.3, y);
+    place = (along, up, aside = 0) => [x + (ax * along - az * aside) * wide, y + up * tall,
+      z + (az * along + ax * aside) * wide],
+    shade = lit(times(STRAW, 0.8), [SUNH[0] * 0.3, 0.45, SUNH[2] * 0.3], sunlight * 0.75, y),
+    under = lit(times(STRAW, 0.6), [0, -0.3, 0], sunlight * 0.3, y);
   /* the body, across and lengthwise, so that it is a heap from every side */
   for (const [a, b, up, high] of [[-0.5, 0.5, 0.36, 0.78], [-0.36, 0.38, 0.68, 0.6]]) {
-    stroke(HOLDS, place(a, up - 0.1), place(0, up + 0.12), place(b, up - 0.1), tall * high, vary(shade, 0.1), vary(shade, 0.18), 0, 0.3);
-    stroke(HOLDS, place(0, up - 0.1, a * 0.8), place(0, up + 0.12), place(0, up - 0.1, b * 0.8), tall * high, vary(shade, 0.1), vary(shade, 0.18), 0, 0.3);
+    stroke(HOLDS, place(a, up - 0.1), place(0, up + 0.12), place(b, up - 0.1), tall * high, vary(shade, 0.1),
+      vary(shade, 0.18), 0, 0.3);
+    stroke(HOLDS, place(0, up - 0.1, a * 0.8), place(0, up + 0.12), place(0, up - 0.1, b * 0.8), tall * high,
+      vary(shade, 0.1), vary(shade, 0.18), 0, 0.3);
   }
   /* its floor, dark, with ragged ends of straw that hang out of it */
   stroke(0.6, place(-0.42, 0.04), place(0, -0.02), place(0.42, 0.04), tall * 0.2, under, times(under, 1.3), 0, 0.5);
@@ -186,7 +207,8 @@ export function nest(dice, [x, y, z], wide, sunlight) {
     const at = between(-0.42, 0.42),
       aside = between(-0.25, 0.25),
       colour = lit(times(STRAW, 0.6), [0, 0.1, 0], sunlight * 0.5, y);
-    stroke(2, place(at, 0.12, aside), place(at, -0.04, aside), place(at + between(-0.03, 0.03), -0.24 - 0.12 * R(), aside), wide * 0.045, colour, times(colour, 1.2), 1, 0.6);
+    stroke(2, place(at, 0.12, aside), place(at, -0.04, aside), place(at + between(-0.03, 0.03), -0.24 - 0.12 * R(),
+      aside), wide * 0.045, colour, times(colour, 1.2), 1, 0.6);
   }
   /* the thatch: straws that lie down the slope of its roof, the sun on those that face it */
   for (let i = 0; i < 16; i++) {
@@ -196,8 +218,9 @@ export function nest(dice, [x, y, z], wide, sunlight) {
       from = between(0.05, 0.22),
       colour = lit(vary(STRAW, 0.24), facing, sunlight, y, 1.05);
     stroke(
-      i % 3 ? 1.4 : 0.6, place(out[0] * from, 1.02, out[1] * from * 0.8), place(out[0] * 0.38, 0.82, out[1] * 0.32),
-      place(out[0] * 0.54, between(0.16, 0.42), out[1] * 0.45), wide * between(0.12, 0.19), colour, vary(times(colour, 1.16), 0.12), 1, 0.5
+      i % 3 ? 1.4 : 0.6, place(out[0] * from, 1.02, out[1] * from * 0.8), place(out[0] * 0.4, 0.84, out[1] * 0.34),
+      place(out[0] * 0.5, between(0.02, 0.3), out[1] * 0.43), wide * between(0.17, 0.26), colour, vary(times(colour,
+        1.16), 0.12), 1, 0.5
     );
   }
 }
@@ -212,8 +235,10 @@ export function welwitschia(dice, x, y, z, height, plant, sunlight) {
     centre = [x, y + height * 0.3, z],
     cup = lit(def.trunk, [SUNH[0] * 0.5, 0.6, SUNH[2] * 0.5], sunlight, y),
     dead = [0.46, 0.31, 0.18];
-  stroke(0, [x - height * 0.5, y + height * 0.08, z], [x, y + height * 0.4, z], [x + height * 0.5, y + height * 0.08, z], height * 0.44, times(cup, 0.7), cup, 0, 0.3);
-  stroke(0.7, [x, y + height * 0.08, z - height * 0.5], [x, y + height * 0.4, z], [x, y + height * 0.08, z + height * 0.5], height * 0.4, times(cup, 0.7), cup, 0, 0.3);
+  stroke(0, [x - height * 0.5, y + height * 0.08, z], [x, y + height * 0.4, z], [x + height * 0.5, y + height * 0.08,
+    z], height * 0.44, times(cup, 0.7), cup, 0, 0.3);
+  stroke(0.7, [x, y + height * 0.08, z - height * 0.5], [x, y + height * 0.4, z], [x, y + height * 0.08,
+    z + height * 0.5], height * 0.4, times(cup, 0.7), cup, 0, 0.3);
   for (const side of [0, Math.PI])
     for (let i = 0; i < 7; i++) {
       const spread = (i - 3) / 3,
@@ -234,10 +259,12 @@ export function welwitschia(dice, x, y, z, height, plant, sunlight) {
         wide = height * between(0.17, 0.3);
       stroke(i % 2 ? 0.6 : 0, start, knee, end, wide, colour, mix3(colour, brown, 0.55), 0, 0.35);
       /* along the middle of a broad strap the light lies in one paler line */
-      if (i % 2) stroke(2, toward(start, knee, 0.2), raise(knee, 0.03), toward(knee, end, 0.55), wide * 0.3, times(colour, 1.35), times(colour, 1.15), 1, 0.5);
+      if (i % 2) stroke(2, toward(start, knee, 0.2), raise(knee, 0.03), toward(knee, end, 0.55), wide * 0.3,
+        times(colour, 1.35), times(colour, 1.15), 1, 0.5);
       /* the torn end curls */
       const curl = bend + between(-1.1, 1.1),
-        tip = [endX + Math.cos(curl) * long * 0.2, end[1] + height * between(0, 0.2), endZ + Math.sin(curl) * long * 0.2];
+        tip = [endX + Math.cos(curl) * long * 0.2, end[1] + height * between(0, 0.2),
+          endZ + Math.sin(curl) * long * 0.2];
       stroke(1.2, toward(end, knee, 0.12), raise(end, 0.02), tip, wide * 0.7, brown, times(brown, 1.2), 1, 0.6);
     }
   /* its cones, a small bunch round the rim of the cup */
@@ -245,6 +272,7 @@ export function welwitschia(dice, x, y, z, height, plant, sunlight) {
     const angle = (i / 7) * TAU + turn,
       foot = [x + Math.cos(angle) * height * 0.3, y + height * 0.42, z + Math.sin(angle) * height * 0.3],
       colour = lit(vary([0.62, 0.3, 0.2], 0.2), [Math.cos(angle) * 0.5, 0.7, Math.sin(angle) * 0.5], sunlight, y);
-    stroke(2, foot, raise(foot, height * 0.12), raise(foot, height * between(0.2, 0.32)), height * 0.08, colour, times(colour, 1.15), 2, 0.3);
+    stroke(2, foot, raise(foot, height * 0.12), raise(foot, height * between(0.2, 0.32)), height * 0.08, colour,
+      times(colour, 1.15), 2, 0.3);
   }
 }

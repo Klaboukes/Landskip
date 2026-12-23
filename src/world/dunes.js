@@ -92,7 +92,8 @@ export function dunesOf(W, rim = false) {
     };
     /* its crest goes from summit to summit in hanging curves, as a rope does: sharp at the summits, never a dome */
     const spans = [];
-    for (let at = -length / 2 - 200; at < length / 2 + 400; at += between(150, 270)) spans.push([at, height * between(0.72, 1.15)]);
+    for (let at = -length / 2 - 200; at < length / 2 + 400; at += between(150, 270))
+      spans.push([at, height * between(0.72, 1.15)]);
     const tallAt = along => {
       let i = 0;
       while (spans[i + 1][0] < along) i++;
@@ -123,7 +124,8 @@ export function dunesOf(W, rim = false) {
     for (const [n, near, far, low, high, step] of [[5, 640, 740, 60, 92, 17], [8, 940, 1100, 100, 160, 34]])
       for (let i = 0; i < n; i++) {
         const height = between(low, high) * scale;
-        star(open + (Math.PI * 1.15 * (i + between(-0.3, 0.3))) / n, between(near, far), height, step, height * between(2.4, 3));
+        const bearing = open + (Math.PI * 1.15 * (i + between(-0.3, 0.3))) / n;
+        star(bearing, between(near, far), height, step, height * between(2.4, 3));
       }
   } else if (streets) {
     const way = open;
@@ -178,7 +180,8 @@ export function dunesOf(W, rim = false) {
           /* only the cells it comes to, not the corners of the square round it */
           const midX = (column + 0.5) * CELL - REACH - (x0 + x1) / 2,
             midZ = (row + 0.5) * CELL - REACH - (z0 + z1) / 2;
-          if (Math.hypot(midX, midZ) < reach + length / 2 + CELL * 0.72) cells[row * CELLS + column].push(pieces.length - 1);
+          if (Math.hypot(midX, midZ) < reach + length / 2 + CELL * 0.72)
+            cells[row * CELLS + column].push(pieces.length - 1);
         }
     }
   });
@@ -295,7 +298,10 @@ export function dunesOf(W, rim = false) {
     return most < -0.5 ? 0 : smooth(-0.04, 0.05, most + (fbm(x * 0.06 + W.nx, z * 0.06 + W.nz, 2) - 0.5) * 0.7);
   };
   /* how bare the ground is: nothing grows on a pan, and up a dune the grass thins out and is gone */
-  const bareAt = (x, z) => Math.max(panAt(x, z), smooth(1.2, 8, at(x, z) + (fbm(x * 0.05 + W.nz, z * 0.05 + W.nx, 2) - 0.5) * 6));
+  const bareAt = (x, z) => {
+    const uneven = (fbm(x * 0.05 + W.nz, z * 0.05 + W.nx, 2) - 0.5) * 6;
+    return Math.max(panAt(x, z), smooth(1.2, 8, at(x, z) + uneven));
+  };
   W.dunes = {crests, pans, near, at, panAt, bareAt, wind, streets, foot: FOOT};
 }
 

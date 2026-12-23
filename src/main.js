@@ -364,9 +364,8 @@ function another(seed, opt) {
     nextWorld = freshSeed().seed;
     nextOptions = {};
   }
-  /* the canvas goes to its pale ground, and on it the logo is painted while the world is made (wait.js); from the
-     opening the globe has to go first */
-  wait.begin(!W && atlas.isOn() ? 450 : 0);
+  /* the canvas goes to its pale ground, and on it the logo is painted while the world is made (wait.js) */
+  wait.begin();
 }
 
 /* what stands over the picture shows as long as the mouse moves and some three seconds after; an open panel, which
@@ -377,15 +376,31 @@ const PANELS = {about: 'babout', more: 'bmore'},
   isOpen = panel => (panel ? [panel] : Object.keys(PANELS)).some(id => $(id).classList.contains('open')),
   isAwake = () => document.body.classList.contains('awake');
 const isTouch = () => document.body.classList.contains('touch');
-let wokeAt = 0;
-function awake() {
-  if (!isAwake()) wokeAt = performance.now();
+/* stirredAt: when somebody last did something, the beginning of the visit included; staysUntil: what shows may not go
+   before */
+let wokeAt = 0,
+  stirredAt = performance.now(),
+  staysUntil = 0;
+function awake(atLeast = 0) {
+  const t = performance.now();
+  if (!isAwake()) wokeAt = t;
+  if (!atLeast) stirredAt = t;
+  staysUntil = Math.max(staysUntil, t + atLeast);
   document.body.classList.add('awake');
   clearTimeout(wakeTimer);
   wakeTimer = setTimeout(
     () => document.body.classList.remove('awake'),
-    isTouch() ? (isOpen() ? 20000 : 6000) : isOpen() ? 15000 : 3200
+    Math.max(staysUntil - t, isTouch() ? (isOpen() ? 20000 : 6000) : isOpen() ? 15000 : 3200)
   );
+}
+/* A WORLD OPENS: its name, its region and its season show by themselves, and stay long enough to be read (the owner,
+   2026-12-23): they came with the mouse alone, three seconds, and whoever asked for a world with a key or a click had
+   lost them before the ground had lifted. Only for somebody who is there: a world that comes by itself after a round,
+   with nobody at the mouse, keeps its picture clear. While the logo is painted nothing stands over it (wait.css) */
+const GREETS = 9000,
+  IS_THERE = 20000;
+function greet() {
+  if (performance.now() - stirredAt < IS_THERE) awake(GREETS);
 }
 /* the tap that wakes the buttons is not yet a tap on one of them. And a button that was clicked does not keep the
    keyboard: the next Space would click it again, in place of holding the eye */
@@ -508,6 +523,7 @@ const KEYS = {
   }
 };
 addEventListener('keydown', e => {
+  stirredAt = performance.now();
   if (e.key === 'Tab') awake();
   if (e.ctrlKey || e.altKey || e.metaKey) {
     letAllGo();
@@ -706,6 +722,7 @@ function frame(stamp) {
     lastPainted = 0;
     return;
   }
+  if (W && !nextWorld && veil >= 1) greet(); /* the ground lifts from this frame on */
   const began = performance.now();
   step(dt);
   const gap = lastPainted ? stamp - lastPainted : 0,

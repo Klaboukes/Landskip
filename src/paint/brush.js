@@ -237,9 +237,10 @@ export const uniforms = {
 
 export const OUTPUT = 'layout(location=0) out highp vec4 oCol;';
 /* THE GROUND one world goes back to before the next is painted, and on which the logo is painted meanwhile (wait.css):
-   the pale air of the opening screen, #a9c0ce there and in wait.css. Here as glsl, in the numbers of the picture before
-   its last step to the screen (the colour to the power 2.2). It was the brown of the bare canvas until 2026-12-23 */
-export const GROUND = 'vec3(.4045, .5356, .6253)';
+   the white paint the panels stand on, which wait.css lays over the whole screen; #e3e8eb is what that is on the whole.
+   Here as glsl, in the numbers of the picture before its last step to the screen (the colour to the power 2.2). It was
+   the brown of the bare canvas until 2026-12-23 */
+export const GROUND = 'vec3(.7745, .8122, .8368)';
 export const commonGLSL = (mapSize, gridSize) => /* glsl */ `
 uniform float uIce;
 uniform vec3 uIceS, uIceB;

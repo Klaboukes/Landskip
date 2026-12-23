@@ -367,6 +367,9 @@ far behind the pastures and the rivers of the foothills.
 | `src/plants/seabed.js` | What grows under water and what sits on the floor there (corals, sea fans, sponges, anemones, kelps, sea grass, clams, sea stars): the frame of each growth form, and how it is painted |
 | `src/animals/beasts.js` | The four-legged animals: the frame of each kind, how it walks with its feet on the ground, trots, gallops and swims with its head up, how it is painted |
 | `src/animals/hides.js` | The zebra, the tiger and the cheetah: their body as one skin from the hock to the poll, with stripes or spots laid round it |
+| `src/animals/elephants.js` | The elephant: its barrel, skull, legs and trunk as closed masses with the skin laid round them, the ears that grow from the skull, how the trunk feeds |
+| `src/animals/heavies.js` | The hippopotamus, lion, buffalo, eland, swine and bears: heavy, closed bodies, with a mane, horns, tusks or a crest |
+| `src/animals/tubes.js` | What `elephants.js` and `heavies.js` paint with: a tube through each part, with strips of skin round it |
 | `src/animals/waders.js` | The waders (cranes, herons, storks, flamingos, ibises, the small waders of the shore) and the big birds that walk the plains: the frame of each kind, how it stalks and feeds, how it is painted |
 | `src/animals/crawlers.js` | Crabs, hermit crabs and mudskippers: the frame of each, how it walks sideways, waves, or rows on its fins, runs for its burrow and comes out again, how it is painted |
 | `src/animals/swimmers.js` | The birds on the water (swans, geese, ducks, loons, grebes, coots, pelicans): the frame of each kind, how it paddles, feeds and dives, how it is painted where it meets the water, and the wake it leaves |

@@ -291,3 +291,25 @@ export function dunesOf(W) {
   const bareAt = (x, z) => Math.max(panAt(x, z), smooth(1.2, 8, at(x, z) + (fbm(x * 0.05 + W.nz, z * 0.05 + W.nx, 2) - 0.5) * 6));
   W.dunes = {crests, pans, near, at, panAt, bareAt, wind, streets, foot: FOOT};
 }
+
+/* THE DEAD TREES OF A PAN: a few to a dozen, far apart and uneven, with room round each, as they stood when water still
+   came here. free: whether a place is out of the way of the eye */
+export function panTrees(W, free) {
+  const R = mkRng(W.seed * 9203 + 17),
+    trees = [],
+    n = 5 + Math.floor(R() * 9);
+  for (let tries = 0; tries < 600 && trees.length < n; tries++) {
+    const [px, pz, wide] = W.dunes.pans[Math.floor(R() * W.dunes.pans.length)],
+      angle = R() * TAU,
+      out = wide * 0.95 * Math.sqrt(R()),
+      x = px + Math.cos(angle) * out,
+      z = pz + Math.sin(angle) * out,
+      s = 0.55 + 0.6 * R(),
+      r = R(),
+      room = 9 + 12 * R();
+    if (W.dunes.panAt(x, z) < 0.7 || !free(x, z)) continue;
+    if (trees.some(other => Math.hypot(other.x - x, other.z - z) < room)) continue;
+    trees.push({x, z, s, r});
+  }
+  return trees;
+}

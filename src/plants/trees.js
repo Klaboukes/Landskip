@@ -15,6 +15,7 @@
 import {SEA, TAU, lerp, times, mix3, clamp, handOn} from '../world/world.js';
 import {W, lit, shady, SUN, SUNH, add, norm, faces, HEART} from '../paint/paint.js';
 import {leafage} from '../paint/brush.js';
+import {quiver, snag, nest} from './dryland.js';
 
 /* THE FRAMES. In shares of the tree's height h; the crown's half-width is h times the kind's own w (nature.js) times
    cw. stems: how many stems rise from the foot; clear: where the trunk divides (or the first bough leaves the leader);
@@ -198,9 +199,11 @@ const SKIND = {
 /* the umbrella thorns: stems that fork low into crooked limbs under a flat crown of one to three level layers */
 const UMB = {
   tortilis: {stems: 1, clear: 0.36, limbs: 4, tiers: 2, cw: 0.8, thick: 0.2, rim: 8},
-  fever: {stems: 1, clear: 0.5, limbs: 3, tiers: 3, cw: 0.66, thick: 0.25, rim: 7}
+  fever: {stems: 1, clear: 0.5, limbs: 3, tiers: 3, cw: 0.66, thick: 0.25, rim: 7},
+  /* a camelthorn: a deep round crown that hangs low, and in many a large one the house of the weavers (dryland.js) */
+  camelthorn: {stems: 1, clear: 0.3, limbs: 4, tiers: 4, cw: 0.82, thick: 0.3, rim: 7, nests: 0.42}
 };
-const UKIND = {'Vachellia tortilis': 'tortilis', 'Vachellia xanthophloea': 'fever'};
+const UKIND = {'Vachellia tortilis': 'tortilis', 'Vachellia xanthophloea': 'fever', 'Vachellia erioloba': 'camelthorn'};
 
 const frames = new Map();
 /* the frame of a kind, or null where this file does not paint it (the corals of the umbrella form, under water) */
@@ -219,7 +222,7 @@ export function frame(def) {
   else if (def.form === 'spire')
     build = {...SBASE, ...SPIRE[SKIND[def.latin] || SKIND[genus] || 'spruce'], kind: 'spire'};
   else if (def.form === 'umbrella') build = UKIND[def.latin] ? {...UMB[UKIND[def.latin]], kind: 'umbrella'} : null;
-  else if (def.form === 'baobab') build = {kind: 'baobab'};
+  else if (['baobab', 'quiver', 'snag'].includes(def.form)) build = {kind: def.form};
   else build = null;
   frames.set(def, build);
   return build;
@@ -1260,6 +1263,12 @@ function umbrella(x, y, z, height, plant, sunlight, density, build) {
       mass.c, mass.rc, mass.ry, mass.ne, vary(crownLeaf, 0.08), layerSun, {core: 1, dabs: 3, lights: 1, droop: 0},
       null, false
     );
+  /* the weavers' house, on a limb under the crown: an old tree has it, on some two in five */
+  if (build.nests && height > 5.5 && R() < build.nests) {
+    const limb = crown[1 + Math.floor(R() * build.limbs)];
+    leafSpray = 0;
+    nest(R, toward(raise(fork, height * 0.12), into(limb), between(0.45, 0.6)), height * between(0.26, 0.4), sunlight);
+  }
 }
 
 /* A BAOBAB: a bottle of a trunk, short thick limbs that spread from its top like roots, leaves only in the wet season
@@ -1343,6 +1352,8 @@ export function crownFoot(def) {
   if (!build) return null;
   if (build.kind === 'baobab') return [0.55, 0.34];
   if (build.kind === 'umbrella') return [0.62, 0.06];
+  if (build.kind === 'quiver') return [0.6, 0.12];
+  if (build.kind === 'snag') return [0.35, 0.1];
   if (build.kind === 'pine') return [build.clear, 0.04];
   if (build.kind === 'spire') return [build.foot, 0.03];
   return [Math.max(0.04, 1 - build.deep * 1.04), 0.045 * build.tw * (build.stems > 1 ? 1.6 : 1)];
@@ -1383,13 +1394,15 @@ export function tree(brush, dice, x, y, z, height, plant, sunlight, density) {
         ? 0.01
         : build.kind === 'umbrella'
           ? 0.008
-          : build.kind === 'baobab'
+          : build.kind === 'baobab' || build.kind === 'quiver' || build.kind === 'snag'
             ? 0.004
             : 0.012);
   if (build.kind === 'pine') pine(x, y, z, height, plant, sunlight, density, build);
   else if (build.kind === 'spire') spire(x, y, z, height, plant, sunlight, density, build);
   else if (build.kind === 'umbrella') umbrella(x, y, z, height, plant, sunlight, density, build);
   else if (build.kind === 'baobab') baobab(x, y, z, height, plant, sunlight);
+  else if (build.kind === 'quiver') quiver(dice, x, y, z, height, plant, sunlight);
+  else if (build.kind === 'snag') snag(dice, x, y, z, height, plant, sunlight);
   else broad(x, y, z, height, plant, sunlight, density, build);
   return true;
 }

@@ -14,7 +14,7 @@ import {showers} from './shower.js';
 import {fungi} from './fungi.js';
 import {bandRises, bands} from './bands.js';
 import {takeSardines, greatSchool} from './school.js';
-import {dunesOf} from './dunes.js';
+import {dunesOf, panTrees} from './dunes.js';
 
 /* the map is MAP wide and has its heights on a grid; the ground that is painted (AREA, in regions of REGION) reaches
    past it on every side, for the worlds whose land goes on beyond the map */
@@ -575,7 +575,7 @@ function plant(W, R) {
   W.stubs = [];
   const flora = W.flora,
     kinds = flora.length,
-    landKinds = flora.filter(entry => !entry.reef && !entry.garden).length; /* the corals of a reef round the land come after (corals) */
+    landKinds = flora.filter(entry => !entry.reef && !entry.garden && !entry.own).length; /* the corals of a reef round the land come after (corals) */
   const place = (x, z, kind, size) => plants.push({x, z, y: groundAt(W, x, z), species: kind, s: size, r: R()});
   /* the shrubs of a thicket stand shoulder to shoulder: each is drawn toward the nearest of a set of places some 13 m
      apart, a third to two thirds of the way, by the place. Sown one to a cell of 4.2 m, as they are, they stood as far
@@ -638,7 +638,7 @@ function plant(W, R) {
         for (let kind = 0; kind < kinds; kind++) {
           const entry = flora[kind],
             def = entry.def;
-          if (entry.reef || entry.garden || (def.small || false) !== small) {
+          if (entry.reef || entry.garden || entry.own || (def.small || false) !== small) {
             weights.push(0);
             continue;
           }
@@ -693,6 +693,11 @@ function plant(W, R) {
     for (const plant of plants) plant.r /= share;
   }
   if (W.reef) corals(W);
+  /* the dead trees of a clay pan stand there and nowhere else (dunes.js) */
+  const ownKind = flora.findIndex(entry => entry.own);
+  if (ownKind >= 0 && W.dunes)
+    for (const {x, z, s, r} of panTrees(W, (px, pz) => offLoop(W, px, pz)[0] > 8))
+      W.plants.push({x, z, y: groundAt(W, x, z), species: ownKind, s, r});
   for (const plant of W.plants)
     byRegion[
       clamp(Math.floor((plant.z + AREA_HALF) / REGION), 0, REGIONS - 1) * REGIONS +
@@ -3672,6 +3677,8 @@ export function makeWorld(seed, opt = {}) {
       bloom: (def.bloom && (def.bloom[W.season] || def.bloom.all)) || null
     };
   });
+  if (region.panTree && W.dunes)
+    W.flora.push({key: region.panTree, def: FLORA[region.panTree], share: 1, leaf: null, bloom: null, own: true});
   /* the corals of a reef round the land, after the plants of the land and by dice of their own */
   if (W.reef) {
     const reefDice = mkRng(seed * 5639 + 13);

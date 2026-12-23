@@ -156,6 +156,14 @@ const LOOKS = {
     band: [0.07, 0.05, 0.04], brow: [0.42, 0.2, 0.09]
   },
   Aepyceros: {skull: 0.94, nose: 0.46, snout: 0.4, pad: 0.24, chin: [0.84, 0.76, 0.62], ring: [0.84, 0.76, 0.62]},
+  Oryx: {
+    skull: 1, nose: 0.56, broad: 0.76, snout: 0.48, pad: 0.22, muz: [0.9, 0.88, 0.84], chin: [0.9, 0.88, 0.84],
+    band: [0.05, 0.045, 0.045], brow: [0.05, 0.045, 0.045]
+  },
+  Antidorcas: {
+    skull: 0.95, nose: 0.46, snout: 0.4, pad: 0.18, muz: [0.92, 0.9, 0.86], chin: [0.92, 0.9, 0.86], ring: [0.92, 0.9, 0.86],
+    band: [0.24, 0.11, 0.05], brow: [0.86, 0.82, 0.76]
+  },
   Antilocapra: {nose: 0.52, snout: 0.46, muz: [0.12, 0.08, 0.06], chin: [0.88, 0.82, 0.72], brow: [0.15, 0.09, 0.06]},
   Ovis: {nose: 0.6, snout: 0.5, pad: 0.12, muz: [0.68, 0.61, 0.52], chin: [0.68, 0.61, 0.52]},
   Capra: {nose: 0.56, snout: 0.46, pad: 0.2, brow: [0.27, 0.19, 0.13]},
@@ -176,6 +184,11 @@ const FRAMES = {
   caribou: {head: 'far', hide: 'heavy', up: 0.36, nl: 1.14, nbu: 0.76, croup: 0.99, dip: 0.02, tuck: 0.92, face: -0.62},
   antelope: {
     head: 'hoofed', flare: 0.7, wd: 0.52, str: 1.15, sw: 0.3, pace: 1.15, up: 1.05, arm: 0.11, gask: 0.15, can: 0.042, nk: 0.5, tuck: 0.74},
+  /* a gemsbok: heavier than the other antelopes, a straight back, a deep neck, a long black horse's tail */
+  oryx: {
+    head: 'hoofed', flare: 0.78, wd: 0.56, str: 1.1, sw: 0.29, pace: 1.1, up: 0.8, croup: 1, dip: 0.02, arm: 0.13, gask: 0.17, can: 0.045,
+    nk: 0.66, tuck: 0.84, tail: 'switch', hdd: 0.47
+  },
   goat: {
     head: 'hoofed', pace: 0.97, up: 0.75, nl: 1.1, croup: 1, dip: 0.01, tuck: 0.92, hdd: 0.55, arm: 0.14, can: 0.055, ear: 0.8, nk: 0.66
   },
@@ -491,7 +504,7 @@ const FRAME_OF_GENUS = {
   Crocuta: 'hyena', Lynx: 'lynx', Panthera: 'cat', Acinonyx: 'cheetah', Sus: 'pig',
   Phacochoerus: 'pig', Dicotyles: 'pig', Hippopotamus: 'hippo', Lepus: 'hare',
   Marmota: 'marmot', Papio: 'baboon', Macaca: 'monkey', Oryctolagus: 'hare', Sylvilagus: 'hare',
-  Cynomys: 'marmot', Madoqua: 'antelope'
+  Cynomys: 'marmot', Madoqua: 'antelope', Oryx: 'oryx', Antidorcas: 'antelope', Otocyon: 'dog'
 };
 
 /* a leg as a chain of bones, from where they lie when the animal stands (joints: along the body and up). Each
@@ -3538,6 +3551,62 @@ function muskoxCoat(
       );
     }
 }
+/* THE DARK BAND along the flank of a springbok and a gemsbok, between the colour of the back and the white of the belly:
+   it begins behind the elbow and runs up into the groin */
+function flankMarks(def, build, size, bodyLength, detail, nearShade, shade) {
+  const deep = (build.top(0) - build.bot(0)) * size,
+    band = shade(def.flank, nearShade),
+    white = shade(def.coat2, nearShade * 0.94),
+    under = along => build.bot(along) * size;
+  strokeIndex = 520;
+  stroke(
+    -0.36 * bodyLength, under(-0.36) + deep * 0.14, 0, 0, under(0) + deep * 0.07, 0, 0.33 * bodyLength, under(0.33) + deep * 0.14, 0,
+    deep * 0.2, white, white, 2, 0.4, 0.05, detail
+  );
+  stroke(
+    -0.37 * bodyLength, under(-0.37) + deep * 0.36, 0, -0.02 * bodyLength, under(0) + deep * 0.2, 0, 0.35 * bodyLength,
+    under(0.35) + deep * 0.33, 0, deep * 0.15, band, times(band, 1.15), 0, 0.35, 0.055, detail
+  );
+}
+/* WHAT MAKES A GEMSBOK: black above the knee and the hock and white below it, a black line down the throat, a black patch over the
+   root of the tail, and the mask: a white face, black over its bridge, and black from the horn through the eye to the jaw */
+function oryxMarks(animal, def, size, bodyLength, bodyDepth, midDetail, nearShade, shade, headParts, topLine) {
+  const black = shade(def.flank, nearShade),
+    white = shade([0.9, 0.88, 0.84], nearShade),
+    fromSide = 1 - faceOn;
+  /* over the upper leg: on the bones as they lie this moment, so that it goes with the stride */
+  for (let i = 0; i < 4; i++) {
+    const at = i * 5,
+      isFore = i & 1,
+      from = isFore ? 0.35 : 0.55,
+      a = [0, 1].map(j => [legAlong[at + 1 + j], legUp[at + 1 + j], legSide[at + 1 + j]]),
+      start = a[0].map((value, k) => lerp(value, a[1][k], from - 0.35));
+    strokeIndex = 524 + i;
+    stroke(
+      ...start, lerp(a[0][0], a[1][0], 0.45), lerp(a[0][1], a[1][1], 0.45), lerp(a[0][2], a[1][2], 0.45), ...a[1],
+      size * (isFore ? 0.075 : 0.09), black, times(black, 1.2), 0, 0.35, 0.03, midDetail
+    );
+  }
+  strokeIndex = 530;
+  stroke(
+    -0.24 * bodyLength, topLine(-0.24) * size - bodyDepth * 0.05, 0, -0.38 * bodyLength, topLine(-0.38) * size - bodyDepth * 0.04, 0,
+    -0.475 * bodyLength, topLine(-0.47) * size - bodyDepth * 0.12, 0, bodyDepth * 0.13, black, black, 1, 0.4, 0.05, midDetail
+  );
+  const {pf: pollAlong, pu: pollUp, HL: long} = headParts,
+    chestAlong = 0.45 * bodyLength,
+    chestUp = (topLine(0.3) - 0.3) * size;
+  strokeIndex = 531;
+  stroke(
+    pollAlong + long * 0.12, pollUp - long * 0.42, 0, lerp(pollAlong, chestAlong, 0.5) + long * 0.03, lerp(pollUp - long * 0.4, chestUp, 0.5) - long * 0.04, 0,
+    chestAlong, chestUp, 0, bodyDepth * 0.075, black, black, 1, 0.4, 0.05, midDetail * fromSide
+  );
+  /* the mask */
+  strokeIndex = 532;
+  headStroke(0.1, -0.02, 0, 0.45, -0.06, 0, 0.98, -0.1, 0, 0.62, white, white, 2, 0.25, 0.036, midDetail);
+  headStroke(0.02, 0.3, 0, 0.16, 0.02, 0, 0.3, -0.36, 0, 0.24, black, black, 0, 0.3, 0.045, midDetail * fromSide);
+  headStroke(0.36, 0.26, 0, 0.56, 0.16, 0, 0.76, 0.05, 0, lerp(0.26, 0.42, faceOn), black, black, 2, 0.3, 0.05, midDetail);
+}
+
 /* what a kind has besides: horns and antlers, a mane, a beard, a trunk, the marks of its coat */
 function extras(
   animal, def, build, size, bodyLength, bodyDepth, time, midDetail, fineDetail, side, nearShade, shade, headParts
@@ -3595,11 +3664,21 @@ function extras(
       else hornStroke(0, 0.12, 0.1, -0.5, 0.78, 0.26, -1.05, 0.42, 0.42, headLengthMetres * 0.13, ramHornColour, 1);
     } else if (kind === 'goat')
       hornStroke(0.02, 0.1, 0.1, 0, 0.5, 0.14, -0.2, 0.62, 0.18, headLengthMetres * 0.07, darkColour, 1);
-    else hornStroke(0.02, 0.1, 0.1, -0.2, 0.62, 0.3, -0.1, 1.2, 0.2, headLengthMetres * 0.07 + 0.012, darkColour, 1);
+    else if (kind === 'oryx')
+      /* two rapiers, almost as long as its leg, in the line of the face and hardly apart */
+      hornStroke(0.04, 0.1, 0.08, -0.62, 0.95, 0.16, -1.38, 1.72, 0.27, headLengthMetres * 0.085 + 0.008, darkColour, 1);
+    else if (def.latin.startsWith('Antidorcas')) {
+      /* a lyre: up and out, and the tips turned in */
+      const share = animal.male ? 1 : 0.72;
+      hornStroke(0.02, 0.1, 0.09, -0.1, 0.5 * share, 0.26, -0.16, 0.92 * share, 0.34, headLengthMetres * 0.09 + 0.01, darkColour, 0);
+      hornStroke(-0.14, 0.84 * share, 0.33, -0.12, 1.12 * share, 0.36, -0.02, 1.2 * share, 0.2, headLengthMetres * 0.055 + 0.01, darkColour, 1);
+    } else hornStroke(0.02, 0.1, 0.1, -0.2, 0.62, 0.3, -0.1, 1.2, 0.2, headLengthMetres * 0.07 + 0.012, darkColour, 1);
   }
   /* the neck from the withers to the poll, for what grows along it */
   const witherAlong = 0.22 * bodyLength,
     witherUp = (topLine(0.22) - 0.02) * size;
+  if (def.flank) flankMarks(def, build, size, bodyLength, midDetail * headParts.alongShare, nearShade, shade);
+  if (kind === 'oryx') oryxMarks(animal, def, size, bodyLength, bodyDepth, midDetail, nearShade, shade, headParts, topLine);
   if (kind === 'gnu')
     gnuCoat(animal, def, build, size, bodyLength, bodyDepth, midDetail, fineDetail, nearShade, shade, headParts);
   else if (kind === 'lynx' || kind === 'bobcat')

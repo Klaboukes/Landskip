@@ -778,8 +778,10 @@ const layOn = (
 const UP_NORMAL = [0, 1, 0];
 /* how thick the flowers and cushions of one kind (lowKind, of W.low) stand at a place: in its fields, under the trees,
    along the shore or in stretches of the open */
+/* how much of what grows there finds hold: nothing on a dune's sand or on a clay pan (dunes.js) */
+const openAt = (x, z) => (W.dunes ? 1 - W.dunes.bareAt(x, z) : 1);
 const stand = (lowKind, x, z, above, wood) => {
-  const thickness = standAnywhere(lowKind, x, z, above, wood);
+  const thickness = standAnywhere(lowKind, x, z, above, wood) * openAt(x, z);
   return thickness > 0 ? thickness * inBelt(W, lowKind.key, above) : thickness;
 };
 function standAnywhere(lowKind, x, z, above, wood) {
@@ -818,6 +820,8 @@ function sow(ci, cj, {B, grasses, reed, flowers, rc, rs}, begin, out) {
   if (normal[1] < 0.86) return;
   /* on an ice coast nothing grows through the snow, nor where the penguins tread */
   if (B.snowline && (snowAt(x, z) > 0.4 || guanoAt(W, x, z) > 0.25)) return;
+  const open = openAt(x, z);
+  if (open < 0.02) return;
   begin(x, z, normal, above);
   /* reeds: beds in the shallows and on the wet shore */
   if (reed && above < 0.9) {
@@ -851,7 +855,7 @@ function sow(ci, cj, {B, grasses, reed, flowers, rc, rs}, begin, out) {
   const patchy = 0.3 + 0.7 * smooth(0.4, 0.58, fbm(x * 0.085 + W.nx * 1.3, z * 0.085 + W.nz * 1.7, 2));
   if (
     grass &&
-    stepDice() < (grass.def.sparse || 1) * (1 - 0.6 * wood) * (W.snow ? 0.3 : 1) * smooth(0.9, 2, above) * patchy
+    stepDice() < (grass.def.sparse || 1) * (1 - 0.6 * wood) * (W.snow ? 0.3 : 1) * smooth(0.9, 2, above) * patchy * open
   )
     out(
       grass.def, newId(), x, z,
@@ -1012,7 +1016,7 @@ function* nearGround(steps, startI, startJ, ownDice, strokeLayer, roomFor) {
           if (thickness > 0.03) heads.push({d: lowKind.def, col: colOf(lowKind.def), m: Math.min(1, thickness)});
         }
       sward(layOn, born, ownDice, heightAt, four, {
-        grass: grass ? Math.min(1, (grass.def.sparse || 1) * 0.95) : 0,
+        grass: grass ? Math.min(1, (grass.def.sparse || 1) * 0.95) * openAt(x, z) : 0,
         tall:
           (grass ? Math.min(0.36, Math.max(0.12, (grass.def.h[0] + grass.def.h[1]) * 0.24)) : 0.12) *
           Math.max(0.45, roomFor(x, z)),
@@ -1191,7 +1195,7 @@ export function grassAt(x, z) {
   const def = grasses[grasses.length > 1 && fieldAt(W, x, z, 7) > 0.5 ? 1 : 0].def,
     biome = W.biomeDef,
     wood = smooth(biome.woodAt, biome.woodAt + 0.13, woodAt(W, x, z)) * Math.min(1, biome.cover);
-  const share = (def.sparse || 1) * (1 - 0.6 * wood) * (W.snow ? 0.3 : 1) * smooth(0.9, 2, above),
+  const share = (def.sparse || 1) * (1 - 0.6 * wood) * (W.snow ? 0.3 : 1) * smooth(0.9, 2, above) * openAt(x, z),
     tall = 0.8 + 0.5 * fbm(x * 0.03 + W.nz, z * 0.03 + W.nx, 2);
   return share > 0 ? [def.h[0] * tall, def.h[1] * tall, share] : null;
 }

@@ -252,7 +252,9 @@ const KIND = {
   Delichon: 'swallow', Progne: 'swallow', Tachycineta: 'swallow', Petrochelidon: 'swallow', Ptyonoprogne: 'swallow', Aeronautes: 'swift',
   /* what flies at night (hours.js) */
   Tyto: 'owl', Strix: 'owl', Caprimulgus: 'nightjar', Chordeiles: 'nightjar', Pipistrellus: 'bat', Tadarida: 'bat',
-  Noctilio: 'bat', Eidolon: 'fruitbat', Pteropus: 'fruitbat'
+  Noctilio: 'bat', Eidolon: 'fruitbat', Pteropus: 'fruitbat',
+  /* of the dry south of Africa (namib.js) */
+  Torgos: 'vulture', Melierax: 'buzzard', Pterocles: 'dove'
 };
 const GENERA = {
   Ciconia: {nl: 0.15, mode: 'soar', gl: 0.95, fg: 0.12},
@@ -322,6 +324,17 @@ const GENERA = {
     bb: 0.13, bf: 0.09, bd: 0.055, bw: 0.05, hl: 0.055, hd: 0.04, bk: 0.045, bkw: 0.012, tl: 0.085, tw: 0.04, ar: 0.4,
     c0: 0.21, c1: 0.17, c2: 0.02, af: 0.1, hb: 0.42, amp: 0.5
   },
+  /* a sandgrouse: a pigeon's body on long pointed wings, two thin feathers for a tail */
+  Pterocles: {bd: 0.075, bw: 0.07, hl: 0.05, hd: 0.045, bk: 0.02, c0: 0.17, c1: 0.145, c2: 0.03, tl: 0.2, tw: 0.035, tail: 'diamond', gl: 0.05},
+  /* the lappet-faced vulture: the broadest wings of all, a short tail, a huge bill */
+  Torgos: {c0: 0.225, c1: 0.24, c2: 0.14, fing: 7, fl: 0.08, hold: [0.08, 0.02], hl: 0.045, hd: 0.035, bk: 0.03, bkw: 0.02, tl: 0.11},
+  /* a chanting goshawk: long in the wing for its kin, and in the tail */
+  Melierax: {tl: 0.23, tw: 0.055, c0: 0.17, c1: 0.16, c2: 0.07, hold: [0.12, 0.03]},
+  Philetairus: {
+    bb: 0.13, bf: 0.08, bd: 0.06, bw: 0.055, hl: 0.055, hd: 0.05, bk: 0.026, bkw: 0.02, bill: 'heavy', tl: 0.1,
+    tw: 0.04, ar: 0.46, c0: 0.2, c1: 0.17, c2: 0.06, af: 0.06, hb: 0.2, amp: 0.6
+  },
+  Onychognathus: {bb: 0.14, bf: 0.09, bd: 0.055, bw: 0.05, hl: 0.055, hd: 0.042, bk: 0.036, bkw: 0.012, tl: 0.17, ar: 0.42, c0: 0.2, c1: 0.18, c2: 0.05},
   Quelea: {
     bb: 0.13, bf: 0.08, bd: 0.06, bw: 0.055, hl: 0.055, hd: 0.048, bk: 0.026, bkw: 0.022, bill: 'heavy', tl: 0.11,
     tw: 0.04, ar: 0.46, c0: 0.2, c1: 0.17, c2: 0.06, af: 0.06, hb: 0.2, amp: 0.6

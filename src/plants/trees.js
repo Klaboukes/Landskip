@@ -225,6 +225,10 @@ export function frame(def) {
   return build;
 }
 
+/* the rank (flora.js) of the wood that holds a crown up where one sees it do so: it stays as long as the trunk does. As
+   an ordinary bough (1) it went at some 100 units, long before the leaf, and the crown hung in the air over a post
+   (the owner, 2026-12-23, of the stone pines on a cape) */
+export const HOLDS = 0.4;
 /* THE BRUSH, lent by flora.js: paintStroke(rank, start, middle, end, width, pigment, pigment two, shape, dryness, sway
    at start, at end, light through, glow); R its dice for this plant */
 let paintStroke = null,
@@ -274,8 +278,8 @@ function wood(rank, start, middle, end, width, bark, sunlight, lightBark, shape 
         [SUNH[0] * 0.8, 0.3, SUNH[2] * 0.8], sunlight, middle[1], 0.95
       );
     stroke(
-      rank || 1, add(start, offset), add(middle, times(offset, 0.9)), add(end, times(offset, 0.5)), width * 0.42,
-      bright, mix3(bright, dark, 0.3), shape, 0.6
+      Math.max(rank, 1), add(start, offset), add(middle, times(offset, 0.9)), add(end, times(offset, 0.5)),
+      width * 0.42, bright, mix3(bright, dark, 0.3), shape, 0.6
     );
   }
 }
@@ -564,6 +568,9 @@ function broad(x, y, z, height, plant, sunlight, density, build) {
         (stem.b[0] + stem.f[0]) / 2 + between(-crook, crook), (stem.b[1] + stem.f[1]) / 2,
         (stem.b[2] + stem.f[2]) / 2 + between(-crook, crook)
       ];
+    /* where its limbs begin: a little way down in the trunk, on its bend. The brush has its full width only an eighth of
+       the way along, and begun at the fork a limb stood on the trunk's flat end as a point */
+    stem.root = toward(toward(stem.f, middle, 0.16), toward(middle, stem.b, 0.16), 0.16);
     /* a leader: each stem's own, up through the crown */
     if (build.lead)
       stem.lead = [
@@ -635,7 +642,10 @@ function broad(x, y, z, height, plant, sunlight, density, build) {
   }
   /* the limbs. A leader goes on up the middle and each mass hangs on a bough from it; else the trunk parts into main
      limbs, each mass on one */
-  const hidden = bare || build.airy > 0.3 ? 1 : 2.5,
+  const open = build.airy > 0.3,
+    hidden = bare || open ? 1 : 2.5,
+    /* the crown stands clear of the fork, or one looks through it: without its limbs it would float */
+    holding = bare || open || 1 - build.deep - build.clear > 0.06 ? HOLDS : 1,
     limbSunlight = bare ? sunlight : sunlight * 0.6 /* in leaf the limbs stand in the shade of the crown */,
     /* and have little of the light of the sky there either: a pale bark (a birch's, an ash's) lay on the dark leaf as a
        sabre */
@@ -669,7 +679,7 @@ function broad(x, y, z, height, plant, sunlight, density, build) {
         point = toward(base, source, branchT);
       const end = toward(point, mass.c, 0.75);
       wood(
-        mass.t < 0.4 ? 1 : hidden,
+        mass.t < 0.4 ? (bare ? HOLDS : 1) : hidden,
         point,
         [
           (point[0] + end[0]) / 2, Math.max(point[1], end[1]) + 0.15 * mass.rc * (build.droop > 0.3 ? 1 : 0.3),
@@ -699,7 +709,7 @@ function broad(x, y, z, height, plant, sunlight, density, build) {
           (stem.f[0] + end[0]) / 2 + between(-crook, crook), (stem.f[1] + end[1]) / 2 + between(-crook, crook) * 0.5,
           (stem.f[2] + end[2]) / 2 + between(-crook, crook)
         ];
-      wood(1, stem.f, middle, end, stem.w * 0.62, def.trunk, sunlight);
+      wood(holding, stem.root, middle, end, stem.w * 0.62, def.trunk, sunlight);
       limbs.push({e: end, am: limbAngle, w: stem.w * 0.62});
     }
     for (const mass of masses) {
@@ -716,10 +726,13 @@ function broad(x, y, z, height, plant, sunlight, density, build) {
         source = mass === masses[0] ? stems[0].f : best.e,
         crook = build.gnarl * mass.rc * 0.3,
         length = Math.hypot(end[0] - source[0], end[1] - source[1], end[2] - source[2]),
-        bend = length * 0.13;
+        bend = length * 0.13,
+        /* where the limbs end under the crown (a cherry, a fig: they spread low), the first bough of each holds it up */
+        carries = open || (holding === HOLDS && !best.carries && best.e[1] < crownFootY + crownDepth * 0.12);
+      if (carries && source === best.e) best.carries = true;
       /* a bough bends: up from its limb and over into its mass, and a little to one side */
       wood(
-        hidden,
+        carries ? HOLDS : hidden,
         source,
         [
           (source[0] + end[0]) / 2 + between(-crook, crook) + between(-bend, bend),
@@ -813,9 +826,10 @@ function pine(x, y, z, height, plant, sunlight, density, build) {
     const cloudRadius = crownRadius * build.plate * lerp(1, 0.62, t) * between(0.85, 1.15),
       cloudThick = cloudRadius * build.thick,
       centre = [trunkPoint[0] + Math.cos(angle) * reach, cloudY, trunkPoint[2] + Math.sin(angle) * reach];
+    /* the lower clouds stand furthest out from the trunk */
     if (reach > trunkWidth)
       wood(
-        1,
+        t < 0.5 ? HOLDS : 1,
         trunkPoint,
         [
           (trunkPoint[0] + centre[0]) / 2,
@@ -1204,17 +1218,18 @@ function umbrella(x, y, z, height, plant, sunlight, density, build) {
         lerp(fork[2], end[2], 0.45) + between(-0.3, 0.3)
       ];
     wood(
-      1, toward(fork, [x, y, z], 0.1), toward(fork, knee, 0.5), knee, trunkWidth * 0.55, def.trunk, sunlight, null, 0
+      HOLDS, toward(fork, [x, y, z], 0.1), toward(fork, knee, 0.5), knee, trunkWidth * 0.55, def.trunk, sunlight,
+      null, 0
     );
     const joint = toward(knee, fork, 0.2);
-    const branch = (to, width) =>
+    const branch = (rank, to, width) =>
       wood(
-        1, joint, [(knee[0] + to[0]) / 2, lerp(knee[1], to[1], 0.6), (knee[2] + to[2]) / 2], to, trunkWidth * width,
+        rank, joint, [(knee[0] + to[0]) / 2, lerp(knee[1], to[1], 0.6), (knee[2] + to[2]) / 2], to, trunkWidth * width,
         def.trunk, sunlight
       );
-    branch(end, 0.42);
+    branch(HOLDS, end, 0.42);
     if (i < build.limbs && spare.length)
-      branch(into(spare.reduce((best, other) => (apart(other, mass) < apart(best, mass) ? other : best))), 0.26);
+      branch(1, into(spare.reduce((best, other) => (apart(other, mass) < apart(best, mass) ? other : best))), 0.26);
   }
   const layerSun = sunlight * (1 - 0.25 * density);
   if (!leaf) {
@@ -1281,7 +1296,7 @@ function baobab(x, y, z, height, plant, sunlight) {
       (start[2] + end[2]) / 2 + Math.sin(angle) * length * 0.15
     ],
       colour = lit(def.trunk, [Math.cos(angle) * 0.5, 0.5, Math.sin(angle) * 0.5], sunlight, end[1]);
-    stroke(1, start, middle, end, width * 0.16, colour, times(colour, 1.25), 1, 0.4);
+    stroke(HOLDS, start, middle, end, width * 0.16, colour, times(colour, 1.25), 1, 0.4);
     /* each limb parts into a few short thick branches */
     for (let k = 0; k < 2; k++) {
       const angle2 = angle + between(-0.8, 0.8),

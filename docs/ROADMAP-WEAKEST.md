@@ -1,97 +1,27 @@
 # Roadmap: weakest, to rework
 
-What each step named as its weakest, in one place, so that a rework can be picked from it: "rework the dolphins" is a `/kind` job.
-The owner's own word counts for more: what they call bad goes in as a row, and a row goes out once they find its kind good.
-Begun on 2026-12-15; the sections of the steps say more on each.
+What is weak in the picture and worth a rework, a row each, so that one can be picked from it: "rework the hares" is a `/kind` job.
 
-A row of "Weakest, to rework" belongs to the step that its file does: `beasts.js` 27; `waders.js`, `swimmers.js`, `fliers.js` 28; `whales.js`, `fishes.js`, `gliders.js` 29; `trees.js`,
-`shrubs.js`, `flora.js` 30; `herbs.js` and the fields of flowers 31; `seabed.js` and the fields of the deep 32; the skies 33; `visit.js` 26. The step takes the row out when the owner finds the kind good.
-**All rows below but the heads of the hoofed animals were gone over on 2026-12-23** (`git show 86e0a95:docs/ROADMAP-WEAKEST.md` has what was wrong before): each says what it is like now and, after "Still", what is weak. They stay until the owner finds the kind good.
-The 45 rows reworked in the review of all kinds went out on 2026-12-22: the owner saw the pictures before and after and found them good. What was still weak in them is in this file's history (`git show 5c5cda6:docs/ROADMAP-WEAKEST.md`).
+**A row goes out as soon as whoever reworked it finds it good enough** (the owner, 2026-12-23: looking at every kind after a rework is too much for them). It does not wait for the owner. What they call bad comes in as a row, also
+when it stood here before, and goes before the others. A row says what is wrong now, not what was done; a small thing that is not worth a rework gets no row.
+
+A row belongs to the step that its file does: `beasts.js` 27; `waders.js`, `swimmers.js`, `fliers.js` 28; `whales.js`, `fishes.js`, `gliders.js` 29; `trees.js`, `shrubs.js`, `flora.js` 30; `herbs.js` and the fields of flowers 31;
+`seabed.js` and the fields of the deep 32; the skies 33; `visit.js` 26.
+
+What went out is in this file's history: 70 rows on 2026-12-23, each with what was done and what small thing is left (`git show 33fc76d:docs/ROADMAP-WEAKEST.md`), and 45 on 2026-12-22 (`git show 5c5cda6:docs/ROADMAP-WEAKEST.md`).
 
 | What | What is wrong | Step | File |
 | --- | --- | --- | --- |
-| Fiddler crabs | Reworked on 2026-12-23. Mud, tracks and balls of mud to live on, and the leaves beside them at their true size (some 10 cm). Still: at 2 to 3 cm they need the lens | 57 | `crawlers.js`, `sward.js` |
-| Sanderling | Reworked on 2026-12-23. A wash to run from: a thin sheet with a line of foam that comes up behind the flock and draws back (21). Still: its moment is not that of the painted surf beside it. To judge in motion | 57 | `waders.js` |
-| Tube sponges | Reworked on 2026-12-23. Tubes of every length with knobs, a lip and a mouth. Still: the lip is a little ragged from 3 m | 32 | `seabed.js` (`columns`) |
-| Giant kelp near the eye | Reworked on 2026-12-23. Puckered blades with a broken edge, and more of them. Still: the folds are flecks, not ridges | 32 | `seabed.js` (`giant`) |
-| Groupers and rockfish | Reworked on 2026-12-23. Each a build, fins and blotches of its own, and a face from before. Still: the Gulf and the golden grouper are near relatives | 29 | `fishes.js` |
-| Nurse shark, horn shark | Reworked on 2026-12-23. They rested by day already; new are barbels, blunt heads and a body that lies with the slope of the bed. One that sleeps lies clear of the corals and does not stir. No weak spot known | 29 | `fishes.js` |
-| Marabou | Reworked on 2026-12-23. Dark, thin legs, 1.5 steps a second as the real one. No weak spot known | 28 | `waders.js` |
-| Fish close to the lens | Reworked on 2026-12-23. Fins and marks melt into one shape, which then fades. Judged from stills, to judge in motion | 29 | `fauna.js` (`schools`) |
-| The great school of sardines | Reworked on 2026-12-23. More silver, clearer in green water, and the school parts toward the eye, so that the hole round the sea lion shows from the side (`SIDE`). Still: broadside the lower half is dark. To judge in motion, whether it flows (609) | 73 | `shoal.js`, `brush.js` (`SHOAL`) |
-| The shower toward a low sun | Reworked on 2026-12-23. Grey there too, with the evening light beside it (748, 717) | 70 | `rainfall.js` (`rainCol`) |
-| The wet land behind the shower | Reworked on 2026-12-23. Darker ground with pools that mirror the sky, plain from 8 to 45 m up, no more flicker than dry land. Still: under a warm sky the pools are as pink as the sky | 70 | `rainfall.js` (`wetted`) |
-| The starlings' cloud in motion | Reworked on 2026-12-23. A far bird is a dash of eight frames of flight: a sixth of the flicker (505 of 786 thousand pixels, was 3,239 or more), the cloud as dark as before. Still: through a lens its grain is a little like hair. To judge in motion, the flow (389) | 46 | `swarm.js` (`SOFT`, `DASH`, `WIDE`, `THICK`, `DARK`), `brush.js` (`SWARM`) |
-| The peregrine at the murmuration | Reworked on 2026-12-23. It dives from the eye's side at up to 47 m/s, in thin dark paint. Still: at its true size a dot of a few pixels; only a longer lens on the dive would show a falcon | 46 | `swarm.js` (`hawkAt`) |
-| Birds asleep on the water | Reworked on 2026-12-23. The neck along the back, the bill in the feathers. Still: from before a sleeping swan is a white dome with a point | 34 | `swimmers.js` |
-| Herds lying down | Reworked on 2026-12-23. A cow gets up rump first, a horse or a cat forehand first; the paws lie out in front, the haunch is one mass with the rump. Still: a bison holds its head very low as it gets up | 34 | `beasts.js` |
-| The wind on a field in full sun | Reworked on 2026-12-23. The shade behind a puff is deeper on bright grass (`moves` 5.6 to 9.7 in 143). To judge in motion | 63 | `brush.js` (`GALEWT`, `vGale`) |
-| The wind in a far wood | Gone over on 2026-12-23. Measured: `moves` 1.0 with wind, .5 without, so it is hardly seen. Left so on purpose: the wind in the trees was too much for the owner before | 63 | `brush.js`, `trees.js` |
-| Light on the ground and on trees, toward the sun | Reworked on 2026-12-23. Toward a low sun the ground, the trees and the shrubs show their dark side. Modest: to judge in 2 and 23 before sunset, whether it is enough | 54 | `brush.js`, `paint.js` |
-| Hares (mountain, European, jackrabbit, Arctic) | Reworked on 2026-12-23. A round body from before and behind; the mountain hare grey with short ears, the European tawny with long ones. Still: the jackrabbit differs from the European hare mostly in colour; from behind one hind leg is much paler than the other | 5, 27 | `beasts.js` |
-| Marked coats: spotted deer, hyena | Reworked on 2026-12-23. Spots from before and behind too; the hyena's blots uneven in size, also on neck, thighs and rump. Still: from straight before a chital shows hardly any | | `beasts.js` |
-| Cheetah, tiger | Reworked on 2026-12-23. The tiger without its spike, with a face of white cheeks and bars; the cheetah's spots broader from afar and on both shoulders. Still: a lying tiger's haunch bars cross the stripes of its body a little | 5, 27 | `beasts.js` |
-| Raccoon dog | Reworked on 2026-12-23. A soft saddle, long hair, a black throat, a round body. Its height (0.34 m) was looked up: 38 to 51 cm for the species, the Japanese one smaller without a figure found; kept | 5, 27 | `beasts.js` |
-| Marmot | Reworked on 2026-12-23. Round from before; upright a broad seat, a pale belly, dark hands before the chest. Still: upright from before the hands are a jagged dark patch, from behind two small dark wedges; no burrow | 5, 27 | `beasts.js` |
 | Heads of the hoofed animals (deer, bison, antelopes, horses, moose) | Never reworked: a flick and a soft dab across its end, one for every build but the muskox and the zebra. Near by a head is a tube without a face of its kind | 27 | `beasts.js` (`HEAD`) |
-| Muskox | Reworked on 2026-12-23. Locks of uneven length, a hump of wool that stands out, round from before and behind. Still: the pale saddle looks a little laid on | 5, 27 | `beasts.js` |
-| Secretarybird | Reworked on 2026-12-23. From before an orange face, spread quills and black thighs. No weak spot known | 6, 28 | `waders.js` |
-| Roadrunner | Reworked on 2026-12-23. A tail of three feathers, white at the tips. Still: small at 60 px | 6, 28 | `waders.js` |
-| Golden plover, dunlin | Reworked on 2026-12-23. A breast between two wings, the head clear of the body. No weak spot known | 6, 28 | `waders.js` |
-| Curlew, common crane, ostrich | Reworked on 2026-12-23. Shoulders and joined legs; the ostrich, the ibises and the spoonbills step as often as the real ones. Still: from straight ahead the curlew's bill is a dark stroke, its curve does not show | 6, 28 | `waders.js` |
-| Female ducks | Reworked on 2026-12-23. Each a brown, marks and a bill of her own. Still: at 60 px pintail and mallard are close | 11, 28 | `swimmers.js` |
-| Whistling duck, Egyptian goose | Reworked on 2026-12-23. The whistling duck's neck is thicker and browner. No weak spot known | 11, 28 | `swimmers.js` |
-| Ducks tipping up | Reworked on 2026-12-23. Tail, vent, crossed wing tips, paddling feet, rings in the water. Still: cut off straight at the water line | 11, 28 | `swimmers.js` |
-| Birds on the water, from the front | Reworked on 2026-12-23. A domed breast with the wings as shoulders; the wake has a dark side. Still: not judged on really pale water | 11, 28 | `swimmers.js` |
-| Owls, nightjars | Reworked on 2026-12-23. They glide, drop into the grass or on a stone beside their way, sit there 12 to 24 seconds (an owl upright, turning its head), and go on. Still: in tall grass one that sits cannot be seen; none sits in a tree | 34 | `fliers.js`, `world.js` (`stoops`) |
-| Bats, nighthawks | Reworked on 2026-12-23. They throw themselves from their circle after insects. Still: the beat stays at 3 a second (the owner's word for small ones; a real pipistrelle 12) | 34 | `fliers.js` |
-| Young loggerhead | Reworked on 2026-12-23. A build of its own: a broad shell with three rows of knobs and a toothed edge, a large head, long flippers. Still: from before the knobs do not show | 68 | `gliders.js` |
-| Manta | Reworked on 2026-12-23. A bent, swept wing with a beat that runs out along it. Still: for a moment of each beat a triangle from the side, which is its true shape | 14, 29 | `gliders.js` |
-| Humphead wrasse | Reworked on 2026-12-23. A hump, thick lips, upright scale lines, a face; looked at from above. No weak spot known | 13, 29 | `fishes.js` |
-| Giant sea bass, grouper | Reworked on 2026-12-23. They differ in build. No weak spot known | 13, 29 | `fishes.js` |
-| A pod's foam and smooth patches | Reworked on 2026-12-23. The crowns of spray no longer add up. Seen: 4 of ten spinner dolphins in the air at once (6). Still: a whole pod that leaps as one was not met; the Firefox figure is owed | 29 (15) | `whales.js` (`share`, `water`, `splash`) |
-| Broadleaf crowns, near by | Reworked on 2026-12-23. The boughs inside a crown stand in its shade, no pale sabres. The change in the picture as the eye moves close by was not measured | 30 | `trees.js`, `brush.js` (`leafy`) |
-| Birch, gewa in the dry season, mangrove apple | Gone over on 2026-12-23. Looked at: birch and gewa are good. Still: from 60 m on the mangrove apple's crown is thin and in separate tufts | 30 | `trees.js` |
-| Fan palm, doum palm | Reworked on 2026-12-23. Nine segments to a leaf, threads from their tips. No weak spot known | 22 | `shrubs.js` |
-| Crowns far off | Reworked on 2026-12-23. A crown's masses have a broken rim (31, 23), a wood past the map's edge as well. Still: from 60 m on a mangrove apple is thin; the shimmer is to be judged in motion | 58 | `brush.js` (`wholeRim`), `flora.js` (`keepFar`) |
-| Shrubs on a bright meadow, from high up | Reworked on 2026-12-23. They stand in thickets with open meadow between them (`gathered` in `world.js`), with light on top and a dark patch below. Still: single ones at noon in 168 read as dots from high up | 58 | `shrubs.js`, `world.js` (`clump`) |
-| The ground close to the eye | Reworked on 2026-12-23. Mats and cushions of flowers are low domes and lying leaf, not dark slivers; turf has the colour of its ground; short grass is dry flicks (7, 12, 143) | 58 | `sward.js` |
-| Grass, near and far | Reworked on 2026-12-23. Slim blades that come to a point, moss as low hummocks. Still: a few blunt feet in the nearest metre | 17, 31, 53 | `herbs.js`, `sward.js` |
-| Heads of grass and heather's sprays in a red light, seen against the sun | Reworked on 2026-12-23. Heather keeps its purple against a red sun; petals and heads glow a third less. No weak spot known | 17 | `herbs.js`, `brush.js` |
-| Fields of flowers | Reworked on 2026-12-23. Their colour lies in the ground in touches, not evenly. To judge from far off (19, 34) | 17, 31 | `paint.js` (`FIELDS`) |
-| Sea fans, near by | Reworked on 2026-12-23. A net over the whole face, from 7 m on branches and a veil. To judge at 2 m with the eye moving: more pixels change as it turns | 23 | `seabed.js` |
-| Sea grass | Reworked on 2026-12-23. Closes near by, darker at its feet, less bright. Still: separate shoots at the edge of a field | 23, 32 | `seabed.js` |
-| Strawberry anemones | Reworked on 2026-12-23. More polyps, over patches that lie on the rock. No weak spot known | 23 | `seabed.js` |
-| Yellow fields in the deep | Reworked on 2026-12-23. Separate animals, no yellow ground (48). No weak spot known | 23 | `paint.js` (`FIELDS`) |
-| A grey sky and a low sun, under water | Reworked on 2026-12-23. Away from a low sun the water is the blue of dusk, toward it gold-green (45); a grey day is as it was (14). Still: the window overhead is seldom in the picture | 20, 33 | `paint.js` (`seaSky`) |
-| A night under water | Reworked on 2026-12-23. The water lightens toward the moon at a level look (275, 133); a fish near the eye is lit by the world's light alone (black light 0). Still: the moon's window itself only for an eye that looks up | 20, 33 | `paint.js` (`seaSky`) |
-| Falling snow | Reworked on 2026-12-23. Larger, denser, firmer flakes with no more flicker (28, 216). To judge in motion | 20, 33 | `brush.js` (`SNOW`, `onLand`), `paint.js` (`flakeStrokes`) |
-| The snow sky | Reworked on 2026-12-23. One closed grey all round, without cream on the sun's side. No weak spot known | 20, 33 | `brush.js` (`skyCol`, `uBank`) |
-| The band of light under the stars | Reworked on 2026-12-23. The Milky Way in cool clouds with gaps (119); a full moon drowns most of it (53). Still: a world where it stands low was not looked at | 20, 33 | `paint.js` (`paintStars`) |
-| The shadow of a tree, through a long lens | Gone over on 2026-12-23. Looked into: neither the shadow nor the paint of the ground hides the legs of a small animal, but the grass before it, as it would. Not a fault | 21 | `flora.js` (`castShade`) |
-| Looking at a dolphin or a whale | Reworked on 2026-12-23. The shape under the water has a body, flukes and flippers; a humpback's pale flippers come out from under it | 21 (15), 29 | `whales.js`, `visit.js` |
-| Small birds that wheel (swallow, quelea, dove, parakeet, snow bunting) | Reworked on 2026-12-23. Their names are tried again every 40 seconds, so that a link comes when one can be followed. Still: a look at the whole flock was tried and undone (it was mostly empty sky) | 21 | `visit.js` (`birds`) |
-| The eye's own look at a herd among trees or in tall grass | Gone over on 2026-12-23. Measured again (`tools/hidden.js`): over a quarter hidden in 0 of 69 views (30), 2 of 36 (8) and 4 of 29 (23: a marabou's legs in the grass). Nothing changed. Still: seen from rather high | 26 | `visit.js` (`tightLens`, `legsSeen`, `standPlaces`), `sight.js` |
-| The eye's own look on a coral island | Gone over on 2026-12-23. Out of date: 9 or 10 looks in twenty minutes (3, 6, 27). Nothing changed | 26 | `visit.js` (`OWN.roam`), `world.js` (`track`) |
-| Fallen leaves | Reworked on 2026-12-23. As long as those of the tree they fell from, more of them where they are small; pines and cacti drop none. No weak spot known | 30 | `flora.js` (`LEAF_LENGTH`), `sward.js` |
-| A storm over a wood | Reworked on 2026-12-23. Green leaves in the low sun turn yellow and glow before the dark wall (11). Still: not in a day that passes | 20, 33 | `paint.js` (`setLight`, `LOOKS.storm`), `brush.js` (`bankSh`) |
-| Small four-legged animals walking (fox, jackal, gazelle) | Reworked on 2026-12-23. Strides 1.15 to 1.27 of the height for antelopes, dogs, foxes and the hyena: steps 1 to 10% above the true figure. Still: the island fox 14% below | 25, 27 | `beasts.js` (`FRAMES`) |
-| Heron, crane, stork walking | Reworked on 2026-12-23. Within 10% of the true steps. Still: the night heron 2.2 for 1.2 a second (short legs; the figure may not fit it) | 25, 28 | `waders.js` |
-| Cranes in the air | Reworked on 2026-12-23. Each of the three its own shape and marks. They only pass over by day in the travelling seasons already (`passage.js`). No weak spot known | 28 | `fliers.js`, `nature.js` |
-| Waders seen from before | Reworked on 2026-12-23. The whole family has a breast between two wings, joined legs, two eyes and a bill. Still: from behind a small pale patch under the tail | 28 | `waders.js` |
-| Fast birds in the air, clicked (jaeger, Franklin's gull, flamingo, lapwing) | Reworked on 2026-12-23. A name without a link is tried again every 40 seconds (the pink-footed goose in 36 gets one so). Still: Franklin's gull has none in 2 | 25 | `visit.js` (`birds`) |
-| Geese and swans on the land, a V that lands | Reworked on 2026-12-23. Webbed feet; the V touches down one after the other, and each bird runs out its speed; a flock no longer vanishes when its leader is out of the picture. To judge in motion (21) | 35 | `waders.js`, `fliers.js` |
-| Snow geese and lapwings that rise in a crowd | Reworked on 2026-12-23. White geese with neck, bill and a streak below them; lapwings with a white belly and crest (1205, 124). No weak spot known | 71 | `rising.js` |
-| Flamingos in the band | Reworked on 2026-12-23. Loose headings, an uneven width, rings round the legs, splashes where the sheet runs; the outer birds 15.4 m/s through the air (470). Still: a splash is two flicks | 72 | `flamingos.js`, `BAND` in `brush.js` |
-| Potato cod, common coral trout | Reworked on 2026-12-23. Blotches and spots lie loose. No weak spot known | 29 | `fishes.js` (`marks`) |
-| Flowerpot coral | Reworked on 2026-12-23. The heads are daisies near by. No weak spot known | 32 | `seabed.js` (`flowerpot`) |
-| The day that passes: crowns at another hour | Reworked on 2026-12-23. A crown is lifted on the side where the sun now is and sinks on the other. Still: slight with the sun behind the eye | 59 | `brush.js` (`relit`) |
-| The globe | Reworked on 2026-12-23. Britain, Ireland, Japan and the narrow lands in small strokes, twelve lakes, no gaps, no mark over the edge. Still: no clouds (tried: they read as scratches) | 64 | `globe.js`, `coasts.js` |
-| The sand round a crab | Reworked on 2026-12-23. Ripples, shells, weed, tracks and balls of mud by the kind of ground (104, 9, 6, 29). Still: faint in dull light (9) | 57 | `sward.js`, `paint.js` |
-| A line of geese or cranes | Reworked on 2026-12-23. White geese are white before a darker sky and dark toward the sun. The eye already waits for a line that is about to pass. Still: small at its true size | 69 | `skeins.js`, `visit.js` |
-| Where a flock rises | Reworked on 2026-12-23. Only where it is seen, and not into the face of the eye (302). Still: 56 is faint, 200 m off against the sun; 308 and 319 each have one rise behind trees | 71 | `rising.js` |
-| The day that passes: what does not go with it | Reworked on 2026-12-23. The stars turn, leaves lose their colour by the moon (2, 29), and gulls, crows, egrets and others fly in to roost at dusk and out after sunrise in about half the worlds. Snow stays on purpose: one winter day does not melt it. Still: the birds pass over, none lands | 59 | `day.js`, `brush.js` (`relit`) |
-| The sound of an island | Reworked on 2026-12-23. The surf gives way a little to the wind and the leaves (81, 3, 6, 27), and the first press turns the sound off. Measured, not heard | 62 | `ear.js` |
-| A photograph from near by, or one that fails | Reworked on 2026-12-23. Water strokes end in bristles, not in a straight edge (104); when no photograph can be made the page says so for nine seconds. No weak spot known | 65 | `brush.js`, `photo.js`, `main.js` |
-| Ice on the lakes | Reworked on 2026-12-23. Cracks and pressed ridges, snow drawn out along the wind, a dark edge before open water (106, 107, 26, 28). No weak spot known | 35 | `brush.js`, `paint.js` |
+| Hares: the jackrabbit | It differs from the European hare mostly in colour; from behind one hind leg is much paler than the other | 27 | `beasts.js` |
+| Marmot, upright | From before the hands are a jagged dark patch, from behind two small dark wedges; it has no burrow | 27 | `beasts.js` |
+| Muskox | The pale saddle looks a little laid on | 27 | `beasts.js` |
+| Spotted deer (chital) | From straight before it shows hardly any spots | 27 | `beasts.js` |
+| Ducks tipping up | Cut off straight at the water line | 28 | `swimmers.js` |
+| Owls | None sits in a tree: they come down on the ground or on a stone only | 34 | `fliers.js`, `world.js` (`stoops`) |
+| Giant kelp near the eye | The folds of a blade are flecks, not ridges | 32 | `seabed.js` (`giant`) |
+| Mangrove apple | From 60 m on its crown is thin and in separate tufts | 30, 58 | `trees.js`, `flora.js` (`keepFar`) |
+| Shrubs on a bright meadow, from high up | Single ones at noon read as dots (168) | 58 | `shrubs.js`, `world.js` (`clump`) |
+| Grass right before the eye | A few blunt feet in the nearest metre | 31, 53 | `herbs.js`, `sward.js` |
+| Birds that fly in to roost at dusk | They pass over, none lands | 59 | `day.js` |
+| Where a flock rises | In 56 it is faint, 200 m off against the sun; in 308 and 319 one rise each is behind trees | 71 | `rising.js` |

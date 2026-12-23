@@ -6,7 +6,6 @@ misses part of its goal. This is the one list of what is owed; a step's record i
 **Yours, the owner's**
 
 - [ ] Look at it in motion: nothing of the sweep was judged by a person. Most of all the eye that leaves its loop (26; `OWN` in `visit.js`, `roam: 0` keeps it on the loop), a large bird's wing near by (25), a crown against the sky as the eye drifts (30), a wood at some 80 and 180 units, where its pieces change fineness (36), a reef with fewer small kinds (32), a field of flowers on greener ground (31).
-- [ ] Say which kinds are good, so that their rows leave "Weakest, to rework".
 - [ ] Step 25's goal "the flicker is no more than before" cannot be met as worded: the count rises with an animal's speed. Reword it ("per metre a second, no more than before"), or say what is to be slowed again.
 
 **To measure**

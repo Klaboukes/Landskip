@@ -128,7 +128,8 @@ Say what was measured and what was only looked at.
 Open it in Firefox on a world where the family lives, and send the sheet before and after. Say what changed, what was
 measured, and **name the weakest kinds that remain**: the owner will see them anyway. Put them in `docs/ROADMAP-WEAKEST.md`, a row each. If it was a
 step of the roadmap, put it on record as the `roadmap` skill says, with status `done`. A row leaves
-`ROADMAP-WEAKEST.md` when the owner finds the kind good.
+`ROADMAP-WEAKEST.md` as soon as you find the kind good enough: the fault that was named is cured on the sheet, the measures fit, and what is left is not worth a rework. Do not
+wait for the owner to look (their word, 2026-12-23: every kind is too much to look at); what they call bad later comes back as a row.
 
 ## Adding a kind
 

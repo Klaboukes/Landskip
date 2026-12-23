@@ -1121,7 +1121,7 @@ Object.assign(LOW, {
   redurchin: flower('Red sea urchin', 'Mesocentrotus franciscanus', 0.12, 0.24, rgb(0.6, 0.1, 0.1), null, 'meadow'),
   ochrestar: flower('Ochre sea star', 'Pisaster ochraceus', 0.08, 0.16, rgb(0.85, 0.45, 0.15), null, 'meadow'),
   batstar: flower('Bat star', 'Patiria miniata', 0.06, 0.12, rgb(0.9, 0.35, 0.15), null, 'meadow'),
-  yellowzoanthid: cushion('Yellow cluster anemone', 'Parazoanthus axinellae', 0.06, 0.14, rgb(0.95, 0.75, 0.1), null, 'field'),
+  yellowzoanthid: cushion('Yellow cluster anemone', 'Parazoanthus axinellae', 0.06, 0.14, rgb(0.95, 0.75, 0.1), null, 'field', {tint: 0.05}),
   purplestar: flower('Purple sea star', 'Ophidiaster ophidianus', 0.06, 0.12, rgb(0.6, 0.15, 0.3), null, 'meadow'),
   longspine: flower('Long-spined sea urchin', 'Centrostephanus longispinus', 0.12, 0.24, rgb(0.2, 0.08, 0.25), null, 'meadow')
 });

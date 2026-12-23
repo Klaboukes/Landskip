@@ -1194,22 +1194,24 @@ function fan(x, y, z, height, def, albedo, build) {
     foot = [x, y - 0.05, z],
     width = height * build.w;
   if (build.veil) {
-    /* the net: a breath of its colour between the branches, through which the water shows: thin round touches that lie
-       in its plane, one before the other */
-    for (let i = 0; i < 3; i++) {
-      const shift = i ? (i - 1.5) * 0.9 : 0,
-        scale = i ? 0.62 : 1,
+    /* the net between the branches: marks that lie in its plane, one before the other, broken into fine flecks, so that the
+       water shows through its holes; whole from afar, a breath of its colour */
+    for (let i = 0; i < 5; i++) {
+      const shift = i ? (i - 2.5) * 0.4 : 0,
+        scale = i ? 0.4 : 0.74,
         colour = shade(
           vary(dark(tintedAlbedo, 0.8), 0.12), [SUNH[0] * 0.3, 0.5, SUNH[2] * 0.3], y + height * 0.6, 0.95
         ),
         planeShift = (i - 1) * 0.012,
         pointAt = fraction => [
-          x + along[0] * halfWidth * shift + face[0] * planeShift, y + height * fraction,
-          z + along[2] * halfWidth * shift + face[2] * planeShift
+          /* they part from the foot as the ribs do */
+          x + along[0] * halfWidth * shift * (0.35 + 1.05 * fraction) + face[0] * planeShift, y + height * fraction,
+          z + along[2] * halfWidth * shift * (0.35 + 1.05 * fraction) + face[2] * planeShift
         ];
       stroke(
-        i ? 0.5 : 0, pointAt(i ? 0.22 : 0.1), pointAt(i ? 0.5 : 0.55), pointAt(i ? 0.78 : 1), halfWidth * 2 * scale,
-        colour, light(colour), 3, 0, 0.5, 0, face, 0, 0.3 + 0.16 * build.veil
+        i ? 0.5 : 0, pointAt(i ? 0.24 : 0.12), pointAt(i ? 0.55 : 0.55), pointAt(i ? 0.9 - 0.1 * Math.abs(shift) : 1),
+        halfWidth * 2 * scale, colour, light(colour), leafage(2, halfWidth * 2 * scale, height * 0.023), 0.1, 0.5, 0, face, 0,
+        0.4 + 0.16 * build.veil
       );
     }
   }
@@ -1247,17 +1249,17 @@ function fan(x, y, z, height, def, albedo, build) {
     );
   }
   if (build.veil > 0.6)
-    for (let i = 0; i < 16; i++) {
-      /* near by, the meshes of the net */
+    for (let i = 0; i < 26; i++) {
+      /* near by, the meshes of the net: cross ties from branch to branch */
       const shift = between(-0.9, 0.9),
-        t = between(0.3, 0.9) * (1 - 0.35 * shift * shift),
+        t = Math.sqrt(between(0.2, 0.92)) * (1 - 0.3 * shift * shift),
         point = [x + along[0] * halfWidth * shift * t, y + height * t, z + along[2] * halfWidth * shift * t],
         angle = between(-1, 1),
         direction = [along[0] * Math.cos(angle), Math.sin(angle), along[2] * Math.cos(angle)],
         colour = shade(tintedAlbedo, [0, 0.7, 0], point[1], between(0.9, 1.15));
       stroke(
-        3, offset(point, direction, height * 0.06), offset(point, UP_NORMAL, height * 0.008),
-        offset(point, direction, -height * 0.06), height * 0.008, colour, colour, 1, 0.2, 0.4
+        2.4, offset(point, direction, height * 0.055), offset(point, UP_NORMAL, height * 0.012),
+        offset(point, direction, -height * 0.055), height * 0.009, colour, colour, 0, 0.1, 0.4
       );
     }
 }
@@ -1477,7 +1479,7 @@ function flowerpot(x, y, z, height, def, albedo) {
       ],
       length = reachOut * between(0.75, 1.15),
       head = offset(root, direction, length),
-      radius = height * between(0.1, 0.125),
+      radius = height * between(0.095, 0.125),
       /* the stalk stands on the stone, which is still, and its head goes with the water: stalk and head as one */
       stalkColour = shade(dark(tintedAlbedo, 0.8), side(direction), root[1], between(0.8, 1)),
       discColour = shade(vary(tintedAlbedo, 0.14), norm([direction[0] * 0.5, 0.8, direction[2] * 0.5]), head[1], between(0.92, 1.1)),
@@ -1491,10 +1493,27 @@ function flowerpot(x, y, z, height, def, albedo) {
     fringeSway = goes;
     fringeFrom = -1e6;
     const across = perpendicular(direction, null, 0);
+    /* from afar one touch; near by the arms, that run out past a smaller, darker one to blunt tips, through its middle from
+       side to side, all in the plane of the head */
+    const inner = dark(discColour, 0.8);
     stroke(
-      i % 2 ? 0.7 : 0.3, offset(head, across, -radius), offset(head, direction, radius * 0.2), offset(head, across, radius), radius * 2,
-      discColour, light(discColour), leafage(3, radius * 2, radius * 0.5), 0.2, 0.35, 0.05
+      i % 2 ? 0.7 : 0.3, offset(head, across, -radius * 0.74), offset(head, direction, radius * 0.1), offset(head, across, radius * 0.74),
+      radius * 1.5, inner, light(inner), 3, 0.2, 0.35, 0.05, direction
     );
+    const other = norm(cross(direction, across)),
+      turned = R() * TAU;
+    for (let k = 0; k < 6; k++) {
+      const turn = turned + (k * Math.PI) / 6,
+        reach = radius * between(0.98, 1.2),
+        ray = [0, 1, 2].map(q => (across[q] * Math.cos(turn) + other[q] * Math.sin(turn)) * reach),
+        droop = k % 2 ? 0.05 : -0.12,
+        armColour = k % 2 ? discColour : light(discColour),
+        end = sign => [0, 1, 2].map(q => head[q] + sign * ray[q] + direction[q] * radius * droop);
+      stroke(
+        k < 3 ? 0.8 : 1.6, end(-1), offset(head, direction, radius * 0.16), end(1), radius * 0.27, armColour, light(armColour), 0, 0.05,
+        0.35, 0.05, direction
+      );
+    }
     dab(i % 2 ? 2 : 1, offset(head, direction, radius * 0.25), radius * 0.27, eyeColour, light(eyeColour), 0.2, 0.1);
     fringeSway = 0;
   }
@@ -1857,7 +1876,7 @@ function tentacles(x, y, z, height, def, albedo, build) {
 
 /* THE KELPS. The brown leaf lets the day through (tr). A blade leaves its stem at foot, goes out the way angle, length
    long, and droops by droop */
-function blade(rank, foot, angle, length, width, droop, albedo, brightness = 1, loose = 0, rise = 0.1) {
+function blade(rank, foot, angle, length, width, droop, albedo, brightness = 1, loose = 0, rise = 0.1, crinkled = 0) {
   const cosAngle = Math.cos(angle),
     sinAngle = Math.sin(angle),
     middle = [foot[0] + cosAngle * length * 0.5, foot[1] + length * rise, foot[2] + sinAngle * length * 0.5],
@@ -1866,6 +1885,22 @@ function blade(rank, foot, angle, length, width, droop, albedo, brightness = 1, 
       vary(albedo, 0.2), norm([cosAngle * 0.4, 0.75, sinAngle * 0.4]), foot[1], brightness * between(0.86, 1.16)
     );
   stroke(rank, foot, middle, tip, width, colour, light(colour), 2, 0.22, 0.75, 0, null, loose);
+  /* near by, a giant kelp's blade is puckered all along: folds, light and dark by turns, on either side of its middle and
+     out over its edge, so that the edge is no clean line */
+  for (let k = 0; k < crinkled; k++) {
+    const t = (k + 0.9 + between(-0.2, 0.2)) / (crinkled + 0.9),
+      wide = width * Math.sin(Math.PI * clamp(t, 0.1, 0.9)),
+      up = (k % 2 ? 1 : -1) * wide * between(0.2, 0.32),
+      from = along(foot, middle, tip, Math.max(t - 0.13, 0)),
+      to = along(foot, middle, tip, Math.min(t + 0.13, 1)),
+      fold = k % 2 ? light(light(colour)) : dark(colour, between(0.72, 0.86));
+    from[1] += up * 0.5;
+    to[1] += up * 1.25;
+    stroke(
+      rank + 1 + 0.4 * (k % 2), from, [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2 + up * 0.3, (from[2] + to[2]) / 2], to, wide * 0.46, fold,
+      light(fold), 2, 0.3, 0.75, 0, null, loose
+    );
+  }
 }
 /* the foot of a kelp: a knot of roots that grips the rock */
 function holdfast(x, y, z, radius, albedo) {
@@ -1921,7 +1956,7 @@ function giant(x, y, z, height, def, albedo) {
         ropeColour, light(ropeColour), 0, 0.05, 0.3
       );
     /* round land the water is lower and the eye nearer: more blades, and smaller ones, on each rope */
-    const bladeCount = Math.round(W.under ? 5 + ropeHeight * 0.78 : 6 + ropeHeight * 1.7),
+    const bladeCount = Math.round(W.under ? 6 + ropeHeight * 1.15 : 6 + ropeHeight * 1.8),
       bladeLength = W.under ? 0.92 + height * 0.022 : 0.86;
     let side = rope % 2 ? 1 : -1;
     for (let i = 0; i < bladeCount; i++) {
@@ -1931,8 +1966,8 @@ function giant(x, y, z, height, def, albedo) {
       const angle = swellBearing + side * between(0.35, 1.35),
         length = bladeLength * between(0.75, 1.2) * (t < 0.15 ? 0.7 : 1);
       blade(
-        i % 3 === 0 ? 0.5 : i % 3 === 1 ? 1 : 2, point, angle, length, length * 0.23, between(0.05, 0.4), albedo,
-        lerp(0.85, 1.06, t), 0.3, between(0.04, 0.16)
+        i % 3 === 0 ? 0.5 : i % 3 === 1 ? 1 : 2, point, angle, length, length * 0.18, between(-0.12, 0.38), albedo,
+        lerp(0.85, 1.06, t), 0.3, between(0, 0.16), 4
       );
       if (i % 2) {
         const floatColour = shade(light(albedo), [0, 0.8, 0], point[1], 1.1),
@@ -2272,10 +2307,68 @@ function elkhorn(x, y, z, height, def, albedo) {
     }
   }
 }
-/* TUBES AND PILLARS: a cluster of them from one foot. hollow: a tube sponge, each with its dark mouth and pale rim; not:
+/* TUBE SPONGES: tubes of every length from one foot, thin where they begin and widest near the mouth, that part and bow
+   outward. Three straight strokes to a tube, light, middle and dark, made planks of them side by side: so a tube is one
+   darker mark, and on it knobbed touches that lie round it, each lit by the way it faces; round its mouth a lip of
+   touches that lean out, and in it the dark */
+function tubes(x, y, z, height, def, albedo, build) {
+  const startAngle = R() * TAU;
+  for (let i = 0; i < build.n; i++) {
+    const u = Math.sqrt(i / build.n),
+      angle = startAngle + i * 2.4 + between(-0.3, 0.3),
+      out = [Math.cos(angle) * u, 0, Math.sin(angle) * u],
+      tall = height * (1 - 0.6 * u) * between(0.72, 1.05),
+      width = height * build.w * between(0.82, 1.25),
+      lean = tall * build.lean * between(0.8, 1.5),
+      foot = [x + out[0] * height * build.foot, y - 0.05, z + out[2] * height * build.foot],
+      top = [foot[0] + out[0] * lean + between(-0.05, 0.05) * tall, y + tall, foot[2] + out[2] * lean + between(-0.05, 0.05) * tall],
+      middle = offset(toward(foot, top, 0.5), out, lean * 0.22),
+      tint = vary(albedo, 0.2),
+      core = shade(dark(tint, 0.8), [0, 0.6, 0], middle[1], 0.9),
+      axis = norm([top[0] - middle[0], top[1] - middle[1], top[2] - middle[2]]);
+    /* set down at the mouth, broad, and drawn in to the foot */
+    stroke(0, offset(top, axis, -width * 0.1), middle, foot, width, core, core, 0, 0.12);
+    stroke(0.2, toward(foot, middle, 0.35), toward(foot, middle, 0.1), offset(foot, UP_NORMAL, -0.02), width * 0.7, core, core, 2, 0.2);
+    const rows = Math.round(clamp(3 + (tall / width) * 0.7, 4, 7));
+    for (let row = 0; row < rows; row++)
+      for (let k = 0; k < 4; k++) {
+        const t = clamp((row + 0.6 + between(-0.25, 0.25)) / rows, 0.08, 0.95),
+          turn = startAngle + k * 1.571 + row * 0.8 + between(-0.25, 0.25),
+          normal = norm([Math.cos(turn), 0.22, Math.sin(turn)]),
+          round = width * lerp(0.36, 0.47, smoothT(t)),
+          centre = offset(along(foot, middle, top, t), normal, round * 0.92),
+          across = [-Math.sin(turn), 0, Math.cos(turn)],
+          half = width * between(0.27, 0.36),
+          /* lit as something round and rough is, softly: the side in the shade no black scale */
+          colour = shade(vary(tint, 0.1), norm([Math.cos(turn) * 0.5, 0.62, Math.sin(turn) * 0.5]), centre[1], between(0.9, 1.1));
+        stroke(
+          k % 2 ? 1 : 0.4, offset(offset(centre, across, -half), normal, -half * 0.35), centre,
+          offset(offset(centre, across, half), normal, -half * 0.35), (tall / rows) * between(0.85, 1.15), colour, light(colour), 2, 0.25,
+          0, 0, normal
+        );
+      }
+    /* the lip, a ring of touches on the end that lean outward, and the dark within */
+    const rim = shade(pale(tint, 0.3), UP_NORMAL, top[1], 1.05),
+      inside = shade(dark(tint, 0.3), [0, 0.5, 0], top[1], 0.6);
+    for (let k = 0; k < 6; k++) {
+      const turn = startAngle + k * 1.047,
+        normal = norm([Math.cos(turn), 0.5, Math.sin(turn)]),
+        centre = offset(offset(top, [Math.cos(turn), 0, Math.sin(turn)], width * 0.44), axis, -width * 0.06),
+        across = [-Math.sin(turn) * width * 0.3, 0, Math.cos(turn) * width * 0.3];
+      stroke(
+        k % 2 ? 0.6 : 0.3, [centre[0] - across[0], centre[1], centre[2] - across[2]], centre,
+        [centre[0] + across[0], centre[1], centre[2] + across[2]], width * 0.24, rim, light(rim), 2, 0.15, 0, 0, normal
+      );
+    }
+    disc(0.5, offset(top, axis, 0.004), width * 0.36, inside, light(inside), axis);
+  }
+}
+const smoothT = t => t * t * (3 - 2 * t);
+/* PILLARS (tubes: above): a cluster of them from one foot,
    a pillar coral, tapering to a round top, and furred by day with its open animals. n: how many, w: how thick (of the
    height), lean: how far they part */
 function columns(x, y, z, height, def, albedo, build) {
+  if (build.hollow) return tubes(x, y, z, height, def, albedo, build);
   const startAngle = R() * TAU,
     count = build.n;
   for (let i = 0; i < count; i++) {
@@ -2305,12 +2398,7 @@ function columns(x, y, z, height, def, albedo, build) {
       1, shifted(toward(top, middle, 0.06), 1), shifted(middle, 1), shifted(toward(foot, middle, 0.3), 1),
       width * 0.4, lightColour, light(lightColour), 0, 0.4
     );
-    if (build.hollow) {
-      const rim = shade(pale(tint, 0.42), UP_NORMAL, top[1], 1.08),
-        inside = shade(dark(tint, 0.35), [0, 0.5, 0], top[1], 0.6);
-      disc(0.5, offset(top, UP_NORMAL, 0.004), width * 0.54, rim, light(rim));
-      disc(0.6, offset(top, UP_NORMAL, 0.012), width * 0.36, inside, light(inside));
-    } else {
+    {
       const fur = Math.round(6 + tall * 5);
       for (let k = 0; k < fur; k++) {
         const t = between(0.12, 1),
@@ -2477,7 +2565,7 @@ const LOW_FORMS = {
   Linckia: {how: star, r: 1.9, w: 0.36, skin: 0, few: 0.35},
   Ophidiaster: {how: star, r: 1.8, w: 0.3, skin: 1, few: 0.4},
   Pisaster: {how: star, r: 1.5, w: 0.62, skin: 2, few: 0.5},
-  Corynactis: {how: polyps, n: 18, r: 0.036, tent: 6, tip: [0.96, 0.9, 0.92]},
+  Corynactis: {how: polyps, n: 26, r: 0.04, tent: 6, tip: [0.96, 0.9, 0.92]},
   Parazoanthus: {how: polyps, n: 17, r: 0.036, tent: 7, stalk: 1}, Calliarthron: {how: joints},
   Halimeda: {how: joints, plate: 1},
   'Strongylocentrotus purpuratus': {how: urchin, species: 0.5, n: 26}, Mesocentrotus: {how: urchin, species: 1, n: 26},
@@ -2521,8 +2609,8 @@ function seagrass(x, y, z, height, baseColour, normal, build, groundAt) {
       const markY = groundAt(markX, markZ) + thickness * 0.3,
         /* turf: how bright it is; in a deep meadow of tall straps it lies in their shade */
         colour = shade(
-          vary(mix3(baseColour, W.ground.sand, build.turf ? 0.1 : 0.28), 0.12), upNormal, markY,
-          brightness * (build.turf || 1)
+          vary(mix3(baseColour, W.ground.sand, build.turf ? 0.1 : 0.14), 0.12), upNormal, markY,
+          brightness * (build.turf || 0.74)
         );
       floorStroke(
         rank, [markX, markY - thickness * 0.5, markZ], [markX + between(-0.1, 0.1), markY, markZ + between(-0.1, 0.1)],
@@ -2534,10 +2622,11 @@ function seagrass(x, y, z, height, baseColour, normal, build, groundAt) {
       angle = touchDice() * TAU,
       distance = between(0.6, 1);
     turfMark(0.1 * touchDice(), x, z, thickness, (1.3 + thickness * 0.6) * between(0.8, 1.2), between(0.98, 1.08));
-    turfMark(
-      0.1 + 0.1 * touchDice(), x + Math.cos(angle) * distance, z + Math.sin(angle) * distance, thickness * 0.9,
-      (1.1 + thickness * 0.6) * between(0.8, 1.2), between(1, 1.12)
-    );
+    for (let k = 0; k < 2; k++)
+      turfMark(
+        0.1 + 0.1 * touchDice(), x + Math.cos(angle + k * 2.3) * distance, z + Math.sin(angle + k * 2.3) * distance, thickness * (0.9 - 0.25 * k),
+        (1.1 + thickness * 0.6) * between(0.8, 1.2), between(0.86, 1.04)
+      );
   }
   for (let i = 0; i < build.shoots; i++) {
     const shootX = x + plantBetween(-1, 1),
@@ -2559,10 +2648,14 @@ function seagrass(x, y, z, height, baseColour, normal, build, groundAt) {
           shootX + leanX * (build.tall ? 0.2 : 0.3), shootY + length * rise * (build.tall ? 0.66 : 0.6),
           shootZ + leanZ * (build.tall ? 0.2 : 0.3)
         ],
-        colour = shade(vary(baseColour, 0.3), upNormal, y + length * 0.6, between(0.82, 1.2));
+        /* the straps shade one another: dark at the foot, and one in four an old brown one */
+        old = !level && (i * 0.381 + k * 0.27) % 1 < 0.24,
+        colour = shade(
+          vary(old ? mix3(baseColour, [0.3, 0.24, 0.12], 0.55) : baseColour, 0.34), upNormal, y + length * 0.6, between(0.62, 1.02)
+        );
       floorStroke(
         level ? FINE : 0.02 + 0.6 * ((i * 0.618 + k * 0.37) % 1), [shootX, shootY, shootZ], middle, top,
-        (build.w + height * 0.014) * (level ? 0.7 : 1.2), colour, light(light(colour)), level ? 0 : 1, 0.15, 0,
+        (build.w + height * 0.014) * (level ? 0.7 : 1.2), dark(colour, 0.8), light(colour), level ? 0 : 1, 0.15, 0,
         tipSway, 0.45, 0, null, 0.9, 1.5
       );
       if (level && build.tip && k === 0) {
@@ -2947,13 +3040,18 @@ function polyps(x, y, z, height, baseColour, normal, build, groundAt) {
     if (!level) {
       const colour = shade(vary(baseColour, 0.24), normal, y, between(0.88, 1.12));
       floorDab(0.08 + 0.045 * i, centre, radius * 1.5, colour, light(colour), {flat: 0.62, gl: 0.15, grow: 1.2});
-      if (i < 5) {
-        const underColour = shade(dark(baseColour, 0.72), normal, y, 0.85);
+      /* the skin they make together: flecked marks that lie on the rock and close it between the polyps, each fleck the
+         size of one of them, so that there is no gap of bare rock from a step away and a sheet of colour from ten */
+      if (i % 4 === 0) {
+        const underColour = shade(vary(dark(baseColour, build.stalk ? 0.72 : 0.8), 0.2), normal, y, 0.92),
+          turn = angle * 1.7,
+          half = build.stalk ? 0.2 : 0.36,
+          dx = Math.cos(turn) * half,
+          dz = Math.sin(turn) * half,
+          ground = (gx, gz) => [gx, groundAt(gx, gz) + 0.02 + height * 0.12, gz];
         floorStroke(
-          0.05 + 0.1 * i, [centre[0] - 0.3, centre[1] - height * 0.4, centre[2] - 0.15],
-          [centre[0], centre[1] - height * 0.35, centre[2]],
-          [centre[0] + 0.3, centre[1] - height * 0.4, centre[2] + 0.15], 0.42, underColour, light(underColour), 0, 0.5,
-          0, 0, 0, 0, normal
+          0.04 + 0.02 * i, ground(px - dx, pz - dz), ground(px, pz), ground(px + dx, pz + dz), half * 1.5, underColour,
+          light(underColour), leafage(2, half * 1.5, build.r * (build.stalk ? 1.3 : 2.2)), 0.3, 0, 0, 0, 0, normal
         );
       }
     } else {

@@ -1937,13 +1937,25 @@ export function shade(waterLayer, op, birthTime, animal, def, time) {
     );
     lie(waterLayer, index, UP_NORMAL);
   };
+  /* a humpback's long flippers are pale: under the water they show first. The body is laid over their
+     roots, so that they come out of it */
+  if (build.pec[2] && def.flip) {
+    const c = inLight(def.flip, lightTop),
+      bodyHalf = halfWidth(build, 0.3, depth),
+      flipperLength = build.pec[1] * size;
+    for (let s = -1; s <= 1; s += 2)
+      patch(
+        3, s * bodyHalf * 0.45, 4, s * (bodyHalf + flipperLength * 0.5), 5, s * (bodyHalf + flipperLength * 0.8),
+        flipperLength * 0.21 * Math.min(acrossStretch, 1.6), c, 0.24, 2
+      );
+  }
   {
     /* how broad it shows at a place of its spine: its back, and of its flank what the eye sees from the side */
     const broad = u => 2 * (halfWidth(build, u, depth) + 0.7 * halfDepth(build, u) * depth) * alongStretch,
       w = broad(build.mx),
       core = times(topColour, 0.8);
     patch(-0.4, 0, 3.6, 0, 9, 0, w * 1.36, topColour, 0.8);
-    patch(0, 0, 4, 0, 10, 0, w * 0.86, core, 0.34, 2);
+    patch(0, 0, 4, 0, 10, 0, w * 0.86, core, 0.46, 2);
     patch(5.5, 0, 8, 0, SEGMENTS + 0.4, 0, broad(0.7) * 1.7, core, 0.7);
   }
   {
@@ -1961,17 +1973,6 @@ export function shade(waterLayer, op, birthTime, animal, def, time) {
       patch(
         at, s * out * 0.6, at + 0.5 * build.pec[1] * SEGMENTS, s * (out + long * 0.45), at + build.pec[1] * SEGMENTS,
         s * (out + long * 0.7), long * 0.36 * Math.min(acrossStretch, 1.4), topColour, 0.5, 2
-      );
-  }
-  /* a humpback's long flippers are pale: under the water they show first */
-  if (build.pec[2] && def.flip) {
-    const c = inLight(def.flip, lightTop),
-      bodyHalf = halfWidth(build, 0.3, depth),
-      flipperLength = build.pec[1] * size;
-    for (let s = -1; s <= 1; s += 2)
-      patch(
-        3, s * bodyHalf, 4, s * (bodyHalf + flipperLength * 0.5), 5, s * (bodyHalf + flipperLength * 0.8),
-        flipperLength * 0.25 * Math.min(acrossStretch, 1.6), c, 0.3, 2
       );
   }
 }

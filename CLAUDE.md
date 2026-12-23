@@ -46,9 +46,11 @@ The game this grew from (evolution, stories, saves) was dropped on 2026-12-14 an
   modules for minutes. `.claude/launch.json` does this for the preview pane. One server for each worktree, on a port of its
   own, with a folder of its own for pictures (`SHOTS`). Stop only the server you started: another may belong to a session at work.
 - **Showing a change:** when it is ready to be looked at, open it in Firefox without being asked:
-  `Start-Process firefox 'http://localhost:<port>/'`, on the port of your own server, and name the branch. The pane is for
+  `node tools/show.mjs <port> <seed>`, on the port of your own server, and name the branch. It waits until no bench runs,
+  so start it in the background, and leave that server running while the owner looks. The pane is for
   measuring; the owner looks in Firefox. First make sure that port serves your worktree, or it shows another session's code.
-- **One bench at a time**, over all sessions: they share one graphics card, and another that paints spoils the numbers.
+- **One bench at a time**, over all sessions: they share one graphics card, and another that paints spoils the numbers. `tools/bench.ps1` and `tools/checks.mjs` wait for each other by themselves (`tools/turns.mjs`),
+  so start a bench in the background. For a measurement of your own, in the pane say, take a turn first: `node tools/turns.mjs hold 10 "what for"`.
 - Test a change with `/check`. The owner judges by eye, in motion: when they send a screen recording, `/recording` reads it.
 - Adding a plant or an animal, or reworking how one is painted or moves, goes by `/kind`: one standard for all of them, so
   that no session invents its own. `beasts.js` is the example.

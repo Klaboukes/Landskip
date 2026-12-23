@@ -105,6 +105,11 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) hush();
   else if (context) begin();
 });
+/* the same for a page that holds its picture still (main.js) */
+export function rest(held) {
+  if (held) hush();
+  else if (context) begin();
+}
 if (on) stay();
 if (deaf) begin();
 

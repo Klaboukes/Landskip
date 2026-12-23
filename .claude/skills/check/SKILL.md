@@ -19,7 +19,7 @@ What needs no browser is in `tools/checks.mjs`; the rest is measured by hand. Th
 | `index.html`, `ui.js` | Page |
 | `ear.js`, `voices.js`, `sound.js`, `wind.js` | Sound (`wind.js`: Motion too) |
 
-Always first: `node tools/checks.mjs` (some 40 seconds, on half of the cores): every module parses and finds the others, a seed fixes its world, every kind has its names and its lore. GitHub runs it on every pull request too.
+Always first: `node tools/checks.mjs` (some 40 seconds, on half of the cores): every module parses and finds the others, a seed fixes its world, every kind has its names and its lore. GitHub runs it on every pull request too. While a bench of any session runs it waits, and says for whom (`speed.md`, "Taking turns"): then start it in the background.
 
 ## The browser
 

@@ -206,11 +206,14 @@ export function paintSkein(group, def, time, opacity, seen) {
       distance = Math.hypot(bird.x - cam.x, bird.y - cam.y, bird.z - cam.z);
     if (distance > SKEIN.GONE || !seen(bird, distance)) continue;
     bird.dim = dim;
-    bird.tilt = TILT;
-    const bold = lerp(1, BOLD, smooth(NEAR, FULL, distance)),
-      shown = opacity * bold * (1 - smooth(SKEIN.DIM, SKEIN.GONE, distance));
-    flier(birdLayer, birdLayer, shown, startTime - 60, bird, def, time);
+    farBird(bird, def, time, opacity * (1 - smooth(SKEIN.DIM, SKEIN.GONE, distance)), distance);
   }
+}
+/* one bird far off against the sky, in thin paint: also the falcon at a murmuration (swarm.js), which in the paint of
+   the birds near by was not there at all, its lines less than a pixel wide */
+export function farBird(bird, def, time, opacity, distance) {
+  bird.tilt = TILT;
+  flier(birdLayer, birdLayer, opacity * lerp(1, BOLD, smooth(NEAR, FULL, distance)), startTime - 60, bird, def, time);
 }
 export const hangSkeins = () => {
   birdMesh.visible = birdLayer.n > 0;

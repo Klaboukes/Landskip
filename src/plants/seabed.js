@@ -2309,7 +2309,7 @@ function elkhorn(x, y, z, height, def, albedo) {
 }
 /* TUBE SPONGES: tubes of every length from one foot, thin where they begin and widest near the mouth, that part and bow
    outward. Three straight strokes to a tube, light, middle and dark, made planks of them side by side: so a tube is one
-   darker mark, and on it knobbed touches that lie round it, each lit by the way it faces; round its mouth a lip of
+   darker mark, and on it round knobs that lie about it, each lit by the way it faces; round its mouth a lip of
    touches that lean out, and in it the dark */
 function tubes(x, y, z, height, def, albedo, build) {
   const startAngle = R() * TAU;
@@ -2331,19 +2331,21 @@ function tubes(x, y, z, height, def, albedo, build) {
     stroke(0.2, toward(foot, middle, 0.35), toward(foot, middle, 0.1), offset(foot, UP_NORMAL, -0.02), width * 0.7, core, core, 2, 0.2);
     const rows = Math.round(clamp(3 + (tall / width) * 0.7, 4, 7));
     for (let row = 0; row < rows; row++)
-      for (let k = 0; k < 4; k++) {
+      for (let k = 0; k < 5; k++) {
         const t = clamp((row + 0.6 + between(-0.25, 0.25)) / rows, 0.08, 0.95),
-          turn = startAngle + k * 1.571 + row * 0.8 + between(-0.25, 0.25),
+          turn = startAngle + k * 1.257 + row * 0.8 + between(-0.25, 0.25),
           normal = norm([Math.cos(turn), 0.22, Math.sin(turn)]),
           round = width * lerp(0.36, 0.47, smoothT(t)),
-          centre = offset(along(foot, middle, top, t), normal, round * 0.92),
+          centre = offset(along(foot, middle, top, t), normal, round * 0.84),
           across = [-Math.sin(turn), 0, Math.cos(turn)],
-          half = width * between(0.27, 0.36),
+          half = width * between(0.15, 0.25),
           /* lit as something round and rough is, softly: the side in the shade no black scale */
-          colour = shade(vary(tint, 0.1), norm([Math.cos(turn) * 0.5, 0.62, Math.sin(turn) * 0.5]), centre[1], between(0.9, 1.1));
+          colour = shade(
+            vary(dark(tint, 0.9), 0.08), norm([Math.cos(turn) * 0.45, 0.66, Math.sin(turn) * 0.45]), centre[1], between(0.88, 1.06)
+          );
         stroke(
           k % 2 ? 1 : 0.4, offset(offset(centre, across, -half), normal, -half * 0.35), centre,
-          offset(offset(centre, across, half), normal, -half * 0.35), (tall / rows) * between(0.85, 1.15), colour, light(colour), 2, 0.25,
+          offset(offset(centre, across, half), normal, -half * 0.35), half * between(1.7, 2.3), colour, vary(colour, 0.06), 3, 0.25,
           0, 0, normal
         );
       }

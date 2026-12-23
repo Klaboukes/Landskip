@@ -544,6 +544,7 @@ function setLight(given) {
           ? 0.1
           : lerp(worldLight.cloud, 0, shut);
     SUNK = UNDER ? 0 : smooth(0.5, 0.72, luma(look.sun) / (luma(look.sun) + luma(look.amb) + 1e-6)) * (1 - shut);
+    brassy = sky.kind === 'storm' && !given && !UNDER ? 1 : 0;
     uniforms.uBack.value = BACK = SUNK * (1 - smooth(20, 52, SUNEL));
     uniforms.uShadow.value = UNDER
       ? 0.7 * Math.exp(-Math.max(SURF - W.hill - 4, 0) * attenuation * 1.3) * (look.net === undefined ? 1 : look.net)
@@ -1017,11 +1018,22 @@ function lightOn(nx, ny, nz, vis, y) {
 export function lit(albedo, n, visible, y, gain = 1) {
   lightOn(n[0], n[1], n[2], visible, y);
   const colour = [
+/* before a storm (brassy, 0 to 1) the low sun under the wall of cloud goes through a leaf as well as onto it: what is
+   green and lies in the sun turns yellow and glows, as sand does by itself; a wood stood there as dark paint (world 11).
+   Not in a day that passes: there the paint outlives the storm */
+let brassy = 0;
     albedo[0] * lightValue[0] * gain, albedo[1] * lightValue[1] * gain, albedo[2] * lightValue[2] * gain
   ];
   if (day) colour[3] = tagOf(n, visible);
   return colour;
 }
+  if (brassy > 0 && albedo[1] > albedo[0]) {
+    const facing = n[0] * SUN[0] + n[1] * SUN[1] + n[2] * SUN[2],
+      through =
+        brassy * visible * clamp(facing * 1.4 + 0.2, 0, 1) * Math.min(1, (albedo[1] / (albedo[0] + 1e-4) - 1) * 2.5);
+    colour[0] *= 1 + 0.75 * through;
+    colour[1] *= 1 + 0.42 * through;
+  }
 /* IN A DAY THAT PASSES a colour takes with it what light it was painted in (its fourth number): the way it faces and how
    much of the sun it had, so that the brush can give it another (relit in brush.js). Three times 40 steps, 16 steps,
    and 8 for how much the mark glows, in one number. mix3 and times (world.js) and the painters' own colour sums hand

@@ -776,6 +776,17 @@ vec3 waterCol(vec3 M, float k, float depth, float ruf) {
   return mix(waterBody(depth) * .7, refl, F * (1. - .45 * shoal(depth)) * (1. - .6 * ruf)) * (.86 + .28 * r1);
 }
 #endif
+  /* close before the sea lion and behind it they also part for the eye that looks at it, or they hide the hole */
+  vec3 sight = lion - cameraPosition;
+  float lionFar = max(length(sight), .1);
+  sight /= lionFar;
+  d = p - cameraPosition;
+  float before = dot(d, sight);
+  open = SHSIDE * smoothstep(6., 12., lionFar) * smoothstep(lionFar - 10., lionFar - 2., before)
+      * (1. - smoothstep(lionFar + 1., lionFar + 8., before));
+  out3 = d - sight * before + (own - .5) * .5;
+  r = sqrt(dot(out3, out3) + 1.);
+  p += out3 / r * (pow(r * r * r + open * open * open, 1. / 3.) - r);
 void main() {
   float surf = 0.,
     deep = 99.,
@@ -1274,12 +1285,17 @@ ${curtainGLSL}
     /* the school shades itself: the light comes from above, and a fish with many over it has little of it, and mirrors
        the others and not the water. That is what makes a body of them from afar, light on top and dark below; near by the eye sees
        in between them, and less of it */
-    float shade = mix(.16, .33, smoothstep(6., 32., px)) + .8 * exp(-1.5 * max(sqrt(max(1. - dot(a0.xy, a0.xy), 0.)) - a0.z, 0.));
-    vec3 flankCol = mix(uShT * .6, silver, .74) * (shade * (.9 + .2 * h11(seed * 5.3))),
+    float shade = mix(.2, .4, smoothstep(6., 32., px)) + .9 * exp(-1.5 * max(sqrt(max(1. - dot(a0.xy, a0.xy), 0.)) - a0.z, 0.));
+    /* those on the eye's side of the school have open water before their flank, and mirror that */
+    vec2 eyeward = normalize(v.xz + vec2(1e-5));
+    float outside = smoothstep(-.15, .7, dot(a0.xy, vec2(dot(eyeward, uShE.xy), dot(eyeward, vec2(-uShE.y, uShE.x)))));
+    vec3 flankCol = mix(uShT * .6, silver, .74) * (mix(shade, 1., .6 * outside) * (.9 + .2 * h11(seed * 5.3))),
       backCol = uShB * shade,
       bellyCol = uShW2 * shade,
       hazeKeep, hazeAdd;
-    hazeOf(p, hazeKeep, hazeAdd);
+    /* the water between takes two thirds of what it would: in the green of a kelp forest a school thirty metres off was
+       hardly there, and it is what there is to see */
+    hazeOf(mix(cameraPosition, p, .66), hazeKeep, hazeAdd);
     birth = -1e3;
 #ifdef SHPART
     /* its strokes: from, over, to, each how far along it from the snout and how high in shares of its depth; how wide;
@@ -1349,6 +1365,8 @@ ${curtainGLSL}
     middle = 2. * vec3(mid.x, midY + .3, mid.y) - .5 * (start + end);
     op *= uCast.y * smoothstep(.2, .36, shadeOf(tShade, foot).y) * smoothstep(uSea + .05, uSea + .2, midY);
   }
+    /* a flank is round: its upper half mirrors what is above it, so that upright too it is lighter than the water */
+    mirrored = normalize(mirrored + vec3(0., .55, 0.));
 #endif
   /* how much the finer wave breaks a puff up: much in low growth, little in a tree, whose limbs must go together where
      they join */

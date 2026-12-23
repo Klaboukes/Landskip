@@ -702,6 +702,14 @@ function water(waterStrokes, animal, def, build, size, time, near, skyColour, lo
         arm2X + arm2NormalX * sign * spread2, arm2Z + arm2NormalZ * sign * spread2, size * (0.15 + 0.22 * lowEye), pale,
         mix3(pale, skyColour, 0.5), 4, 0.6, (0.26 + 0.12 * lowEye) * speedShare
       );
+    /* and the dark side of the swell, within each arm: on pale water it is this that shows */
+    for (let sign = -1; sign <= 1; sign += 2)
+      waterStroke(
+        sternX - sinHeading * sign * halfWidth * 0.5, sternZ + cosHeading * sign * halfWidth * 0.5,
+        arm1X + arm1NormalX * sign * (spread1 - size * 0.17), arm1Z + arm1NormalZ * sign * (spread1 - size * 0.17),
+        arm2X + arm2NormalX * sign * (spread2 - size * 0.2), arm2Z + arm2NormalZ * sign * (spread2 - size * 0.2),
+        size * (0.1 + 0.16 * lowEye), dark, mix3(dark, skyColour, 0.5), 4, 0.6, (0.24 + 0.14 * lowEye) * speedShare
+      );
     wakeAt(animal, 1.6);
     waterStroke(
       sternX, sternZ, (sternX + wakePoint[0]) * 0.5, (sternZ + wakePoint[1]) * 0.5, wakePoint[0], wakePoint[1],

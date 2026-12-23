@@ -115,6 +115,16 @@ export function dayAt(day, since) {
     own: 1 - smooth(8, OWN_LIGHT, Math.abs(round)), night: smooth(EVEN + 5, DARK, sun), swap: sun < EVEN
   };
 }
+/* and the other way round: how many seconds after the world opened the sun first stands so high, going down or coming up;
+   null where it never does, as in the summer of the tundra */
+export function whenSun(day, height, rises) {
+  const swing = (day.top - day.low) / 2,
+    share = (height - day.low - swing) / swing;
+  if (Math.abs(share) > 1) return null;
+  const turn = Math.acos(share),
+    away = day.shareOf(rises ? TAU - turn : turn) - day.start;
+  return (away - Math.floor(away)) * DAY;
+}
 /* the few words for the hour (those of hour in world.js are for the light a world opens with) */
 export function wordsAt(W, day, at, weather) {
   if (at.own > 0.5) return W.sub;

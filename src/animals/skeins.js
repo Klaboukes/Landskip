@@ -10,7 +10,7 @@
 // through the air, at its kind's pace, and the wind carries it off that way: in a side wind it comes over at a slant.
 import {TAU, lerp, mix3, smooth, mkRng} from '../world/world.js';
 import {layer, strokeMesh, strokeMat} from '../paint/brush.js';
-import {COMMON, LIGHT, SUNH, hang, cam, lit, startTime} from '../paint/paint.js';
+import {COMMON, LIGHT, SUNH, hang, cam, dayAhead, lit, startTime} from '../paint/paint.js';
 import {flier, flyFrame} from './fliers.js';
 import {inTime} from './timely.js';
 
@@ -73,6 +73,33 @@ function stringsOf(line) {
   return strings;
 }
 
+/* A LOOSE FLOCK on its way to its roost (homing in passage.js) is no line: a drawn-out cloud, thicker toward the front,
+   a few birds straggling behind, each drifting a little to and fro among the others. ROOM: how far apart they fly, in
+   spans, and never less than a metre and a half */
+const ROOM = 3.4;
+function cloudOf(line) {
+  if (known.has(line)) return known.get(line);
+  const R = mkRng(Math.floor(line.own * 1e6) + 7),
+    wide = Math.sqrt(line.n),
+    birds = Array.from({length: line.n}, () => ({
+      back: (R() ** 1.7 * 2.1 - 0.4) * wide, aside: (R() + R() - 1) * wide * 0.8, up: (R() + R() - 1) * wide * 0.22,
+      turn: lerp(0.16, 0.36, R()), phase: R() * TAU
+    })),
+    clouds = [{at: birds, birds}];
+  known.set(line, clouds);
+  return clouds;
+}
+function placeLoose(line, one, size, since, fx, fz, out) {
+  const room = Math.max(1.5, ROOM * size),
+    lag = room * (one.back + 0.5 * sin(since * one.turn + one.phase)),
+    sways = 0.6 * sin(since * one.turn * 0.8 + one.phase * 2) + 0.7 * sin(since * 0.07 + one.back * 0.3),
+    rises = 0.25 * sin(since * one.turn * 1.2 + one.phase * 3),
+    lateral = room * (one.aside + sways);
+  out[0] = line.x + line.vx * since - fx * lag - fz * lateral;
+  out[1] = line.y + 2 * sin(since * 0.05 + line.own * TAU) + room * (one.up + rises);
+  out[2] = line.z + line.vz * since - fz * lag + fx * lateral;
+}
+
 /* does a line come over that is nearest at this time? In a day that passes not by night, nor in weather they do not travel
    in, both as it comes up out of the haze and as it is nearest */
 const UNFIT = ['mist', 'storm', 'rain', 'snow'];
@@ -80,15 +107,20 @@ export const comesOver = (line, time) =>
   inTime(Math.max(0, time - SKEIN.FROM / Math.hypot(line.vx, line.vz)), time, UNFIT);
 
 /* the line that is over at this time, or null: into passing [the line, how many seconds until it is nearest] */
-const passing = [null, 0];
+const passing = [null, 0],
+  sinceNearest = (line, pass, time) => {
+    const since = (time - line.at) % pass.period;
+    return since < -pass.period / 2 ? since + pass.period : since > pass.period / 2 ? since - pass.period : since;
+  },
+  isOver = (line, since) => {
+    const way = since * Math.hypot(line.vx, line.vz);
+    return way > -SKEIN.FROM - (line.loose ? 250 : 0) && way < SKEIN.TO;
+  };
 function lineAt(pass, time) {
   passing[0] = null;
   for (const line of pass.list) {
-    let since = (time - line.at) % pass.period;
-    if (since < -pass.period / 2) since += pass.period;
-    else if (since > pass.period / 2) since -= pass.period;
-    const way = since * Math.hypot(line.vx, line.vz);
-    if (way > -SKEIN.FROM && way < SKEIN.TO && comesOver(line, time - since)) {
+    const since = sinceNearest(line, pass, time);
+    if (isOver(line, since) && comesOver(line, time - since)) {
       passing[0] = line;
       passing[1] = since;
       return line;
@@ -100,6 +132,7 @@ function lineAt(pass, time) {
 /* where bird i of a string is at a time (since: seconds from when the line is nearest), into out. fx, fz: the way it
    heads */
 function place(line, string, i, bird, size, since, fx, fz, out) {
+  if (line.loose) return placeLoose(line, string.birds[i], size, since, fx, fz, out);
   const point = string.point + string.swing * sin(since * string.turn + string.phase),
     from = string.at[i] - point,
     off = Math.hypot(from, ROUND),
@@ -133,14 +166,15 @@ const P0 = [0, 0, 0],
   EPS = 0.1;
 export function skein(group, def, time) {
   const line = lineAt(group.g.pass, time);
-  if (!line) return 0;
-  const since = passing[1],
-    build = flyFrame(def),
+  return line ? along(group, def, time, line, passing[1]) : 0;
+}
+function along(group, def, time, line, since) {
+  const build = flyFrame(def),
     pace = Math.hypot(line.vx - line.wx, line.vz - line.wz),
     fx = (line.vx - line.wx) / pace,
     fz = (line.vz - line.wz) / pace;
   let k = 0;
-  for (const string of stringsOf(line))
+  for (const string of line.loose ? cloudOf(line) : stringsOf(line))
     for (let i = 0; i < string.at.length; i++) {
       const bird = group.list[k++];
       place(line, string, i, bird, def.span, since - EPS, fx, fz, P0);
@@ -199,8 +233,18 @@ function dimOf(group, def, count) {
 /* painted: every bird in the thin layer, by how far off it is. seen: is this place in the picture (fauna.js) */
 export const clearSkeins = () => (birdLayer.n = 0);
 export function paintSkein(group, def, time, opacity, seen) {
-  const count = skein(group, def, time),
-    dim = dimOf(group, def, count);
+  const {pass} = group.g;
+  if (!pass.home) return paintBirds(group, def, time, opacity, seen, skein(group, def, time));
+  /* flocks that go home come soon after each other: all that are over are painted, each with the same birds of the list.
+     Their hours are those of the day, not counted from when the world opened, and they go in any weather */
+  for (const line of pass.list) {
+    const since = sinceNearest(line, pass, time + dayAhead);
+    if (isOver(line, since))
+      paintBirds(group, def, time, opacity, seen, along(group, def, time, line, since));
+  }
+}
+function paintBirds(group, def, time, opacity, seen, count) {
+  const dim = dimOf(group, def, count);
   for (let i = 0; i < count; i++) {
     const bird = group.list[i],
       distance = Math.hypot(bird.x - cam.x, bird.y - cam.y, bird.z - cam.z);

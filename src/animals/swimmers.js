@@ -679,6 +679,25 @@ function water(waterStrokes, animal, def, build, size, time, near, skyColour, lo
       );
     }
   }
+  /* tipped up it keeps the water moving round it with its feet: two rings that go out from it, one after the other */
+  const paddling = animal.pm === 'upend' ? smooth(0.5, 1, animal.g) : 0;
+  if (paddling > 0)
+    for (let ring = 0; ring < 2; ring++) {
+      const turns = time * 0.55 + animal.ph + ring / 2,
+        age = turns - Math.floor(turns),
+        radius = halfWidth * (1.25 + 1.9 * age),
+        strength = 0.42 * Math.sin(PI * age) * paddling;
+      for (let k = 0; k < 4; k++) {
+        const angle = (k * PI) / 2 + heading + ring * 0.7,
+          ringColour = ring ? dark : pale;
+        waterStroke(
+          animal.x + Math.cos(angle) * radius, animal.z + Math.sin(angle) * radius,
+          animal.x + Math.cos(angle + PI / 4) * radius * 1.08, animal.z + Math.sin(angle + PI / 4) * radius * 1.08,
+          animal.x + Math.cos(angle + PI / 2) * radius, animal.z + Math.sin(angle + PI / 2) * radius,
+          size * 0.05 + radius * 0.12, ringColour, ringColour, 4, 0.5, strength
+        );
+      }
+    }
   /* the wake: two arms that open out behind it, as far as where it was four seconds ago, and the furrow it leaves. From
      low over the water (lowEye) an arm that lies flat is a thin line: it is painted broader there, as the low eye sees
      the swell of it */
@@ -910,24 +929,62 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
       );
     }
   }
-  /* TIPPED UP: what stands out of the water is the hind half of the body, broad where it meets the water and narrowing
-     to the tail: a wedge */
+  /* TIPPED UP: what stands out of the water is the hind half of the body, round like the end of an egg, the short tail
+     pointing up from it. On the belly's side the vent, dark or pale, below the tail; on the back's side the folded
+     wings, their long feathers crossed over the rump. Which of the two shows is where the eye stands: from before the
+     back, from behind the belly, from the side the edge of both */
   if (tippedUp > 0) {
-    const wedgeColour = mix3(sternColour, flankColour, 0.8);
+    const share = showMasses * tippedUp,
+      backShown = smooth(-0.45, 0.25, facing),
+      bellyShown = smooth(0.45, -0.25, facing),
+      broad = lerp(bodyHeight * 1.65, halfWidth * 1.95, endOn),
+      upended = (x0, h0, s0, x1, h1, s1, x2, h2, s2, width, c1, c2, shape, lift, opacity) =>
+        stroke(
+          alongAt(x0, ratio * h0), upAt(x0, ratio * h0), s0, alongAt(x1, ratio * h1), upAt(x1, ratio * h1), s1,
+          alongAt(x2, ratio * h2), upAt(x2, ratio * h2), s2, width, c1, c2, shape, 0.25, lift, opacity
+        ),
+      near = flankOffset * 0.5;
     strokeIndex = 39;
-    stroke(
-      alongAt(0.03, ratio * 0.15), upAt(0.03, ratio * 0.15), flankOffset * 0.5, alongAt(-0.22, ratio * 0.2),
-      upAt(-0.22, ratio * 0.2), flankOffset * 0.5, alongAt(-0.5, ratio * (0.2 + stern * 0.3)),
-      upAt(-0.5, ratio * (0.2 + stern * 0.3)), flankOffset * 0.3, bodyHeight * 1.9, wedgeColour, sternColour, 1, 0.25,
-      0.01, showMasses * tippedUp
+    upended(0.3, 0.3, near, -0.12, 0.3, near, -0.52, 0.32, near, broad, flankColour, flankColour, 2, 0.01, share);
+    /* the tail: three short feathers from the end of it, the middle one longest */
+    const tailColour = shade(colours.tl, nearShade);
+    for (let k = -1; k <= 1; k++) {
+      strokeIndex = 240 + k;
+      upended(
+        -0.36, 0.34, near, -0.52, 0.36 + 0.1 * k * (1 - endOn), near + k * halfWidth * 0.18 * endOn,
+        k ? -0.62 : -0.68, 0.4 + 0.24 * k * (1 - endOn), near + k * halfWidth * 0.42 * endOn, bodyHeight * 0.3,
+        times(tailColour, k ? 1.05 : 0.92), tailColour, 1, 0.012 + 0.001 * k, share
+      );
+    }
+    strokeIndex = 243;
+    upended(
+      -0.2, 0.08, near, -0.36, lerp(0, 0.2, endOn), near, -0.52, 0.24, near, lerp(bodyHeight * 0.75, halfWidth, endOn),
+      sternColour, times(sternColour, 1.05), 2, 0.016, share * bellyShown
     );
+    for (let sign = -1; sign <= 1; sign += 2) {
+      const wingColour = shade(colours.bk, wingShade(sign)),
+        tipColour = colours.prim ? shade(colours.prim, wingShade(sign)) : times(wingColour, 0.55),
+        nearWing = 0.002 * sign * (sideSeen < 0 ? -1 : 1),
+        /* from the side the wing nearer to the eye alone */
+        shown = share * backShown * (sign * sideSeen < 0 ? endOn : 1);
+      strokeIndex = 245 + sign;
+      upended(
+        0.25, 0.62, sign * halfWidth * 0.5, -0.1, 0.72, sign * halfWidth * 0.56, -0.4, 0.56, sign * halfWidth * 0.2,
+        lerp(bodyHeight * 0.62, halfWidth * 0.9, endOn), times(wingColour, 1.05), wingColour, 2, 0.018 + nearWing, shown
+      );
+      upended(
+        -0.2, 0.62, sign * halfWidth * 0.4, -0.38, 0.52, sign * halfWidth * 0.06, -0.53, 0.44,
+        -sign * halfWidth * 0.34, bodyHeight * 0.24,
+        tipColour, tipColour, 1, 0.022 + nearWing, shown
+      );
+    }
   }
   strokeIndex = 3;
   stroke(
     alongAt(-0.24, ratio * 0.25), upAt(-0.24, ratio * 0.25), flankOffset * 0.8,
     alongAt(-0.42, ratio * (0.3 + stern * 0.45)), upAt(-0.42, ratio * (0.3 + stern * 0.45)), flankOffset * 0.6,
     alongAt(-0.53, ratio * (stern + 0.08)), upAt(-0.53, ratio * (stern + 0.08)), flankOffset * 0.3, bodyHeight * 0.85,
-    sternColour, times(sternColour, 1.04), 1, 0.3, 0.008, showMasses
+    sternColour, times(sternColour, 1.04), 1, 0.3, 0.008, showMasses * (1 - tippedUp)
   );
   /* a patch on the flank (a teal's white spot, the cream before a pintail's stern): it lies along the edge of the
      stern, up from the water toward the tail */
@@ -938,7 +995,7 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
       alongAt(-0.17, ratio * 0.08), upAt(-0.17, ratio * 0.08), flankOffset * 1.02, alongAt(-0.27, ratio * 0.24),
       upAt(-0.27, ratio * 0.24), flankOffset * 1.02, alongAt(-0.4, ratio * (0.4 + stern * 0.3)),
       upAt(-0.4, ratio * (0.4 + stern * 0.3)), flankOffset * 0.8, bodyHeight * 0.36, patchColour,
-      mix3(patchColour, flankColour, 0.35), 2, 0.6, 0.012, showMasses
+      mix3(patchColour, flankColour, 0.35), 2, 0.6, 0.012, showMasses * (1 - tippedUp)
     );
   }
   /* the folded wings, on each side of the back, from the shoulder to over the tail: the far one first, in its shade;
@@ -947,16 +1004,14 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
     const sign = k ? (sideSeen < 0 ? -1 : 1) : sideSeen < 0 ? 1 : -1,
       shadeHere = wingShade(sign),
       wingColour = shade(colours.bk, shadeHere),
-      wingSide = (sign * halfWidth * 0.5 + flankOffset * 0.25) * (1 - 0.5 * tippedUp),
-      wingLift = 0.016 * (0.5 + 0.5 * sign * sideSeen),
-      wingHeight = 1 - 0.45 * tippedUp;
+      wingSide = sign * halfWidth * 0.5 + flankOffset * 0.25,
+      wingLift = 0.016 * (0.5 + 0.5 * sign * sideSeen);
     strokeIndex = 5 + k * 2;
     stroke(
-      alongAt(0.22, ratio * 0.6 * wingHeight), upAt(0.22, ratio * 0.6 * wingHeight), wingSide,
-      alongAt(-0.14, ratio * 0.76 * wingHeight), upAt(-0.14, ratio * 0.76 * wingHeight), wingSide * 1.1,
-      alongAt(-0.54, ratio * (0.66 + stern * 0.45) * wingHeight),
-      upAt(-0.54, ratio * (0.66 + stern * 0.45) * wingHeight), wingSide * 0.6, bodyHeight * 0.72 * (1 - 0.3 * tippedUp),
-      wingColour, times(wingColour, 1.06), 2, 0.3, wingLift, showMasses * wingsMerged
+      alongAt(0.22, ratio * 0.6), upAt(0.22, ratio * 0.6), wingSide, alongAt(-0.14, ratio * 0.76),
+      upAt(-0.14, ratio * 0.76), wingSide * 1.1, alongAt(-0.54, ratio * (0.66 + stern * 0.45)),
+      upAt(-0.54, ratio * (0.66 + stern * 0.45)), wingSide * 0.6, bodyHeight * 0.72, wingColour,
+      times(wingColour, 1.06), 2, 0.3, wingLift, showMasses * wingsMerged * (1 - tippedUp)
     );
     if (colours.prim) {
       const primColour = shade(colours.prim, shadeHere);
@@ -964,7 +1019,8 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
         alongAt(-0.3, ratio * (0.74 + stern * 0.25)), upAt(-0.3, ratio * (0.74 + stern * 0.25)), wingSide * 0.9,
         alongAt(-0.45, ratio * (0.72 + stern * 0.38)), upAt(-0.45, ratio * (0.72 + stern * 0.38)), wingSide * 0.7,
         alongAt(-0.6, ratio * (0.66 + stern * 0.48)), upAt(-0.6, ratio * (0.66 + stern * 0.48)), wingSide * 0.4,
-        bodyHeight * 0.42, primColour, times(primColour, 1.1), 1, 0.3, wingLift + 0.004, showMasses * wingsMerged
+        bodyHeight * 0.42, primColour, times(primColour, 1.1), 1, 0.3, wingLift + 0.004,
+        showMasses * wingsMerged * (1 - tippedUp)
       );
     }
     if (colours.spec && showDetail > 0) {
@@ -997,7 +1053,7 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
       tailAlong + Math.cos(tailAngle) * tailLength * 0.4, tailUp - Math.sin(tailAngle) * tailLength * 0.4, 0,
       tailAlong - Math.cos(tailAngle) * tailLength * 0.3, tailUp + Math.sin(tailAngle) * tailLength * 0.3, 0,
       tailAlong - Math.cos(tailAngle) * tailLength, tailUp + Math.sin(tailAngle) * tailLength, 0, bodyHeight * 0.4,
-      tailColour, times(tailColour, 0.9), 1, 0.3, 0.012, showMasses
+      tailColour, times(tailColour, 0.9), 1, 0.3, 0.012, showMasses * (1 - tippedUp)
     );
     if (colours.pin) {
       const pinColour = shade(colours.pin, nearShade),
@@ -1336,15 +1392,24 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
   if (animal.pm === 'upend' && animal.g > 0.6 && colours.feet) {
     const feetColour = shade(colours.feet, nearShade),
       share = (animal.g - 0.6) / 0.4,
-      swing = Math.sin(time * 3 + animal.ph) * 0.2;
+      /* they kick in turn, at the sides, close over the water, to hold it there */
+      hipAlong = alongAt(-0.13, ratio * 0.1),
+      hipUp = upAt(-0.13, ratio * 0.1);
     strokeIndex = 30;
     for (let sign = -1; sign <= 1; sign += 2) {
-      const footAlong = alongAt(-0.25, 0),
-        footUp = upAt(-0.25, 0);
+      const kick = Math.sin(time * 7 + animal.ph + (sign * PI) / 2),
+        footAlong = hipAlong - bodyLength * (0.13 + 0.07 * kick),
+        footUp = hipUp + bodyLength * (0.05 + 0.04 * kick),
+        out = sign * halfWidth * 1.15;
       stroke(
-        footAlong, footUp, sign * halfWidth * 0.4, footAlong - bodyLength * 0.08,
-        footUp + bodyLength * (0.06 + sign * swing * 0.04), sign * halfWidth * 0.6, footAlong - bodyLength * 0.14,
-        footUp + bodyLength * 0.1, sign * halfWidth * 0.7, halfWidth * 0.3, feetColour, feetColour, 1, 0.3, 0.02,
+        hipAlong, hipUp, sign * halfWidth * 0.75, (hipAlong + footAlong) * 0.5,
+        (hipUp + footUp) * 0.5 + bodyLength * 0.01, sign * halfWidth, footAlong, footUp, out, halfWidth * 0.13,
+        feetColour, feetColour, 0, 0.3, 0.02, showDetail * share
+      );
+      stroke(
+        footAlong - bodyLength * (0.055 + 0.03 * kick), footUp + bodyLength * (0.075 - 0.03 * kick), out * 1.12,
+        footAlong - bodyLength * 0.03, footUp + bodyLength * 0.035, out * 1.06, footAlong + bodyLength * 0.012,
+        footUp - bodyLength * 0.008, out, halfWidth * 0.42, times(feetColour, 0.88), feetColour, 1, 0.3, 0.021,
         showDetail * share
       );
     }

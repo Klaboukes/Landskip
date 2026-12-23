@@ -71,7 +71,7 @@ const BROAD = {
   },
   mangrove: {clear: 0.4, limbs: 4, rise: 0.8, deep: 0.6, lumps: 5, lump: 0.55, dabs: 4, lights: 1},
   sundari: {
-    clear: 0.36, lead: 1, limbs: 5, rise: 0.6, deep: 0.6, shape: 'egg', cw: 0.95, lumps: 5, lump: 0.5, dabs: 4,
+    clear: 0.36, lead: 1, limbs: 5, rise: 0.6, deep: 0.6, shape: 'egg', cw: 0.95, lumps: 7, lump: 0.66, flat: 1.1, dabs: 4,
     lights: 1, flare: 0.7
   },
   stone: {

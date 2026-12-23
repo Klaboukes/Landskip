@@ -184,6 +184,10 @@ const GENERA = {
 /* and what one kind has unlike the others of its genus. A sanderling: a short straight bill, and it runs. At a full run
    its legs would be a blur as well: it goes half a metre a second, with some nine steps */
 const SPECIES = {
+  /* the tallest cranes go no slower for it: they step as often as the others, a little shorter for their legs */
+  'Grus japonensis': {str: 1.11},
+  'Grus americana': {str: 1.1},
+  'Antigone vipio': {str: 1.17},
   'Calidris alba': {
     str: 2.6, nl: 0.11, nw: 0.135, up: [0.07, 0.1], bk: 0.125, bkw: 0.026, bc: 0, bill: 'spear', pace: 1.2,
     turn: 3.4, hk: 5, pr: 9, mode: 'surf', brisk: 6

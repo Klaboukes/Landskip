@@ -39,7 +39,12 @@ export const KEEPS = {
        two that stay on the wing over the sea */
     'flamingo', 'lesserflamingo', 'amflamingo', 'heron', 'greatblue', 'reefheron', 'spoonbill', 'roseate', 'oystercatcher',
     'blackoyster', 'curlew', 'longbilled', 'dunlin', 'goldenplover', 'stilt', 'avocet', 'mallard', 'spotbill', 'teal', 'pintail',
-    'tuftedduck', 'mandarin', 'snowyowl', 'sootytern', 'shearwater', 'sanderling',
+    'tuftedduck', 'mandarin', 'snowyowl', 'sootytern', 'shearwater', 'sanderling', 'greenwinged', 'wigeon', 'americanwigeon', 'redbilledteal',
+    'pacificduck', 'bahamapintail', 'pochard', 'shelduck', 'canvasback', 'redshank', 'greenshank', 'willet', 'godwit', 'whimbrel',
+    'purplesandpiper', 'piedavocet', 'blackneckedstilt', 'europeangoldenplover', 'americangoldenplover', 'ringedplover', 'killdeer',
+    'americanoystercatcher', 'yellowcrowned', 'smithlapwing', 'redwattled',
+    /* rabbits and a small antelope, about most in the dusk */
+    'rabbit', 'cottontail', 'brushrabbit', 'dikdik',
     /* under water */
     'snapper', 'schoolmaster', 'yellowsnapper', 'frenchgrunt', 'bluegrunt', 'sweetlips', 'panamicporkfish', 'brownmeagre',
     'trevally', 'horseeye', 'barracuda', 'yellowmouth', 'greatbarracuda', 'amberjack', 'jackmackerel', 'bluejack',
@@ -50,10 +55,13 @@ export const KEEPS = {
   day: ['hawksbill', 'greenturtle', 'loggerhead', 'youngloggerhead'],
   dayhid: [
     /* to a burrow, a tree or a cliff for the night */
-    'warthog', 'marmot', 'baboon', 'macaque', 'rhesus',
+    'warthog', 'marmot', 'baboon', 'macaque', 'rhesus', 'prairiedog',
+    /* game birds that go up into a tree, or under a bush */
+    'guineafowl', 'junglefowl', 'greenpheasant', 'gambelquail', 'californiaquail', 'blackgrouse',
     /* birds of the ground and the water that go up into a tree or a reed bed to sleep */
     'egret', 'littleegret', 'snowyegret', 'reddishegret', 'tricolored', 'purpleheron', 'whitestork', 'marabou', 'adjutant',
     'openbill', 'sacredibis', 'glossyibis', 'blackheadedibis', 'toki', 'secretarybird', 'roadrunner', 'crownedcrane',
+    'squacco', 'pondheron', 'yellowbilledstork', 'whiteibis',
     /* that eat by the light of the ebb, and shut themselves in their burrows for the night */
     'rosefiddler', 'mexicanfiddler', 'mudskipper',
     /* it rests in the bays by day, and goes far out to feed at night */
@@ -91,8 +99,11 @@ KEEPS.day.push(
 const CLOSED = {grey: 1, rain: 1, storm: 1, snow: 1},
   WET = {rain: 1, storm: 1, snow: 1};
 export const SKY = {
-  sun: ['swift', 'alpineswift', 'beeeater'],
-  low: ['swallow', 'snowyowl', ...KEEPS.dark, 'barnowl', 'ambarnowl', 'tawnyowl', 'uralowl']
+  sun: ['swift', 'alpineswift', 'beeeater', 'littleswift', 'whitethroated', 'whitefrontedbeeeater', 'greenbeeeater'],
+  low: [
+    'swallow', 'housemartin', 'asianmartin', 'cragmartin', 'cliffswallow', 'violetgreen', 'pacificswallow', 'caribbeanmartin', 'snowyowl',
+    ...KEEPS.dark, 'barnowl', 'ambarnowl', 'tawnyowl', 'uralowl'
+  ]
 };
 const FAMILY_SKY = {soar: 'sun'};
 

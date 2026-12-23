@@ -90,13 +90,17 @@ const GRASS = {
   muhlenbergia: {fine: 5, wide: 0.5, fan: 0.8, stiff: 0.5, head: 'airy', hn: 3, hc: [0.5, 0.26, 0.36], tall: 1.1},
   bouteloua: {fine: 4, wide: 0.6, fan: 0.6, head: 'flag', hn: 2, hc: [0.5, 0.38, 0.28], tall: 1.25},
   porteresia: {fine: 3, wide: 1.2, fan: 0.25, stiff: 0.9, head: 'plume', hc: [0.5, 0.46, 0.24]},
+  cynodon: {turf: 1, fine: 3, wide: 0.8, fan: 0.8, head: 'fingers', fingers: 4, hc: [0.42, 0.38, 0.24], tall: 1.1},
+  panicum: {fine: 4, fan: 0.4, stiff: 0.55, head: 'airy', hn: 2, hc: [0.55, 0.36, 0.28], tall: 1.25},
+  schizachyrium: {fine: 5, wide: 0.7, fan: 0.35, stiff: 0.8, head: 'plume', hn: 1, hc: [0.62, 0.46, 0.34], tall: 1.05},
   fern: {fern: 1, head: ''}, sasa: {sasa: 1, head: ''}
 };
 const GKIND = {
   Poa: 'poa', Festuca: 'festuca', Deschampsia: 'deschampsia', Holcus: 'holcus', Themeda: 'themeda',
   Andropogon: 'andropogon', Carex: 'carex', Paspalum: 'paspalum', Hilaria: 'hilaria', Chloris: 'chloris',
   Cenchrus: 'cenchrus', Avena: 'avena', Muhlenbergia: 'muhlenbergia', Bouteloua: 'bouteloua', Porteresia: 'porteresia',
-  Nephrolepis: 'fern', Sasa: 'sasa', Stipa: 'avena', Hyparrhenia: 'andropogon'
+  Nephrolepis: 'fern', Sasa: 'sasa', Stipa: 'avena', Hyparrhenia: 'andropogon', Cynodon: 'cynodon',
+  Panicum: 'panicum', Schizachyrium: 'schizachyrium'
 };
 
 /* REEDS. leaf: ranks (blades that leave the culm in turn and arch over), straight (blades as tall as the plant), none;
@@ -317,7 +321,41 @@ const FLOWER = {
   },
   Iris: {head: 'iris', r: 0.05, per: 1, st: 3, lf: 'sword', ll: 0.9, lw: 0.055, lc: [0.13, 0.28, 0.12]},
   Lysichiton: {head: 'hood', r: 0.05, st: 1, lf: 'broad', ll: 1.1, lw: 0.42, lc: [0.16, 0.36, 0.08]},
-  Miscanthus: {head: 'silver'}
+  Miscanthus: {head: 'silver'},
+  /* more flowers of the land (plenty.js) */
+  Rudbeckia: {head: 'rays', r: 0.034, n: 11, pw: 0.36, up: -0.12, hub: [0.07, 0.035, 0.02], hr: 0.36, cone: 1, st: 3, lf: 'stem', ll: 0.25},
+  Aspilia: {head: 'rays', r: 0.024, n: 9, pw: 0.5, up: 0.08, hr: 0.38, per: 4, st: 2, lf: 'stem', ll: 0.2, lw: 0.35},
+  Borrichia: {head: 'rays', r: 0.022, n: 9, pw: 0.5, up: 0.08, hr: 0.45, per: 3, st: 3, lf: 'stem', ll: 0.18, lw: 0.3, lc: GREY, leaves: 7},
+  /* each ray has a white tip */
+  Layia: {head: 'rays', r: 0.026, n: 9, pw: 0.6, up: 0.06, hub: [0.85, 0.55, 0.05], hr: 0.34, c2: [0.97, 0.96, 0.9], st: 4, lf: 'feather', ll: 0.3},
+  Gutenbergia: {head: 'ball', r: 0.011, n: 7, per: 6, st: 3, lf: 'stem', ll: 0.22, lw: 0.35, lc: GREY},
+  Pentanisia: {head: 'umbel', r: 0.02, per: 2, rays: 6, dome: 0.3, st: 4, lf: 'stem', ll: 0.3, lw: 0.2},
+  Achillea: {head: 'umbel', r: 0.034, per: 2, rays: 7, dome: 0.12, flat: 1, st: 3, lf: 'feather', ll: 0.4, lc: [0.17, 0.26, 0.13]},
+  Filipendula: {head: 'umbel', r: 0.05, per: 3, rays: 7, dome: 0.7, st: 2, lf: 'feather', ll: 0.3, leaves: 5},
+  Asclepias: {head: 'ball', r: 0.035, n: 11, per: 3, st: 2, lf: 'broad', ll: 0.2, lw: 0.5, lc: [0.16, 0.28, 0.14], leaves: 6},
+  Dipterostemon: {head: 'ball', r: 0.02, n: 7, st: 3, lf: 'strap', ll: 0.6, lw: 0.03},
+  Tacca: {head: 'spider', r: 0.05, n: 8, st: 1, lf: 'lobed', ll: 0.6, sc: [0.2, 0.26, 0.12]},
+  /* boat-shaped red bracts, one over the other, among leaves like a banana's */
+  Heliconia: {head: 'spike', len: 0.34, w: 0.2, fl: 'pea', few: 7, dense: 1, c2: [0.95, 0.75, 0.12], st: 1, lf: 'broad', ll: 0.85, lw: 0.26, lc: [0.09, 0.26, 0.06], leaves: 6},
+  Lythrum: {head: 'spike', len: 0.42, w: 0.09, fl: 'star', dense: 1, st: 4, lf: 'stem', ll: 0.12, lw: 0.2, leaves: 7},
+  Dactylorhiza: {head: 'spike', len: 0.36, w: 0.2, fl: 'brush', dense: 1, pale: 0.3, st: 1, lf: 'strap', ll: 0.45, lw: 0.1},
+  Aconitum: {head: 'spike', len: 0.38, w: 0.12, fl: 'bell', open: 1, st: 2, lf: 'lobed', ll: 0.25, leaves: 6},
+  Stachytarpheta: {head: 'spike', len: 0.42, w: 0.035, fl: 'star', few: 5, st: 5, lf: 'stem', ll: 0.16, lw: 0.45, sc: [0.14, 0.24, 0.1]},
+  Oxyria: {head: 'spike', len: 0.5, w: 0.12, fl: 'brush', dense: 1, st: 3, lf: 'rosette', ll: 0.45, lw: 0.8, lc: [0.18, 0.28, 0.1]},
+  Dalea: {head: 'spike', len: 0.14, w: 0.3, fl: 'brush', dense: 1, st: 5, lf: 'feather', ll: 0.18, leaves: 6},
+  Sidalcea: {head: 'spike', len: 0.45, w: 0.14, open: 1, fl: 'cup', st: 3, lf: 'lobed', ll: 0.3},
+  Spathoglottis: {head: 'spray', r: 0.018, per: 5, st: 2, lf: 'strap', ll: 0.9, lw: 0.08, lc: [0.13, 0.28, 0.08]},
+  /* lilies: a turk's cap that hangs with its petals rolled back, a cup held up to the sky, a great open trumpet */
+  Lilium: {r: 0.03, n: 6, pw: 0.34, up: 1, nod: 1, back: 1, hub: [0.5, 0.2, 0.1], hr: 0.14, per: 5, st: 1, lf: 'stem', ll: 0.16, lw: 0.25, leaves: 7},
+  'Lilium philadelphicum': {r: 0.036, n: 6, pw: 0.45, up: 0.8, hub: [0.3, 0.07, 0.02], hr: 0.2, st: 2, lf: 'stem', ll: 0.18, lw: 0.14, leaves: 6},
+  'Lilium auratum': {
+    head: 'trumpet', r: 0.085, n: 6, long: 1.2, up: 0.3, nod: 0.5, per: 3, st: 1, lf: 'stem', ll: 0.16, lw: 0.22, hub: [0.95, 0.72, 0.2], hr: 0.4, leaves: 7
+  },
+  Datura: {head: 'trumpet', r: 0.06, n: 5, long: 1.7, up: 0.5, st: 3, lf: 'broad', ll: 0.36, lw: 0.7, lc: GREY, hub: [0.85, 0.88, 0.75], hr: 0.2},
+  Kallstroemia: {r: 0.026, n: 5, pw: 0.95, up: 0.2, hub: [0.85, 0.2, 0.04], hr: 0.3, per: 2, st: 4, lf: 'feather', ll: 0.35},
+  Senna: {r: 0.014, n: 5, pw: 0.75, up: 0.3, hub: [0.4, 0.2, 0.05], hr: 0.25, per: 5, st: 3, lf: 'feather', ll: 0.3, lc: GREY},
+  'Saxifraga hirculus': {r: 0.015, n: 5, pw: 0.65, up: 0.3, hub: [0.9, 0.6, 0.08], st: 4, lf: 'stem', ll: 0.3, lw: 0.1},
+  Sisyrinchium: {r: 0.013, n: 6, pw: 0.6, up: 0.25, hub: [0.95, 0.8, 0.1], hr: 0.35, per: 2, st: 5, lf: 'sword', ll: 0.85, lw: 0.03}
 };
 
 /* CUSHIONS. body: pad (a tight dome, moss campion), heath (wiry sprays that stand up), dome (a rounded bushlet), leafy
@@ -352,7 +390,16 @@ const CUSHION = {
   Empetrum: {body: 'heath', lc: [0.1, 0.2, 0.06], fl: 'berries', nf: 5, fr: 0.006},
   'Salix herbacea': {lc: [0.14, 0.3, 0.07], fl: 'none'}, Hylocomium: {body: 'pad', lc: [0.22, 0.27, 0.07], fl: 'none'},
   Fragaria: {lc: [0.1, 0.27, 0.06], fl: 'berries', nf: 4, fr: 0.008},
-  Sesuvium: {body: 'runner', lc: [0.2, 0.28, 0.08], fl: 'stars', nf: 4, fr: 0.01, fleshy: 1}
+  Sesuvium: {body: 'runner', lc: [0.2, 0.28, 0.08], fl: 'stars', nf: 4, fr: 0.01, fleshy: 1},
+  /* more of the land (plenty.js) */
+  'Trifolium alpinum': {lc: [0.12, 0.26, 0.08], fl: 'balls', nf: 7, fr: 0.014, stalk: 1},
+  Commelina: {body: 'runner', lc: [0.12, 0.3, 0.07], fl: 'cups', nf: 5, fr: 0.013},
+  Euphorbia: {body: 'dome', lc: [0.2, 0.32, 0.15], fl: 'dots', nf: 8, fr: 0.008},
+  Sphagneticola: {body: 'runner', lc: [0.09, 0.27, 0.05], fl: 'rays', nf: 5, fr: 0.014},
+  Pectis: {body: 'pad', lc: [0.16, 0.27, 0.07], fl: 'rays', nf: 12, fr: 0.009},
+  Zinnia: {body: 'dome', lc: [0.28, 0.34, 0.2], fl: 'rays', nf: 9, fr: 0.013},
+  Cerastium: {body: 'pad', lc: [0.28, 0.35, 0.22], fl: 'stars', nf: 9, fr: 0.011},
+  Derris: {body: 'runner', lc: [0.07, 0.22, 0.05], fl: 'dots', nf: 6, fr: 0.01, big: 1}
 };
 
 const frames = new Map();

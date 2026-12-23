@@ -134,6 +134,14 @@ const BUILD = {
     bk: 0.16, bkw: 0.042, bc: 0.3, bill: 'heavy', face: -0.05, feed: -1, fth: 0.45, tw: 0.028, toe: 0.07, lat: 0.05,
     lift: 0.05, pace: 0.4, str: 1.35, turn: 0.4, bob: 0.14, hk: 1.4, mode: 'run', tail: 'long', tln: 1.35, tup: 0.75,
     crest: 'shag'
+  },
+  /* a grouse, a partridge, a quail: a round heavy body on short legs, a small head on a short neck, a stub of a bill. It
+     walks on with its head low, pecking, and stands up to look about */
+  fowl: {
+    tib: 0.13, tar: 0.13, kx: 0.02, bl: 0.74, bd: 0.4, bw: 0.18, tilt: 0.2, lean: 0.4, drop: 0.03, nbf: 0.38, nbu: 0.22, nl: 0.2,
+    nw: 0.21, nt: 0.13, up: [0.08, 0.17], rest: [0.05, 0.09], bow: 0.2, kink: 0.03, hl: 0.135, hd: 0.115, bk: 0.05, bkw: 0.04,
+    bill: 'heavy', bc: 0.3, face: -0.08, feed: -1.15, fth: 0.5, tw: 0.03, toe: 0.09, lat: 0.055, lift: 0.045, pace: 0.62, str: 1.5,
+    turn: 0.6, bob: 0.4, hk: 2.4, mode: 'peck'
   }
 };
 /* which frame a kind is built on, by its genus; and what a genus has besides */
@@ -143,7 +151,10 @@ const KIND = {
   Anastomus: 'stork',
   Phoenicopterus: 'flamingo', Phoeniconaias: 'flamingo', Threskiornis: 'ibis', Plegadis: 'ibis', Nipponia: 'ibis',
   Platalea: 'ibis', Numenius: 'small', Haematopus: 'small', Pluvialis: 'small', Himantopus: 'small',
-  Recurvirostra: 'small', Calidris: 'small', Struthio: 'ostrich', Sagittarius: 'secretary', Geococcyx: 'roadrunner'
+  Recurvirostra: 'small', Calidris: 'small', Struthio: 'ostrich', Sagittarius: 'secretary', Geococcyx: 'roadrunner',
+  Ardeola: 'heron', Nyctanassa: 'heron', Mycteria: 'stork', Eudocimus: 'ibis', Tringa: 'small', Arenaria: 'small', Charadrius: 'small',
+  Limosa: 'small', Vanellus: 'small', Porphyrio: 'small', Lagopus: 'fowl', Lyrurus: 'fowl', Perdix: 'fowl', Alectoris: 'fowl',
+  Numida: 'fowl', Callipepla: 'fowl', Phasianus: 'fowl', Tympanuchus: 'fowl', Gallus: 'fowl'
 };
 const GENERA = {
   Egretta: {bd: 0.15, bw: 0.06, nw: 0.042, nt: 0.028, bk: 0.12, bkw: 0.016, pace: 0.5, str: 1.55},
@@ -152,6 +163,56 @@ const GENERA = {
     tib: 0.13, tar: 0.14, bl: 0.58, bd: 0.3, bw: 0.125, tilt: 0.38, nl: 0.2, nw: 0.15, nt: 0.115, up: [0.09, 0.1],
     rest: [0.05, 0.04], hl: 0.14, hd: 0.105, bk: 0.14, bkw: 0.038, fth: 0.45, tw: 0.024, str: 1.5, cap: 1
   },
+  /* a night heron on longer legs, its neck longer */
+  Nyctanassa: {
+    tib: 0.17, tar: 0.18, bl: 0.5, bd: 0.23, bw: 0.1, tilt: 0.45, nl: 0.3, nw: 0.09, nt: 0.07, up: [0.08, 0.18], rest: [0.05, 0.06],
+    hl: 0.11, hd: 0.085, bk: 0.1, bkw: 0.034, fth: 0.4, tw: 0.02, str: 1.4, cap: 1
+  },
+  /* the small herons of ponds: hunched and thick in the neck, with a dagger of a bill */
+  Ardeola: {
+    tib: 0.13, tar: 0.15, bl: 0.54, bd: 0.24, bw: 0.1, tilt: 0.3, nl: 0.32, nw: 0.11, nt: 0.07, up: [0.13, 0.17], rest: [0.08, 0.05],
+    hl: 0.12, hd: 0.07, bk: 0.16, bkw: 0.026, tw: 0.02, str: 1.45
+  },
+  /* its long yellow bill bends down at the tip */
+  Mycteria: {bk: 0.23, bkw: 0.04, bc: 0.35, bill: 'curve', nw: 0.06, nt: 0.045, tw: 0.02, mode: 'probe'},
+  Eudocimus: {tib: 0.16, tar: 0.16, bk: 0.23, bkw: 0.024},
+  /* the shanks: slender, long in the leg, a straight bill longer than the head */
+  Tringa: {
+    tib: 0.17, tar: 0.2, bl: 0.5, bd: 0.2, bw: 0.09, tilt: 0.14, nl: 0.17, nw: 0.1, nt: 0.065, up: [0.075, 0.14], rest: [0.05, 0.05],
+    hl: 0.09, hd: 0.068, bk: 0.155, bkw: 0.018, tw: 0.017
+  },
+  /* the turnstones: low and stout, a short wedge of a bill */
+  Arenaria: {
+    tib: 0.09, tar: 0.12, bl: 0.62, bd: 0.29, bw: 0.13, tilt: 0.1, nl: 0.12, nw: 0.15, nt: 0.11, up: [0.08, 0.1], rest: [0.05, 0.04],
+    hl: 0.12, hd: 0.095, bk: 0.095, bkw: 0.032, bc: -0.15, tw: 0.024
+  },
+  Charadrius: {
+    tib: 0.1, tar: 0.16, bl: 0.56, bd: 0.27, bw: 0.12, tilt: 0.24, nl: 0.09, nw: 0.14, nt: 0.12, up: [0.05, 0.09], rest: [0.03, 0.04],
+    hl: 0.135, hd: 0.115, bk: 0.075, bkw: 0.03, tw: 0.022, mode: 'run'
+  },
+  Limosa: {
+    tib: 0.18, tar: 0.21, bl: 0.48, bd: 0.21, bw: 0.095, tilt: 0.16, nl: 0.2, nw: 0.1, nt: 0.06, up: [0.09, 0.15], rest: [0.06, 0.05],
+    hl: 0.085, hd: 0.066, bk: 0.25, bkw: 0.022, bc: -0.18, bill: 'curve', tw: 0.018
+  },
+  Vanellus: {
+    tib: 0.17, tar: 0.21, bl: 0.5, bd: 0.22, bw: 0.1, tilt: 0.26, nl: 0.13, nw: 0.12, nt: 0.09, up: [0.05, 0.13], rest: [0.03, 0.05],
+    hl: 0.105, hd: 0.09, bk: 0.075, bkw: 0.026, tw: 0.02, mode: 'run'
+  },
+  /* a swamphen: a hen's body on long red legs with great toes, a deep red bill with a shield over it */
+  Porphyrio: {
+    tib: 0.17, tar: 0.19, bl: 0.54, bd: 0.28, bw: 0.125, tilt: 0.2, nl: 0.2, nw: 0.13, nt: 0.09, up: [0.06, 0.18], rest: [0.04, 0.07],
+    hl: 0.115, hd: 0.095, bk: 0.085, bkw: 0.056, bill: 'heavy', bc: 0.3, tw: 0.027, toe: 0.13, pace: 0.45, mode: 'peck'
+  },
+  /* of the birds of the ground: a pheasant and a junglefowl trail a long tail; a black cock's is short and broad; a
+     guineafowl is round-backed, its bare head small on a thin neck; a quail has a plume on its brow */
+  Phasianus: {tib: 0.16, tar: 0.16, bl: 0.62, bd: 0.32, nl: 0.27, nw: 0.13, nt: 0.09, up: [0.08, 0.25], tail: 'long', tln: 1.7, tup: 0.12},
+  Gallus: {tib: 0.17, tar: 0.17, bl: 0.56, bd: 0.32, nl: 0.27, nw: 0.15, nt: 0.09, up: [0.07, 0.25], tail: 'long', tln: 0.95, tup: 0.6},
+  Lyrurus: {bl: 0.68, bd: 0.36, tail: 'long', tln: 0.6, tup: 0.35},
+  Numida: {
+    tib: 0.17, tar: 0.17, bl: 0.7, bd: 0.4, bw: 0.185, tilt: 0.12, nbu: 0.1, nl: 0.25, nw: 0.1, nt: 0.052, up: [0.1, 0.22], hl: 0.09, hd: 0.075,
+    tw: 0.026, str: 1.35
+  },
+  Callipepla: {crest: 'shag', tilt: 0.3},
   Balearica: {bk: 0.065, bkw: 0.025, crest: 'crown'},
   Leptoptilos: {
     bk: 0.28, bkw: 0.075, bd: 0.24, tilt: 0.35, nl: 0.24, nw: 0.07, up: [0.06, 0.14], rest: [0.06, 0.08], face: -0.7,
@@ -235,7 +296,7 @@ function plumage(def, build, female) {
     /* a small wader's breast is streaked with the colour of its back, only the belly is pale; an oystercatcher's is
        black */
     breast: hasTwo('neck') && build.kind === 'heron' ? c2
-      : hasTwo('belly') && (build.kind === 'small' || build.kind === 'roadrunner')
+      : hasTwo('belly') && (build.kind === 'small' || build.kind === 'roadrunner' || build.kind === 'fowl')
         ? mix3(c1, c2, build.genus === 'Haematopus' ? 0 : 0.45)
         : belly,
     leg, feet: def.feet || leg,

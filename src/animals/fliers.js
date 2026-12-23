@@ -82,7 +82,7 @@ const BASE = {
   fold: 0.3, down: 0.6, fq: 4, mode: 'row', gl: 0, fg: 0.35, rock: 0, form: '', ears: 0, swerve: 0, sits: 0, hen: null,
   angled: 0, wave: 0, b1: 0, b2: 0
 },
-  SMALL = {small: 1, swift: 1, swallow: 1, beeeater: 1, dove: 1, parakeet: 1, nightjar: 1, bat: 1};
+  SMALL = {small: 1, swift: 1, swallow: 1, beeeater: 1, dove: 1, parakeet: 1, nightjar: 1, bat: 1, auk: 1};
 const BUILD = {
   small: {c0: 0.2, c1: 0.18, c2: 0.06, af: 0.15, hb: 0.32, tl: 0.13, amp: 0.55, fq: 3},
   goose: {
@@ -190,6 +190,11 @@ const BUILD = {
     bk: 0.05, bkw: 0.014, bill: 'dagger', tl: 0.08, tw: 0.04, tail: 'pins', pin: 0.45, c0: 0.15, c1: 0.14, c2: 0.035,
     af: 0.12, hb: 0.35, amp: 0.45, fq: 4.4
   },
+  /* an auk: a stout bird that is all body, with small narrow wings that whir, and hardly a tail */
+  auk: {
+    bb: 0.19, bf: 0.13, bd: 0.095, bw: 0.085, nl: 0.05, nw: 0.075, hl: 0.075, hd: 0.055, bk: 0.055, bkw: 0.016, bill: 'dagger', tl: 0.06,
+    tw: 0.045, tail: 'wedge', ar: 0.42, c0: 0.17, c1: 0.15, c2: 0.05, af: 0.07, hb: 0.26, amp: 0.45, hamp: 0.12, fold: 0.15, fq: 3
+  },
   swift: {
     bb: 0.1, bf: 0.06, bd: 0.04, bw: 0.04, nl: 0, hl: 0.05, hd: 0.04, bk: 0.01, bkw: 0.01, tl: 0.12, tw: 0.05,
     tail: 'fork', ar: 0.32, c0: 0.13, c1: 0.11, c2: 0.02, af: 0.35, hb: 1, hold: [0.02, -0.05], mid: 0.02, amp: 0.3,
@@ -241,6 +246,9 @@ const KIND = {
   Corvus: 'corvid', Pyrrhocorax: 'corvid', Bubo: 'owl', Stercorarius: 'skua', Calonectris: 'shearwater',
   Phaethon: 'tropicbird', Apus: 'swift', Tachymarptis: 'swift', Hirundo: 'swallow', Merops: 'beeeater', Zenaida: 'dove',
   Psittacula: 'parakeet', Vanellus: 'lapwing', Thalasseus: 'tern', Gymnogyps: 'vulture', Urile: 'cormorant',
+  Columba: 'dove', Patagioenas: 'dove', Ducula: 'dove', Streptopelia: 'dove', Spilopelia: 'dove', Trichoglossus: 'parakeet',
+  Coloeus: 'corvid', Rissa: 'gull', Chlidonias: 'tern', Fulmarus: 'shearwater', Ardenna: 'shearwater', Uria: 'auk', Alle: 'auk',
+  Delichon: 'swallow', Progne: 'swallow', Tachycineta: 'swallow', Petrochelidon: 'swallow', Ptyonoprogne: 'swallow', Aeronautes: 'swift',
   /* what flies at night (hours.js) */
   Tyto: 'owl', Strix: 'owl', Caprimulgus: 'nightjar', Chordeiles: 'nightjar', Pipistrellus: 'bat', Tadarida: 'bat',
   Noctilio: 'bat', Eidolon: 'fruitbat', Pteropus: 'fruitbat'
@@ -273,6 +281,24 @@ const GENERA = {
     ar: 0.42, tl: 0.1, tw: 0.045, hold: [0.1, -0.17], fq: 3.4
   },
   Gygis: {tail: 'fork', tl: 0.12},
+  /* a marsh tern: broader in the wing than the terns of the sea, its tail hardly forked */
+  Chlidonias: {c0: 0.145, c1: 0.135, c2: 0.03, tl: 0.11, bk: 0.036},
+  Rissa: {c0: 0.14, c1: 0.125, c2: 0.028, bd: 0.05, bk: 0.03, bkw: 0.011},
+  /* a fulmar: thick in the neck, its wings held stiff and straight, broader than a shearwater's */
+  Fulmarus: {bd: 0.055, bw: 0.055, nw: 0.055, hl: 0.055, hd: 0.048, c0: 0.15, c1: 0.14, c2: 0.04, hold: [0, -0.02]},
+  /* the martins: the tail short, with a notch in it and no streamers */
+  Delichon: {tl: 0.13, tail: 'fork', pin: 0, c0: 0.17, c1: 0.14},
+  Progne: {tl: 0.14, tail: 'fork', pin: 0, bd: 0.05, bw: 0.05, c0: 0.18, c1: 0.15},
+  Tachycineta: {tl: 0.11, tail: 'fork', pin: 0, c0: 0.17, c1: 0.14},
+  Petrochelidon: {tl: 0.12, tail: 'square', pin: 0, c0: 0.19, c1: 0.165, c2: 0.04},
+  Ptyonoprogne: {tl: 0.12, tail: 'square', pin: 0, bd: 0.05, bw: 0.05, c0: 0.19, c1: 0.17, c2: 0.035},
+  /* pigeons: the large ones deep in the breast; a turtle dove's tail is long and round */
+  Columba: {bd: 0.065, bw: 0.06, c0: 0.2, c1: 0.18, tl: 0.17},
+  Patagioenas: {bd: 0.062, bw: 0.057, tl: 0.17},
+  Ducula: {bd: 0.07, bw: 0.065, c0: 0.22, c1: 0.2, c2: 0.07, tl: 0.17},
+  Streptopelia: {tl: 0.2, tw: 0.065}, Spilopelia: {tl: 0.23, tw: 0.06},
+  Trichoglossus: {bd: 0.055, bw: 0.05, tl: 0.2, tw: 0.035, c0: 0.17, c1: 0.14, c2: 0.03},
+  Coloeus: {hl: 0.055, bk: 0.028, bkw: 0.015, tl: 0.15, c0: 0.2, c1: 0.2, c2: 0.1, fing: 4, fl: 0.04},
   Fregata: {hen: [0.86, 0.85, 0.82]},
   /* a barn owl: slighter, its wings longer and narrower than those of an owl of the woods, its tail short */
   Tyto: {bd: 0.06, bw: 0.06, hl: 0.065, hd: 0.075, c0: 0.22, c1: 0.23, c2: 0.13, tl: 0.09, gl: 0.45},
@@ -297,6 +323,14 @@ const GENERA = {
     bb: 0.14, bf: 0.08, bd: 0.055, bw: 0.05, hl: 0.055, hd: 0.04, bk: 0.038, bkw: 0.015, tl: 0.2, tw: 0.05, tail: 'fan',
     ar: 0.45, c0: 0.21, c1: 0.2, c2: 0.06, af: 0.07, hb: 0.24, amp: 0.55
   },
+  Lamprotornis: {bb: 0.14, bf: 0.09, bd: 0.06, bw: 0.055, hl: 0.06, hd: 0.045, bk: 0.036, bkw: 0.012, tl: 0.12, ar: 0.42, c0: 0.22, c1: 0.2, c2: 0.06},
+  Spodiopsar: {bb: 0.13, bf: 0.09, bd: 0.057, bw: 0.052, hl: 0.055, hd: 0.04, bk: 0.045, bkw: 0.012, tl: 0.09, tw: 0.04, c0: 0.21, c1: 0.175, c2: 0.025, af: 0.1, hb: 0.4},
+  Acridotheres: {bb: 0.13, bf: 0.09, bd: 0.057, bw: 0.052, hl: 0.056, hd: 0.042, bk: 0.036, bkw: 0.013, tl: 0.13, tail: 'fan', c0: 0.22, c1: 0.21, c2: 0.08},
+  /* a thrush: long in the tail, straight in the wing; it flaps and closes its wings by turns */
+  Turdus: {bb: 0.14, bf: 0.085, bd: 0.055, bw: 0.05, hl: 0.05, hd: 0.038, bk: 0.03, bkw: 0.01, tl: 0.21, tw: 0.045, c0: 0.2, c1: 0.18, c2: 0.055},
+  /* a magpie, small and slim: half of it is tail */
+  Cyanopica: {bb: 0.14, bf: 0.08, bd: 0.052, bw: 0.046, hl: 0.06, hd: 0.045, bk: 0.036, bkw: 0.014, tl: 0.42, tw: 0.045, tail: 'wedge', c0: 0.21, c1: 0.18, c2: 0.05},
+  Eremophila: {bb: 0.13, bf: 0.075, bd: 0.045, bw: 0.045, hl: 0.045, hd: 0.034, bk: 0.02, bkw: 0.01, tl: 0.17, c0: 0.2, c1: 0.18, c2: 0.04},
   Plectrophenax: {
     bb: 0.13, bf: 0.08, hl: 0.05, hd: 0.04, bk: 0.016, bkw: 0.018, bill: 'heavy', tl: 0.13, tw: 0.045, tail: 'fork',
     c0: 0.19, c1: 0.16, c2: 0.03, af: 0.14, hb: 0.46

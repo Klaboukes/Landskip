@@ -482,7 +482,8 @@ const FRAME_OF_GENUS = {
   Vulpes: 'dog', Urocyon: 'islandfox', Canis: 'dog', Lupulella: 'dog', Nyctereutes: 'tanuki',
   Crocuta: 'hyena', Lynx: 'lynx', Panthera: 'cat', Acinonyx: 'cheetah', Sus: 'pig',
   Phacochoerus: 'pig', Dicotyles: 'pig', Hippopotamus: 'hippo', Lepus: 'hare',
-  Marmota: 'marmot', Papio: 'baboon', Macaca: 'monkey'
+  Marmota: 'marmot', Papio: 'baboon', Macaca: 'monkey', Oryctolagus: 'hare', Sylvilagus: 'hare',
+  Cynomys: 'marmot', Madoqua: 'antelope'
 };
 
 /* a leg as a chain of bones, from where they lie when the animal stands (joints: along the body and up). Each

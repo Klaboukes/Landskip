@@ -7,10 +7,10 @@
 // what a gentoo does, and here it is held to that. Its going under and its coming out are on the bed itself, below
 // the surface.
 // A SEAL lies like a full sack: it breathes, and now and then lifts its head and looks round.
-import {SPOT} from '../world/icecoast.js';
+import {SPOT, iceOver} from '../world/icecoast.js';
 import {SEA, TAU, clamp, lerp, mix3, smooth, times} from '../world/world.js';
 import {lie, put} from '../paint/brush.js';
-import {cam, heightAt, lit, SUNH} from '../paint/paint.js';
+import {cam, heightAt, lit, SUNH, DIVED, W} from '../paint/paint.js';
 
 const PI = Math.PI,
   PACE = 0.55, /* metres a second */
@@ -78,20 +78,16 @@ function courseOf(colony) {
   /* between where it lies down and where it stands up again it stays afloat, whatever the bottom does */
   const first = course.wet.findIndex(wet => wet >= 1),
     last = course.wet.length - 1 - [...course.wet].reverse().findIndex(wet => wet >= 1),
-    swum = home - swims,
-    iced = swim.map(([, , , ice]) => ice);
+    swum = home - swims;
   for (let i = 0; i <= n; i++) {
     const far = (i / n) * long,
       out = far - swims,
       share = clamp(out / swum, 0, 1);
     if (first >= 0 && i > first && i < last) course.wet[i] = 1;
-    const at = Math.round(share * (swim.length - 1)),
-      /* there is no leaping where ice lies over the way, or is near */
-      open = !iced.slice(Math.max(0, at - 5), at + 6).some(Boolean),
-      room = smooth(1.1, 1.7, course.deep[i]);
+    const room = smooth(1.1, 1.7, course.deep[i]);
     course.dive.push(smooth(5, 9, out) * (1 - smooth(swum - 12, swum - 7, out)) * smooth(0.6, 1, course.deep[i]));
     course.wide.push(smooth(-1, 16, out) * (1 - smooth(swum - 16, swum + 1, out)));
-    course.leap.push(open && share > 0.3 && share < 0.74 ? room : 0);
+    course.leap.push(share > 0.3 && share < 0.74 ? room : 0);
   }
   /* it comes to leaping and leaves it over a few metres */
   for (let round = 0; round < 16; round++)
@@ -393,7 +389,16 @@ function penguin(layer, animal, def, time, sunlight, share, chick) {
     limbs = smooth(0.013, 0.024, share),
     detail = smooth(0.021, 0.036, share),
     fine = smooth(0.034, 0.06, share),
-    shade = (albedo, n, gain = 1) => lit(albedo, n, sunlight, originY + size * 0.5, gain),
+    /* under water the light has lost its red */
+    drowned = pose.dive * smooth(0.2, 1.4, SEA - originY),
+    shade = (albedo, n, gain = 1) => {
+      const colour = lit(albedo, n, sunlight, originY + size * 0.5, gain);
+      if (drowned > 0) {
+        colour[0] *= 1 - 0.36 * drowned;
+        colour[2] *= 1 + 0.12 * drowned;
+      }
+      return colour;
+    },
     toEye = [vx / dist, 0.35, vz / dist],
     back = shade(def.col, toEye, 1.08),
     backLight = times(back, 1.5),
@@ -416,7 +421,7 @@ function penguin(layer, animal, def, time, sunlight, share, chick) {
   stroke(
     of(-0.34, -0.1), of(0.12, 0.05), 0, of(-0.05, -0.1), of(0.27, 0.42), 0,
     of(0.24, -0.01) + ahead + 0.07 * bend * up, of(0.27, 0.83) + 0.04 * call * up - 0.05 * bend * up, 0,
-    of(0.36, 0.41), back, backLight, 2, 0.02, 1, 1
+    of(0.36 - 0.045 * dive, 0.41), back, backLight, 2, 0.02, 1, 1
   );
   const shows = lerp(
     0.04 + 0.06 * Math.max(facing, 0), 0.03 + 0.2 * smooth(-0.35, 0.5, facing) - 0.2 * smooth(-0.1, -0.6, facing), up
@@ -466,6 +471,17 @@ function penguin(layer, animal, def, time, sunlight, share, chick) {
     );
   }
   stroke(-0.12, 0.12, 0, -0.18, 0.06, 0, -0.24, 0.01, 0, 0.06, back, back, 1, 0.02, detail * up, 11);
+  /* under water the feet trail behind the tail, and steer */
+  if (dive > 0.3 && detail > 0) {
+    const foot = shade(def.feet, toEye),
+      steer = 0.03 * Math.sin(time * 1.3 + own * 50);
+    for (const leg of [-1, 1])
+      stroke(
+        -0.3, 0.13, leg * 0.05, -0.38, 0.12, leg * 0.06, -0.47, 0.12 + steer, leg * 0.075, 0.06, foot, foot, 0, 0.04,
+        detail * dive, 23 + leg
+      );
+    stroke(-0.3, 0.15, 0, -0.4, 0.16, 0, -0.5, 0.165, 0, 0.09, back, back, 1, 0.03, detail * dive, 25);
+  }
   marks(def, shade, vx / flat, vz / flat, Math.max(fine, detail * 0.6 * up));
   if (chick) young(shade, toEye, back, time, own, detail);
 }
@@ -517,6 +533,105 @@ function marks(def, shade, toEyeX, toEyeZ, amount) {
     );
 }
 
+/* THE PARTIES THAT HUNT UNDER WATER, on the loops icecoast.js laid before the way of the eye (hunts). Each party flies
+   round its loop at HUNTS.pace (what a gentoo, an Adelie and a chinstrap do when they travel under water: 1.8 to 2.4
+   metres a second), its birds some way behind and beside one another, each swinging a little out and in and up and down
+   of its own. Where one is follows from the time, and so do the bubbles that are pressed from its feathers: a silver
+   thread that rises and thins behind it. clear: nearer than that to the eye a bird is let go before it fills the picture */
+const HUNTS = {pace: 2.1, lag: [0.5, 1.5], wide: 1.5, high: 0.75, clear: [0.9, 1.9], sees: 60},
+  BUBBLES = {n: 9, every: 0.15, rise: 0.3, from: 0.07, to: 0.3, drops: 7};
+const hunter = {},
+  flown = {x: 0, y: 0, z: 0};
+function ringAt(hunt, share, to) {
+  const n = hunt.ring.length,
+    at = (((share % 1) + 1) % 1) * n,
+    k = Math.floor(at) % n,
+    t = at - Math.floor(at),
+    [a, b, c, d] = [-1, 0, 1, 2].map(i => hunt.ring[(k + i + n) % n]),
+    /* a smooth line through the places */
+    of = i => b[i] + 0.5 * t * (c[i] - a[i] + t * (2 * a[i] - 5 * b[i] + 4 * c[i] - d[i] + t * (3 * (b[i] - c[i]) + d[i] - a[i])));
+  to.x = of(0);
+  to.y = of(1);
+  to.z = of(2);
+}
+function hunterAt(hunt, party, i, time, to) {
+  const own = hash(party.own, 50 + i),
+    pace = HUNTS.pace * lerp(0.94, 1.06, hash(party.own, 49)),
+    lag = i * lerp(...HUNTS.lag, hash(party.own, 80)) + 0.5 * hash(own, 51),
+    share = party.at + ((time - lag) * pace) / hunt.long;
+  ringAt(hunt, share, to);
+  const {x, y, z} = to;
+  ringAt(hunt, share + 0.35 / hunt.long, to);
+  const h = Math.atan2(to.z - z, to.x - x),
+    aside = (hash(own, 52) - 0.5) * 2 * HUNTS.wide + 0.3 * Math.sin(time * 0.7 + own * 40),
+    /* near the surface they all come up to it */
+    deep = smooth(0.4, 2.2, SEA - y),
+    lift = ((hash(own, 53) - 0.5) * 2 * HUNTS.high + 0.16 * Math.sin(time * 0.9 + own * 70)) * deep;
+  to.nose = Math.atan2(to.y - y, Math.hypot(to.x - x, to.z - z)) + 0.14 * Math.cos(time * 0.9 + own * 70) * deep;
+  to.x = x - Math.sin(h) * aside;
+  to.z = z + Math.cos(h) * aside;
+  to.y = Math.max(Math.min(y + lift, SEA - 0.1 - iceOver(W, to.x, to.z)), heightAt(to.x, to.z) + 0.4);
+  to.h = h;
+  to.seed = own;
+}
+function paintHunts(hunts, def, time, tools) {
+  for (const hunt of hunts) {
+    const [[farX, , farZ]] = hunt.ring;
+    if (Math.hypot(farX - cam.x, farZ - cam.z) > hunt.long * 0.5 + HUNTS.sees) continue;
+    for (const party of hunt.parties)
+      for (let i = 0; i < party.birds; i++) {
+        hunterAt(hunt, party, i, time, hunter);
+        if (!tools.visible(hunter.x, hunter.y, hunter.z, HUNTS.sees)) continue;
+        const dist = Math.hypot(cam.x - hunter.x, cam.y - hunter.y, cam.z - hunter.z),
+          shows = tools.opacity * tools.throughWater(hunter) * smooth(...HUNTS.clear, dist) *
+            (1 - smooth(HUNTS.sees * 0.75, HUNTS.sees, dist));
+        if (shows <= 0.02) continue;
+        Object.assign(hunter, {s: lerp(0.94, 1.06, hash(hunter.seed, 13)), go: 0, walked: 0});
+        Object.assign(pose, {up: 0, look: 0, call: 0, bend: 0, preen: 0, shake: 0, beat: 0, wet: 1, dive: 1, nose: hunter.nose});
+        opacity = shows;
+        tools.mark(hunter.x, hunter.y, hunter.z, def.size, def.size);
+        penguin(tools.fishLayer, hunter, def, time, 1, (def.size * tools.scale) / dist, false);
+        if (dist < 34) bubbles(hunt, party, i, time, shows * (1 - smooth(22, 34, dist)), tools);
+      }
+  }
+  opacity = tools.opacity;
+}
+function bubbles(hunt, party, i, time, shows, tools) {
+  const silver = lit([0.86, 0.94, 0.98], [0, 1, 0], 1, SEA - 1, 1.15);
+  let last = null;
+  for (let k = 1; k <= BUBBLES.n; k++) {
+    const age = k * BUBBLES.every;
+    hunterAt(hunt, party, i, time - age, flown);
+    const wobble = 0.05 * age * Math.sin(age * 23 + flown.seed * 90),
+      here = [flown.x + wobble, Math.min(flown.y + 0.12 + BUBBLES.rise * age, SEA - 0.05), flown.z - wobble];
+    if (last) {
+      const thins = 1 - k / (BUBBLES.n + 1),
+        dx = here[0] - last[0],
+        dy = here[1] - last[1],
+        dz = here[2] - last[2];
+      /* a soft thread, whose pieces run into one another */
+      put(
+        tools.waterLayer, last[0] - dx * 0.5, last[1] - dy * 0.5, last[2] - dz * 0.5, last[0] + dx * 0.5, last[1] + dy * 0.5,
+        last[2] + dz * 0.5, here[0] + dx * 0.5, here[1] + dy * 0.5, here[2] + dz * 0.5, lerp(BUBBLES.from, BUBBLES.to, k / BUBBLES.n),
+        silver, silver, 4, birth, 0.3, 0.42 * shows * thins, (flown.seed + k * 0.171) % 1
+      );
+      /* and single bubbles in it, that rise out of it as they are left behind */
+      if (k <= BUBBLES.drops) {
+        const own = hash(flown.seed, 90 + k),
+          r = 0.012 + 0.022 * own,
+          x = last[0] + dx * own + 0.12 * (own - 0.5) * k * 0.4,
+          y = Math.min(last[1] + dy * own + 0.05 * k * own, SEA - 0.05),
+          z = last[2] + dz * own - 0.12 * (hash(own, 3) - 0.5) * k * 0.4;
+        put(
+          tools.waterLayer, x, y - r, z, x, y, z, x, y + r, z, r * 2, silver, silver, 3, birth, 0.05, 0.8 * shows * thins,
+          own
+        );
+      }
+    }
+    last = here;
+  }
+}
+
 /* THE COLONY of a world, each frame. tools: what fauna.js lends: visible, mark, shadeAt, shadow, bodyLayer, opacity,
    birth, scale (how large a metre is on the picture at one metre). The first of them are group.list, which the eye
    can be sent to: the middle ones that stand */
@@ -549,16 +664,20 @@ export function paintColony(group, def, time, tools) {
   }
   birth = tools.birth;
   opacity = tools.opacity;
-  for (const bird of group.birds) {
-    if (bird.legs) strollAt(bird, time);
-    bird.by = bird.y;
-    paintBird(bird, def, time, tools);
-  }
+  /* an eye under water sees nothing of those on land */
+  if (!DIVED)
+    for (const bird of group.birds) {
+      if (bird.legs) strollAt(bird, time);
+      bird.by = bird.y;
+      paintBird(bird, def, time, tools);
+    }
   for (const bird of group.walkers) {
     walkerAt(colony, bird.seed, time, bird, def.size * bird.s);
+    if (DIVED && bird.y > SEA + 0.2) continue;
     paintBird(bird, def, time, tools);
     if (bird.wet > 0.3) stirs(colony, bird, def, time, tools);
   }
+  if (colony.hunts) paintHunts(colony.hunts, def, time, tools);
 }
 function paintBird(bird, def, time, tools) {
   if (!tools.visible(bird.x, bird.y + def.size * 0.5, bird.z, 420)) return;

@@ -60,7 +60,10 @@ some hundreds of greater flamingos do the same ([`#590`](https://klaboukes.githu
 On the shore of the Antarctic Peninsula five to eighteen hundred gentoo, Adélie or chinstrap penguins nest in ragged groups, on rock their droppings have stained pink. They call in waves, preen, mend their
 nests, stand up and turn round; others stand about in knots or stroll between the groups. Parties go down the path to the sea, wade in, lie down on the water, dive and leap out further off, and come home again.
 Icebergs lie aground where the eye looks longest, blue on the side away from the sun; crabeater seals lie on the floes between them, Weddell seals on the beach, and killer whales,
-humpbacks and minkes go round where the water is free of ice (`#48`, `#133`, and `#284` under snow).
+humpbacks and minkes go round where the water is free of ice (`#48`, `#133`, and `#284` under snow). Mountains of ice stand round it, but to one side lies the open sea, with great flat bergs on the horizon.
+
+In nine of ten of those worlds the eye goes under the ice too. The icebergs go on down as blue walls to the bed they stand on, the floes, slabs broken and pushed up into ridges, hang down as deep as three metres and let the light through, and the penguins that waddle on land
+fly past in small parties, under the ice and round the bergs, each with a thread of bubbles behind it. Below them lie giant strap weed, sponges, sea stars and urchins; Weddell seals, a leopard seal now and then, krill, icefish and jellyfish pass (`#48` after a minute and a half; `#407` and `#153` later on their way).
 
 In a kelp forest the sun comes down in shafts between the stems, and the eye looks up at the surface now and then. In a mangrove it goes along the creeks, three or four metres over the water, past the
 roots and the bare mud of the ebb. On the coast of California and on a coral island it comes down into a few clearings on its way.
@@ -345,7 +348,7 @@ far behind the pastures and the rivers of the foothills.
 | `src/world/ponds.js` | The birds on the water, spread over it: how many a pond has room for, how deep each kind keeps to, and who sits on the bank |
 | `src/world/crowds.js` | The crowds that rest by the water and rise now and then (snow geese, lapwings): which kinds, how many, where each bird rests, and when they go up |
 | `src/world/bands.js` | The band of flamingos along a shore: in which worlds, along which stretch of shallow water, where each bird stands, and when a sheet of them goes up |
-| `src/world/antarctic.js` | The shore of the Antarctic Peninsula: its kinds, its seasons and its stories |
+| `src/world/antarctic.js` | The shore of the Antarctic Peninsula and the bed of its sea: its kinds, its seasons and its stories |
 | `src/world/icecoast.js` | What lies on that shore: icebergs where the eye looks longest, floes, the colony of penguins with its path to the sea, the seals that lie out of the water |
 | `src/world/shower.js` | The shower that crosses open land: in which worlds, how large, which way it goes and when, laid where the eye sees it come and go |
 | `src/world/hours.js` | Who is about: what each kind does by day, with a low sun and at night, and in what weather a bird flies |

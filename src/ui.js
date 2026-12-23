@@ -135,7 +135,7 @@ const SEABED = [
 ];
 /* round an island with a reef, what grows under its sea comes before the trees, in three groups: as one it had 22 names,
    more than a screen is high (the owner, 2026-12-21) */
-const SOFT = /(fan|whip|gorgonian|leather|carnation|sponge|anemone|sea plume|sea rod|red coral|worm)/i,
+const SOFT = /(fan|whip|gorgonian|leather|carnation|sponge|anemone|sea plume|sea rod|red coral|worm|soft coral|squirt|crust)/i,
   /* seaweeds that stand as a shrub or a kelp does (weed, in the seas' own files) */
   weed = def => def.form === 'kelp' || !!def.weed;
 /* and a reef under water with gardens (W.garden), whose corals are as many */

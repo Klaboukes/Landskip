@@ -438,7 +438,14 @@ vec3 dapple(vec2 p) {
 #else
 #define UNDERCLOUD
 #endif
-  return uUnder > .5 ? vec3(1. + (caust(p) - .3) * uShadow)
+  /* THROUGH: ice that the light comes through (bergs.js). The net falls on what lies below, not on the underside of a
+     floe, and strokes as wide as those, each lit as its middle is, would flash as it goes over them */
+#ifdef THROUGH
+#define NET vec3(1. - .15 * uShadow)
+#else
+#define NET vec3(1. + (caust(p) - .3) * uShadow)
+#endif
+  return uUnder > .5 ? NET
       : mix(vec3(1.), vec3(.58, .64, .78), 1. - (1. - cloudSh(p)) * (1. - bankSh(p))) UNDERCLOUD;
 }
 /* the bed of a reef's sea is painted once, in the light it has from the air: without its red and too blue (lightOn in

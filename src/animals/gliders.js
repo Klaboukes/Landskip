@@ -16,6 +16,7 @@
 // edge-on a ray is a
 // thin line with its wings bent, as it is, and not a kite.
 import {TAU, MAP, lerp, smooth, times, mix3} from '../world/world.js';
+import {iceOver} from '../world/icecoast.js';
 import {put, lie} from '../paint/brush.js';
 import {heightAt, normalAt, lit, cam, SURF, W, GLINT} from '../paint/paint.js';
 
@@ -95,13 +96,16 @@ const BUILD = {
   nettle: {
     bh: 0.5, sq: 0.2, per: 2.6, al: 2.4, aw: 0.14, frill: 1, tent: 16, tl: 2.8, fringe: 0, rings: 0, stripes: 16
   },
+  /* a small clear bell with orange arms, and a wide one with ribbons and a mane of long threads */
+  icebell: {bh: 0.4, sq: 0.18, per: 1.9, al: 0.8, aw: 0.14, frill: 1, tent: 10, tl: 0.9, fringe: 0, rings: 0},
+  lion: {bh: 0.3, sq: 0.15, per: 3.6, al: 0.9, aw: 0.24, frill: 1, tent: 20, tl: 3.4, fringe: 0, rings: 0, stripes: 16},
   pelagia: {bh: 0.62, sq: 0.2, per: 1.2, al: 1.6, aw: 0.12, frill: 1, tent: 8, tl: 4, fringe: 0, rings: 0, warts: 1}
 };
 /* which frame a kind is built on, by its genus; and what a genus has besides */
 const KIND = {
   Chelonia: 'turtle', Caretta: 'turtle', Eretmochelys: 'turtle', Mobula: 'manta', Aetobatus: 'eagle', Myliobatis: 'batray', Aurelia: 'moon',
   Chrysaora: 'nettle', Pelagia: 'pelagia', Hypanus: 'stingray', Dasyatis: 'stingray', Urobatis: 'stingray', Rhinoptera: 'batray',
-  Cotylorhiza: 'fried'
+  Cotylorhiza: 'fried', Diplulmaris: 'icebell', Desmonema: 'lion'
 };
 const GENERA = {
   /* a hawksbill's narrow head and pointed beak, its shell drawn out behind */
@@ -391,7 +395,7 @@ export function pulse(group, animal, def, dt, time, show, near) {
     animal.gy += (animal.gyT - animal.gy) * Math.min(1, dt * 0.3);
     homeY = Math.min(
       animal.gy + entry.alt * (0.5 + animal.r) + Math.sin(time * 0.06 + animal.ph) * 1.2,
-      SURF - 1.5 - size * (1 + build.tl)
+      SURF - Math.max(1.5, iceOver(W, homeX, homeZ) + 0.6) - size * (1 + build.tl)
     );
   }
   if (animal.y === null) animal.y = homeY;

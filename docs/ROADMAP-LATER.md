@@ -94,7 +94,8 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
 
 - **The bench reads what else the card does** (found in step 59, 2026-12-22): in the mangrove 29 the same frame reads some 12.5 ms on a quiet machine and 21 to 22.5 for minutes on end when the graphics card has set its own clock to 855 MHz in place of 1350 and more; with other work on the card it read 30 at a full clock. Two figures
   can only be set side by side if both were quiet: run them in turn, more than once.
-  `tools/bench.ps1` should log it (`nvidia-smi --query-gpu=clocks.gr --format=csv,noheader`) and say it in its line. A run of five worlds with `&day=` also outlasts its 240 seconds.
+  Since 2026-12-23 `tools/bench.ps1` says the card's clock, what else loaded the machine and whether two runs of the same code agree, and benches and checks of all sessions take turns (`tools/turns.mjs`).
+  Still owed: a run of five worlds with `&day=` outlasts its 240 seconds.
 - `tools/paces.mjs` stops at the first wader: `WA.genusOf is not a function` (found in step 51; the name went in step 66, it seems). Until it is mended no pace can be checked by it.
 - `tools/bench.html` with several worlds, each in a page of its own in one window: the later ones come out 2 to 4 ms dearer in some runs (step 28; step 23 saw it too). `same=1` and one world to a window
   do not have it. Find what the pages before leave behind, or make `same=1` the only way. Since 2026-12-17 the page before is taken down first (`gone` in `tools/bench.html`); one clean run since, three more are owed (`ROADMAP-SWEEP.md`).

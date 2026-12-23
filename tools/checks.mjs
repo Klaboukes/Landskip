@@ -18,6 +18,7 @@ import {createHash} from 'node:crypto';
 import {readdirSync, readFileSync} from 'node:fs';
 import {availableParallelism} from 'node:os';
 import {fileURLToPath} from 'node:url';
+import {takeTurn} from './turns.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 /* a part of the worlds, for the process that asked: --worlds <from> <to>, --about <from> <to> <made>, or --scenes <seeds>; it answers in one line of JSON */
@@ -243,6 +244,9 @@ if (part) {
   process.stdout.write(JSON.stringify({found, marks: [...first]}), () => process.exit(0));
   await new Promise(() => {});
 }
+
+/* not beside a speed bench, of whatever session (turns.mjs): it would spoil the figures. The parts above run within this turn */
+await takeTurn('shared', 'checks');
 
 /* 1. the modules */
 const modules = ['src', 'tools'].flatMap(folder => readdirSync(root + folder, {recursive: true})

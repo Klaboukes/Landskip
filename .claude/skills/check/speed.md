@@ -3,6 +3,17 @@
 The rule (`CLAUDE.md`): 30 frames a second on the owner's laptop, and the heaviest world under 25 ms a frame in Firefox at
 the screen's size. The time is there to be spent on beauty; the roadmap shares it out ("The budget").
 
+**Taking turns.** All sessions share one laptop, so a measurement takes a turn on the whole machine (`tools/turns.mjs`, a queue in the temp folder; a turn ends with its process, however that ends, and nothing is ever left to clear). `tools/bench.ps1` has one alone, for the whole
+of one call; `tools/checks.mjs` shares one with other checks, never with a bench. Both wait by themselves, first come, first served, and say who is before them. **Start a bench in the background** (`run_in_background`): the wait can be longer than the ten minutes a command in front may take.
+`node tools/turns.mjs` says who has a turn and who waits. For anything else that is measured, in the pane (here, and in `picture.md`) or by hand in Firefox:
+
+- `node tools/turns.mjs hold 10 "the fungi in the pane"`, in the background: once its output says `your turn`, measure; stop the task when done. It ends by itself after those ten minutes.
+- `node tools/turns.mjs alone "what it is" -- node some-script.mjs` has a turn while that command runs (`shared` for work that only loads the processor).
+
+What takes no turn cannot be held back: the owner's own Firefox, a pane that paints, a branch from before 2026-12-23. `bench.ps1` looks what others use of the card and the processors before each run (it waits three minutes a call at the most) and during it, and
+marks the line `NOT QUIET`, with who it was. Such a figure is a guide, no more. The line also has the card's clock, which the card sets itself: on 2026-12-23 it stayed at 855 MHz for an hour with nothing beside it, and the mangrove read 24 ms, the palm shore 27 to 33 for its 9.8.
+Figures at different clocks cannot be set side by side, and one at 855 says nothing about the 25 ms. Do not close what is someone else's.
+
 **In Firefox, the figure that counts.** With the server running, open `tools/bench.html?seeds=29,30,14` in Firefox
 (`Start-Process firefox ...` on the server's port) and leave the window uncovered: each world paints on for 40 seconds, at
 the window's full resolution, and the result comes into the window's title, which a script can read:
@@ -12,13 +23,12 @@ the window's full resolution, and the result comes into the window's title, whic
 ```
 
 A Firefox window is seldom the whole screen: add `&mp=2.07` to measure at the pixels of a 1920x1080 screen whatever the window's size
-(`mp=1.5` is the size the page had there before 2026-12-15, when it was held to 1.5 megapixels). Run one bench at a time, and nothing in
-the pane meanwhile: they share the GPU. Each run opens a window of its own; the title of the one that ran last says `mp=` when it was given.
+(`mp=1.5` is the size the page had there before 2026-12-15, when it was held to 1.5 megapixels). Each run opens a window of its own; the title of the one that ran last says `mp=` when it was given.
 
 **A covered window.** Firefox on Windows stops painting a window that another one covers, and the bench then never ends. A profile whose `user.js` has
 `user_pref("widget.windows.window_occlusion_tracking.enabled", false);` goes on painting when covered (start Firefox with `-no-remote -profile <folder> -new-instance`; steps 30 to 36 of the sweep ran all their benches so, in one
 shared profile). The bench itself was left as it is (step 36). `tools/bench.ps1` does all of that (since step 63, at the owner's wish that the windows stay out of the way): one world to a window, in that profile, each window opened without taking the keyboard
-and put behind the others; `pwsh tools/bench.ps1 .old/:29 29` takes a copy of older code in a folder and then this checkout. Behind other windows a frame never read under 8.6 ms (two worlds, old and new, six runs alike; the pane had 6.7 for one of them): for a world cheaper than that let the window stand in front.
+and put behind the others; `pwsh tools/bench.ps1 .old/:29 29` takes a copy of older code in a folder and this checkout: old, new, new, old, and then says what the difference is, or `NOT RELIABLE` when two runs of the same code differ by more than 0.3 ms, or by more than 4% of a frame dearer than some 8 ms. Behind other windows a frame never read under 8.6 ms (two worlds, old and new, six runs alike; the pane had 6.7 for one of them): for a world cheaper than that let the window stand in front.
  A window that is minimised still stops. A world may be asked for twice (`seeds=29,29`, since step 36): each page gets an address of its own.
 
 **To compare two versions, add `&still=1`** (since step 28): the eye stays where the world begins, the same picture in every run (a `=` after the seed in the title says so). Left to itself the eye goes to its own

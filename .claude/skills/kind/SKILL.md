@@ -13,7 +13,12 @@ On 2026-12-14 the owner said of the four-legged animals that the bison looked ve
 add a plant or an animal. If the method itself has to change, change this file, and say so to the owner: do not work round it.
 
 **Keep it light.** The owner, 2026-12-17: a rework may not cost what the sweep's first steps did (two hours and 350 tool calls
-each). Cure the fault that was named, look at it on one sheet, take the measures that fit what was changed, and stop.
+each). What is light is the looking and the measuring: few, large sheets that show every fault at once (section 2), and only the
+measures that fit what was changed. Not the result.
+
+**Finish it.** The owner, 2026-12-23: "when we create or rework a kind I want you to be satisfied, so that we don't have to come
+back to it later." The kind that was asked for is done when you would no longer call anything about it weak. It never goes to
+`docs/ROADMAP-WEAKEST.md` as what is left of its own rework: that list is for *other* kinds, seen in passing.
 
 **The standard a kind must meet**, old or new, before it is shown:
 
@@ -24,7 +29,8 @@ each). Cure the fault that was named, look at it on one sheet, take the measures
 - It moves as fast as the real one (section 5).
 - A plant still reads at the bottom of the scale (step 65: `PW.paint.setScale(.2)`, with `?scale=1` in the address): beside the standard, at one moment, it has its form, and a wood of it the tone it had (mean brightness within 7%).
   The strokes that carry it come first in its order (`RANK` in `brush.js`).
-- It was looked at on a sheet beside its relatives and an untouched kind, and the weakest kinds were named to the owner.
+- It was looked at from every side and in every pose it takes (section 2), beside its relatives and an untouched kind, and
+  you find nothing weak in it.
 
 ## 1. Say what is wrong, in the animal's own terms
 
@@ -41,6 +47,9 @@ them and makes one labelled picture: each kind from the side and from before at 
 options, the worlds to use and its traps. Underneath it are `PW.census.parade` (`fauna.js`) and `PW.lineup` (`flora.js`).
 
 - Take the sheet before the first change and after the last: that pair is what the owner gets.
+- **To find the faults: `S.round(name, keys)`**, each kind large from seven sides and heights and in the poses it takes. Take it in the
+  first round, not in the last: the heavy animals looked finished from the side at eye height, and had grass showing through their back from a
+  little above (2026-12-23).
 - **Put a kind that was not touched on every sheet** (a lion beside the lynx): a fault in what all builds share shows there
   first (step 27 lost every head that way for one commit).
 - Other views only for what the rework touched: the frames of a stride (`S.strip`) when the gait changed, from above for what
@@ -76,6 +85,16 @@ options, the worlds to use and its traps. Underneath it are `PW.census.parade` (
 - **Is each mark of its coat a stroke?** A stripe is: it follows the body and shows its shape. Loose spots are dabs. Patches that must fit together
   (a giraffe, a jaguar) are not for this brush: a giraffe was painted as a net and as broad patches, and taken out at the owner's word on
   2026-12-21. Do not add such a kind.
+- **Which way to paint a body?** Three stand ready; choose before the first stroke:
+  - *Known by its coat* (zebra, tiger, cheetah): the coat laid out on one skin, `hides.js` (the next point but one).
+  - *Heavy and plain* (elephant, hippo, lion, buffalo, eland, swine, bears): tubes, `tubes.js`, with the forms in `heavies.js`. A new
+    one of these is a row in `FORMS` there and what it has besides (horns, a mane).
+  - *Slender, or small on the picture* (deer, dogs, hares): leaves over a frame, in `beasts.js`.
+- **A closed skin of tubes.** Each part (the trunk with the neck, a leg, the skull) is a line with a height and a breadth at every knot;
+  strips of skin lie round it, as wide as the eye has their place. What went wrong, so that it need not again: strokes *under* the skin
+  must reach the outline (0.6 to 0.7 of the way out, along the back, the belly, the croup and the crest of the neck), or one sees through a
+  crack; a strip seen end-on or folded double fades (`unfolded`) and rings across the tube (`cap`) stand for it; a tube ends round, not
+  in a point; a short neck straight down is lost under the breast, so a head on the ground is put out before the feet.
 - An animal known by its coat (a zebra, a tiger, a cheetah) has its coat laid out first: `hides.js`. The body is one skin between a line of the back
   and a line of the belly, with places (u, v) on it, and the marks lie round it on both flanks. Marks in the middle plane of the body are one line
   down the spine from above and from behind.
@@ -104,9 +123,12 @@ a wing that pushes down slower than it comes up; a fish that bends where its fam
 
 ## 6. Look, name the fault, mend it, look again
 
-Three or four rounds as a rule; more only for a kind the owner called bad. Each round: the sheet, one sentence for what is
-wrong ("the neck is carried too low", "a notch between rump and hock"), one mend. Stop when the fault that was named is cured,
-not when the kind is perfect: what is still weak is named to the owner. Reload with `location.reload()`: going to another seed
+Each round: the sheet, then *every* fault on it, a sentence each ("the neck is carried too low", "a notch between rump and
+hock"), then all the mends together. Four rounds as a rule, and that is a sign, not a stop: a fault still there after two mends
+means the way it is painted is wrong, so change that and do not turn the same numbers again. Stop when you are satisfied: no
+part you would call weak, from any side or in any pose. An impression in a handful of strokes is enough; a fault is what makes
+one see something wrong, not what a portrait would have besides. If something cannot be had at a fair price, do not leave it
+quietly: tell the owner what, why, and what it would cost, and let them choose. Reload with `location.reload()`: going to another seed
 does not load changed modules.
 
 ## 7. Measure what was changed
@@ -126,7 +148,7 @@ Say what was measured and what was only looked at.
 ## 8. Tell the owner
 
 Open it in Firefox on a world where the family lives, and send the sheet before and after. Say what changed, what was
-measured, and **name the weakest kinds that remain**: the owner will see them anyway. Put them in `docs/ROADMAP-WEAKEST.md`, a row each. If it was a
+measured, and **name the weakest of the kinds you did not work on**: the owner will see them anyway. Put them in `docs/ROADMAP-WEAKEST.md`, a row each. If it was a
 step of the roadmap, put it on record as the `roadmap` skill says, with status `done`. A row leaves
 `ROADMAP-WEAKEST.md` as soon as you find the kind good enough: the fault that was named is cured on the sheet, the measures fit, and what is left is not worth a rework. Do not
 wait for the owner to look (their word, 2026-12-23: every kind is too much to look at); what they call bad later comes back as a row.
@@ -161,7 +183,7 @@ A new kind is held to the same standard as a reworked one, and is never a copy o
    where they do), Picture, and Speed if a painter changed. Find a seed where it lives (the World check prints them) and show
    that world in Firefox.
 8. **On record**: its line in `lore.js`, under the same name (something worth knowing, two short sentences); `README.md` where it counts the kinds or names the families; `docs/ROADMAP.md` if it was a step. Tell the owner
-   the seed, and what is weak.
+   the seed.
 
 ## No picture of every kind
 

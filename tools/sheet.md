@@ -5,7 +5,8 @@ Moved here from the `kind` skill on 2026-12-17, word for word. In the pane: `con
 `tools/sheet.js` makes that into labelled sheets, in the pane (since step 27, 2026-12-17): `const S=await import('/tools/sheet.js')`, then
 `S.sheet(name, keys, x, z, {h})` gives for each kind a row: from the side and from before at 250 px, both at 60 px, and three-quarters at 120,
 each kind standing alone; `{sit:1, sec:5}` for the kinds that sit up; `S.strip(name, key, x, z, {n})` the frames of one stride; `S.poses(name, key, x, z)`
-one kind from six sides. Take the same sheets before the first change and after the last: that pair is what the owner gets. **Put a kind that
+one kind from six sides; `S.round(name, keys, {px, cols, views, male})` (2026-12-23) four-legged kinds large from seven sides and heights,
+grazing, lying, asleep and at a gallop: the sheet to find faults on. Take the same sheets before the first change and after the last: that pair is what the owner gets. **Put a kind that
 was not touched on every sheet** (a lion beside the lynx): a fault in what all builds share shows there first (step 27 lost every head that way for
 one commit, and saw it only when a muskox had none).
 It takes birds since step 28: a wader is px high (a small one long), a bird on the water px long, one in the air px from tip to tip. `{wet:false}` keeps a wader on dry ground, `{male:false}` shows the hens,

@@ -146,16 +146,16 @@ const KIND = {
   Recurvirostra: 'small', Calidris: 'small', Struthio: 'ostrich', Sagittarius: 'secretary', Geococcyx: 'roadrunner'
 };
 const GENERA = {
-  Egretta: {bd: 0.15, bw: 0.06, nw: 0.042, nt: 0.028, bk: 0.12, bkw: 0.016, pace: 0.5},
+  Egretta: {bd: 0.15, bw: 0.06, nw: 0.042, nt: 0.028, bk: 0.12, bkw: 0.016, pace: 0.5, str: 1.55},
   /* a night heron: stocky, on short legs, its thick neck drawn in so that the large head sits on the shoulders */
   Nycticorax: {
     tib: 0.13, tar: 0.14, bl: 0.58, bd: 0.3, bw: 0.125, tilt: 0.38, nl: 0.2, nw: 0.15, nt: 0.115, up: [0.09, 0.1],
-    rest: [0.05, 0.04], hl: 0.14, hd: 0.105, bk: 0.14, bkw: 0.038, fth: 0.45, tw: 0.024, str: 1.1, cap: 1
+    rest: [0.05, 0.04], hl: 0.14, hd: 0.105, bk: 0.14, bkw: 0.038, fth: 0.45, tw: 0.024, str: 1.5, cap: 1
   },
   Balearica: {bk: 0.065, bkw: 0.025, crest: 'crown'},
   Leptoptilos: {
     bk: 0.28, bkw: 0.075, bd: 0.24, tilt: 0.35, nl: 0.24, nw: 0.07, up: [0.06, 0.14], rest: [0.06, 0.08], face: -0.7,
-    tw: 0.018, thw: 3.4, bald: 1
+    tw: 0.018, thw: 3.4, pace: 0.52, str: 1.32, bald: 1
   },
   Anastomus: {bk: 0.17},
   Phoeniconaias: {bk: 0.075},

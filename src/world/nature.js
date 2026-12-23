@@ -1511,8 +1511,8 @@ Object.assign(FAUNA, {
     ...dog, len: 1.5, leg: 0.5, mouse: 1, groups: [1, 2]
   }),
   mountainhare: quad(
-    'Mountain hare', 'Lepus timidus', 0.3, [1, 3], 'meadow', rgb(0.4, 0.33, 0.26), rgb(0.52, 0.45, 0.36),
-    {...hare, ear: 2, wint: rgb(0.86, 0.86, 0.84), groups: [1, 3]}
+    'Mountain hare', 'Lepus timidus', 0.3, [1, 3], 'meadow', rgb(0.31, 0.28, 0.25), rgb(0.44, 0.41, 0.37),
+    {...hare, ear: 1.75, wint: rgb(0.86, 0.86, 0.84), groups: [1, 3]}
   ),
   lynx: quad('Eurasian lynx', 'Lynx lynx', 0.65, [1, 1], 'wood', rgb(0.5, 0.38, 0.24), rgb(0.6, 0.5, 0.36), {
     ...cat, len: 1.2, deep: 0.42, leg: 0.6, tail: 0, fleck: rgb(0.2, 0.14, 0.08), muz: rgb(0.72, 0.68, 0.6)
@@ -1524,8 +1524,8 @@ Object.assign(FAUNA, {
     ...pig, hump: 0.08, tusk: 1, groups: [1, 2], eats: 'wood'
   }),
   brownhare: quad(
-    'European hare', 'Lepus europaeus', 0.32, [1, 3], 'meadow', rgb(0.5, 0.38, 0.24), rgb(0.6, 0.5, 0.36),
-    {...hare, scut: rgb(0.06, 0.05, 0.045), groups: [1, 3]}
+    'European hare', 'Lepus europaeus', 0.32, [1, 3], 'meadow', rgb(0.52, 0.35, 0.19), rgb(0.62, 0.48, 0.31),
+    {...hare, ear: 2.6, scut: rgb(0.06, 0.05, 0.045), groups: [1, 3]}
   ),
   lion: quad('Lion', 'Panthera leo', 1.1, [2, 5], 'meadow', rgb(0.62, 0.46, 0.26), rgb(0.7, 0.55, 0.34), {
     ...cat, ruff: rgb(0.3, 0.17, 0.07), groups: [1, 1]

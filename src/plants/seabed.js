@@ -1885,20 +1885,16 @@ function blade(rank, foot, angle, length, width, droop, albedo, brightness = 1, 
       vary(albedo, 0.2), norm([cosAngle * 0.4, 0.75, sinAngle * 0.4]), foot[1], brightness * between(0.86, 1.16)
     );
   stroke(rank, foot, middle, tip, width, colour, light(colour), 2, 0.22, 0.75, 0, null, loose);
-  /* near by, a giant kelp's blade is puckered all along: folds, light and dark by turns, on either side of its middle and
-     out over its edge, so that the edge is no clean line */
-  for (let k = 0; k < crinkled; k++) {
-    const t = (k + 0.9 + between(-0.2, 0.2)) / (crinkled + 0.9),
-      wide = width * Math.sin(Math.PI * clamp(t, 0.1, 0.9)),
-      up = (k % 2 ? 1 : -1) * wide * between(0.2, 0.32),
-      from = along(foot, middle, tip, Math.max(t - 0.13, 0)),
-      to = along(foot, middle, tip, Math.min(t + 0.13, 1)),
-      fold = k % 2 ? light(light(colour)) : dark(colour, between(0.72, 0.86));
-    from[1] += up * 0.5;
-    to[1] += up * 1.25;
+  /* near by, a giant kelp's blade is puckered all over: two marks as long as it is, broken into flecks, a dark one that
+     goes out over its edge, so that the edge is no clean line, and a light one in it. They lie and sway as the blade does,
+     and go with it where it comes close before the lens: folds painted one by one were left hanging in the water there */
+  if (crinkled) {
+    const broad = width * 1.22,
+      shadow = dark(colour, 0.74),
+      shine = light(light(colour));
+    stroke(rank + 1, foot, middle, tip, broad, shadow, colour, leafage(2, broad, length * 0.045), 0.2, 0.75, 0, null, loose);
     stroke(
-      rank + 1 + 0.4 * (k % 2), from, [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2 + up * 0.3, (from[2] + to[2]) / 2], to, wide * 0.46, fold,
-      light(fold), 2, 0.3, 0.75, 0, null, loose
+      rank + 1.3, foot, middle, tip, width * 0.92, shine, shine, leafage(2, width * 0.92, length * 0.035), 0.2, 0.75, 0, null, loose
     );
   }
 }
@@ -1967,7 +1963,7 @@ function giant(x, y, z, height, def, albedo) {
         length = bladeLength * between(0.75, 1.2) * (t < 0.15 ? 0.7 : 1);
       blade(
         i % 3 === 0 ? 0.5 : i % 3 === 1 ? 1 : 2, point, angle, length, length * 0.18, between(-0.12, 0.38), albedo,
-        lerp(0.85, 1.06, t), 0.3, between(0, 0.16), 4
+        lerp(0.85, 1.06, t), 0.3, between(0, 0.16), 1
       );
       if (i % 2) {
         const floatColour = shade(light(albedo), [0, 0.8, 0], point[1], 1.1),

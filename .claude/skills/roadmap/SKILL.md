@@ -22,7 +22,7 @@ The roadmap of the old game is not a source. It is in git history and stays ther
 | File in `docs/` | What goes in it | How to read it |
 | --- | --- | --- |
 | `ROADMAP-LAND.md`, `ROADMAP-TIME.md`, `ROADMAP-PUBLIC.md` | the sections of those groups of steps | its beginning and the step's section |
-| `ROADMAP-SWEEP.md` | step 74, the second sweep, and what the first one left to do or to look at | step 74's section; the rest when a loose end is taken up |
+| `ROADMAP-SWEEP.md` | what the first sweep left to do, to measure or to look at | when a loose end is taken up |
 | `ROADMAP-WEAKEST.md` | kinds and pictures that are weak, a row each | search for the kind or the source file |
 | `ROADMAP-LATER.md` | what turns up on the way, by subject, with `(→ number)` if a step takes it up; an entry that is built goes out | search for the step's number |
 

@@ -5,7 +5,6 @@ What is still to be done, in the order it is best done. Begun on 2026-12-14. A s
 | # | Step | Status | After | Section in |
 | --- | --- | --- | --- | --- |
 | 65 | The picture a machine can carry, and a photograph | busy: built on 2026-12-22; left are a card that is really weak and the owner's eye | | `ARCHIVE` |
-| 74 | A second sweep: what was weakest in the steps of 2026-12-22 | busy: A to J built on 2026-12-23 with every row of `WEAKEST`; left is the owner's eye | | `SWEEP` |
 | 37 | It runs on a real phone | to do | 65 | `PUBLIC` |
 | 40 | The picture on GitHub | to do (the owner) | | `PUBLIC` |
 | 41 | The first posts | to do (the owner) | 37, 40 | `PUBLIC` |
@@ -21,7 +20,7 @@ steps (40 to 43) wait for the owner's word, not for their place in the table. **
 | `ROADMAP-LAND.md` | nothing now but the rule for what happens in a world: the picture, and what happens in it, are built |
 | `ROADMAP-TIME.md` | nothing now: the wind, the sound and the day are built |
 | `ROADMAP-PUBLIC.md` | steps 37 and 40 to 43: out into the world |
-| `ROADMAP-SWEEP.md` | step 74, the second sweep, in parts A to J; and what the first one (2026-12-15 to 17) left to do or to look at |
+| `ROADMAP-SWEEP.md` | what the first sweep (2026-12-15 to 17) left to do, to measure or to look at |
 | `ROADMAP-WEAKEST.md` | kinds and pictures that are weak, a row each: search it for the kind or the source file |
 | `ROADMAP-LATER.md` | ideas and faults found on the way; `(→ 34)` says which step takes one up |
 | `ROADMAP-ARCHIVE.md` | the steps that are built or dropped, with their records; never read as a whole |

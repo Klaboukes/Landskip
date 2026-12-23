@@ -6,8 +6,7 @@ Begun on 2026-12-15; the sections of the steps say more on each.
 
 A row of "Weakest, to rework" belongs to the step that its file does: `beasts.js` 27; `waders.js`, `swimmers.js`, `fliers.js` 28; `whales.js`, `fishes.js`, `gliders.js` 29; `trees.js`,
 `shrubs.js`, `flora.js` 30; `herbs.js` and the fields of flowers 31; `seabed.js` and the fields of the deep 32; the skies 33; `visit.js` 26. The step takes the row out when the owner finds the kind good.
-**The rows of steps 34, 57, 59, 62, 64, 65 and 68 to 73 are taken up by the sweep, step 74** (`ROADMAP-SWEEP.md`).
-**All rows below were gone over on 2026-12-23** (`git show 86e0a95:docs/ROADMAP-WEAKEST.md` has what was wrong before): each says what it is like now and, after "Still", what is weak. They stay until the owner finds the kind good.
+**All rows below but the heads of the hoofed animals were gone over on 2026-12-23** (`git show 86e0a95:docs/ROADMAP-WEAKEST.md` has what was wrong before): each says what it is like now and, after "Still", what is weak. They stay until the owner finds the kind good.
 The 45 rows reworked in the review of all kinds went out on 2026-12-22: the owner saw the pictures before and after and found them good. What was still weak in them is in this file's history (`git show 5c5cda6:docs/ROADMAP-WEAKEST.md`).
 
 | What | What is wrong | Step | File |
@@ -35,6 +34,7 @@ The 45 rows reworked in the review of all kinds went out on 2026-12-22: the owne
 | Cheetah, tiger | Reworked on 2026-12-23. The tiger without its spike, with a face of white cheeks and bars; the cheetah's spots broader from afar and on both shoulders. Still: a lying tiger's haunch bars cross the stripes of its body a little | 5, 27 | `beasts.js` |
 | Raccoon dog | Reworked on 2026-12-23. A soft saddle, long hair, a black throat, a round body. Its height (0.34 m) was looked up: 38 to 51 cm for the species, the Japanese one smaller without a figure found; kept | 5, 27 | `beasts.js` |
 | Marmot | Reworked on 2026-12-23. Round from before; upright a broad seat, a pale belly, dark hands before the chest. Still: upright from before the hands are a jagged dark patch, from behind two small dark wedges; no burrow | 5, 27 | `beasts.js` |
+| Heads of the hoofed animals (deer, bison, antelopes, horses, moose) | Never reworked: a flick and a soft dab across its end, one for every build but the muskox and the zebra. Near by a head is a tube without a face of its kind | 27 | `beasts.js` (`HEAD`) |
 | Muskox | Reworked on 2026-12-23. Locks of uneven length, a hump of wool that stands out, round from before and behind. Still: the pale saddle looks a little laid on | 5, 27 | `beasts.js` |
 | Secretarybird | Reworked on 2026-12-23. From before an orange face, spread quills and black thighs. No weak spot known | 6, 28 | `waders.js` |
 | Roadrunner | Reworked on 2026-12-23. A tail of three feathers, white at the tips. Still: small at 60 px | 6, 28 | `waders.js` |

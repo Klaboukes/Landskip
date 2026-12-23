@@ -15,5 +15,5 @@ What it does not give: whether it is good to hear. That is for the owner's ears.
 
 Over many worlds the ear can be run without sound, in node (`survey`, `heard` and `calm` need no browser); `tools/checks.mjs` listens to each of its worlds so, and looks whether the world is still the same afterwards.
 
-**On the page**: `?sound=silent` in the address turns it on for that visit with an output that goes nowhere (the browser still wants a click first; `PW.sound.state()` says how it stands). V, V again while it still sinks, V after that; N; the
+**On the page**: `?sound=silent` in the address turns it on for that visit with an output that goes nowhere (the browser still wants a click first; `PW.sound.state()` says how it stands). M, M again while it still sinks, M after that; N; the
 tab hidden and shown. **The frame**: `pwsh tools/bench.ps1 29 '29&sound=1'`; the title must say `sound running`.

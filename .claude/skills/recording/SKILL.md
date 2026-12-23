@@ -70,11 +70,11 @@ When a screen-space texture is the suspect, rebuild it outside the page and cros
 // $S/scripts/noise.mjs   usage: node noise.mjs <repo>/src/paint/brush.js noise.bin
 import fs from 'fs';
 const [,, src, out] = process.argv, js = fs.readFileSync(src, 'utf8');
-const body = js.slice(js.indexOf('function noiseTex(){'), js.indexOf(' const t=new THREE.DataTexture(d,N,N)'));
-fs.writeFileSync(out, Buffer.from(new Function(body + 'return d}; return noiseTex();')().buffer));
+const body = js.slice(js.indexOf('function noiseTex() {'), js.indexOf('  const texture = new THREE.DataTexture(pixels'));
+fs.writeFileSync(out, Buffer.from(new Function(body + 'return pixels}; return noiseTex();')().buffer));
 ```
 
-(If `noiseTex` has been rewritten, cut it out the same way: the loop that fills `d`, without three.js.)
+(If `noiseTex` has been rewritten, cut it out the same way: the loop that fills `pixels`, without three.js.)
 
 Then match it against `bpmean.png` over a range of scales. The recording's pixels are not the canvas's pixels (Windows scaling, the snip's own scaling, and `renderer.setPixelRatio` in `resize()`), so the scale is searched; once it came out at 1.14 recording pixels per canvas pixel. `gl_FragCoord` counts y upward, hence the flip.
 

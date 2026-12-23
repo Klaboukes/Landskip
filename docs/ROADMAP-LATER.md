@@ -37,10 +37,9 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
 - A whale that breaches, a tail slap, a dolphin's bow wave: step 29 built the splash they would use (`splash` in `whales.js`).
 - A moray eel (Gymnothorax javanicus) would show a reef's eel; the fish frames can bend all along, but it lives in holes in the reef
   (step 10 or a new kind). Found 2026-12-15, in step 13.
-- An orca (Orcinus orca), with the tallest fin of all, and a pod that surfaces together: no region has one; it lives off Hokkaido, in the
-  Arctic in summer, off California and in the Strait of Gibraltar (`/kind add`). The eye never looks closer at a whale or a pod: they show
-  for some seconds a minute, and a look would have to wait for the next breath. A whale under clear water shows nothing until it breaks the
-  surface; a dark shape under the water before it does would be true. A humpback that breaches or slaps its flippers. Found 2026-12-15,
+- The orca (Orcinus orca) is in the Antarctic alone; it lives off Hokkaido, in the Arctic in summer, off California and in the Strait of
+  Gibraltar too. The eye never looks closer at a whale or a pod: they show
+  for some seconds a minute, and a look would have to wait for the next breath. A humpback that breaches or slaps its flippers. Found 2026-12-15,
   in step 15.
 
 - The wash of a wave that runs up the sand and back (`SWASH` in `waders.js` has the clock the sanderlings run by): the sea's edge lies still as they run after it. Found 2026-12-22, in step 57.
@@ -53,9 +52,9 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
 
 ## Sky and weather
 
-- **What an hour does not change yet** (step 34, 2026-12-22): a flock that comes in to its roost, or leaves it, as the starlings do; the eyes of a fox or a cat that shine; an owl on a branch by day; a hippo that walks out to graze
+- **What an hour does not change yet** (step 34, 2026-12-22): the eyes of a fox or a cat that shine; an owl on a branch by day; a hippo that walks out to graze
   (it is awake at night, but stays in the water); the red soldierfish by day under a ledge, seen from low; the short-eared owl over a winter marsh by day (its dates were not looked up, so it was left out).
-- **A day that passes** (step 59, 2026-12-22) could still have: a flock that is seen to come in to its roost or to leave it (now it is there once the eye looks again); a wind that rises and falls with the weather; stars that turn; snow that lies deeper after it fell, ground
+- **A day that passes** (step 59, 2026-12-22) could still have: a wind that rises and falls with the weather; snow that lies deeper after it fell, ground
   that is wet after rain; an animal that walks off when its hour is over, in place of staying until the eye has gone on; lamps of plankton in the night sea. If the day becomes the standard: rewrite the line on the sky in `CLAUDE.md`, and let a new world begin at an hour of its own.
 - (step 61, dropped: if a herd under its dust comes back) Dust goes with the wind and is lifted by a gust: `WIND` and `gustAt` (`wind.js`, step 63).
 - Under a gust or a puff the water is darker, mirrors less and its flecks are shorter, but the mirror image in it is not broken up, and a hard wind raises no white caps (step 63).
@@ -96,7 +95,6 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
   can only be set side by side if both were quiet: run them in turn, more than once.
   Since 2026-12-23 `tools/bench.ps1` says the card's clock, what else loaded the machine and whether two runs of the same code agree, and benches and checks of all sessions take turns (`tools/turns.mjs`).
   Still owed: a run of five worlds with `&day=` outlasts its 240 seconds.
-- `tools/paces.mjs` stops at the first wader: `WA.genusOf is not a function` (found in step 51; the name went in step 66, it seems). Until it is mended no pace can be checked by it.
 - `tools/bench.html` with several worlds, each in a page of its own in one window: the later ones come out 2 to 4 ms dearer in some runs (step 28; step 23 saw it too). `same=1` and one world to a window
   do not have it. Find what the pages before leave behind, or make `same=1` the only way. Since 2026-12-17 the page before is taken down first (`gone` in `tools/bench.html`); one clean run since, three more are owed (`ROADMAP-SWEEP.md`).
 - A frame makes some 2.5 to 3.3 MB of garbage (step 28, in node, by the heap's growth; not checked in a browser): if that holds there, it is what the collector's pauses come from.
@@ -110,7 +108,7 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
 - `closer.mjs` and `steered.mjs` fix `Math.random` after the modules have kept the real one, so two runs differ a little; fixed first, they give the same every time (found in step 66).
 - The shower (step 70) could still have: a rainbow, when the sun stands low behind the eye; animals that answer to it (a herd that turns its rumps to the rain, birds that come down); a course now and then right over the eye, with rain near by; two or
   three of them far off along the horizon at once; a word for it in the line under the title. Closed woods, shores and the sea have none.
-- What `RANGES.md` leaves open (step 68): 702 of its lines rest on counted sightings alone; how deep the corals of the reefs grow and the months the flowers bloom were not checked kind by kind.
+- What `RANGES.md` leaves open (step 68): three in four of its lines rest on counted sightings alone; how deep the corals of the reefs grow and the months the flowers bloom were not checked kind by kind.
 - A part of a region could name a kind that is always there: a soda lake has lesser flamingos in a band by dice of its own since step 72, its other birds come only when the dice take them.
 - The flamingos (step 72) murmur day and night, and a sheet that runs over the water patters: both without a sound yet. Rings and splashes where they wade and run. Chicks and grey young birds in the band.
 - A Camargue world with a band takes 0.1 to 0.5 s longer to make; most of it looks for trees before the shore (`pastTrees` in `crowds.js`). The second rising in 590 falls while the band is out of the picture (step 72).

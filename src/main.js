@@ -772,9 +772,20 @@ function holdsRate(gap, late) {
 const showStrokes = () => {
   if (document.querySelector) $('strokes').querySelector('span').textContent = pace.words();
 };
+/* on the machine it is made on, a page that stands open holds still while a speed bench runs (tools/aside.js), and goes on
+   from the same moment. Not a page inside another: that is the bench's own */
+let held = false;
+if (['localhost', '127.0.0.1'].includes(location.hostname) && top === self)
+  import('../tools/aside.js').then(({stepAside}) =>
+    stepAside(wanted => {
+      held = wanted;
+      previousStamp = lastPainted = 0;
+      sound.rest(held);
+    })
+  );
 function frame(stamp) {
   requestAnimationFrame(frame);
-  if (still) return;
+  if (still || held) return;
   if (!previousStamp) previousStamp = stamp;
   const elapsed = Math.min(stamp - previousStamp, 250);
   if (elapsed) countTick(elapsed);

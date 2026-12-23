@@ -91,15 +91,18 @@ $asked = foreach ($run in $args) {
   $parts = "$run" -split ':', 2
   [pscustomobject]@{ folder = if ($parts.Count -gt 1) { $parts[0] } else { '' }; world = $parts[-1] }
 }
-$runs = foreach ($group in $asked | Group-Object world) {
+$runs = @(foreach ($group in $asked | Group-Object world) {
   $group.Group
   $folders = @($group.Group.folder | Select-Object -Unique)
   if ($folders.Count -gt 1 -and $folders.Count -eq $group.Count) { $group.Group[($group.Count - 1)..0] }
-}
+})
 
 $smi = (Get-Command nvidia-smi -ErrorAction SilentlyContinue).Source
 $results = @()
-foreach ($run in $runs) {
+$again = 2   # so many runs of one call are done again, because the owner used a page of Landskip meanwhile (aside.js)
+$used = Join-Path $env:TEMP 'landskip-turns/painting'
+for ($n = 0; $n -lt $runs.Count; $n++) {
+  $run = $runs[$n]
   # A bench from a branch without the queue, or a window somebody left: two Firefoxes cannot have one profile, and it is not ours to close
   for ($i = 0; Get-BenchFirefox; $i++) {
     if ($i -eq 0) { 'waiting: a Firefox with the profile of the bench is open, and this bench did not open it' }
@@ -139,15 +142,17 @@ foreach ($run in $runs) {
   $own = @($PID) + @($mine | ForEach-Object Id)
   $own += @(Get-CimInstance Win32_Process -Filter "Name='firefox.exe'" | Where-Object ParentProcessId -in $own | ForEach-Object { [int]$_.ProcessId })
   $during = Compare-Load $from (Read-Load) $own
-  $quiet = $before.quiet -and $during.quiet
+  $disturbed = (Test-Path $used) -and (Get-Item $used).LastWriteTimeUtc -gt $from.at
+  $quiet = $before.quiet -and $during.quiet -and -not $disturbed
   $name = if ($run.folder) { $run.folder } else { 'here' }
   $clock = $clocks | Measure-Object -Minimum -Maximum
-  "$name $title | card at $($clock.Minimum) to $($clock.Maximum) MHz | $(if ($quiet) { 'quiet' } else { 'NOT QUIET' }), used by others before it: $($before.text); during it: $($during.text)"
+  "$name $title | card at $($clock.Minimum) to $($clock.Maximum) MHz | $(if ($quiet) { 'quiet' } else { 'NOT QUIET' }), used by others before it: $($before.text); during it: $($during.text)$(if ($disturbed) { '. A page of Landskip was in use' })"
   # one figure to a run, or there is nothing to set side by side
   $figures = [regex]::Matches("$title", '([\d.]+)ms fps')
   $results += [pscustomobject]@{ name = $name; world = $run.world; quiet = $quiet; ms = if ($figures.Count -eq 1) { [double]$figures[0].Groups[1].Value } }
   $mine | ForEach-Object { $_.CloseMainWindow() | Out-Null }
   Start-Sleep 5
+  if ($disturbed -and $again -gt 0) { 'that run does not count and is done again'; $results = @($results | Select-Object -SkipLast 1); $again--; $n-- }
 }
 
 # Whether the figures can be believed: two runs of the same code must agree

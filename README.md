@@ -404,6 +404,7 @@ far behind the pastures and the rivers of the foothills.
 | `pictures/places/` | One painted picture of each region, for the card of a place on the opening screen (`hang` in `atlas.js`); a new region needs one, 640x360, by its key in `nature.js`. A mark with a name of its own (`places.js`) has its own as well, by the region and its first part: `tundra-svalbard` |
 | `pictures/` | The pictures in this file, and `preview.jpg`, which a shared link shows (`index.html` names it) |
 | `tools/checks.mjs` | What is checked without a browser, by hand or by GitHub on every pull request: the modules, that a seed fixes its world, the names and lore of every kind |
+| `tools/turns.mjs`, `tools/show.mjs`, `tools/aside.js` | The queue for one laptop with several sessions at work: a speed bench (`tools/bench.ps1`) has the machine alone; `show.mjs <port> <seed>` opens a world in Firefox when no bench runs; a page left open from localhost holds its picture still while one does, until the mouse moves |
 | `fonts/` | The font Landskip Brush, in which every word on the page is written: `.ttf` to install, `.woff2` for a page, its licence and how to use it elsewhere. `tools/letters.html` paints its letters (`tools/letters.js`) with the project's own brush, `tools/letters.py` makes the font of them |
 | `vendor/` | three.js |
 

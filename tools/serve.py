@@ -7,14 +7,38 @@ the browser only asks again for the page itself, not for the modules it imports.
 It also takes pictures: the page sends its canvas with `PW.shot('bison-seed8')` (main.js), and the file
 is written as bison-seed8.jpg in the folder named by SHOTS, or in <temp>/painted-world-shots. Not in the
 repo: a picture is for showing the owner, not for keeping.
+
+And it says whether a speed bench has its turn on this machine (/turn; turns.mjs), for a page that stands open: it
+holds its picture still meanwhile (aside.js). One that paints all the same, because the owner uses it, says so.
 """
 import http.server
+import json
 import os
 import re
 import sys
 import tempfile
+from urllib.parse import urlsplit
 
+TURNS = os.path.join(tempfile.gettempdir(), 'landskip-turns')
 SHOTS = os.environ.get('SHOTS') or os.path.join(tempfile.gettempdir(), 'painted-world-shots')
+
+
+def bench_runs():
+    """Whether the first ticket that is held (a file no other process may open) is a bench's."""
+    try:
+        found = (re.fullmatch(r'(\d+)-(alone|shared)\.lock', name) for name in os.listdir(TURNS))
+        for ticket in sorted(filter(None, found), key=lambda one: int(one[1])):
+            path = os.path.join(TURNS, ticket[0])
+            try:
+                open(path, 'rb').close()
+            except PermissionError:
+                with open(path[:-5] + '.json', encoding='utf-8') as about:
+                    return bool(json.load(about).get('bench'))
+            except FileNotFoundError:
+                pass
+    except (OSError, ValueError):
+        pass
+    return False
 
 
 class Server(http.server.ThreadingHTTPServer):
@@ -26,6 +50,22 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def end_headers(self):
         self.send_header('Cache-Control', 'no-store')
         super().end_headers()
+
+    def do_GET(self):
+        asked = urlsplit(self.path)
+        if asked.path != '/turn':
+            super().do_GET()
+            return
+        runs = bench_runs()
+        if runs and asked.query == 'painting=1':
+            with open(os.path.join(TURNS, 'painting'), 'w'):
+                pass
+        body = json.dumps({'bench': runs}).encode()
+        self.send_response(200)
+        self.send_header('Content-Type', 'application/json')
+        self.send_header('Content-Length', str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
 
     def do_POST(self):
         size = int(self.headers.get('Content-Length', 0))

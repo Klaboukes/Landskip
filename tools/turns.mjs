@@ -3,7 +3,8 @@
 //   node tools/turns.mjs                                     who has a turn now, and who waits
 //   node tools/turns.mjs hold 10 "fungi in the pane"         a turn alone for ten minutes at the most, or until this command is stopped
 //   node tools/turns.mjs alone "what it is" -- node x.mjs    a turn alone while that command runs (or: shared)
-// tools/bench.ps1 and tools/checks.mjs take theirs by themselves.
+// tools/bench.ps1, tools/checks.mjs and tools/show.mjs take theirs by themselves. While a command runs alone, pages that stand open hold still
+// (aside.js); not during a hold, for then such a page may be what is measured.
 //
 // Who wants a turn leaves a ticket in the folder landskip-turns of the user's temp folder: 7-alone.lock, a file held open that no other
 // may open, and 7-alone.json, which says whose it is. The lowest number goes first, so a bench that waits is not passed by new checks.
@@ -63,13 +64,13 @@ async function newTicket(kind, about) {
 }
 
 /* waits for a turn and has it until this process ends; at once where there is no queue, or where the process that started this one
-   has the turn */
-export async function takeTurn(kind, what) {
+   has the turn. bench: pages that stand open hold their picture still meanwhile (aside.js) */
+export async function takeTurn(kind, what, bench = false) {
   const had = process.env.LANDSKIP_TURN;
   if (had === 'shared' && kind === 'alone') throw new Error('a turn alone cannot be had inside a shared one');
   if (had || process.platform !== 'win32') return;
   let mine;
-  const about = {who: basename(process.cwd()), what, pid: process.pid, asked: Date.now()};
+  const about = {who: basename(process.cwd()), what, bench, pid: process.pid, asked: Date.now()};
   try {
     const git = ['rev-parse', '--show-toplevel', '--abbrev-ref', 'HEAD'], quietly = {encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']};
     const [top, branch] = execFileSync('git', git, quietly).trim().split('\n');
@@ -115,7 +116,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log('the turn is over');
   } else if ((verb === 'alone' || verb === 'shared') && cut >= 0 && rest[cut + 1]) {
     const command = rest.slice(cut + 1);
-    await takeTurn(verb, rest.slice(0, cut).join(' ') || command.join(' '));
+    await takeTurn(verb, rest.slice(0, cut).join(' ') || command.join(' '), verb === 'alone');
     /* on Windows node ends what it started when it is killed itself: the command never goes on without its turn */
     const run = spawn(command[0], command.slice(1), {stdio: 'inherit'});
     process.on('SIGINT', () => {}); /* Ctrl+C goes to the command too, and that ends this */

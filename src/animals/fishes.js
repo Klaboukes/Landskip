@@ -23,7 +23,7 @@
 // of its fins) are in nature.js.
 import {TAU, lerp, smooth, times, mix3, WAY_AT, way, wideOf, weave} from '../world/world.js';
 import {put, lie} from '../paint/brush.js';
-import {heightAt, lit, cam, SURF, GLINT} from '../paint/paint.js';
+import {heightAt, lit, cam, SURF, W, GLINT} from '../paint/paint.js';
 
 const random = Math.random,
   PI = Math.PI,
@@ -572,6 +572,52 @@ function gait(animal, build, size, speed, cruise, dt) {
   const pitch = clamp(Math.atan2(animal.vy || 0, Math.max(speed, 0.05)) * 0.7, -0.4, 0.4);
   animal.pitch += (pitch - animal.pitch) * ease;
 }
+/* WHERE ONE LIES DOWN TO SLEEP: of a number of places in its group's patch, each with a way to lie, the one where its body
+   is clear of the corals and of the others that lie there, on the most level floor. How far a coral reaches is reckoned
+   as world.js does where it sows them */
+const BERTHS = 48;
+function berth(group, animal, size) {
+  const {cx, cz, rad} = group.g,
+    /* the corals of the patch, [x, z, how far each reaches] */
+    corals =
+      group.corals ||
+      (group.corals = W.plants
+        .filter(
+          plant =>
+            plant.reef && W.flora[plant.species].key !== W.reef.sea.meadow &&
+            Math.hypot(plant.x - cx, plant.z - cz) < rad + size + 3
+        )
+        .map(plant => {
+          const def = W.flora[plant.species].def,
+            tall = Math.min(lerp(def.h[0], def.h[1], clamp((plant.s - 0.5) * 1.6, 0, 1)), plant.room || 1e9);
+          return [plant.x, plant.z, tall * (def.w || 0.3) * 0.5];
+        })),
+    taken = group.berths || (group.berths = []);
+  let best = null,
+    least = 1e9;
+  for (let k = 0; k < BERTHS && least > 0.05; k++) {
+    const angle = random() * TAU,
+      reach = Math.sqrt(random()) * rad * 0.9,
+      x = cx + Math.cos(angle) * reach,
+      z = cz + Math.sin(angle) * reach,
+      heading = random() * TAU,
+      ahead = [Math.cos(heading) * size * 0.5, Math.sin(heading) * size * 0.5],
+      /* how near a place comes to the line of the body, from the snout to the tail */
+      toBody = (atX, atZ) => {
+        const along = clamp(((atX - x) * ahead[0] + (atZ - z) * ahead[1]) / (size * size * 0.25), -1, 1);
+        return Math.hypot(atX - x - ahead[0] * along, atZ - z - ahead[1] * along);
+      };
+    let cost = Math.max(0, Math.abs(heightAt(x + ahead[0], z + ahead[1]) - heightAt(x - ahead[0], z - ahead[1])) / size - 0.15);
+    for (const [coralX, coralZ, wide] of corals) cost += Math.max(0, wide + size * 0.14 + 0.05 - toBody(coralX, coralZ));
+    for (const [otherX, otherZ] of taken) cost += Math.max(0, size * 0.8 - toBody(otherX, otherZ));
+    if (cost < least) {
+      least = cost;
+      best = [x, z, heading];
+    }
+  }
+  taken.push(best);
+  [animal.x, animal.z, animal.h] = best;
+}
 /* A FISH THAT HOVERS: it swims to a place in its group's patch, best one ahead of it and into the water that goes by,
    hangs a while and goes on. Speed and turn are eased in two stages, it turns no sharper than a circle of three times
    its length and only as it travels; the height it makes for moves no faster than a quarter of its pace */
@@ -585,7 +631,8 @@ function hover(group, animal, def, build, size, dt, time, fresh) {
     animal.x = entry.cx + Math.cos(angle) * reach;
     animal.z = entry.cz + Math.sin(angle) * reach;
     animal.h = group.cur + (random() - 0.5) * 2;
-    animal.v = animal.v1 = cruise * 0.5;
+    if (def.asleep) berth(group, animal, size);
+    animal.v = animal.v1 = def.asleep ? 0 : cruise * 0.5;
     animal.k = animal.k1 = 0;
     animal.vy = 0;
     animal.go = 1;
@@ -611,7 +658,8 @@ function hover(group, animal, def, build, size, dt, time, fresh) {
   }
   animal.go1 += (animal.go - animal.go1) * Math.min(1, dt * 0.6);
   const targetCurve = clamp(turn * 1.4, -1, 1) * maxCurve,
-    want = cruise * animal.go1 * (0.35 + 0.65 * smooth(-0.3, 0.9, Math.cos(turn))),
+    /* asleep it stays where it lay down */
+    want = def.asleep ? 0 : cruise * animal.go1 * (0.35 + 0.65 * smooth(-0.3, 0.9, Math.cos(turn))),
     speedEase = Math.min(1, dt * 0.9),
     curveEase = Math.min(1, dt * 1.2);
   animal.v1 += (want - animal.v1) * speedEase;

@@ -2644,6 +2644,15 @@ const HEAD = {
         0.3, 0.14, s * 0.36, 0.33, 0.145, s * 0.37, 0.36, 0.13, s * 0.36, 0.075, blackColour, blackColour, 3, 0.3, 0.06,
         fineDetail
       );
+    /* a warthog's warts, under the eyes */
+    if (def.tusk > 1)
+      for (let s = -1; s <= 1; s += 2) {
+        strokeIndex = 214 + (s + 1);
+        headStroke(
+          0.44, -0.1, s * 0.4, 0.47, -0.12, s * 0.52, 0.5, -0.16, s * 0.6, 0.17, darkColour, darkColour, 2, 0.3, 0.045,
+          fineDetail
+        );
+      }
     if (def.tusk > 1 || (def.tusk && animal.male && animal.s > 0.8)) {
       const ivoryColour = shade([0.8, 0.76, 0.62], nearShade),
         tuskScale = def.tusk > 1 ? 1.6 : 1;
@@ -3577,6 +3586,26 @@ function extras(
       pollUp + faceSin * headLengthMetres * 0.3 + faceCos * headDepthMetres * 0.35, 0, headLengthMetres * 0.5,
       woolColour, woolColour, 3, 0.4, 0.04, midDetail
     );
+  }
+  /* a warthog: long dark hair from between its ears down its back, lying back along it, each lock over the next */
+  if (kind === 'pig' && def.tusk > 1) {
+    const maneColour = shade(times(def.coat, 0.42), nearShade),
+      withers = 0.2 * bodyLength,
+      ridge = along => {
+        const t = clamp((along - withers) / (pollAlong - withers), 0, 1);
+        return lerp(topLine(Math.min(along, withers) / bodyLength) * size, pollUp + headDepthMetres * 0.16, t);
+      };
+    for (let i = 0; i < 9; i++) {
+      const rootAlong = lerp(pollAlong - headLengthMetres * 0.05, -0.08 * bodyLength, i / 8),
+        long = size * lerp(0.26, 0.36, hash(animal.seed, i + 230));
+      strokeIndex = 770 + i;
+      stroke(
+        rootAlong, ridge(rootAlong) - 0.02 * size, side * 0.02 * size, rootAlong - long * 0.5,
+        ridge(rootAlong - long * 0.5) + 0.012 * size, side * 0.04 * size, rootAlong - long,
+        ridge(rootAlong - long) - lerp(0.03, 0.1, hash(animal.seed, i + 240)) * size, side * 0.08 * size, size * 0.065,
+        maneColour, maneColour, 1, 0.55, 0.04, midDetail * headParts.alongShare
+      );
+    }
   }
   if (def.ruff && grown) {
     const ruffColour = shade(def.ruff, nearShade);

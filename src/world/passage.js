@@ -194,7 +194,7 @@ function homeward(W, day, key, R) {
     const list = lay(place, heading);
     if (list.some(({vx, vz}) => Math.hypot(vx, vz) < HOMING.leastPace)) continue;
     const shown = list.reduce(
-      (sum, line, k) => sum + Math.min(HOMING.enough, shownTo(W, line, span * 2)) * (flocks[k].rises ? 0.5 : 1), 0
+      (sum, line, k) => sum + Math.min(HOMING.enough, shownTo(W, line, span * 0.8)) * (flocks[k].rises ? 0.5 : 1), 0
     );
     if (shown > most) {
       most = shown;

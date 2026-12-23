@@ -3712,14 +3712,15 @@ export function makeWorld(seed, opt = {}) {
       return (!def.when || def.when.includes(W.season)) && atHeight(region, layout, key);
     }),
     /* the fungi have places of their own (fungi.js) */
-    isBase = key => LOW[key].kind === 'grass' || LOW[key].kind === 'reed' || LOW[key].kind === 'fungus',
+    isBase = key => LOW[key].kind === 'grass' || ['reed', 'fungus', 'lily'].includes(LOW[key].kind),
     flowers = lows.filter(key => !isBase(key) && !LOW[key].floor),
     floorDice = mkRng(W.seed * 7 + 3),
     floor = some(floorDice, lows.filter(key => LOW[key].floor), 4);
   /* the ground cover: two of the grasses, one kind of reed, and a handful of the flowers */
   const base = [
     ...some(R, lows.filter(key => LOW[key].kind === 'grass'), 2),
-    ...some(R, lows.filter(key => LOW[key].kind === 'reed'), 1)
+    ...some(R, lows.filter(key => LOW[key].kind === 'reed'), 1),
+    ...lows.filter(key => LOW[key].kind === 'lily') /* wherever there is still water for them */
   ];
   W.low = [...base, ...some(R, flowers, draw(R, region.flowerN || [4, 6]))].map((key, i) => ({
     key: key, def: growsAs(key, W), k: i, amount: lerp(0.6, 1, R())

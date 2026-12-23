@@ -2388,3 +2388,75 @@ export function cushion(
     }
   }
 }
+
+/* A WATER LILY: a raft of round leaves that lie flat on the water (at y), each cut open to its stalk, green with a rim of
+   bronze and a pale shine where the sky lies on it, and among them a flower or two, held clear of the water on a stalk:
+   a cup of pointed petals round a yellow heart. What lies on the water does not sway */
+export function lily(brush, closeUp, seed, def, x, y, z, height, colour, seenValue) {
+  lentBrush = brush;
+  level = closeUp;
+  seen = seenValue;
+  lightY = y;
+  plantDice = mkRng(seed);
+  touchDice = mkRng(seed + closeUp * 7919 + 1);
+  const leaves = 5 + Math.floor(plantDice() * 4),
+    turn = plantDice() * TAU,
+    flat = [0, 1, 0],
+    blooming = plantDice() < 0.5 ? 1 + Math.floor(plantDice() * 1.6) : 0;
+  for (let k = 0; k < leaves; k++) {
+    const angle = turn + k * 2.4,
+      out = 0.36 * Math.sqrt(k + 0.3) * plantBetween(0.85, 1.25),
+      padX = x + Math.cos(angle) * out,
+      padZ = z + Math.sin(angle) * out,
+      radius = plantBetween(0.15, 0.27),
+      way = plantDice() * TAU,
+      bronze = plantDice(),
+      jitter = plantDice(),
+      dx = Math.cos(way) * radius,
+      dz = Math.sin(way) * radius,
+      lying = (rank, from, to, aside, width, c1, c2, shape, dry, rise) =>
+        stroke(
+          rank, [padX + dx * from - dz * aside, y + rise, padZ + dz * from + dx * aside],
+          [padX + (dx * (from + to)) / 2 - dz * aside, y + rise, padZ + (dz * (from + to)) / 2 + dx * aside],
+          [padX + dx * to - dz * aside, y + rise, padZ + dz * to + dx * aside], radius * width, c1, c2, shape, dry, 0, 0, 0.1, 0,
+          0.4, 0, 1.6, flat
+        ),
+      green = shade(vary(mix3([0.13, 0.27, 0.07], [0.3, 0.2, 0.09], bronze * bronze * 0.8), 0.12), [SUNH[0] * 0.2, 0.95, SUNH[2] * 0.2]);
+    if (!closeUp) {
+      lying(k < 3 ? TURF * jitter * 0.5 : BODY * jitter, -1, 1, 0, 1.95, green, vary(green, 0.1), 3, 0.1, 0.035 + k * 0.002);
+      if (k % 2) lying(LEAF * (0.6 + 0.4 * jitter), -0.7, 0.75, 0.32, 0.5, light(green), light(light(green)), 2, 0.55, 0.05 + k * 0.002);
+    } else {
+      /* near by: the slit, its veins, the turned-up rim */
+      lying(LEAF, 0.05, 1.02, 0, 0.13, times(green, 0.45), times(green, 0.4), 2, 0.1, 0.055 + k * 0.002);
+      for (const side of [-0.45, 0.4])
+        lying(FINE, -0.75, 0.55, side, 0.1, light(green), green, 2, 0.4, 0.055 + k * 0.002);
+    }
+  }
+  for (let k = 0; k < blooming; k++) {
+    const angle = turn + 1.2 + k * 2.6,
+      out = plantBetween(0.1, 0.5),
+      heart = [x + Math.cos(angle) * out, y + height * plantBetween(0.8, 1.2), z + Math.sin(angle) * out],
+      radius = plantBetween(0.075, 0.1),
+      own = vary(colour, 0.12),
+      petals = closeUp ? 11 : 6;
+    if (!closeUp) {
+      const stalk = shade([0.24, 0.26, 0.1], [0, 0.4, 0]);
+      stroke(LEAF, [heart[0], y - 0.05, heart[2]], [heart[0], y + height * 0.4, heart[2]], heart, 0.018, stalk, stalk, 1, 0, 0, 0);
+    }
+    for (let i = 0; i < petals; i++) {
+      const way = angle + (i * TAU) / petals + between(-0.1, 0.1),
+        inner = i % 2,
+        dx = Math.cos(way),
+        dz = Math.sin(way),
+        reach = radius * (inner ? 0.75 : 1.1) * (closeUp ? 1 : 1.35),
+        rise = radius * (inner ? 1.05 : 0.55) * (closeUp ? 1 : 1.2),
+        petal = shade(own, norm([dx * 0.4 + SUNH[0] * 0.4, 0.8, dz * 0.4 + SUNH[2] * 0.4]), between(0.95, 1.12));
+      stroke(
+        closeUp ? LEAF : TURF * plantDice() * 0.4, heart, [heart[0] + dx * reach * 0.55, heart[1] + rise * 0.35, heart[2] + dz * reach * 0.55],
+        [heart[0] + dx * reach, heart[1] + rise, heart[2] + dz * reach], radius * (closeUp ? 0.42 : 0.85), petal, light(petal), 2, 0.15, 0, 0,
+        0.4, 0.2, 0.5, 0, 1.6
+      );
+    }
+    dab(LEAF, [heart[0], heart[1] + radius * 0.35, heart[2]], radius * 0.3, shade([0.96, 0.75, 0.1], [0, 1, 0]), shade([0.98, 0.85, 0.2], [0, 1, 0]), 0);
+  }
+}

@@ -5,11 +5,13 @@
 //   LORE                a line for each of its own kinds (lore.js)
 //   PLACE               name: what it is called on the globe; at: its mark, latitude and longitude; story: what is worth
 //                       knowing of it, in two parts (stories.js); good: numbers of worlds known to be good (GOOD in places.js)
+//   PARTS               if it is more than one land: its parts (parts.js)
 //
 // Besides these it needs its picture in pictures/places, by its key, and its table in docs/RANGES.md.
 import * as redcentre from './redcentre.js';
+import * as madagascar from './madagascar.js';
 
-export const LANDS = {redcentre};
+export const LANDS = {redcentre, madagascar};
 
 /* WHICH NUMBERS LIE THERE. The regions that were there before them are drawn as they always were, and then some of the
    numbers go to a later one instead, by dice of their own: as many as these weigh among them all. So a number keeps its

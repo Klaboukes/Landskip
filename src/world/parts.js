@@ -16,6 +16,7 @@
 //   own      what it has in place of the lists of the region (the Caribbean, which shares little with the South Seas)
 import * as caribbean from './caribbean.js';
 import {SHORES} from './shore.js';
+import {LANDS} from './newlands.js';
 
 /* the sea of California: what is of the cool water north of Point Conception, and what of the warm water south of it */
 const SOUTHERN_SEA = ['goldengorgonian', 'redgorgonian', 'garibaldi', 'giantseabass', 'hornshark'],
@@ -192,7 +193,9 @@ export const PARTS = {
         'brushrabbit', 'redwing', 'douglasiris'
       ]
     }
-  ]
+  ],
+  /* the regions that came later say theirs in their own files */
+  ...Object.fromEntries(Object.entries(LANDS).filter(([, land]) => land.PARTS).map(([key, land]) => [key, land.PARTS]))
 };
 
 /* the parts of a region where a world of this shape can lie in this season */

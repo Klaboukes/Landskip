@@ -579,6 +579,49 @@ function shadow(animal, bodyLength, size) {
   lie(shadowLayer, index, animal.sn);
 }
 
+/* THE BURROW of those that live in one (burrow in nature.js: how wide its mouth is, in metres): where the world put them,
+   a dark mouth in the slope, with the earth and the stones they threw out before it. It is there from near by only */
+const DUG_EARTH = [0.34, 0.27, 0.19];
+function burrow(group, def, cosView) {
+  const {x, z} = group.g,
+    height = heightAt(x, z);
+  if (!visible(x, height, z, 90, cosView)) return;
+  const near = opacity * smooth(85, 50, distance);
+  if (near < 0.03) return;
+  if (!group.mouth || day) {
+    const normal = normalAt(x, z),
+      seen = shadeAt(x, z),
+      ground = groundAlb(x, z, height, normal[1]),
+      earth = DUG_EARTH.map((part, i) => part * 0.75 + ground[i] * 0.25);
+    group.mouth = {
+      normal, dark: lit(earth.map(part => part * 0.14), normal, seen * 0.2, height), pale: lit(earth, normal, seen, height),
+      stone: lit(earth.map(part => part * 0.7), normal, seen, height)
+    };
+  }
+  const {normal, dark, pale, stone} = group.mouth,
+    slope = Math.hypot(normal[0], normal[2]),
+    /* it opens down the slope */
+    downX = slope > 0.02 ? normal[0] / slope : 1,
+    downZ = slope > 0.02 ? normal[2] / slope : 0,
+    wide = def.burrow;
+  const lying = (down, aside, halfLength, width, colour, lift, share, seed) => {
+    const spot = t => {
+      const atX = x + downX * down - downZ * (aside + t * halfLength),
+        atZ = z + downZ * down + downX * (aside + t * halfLength);
+      return [atX, heightAt(atX, atZ) + lift, atZ];
+    };
+    const index = put(
+      shadowLayer, ...spot(-1), ...spot(0), ...spot(1), width, colour, colour, 4, birth, 0.4, share * near, seed
+    );
+    lie(shadowLayer, index, normal);
+  };
+  lying(wide * 2.6, wide * 0.3, wide * 2.4, wide * 3.2, pale, 0.03, 0.9, 0.21);
+  lying(wide * 4.6, -wide * 0.6, wide * 1.7, wide * 2.4, pale, 0.035, 0.75, 0.47);
+  lying(wide * 3.4, -wide * 1.1, wide * 0.8, wide * 0.8, stone, 0.04, 0.8, 0.63);
+  lying(wide * 4.3, wide * 1.2, wide * 0.6, wide * 0.7, stone, 0.04, 0.8, 0.86);
+  lying(0, 0, wide * 0.8, wide * 1.7, dark, 0.045, 1, 0.35);
+}
+
 /* THE FOUR-LEGGED ANIMALS: the herd here; how each walks and how it is painted is in beasts.js */
 function quads(group, def, time, dt, cosView) {
   if (group.g.cross) return herd(group, def, time, cosView);
@@ -605,9 +648,10 @@ function quads(group, def, time, dt, cosView) {
       const angle = target
           ? Math.atan2(target.z - group.z, target.x - group.x) + (random() - 0.5) * 1.6
           : random() * TAU,
-        reach = 20 + random() * 35,
-        x = group.x + Math.cos(angle) * reach,
-        z = group.z + Math.sin(angle) * reach;
+        /* one that lives in a burrow stays within a run of it */
+        reach = def.burrow ? 3 + random() * 11 : 20 + random() * 35,
+        x = (def.burrow ? group.g.x : group.x) + Math.cos(angle) * reach,
+        z = (def.burrow ? group.g.z : group.z) + Math.sin(angle) * reach;
       /* not toward the hunters, and a hunter not in among a herd */
       if (
         (group.fit || fits)(def, x, z) &&
@@ -635,6 +679,7 @@ function quads(group, def, time, dt, cosView) {
     }
   }
   watch(group, def, dt);
+  if (def.burrow) burrow(group, def, cosView);
   for (const animal of group.list) {
     const size = def.size * animal.s * SIZE_SCALE;
     if (group.show && group.g.v)

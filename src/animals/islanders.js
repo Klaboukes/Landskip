@@ -1,11 +1,12 @@
-// THE ANIMALS OF THE LAVA SHORE (world/ashore.js lays them): iguanas, giant tortoises, and the birds that stand on the rock.
-// Where each is by now, and what it does, follows from the time alone, as with those of the ice coast (icefolk.js): so none can
-// jump or be lost. One that walks goes along a line of its own (a way), and each foot stands on the place of that line where it
-// was put down until it is lifted again: so no foot slides, whatever the body does.
-// A MARINE IGUANA lies flat on the warm rock with its face to the sun, one beside and half over the next; it props itself up
-// on its fore legs, nods, sneezes salt. Now and then one gets up, walks down to the water with its body swinging from side to
-// side, swims a round with its legs folded and its tail doing the work, and comes back.
-// A TORTOISE is a dome on four pillars. It takes a step, and another, puts its head down and tears at the grass, or lifts it and looks.
+// THE ANIMALS OF THE LAVA SHORE (world/ashore.js lays them): iguanas, giant tortoises, and the birds that stand on the
+// rock. Where each is by now, and what it does, follows from the time alone, as with those of the ice coast
+// (icefolk.js): so none can jump or be lost. One that walks goes along a line of its own (a way), and each foot stands
+// on the place of that line where it was put down until it is lifted again: so no foot slides, whatever the body does.
+// A MARINE IGUANA lies flat on the warm rock with its face to the sun, one beside and half over the next; it props
+// itself up on its fore legs, nods, sneezes salt. Now and then one gets up, walks down to the water with its body
+// swinging from side to side, swims a round with its legs folded and its tail doing the work, and comes back. A
+// TORTOISE is a dome on four pillars. It takes a step, and another, puts its head down and tears at the grass, or lifts
+// it and looks.
 import {SEA, TAU, clamp, lerp, mix3, smooth, times} from '../world/world.js';
 import {put} from '../paint/brush.js';
 import {cam, heightAt, lit, SUNH, DIVED, W} from '../paint/paint.js';
@@ -16,10 +17,13 @@ const PI = Math.PI,
     const turn = (((to - from) % TAU) + TAU) % TAU;
     return turn > PI ? turn - TAU : turn;
   };
-/* from rest to rest: the share of a way covered at a share of its time; the pace grows over ramp, holds and dies away */
+/* from rest to rest: the share of a way covered at a share of its time; the pace grows over ramp, holds and dies
+   away */
 const stride = (at, ramp) => {
   const full = 1 / (1 - ramp);
-  return at <= 0 ? 0 : at >= 1 ? 1 : at < ramp ? (full * at * at) / (2 * ramp) : at > 1 - ramp ? 1 - (full * (1 - at) ** 2) / (2 * ramp) : full * (at - ramp / 2);
+  if (at <= 0 || at >= 1) return at <= 0 ? 0 : 1;
+  if (at < ramp) return (full * at * at) / (2 * ramp);
+  return at > 1 - ramp ? 1 - (full * (1 - at) ** 2) / (2 * ramp) : full * (at - ramp / 2);
 };
 
 /* =====================================================================
@@ -58,7 +62,8 @@ const HAND = {stroke, ink: at => (index = at)},
   view = {ahead: 0, over: 0, beside: 1, sunAlong: 0, sunSide: 0},
   detail = {bodyDetail: 1, midDetail: 1, fineDetail: 1};
 let shade = null;
-/* sets the hand on one animal: size its measure in metres, tall how high its middle is; share: how large it stands on the picture */
+/* sets the hand on one animal: size its measure in metres, tall how high its middle is; share: how large it stands
+   on the picture */
 function take(animal, size, tall, share, sunlight, layer, steps) {
   strokes = layer;
   seed = animal.seed;
@@ -128,15 +133,15 @@ function placeOn(way, far, rest) {
   here.z = lerp(way.z[i], way.z[i + 1], t) + Math.sin(here.h) * past;
   /* it starts from, and comes back to, the way it lies at rest */
   if (rest !== undefined) {
-    const turned = smooth(0, 0.9, far) * smooth(0, 0.9, way.long - far);
+    const turned = smooth(0, 2, far) * smooth(0, 2, way.long - far);
     if (turned < 1) here.h = far * 2 < way.long ? rest + turnTo(rest, here.h) * turned : here.h + turnTo(here.h,
       rest) * (1 - turned);
   }
   return here;
 }
-/* WHERE A FOOT IS: far: how far along its way the body is; step: metres from one footfall of it to the next; phase: its place in the
-   gait; stands: the share of a step it stands; hip: how far ahead of the middle and to the right it is put. Into foot: ahead, up, aside,
-   from the body as it is now */
+/* WHERE A FOOT IS: far: how far along its way the body is; step: metres from one footfall of it to the next;
+   phase: its place in the gait; stands: the share of a step it stands; hip: how far ahead of the middle and to the
+   right it is put. Into foot: ahead, up, aside, from the body as it is now */
 const foot = [0, 0, 0],
   down = [0, 0, 0, 0, 0, 0];
 function footOf(way, far, rest, animal, step, phase, stands, ahead, aside, lifts) {
@@ -165,8 +170,9 @@ function footOf(way, far, rest, animal, step, phase, stands, ahead, aside, lifts
 /* =====================================================================
    THE IGUANAS. size: the length, half of it tail. All shares are of that length
    ===================================================================== */
-/* its line from the tip of the tail to the snout: along, how high its middle lies, half how high and half how broad it is. A marine
-   iguana has a blunt face and a tail like an oar, a land iguana a longer face, a round tail and a heavier belly */
+/* its line from the tip of the tail to the snout: along, how high its middle lies, half how high and half how
+   broad it is. A marine iguana has a blunt face and a tail like an oar, a land iguana a longer face, a round tail and
+   a heavier belly */
 const LINE = {
   marine: [
     [-0.55, 0.012, 0.007, 0.003], [-0.42, 0.024, 0.021, 0.008], [-0.28, 0.035, 0.03, 0.014], [-0.16, 0.043, 0.036,
@@ -333,7 +339,8 @@ function basks(animal, time) {
   if (dark()) pose.up = pose.nod = pose.turn = 0;
   pose.go = pose.wet = 0;
 }
-/* THE WAY DOWN TO THE WATER, round in it and back: straight down the ground from where it lies. null: no water near enough */
+/* THE WAY DOWN TO THE WATER, round in it and back: straight down the ground from where it lies. null: no water
+   near enough */
 const SWIMS = 0.5; /* metres a second, on land and in the water */
 function downTo(x, z, own) {
   const points = [[x, z]];
@@ -524,7 +531,8 @@ function tortoise(layer, animal, def, time, share, sunlight) {
   index = 55;
   mark(-0.46, 0.3, 0, -0.53, 0.24, 0, -0.56, 0.16, 0, 0.06, shade(times(legs, 0.8)), shade(times(legs, 0.7)), 1, 0.2,
     -0.02, midDetail);
-  /* THE NECK AND THE HEAD: a long hose out of the shell; walking it is held out ahead, eating it reaches down, looking about it goes up */
+  /* THE NECK AND THE HEAD: a long hose out of the shell; walking it is held out ahead, eating it reaches down,
+     looking about it goes up */
   const {graze, high, turn, bite} = head,
     headA = lerp(lerp(0.83, 0.88, graze), 0.7, high),
     headU = lerp(lerp(0.46, 0.09 + 0.03 * bite, graze), 0.86, high),
@@ -574,15 +582,16 @@ function tortoise(layer, animal, def, time, share, sunlight) {
     for (let k = 0; k < 4; k++) strip(neck, 0.5 + k * 0.6, 0.56 + k * 0.6, 0.62 + k * 0.6, 1, 2.2, 86 + k, 1, 0.014,
       fineDetail * 0.5, 0.6, 0, 1);
   }
-  /* THE SHELL: dark all over, its rim turned out a little, and on it the shields, each paler in its middle, so that the dark
-     between them stays as their edges */
+  /* THE SHELL: dark all over, its rim turned out a little, and on it the shields, each paler in its middle, so
+     that the dark between them stays as their edges */
   tint(times(horn, 0.62));
   core(shell, 0.6, 3.5, 6.4, 1.02, 90, 0.8);
   /* what fills it, for an eye that looks along it and has the strips as slivers */
   fill(-0.05, 0.43, 0.4, 0.25, 0.33, 89, 0.85);
   for (let k = -5; k <= 5; k++)
     for (const [from, to] of [[0.15, 3.7], [3.3, 6.85]])
-      strip(shell, from, (from + to) / 2, to, k * 0.42 - 0.25, k * 0.42 + 0.25, 100 + k + (from > 1 ? 20 : 0), 1, 0.02, 1, 1.1);
+      strip(shell, from, (from + to) / 2, to, k * 0.42 - 0.25, k * 0.42 + 0.25, 100 + k + (from > 1 ? 20 : 0), 1, 0.02,
+        1, 1.1);
   cap(shell, 4.2, 122, 1, 0.012, 1);
   cap(shell, 3, 126, 0.95, 0.012, 1);
   cap(shell, 6.2, 114, 1, 0.02, 1);
@@ -716,8 +725,8 @@ function perched(layer, animal, def, time, share, sunlight) {
       stroke1(eyeA - 0.007, headU + 0.012, eyeS, eyeA, headU + 0.013, eyeS, eyeA + 0.007, headU + 0.012, eyeS, 0.017,
         dark, dark, 2, 0.1, 0.082, fineDetail);
     }
-  /* the wings: folded, long and pointed, along its sides; at the height of its dance they are turned up and out behind it.
-     A cormorant that cannot fly holds its two rags out to dry */
+  /* the wings: folded, long and pointed, along its sides; at the height of its dance they are turned up and out
+     behind it. A cormorant that cannot fly holds its two rags out to dry */
   const stub = def.folk === 'stub' ? 1 : 0;
   for (const wing of [-1, 1]) {
     const near = 0.5 + 0.5 * wing * side,
@@ -752,8 +761,8 @@ function perched(layer, animal, def, time, share, sunlight) {
       width * size, ...rest);
   }
 }
-/* WHAT A STANDING BIRD DOES. Two that stand face to face dance: he lifts one bright foot and then the other, high and slowly, and then
-   points his bill, his tail and his wings to the sky */
+/* WHAT A STANDING BIRD DOES. Two that stand face to face dance: he lifts one bright foot and then the other, high
+   and slowly, and then points his bill, his tail and his wings to the sky */
 function idles(animal, def, time) {
   const own = animal.seed,
     long = lerp(5, 11, hash(own, 20)),

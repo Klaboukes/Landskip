@@ -1,17 +1,17 @@
-// WHO LIES AND STANDS ON THE SHORE OF A LAVA LAND (lava.js; the Galápagos): marine iguanas in heaps on the ledges, sea lions
-// on the sand, boobies, penguins and cormorants on the rock, frigatebirds with their pouch blown up on the bushes, and
-// up in the wet meadows the tortoises. Laid where the eye comes past, by dice of their own, as the seals of an ice coast are
-// (haulOut in icecoast.js); islanders.js moves and paints them. How each lies was looked up: marine iguanas rest by the dozen, one against the
-// other and over one another, a few metres from the water; boobies nest a wing's reach and more apart; sea lions lie close
-// together, on sand by choice.
+// WHO LIES AND STANDS ON THE SHORE OF A LAVA LAND (lava.js; the Galápagos): marine iguanas in heaps on the ledges, sea
+// lions on the sand, boobies, penguins and cormorants on the rock, frigatebirds with their pouch blown up on the
+// bushes, and up in the wet meadows the tortoises. Laid where the eye comes past, by dice of their own, as the seals of
+// an ice coast are (haulOut in icecoast.js); islanders.js moves and paints them. How each lies was looked up: marine
+// iguanas rest by the dozen, one against the other and over one another, a few metres from the water; boobies nest a
+// wing's reach and more apart; sea lions lie close together, on sand by choice.
 import {HALF, SEA, TAU, draw, groundAt, lerp, mkRng, normalAt} from './world.js';
 import {FAUNA} from './nature.js';
 import {thinned, worth} from './icecoast.js';
 
-/* where each lies (on, of the kind): lava: how much bare lava there must be, from and to; high: how high above the water; level: how level
-   the ground; sea: whether the open water must lie near,
-     within so many metres; r: how wide the group lies; apart: how far
-   one lies from the next, in shares of its size; near, far: from where to where before the eye it is looked for */
+/* where each lies (on, of the kind): lava: how much bare lava there must be, from and to; high: how high above the
+   water; level: how level the ground; sea: whether the open water must lie near, within so many metres; r: how wide
+   the group lies; apart: how far one lies from the next, in shares of its size; near, far: from where to where before
+   the eye it is looked for */
 const ON = {
   ledge: {lava: [0.8, 1], high: [0.5, 3], level: 0.88, sea: 11, r: 2.7, apart: 0.42, near: 6, far: 60},
   rock: {lava: [0.8, 1], high: [0.35, 2.6], level: 0.86, sea: 8, r: 3, apart: 1.1, near: 6, far: 55},

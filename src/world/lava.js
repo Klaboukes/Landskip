@@ -1,12 +1,12 @@
 // LAVA: young volcano land by the sea (lava, of its region: how much of the land is bare lava, by shape; the Galápagos
 // ask for it). It came down in tongues, and between them lies older ground where things grow, and sand in the coves. On
-// the tongues the ground is black and brown, folded and heaved, and it ends in the water with a ledge as high as a man, not
-// with a beach; blocks have broken off it, and out in the shallows its last rocks stand dry. Everything here is
+// the tongues the ground is black and brown, folded and heaved, and it ends in the water with a ledge as high as a man,
+// not with a beach; blocks have broken off it, and out in the shallows its last rocks stand dry. Everything here is
 // reckoned from the seed by dice of its own; nothing here draws anything (paint/lavas.js does).
 import {TAU, SEA, MAP, GRID, smooth, lerp, mkRng, fbm, valueNoise, hAt} from './world.js';
 
-/* W.lava = {at: how much of a place is bare lava, 0 to 1; shape: the height of the land there; folds: the way the ropes of
-   its skin run; sand: which sand lies in the coves; blocks: laid when the land is there (blocksOf)} */
+/* W.lava = {at: how much of a place is bare lava, 0 to 1; shape: the height of the land there; folds: the way the
+   ropes of its skin run; sand: which sand lies in the coves; blocks: laid when the land is there (blocksOf)} */
 export function lavaOf(W) {
   const words = W.biomeDef.lava,
     share = words.share[W.layout];
@@ -84,7 +84,8 @@ export function blocksOf(W) {
       own = R();
     if (W.lava.at(x, z) < 0.6) continue;
     const height = hAt(W, x, z) - SEA,
-      edge = height > -0.7 && height < 1.7 && [[7, 0], [-7, 0], [0, 7], [0, -7]].some(([dx, dz]) => hAt(W, x + dx, z + dz) < SEA - 0.4);
+      edge = height > -0.7 && height < 1.7 && [[7, 0], [-7, 0], [0, 7], [0, -7]].some(([dx, dz]) => hAt(W, x + dx,
+        z + dz) < SEA - 0.4);
     if (edge ? shore >= want[0] : height < 0.6 || inner >= want[1]) continue;
     if (edge) shore++;
     else inner++;
@@ -92,8 +93,8 @@ export function blocksOf(W) {
   }
 }
 
-/* A LAGOON behind the beach (lagoon, of the region: how often, by shape): brackish, still and hardly a hand deep, where the
-   flamingos wade. Laid into old ground, not into lava, where the eye comes past; dice of its own */
+/* A LAGOON behind the beach (lagoon, of the region: how often, by shape): brackish, still and hardly a hand deep,
+   where the flamingos wade. Laid into old ground, not into lava, where the eye comes past; dice of its own */
 export function lagoonOf(W, offLoop) {
   const often = (W.biomeDef.lagoon || {})[W.layout] || 0,
     R = mkRng(W.seed * 9521 + 3);
@@ -110,7 +111,8 @@ export function lagoonOf(W, offLoop) {
       high = -1e9,
       lava = 0;
     for (let k = 0; k < 12; k++) {
-      const height = hAt(W, x + Math.cos((k * TAU) / 12) * r * 1.35 * long, z + Math.sin((k * TAU) / 12) * r * 1.35 * long);
+      const height = hAt(W, x + Math.cos((k * TAU) / 12) * r * 1.35 * long,
+        z + Math.sin((k * TAU) / 12) * r * 1.35 * long);
       low = Math.min(low, height);
       high = Math.max(high, height);
       lava += W.lava.at(x + Math.cos((k * TAU) / 12) * r, z + Math.sin((k * TAU) / 12) * r);
@@ -134,6 +136,7 @@ export function lagoonOf(W, offLoop) {
         floor = SEA + lerp(-0.42, -0.12, smooth(0.3, 0.95, out)),
         /* a flat shore round it, and then the ground as it was */
         shore = SEA + 0.18 + 0.75 * smooth(1, 1.7, out);
-      W.h[cell] = out < 1 ? floor : lerp(Math.min(W.h[cell], lerp(floor, shore, smooth(1, 1.12, out))), W.h[cell], smooth(1.15, 2.2, out));
+      W.h[cell] = out < 1 ? floor : lerp(Math.min(W.h[cell], lerp(floor, shore, smooth(1, 1.12, out))), W.h[cell],
+        smooth(1.15, 2.2, out));
     }
 }

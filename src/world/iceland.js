@@ -212,7 +212,7 @@ Black-tailed godwit: A pair winter apart, often in different countries, and come
 Redwing: It sings through the light night from the top of a low birch. In autumn it crosses the open ocean to Britain and Ireland.
 `;
 export const PLACE = {
-  name: 'Iceland', at: [64.8, -18.5], good: [2101, 2102, 2103],
+  name: 'Iceland', at: [64.8, -18.5], good: [2117, 2113, 2120, 2114],
   story: 'Here a ridge that runs down the middle of the Atlantic stands out of the sea. Iceland grows wider by some two centimetres a year. | ' +
     'About a tenth of it lies under ice. Volcanoes break out below that, and their meltwater has spread the black plains of the south.'
 };

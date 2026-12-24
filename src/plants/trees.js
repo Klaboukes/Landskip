@@ -156,8 +156,10 @@ const BROAD = {
   },
   /* a southern beech: small leaf in thin level plates, one over the other with air between them, on crooked limbs that
      reach out nearly level; the wind has drawn the whole crown to one side (blown, of the kind) */
+  /* a firebush: red from top to foot as it flowers */
+  firebush: {stems: 3, clear: 0.1, limbs: 3, rise: 1, deep: 0.85, shape: 'egg', lumps: 8, lump: 0.42, sprays: 15},
   lenga: {
-    clear: 0.2, lead: 1, limbs: 6, rise: 0.45, deep: 0.8, shape: 'egg', tiers: 5, cw: 1, lumps: 16, lump: 0.42, flat: 0.4, dabs: 4, airy: 0.25,
+    clear: 0.2, lead: 1, limbs: 6, rise: 0.45, deep: 0.8, shape: 'egg', tiers: 5, cw: 1, lumps: 17, lump: 0.47, flat: 0.46, dabs: 5, airy: 0.2,
     leaf: 0.32, body: 0, gnarl: 0.55, flare: 0.3, tw: 1.05, lean: 0.05
   },
   nirre: {
@@ -210,7 +212,7 @@ const KIND = {
   'Avicennia germinans': 'avicennia',
   Koompassia: 'tualang', Rubroshorea: 'dipterocarp', Shorea: 'dipterocarp', Dipterocarpus: 'dipterocarp', Dryobalanops: 'kapur',
   Eusideroxylon: 'middling', 'Ficus racemosa': 'fig', Macaranga: 'macaranga', 'Sonneratia caseolaris': 'keora', Dillenia: 'middling',
-  Nothofagus: 'lenga', 'Nothofagus antarctica': 'nirre', Embothrium: 'low', Drimys: 'dense', Maytenus: 'dense',
+  Nothofagus: 'lenga', 'Nothofagus antarctica': 'nirre', Embothrium: 'firebush', Drimys: 'dense', Maytenus: 'dense',
   Saraca: 'middling', Lagerstroemia: 'middling'
 };
 /* the outline of a crown: its half-width at t (0 its foot, 1 its top) as a share of the widest, which is at c; p: how

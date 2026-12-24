@@ -946,7 +946,7 @@ function sow(ci, cj, {B, grasses, reed, lily, flowers, rc, rs}, begin, out) {
      covers: one to every step of the ground they were a pattern (step 58). Not the fields of flowers, which are meant
      thick */
   const clumps = smooth(0.4, 0.58, fbm(x * 0.085 + W.nx * 1.3, z * 0.085 + W.nz * 1.7, 2)),
-    thin = grass && grass.def.silk ? 0.75 : 0.3,
+    thin = grass && (grass.def.silk || grass.def.close) ? 0.75 : 0.3,
     patchy = (thin + (1 - thin) * clumps) * (B.drifts ? driftAt(W, x, z) : 1);
   if (
     grass &&
@@ -956,8 +956,9 @@ function sow(ci, cj, {B, grasses, reed, lily, flowers, rc, rs}, begin, out) {
       grass.def, newId(), x, z,
       stepBetween(grass.def.h[0], grass.def.h[1]) * (0.8 + 0.5 * fbm(x * 0.03 + W.nz, z * 0.03 + W.nx, 2))
     );
-  /* feather grass in flower stands closer: more of it between the tussocks */
-  if (grass && grass.def.silk && above > W.banks.grass[1])
+  /* feather grass in flower stands closer, and so does a tussock that covers a steppe by itself (close): more of it
+     between the tussocks */
+  if (grass && (grass.def.silk || grass.def.close) && above > W.banks.grass[1])
     for (let k = 1; k < (grass.def.crowd || 1); k++)
       if (stepDice() < patchy * open * (1 - 0.6 * wood))
         out(

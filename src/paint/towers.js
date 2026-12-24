@@ -21,13 +21,13 @@ const SNOW = [0.92, 0.93, 0.97],
 /* THE TWO GROUPS. towers, each: s: how far aside of the middle, h: how high, both in shares of the height of the group; w:
    half as wide at its foot; top: how much of that is left at its top; bend: how its sides run up to it (1 straight,
    under 1 a wall that turns in late); edge: where the edge between its two sides lies, -1 to 1; cap: from how high it
-   is slate; rime: a mushroom of ice on its top. mounts: the mountains of ice beside them: where, how high, half how wide */
+   is slate; step: where a shoulder juts out on one of its sides (over 0 the right one), and how high it goes; rime: a mushroom of ice on its top. mounts: the mountains of ice beside them: where, how high, half how wide */
 const GROUPS = {
   paine: {
     towers: [
-      {s: -0.36, h: 0.9, w: 0.15, top: 0.46, bend: 0.72, edge: -0.2},
-      {s: -0.07, h: 1, w: 0.16, top: 0.36, bend: 0.68, edge: 0.25},
-      {s: 0.2, h: 0.84, w: 0.15, top: 0.4, bend: 0.78, edge: 0.05},
+      {s: -0.33, h: 0.88, w: 0.16, top: 0.3, bend: 0.8, edge: -0.2, step: [-1, 0.52]},
+      {s: -0.05, h: 1, w: 0.19, top: 0.24, bend: 0.72, edge: 0.25, step: [1, 0.66]},
+      {s: 0.22, h: 0.75, w: 0.18, top: 0.3, bend: 0.9, edge: 0.05, step: [1, 0.4]},
       {s: 0.47, h: 0.62, w: 0.15, top: 0.12, bend: 0.9, edge: 0.3},
       {s: 0.84, h: 0.76, w: 0.25, top: 0.05, bend: 1.05, edge: -0.25, cap: 0.62},
       {s: 1.17, h: 0.67, w: 0.2, top: 0.06, bend: 1.1, edge: 0.2, cap: 0.6}
@@ -39,31 +39,39 @@ const GROUPS = {
       {s: -1.22, h: 0.62, w: 0.075, top: 0.3, bend: 0.8, edge: 0.2, rime: 1},
       {s: -1.05, h: 0.74, w: 0.09, top: 0.3, bend: 0.75, edge: -0.1, rime: 1},
       {s: -0.88, h: 0.57, w: 0.08, top: 0.2, bend: 0.85, edge: 0.1, rime: 1},
-      {s: -0.57, h: 0.52, w: 0.12, top: 0.1, bend: 1, edge: 0},
-      {s: -0.34, h: 0.77, w: 0.15, top: 0.07, bend: 0.9, edge: 0.3},
-      {s: 0.02, h: 1, w: 0.32, top: 0.13, bend: 0.68, edge: 0.18},
-      {s: 0.36, h: 0.73, w: 0.15, top: 0.1, bend: 0.85, edge: -0.2},
-      {s: 0.58, h: 0.6, w: 0.11, top: 0.08, bend: 0.9, edge: 0.2},
-      {s: 0.78, h: 0.5, w: 0.12, top: 0.06, bend: 1, edge: 0}
+      {s: -0.6, h: 0.46, w: 0.15, top: 0.1, bend: 1.1, edge: 0},
+      {s: -0.33, h: 0.8, w: 0.2, top: 0.06, bend: 0.95, edge: 0.3},
+      {s: -0.17, h: 0.62, w: 0.16, top: 0.1, bend: 1, edge: 0.1},
+      {s: 0.06, h: 1, w: 0.37, top: 0.17, bend: 0.62, edge: 0.18},
+      {s: 0.44, h: 0.66, w: 0.2, top: 0.08, bend: 1, edge: -0.2},
+      {s: 0.62, h: 0.71, w: 0.13, top: 0.07, bend: 0.85, edge: 0.2},
+      {s: 0.82, h: 0.47, w: 0.2, top: 0.08, bend: 1.1, edge: 0}
     ],
     mounts: [[-1.75, 0.5, 0.5], [1.2, 0.56, 0.5], [0, 0.46, 1], [-1.05, 0.42, 0.5]]
   }
 };
 
-/* where the great group stands: in the picture the world opens with, and the eye drifts on over it; aside of the sun, so
-   that its walls have a lit and a shaded side */
+/* where the two groups stand: the great one where the eye looks longest on its way round, and most of all as the world
+   opens; aside of the sun, so that its walls have a lit and a shaded side. The other to that side of it where the eye
+   looks more. Gives the bearing of the first and the side of the second (-1 or 1) */
 function placeOf(W) {
-  const gaze = angle => {
-      const [x, , z, lookX, lookZ] = [...eyeAt(W, angle)];
-      return Math.atan2(lookX - x, -(lookZ - z));
-    },
-    turn = angle => angle - Math.round(angle / TAU) * TAU;
-  if (!W.eye) return SUNAZ + 1.3;
+  if (!W.eye) return [SUNAZ + 1.3, 1];
   const {start, dir, first} = W.eye,
-    from = first ? Math.atan2(first.lx - first.x, -(first.lz - first.z)) : gaze(dir * start * TAU),
-    way = turn(gaze(dir * start * TAU + dir * 0.25) - from) < 0 ? -1 : 1,
-    fits = [0.22, -0.1, -0.34, 0.5, -0.6, 0.85].map(off => from + way * off);
-  return fits.find(at => Math.abs(turn(at - SUNAZ)) > 0.62) || fits[0];
+    turn = angle => angle - Math.round(angle / TAU) * TAU,
+    LOOKS = 96,
+    looks = Array.from({length: LOOKS}, (_, i) => {
+      const [x, , z, lookX, lookZ] = [...eyeAt(W, (start + i / LOOKS) * dir * TAU)];
+      return [Math.atan2(lookX - x, -(lookZ - z)), 0.35 + 1.6 * Math.exp(-i / 9)];
+    }),
+    seen = bearing => looks.reduce((sum, [at, worth]) => sum + worth * smooth(0.62, 0.2, Math.abs(turn(at - bearing))), 0);
+  if (first) looks.push([Math.atan2(first.lx - first.x, -(first.lz - first.z)), 4]);
+  let best = null;
+  for (let i = 0; i < 48; i++) {
+    const at = (i / 48) * TAU,
+      worth = seen(at) * smooth(0.45, 0.75, Math.abs(turn(at - SUNAZ)));
+    if (!best || worth > best[1]) best = [at, worth];
+  }
+  return [best[0], seen(best[0] + 1.4) > seen(best[0] - 1.4) ? 1 : -1];
 }
 
 export function paintTowers(strokes, W) {
@@ -74,8 +82,7 @@ export function paintTowers(strokes, W) {
     haze = LIGHT.haze * (sky.thick || 1),
     whiter = W.snow ? 1 : W.season === 'spring' ? 0.45 : W.season === 'autumn' ? 0.25 : 0,
     steppe = mix3(ground.grassA, ground.grassB, 0.5),
-    middle = placeOf(W),
-    away = R() < 0.5 ? -1 : 1;
+    [middle, away] = placeOf(W);
 
   /* a scene that stands far off: s metres aside of its bearing, y over the water, near metres before it */
   const scene = (bearing, far) => {
@@ -124,7 +131,7 @@ export function paintTowers(strokes, W) {
         const spur = ridge(s / wave + noise + 0.35 * down, down * 1.3 + noise),
           fine = ridge((s / wave) * 2.7 + noise, down * 3 + noise + 7),
           fall = Math.pow(Math.max(0, 1 - down), 1.7);
-        let height = top * fall * lerp(1, 0.55 + 0.75 * spur + 0.25 * fine, smooth(0, 0.25, down));
+        let height = top * fall * lerp(1, 0.34 + 1.05 * spur + 0.3 * fine, smooth(0, 0.22, down));
         if (channel) {
           const [middleAt, wide, high, foot] = channel,
             inside = smooth(1.25, 0.8, Math.abs(s - middleAt - wide * 0.7 * Math.sin(down * 3)) / (wide * (0.75 + 0.5 * down)));
@@ -149,13 +156,13 @@ export function paintTowers(strokes, W) {
         const eps = step * 0.35,
           across = (heightAt(s + eps, d) - heightAt(s - eps, d)) / (2 * eps),
           along = (heightAt(s, d + eps) - heightAt(s, Math.max(0, d - eps))) / (d < eps ? eps + d : 2 * eps),
-          normal = looks(-across * 1.6, 0.8, -along * 1.6),
+          normal = looks(-across * 2.1, 0.7, -along * 1.3),
           steep = Math.hypot(across, along),
           ice = iceAt(s, d),
           high = height / level + 0.16 * (valueNoise(s / wave * 2.2 + noise, d * 0.01) - 0.5),
           roll = R();
         /* snow above, but where it is too steep to lie; bare slate, scree lower down; woods and grass at the foot */
-        const snow = smooth(0.4, 0.62, high + 0.24 * whiter - 0.3 * smooth(0.55, 1.5, steep + (roll - 0.5) * 0.7) + 0.1),
+        const snow = smooth(0.5, 0.66, high + 0.26 * whiter - 0.55 * smooth(0.5, 1.15, steep + (roll - 0.5) * 0.5) + 0.12),
           scree = smooth(0.42, 0.2, high);
         let colour = mix3(SLATE[Math.floor(roll * 2.99)], mix3(ground.rock2, SLATE[2], 0.4), scree * 0.8);
         if (woods) {
@@ -164,7 +171,7 @@ export function paintTowers(strokes, W) {
           colour = mix3(colour, wood ? times(CANOPY, 0.75 + 0.6 * roll) : mix3(steppe, ground.rock2, 0.3), line);
         }
         colour = mix3(colour, W.snow ? mix3(SNOW, colour, 0.25) : SNOW, Math.max(snow, W.snow ? 0.62 * (1 - 0.5 * smooth(0.5, 1.4, steep)) : 0));
-        if (ice > 0.5) colour = mix3(SNOW, ICE, 0.25 + 0.6 * roll);
+        if (ice > 0.5) colour = mix3(mix3(SNOW, ICE, 0.35 + 0.6 * roll), BLUE, 0.35 * smooth(0.35, 0.95, d / deep) * roll);
         const slack = 0.5 * step;
         /* along the slope, so that nothing shows through; then one down it */
         const reach = step * 1.15;
@@ -251,7 +258,7 @@ export function paintTowers(strokes, W) {
       noise = R() * 900,
       towers = GROUPS[kind].towers.map(peak => ({
         ...peak, s: peak.s * mirrored * high * between(0.96, 1.04), h: peak.h * high * between(0.95, 1.04), w: peak.w * high * between(0.95, 1.1),
-        edge: peak.edge * mirrored, lean: between(-0.04, 0.04) * high
+        edge: peak.edge * mirrored, flip: mirrored, lean: between(-0.06, 0.06) * high
       })),
       mounts = GROUPS[kind].mounts.map(([s, h, w]) => [s * mirrored * high, h * high * between(0.93, 1.05), w * high]),
       half = high * 2.7,
@@ -268,7 +275,7 @@ export function paintTowers(strokes, W) {
     for (const peak of [...towers].sort((a, b) => b.h - a.h)) tower(own, peak, crest(peak.s) * 0.8, high);
     slopes(own, {
       crest: s => crest(s) * 0.93, half, deep: 1000, wave: high * 0.42, noise, columns: leads ? 84 : 56, rows: leads ? 13 : 9, level: high * 0.52, woods: true,
-      channel: leads ? [-mirrored * high * 1.95 * (kind === 'paine' ? 1 : -1), high * 0.21, high * 0.4, 27] : null
+      channel: leads ? [-mirrored * high * 1.95 * (kind === 'paine' ? 1 : -1), high * 0.24, high * 0.27, 25] : null
     });
   }
 
@@ -276,9 +283,13 @@ export function paintTowers(strokes, W) {
   function tower({faces, lay}, peak, foot, high) {
     const tall = peak.h - foot,
       wave = R() * 90,
-      widthAt = t => peak.w * lerp(peak.top, 1, Math.pow(1 - clamp(t, 0, 1), peak.bend)) * (1 + 0.16 * (valueNoise(t * 5 + wave, 4.5) - 0.5)),
-      at = (u, t) => [peak.s + peak.lean * t + u * widthAt(t), foot + tall * t],
-      slant = u => 1 - (peak.top > 0.2 ? 0.09 : 0.02) * (1 + u * Math.sign(peak.edge || 1)) * 0.5, /* its top is aslant */
+      widthAt = t => peak.w * lerp(peak.top, 1, Math.pow(1 - clamp(t, 0, 1), peak.bend)) * (1 + 0.3 * (valueNoise(t * 5 + wave, 4.5) - 0.5)),
+      [juts, jutsTo] = peak.step ? [peak.step[0] * (peak.flip || 1), peak.step[1]] : [0, 0],
+      at = (u, t) => {
+        const out = u * juts > 0 ? 1 + 0.55 * smooth(jutsTo + 0.05, jutsTo - 0.07, t) : 1;
+        return [peak.s + peak.lean * t + u * out * widthAt(t), foot + tall * t];
+      },
+      slant = u => 1 - (peak.top > 0.2 ? 0.16 : 0.02) * (1 + u * Math.sign(peak.edge || 1)) * 0.5, /* its top is aslant */
       own = GRANITE[Math.floor(R() * 3)],
       stoneAt = t =>
         peak.cap && t > peak.cap + 0.05 * (R() - 0.5) ? SLATE[R() < 0.7 ? 0 : 1] : mix3(own, GRANITE[Math.floor(R() * 3)], 0.5 * R()),
@@ -344,13 +355,15 @@ function lenses(strokes, W, R, middle) {
   for (let i = 0; i < count; i++)
     piles.push({
       bearing: middle + (i ? between(-1.9, 1.9) : side * between(0.22, 0.5)), up: i ? between(0.12, 0.28) : between(0.19, 0.24),
-      half: between(0.16, 0.3) * (i ? 0.85 : 1.15), plates: 2 + Math.floor(R() * 3), tilt: between(-0.03, 0.03)
+      half: between(0.15, 0.26) * (i ? 0.85 : 1.15), plates: 2 + Math.floor(R() * 2), tilt: between(-0.03, 0.03)
     });
   piles.sort((a, b) => b.up - a.up);
-  for (const {bearing, up, half, plates, tilt} of piles)
+  for (const {bearing, up, half, plates, tilt} of piles) {
+    /* none before the sun: there it is a dark thing in the brightest place */
+    if (Math.cos(bearing - SUNAZ) > 0.86) continue;
     for (let plate = 0; plate < plates; plate++) {
       const wide = half * lerp(1, 0.55, plate / Math.max(1, plates - 1)) * between(0.9, 1.1),
-        thick = wide * between(0.085, 0.12),
+        thick = wide * between(0.13, 0.17),
         y0 = up + plate * thick * 0.95,
         aside = between(-0.05, 0.05),
         at = (s, y) => {
@@ -371,14 +384,16 @@ function lenses(strokes, W, R, middle) {
           );
         };
       /* its shaded belly, its body, and the light along its back */
-      lay(-wide * 0.92, wide * 0.92, y0 - thick * 0.12, -thick * 0.1, thick * 0.9, [0.5, 0.54, 0.64], -0.5, 0.9);
+      lay(-wide * 0.9, wide * 0.9, y0 - thick * 0.1, -thick * 0.08, thick * 0.95, [0.72, 0.75, 0.84], -0.2, 0.9);
+      lay(-wide * 0.6, wide * 0.6, y0 - thick * 0.05, 0, thick * 1.1, [0.78, 0.8, 0.88], 0, 0.9);
       lay(-wide, wide, y0 + thick * 0.12, thick * 0.3, thick * 0.95, [0.78, 0.8, 0.86], 0.2, 0.92);
       lay(-wide * 0.82, wide * 0.86, y0 + thick * 0.34, thick * 0.34, thick * 0.42, [0.95, 0.95, 0.97], 0.9, 0.9);
       for (let k = 0; k < 3; k++) {
         const s = between(-0.6, 0.4) * wide,
           long = between(0.25, 0.5) * wide;
-        lay(s, s + long, y0 + thick * between(-0.1, 0.3), thick * 0.08, thick * between(0.08, 0.16), k % 2 ? [0.6, 0.63, 0.72] : [0.92, 0.92, 0.95],
-          k % 2 ? -0.2 : 0.8, 0.7);
+        lay(s, s + long, y0 + thick * between(-0.1, 0.3), thick * 0.08, thick * between(0.08, 0.16), k % 2 ? [0.74, 0.77, 0.86] : [0.94, 0.94, 0.97],
+          k % 2 ? 0 : 0.8, 0.6);
       }
     }
+  }
 }

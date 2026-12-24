@@ -577,7 +577,7 @@ const FRAME_OF_GENUS = {
   Phacochoerus: 'pig', Dicotyles: 'pig', Hippopotamus: 'hippo', Hydrochoerus: 'capybara', Lepus: 'hare',
   Marmota: 'marmot', Papio: 'baboon', Macaca: 'monkey', Oryctolagus: 'hare', Sylvilagus: 'hare',
   Bos: 'yak', Pantholops: 'antelope', Procapra: 'antelope', Ochotona: 'pika',
-  Cynomys: 'marmot', Madoqua: 'antelope', Vicugna: 'vicuna', Lama: 'guanaco', Puma: 'cat', Hippocamelus: 'deer', Lagidium: 'viscacha', Lycalopex: 'dog', Oryx: 'oryx', Antidorcas: 'antelope',
+  Cynomys: 'marmot', Madoqua: 'antelope', Vicugna: 'vicuna', Lama: 'guanaco', Hippocamelus: 'deer', Lagidium: 'viscacha', Lycalopex: 'dog', Oryx: 'oryx', Antidorcas: 'antelope',
   Otocyon: 'batear', Saiga: 'saiga',
   /* of the rain forest of Borneo (borneo.js) */
   Elephas: 'elephant'
@@ -1949,8 +1949,10 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
     headSin = faceSin;
     headLengthScale = headLengthMetres;
     headDepthScale = headDepthMetres;
+    /* headcoat: the head alone has a colour of its own, not the neck */
+    const own = def.headcoat && shade(def.headcoat, nearShade);
     HEAD[build.head](
-      animal, def, build, shade, nearShade, side, headColour1, headColour2, headAlbedo, bodyDetail, midDetail,
+      animal, def, build, shade, nearShade, side, own || headColour1, own || headColour2, def.headcoat || headAlbedo, bodyDetail, midDetail,
       fineDetail, afar
     );
   }

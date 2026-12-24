@@ -11,7 +11,7 @@ import {passers, passages} from './passage.js';
 import {crowds} from './crowds.js';
 import {spreadOut} from './ponds.js';
 import {shoreFolk} from './ashore.js';
-import {colony, floes, haulOut, hunts, iceberg, offing, openWay} from './icecoast.js';
+import {colony, floes, growlers, haulOut, hunts, iceberg, offing, openWay} from './icecoast.js';
 import {showers} from './shower.js';
 import {fungi} from './fungi.js';
 import {bandRises, bands} from './bands.js';
@@ -4063,6 +4063,7 @@ export function makeWorld(seed, opt = {}) {
      the sky has said by now */
   W.wind = windOf(mkRng(seed * 8123 + 61)(), W.light.wind, W.under);
   W.swell = swellOf(W.wind);
+  growlers(W);
   passages(W, W.passers, W.hill);
   afloat(W);
   crowds(W);

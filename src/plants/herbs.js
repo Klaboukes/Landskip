@@ -123,7 +123,7 @@ const REED = {
   Phragmites: {leaf: 'ranks', head: 'plume', hc: [0.3, 0.18, 0.16], lean: 0.12},
   Typha: {leaf: 'straight', head: 'club', hc: [0.16, 0.07, 0.03], lean: 0.06},
   Cyperus: {leaf: 'none', head: 'mop', hc: 0, lean: 0.14},
-  Schoenoplectus: {leaf: 'none', head: 'plume', hc: [0.3, 0.17, 0.09], lean: 0.05},
+  Schoenoplectus: {leaf: 'straight', head: 'plume', hc: [0.3, 0.17, 0.09], lean: 0.07},
   Arundo: {leaf: 'ranks', head: 'plume', hc: [0.6, 0.5, 0.4], lean: 0.08, stout: 1.4}
 };
 

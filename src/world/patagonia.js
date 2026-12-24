@@ -14,7 +14,7 @@ const GREYBARK = rgb(0.34, 0.32, 0.3),
 export const FLORA = {
   /* the southern beeches: small leaf in level layers, and the wind has leaned them all one way (blown) */
   lenga: tree('Lenga beech', 'Nothofagus pumilio', 'round', 7, 13, 0.5, {
-    spring: [rgb(0.27, 0.41, 0.1), rgb(0.32, 0.44, 0.12)], summer: [rgb(0.1, 0.2, 0.055), rgb(0.12, 0.22, 0.06)],
+    spring: [rgb(0.27, 0.41, 0.1), rgb(0.32, 0.44, 0.12)], summer: [rgb(0.17, 0.3, 0.075), rgb(0.2, 0.32, 0.085)],
     autumn: [rgb(0.62, 0.085, 0.03), rgb(0.72, 0.16, 0.035), rgb(0.76, 0.27, 0.04), rgb(0.5, 0.06, 0.035)], winter: 0
   }, GREYBARK, {stray: 0.8, blown: 0.8}),
   nirre: tree('Ñirre', 'Nothofagus antarctica', 'round', 3, 6.5, 0.62, {
@@ -55,19 +55,19 @@ export const FLORA = {
   )
 };
 const STRAW = rgb(0.72, 0.57, 0.27),
-  PALE = rgb(0.78, 0.66, 0.38);
+  PALE = rgb(0.68, 0.57, 0.31);
 export const LOW = {
   coiron: grass('Coirón', 'Festuca gracillima', 0.35, 0.65, {
-    col: {spring: rgb(0.55, 0.52, 0.22), summer: rgb(0.6, 0.52, 0.25), autumn: STRAW, winter: rgb(0.62, 0.52, 0.3)}, crowd: 2
+    col: {spring: rgb(0.55, 0.52, 0.22), summer: rgb(0.6, 0.52, 0.25), autumn: STRAW, winter: rgb(0.62, 0.52, 0.3)}, crowd: 2, close: 1
   }),
   coironamargo: grass('Coirón amargo', 'Pappostipa speciosa', 0.3, 0.6, {
-    col: {spring: rgb(0.6, 0.55, 0.27), summer: PALE, autumn: PALE, winter: rgb(0.7, 0.58, 0.35)}
+    col: {spring: rgb(0.6, 0.55, 0.27), summer: PALE, autumn: PALE, winter: rgb(0.7, 0.58, 0.35)}, close: 1
   }),
   coironblanco: grass('White coirón', 'Festuca pallescens', 0.4, 0.8, {
-    col: {spring: rgb(0.42, 0.47, 0.2), summer: rgb(0.56, 0.52, 0.26), autumn: rgb(0.66, 0.53, 0.27), winter: rgb(0.62, 0.51, 0.3)}, crowd: 2
+    col: {spring: rgb(0.42, 0.47, 0.2), summer: rgb(0.56, 0.52, 0.26), autumn: rgb(0.66, 0.53, 0.27), winter: rgb(0.62, 0.51, 0.3)}, crowd: 2, close: 1
   }),
   californiabulrush: {
-    name: 'California bulrush', latin: 'Schoenoplectus californicus', kind: 'reed', h: [1.2, 2.2], where: 'shore',
+    name: 'California bulrush', latin: 'Schoenoplectus californicus', kind: 'reed', h: [0.8, 1.5], where: 'shore',
     col: {spring: rgb(0.17, 0.3, 0.09), summer: rgb(0.13, 0.26, 0.07), autumn: rgb(0.4, 0.33, 0.13), winter: rgb(0.45, 0.37, 0.2)}
   },
   llareta: cushion('Balsam bog', 'Bolax gummifera', 0.12, 0.3, rgb(0.24, 0.38, 0.1), null, 'meadow', {tint: 0.06}),
@@ -76,9 +76,6 @@ export const LOW = {
   bluepearly: cushion('Blue perezia', 'Perezia recurvata', 0.08, 0.16, rgb(0.32, 0.46, 0.93), ['spring', 'summer'], 'meadow', {tint: 0.08}),
   redcrowberry: cushion('Red crowberry', 'Empetrum rubrum', 0.12, 0.28, rgb(0.6, 0.06, 0.05), null, 'meadow', {tint: 0.08}),
   devilsstrawberry: cushion('Magellan gunnera', 'Gunnera magellanica', 0.06, 0.14, rgb(0.72, 0.1, 0.05), null, 'wood', {floor: 1}),
-  littlehardfern: grass('Little hard fern', 'Blechnum penna-marina', 0.1, 0.25, {
-    where: 'wood', col: {spring: rgb(0.2, 0.3, 0.08), summer: rgb(0.13, 0.24, 0.07), autumn: rgb(0.24, 0.2, 0.07), winter: rgb(0.2, 0.18, 0.08)}
-  }),
   campanilla: flower('Grass-of-the-snow', 'Olsynium biflorum', 0.15, 0.3, rgb(0.95, 0.9, 0.72), ['spring'], 'meadow'),
   yellowviolet: flower('Patagonian violet', 'Viola maculata', 0.06, 0.14, rgb(0.97, 0.79, 0.06), ['spring', 'summer'], 'wood'),
   patagoniananemone: flower('Cut-leaved anemone', 'Anemone multifida', 0.2, 0.4, rgb(0.95, 0.92, 0.78), ['spring', 'summer'], 'meadow'),
@@ -91,17 +88,11 @@ const WHITE = rgb(0.94, 0.94, 0.93),
   BLACK = rgb(0.04, 0.04, 0.045);
 export const FAUNA = {
   /* the vicuña's bigger brother, of a deeper red, with a grey face and a white belly: a male with his few females */
-  guanaco: quad('Guanaco', 'Lama guanicoe', 1.15, [4, 10], 'meadow', rgb(0.5, 0.255, 0.115), rgb(0.88, 0.83, 0.74), {
-    len: 1.04, deep: 0.44, leg: 0.57, neck: 0.52, na: 0.92, head: 0.27, pale: 1, legc: rgb(0.66, 0.48, 0.32), groups: [1, 3], spread: 1.5
+  guanaco: quad('Guanaco', 'Lama guanicoe', 1.15, [4, 10], 'meadow', rgb(0.44, 0.245, 0.125), rgb(0.88, 0.83, 0.74), {
+    headcoat: rgb(0.3, 0.27, 0.25), len: 1.04, deep: 0.44, leg: 0.57, neck: 0.52, na: 0.92, head: 0.27, pale: 1, legc: rgb(0.66, 0.48, 0.32), groups: [1, 3], spread: 1.5
   }),
   huemul: quad('Huemul', 'Hippocamelus bisulcus', 0.88, [1, 3], 'wood', rgb(0.27, 0.2, 0.13), rgb(0.42, 0.34, 0.25), {
     antler: 'branch', len: 1.16, deep: 0.5, leg: 0.5, neck: 0.36, na: 0.5, groups: [1, 1], eats: 'browse'
-  }),
-  puma: quad('Puma', 'Puma concolor', 0.7, [1, 1], 'meadow', rgb(0.46, 0.3, 0.175), rgb(0.72, 0.6, 0.46), {
-    len: 1.5, deep: 0.42, leg: 0.54, neck: 0.3, na: 0.3, head: 0.32, nograze: 1, hunt: 1, groups: [1, 1], muz: rgb(0.86, 0.8, 0.72)
-  }),
-  greyzorro: quad('South American grey fox', 'Lycalopex griseus', 0.33, [1, 2], 'meadow', rgb(0.33, 0.28, 0.22), rgb(0.56, 0.5, 0.42), {
-    len: 1.5, deep: 0.42, leg: 0.52, neck: 0.3, na: 0.4, head: 0.36, brush: 1, nograze: 1, hunt: 1, groups: [1, 1], legc: rgb(0.52, 0.33, 0.18)
   }),
   lesserrhea: wader("Darwin's rhea", 'Rhea pennata', 1.0, [3, 9], rgb(0.38, 0.315, 0.245), {
     col2: rgb(0.45, 0.4, 0.33), legc: rgb(0.5, 0.45, 0.38), hab: 'meadow', groups: [1, 2], two: 'neck', bill: rgb(0.42, 0.37, 0.3),
@@ -148,7 +139,7 @@ export const FAUNA = {
     under: WHITE, flightu: rgb(0.4, 0.4, 0.42), glide: 0.45, swirl: 1, alt: [3, 12], when: ['spring', 'summer']
   }),
   longtailedmeadowlark: flock('Long-tailed meadowlark', 'Leistes loyca', 0.36, [4, 12], rgb(0.24, 0.18, 0.12), {
-    under: rgb(0.85, 0.08, 0.05), flight: rgb(0.2, 0.15, 0.1), flightu: rgb(0.7, 0.62, 0.56), swirl: 1, alt: [2, 6]
+    under: rgb(0.8, 0.07, 0.05), lining: rgb(0.7, 0.65, 0.6), flight: rgb(0.2, 0.15, 0.1), flightu: rgb(0.62, 0.56, 0.51), tailc: rgb(0.2, 0.15, 0.1), swirl: 1, alt: [2, 6]
   }),
   brownhoodedgull: flock('Brown-hooded gull', 'Chroicocephalus maculipennis', 0.95, [4, 12], rgb(0.68, 0.7, 0.72), {
     under: WHITE, flight: rgb(0.86, 0.87, 0.88), head: rgb(0.14, 0.08, 0.06), bill: rgb(0.5, 0.08, 0.06), tip: BLACK, tailc: WHITE, alt: [6, 18],
@@ -171,7 +162,7 @@ export const REGION = {
   title: 'Southern Patagonia',
   where: 'the far south of the Andes',
   weight: 2.4,
-  lean: 0.35, apart: 1, towers: 1, lenses: [1, 4], growlers: [5, 12], lagoons: WATERS, air: 0.6, worn: 0.55,
+  lean: 0.35, apart: 1, towers: 1, lenses: [1, 4], growlers: [5, 12], lagoons: WATERS, air: 0.6,
   seasons: {spring: 2, summer: 1.8, autumn: 3.4, winter: 1},
   season: {
     spring: {name: 'spring', ground: {grassA: rgb(0.27, 0.32, 0.12), grassB: rgb(0.36, 0.34, 0.16)}},
@@ -182,22 +173,24 @@ export const REGION = {
       sky: {noon: 0.5, snow: 1.2, grey: 0.7}, looks: {silver: 2, rose: 1.6, azure: 1.2}
     }
   },
-  layouts: {lakes: 4, plain: 1.4, hills: 1.8, river: 1.3, valley: 0.5, wetland: 0.5},
+  layouts: {lakes: 4, plain: 1.4, hills: 1.8, river: 1.3, wetland: 0.5},
   titles: {
     lakes: 'Lake under the towers', plain: 'Patagonian steppe', hills: 'Beech woods of Patagonia', river: 'River of the ice',
-    valley: 'Valley of the southern beeches', wetland: 'Mallín'
+    wetland: 'Mallín'
   },
+  alwaysLow: {spring: ['coiron'], summer: ['coiron'], autumn: ['coiron'], winter: ['coiron']},
   hill: [6, 13],
   looks: {golden: 1.6, rose: 1.5, silver: 1.5, azure: 1.7, ember: 0.7, jade: 0.3},
   sky: {noon: 0.7, grey: 0.6, mist: 0.2, rain: 0.7, storm: 1, night: 0.9, snow: 0.5},
   ground: {
-    sand: rgb(0.4, 0.385, 0.36), rock: rgb(0.27, 0.25, 0.24), rock2: rgb(0.4, 0.35, 0.31),
+    sand: rgb(0.47, 0.46, 0.43), rock: rgb(0.37, 0.35, 0.34), rock2: rgb(0.4, 0.35, 0.31),
     grassA: rgb(0.44, 0.39, 0.2), grassB: rgb(0.34, 0.31, 0.15)
   },
   far: [3, 6],
+  banks: {sand: [0.2, 0.7], grass: [0.3, 0.9]}, folds: 15,
   cover: 1.1,
-  woodAt: 0.47,
-  boulders: 46,
+  woodAt: 0.45,
+  boulders: 18,
   wind: 1.6,
   trees: ['lenga', 'nirre', 'coihue', 'notro', 'canelo', 'maiten'],
   treeN: [3, 5],
@@ -206,15 +199,15 @@ export const REGION = {
   shrubN: [3, 5],
   low: [
     'coiron', 'coironamargo', 'coironblanco', 'californiabulrush', 'llareta', 'slipper', 'patagonianoxalis', 'bluepearly', 'redcrowberry',
-    'devilsstrawberry', 'littlehardfern', 'campanilla', 'yellowviolet', 'patagoniananemone', 'porcelainorchid', 'patagonianlily',
+    'devilsstrawberry', 'campanilla', 'yellowviolet', 'patagoniananemone', 'porcelainorchid', 'patagonianlily',
     'patagoniansenecio', 'palomita'
   ],
   flowerN: [5, 7],
   fauna: [
-    'guanaco', 'huemul', 'puma', 'culpeo', 'greyzorro', 'lesserrhea', 'uplandgoose', 'blackneckedswan', 'chileanflamingo', 'andeancondor',
+    'guanaco', 'huemul', 'culpeo', 'lesserrhea', 'uplandgoose', 'blackneckedswan', 'chileanflamingo', 'andeancondor',
     'blackchestedbuzzard', 'blackfacedibis'
   ],
-  faunaN: [6, 8],
+  faunaN: [5, 7],
   smallLife: [
     'ashyheadedgoose', 'southernlapwing', 'steamerduck', 'crestedduck', 'chiloewigeon', 'crestedcaracara', 'australparakeet', 'chileanswallow',
     'longtailedmeadowlark', 'brownhoodedgull'
@@ -245,7 +238,6 @@ Patagonian oxalis: Its grey leaves fold at night and in the cold. The flower is 
 Blue perezia: Few flowers of the steppe are blue, and this one lies flat on the ground among its prickly leaves.
 Red crowberry: It is the crowberry of the north, but with red berries. It takes the place of heather on the poor soils of the far south.
 Magellan gunnera: Its giant cousins have leaves as wide as a table, and this one as wide as a coin. It feeds itself from the air, with the help of blue-green algae in its stem.
-Little hard fern: It creeps over the floor of the beech woods in mats, and is as high as a hand. The same fern grows in New Zealand.
 Grass-of-the-snow: It is one of the first flowers after the snow. Its bell nods on a stem like a blade of grass.
 Patagonian violet: A violet that is yellow, with fine brown lines that lead a bee inside. It flowers under the lengas before their leaves shut out the light.
 Cut-leaved anemone: It grows in the mountains of both Americas, thousands of kilometres apart. Its seed is packed in wool.
@@ -255,8 +247,6 @@ Patagonian groundsel: Its leaves are white with felt. It is among the last that 
 Dove orchid: It holds a single white flower over a ring of leaves, like a small bird with its wings out. It grows in the moss of the beech woods.
 Guanaco: From it people bred the llama, some 6,000 years ago or more. One male stands guard on a height, and at his neighing the whole family runs.
 Huemul: A mountain deer so rare that perhaps 1,500 are left. It stands beside the condor in the arms of Chile.
-Puma: Around the lakes of Paine there are more pumas than nearly anywhere else, for there are guanacos. It lies hidden behind a tussock, and has to come very near.
-South American grey fox: It eats what it finds: beetles, mice, berries of the calafate. It keeps out of the way of the larger culpeo.
 Darwin's rhea: Darwin looked for it for months, and found it on his plate: the cook had just roasted it. The father leads the chicks, sometimes those of others too.
 Upland goose: The gander is white and his mate is brown, so that they look like two kinds. They pair for life, and graze by the water in every valley.
 Ashy-headed goose: It nests in clearings in the beech woods, at times in a hollow tree. It is the smallest of the geese there.

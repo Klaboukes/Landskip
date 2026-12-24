@@ -2425,7 +2425,7 @@ export function lily(brush, closeUp, seed, x, y, z, height, colour, seenValue) {
       green = shade(vary(mix3([0.13, 0.27, 0.07], [0.3, 0.2, 0.09], bronze * bronze * 0.8), 0.12), [SUNH[0] * 0.2, 0.95,
         SUNH[2] * 0.2]);
     if (!closeUp) {
-      /* round from three pointed marks laid across each other, for a dab has no edge */
+      /* round from three flat marks laid across each other, for a dab has no edge */
       const rank = k < 3 ? TURF * jitter * 0.5 : BODY * jitter,
         level = y + 0.036 + k * 0.002;
       for (let i = 0; i < 3; i++) {
@@ -2434,8 +2434,8 @@ export function lily(brush, closeUp, seed, x, y, z, height, colour, seenValue) {
           outZ = Math.sin(cross) * radius;
         stroke(
           rank, [padX - outX, level, padZ - outZ], [padX, level, padZ], [padX + outX, level, padZ + outZ],
-            radius * 1.22, green,
-          vary(green, 0.05), 2, 0.06, 0, 0, 0.1, 0, 0.4, 0, 1.6, flat
+            radius * 1.12, green,
+          vary(green, 0.05), 0, 0.03, 0, 0, 0.1, 0, 0.4, 0, 1.6, flat
         );
       }
       if (k % 2) lying(LEAF * (0.6 + 0.4 * jitter), -0.7, 0.75, 0.32, 0.5, light(green), light(light(green)), 2, 0.55,

@@ -14,7 +14,7 @@ import {
 export const FLORA = {
   grandidier: tree("Grandidier's baobab", 'Adansonia grandidieri', 'baobab', 19, 27, 0.4,
     {dry: 0, wet: [rgb(0.15, 0.25, 0.07), rgb(0.18, 0.28, 0.08)]}, rgb(0.5, 0.345, 0.3),
-    {trunk2: rgb(0.7, 0.52, 0.45), pillar: 0.118, lateLeaf: rgb(0.33, 0.31, 0.11), solo: 1.25, e: [0.5, 40]}
+    {trunk2: rgb(0.7, 0.52, 0.45), pillar: 0.118, lateLeaf: rgb(0.33, 0.31, 0.11), solo: 2.2, e: [0.5, 40]}
   ),
   fony: tree('Fony baobab', 'Adansonia rubrostipa', 'baobab', 6, 12, 0.5,
     {dry: 0, wet: [rgb(0.16, 0.27, 0.07), rgb(0.2, 0.3, 0.08)]}, rgb(0.46, 0.2, 0.135),
@@ -317,6 +317,6 @@ Pied crow: The crow of open land and villages, in a white waistcoat. It is at ho
 Yellow-billed kite: It steers with its forked tail, turning it at every moment. It eats what it finds, and is not afraid of villages.
 `;
 export const PLACE = {
-  name: 'Madagascar', at: [-20.5, 45], good: [],
+  name: 'Madagascar', at: [-20.5, 45], good: [35, 76, 140, 160, 187],
   story: 'The island has been alone for some eighty-eight million years, and most of what lives on it lives nowhere else. Six of the eight kinds of baobab are found only here. | The trunk of Grandidier\'s baobab is a store of water, and swells and shrinks with the seasons. In the south-west whole woods are of thorny wands that belong to a family of the island alone.'
 };

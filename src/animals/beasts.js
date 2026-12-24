@@ -177,6 +177,7 @@ const LOOKS = {
   },
   Procapra: {skull: 0.96, nose: 0.48, snout: 0.42, pad: 0.22, chin: [0.84, 0.79, 0.7], muz: [0.7, 0.62, 0.52], ring: [0.76, 0.69, 0.58]},
   Antilocapra: {nose: 0.52, snout: 0.46, muz: [0.12, 0.08, 0.06], chin: [0.88, 0.82, 0.72], brow: [0.15, 0.09, 0.06]},
+  Lama: {skull: 0.95, nose: 0.5, broad: 0.76, snout: 0.44, pad: 0.12, muz: [0.17, 0.155, 0.15], brow: [0.2, 0.18, 0.17], chin: [0.6, 0.56, 0.5], ring: [0.5, 0.45, 0.4]},
   Vicugna: {skull: 0.92, nose: 0.44, broad: 0.74, snout: 0.38, pad: 0.12, chin: [0.84, 0.77, 0.66], ring: [0.8, 0.7, 0.55]},
   Ovis: {nose: 0.6, snout: 0.5, pad: 0.12, muz: [0.68, 0.61, 0.52], chin: [0.68, 0.61, 0.52]},
   Capra: {nose: 0.56, snout: 0.46, pad: 0.2, brow: [0.27, 0.19, 0.13]},
@@ -555,6 +556,11 @@ FRAMES.vicuna = {
   head: 'hoofed', flare: 0.5, wd: 0.54, str: 1.1, sw: 0.3, pace: 1.1, up: 1.24, nl: 1.24, nk: 0.44, nbf: 0.42, nbu: 0.76, croup: 1, dip: 0.015,
   rump: 0.1, tuck: 0.72, face: -0.3, graze: -1.25, hdd: 0.5, arm: 0.115, gask: 0.165, can: 0.042, ear: 1.05, tail: 'flag'
 };
+/* a guanaco: the same build a size larger and stouter, the neck thicker, held a little forward, and longer in the face */
+FRAMES.guanaco = {
+  ...FRAMES.vicuna, wd: 0.6, str: 1.15, pace: 1.2, up: 1.16, nl: 1.18, nk: 0.55, nbf: 0.42, nbu: 0.74, dip: 0.02, rump: 0.08, tuck: 0.78, face: -0.24,
+  hdd: 0.52, arm: 0.13, gask: 0.18, can: 0.047, ear: 1
+};
 /* a viscacha: the round back and the long hind feet of a hare, a blunter head with shorter ears, and a marmot's way of
    sitting upright, on its rock, with its long tail curled behind it */
 const {sit, sita, sitb, sitd, sitn, sitv, hand} = FRAMES.marmot;
@@ -571,7 +577,7 @@ const FRAME_OF_GENUS = {
   Phacochoerus: 'pig', Dicotyles: 'pig', Hippopotamus: 'hippo', Hydrochoerus: 'capybara', Lepus: 'hare',
   Marmota: 'marmot', Papio: 'baboon', Macaca: 'monkey', Oryctolagus: 'hare', Sylvilagus: 'hare',
   Bos: 'yak', Pantholops: 'antelope', Procapra: 'antelope', Ochotona: 'pika',
-  Cynomys: 'marmot', Madoqua: 'antelope', Vicugna: 'vicuna', Lagidium: 'viscacha', Lycalopex: 'dog', Oryx: 'oryx', Antidorcas: 'antelope',
+  Cynomys: 'marmot', Madoqua: 'antelope', Vicugna: 'vicuna', Lama: 'guanaco', Puma: 'cat', Hippocamelus: 'deer', Lagidium: 'viscacha', Lycalopex: 'dog', Oryx: 'oryx', Antidorcas: 'antelope',
   Otocyon: 'batear', Saiga: 'saiga',
   /* of the rain forest of Borneo (borneo.js) */
   Elephas: 'elephant'
@@ -3970,7 +3976,7 @@ function extras(
         animal, def, build, size, bodyLength, bodyDepth, midDetail, fineDetail, side, nearShade, shade, headParts
       );
   } else if (build.tail === 'curl') curlTail(animal, def, build, size, bodyLength, bodyDepth, midDetail, nearShade, shade);
-  else if (kind === 'vicuna') vicunaCoat(def, build, size, bodyLength, bodyDepth, midDetail, nearShade, shade);
+  else if (kind === 'vicuna' || kind === 'guanaco') vicunaCoat(def, build, size, bodyLength, bodyDepth, midDetail, nearShade, shade);
   else if (kind === 'muskox')
     muskoxCoat(
       animal, def, build, size, bodyLength, bodyDepth, midDetail, fineDetail, side, nearShade, shade, headParts

@@ -114,7 +114,7 @@ const GKIND = {
   'Stipa pennata': 'silk', 'Stipa lessingiana': 'silk',
   'Stipa capillata': 'deschampsia',
   Panicum: 'panicum', Schizachyrium: 'schizachyrium', Triodia: 'triodia',
-  Jarava: 'ichu', Stipagrostis: 'stipagrostis', 'Festuca orthophylla': 'fescue'
+  Pappostipa: 'stipagrostis', Blechnum: 'fern', Jarava: 'ichu', Stipagrostis: 'stipagrostis', 'Festuca orthophylla': 'fescue'
 };
 
 /* REEDS. leaf: ranks (blades that leave the culm in turn and arch over), straight (blades as tall as the plant), none;
@@ -123,6 +123,7 @@ const REED = {
   Phragmites: {leaf: 'ranks', head: 'plume', hc: [0.3, 0.18, 0.16], lean: 0.12},
   Typha: {leaf: 'straight', head: 'club', hc: [0.16, 0.07, 0.03], lean: 0.06},
   Cyperus: {leaf: 'none', head: 'mop', hc: 0, lean: 0.14},
+  Schoenoplectus: {leaf: 'none', head: 'plume', hc: [0.3, 0.17, 0.09], lean: 0.05},
   Arundo: {leaf: 'ranks', head: 'plume', hc: [0.6, 0.5, 0.4], lean: 0.08, stout: 1.4}
 };
 
@@ -383,6 +384,11 @@ const FLOWER = {
   Galium: {head: 'spike', len: 0.5, w: 0.13, fl: 'brush', dense: 1, st: 5, lf: 'stem', ll: 0.1, lw: 0.1, leaves: 8},
   Goniolimon: {head: 'umbel', r: 0.04, per: 4, rays: 7, dome: 0.35, st: 2, lf: 'rosette', ll: 0.35, lw: 0.35, lc: [0.24, 0.34, 0.24]},
   Galatella: {head: 'rays', r: 0.014, n: 9, pw: 0.32, up: 0.1, hub: [0.85, 0.66, 0.2], hr: 0.42, per: 8, st: 3, lf: 'stem', ll: 0.18, lw: 0.12, lc: GREY},
+  /* Patagonia (patagonia.js) */
+  Olsynium: {r: 0.02, n: 6, pw: 0.6, up: 0.75, nod: 0.6, hub: [0.8, 0.5, 0.3], hr: 0.2, st: 4, lf: 'strap', ll: 0.8, lw: 0.03},
+  Chloraea: {head: 'spike', len: 0.42, w: 0.16, fl: 'cup', few: 5, open: 1, c2: [0.45, 0.62, 0.3], st: 2, lf: 'rosette', ll: 0.4, lw: 0.25, lc: [0.2, 0.34, 0.14]},
+  Alstroemeria: {r: 0.026, n: 6, pw: 0.6, up: 0.5, hub: [0.6, 0.3, 0.05], hr: 0.2, st: 4, lf: 'rosette', ll: 0.7, lw: 0.25, lc: [0.2, 0.32, 0.18]},
+  Codonorchis: {r: 0.022, n: 5, pw: 0.55, up: 0.2, hub: [0.8, 0.6, 0.75], hr: 0.25, st: 3, lf: 'broad', ll: 0.35, lw: 0.6, lc: [0.14, 0.3, 0.1]},
   /* lilies: a turk's cap that hangs with its petals rolled back, a cup held up to the sky, a great open trumpet */
   Lilium: {r: 0.03, n: 6, pw: 0.34, up: 1, nod: 1, back: 1, hub: [0.5, 0.2, 0.1], hr: 0.14, per: 5, st: 1, lf: 'stem', ll: 0.16, lw: 0.25, leaves: 7},
   'Lilium philadelphicum': {r: 0.036, n: 6, pw: 0.45, up: 0.8, hub: [0.3, 0.07, 0.02], hr: 0.2, st: 2, lf: 'stem', ll: 0.18, lw: 0.14, leaves: 6},
@@ -433,6 +439,11 @@ const CUSHION = {
   Calandrinia: {body: 'runner', lc: [0.2, 0.3, 0.12], fl: 'cups', nf: 8, fr: 0.02, fleshy: 1},
   /* the Altiplano (altiplano.js): cushions of a bog and of stony ground, and a cactus that grows as a cushion */
   Distichia: {body: 'pad', lc: [0.17, 0.36, 0.06], fl: 'none'}, Oxychloe: {body: 'pad', lc: [0.26, 0.38, 0.1], fl: 'stars', nf: 5, fr: 0.012},
+  Bolax: {body: 'pad', lc: [0.24, 0.38, 0.1], fl: 'none', stone: 0.2},
+  Calceolaria: {body: 'pad', lc: [0.12, 0.26, 0.08], fl: 'cups', nf: 9, fr: 0.022, stalk: 1},
+  'Oxalis laciniata': {body: 'pad', lc: [0.28, 0.34, 0.26], fl: 'cups', nf: 7, fr: 0.022},
+  Perezia: {body: 'pad', lc: [0.2, 0.3, 0.13], fl: 'rays', nf: 9, fr: 0.017},
+  Gunnera: {lc: [0.12, 0.27, 0.07], fl: 'berries', nf: 3, fr: 0.008},
   Pycnophyllum: {body: 'pad', lc: [0.42, 0.44, 0.13], fl: 'none', stone: 0.3},
   Cumulopuntia: {body: 'pad', lc: [0.4, 0.39, 0.17], fl: 'cups', nf: 5, fr: 0.03},
   Nototriche: {body: 'pad', lc: [0.32, 0.37, 0.26], fl: 'cups', nf: 9, fr: 0.017, stone: 0.2},

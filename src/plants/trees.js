@@ -154,6 +154,16 @@ const BROAD = {
       body: 0,
     tw: 0.5
   },
+  /* a southern beech: small leaf in thin level plates, one over the other with air between them, on crooked limbs that
+     reach out nearly level; the wind has drawn the whole crown to one side (blown, of the kind) */
+  lenga: {
+    clear: 0.2, lead: 1, limbs: 6, rise: 0.45, deep: 0.8, shape: 'egg', tiers: 5, cw: 1, lumps: 16, lump: 0.42, flat: 0.4, dabs: 4, airy: 0.25,
+    leaf: 0.32, body: 0, gnarl: 0.55, flare: 0.3, tw: 1.05, lean: 0.05
+  },
+  nirre: {
+    stems: 3, clear: 0.12, limbs: 4, rise: 0.75, deep: 0.84, shape: 'dome', tiers: 4, cw: 1, lumps: 13, lump: 0.42, flat: 0.5, dabs: 4,
+    airy: 0.4, leaf: 0.24, body: 0, gnarl: 0.9, tw: 0.8, lean: 0.08
+  },
   /* the birches: a slender leader, white bark, a narrow crown */
   birch: {
     clear: 0.3, lead: 1, limbs: 5, rise: 0.9, deep: 0.7, shape: 'egg', lumps: 8, lump: 0.62, dabs: 4, droop: 0.55,
@@ -200,6 +210,7 @@ const KIND = {
   'Avicennia germinans': 'avicennia',
   Koompassia: 'tualang', Rubroshorea: 'dipterocarp', Shorea: 'dipterocarp', Dipterocarpus: 'dipterocarp', Dryobalanops: 'kapur',
   Eusideroxylon: 'middling', 'Ficus racemosa': 'fig', Macaranga: 'macaranga', 'Sonneratia caseolaris': 'keora', Dillenia: 'middling',
+  Nothofagus: 'lenga', 'Nothofagus antarctica': 'nirre', Embothrium: 'low', Drimys: 'dense', Maytenus: 'dense',
   Saraca: 'middling', Lagerstroemia: 'middling'
 };
 /* the outline of a crown: its half-width at t (0 its foot, 1 its top) as a share of the widest, which is at c; p: how
@@ -610,8 +621,11 @@ function broad(x, y, z, height, plant, sunlight, density, build) {
     crownFootY = y + height - crownDepth,
     leanAngle = R() * TAU,
     leanLength = build.lean * height * between(0.2, 1),
-    leanX = Math.cos(leanAngle) * leanLength,
-    leanZ = Math.sin(leanAngle) * leanLength;
+    /* where the wind never lies down a crown has grown away from it (blown, of the kind): the trunk leans that way, and
+       the masses of its lee stand further out and a little lower than those of its weather side */
+    blown = (def.blown || 0) * crownRadius,
+    leanX = Math.cos(leanAngle) * leanLength + (blown && W.wind.x * blown * 0.34),
+    leanZ = Math.sin(leanAngle) * leanLength + (blown && W.wind.z * blown * 0.34);
   const axis = [x + leanX, crownFootY + crownDepth * 0.5, z + leanZ],
     trunkWidth = (height * 0.045 + 0.14) * build.tw,
     startAngle = R() * TAU,
@@ -643,6 +657,13 @@ function broad(x, y, z, height, plant, sunlight, density, build) {
       halfWidth =
         crownRadius * build.lump * between(0.85, 1.15) * (0.65 + 0.35 * crownEdge(outline, t)) * (i === 0 ? 0.9 : 1),
       halfHeight = halfWidth * build.flat;
+    if (blown) {
+      const lee = Math.cos(angle) * W.wind.x + Math.sin(angle) * W.wind.z,
+        out = blown * (lee > 0 ? 0.42 : 0.3) * reach * (0.4 + 0.6 * t);
+      centre[0] += W.wind.x * out;
+      centre[2] += W.wind.z * out;
+      centre[1] -= lee * reach * crownDepth * 0.09 * (def.blown || 0);
+    }
     const facing = norm([
       Math.cos(angle) * reach, (((t - 0.5) * 4 * crownRadius) / crownDepth) * 0.5 + 0.15, Math.sin(angle) * reach
     ]);

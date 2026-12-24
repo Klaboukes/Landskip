@@ -26,6 +26,7 @@ import {paintForestRidges, paintFarWood} from './forestridges.js';
 import {paintCones} from './cones.js';
 import {lavaColour, heaved} from './lavas.js';
 import {paintVolcanoes} from './volcanoes.js';
+import {paintTowers} from './towers.js';
 import {paintCrust} from './saltcrust.js';
 import {paintBareGround} from './bareground.js';
 import {driftAt, paved} from '../world/bareland.js';
@@ -2204,6 +2205,12 @@ function paintFar() {
   /* a row of volcanoes (volcanoes.js) */
   if (W.biomeDef.volcanoes) {
     paintVolcanoes(farStrokes, W);
+    farMesh.sync();
+    return;
+  }
+  /* granite towers over a field of ice (towers.js) */
+  if (W.biomeDef.towers) {
+    paintTowers(farStrokes, W);
     farMesh.sync();
     return;
   }

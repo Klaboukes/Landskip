@@ -750,6 +750,8 @@ function plant(W, R) {
               (def.stray || 0) * 0.03;
           fits += weight;
           weight *= cover;
+          /* in loose knots with gaps between them, not evenly over its ground (knots) */
+          if (def.knots) weight *= 1.7 * smooth(0.47, 0.58, fbm(x * 0.024 + W.nx * 2.7, z * 0.024 + W.nz * 3.1, 2));
           weights.push(weight);
           total += weight;
         }
@@ -767,19 +769,26 @@ function plant(W, R) {
           }
         }
         if (best < 0) continue;
+        const {room, least, h: tall, w: wide} = flora[best].def;
+        /* nor does the crown of a wide one hang over that avenue */
+        if (!small && region.aisle && offLoop(W, x, z)[0] < 5 + tall[1] * (wide || 0.3) * 0.7) continue;
+        /* a giant keeps its fellows off, some of them farther than others (room, in metres) */
+        const near = room && room * (0.55 + rollKind);
+        if (room && plants.some(other => other.species === best && Math.hypot(other.x - x, other.z - z) < near))
+          continue;
         /* a dome (pond cypress): the tallest stand in the middle, where the water is deepest, and close together */
         if (flora[best].def.domes) {
           const size = 0.5 + 0.62 * smooth(region.woodAt, region.woodAt + 0.1, wood) * (0.78 + 0.3 * rollSize),
             asideX = x + 3.1 * Math.cos(roll * 977),
             asideZ = z + 3.1 * Math.sin(roll * 977);
           place(x, z, best, size);
-          if (groundAt(W, asideX, asideZ) - SEA < flora[best].def.wet[1]) place(asideX, asideZ, best,
-            size * (0.86 + 0.16 * rollKind));
+          if (groundAt(W, asideX, asideZ) - SEA < flora[best].def.wet[1])
+            place(asideX, asideZ, best, size * (0.86 + 0.16 * rollKind));
           continue;
         }
         place(
           ...(small ? gathered(x, z, flora[best].def) : [x, z]), best,
-          lerp(0.62, 1.12, Math.pow(rollSize, 0.8)) * (0.85 + 0.3 * smooth(region.woodAt, region.woodAt + 0.25, wood))
+          lerp(least || 0.62, 1.12, Math.pow(rollSize, 0.8)) * (0.85 + 0.3 * smooth(region.woodAt, region.woodAt + 0.25, wood))
         );
       }
   }

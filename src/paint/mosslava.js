@@ -86,9 +86,9 @@ export function* mossSkin(stroke, ranked, W, cx, cz, wide, shade, dice, begin) {
       if (roll < 0.2)
         line(on(x - alongX * long * 0.7 - sunX * size * 0.66, z - alongZ * long * 0.7 - sunZ * size * 0.66, 0.05), on(x - sunX * size * 0.8, z - sunZ * size * 0.8, 0.07),
           on(x + alongX * long * 0.6 - sunX * size * 0.6, z + alongZ * long * 0.6 - sunZ * size * 0.6, 0.05), size * 0.2, CRACK, [0, 1, 0], light * 0.5, 0.9, 1, 0.55);
-      mound(-0.2, 0, 1, 0.5, [-sunX * 0.18, 1, -sunZ * 0.18], 0.9, 1.35, 0);
+      mound(-0.2, 0, 1, 0.5, [-sunX * 0.18, 1, -sunZ * 0.18], 0.9, 1.5, 2);
       ranked(between(0.1, 0.7));
-      mound(0.12, between(-0.15, 0.15), 0.8, 0.8, [sunX * 0.3, 1, sunZ * 0.3], 1.0, 0.8, fine > 0.5 ? 2 : 0);
+      mound(0.12, between(-0.15, 0.15), 0.8, 0.8, [sunX * 0.3, 1, sunZ * 0.3], 1.0, 0.8, 2);
       if (fine > 0.35) {
         /* the dry tips on it, pale, in short touches */
         ranked(between(0.55, 1));

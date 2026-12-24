@@ -768,8 +768,8 @@ function perched(layer, animal, def, time, share, sunlight) {
    ===================================================================== */
 const BILL_BANDS = [
   /* how far out along the bill, how high above and below its middle, how broad, the colour */
-  [0.135, 0.105, 0.115, 0.06, [0.2, 0.25, 0.32]], [0.166, 0.1, 0.105, 0.032, [0.86, 0.7, 0.32]], [0.2, 0.082, 0.082, 0.06, null],
-  [0.24, 0.056, 0.05, 0.052, null], [0.272, 0.026, 0.02, 0.04, null]
+  [0.135, 0.12, 0.13, 0.065, [0.2, 0.25, 0.32]], [0.168, 0.113, 0.12, 0.034, [0.86, 0.7, 0.32]], [0.205, 0.096, 0.095, 0.065, null],
+  [0.25, 0.066, 0.058, 0.056, null], [0.286, 0.026, 0.02, 0.04, null]
 ];
 function puffin(layer, animal, def, time, share, sunlight) {
   const size = def.size * animal.s;

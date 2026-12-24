@@ -255,7 +255,7 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
     /* coats: the colours a kind comes in, one to an animal */
     ownCoat = def.coats ? Math.floor(hash(seed, 3) * def.coats.length) : 0,
     /* and the hair of its mane and tail, that goes with each (manes) */
-    hair = def.manes ? def.manes[ownCoat] : def.mane,
+    maneHair = def.manes ? def.manes[ownCoat] : def.mane,
     coat = def.coats ? def.coats[ownCoat] : kind === 'ox' ? times(mix3(def.coat, def.coat2, 0.8), 1.12)
       : mix3(def.coat, def.coat2, kind === 'eland' ? 0.05 : kind === 'horse' ? 0.1
         /* a spotted one is from afar what its spots and its coat make together */
@@ -625,7 +625,7 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
         /* a yak's is a brush as thick as its thigh */
         out = beside * (isYak ? 0.085 : 0.045),
         back = (isYak ? 0.115 : 0.085) + (isYak ? 0.05 : 0.03) * beside * eyeSide,
-        colour = shade(hair, lerp(0.82, 1.2, own));
+        colour = shade(maneHair, lerp(0.82, 1.2, own));
       ink(214 + k);
       mark(
         rootAlong + 0.03, rootUp + 0.01, out * 0.4, rootAlong - back - 0.2 * flies,
@@ -636,7 +636,7 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
       );
     }
     /* the root of it, over the croup's end */
-    const dock = shade(mix3(coat, hair, 0.45), 0.95);
+    const dock = shade(mix3(coat, maneHair, 0.45), 0.95);
     ink(222);
     mark(
       rootAlong + 0.05, rootUp + 0.015, 0, rootAlong - 0.015, rootUp + 0.005, 0, rootAlong - 0.05 - 0.05 * flies,
@@ -648,11 +648,11 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
      of it on the other; the forelock lies on the brow */
   function crest() {
     const main = hash(seed, 890) < 0.5 ? -1 : 1;
-    tint(hair);
+    tint(maneHair);
     strip(trunk, 6.5, 7.7, 9, -0.36, 0.36, 860, 1, 0.03, bodyDetail, 1.1);
     if (def.upright) return brushMane();
     for (let falls = -1; falls <= 1; falls += 2) locks(falls, falls === main ? 1 : 0.55);
-    const lock = shade(hair, 1);
+    const lock = shade(maneHair, 1);
     ink(884);
     onHead(-0.05, 0.17, 0, 0.13, 0.245, 0.01, 0.4, 0.17, 0.03, 0.14, lock, lock, 1, 0.35, 0.05, midDetail);
   }
@@ -662,7 +662,7 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
       const u = lerp(6.45, 9, k / 21),
         own = hash(seed, 884 + k),
         long = 0.085 * Math.min(1, 0.45 + 0.1 * k) * lerp(0.94, 1.05, own),
-        colour = shade(hair, lerp(0.9, 1.25, own));
+        colour = shade(maneHair, lerp(0.9, 1.25, own));
       onTube(trunk, u, 0, 0);
       ink(840 + k);
       mark(
@@ -677,7 +677,7 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
       at = falls < 0 ? 860 : 830;
     if (seen <= 0) return;
     /* one mass under the locks, or their points make a comb */
-    tint(hair);
+    tint(maneHair);
     strip(
       trunk, 6.7, 7.8, 9, Math.min(0, falls * 0.95 * share), Math.max(0, falls * 0.95 * share), at + 1, 0.92, 0.031,
       bodyDetail * seen, 1.15
@@ -686,7 +686,7 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
       const u = lerp(6.75, 8.95, (k + 0.4 * hash(seed, 870 + k)) / 12.4),
         own = hash(seed, 884 + k),
         long = lerp(0.1, 0.24, own) * share * Math.min(1, 0.35 + 0.25 * k),
-        colour = shade(hair, lerp(0.84, 1.22, own) * lightOf(0, 0.4, falls));
+        colour = shade(maneHair, lerp(0.84, 1.22, own) * lightOf(0, 0.4, falls));
       onTube(trunk, u, -falls * 0.12, 0);
       onTube(trunk, u - 0.06, falls * lerp(0.3, 0.8, share), 3);
       ink(at + 10 + k);
@@ -712,18 +712,18 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
       lay(5.9, 7.2, 8.9, 2.02, 2.72, 645);
       lay(6.1, 7.4, 8.9, 2.6, 3.14, 646);
     }
-    tint(hair);
+    tint(maneHair);
     strip(trunk, 0.3, 2.1, 4, -0.1, 0.1, 650, 1, 0.032, midDetail, 1, 0, 2);
     strip(trunk, 2.9, 4.9, 6.9, -0.1, 0.1, 651, 1, 0.036, midDetail, 1, 0, 2);
   }
   /* its mane: short, dark and upright, a brush from the withers to the poll */
   function brushMane() {
-    tint(hair);
+    tint(maneHair);
     strip(trunk, 6.4, 7.7, 9, -0.3, 0.3, 860, 1, 0.03, bodyDetail, 1.1);
     for (let k = 0; k < 17; k++) {
       const u = lerp(6.5, 9, k / 16),
         own = hash(seed, 870 + k),
-        colour = shade(hair, lerp(0.85, 1.25, own)),
+        colour = shade(maneHair, lerp(0.85, 1.25, own)),
         long = 0.075 * Math.min(1, 0.45 + 0.13 * k) * lerp(0.92, 1.08, own);
       onTube(trunk, u, 0, 0);
       ink(870 + k);
@@ -1273,10 +1273,10 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
       onHead(
         along, -0.05, s * lerp(0.2, 0.12, k / 5), along - 0.05, -0.05 - long * 0.6, s * lerp(0.27, 0.17, k / 5),
           along - 0.13, -0.08 - long,
-        s * lerp(0.2, 0.12, k / 5), 0.13, hair, tip, 1, 0.35, 0.046, share
+        s * lerp(0.2, 0.12, k / 5), 0.13, maneHair, tip, 1, 0.35, 0.046, share
       );
     }
-    onHead(0.56, 0.1, s * 0.03, 0.64, 0.16, s * 0.07, 0.6, 0.14, s * 0.15, 0.09, hair, tip, 1, 0.35, 0.05, share);
+    onHead(0.56, 0.1, s * 0.03, 0.64, 0.16, s * 0.07, 0.6, 0.14, s * 0.15, 0.09, maneHair, tip, 1, 0.35, 0.05, share);
   }
   /* the tusks of the swine, out of the lip and up; a warthog has the longer ones, and warts under its eyes */
   function swine(s, light, seen, own) {

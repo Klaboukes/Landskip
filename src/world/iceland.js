@@ -41,7 +41,7 @@ const WHITE = rgb(0.94, 0.94, 0.93),
 export const FAUNA = {
   /* small, stout, thick of neck and mane; a herd has every colour a horse can have */
   icelandichorse: quad('Icelandic horse', 'Equus caballus', 1.36, [5, 11], 'meadow', rgb(0.3, 0.13, 0.055), rgb(0.42, 0.22, 0.1), {
-    len: 1.24, deep: 0.55, neck: 0.47, na: 0.74, head: 0.43, mane: rgb(0.62, 0.48, 0.3), tail: 1, muz: rgb(0.24, 0.14, 0.09), groups: [1, 2],
+    len: 1.24, deep: 0.55, neck: 0.47, na: 0.74, head: 0.43, mane: rgb(0.62, 0.48, 0.3), tail: 1, muz: rgb(0.13, 0.1, 0.085), groups: [1, 2],
     coats: [
       rgb(0.3, 0.13, 0.055), rgb(0.24, 0.085, 0.035), rgb(0.075, 0.055, 0.048), rgb(0.58, 0.42, 0.24), rgb(0.42, 0.4, 0.39), rgb(0.17, 0.09, 0.05),
       rgb(0.74, 0.71, 0.66)
@@ -62,17 +62,17 @@ export const FAUNA = {
     when: SUMMER
   }),
   puffinafloat: swimmer('Atlantic puffin', 'Fratercula arctica', 0.28, [5, 14], BLACK, {
-    col2: rgb(0.8, 0.81, 0.83), crown: BLACK, ring: BLACK, breast: WHITE, back: BLACK, stern: BLACK, bill: ORANGE, feet: ORANGE, needs: 'sea', when: SUMMER
+    col2: rgb(0.8, 0.81, 0.83), crown: BLACK, neckc: BLACK, breast: WHITE, back: BLACK, stern: BLACK, bill: ORANGE, feet: ORANGE, needs: 'sea', when: SUMMER
   }),
   puffin: flock('Atlantic puffin', 'Fratercula arctica', 0.55, [8, 24], BLACK, {
     under: WHITE, head: GREY, flightu: rgb(0.3, 0.3, 0.32), tailc: BLACK, bill: ORANGE, alt: [3, 12], needs: 'sea', when: SUMMER
   }),
   greatskua: soarer('Great skua', 'Stercorarius skua', 1.35, rgb(0.21, 0.145, 0.095), {n: [1, 3], tip: rgb(0.8, 0.77, 0.7), when: SUMMER}),
-  greyseal: crawler('Grey seal', 'Halichoerus grypus', 2.1, [2, 5], rgb(0.21, 0.205, 0.2), {
-    laid: 'ashore', on: 'rocks', lands: ['coast', 'bay'], groups: [1, 1], often: 0.6, col2: rgb(0.46, 0.44, 0.4), blotch: rgb(0.08, 0.08, 0.08), stout: 1.1, tall: 0.24
+  greyseal: crawler('Grey seal', 'Halichoerus grypus', 2.1, [2, 5], rgb(0.1, 0.1, 0.1), {
+    laid: 'ashore', on: 'rocks', lands: ['coast', 'bay'], groups: [1, 1], often: 0.6, col2: rgb(0.27, 0.26, 0.24), blotch: rgb(0.035, 0.035, 0.035), stout: 1.1, tall: 0.24
   }),
-  harbourseal: crawler('Harbour seal', 'Phoca vitulina', 1.5, [3, 8], rgb(0.33, 0.31, 0.28), {
-    laid: 'ashore', on: 'shingle', lands: ['coast', 'bay', 'lakes'], groups: [1, 2], often: 0.8, col2: rgb(0.56, 0.52, 0.45), blotch: rgb(0.13, 0.12, 0.11), stout: 1.05,
+  harbourseal: crawler('Harbour seal', 'Phoca vitulina', 1.5, [3, 8], rgb(0.17, 0.155, 0.135), {
+    laid: 'ashore', on: 'shingle', lands: ['coast', 'bay', 'lakes'], groups: [1, 2], often: 0.8, col2: rgb(0.36, 0.33, 0.28), blotch: rgb(0.06, 0.055, 0.05), stout: 1.05,
     tall: 0.24
   }),
   barrowsgoldeneye: swimmer("Barrow's goldeneye", 'Bucephala islandica', 0.48, [3, 10], WHITE, {

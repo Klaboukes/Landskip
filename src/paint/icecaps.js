@@ -89,9 +89,9 @@ export function paintIceCap(strokes, W) {
       /* its two ends do not fall alike: a slope of rubble half the way up, and from there the cliff, with a step in it where a
          bed was harder; where the slope begins and where the cliff ends, as shares of its width */
       ends = [0, 1].map(() => {
-        const foot = clamp((high * between(0.85, 1.6)) / long, 0.05, 0.34),
-          wall = clamp((high * between(0.2, 0.42)) / long, 0.012, 0.12);
-        return {foot, wall, half: between(0.42, 0.62), ledge: between(0.72, 0.9), step: between(0.02, 0.09)};
+        const foot = clamp((high * between(0.85, 1.6)) / long, 0.05, 0.24),
+          wall = clamp((high * between(0.2, 0.42)) / long, 0.012, 0.055);
+        return {foot, wall, half: between(0.42, 0.62), ledge: between(0.72, 0.9), step: between(0.01, 0.045)};
       }),
       dip = between(-0.16, 0.16),
       notch = between(0.3, 0.7),
@@ -282,6 +282,37 @@ export function paintIceCap(strokes, W) {
   }
   fronts.sort((a, b) => b[2] - a[2]);
   for (const front of fronts) table(...front, 0);
+
+  /* off an open shore the last of a cliff stands in the sea: a few black needles, close together, the highest not in the
+     middle; where the ice does not stand behind them */
+  if (W.layout === 'coast' && W.out && (W.out.dx || W.out.dz)) {
+    const seaward = Math.atan2(-W.out.dx, W.out.dz),
+      fromIce = bearing => Math.abs(((((bearing - middle) % TAU) + TAU * 1.5) % TAU) - Math.PI),
+      bearing = [-0.75, -0.4, 0, 0.4, 0.75].map(aside => seaward + aside).sort((a, b) => fromIce(b) - fromIce(a))[0],
+      count = 3 + Math.floor(R() * 2),
+      tallest = Math.floor(R() * count),
+      off = 900;
+    let aside = -0.05;
+    for (let k = 0; k < count; k++) {
+      const tall = k === tallest ? between(88, 112) : between(38, 78),
+        wide = tall * between(0.26, 0.42),
+        lean = between(-0.16, 0.16) * tall,
+        own = bearing + aside,
+        side = share => (share * wide) / off;
+      aside += (wide * between(0.7, 1.5) + 14) / off;
+      /* its mass, from the foot up to a broken tip; then a face in the light and the splits between its columns */
+      for (const [shift, top, broad] of [[-0.26, 0.72, 0.55], [0.24, 0.86, 0.5], [0, 1, 0.62]])
+        lay([place(own + side(shift * 1.3), off, -14), place(own + side(shift) + (lean * 0.4) / off, off, tall * top * 0.5), place(own + side(shift * 0.5) + lean / off, off, tall * top)],
+          wide * broad, mix3(BEDS[0], BEDS[1], between(0.1, 0.5)), faces(own, shift * 3, 0.3), 0.95, 1, 0.12, off, 60);
+      for (let i = 0; i < 6; i++) {
+        const shift = between(-0.36, 0.36),
+          from = between(0.02, 0.4),
+          to = from + between(0.2, 0.42);
+        lay([place(own + side(shift) + (lean * from) / off, off, tall * from), place(own + side(shift * 0.8) + (lean * (from + to) * 0.5) / off, off, (tall * (from + to)) / 2),
+          place(own + side(shift * 0.5) + (lean * to) / off, off, tall * to)], wide * between(0.06, 0.15), BEDS[i % 2], faces(own, shift * 4, 0.4), i % 2 ? 1.35 : 0.7, 1, 0.3, off, 60);
+      }
+    }
+  }
 
   /* the ground before their feet, level and dark: outwash of the rivers */
   for (let i = 0; i < 60; i++) {

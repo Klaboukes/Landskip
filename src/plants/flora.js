@@ -17,6 +17,7 @@ import {rooted, floor as floorP, scarce} from './seabed.js';
 import {sward} from './sward.js';
 import {champignon, isLarge, large, lush, ringTurf} from './fungi.js';
 import {ringAt} from '../world/fungi.js';
+import {driftAt} from '../world/bareland.js';
 import {guanoAt} from '../world/icecoast.js';
 import {grass as grassP, reed as reedP, flower as flowerP, cushion as cushionP} from './herbs.js';
 import {
@@ -226,6 +227,37 @@ function reach(strokeLayer) {
   }
   return [extent[0] - 4, extent[1] + 4, extent[2] - 4, extent[3] + 4, extent[4] - 1, extent[5] + 2];
 }
+/* A BLOCK of a heap of dark stone (blockHeaps, in bareland.js): it broke along flat joints, so it has faces and edges, not
+   the round of a boulder. Its four sides, each in the light it faces, the nearest over the others; and its top, a slab that
+   shines a little where the desert has varnished it */
+function block(rock, lightShare) {
+  const s = rock.s,
+    turn = random() * TAU,
+    deep = s * between(0.6, 0.8),
+    tall = s * between(0.75, 1.15),
+    foot = heightAt(rock.x, rock.z) + rock.up - s * 0.12,
+    stone = times(W.ground.block || W.ground.rock, between(0.82, 1.2)),
+    lean = between(-0.1, 0.1) * s;
+  for (let k = 0; k < 4; k++) {
+    const angle = turn + (k * Math.PI) / 2,
+      out = [Math.cos(angle), Math.sin(angle)],
+      off = (k & 1 ? s : deep) * 0.42,
+      wide = (k & 1 ? deep : s) * 1.08,
+      face = lit(times(stone, between(0.94, 1.06)), [out[0] * 0.95, 0.25, out[1] * 0.95], lightShare, foot + tall / 2),
+      x = rock.x + out[0] * off,
+      z = rock.z + out[1] * off;
+    stroke(
+      [x, foot, z], [x + lean * 0.5, foot + tall * 0.5, z], [x + lean - out[0] * off * 0.15, foot + tall, z - out[1] * off * 0.15],
+      wide, times(face, 0.82), face, 0, 0.15, 0, 0, 0, 0
+    );
+  }
+  const top = lit(times(stone, 1.5), [SUNH[0] * 0.3, 0.9, SUNH[2] * 0.3], lightShare, foot + tall),
+    run = [Math.cos(turn + Math.PI / 2) * s * 0.46, Math.sin(turn + Math.PI / 2) * s * 0.46];
+  stroke(
+    [rock.x + lean - run[0], foot + tall, rock.z - run[1]], [rock.x + lean, foot + tall * 1.05, rock.z],
+    [rock.x + lean + run[0], foot + tall * 0.98, rock.z + run[1]], deep * 0.42, top, times(top, 1.12), 0, 0.3, 0, 0, 0, 0
+  );
+}
 const vary = (colour, amount) => {
   const gain = 1 + (random() - 0.5) * amount,
     shift = (random() - 0.5) * amount * 0.5;
@@ -235,6 +267,7 @@ const oneOf = choice =>
   choice ? (Array.isArray(choice[0]) ? choice[Math.floor(random() * choice.length)] : choice) : null;
 /* a boulder: a dark body and the side the light is on */
 function boulder(rock, lightShare) {
+  if (rock.up !== undefined) return block(rock, lightShare);
   const size = rock.s,
     ground = W.ground,
     count = 1 + Math.floor(random() * 2.4);
@@ -784,7 +817,10 @@ const UP_NORMAL = [0, 1, 0];
 /* how much of what grows there finds hold: nothing on a dune's sand or on a clay pan (dunes.js) */
 const openAt = (x, z) => (W.dunes ? 1 - W.dunes.bareAt(x, z) : 1);
 const stand = (lowKind, x, z, above, wood) => {
-  const thickness = standAnywhere(lowKind, x, z, above, wood) * openAt(x, z);
+  /* on land that is mostly bare the flowers stand where the grass does, and hardly any between: else they are a pattern */
+  const thickness =
+    standAnywhere(lowKind, x, z, above, wood) * openAt(x, z) *
+    (W.biomeDef.drifts ? 0.05 + 0.75 * smooth(0.25, 0.8, driftAt(W, x, z)) : 1);
   return thickness > 0 ? thickness * inBelt(W, lowKind.key, above) : thickness;
 };
 function standAnywhere(lowKind, x, z, above, wood) {
@@ -855,7 +891,8 @@ function sow(ci, cj, {B, grasses, reed, flowers, rc, rs}, begin, out) {
   /* tufts and loose flowers stand in patches, thick here and thin there, with ground between that the brush alone
      covers: one to every step of the ground they were a pattern (step 58). Not the fields of flowers, which are meant
      thick */
-  const patchy = 0.3 + 0.7 * smooth(0.4, 0.58, fbm(x * 0.085 + W.nx * 1.3, z * 0.085 + W.nz * 1.7, 2));
+  const patchy =
+    (0.3 + 0.7 * smooth(0.4, 0.58, fbm(x * 0.085 + W.nx * 1.3, z * 0.085 + W.nz * 1.7, 2))) * (B.drifts ? driftAt(W, x, z) : 1);
   if (
     grass &&
     stepDice() < (grass.def.sparse || 1) * (1 - 0.6 * wood) * (W.snow ? 0.3 : 1) * smooth(...W.banks.grass, above) * patchy * open
@@ -1023,7 +1060,7 @@ function* nearGround(steps, startI, startJ, ownDice, strokeLayer, roomFor) {
         }
       sward(layOn, born, ownDice, heightAt, four, {
         /* spinifex stands on bare earth: no short grass grows between (bare) */
-        grass: grass ? Math.min(1, (grass.def.sparse || 1) * 0.95) * (grass.def.bare ? 0 : 1) * openAt(x, z) : 0,
+        grass: grass ? Math.min(1, (grass.def.sparse || 1) * 0.95) * (grass.def.bare ? 0 : 1) * openAt(x, z) * (B.drifts ? driftAt(W, x, z) : 1) : 0,
         tall:
           (grass ? Math.min(0.36, Math.max(0.12, (grass.def.h[0] + grass.def.h[1]) * 0.24)) : 0.12) *
           Math.max(0.45, roomFor(x, z)),

@@ -20,9 +20,11 @@ import {
   GROUND, uGround
 } from './brush.js';
 import {paintPeaks} from './peaks.js';
-import {paintRanges} from './ranges.js';
+import {paintInselbergs, paintRanges} from './ranges.js';
 import {paintVolcanoes} from './volcanoes.js';
 import {paintCrust} from './saltcrust.js';
+import {paintBareGround} from './bareground.js';
+import {driftAt, paved} from '../world/bareland.js';
 import {openShower, moveShower} from './curtain.js';
 import {makeBeams} from './beams.js';
 import {makeBergs} from './bergs.js';
@@ -1237,7 +1239,17 @@ export function groundAlb(x, z, height, ny) {
   /* bare earth with hummocks of grass on it (tufts, their colour): past where they are painted one by one a touch in
      five has it, or the far land would be all earth */
   if (ground.tufts)
-    colour = mix3(colour, ground.tufts, 0.75 * smooth(0.55, 0.7, n3) * smooth(0.34, 0.52, n1) * smooth(1.4, 2.6, elevation));
+    colour = mix3(
+      colour, ground.tufts,
+      biome.drifts
+        ? 0.9 * driftAt(W, x, z) * (0.45 + 0.55 * smooth(0.4, 0.62, n3)) * (W.dunes ? 1 - W.dunes.panAt(x, z) : 1)
+        : 0.75 * smooth(0.55, 0.7, n3) * smooth(0.34, 0.52, n1) * smooth(1.4, 2.6, elevation)
+    );
+  /* a pavement of dark pebbles on a gravel plain (pave, its colour), with pale gravel beside it (bareland.js) */
+  if (ground.pave) {
+    const stony = paved(W, x, z);
+    if (stony > 0) colour = mix3(colour, times(ground.pave, 0.8 + 0.4 * n3), stony * 0.88);
+  }
   /* a bog in dry country (moor, its colour): green as far as the water reaches, and the dry ground begins where it ends */
   if (ground.moor) colour = mix3(times(ground.moor, 0.75 + 0.5 * n1), colour, smooth(1.5, 3, elevation + (n1 - 0.5) * 1.6));
   if (elevation > W.banks.grass[0] + 0.2)
@@ -2131,6 +2143,13 @@ function paintFar() {
     farMesh.sync();
     return;
   }
+  /* single hills of granite out on the plain (ranges.js) */
+  const inselbergs = W.biomeDef.inselbergs && W.biomeDef.inselbergs[W.layout];
+  if (inselbergs) {
+    paintInselbergs(farStrokes, W, inselbergs);
+    farMesh.sync();
+    return;
+  }
   for (let ridge = 0; ridge < W.far; ridge++) {
     const range = {
       az: SUNAZ + between(-3.1, 3.1), wd: between(0.3, 0.9), d: between(1700, 3200), h: between(90, 220) * W.farH
@@ -2915,6 +2934,7 @@ export function setWorld(world, time) {
   crackMesh.sync();
   crustStrokes.n = 0;
   if (W.lagoon && W.lagoon.crust) paintCrust(crustStrokes, W, startTime);
+  if (W.biomeDef.drifts) paintBareGround(crustStrokes, W, startTime);
   crustMesh.sync();
   if (hooks.world) hooks.world(world, time);
   beginShades();

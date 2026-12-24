@@ -97,7 +97,8 @@ const GRASS = {
   schizachyrium: {fine: 5, wide: 0.7, fan: 0.35, stiff: 0.8, head: 'plume', hn: 1, hc: [0.62, 0.46, 0.34], tall: 1.05},
   fern: {fern: 1, head: ''}, sasa: {sasa: 1, head: ''},
   triodia: {hummock: 1, head: ''},
-  ichu: {tussock: 1, fan: 0.55, head: 'plume'}, fescue: {tussock: 1, fan: 0.85, head: ''}
+  ichu: {tussock: 1, fan: 0.55, head: 'plume'}, fescue: {tussock: 1, fan: 0.85, head: ''},
+  stipagrostis: {tussock: 1, fan: 0.62, head: 'plume'}
 };
 const GKIND = {
   Poa: 'poa', Festuca: 'festuca', Deschampsia: 'deschampsia', Holcus: 'holcus', Themeda: 'themeda',
@@ -105,7 +106,7 @@ const GKIND = {
   Cenchrus: 'cenchrus', Avena: 'avena', Muhlenbergia: 'muhlenbergia', Bouteloua: 'bouteloua', Porteresia: 'porteresia',
   Nephrolepis: 'fern', Sasa: 'sasa', Stipa: 'avena', Hyparrhenia: 'andropogon', Cynodon: 'cynodon',
   Panicum: 'panicum', Schizachyrium: 'schizachyrium', Triodia: 'triodia',
-  Jarava: 'ichu', 'Festuca orthophylla': 'fescue'
+  Jarava: 'ichu', Stipagrostis: 'stipagrostis', 'Festuca orthophylla': 'fescue'
 };
 
 /* REEDS. leaf: ranks (blades that leave the culm in turn and arch over), straight (blades as tall as the plant), none;

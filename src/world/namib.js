@@ -31,8 +31,13 @@ export const FLORA = {
 };
 FLORA.welwitschia.trunk = rgb(0.3, 0.22, 0.15);
 export const LOW = {
-  bushmangrass: grass('Tall bushman grass', 'Stipagrostis ciliata', 0.4, 0.9, {sparse: 0.72}),
-  silkygrass: grass('Silky bushman grass', 'Stipagrostis uniplumis', 0.35, 0.8, {sparse: 0.62}),
+  /* they stand by themselves on bare ground, in drifts (drifts, below): gold in the dry winter, and silver at the tips */
+  bushmangrass: grass('Tall bushman grass', 'Stipagrostis ciliata', 0.5, 1, {
+    col: {dry: rgb(0.86, 0.66, 0.3), wet: rgb(0.66, 0.64, 0.3)}, bare: 1, sparse: 0.95
+  }),
+  silkygrass: grass('Silky bushman grass', 'Stipagrostis uniplumis', 0.4, 0.85, {
+    col: {dry: rgb(0.9, 0.74, 0.42), wet: rgb(0.72, 0.68, 0.36)}, bare: 1, sparse: 0.95
+  }),
   dubbeltjie: cushion("Zeyher's devil's thorn", 'Tribulus zeyheri', 0.08, 0.18, rgb(0.97, 0.84, 0.16), ['wet'], 'field'),
   goldencleome: flower('Yellow mouse-whiskers', 'Cleome foliosa', 0.3, 0.7, rgb(0.96, 0.82, 0.2), ['wet'], 'meadow', {spike: 1}),
   desertsesame: flower('Desert sesame', 'Sesamum capense', 0.4, 0.9, rgb(0.78, 0.42, 0.66), ['wet'], 'meadow', {spike: 1}),
@@ -94,6 +99,27 @@ export const FAUNA = {
 };
 export const REGION = {
   lean: 0.7, dry: 1, inland: 1,
+  /* what gives the eye something to hold on bare land (bareland.js): its grass stands in drifts, along the foot of the dunes
+     and in the runnels; groups of its own plants are set by the way of the eye; and blocks of dark dolerite lie in heaps */
+  drifts: 1,
+  near: {
+    plain: [
+      {key: 'welwitschia', groups: [7, 9], n: [2, 6], wide: 15, room: 4.5, from: 9, to: 34},
+      {key: 'pencilbush', groups: [8, 11], n: [4, 9], wide: 16, room: 2.6, from: 9, to: 42},
+      {key: 'camelthorn', groups: [3, 4], n: [1, 3], wide: 20, room: 11, from: 20, to: 60}
+    ],
+    hills: [
+      {key: 'quivertree', groups: [9, 11], n: [3, 7], wide: 17, room: 5, from: 13, to: 50, high: 1},
+      {key: 'damaraspurge', groups: [6, 8], n: [2, 5], wide: 12, room: 3, from: 9, to: 40}
+    ],
+    dunes: [
+      {key: 'nara', groups: [4, 6], n: [2, 5], wide: 13, room: 3.5, from: 10, to: 44},
+      {key: 'dollarbush', groups: [4, 6], n: [3, 6], wide: 14, room: 2.6, from: 9, to: 40}
+    ]
+  },
+  blocks: {hills: 26, plain: 5},
+  bold: 1.45,
+  inselbergs: {plain: 7, hills: 4},
   title: 'The Namib',
   where: 'the Namib, Namibia',
   weight: 0.6,
@@ -102,7 +128,7 @@ export const REGION = {
     dry: {name: 'dry season'},
     wet: {
       name: 'after the rains', sky: {rain: 2.5, storm: 2, grey: 2},
-      ground: {grassA: rgb(0.48, 0.48, 0.38), grassB: rgb(0.6, 0.51, 0.4)}
+      ground: {grassA: rgb(0.62, 0.55, 0.4), grassB: rgb(0.66, 0.53, 0.38), tufts: rgb(0.56, 0.56, 0.26)}
     }
   },
   layouts: {dunes: 3.4, plain: 1, hills: 1.1},
@@ -115,18 +141,19 @@ export const REGION = {
   ground: {
     sand: rgb(0.74, 0.58, 0.42), rock: rgb(0.34, 0.22, 0.16), rock2: rgb(0.44, 0.3, 0.22),
     grassA: rgb(0.82, 0.68, 0.45), grassB: rgb(0.77, 0.58, 0.38),
-    dune: rgb(0.8, 0.44, 0.2), dune2: rgb(0.62, 0.23, 0.08), pan: rgb(0.84, 0.79, 0.71)
+    dune: rgb(0.8, 0.44, 0.2), dune2: rgb(0.62, 0.23, 0.08), pan: rgb(0.84, 0.79, 0.71),
+    /* the colour of its drifts of grass from afar; of its blocks */
+    tufts: rgb(0.92, 0.68, 0.27), block: rgb(0.2, 0.135, 0.105)
   },
   grounds: {
-    plain: {sand: rgb(0.76, 0.64, 0.5), grassA: rgb(0.88, 0.8, 0.6), grassB: rgb(0.82, 0.68, 0.48)},
+    plain: {pave: rgb(0.27, 0.18, 0.145), sand: rgb(0.76, 0.64, 0.5), grassA: rgb(0.88, 0.8, 0.6), grassB: rgb(0.82, 0.68, 0.48)},
     hills: {sand: rgb(0.52, 0.38, 0.28), rock: rgb(0.62, 0.46, 0.36), rock2: rgb(0.72, 0.55, 0.43), grassA: rgb(0.74, 0.62, 0.42),
       grassB: rgb(0.6, 0.42, 0.28)}
   },
-  outcrops: {hills: 34, plain: 5},
   far: [0, 2],
   cover: 0.16,
   woodAt: 0.6,
-  boulders: 60,
+  boulders: 18,
   wind: 0.8,
   /* the sand sea lies low, the plains higher, the stony hills at the foot of the escarpment: what keeps to which */
   stands: {dunes: 0.1, plain: 0.5, hills: 0.9},

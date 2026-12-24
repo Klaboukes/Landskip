@@ -5,7 +5,7 @@
 // the mountains of peaks.js nobody comes there: they are strokes alone, from the furthest to the nearest.
 import {mkRng, valueNoise, clamp, lerp, smooth, mix3, times, TAU, SEA} from '../world/world.js';
 import {put, more} from './brush.js';
-import {lit, glowOf, norm, SUN, LIGHT} from './paint.js';
+import {lit, glowOf, norm, SUN, LIGHT, day} from './paint.js';
 
 export function paintRanges(strokes, W) {
   const R = mkRng(W.seed * 29 + 5),
@@ -126,6 +126,64 @@ export function paintRanges(strokes, W) {
         [place(u - reach, high * 0.05, 120), place(u, high * 0.08, 120), place(u + reach, high * 0.05, 120)], high * 0.2 + 5,
         mix3(ground.grassA, ground.tufts || ground.grassB, between(0.05, 0.3)), [SUN[0] * 0.2, 0.95, SUN[2] * 0.2], 1, 0, 0.4, 4
       );
+    }
+  }
+}
+
+/* INSELBERGS: single hills of bare granite that stand up out of a plain, far off and blue, in two or three loose rows of
+   domes and cones, no two alike (inselbergs, of a region: how many clusters, by the shape of the land). A dome is steep at its
+   foot and round above. Where the sand sea stands on the horizon (dunes.js) they take the other side of it */
+export function paintInselbergs(strokes, W, clusters) {
+  const R = mkRng(W.seed * 31 + 23),
+    between = (a, b) => a + (b - a) * R(),
+    /* the bearings of W.dunes are reckoned from x to z; these from the north, as the eye's are */
+    from = W.dunes ? W.dunes.open + Math.PI * 1.22 + Math.PI / 2 : R() * TAU,
+    span = W.dunes ? Math.PI * 0.72 : TAU,
+    hills = [];
+  for (let i = 0; i < clusters; i++) {
+    const middle = from + (span * (i + 0.5 + between(-0.3, 0.3))) / clusters,
+      far = between(1500, 3000),
+      great = between(80, 175) * (far / 2200);
+    for (let k = 0, many = 2 + Math.floor(R() * 4); k < many; k++) {
+      const high = k ? great * between(0.25, 0.75) : great;
+      hills.push({
+        bearing: middle + (k ? between(-0.17, 0.17) : 0), far: far * between(0.94, 1.07), high, half: high * between(0.9, 1.7),
+        lean: between(-0.32, 0.32)
+      });
+    }
+  }
+  hills.sort((a, b) => b.far - a.far);
+  const blue = LIGHT.far[0],
+    pale = LIGHT.far[1];
+  for (const hill of hills) {
+    const place = (u, y) => {
+        const bearing = hill.bearing + (u * hill.half) / hill.far;
+        return [Math.sin(bearing) * hill.far, SEA - 2 + y, -Math.cos(bearing) * hill.far];
+      },
+      /* which of its sides the sun is on, for an eye in the middle of the land, and how much of its light comes this way */
+      sunSide = SUN[0] * Math.cos(hill.bearing) + SUN[2] * Math.sin(hill.bearing),
+      before = -(SUN[0] * Math.sin(hill.bearing) - SUN[2] * Math.cos(hill.bearing)),
+      air = 0.6 + 0.16 * (hill.far / 3000),
+      toneOf = (u, tone) => times(mix3(blue, pale, clamp(0.42 + 0.6 * u * sunSide + 0.3 * before, 0, 1) * 0.62), tone),
+      lay = (from, middle, to, width, tone, shape, dry) => {
+        const at = put(
+          strokes, ...place(...from), ...place(...middle), ...place(...to), width, day ? [tone, 0, 0] : toneOf(from[0], tone),
+          day ? [-0.6 * middle[0], 0, tone] : toneOf(to[0], tone), shape, 1.6 + R() * 2, dry, 1, R()
+        );
+        more(strokes, at, 0, 0, air, 0);
+        if (day) strokes.a[at + 30] = 2; /* the brush gives it its colour (FAR) */
+      };
+    /* its body: arches one within the other, from the skin down to the heart, each from foot to foot over the top */
+    for (const share of [0.86, 0.6, 0.34, 0.14]) {
+      const wide = share * lerp(0.92, 1, share);
+      lay([-wide, -hill.high * 0.05], [hill.lean * share, hill.high * share], [wide, -hill.high * 0.05], hill.high * 0.3, 0.94, 0, 0.12);
+    }
+    /* and ribs and clefts down its face */
+    for (let k = 0; k < 7; k++) {
+      const u = between(-0.62, 0.62),
+        top = hill.high * (1 - Math.pow(Math.abs(u - hill.lean * 0.5), 1.7)) * between(0.66, 0.9),
+        foot = top * between(0.1, 0.45);
+      lay([u, top], [u * 1.06, lerp(top, foot, 0.5)], [u * 1.14, foot], hill.half * between(0.07, 0.14), k & 1 ? 0.87 : 1.02, 2, 0.4);
     }
   }
 }

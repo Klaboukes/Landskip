@@ -6,7 +6,8 @@
 //   fill     how much shallower its open water is made, in metres: a lake there is waded through
 //   uneven   how much that differs from place to place
 //   hump     how high the hummocks stand out of it, and at: from where to where in their noise (higher: fewer)
-//   island   where the woods stand (woodAt): how much higher the tree islands lie, and how much lower the ponds of cypress
+//   island   where the woods stand (woodAt): how much higher the tree islands lie, and how much lower the ponds of
+// cypress
 // What the land had of deep water (its lakes, its rivers) stays as it was.
 import {GRID, HALF, MAP, SEA, fbm, lerp, smooth, standAt, woodAt} from './world.js';
 

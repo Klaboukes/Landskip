@@ -214,11 +214,13 @@ const GENERA = {
   /* an anhinga on its stump: upright, short in the leg, a snake of a neck with a dagger at its end, a long broad tail that
      hangs down. It stands there with its wings held open to dry (openWings) */
   Anhinga: {
-    tib: 0.07, tar: 0.08, bl: 0.48, bd: 0.17, bw: 0.075, tilt: 0.78, nl: 0.42, nw: 0.062, nt: 0.042, up: [0.06, 0.33], rest: [0.03, 0.14],
+    tib: 0.07, tar: 0.08, bl: 0.48, bd: 0.17, bw: 0.075, tilt: 0.78, nl: 0.42, nw: 0.062, nt: 0.042, up: [0.06, 0.33],
+      rest: [0.03, 0.14],
     hl: 0.075, hd: 0.045, bk: 0.12, bkw: 0.016, tail: 'long', tln: 0.8, tup: -0.95, tw: 0.024, thw: 2.6, toe: 0.08
   },
   /* a limpkin: a brown wader between a crane and a rail, its long bill a little bent */
-  Aramus: {tib: 0.17, tar: 0.19, bl: 0.46, bd: 0.21, nl: 0.3, nw: 0.07, nt: 0.048, bk: 0.17, bkw: 0.026, bc: 0.3, tw: 0.022, mode: 'probe'},
+  Aramus: {tib: 0.17, tar: 0.19, bl: 0.46, bd: 0.21, nl: 0.3, nw: 0.07, nt: 0.048, bk: 0.17, bkw: 0.026, bc: 0.3,
+    tw: 0.022, mode: 'probe'},
   Egretta: {bd: 0.15, bw: 0.06, nw: 0.042, nt: 0.028, bk: 0.12, bkw: 0.016, pace: 0.5, str: 1.55},
   /* a night heron: stocky, on short legs, its thick neck drawn in so that the large head sits on the shoulders */
   Nycticorax: {
@@ -901,7 +903,8 @@ export function wade(group, animal, def, dt, fits, food, time) {
      asleep on one leg, nor one that holds still to be looked at */
   if (!animal.st) {
     let windTurn = 0;
-    if (!animal.grazes && !animal.one && animal.ol < 0.03 && WIND.k > 0.4 && !WIND.under && !group.show && !build.perch) {
+    if (!animal.grazes && !animal.one && animal.ol < 0.03 && WIND.k > 0.4 && !WIND.under && !group.show &&
+      !build.perch) {
       const turnToWind = Math.atan2(Math.sin(WIND.az + Math.PI - animal.h), Math.cos(WIND.az + Math.PI - animal.h));
       windTurn = clamp(turnToWind * 0.5, -0.3, 0.3) * Math.min(build.turn, 1) * smooth(0.1, 0.3, Math.abs(turnToWind));
     }
@@ -1065,7 +1068,8 @@ const legKnee = new Float64Array(6),
   TOES_THREE = [-0.5, 0, 0.5];
 
 /* where a foot of it comes down: on the ground, on the stump it sits on (perch: how high that is), or, of one that walks on lily pads (treads), on what lies on the water */
-const footing = (build, x, z) => build.perch ? Math.max(heightAt(x, z), SEA) + build.perch : (build.treads ? Math.max(heightAt(x, z), SEA + 0.06) : heightAt(x, z));
+const footing = (build, x, z) => build.perch ? Math.max(heightAt(x, z),
+  SEA) + build.perch : (build.treads ? Math.max(heightAt(x, z), SEA + 0.06) : heightAt(x, z));
 
 /* how many feathers cover the folded wing of one that stands large: two rows of them */
 const WING_FEATHERS = 12;
@@ -1077,15 +1081,19 @@ function stump(build, def, unit, shade, tone, masses, fine) {
     foot = -build.perch - 0.25,
     wide = 0.19;
   strokeIndex = 260;
-  stroke(0, foot, 0, 0, (top + foot) * 0.5, 0, 0.02, top + 0.02, 0, wide, shade(times(STUMP, 0.62), tone), shade(STUMP, tone * 0.85), 0, 0.2, -0.05, 1);
-  stroke(0, foot, 0, 0, foot + 0.3, 0, 0, foot + 0.62, 0, wide * 1.75, shade(times(STUMP, 0.5), tone), shade(times(STUMP, 0.7), tone), 1, 0.2, -0.04, 1);
+  stroke(0, foot, 0, 0, (top + foot) * 0.5, 0, 0.02, top + 0.02, 0, wide, shade(times(STUMP, 0.62), tone),
+    shade(STUMP, tone * 0.85), 0, 0.2, -0.05, 1);
+  stroke(0, foot, 0, 0, foot + 0.3, 0, 0, foot + 0.62, 0, wide * 1.75, shade(times(STUMP, 0.5), tone),
+    shade(times(STUMP, 0.7), tone), 1, 0.2, -0.04, 1);
   for (let k = 0; k < 4; k++) {
     const angle = k * 1.57 + 0.5,
       out = wide * 0.42,
       colour = shade(times(STUMP, k & 1 ? 0.55 : 1.15), tone);
     stroke(
-      Math.cos(angle) * out * 1.6, foot, Math.sin(angle) * out * 1.6, Math.cos(angle) * out, (top + foot) * 0.5, Math.sin(angle) * out,
-      Math.cos(angle) * out * 0.7, top + 0.05 + 0.05 * (k % 3), Math.sin(angle) * out * 0.7, wide * 0.3, colour, colour, 1, 0.4, -0.02, k < 2 ? masses : fine
+      Math.cos(angle) * out * 1.6, foot, Math.sin(angle) * out * 1.6, Math.cos(angle) * out, (top + foot) * 0.5,
+        Math.sin(angle) * out,
+      Math.cos(angle) * out * 0.7, top + 0.05 + 0.05 * (k % 3), Math.sin(angle) * out * 0.7, wide * 0.3, colour, colour,
+        1, 0.4, -0.02, k < 2 ? masses : fine
     );
   }
 }
@@ -1099,7 +1107,8 @@ function openWings(animal, colours, unit, alongAt, upAt, ratio, shade, side, tim
   for (let sign = -1; sign <= 1; sign += 2) {
     const tone = sign === side ? 1 : 0.82,
       arm = share => [
-        shoulderAlong - unit * (0.03 + 0.05 * share), shoulderUp + unit * (0.13 * Math.sin(Math.min(1, share * 1.9) * 1.7) - 0.05 * share * share),
+        shoulderAlong - unit * (0.03 + 0.05 * share),
+          shoulderUp + unit * (0.13 * Math.sin(Math.min(1, share * 1.9) * 1.7) - 0.05 * share * share),
         sign * unit * (0.06 + 0.56 * share)
       ];
     for (let k = 0; k < LONG_FEATHERS; k++) {
@@ -1111,7 +1120,8 @@ function openWings(animal, colours, unit, alongAt, upAt, ratio, shade, side, tim
         dark = shade(colours.prim, tone * (k & 1 ? 0.9 : 1.15));
       strokeIndex = 280 + k + (sign + 1) * 12;
       stroke(
-        along, up, sign * (Math.abs(out)), along - unit * 0.02 + stir, up - long * 0.5, out + sign * fan * 0.5, along - unit * 0.05 + stir * 2, up - long,
+        along, up, sign * (Math.abs(out)), along - unit * 0.02 + stir, up - long * 0.5, out + sign * fan * 0.5,
+          along - unit * 0.05 + stir * 2, up - long,
         out + sign * fan, unit * 0.092, dark, dark, k > 5 ? 1 : 0, 0.3, -0.012, masses
       );
     }
@@ -1119,7 +1129,8 @@ function openWings(animal, colours, unit, alongAt, upAt, ratio, shade, side, tim
       const [along, up, out] = arm((k + 0.5) / 5.6);
       strokeIndex = 330 + k + (sign + 1) * 6;
       stroke(
-        along, up - unit * 0.015, out - sign * unit * 0.05, along, up - unit * 0.05, out, along, up - unit * 0.1, out + sign * unit * 0.045, unit * 0.055,
+        along, up - unit * 0.015, out - sign * unit * 0.05, along, up - unit * 0.05, out, along, up - unit * 0.1,
+          out + sign * unit * 0.045, unit * 0.055,
         times(silver, tone * (k & 1 ? 0.85 : 1)), times(silver, tone * 0.7), 2, 0.5, -0.004, masses
       );
     }

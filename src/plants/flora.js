@@ -870,7 +870,8 @@ function sow(ci, cj, {B, grasses, reed, lily, flowers, rc, rs}, begin, out) {
   /* tufts and loose flowers stand in patches, thick here and thin there, with ground between that the brush alone
      covers: one to every step of the ground they were a pattern (step 58). Not the fields of flowers, which are meant
      thick */
-  const patchy = Math.max(grass && grass.def.dense ? 0.85 : 0, 0.3 + 0.7 * smooth(0.4, 0.58, fbm(x * 0.085 + W.nx * 1.3, z * 0.085 + W.nz * 1.7, 2)));
+  const patchy = Math.max(grass && grass.def.dense ? 0.85 : 0, 0.3 + 0.7 * smooth(0.4, 0.58,
+    fbm(x * 0.085 + W.nx * 1.3, z * 0.085 + W.nz * 1.7, 2)));
   if (
     grass &&
     stepDice() < (grass.def.sparse || 1) * (1 - 0.6 * wood) * (W.snow ? 0.3 : 1) * smooth(...W.banks.grass, above) * patchy * open

@@ -1,13 +1,16 @@
-// THE ALLIGATOR. It does nothing nearly all the time, and that is what it is known by: a long low back on the bank in the
+// THE ALLIGATOR. It does nothing nearly all the time, and that is what it is known by: a long low back on the bank in
+// the
 // sun, its tail laid in a curve, its mouth now and then open to cool; or on the water a flat head, the bumps of the
 // eyes and a dotted line of back and tail behind them, that hangs there, and then goes, without a ripple in front.
 // One body serves both (body, in tubes: tubes.js): on the water it lies so deep that only the top of it is out, and
-// the shader cuts it there (FLOAT). All sizes are in shares of its length, from the tip of the snout to that of the tail.
+// the shader cuts it there (FLOAT). All sizes are in shares of its length, from the tip of the snout to that of the
+// tail.
 // Which of a group lie on the bank is settled when the world begins, and stays: none walks.
 import {TAU, SEA, lerp, smooth, times, mix3} from '../world/world.js';
 import {put} from '../paint/brush.js';
 import {heightAt, lit, LIGHT, SUNH, cam} from '../paint/paint.js';
-import {makeTube, begin, onTube, ringAt, onRing, spot, strip, column, fill, core, cap, mark, tint, hash} from './tubes.js';
+import {makeTube, begin, onTube, ringAt, onRing, spot, strip, column, fill, core, cap, mark, tint,
+  hash} from './tubes.js';
 
 const random = Math.random,
   PI = Math.PI,
@@ -44,13 +47,17 @@ function settle(group, animal, def) {
         x = animal.x + Math.cos(angle) * off,
         z = animal.z + Math.sin(angle) * off,
         way = random() * TAU,
-        ends = [0.45, 0.2, -0.2, -0.45].map(share => heightAt(x + Math.cos(way) * length * share, z + Math.sin(way) * length * share) - SEA);
+        ends = [0.45, 0.2, -0.2, -0.45].map(share => heightAt(x + Math.cos(way) * length * share,
+          z + Math.sin(way) * length * share) - SEA);
       /* the whole of it on the bank, level, and the water no further off than twice its length */
-      if (Math.min(...ends) < 0.04 || Math.max(...ends) > 0.85 || Math.max(...ends) - Math.min(...ends) > 0.07 * length) continue;
+      if (Math.min(...ends) < 0.04 || Math.max(...ends) > 0.85 ||
+        Math.max(...ends) - Math.min(...ends) > 0.07 * length) continue;
       let near = false;
       for (let k = 0; k < 8; k++)
-        if (heightAt(x + Math.cos((k * TAU) / 8) * length * 1.6, z + Math.sin((k * TAU) / 8) * length * 1.6) < SEA - 0.1) near = true;
-      if (!near || group.list.some(other => other !== animal && other.basks && Math.hypot(other.x - x, other.z - z) < length * 0.8)) continue;
+        if (heightAt(x + Math.cos((k * TAU) / 8) * length * 1.6,
+          z + Math.sin((k * TAU) / 8) * length * 1.6) < SEA - 0.1) near = true;
+      if (!near || group.list.some(other => other !== animal && other.basks && Math.hypot(other.x - x,
+        other.z - z) < length * 0.8)) continue;
       animal.x = x;
       animal.z = z;
       animal.h = way;
@@ -66,7 +73,8 @@ export function idle(group, animal, def, dt) {
     /* it slopes as the bank does */
     const cos = Math.cos(animal.h) * length * 0.3,
       sin = Math.sin(animal.h) * length * 0.3;
-    animal.slope = (heightAt(animal.x + cos, animal.z + sin) - heightAt(animal.x - cos, animal.z - sin)) / (0.6 * length);
+    animal.slope = (heightAt(animal.x + cos, animal.z + sin) - heightAt(animal.x - cos,
+      animal.z - sin)) / (0.6 * length);
     if (animal.t <= 0) {
       animal.gapes = animal.gapes ? 0 : 1;
       animal.t = between(40, 120);
@@ -83,11 +91,13 @@ export function idle(group, animal, def, dt) {
       off = Math.atan2(toZ, toX) - animal.h,
       need = Math.atan2(Math.sin(off), Math.cos(off)),
       ahead = length * 0.7 + animal.v * 2.5;
-    if (far < length * 0.5 || animal.t < -90 || !canFloat(animal.x + Math.cos(animal.h) * ahead, animal.z + Math.sin(animal.h) * ahead)) {
+    if (far < length * 0.5 || animal.t < -90 || !canFloat(animal.x + Math.cos(animal.h) * ahead,
+      animal.z + Math.sin(animal.h) * ahead)) {
       animal.st = 0;
       animal.t = between(30, 110);
     } else {
-      want = PACE * animal.brisk * lerp(0.35, 1, smooth(0.2, 0.9, Math.cos(need))) * Math.min(1, 0.25 + far / (3 * length));
+      want = PACE * animal.brisk * lerp(0.35, 1, smooth(0.2, 0.9, Math.cos(need))) * Math.min(1,
+        0.25 + far / (3 * length));
       turn = clamp(need * 0.5, -TURN, TURN) * smooth(0.02, 0.25, animal.v);
     }
   } else if (animal.t <= 0) {
@@ -96,7 +106,8 @@ export function idle(group, animal, def, dt) {
       const angle = animal.h + between(-1.3, 1.3),
         way = between(5, 20);
       let clear = true;
-      for (let k = 1; k <= 5; k++) clear = clear && canFloat(animal.x + (Math.cos(angle) * way * k) / 5, animal.z + (Math.sin(angle) * way * k) / 5);
+      for (let k = 1; k <= 5; k++) clear = clear && canFloat(animal.x + (Math.cos(angle) * way * k) / 5,
+        animal.z + (Math.sin(angle) * way * k) / 5);
       if (!clear) continue;
       animal.targetX = animal.x + Math.cos(angle) * way;
       animal.targetZ = animal.z + Math.sin(angle) * way;
@@ -149,15 +160,19 @@ const HAND = {stroke, ink: index => (strokeIndex = index)},
 /* THE FORM: knots of [along, how high its middle, half its height, half its breadth]. The trunk is flat and broad, the
    tail as long as all the rest, deep and thin; the skull a wedge, its snout broad and round at the end */
 const TRUNK = makeTube([
-    [0.29, 0.052, 0.027, 0.036], [0.21, 0.052, 0.036, 0.052], [0.11, 0.054, 0.046, 0.075], [0.0, 0.054, 0.048, 0.078], [-0.12, 0.047, 0.04, 0.044]
+    [0.29, 0.052, 0.027, 0.036], [0.21, 0.052, 0.036, 0.052], [0.11, 0.054, 0.046, 0.075], [0.0, 0.054, 0.048, 0.078],
+      [-0.12, 0.047, 0.04, 0.044]
   ]),
   TAIL = makeTube([
-    [-0.05, 0.052, 0.043, 0.062], [-0.16, 0.043, 0.038, 0.038], [-0.27, 0.034, 0.031, 0.022], [-0.38, 0.024, 0.021, 0.013], [-0.5, 0.012, 0.009, 0.006]
+    [-0.05, 0.052, 0.043, 0.062], [-0.16, 0.043, 0.038, 0.038], [-0.27, 0.034, 0.031, 0.022],
+      [-0.38, 0.024, 0.021, 0.013], [-0.5, 0.012, 0.009, 0.006]
   ]),
   SKULL = makeTube([
-    [0.27, 0.06, 0.022, 0.042], [0.335, 0.062, 0.021, 0.045], [0.4, 0.053, 0.013, 0.034], [0.45, 0.049, 0.011, 0.033], [0.5, 0.047, 0.009, 0.026]
+    [0.27, 0.06, 0.022, 0.042], [0.335, 0.062, 0.021, 0.045], [0.4, 0.053, 0.013, 0.034], [0.45, 0.049, 0.011, 0.033],
+      [0.5, 0.047, 0.009, 0.026]
   ]),
-  JAW = makeTube([[0.24, 0.036, 0.018, 0.04], [0.37, 0.03, 0.012, 0.036], [0.45, 0.031, 0.01, 0.031], [0.492, 0.033, 0.006, 0.022]]);
+  JAW = makeTube([[0.24, 0.036, 0.018, 0.04], [0.37, 0.03, 0.012, 0.036], [0.45, 0.031, 0.01, 0.031],
+    [0.492, 0.033, 0.006, 0.022]]);
 const skullUp = Float64Array.from(SKULL.up);
 /* its hide is near black when wet, and dries to grey; the crests of the tail are the darkest */
 const LEGS = [[0.17, 0.052, 1], [-0.055, 0.056, -1]];
@@ -234,12 +249,15 @@ export function gator(strokes, waterStrokes, baseOpacity, born, animal, def, tim
         footAlong = along + forward,
         footSide = side * (out + 0.066);
       strokeIndex = 60 + i * 6;
-      mark(along, 0.05, side * out * 0.55, (along + elbowAlong) / 2, 0.052, side * (out + 0.02), elbowAlong, 0.03, elbowSide, 0.044, colour, colour, 2, 0.15,
+      mark(along, 0.05, side * out * 0.55, (along + elbowAlong) / 2, 0.052, side * (out + 0.02), elbowAlong, 0.03,
+        elbowSide, 0.044, colour, colour, 2, 0.15,
         lift, 1);
-      mark(elbowAlong, 0.036, elbowSide, (elbowAlong + footAlong) / 2, 0.02, side * (out + 0.06), footAlong, 0.01, footSide, 0.024, colour,
+      mark(elbowAlong, 0.036, elbowSide, (elbowAlong + footAlong) / 2, 0.02, side * (out + 0.06), footAlong, 0.01,
+        footSide, 0.024, colour,
         times(colour, 0.9), 0, 0.15, lift, 1);
       for (let toe = 0; toe < 3; toe++)
-        mark(footAlong - 0.006, 0.01, footSide, footAlong + 0.012, 0.009, footSide + side * 0.012 * (toe - 0.6), footAlong + 0.028, 0.004,
+        mark(footAlong - 0.006, 0.01, footSide, footAlong + 0.012, 0.009, footSide + side * 0.012 * (toe - 0.6),
+          footAlong + 0.028, 0.004,
           footSide + side * 0.02 * (toe - 0.6), 0.008, colour, times(colour, 0.8), 1, 0.2, lift, fine);
     }
     /* the pale of its throat and belly, a line under its side */
@@ -250,7 +268,8 @@ export function gator(strokes, waterStrokes, baseOpacity, born, animal, def, tim
       /* the inside of the mouth */
       const pink = shade(def.mouth, 0.85);
       strokeIndex = 48;
-      mark(0.3, 0.05, 0, 0.39, 0.048 + open * 0.01, 0, 0.48, 0.042 + open * 0.018, 0, 0.03 * open + 0.012, pink, pink, 1, 0.1, 0.004, open);
+      mark(0.3, 0.05, 0, 0.39, 0.048 + open * 0.01, 0, 0.48, 0.042 + open * 0.018, 0, 0.03 * open + 0.012, pink, pink,
+        1, 0.1, 0.004, open);
     }
     tint(hide);
   }
@@ -270,8 +289,10 @@ export function gator(strokes, waterStrokes, baseOpacity, born, animal, def, tim
     rise = open * 0.025;
   strokeIndex = 90;
   for (let side = -1; side <= 1; side += 2)
-    mark(0.312, 0.079 + rise * 0.4, side * 0.022, 0.334, 0.084 + rise * 0.7, side * 0.022, 0.356, 0.077 + rise, side * 0.022, 0.017, bump, times(bump, 0.9), 2, 0.1, 0.012, body);
-  mark(0.466, 0.055 + rise * 3, 0, 0.481, 0.058 + rise * 3, 0, 0.496, 0.053 + rise * 3, 0, 0.014, bump, bump, 2, 0.1, 0.012, body);
+    mark(0.312, 0.079 + rise * 0.4, side * 0.022, 0.334, 0.084 + rise * 0.7, side * 0.022, 0.356, 0.077 + rise,
+      side * 0.022, 0.017, bump, times(bump, 0.9), 2, 0.1, 0.012, body);
+  mark(0.466, 0.055 + rise * 3, 0, 0.481, 0.058 + rise * 3, 0, 0.496, 0.053 + rise * 3, 0, 0.014, bump, bump, 2, 0.1,
+    0.012, body);
   /* THE SCUTES: rows of keels down the back, that stand up as a crest, two on the tail and one at its end. They are what
      one sees of it on the water */
   const crest = shade(times(hide, 0.62), 1),
@@ -289,7 +310,8 @@ export function gator(strokes, waterStrokes, baseOpacity, born, animal, def, tim
       const round = rows === 1 ? 0 : (row ? 1 : -1) * (onTail ? 0.5 : 0.42);
       onRing(round, 0, 0.94);
       strokeIndex = 130 + k * 2 + row;
-      mark(spot[0] + 0.018, spot[1] - 0.004, spot[2], spot[0] + 0.002, spot[1] + tall * 0.55, spot[2], spot[0] - 0.012, spot[1] + tall, spot[2], 0.021,
+      mark(spot[0] + 0.018, spot[1] - 0.004, spot[2], spot[0] + 0.002, spot[1] + tall * 0.55, spot[2], spot[0] - 0.012,
+        spot[1] + tall, spot[2], 0.021,
         row ? crest : times(crest, 1.12), k % 3 ? crest : edge, 1, 0.2, 0.014, body);
     }
   }
@@ -299,8 +321,10 @@ export function gator(strokes, waterStrokes, baseOpacity, born, animal, def, tim
       beside = fine * smooth(0.25, 0.6, Math.abs(view.beside)),
       line = shade(times(hide, 0.35), 1);
     strokeIndex = 180;
-    if (!floats) mark(0.29, 0.046, side * 0.044, 0.37, 0.043 + rise, side * 0.038, 0.47, 0.042 + rise * 3, side * 0.03, 0.006, line, line, 0, 0.1, 0.02, beside);
-    mark(0.33, 0.081 + rise * 0.7, side * 0.031, 0.336, 0.083 + rise * 0.7, side * 0.032, 0.342, 0.081 + rise * 0.7, side * 0.031, 0.006, shade(def.eye, 1), line, 2, 0, 0.022,
+    if (!floats) mark(0.29, 0.046, side * 0.044, 0.37, 0.043 + rise, side * 0.038, 0.47, 0.042 + rise * 3, side * 0.03,
+      0.006, line, line, 0, 0.1, 0.02, beside);
+    mark(0.33, 0.081 + rise * 0.7, side * 0.031, 0.336, 0.083 + rise * 0.7, side * 0.032, 0.342, 0.081 + rise * 0.7,
+      side * 0.031, 0.006, shade(def.eye, 1), line, 2, 0, 0.022,
       beside);
     if (!floats)
       for (let k = 0; k < 9; k++) {
@@ -310,7 +334,8 @@ export function gator(strokes, waterStrokes, baseOpacity, born, animal, def, tim
         onTube(TRUNK, u + 0.05, side * 1.2, 3);
         onTube(TRUNK, u + 0.02, side * 1.7, 6);
         strokeIndex = 190 + k;
-        mark(spot[0], spot[1], spot[2], spot[3], spot[4], spot[5], spot[6], spot[7], spot[8], 0.016, band, band, 1, 0.5, 0.012, large * 0.8);
+        mark(spot[0], spot[1], spot[2], spot[3], spot[4], spot[5], spot[6], spot[7], spot[8], 0.016, band, band, 1, 0.5,
+          0.012, large * 0.8);
       }
   }
   if (floats && animal.v > 0.02) ripples(waterStrokes, animal, length, time);
@@ -326,13 +351,15 @@ function ripples(waterStrokes, animal, length, time) {
         open = 0.03 + k * 0.05,
         long = 0.55 + 0.35 * k,
         place = (along, out) => [
-          animal.x + (aheadX * along - aheadZ * out * side) * length, y, animal.z + (aheadZ * along + aheadX * out * side) * length
+          animal.x + (aheadX * along - aheadZ * out * side) * length, y,
+            animal.z + (aheadZ * along + aheadX * out * side) * length
         ],
         p0 = place(from, open),
         p1 = place(from - long * 0.5, open + long * 0.12),
         p2 = place(from - long, open + long * 0.27);
       put(
-        waterStrokes, p0[0], p0[1], p0[2], p1[0], p1[1], p1[2], p2[0], p2[1], p2[2], 0.05 + 0.03 * k, pale, pale, 1, birth, 0.4,
+        waterStrokes, p0[0], p0[1], p0[2], p1[0], p1[1], p1[2], p2[0], p2[1], p2[2], 0.05 + 0.03 * k, pale, pale, 1,
+          birth, 0.4,
         strength * (0.5 - 0.2 * k), (animal.seed + 0.37 * k + (side > 0 ? 0.19 : 0)) % 1
       );
     }

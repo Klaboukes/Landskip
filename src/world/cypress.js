@@ -23,17 +23,22 @@ export const FLORA = {
     trunk2: rgb(0.45, 0.42, 0.37), stem: 0.046, foot: 2.9, knees: 10, moss: 0.85, e: [-0.75, 999], wet: [0.25, 0.8], cover: 1.15
   }),
   pondcypress: tree('Pond cypress', 'Taxodium ascendens', 'buttress', 6, 17, 0.3, {
-    spring: rgb(0.27, 0.4, 0.13), summer: [rgb(0.17, 0.27, 0.1), rgb(0.2, 0.3, 0.12)], autumn: [rgb(0.43, 0.21, 0.075), rgb(0.38, 0.16, 0.06)], winter: 0
+    spring: rgb(0.27, 0.4, 0.13), summer: [rgb(0.17, 0.27, 0.1), rgb(0.2, 0.3, 0.12)], autumn: [rgb(0.43, 0.21, 0.075),
+      rgb(0.38, 0.16, 0.06)], winter: 0
   }, rgb(0.36, 0.33, 0.3), {
-    trunk2: rgb(0.6, 0.57, 0.52), stem: 0.034, foot: 2, knees: 4, moss: 0.25, slender: 1, domes: 1, e: [-0.75, 999], wet: [0.1, 0.45], cover: 1.4
+    trunk2: rgb(0.6, 0.57, 0.52), stem: 0.034, foot: 2, knees: 4, moss: 0.25, slender: 1, domes: 1, e: [-0.75, 999], wet: [0.1, 0.45],
+      cover: 1.4
   }),
-  watertupelo: tree('Water tupelo', 'Nyssa aquatica', 'round', 13, 22, 0.34, deciduous(rgb(0.085, 0.19, 0.05), [rgb(0.48, 0.27, 0.06), rgb(0.5, 0.15, 0.05)]),
+  watertupelo: tree('Water tupelo', 'Nyssa aquatica', 'round', 13, 22, 0.34, deciduous(rgb(0.085, 0.19, 0.05),
+    [rgb(0.48, 0.27, 0.06), rgb(0.5, 0.15, 0.05)]),
     rgb(0.27, 0.25, 0.22), {e: [-0.75, 999], wet: [0.25, 0.8], moss: 0.5, swollen: 1, cover: 0.55}
   ),
-  redmaple: tree('Red maple', 'Acer rubrum', 'round', 8, 15, 0.42, deciduous(rgb(0.1, 0.22, 0.06), [rgb(0.58, 0.06, 0.035), rgb(0.62, 0.17, 0.045)]),
+  redmaple: tree('Red maple', 'Acer rubrum', 'round', 8, 15, 0.42, deciduous(rgb(0.1, 0.22, 0.06),
+    [rgb(0.58, 0.06, 0.035), rgb(0.62, 0.17, 0.045)]),
     rgb(0.33, 0.31, 0.29), {bloom: {winter: rgb(0.6, 0.1, 0.07)}, e: [0.25, 999], cover: 0.3}
   ),
-  southernliveoak: tree('Southern live oak', 'Quercus virginiana', 'round', 8, 14, 0.95, evergreen([rgb(0.06, 0.125, 0.04), rgb(0.075, 0.145, 0.045)]),
+  southernliveoak: tree('Southern live oak', 'Quercus virginiana', 'round', 8, 14, 0.95,
+    evergreen([rgb(0.06, 0.125, 0.04), rgb(0.075, 0.145, 0.045)]),
     rgb(0.2, 0.175, 0.15), {moss: 1.5, e: [0.55, 999], cover: 0.8}
   ),
   cabbagepalm: tree('Cabbage palm', 'Sabal palmetto', 'palm', 7, 15, 0.22, evergreen(rgb(0.13, 0.23, 0.08)), rgb(0.33, 0.3, 0.26), {
@@ -60,7 +65,8 @@ export const FLORA = {
   carolinawillow: shrub('Coastal plain willow', 'Salix caroliniana', 2, 4.5, 0.8, deciduous(rgb(0.16, 0.29, 0.09), rgb(0.62, 0.5, 0.12)), {
     solo: 1.4, e: [-0.45, 999], wet: [0.1, 0.45]
   }),
-  pondapple: shrub('Pond apple', 'Annona glabra', 2.4, 5, 0.85, evergreen(rgb(0.085, 0.185, 0.055)), {solo: 0.7, e: [-0.5, 999], wet: [0.05, 0.35]})
+  pondapple: shrub('Pond apple', 'Annona glabra', 2.4, 5, 0.85, evergreen(rgb(0.085, 0.185, 0.055)),
+    {solo: 0.7, e: [-0.5, 999], wet: [0.05, 0.35]})
 };
 export const LOW = {
   /* the glades: sawgrass, higher than a man where the peat is deep, and muhly, a pink haze over the ground in autumn */
@@ -68,9 +74,12 @@ export const LOW = {
     dense: 3,
     col: {all: rgb(0.32, 0.37, 0.14), spring: rgb(0.27, 0.38, 0.12), winter: rgb(0.42, 0.37, 0.18)}
   }),
-  muhly: grass('Gulf muhly', 'Muhlenbergia capillaris', 0.5, 0.95, {dense: 1, col: {all: rgb(0.28, 0.34, 0.14), autumn: rgb(0.46, 0.33, 0.26)}}),
-  maidencane: grass('Maidencane', 'Panicum hemitomon', 0.6, 1.2, {sparse: 0.75, col: {all: rgb(0.2, 0.36, 0.1), autumn: rgb(0.48, 0.38, 0.16)}}),
-  pickerelweed: flower('Pickerelweed', 'Pontederia cordata', 0.6, 1.1, rgb(0.36, 0.3, 0.86), ['spring', 'summer', 'autumn'], 'shore', {spike: 1}),
+  muhly: grass('Gulf muhly', 'Muhlenbergia capillaris', 0.5, 0.95,
+    {dense: 1, col: {all: rgb(0.28, 0.34, 0.14), autumn: rgb(0.46, 0.33, 0.26)}}),
+  maidencane: grass('Maidencane', 'Panicum hemitomon', 0.6, 1.2,
+    {sparse: 0.75, col: {all: rgb(0.2, 0.36, 0.1), autumn: rgb(0.48, 0.38, 0.16)}}),
+  pickerelweed: flower('Pickerelweed', 'Pontederia cordata', 0.6, 1.1, rgb(0.36, 0.3, 0.86), ['spring', 'summer', 'autumn'], 'shore',
+    {spike: 1}),
   arrowhead: flower('Bulltongue arrowhead', 'Sagittaria lancifolia', 0.6, 1.2, rgb(0.97, 0.97, 0.95), WARM, 'shore', {spike: 1}),
   swamplily: flower('Southern swamp lily', 'Crinum americanum', 0.5, 0.9, rgb(0.97, 0.96, 0.95), LATE, 'shore'),
   prairieiris: flower('Prairie iris', 'Iris savannarum', 0.7, 1.2, rgb(0.42, 0.3, 0.85), SPRING, 'shore'),
@@ -88,10 +97,12 @@ export const LOW = {
    dries: with its wings held open (waders.js) */
 export const FAUNA = {
   alligator: crawler('American alligator', 'Alligator mississippiensis', 2.9, [1, 3], rgb(0.062, 0.062, 0.05), {
-    col2: rgb(0.165, 0.158, 0.125), belly: rgb(0.6, 0.55, 0.4), mouth: rgb(0.72, 0.5, 0.42), eye: rgb(0.62, 0.52, 0.2), gator: 1, hab: 'pool', groups: [2, 4]
+    col2: rgb(0.165, 0.158, 0.125), belly: rgb(0.6, 0.55, 0.4), mouth: rgb(0.72, 0.5, 0.42), eye: rgb(0.62, 0.52, 0.2), gator: 1,
+      hab: 'pool', groups: [2, 4]
   }),
   anhinga: wader('Anhinga', 'Anhinga anhinga', 0.78, [1, 1], rgb(0.035, 0.038, 0.04), {
-    spangle: rgb(0.66, 0.68, 0.68), prim: rgb(0.03, 0.03, 0.035), legc: rgb(0.5, 0.42, 0.24), bill: rgb(0.82, 0.62, 0.2), perch: 0.75, dries: 1,
+    spangle: rgb(0.66, 0.68, 0.68), prim: rgb(0.03, 0.03, 0.035), legc: rgb(0.5, 0.42, 0.24), bill: rgb(0.82, 0.62, 0.2), perch: 0.75,
+      dries: 1,
     nograze: 1, groups: [2, 4]
   }),
   littleblue: wader('Little blue heron', 'Egretta caerulea', 0.6, [1, 3], rgb(0.17, 0.22, 0.34), {
@@ -105,19 +116,22 @@ export const FAUNA = {
     crown: rgb(0.6, 0.78, 0.95), treads: 1, when: WARM, groups: [1, 2]
   }),
   woodduck: swimmer('Wood duck', 'Aix sponsa', 0.45, [2, 6], rgb(0.62, 0.52, 0.32), {
-    col2: rgb(0.3, 0.12, 0.1), head: rgb(0.03, 0.16, 0.1), crown: rgb(0.03, 0.16, 0.1), cheek: rgb(0.95, 0.95, 0.94), breast: rgb(0.32, 0.1, 0.08),
-    back: rgb(0.06, 0.07, 0.08), stern: rgb(0.05, 0.05, 0.06), spec: rgb(0.1, 0.25, 0.6), bill: rgb(0.82, 0.16, 0.1), feet: rgb(0.75, 0.6, 0.2),
+    col2: rgb(0.03, 0.15, 0.1), crown: rgb(0.03, 0.16, 0.1), cheek: rgb(0.95, 0.95, 0.94), breast: rgb(0.32, 0.1, 0.08),
+    back: rgb(0.06, 0.07, 0.08), stern: rgb(0.05, 0.05, 0.06), spec: rgb(0.1, 0.25, 0.6), bill: rgb(0.82, 0.16, 0.1),
+      feet: rgb(0.75, 0.6, 0.2),
     femp: {
-      col: rgb(0.36, 0.32, 0.27), col2: rgb(0.4, 0.36, 0.3), head: rgb(0.34, 0.33, 0.32), crown: rgb(0.28, 0.27, 0.27), cheek: rgb(0.9, 0.9, 0.88),
+      col: rgb(0.36, 0.32, 0.27), col2: rgb(0.36, 0.34, 0.32), crown: rgb(0.28, 0.27, 0.27), cheek: rgb(0.9, 0.9, 0.88),
       breast: rgb(0.36, 0.3, 0.24), back: rgb(0.26, 0.23, 0.2), stern: rgb(0.28, 0.25, 0.22), bill: rgb(0.3, 0.3, 0.32)
     }
   }),
   barredowl: flock('Barred owl', 'Strix varia', 1.1, [1, 1], rgb(0.36, 0.3, 0.24), {
-    under: rgb(0.72, 0.66, 0.57), flight: rgb(0.32, 0.27, 0.22), flightu: rgb(0.62, 0.56, 0.48), head: rgb(0.55, 0.5, 0.43), quarters: 1, alt: [4, 7],
+    under: rgb(0.72, 0.66, 0.57), flight: rgb(0.32, 0.27, 0.22), flightu: rgb(0.62, 0.56, 0.48), head: rgb(0.55, 0.5, 0.43), quarters: 1,
+      alt: [4, 7],
     rad: [26, 44]
   }),
   swallowtailedkite: soarer('Swallow-tailed kite', 'Elanoides forficatus', 1.3, rgb(0.05, 0.055, 0.07), {
-    under: WHITE, head: WHITE, flight: BLACK, flightu: rgb(0.1, 0.1, 0.115), fore: rgb(0.06, 0.065, 0.08), tailc: BLACK, n: [1, 4], when: WARM
+    under: WHITE, head: WHITE, flight: BLACK, flightu: rgb(0.1, 0.1, 0.115), fore: rgb(0.06, 0.065, 0.08), tailc: BLACK, n: [1, 4],
+      when: WARM
   }),
   redshouldered: soarer('Red-shouldered hawk', 'Buteo lineatus', 1.05, rgb(0.27, 0.17, 0.11), {
     under: rgb(0.62, 0.32, 0.18), flightu: rgb(0.7, 0.66, 0.6), tailc: rgb(0.12, 0.1, 0.09), n: [1, 2]
@@ -137,9 +151,11 @@ export const REGION = {
       name: 'late autumn', sky: {mist: 2, storm: 0.3, rain: 0.4},
       ground: {grassA: rgb(0.4, 0.36, 0.13), grassB: rgb(0.47, 0.34, 0.16)}, looks: {golden: 2, ember: 1.6, rose: 1.4}
     },
-    winter: {name: 'dry winter', away: ['nighthawk'], sky: {mist: 1.8, storm: 0.1}, ground: {grassA: rgb(0.42, 0.37, 0.17), grassB: rgb(0.5, 0.42, 0.22)}},
+    winter: {name: 'dry winter', away: ['nighthawk'], sky: {mist: 1.8, storm: 0.1}, ground: {grassA: rgb(0.42, 0.37, 0.17),
+      grassB: rgb(0.5, 0.42, 0.22)}},
     spring: {name: 'spring', sky: {mist: 1.2}, ground: {grassA: rgb(0.26, 0.38, 0.1), grassB: rgb(0.36, 0.4, 0.13)}},
-    summer: {name: 'the wet summer', away: ['teal', 'americancoot'], sky: {storm: 2.2, rain: 2, grey: 1.2, noon: 0.8}, looks: {jade: 1.4, azure: 1.4}}
+    summer: {name: 'the wet summer', away: ['teal', 'americancoot'], sky: {storm: 2.2, rain: 2, grey: 1.2, noon: 0.8},
+      looks: {jade: 1.4, azure: 1.4}}
   },
   layouts: {wetland: 2.6, lakes: 0.8, river: 1.4, plain: 2.6},
   titles: {wetland: 'Cypress swamp', lakes: 'Lake of the cypresses', river: 'Blackwater river', plain: 'The sawgrass glades'},
@@ -160,24 +176,28 @@ export const REGION = {
   boulders: 0,
   wind: 0.55,
   trees: [
-    'baldcypress', 'pondcypress', 'watertupelo', 'redmaple', 'southernliveoak', 'cabbagepalm', 'slashpine', 'royalpalm', 'sweetbay', 'gumbolimbo'
+    'baldcypress', 'pondcypress', 'watertupelo', 'redmaple', 'southernliveoak', 'cabbagepalm', 'slashpine', 'royalpalm', 'sweetbay',
+      'gumbolimbo'
   ],
   treeN: [4, 5],
   shrubs: ['sawpalmetto', 'dwarfpalmetto', 'buttonbush', 'waxmyrtle', 'sweetspire', 'carolinawillow', 'pondapple', 'cocoplum'],
   shrubN: [3, 4],
   low: [
-    'sawgrass', 'muhly', 'maidencane', 'bulrush', 'taboa', 'pickerelweed', 'arrowhead', 'swamplily', 'prairieiris', 'cardinalflower', 'swamphibiscus',
+    'sawgrass', 'muhly', 'maidencane', 'bulrush', 'taboa', 'pickerelweed', 'arrowhead', 'swamplily', 'prairieiris', 'cardinalflower',
+      'swamphibiscus',
     'tickseed', 'whitetop', 'burmarigold', 'lizardtail', 'thalia', 'fragrantwaterlily'
   ],
   flowerN: [5, 7],
   float: {waterlettuce: 0.5},
   star: 'alligator',
   fauna: [
-    'alligator', 'anhinga', 'egret', 'greatblue', 'roseate', 'woodstork', 'littleblue', 'limpkin', 'sandhill', 'whitetail', 'woodduck', 'teal',
+    'alligator', 'anhinga', 'egret', 'greatblue', 'roseate', 'woodstork', 'littleblue', 'limpkin', 'sandhill', 'whitetail', 'woodduck',
+      'teal',
     'swallowtailedkite', 'redshouldered', 'snailkite', 'osprey', 'baldeagle', 'turkeyvulture', 'barredowl'
   ],
   faunaN: [8, 11],
-  smallLife: ['whiteibis', 'snowyegret', 'tricolored', 'yellowcrowned', 'nightheron', 'redwing', 'americancoot', 'blackneckedstilt', 'purplegallinule', 'treeswallow', 'nighthawk', 'freetail'],
+  smallLife: ['whiteibis', 'snowyegret', 'tricolored', 'yellowcrowned', 'nightheron', 'redwing', 'americancoot', 'blackneckedstilt',
+    'purplegallinule', 'treeswallow', 'nighthawk', 'freetail'],
   smallN: [5, 7]
 };
 export const PARTS = [
@@ -189,7 +209,8 @@ export const PARTS = [
       aisle: 10,
       always: ['baldcypress']
     },
-    not: ['pondcypress', 'slashpine', 'royalpalm', 'gumbolimbo', 'sawpalmetto', 'pondapple', 'cocoplum', 'taboa', 'sawgrass', 'muhly', 'prairieiris',
+    not: ['pondcypress', 'slashpine', 'royalpalm', 'gumbolimbo', 'sawpalmetto', 'pondapple', 'cocoplum', 'taboa', 'sawgrass', 'muhly',
+      'prairieiris',
       'tickseed', 'whitetop', 'thalia', 'snailkite']
   },
   {
@@ -203,9 +224,11 @@ export const PARTS = [
         sand: rgb(0.2, 0.165, 0.115), rock: rgb(0.5, 0.48, 0.42), rock2: rgb(0.6, 0.58, 0.5), grassA: rgb(0.27, 0.31, 0.105),
         grassB: rgb(0.36, 0.35, 0.145), water: rgb(0.03, 0.03, 0.018), bed: rgb(0.13, 0.11, 0.07)
       },
-      looks: {azure: 1.8, golden: 1.4, rose: 1, silver: 0.8, jade: 0.9, ember: 0.6}, sky: {noon: 0.9, mist: 0.6, grey: 0.5, storm: 1.3, rain: 1.3}
+      looks: {azure: 1.8, golden: 1.4, rose: 1, silver: 0.8, jade: 0.9, ember: 0.6}, sky: {noon: 0.9, mist: 0.6, grey: 0.5, storm: 1.3,
+        rain: 1.3}
     },
-    not: ['baldcypress', 'watertupelo', 'sweetspire', 'dwarfpalmetto', 'cardinalflower', 'lizardtail', 'swamphibiscus', 'bulrush', 'waterlettuce', 'barredowl', 'woodduck']
+    not: ['baldcypress', 'watertupelo', 'sweetspire', 'dwarfpalmetto', 'cardinalflower', 'lizardtail', 'swamphibiscus', 'bulrush',
+      'waterlettuce', 'barredowl', 'woodduck']
   }
 ];
 export const LORE = `
@@ -250,7 +273,7 @@ Red-shouldered hawk: It hunts frogs and snakes from a branch over the swamp. Blu
 Tree swallow: In winter hundreds of thousands gather over the marshes, and drop into the reeds at dusk like a whirlwind.
 `;
 export const PLACE = {
-  name: 'The cypress swamps', at: [31, -90], good: [],
+  name: 'The cypress swamps', at: [31, -90], good: [213, 224, 257, 236, 275],
   story:
     'Bald cypress stands in water that few other trees can bear, on a foot that may be wider than a man is tall. What its knees are for nobody knows for certain. | ' +
     'Further south the land is so flat that the water crosses it as one sheet, a hand deep and tens of kilometres wide. Sawgrass covers it to the horizon.'

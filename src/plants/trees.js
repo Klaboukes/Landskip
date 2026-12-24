@@ -87,12 +87,14 @@ const BROAD = {
   },
   /* a tupelo of the swamps: a straight stem on a swollen foot, a small narrow crown high up */
   tupelo: {
-    clear: 0.42, lead: 1, limbs: 6, rise: 0.45, deep: 0.56, shape: 'egg', cw: 0.95, lumps: 12, lump: 0.33, flat: 0.7, dabs: 4, airy: 0.42, leaf: 0.6, body: 0,
+    clear: 0.42, lead: 1, limbs: 6, rise: 0.45, deep: 0.56, shape: 'egg', cw: 0.95, lumps: 12, lump: 0.33, flat: 0.7,
+      dabs: 4, airy: 0.42, leaf: 0.6, body: 0,
     tw: 1.1
   },
   /* a southern live oak: low limbs as thick as trunks that run out level and crooked, a wide flat roof of small leaf */
   spreading: {
-    clear: 0.2, limbs: 6, rise: 0.32, deep: 0.66, shape: 'flat', cw: 1.05, lumps: 14, lump: 0.3, flat: 0.62, dabs: 4, airy: 0.42, leaf: 0.45,
+    clear: 0.2, limbs: 6, rise: 0.32, deep: 0.66, shape: 'flat', cw: 1.05, lumps: 14, lump: 0.3, flat: 0.62, dabs: 4,
+      airy: 0.42, leaf: 0.45,
     body: 0, gnarl: 0.8, flare: 0.7, tw: 1.9
   },
   avicennia: {clear: 0.2, limbs: 4, rise: 0.6, deep: 0.66, lumps: 6, lump: 0.5, dabs: 4, lights: 1, gnarl: 0.3},

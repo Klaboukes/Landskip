@@ -1,7 +1,9 @@
-// THE TREES OF A CYPRESS SWAMP. A bald cypress stands in the water on a foot three times as wide as its trunk, folded in
+// THE TREES OF A CYPRESS SWAMP. A bald cypress stands in the water on a foot three times as wide as its trunk, folded
+// in
 // deep flutes like a curtain; round it stand its knees, blunt cones of its own root that come up out of the water. The
 // trunk goes up straight and bare, and high above it holds its boughs out level, so that an old one is flat on top; its
-// leaf is fine as a feather and lies on the boughs in thin plates. From all of them hangs grey moss. The pond cypress is
+// leaf is fine as a feather and lies on the boughs in thin plates. From all of them hangs grey moss. The pond cypress
+// is
 // the same tree made slender, with a smaller foot and boughs that turn up.
 // Spanish moss (mossOn) hangs in the live oak as well: long grey curtains, each fast at its bough while its end swings.
 // Painted with the hand of trees.js, as dryland.js is.
@@ -28,8 +30,10 @@ function curtain(from, way, long, sunlight, rank) {
       drift = between(-0.05, 0.05) * down,
       root = [from[0] + Math.cos(way) * off, from[1], from[2] + Math.sin(way) * off],
       colour = times(tone, between(0.78, 1.22));
-    hanging(i === strands >> 1 ? rank : rank + 1, raise(root, down * 0.12), [root[0] + drift * 0.4, root[1] - down * 0.46, root[2]],
-      [root[0] + drift, root[1] - down, root[2] + drift], 0.07 + down * between(0.075, 0.11), colour, vary(times(colour, 1.15), 0.12), 1, 0.55,
+    hanging(i === strands >> 1 ? rank : rank + 1, raise(root, down * 0.12),
+      [root[0] + drift * 0.4, root[1] - down * 0.46, root[2]],
+      [root[0] + drift, root[1] - down, root[2] + drift], 0.07 + down * between(0.075, 0.11), colour,
+        vary(times(colour, 1.15), 0.12), 1, 0.55,
       down * 0.08);
   }
 }
@@ -43,7 +47,8 @@ export function mossOn(dice, x, y, z, height, def, sunlight, build) {
     const angle = R() * TAU,
       off = half * Math.sqrt(between(0.08, 0.95)),
       up = y + height * lerp(foot + 0.12, foot + 0.3, 1 - (off / half) ** 2) + height * between(-0.05, 0.08);
-    curtain([x + Math.cos(angle) * off, up, z + Math.sin(angle) * off], angle, Math.min(height * between(0.1, 0.24), up - y - 0.8), sunlight * 0.75,
+    curtain([x + Math.cos(angle) * off, up, z + Math.sin(angle) * off], angle, Math.min(height * between(0.1, 0.24),
+      up - y - 0.8), sunlight * 0.75,
       i < 4 ? 1 : 2);
   }
 }
@@ -65,15 +70,17 @@ function buttress(x, line, z, top, flare, spread, thick, flutes, bark, fair, bod
       ],
       normal = norm([Math.cos(angle), 0.35, Math.sin(angle)]),
       colour = lit(mix3(bark, fair, 0.45), normal, sunlight, line + 1, between(0.92, 1.08));
-    stroke(0.9, ...ridge(angle, out, tall, thick * 0.38), spread * 0.27, colour, vary(times(colour, 1.1), 0.1), 1, 0.22);
+    stroke(0.9, ...ridge(angle, out, tall, thick * 0.38), spread * 0.27, colour, vary(times(colour, 1.1), 0.1), 1,
+      0.22);
     const fold = angle + Math.PI / flutes,
       dark = lit(times(bark, 0.42), norm([Math.cos(fold), 0.2, Math.sin(fold)]), sunlight * 0.5, line + 1);
     stroke(2, ...ridge(fold, out * 0.82, tall * 0.8, thick * 0.4), spread * 0.09, dark, dark, 1, 0.3);
     /* as far as the water stands in a wet year it is dark */
     const wet = lit(times(bark, 0.5), normal, sunlight, line, 0.95),
       foot = [x + Math.cos(angle) * out * 1.03, line - 0.16, z + Math.sin(angle) * out * 1.03];
-    stroke(2, foot, raise(foot, 0.25), [x + Math.cos(angle) * out * 0.86, line + between(0.35, 0.6), z + Math.sin(angle) * out * 0.86],
-      spread * 0.2, wet, times(wet, 1.12), 2, 0.4);
+    stroke(2, foot, raise(foot, 0.25), [x + Math.cos(angle) * out * 0.86, line + between(0.55, 1),
+      z + Math.sin(angle) * out * 0.86],
+      spread * 0.12, wet, times(wet, 1.12), 1, 0.4);
   }
 }
 /* the foot of a tree that trees.js made: a tupelo's is swollen as a cypress's is, smoother and lower */
@@ -83,7 +90,8 @@ export function swollen(dice, x, y, z, height, def, sunlight) {
     flare = height * between(0.1, 0.15),
     fair = times(def.trunk, 1.35),
     body = lit(def.trunk, norm([SUNH[0] * 0.2, 0.2, SUNH[2] * 0.2]), sunlight, line + 1);
-  buttress(x, line, z, [x, line + flare * 1.35, z], flare, height * 0.1 * def.swollen, height * 0.034, 5, def.trunk, fair, body, sunlight);
+  buttress(x, line, z, [x, line + flare * 1.35, z], flare, height * 0.1 * def.swollen, height * 0.034, 5, def.trunk,
+    fair, body, sunlight);
 }
 /* def (cypress.js): stem, how thick the trunk is over its foot (of its height); foot: how much wider that is where it
    stands in the water; knees: how many; moss: how much hangs in it; slender: a pond cypress */
@@ -116,7 +124,8 @@ export function baldcypress(dice, x, y, z, height, plant, sunlight) {
   for (const [from, to] of [[0.05, 0.33], [0.27, 0.6]]) {
     const wide = girth((from + to) / 2);
     for (const [out, side, breadth, colour, rank] of [
-      [-0.24, 0.14, 0.5, mix3(shaded, body, 0.4), 0.5], [0.24, -0.1, 0.46, sunny, 0.5], [0.3, 0.16, 0.2, times(sunny, 1.1), 1]
+      [-0.24, 0.14, 0.5, mix3(shaded, body, 0.4), 0.5], [0.24, -0.1, 0.46, sunny, 0.5],
+        [0.3, 0.16, 0.2, times(sunny, 1.1), 1]
     ]) {
       const offset = [(SUNH[0] * out - SUNH[2] * side) * wide, 0, (SUNH[2] * out + SUNH[0] * side) * wide];
       stroke(rank, add(at(from), offset), add(at((from + to) / 2), offset), add(at(to), offset), wide * breadth, colour,
@@ -132,9 +141,11 @@ export function baldcypress(dice, x, y, z, height, plant, sunlight) {
       facing = Math.cos(angle) * SUNH[0] + Math.sin(angle) * SUNH[2],
       colour = times(facing > 0.1 ? sunny : shaded, between(0.68, 0.85)),
       offset = [Math.cos(angle) * out, 0, Math.sin(angle) * out];
-    stroke(3, add(at(from), offset), add(at(from + long / 2), offset), add(at(from + long), offset), thick * 0.09, colour, colour, 1, 0.45);
+    stroke(3, add(at(from), offset), add(at(from + long / 2), offset), add(at(from + long), offset), thick * 0.09,
+      colour, colour, 1, 0.45);
   }
-  buttress(x, line, z, at((line - y + flare * 1.5) / height), flare, spread, thick, slender ? 5 : 7, bark, fair, body, sunlight);
+  buttress(x, line, z, at((line - y + flare * 1.5) / height), flare, spread, thick, slender ? 5 : 7, bark, fair, body,
+    sunlight);
   /* the knees */
   if (y < SEA + 0.4) {
     const count = Math.round(def.knees * between(0.4, 1.3));
@@ -167,7 +178,8 @@ export function baldcypress(dice, x, y, z, height, plant, sunlight) {
     const up = (i + 0.4) / boughs,
       share = lerp(clear, 0.95, up),
       angle = first + i * 2.4 + between(-0.35, 0.35),
-      reach = half * (old ? 0.62 + 0.5 * Math.sin(up * 2.3) - (up > 0.85 ? 0.35 : 0) : 1.08 - 0.82 * up) * between(0.75, 1.12),
+      reach = half * (old ? 0.62 + 0.5 * Math.sin(up * 2.3) - (up > 0.85 ? 0.35 : 0) : 1.08 - 0.82 * up) * between(0.75,
+        1.12),
       dx = Math.cos(angle),
       dz = Math.sin(angle),
       from = at(share - 0.02),
@@ -177,7 +189,8 @@ export function baldcypress(dice, x, y, z, height, plant, sunlight) {
     if (leaf) wood(i % 3 ? 1 : HOLDS, from, middle, end, thick * (0.34 - 0.16 * up), bark, sunlight * 0.6, fair);
     else {
       /* bare, against the sky, a bough is one light stroke: the dark under side that wood gives it was a black hook */
-      const grey = lit(vary(mix3(bark, fair, 0.35), 0.14), norm([SUNH[0] * 0.5 + dx * 0.3, 0.45, SUNH[2] * 0.5 + dz * 0.3]), sunlight, from[1]);
+      const grey = lit(vary(mix3(bark, fair, 0.35), 0.14),
+        norm([SUNH[0] * 0.5 + dx * 0.3, 0.45, SUNH[2] * 0.5 + dz * 0.3]), sunlight, from[1]);
       stroke(0.5, from, middle, end, thick * (0.19 - 0.08 * up), grey, times(grey, 1.05), 1, 0.3);
     }
     const plates = slender ? 2 : 2 + (reach > half * 0.8 ? 1 : 0);
@@ -190,7 +203,8 @@ export function baldcypress(dice, x, y, z, height, plant, sunlight) {
           from[2] + dz * reach * along + dx * side
         ];
       if (leaf)
-        lump(centre, size, size * (slender ? 0.62 : 0.4), norm([dx * (0.4 + 0.5 * along), 0.75, dz * (0.4 + 0.5 * along)]), leaf, sunlight,
+        lump(centre, size, size * (slender ? 0.62 : 0.4),
+          norm([dx * (0.4 + 0.5 * along), 0.75, dz * (0.4 + 0.5 * along)]), leaf, sunlight,
           {core: 1, dabs: 3, lights: 2, droop: 0.3, fine: 1}, null, false);
       else twigs(k ? 2 : 1, centre, size * 1.05, times(def.trunk, 0.85), sunlight, 3);
     }
@@ -198,11 +212,13 @@ export function baldcypress(dice, x, y, z, height, plant, sunlight) {
       const strands = 1 + Math.floor(R() * 2.4);
       for (let k = 0; k < strands; k++) {
         const along = between(0.3, 0.98),
-          root = [from[0] + dx * reach * along, lerp(from[1], end[1], along) + reach * 0.03, from[2] + dz * reach * along];
+          root = [from[0] + dx * reach * along, lerp(from[1], end[1], along) + reach * 0.03,
+            from[2] + dz * reach * along];
         curtain(root, angle, height * between(0.06, 0.17), sunlight * (leaf ? 0.8 : 1), k ? 2 : 1);
       }
     }
   }
-  if (leaf) lump(at(0.985), half * 0.36, half * 0.24, [0, 1, 0], leaf, sunlight, {core: 1, dabs: 4, lights: 2, droop: 0.2, fine: 1}, null, false);
+  if (leaf) lump(at(0.985), half * 0.36, half * 0.24, [0, 1, 0], leaf, sunlight, {core: 1, dabs: 4, lights: 2,
+    droop: 0.2, fine: 1}, null, false);
   else twigs(1, at(0.96), half * 0.36, times(def.trunk, 0.85), sunlight, 3);
 }

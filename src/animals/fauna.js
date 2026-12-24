@@ -1503,7 +1503,8 @@ const PAINTERS = {
       ? paintBand(group, time, opacity)
       : group.g.colony ? paintColony(group, def, time, lent(cosView)) : waders(group, def, time, dt, cosView),
   crawl: (group, def, time, dt, cosView) =>
-    def.gator ? gators(group, def, time, dt, cosView) : group.g.hauled ? paintHauled(group, def, time, lent(cosView)) : crawlers(group, def, time, dt, cosView),
+    def.gator ? gators(group, def, time, dt, cosView) : group.g.hauled ? paintHauled(group, def, time,
+      lent(cosView)) : crawlers(group, def, time, dt, cosView),
   swim: swims, whale: cetaceans, dolphin: cetaceans, school: schools, glide: glides, jelly: jellies
 };
 hooks.step = (dt, time, cosView) => {

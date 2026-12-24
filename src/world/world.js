@@ -758,7 +758,8 @@ function plant(W, R) {
             asideX = x + 3.1 * Math.cos(roll * 977),
             asideZ = z + 3.1 * Math.sin(roll * 977);
           place(x, z, best, size);
-          if (groundAt(W, asideX, asideZ) - SEA < flora[best].def.wet[1]) place(asideX, asideZ, best, size * (0.86 + 0.16 * rollKind));
+          if (groundAt(W, asideX, asideZ) - SEA < flora[best].def.wet[1]) place(asideX, asideZ, best,
+            size * (0.86 + 0.16 * rollKind));
           continue;
         }
         place(
@@ -1005,7 +1006,8 @@ export function trackAt(W, angle) {
    high the eye goes (over, and how much more in its swell), how high the mud rises, how far it goes over the crowns.
    A region may give some of these its own
    (creeks: {...}): a lane of open water through a flooded wood has no mud beside it */
-const COMMON_CREEK = {half: 9.5, more: 4.5, deep: 1.7, mud: 13, bank: 34, over: 3.1, swell: 1.3, ahead: 0.44, rise: 0.75, clear: 1};
+const COMMON_CREEK = {half: 9.5, more: 4.5, deep: 1.7, mud: 13, bank: 34, over: 3.1, swell: 1.3, ahead: 0.44,
+  rise: 0.75, clear: 1};
 export const creekLow = (W, angle) => (W.creek ? smooth(-0.62, -0.02, Math.sin(angle + W.eye.p4)) : 0);
 /* how far a place lies from the loop, and at what angle of it */
 export const offLoop = (W, x, z) => {
@@ -1028,7 +1030,8 @@ function carveCreek(W) {
         past = off - half,
         bed = past < 0
           ? -0.12 - CREEK.deep * (1 - (off / half) ** 2)
-          : -0.12 + CREEK.rise * smooth(0, CREEK.mud, past) + (fbm(x * 0.09 + W.nx, z * 0.09 + W.nz, 2) - 0.5) * 0.35 * smooth(0, 5, past);
+          : -0.12 + CREEK.rise * smooth(0, CREEK.mud, past) + (fbm(x * 0.09 + W.nx, z * 0.09 + W.nz,
+            2) - 0.5) * 0.35 * smooth(0, 5, past);
       /* the open sea and the wide arms of a delta stay as they are: the creek runs out into them */
       const stays = Math.max(smooth(CREEK.mud, CREEK.bank, past), smooth(-1.6, -3.2, height));
       W.h[at] = SEA + Math.min(lerp(bed, height, stays), past < 0 ? bed : 1e9);

@@ -126,6 +126,17 @@ const BROAD = {
     clear: 0.32, limbs: 4, rise: 0.8, deep: 0.6, shape: 'dome', cw: 1.05, lumps: 10, lump: 0.42, flat: 0.78, airy: 0.4, body: 0, tw: 1.1,
     gnarl: 0.8, lean: 0.12, full: 1
   },
+  /* the cypress of the Tassili: a trunk as thick as a hut and grooved, a dead limb or two, and an old ragged crown of dark
+     plumes, no candle */
+  oldcypress: {
+    clear: 0.2, lead: 1, limbs: 6, rise: 0.75, deep: 0.8, shape: 'egg', cw: 1, lumps: 13, lump: 0.36, flat: 1, dabs: 5, airy: 0.32, leaf: 0.2,
+    body: 0, gnarl: 0.6, flare: 1, tw: 2.3, lean: 0.06
+  },
+  /* an athel: a stout crooked foot and grey-green twigs as fine as needles, that hang in soft plumes */
+  athel: {
+    stems: 2, clear: 0.12, limbs: 6, rise: 1, deep: 0.86, shape: 'dome', lumps: 16, lump: 0.32, flat: 1, dabs: 5, airy: 0.36, leaf: 0.17,
+    body: 0, droop: 0.12, gnarl: 0.5, flare: 0.4, tw: 1.2, lean: 0.1
+  },
   /* the birches: a slender leader, white bark, a narrow crown */
   birch: {
     clear: 0.3, lead: 1, limbs: 5, rise: 0.9, deep: 0.7, shape: 'egg', lumps: 8, lump: 0.62, dabs: 4, droop: 0.55,
@@ -165,7 +176,7 @@ const KIND = {
   'Bursera simaruba': 'plane', Coccoloba: 'low', Cordia: 'fruit', Tabebuia: 'fruit', Guaiacum: 'holm', Aesculus: 'low',
   'Quercus agrifolia': 'oak', Hesperocyparis: 'cypress', 'Betula papyrifera': 'paper', 'Betula platyphylla': 'downy', Sonneratia: 'keora',
   Corymbia: 'gum', 'Eucalyptus camaldulensis': 'redgum', Eucalyptus: 'mulga', Acacia: 'mulga', 'Acacia estrophiolata': 'willow',
-  Hakea: 'olive', Polylepis: 'quenoa',
+  Hakea: 'olive', Polylepis: 'quenoa', 'Cupressus dupreziana': 'oldcypress', 'Tamarix aphylla': 'athel',
   Morinda: 'fruit', 'Cordia subcordata': 'dense', Conocarpus: 'low', Swietenia: 'dense', Xylocarpus: 'fig',
   Handroanthus: 'ipe', 'Tabebuia aurea': 'paratudo', Vochysia: 'dense', 'Ficus insipida': 'fig', Inga: 'cherry', Triplaris: 'alder',
   Curatella: 'olive', Scalesia: 'scalesia', 'Bursera graveolens': 'palosanto', Hippomane: 'dense', Psidium: 'low', Laguncularia: 'low',
@@ -249,11 +260,13 @@ const SKIND = {
 /* the umbrella thorns: stems that fork low into crooked limbs under a flat crown of one to three level layers */
 const UMB = {
   tortilis: {stems: 1, clear: 0.36, limbs: 4, tiers: 2, cw: 0.8, thick: 0.2, rim: 8},
+  /* that of the Sahara stands alone, lower and rounder, on a bent trunk */
+  raddiana: {stems: 1, clear: 0.32, limbs: 4, tiers: 3, cw: 0.78, thick: 0.25, rim: 8},
   fever: {stems: 1, clear: 0.5, limbs: 3, tiers: 3, cw: 0.66, thick: 0.25, rim: 7},
   /* a camelthorn: a deep round crown that hangs low, and in many a large one the house of the weavers (dryland.js) */
   camelthorn: {stems: 1, clear: 0.3, limbs: 4, tiers: 4, cw: 0.82, thick: 0.3, rim: 7, nests: 0.42}
 };
-const UKIND = {'Vachellia tortilis': 'tortilis', 'Vachellia xanthophloea': 'fever', 'Vachellia erioloba': 'camelthorn'};
+const UKIND = {'Vachellia tortilis': 'tortilis', 'Vachellia tortilis raddiana': 'raddiana', 'Vachellia xanthophloea': 'fever', 'Vachellia erioloba': 'camelthorn'};
 
 const frames = new Map();
 /* the frame of a kind, or null where this file does not paint it (the corals of the umbrella form, under water) */

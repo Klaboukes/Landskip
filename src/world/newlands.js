@@ -17,8 +17,9 @@ import * as pantanal from './pantanal.js';
 import * as galapagos from './galapagos.js';
 import * as altiplano from './altiplano.js';
 import * as steppe from './steppe.js';
+import * as sahara from './sahara.js';
 
-export const LANDS = {redcentre, madagascar, namib, pantanal, altiplano, tibet, galapagos, steppe};
+export const LANDS = {redcentre, madagascar, namib, pantanal, altiplano, tibet, galapagos, steppe, sahara};
 
 /* WHICH NUMBERS LIE THERE. The regions that were there before them are drawn as they always were, and then some of the
    numbers go to a later one instead, by dice of their own: as many as these weigh among them all. So a number keeps its

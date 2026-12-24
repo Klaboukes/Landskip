@@ -805,7 +805,8 @@ const UP_NORMAL = [0, 1, 0];
    along the shore or in stretches of the open */
 /* how much of what grows there finds hold: nothing on a dune's sand or on a clay pan (dunes.js), nor on
    bare lava (lava.js) */
-const openAt = (x, z) => (W.dunes ? 1 - W.dunes.bareAt(x, z) : W.lava ? 1 - W.lava.at(x, z) : 1);
+const openAt = (x, z) =>
+  W.dunes ? 1 - W.dunes.bareAt(x, z) : W.lava ? 1 - W.lava.at(x, z) : W.stacks && W.stacks.at(x, z, 0.6) ? 0 : 1;
 const stand = (lowKind, x, z, above, wood) => {
   const thickness = standAnywhere(lowKind, x, z, above, wood) * openAt(x, z);
   return thickness > 0 ? thickness * inBelt(W, lowKind.key, above) : thickness;

@@ -12,6 +12,7 @@
 import {TAU, lerp, smooth, clamp, mix3, times, valueNoise, handOn} from '../world/world.js';
 import {W, lit, SUNH, GLINT} from '../paint/paint.js';
 import {habit} from './herbs.js';
+import {rippled, rippleAt} from '../paint/sands.js';
 
 /* how many marks to a step of the ground (1.7 units square): across and along, two at each place where the grass is
    thick. NEARBY: the least rank (RANKL in paint.js: gone at 30 units). REACH: through a long lens it shows less far
@@ -164,6 +165,34 @@ export function sward(put, born, R, heightAt, corners, step) {
       );
     }
   };
+  /* THE RIPPLES of bare sand, from close by: a soft dark mark in the lee of each crest and a light one on its brow */
+  if (W.biomeDef.ripples) {
+    const x0 = lerp(c00.x, c10.x, 0.5),
+      z0 = lerp(c00.z, c01.z, 0.5),
+      normal = blendVec('n', 0.5, 0.5),
+      much = rippled(W, blendNum('e', 0.5, 0.5), 1 - normal[1]);
+    if (much > 0.2) {
+      const WIDE = 0.56,
+        groundColour = blendVec('g', 0.5, 0.5);
+      born();
+      for (let k = 0; k < 4; k++) {
+        if (R() > much) continue;
+        const x = x0 + between(-0.85, 0.85),
+          z = z0 + between(-0.85, 0.85),
+          ripple = rippleAt(W, x, z, WIDE),
+          light = blendNum('sv', 0.5, 0.5) * (1 - step.shade(x, z)),
+          rank = randomRank(0.7),
+          side = k % 2 ? 1 : -1,
+          off = ripple.off - side * WIDE * 0.2,
+          px = x - ripple.nx * off,
+          pz = z - ripple.nz * off,
+          facing = [normal[0] + ripple.nx * side * 0.3, 0.95, normal[2] + ripple.nz * side * 0.3],
+          colour = lit(groundColour, facing, light, heightAt(px, pz), between(0.96, 1.04));
+        flat(rank, px, pz, between(1.3, 2.3), ripple.way + between(-0.1, 0.1), WIDE * between(0.24, 0.36), colour, times(colour, 1.05), 1, 0.4, normal, 0.03,
+          between(-0.05, 0.05));
+      }
+    }
+  }
   /* THE LARGER THINGS THAT LIE, few to a step: cobbles where the stones are gathered, a fallen branch and cones under
      the trees, wood the water has left along its line */
   {

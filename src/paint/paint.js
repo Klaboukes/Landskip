@@ -28,7 +28,8 @@ import {paintCrust} from './saltcrust.js';
 import {openShower, moveShower} from './curtain.js';
 import {makeBeams} from './beams.js';
 import {makeBergs} from './bergs.js';
-import {sandShare, sandColour, sandLit, bakeOpen, openAt, faceOf, brushWay, clearOf, duneSkin, duneStrokes} from './sands.js';
+import {makeTowers} from './towers.js';
+import {sandShare, sandColour, sandLit, bakeOpen, openAt, rippled, rippleAt, faceOf, brushWay, clearOf, duneSkin, duneStrokes} from './sands.js';
 import {makeAfloat} from '../plants/afloat.js';
 import {bergFoot, guanoAt} from '../world/icecoast.js';
 import {dayOf, dayAt, wayTo, underWater, hourOf, wordsAt, weatherOf} from '../world/day.js';
@@ -669,7 +670,8 @@ function setLight(given) {
     const brine = W.ground.brine ? lit(W.ground.brine, [0, 1, 0], 1, SEA, 1) : ZERO;
     uniforms.uBrine.value.set(...brine, UNDER ? 0 : W.ground.own || 0);
   }
-  uniforms.uLit.value.set(...lightIn.map(v => Math.max(0.004, level + (v - level) * contrast)));
+  if (W.ground.shoal && !UNDER) uniforms.uLit.value.set(...lit(W.ground.shoal, [0, 1, 0], 1, SEA, 1)); /* the shallows of a coloured lake */
+  else uniforms.uLit.value.set(...lightIn.map(v => Math.max(0.004, level + (v - level) * contrast)));
 }
 /* the light of a world; and of a reef with land on it both lights: the water's first (the clear water of a lagoon,
    under this world's sky and sun), kept as what it gives the brush, then the land's, which stays: everything is
@@ -991,7 +993,7 @@ export function sunVis(x, y, z, way = SUN) {
     visible = Math.min(visible, clamp((rayY - ground) / (reach * 0.045) + 0.55, 0, 1));
     if (visible <= 0) return 0;
   }
-  return visible;
+  return W.stacks ? visible * W.stacks.sun(x, y, z, way) : visible; /* and past the towers of rock */
 }
 function bakeShade() {
   const cell = MAP / (GRID - 1),
@@ -1662,8 +1664,21 @@ function buildGround(k, lv, strokes, base, early, time) {
     /* on bare lava the brush follows its folds, in shorter strokes that each catch the light their own way (lavas.js) */
     const rocky = W.lava && W.lava.at(x, z) > 0.5;
     if (rocky) len *= 0.72;
+    /* bare sand has the wind's ripples: each stroke lies along one, on the side in the light or the other (sands.js) */
+    let ripple = null;
+    if (lv && !sand && W.biomeDef.ripples && R() < rippled(W, heightAt(x, z) - SEA, 1 - normalAt(x, z)[1])) {
+      const wide = lv > 1 ? 1.9 : 4.6,
+        side = R() < 0.5 ? 1 : -1;
+      ripple = rippleAt(W, x, z, wide);
+      x -= ripple.nx * (ripple.off - side * wide * 0.2);
+      z -= ripple.nz * (ripple.off - side * wide * 0.2);
+      ripple.side = side;
+      len *= 1.2;
+      widthRatio = (wide * between(0.26, 0.4)) / len;
+    }
     const height = heightAt(x, z),
-      normal = sand && sand.close ? faceOf(W.dunes.near(x, z)) : normalAt(x, z),
+      flatNormal = sand && sand.close ? faceOf(W.dunes.near(x, z)) : normalAt(x, z),
+      normal = ripple ? norm([flatNormal[0] + ripple.nx * ripple.side * 0.24, flatNormal[1], flatNormal[2] + ripple.nz * ripple.side * 0.24]) : flatNormal,
       elevation = height - SEA,
       steep = 1 - normal[1];
     /* rock runs down the fall line, sand runs along the water. The rest is swept as the sky is: along the lie of
@@ -1695,10 +1710,10 @@ function buildGround(k, lv, strokes, base, early, time) {
           : Math.abs(elevation) < 3
             ? fallAngle + Math.PI / 2 + (R() - 0.5) * 0.3
             : meadow + (R() - 0.5) * (lv ? 0.8 : 0.55);
-    const way = sand ? sand.at[2] : rocky && !bed ? W.lava.folds(x, z) + (R() - 0.5) * 0.9 : angle;
+    const way = ripple ? ripple.way + (R() - 0.5) * 0.12 : sand ? sand.at[2] : rocky && !bed ? W.lava.folds(x, z) + (R() - 0.5) * 0.9 : angle;
     dx = Math.cos(way);
     dz = Math.sin(way);
-    if (!sand && !rocky && !bed && steep <= 0.2 && Math.abs(elevation) >= 3 && R() < 0.25) {
+    if (!sand && !rocky && !ripple && !bed && steep <= 0.2 && Math.abs(elevation) >= 3 && R() < 0.25) {
       len *= between(1.5, 2.3);
       widthRatio *= 0.62;
     }
@@ -1715,7 +1730,7 @@ function buildGround(k, lv, strokes, base, early, time) {
       colour = sand
         ? sandLit(albedo, normal, openAt(x, z), height, gain)
         : lit(
-            albedo, rocky && elevation > -0.5 ? heaved(normal, x, z) : normal, W.dunes ? openAt(x, z) : shadeAt(x, z), height, gain
+            albedo, rocky && elevation > -0.5 ? heaved(normal, x, z) : normal, W.dunes || W.stacks ? openAt(x, z) : shadeAt(x, z), height, gain
           );
     const startX = x - dx * halfLen,
       startZ = z - dz * halfLen,
@@ -2445,6 +2460,7 @@ const lightWater = makeBeams(COMMON, hang);
 const bergs = makeBergs(COMMON, hang, {
   lit, glowOf, SUN, startTime: () => startTime, under: UNDER_THE_SEA, lightReef, heightAt
 });
+const towers = makeTowers(COMMON, hang, {glowOf, SUN, startTime: () => startTime, skin: () => terrainMesh.material, scene});
 const afloat = makeAfloat(COMMON, hang, {lit, glowOf, startTime: () => startTime});
 
 /* =====================================================================
@@ -2952,7 +2968,7 @@ export function setWorld(world, time) {
   openShower(world);
   setLights();
   bakeShade();
-  if (W.dunes) bakeOpen();
+  if (W.dunes || W.stacks) bakeOpen();
   beginDay();
   uploadHeights();
   paintTerrain();
@@ -2973,6 +2989,7 @@ export function setWorld(world, time) {
   paintFar();
   paintDunes();
   bergs.paint(W);
+  towers.paint(W, day);
   afloat.paint(W);
   paintCracks();
   crackMesh.sync();

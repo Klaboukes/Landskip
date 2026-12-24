@@ -215,6 +215,8 @@ export function enter(world, kelpStand, treePost) {
   }
   /* and the icebergs: it goes over one as over a tree */
   for (const berg of W.bergs || []) bigPlants.push({x: berg.x, z: berg.z, top: SEA + berg.h * 1.1, r: berg.r});
+  /* and the towers of rock (stacks.js) */
+  for (const rock of W.stacks ? W.stacks.bodies : []) bigPlants.push({x: rock.x, z: rock.z, top: SEA + 4 + rock.high, r: rock.r});
   const [x, z, loopHeight, lookX, lookZ, lookHeight] = spot(state.t);
   state.x = x;
   state.z = z;

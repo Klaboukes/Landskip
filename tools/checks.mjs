@@ -5,6 +5,8 @@
 //    And a world of every region is painted for some seconds, without a screen (headless.mjs): a name that a painter uses and nothing gives
 //    is not seen by the parser (a merge lost two of them so, 2026-12-24). A painter that is seldom called is not reached so either:
 //    unknown.mjs reads every module for such names.
+//    And the portrait of every kind is drawn (sketch.js): one that fails leaves the panel of its world without its pictures
+//    (three penguins and the puffin ashore did, 2026-12-24).
 // 2. A seed fixes the world: each is made twice, the second time in the opposite order, so that a world that leans on the one made
 //    before it shows as well. Math.random is taken away the whole time: a world that asks for it fails.
 //    The first time it is listened to as well (src/sound/ear.js): every voice has a level that can be played, and the world is the same as one
@@ -269,6 +271,21 @@ if (!found.length) {
     process.exit(0)`;
   const run = await node('--import', './tools/headless.mjs', '--eval', pictures);
   if (run.status !== 0) fault(`the page does not start (tools/headless.mjs):\n${run.stderr || run.error}`);
+}
+if (!found.length) {
+  const portraits = `for (let i = 0; !PW.W && i < 600; i++) { PW.run(0.2, 5); await new Promise(rest => setTimeout(rest, 0)); }
+    const {sketch} = await import('./src/sketch.js'), {FAUNA, FLORA, LOW} = await import('./src/world/nature.js');
+    for (const [table, list, kind] of [['FAUNA', FAUNA, 'beast'], ['FLORA', FLORA, 'plant'], ['LOW', LOW, 'low']])
+      for (const [key, def] of Object.entries(list)) {
+        let drawn = '';
+        try { drawn = sketch(PW.W, {defs: [def], kind, name: def.name}); } catch (error) { console.log(table + '.' + key + ': ' + error.message); continue; }
+        if (!drawn.includes('<path')) console.log(table + '.' + key + ': no stroke');
+        else if (/NaN|undefined/.test(drawn)) console.log(table + '.' + key + ': a stroke without a place or a colour');
+      }
+    process.exit(0)`;
+  const run = await node('--import', './tools/headless.mjs', '--input-type=module', '--eval', portraits);
+  if (run.status !== 0 || run.stderr) fault(`the portraits cannot be drawn (src/sketch.js):\n${(run.stderr || String(run.error)).slice(0, 1500)}`);
+  for (const line of run.stdout.split('\n').map(line => line.trim()).filter(Boolean)) fault(`no portrait of ${line} (src/sketch.js)`);
 }
 console.log(`${modules.length} modules read`);
 if (!found.length) {

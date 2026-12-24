@@ -24,7 +24,7 @@ export const FLORA = {
   ),
   paratudo: tree('Yellow ipê', 'Tabebuia aurea', 'round', 5, 9, 0.46,
     {dry: 0, wet: rgb(0.12, 0.24, 0.085)}, rgb(0.27, 0.23, 0.18),
-    {bloom: {dry: [rgb(0.97, 0.74, 0.06), rgb(0.96, 0.68, 0.05)]}, solo: 4, e: [0.4, 2.6], sheds: 1}
+    {bloom: {dry: [rgb(0.97, 0.74, 0.06), rgb(0.96, 0.68, 0.05)]}, solo: 3.2, e: [0.4, 2.6], sheds: 1}
   ),
   caranda: tree('Caranda palm', 'Copernicia alba', 'palm', 7, 14, 0.17, evergreen(rgb(0.2, 0.29, 0.2)), rgb(0.27, 0.24, 0.21), {
     solo: 6, e: [-0.55, 1.5]
@@ -59,9 +59,9 @@ export const FLORA = {
 };
 export const LOW = {
   /* the grass of the plain: short and green where the water has just gone, tall and red-brown on its rises */
-  mimosograss: grass('Mimoso grass', 'Axonopus purpusii', 0.2, 0.45, {col: {wet: rgb(0.2, 0.42, 0.08), dry: rgb(0.42, 0.42, 0.14)}}),
-  foxtailgrass: grass('Bushy bluestem', 'Andropogon bicornis', 0.8, 1.5, {col: {wet: rgb(0.27, 0.38, 0.12), dry: rgb(0.62, 0.44, 0.24)}}),
-  pantanalrice: grass('Broad-leaved wild rice', 'Oryza latifolia', 0.7, 1.3, {col: {wet: rgb(0.2, 0.44, 0.1), dry: rgb(0.5, 0.45, 0.18)}}),
+  mimosograss: grass('Mimoso grass', 'Axonopus purpusii', 0.2, 0.45, {sparse: 0.7, col: {wet: rgb(0.2, 0.42, 0.08), dry: rgb(0.42, 0.42, 0.14)}}),
+  foxtailgrass: grass('Bushy bluestem', 'Andropogon bicornis', 0.8, 1.5, {sparse: 0.75, col: {wet: rgb(0.27, 0.38, 0.12), dry: rgb(0.62, 0.44, 0.24)}}),
+  pantanalrice: grass('Broad-leaved wild rice', 'Oryza latifolia', 0.7, 1.3, {sparse: 0.75, col: {wet: rgb(0.2, 0.44, 0.1), dry: rgb(0.5, 0.45, 0.18)}}),
   piri: {
     name: 'Giant sedge', latin: 'Cyperus giganteus', kind: 'reed', h: [1.4, 2.6],
     col: {all: rgb(0.2, 0.36, 0.1), dry: rgb(0.27, 0.36, 0.12)}
@@ -189,7 +189,7 @@ export const REGION = {
     grassB: rgb(0.42, 0.42, 0.15), water: rgb(0.03, 0.05, 0.035)
   },
   far: [2, 5],
-  cover: 0.9,
+  cover: 0.8,
   woodAt: 0.5,
   glades: 3,
   wind: 0.7,

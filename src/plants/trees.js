@@ -86,7 +86,7 @@ const BROAD = {
   /* a trumpet tree in the dry season: no leaf, and round heads of flowers at the end of every bough, so many that they are
      its crown (full); the boughs show between them */
   ipe: {
-    clear: 0.36, limbs: 5, rise: 0.95, deep: 0.6, shape: 'dome', cw: 1.05, lumps: 13, lump: 0.38, flat: 0.82, airy: 0.4, body: 0, tw: 0.85,
+    clear: 0.36, limbs: 5, rise: 0.95, deep: 0.6, shape: 'dome', cw: 1.05, lumps: 12, lump: 0.39, flat: 0.82, airy: 0.4, body: 0, tw: 0.85,
     gnarl: 0.25, lean: 0.05, full: 1
   },
   paratudo: {
@@ -827,7 +827,7 @@ function broad(x, y, z, height, plant, sunlight, density, build) {
       twigs(1, toward(axis, mass.c, 0.75), mass.rc * 1.1, def.trunk, sunlight, 5);
       if (bloom && build.full)
         lump(
-          mass.c, mass.rc, mass.ry, mass.ne, vary(bloom, 0.1), shadedSun(mass.t), {...lumpBuild, core: 1, dabs: 4, lights: 2, droop: 0}, null,
+          mass.c, mass.rc, mass.ry, mass.ne, vary(bloom, 0.1), shadedSun(mass.t), {...lumpBuild, core: 1, dabs: 3, lights: 2, droop: 0}, null,
           false
         );
       else if (bloom)

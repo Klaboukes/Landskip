@@ -101,7 +101,7 @@ export function makeAfloat(COMMON, hang, {lit, glowOf, startTime}) {
   /* A CUSHION OF LEAVES on its dark mat */
   function cushion(def, place, birth) {
     const {x, z, r, off, rim} = place,
-      detail = near(off, 12, 48),
+      detail = near(off, 9, 36),
       y = SEA + 0.03,
       tall = lerp(def.h[0], def.h[1], R()) * lerp(1, 0.6, rim),
       green = vary(def.leaf, 0.12),
@@ -110,7 +110,7 @@ export function makeAfloat(COMMON, hang, {lit, glowOf, startTime}) {
       dz = Math.sin(turn) * r * 1.05,
       lettuce = !def.col;
     mark([x - dx, y, z - dz], [x, y + 0.02, z], [x + dx, y, z + dz], r * 1.7, times(green, lettuce ? 0.8 : 0.5), UP, birth, {dry: 0.35, flat: UP, tone: 0.2});
-    const leaves = Math.round(lerp(3, lettuce ? 9 : 11, detail)),
+    const leaves = Math.round(lerp(3, lettuce ? 8 : 10, detail)),
       stretch = lerp(1.6, 1, detail);
     for (let i = 0; i < leaves; i++) {
       const angle = turn + i * 2.4 + between(-0.3, 0.3),

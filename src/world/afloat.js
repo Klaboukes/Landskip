@@ -13,8 +13,8 @@ import {SEA, TAU, fbm, hAt, lerp, mkRng, offLoop, smooth, trackAt} from './world
    widths; every: how much of a bed is grown over; most: how many leaves or cushions in all */
 const BEDS = {
   plate: {beds: [7, 11], r: [6, 17], near: [4, 62], apart: 1.02, tries: 9, most: 620},
-  raft: {beds: [8, 13], r: [3, 10], near: [3, 66], apart: 0.95, tries: 14, most: 1500},
-  pads: {beds: [5, 9], r: [2, 5], near: [2, 24], apart: 0.8, tries: 9, most: 1500}
+  raft: {beds: [8, 13], r: [3, 10], near: [3, 66], apart: 0.95, tries: 14, most: 1000},
+  pads: {beds: [5, 9], r: [2, 5], near: [2, 24], apart: 0.8, tries: 9, most: 1100}
 };
 const HALF = 178; /* metres from the middle: nothing lies further out */
 

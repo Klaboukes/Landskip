@@ -182,11 +182,11 @@ export const REGION = {
       lanes: [[-128, 130, 24], [-52, 88, 19], [4, 74, 23], [62, 105, 17]], eye: {ahead: 0.46, over: 3.3, swell: 4, above: [3, 6, 5]}
     },
     wetland: {
-      ring: 96, open: [4, 21], beach: [5, 15], falls: 0.14, deep: 5.5, bars: 0,
+      ring: 96, open: [4, 19], beach: [10, 24], falls: 0.14, deep: 5.5, bars: 0,
       eye: {ahead: 0.36, from: -1.6, to: -1.1, over: 2.7, swell: 1.8, above: [5, 6, 5]}
     },
     lakes: {
-      ring: 100, open: [12, 40], beach: [4, 14], falls: 0.09, deep: 4.2, shore: 58, isle: 26, bars: 0,
+      ring: 100, open: [12, 38], beach: [9, 20], falls: 0.09, deep: 4.2, shore: 58, isle: 26, bars: 0,
       eye: {ahead: 0.5, from: -1.3, to: -0.3, over: 3, swell: 3.4, above: [5, 6, 5]}
     }
   },
@@ -246,8 +246,8 @@ export const PARTS = [
     own: {
       always: ['cecropia', 'kapok', 'munguba'], alwaysShrubs: ['aninga'], dark: 9,
       ground: {
-        sand: rgb(0.66, 0.55, 0.4), rock: rgb(0.34, 0.27, 0.2), rock2: rgb(0.42, 0.34, 0.25), grassA: rgb(0.11, 0.2, 0.05),
-        grassB: rgb(0.18, 0.28, 0.07), water: rgb(0.11, 0.075, 0.04), bed: rgb(0.24, 0.17, 0.09), brine: rgb(0.44, 0.31, 0.185), own: 0.9, silt: 1, tea: null
+        sand: rgb(0.78, 0.69, 0.54), rock: rgb(0.34, 0.27, 0.2), rock2: rgb(0.42, 0.34, 0.25), grassA: rgb(0.11, 0.2, 0.05),
+        grassB: rgb(0.18, 0.28, 0.07), water: rgb(0.11, 0.075, 0.04), bed: rgb(0.24, 0.17, 0.09), brine: rgb(0.3, 0.195, 0.105), own: 0.84, silt: 1, tea: null
       },
       /* in a lake the silt has sunk: the water is dark there, and still enough to hold the sky */
       grounds: {lakes: {own: 0.25, water: rgb(0.022, 0.022, 0.011), brine: rgb(0.09, 0.075, 0.035)}}
@@ -296,7 +296,7 @@ Pied lapwing: It runs on the river beaches, and lays its eggs in bare sand once 
 Muscovy duck: The people of South America tamed it long before Columbus. The wild one is black and shy, and sleeps in trees.
 `;
 export const PLACE = {
-  name: 'The Amazon', at: [-2.7, -61.5], good: [],
+  name: 'The Amazon', at: [-2.7, -61.5], good: [2218, 2209, 2220, 2223, 2252],
   story:
     'About a fifth of all the river water on Earth runs to the sea here. Between the lowest and the highest water lie some ten metres, and for half of the year the forest beside it stands flooded. | ' +
     'The Rio Negro is as dark as tea, the Solimões pale with silt. Where they meet, below Manaus, they flow side by side for kilometres before they mix.'

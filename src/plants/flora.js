@@ -348,8 +348,10 @@ function castShade(x, z, length, width, opacity, tall, longest, own) {
     midZ = (startZ + endZ) / 2,
     midHeight = heightAt(midX, midZ);
   if (day ? heightAt(x, z) < SEA - 1 : midHeight < SEA + 0.15) return;
-  const normal = normalAt(midX, midZ),
-    colour = own || lit(groundAlb(midX, midZ, midHeight, normal[1]), normal, 0, midHeight, 0.8),
+  const normal = normalAt(midX, midZ);
+  /* over the lip of a river bank it hung in the air, a dark slab (amazon.js) */
+  if (W.biomeDef.greatriver && normal[1] < 0.975) return;
+  const colour = own || lit(groundAlb(midX, midZ, midHeight, normal[1]), normal, 0, midHeight, 0.8),
     index = put(
       shadowStrokes, startX, heightAt(startX, startZ) + 0.28, startZ, midX, midHeight + 0.3, midZ, endX,
       Math.max(heightAt(endX, endZ), SEA) + 0.28, endZ, width, colour, times(colour, 1.12), 4, birth - 0.3, 0.3,

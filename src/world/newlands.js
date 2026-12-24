@@ -11,8 +11,9 @@
 import * as redcentre from './redcentre.js';
 import * as namib from './namib.js';
 import * as pantanal from './pantanal.js';
+import * as galapagos from './galapagos.js';
 
-export const LANDS = {redcentre, namib, pantanal};
+export const LANDS = {redcentre, namib, pantanal, galapagos};
 
 /* WHICH NUMBERS LIE THERE. The regions that were there before them are drawn as they always were, and then some of the
    numbers go to a later one instead, by dice of their own: as many as these weigh among them all. So a number keeps its

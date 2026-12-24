@@ -21,6 +21,8 @@ import {
 } from './brush.js';
 import {paintPeaks} from './peaks.js';
 import {paintRanges} from './ranges.js';
+import {paintCones} from './cones.js';
+import {lavaColour, heaved} from './lavas.js';
 import {openShower, moveShower} from './curtain.js';
 import {makeBeams} from './beams.js';
 import {makeBergs} from './bergs.js';
@@ -1261,6 +1263,11 @@ export function groundAlb(x, z, height, ny) {
     const sand = sandShare(W.dunes, x, z);
     if (sand > 0) colour = mix3(colour, sandColour(W, x, z, W.dunes.near(x, z)), sand);
   }
+  /* bare lava (world/lava.js); under water it is the dark foot of the tongue, till the sand comes over it */
+  if (W.lava && elevation > -7) {
+    const bare = W.lava.at(x, z) * smooth(-6.5, -2, elevation + (n1 - 0.5) * 5);
+    if (bare > 0) colour = mix3(colour, lavaColour(W, x, z, elevation, n3), bare);
+  }
   /* a reef round an island (world.js: corals): where the corals stand, the bed is the dark rock they grow on. That is
      how a reef shows from the air, the dark in a pale lagoon, and from much further than its corals are seen one by
      one */
@@ -1571,6 +1578,9 @@ function buildGround(k, lv, strokes, base, early, time) {
       [x, z, , len] = sand.at;
       widthRatio = sand.at[4] / len;
     }
+    /* on bare lava the brush follows its folds, in shorter strokes that each catch the light their own way (lavas.js) */
+    const rocky = W.lava && W.lava.at(x, z) > 0.5;
+    if (rocky) len *= 0.72;
     const height = heightAt(x, z),
       normal = sand && sand.close ? faceOf(W.dunes.near(x, z)) : normalAt(x, z),
       elevation = height - SEA,
@@ -1604,9 +1614,10 @@ function buildGround(k, lv, strokes, base, early, time) {
           : Math.abs(elevation) < 3
             ? fallAngle + Math.PI / 2 + (R() - 0.5) * 0.3
             : meadow + (R() - 0.5) * (lv ? 0.8 : 0.55);
-    dx = Math.cos(sand ? sand.at[2] : angle);
-    dz = Math.sin(sand ? sand.at[2] : angle);
-    if (!sand && !bed && steep <= 0.2 && Math.abs(elevation) >= 3 && R() < 0.25) {
+    const way = sand ? sand.at[2] : rocky && !bed ? W.lava.folds(x, z) + (R() - 0.5) * 0.9 : angle;
+    dx = Math.cos(way);
+    dz = Math.sin(way);
+    if (!sand && !rocky && !bed && steep <= 0.2 && Math.abs(elevation) >= 3 && R() < 0.25) {
       len *= between(1.5, 2.3);
       widthRatio *= 0.62;
     }
@@ -1622,7 +1633,9 @@ function buildGround(k, lv, strokes, base, early, time) {
     const albedo = groundAlb(x, z, height, normal[1]),
       colour = sand
         ? sandLit(albedo, normal, openAt(x, z), height, gain)
-        : lit(albedo, normal, W.dunes ? openAt(x, z) : shadeAt(x, z), height, gain);
+        : lit(
+            albedo, rocky && elevation > -0.5 ? heaved(normal, x, z) : normal, W.dunes ? openAt(x, z) : shadeAt(x, z), height, gain
+          );
     const startX = x - dx * halfLen,
       startZ = z - dz * halfLen,
       endX = x + dx * halfLen,
@@ -1656,7 +1669,7 @@ function buildGround(k, lv, strokes, base, early, time) {
     if (grassy && elevation > W.banks.grass[0] && steep < 0.4)
       strokes.a[at + 28] =
         grassy *
-        (W.dunes ? 1 - W.dunes.bareAt(x, z) : 1) *
+        (W.dunes ? 1 - W.dunes.bareAt(x, z) : rocky ? 0 : 1) *
         smooth(W.banks.grass[0], W.banks.sand[1], elevation) *
         (1 - smooth(0.16, 0.4, steep)) *
         (1 - 0.75 * smooth(treeline, treeline + 45, elevation)) *
@@ -2067,6 +2080,12 @@ function paintFar() {
   farStrokes.n = 0;
   if (W.peaks) {
     paintPeaks(farStrokes, W);
+    farMesh.sync();
+    return;
+  }
+  /* volcanoes (cones.js) */
+  if (W.biomeDef.cones) {
+    paintCones(farStrokes, W);
     farMesh.sync();
     return;
   }

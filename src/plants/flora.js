@@ -11,6 +11,7 @@ import {
   inBelt
 } from '../world/world.js';
 import {STROKE_SIZE, layer, put, lie, more, leafage, strokeMesh, strokeMat} from '../paint/brush.js';
+import {lavaBlock, lavaSkin} from '../paint/lavas.js';
 import {tree, HOLDS} from './trees.js';
 import {plant} from './shrubs.js';
 import {rooted, floor as floorP, scarce} from './seabed.js';
@@ -601,9 +602,28 @@ hooks.plants = function* (region, early) {
       strokes = layerAt(rock.x, rock.z, layers);
       random = mkRng(rock.r * 1e9);
       birth = Math.max(early ? startTime + 3.5 + random() * 3 : 0, NOW + LATE + random());
-      boulder(rock, shadeAt(rock.x, rock.z));
+      if (rock.block) lavaBlock(stroke, W, rock, shadeAt(rock.x, rock.z), random);
+      else boulder(rock, shadeAt(rock.x, rock.z));
       castShade(rock.x, rock.z, Math.min(rock.s * 0.9 * shadowLength, 8), rock.s * 1.3, 0.7, rock.s * 0.9, 8);
     }
+  /* the skin of bare lava, as far as the eye comes near */
+  if (!lineupPlants && W.lava && !region.rim) {
+    const dice = mkRng(region.k * 7919 + W.seed * 13 + 5);
+    let layer = null;
+    const lay = (...given) => {
+      strokes = layer || (layer = layerAt(given[1][0], given[1][2], layers));
+      return stroke(...given);
+    };
+    yield* lavaSkin(
+      lay, rank => (currentRank = rank), W, region.cx, region.cz, REGION, shadeAt, dice,
+      () => {
+        layer = null;
+        random = dice;
+        birth = Math.max(early ? startTime + 3.5 + dice() * 3 : 0, NOW + LATE + dice());
+      }
+    );
+    currentRank = 0;
+  }
   /* the stubs an owl sits on (world.js) */
   if (!lineupPlants)
     for (const stub of W.stubs) {
@@ -779,8 +799,9 @@ const layOn = (
 const UP_NORMAL = [0, 1, 0];
 /* how thick the flowers and cushions of one kind (lowKind, of W.low) stand at a place: in its fields, under the trees,
    along the shore or in stretches of the open */
-/* how much of what grows there finds hold: nothing on a dune's sand or on a clay pan (dunes.js) */
-const openAt = (x, z) => (W.dunes ? 1 - W.dunes.bareAt(x, z) : 1);
+/* how much of what grows there finds hold: nothing on a dune's sand or on a clay pan (dunes.js), nor on
+   bare lava (lava.js) */
+const openAt = (x, z) => (W.dunes ? 1 - W.dunes.bareAt(x, z) : W.lava ? 1 - W.lava.at(x, z) : 1);
 const stand = (lowKind, x, z, above, wood) => {
   const thickness = standAnywhere(lowKind, x, z, above, wood) * openAt(x, z);
   return thickness > 0 ? thickness * inBelt(W, lowKind.key, above) : thickness;

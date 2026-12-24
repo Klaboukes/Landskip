@@ -15,7 +15,7 @@
 import {SEA, TAU, lerp, times, mix3, clamp, handOn} from '../world/world.js';
 import {W, lit, shady, SUN, SUNH, add, norm, faces, heightAt, HEART} from '../paint/paint.js';
 import {leafage} from '../paint/brush.js';
-import {quiver, snag, nest} from './dryland.js';
+import {quiver, snag, nest, padtree} from './dryland.js';
 
 /* THE FRAMES. In shares of the tree's height h; the crown's half-width is h times the kind's own w (nature.js) times
    cw. stems: how many stems rise from the foot; clear: where the trunk divides (or the first bough leaves the leader);
@@ -106,6 +106,17 @@ const BROAD = {
     clear: 0.36, limbs: 5, rise: 0.95, deep: 0.6, shape: 'dome', cw: 1.05, lumps: 12, lump: 0.39, flat: 0.82, airy: 0.4, body: 0, tw: 0.85,
     gnarl: 0.25, lean: 0.05, full: 1
   },
+  /* palo santo: a short trunk and wide boughs that fork and fork again into a round lace of twigs, all of it silver */
+  palosanto: {
+    clear: 0.22, limbs: 6, rise: 0.75, deep: 0.76, shape: 'dome', cw: 1, lumps: 11, lump: 0.34, flat: 0.8, dabs: 3, airy: 0.6, leaf: 0.7, body: 0,
+    gnarl: 0.55, tw: 1, lean: 0.06, bark: 'gum'
+  },
+  /* a daisy that grew into a tree: slim stems, bare to the top, and there a low dome of small round heads of leaf, as even
+     as if it were clipped */
+  scalesia: {
+    clear: 0.4, limbs: 7, rise: 0.95, deep: 0.55, shape: 'dome', cw: 1.15, lumps: 14, lump: 0.34, flat: 0.6, dabs: 4, airy: 0.2, leaf: 0.8, body: 0,
+    gnarl: 0.3, tw: 1, lean: 0.08
+  },
   paratudo: {
     clear: 0.32, limbs: 4, rise: 0.8, deep: 0.6, shape: 'dome', cw: 1.05, lumps: 10, lump: 0.42, flat: 0.78, airy: 0.4, body: 0, tw: 1.1,
     gnarl: 0.8, lean: 0.12, full: 1
@@ -151,7 +162,8 @@ const KIND = {
   Hakea: 'olive',
   Morinda: 'fruit', 'Cordia subcordata': 'dense', Conocarpus: 'low', Swietenia: 'dense', Xylocarpus: 'fig',
   Handroanthus: 'ipe', 'Tabebuia aurea': 'paratudo', Vochysia: 'dense', 'Ficus insipida': 'fig', Inga: 'cherry', Triplaris: 'alder',
-  Curatella: 'olive'
+  Curatella: 'olive', Scalesia: 'scalesia', 'Bursera graveolens': 'palosanto', Hippomane: 'dense', Psidium: 'low', Laguncularia: 'low',
+  'Avicennia germinans': 'avicennia'
 };
 /* the outline of a crown: its half-width at t (0 its foot, 1 its top) as a share of the widest, which is at c; p: how
    full (2 round, more boxy) */
@@ -254,7 +266,7 @@ export function frame(def) {
   else if (def.form === 'spire')
     build = {...SBASE, ...SPIRE[SKIND[def.latin] || SKIND[genus] || 'spruce'], kind: 'spire'};
   else if (def.form === 'umbrella') build = UKIND[def.latin] ? {...UMB[UKIND[def.latin]], kind: 'umbrella'} : null;
-  else if (['baobab', 'quiver', 'snag'].includes(def.form)) build = {kind: def.form};
+  else if (['baobab', 'quiver', 'snag', 'padtree'].includes(def.form)) build = {kind: def.form};
   else build = null;
   frames.set(def, build);
   return build;
@@ -1433,6 +1445,7 @@ export function crownFoot(def) {
   if (build.kind === 'umbrella') return [0.62, 0.06];
   if (build.kind === 'quiver') return [0.6, 0.12];
   if (build.kind === 'snag') return [0.35, 0.1];
+  if (build.kind === 'padtree') return [0.48, 0.1];
   if (build.kind === 'pine') return [build.clear, 0.04];
   if (build.kind === 'spire') return [build.foot, 0.03];
   return [Math.max(0.04, 1 - build.deep * 1.04), 0.045 * build.tw * (build.stems > 1 ? 1.6 : 1)];
@@ -1473,7 +1486,7 @@ export function tree(brush, dice, x, y, z, height, plant, sunlight, density) {
         ? 0.01
         : build.kind === 'umbrella'
           ? 0.008
-          : build.kind === 'baobab' || build.kind === 'quiver' || build.kind === 'snag'
+          : ['baobab', 'quiver', 'snag', 'padtree'].includes(build.kind)
             ? 0.004
             : 0.012);
   if (build.kind === 'pine') pine(x, y, z, height, plant, sunlight, density, build);
@@ -1482,6 +1495,7 @@ export function tree(brush, dice, x, y, z, height, plant, sunlight, density) {
   else if (build.kind === 'baobab') baobab(x, y, z, height, plant, sunlight);
   else if (build.kind === 'quiver') quiver(dice, x, y, z, height, plant, sunlight);
   else if (build.kind === 'snag') snag(dice, x, y, z, height, plant, sunlight);
+  else if (build.kind === 'padtree') padtree(dice, x, y, z, height, plant, sunlight);
   else broad(x, y, z, height, plant, sunlight, density, build);
   return true;
 }

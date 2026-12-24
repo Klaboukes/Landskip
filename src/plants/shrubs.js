@@ -74,7 +74,9 @@ const PALM = {
   /* the Bismarck palm: a stout smooth stem, and a round head of great stiff fans that hardly droop */
   bismarckia: {fan: 1, lean: 0.03, bow: 0.1, top: 0.86, fronds: 17, arch: 0.55, droop: 0.05, tw: 1.7, dead: 1, len: 1.1},
   /* a pachypodium: a swollen grey stem, thorny, that parts late into a few short arms, each with a tuft of narrow leaves */
-  pachypodium: {fork: 2, strap: 0.8, lean: 0.05, bow: 0.1, top: 0.9, fronds: 15, arch: 0.75, droop: 0.12, tw: 2.7, len: 1},
+  pachypodium: {
+    fork: 2, at: [0.66, 0.76], strap: 1.5, lean: 0.05, bow: 0.1, top: 0.9, fronds: 20, arch: 0.75, droop: 0.12, tw: 2.7, len: 1.35
+  },
   fern: {low: 1, fronds: 11, arch: 0.85, droop: 0.6, len: 1.1}
 };
 const PKIND = {
@@ -235,10 +237,15 @@ function palm(x, y, z, height, specimen, sunlight, density, frame) {
       }
       if (frame.fork) {
         /* a doum palm forks, a screw pine branches: up to the fork, then limbs that lean apart, each with a head */
-        const fork = toward(base, top, between(0.42, 0.56));
+        const fork = toward(base, top, frame.at ? between(...frame.at) : between(0.42, 0.56));
         wood(0, base, toward(base, fork, 0.5), fork, width, def.trunk, sunlight, null, 0);
         const forkCount = frame.fork + 1 + (R() < 0.4 ? 1 : 0),
           forkAngle = R() * TAU;
+        /* a stem as thick as a barrel is round at its top, or its arms would stand loose on it */
+        if (frame.at) {
+          const barkColour = lit(def.trunk, [0, 0.4, 0], sunlight * 0.9, fork[1]);
+          stroke(0, raise(fork, -width * 1.6), fork, raise(fork, width * 0.9), width * 1.05, barkColour, times(barkColour, 1.1), 2, 0.15);
+        }
         for (let k = 0; k < forkCount; k++) {
           const angle2 = forkAngle + (k * TAU) / forkCount + between(-0.4, 0.4),
             length = stemHeight * between(0.2, 0.32),

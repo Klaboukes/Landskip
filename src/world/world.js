@@ -618,6 +618,8 @@ function plant(W, R) {
           (1 - smooth(treeline - 12, treeline + 6, height));
         /* no tree right on the way of the eye where it goes low */
         if (!small && W.glades && gladeAt(W, x, z) > 0.2 && offLoop(W, x, z)[0] < 9) continue;
+        /* where the trees stand as high as the eye goes, it goes by an avenue between them (aisle, of its region) */
+        if (!small && region.aisle && offLoop(W, x, z)[0] < region.aisle) continue;
         const wood = woodAt(W, x, z),
           stand = standAt(W, x, z);
         let best = -1,

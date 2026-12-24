@@ -13,18 +13,18 @@ import {
    lateLeaf: the leaf that a few of them still carry in the dry season */
 export const FLORA = {
   grandidier: tree("Grandidier's baobab", 'Adansonia grandidieri', 'baobab', 19, 27, 0.4,
-    {dry: 0, wet: [rgb(0.15, 0.25, 0.07), rgb(0.18, 0.28, 0.08)]}, rgb(0.43, 0.32, 0.29),
+    {dry: 0, wet: [rgb(0.15, 0.25, 0.07), rgb(0.18, 0.28, 0.08)]}, rgb(0.5, 0.345, 0.3),
     {trunk2: rgb(0.7, 0.52, 0.45), pillar: 0.118, lateLeaf: rgb(0.33, 0.31, 0.11), solo: 1.25, e: [0.5, 40]}
   ),
   fony: tree('Fony baobab', 'Adansonia rubrostipa', 'baobab', 6, 12, 0.5,
-    {dry: 0, wet: [rgb(0.16, 0.27, 0.07), rgb(0.2, 0.3, 0.08)]}, rgb(0.38, 0.17, 0.12),
+    {dry: 0, wet: [rgb(0.16, 0.27, 0.07), rgb(0.2, 0.3, 0.08)]}, rgb(0.46, 0.2, 0.135),
     {trunk2: rgb(0.66, 0.34, 0.24), bottle: 0.27, lateLeaf: rgb(0.36, 0.32, 0.1), solo: 1.1, e: [1.6, 60]}
   ),
   octopustree: tree('Octopus tree', 'Didierea madagascariensis', 'wands', 3.5, 6, 0.34,
-    {dry: rgb(0.27, 0.29, 0.17), wet: rgb(0.2, 0.3, 0.11)}, rgb(0.2, 0.175, 0.145), {arms: 'octopus', solo: 3.4, e: [1.4, 60]}
+    {dry: rgb(0.27, 0.29, 0.17), wet: rgb(0.2, 0.3, 0.11)}, rgb(0.2, 0.175, 0.145), {arms: 'octopus', solo: 6, e: [1.4, 60]}
   ),
   fantsilotse: tree('Madagascar ocotillo', 'Alluaudia procera', 'wands', 7, 13, 0.2,
-    {dry: rgb(0.25, 0.26, 0.16), wet: rgb(0.17, 0.29, 0.09)}, rgb(0.3, 0.275, 0.24), {arms: 'furred', solo: 2.6, e: [1.4, 60]}
+    {dry: rgb(0.25, 0.26, 0.16), wet: rgb(0.17, 0.29, 0.09)}, rgb(0.3, 0.275, 0.24), {arms: 'furred', solo: 4.5, e: [1.4, 60]}
   ),
   pachypodium: tree('Geay\'s pachypodium', 'Pachypodium geayi', 'palm', 3, 6.5, 0.15,
     {dry: 0, wet: rgb(0.2, 0.3, 0.17)}, rgb(0.43, 0.4, 0.36), {solo: 1.2, e: [1.4, 60]}
@@ -32,7 +32,7 @@ export const FLORA = {
   bismarck: tree('Bismarck palm', 'Bismarckia nobilis', 'palm', 8, 15, 0.26,
     evergreen([rgb(0.36, 0.45, 0.46), rgb(0.33, 0.43, 0.41)]), rgb(0.24, 0.215, 0.19), {silver: 1, solo: 1.6}
   ),
-  ilala: tree('Ilala palm', 'Hyphaene coriacea', 'palm', 3.5, 7, 0.34,
+  ilala: tree('Ilala palm', 'Hyphaene coriacea', 'palm', 3.5, 7, 0.6,
     evergreen([rgb(0.23, 0.31, 0.17), rgb(0.26, 0.33, 0.2)]), rgb(0.25, 0.21, 0.17), {solo: 1.1}
   ),
   tamarind: tree('Tamarind', 'Tamarindus indica', 'round', 10, 17, 0.72,
@@ -84,10 +84,15 @@ export const LOW = {
   treealoe: flower('Malagasy tree aloe', 'Aloe divaricata', 0.9, 1.8, rgb(0.88, 0.17, 0.08), ['dry'], 'meadow', {spike: 1}),
   malagasybindweed: cushion('Dwarf morning glory', 'Evolvulus alsinoides', 0.12, 0.24, rgb(0.25, 0.42, 0.95), ['wet'], 'field', {tint: 0.14})
 };
+/* lemur: it goes and is painted as lemurs.js says; its size is its height as it sits upright. rings: the black bands of
+   its tail; dances: it goes over the ground on its hind legs; coat2: its belly and its face, mask: its muzzle */
 export const FAUNA = {
-  /* a hunter of lemurs, long and low, with a tail as long as itself */
-  fossa: quad('Fossa', 'Cryptoprocta ferox', 0.37, [1, 1], 'wood', rgb(0.4, 0.2, 0.09), rgb(0.62, 0.43, 0.25), {
-    len: 1.95, deep: 0.5, leg: 0.5, neck: 0.34, na: 0.3, head: 0.36, nograze: 1, hunt: 1, groups: [1, 1], legc: rgb(0.36, 0.18, 0.09)
+  ringtail: quad('Ring-tailed lemur', 'Lemur catta', 0.46, [7, 14], 'meadow', rgb(0.33, 0.295, 0.275), rgb(0.85, 0.83, 0.79), {
+    lemur: 1, rings: 13, crown: rgb(0.1, 0.095, 0.1), legc: rgb(0.5, 0.475, 0.45), eats: 'browse', groups: [1, 2], spread: 1.1
+  }),
+  sifaka: quad("Verreaux's sifaka", 'Propithecus verreauxi', 0.52, [4, 7], 'wood', rgb(0.84, 0.82, 0.77), rgb(0.9, 0.89, 0.86), {
+    lemur: 1, dances: 1, crown: rgb(0.13, 0.07, 0.045), mask: rgb(0.045, 0.04, 0.042), eye: rgb(0.85, 0.6, 0.08), eats: 'browse',
+    groups: [1, 1], spread: 1.4
   }),
   giantcoua: wader('Giant coua', 'Coua gigas', 0.42, [1, 3], rgb(0.3, 0.29, 0.22), {
     col2: rgb(0.42, 0.24, 0.13), legc: rgb(0.12, 0.11, 0.11), hab: 'meadow', two: 'belly', bill: rgb(0.08, 0.08, 0.08),
@@ -130,7 +135,7 @@ export const FAUNA = {
   cresteddrongo: flock('Crested drongo', 'Dicrurus forficatus', 0.4, [1, 3], rgb(0.03, 0.033, 0.045), {
     under: rgb(0.035, 0.04, 0.05), glide: 0.3, alt: [4, 10]
   }),
-  fody: flock('Red fody', 'Foudia madagascariensis', 0.2, [10, 26], rgb(0.72, 0.07, 0.04), {
+  fody: flock('Red fody', 'Foudia madagascariensis', 0.2, [3, 8], rgb(0.72, 0.07, 0.04), {
     under: rgb(0.82, 0.1, 0.05), flight: rgb(0.2, 0.15, 0.09), tailc: rgb(0.2, 0.15, 0.09), bill: rgb(0.06, 0.05, 0.05), glide: 0.1,
     swirl: 1, alt: [2, 6]
   }),
@@ -158,7 +163,7 @@ export const FAUNA = {
     flight: rgb(0.1, 0.08, 0.065), bill: rgb(0.95, 0.78, 0.1), n: [2, 4]
   })
 };
-/* lilies: where the water is so deep (from, to, in metres) and how much of it has them, for a low plant of the water */
+/* aisle: how far from the way of the eye the trees keep, in metres: it goes as high as their crowns, and between them */
 export const REGION = {
   title: 'Madagascar',
   where: 'the dry west of the island',
@@ -182,12 +187,13 @@ export const REGION = {
   sky: {noon: 0.8},
   ground: {
     sand: rgb(0.63, 0.4, 0.26), rock: rgb(0.36, 0.17, 0.1), rock2: rgb(0.48, 0.26, 0.16),
-    grassA: rgb(0.66, 0.49, 0.23), grassB: rgb(0.55, 0.28, 0.14)
+    grassA: rgb(0.7, 0.54, 0.27), grassB: rgb(0.56, 0.29, 0.14)
   },
   far: [1, 3],
   cover: 0.45,
   woodAt: 0.54,
   boulders: 0,
+  aisle: 12,
   wind: 0.7,
   trees: [
     'grandidier', 'fony', 'bismarck', 'tamarind', 'ilala', 'marula', 'colvillea', 'octopustree', 'fantsilotse', 'pachypodium',
@@ -203,8 +209,8 @@ export const REGION = {
   ],
   flowerN: [6, 8],
   fauna: [
-    'egret', 'cattleegret', 'dimorphicegret', 'humblotheron', 'blackheron', 'malagasyfisheagle', 'harrierhawk', 'yellowbilledkite',
-    'sicklebill', 'vasaparrot', 'whitefacedduck', 'giantcoua', 'fossa', 'piedcrow', 'malagasyflyingfox', 'barnowl', 'crabplover'
+    'ringtail', 'sifaka', 'egret', 'cattleegret', 'dimorphicegret', 'humblotheron', 'blackheron', 'malagasyfisheagle', 'harrierhawk', 'yellowbilledkite',
+    'sicklebill', 'vasaparrot', 'whitefacedduck', 'giantcoua', 'piedcrow', 'malagasyflyingfox', 'barnowl', 'crabplover'
   ],
   faunaN: [7, 9],
   smallLife: [
@@ -227,7 +233,7 @@ export const PARTS = [
   },
   {
     key: 'lagoon', where: 'the coast by Morondava', layouts: ['coast'],
-    not: ['octopustree', 'fantsilotse', 'pachypodium', 'silverthicket', 'feltbush', 'uncarina', 'treealoe', 'chandelierplant', 'fossa']
+    not: ['octopustree', 'fantsilotse', 'pachypodium', 'silverthicket', 'feltbush', 'uncarina', 'treealoe', 'chandelierplant']
   },
   {
     key: 'spinyforest', where: 'the spiny forest of the south-west', layouts: ['plain', 'hills'], inland: 1,
@@ -240,6 +246,54 @@ export const PARTS = [
   }
 ];
 export const LORE = `
+Grandidier's baobab: Its trunk is a cask of soft wet wood, up to three metres through. The people of the west call it renala, the mother of the forest.
+Fony baobab: The smallest baobab of the island, a red flask that is thickest halfway up. Its flowers open at dusk and are visited by hawk moths.
+Octopus tree: All its thorny arms lean one way. It belongs to a small family that grows wild only on this island.
+Madagascar ocotillo: A few tall wands, set with thorns and with small round leaves in rows between them. In the long dry the leaves fall, and the green bark goes on working.
+Geay's pachypodium: A thorny barrel that holds water, with a tuft of narrow leaves on each arm. It is a cousin of the oleander, not a cactus.
+Ilala palm: Its trunk forks, which few palms do. The leaves are woven into mats and baskets, and the seed is as hard as ivory.
+Tamarind: Lemurs live in its shade and on its sour pods for much of the year. It lines the rivers, and is the great tree of the woods along them.
+Bismarck palm: Its fans are as much silver as green, from a wax that throws back the sun. They are up to three metres across, and thatch the houses of the west.
+Colville's glory: At the end of the rains it hangs full of orange flowers, in bunches like grapes. Sunbirds come for the nectar.
+Elephant's foot: A grey swollen stem that sits among the rocks like a stone. Before its leaves come it holds up yellow flowers on long stalks.
+White mangrove: It breathes through hundreds of thin roots that stand up out of the mud like pencils. Its leaves sweat out the salt.
+White-flowered apple mangrove: It grows at the outermost edge, where the tide stands highest. Its white flowers open for one night and are visited by bats.
+Narrow-leaved mustard tree: It roots deep in dry river beds and keeps its leaves the whole year. Birds and lemurs eat its small berries.
+Silver thicket: A spurge that has given up leaves, and does their work with flat grey-green twigs. Its white milk burns the skin.
+Crown of thorns: The bright petals are leaves, and the true flower is the small thing between them. It is grown on window sills the world over.
+Succulent sesame: Its yellow flowers are followed by fruits set with long hooked spines. They cling to whatever touches them, and have been used as mousetraps.
+Felt bush: Its large leaves are covered with short brown and silver hairs, soft as felt. The hairs keep the wind and the sun off the skin of the leaf.
+Tanglehead: Its seeds have a long twisted tail that turns as it gets wet and dry, and drills them into the ground. After a fire it is the first to come back.
+Mauritius reed: It stands in the shallows, higher than a person. Weaver birds hang their nests in it.
+Reddish three-awn: A tough grass of burnt land, that turns rust-red as it dries. Each seed carries three long bristles.
+Blue water lily: Its flowers stand above the water and open in the morning, and close again in the afternoon. In the dry season it waits in the mud as a tuber.
+Madagascar periwinkle: A wild flower of this island that now grows in gardens all over the warm world. Two medicines against cancer are made from it.
+Rattlepod: When its pods are ripe the seeds come loose in them, and rattle in the wind. Its yellow flowers stand in tall spikes.
+Chandelier plant: Along the ends of its leaves small new plants grow, and drop off, and take root. So it hardly needs its red bells.
+Malagasy tree aloe: It stands on a bare stem as tall as a person or taller, with red flowers over the crown. Sunbirds drink from them in the dry months.
+Dwarf morning glory: A small creeping plant with flowers of a clear blue. Each flower lasts a single day.
+Ring-tailed lemur: On cool mornings a troop sits down facing the sun, arms on knees, to warm its bellies. The females lead, and the raised tails keep the troop together in the grass.
+Verreaux's sifaka: Its legs are made for leaping from trunk to trunk, and are far longer than its arms. So on the ground it cannot walk on all fours, and goes sideways in leaps.
+Giant coua: A cuckoo that walks on the forest floor and raises its own young. When something comes near it runs rather than flies.
+Humblot's heron: One of the largest herons there are, grey all over with a black cap. It fishes alone along lakes and lagoons, and is endangered.
+Dimorphic egret: Some are white and others nearly black, and they breed with each other. It dashes about in the shallows after small fish.
+Black heron: It spreads its wings over its head like an umbrella, and looks for fish in the shade under them. It does so again and again, a few seconds at a time.
+Malagasy pond heron: Brown for most of the year, it turns pure white to breed, with a bright blue bill. After that it crosses the sea to spend the dry months in Africa.
+Crab-plover: The only wader that nests at the end of a burrow, which it digs in the sand. With its heavy bill it breaks open crabs.
+White-faced whistling duck: It calls with a clear whistle of three notes, often as the flock flies over at night. It lives both here and in Africa and South America.
+Sickle-billed vanga: With its long bent bill it takes insects from deep cracks in the bark. Its noisy flocks roost together, at times in a baobab.
+Grey-headed lovebird: One of the smallest parrots, in flocks that come down on grass seeds. Only the male has a grey head.
+Greater vasa parrot: A black parrot with a pale bill, that also flies on moonlit nights. In the breeding season the female loses the feathers of her head.
+Olive bee-eater: It catches bees and dragonflies on the wing, and beats them on a branch before it eats them. It nests in holes that it digs in river banks.
+Crested drongo: It goes boldly for hawks many times its size. It mimics other birds, and hunts insects from a bare branch.
+Red fody: The male is bright red only in the breeding season, and brown like the female for the rest of the year. It is one of the commonest birds of the island.
+Madagascar hoopoe: Its call is a soft purr, not the three hoots of its kin elsewhere. It picks grubs from the ground with its long bill.
+Madagascan flying fox: By day hundreds hang together in tall trees, and at dusk they fly out for fruit and nectar. They carry the seeds of the forest over many kilometres.
+Mascarene martin: A brown-streaked swallow of the open air over rivers and grass. It rests in rows on bare twigs.
+Madagascar fish eagle: One of the rarest birds of prey, with some hundred pairs along the lakes and shores of the west. At many nests two or three males help one female.
+Madagascar harrier-hawk: Its long legs bend both ways at the joint, so that it can reach into holes. It hangs on a trunk with its wings open, and feels about for geckos and grubs.
+Pied crow: The crow of open land and villages, in a white waistcoat. It is at home in most of Africa too.
+Yellow-billed kite: It steers with its forked tail, turning it at every moment. It eats what it finds, and is not afraid of villages.
 `;
 export const PLACE = {
   name: 'Madagascar', at: [-20.5, 45], good: [],

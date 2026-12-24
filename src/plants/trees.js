@@ -1404,51 +1404,61 @@ function pillar(x, y, z, height, plant, sunlight, build) {
     tone = between(0.92, 1.08),
     bark = times(def.trunk, tone),
     fair = times(def.trunk2, tone);
-  const sky = lit(bark, [-SUNH[2] * 0.4, 0.35, SUNH[0] * 0.4], sunlight * 0.6, middleY, 0.96),
-    shaded = lit(bark, [-SUNH[0], 0.12, -SUNH[2]], sunlight, middleY, 0.92),
+  /* its shaded side is hardly darker than what lies between: the red ground throws light back at it */
+  const shaded = lit(bark, [-SUNH[0], 0.12, -SUNH[2]], sunlight, middleY, 1),
+    sky = mix3(shaded, lit(bark, [0, 0.5, 0], sunlight * 0.8, middleY, 1), 0.3),
     sunny = lit(fair, norm([SUNH[0] * 0.8, 0.3, SUNH[2] * 0.8]), sunlight, middleY, 1),
     bright = lit(fair, norm([SUNH[0], 0.3, SUNH[2]]), sunlight, middleY, 1.13);
   /* the trunk: flat marks end over end, each a little narrower than the one under it, and on them the side that is in
      shade and the side the sun is on. A round mark (2) for the flask, whose sides are curves */
   if (column) {
-    const cuts = [-0.05, 0.3, 0.6, 0.86, 1.01];
-    for (let i = 0; i < 4; i++) {
+    /* short ones: a long mark near the eye runs dry before the lens (LENS in brush.js), and the tree would come apart */
+    const cuts = [-0.05, 0.14, 0.31, 0.48, 0.65, 0.82, 1.01];
+    for (let i = 0; i < 6; i++) {
       const from = cuts[i],
-        to = cuts[i + 1] + (i < 3 ? 0.03 : 0),
+        to = cuts[i + 1] + (i < 5 ? 0.03 : 0),
         wide = width * girth((Math.max(0, from) + to) / 2);
       stroke(0, at(from), at((from + to) / 2), at(to), wide, vary(sky, 0.03), vary(sky, 0.04), 0, 0.12);
     }
-    for (const [from, to] of [[-0.05, 0.52], [0.46, 0.99]]) {
+    /* the lit side and the shaded one, each two marks that stand round the trunk: seen from the sun it is lit from edge
+       to edge, seen from aside half of it is */
+    for (const [from, to] of [[-0.05, 0.33], [0.3, 0.67], [0.64, 0.995]]) {
       const wide = width * girth((from + to) / 2),
-        lay = (rank, offset, breadth, c1, c2, dry) =>
-          stroke(rank, add(at(from), aside(offset)), add(at((from + to) / 2), aside(offset)), add(at(to), aside(offset * 0.94)),
-            wide * breadth, c1, c2, 0, dry);
-      lay(0.5, -0.3, 0.42, shaded, times(shaded, 1.06), 0.4);
-      lay(0.5, 0.2, 0.6, sunny, vary(sunny, 0.05), 0.35);
-      lay(1, 0.36, 0.24, bright, times(bright, 0.96), 0.55);
+        lay = (rank, side, out, breadth, c1, c2, dry) => {
+          const offset = [(SUNH[0] * out - SUNH[2] * side) * wide, 0, (SUNH[2] * out + SUNH[0] * side) * wide];
+          stroke(rank, add(at(from), offset), add(at((from + to) / 2), offset), add(at(to), offset), wide * breadth, c1, c2, 0, dry);
+        };
+      for (const side of [-0.23, 0.23]) {
+        lay(0.5, side, -0.2, 0.5, shaded, times(shaded, 1.07), 0.35);
+        lay(0.5, side, 0.2, 0.5, sunny, vary(sunny, 0.05), 0.3);
+      }
+      lay(1, between(-0.06, 0.06), 0.34, 0.26, bright, times(bright, 0.96), 0.55);
     }
   } else {
-    const round = (rank, offset, breadth, c1, c2, dry, low = -0.42, high = 1.12) =>
-      stroke(rank, add(at(low), aside(offset)), add(at((low + high) / 2), aside(offset)), add(at(high), aside(offset * 0.4)),
-        width * breadth, c1, c2, 2, dry);
+    const round = (rank, offset, breadth, c1, c2, dry, low = -0.42, high = 1.12, side = 0) => {
+      const beside = [-SUNH[2] * width * side, 0, SUNH[0] * width * side],
+        out = add(aside(offset), beside);
+      stroke(rank, add(at(low), out), add(at((low + high) / 2), out), add(at(high), times(out, 0.4)), width * breadth, c1, c2, 2, dry);
+    };
     round(0, 0, 1.12, vary(sky, 0.05), vary(sky, 0.06), 0.15);
     stroke(0, at(0.5), at(0.78), at(1.06), width * 0.44, sky, times(sky, 1.05), 1, 0.2);
-    round(0.5, -0.24, 0.6, shaded, times(shaded, 1.08), 0.4, -0.34, 1);
-    round(0.5, 0.16, 0.74, sunny, vary(sunny, 0.06), 0.3, -0.38, 1.05);
+    for (const side of [-0.2, 0.2]) {
+      round(0.5, -0.16, 0.66, shaded, times(shaded, 1.08), 0.35, -0.38, 1.04, side);
+      round(0.5, 0.16, 0.66, sunny, vary(sunny, 0.06), 0.3, -0.38, 1.04, side);
+    }
     round(1, 0.28, 0.32, bright, times(bright, 0.95), 0.5, -0.3, 0.98);
   }
   /* what the bark has near by: worn patches, warmer and greyer, and the shallow rings that run part of the way round */
   const mark = (share, angle, turn, tall, thick, scale, warm) => {
-    const radius = width * girth(share) * 0.485,
+    const radius = width * girth(share) * 0.37,
       point = (a, rise) => {
         const middle = at(share + rise / trunkHeight);
         return [middle[0] + Math.cos(a) * radius, middle[1], middle[2] + Math.sin(a) * radius];
       },
       facing = Math.cos(angle) * SUNH[0] + Math.sin(angle) * SUNH[2],
-      colour = lit(
-        [fair[0] * scale * warm, fair[1] * scale, fair[2] * scale / warm], norm([Math.cos(angle), 0.3, Math.sin(angle)]), sunlight,
-        middleY, 1
-      );
+      /* of the colour of the side it is on, so that none stands out over the edge as a light patch */
+      own = times(mix3(sky, sunny, clamp(facing * 1.5 + 0.1, 0, 1)), scale * 1.12),
+      colour = handOn([own[0] * warm, own[1], own[2] / warm], own);
     stroke(
       facing > -0.3 ? 2 : 3, point(angle - turn, -tall), point(angle, tall * 0.2), point(angle + turn, tall), thick, colour,
       vary(colour, 0.08), 2, 0.55

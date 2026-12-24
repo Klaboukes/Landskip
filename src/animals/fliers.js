@@ -268,7 +268,7 @@ const BUILD = {
 const KIND = {
   Anser: 'goose', Branta: 'goose', Larus: 'gull', Leucophaeus: 'gull', Chroicocephalus: 'gull', Sterna: 'tern',
   Gygis: 'tern', Onychoprion: 'tern', Anous: 'tern', Grus: 'crane', Antigone: 'crane', Ciconia: 'crane',
-  Phoeniconaias: 'crane', Phoenicopterus: 'crane', Bubulcus: 'heron', Ardea: 'heron', Egretta: 'heron', Gyps: 'vulture',
+  Phoeniconaias: 'crane', Phoenicopterus: 'crane', Ardea: 'heron', Egretta: 'heron', Gyps: 'vulture',
   Cathartes: 'vulture', Gypaetus: 'vulture', Haliaeetus: 'eagle', Aquila: 'eagle', Icthyophaga: 'eagle',
   Terathopius: 'eagle', Buteo: 'buzzard', Parabuteo: 'buzzard', Milvus: 'kite', Haliastur: 'kite', Pandion: 'osprey',
   Falco: 'falcon', Fregata: 'frigate', Morus: 'booby', Sula: 'booby', Pelecanus: 'pelican', Phalacrocorax: 'cormorant',
@@ -517,7 +517,7 @@ const SPECIES = {
     c0: 0.19, b1: 0.212, c1: 0.21, b2: 0.195, c2: 0.165, af: 0.12, hb: 0.13, hold: [0.01, 0.01], nl: 0.038, bk: 0.04,
     bkw: 0.023, tl: 0.125, tw: 0.065, tail: 'fan'
   },
-  'Haliaeetus vociferoides': {
+  'Icthyophaga vociferoides': {
     c0: 0.2, b1: 0.25, c1: 0.245, b2: 0.21, c2: 0.175, af: 0.15, hb: 0.15, hold: [0.04, 0.01], tl: 0.085, tw: 0.065,
     tail: 'fan'
   },
@@ -529,7 +529,7 @@ const SPECIES = {
     c0: 0.17, b1: 0.262, c1: 0.27, b2: 0.225, c2: 0.16, af: 0.17, hb: 0.17, hold: [0.1, 0.03], nl: 0.035, bk: 0.055,
     bkw: 0.034, tl: 0.155, tw: 0.075
   },
-  'Haliaeetus vocifer': {
+  'Icthyophaga vocifer': {
     c0: 0.2, b1: 0.25, c1: 0.25, b2: 0.215, c2: 0.18, af: 0.15, hb: 0.15, hold: [0.04, 0.01], tl: 0.075, tw: 0.065,
     tail: 'fan'
   },

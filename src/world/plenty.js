@@ -376,7 +376,7 @@ export const FAUNA = {
   violetgreen: flock('Violet-green swallow', 'Tachycineta thalassina', 0.32, [8, 24], rgb(0.09, 0.3, 0.16), {
     under: WHITE, flightu: rgb(0.27, 0.27, 0.3), tailc: rgb(0.2, 0.12, 0.32), swirl: 1, glide: 0.5, alt: [8, 24]
   }),
-  pacificswallow: flock('Pacific swallow', 'Hirundo tahitica', 0.3, [5, 14], rgb(0.05, 0.07, 0.17), {
+  pacificswallow: flock('Pacific swallow', 'Hirundo javanica', 0.3, [5, 14], rgb(0.05, 0.07, 0.17), {
     under: rgb(0.48, 0.4, 0.36), head: rgb(0.45, 0.17, 0.08), flightu: rgb(0.24, 0.23, 0.24), swirl: 1, glide: 0.5, alt: [4, 14]
   }),
   caribbeanmartin: flock('Caribbean martin', 'Progne dominicensis', 0.4, [5, 14], rgb(0.05, 0.06, 0.2), {

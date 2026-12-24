@@ -155,7 +155,7 @@ export const FAUNA = {
   mascarenemartin: flock('Mascarene martin', 'Phedina borbonica', 0.33, [8, 22], rgb(0.18, 0.15, 0.13), {
     under: rgb(0.62, 0.58, 0.54), glide: 0.5, swirl: 1, alt: [3, 14]
   }),
-  malagasyfisheagle: soarer('Madagascar fish eagle', 'Haliaeetus vociferoides', 1.8, rgb(0.22, 0.12, 0.07), {
+  malagasyfisheagle: soarer('Madagascar fish eagle', 'Icthyophaga vociferoides', 1.8, rgb(0.22, 0.12, 0.07), {
     head: rgb(0.62, 0.52, 0.42), tailc: rgb(0.93, 0.92, 0.9), n: [1, 2], needs: 'water'
   }),
   harrierhawk: soarer('Madagascar harrier-hawk', 'Polyboroides radiatus', 1.25, rgb(0.55, 0.57, 0.6), {

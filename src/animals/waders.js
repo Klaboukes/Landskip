@@ -387,7 +387,10 @@ const SPECIES = {
   'Calidris alba': {
     str: 2.6, nl: 0.11, nw: 0.135, up: [0.07, 0.1], bk: 0.125, bkw: 0.026, bc: 0, bill: 'spear', pace: 1.2,
     turn: 3.4, hk: 5, pr: 9, mode: 'surf', brisk: 6
-  }
+  },
+  /* a double-banded plover is of the wrybill's genus (since 2023; it was a Charadrius), and built as the ringed
+     plovers are: rounder, with their short bill */
+  'Anarhynchus bicinctus': {bl: 0.56, bd: 0.27, bw: 0.12, tilt: 0.24, hl: 0.135, hd: 0.115, bk: 0.075, bkw: 0.03}
 };
 function makeBuild(def) {
   const genus = def.latin.split(' ')[0],

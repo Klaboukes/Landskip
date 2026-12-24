@@ -320,9 +320,9 @@ Parts: `sodalakes` the Rift Valley of East Africa; `plains` the plains of East A
 | secretarybird | Secretarybird, *Sagittarius serpentarius* | all | Wikipedia (coastal plains to highlands); GBIF 20512, none of them at Saadani | open: is it at Saadani? |
 | sacredibis | African sacred ibis, *Threskiornis aethiopicus* | all | sightings only (GBIF 38462) | lives there |
 | quelea | Red-billed quelea, *Quelea quelea* | all | sightings only (GBIF 13569) | lives there |
-| cattleegret | Western cattle egret, *Bubulcus ibis* | all | sightings only (GBIF 36112) | lives there |
+| cattleegret | Western cattle egret, *Ardea ibis* | all | sightings only (GBIF 36112) | lives there |
 | bateleur | Bateleur, *Terathopius ecaudatus* | all | sightings only (GBIF 21058) | lives there |
-| fisheagle | African fish eagle, *Haliaeetus vocifer* | all | sightings only (GBIF 27654) | lives there |
+| fisheagle | African fish eagle, *Icthyophaga vocifer* | all | sightings only (GBIF 27654) | lives there |
 | egyptiangoose | Egyptian goose, *Alopochen aegyptiaca* | all | sightings only (GBIF 51763) | lives there |
 | whitepelican | Great white pelican, *Pelecanus onocrotalus* | all | sightings only (GBIF 13564) | lives there |
 | barnowl | Western barn owl, *Tyto alba* | all | sightings only (GBIF 1151) | lives there |
@@ -399,14 +399,14 @@ Parts: `caribbean` the Caribbean; `southseas` the Solomon Islands and Vanuatu.
 | lettucecoral | Lettuce coral, *Agaricia agaricites* | caribbean | sightings only (GBIF, Caribbean 22447) | lives there |
 | purplefan | Common sea fan, *Gorgonia ventalina* | caribbean | sightings only (GBIF, Caribbean 5843) | lives there |
 | seaplume | Purple sea plume, *Antillogorgia bipinnata* | caribbean | sightings only (GBIF, Caribbean 206) | lives there |
-| caribreefshark | Caribbean reef shark, *Carcharhinus perezi* | caribbean | sightings only (GBIF, Caribbean 1391) | lives there |
+| caribreefshark | Caribbean reef shark, *Carcharhinus perezii* | caribbean | sightings only (GBIF, Caribbean 1391) | lives there |
 | greenturtle | Green sea turtle, *Chelonia mydas* | all | sightings only (GBIF, Solomon Islands and Vanuatu 85, Caribbean 30203) | lives there |
 | whitespotted | Whitespotted eagle ray, *Aetobatus narinari* | caribbean | sightings only (GBIF, Caribbean 9471) | lives there |
 | southernstingray | Southern stingray, *Hypanus americanus* | caribbean | sightings only (GBIF, Caribbean 7274) | lives there |
 | greatbarracuda | Great barracuda, *Sphyraena barracuda* | caribbean | sightings only (GBIF, Caribbean 11929) | lives there |
 | atlanticbluetang | Atlantic blue tang, *Acanthurus coeruleus* | caribbean | sightings only (GBIF, Caribbean 72035) | lives there |
 | stoplight | Stoplight parrotfish, *Sparisoma viride* | caribbean | sightings only (GBIF, Caribbean 60414) | lives there |
-| creolewrasse | Creole wrasse, *Clepticus parrae* | caribbean | sightings only (GBIF, Caribbean 13249) | lives there |
+| creolewrasse | Creole wrasse, *Bodianus parrae* | caribbean | sightings only (GBIF, Caribbean 13249) | lives there |
 | bluechromis | Blue chromis, *Azurina cyanea* | caribbean | sightings only (GBIF, Caribbean 24585) | lives there |
 | sergeantmajor | Sergeant major, *Abudefduf saxatilis* | caribbean | sightings only (GBIF, Caribbean 29497) | lives there |
 | frenchgrunt | French grunt, *Haemulon flavolineatum* | caribbean | sightings only (GBIF, Caribbean 39172) | lives there |
@@ -495,7 +495,7 @@ Parts: `caribbean` the Caribbean; `southseas` the Solomon Islands and Vanuatu.
 | emperor | Emperor angelfish, *Pomacanthus imperator* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 32) | lives there |
 | clowntrigger | Clown triggerfish, *Balistoides conspicillum* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 57) | lives there |
 | lionfish | Red lionfish, *Pterois volitans* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 134) | lives there |
-| cuttlefish | Broadclub cuttlefish, *Sepia latimanus* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 19) | lives there |
+| cuttlefish | Broadclub cuttlefish, *Ascarosepion latimanus* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 19) | lives there |
 | batfish | Longfin batfish, *Platax teira* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 41) | lives there |
 | soldierfish | Crimson soldierfish, *Myripristis murdjan* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 28) | lives there |
 | sabresquirrel | Sabre squirrelfish, *Sargocentron spiniferum* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 102) | lives there |
@@ -506,7 +506,7 @@ Parts: `caribbean` the Caribbean; `southseas` the Solomon Islands and Vanuatu.
 | barrelsponge | Giant barrel sponge, *Xestospongia testudinaria* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 12) | open: not made sure |
 | seawhip | Sea whip, *Junceella fragilis* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 2) | open: not made sure |
 | carnation | Carnation coral, *Dendronephthya mucronata* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 4) | open: not made sure |
-| anemone | Magnificent sea anemone, *Heteractis magnifica* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 1) | lives there |
+| anemone | Magnificent sea anemone, *Radianthus magnifica* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 1) | lives there |
 | bubbletip | Bubble-tip anemone, *Entacmaea quadricolor* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 55) | lives there |
 | mushroomcoral | Mushroom coral, *Fungia fungites* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 26) | lives there |
 | featherstar | Feather star, *Comaster schlegelii* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 12) | open: not made sure |
@@ -531,7 +531,7 @@ Parts: `caribbean` the Caribbean; `southseas` the Solomon Islands and Vanuatu.
 | seapurslane | Sea purslane, *Sesuvium portulacastrum* | all | sightings only (GBIF, Solomon Islands and Vanuatu 23, Caribbean 2044) | added |
 | crestedtern | Greater crested tern, *Thalasseus bergii* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 863) | added |
 | blacknapedtern | Black-naped tern, *Sterna sumatrana* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 268) | added |
-| pacificswallow | Pacific swallow, *Hirundo tahitica* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 48) | added |
+| pacificswallow | Pacific swallow, *Hirundo javanica* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 48) | added |
 | pacificpigeon | Pacific imperial pigeon, *Ducula pacifica* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 1277) | added |
 | lorikeet | Coconut lorikeet, *Trichoglossus haematodus* | southseas | sightings only (GBIF, Solomon Islands and Vanuatu 3402) | added |
 | turnstone | Ruddy turnstone, *Arenaria interpres* | all | sightings only (GBIF, Solomon Islands and Vanuatu 291, Caribbean 40295) | added |
@@ -1293,9 +1293,9 @@ One land, the Great Barrier Reef.
 | hoodcoral | Hood coral, *Stylophora pistillata* | there | sightings only (GBIF 1079) | lives there |
 | lyrecoral | Lyre gorgonian, *Ctenocella pectinata* | there | sightings only (GBIF 104) | lives there |
 | carnation | Carnation coral, *Dendronephthya mucronata* | there | sightings only (GBIF 17) | lives there |
-| anemone | Magnificent sea anemone, *Heteractis magnifica* | there | sightings only (GBIF 122) | lives there |
+| anemone | Magnificent sea anemone, *Radianthus magnifica* | there | sightings only (GBIF 122) | lives there |
 | bubbletip | Bubble-tip anemone, *Entacmaea quadricolor* | there | sightings only (GBIF 197) | lives there |
-| fingerleather | Flexible leather coral, *Sinularia flexibilis* | there | sightings only (GBIF 737) | lives there |
+| fingerleather | Flexible leather coral, *Sclerophytum flexibile* | there | sightings only (GBIF 737) | lives there |
 | flowerpot | Flowerpot coral, *Goniopora lobata* | there | sightings only (GBIF 148) | lives there |
 | paddleweed | Paddle weed, *Halophila ovalis* | there | Coles and others 2009, abstract: below 15 m all seagrass there is Halophila; WCVP; GBIF 19522 | added |
 | fernseagrass | Fern seagrass, *Halophila spinulosa* | there | Coles and others 2009, abstract, as above; WCVP; GBIF 3854 | added |
@@ -1327,7 +1327,7 @@ One land, the Great Barrier Reef.
 | snapper | Bluestripe snapper, *Lutjanus kasmira* | there | sightings only (GBIF 283) | lives there |
 | sergeant | Indo-Pacific sergeant, *Abudefduf vaigiensis* | there | sightings only (GBIF 505) | lives there |
 | longnose | Longnose butterflyfish, *Forcipiger flavissimus* | there | sightings only (GBIF 1465) | lives there |
-| cuttlefish | Broadclub cuttlefish, *Sepia latimanus* | there | sightings only (GBIF 198) | lives there |
+| cuttlefish | Broadclub cuttlefish, *Ascarosepion latimanus* | there | sightings only (GBIF 198) | lives there |
 | potatocod | Potato cod, *Epinephelus tukula* | there | sightings only (GBIF 130) | lives there |
 | coraltrout | Common coral trout, *Plectropomus leopardus* | there | sightings only (GBIF 45912) | lives there |
 | tuskfish | Harlequin tuskfish, *Choerodon fasciatus* | there | sightings only (GBIF 3100) | lives there |
@@ -1361,7 +1361,7 @@ Parts: `central` Monterey and Big Sur; `channel` the Channel Islands of Californ
 | ochrestar | Ochre sea star, *Pisaster ochraceus* | all | sightings only (iNaturalist 19279) | lives there |
 | batstar | Bat star, *Patiria miniata* | all | sightings only (iNaturalist 12283) | lives there |
 | blacksmith | Blacksmith, *Chromis punctipinnis* | all | sightings only (iNaturalist 831) | lives there |
-| senorita | SeÃ±orita, *Oxyjulis californica* | all | sightings only (iNaturalist 500) | lives there |
+| senorita | SeÃ±orita, *Halichoeres californicus* | all | sightings only (iNaturalist 500) | lives there |
 | kelpbass | Kelp bass, *Paralabrax clathratus* | all | sightings only (iNaturalist 2282) | lives there |
 | sheephead | California sheephead, *Bodianus pulcher* | all | sightings only (iNaturalist 1325) | lives there |
 | leopardshark | Leopard shark, *Triakis semifasciata* | all | sightings only (iNaturalist 1952) | lives there |
@@ -1381,7 +1381,7 @@ Parts: `central` Monterey and Big Sur; `channel` the Channel Islands of Californ
 | copperrockfish | Copper rockfish, *Sebastes caurinus* | all | sightings only (iNaturalist 306) | lives there |
 | treefish | Treefish, *Sebastes serriceps* | all | sightings only (iNaturalist 244) | lives there |
 | stripedperch | Striped surfperch, *Embiotoca lateralis* | all | Wikipedia (Alaska to Baja California); iNaturalist 1 at the islands | lives there, few in the south |
-| pileperch | Pile perch, *Rhacochilus vacca* | all | sightings only (iNaturalist 231) | lives there |
+| pileperch | Pile perch, *Phanerodon vacca* | all | sightings only (iNaturalist 231) | lives there |
 | fisheater | Fish-eating anemone, *Urticina piscivora* | all | Wikipedia (Alaska to La Jolla); iNaturalist 2 at the islands | lives there, few in the south |
 | plumose | Giant plumose anemone, *Metridium farcimen* | central | Wikipedia; iNaturalist 115 | in that part only |
 | turkishtowel | Turkish towel, *Chondracanthus corymbiferus* | all | sightings only (iNaturalist 46) | lives there |
@@ -1451,7 +1451,7 @@ Parts: `central` Monterey and Big Sur; `channel` the Channel Islands of Californ
 | harborseal | Harbour seal, *Phoca vitulina* | all | sightings only (iNaturalist 13107) | lives there |
 | batray | Bat ray, *Myliobatis californica* | all | sightings only (iNaturalist 1144) | lives there |
 | leopardshark | Leopard shark, *Triakis semifasciata* | all | sightings only (iNaturalist 1952) | lives there |
-| senorita | SeÃ±orita, *Oxyjulis californica* | all | sightings only (iNaturalist 500) | lives there |
+| senorita | SeÃ±orita, *Halichoeres californicus* | all | sightings only (iNaturalist 500) | lives there |
 | opaleye | Opaleye, *Girella nigricans* | all | sightings only (iNaturalist 2572) | lives there |
 | topsmelt | Topsmelt, *Atherinops affinis* | all | Wikipedia; iNaturalist 1127 | lives there |
 | sardine | Pacific sardine, *Sardinops sagax* | all | sightings only (iNaturalist 181) | lives there |
@@ -1466,7 +1466,7 @@ Parts: `central` Monterey and Big Sur; `channel` the Channel Islands of Californ
 | copperrockfish | Copper rockfish, *Sebastes caurinus* | all | sightings only (iNaturalist 306) | lives there |
 | treefish | Treefish, *Sebastes serriceps* | all | sightings only (iNaturalist 244) | lives there |
 | stripedperch | Striped surfperch, *Embiotoca lateralis* | all | Wikipedia (Alaska to Baja California); iNaturalist 1 at the islands | lives there, few in the south |
-| pileperch | Pile perch, *Rhacochilus vacca* | all | sightings only (iNaturalist 231) | lives there |
+| pileperch | Pile perch, *Phanerodon vacca* | all | sightings only (iNaturalist 231) | lives there |
 | lingcod | Lingcod, *Ophiodon elongatus* | all | sightings only (iNaturalist 451) | lives there |
 | pinkrock | Pink coralline crust, *Crusticorallina muricata* | all | looked for and not found under this name | open: which name it goes by |
 | sandcastle | Sandcastle worm, *Phragmatopoma californica* | all | sightings only (iNaturalist 2384) | lives there |
@@ -1673,11 +1673,11 @@ One land, the dry west and south-west of Madagascar, from Morondava down to the 
 | ringtail | Ring-tailed lemur, *Lemur catta* | there | sightings only (GBIF 308) | added |
 | sifaka | Verreaux's sifaka, *Propithecus verreauxi* | there | sightings only (GBIF 642) | added |
 | egret | Great egret, *Ardea alba* | there | sightings only (GBIF 788) | added |
-| cattleegret | Western cattle egret, *Bubulcus ibis* | there | sightings only (GBIF 1083) | added |
+| cattleegret | Western cattle egret, *Ardea ibis* | there | sightings only (GBIF 1083) | added |
 | dimorphicegret | Dimorphic egret, *Egretta dimorpha* | there | sightings only (GBIF 1483 as *Egretta garzetta*) | added |
 | humblotheron | Humblot's heron, *Ardea humbloti* | there | sightings only (GBIF 533) | added |
 | blackheron | Black heron, *Egretta ardesiaca* | there | sightings only (GBIF 112) | added |
-| malagasyfisheagle | Madagascar fish eagle, *Haliaeetus vociferoides* | there | sightings only (GBIF 42) | added |
+| malagasyfisheagle | Madagascar fish eagle, *Icthyophaga vociferoides* | there | sightings only (GBIF 42) | added |
 | harrierhawk | Madagascar harrier-hawk, *Polyboroides radiatus* | there | sightings only (GBIF 1184) | added |
 | yellowbilledkite | Yellow-billed kite, *Milvus aegyptius* | there | sightings only (GBIF 92) | added |
 | sicklebill | Sickle-billed vanga, *Falculea palliata* | there | sightings only (GBIF 1171) | added |
@@ -1913,7 +1913,7 @@ One land, the Tibetan plateau with the Changtang and its lakes, 4,300 to 5,000 m
 | monkparakeet | Monk parakeet, *Myiopsitta monachus* | there | sightings only (GBIF 11720) | added |
 | whitewingedswallow | White-winged swallow, *Tachycineta albiventer* | there | sightings only (GBIF 7553) | added |
 | largebilledtern | Large-billed tern, *Phaetusa simplex* | there | sightings only (GBIF 7938) | added |
-| cattleegret | Western cattle egret, *Bubulcus ibis* | there | sightings only (GBIF 7016) | added |
+| cattleegret | Western cattle egret, *Ardea ibis* | there | sightings only (GBIF 7016) | added |
 
 ## borneo
 
@@ -1980,7 +1980,7 @@ The lowlands of the north-east (Sabah), checked against the sightings GBIF has o
 | bluethroatedbeeeater | Blue-throated bee-eater, *Merops viridis* | there | sightings only (GBIF 10973) | added |
 | ediblenestswiftlet | Edible-nest swiftlet, *Aerodramus fuciphagus* | there | sightings only (GBIF 4481) | added |
 | spotteddove | Spotted dove, *Spilopelia chinensis* | there | sightings only (GBIF 10834) | used here too |
-| pacificswallow | Pacific swallow, *Hirundo tahitica* | there | sightings only (GBIF 107) | used here too |
+| pacificswallow | Pacific swallow, *Hirundo javanica* | there | sightings only (GBIF 107) | used here too |
 | nightheron | Black-crowned night heron, *Nycticorax nycticorax* | there | sightings only (GBIF 2529) | used here too |
 
 ## galapagos
@@ -2031,7 +2031,7 @@ The lowlands of the north-east (Sabah), checked against the sightings GBIF has o
 | brydeswhale | Bryde's whale, *Balaenoptera edeni* | there | sightings only (GBIF 93) | added |
 | humpback | Humpback whale, *Megaptera novaeangliae* | there | sightings only (GBIF 65) | added |
 | dolphin | Bottlenose dolphin, *Tursiops truncatus* | there | sightings only (GBIF 443) | added |
-| cattleegret | Western cattle egret, *Bubulcus ibis* | there | sightings only (GBIF 8617) | added |
+| cattleegret | Western cattle egret, *Ardea ibis* | there | sightings only (GBIF 8617) | added |
 | bahamapintail | White-cheeked pintail, *Anas bahamensis* | there | sightings only (GBIF 10013) | added |
 | turnstone | Ruddy turnstone, *Arenaria interpres* | there | sightings only (GBIF 10264) | added |
 | tattler | Wandering tattler, *Tringa incana* | there | sightings only (GBIF 7548) | added |
@@ -2107,13 +2107,13 @@ The west coast: 40.8 to 43.6 south, 169.6 to 172.4 east. The high country: 43.3 
 | kaka | Kākā, *Nestor meridionalis* | west coast | sightings only (GBIF 1950) | added |
 | kelpgull | Kelp gull, *Larus dominicanus* | west coast, high country | sightings only (GBIF 8345, 10116) | taken over |
 | blueduck | Blue duck, *Hymenolaimus malacorhynchos* | west coast | sightings only (GBIF 706) | added |
-| spottedkiwi | Great spotted kiwi, *Apteryx haastii* | west coast | sightings only (GBIF 20) | added |
+| spottedkiwi | Great spotted kiwi, *Apteryx maxima* | west coast | sightings only (GBIF 20) | added |
 | spottedshag | Spotted shag, *Phalacrocorax punctatus* | west coast | sightings only (GBIF 786) | added |
 | hectorsdolphin | Hector's dolphin, *Cephalorhynchus hectori* | west coast | sightings only (GBIF 64) | added |
 | newzealandfurseal | New Zealand fur seal, *Arctocephalus forsteri* | west coast | sightings only (GBIF 755) | added |
 | tawaki | Fiordland penguin, *Eudyptes pachyrhynchus* | the west coast, winter and spring | sightings only (GBIF 3596 in the south and west of the South Island) | added, new |
 | wrybill | Wrybill, *Anarhynchus frontalis* | high country | sightings only (GBIF 753) | added |
-| doublebanded | Double-banded plover, *Charadrius bicinctus* | west coast, high country | sightings only (GBIF 15, 30) | added |
+| doublebanded | Double-banded plover, *Anarhynchus bicinctus* | west coast, high country | sightings only (GBIF 15, 30) | added |
 | nzscaup | New Zealand scaup, *Aythya novaeseelandiae* | west coast, high country | sightings only (GBIF 2188, 6221) | added |
 | pacificduck | Pacific black duck, *Anas superciliosa* | west coast, high country | sightings only (GBIF 1264, 1049) | taken over |
 | blackbilledgull | Black-billed gull, *Chroicocephalus bulleri* | west coast, high country | sightings only (GBIF 1304, 4514) | added |

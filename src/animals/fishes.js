@@ -200,6 +200,7 @@ const KIND = {
   Lutjanus: 'chub',
   Forcipiger: 'butterfly',
   Sepia: 'cuttle',
+  Ascarosepion: 'cuttle',
   Heniochus: 'banner',
   Chaetodon: 'butterfly',
   Caranx: 'jack',
@@ -210,7 +211,7 @@ const KIND = {
   Cetoscarus: 'wrasse',
   Cheilinus: 'wrasse',
   Bodianus: 'wrasse',
-  Oxyjulis: 'wrasse',
+  Halichoeres: 'wrasse',
   Platax: 'batfish',
   Paralabrax: 'bass',
   Stereolepis: 'bass',
@@ -247,7 +248,6 @@ const KIND = {
   Orcaella: 'dolphin', Inia: 'dolphin', Sotalia: 'dolphin',
   /* the Caribbean */
   Azurina: 'damsel',
-  Clepticus: 'wrasse',
   Thalassoma: 'wrasse',
   Haemulon: 'chub',
   Ocyurus: 'fusilier',
@@ -291,7 +291,7 @@ const KIND = {
   Sebastes: 'bass',
   Atherinops: 'herring',
   Embiotoca: 'chub',
-  Rhacochilus: 'chub',
+  Phanerodon: 'chub',
   Heterodontus: 'shark',
   Ophiodon: 'bass',
   /* out at night (hours.js) */
@@ -319,7 +319,7 @@ const GENERA = {
   Cetoscarus: {hd: 'beak', tail: 'lunate', tsp: 0.55, tw: 0.28, tl: 0.19},
   Cheilinus: {hd: 'hump', hu: 0.18, tl: 0.2, dor: [[0.26, 0.86, 0.2, 0.04]], anal: [[0.56, 0.86, 0.2, 0.04]]},
   Bodianus: {hd: 'big', tail: 'trunc', hu: 0.06},
-  Oxyjulis: {wd: 0.55, mx: 0.4},
+  Halichoeres: {wd: 0.55, mx: 0.4},
   Medialuna: {tail: 'lunate', tsp: 0.8, tw: 0.22},
   Epinephelus: {
     hu: 0.04, jowl: 1, dor: [[0.27, 0.58, 0.18, 0], [0.58, 0.82, 0.28, 0.02]], anal: [[0.62, 0.8, 0.28, 0.02]]
@@ -349,7 +349,6 @@ const GENERA = {
   Physeter: {hd: 'blunt', mx: 0.25, dor: [[0.62, 0.72, 0.1, 0]], pec: [0.24, 0.07, 0, 'flip']},
   Balaenoptera: {dor: [[0.7, 0.74, 0.16, 0.02]], pec: [0.22, 0.1, 0, 'flip']},
   /* those of the four seas that have files of their own (caribbean.js, midsea.js, cortez.js, kelpcoast.js) */
-  Clepticus: {tail: 'lunate', tsp: 0.6, tw: 0.26, wd: 0.5},
   Thalassoma: {tail: 'lunate', tsp: 0.4, tw: 0.34, mx: 0.4},
   Haemulon: {mx: 0.33, hu: 0.05, hd: 'mouth', tsp: 0.5, dor: [[0.27, 0.8, 0.22, 0]], anal: [[0.62, 0.77, 0.26, 0.02]]},
   Ocyurus: {tl: 0.28, tsp: 0.55, tw: 0.24, dor: [[0.28, 0.76, 0.17, 0]]},
@@ -376,7 +375,7 @@ const GENERA = {
   Anisotremus: {hu: 0.14, mx: 0.32, dor: [[0.25, 0.8, 0.22, 0]]},
   Sebastes: {tail: 'trunc', jowl: 0.6, dor: [[0.25, 0.56, 0.3, 0.02], [0.57, 0.78, 0.28, 0.02]], anal: [[0.62, 0.76, 0.28, 0.02]]},
   Embiotoca: {mx: 0.4, tsp: 0.5, dor: [[0.28, 0.82, 0.18, 0]], anal: [[0.56, 0.82, 0.14, 0]]},
-  Rhacochilus: {mx: 0.4, tsp: 0.5, dor: [[0.28, 0.82, 0.18, 0]], anal: [[0.56, 0.82, 0.14, 0]]},
+  Phanerodon: {mx: 0.4, tsp: 0.5, dor: [[0.28, 0.82, 0.18, 0]], anal: [[0.56, 0.82, 0.14, 0]]},
   Heterodontus: {
     hd: 'horn', eye: 0.02, dp: 1.2, hu: 0.1, wd: 0.95, mx: 0.23, tp: 0.3, dor: [[0.27, 0.41, 0.62, 0.05], [0.56, 0.67, 0.5, 0.05]],
     anal: [[0.71, 0.76, 0.2, 0.03]], tl: 0.21, ped: 0.14, amp: 0.1, bp: 1.2, pec: [0.25, 0.2, 0, 'wing'], rnd: 1, spk: 1,
@@ -408,6 +407,9 @@ const LATIN = {
   'Epinephelus costae': {dp: 0.9, hu: 0, mx: 0.36, tail: 'trunc', jowl: 0.7},
   'Epinephelus tukula': {dp: 1.05, hu: 0.08, mx: 0.35, wd: 0.62, tp: 0.46},
   'Mycteroperca rosacea': {dp: 0.94, mx: 0.35, jowl: 0.8, tl: 0.2},
+  /* the creole wrasse is a hogfish by its name (it was Clepticus) and none by its build: slender, small-headed,
+     with a sickle of a tail, a fish of the open water over the reef */
+  'Bodianus parrae': {hd: FISH.hd, hu: FISH.hu, tail: 'lunate', tsp: 0.6, tw: 0.26, wd: 0.5},
   'Mycteroperca jordani': {dp: 0.94, mx: 0.38, tp: 0.46, dor: [[0.28, 0.58, 0.09, 0], [0.59, 0.8, 0.24, 0.03]], tl: 0.17}
 };
 function makeFrame(def) {

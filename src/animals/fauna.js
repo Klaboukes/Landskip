@@ -679,7 +679,6 @@ function troop(group, def, time, cosView) {
 }
 /* THE FOUR-LEGGED ANIMALS: the herd here; how each walks and how it is painted is in beasts.js */
 function quads(group, def, time, dt, cosView) {
-  if (group.g.cross) return herd(group, def, time, cosView);
   if (def.perched) return troop(group, def, time, cosView);
   /* the herd moves on now and then, to a place nearby */
   if (!group.g.rest) group.t -= dt; /* a herd that rests stays where it lies */

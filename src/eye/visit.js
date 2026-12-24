@@ -338,7 +338,6 @@ function* fancy(first) {
       if (
         group.show ||
         group.going ||
-        group.g.cross ||
         !group.list.length ||
         AIR_FORMS[form] ||
         WHALE_FORMS[form] ||

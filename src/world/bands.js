@@ -27,11 +27,16 @@ export const BANDS = {
   /* the salt lakes of the steppe: Tengiz has the northernmost great colony there is */
   steppe: {
     kind: 'flamingo', share: 0.6, n: [320, 900], line: 0.24, deep: 0.5, dry: 0, wide: 9, room: 1.6, sheet: [60, 160], layouts: ['lakes']
+  },
+  /* on the red lagoons of the Altiplano (band, of a lagoon in altiplano.js): James's flamingos, that breed there by the
+     ten thousand */
+  saltlakes: {
+    kind: 'jamesflamingo', share: 0.75, n: [900, 2400], line: 0.3, deep: 0.62, dry: 0, wide: 14, room: 1.5, sheet: [120, 300]
   }
 };
-/* that of this world: by its part, or by its region where that is all one land (in the shapes it names) */
+/* that of this world: by its part, by its lagoon, or by its region where that is all one land (in the shapes it names) */
 const bandOf = W => {
-  const band = BANDS[W.part ? W.part.key : W.biome];
+  const band = BANDS[W.part ? W.part.key : (W.lagoon && W.lagoon.band) || W.biome];
   return band && (!band.layouts || band.layouts.includes(W.layout)) ? band : null;
 };
 /* TURN: how tight a sheet wheels, seconds of flight on the radius (as in crowds.js). MARCH: metres the band wades to

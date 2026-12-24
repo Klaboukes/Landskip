@@ -279,7 +279,8 @@ const KIND = {
   /* of the dry south of Africa (namib.js) */
   Torgos: 'vulture', Melierax: 'buzzard', Pterocles: 'dove',
   /* of the steppe (steppe.js) */
-  Circus: 'buzzard', Ichthyaetus: 'gull'
+  Circus: 'buzzard', Ichthyaetus: 'gull',
+  Vultur: 'vulture', Geranoaetus: 'buzzard', Orochelidon: 'swallow', Systellura: 'nightjar'
 };
 const GENERA = {
   /* a skimmer: a bill like a knife, its lower half the longer; long wings that it holds and beats above its back, to keep
@@ -296,6 +297,8 @@ const GENERA = {
     bb: 0.1, bd: 0.045, bw: 0.04, nl: 0.28, na: -0.08, nw: 0.016, bk: 0.05, bkw: 0.018, bc: 0.5, bill: 'bent', tl: 0.05,
     lg: 0.3, c0: 0.15, c1: 0.14, c2: 0.04, fing: 0, af: 0.08, hb: 0.2, amp: 0.45, fq: 4
   },
+  /* a condor: the wing as broad at the hand as at the body, held flat, its fingers long and spread */
+  Vultur: {c0: 0.29, c1: 0.3, c2: 0.24, fing: 7, fl: 0.11, ar: 0.41, hold: [0.05, 0.05], tl: 0.12, tw: 0.07, nl: 0.045, hd: 0.034},
   Cathartes: {
     hold: [0.27, 0.04], rock: 0.12, tl: 0.14, c0: 0.22, c1: 0.23, c2: 0.15, fing: 6, fl: 0.07, hd: 0.025, hl: 0.035
   },

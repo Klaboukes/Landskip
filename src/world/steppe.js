@@ -108,10 +108,6 @@ export const FAUNA = {
     col2: rgb(0.9, 0.9, 0.9), back: rgb(0.8, 0.81, 0.83), prim: rgb(0.1, 0.1, 0.11), bill: rgb(0.45, 0.46, 0.48),
     pouch: rgb(0.95, 0.42, 0.1), cheek: rgb(0.86, 0.82, 0.76), crest: rgb(0.92, 0.92, 0.91), feet: rgb(0.3, 0.31, 0.34)
   }),
-  ruddyshelduck: swimmer('Ruddy shelduck', 'Tadorna ferruginea', 0.64, [2, 8], rgb(0.76, 0.36, 0.09), {
-    col2: rgb(0.88, 0.68, 0.44), neckc: rgb(0.8, 0.5, 0.22), breast: rgb(0.76, 0.36, 0.09), back: rgb(0.74, 0.36, 0.1),
-    prim: rgb(0.04, 0.045, 0.05), stern: rgb(0.05, 0.05, 0.055), bill: rgb(0.05, 0.05, 0.05), feet: rgb(0.07, 0.07, 0.07)
-  }),
   whiteheadedduck: swimmer('White-headed duck', 'Oxyura leucocephala', 0.45, [3, 9], rgb(0.44, 0.24, 0.12), {
     col2: rgb(0.95, 0.95, 0.93), breast: rgb(0.36, 0.16, 0.07), back: rgb(0.46, 0.28, 0.16), prim: rgb(0.3, 0.2, 0.13),
     crown: rgb(0.04, 0.04, 0.04), bill: rgb(0.26, 0.5, 0.82), feet: rgb(0.2, 0.2, 0.2),
@@ -261,7 +257,6 @@ Demoiselle crane: It is the smallest of the cranes, and yet some cross the Himal
 Little bustard: The cock stamps, gives a dry rattle and leaps up, showing his white wings. One of his feathers is cut short, and whistles as he flies.
 Sociable lapwing: It likes to nest where herds have grazed the grass short, near the villages. Nearly all that are left breed on the Kazakh steppe.
 Dalmatian pelican: It is one of the heaviest birds that fly. In the breeding season the pouch turns orange-red, and the curls on its neck stand up.
-Ruddy shelduck: It nests in holes, in a bank or an old marmot burrow, sometimes far from water. In Buddhist lands it is held sacred for its robe's colour.
 White-headed duck: In spring the drake's swollen bill turns sky blue. It would rather dive than fly, and holds its stiff tail straight up.
 Pallas's gull: It is one of the largest gulls, and the largest with a black head. It nests on islands in the steppe lakes.
 Rosy starling: Its flocks go where the locusts are, and may breed in one place in thousands and be gone the next year. In China farmers build houses of stone for it.
@@ -273,6 +268,6 @@ Lesser kestrel: It lives in colonies, in old tombs, barns and cliffs, and eats m
 Red-footed falcon: It moves into the old nests of rooks, many pairs together. In autumn it flies all the way to the south of Africa.
 `;
 export const PLACE = {
-  name: 'The Kazakh steppe', at: [49, 66], good: [],
+  name: 'The Kazakh steppe', at: [49, 66], good: [613, 616, 633, 638, 657],
   story: 'This is the largest dry steppe on Earth, and in summer the feather grass runs before the wind like water. For thousands of years people crossed it with their herds; some of the earliest signs of tame horses were found here. | In the 1950s the plough turned over vast stretches of it. Where fields were left again in the 1990s the grass has come back, and with it the saiga.'
 };

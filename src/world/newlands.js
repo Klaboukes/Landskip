@@ -10,10 +10,12 @@
 // Besides these it needs its picture in pictures/places, by its key, and its table in docs/RANGES.md.
 import * as redcentre from './redcentre.js';
 import * as namib from './namib.js';
+import * as tibet from './tibet.js';
 import * as pantanal from './pantanal.js';
+import * as altiplano from './altiplano.js';
 import * as steppe from './steppe.js';
 
-export const LANDS = {redcentre, namib, pantanal, steppe};
+export const LANDS = {redcentre, namib, pantanal, altiplano, tibet, steppe};
 
 /* WHICH NUMBERS LIE THERE. The regions that were there before them are drawn as they always were, and then some of the
    numbers go to a later one instead, by dice of their own: as many as these weigh among them all. So a number keeps its

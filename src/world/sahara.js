@@ -249,7 +249,7 @@ Egyptian vulture: It breaks ostrich eggs by throwing stones at them, one of the 
 Spiny-tailed lizard: It eats plants, and is dark in the morning and pale at noon. In its burrow it bars the way with its spiny tail.
 `;
 export const PLACE = {
-  name: 'The Sahara', at: [21.5, 13], good: [],
+  name: 'The Sahara', at: [21.5, 13], good: [1820, 1869, 1802, 1822, 1828],
   story: 'Some eight thousand years ago this was grassland with lakes, and people painted cattle and giraffes on the rocks. | ' +
     'Hardly any rain falls at Ounianga. Its lakes are fed from below, by water that has lain in the rock since that green time.'
 };

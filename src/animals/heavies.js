@@ -151,10 +151,10 @@ FORMS.yak = {
   hind: [[0.17, 0.13], [0.2, 0.14], [0.125, 0.1], [0.075, 0.065], [0.058, 0.055], [0.066, 0.062]],
   fore: [[0.18, 0.13], [0.15, 0.12], [0.1, 0.09], [0.075, 0.07], [0.058, 0.056], [0.066, 0.062]],
   skull: [
-    [-0.12, 0.02, 0.2, 0.19], [0.08, 0.04, 0.27, 0.24], [0.32, 0, 0.23, 0.205], [0.6, -0.04, 0.17, 0.15],
-    [0.83, -0.065, 0.16, 0.15], [0.97, -0.08, 0.14, 0.14], [1.02, -0.09, 0.08, 0.09]
+    [-0.12, 0.02, 0.22, 0.22], [0.08, 0.04, 0.3, 0.27], [0.3, 0.005, 0.27, 0.24], [0.54, -0.035, 0.215, 0.19],
+    [0.74, -0.055, 0.195, 0.185], [0.88, -0.07, 0.175, 0.175], [0.95, -0.085, 0.1, 0.11]
   ],
-  tail: 'hair', tailLong: 0.62, belly: [0.8, 0.8, 0.8], low: 0.9, fur: 1
+  large: 1.14, tail: 'hair', tailLong: 0.66, belly: [0.8, 0.8, 0.8], low: 0.9, fur: 1
 };
 FORMS.kiang = {
   ...FORMS.horse,
@@ -619,15 +619,16 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
         /* from the dock's end the hair spreads; the middle ones hang lowest and lie on top */
         beside = ((k % 2 ? 1 : -1) * Math.ceil(k / 2)) / 3,
         long = form.tailLong * lerp(1.04, 0.8, Math.abs(beside)) * lerp(0.92, 1.06, own),
-        out = beside * 0.045,
-        back = 0.085 + 0.03 * beside * eyeSide,
+        /* a yak's is a brush as thick as its thigh */
+        out = beside * (isYak ? 0.085 : 0.045),
+        back = (isYak ? 0.115 : 0.085) + (isYak ? 0.05 : 0.03) * beside * eyeSide,
         colour = shade(def.mane, lerp(0.82, 1.2, own));
       ink(214 + k);
       mark(
         rootAlong + 0.03, rootUp + 0.01, out * 0.4, rootAlong - back - 0.2 * flies,
         floor(rootUp - long * lerp(0.4, 0.12, flies)), out + sway * 0.5,
         rootAlong - back * lerp(0.75, 1, own) - 0.42 * flies - 0.24 * lying,
-        floor(rootUp - long * lerp(1, 0.52, flies)), out * 1.3 + sway * 1.6, 0.1, colour, colour, 1, 0.35,
+        floor(rootUp - long * lerp(1, 0.52, flies)), out * 1.3 + sway * 1.6, isYak ? 0.15 : 0.1, colour, colour, 1, isYak ? 0.2 : 0.35,
         0.03 - 0.002 * k, bodyDetail
       );
     }
@@ -730,72 +731,111 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
     }
   }
 
-  /* A YAK'S SKIRT: long hair that hangs from its flanks, its shoulders and its haunches down to the knees, all round. First
-     what it is as a whole, broad and dark, then locks of every length on it, browner at their ends, that sway with its
-     walk. Lying, it is spread on the ground */
+  /* A YAK'S SKIRT: long hair that hangs from its flanks, its shoulders and its haunches nearly to the hocks, all round. It is
+     one dark curtain: broad flat strokes that overlap by half, close in tone to each other and to the body, darker toward the
+     hem. The hem is a fringe of locks of the same dark, rooted high inside the curtain, so that only their ends show; over
+     the top lies the hair of the back, warmer and lighter. (Pale pointed locks all over the flank read as feathers stuck on
+     it, and flickered.) The hair swings in one slow wave along the body, neighbours together. Lying, it is spread on the
+     ground */
   function skirt() {
     const floor = up => (lying > 0 ? Math.max(up, lerp(-1, ground + 0.02, lying)) : up),
-      sway = i => Math.sin(animal.cycle * 2 * PI * 2 + i * 1.7) * 0.012 * Math.min(1, animal.v * 1.4),
-      brown = mix3(coat, def.coat2, 0.35);
+      sway = u => Math.sin(animal.cycle * 2 * PI * 2 - u * 0.55) * 0.011 * Math.min(1, animal.v * 1.4),
+      hemAt = u => 0.215 + 0.035 * Math.cos(u * 1.9 + seed) + 0.05 * smooth(1.1, 0.2, u);
     for (let s = -1; s <= 1; s += 2) {
       const near = smooth(-0.3, 0.3, s * eyeSide),
         at = s < 0 ? 0 : 60,
+        light = lerp(0.62, 0.95, near),
         /* from before or behind both sides hang beside the legs; from the side the far one is only its hem */
-        seen = lerp(0.85, 1, near) * bodyDetail;
-      for (let k = 0; k < 6; k++) {
-        const u = lerp(0.75, 6.1, k / 5),
-          tone = shade(times(coat, 0.74), lerp(0.62, 0.95, near)),
-          hem = floor(lerp(0.25, 0.17, Math.sin((PI * k) / 5)) + 0.03 * hash(seed, 960 + k));
-        onTube(trunk, u, s * 1.75, 0);
+        seen = lerp(0.85, 1, near) * bodyDetail,
+        curtain = 9;
+      for (let k = 0; k < curtain; k++) {
+        const u = lerp(0.55, 6.5, k / (curtain - 1)),
+          grain = 0.95 + 0.1 * hash(seed, 940 + at + k),
+          top = shade(coat, light * grain * 0.98),
+          foot = shade(coat, light * grain * 0.66),
+          hem = floor(hemAt(u) + 0.03);
+        onTube(trunk, u, s * 0.95, 0);
+        const high = spot[1],
+          along = spot[0],
+          from = spot[2];
+        onTube(trunk, u, s * 1.6, 0);
         ink(960 + at + k);
+        /* the odd ones lie over the even ones, each clear of the last by the same step: they never cut into each other */
         mark(
-          spot[0], spot[1], spot[2] * 0.92, spot[0] - 0.01, lerp(spot[1], hem, 0.55), spot[2] * 0.98 + sway(k) * 0.4,
-          spot[0] - 0.025 + sway(k), hem, spot[2] * 0.95, 0.3, tone, tone, 0, 0.35, 0.03 + 0.002 * k, seen
+          along, high, from, spot[0], lerp(high, hem, 0.5), spot[2] * 1.02 + sway(u) * 0.3, spot[0] - 0.02 + sway(u), hem,
+          spot[2], 0.27, top, foot, 0, 0.12, 0.034 + (k & 1 ? 0.012 : 0) + 0.0012 * k, seen
         );
       }
       if (midDetail <= 0) continue;
-      /* they are rooted high on the flank, under the hair of the back, and hardly differ from what they lie on: pale ones
-         looked like feathers stuck on it. Each lies clear of the hide and of the next (its lift): level with it, they
-         cut in and out of it at every step, and flickered */
-      for (let k = 0; k < 26; k++) {
+      const locks = 17;
+      for (let k = 0; k < locks; k++) {
         const own = hash(seed, 1000 + at + k),
-          along = (k * 0.618034 + 0.07 * own) % 1,
-          u = lerp(0.35, 6.5, along),
-          low = k % 3,
-          round = s * lerp(0.75, 1.85, (low + own) / 3),
-          tone = lerp(0.82, 1.16, hash(seed, 1040 + at + k)) * lerp(0.7, 0.98, near),
-          c1 = shade(coat, tone),
-          c2 = shade(brown, tone * 1.04);
-        onTube(trunk, u, round, 0);
-        const hem = floor(lerp(0.3, 0.13, own) + (low ? 0 : 0.08)),
-          out = spot[2] * (1.04 + 0.03 * low),
-          back = lerp(0.015, 0.07, hash(seed, 1080 + k));
+          u = lerp(0.35, 6.75, (k + 0.6 * own) / locks),
+          /* it begins in the tone the curtain has at its root */
+          tone = light * lerp(0.96, 1.04, hash(seed, 1040 + at + k)),
+          root = shade(coat, tone * 0.77),
+          end = shade(coat, tone * 0.58),
+          hem = floor(hemAt(u) - lerp(0, 0.055, hash(seed, 1080 + at + k)));
+        onTube(trunk, u, s * 1.6, 0);
         ink(1000 + at + k);
         mark(
-          spot[0] + 0.02, spot[1] + 0.02, out * 1.02, spot[0], lerp(spot[1], hem, 0.5), out, spot[0] - back + sway(k), hem, out,
-          lerp(0.1, 0.16, own), c1, c2, k & 1 ? 2 : 1, 0.35, 0.058 + 0.0016 * k,
-          midDetail * smooth(-0.5, 0.1, s * eyeSide + 0.35)
+          spot[0] + 0.015, lerp(spot[1], hem, 0.25), spot[2] * 1.01, spot[0], lerp(spot[1], hem, 0.66), spot[2] * 1.03,
+          spot[0] - 0.035 + sway(u), hem, spot[2], lerp(0.085, 0.125, own), root, end, 1, 0.15, 0.062 + 0.0008 * k,
+          midDetail * lerp(0.7, 1, near)
+        );
+      }
+      /* a few long strands down the curtain, hardly lighter or darker than it: the fall of the hair */
+      for (let k = 0; fineDetail > 0 && k < 9; k++) {
+        const own = hash(seed, 1200 + at + k),
+          u = lerp(0.7, 6.3, ((k * 0.618034 + 0.1 * own) % 1)),
+          tone = light * (k & 1 ? 0.98 : 0.74),
+          colour = shade(coat, tone);
+        onTube(trunk, u, s * lerp(0.95, 1.3, own), 0);
+        const high = spot[1],
+          along = spot[0];
+        onTube(trunk, u, s * 1.6, 0);
+        ink(1200 + at + k);
+        mark(
+          along, high, spot[2] * 0.94, spot[0] + 0.005, lerp(high, hemAt(u), 0.4), spot[2] * 1.03, spot[0] - 0.02 + sway(u) * 0.7,
+          floor(lerp(high, hemAt(u), 0.8)), spot[2] * 1.02, 0.035, colour, times(colour, 0.8), 1, 0.3, 0.078 + 0.0006 * k,
+          fineDetail * near * 0.55
         );
       }
     }
+    /* the hair of the back, that parts along the spine and falls over the top of the curtain; warmest along the ridge */
+    const warm = mix3(coat, def.coat2, 0.5);
+    for (let s = -1; s <= 1; s += 2)
+      for (let k = 0; k < 7; k++) {
+        /* it lies back from the shoulder to the rump, each lock running out over the next, so that no blunt end shows */
+        const u = lerp(6.9, 1.5, k / 6);
+        tint(mix3(coat, warm, 0.35));
+        strip(trunk, u, u - 1.1, Math.max(0.1, u - 2.7), s * (k & 1 ? 0.3 : 0.55), s * (k & 1 ? 0.95 : 1.2), 1250 + k + (s > 0 ? 8 : 0),
+          k & 1 ? 1 : 0.95, 0.066 + 0.002 * k, bodyDetail, 1.35, s * 0.16, 1);
+      }
+    tint(times(warm, 1.22));
+    strip(trunk, 4.6, 3, 1.3, -0.24, 0.24, 1266, 1, 0.082, trunkShare, 1.2, 0, 1);
+    strip(trunk, 6.9, 5.4, 3.2, -0.24, 0.24, 1267, 1, 0.085, trunkShare, 1.2, 0, 1);
+    tint(coat);
     /* the hair of its breast, between and before the fore legs, and what falls from the hump over the shoulder */
     for (let k = 0; k < 7; k++) {
       const out = (k - 3) * 0.055,
-        tone = shade(coat, lerp(0.7, 1.1, hash(seed, 1130 + k)));
+        tone = lerp(0.66, 0.84, hash(seed, 1130 + k)),
+        root = shade(coat, tone * 1.1),
+        end = shade(coat, tone * 0.82);
       ink(1130 + k);
       mark(
-        0.42 * def.len, 0.62, out * 0.9, 0.46 * def.len, 0.44, out * 1.15,
-        0.43 * def.len + sway(k), floor(lerp(0.2, 0.3, hash(seed, 1140 + k))), out * 1.15,
-        0.12, tone, tone, 1, 0.45, 0.02, bodyDetail
+        0.42 * def.len, 0.66, out * 0.9, 0.46 * def.len, 0.45, out * 1.15,
+        0.43 * def.len + sway(6.5), floor(lerp(0.2, 0.28, hash(seed, 1140 + k))), out * 1.15,
+        0.15, root, end, k & 1 ? 1 : 0, 0.15, 0.02 + 0.002 * k, bodyDetail
       );
     }
   }
   /* its horns: grey, smooth, out to the side from a broad brow, then up and forward, and the points in and back */
   function yakHorn(s, light, own) {
     if (midDetail <= 0) return;
-    const scale = grown ? 1.12 : 0.82,
-      base = shade([0.24, 0.225, 0.21], light),
-      tip = shade([0.1, 0.092, 0.088], light);
+    const scale = grown ? 1.24 : 0.86,
+      base = shade([0.15, 0.138, 0.128], light),
+      tip = shade([0.055, 0.05, 0.048], light);
     ink(378 + own * 4);
     onHead(
       0.02, 0.2, s * 0.14, -0.04, 0.2, s * 0.44 * scale, 0.05 * scale, 0.36 * scale, s * 0.68 * scale, 0.14,
@@ -806,7 +846,7 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
       0.1, base, tip, 1, 0.14, 0.052, midDetail
     );
     /* the wool between them, that falls over the brow */
-    const wool = shade(times(coat, 1.3), light);
+    const wool = shade(times(coat, 0.98), light);
     onHead(
       -0.12, 0.24, s * 0.05, 0.08, 0.32, s * 0.09, 0.32, 0.12, s * 0.12, 0.2, wool, wool, 2, 0.5, 0.056, midDetail
     );
@@ -989,7 +1029,7 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
       skull.high[k] = high * headLong;
       skull.broad[k] = tubes.broad[k] * headLong;
     }
-    const face = kind === 'ox' ? times(coat, 1.16) : kind === 'moose' ? times(coat, 1.25) : def.darkneck || coat,
+    const face = isYak ? times(coat, 0.92) : kind === 'ox' ? times(coat, 1.16) : kind === 'moose' ? times(coat, 1.25) : def.darkneck || coat,
       muzzle = muzzleOf(),
       last = skull.n - 1;
     tint(face);
@@ -1012,7 +1052,7 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
         const first = (r - 0.5 * (m & 1)) * (PI / 4),
           /* a cat is pale at its lips and its chin, not on the bridge of its nose */
           below = kind === 'cat' ? smooth(0.75, -0.1, Math.cos(first + PI / 8)) : 1;
-        tint(m ? face : mix3(face, muzzle, below));
+        tint(m ? face : mix3(face, muzzle, isYak ? 0.5 : below));
         strip(
           skull, u0, u1, u2, first, first + PI / 4, 310 + m * 8 + r, 1.04, 0.024 + 0.003 * m, bodyDetail, 1.4, 0, 0
         );
@@ -1107,7 +1147,7 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
   function ears(s, light, own) {
     if (midDetail <= 0) return;
     const twitch = 0.03 * Math.sin(time * 0.7 + animal.ph * 3 + s) * Math.max(0, Math.sin(time * 0.31 + animal.ph)),
-      outer = shade(times(coat, kind === 'eland' ? 0.94 : kind === 'ox' ? 1.75 : 0.84), light),
+      outer = shade(times(coat, kind === 'eland' ? 0.94 : isYak ? 1.05 : kind === 'ox' ? 1.75 : 0.84), light),
       inner = shade(times(coat, kind === 'hippo' ? 0.75 : 0.5), light),
       ear = (x0, y0, z0, x1, y1, z1, x2, y2, z2, width, lift = 0.075) => {
         ink(370 + own * 3);
@@ -1217,9 +1257,28 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
     put(0.08, 0.2, 0.36, 0.26, 0.16, 0.38, 0.44, 0.24, 0.32, 0.075, bone, point, 1, 0.036);
   }
 
+  /* the beard of a bearded pig (beard: its colour): long pale hair that stands off the cheek and the jaw, and a tuft on
+     the bridge of the nose */
+  function beard(s, light, seen, own) {
+    const hair = shade(def.beard, light),
+      tip = shade(times(def.beard, 0.8), light),
+      share = midDetail * lerp(0.5, 1, seen);
+    ink(360 + own * 10);
+    for (let k = 0; k < 6; k++) {
+      const along = lerp(0.3, 0.84, k / 5),
+        long = lerp(0.3, 0.16, k / 5) * (0.9 + 0.3 * hash(seed, k + own * 7));
+      onHead(
+        along, -0.05, s * lerp(0.2, 0.12, k / 5), along - 0.05, -0.05 - long * 0.6, s * lerp(0.27, 0.17, k / 5),
+          along - 0.13, -0.08 - long,
+        s * lerp(0.2, 0.12, k / 5), 0.13, hair, tip, 1, 0.35, 0.046, share
+      );
+    }
+    onHead(0.56, 0.1, s * 0.03, 0.64, 0.16, s * 0.07, 0.6, 0.14, s * 0.15, 0.09, hair, tip, 1, 0.35, 0.05, share);
+  }
   /* the tusks of the swine, out of the lip and up; a warthog has the longer ones, and warts under its eyes */
   function swine(s, light, seen, own) {
     const isWarthog = def.tusk > 1;
+    if (def.beard && midDetail > 0) beard(s, light, seen, own);
     if (isWarthog && midDetail > 0) {
       const wart = shade(times(coat, 0.72), light);
       ink(390 + own * 4);

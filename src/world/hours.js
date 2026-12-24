@@ -102,6 +102,11 @@ KEEPS.day.push(
   'whitenapedflight'
 );
 
+/* those of the rain forest of Borneo (borneo.js) */
+KEEPS.both.push('pygmyelephant', 'beardedpig', 'sambar');
+KEEPS.dayhid.push('longtailedmacaque', 'stormsstork');
+KEEPS.dark.push('largeflyingfox');
+
 /* THE WEATHER, for the birds of the air alone. sun: it sails on air the sun has warmed, or hunts the insects that air
    lifts; there is none under a closed sky, in rain or snow, or before a storm. low: a hunter of insects that comes down
    low with them under a grey sky, but not in rain. A kind that no list names flies in any weather */
@@ -114,6 +119,8 @@ export const SKY = {
     ...KEEPS.dark, 'barnowl', 'ambarnowl', 'tawnyowl', 'uralowl'
   ]
 };
+SKY.sun.push('bluethroatedbeeeater');
+SKY.low.push('ediblenestswiftlet');
 const FAMILY_SKY = {soar: 'sun'};
 
 /* the kinds as nature.js has them get their habit, and what weather they want */

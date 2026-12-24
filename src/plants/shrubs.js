@@ -79,6 +79,12 @@ const PALM = {
   yucca: {
     stems: 2, strap: 1, lean: 0.22, bow: 0.3, top: 0.62, fronds: 18, arch: 0.8, droop: 0.05, tw: 0.5, skirt: 1, dead: 1, len: 0.8
   },
+  /* a tree fern: a slim dark stem and a wide level wheel of fronds that arch over at their ends, a few dead ones under it */
+  treefern: {lean: 0.05, bow: 0.3, top: 0.84, fronds: 13, arch: 0.62, droop: 0.62, tw: 0.75, dead: 1, len: 1},
+  /* a nibong: many thin straight stems from one foot, each with a small head of hanging feathers */
+  oncosperma: {stems: 6, lean: 0.09, bow: 0.25, top: 0.88, fronds: 11, arch: 0.42, droop: 0.95, tw: 0.42},
+  /* a fishtail palm: a clump of short stems, the leaf in ragged fishtails */
+  caryota: {stems: 4, lean: 0.12, bow: 0.35, top: 0.72, fronds: 9, arch: 0.7, droop: 0.7, tw: 0.5},
   /* the Bismarck palm: a stout smooth stem, and a round head of great stiff fans that hardly droop */
   bismarckia: {fan: 1, lean: 0.03, bow: 0.1, top: 0.86, fronds: 17, arch: 0.55, droop: 0.05, tw: 1.7, dead: 1,
     len: 1.1},
@@ -93,6 +99,7 @@ const PKIND = {
   Cocos: 'cocos', Roystonea: 'royal', Thrinax: 'thrinax', 'Phoenix theophrasti': 'phoenix', 'Phoenix reclinata': 'reclinata', 'Phoenix paludosa': 'paludosa',
   'Phoenix dactylifera': 'dactylifera', 'Hyphaene thebaica': 'thebaica',
   Phoenix: 'phoenix', Hyphaene: 'hyphaene', Washingtonia: 'washingtonia', Pandanus: 'pandanus', Nypa: 'nypa',
+  Alsophila: 'treefern', Oncosperma: 'oncosperma', Caryota: 'caryota',
   Bismarckia: 'bismarckia', Pachypodium: 'pachypodium',
   Cordyline: 'cordyline', Acrostichum: 'fern', Yucca: 'yucca', Copernicia: 'copernicia', Attalea: 'attalea'
 };

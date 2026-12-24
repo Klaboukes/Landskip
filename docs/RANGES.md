@@ -1914,6 +1914,74 @@ One land, the Tibetan plateau with the Changtang and its lakes, 4,300 to 5,000 m
 | largebilledtern | Large-billed tern, *Phaetusa simplex* | there | sightings only (GBIF 7938) | added |
 | cattleegret | Western cattle egret, *Bubulcus ibis* | there | sightings only (GBIF 7016) | added |
 
+## borneo
+
+The lowlands of the north-east (Sabah), checked against the sightings GBIF has of the whole island, the Malaysian and the Indonesian side.
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| tualang | Tualang, *Koompassia excelsa* | there | sightings only (GBIF 113) | added |
+| redmeranti | Light red meranti, *Shorea leprosula* | there | sightings only (GBIF 322) | added |
+| seraya | Seraya, *Shorea parvifolia* | there | sightings only (GBIF 640) | added |
+| kapur | Bornean camphor, *Dryobalanops lanceolata* | there | sightings only (GBIF 169) | added |
+| keruing | Keruing, *Dipterocarpus grandiflorus* | there | sightings only (GBIF 66) | added |
+| belian | Bornean ironwood, *Eusideroxylon zwageri* | there | sightings only (GBIF 203) | added |
+| simpoh | Tree simpoh, *Dillenia excelsa* | there | sightings only (GBIF 356) | added |
+| mahang | Giant macaranga, *Macaranga gigantea* | there | sightings only (GBIF 137) | added |
+| riverfig | Cluster fig, *Ficus racemosa* | there | sightings only (GBIF 71) | added |
+| redsaraca | Red saraca, *Saraca declinata* | there | sightings only (GBIF 352) | added |
+| bungur | Bungur, *Lagerstroemia speciosa* | there | sightings only (GBIF 67) | added; planted as well |
+| pedada | Crabapple mangrove, *Sonneratia caseolaris* | there | sightings only (GBIF 76) | added |
+| bakau | Tall-stilt mangrove, *Rhizophora apiculata* | there | sightings only (GBIF 776) | added |
+| nipa | Nipa palm, *Nypa fruticans* | there | sightings only (GBIF 227) | used here too |
+| nibong | Nibong, *Oncosperma tigillarium* | there | sightings only (GBIF 77) | added |
+| fishtail | Clustering fishtail palm, *Caryota mitis* | there | sightings only (GBIF 71) | added |
+| treefern | Lowland tree fern, *Alsophila latebrosa* | there | sightings only (GBIF 127) | added |
+| rasau | Rasau, *Pandanus helicopus* | there | sightings only (GBIF 18) | added |
+| casuarina | Beach she-oak, *Casuarina equisetifolia* | there | sightings only (GBIF 72) | used here too |
+| seaalmond | Sea almond, *Terminalia catappa* | there | sightings only (GBIF 66) | used here too |
+| leea | Bandicoot berry, *Leea indica* | there | sightings only (GBIF 261) | added |
+| wildbanana | Bornean wild banana, *Musa borneensis* | there | sightings only (GBIF 74) | added; found on Borneo alone |
+| giantalocasia | Giant alocasia, *Alocasia robusta* | there | sightings only (GBIF 69) | added |
+| torchginger | Torch ginger, *Etlingera elatior* | there | sightings only (GBIF 139) | added |
+| yellowsimpoh | Shrubby simpoh, *Dillenia suffruticosa* | there | sightings only (GBIF 392) | added |
+| senduduk | Straits rhododendron, *Melastoma malabathricum* | there | sightings only (GBIF 409) | added |
+| kockiana | Climbing bauhinia, *Bauhinia kockiana* | there | sightings only (GBIF 325) | added |
+| pagodaflower | Pagoda flower, *Clerodendrum paniculatum* | there | sightings only (GBIF 62) | added |
+| hibiscus | Sea hibiscus, *Hibiscus tiliaceus* | there | sightings only (GBIF 204) | used here too |
+| leatherfern | Golden leather fern, *Acrostichum aureum* | there | sightings only (GBIF 59) | used here too |
+| naupaka | Beach naupaka, *Scaevola taccada* | there | sightings only (GBIF 90) | used here too |
+| kunai | Cogon grass, *Imperata cylindrica* | there | sightings only (GBIF 38) | added |
+| carpetgrass | Broadleaf carpetgrass, *Axonopus compressus* | there | sightings only (GBIF 22) | added |
+| giantswordfern | Giant sword fern, *Nephrolepis biserrata* | there | sightings only (GBIF 129) | used here too |
+| bakung | Bakung, *Hanguana malayana* | there | sightings only (GBIF 90) | added |
+| crepeginger | Crepe ginger, *Cheilocostus speciosus* | there | sightings only (GBIF 250) | added |
+| bambooorchid | Bamboo orchid, *Arundina graminifolia* | there | sightings only (GBIF 332) | added |
+| javaixora | Javanese ixora, *Ixora javanica* | there | sightings only (GBIF 25) | added |
+| beachlily | Giant crinum lily, *Crinum asiaticum* | there | sightings only (GBIF 31) | used here too |
+| morningglory | Beach morning glory, *Ipomoea pes-caprae* | there | sightings only (GBIF 172) | used here too |
+| proboscismonkey | Proboscis monkey, *Nasalis larvatus* | there | sightings only (GBIF 2718) | added; found on Borneo alone, in the forest along rivers and the shore |
+| longtailedmacaque | Long-tailed macaque, *Macaca fascicularis* | there | sightings only (GBIF 2736) | added |
+| pygmyelephant | Bornean elephant, *Elephas maximus* | there | sightings only (GBIF 717) | added; the race of the north-east of the island, along the Kinabatangan and the Segama |
+| beardedpig | Bearded pig, *Sus barbatus* | there | sightings only (GBIF 717) | added |
+| sambar | Sambar, *Rusa unicolor* | there | sightings only (GBIF 415) | added |
+| stormsstork | Storm's stork, *Ciconia stormi* | there | sightings only (GBIF 4612) | added; rare, along quiet forest rivers |
+| adjutant | Lesser adjutant, *Leptoptilos javanicus* | there | sightings only (GBIF 3026) | used here too |
+| egret | Great egret, *Ardea alba* | there | sightings only (GBIF 10894) | used here too |
+| purpleheron | Purple heron, *Ardea purpurea* | there | sightings only (GBIF 7148) | used here too |
+| rhinoceroshornbill | Rhinoceros hornbill, *Buceros rhinoceros* | there | sightings only (GBIF 11615) | added |
+| piedhornbill | Oriental pied hornbill, *Anthracoceros albirostris* | there | sightings only (GBIF 11578) | added |
+| imperialpigeon | Green imperial pigeon, *Ducula aenea* | there | sightings only (GBIF 12378) | added |
+| brahminy | Brahminy kite, *Haliastur indus* | there | sightings only (GBIF 8793) | used here too |
+| serpenteagle | Crested serpent eagle, *Spilornis cheela* | there | sightings only (GBIF 10140) | added |
+| largeflyingfox | Large flying fox, *Pteropus vampyrus* | there | sightings only (GBIF 179) | added |
+| littleegret | Little egret, *Egretta garzetta* | there | sightings only (GBIF 8363) | used here too |
+| bluethroatedbeeeater | Blue-throated bee-eater, *Merops viridis* | there | sightings only (GBIF 10973) | added |
+| ediblenestswiftlet | Edible-nest swiftlet, *Aerodramus fuciphagus* | there | sightings only (GBIF 4481) | added |
+| spotteddove | Spotted dove, *Spilopelia chinensis* | there | sightings only (GBIF 10834) | used here too |
+| pacificswallow | Pacific swallow, *Hirundo tahitica* | there | sightings only (GBIF 107) | used here too |
+| nightheron | Black-crowned night heron, *Nycticorax nycticorax* | there | sightings only (GBIF 2529) | used here too |
+
 ## galapagos
 
 | key | kind | where in it | checked against | verdict |

@@ -346,7 +346,7 @@ export function dunesOf(W, rim = false) {
     const uneven = (fbm(x * 0.05 + W.nz, z * 0.05 + W.nx, 2) - 0.5) * 6;
     return Math.max(panAt(x, z), smooth(1.2, 8, at(x, z) + uneven));
   };
-  W.dunes = {crests, pans, near, at, panAt, bareAt, wind, streets, foot: FOOT, lake};
+  W.dunes = {open, crests, pans, near, at, panAt, bareAt, wind, streets, foot: FOOT, lake};
 }
 
 /* THE DEAD TREES OF A PAN: a few to a dozen, far apart and uneven, with room round each, as they stood when water still

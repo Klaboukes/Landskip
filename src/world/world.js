@@ -17,6 +17,7 @@ import {fungi} from './fungi.js';
 import {bandRises, bands} from './bands.js';
 import {takeSardines, greatSchool} from './school.js';
 import {dunesOf, panTrees} from './dunes.js';
+import {blockHeaps, nearPlants} from './bareland.js';
 import {lavaOf, blocksOf, poolOf} from './lava.js';
 import {stacksOf, rubble} from './stacks.js';
 
@@ -305,8 +306,9 @@ function land(W, R) {
   if (W.biomeDef.lava) lavaOf(W);
   if (W.biomeDef.stacks && W.biomeDef.stacks.includes(layout)) stacksOf(W);
   const hillShare = {plain: 0.3, delta: 0.3, wetland: 0.1, river: 0.8, dunes: 0.12}[layout] || 1,
-    hillHeight = clamp(W.hill * 1.1, 8, 17),
-    region = W.biomeDef;
+    region = W.biomeDef,
+    /* bold (of its region): how much higher its hills are than others */
+    hillHeight = clamp(W.hill * 1.1, 8, 17) * (region.bold || 1);
   W.rise =
     layout === 'valley'
       ? (x, z) => {
@@ -614,6 +616,7 @@ export function woodAt(W, x, z) {
    from high above such a wood is one even green. There the wood stands back, from a little outside the loop to half way
    its middle, which is where the eye looks; and it comes down with the trees (highAt). How much of one there is at a
    place, 0 to 1 */
+const GLADE = [0.75, 0.45, 22, 45];
 export function gladeAt(W, x, z) {
   if (!W.glades) return 0;
   const angle = Math.atan2(z - W.mid[1], x - W.mid[0]),
@@ -621,7 +624,9 @@ export function gladeAt(W, x, z) {
   if (!along) return 0;
   const [, , radius] = trackAt(W, angle),
     off = Math.hypot(x - W.mid[0], z - W.mid[1]) - radius;
-  return along * smooth(-0.75 * radius, -0.45 * radius, off) * (1 - smooth(22, 45, off));
+  /* glade, of its region: how far one reaches in, as shares of the loop's own width, and out, in metres (GLADE) */
+  const [deep, full, edge, end] = W.biomeDef.glade || GLADE;
+  return along * smooth(-deep * radius, -full * radius, off) * (1 - smooth(edge, end, off));
 }
 export function standAt(W, x, z) {
   return fbm(x * 0.006 + W.nz * 1.7, z * 0.006 + W.nx * 1.3, 2);
@@ -716,8 +721,10 @@ function plant(W, R) {
         if (!small && W.glades && gladeAt(W, x, z) > 0.2 && offLoop(W, x, z)[0] < 9) continue;
         /* where the trees stand as high as the eye goes, it goes by an avenue between them (aisle, of its region) */
         if (!small && region.aisle && offLoop(W, x, z)[0] < region.aisle) continue;
+        /* and no giant so near it that the eye would go through its crown (emergent) */
         const wood = woodAt(W, x, z),
-          stand = standAt(W, x, z);
+          stand = standAt(W, x, z),
+          byTheWay = !small && region.canopy && offLoop(W, x, z)[0] < 24;
         let best = -1,
           total = 0,
           fits = 0;
@@ -725,7 +732,7 @@ function plant(W, R) {
         for (let kind = 0; kind < kinds; kind++) {
           const entry = flora[kind],
             def = entry.def;
-          if (entry.reef || entry.garden || entry.own || (def.small || false) !== small) {
+          if (entry.reef || entry.garden || entry.own || (def.small || false) !== small || (byTheWay && def.emergent)) {
             weights.push(0);
             continue;
           }
@@ -752,6 +759,8 @@ function plant(W, R) {
               (def.stray || 0) * 0.03;
           fits += weight;
           weight *= cover;
+          /* in loose knots with gaps between them, not evenly over its ground (knots) */
+          if (def.knots) weight *= 1.7 * smooth(0.47, 0.58, fbm(x * 0.024 + W.nx * 2.7, z * 0.024 + W.nz * 3.1, 2));
           weights.push(weight);
           total += weight;
         }
@@ -769,9 +778,16 @@ function plant(W, R) {
           }
         }
         if (best < 0) continue;
+        const {room, least, h: tall, w: wide} = flora[best].def;
+        /* nor does the crown of a wide one hang over that avenue */
+        if (!small && region.aisle && offLoop(W, x, z)[0] < 5 + tall[1] * (wide || 0.3) * 0.7) continue;
+        /* a giant keeps its fellows off, some of them farther than others (room, in metres) */
+        const near = room && room * (0.55 + rollKind);
+        if (room && plants.some(other => other.species === best && Math.hypot(other.x - x, other.z - z) < near))
+          continue;
         place(
           ...(small ? gathered(x, z, flora[best].def) : [x, z]), best,
-          lerp(0.62, 1.12, Math.pow(rollSize, 0.8)) * (0.85 + 0.3 * smooth(region.woodAt, region.woodAt + 0.25, wood))
+          lerp(least || 0.62, 1.12, Math.pow(rollSize, 0.8)) * (0.85 + 0.3 * smooth(region.woodAt, region.woodAt + 0.25, wood))
         );
       }
   }
@@ -784,10 +800,27 @@ function plant(W, R) {
   }
   if (W.reef) corals(W);
   /* the dead trees of a clay pan stand there and nowhere else (dunes.js) */
-  const ownKind = flora.findIndex(entry => entry.own);
+  const ownKind = flora.findIndex(entry => entry.own && entry.key === region.panTree);
   if (ownKind >= 0)
     for (const {x, z, s, r} of panTrees(W, (px, pz) => offLoop(W, px, pz)[0] > 8))
       W.plants.push({x, z, y: groundAt(W, x, z), species: ownKind, s, r});
+  /* on bare land: what is set in groups by the way of the eye (near, of the region: bareland.js) */
+  const helpers = {
+    loopAt: angle => trackAt(W, angle), offLoop: (x, z) => offLoop(W, x, z)[0], groundAt: (x, z) => groundAt(W, x, z),
+    normalAt: (x, z) => normalAt(W, x, z)
+  };
+  if (region.near && region.near[W.layout])
+    for (const {key, x, z, s, r} of nearPlants(W, region.near[W.layout], helpers)) {
+      let species = flora.findIndex(entry => entry.key === key);
+      if (species < 0) {
+        const def = FLORA[key];
+        species = flora.push({
+          key, def, share: 1, leaf: def.leaf[W.season] || def.leaf.all || null, own: true,
+          bloom: (def.bloom && (def.bloom[W.season] || def.bloom.all)) || null
+        }) - 1;
+      }
+      W.plants.push({x, z, y: groundAt(W, x, z), species, s, r});
+    }
   for (const plant of W.plants)
     byRegion[
       clamp(Math.floor((plant.z + AREA_HALF) / REGION), 0, REGIONS - 1) * REGIONS +
@@ -805,34 +838,9 @@ function plant(W, R) {
       W.boulders.push({x, z, y: hAt(W, x, z), s: lerp(0.6, 2.4, R() * R()), r: R()});
     }
   }
-  if (region.outcrops && region.outcrops[W.layout]) outcrops(W, region.outcrops[W.layout]);
+  if (region.blocks && region.blocks[W.layout]) W.boulders.push(...blockHeaps(W, region.blocks[W.layout], helpers));
   if (W.lava) blocksOf(W);
   if (W.stacks) rubble(W);
-}
-
-/* WHERE THE ROCK COMES OUT: heaps of boulders on the higher ground, large ones in the middle and small ones that have
-   rolled off them, n of them (outcrops in a region's words, by shape). By dice of their own */
-function outcrops(W, n) {
-  const R = mkRng(W.seed * 8887 + 29);
-  for (let tries = 0, heaps = 0; tries < n * 6 && heaps < n; tries++) {
-    const x = (R() - 0.5) * MAP * 0.9,
-      z = (R() - 0.5) * MAP * 0.9,
-      way = R() * Math.PI,
-      many = 4 + Math.floor(R() * 9),
-      size = lerp(1.1, 2.6, R());
-    if (offLoop(W, x, z)[0] < 9 || hAt(W, x, z) < SEA + 1) continue;
-    heaps++;
-    for (let i = 0; i < many; i++) {
-      const out = i ? size * lerp(0.8, 4.2, R()) : 0,
-        angle = R() * TAU,
-        along = Math.cos(angle) * out * 1.5,
-        aside = Math.sin(angle) * out * 0.7,
-        rockX = x + Math.cos(way) * along - Math.sin(way) * aside,
-        rockZ = z + Math.sin(way) * along + Math.cos(way) * aside,
-        s = i ? size * lerp(0.25, 0.85, R()) : size;
-      W.boulders.push({x: rockX, z: rockZ, y: hAt(W, rockX, rockZ), s, r: R()});
-    }
-  }
 }
 
 /* THE CORALS OF A REEF ROUND THE LAND (W.reef: an island of the South Seas), seen from above through the water. They
@@ -1012,32 +1020,41 @@ export function trackAt(W, angle) {
    better half of it the eye goes down there, a few units over the water, and looks along the creek (creekLow: how far
    down it is, 0 to 1); in between it rises over the crowns. CREEK: half how wide the water is and how much that
    changes, how deep, how far the bare mud slopes up from it at low water, how far the land beside it is made over, how
-   high the eye goes (over, and how much more in its swell) */
-const CREEK = {half: 9.5, more: 4.5, deep: 1.7, mud: 13, bank: 34, over: 3.1, swell: 1.3, ahead: 0.44};
-export const creekLow = (W, angle) => (W.creek ? smooth(-0.62, -0.02, Math.sin(angle + W.eye.p4)) : 0);
+   high the eye goes (over, and how much more in its swell), on how much of its way it goes down and comes up (from,
+     to),
+   how far over the crowns it is in between (above: at the least, and in its two swells). A region may have other
+   figures of its own, and only in some shapes (layouts): in Borneo it is a river under trees three times as tall */
+const CREEK = {
+  half: 9.5, more: 4.5, deep: 1.7, mud: 13, rise: 0.75, bank: 34, over: 3.1, swell: 1.3, ahead: 0.44, from: -0.62,
+    to: -0.02,
+  above: [9, 8, 6], layouts: null
+};
+export const creekLow = (W, angle) => (W.creek ? smooth(W.creek.from, W.creek.to, Math.sin(angle + W.eye.p4)) : 0);
 /* how far a place lies from the loop, and at what angle of it */
 export const offLoop = (W, x, z) => {
   const angle = Math.atan2(z - W.mid[1], x - W.mid[0]);
   return [Math.abs(Math.hypot(x - W.mid[0], z - W.mid[1]) - trackAt(W, angle)[2]), angle];
 };
 function carveCreek(W) {
-  if (!W.biomeDef.creeks) return;
-  W.creek = true;
+  const own = W.biomeDef.creeks;
+  if (!own || (own.layouts && !own.layouts.includes(W.layout))) return;
+  const CREEK_HERE = (W.creek = {...CREEK, ...own});
   for (let j = 0; j < GRID; j++)
     for (let i = 0; i < GRID; i++) {
       const x = (i / (GRID - 1)) * MAP - HALF,
         z = (j / (GRID - 1)) * MAP - HALF,
         [off] = offLoop(W, x, z);
-      if (off > CREEK.half + CREEK.more + CREEK.bank) continue;
+      if (off > CREEK_HERE.half + CREEK_HERE.more + CREEK_HERE.bank) continue;
       const at = j * GRID + i,
         height = W.h[at] - SEA,
-        half = CREEK.half + CREEK.more * 2 * (fbm(x * 0.021 + W.nz, z * 0.021 + W.nx, 2) - 0.5),
+        half = CREEK_HERE.half + CREEK_HERE.more * 2 * (fbm(x * 0.021 + W.nz, z * 0.021 + W.nx, 2) - 0.5),
         past = off - half,
         bed = past < 0
-          ? -0.12 - CREEK.deep * (1 - (off / half) ** 2)
-          : -0.12 + 0.75 * smooth(0, CREEK.mud, past) + (fbm(x * 0.09 + W.nx, z * 0.09 + W.nz, 2) - 0.5) * 0.35 * smooth(0, 5, past);
+          ? -0.12 - CREEK_HERE.deep * (1 - (off / half) ** 2)
+          : -0.12 + CREEK_HERE.rise * smooth(0, CREEK_HERE.mud, past) + (fbm(x * 0.09 + W.nx, z * 0.09 + W.nz,
+            2) - 0.5) * 0.35 * smooth(0, 5, past);
       /* the open sea and the wide arms of a delta stay as they are: the creek runs out into them */
-      const stays = Math.max(smooth(CREEK.mud, CREEK.bank, past), smooth(-1.6, -3.2, height));
+      const stays = Math.max(smooth(CREEK_HERE.mud, CREEK_HERE.bank, past), smooth(-1.6, -3.2, height));
       W.h[at] = SEA + Math.min(lerp(bed, height, stays), past < 0 ? bed : 1e9);
     }
 }
@@ -1076,8 +1093,9 @@ export function highAt(W, x, z, swell, swell2) {
   if (W.creek) {
     const [off, angle] = offLoop(W, x, z),
       down = creekLow(W, angle) * (1 - smooth(7, 26, off)),
-      wide = ground + wood + 9 + 8 * swell + 6 * swell2;
-    return [lerp(wide, Math.max(SEA + CREEK.over + CREEK.swell * swell, groundAt(W, x, z) + 2.6), down), false];
+      {over, swell: rising, above} = W.creek,
+      wide = ground + wood + above[0] + above[1] * swell + above[2] * swell2;
+    return [lerp(wide, Math.max(SEA + over + rising * swell, groundAt(W, x, z) + 2.6), down), false];
   }
   return [
     deep
@@ -1101,7 +1119,7 @@ export function gazeAt(W, angle) {
     lookRadius = W.ring * ((out ? 0.45 : wideRound(W) ? 0.6 : 0.3) + 0.14 * Math.sin(angle * 2 + path.p2));
   if (W.creek) {
     const low = creekLow(W, angle),
-      [aheadX, aheadZ] = trackAt(W, angle + path.dir * CREEK.ahead);
+      [aheadX, aheadZ] = trackAt(W, angle + path.dir * W.creek.ahead);
     return [
       lerp(W.mid[0] + Math.cos(lookAngle) * lookRadius, aheadX, low),
       lerp(W.mid[1] + Math.sin(lookAngle) * lookRadius, aheadZ, low)
@@ -2463,6 +2481,87 @@ function begin(W) {
 export const stoneTop = rock => rock.s * (0.6 + 0.4 * ((rock.r * 7.31) % 1));
 const STUB_OWLS = /^(Tyto|Strix) /; /* a snowy owl hunts over open ground and sits on it, or on a stone */
 const STONE_TOP = 0.88; /* its painted top, in shares of that */
+/* THOSE THAT SIT IN A TREE (perched, in the line of a kind; proboscis.js): each troop gets a tree of its own, beside the
+   way of the eye and rather where that goes low,
+     with as little as may be standing before it; under its crown two or three
+   boughs that go out to the side, seen from there, and on them the seats, all turned to the open. Where no tree will do
+   there is no troop. By dice of its own, so that nothing else in a world changes */
+function perches(W) {
+  const taken = [];
+  W.groups = W.groups.filter(group => {
+    if (!group.species.def.perched) return true;
+    /* two troops at the most, along a river or a shore: far from the water there are none */
+    if (taken.length > 1 || (!W.creek && W.layout !== 'coast')) return false;
+    const R = mkRng(W.seed * 4421 + 19 + taken.length),
+      [nearest, furthest] = group.species.def.perched;
+    let best = null,
+      bestScore = -1e9;
+    for (const plant of W.plants) {
+      const {def} = W.flora[plant.species];
+      if (def.small || def.form !== 'round' || def.h[1] < 14) continue;
+      if (taken.some(own => Math.hypot(own.x - plant.x, own.z - plant.z) < 70)) continue;
+      const [off, angle] = offLoop(W, plant.x, plant.z);
+      if (off < nearest || off > furthest || R() < 0.4) continue;
+      const tall = lerp(def.h[0], def.h[1], clamp((plant.s - 0.5) * 1.6, 0, 1));
+      if (tall < 13) continue;
+      const [eyeX, eyeZ] = trackAt(W, angle),
+        up = clamp(tall * 0.4, 5.5, 12);
+      /* how many crowns lie across the line from the eye to the seats: from where it is nearest, and from a little before
+         that and after it. The eye is a man's height or two over the water there */
+      let before = 0;
+      for (const aside of [-0.13, 0, 0.13]) {
+        const [fromX, fromZ] = trackAt(W, angle + aside),
+          fromY = Math.max(groundAt(W, fromX, fromZ), SEA) + 4,
+          alongX = plant.x - fromX,
+          alongZ = plant.z - fromZ,
+          squared = alongX * alongX + alongZ * alongZ;
+        for (const other of W.plants) {
+          const t = ((other.x - fromX) * alongX + (other.z - fromZ) * alongZ) / squared;
+          if (other === plant || t < 0.05 || t > 1.05) continue;
+          const {h: size, w: across} = W.flora[other.species].def,
+            gap = Math.hypot(fromX + alongX * t - other.x, fromZ + alongZ * t - other.z);
+          if (gap > 3 + size[1] * across * 0.5) continue;
+          const height = lerp(size[0], size[1], clamp((other.s - 0.5) * 1.6, 0, 1)),
+            line = lerp(fromY, plant.y + up + 1, t) - other.y;
+          if (line < height + 0.5 && line > height * 0.3 - 1.5) before++;
+        }
+      }
+      const score = 2 * creekLow(W, angle) - 0.35 * before - Math.abs(off - 20) / 40 + 0.4 * R();
+      if (score > bestScore) {
+        bestScore = score;
+        best = {plant, up, eyeX, eyeZ, thick: tall * 0.012 + 0.06};
+      }
+    }
+    if (!best) return false;
+    taken.push(best.plant);
+    const {plant, up, eyeX, eyeZ, thick} = best,
+      facing = Math.atan2(eyeZ - plant.z, eyeX - plant.x),
+      perch = {boughs: [], seats: []};
+    for (let b = 0; perch.seats.length < group.n && b < 4; b++) {
+      const way = facing + (b % 2 ? -1 : 1) * lerp(0.95, 1.3, R()),
+        long = lerp(3, 4.4, R()),
+        foot = plant.y + up + b * lerp(1.1, 1.7, R()),
+        wide = lerp(0.16, 0.21, R()),
+        from = [plant.x + Math.cos(facing) * thick, foot, plant.z + Math.sin(facing) * thick],
+        to = [plant.x + Math.cos(way) * long, foot + long * lerp(0.08, 0.2, R()), plant.z + Math.sin(way) * long];
+      perch.boughs.push({from, to, wide, r: R()});
+      /* the male sits by himself */
+      const seats = b ? 3 : 1 + (R() < 0.5 ? 1 : 0);
+      for (let k = 0; k < seats && perch.seats.length < group.n; k++) {
+        const t = 0.34 + (0.58 * (k + lerp(0.35, 0.65, R()))) / seats,
+          male = !perch.seats.length;
+        perch.seats.push({
+          x: lerp(from[0], to[0], t), z: lerp(from[2], to[2], t),
+          y: lerp(from[1], to[1], t) - Math.sin(Math.PI * t) * wide * 0.7 + wide * 0.42,
+          h: facing + (R() < 0.5 ? -1 : 1) * lerp(0.15, 1.75, R()), s: male ? 1 : lerp(0.74, 0.84, R()), male
+        });
+      }
+    }
+    Object.assign(group, {perch, x: plant.x, z: plant.z, n: perch.seats.length, rad: 5});
+    return true;
+  });
+  W.fauna = W.fauna.filter(kind => !kind.def.perched || W.groups.some(group => group.species === kind));
+}
 /* WHERE A HUNTER THAT QUARTERS THE GROUND COMES DOWN (group.stoop; fliers.js follows it): it drops into the grass on what
    it heard or saw there, sits a while, and goes on. at, every: how far along its way, in metres, the first time and
    from one to the next; spots: the places in turn, a third of its round apart: x, z, and top, how high the stone is that
@@ -3801,7 +3900,7 @@ export function makeWorld(seed, opt = {}) {
   land(W, R);
   middle(W);
   track(W);
-  W.glades = region.glades || 0;
+  W.glades = (typeof region.glades === 'object' ? region.glades[layout] : region.glades) || 0;
   carveCreek(W);
   if (W.lava) poolOf(W, offLoop);
   /* the ice off the shore of the Antarctic, and later who lies and stands there (icecoast.js) */
@@ -3911,7 +4010,8 @@ export function makeWorld(seed, opt = {}) {
   for (const key of floor) W.low.push({key: key, def: growsAs(key, W), k: W.low.length, amount: lerp(0.6, 1, floorDice())});
   W.treeH = 0;
   for (const kind of W.flora)
-    if (!kind.def.small && !kind.def.solo && !kind.reef) W.treeH = Math.max(W.treeH, kind.def.h[1] * 0.9);
+    if (!kind.def.small && !kind.def.solo && !kind.def.emergent && !kind.reef) W.treeH = Math.max(W.treeH,
+      kind.def.h[1] * 0.9);
   plant(W, R);
   if (W.scene) {
     roost(W);
@@ -3954,6 +4054,7 @@ export function makeWorld(seed, opt = {}) {
     if (region.gardens.grazer) grazers(W);
   }
   bands(W);
+  perches(W);
   /* the great school of a kelp forest is laid where the eye will be looking, so once that is known (school.js) */
   const sardines = takeSardines(W);
   begin(W);

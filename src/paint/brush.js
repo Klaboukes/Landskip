@@ -386,6 +386,11 @@ vec3 seaCol(vec3 d, float side) {
 vec3 mistCol(vec3 v) {
   vec3 d = normalize(vec3(v.x, .035, v.z));
   float side = clamp(.5 + .5 * dot(normalize(d.xz + vec2(1e-4)), normalize(uSun.xz + vec2(1e-5))), 0., 1.);
+#ifdef BANKED
+  /* among trees at dawn it is white, a little blue: it has more of the cloud in it than of the low sun */
+  return mix(mix(uSky[0], uSky[1], pow(side, 2.4) * .7), uSky[6], .6) * vec3(.95, 1.01, 1.07)
+      + uSky[7] * pow(max(dot(d, uSun), 0.), 6.) * .14;
+#endif
   return mix(mix(uSky[0], uSky[1], pow(side, 1.6)), uSky[6], .42) * 1.04
       + uSky[7] * pow(max(dot(d, uSun), 0.), 6.) * .22;
 }
@@ -599,8 +604,16 @@ void hazeOf(vec3 p, out vec3 keep, out vec3 added) {
       pointY = max(p.y - uSea, 0.) / uMist.y,
       slopeY = pointY - eyeY,
       mistWay = abs(slopeY) > .02 ? (exp(-eyeY) - exp(-pointY)) / slopeY : exp(-eyeY);
-    float mistFog = 1. - exp(-dist * uMist.x * mistWay
-        * (.3 + 1.4 * textureLod(tNoise, (p.xz - uGale.xy * (uTime * (.15 + .5 * uWind))) * .0021, 0.).r));
+    float drift = textureLod(tNoise, (p.xz - uGale.xy * (uTime * (.15 + .5 * uWind))) * .0021, 0.).r;
+#ifdef BANKED
+    drift = .02 + 2.2 * smoothstep(.4, .7, drift);
+#endif
+    float through = dist;
+#ifdef BANKED
+    /* the bank one stands in is never as thick as those one looks at: what is near by keeps its colour */
+    through = max(dist - 14., 0.) * smoothstep(10., 110., dist);
+#endif
+    float mistFog = 1. - exp(-through * uMist.x * mistWay * (.3 + 1.4 * drift));
     keepAir *= 1. - mistFog;
     addAir = addAir * (1. - mistFog) + mistCol(ray) * mistFog;
   }
@@ -2382,6 +2395,8 @@ function compile(name, on) {
     }
 }
 export const weather = mist => compile('MIST', mist);
+/* mist that lies in banks, with clear air between them (BANKED): that of a rain forest at dawn */
+export const inBanks = on => compile('BANKED', on);
 export const showery = on => compile('SHOWER', on);
 export const passing = on => compile('DAY', on);
 /* where the picture is stretched over more pixels than it has (resize in paint.js), the slope of the paint is reckoned

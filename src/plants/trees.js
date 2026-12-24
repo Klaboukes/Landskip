@@ -12,10 +12,11 @@
 // Bare in winter, the limbs and the twigs at their ends are the tree. Every point sways by its height in the tree, so
 // what joins moves
 // together. flora.js lends the brush (each stroke gets a rank there: the trunk first, what is hidden in a crown last).
-import {SEA, TAU, lerp, times, mix3, clamp, handOn} from '../world/world.js';
+import {SEA, TAU, lerp, times, mix3, clamp, smooth, handOn} from '../world/world.js';
 import {W, lit, shady, SUN, SUNH, add, norm, faces, heightAt, HEART} from '../paint/paint.js';
 import {leafage} from '../paint/brush.js';
 import {quiver, snag, nest, padtree} from './dryland.js';
+import {greatleaf, planks, hangings} from './rainforest.js';
 
 /* THE FRAMES. In shares of the tree's height h; the crown's half-width is h times the kind's own w (nature.js) times
    cw. stems: how many stems rise from the foot; clear: where the trunk divides (or the first bough leaves the leader);
@@ -27,7 +28,8 @@ import {quiver, snag, nest, padtree} from './dryland.js';
    its limbs show through it; droop: the leaf hangs in curtains; gnarl: crooked limbs; flare: the foot of the trunk
    spreads; tw: how thick the trunk is; lean: how far it may lean; tiers: level layers of leaf (shape tiers); bark:
    'birch' white with dark marks, 'gum' smooth and pale all round, its own shade on one side; leaf: how
-   large the flecks of its leaf are, in metres (0.32): larger ones keep a thin crown ragged from far off */
+   large the flecks of its leaf are, in metres (0.32): larger ones keep a thin crown ragged from far off; planks: how
+   high the planks of root at its foot go, hung: how much hangs from it (rainforest.js) */
 const BASE = {
   stems: 1, clear: 0.3, lead: 0, limbs: 3, rise: 0.85, deep: 0.68, shape: 'dome', cw: 1, lumps: 5, lump: 0.55,
   flat: 0.82, dabs: 5, lights: 2, body: 1, airy: 0, droop: 0, gnarl: 0, flare: 0, tw: 1, lean: 0.04, tiers: 0, bark: ''
@@ -138,6 +140,32 @@ const BROAD = {
     stems: 2, clear: 0.12, limbs: 6, rise: 1, deep: 0.86, shape: 'dome', lumps: 16, lump: 0.32, flat: 1, dabs: 5, airy: 0.36, leaf: 0.17,
     body: 0, droop: 0.12, gnarl: 0.5, flare: 0.4, tw: 1.2, lean: 0.1
   },
+  /* THE RAIN FOREST OF BORNEO. The tualang: the tallest there is, a straight silver column on planks of root, bare for two
+     thirds of its height, then a few great limbs that go up like the arms of a candlestick, each with its own clouds of
+     fine leaf, and sky between them */
+  tualang: {
+    clear: 0.62, limbs: 5, rise: 0.85, deep: 0.34, shape: 'dome', lumps: 18, lump: 0.37, flat: 0.6, dabs: 4, airy: 0.36, leaf: 0.75,
+      body: 0,
+    gnarl: 0.25, tw: 0.36, lean: 0.015, bark: 'gum', planks: 0.075, hung: 0.35
+  },
+  /* the dipterocarps: a tall pole too, but its crown is close, a cauliflower of round bosses */
+  dipterocarp: {
+    clear: 0.56, limbs: 4, rise: 0.95, deep: 0.38, shape: 'dome', lumps: 8, lump: 0.42, flat: 0.72, dabs: 4, leaf: 0.95, body: 1, tw: 0.62,
+    lean: 0.02, planks: 0.05, hung: 0.55
+  },
+  kapur: {
+    clear: 0.54, limbs: 5, rise: 1.1, deep: 0.42, shape: 'vase', lumps: 9, lump: 0.36, flat: 0.62, dabs: 4, airy: 0.35, leaf: 1, body: 0,
+      tw: 0.6,
+    lean: 0.02, planks: 0.05, hung: 0.6
+  },
+  /* what closes the forest under them: a deep round crown on a short stem, lianas over it */
+  middling: {clear: 0.34, limbs: 4, rise: 0.8, deep: 0.62, shape: 'egg', lumps: 6, lump: 0.52, dabs: 4, leaf: 0.7, hung: 0.7, tw: 0.75},
+  /* a macaranga: thin stems, and few leaves, each as large as a tray, in flat storeys */
+  macaranga: {
+    clear: 0.4, lead: 1, limbs: 5, rise: 0.45, deep: 0.56, shape: 'flat', lumps: 11, lump: 0.43, flat: 0.45, dabs: 5, airy: 0.5, leaf: 2.3,
+      body: 0,
+    tw: 0.5
+  },
   /* the birches: a slender leader, white bark, a narrow crown */
   birch: {
     clear: 0.3, lead: 1, limbs: 5, rise: 0.9, deep: 0.7, shape: 'egg', lumps: 8, lump: 0.62, dabs: 4, droop: 0.55,
@@ -181,7 +209,10 @@ const KIND = {
   Morinda: 'fruit', 'Cordia subcordata': 'dense', Conocarpus: 'low', Swietenia: 'dense', Xylocarpus: 'fig',
   Handroanthus: 'ipe', 'Tabebuia aurea': 'paratudo', Vochysia: 'dense', 'Ficus insipida': 'fig', Inga: 'cherry', Triplaris: 'alder',
   Curatella: 'olive', Scalesia: 'scalesia', 'Bursera graveolens': 'palosanto', Hippomane: 'dense', Psidium: 'low', Laguncularia: 'low',
-  'Avicennia germinans': 'avicennia'
+  'Avicennia germinans': 'avicennia',
+  Koompassia: 'tualang', Rubroshorea: 'dipterocarp', Shorea: 'dipterocarp', Dipterocarpus: 'dipterocarp', Dryobalanops: 'kapur',
+  Eusideroxylon: 'middling', 'Ficus racemosa': 'fig', Macaranga: 'macaranga', 'Sonneratia caseolaris': 'keora', Dillenia: 'middling',
+  Saraca: 'middling', Lagerstroemia: 'middling'
 };
 /* the outline of a crown: its half-width at t (0 its foot, 1 its top) as a share of the widest, which is at c; p: how
    full (2 round, more boxy) */
@@ -288,7 +319,7 @@ export function frame(def) {
     build = {...SBASE, ...SPIRE[SKIND[def.latin] || SKIND[genus] || 'spruce'], kind: 'spire'};
   else if (def.form === 'umbrella') build = UKIND[def.latin] ? {...UMB[UKIND[def.latin]], kind: 'umbrella'} : null;
   else if (def.form === 'baobab') build = {kind: def.pillar ? 'pillar' : def.bottle ? 'bottle' : 'baobab'};
-  else if (['quiver', 'snag', 'padtree'].includes(def.form)) build = {kind: def.form};
+  else if (['quiver', 'snag', 'padtree', 'greatleaf'].includes(def.form)) build = {kind: def.form};
   else build = null;
   frames.set(def, build);
   return build;
@@ -815,6 +846,8 @@ function broad(x, y, z, height, plant, sunlight, density, build) {
       wood(holding, stem.root, middle, end, stem.w * 0.62, def.trunk, sunlight);
       limbs.push({e: end, am: limbAngle, w: stem.w * 0.62});
     }
+    if (build.planks) planks(R, stems[0].b, height, build.planks, trunkWidth, def.trunk, sunlight);
+    if (build.hung) hangings(R, stems[0].b, stems[0].f, limbs.map(limb => limb.e), trunkWidth, build.hung, sunlight);
     for (const mass of masses) {
       let best = limbs[0],
         bestDiff = 9;
@@ -895,7 +928,9 @@ function broad(x, y, z, height, plant, sunlight, density, build) {
         leafage(2, half, 0.16), 0.7, 0, 0, 0, 0, [0, 1, 0]
       );
     }
-  const crownLeaf = leaf && vary(leaf, 0.14);
+  const crownLeaf = leaf && vary(leaf, 0.14),
+    /* new leaf, that comes out red or bronze at the top of the crown of one tree in some (flush: its colour, and how many) */
+    flushed = def.flush && !bare && R() < def.flush[1];
   for (const mass of masses) {
     if (bare) {
       twigs(1, toward(axis, mass.c, 0.75), mass.rc * 1.1, def.trunk, sunlight, build.twigs || 5, build.twigs ? 0.5 : 1);
@@ -912,7 +947,11 @@ function broad(x, y, z, height, plant, sunlight, density, build) {
     } else if (build.needle)
       cloud(mass.c, mass.rc, mass.ry, mass.a, crownLeaf, shadedSun(mass.t), {tufts: 3});
     else
-      lump(mass.c, mass.rc, mass.ry, mass.ne, vary(crownLeaf, 0.08), shadedSun(mass.t), lumpBuild, bloom, def.silver);
+      lump(
+        mass.c, mass.rc, mass.ry, mass.ne, vary(flushed && mass.t > 0.45 ? mix3(crownLeaf, def.flush[0], between(0.45, 0.85)) : crownLeaf,
+          0.08),
+        shadedSun(mass.t), lumpBuild, bloom, def.silver
+      );
     if (W.snow && !build.needle && mass.ne[1] > 0.2 && (bare || def.leaf.all))
       snowOn(mass.c, mass.rc, mass.ry, sunlight);
   }
@@ -1459,8 +1498,10 @@ function baobab(x, y, z, height, plant, sunlight) {
 }
 
 /* THE BAOBABS OF MADAGASCAR. Grandidier's (pillar, in nature.js: how wide it is, as a share of its height) is a smooth
-   column that hardly narrows for three quarters of its height, and carries right at its top a small flat crown of short
-   stout boughs, held out level like a plate. The fony (bottle) is a flask with red bark: it swells from the foot, and
+   column, swollen a little under its middle and narrower toward its top, no two of them alike. There the bark runs out
+   in soft folds into thick boughs that leave it nearly level, in a lower and an upper layer, and end in fingers that
+   turn up: a wide flat crown, half as wide as the trunk is high.
+   The fony (bottle) is a flask with red bark: it swells from the foot, and
    draws in to a narrow neck under a loose crown. Both are bare in the dry season, but for a few that still have some
    yellowed leaf (lateLeaf). In the order of their strokes the column and its two sides come first: that is the tree,
    however small it stands */
@@ -1469,20 +1510,21 @@ function pillar(x, y, z, height, plant, sunlight, build) {
     column = build.kind === 'pillar',
     late = !plant.leaf && def.lateLeaf && R() < 0.3,
     leaf = late ? def.lateLeaf : oneOf(plant.leaf),
-    slim = between(0.86, 1.2),
+    slim = column ? between(0.8, 1.36) : between(0.86, 1.2),
+    swell = between(0.04, 0.2),
     width = height * (def.pillar || def.bottle) * slim,
-    trunkHeight = height * (column ? between(0.76, 0.83) : between(0.62, 0.72)),
+    trunkHeight = height * (column ? between(0.78, 0.84) : between(0.62, 0.72)),
     leanAngle = R() * TAU,
     lean = height * between(0, column ? 0.022 : 0.05),
     at = share => [
       x + Math.cos(leanAngle) * lean * share * share, y + trunkHeight * share,
         z + Math.sin(leanAngle) * lean * share * share
     ],
-    /* how wide it is there, as a share of its width: the column swells a little under its middle and rounds off at the
-       top; the flask has its neck */
+    /* how wide it is there, as a share of its width: the column swells a little under its middle and draws in
+       toward the top; the flask has its neck */
     girth = share =>
       column
-        ? 1.05 - 0.13 * share + 0.07 * Math.sin(share * Math.PI) - 0.16 * Math.max(0, share - 0.86) / 0.14
+        ? 0.97 + swell * Math.exp(-(((share - 0.34) / 0.24) ** 2)) - 0.3 * smooth(0.4, 1, share)
         : lerp(0.3, 1, Math.pow(clamp(1 - Math.abs(share - 0.36) / 0.78, 0, 1), 0.72)),
     aside = amount => [SUNH[0] * width * amount, 0, SUNH[2] * width * amount],
     middleY = y + trunkHeight * 0.5,
@@ -1497,33 +1539,42 @@ function pillar(x, y, z, height, plant, sunlight, build) {
   /* the trunk: flat marks end over end, each a little narrower than the one under it, and on them the side that is in
      shade and the side the sun is on. A round mark (2) for the flask, whose sides are curves */
   if (column) {
-    /* short ones: a long mark near the eye runs dry before the lens (LENS in brush.js), and the tree would come apart */
+    /* its core, in short ones: a long mark near the eye runs dry before the lens (LENS in brush.js), and
+       the tree would come apart */
     const cuts = [-0.05, 0.14, 0.31, 0.48, 0.65, 0.82, 1.01];
     for (let i = 0; i < 6; i++) {
       const from = cuts[i],
         to = cuts[i + 1] + (i < 5 ? 0.055 : 0),
-        wide = width * girth((Math.max(0, from) + to) / 2);
-      stroke(0, at(from), at((from + to) / 2), at(to), wide, vary(sky, 0.03), vary(sky, 0.04), 0, 0.12);
+        wide = width * girth((Math.max(0, from) + to) / 2) * 0.82;
+      stroke(0.5, at(from), at((from + to) / 2), at(to), wide, vary(sky, 0.03), vary(sky, 0.04), 0, 0.12);
     }
-    /* what a far tree keeps: its two sides, each one mark from foot to top, or one third of it would be lit and the next not */
-    for (const [out, colour] of [[-0.2, shaded], [0.2, sunny]]) {
-      const offset = aside(out);
-      stroke(0, add(at(-0.05), offset), add(at(0.47), offset), add(at(0.99), offset), width * 0.72, colour, times(colour, 1.05), 0, 0.15);
-    }
-    /* the lit side and the shaded one, each two marks that stand round the trunk: seen from the sun it is lit from edge
-       to edge, seen from aside half of it is */
-    for (const [from, to] of [[-0.05, 0.38], [0.27, 0.71], [0.6, 0.995]]) {
-      const wide = width * girth((from + to) / 2),
-        lay = (rank, side, out, breadth, c1, c2, dry) => {
-          const offset = [(SUNH[0] * out - SUNH[2] * side) * wide, 0, (SUNH[2] * out + SUNH[0] * side) * wide];
-          stroke(rank, add(at(from), offset), add(at((from + to) / 2), offset), add(at(to), offset), wide * breadth, c1,
-            c2, 0, dry);
-        };
-      for (const side of [-0.23, 0.23]) {
-        lay(0.5, side, -0.2, 0.57, shaded, times(shaded, 1.07), 0.2);
-        lay(0.5, side, 0.2, 0.57, sunny, vary(sunny, 0.05), 0.2);
+    /* round these its sides, each a mark that bends with the outline of the trunk, in two lengths:
+       this a far tree keeps */
+    for (let i = 0; i < 5; i++) {
+      const angle = leanAngle + (i * TAU) / 5,
+        toSun = Math.cos(angle) * SUNH[0] + Math.sin(angle) * SUNH[2],
+        colour = toSun > 0.12 ? sunny : toSun < -0.25 ? shaded : mix3(shaded, sunny, 0.5);
+      for (const [from, to] of [[-0.05, 0.58], [0.44, 1]]) {
+        const middle = (from + to) / 2,
+          wide = width * girth(middle) * 0.52,
+          out = share => {
+            const radius = width * girth(share) * 0.5 - wide / 2;
+            return add(at(share), [Math.cos(angle) * radius, 0, Math.sin(angle) * radius]);
+          };
+        stroke(0, out(from), out(middle), out(to), wide, vary(colour, 0.04), vary(times(colour, 1.04), 0.04), 0, 0.15);
       }
-      lay(1, between(-0.06, 0.06), 0.34, 0.26, bright, times(bright, 0.96), 0.55);
+    }
+    /* its top is round, between the roots of the boughs */
+    for (const [out, colour] of [[-0.14, shaded], [0.14, sunny]])
+      stroke(0, add(at(0.88), aside(out)), add(at(0.97), aside(out)), add(at(1.05), aside(out * 0.6)), width * 0.5,
+        colour, times(colour, 1.05), 2, 0.2);
+    /* and the light on it */
+    for (const [from, to] of [[-0.05, 0.38], [0.27, 0.71], [0.6, 0.97]]) {
+      const wide = width * girth((from + to) / 2),
+        side = between(-0.06, 0.06),
+        offset = [(SUNH[0] * 0.34 - SUNH[2] * side) * wide, 0, (SUNH[2] * 0.34 + SUNH[0] * side) * wide];
+      stroke(1, add(at(from), offset), add(at((from + to) / 2), offset), add(at(to), offset), wide * 0.26, bright,
+        times(bright, 0.96), 0, 0.55);
     }
   } else {
     const round = (rank, offset, breadth, c1, c2, dry, low = -0.42, high = 1.12, side = 0) => {
@@ -1575,38 +1626,48 @@ function pillar(x, y, z, height, plant, sunlight, build) {
   }
   /* the crown: boughs that leave the top on all sides, thick at once and soon done, first out and then up, so that
      their ends lie on one level */
-  const boughs = column ? 9 + Math.floor(R() * 3) : 6 + Math.floor(R() * 2),
+  const boughs = column ? 10 + Math.floor(R() * 4) : 6 + Math.floor(R() * 2),
     head = height - trunkHeight,
     reach = height * def.w * 0.5,
     turn = R() * TAU;
   for (let i = 0; i < boughs; i++) {
     const angle = turn + i * 2.4 + between(-0.25, 0.25),
-      out = reach * (i % 3 === 2 ? between(0.3, 0.5) : between(0.62, 0.9)),
+      upper = i % 3 === 2,
+      out = reach * (upper ? between(0.32, 0.56) : column ? between(0.66, 0.98) : between(0.62, 0.9)),
       dx = Math.cos(angle),
       dz = Math.sin(angle),
       start = add(at(column ? between(0.93, 1) : between(0.92, 1.02)), [dx * width * girth(1) * 0.22, 0,
         dz * width * girth(1) * 0.22]),
-      end = [start[0] + dx * out, y + trunkHeight + head * between(0.42, 0.72), start[2] + dz * out],
+      end = [start[0] + dx * out, y + trunkHeight + head * (column ? (upper ? between(0.5, 0.74) : between(0.2, 0.46)) :
+        between(0.42, 0.72)), start[2] + dz * out],
       middle = [
-        lerp(start[0], end[0], 0.56), lerp(start[1], end[1], column ? 0.34 : 0.44), lerp(start[2], end[2], 0.56)
+        lerp(start[0], end[0], 0.56), lerp(start[1], end[1], column ? 0.6 : 0.44), lerp(start[2], end[2], 0.56)
       ],
       turned = dx * SUNH[0] + dz * SUNH[2],
       colour = lit(turned > 0 ? fair : bark, norm([dx * 0.7, 0.45, dz * 0.7]), sunlight, end[1], 0.95),
-      thick = width * (column ? 0.27 : 0.2) * between(0.8, 1.15);
+      thick = width * (column ? 0.32 : 0.2) * between(0.8, 1.15);
+    /* the fold: the bark of the trunk runs up and out into the bough */
+    if (column && !upper) {
+      const fold = (share, far) => add(at(share), [dx * width * far, 0, dz * width * far]);
+      stroke(HOLDS, fold(between(0.8, 0.87), 0.2), fold(0.96, 0.32), fold(1.03, 0.82), width * between(0.34, 0.44),
+        colour, times(colour, 1.06), 2, 0.2);
+    }
     stroke(HOLDS, start, middle, end, thick, colour, times(colour, 1.08), 1, 0.3);
     /* each parts in three, held out flat, and those in twigs */
     for (let k = 0; k < 3; k++) {
       const way = angle + (k - 1) * between(0.55, 0.95),
-        length = reach * between(0.24, 0.42),
+        length = reach * (column ? between(0.2, 0.34) : between(0.24, 0.42)),
         from = toward(middle, end, k === 1 ? 0.92 : between(0.45, 0.8)),
         tip = [
-          from[0] + Math.cos(way) * length, Math.min(from[1] + length * between(0.3, 0.75), y + height * between(0.97,
-            1.02)),
+          from[0] + Math.cos(way) * length, 
+          Math.min(from[1] + length * (column ? between(0.45, 0.95) : between(0.3, 0.75)),
+            y + height * between(0.97, 1.02)),
           from[2] + Math.sin(way) * length
         ],
         bend = [lerp(from[0], tip[0], 0.55), lerp(from[1], tip[1], 0.3), lerp(from[2], tip[2], 0.55)],
         branch = lit(bark, norm([Math.cos(way) * 0.6, 0.5, Math.sin(way) * 0.6]), sunlight, tip[1], between(0.9, 1.1));
-      stroke(leaf && !late ? 2 : 1, from, bend, tip, thick * 0.36, branch, times(branch, 1.12), 1, 0.4);
+      stroke(leaf && !late ? 2 : 1, from, bend, tip, thick * (column ? 0.46 : 0.36), branch,
+        times(branch, 1.12), 1, 0.4);
       if (!leaf || late)
         for (let j = 0; j < 3; j++) {
           const side = way + (j - 1) * 0.8 + between(-0.2, 0.2),
@@ -1620,12 +1681,15 @@ function pillar(x, y, z, height, plant, sunlight, build) {
         }
     }
     if (leaf) {
-      const size = reach * (late ? between(0.2, 0.28) : between(0.4, 0.52)),
-        centre = [end[0] + dx * size * 0.2, Math.max(end[1], y + height - size * 0.75) + size * between(-0.05, 0.12),
+      const size = reach * (late ? between(0.2, 0.28) : column ? between(0.52, 0.66) : between(0.4, 0.52)),
+        /* on the column in flat plates, those of the upper layer over those of the lower */
+        centre = [end[0] + dx * size * 0.2, column
+          ? end[1] + head * between(0.24, 0.36)
+          : Math.max(end[1], y + height - size * 0.75) + size * between(-0.05, 0.12),
           end[2] + dz * size * 0.2];
       lump(
-        centre, size, size * (late ? 0.4 : 0.5), norm([dx * 0.7, 0.8, dz * 0.7]), leaf, sunlight,
-        {core: late ? 0 : 1, dabs: late ? 2 : 4, lights: late ? 1 : 2, droop: 0}, null, false
+        centre, size, size * (late ? 0.4 : column ? 0.44 : 0.5), norm([dx * 0.7, 0.8, dz * 0.7]), leaf, sunlight,
+        {core: late ? 0 : 1, dabs: late ? 2 : column ? 6 : 4, lights: late ? 1 : 2, droop: 0}, null, false
       );
     }
   }
@@ -1642,6 +1706,7 @@ export function crownFoot(def) {
   if (build.kind === 'umbrella') return [0.62, 0.06];
   if (build.kind === 'quiver') return [0.6, 0.12];
   if (build.kind === 'snag') return [0.35, 0.1];
+  if (build.kind === 'greatleaf') return [0.05, 0.05];
   if (build.kind === 'padtree') return [0.48, 0.1];
   if (build.kind === 'pine') return [build.clear, 0.04];
   if (build.kind === 'spire') return [build.foot, 0.03];
@@ -1692,6 +1757,7 @@ export function tree(brush, dice, x, y, z, height, plant, sunlight, density) {
   else if (build.kind === 'baobab') baobab(x, y, z, height, plant, sunlight);
   else if (build.kind === 'pillar' || build.kind === 'bottle') pillar(x, y, z, height, plant, sunlight, build);
   else if (build.kind === 'quiver') quiver(dice, x, y, z, height, plant, sunlight);
+  else if (build.kind === 'greatleaf') greatleaf(dice, x, y, z, height, plant, sunlight);
   else if (build.kind === 'snag') snag(dice, x, y, z, height, plant, sunlight);
   else if (build.kind === 'padtree') padtree(dice, x, y, z, height, plant, sunlight);
   else broad(x, y, z, height, plant, sunlight, density, build);

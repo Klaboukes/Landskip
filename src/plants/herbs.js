@@ -72,7 +72,8 @@ const FINE = 0.935,
    fingers (spikes from one point), flag (combs that stand out sideways), nod (hanging spikelets), tuft (bunches of red
    spikelets down the stem), dark (a sedge's small dark spikes); hn: how many stems of them; hc: their colour; fern,
    sasa: fronds, broad leaves on canes; hummock: a round cushion of stiff needles on bare earth (spinifex);
-   tussock: a sheaf that stands by itself on bare ground and falls open to all sides (ichu) */
+   tussock: a sheaf that stands by itself on bare ground and falls open to all sides (ichu); loose: thinner in its heart,
+   and from afar still blades, not a cushion */
 const GBASE = {
   turf: 0, n: 4, fine: 3, wide: 1, fan: 0.5, stiff: 0.4, head: 'airy', hn: 1, hc: [0.5, 0.42, 0.26], tall: 1.15, body: 1
 };
@@ -95,21 +96,25 @@ const GRASS = {
   cynodon: {turf: 1, fine: 3, wide: 0.8, fan: 0.8, head: 'fingers', fingers: 4, hc: [0.42, 0.38, 0.24], tall: 1.1},
   panicum: {fine: 4, fan: 0.4, stiff: 0.55, head: 'airy', hn: 2, hc: [0.55, 0.36, 0.28], tall: 1.25},
   schizachyrium: {fine: 5, wide: 0.7, fan: 0.35, stiff: 0.8, head: 'plume', hn: 1, hc: [0.62, 0.46, 0.34], tall: 1.05},
+  /* cogon: upright blades that turn red at the tip, and a silver-white plume like a cat's tail */
+  imperata: {fine: 4, wide: 1.1, fan: 0.4, stiff: 0.75, head: 'plume', hn: 1, hc: [0.86, 0.84, 0.78], tall: 1.15},
   fern: {fern: 1, head: ''}, sasa: {sasa: 1, head: ''},
   triodia: {hummock: 1, head: ''},
   /* feather grass: fine stiff blades, and in flower a sheaf of long silver plumes that all stream the way the wind blows */
   silk: {n: 3, fine: 4, wide: 0.5, fan: 0.4, stiff: 0.7, head: 'silk', hn: 6, tall: 1, body: 0.85},
-  ichu: {tussock: 1, fan: 0.55, head: 'plume'}, fescue: {tussock: 1, fan: 0.85, head: ''}
+  ichu: {tussock: 1, fan: 0.55, head: 'plume'}, fescue: {tussock: 1, fan: 0.85, head: ''},
+  stipagrostis: {tussock: 1, loose: 1, fan: 0.62, head: 'plume'}
 };
 const GKIND = {
   Poa: 'poa', Festuca: 'festuca', Deschampsia: 'deschampsia', Holcus: 'holcus', Themeda: 'themeda',
   Andropogon: 'andropogon', Carex: 'carex', Paspalum: 'paspalum', Hilaria: 'hilaria', Chloris: 'chloris',
   Cenchrus: 'cenchrus', Avena: 'avena', Muhlenbergia: 'muhlenbergia', Bouteloua: 'bouteloua', Porteresia: 'porteresia',
   Nephrolepis: 'fern', Sasa: 'sasa', Stipa: 'avena', Hyparrhenia: 'andropogon', Cynodon: 'cynodon',
+  Imperata: 'imperata', 'Axonopus compressus': 'cynodon',
   'Stipa pennata': 'silk', 'Stipa lessingiana': 'silk',
   'Stipa capillata': 'deschampsia',
   Panicum: 'panicum', Schizachyrium: 'schizachyrium', Triodia: 'triodia',
-  Jarava: 'ichu', 'Festuca orthophylla': 'fescue'
+  Jarava: 'ichu', Stipagrostis: 'stipagrostis', 'Festuca orthophylla': 'fescue'
 };
 
 /* REEDS. leaf: ranks (blades that leave the culm in turn and arch over), straight (blades as tall as the plant), none;
@@ -345,6 +350,13 @@ const FLOWER = {
   Dipterostemon: {head: 'ball', r: 0.02, n: 7, st: 3, lf: 'strap', ll: 0.6, lw: 0.03},
   Tacca: {head: 'spider', r: 0.05, n: 8, st: 1, lf: 'lobed', ll: 0.6, sc: [0.2, 0.26, 0.12]},
   /* boat-shaped red bracts, one over the other, among leaves like a banana's */
+  /* Borneo (borneo.js) */
+  Cheilocostus: {head: 'spike', len: 0.2, w: 0.36, fl: 'cup', few: 5, dense: 1, c2: [0.6, 0.07, 0.06], st: 2, lf: 'broad', ll: 0.3,
+    lw: 0.3, lc: [0.1, 0.28, 0.07], leaves: 7},
+  Arundina: {head: 'cup', r: 0.032, n: 5, per: 2, st: 5, pw: 0.6, up: 0.35, hub: [0.55, 0.1, 0.42], lf: 'sword', ll: 0.3, lw: 0.07,
+    lc: [0.16, 0.32, 0.09]},
+  Ixora: {head: 'cup', r: 0.05, n: 9, per: 3, st: 3, pw: 0.4, up: 0.5, hub: [0.8, 0.2, 0.06], lf: 'broad', ll: 0.26, lw: 0.4, lc: [0.06,
+    0.2, 0.05]},
   Heliconia: {head: 'spike', len: 0.34, w: 0.2, fl: 'pea', few: 7, dense: 1, c2: [0.95, 0.75, 0.12], st: 1, lf: 'broad', ll: 0.85, lw: 0.26, lc: [0.09, 0.26, 0.06], leaves: 6},
   Lythrum: {head: 'spike', len: 0.42, w: 0.09, fl: 'star', dense: 1, st: 4, lf: 'stem', ll: 0.12, lw: 0.2, leaves: 7},
   Dactylorhiza: {head: 'spike', len: 0.36, w: 0.2, fl: 'brush', dense: 1, pale: 0.3, st: 1, lf: 'strap', ll: 0.45, lw: 0.1},
@@ -951,7 +963,7 @@ function tussock(x, y, z, height, albedo, normal, floorColour, groundAt, build) 
   /* the heart, dark at its foot, and the sheaves of it that fall open; the side toward the sun and the tips are gold */
   const heart = shade(times(albedo, 0.55), norm([-SUNH[0] * 0.6, 0.4, -SUNH[2] * 0.6]), 0.95);
   stroke(
-    TURF * touchDice(), [x, y - 0.05, z], [x, y + height * 0.3, z], [x, y + height * 0.62, z], height * 0.62, heart,
+    TURF * touchDice(), [x, y - 0.05, z], [x, y + height * 0.3, z], [x, y + height * 0.62, z], height * (build.loose ? 0.4 : 0.62), heart,
     times(heart, 1.25), 2, 0.4, 0, height * 0.05, 0.2, 0, 0.35
   );
   for (let k = 0; k < 4; k++) {
@@ -959,7 +971,7 @@ function tussock(x, y, z, height, albedo, normal, floorColour, groundAt, build) 
       dx = Math.cos(angle),
       dz = Math.sin(angle),
       reach = height * build.fan * 0.42,
-      wide = height * between(0.42, 0.56),
+      wide = height * between(0.42, 0.56) * (build.loose ? 0.72 : 1),
       tone = shade(vary(albedo, 0.1), norm([dx * 0.5 + SUNH[0] * 0.3, 0.6, dz * 0.5 + SUNH[2] * 0.3]), k % 2 ? 0.86 : 1.02);
     stroke(
       TURF * (0.5 + 1.3 * touchDice()), [x + dx * height * 0.05, y, z + dz * height * 0.05],
@@ -967,7 +979,8 @@ function tussock(x, y, z, height, albedo, normal, floorColour, groundAt, build) 
       wide, tone, times(tone, 1.2), leafage(2, wide, 0.02 + height * 0.05), 0.5, 0, height * 0.1, 0.5, 0, 0.4
     );
   }
-  for (let k = 0; k < 14; k++) blade(0.16 + 0.5 * touchDice(), 0.012 + height * 0.026, k, 14, between(0.9, 1.22), 1.08, true);
+  for (let k = 0; k < 14; k++)
+    blade((build.loose && k > 8 ? 0.06 : 0.16) + (build.loose && k > 8 ? 0.1 : 0.5) * touchDice(), 0.012 + height * (build.loose && k > 8 ? 0.06 : 0.026), k, 14, between(0.9, 1.22), 1.08, true);
 }
 /* SPINIFEX: a round cushion of stiff needles, as wide as it is high or wider, that stands by itself on bare earth. Its
    shadow lies on the earth beside it, its foot is dark, the side toward the sun pale gold, and needles stand out of it

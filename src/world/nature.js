@@ -1196,7 +1196,8 @@ const AIR = {
   Anodorhynchus: 15, Ramphastos: 11, Myiopsitta: 14, Rynchops: 10, Phaetusa: 10.5, Nannopterum: 15, Rostrhamus: 9,
   Pterocles: 17, Torgos: 11, Melierax: 10, Philetairus: 10, Onychognathus: 11,
   Melopsittacus: 13, Eolophus: 13, Cacatua: 13, Calyptorhynchus: 11, Nymphicus: 15, Taeniopygia: 11, Eurostopodus: 7,
-  Vultur: 14, Geranoaetus: 11, Orochelidon: 10, Systellura: 7, Spinus: 11
+  Vultur: 14, Geranoaetus: 11, Orochelidon: 10, Systellura: 7, Spinus: 11,
+  Buceros: 11, Anthracoceros: 11, Aerodramus: 11, Spilornis: 10
 };
 export const flightPace = def => AIR[def.latin.split(' ')[0]] || 12;
 export const FAUNA = {
@@ -2430,7 +2431,10 @@ for (const [k, n] of Object.entries({
    no brooks, sandy washes instead (WASH in world.js). sunTop: the highest the sun stands there, in
    degrees. belts: how high up a mountain a kind stands, from and to, as a share of the way to where the trees end
    (inBelt in world.js); stands: how high up the land lies as a whole, in the shapes that are no valley. Of the dry
-   lands (namib.js): grounds: other colours of the ground in one shape; outcrops: heaps of rock, how many in which shape;
+   lands (namib.js): grounds: other colours of the ground in one shape; what is set by the way of the eye on bare land
+   (bareland.js), each by the shape: near: groups of plants, blocks: heaps of dark stone (ground.block, its colour); drifts:
+   its grass stands in drifts; inselbergs: clusters of hills far out on the plain (ranges.js); bold: how much higher its
+   hills are than others; ground.pave: the dark pebbles of a gravel plain;
    rim: the shapes with dunes on their horizon; panTree: the dead tree that stands on the clay pans of the dunes. */
 /* the hunters: they keep away from the herds, and the herds from them (hunt) */
 for (const k of [

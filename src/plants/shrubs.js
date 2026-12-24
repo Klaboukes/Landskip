@@ -669,20 +669,27 @@ function bamboo(x, y, z, height, specimen, sunlight, density) {
 }
 
 /* a stem of a cactus from its rounded tip, down through middle, into foot (in the ground or in the stem it grows
-   from): its shaded body, the side the sun is on, and near by the ribs that run down it. The flat brush is round
-   where it starts and runs dry where it ends */
+   from): its body, the side in the shade, the side the sun is on, and near by the ribs that run down it. The flat
+   brush is round where it starts and runs dry where it ends */
 function pillar(tip, middle, foot, width, colour, sunlight, rank, ribs = 2) {
   const dark = lit(colour, [-SUNH[0] * 0.7, 0.15, -SUNH[2] * 0.7], sunlight, middle[1], 0.92),
     light = lit(times(colour, 1.18), [SUNH[0] * 0.9, 0.35, SUNH[2] * 0.9], sunlight, middle[1], 1.04),
-    offset = [SUNH[0] * width * 0.2, 0, SUNH[2] * width * 0.2];
-  stroke(rank, tip, middle, foot, width, dark, times(dark, 1.12), 0, 0.2);
+    offset = [SUNH[0] * width * 0.2, 0, SUNH[2] * width * 0.2],
+    halfway = mix3(dark, light, 0.4),
+    away = times(offset, -1.3);
+  /* its body is of the tone between: dark all through, it stood round the light side as a line of ink */
+  stroke(rank, tip, middle, foot, width, halfway, times(halfway, 1.08), 0, 0.2);
+  stroke(
+    rank < 0.4 ? 0.9 : rank, add(raise(tip, -width * 0.2), away), add(middle, away), add(foot, away), width * 0.46, dark,
+    mix3(dark, halfway, 0.3), 0, 0.45
+  );
   stroke(
     rank < 0.4 ? 1 : rank, add(raise(tip, -width * 0.15), offset), add(middle, offset), add(foot, offset), width * 0.45,
     light, mix3(light, dark, 0.2), 0, 0.35
   );
   const sideX = -SUNH[2] * width,
     sideZ = SUNH[0] * width,
-    ribColour = times(dark, 0.82);
+    ribColour = times(mix3(dark, light, 0.25), 0.82);
   for (let k = 0; k < ribs; k++) {
     const shift = (k / (Math.max(ribs, 2) - 1) - 0.5) * 0.5,
       ribOffset = [sideX * shift + offset[0] * 0.5, 0, sideZ * shift + offset[2] * 0.5];
@@ -1550,10 +1557,19 @@ function pads(x, y, z, height, specimen, sunlight) {
       normal = norm([
         -dz * side + dx * 0.3 + between(-0.4, 0.4), between(0, 0.5), dx * side + dz * 0.3 + between(-0.4, 0.4)
       ]),
-      colour = lit(vary(leaf, 0.14), normal, sunlight, middle[1], between(0.85, 1.12) * (depth ? 1 : 0.88));
+      green = vary(leaf, 0.14),
+      tone = between(0.85, 1.12) * (depth ? 1 : 0.88),
+      /* a pad that faces away from the sun has the light of the sky and of the pads round it: by its own side alone it
+         was black, beside one that was all light */
+      colour = mix3(lit(green, normal, sunlight, middle[1], tone), lit(green, [0, 1, 0], sunlight, middle[1], tone), 0.42),
+      rank = depth < 1 ? 0 : depth < 2 ? 0.5 : 1;
+    /* laid from both its ends: the brush is round where it is set down and ragged where it lifts, so that one mark was
+       a plank that is sawn off */
     stroke(
-      depth < 1 ? 0 : depth < 2 ? 0.5 : 1, tip, middle, start, length * 0.74, vary(times(colour, 1.1), 0.08),
-      times(colour, 0.88), 0, 0.12
+      rank, start, at(tilt, 0.32), at(tilt, 0.72), length * 0.62, times(colour, 0.84), times(colour, 0.95), 0, 0.12
+    );
+    stroke(
+      rank, tip, at(tilt, 0.62), at(tilt, 0.2), length * 0.84, vary(times(colour, 1.08), 0.08), times(colour, 0.92), 0, 0.2
     );
     /* the light along the rim of a pad, near by */
     if (depth && count % 2) {
@@ -1606,7 +1622,7 @@ function cholla(x, y, z, height, specimen, sunlight) {
     leanZ = Math.sin(leanAngle) * height * 0.05,
     top = [x + leanX, y + height * 0.5, z + leanZ],
     startAngle = R() * TAU,
-    trunkColour = lit([0.17, 0.12, 0.085], [-SUNH[0] * 0.4, 0.3, -SUNH[2] * 0.4], sunlight, y + height * 0.2);
+    trunkColour = lit([0.21, 0.15, 0.105], [SUNH[0] * 0.1, 0.6, SUNH[2] * 0.1], sunlight, y + height * 0.2);
   stroke(
     0, [x, y - 0.1, z], [x + leanX * 0.4, y + height * 0.24, z + leanZ * 0.4], top, 0.03 + height * 0.035, trunkColour,
     times(trunkColour, 1.35), 0, 0.3
@@ -1692,11 +1708,12 @@ function barrel(x, y, z, height, specimen, sunlight) {
     middle = [x + leanX * 0.4, y + height * 0.45, z + leanZ * 0.4],
     base = [x, y - height * 0.1, z];
   /* the dark of its furrows, round at the top and cut by the ground */
-  const dark = lit(times(leaf, 0.7), [-SUNH[0] * 0.3, 0.3, -SUNH[2] * 0.3], sunlight, middle[1], 0.85);
+  const dark = lit(times(leaf, 0.72), [-SUNH[0] * 0.1, 0.6, -SUNH[2] * 0.1], sunlight, middle[1], 0.9);
   stroke(0, top, middle, base, width * 0.8, dark, times(dark, 1.1), 0, 0.08);
-  /* its ribs stand all round it and bow out from the crown to the foot, each lit by the way it faces; those on the far
-     side lie behind the dark. Their crests are red-brown with hooked spines */
-  const ribCount = 9;
+  /* its ribs stand all round it, close, so that a furrow is a line and not a gap one looks into. They bow out from the
+     crown to the foot, each lit by the way it faces; those on the far side lie behind the dark. Their crests are
+     red-brown with hooked spines */
+  const ribCount = 13;
   for (let k = 0; k < ribCount; k++) {
     const angle = leanAngle + (k * TAU) / ribCount,
       dx = Math.cos(angle),
@@ -1710,9 +1727,9 @@ function barrel(x, y, z, height, specimen, sunlight) {
       1, ribAt(top, 0.1, -0.02), ribAt(middle, 0.44, 0.06), ribAt(base, 0.24, 0.02), width * 0.22, ribColour,
       times(ribColour, 1.1), 0, 0.15
     );
-    if (k % 3 === 0)
+    if (k % 2 === 0)
       stroke(
-        2, ribAt(top, 0.12, 0), ribAt(middle, 0.48, 0.06), ribAt(base, 0.28, 0.02), width * 0.045, crestColour,
+        2, ribAt(top, 0.12, 0), ribAt(middle, 0.48, 0.06), ribAt(base, 0.28, 0.02), width * 0.03, crestColour,
         times(crestColour, 1.15), 0, 0.6
       );
   }

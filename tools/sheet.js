@@ -190,3 +190,6 @@ export function flk(view,step=.01,yawStep=0,T=4,n=8){const gl=PW.paint.debug.ren
  for(let i=1;i<n-1;i++)for(let p=0;p<w*h;p++){const d1=fr[i][p]-fr[i-1][p],d2=fr[i+1][p]-fr[i][p];if((d1>=T&&d2<=-T)||(d1<=-T&&d2>=T))all++}
  return Math.round(all/(n-2))}
 export const still=v=>[flk(v,.01,0),flk(v,0,.0004),flk(v,0,0)];
+
+/* for a sheet of another kind (contact.js) */
+export {one, aim, label, send, own, eyeOn, crownOf, clear};

@@ -431,14 +431,25 @@ function wood(rank, start, middle, end, width, bark, sunlight, lightBark, shape 
     return;
   }
   const dark = lit(bark, [-SUNH[0], 0.15, -SUNH[2]], sunlight, middle[1]);
-  stroke(rank, start, middle, end, width, vary(dark, 0.12), vary(dark, 0.25), shape, 0.3);
+  const bright = lit(
+      lightBark || [bark[0] * 1.35 + 0.01, bark[1] * 1.3 + 0.01, bark[2] * 1.25 + 0.01],
+      [SUNH[0] * 0.8, 0.3, SUNH[2] * 0.8], sunlight, middle[1], 0.95
+    ),
+    /* a stout trunk is of the tone between, with its dark on the side away from the sun: dark all through, it stood as a
+       line of ink on both sides of the light */
+    stout = width > 0.4,
+    body = stout ? mix3(dark, bright, 0.36) : dark;
+  stroke(rank, start, middle, end, width, vary(body, 0.12), vary(body, 0.2), shape, 0.3);
+  if (stout) {
+    const away = [SUNH[0] * width * -0.27, 0, SUNH[2] * width * -0.27];
+    stroke(
+      Math.max(rank, 0.9), add(start, away), add(middle, times(away, 0.9)), add(end, times(away, 0.5)), width * 0.44,
+      vary(dark, 0.12), mix3(dark, body, 0.3), shape, 0.5
+    );
+  }
   if (width > 0.17) {
     const shift = width * 0.26,
-      offset = [SUNH[0] * shift, 0, SUNH[2] * shift],
-      bright = lit(
-        lightBark || [bark[0] * 1.35 + 0.01, bark[1] * 1.3 + 0.01, bark[2] * 1.25 + 0.01],
-        [SUNH[0] * 0.8, 0.3, SUNH[2] * 0.8], sunlight, middle[1], 0.95
-      );
+      offset = [SUNH[0] * shift, 0, SUNH[2] * shift];
     stroke(
       Math.max(rank, 1), add(start, offset), add(middle, times(offset, 0.9)), add(end, times(offset, 0.5)),
       width * 0.42, bright, mix3(bright, dark, 0.3), shape, 0.6
@@ -1518,31 +1529,40 @@ function baobab(x, y, z, height, plant, sunlight) {
     width = height * between(0.3, 0.38),
     trunkHeight = height * between(0.52, 0.6);
   const dark = lit(def.trunk, [-SUNH[0], 0.15, -SUNH[2]], sunlight, y + trunkHeight * 0.5),
-    bright = lit(def.trunk, [SUNH[0] * 0.8, 0.3, SUNH[2] * 0.8], sunlight, y + trunkHeight * 0.5, 1.02),
-    sunOffset = amount => [SUNH[0] * width * amount, 0, SUNH[2] * width * amount];
+    bright = lit(def.trunk, [SUNH[0] * 0.8, 0.3, SUNH[2] * 0.8], sunlight, y + trunkHeight * 0.5, 1.02);
   /* the body: one pointed stroke whose lower end lies in the ground, so that what shows swells above the foot and
-     narrows to the neck */
+     narrows to the neck. Round it six broad folds of the bark from the foot to the neck, each as light as the way it
+     looks: as one dark mark with one light one on it, the trunk was two boards */
+  const half = mix3(dark, bright, 0.4);
   stroke(
     0, [x, y - trunkHeight * 0.35, z], [x, y + trunkHeight * 0.35, z], [x, y + trunkHeight * 1.05, z], width,
-    vary(dark, 0.1), vary(times(dark, 1.15), 0.15), 2, 0.2
+    vary(half, 0.08), vary(times(half, 1.1), 0.12), 2, 0.2
   );
-  stroke(
-    1, add([x, y - trunkHeight * 0.3, z], sunOffset(0.24)), add([x, y + trunkHeight * 0.35, z], sunOffset(0.26)),
-    add([x, y + trunkHeight * 0.98, z], sunOffset(0.12)), width * 0.5, bright, mix3(bright, dark, 0.25), 2, 0.45
-  );
-  /* folds in the bark, on the side the sun is on */
-  for (let i = 0; i < 3; i++) {
-    const sideways = between(-0.22, 0.22),
-      foldFoot = add(
-        [x, y, z],
-        [SUNH[0] * width * 0.34 - SUNH[2] * width * sideways, 0, SUNH[2] * width * 0.34 + SUNH[0] * width * sideways]
-      ),
-      colour = lit(
-        times(def.trunk, between(0.8, 1.1)), [SUNH[0] * 0.6, 0.3, SUNH[2] * 0.6], sunlight, y + trunkHeight * 0.5
-      );
+  const turn = R() * TAU;
+  for (let i = 0; i < 6; i++) {
+    const angle = turn + (i * TAU) / 6 + between(-0.12, 0.12),
+      dx = Math.cos(angle),
+      dz = Math.sin(angle),
+      fold = lit(times(def.trunk, between(0.9, 1.08)), norm([dx, 0.25, dz]), sunlight, y + trunkHeight * 0.5, 1.02),
+      /* the ground throws light back into the shade */
+      colour = mix3(fold, bright, 0.16),
+      on = (share, out) => [x + dx * width * out, y + trunkHeight * share, z + dz * width * out];
     stroke(
-      2, raise(foldFoot, trunkHeight * between(0.02, 0.1)), raise(foldFoot, trunkHeight * 0.36),
-      raise(foldFoot, trunkHeight * between(0.58, 0.68)), width * 0.07, colour, times(colour, 1.15), 1, 0.5
+      i % 2 ? 0.6 : 0.8, on(-0.3, 0.26), on(0.32, 0.29), on(0.97, 0.1), width * 0.42, colour, vary(times(colour, 1.06), 0.1),
+      2, 0.4
+    );
+    /* and what the bark has near by: a furrow beside it, and a worn patch */
+    const furrow = times(colour, between(0.66, 0.78)),
+      beside = angle + between(0.35, 0.7),
+      line = (share, out) => [
+        x + Math.cos(beside) * width * out, y + trunkHeight * share, z + Math.sin(beside) * width * out
+      ],
+      low = between(0, 0.25);
+    stroke(2, line(low, 0.36), line(low + 0.2, 0.37), line(low + between(0.3, 0.42), 0.18), width * 0.055, furrow, colour, 1, 0.5);
+    const high = between(0.12, 0.6);
+    stroke(
+      2, on(high, 0.36 - high * 0.12), on(high + 0.07, 0.36 - high * 0.14), on(high + 0.15, 0.33 - high * 0.16), width * between(0.1, 0.18), times(colour, between(0.84, 1.18)),
+      colour, 0, 0.6
     );
   }
   const limbCount = 6 + Math.floor(R() * 3),
@@ -1619,7 +1639,9 @@ function pillar(x, y, z, height, plant, sunlight, build) {
     bark = times(def.trunk, tone),
     fair = times(def.trunk2, tone);
   /* its shaded side is hardly darker than what lies between: the red ground throws light back at it */
-  const shaded = lit(bark, [-SUNH[0], 0.12, -SUNH[2]], sunlight, middleY, 1),
+  const shaded = mix3(
+      lit(bark, [-SUNH[0], 0.12, -SUNH[2]], sunlight, middleY, 1), lit(fair, [0, 1, 0], sunlight, middleY, 0.9), 0.28
+    ),
     sky = mix3(shaded, lit(bark, [0, 0.5, 0], sunlight * 0.8, middleY, 1), 0.3),
     sunny = lit(fair, norm([SUNH[0] * 0.8, 0.3, SUNH[2] * 0.8]), sunlight, middleY, 1),
     bright = lit(fair, norm([SUNH[0], 0.3, SUNH[2]]), sunlight, middleY, 1.13);

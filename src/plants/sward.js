@@ -97,18 +97,31 @@ export function sward(put, born, R, heightAt, corners, step) {
       );
     }
     if (halfLength > 0.1) {
-      const darkColour = shade(albedo, gain * 0.93, [-SUNH[0] * 0.3, 0.7, -SUNH[2] * 0.3]);
-      put(
-        rank, [x - dx, y + height * 0.28, z - dz], [x, y + height * 0.4, z], [x + dx, y + height * 0.28, z + dz],
-        height * 1.4, darkColour, times(darkColour, 1.06), 3, 0.2, 0, 0, 0, 0, 0, 0, REACH
-      );
-      const shiftX = SUNH[0] * halfLength * 0.16,
-        shiftZ = SUNH[2] * halfLength * 0.16;
-      put(
-        rank + 0.004, [x - dx * 0.8 + shiftX, y + height * 0.5, z - dz * 0.8 + shiftZ],
-        [x + shiftX, y + height * 0.66, z + shiftZ], [x + dx * 0.8 + shiftX, y + height * 0.5, z + dz * 0.8 + shiftZ],
-        height * 0.85, bodyColour, times(bodyColour, 1.08), 3, 0.3, 0, 0, 0, 0, 0, 0, REACH
-      );
+      /* a cobble is a small boulder, and has its planes (flora.js): flat marks, not soft balls. The body goes over it
+         three ways, and on it lie four short ones, each as light as the way it looks */
+      const darkColour = shade(albedo, gain * 0.9, [-SUNH[0] * 0.35, 0.7, -SUNH[2] * 0.35]);
+      let laid = 0;
+      const mark = (way, outX, outZ, reach, up, drop, width, colour, dry) => {
+        const overX = Math.cos(way) * halfLength * reach,
+          overZ = Math.sin(way) * halfLength * reach;
+        put(
+          rank + 0.001 * laid++, [x + outX - overX, y + height * (up - drop), z + outZ - overZ],
+          [x + outX, y + height * up, z + outZ], [x + outX + overX, y + height * (up - drop), z + outZ + overZ],
+          height * width, colour, times(colour, 1.08), 0, dry, 0, 0, 0, 0, 0, 0, REACH
+        );
+      };
+      for (let k = 0; k < 3; k++) mark(angle + k * 1.05, 0, 0, k ? 0.6 : 0.85, 0.45, 0.2, 1, darkColour, 0.2);
+      for (let k = 3; k >= 0; k--) {
+        const way = angle + 0.6 + k * 2.4,
+          out = k ? 0.42 : 0.1,
+          dirX = Math.cos(way),
+          dirZ = Math.sin(way),
+          colour = shade(albedo, gain * between(0.96, 1.1), [dirX * out * 1.2, 0.8, dirZ * out * 1.2]);
+        mark(
+          way + 1.57, dirX * out * halfLength, dirZ * out * halfLength, between(0.36, 0.5), k ? 0.72 : 0.92, 0.12, 0.5,
+          colour, 0.4
+        );
+      }
       return;
     }
     put(

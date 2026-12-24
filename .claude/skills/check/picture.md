@@ -17,6 +17,8 @@ PW.run(3,10);PW.near.G&&PW.near.G.d.name   // then take a screenshot
 Add `&&PW.near.G.d.name.includes('zebra')` to wait for one kind. `PW.look(x, y, z, yaw, pitch, 8)` sets any view by hand; `PW.census()` gives the place of the first animal of each group on the ground, `PW.census.air()` the groups in the air.
 Look at fish from the side, and once head-on.
 
+**All kinds, small, to find the one painted as if by another hand:** `tools/contact.js` (its head says how): 48 kinds to a sheet.
+
 **Side by side, whatever lives in this world:** `tools/sheet.js` (the `kind` skill, section 2; `tools/sheet.md`) makes labelled sheets. Underneath it, for a row of your own:
 
 - `PW.census.parade(['bison','reddeer','zebra'], x, z, {walk, graze, sit, live, rad, gap})` stands kinds (keys of `FAUNA`) nose to tail along x in place of the world's animals, and returns them. `walk`: straight on, at `v` (9: a gallop);

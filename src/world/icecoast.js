@@ -619,6 +619,8 @@ export function haulOut(W) {
           height = place.floe ? iceAt(place.floe, x, z, def.size * 0.55) - SEA : groundAt(W, x, z) - SEA;
         if (place.floe ? height < 0 : height < 0.3 || height > 2.4) continue;
         if (hauled.some(other => Math.hypot(other[0] - x, other[1] - z) < def.size * 0.75)) continue;
+        /* nor in a stone */
+        if (W.boulders.some(rock => Math.hypot(rock.x - x, rock.z - z) < rock.s + def.size * 0.5)) continue;
         hauled.push([x, z, SEA + height, R() * TAU, R()]);
       }
       if (!hauled.length) continue;

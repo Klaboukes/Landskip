@@ -32,12 +32,13 @@ const KEEL = [[0, 0.99], [0.1, 1.07], [0.32, 1.13], [0.62, 1.18], [1.04, 1.25]],
   NEAR = 52; /* metres from the way of the eye under water: there the underside of a floe is painted in full */
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
   minus = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+  norm = a => times(a, 1 / (Math.hypot(...a) || 1)),
   between3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 
 /* tools: what paint.js lends: lit, glowOf, SUN, startTime (a function: when this world began to be painted) */
 /* under: how paint.js hangs what lies under the sea, lightReef: the light there (paint.js) */
 export function makeBergs(COMMON, hang, {lit, glowOf, SUN, startTime, under, lightReef, heightAt}) {
-  const strokes = layer(12000),
+  const strokes = layer(17000),
     mesh = hang(strokeMesh(strokes, strokeMat(COMMON, ['WORLD', 'RELIT 2']), 8), 7);
   const deepStrokes = layer(9000),
     deepMesh = hang(strokeMesh(deepStrokes, strokeMat(COMMON, ['WORLD', 'CULL', 'SUNK', 'THROUGH', 'RELIT 2']), 6), under);
@@ -561,30 +562,52 @@ export function makeBergs(COMMON, hang, {lit, glowOf, SUN, startTime, under, lig
       foot = round(1, -0.12, 0),
       shoulder = round(0.8, 0.62, 0.3),
       crown = [rock.x + between(-0.2, 0.2) * wide, rock.y + high, rock.z + between(-0.2, 0.2) * wide];
-    const face = (a, b, c, d, rows) => {
+    /* a face is laid in short marks side by side, more of them on a large stone: as one or two marks as broad as the
+       face, a stone near the eye was a flat black disc */
+    const face = (a, b, c, d) => {
       let normal = cross(minus(c, a), minus(d, b));
       const size = Math.hypot(...normal) || 1,
         middle = between3(between3(a, b, 0.5), between3(d, c, 0.5), 0.5),
         away = (middle[0] - rock.x) * normal[0] + (middle[2] - rock.z) * normal[2] + normal[1] * wide;
       normal = normal.map(part => (part / size) * (away < 0 ? -1 : 1));
-      const tall = Math.hypot(...minus(between3(d, c, 0.5), between3(a, b, 0.5)));
-      for (let row = 0; row < rows; row++) {
-        const share = (row + 0.5) / rows,
-          from = between3(a, d, share),
-          to = between3(b, c, share);
-        let albedo = times(own, between(0.85, 1.2));
-        if (capped && normal[1] > 0.55) albedo = SNOW;
-        else if (sat && normal[1] > 0.3 && R() < 0.5) albedo = mix3(albedo, LICHEN, 0.6);
-        mark(
-          between3(from, to, -0.08), between3(from, to, 0.5), between3(from, to, 1.08), (tall / rows) * 1.6, albedo,
-          normal, birth + R() * 0.6
-        );
-      }
+      const tall = Math.hypot(...minus(between3(d, c, 0.5), between3(a, b, 0.5))),
+        long = Math.hypot(...minus(b, a)),
+        rows = Math.round(clamp(tall / 0.34, 2, 5)),
+        columns = Math.round(clamp(long / 0.62, 1, 3)),
+        facing = normal[0] * SUN[0] + normal[1] * SUN[1] + normal[2] * SUN[2],
+        /* the snow round it lights the side in the shade from below */
+        lifted = 1 + (W.snow ? 0.9 : 0.4) * (1 - smooth(-0.2, 0.35, facing));
+      /* under them one mark over the whole face, a little further in: or the snow behind shows between them */
+      const inward = p => [lerp(p[0], rock.x, 0.07), p[1] - 0.03 * high, lerp(p[2], rock.z, 0.07)],
+        left = inward(between3(a, d, 0.5)),
+        right = inward(between3(b, c, 0.5));
+      mark(left, between3(left, right, 0.5), right, tall * 1.1, capped && normal[1] > 0.55 ? SNOW : times(own, 0.9 * lifted), normal, birth, 0.05);
+      for (let row = 0; row < rows; row++)
+        for (let column = 0; column < columns; column++) {
+          const share = (row + between(0.35, 0.65)) / rows,
+            from = between3(a, d, share),
+            to = between3(b, c, share),
+            start = (column - between(0.1, 0.3)) / columns,
+            end = (column + 1 + between(0.1, 0.3)) / columns,
+            slip = between(-0.12, 0.12) * tall,
+            bent = normal.map(part => part + between(-0.16, 0.16)),
+            first = between3(from, to, start),
+            last = between3(from, to, end);
+          first[1] -= slip;
+          last[1] += slip;
+          let albedo = times(own, between(0.86, 1.18) * lifted);
+          if (capped && normal[1] > 0.55) albedo = SNOW;
+          else if (sat && normal[1] > 0.3 && R() < 0.5) albedo = mix3(albedo, LICHEN, 0.6);
+          mark(
+            first, between3(first, last, 0.5), last, (tall / rows) * between(1.35, 1.75), albedo, norm(bent),
+            birth + R() * 0.6, 0.35
+          );
+        }
     };
     for (let side = 0; side < sides; side++) {
       const next = (side + 1) % sides;
-      face(foot[side], foot[next], shoulder[next], shoulder[side], 2);
-      face(shoulder[side], shoulder[next], crown, crown, 1);
+      face(foot[side], foot[next], shoulder[next], shoulder[side]);
+      face(shoulder[side], shoulder[next], crown, crown);
     }
   }
   /* sees: is the picture that of an eye in the air? One under water sees nothing of what stands above it */

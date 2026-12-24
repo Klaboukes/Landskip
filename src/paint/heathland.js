@@ -1,14 +1,16 @@
 // HEATH from a little way off (heath, of its region): shrub shoulder to shoulder, knee to head high, out to where the
-// land ends. Near the way of the eye flora.js paints the bushes one by one; between and beyond them stand these, each a
-// rounded lump of one stroke with leaf at its edge, in four or five tones that go over the land in drifts:
-// grey-green, olive, rust, straw where the restios stand, and the dark of what lies between. The further from the way of
-// the eye, the larger the lump and the fewer they are, so that they cost the same number of strokes in every world.
+// land ends. Near the way of the eye flora.js paints the proteas and their like one by one; between and beyond them stand
+// these, in four or five tones that go over the land in drifts: grey-green, olive, rust, straw where the restios stand.
+// Near by each is a small bush of four strokes; further from the way of the eye a rounded lump of one stroke with leaf at
+// its edge, the larger and the fewer the further, so that they cost the same number of strokes in every world.
 import {AREA_HALF, SEA, fieldAt, lerp, mix3, mkRng, smooth, times, trackAt} from '../world/world.js';
 import {leafage, more, put} from './brush.js';
 import {FIELDS, SUNH, fieldMask, heightAt, lit, normalAt, shadeAt} from './paint.js';
 
+/* SPRAY: how large a fleck of leaf is on a bush near by, in metres */
 const TRIES = 90000,
-  MOST = 31000;
+  MOST = 46000,
+  SPRAY = 0.11;
 
 /* the tone of the heath at a place: a drift of one kind goes over into the next, and one bush in three is not of it.
    pick: 0 to 1, the bush's own */
@@ -34,7 +36,53 @@ export function paintHeath(strokes, W, from) {
     sunZ = SUNH[2];
   for (const plant of W.plants)
     if (plant.stand)
-      for (let k = 0; k < 9; k++) clear.add(square(plant.x) + (k % 3) - 1 + ',' + (square(plant.z) + Math.floor(k / 3) - 1));
+      for (let k = 0; k < 9; k++)
+        clear.add(square(plant.x) + (k % 3) - 1 + ',' + (square(plant.z) + Math.floor(k / 3) - 1));
+  const vary = colour => times(colour, between(0.9, 1.1));
+  /* A BUSH NEAR BY, where the long lens may look at it: built as those of shrubs.js, a dark heart from its top down
+     into the ground, and tufts of leaf over it on the side of the light. As one mark that lay along the ground, as the far
+     ones do, it was a spotted flat stone beside the zebras */
+  function bush(x, z, ground, low, toneOf, pick) {
+    const high = lerp(0.42, 1.35, Math.pow(R(), 1.4)) * low + 0.15,
+      round = high * between(0.75, 1.25),
+      shade = shadeAt(x, z),
+      own = toneOf(pick),
+      dark = lit(own, [-sunX * 0.4, 0.3, -sunZ * 0.4], shade * 0.85, ground + high * 0.3, 0.98),
+      tiltX = between(-0.5, 0.5) * round,
+      tiltZ = between(-0.5, 0.5) * round,
+      from0 = from + 3 + R() * 4;
+    more(
+      strokes,
+      put(
+        strokes, x + tiltX, ground + high, z + tiltZ, x, ground + high * 0.45, z, x - tiltX, ground - high * 0.15,
+        z - tiltZ, round * 1.9, dark, times(dark, 1.15), leafage(2, round * 1.9, SPRAY), from0, 0.25, 1, R()
+      ), 0.02, 0, 0.15, 0
+    );
+    for (let k = 0; k < 3; k++) {
+      /* one on its crown, the others round it, rather to the sun */
+      const angle = R() * Math.PI * 2,
+        out = k ? round * between(0.4, 0.75) : round * 0.15,
+        px = x + Math.cos(angle) * out + sunX * round * 0.25,
+        pz = z + Math.sin(angle) * out + sunZ * round * 0.25,
+        py = ground + high * (k ? between(0.42, 0.72) : 0.86),
+        size = round * between(0.6, 0.85),
+        lean = R() * Math.PI,
+        dx = Math.cos(lean) * size * 0.55,
+        dz = Math.sin(lean) * size * 0.55,
+        colour = lit(
+          times(k === 2 ? toneOf(R()) : own, 1.12),
+          [Math.cos(angle) * 0.5 + sunX * 0.5, 0.65, Math.sin(angle) * 0.5 + sunZ * 0.5], shade, py, between(0.92, 1.05)
+        );
+      more(
+        strokes,
+        put(
+          strokes, px - dx, py - size * 0.22, pz - dz, px, py + size * 0.16, pz, px + dx, py + size * 0.1, pz + dz,
+          size * 1.05, times(colour, 0.88), times(colour, 1.1), leafage(0, size * 1.05, SPRAY),
+          from0 + 0.3 + k * 0.2, 0.35, 1, R()
+        ), 0.02, 0.03, 0.25, 0
+      );
+    }
+  }
   for (let i = 0; i < TRIES && strokes.n < most; i++) {
     const bearing = R() * Math.PI * 2,
       loop = trackAt(W, bearing)[2],
@@ -56,9 +104,14 @@ export function paintHeath(strokes, W, from) {
     /* where the flowers of the spring cover the sand there is no heath */
     if (FIELDS.some(field => field.tint > 0.3 && fieldMask(field, x, z, above) > 0.25)) continue;
     /* from single bushes near by to whole clumps of them far out; low near the sea, where the salt keeps them down */
+    if (fromLoop < 42 + 24 * R()) {
+      const low = smooth(0.4, 5, above) * (fromLoop < 9 ? 0.7 : 1);
+      bush(x, z, ground, low, tone => vary(times(heathTone(W, x, z, tone), lerp(0.8, 1.14, roll))), pick);
+      continue;
+    }
     const far = smooth(20, 240, fromLoop),
       wide = lerp(1.9, 8, far) * between(0.75, 1.35),
-      high = lerp(0.75, 2.3, far) * between(0.65, 1.2) * (fromLoop < 9 ? 0.6 : 1) * smooth(0.4, 5, above),
+      high = lerp(0.75, 2.3, far) * between(0.65, 1.2) * smooth(0.4, 5, above),
       way = R() * Math.PI,
       dx = Math.cos(way) * wide * 0.34,
       dz = Math.sin(way) * wide * 0.34,
@@ -77,23 +130,6 @@ export function paintHeath(strokes, W, from) {
         strokes, ...endAt(-sunward), x, ground + high * 0.46, z, ...endAt(sunward), width, dark, pale,
         leafage(roll < 0.5 ? 2 : 0, width, lerp(0.05, 0.14, far)), from + 3 + R() * 4, 0.45, 1, R()
       ), 0, 0.02, 0.15, 0
-    );
-    /* near by a second tuft leans out of it, in the tone of its neighbours, or each bush were a cushion by itself */
-    if (fromLoop > 45) continue;
-    const tuft = times(heathTone(W, x, z, R()), between(0.8, 1.2)),
-      other = lit(tuft, [sunX * 0.4, 0.8, sunZ * 0.4], shadeAt(x, z), ground + high, 1),
-      px = x + between(-0.45, 0.45) * wide,
-      pz = z + between(-0.45, 0.45) * wide,
-      foot = heightAt(px, pz),
-      tall = high * between(0.7, 1.25);
-    more(
-      strokes,
-      put(
-        strokes, px, foot, pz, px + between(-0.12, 0.12), foot + tall * 0.5, pz + between(-0.12, 0.12),
-        px + between(-0.3, 0.3), foot + tall,
-        pz + between(-0.3, 0.3), high * between(0.6, 1), times(other, 0.7), other, leafage(R() < 0.5 ? 2 : 0, high * 0.8, 0.05),
-        from + 3.2 + R() * 4, 0.55, 1, R()
-      ), 0, 0.04, 0.2, 0
     );
   }
 }

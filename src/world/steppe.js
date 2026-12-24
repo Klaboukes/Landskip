@@ -158,7 +158,7 @@ export const FAUNA = {
 export const REGION = {
   title: 'The Kazakh steppe',
   where: 'the steppe of Kazakhstan', inland: 1,
-  weight: 2,
+  weight: 1,
   lean: 0.2,
   seasons: {spring: 2.6, summer: 3, autumn: 2, winter: 1.1},
   season: {

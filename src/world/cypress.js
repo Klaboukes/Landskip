@@ -144,7 +144,7 @@ export const FAUNA = {
 export const REGION = {
   title: 'The cypress swamps',
   where: 'the south-east of North America',
-  weight: 1.4,
+  weight: 1.3,
   seasons: {autumn: 3, winter: 1.6, spring: 1.8, summer: 1.6},
   season: {
     autumn: {

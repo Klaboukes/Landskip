@@ -165,7 +165,7 @@ export const FAUNA = {
 export const REGION = {
   title: 'The Pantanal',
   where: 'the great flooded plain of Brazil',
-  weight: 0.7,
+  weight: 1,
   seasons: {dry: 3, wet: 2},
   season: {
     dry: {name: 'dry season'},

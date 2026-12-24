@@ -136,7 +136,7 @@ const DRY = {grassA: rgb(0.83, 0.67, 0.46), grassB: rgb(0.76, 0.55, 0.34)};
 export const REGION = {
   title: 'The Sahara',
   where: 'the Sahara',
-  weight: 2,
+  weight: 1.3,
   lean: 0.65, dry: 1, inland: 1, apart: 1, oasis: 1, pools: 1, stacks: ['plain', 'hills', 'river'], ripples: 1,
   seasons: {winter: 2, spring: 2, summer: 1, autumn: 2},
   season: {

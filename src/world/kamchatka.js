@@ -104,7 +104,7 @@ export const FAUNA = {
 export const REGION = {
   title: 'Kamchatka',
   where: 'the volcanoes at the end of Asia',
-  weight: 2,
+  weight: 1,
   lean: 0.15, snowcones: {plume: 0.7}, air: 0.62,
   seasons: {summer: 3, autumn: 3, winter: 1.8},
   season: {
@@ -131,8 +131,8 @@ export const REGION = {
   sky: {noon: 0.7, grey: 0.6, mist: 0.9, rain: 0.8, storm: 0.6, night: 0.8},
   sunTop: 48,
   ground: {
-    sand: rgb(0.2, 0.19, 0.19), rock: rgb(0.17, 0.165, 0.175), rock2: rgb(0.2, 0.185, 0.18), grassA: rgb(0.15, 0.27, 0.075),
-    grassB: rgb(0.21, 0.32, 0.1)
+    sand: rgb(0.2, 0.19, 0.19), rock: rgb(0.17, 0.165, 0.175), rock2: rgb(0.2, 0.185, 0.18), block: rgb(0.21, 0.2, 0.205),
+    grassA: rgb(0.15, 0.27, 0.075), grassB: rgb(0.21, 0.32, 0.1)
   },
   /* the sockeye come up from July on, and the last of them spawn in September */
   salmon: {seasons: ['summer', 'autumn'], layouts: ['lakes', 'river']},
@@ -193,6 +193,6 @@ Slaty-backed gull: It breeds on the coasts of Kamchatka and the sea of Okhotsk. 
 Spotted nutcracker: It hides tens of thousands of pine nuts each autumn, and finds most of them under the snow. What it forgets becomes a pine.
 `;
 export const PLACE = {
-  name: 'Kamchatka', at: [54, 159], good: [709, 723, 711, 718],
+  name: 'Kamchatka', at: [54, 159], good: [709, 723, 711, 718, 724],
   story: 'Some thirty of its volcanoes are awake, and the highest, Klyuchevskaya Sopka, stands 4,700 metres over the woods. No higher one erupts in all Asia. | Millions of sockeye come up to Kurile Lake each summer. Hundreds of bears live on them, and in winter the eagles come for the last.'
 };

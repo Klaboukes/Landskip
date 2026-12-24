@@ -179,7 +179,7 @@ export const FAUNA = {
 export const REGION = {
   title: 'The rain forest of Borneo',
   where: 'the lowlands of Sabah',
-  weight: 0.7,
+  weight: 1,
   seasons: {dry: 3, wet: 2, mast: 1},
   season: {
     dry: {name: 'the drier months'},

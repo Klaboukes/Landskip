@@ -113,7 +113,7 @@ export const FAUNA = {
 export const REGION = {
   title: 'The Tibetan plateau',
   where: 'the roof of the world',
-  weight: 2,
+  weight: 1,
   lean: 0.45, inland: 1, apart: 1,
   shade: 1, folds: 54, air: 0.42, strands: 1,
   peaks: {wall: {wide: [1.05, 1.5]}, h: [360, 460], tree: [60, 90], snow: [105, 140]},

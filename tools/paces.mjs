@@ -34,13 +34,13 @@ function ours(k,d){const f=d.form,S=d.size||d.span;
 /* THE TRUE FIGURES: [pace m/s, beats a second], by genus; a kind's own where it differs from its genus */
 const Q={Alces:1.5,Rangifer:1.3,Cervus:1.3,Dama:1.1,Equus:1.5,Loxodonta:1.3,Connochaetes:1.5,Eudorcas:1.1,Bison:1.5,Antilocapra:1.3,Ovibos:1.1,Ursus:1.3,Vulpes:1,Urocyon:.7,Canis:1.3,Ovis:1.1,
  Odocoileus:1.2,Capra:1,Lepus:.6,Lynx:1,Capreolus:1,Sus:1.1,Panthera:1.2,Aepyceros:1.2,Syncerus:1.3,Phacochoerus:1.1,Hippopotamus:1,Acinonyx:1.1,Crocuta:1.2,Papio:1,Taurotragus:1.3,Lupulella:1.1,
- Dicotyles:.9,Macaca:.8,Capricornis:1,Nyctereutes:.7,Rupicapra:1,Marmota:.5,Axis:1.1,Oryctolagus:.4,Sylvilagus:.4,Cynomys:.4,Hydrochoerus:.9,Blastocerus:1.2}Madoqua:.7,Oryx:1.3,Antidorcas:1.1,Otocyon:.9},
+ Dicotyles:.9,Macaca:.8,Capricornis:1,Nyctereutes:.7,Rupicapra:1,Marmota:.5,Axis:1.1,Oryctolagus:.4,Sylvilagus:.4,Cynomys:.4,Hydrochoerus:.9,Blastocerus:1.2,Madoqua:.7,Oryx:1.3,Antidorcas:1.1,Otocyon:.9},
  QK={polarbear:1.5,elk:1.5,sika:1.1,kitfox:.9,swiftfox:.9,arcticfox:1,coyote:1.2,goldenjackal:1.1,bobcat:.9};
 const WD={Phoenicopterus:[.45,1.2],Phoeniconaias:[.4,1.4],Ardea:[.3,1.2],Nycticorax:[.3,1.2],Egretta:[.5,2],Grus:[.7,1.8],Antigone:[.7,1.8],Balearica:[.65,1.9],Ciconia:[.65,1.9],Leptoptilos:[.6,1.5],Anastomus:[.5,1.8],
  Threskiornis:[.45,2.3],Plegadis:[.45,2.5],Nipponia:[.45,2.3],Platalea:[.5,2.2],Struthio:[1.1,1.4],Sagittarius:[.75,2],Haematopus:[.5,4],Numenius:[.5,3],Pluvialis:[1,8],Himantopus:[.5,3],
  Recurvirostra:[.5,3],Calidris:[.5,9],Geococcyx:[.8,6],
  Ardeola:[.25,1.5],Nyctanassa:[.3,1.3],Mycteria:[.5,1.8],Eudocimus:[.4,2.4],Tringa:[.5,5],Arenaria:[.4,7],Charadrius:[.8,9],Limosa:[.45,3.5],Vanellus:[.6,4],Porphyrio:[.4,3],
- Lagopus:[.35,3],Lyrurus:[.4,2.6],Perdix:[.35,3.4],Alectoris:[.35,3.2],Numida:[.5,2.4],Callipepla:[.35,3.8],Dromaius:[1.1,1.7],Ardeotis:[.7,2],Ocyphaps:[.3,4],Geophaps:[.35,5],Phasianus:[.45,2.4],Tympanuchus:[.4,2.8],Jabiru:[.6,1.6],Chauna:[.45,1.7],Rhea:[.95,1.6],Jacana:[.35,4],Theristicus:[.45,2.3]}Gallus:[.45,2.4],Neotis:[.6,1.6]};
+ Lagopus:[.35,3],Lyrurus:[.4,2.6],Perdix:[.35,3.4],Alectoris:[.35,3.2],Numida:[.5,2.4],Callipepla:[.35,3.8],Dromaius:[1.1,1.7],Ardeotis:[.7,2],Ocyphaps:[.3,4],Geophaps:[.35,5],Phasianus:[.45,2.4],Tympanuchus:[.4,2.8],Jabiru:[.6,1.6],Chauna:[.45,1.7],Rhea:[.95,1.6],Jacana:[.35,4],Theristicus:[.45,2.3],Gallus:[.45,2.4],Neotis:[.6,1.6]};
 /* crabs and mudskippers. The walk of a shore crab is .4 of its width a second for as long as it likes and 3 at the most (Wood and Po, J. exp. Biol. 225), a horned ghost crab runs at up to 2.1 m/s; the walks of the
    others are not from a measured source, but from how far such a crab goes at a time */
 const CRB={Ocypode:[.25,3],Tubuca:[.06,2.6],Leptuca:[.05,3.5],Carcinus:[.12,2.3],Coenobita:[.04,1.5],Boleophthalmus:[.08,1.7]};

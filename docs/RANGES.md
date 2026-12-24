@@ -2463,16 +2463,13 @@ The whole island and the sea along it. GBIF: the box 63.2 to 66.7° N, 13.3 to 2
 | buttercup | Meadow buttercup, *Ranunculus acris* | there | sightings only (GBIF 3000) | kept |
 | saxifrage | Purple saxifrage, *Saxifraga oppositifolia* | there | sightings only (GBIF 2744) | kept |
 | mosscampion | Moss campion, *Silene acaulis* | there | sightings only (GBIF 5474) | kept |
-| tuftedhair | Tufted hair-grass, *Deschampsia cespitosa* | there | sightings only (GBIF 4522) | kept |
 | cranesbill | Wood cranesbill, *Geranium sylvaticum* | there | sightings only (GBIF 3592) | kept |
 | marshmarigold | Marsh marigold, *Caltha palustris* | there | sightings only (GBIF 1473) | kept |
 | thrift | Thrift, *Armeria maritima* | there | sightings only (GBIF 5955) | kept |
 | avens | Mountain avens, *Dryas octopetala* | there | sightings only (GBIF 5606) | kept |
 | riverbeauty | River beauty, *Chamaenerion latifolium* | there | sightings only (GBIF 1201) | kept |
 | fringemoss | Woolly fringe-moss, *Racomitrium lanuginosum* | there | sightings only (GBIF 977) | kept |
-| dwarfwillow | Dwarf willow, *Salix herbacea* | there | sightings only (GBIF 4148) | kept |
 | bistort | Alpine bistort, *Bistorta vivipara* | there | sightings only (GBIF 4691) | kept |
-| tuftedsaxifrage | Tufted saxifrage, *Saxifraga caespitosa* | there | sightings only (GBIF 3179) | kept |
 | nootkalupin | Nootka lupin, *Lupinus nootkatensis* | there, brought from Alaska in 1945 | sightings only (GBIF 3094) | added |
 | gardenangelica | Garden angelica, *Angelica archangelica* | there | sightings only (GBIF 2512) | added |
 | lymegrass | Lyme grass, *Leymus arenarius* | there | sightings only (GBIF 1059) | added |

@@ -61,7 +61,7 @@ export function* bankSkin(stroke, ranked, W, cx, cz, wide, shade, dice, begin) {
             on = share => [x + dx * long * share + sunX * off, y + up * (share ? 0.6 : 1), z + dz * long * share + sunZ * off];
           stroke(on(-1), on(0), on(1), width, colour, times(colour, between(0.95, 1.07)), shape, 0.28, 0, 0, 0, 0);
         };
-      if (roll < 0.16 + 0.44 * heap) {
+      if (roll < 0.09 + 0.36 * heap) {
         /* a stone: its dark side on the sand, its top in the light */
         const size = 0.12 + 0.5 * fine ** 3 + 0.12 * heap,
           rock = mix3(W.ground.rock, W.ground.rock2, dice());

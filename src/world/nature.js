@@ -854,7 +854,7 @@ export const LOW = {
   thatchgrass: grass('Thatching grass', 'Hyparrhenia hirta', 0.4, 0.8),
   oatgrass: {name: 'Red oat grass', latin: 'Themeda triandra', kind: 'grass', h: [0.7, 1.4], where: 'meadow'},
   bluestem: {name: 'Big bluestem', latin: 'Andropogon gerardi', kind: 'grass', h: [0.7, 1.5], where: 'meadow'},
-  sedge: {name: "Bigelow's sedge", latin: 'Carex bigelowii', kind: 'grass', h: [0.2, 0.45], where: 'meadow'},
+  sedge: {name: "Bigelow's sedge", latin: 'Carex bigelowii', kind: 'grass', h: [0.2, 0.45], where: 'meadow', shift: {iceland: {sparse: 0.45}}},
   beachgrass: {name: 'Seashore paspalum', latin: 'Paspalum vaginatum', kind: 'grass', h: [0.3, 0.7], where: 'meadow'},
   bunchgrass: {name: 'Big galleta', latin: 'Hilaria rigida', kind: 'grass', h: [0.3, 0.6], where: 'meadow', sparse: 0.3},
   reed: {

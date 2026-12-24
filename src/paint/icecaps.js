@@ -56,7 +56,7 @@ export function paintIceCap(strokes, W) {
   /* A SHEET OF ICE: how high its crest is at a bearing u of -1 to 1; a long even swell, that falls off at its two ends */
   const sheet = (bearing, half, far, high) => {
     const noise = R() * 900,
-      crest = u => high * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), 2.8)), 0.62) * (0.9 + 0.14 * valueNoise(u * 2.6 + noise, 1.5)),
+      crest = u => high * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), 2.4)), 1.15) * (0.9 + 0.14 * valueNoise(u * 2.6 + noise, 1.5)),
       columns = Math.max(6, Math.round(half * 34)),
       reach = 1.7 / columns;
     /* row under row, from the crest down, each stroke level along the ice */
@@ -64,7 +64,7 @@ export function paintIceCap(strokes, W) {
       for (let i = 0; i < columns; i++) {
         const u = lerp(-0.99, 0.99, (i + between(0.3, 0.7)) / columns),
           y = v => crest(v) * share,
-          wide = Math.max(8, crest(u) * thick),
+          wide = Math.max(3, crest(u) * thick),
           at = v => place(bearing + v * half, far, y(v));
         lay([at(u - reach), at(u), at(u + reach)], wide, mix3(SNOW, SHADE, tone * between(0.6, 1.1)),
           faces(bearing + u * half, clamp((crest(u - 0.05) - crest(u + 0.05)) / 60, -0.8, 0.8), lerp(0.7, 1.5, share)), 1, 0, 0.16, far, y(u), 0.04);
@@ -190,7 +190,7 @@ export function paintIceCap(strokes, W) {
         /* how far a stroke goes to each side: as far as the top is level, or it would hang off the edge in the air */
         end = sign => {
           let v = u;
-          for (let k = 1; k <= 4; k++) if (Math.abs(crest(u + (sign * reach * k) / 4) - crest(u)) < high * 0.07) v = u + (sign * reach * k) / 4;
+          for (let k = 1; k <= 4; k++) if (Math.abs(crest(u + (sign * reach * k) / 4) - crest(u)) < high * 0.035) v = u + (sign * reach * (k - 0.5)) / 4;
           else break;
           return v;
         };
@@ -271,7 +271,7 @@ export function paintIceCap(strokes, W) {
 
   /* the table volcano by itself, in another part of the sky; and one that is only a shoulder, further round */
   const lone = middle + (R() < 0.5 ? -1 : 1) * (half + between(0.6, 1.2));
-  table(lone, between(0.13, 0.19), 2900, between(230, 330), 0.13, {slant: between(-0.12, 0.12), climb: between(0.7, 1.1),
+  table(lone, between(0.18, 0.25), 2900, between(210, 290), 0.13, {slant: between(-0.12, 0.12), climb: between(0.7, 1.1),
     shoulder: R() < 0.6 ? {at: between(0.62, 0.76), side: 1, share: between(0.5, 0.7)} : null});
   if (R() < 0.6)
     table(middle + Math.PI + between(-0.7, 0.7), between(0.16, 0.34), 3000, between(90, 170), 0, {slant: between(-0.5, 0.5), climb: between(0.8, 1.4)});

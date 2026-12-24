@@ -22,14 +22,14 @@ const SUMMER = ['summer'],
 export const LOW = {
   /* it came from Alaska in 1945 to hold the blown soil, and has not stopped since */
   nootkalupin: flower('Nootka lupin', 'Lupinus nootkatensis', 0.45, 0.85, rgb(0.3, 0.24, 0.8), SUMMER, 'field', {
-    spike: 1, tint: 0.42, rare: -0.06, along: 6, hues: [rgb(0.17, 0.16, 0.8), rgb(0.22, 0.24, 0.88), rgb(0.3, 0.2, 0.78), rgb(0.16, 0.16, 0.66)]
+    spike: 1, tint: 0.42, rare: 0.04, along: 6, hues: [rgb(0.17, 0.16, 0.8), rgb(0.22, 0.24, 0.88), rgb(0.3, 0.2, 0.78), rgb(0.16, 0.16, 0.66)]
   }),
   gardenangelica: flower('Garden angelica', 'Angelica archangelica', 0.9, 1.7, rgb(0.72, 0.82, 0.36), SUMMER, 'shore'),
   lymegrass: grass('Lyme grass', 'Leymus arenarius', 0.6, 1.2, {
     col: {summer: rgb(0.3, 0.42, 0.33), autumn: rgb(0.6, 0.53, 0.3), winter: rgb(0.62, 0.55, 0.37)}, where: 'shore'
   }),
   redfescue: grass('Red fescue', 'Festuca rubra', 0.14, 0.32, {
-    col: {summer: rgb(0.24, 0.38, 0.06), autumn: rgb(0.62, 0.47, 0.17), winter: rgb(0.6, 0.5, 0.3)}, close: 1
+    col: {summer: rgb(0.24, 0.38, 0.06), autumn: rgb(0.62, 0.47, 0.17), winter: rgb(0.6, 0.5, 0.3)}, sparse: 0.42
   }),
   arcticthyme: cushion('Arctic thyme', 'Thymus praecox', 0.04, 0.09, rgb(0.56, 0.17, 0.52), SUMMER, 'meadow', {tint: 0.05}),
   grassofparnassus: flower('Grass of Parnassus', 'Parnassia palustris', 0.12, 0.28, rgb(0.96, 0.96, 0.93), WARM, 'shore')
@@ -149,12 +149,11 @@ export const REGION = {
   alwaysShrubs: ['dwarfbirch', 'woollywillow'],
   shrubN: [4, 6],
   low: [
-    'redfescue', 'tuftedhair', 'sedge', 'lymegrass', 'nootkalupin', 'gardenangelica', 'cottongrass', 'scheuchzer', 'arcticthyme', 'avens', 'mosscampion', 'riverbeauty',
-    'cranesbill', 'marshmarigold', 'buttercup', 'thrift', 'bistort', 'grassofparnassus', 'heather', 'fringemoss', 'dwarfwillow',
-    'saxifrage', 'tuftedsaxifrage'
+    'redfescue', 'sedge', 'lymegrass', 'nootkalupin', 'gardenangelica', 'cottongrass', 'scheuchzer', 'arcticthyme', 'avens', 'mosscampion', 'riverbeauty',
+    'cranesbill', 'marshmarigold', 'buttercup', 'thrift', 'bistort', 'grassofparnassus', 'heather', 'fringemoss', 'saxifrage'
   ],
   alwaysLow: {summer: ['redfescue', 'nootkalupin', 'cottongrass'], autumn: ['redfescue', 'sedge'], winter: ['redfescue', 'lymegrass']},
-  flowerN: [1, 3],
+  flowerN: [1, 2],
   fauna: [
     'icelandichorse', 'reindeer', 'bluefox', 'whooper', 'pinkfoot', 'greylag', 'tern', 'puffin', 'puffinafloat', 'eider', 'harlequin', 'greatskua',
     'gyrfalcon', 'raven', 'eagle', 'redthroated', 'gannet', 'humpback', 'minke',
@@ -214,7 +213,7 @@ Black-tailed godwit: A pair winter apart, often in different countries, and come
 Redwing: It sings through the light night from the top of a low birch. In autumn it crosses the open ocean to Britain and Ireland.
 `;
 export const PLACE = {
-  name: 'Iceland', at: [64.8, -18.5], good: [2117, 2113, 2120, 2114],
+  name: 'Iceland', at: [64.8, -18.5], good: [2124, 2113, 2114, 2120, 2117],
   story: 'Here a ridge that runs down the middle of the Atlantic stands out of the sea. Iceland grows wider by some two centimetres a year. | ' +
     'About a tenth of it lies under ice. Volcanoes break out below that, and their meltwater has spread the black plains of the south.'
 };

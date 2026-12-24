@@ -881,7 +881,7 @@ vec3 shAt(vec3 pl, vec3 own, float on, out float roll) {
 /* a fleck of water takes its colour from the mirror image, a little above or below where it lies: that is what ripples
    do. Where the wind ruffles the water (ruf, 0 to 1: a cat's paw) it mirrors less and shows more of its own colour:
    darker than the sky that lay in it */
-vec3 waterCol(vec3 M, float k, float depth, float ruf) {
+vec3 waterCol(vec3 M, float k, float depth, float ruf, float wide) {
   vec4 cp = projectionMatrix * viewMatrix * vec4(M, 1.);
   vec2 s = cp.xy / max(cp.w, .01) * .5 + .5;
   vec3 vd = normalize(M - cameraPosition);
@@ -893,7 +893,7 @@ vec3 waterCol(vec3 M, float k, float depth, float ruf) {
   float still = max(-uBrine.a, 0.);
   off *= 1. - .85 * still;
   ruf *= 1. - .7 * still;
-  vec3 refl = textureLod(tRefl, clamp(s + off, .003, .997), 1.5 * (1. - still)).rgb;
+  vec3 refl = textureLod(tRefl, clamp(s + off, .003, .997), max(1.5 * (1. - still), wide)).rgb;
   return mix(waterBody(depth) * (.7 + .3 * max(uBrine.a, 0.)), refl, mirrorShare(F, depth) * (1. - .6 * ruf)) * mix(.86 + .28 * r1, .96 + .06 * r1, still);
 }
 #endif
@@ -1938,9 +1938,18 @@ ${curtainGLSL}
   vec2 rim = iceEdge(centre.xz, deep);
   vec3 ice = mix(iceCol(centre.xz), uIceB * .62, rim.x * .8) * (.9 + .2 * h11(seed * 4.1));
   float paw = (1. - .5 * gust) * (1. - .55 * rim.y);
-  c1 = mix(mix(waterCol(centre, seed + cycles * .61, deep, gust) * paw, pale, surf * .62), ice, icy) * hazeKeep
+  /* On dark water a stroke near the eye lies over many trunks and leaves of what is mirrored: it takes the mean of what it covers,
+     from a coarser picture of the mirror (half its length to a dot). With the colour of one point the whole of it sprang from trunk
+     to sky as soon as the eye moved (the owner, 2026-12-24) */
+  float wide = 0.;
+  if (uClear > 3.9) {
+    vec4 from = projectionMatrix * viewMatrix * vec4(start, 1.), to = projectionMatrix * viewMatrix * vec4(end, 1.);
+    vec2 over = (from.xy / max(from.w, .3) - to.xy / max(to.w, .3)) * .5 * vec2(textureSize(tRefl, 0));
+    wide = clamp(log2(max(length(over), 1.)) - 1., 1.5, 6.);
+  }
+  c1 = mix(mix(waterCol(centre, seed + cycles * .61, deep, gust, wide) * paw, pale, surf * .62), ice, icy) * hazeKeep
       + hazeAdd;
-  old = mix(mix(waterCol(centre, seed + (cycles - 1.) * .61, deep, gust) * paw, pale, surf * .62), ice, icy)
+  old = mix(mix(waterCol(centre, seed + (cycles - 1.) * .61, deep, gust, wide) * paw, pale, surf * .62), ice, icy)
       * hazeKeep + hazeAdd;
   c2 = c1 * 1.12;
 #endif

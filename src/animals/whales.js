@@ -19,9 +19,10 @@
 // brush.js): the body meets the water in one line. Under water (the deep) the same animals swim with fishes.js and are
 // painted whole here.
 import {TAU, SEA, WHALE_DEPTH, lerp, smooth, times, mix3} from '../world/world.js';
-import {put, lie, uniforms as UNI} from '../paint/brush.js';
+import {put, lie, pieceOf, uniforms as UNI} from '../paint/brush.js';
 import {W, heightAt, lit, cam, LIGHT, SUNH, UNDER, SUNKEN, GLINT, WIND} from '../paint/paint.js';
 import {fishFrame} from './fishes.js';
+import {spermWhale} from './spermwhale.js';
 
 const random = Math.random,
   PI = Math.PI,
@@ -86,7 +87,7 @@ const BUILD = {
     nb: [3, 6], dive: [55, 85], dang: 55, fl: 0.7
   },
   sperm: {
-    deep: 0.22, wd: 0.72, mx: 0.22, h0: 0.44, head: 'box', dor: [0.62, 0.7, 0.07, 0.01], knuck: 5, span: 0.26,
+    deep: 0.22, wd: 0.72, mx: 0.22, h0: 0.44, head: 'box', dor: [0.62, 0.7, 0.07, 0.01], span: 0.26,
     pec: [0.3, 0.06, 0], blow: 'slant', bh: 4, hole: 0.02, fl: 0.6
   },
   beluga: {
@@ -802,10 +803,13 @@ function stroke(u0, v0, w0, u1, v1, w1, u2, v2, w2, w, c1, c2, shape, dry, lift,
   const liftX = toEyeX * lift,
     liftY = toEyeY * lift,
     liftZ = toEyeZ * lift;
-  return put(
+  const placed = put(
     strokes, P0[0] + liftX, P0[1] + liftY, P0[2] + liftZ, P1[0] + liftX, P1[1] + liftY, P1[2] + liftZ, P2[0] + liftX,
     P2[1] + liftY, P2[2] + liftZ, w, c1, c2, shape, birth, dry, opacity * op, (strokeSeed + index * 0.0731) % 1
   );
+  /* of a large whale each stroke is a piece of its body only (brush.js): over a dolphin the ripples of light may run */
+  if (bodyLength > 6) pieceOf(strokes, placed);
+  return placed;
 }
 /* a direction in the body's own frame at u (forward, up, right), and how far it faces the eye */
 function setNormal(u, forwardPart, upPart, sidePart) {
@@ -883,6 +887,34 @@ function plate(v, breadth, c1, c2, lift, strength) {
     ),
     0.6
   );
+}
+
+/* for a whale painted by spermwhale.js: a stroke by metres ahead of its middle, up and to its right, laid on the bent
+   spine; and the eye and the sun as the animal has them at u along it */
+const HAND = {
+    ink: index => (strokeIndex = index),
+    stroke: (a0, u0, s0, a1, u1, s1, a2, u2, s2, w, c1, c2, shape, dry, lift, op) =>
+      stroke(
+        0.5 - a0 / bodyLength, u0 / bodyDepth, s0, 0.5 - a1 / bodyLength, u1 / bodyDepth, s1, 0.5 - a2 / bodyLength,
+        u2 / bodyDepth, s2, w, c1, c2, shape, dry, lift * 0.45, op
+      )
+  },
+  PALE_LIP = [0.62, 0.6, 0.56],
+  view = {ahead: 0, over: 0, beside: 1, sunAlong: 0, sunSide: 0};
+function viewAt(u) {
+  locate(u);
+  const vx = cam.x - spinePlace[0],
+    vy = cam.y - spinePlace[1],
+    vz = cam.z - spinePlace[2],
+    dist = Math.hypot(vx, vy, vz) || 1,
+    toward = o => (spinePlace[o] * vx + spinePlace[o + 1] * vy + spinePlace[o + 2] * vz) / dist,
+    sunward = o => spinePlace[o] * SUNH[0] + spinePlace[o + 1] * SUNH[1] + spinePlace[o + 2] * SUNH[2];
+  view.ahead = toward(3);
+  view.over = toward(6);
+  view.beside = toward(9);
+  view.sunAlong = sunward(3);
+  view.sunSide = sunward(9);
+  return view;
 }
 
 /* A WHALE OR A DOLPHIN, where its spine is. Far off a stroke or two along the back; near by its masses (the flank, the
@@ -963,6 +995,19 @@ export function cetacean(layer, op, birthTime, animal, def, time) {
     }
   }
   if (massShown <= 0) return;
+  if (build.head === 'box') {
+    tail(build, size, depth, sideColour, mix3(sideColour, flukeUnder, 0.35), massShown);
+    /* a wet skin is darker than a dry one, and shines: grey takes less of the colour of a low sun, or it was wood */
+    const bare = mix3(lightSide, lightTop, 0.35),
+      grey = (bare[0] + bare[1] + bare[2]) / 3,
+      sun = sky ? times(mix3(bare, [grey, grey, grey], 0.5), 0.45) : bare,
+      /* the sky in its wet back is light already: it goes in as the colour that this sun makes into it */
+      wet = sky && [0, 1, 2].map(k => (sky[k] * 0.8) / Math.max(sun[k], 0.05));
+    spermWhale(animal, size, HAND, viewAt, {bodyDetail: massShown, midDetail: detailShown, fineDetail: fineShown},
+      (albedo, strength = 1) => inLight(albedo, sun, strength),
+      {skin: def.col, belly: build.belly, lip: PALE_LIP, wet});
+    return;
+  }
   /* THE MASSES. One spindle: every band of it (the whole flank, the back, the belly, a cape) is two long strokes that
      follow the outline, one from the snout, deepest at mx, and one from there that tapers into the tail stock */
   const bodyStart = build.ns;
@@ -1078,21 +1123,17 @@ export function cetacean(layer, op, birthTime, animal, def, time) {
   /* an eye, on the side turned to the eye that looks */
   if (fineShown > 0) {
     const eyeU =
-        build.head === 'box'
-          ? 0.3
-          : build.head === 'bow'
-            ? 0.31
-            : build.head === 'melon' || build.head === 'round'
-              ? bodyStart + (build.coat ? 0.085 : 0.07)
-              : 0.24,
+        build.head === 'bow'
+          ? 0.31
+          : build.head === 'melon' || build.head === 'round'
+            ? bodyStart + (build.coat ? 0.085 : 0.07)
+            : 0.24,
       eyeV =
-        build.head === 'box'
-          ? -0.3
-          : build.head === 'bow'
-            ? -0.05
-            : build.head === 'melon' || build.head === 'round'
-              ? (build.coat ? 0.005 : -0.045)
-              : -0.08,
+        build.head === 'bow'
+          ? -0.05
+          : build.head === 'melon' || build.head === 'round'
+            ? (build.coat ? 0.005 : -0.045)
+            : -0.08,
       r = size * (build.head === 'melon' || build.head === 'round' ? 0.012 : 0.006);
     strokeIndex = 45;
     side(
@@ -1190,92 +1231,6 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
         0.07
       );
     }
-  } else if (kind === 'box') {
-    /* the sperm whale's box: square from the side, a flat face from ahead, the narrow jaw under it with its pale lips
-     */
-    strokeIndex = 50;
-    side(
-      stroke(
-        -0.012, 0, 0, 0.42, 0, 0, 0.92, 0, 0, depth * 1.06, sideColour, midColour, 1, 0.15, 0.002, massShown
-      ),
-      0.42
-    );
-    {
-      const fade = massShown * smooth(0.3, 0.7, Math.abs(setNormal(0, 1, 0, 0))),
-        headOn = smooth(0.88, 0.98, Math.abs(setNormal(0, 1, 0, 0))),
-        sideways = halfWidth(build, 0.2, depth) * lerp(1.75, 2.1, headOn);
-      strokeIndex = 51;
-      across(
-        stroke(0.004, -0.41, 0, 0, 0.01, 0, 0.004, 0.43, 0, sideways, midColour, sideColour, 0, 0.25, 0.004, fade), 0
-      );
-      strokeIndex = 58;
-      across(
-        stroke(0.004, 0.41, 0, 0, 0, 0, 0.004, -0.4, 0, sideways * 0.9, sideColour, midColour, 0, 0.25, 0.005, fade), 0
-      );
-      /* its corners: the crown and the underside of the box each a firm mass across the face, where the ends of the
-         strokes down it frayed */
-      strokeIndex = 59;
-      across(
-        stroke(
-          0.02, 0.35, -sideways * 0.27, 0.012, 0.38, 0, 0.02, 0.35, sideways * 0.27, depth * 0.2, midColour, topColour,
-          2, 0.25, 0.0055, fade * headOn
-        ),
-        0
-      );
-      strokeIndex = 61;
-      across(
-        stroke(
-          0.02, -0.33, -sideways * 0.25, 0.012, -0.36, 0, 0.02, -0.33, sideways * 0.25, depth * 0.17, sideColour,
-          sideColour, 2, 0.25, 0.0055, fade * headOn
-        ),
-        0
-      );
-    }
-    /* and from the side one mass along the head, as deep before as behind, so that the face is flat; over it the
-       crown, which runs back into the shoulders */
-    strokeIndex = 62;
-    side(
-      stroke(
-        0.0, -0.02, 0, 0.16, 0.01, 0, 0.36, 0, 0, depth * 0.98, mix3(sideColour, midColour, 0.4), sideColour, 0, 0.1, 0.0025, massShown
-      ),
-      0.16
-    );
-    strokeIndex = 63;
-    side(
-      stroke(
-        0.012, 0.28, 0, 0.17, 0.34, 0, 0.44, 0.32, 0, depth * 0.22, midColour, mix3(sideColour, midColour, 0.4), 2, 0.25, 0.0035,
-        massShown * smooth(-0.3, -0.05, setNormal(0.17, 0, 1, 0))
-      ),
-      0.17
-    );
-    strokeIndex = 52;
-    flat(
-      stroke(
-        0.0, 0.42, 0, 0.15, 0.47, 0, 0.3, 0.45, 0, w0 * 1.8, topColour, midColour, 0, 0.3, 0.004,
-        massShown * smooth(0.2, 0.5, Math.abs(setNormal(0.15, 0, 1, 0)))
-      ),
-      0.15
-    );
-    strokeIndex = 53;
-    side(
-      stroke(
-        0.06, -0.44, 0, 0.16, -0.47, 0, 0.27, -0.42, 0, depth * 0.09, mix3(bellyColour, GLINT, 0.4), bellyColour, 1,
-        0.35, 0.006, massShown
-      ),
-      0.16
-    );
-    if (detailShown > 0)
-      for (let k = 0; k < 4; k++) {
-        const u = 0.36 + k * 0.06;
-        strokeIndex = 54 + k;
-        side(
-          stroke(
-            u, 0.3, 0, u + 0.012, 0, 0, u, -0.3, 0, size * 0.008, times(sideColour, 0.8), times(sideColour, 0.8), 1,
-            0.45, 0.006, detailShown * 0.7
-          ),
-          u
-        );
-      }
   } else if (kind === 'melon' || kind === 'round') {
     /* a dolphin's head: the forehead (the melon) rises steeply from the crease behind the beak and runs into the
        back; the beak before it, the upper jaw dark and the lower one paler and a little longer, with the line of the

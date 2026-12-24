@@ -540,7 +540,15 @@ export function swim(group, animal, def, dt, time, fresh) {
     headingX = vx / pathSpeed,
     headingZ = vz / pathSpeed,
     curvature = ((WAY_AT[2] * WAY_AT[5] - WAY_AT[3] * WAY_AT[4]) * direction) / (pathSpeed * pathSpeed * pathSpeed);
-  const lateral = (animal.r2 - 0.5) * group.wid * 2 + Math.sin(clock * 0.047 + animal.ph) * Math.min(size * 1.2, 1.5),
+  /* a school's fish have their places by chance; great ones (whales) swim beside each other, half their length apart, or
+     two of them went through each other: each further in on the round they go, away from the eye outside it */
+  if (animal.beside === undefined) {
+    const count = group.list.length;
+    animal.beside =
+      def.size >= 6 && count > 1 ? direction * (group.list.indexOf(animal) + 0.2) * def.size * 0.55
+        : (animal.r2 - 0.5) * group.wid * 2;
+  }
+  const lateral = animal.beside + Math.sin(clock * 0.047 + animal.ph) * Math.min(size * 1.2, 1.5),
     curveScale = 1 - curvature * lateral;
   animal.x = WAY_AT[0] - headingZ * lateral;
   animal.z = WAY_AT[1] + headingX * lateral;

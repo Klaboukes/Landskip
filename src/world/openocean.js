@@ -46,8 +46,8 @@ export const FAUNA = {
   }),
   /* WHALES AND DOLPHINS */
   spermwhaleafloat: {
-    name: 'Sperm whale', latin: 'Physeter macrocephalus', form: 'whale', hab: 'sea', n: [2, 5], size: 12, col: rgb(0.13, 0.12, 0.125),
-    col2: rgb(0.26, 0.25, 0.25)
+    name: 'Sperm whale', latin: 'Physeter macrocephalus', form: 'whale', hab: 'sea', n: [2, 5], size: 12, col: rgb(0.122, 0.125, 0.138),
+    col2: rgb(0.24, 0.245, 0.26)
   },
   commondolphinafloat: {
     name: 'Common dolphin', latin: 'Delphinus delphis', form: 'dolphin', hab: 'sea', n: [8, 16], size: 2.1, col: rgb(0.075, 0.08, 0.1),

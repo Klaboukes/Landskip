@@ -80,6 +80,12 @@ export const lie = (strokes, base, normal) => {
   data[base + 21] = normal[1];
   data[base + 22] = normal[2];
 };
+/* on a body (FORM): the stroke is a piece of something larger, a strip of a whale's flank, and not a body by itself. It
+   has no light of its own from its one end to its other, and little of the ripples of the sun under water, which are
+   read once for a stroke: where one strip ended on the next stood a step, light against dark, that came and went */
+export const pieceOf = (strokes, base) => {
+  strokes.a[base + 29] = 1;
+};
 export const more = (strokes, base, swayStart, swayEnd, translucent, glow) => {
   const data = strokes.a;
   data[base + 24] = swayStart || 0;
@@ -1979,7 +1985,11 @@ ${curtainGLSL}
 #define GUSTFROM 5.
 #define PALEMOST .1
 #define LEEMOST .09
-  vec3 thru = (1. + a6.z * pow(max(dot(viewDir, uSun), 0.), 3.) * vec3(1.5, 1.2, .4) * uTint) * dapple(centre.xz)
+  vec3 ripples = dapple(centre.xz);
+#ifdef FORM
+  ripples = mix(ripples, vec3(1.), a7.y * .85);   /* (pieceOf) */
+#endif
+  vec3 thru = (1. + a6.z * pow(max(dot(viewDir, uSun), 0.), 3.) * vec3(1.5, 1.2, .4) * uTint) * ripples
       * pools(centre);
 #ifdef GRASS
   thru = bedCol(thru) * groundBack(viewDir.xz, a7.x);
@@ -2189,7 +2199,7 @@ ${curtainGLSL}
 #ifdef FORM
   /* which way the mark runs on the picture, for the light on a rounded body */
   vF = vec2(dot((viewMatrix * vec4(across, 0.)).xy, vec2(-.35, .94)),
-      dot((viewMatrix * vec4(tangent, 0.)).xy, vec2(-.35, .94)));
+      dot((viewMatrix * vec4(tangent, 0.)).xy, vec2(-.35, .94)) * (1. - a7.y));   /* (pieceOf) */
 #endif
   vP = vec4(curveLen / width, seed, front, exp(-max(uTime - birth - dur, 0.) / 9.));
   vQ = vec4(shape, a4.w, op, hasOld);

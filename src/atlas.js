@@ -5,7 +5,7 @@
 // picture, which goes pale behind it, with a way back. How it looks is in atlas.css. main.js opens it, gives it its turn
 // in every frame, and paints the world it asks for; nothing here makes one.
 import {drawGlobe, facing, push, turn, view} from './paint/globe.js';
-import {GOOD, NAMES, PLACES, about, nameOf, pictureOf, placeOf, placesOf, seedFor} from './world/places.js';
+import {GOOD, NAMES, PLACES, REGIONS, about, nameOf, pictureOf, placeOf, placesOf, seedFor} from './world/places.js';
 import {clamp, kindOf} from './world/world.js';
 
 /* WHAT THE OWNER MAY WANT OTHERWISE. LEFT_ALONE: seconds after which the globe picks a region by itself, if nobody has
@@ -52,8 +52,8 @@ const PARTS = `
 <p>Stay a while. Something will come by.</p></div></div>
 <div id="ball"><span id="tag"></span></div>
 <div id="earth" class="wash none" role="region" aria-label="Choose a place on the Earth">
-<ul class="places">${Object.entries(NAMES)
-  .map(([biome, name]) => `<li><button type="button" data-biome="${biome}">${name}</button></li>`)
+<ul class="places">${REGIONS
+  .map(biome => `<li><button type="button" data-biome="${biome}">${NAMES[biome]}</button></li>`)
   .join('')}</ul>
 <div class="ask"><h2>Where shall it be?</h2><p>Every mark is a real place, with the plants and animals that live there.
 Choose one, and a season.</p></div>

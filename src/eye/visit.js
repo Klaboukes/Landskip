@@ -707,7 +707,8 @@ function* plants(entry) {
     const kelp = UNDER && spot.h > 6,
       size = Math.max(spot.h, spot.w),
       small = size < 3,
-      y = groundAt(W, spot.x, spot.z),
+      /* (a lily lies on the water, not on the floor of its pond) */
+      y = spot.d.where === 'water' ? groundHeight(spot.x, spot.z) : groundAt(W, spot.x, spot.z),
       target = kelp
         ? {x: spot.x, y: y + spot.h * 0.35, z: spot.z, h: spot.h * 0.3, w: 2, me: spot.p}
         : {

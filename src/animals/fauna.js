@@ -20,6 +20,7 @@ import {sitsAt, swimsFrom} from '../world/ponds.js';
 import {amble, beast, feed, mouth, reachTop, travel} from './beasts.js';
 import {bound, roo} from './kangaroos.js';
 import {boughs, sitter, takeSeats} from './proboscis.js';
+import {lemur, lope} from './lemurs.js';
 import {wade, wader, wash} from './waders.js';
 import {paddle, swimmer, waterline} from './swimmers.js';
 import {crawl, crawler, groundBed} from './crawlers.js';
@@ -31,6 +32,7 @@ import {swarmWorld, swarmStep, swarm} from './swarm.js';
 import {clearSkeins, paintSkein, hangSkeins, skein, farBird} from './skeins.js';
 import {clearCrowds, paintCrowd, hangCrowds, crowdAt, sinceAlarm} from './rising.js';
 import {paintColony, paintHauled} from './icefolk.js';
+import {paintIslanders} from './islanders.js';
 import {bandWorld, flamingos, membersOf, paintBand} from './flamingos.js';
 import {shoalWorld, shoalStep, shoal, shoalAway} from './shoal.js';
 
@@ -726,7 +728,8 @@ function quads(group, def, time, dt, cosView) {
   if (def.burrow) burrow(group, def, cosView);
   for (const animal of group.list) {
     const size = def.size * animal.s * SIZE_SCALE;
-    if (def.hop) bound(group, animal, def, dt, group.show ? anywhere : group.fit || fits, group.show ? group.g.v : 0);
+    if (def.lemur) lope(group, animal, def, dt, group.show ? anywhere : group.fit || fits, group.show ? group.g.v : 0);
+    else if (def.hop) bound(group, animal, def, dt, group.show ? anywhere : group.fit || fits, group.show ? group.g.v : 0);
     else if (group.show && group.g.v)
       travel(
         animal, def, dt, animal.x + Math.cos(group.g.h) * 50, animal.z + Math.sin(group.g.h) * 50, group.g.v, 0.7, 0
@@ -739,7 +742,7 @@ function quads(group, def, time, dt, cosView) {
     mark(animal.x, animal.y, animal.z, size);
     animal.sv = shadeAt(animal.x, animal.z);
     const dist = distance;
-    (def.hop ? roo : beast)(bodyLayer, opacity, birth, animal, def, time);
+    (def.lemur ? lemur : def.hop ? roo : beast)(bodyLayer, opacity, birth, animal, def, time);
     if (dist < 200) shadow(animal, def.len * size, size * (1 - 0.45 * (animal.lieShare || 0)));
   }
 }
@@ -1501,7 +1504,9 @@ const PAINTERS = {
       ? paintBand(group, time, opacity)
       : group.g.colony ? paintColony(group, def, time, lent(cosView)) : waders(group, def, time, dt, cosView),
   crawl: (group, def, time, dt, cosView) =>
-    group.g.hauled ? paintHauled(group, def, time, lent(cosView)) : crawlers(group, def, time, dt, cosView),
+    group.g.hauled
+      ? (def.folk ? paintIslanders : paintHauled)(group, def, time, lent(cosView))
+      : crawlers(group, def, time, dt, cosView),
   swim: swims, whale: cetaceans, dolphin: cetaceans, school: schools, glide: glides, jelly: jellies
 };
 hooks.step = (dt, time, cosView) => {

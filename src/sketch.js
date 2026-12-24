@@ -36,7 +36,7 @@ export function pair(W, entry) {
     c2 = first(record && record.bloom) || c1;
   } else {
     c1 = first(now(def.col)) || W.ground.grassA;
-    c2 = ['flower', 'cushion', 'fungus'].includes(def.kind) ? W.ground.grassA : c1;
+    c2 = ['flower', 'cushion', 'fungus', 'lily'].includes(def.kind) ? W.ground.grassA : c1;
   }
   c1 = col(c1, [0.4, 0.35, 0.3]);
   c2 = col(c2, c1);
@@ -248,6 +248,39 @@ function penguin(def, c1) {
   dot([56, GY - 9], 16, [0.34, 0.34, 0.35]);
   dot([53, GY - 20], 9, [0.2, 0.2, 0.21]);
 }
+/* WHO LIES AND STANDS ON THE LAVA (islanders.js): an iguana on its rock, a tortoise, a bird that stands */
+function lizard(def, c1) {
+  ground();
+  stroke([92, GY - 9], [128, GY - 11], [154, GY - 2], 7, c1);
+  stroke([112, GY - 11], [82, GY - 20], [54, GY - 17], 17, c1);
+  stroke([60, GY - 18], [48, GY - 24], [38, GY - 21], 13, def.head);
+  for (let i = 0; i < 11; i++) line([52 + i * 6, GY - 25 - 3 * Math.sin(i / 3)], [55 + i * 6, GY - 32 - 2 * Math.sin(i / 3)], 2.6, def.crest);
+  for (const [x, out] of [[64, -8], [104, 9]]) stroke([x, GY - 14], [x + out, GY - 9], [x + out * 0.6, GY - 1], 5, mul(c1, 0.8));
+  dot([45, GY - 24], 2.4, DARK);
+}
+function tortoise(def, c1) {
+  ground();
+  for (const x of [66, 114]) line([x, GY - 22], [x - 2, GY - 1], 13, def.legc);
+  stroke([62, GY - 28], [44, GY - 34], [34, GY - 46], 9, def.legc);
+  line([36, GY - 47], [27, GY - 45], 10, mul(def.legc, 1.1));
+  stroke([54, GY - 20], [90, GY - 62], [128, GY - 20], 34, c1);
+  stroke([58, GY - 20], [92, GY - 26], [126, GY - 20], 9, mul(c1, 0.7));
+  for (const [x, y] of [[72, 34], [90, 40], [108, 34], [80, 24], [100, 24]]) dot([x, GY - y], 10, def.col2);
+  dot([31, GY - 48], 2.4, DARK);
+}
+function onRock(def, c1) {
+  const front = def.under;
+  ground();
+  stroke([112, 58], [106, GY - 16], [118, GY - 4], 9, c1);
+  stroke([84, 24], [98, 42], [94, GY - 10], 24, front);
+  stroke([94, 32], [106, 46], [112, GY - 10], 13, def.white ? def.col2 : c1);
+  stroke([88, 28], [86, 18], [80, 13], 13, def.head || c1);
+  if (def.pouch) dot([72, 30], 24, def.pouch);
+  line([76, 13], [58, 17], 4, def.bill);
+  for (const x of [86, 98]) line([x, GY - 1], [x - 12, GY], 5, def.feet);
+  dot([79, 11], 2.6, DARK);
+}
+const FOLK = {iguana: lizard, landiguana: lizard, tortoise, stands: onRock, stub: onRock, pouch: onRock};
 /* A SEAL that lies on the ice */
 function hauled(def, c1) {
   ground();
@@ -321,7 +354,7 @@ function wader(def, c1) {
 /* A CRAB, seen from before, by the frame crawlers.js has: its legs, its back, its eyes and claws; a hermit in its shell, and a
    mudskipper from the side */
 function crawl(def, c1) {
-  if (def.laid) return hauled(def, c1);
+  if (def.laid) return (FOLK[def.folk] || hauled)(def, c1);
   const build = crawlFrame(def),
     marks = col(def.back2, mul(c1, 0.6)),
     legColour = col(def.legs, c1),
@@ -722,6 +755,17 @@ function low(def, colour, grass, sea) {
     stroke([54, GY - 3], [80, GY - 28], [106, GY - 3], 12, colour);
     for (let i = 0; i < 8; i++)
       dot([60 + R() * 40, GY - 5 - R() * 12], 3, colour.map(v => v * 1.4 + 0.05));
+    return;
+  }
+  /* a water lily: leaves that lie flat, and a flower held over them */
+  if (kind === 'lily') {
+    for (let i = 0; i < 6; i++) line([34 + i * 16, GY - 2 - (i % 2) * 7], [50 + i * 16, GY - 2 - (i % 2) * 7], 5, mul([0.2, 0.34, 0.13], 0.8 + 0.1 * (i % 3)));
+    stroke([84, GY - 5], [82, GY - 18], [80, GY - 30], 2, [0.2, 0.26, 0.1]);
+    for (let i = 0; i < 7; i++) {
+      const angle = -2.75 + i * 0.39;
+      line([80, GY - 30], [80 + Math.cos(angle) * 19, GY - 30 + Math.sin(angle) * 19], 5, colour);
+    }
+    dot([80, GY - 33], 4, GOLD);
     return;
   }
   if (kind === 'fungus') {

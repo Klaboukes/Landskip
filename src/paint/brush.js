@@ -185,6 +185,7 @@ export const uniforms = {
      way the swell runs under water, uSurge: where its waves are now (wind.js; paint.js sets them) */
   uIce: {value: 0},
   uSurf: {value: 1}, /* how much surf runs up the shore */
+  uStill: {value: new THREE.Vector3(1e6, 1e6, 1)}, /* a lagoon, where none does: x, z, how far it reaches */
   uIceS: {value: new THREE.Vector3(0.8, 0.8, 0.85)},
   uIceB: {value: new THREE.Vector3(0.3, 0.36, 0.4)},
   uBank: {value: new THREE.Vector4(1, 0, 0, 0)},
@@ -200,6 +201,8 @@ export const uniforms = {
   uSwell: {value: new THREE.Vector2(1, 0)},
   uSurge: {value: new THREE.Vector3()},
   uShadow: {value: 0.7},
+  /* the colour a cloud's shadow gives what lies in it, and how wide the shadows are (more: smaller) */
+  uShade: {value: new THREE.Vector4(0.58, 0.64, 0.78, 1)},
   uPools: {value: new THREE.Vector2()},
   uBack: {value: 0},
   uMeadow: {value: 0} /* how much grass the land has, for the flat ground under the strokes (a stroke has its own) */,
@@ -258,6 +261,9 @@ vec3 bareGround(float up) {
 `;
 export const commonGLSL = (mapSize, gridSize) => /* glsl */ `
 uniform float uIce, uSurf;
+uniform vec3 uStill;
+/* how much surf there is at a place */
+float surfAt(vec2 place) { return uSurf * smoothstep(uStill.z, uStill.z * 1.2, distance(place, uStill.xy)); }
 uniform vec3 uIceS, uIceB;
 uniform float uTime, uT0, uMirror, uWash, uTone, uHaze, uSea, uCloud, uCloudS, uWind, uPuff, uShadow, uBack, uExpo;
 uniform vec2 uRes, uSwell, uPools;
@@ -265,6 +271,7 @@ uniform vec3 uPiece;
 uniform float uGrain;
 uniform vec3 uSurge, uSun, uWaterC, uLit, uTint, uPale, uGlint, uFlake, uSky[11];
 uniform float uBed, uUnder, uClear, uTop;
+uniform vec4 uShade;
 uniform vec4 uBrine;
 uniform vec4 uOut, uBank, uMist, uSnow, uGale;
 #ifdef BEAM
@@ -429,8 +436,8 @@ ${rainGLSL}
 /* the shadows of clouds: wide soft patches that drift over the land with the wind, the faster the harder it blows; the
    finer ones a little slower, so that a shadow changes its shape as it goes */
 float cloudSh(vec2 p) {
-  float n = textureLod(tNoise, (p - uGale.xy * (uTime * (1. + 2.2 * uWind))) * .0031, 0.).r * .66
-      + textureLod(tNoise, (p - uGale.xy * (uTime * (.6 + 1.4 * uWind))) * .0083 + .3, 0.).g * .34;
+  float n = textureLod(tNoise, (p - uGale.xy * (uTime * (1. + 2.2 * uWind))) * (.0031 * uShade.w), 0.).r * .66
+      + textureLod(tNoise, (p - uGale.xy * (uTime * (.6 + 1.4 * uWind))) * (.0083 * uShade.w) + .3, 0.).g * .34;
   return smoothstep(.5 + uCloudS, .7 + uCloudS, n) * uShadow;
 }
 /* under water the light that the waves bundle: a slow net of brighter lines over everything that is lit from above */
@@ -475,7 +482,7 @@ vec3 dapple(vec2 p) {
 #define NET vec3(1. + (caust(p) - .3) * uShadow)
 #endif
   return uUnder > .5 ? NET
-      : mix(vec3(1.), vec3(.58, .64, .78), 1. - (1. - cloudSh(p)) * (1. - bankSh(p))) UNDERCLOUD;
+      : mix(vec3(1.), uShade.rgb, 1. - (1. - cloudSh(p)) * (1. - bankSh(p))) UNDERCLOUD;
 }
 /* the bed of a reef's sea is painted once, in the light it has from the air: without its red and too blue (lightOn in
    paint.js). To an eye that is under with it (uTop: only there) it gets its own colour back: pale sand, brown rock */
@@ -1022,7 +1029,7 @@ void main() {
 #endif
     markLength *= 1. - .4 * gust;
     /* surf: where the water runs out, some of the flecks turn into pale touches laid along the shore */
-    surf = (1. - smoothstep(.12, .9, depth)) * step(1. - .8 * uSurf, fract(seed * 7.13)) * (1. - icy);
+    surf = (1. - smoothstep(.12, .9, depth)) * step(1. - .8 * surfAt(place), fract(seed * 7.13)) * (1. - icy);
     vec2 groundSlope = vec2(0.);
     if (surf > 0.) {
       groundSlope = vec2(groundH(place + vec2(1.2, 0.)) - groundH(place - vec2(1.2, 0.)),

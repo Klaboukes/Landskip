@@ -300,5 +300,5 @@ export const PLACE = {
   story:
     'The tallest trees of the tropics stand here, some of them about a hundred metres high. At Lambir, half a square kilometre of forest holds more than a thousand kinds of tree. ' +
     '| Every few years most of the great trees flower together, all over the island. Then they drop more fruit than the pigs and the birds can eat, and some of it grows.',
-  good: []
+  good: [607, 616, 625, 640, 641]
 };

@@ -11,6 +11,7 @@ import {
   inBelt
 } from '../world/world.js';
 import {STROKE_SIZE, layer, put, lie, more, leafage, strokeMesh, strokeMat} from '../paint/brush.js';
+import {lavaBlock, lavaSkin} from '../paint/lavas.js';
 import {tree, HOLDS} from './trees.js';
 import {plant} from './shrubs.js';
 import {rooted, floor as floorP, scarce} from './seabed.js';
@@ -18,7 +19,7 @@ import {sward} from './sward.js';
 import {champignon, isLarge, large, lush, ringTurf} from './fungi.js';
 import {ringAt} from '../world/fungi.js';
 import {guanoAt} from '../world/icecoast.js';
-import {grass as grassP, reed as reedP, flower as flowerP, cushion as cushionP} from './herbs.js';
+import {grass as grassP, reed as reedP, flower as flowerP, cushion as cushionP, lily as lilyP} from './herbs.js';
 import {
   W, startTime, NOW, heightAt, normalAt, lit, sunVis, shadeAt, SUNK, BACK, groundAlb, meadowAlb, snowAt, fieldMask,
   FIELDS, SUN, SUNH, shadowLength, glowOf, faces, HEART, day, SURF, UNDER_THE_SEA, colOf, hooks, hang, COMMON,
@@ -394,7 +395,9 @@ const wideOf = (def, height) =>
   def.form === 'fan' ||
   def.form === 'snag'
     ? height * 0.18
-    : def.form === 'spire'
+    : def.pillar
+      ? height * def.pillar * 1.25 /* a baobab that is a column throws the shadow of a post */
+      : def.form === 'spire'
       ? height * def.w * 1.5
       : def.form === 'shrub' || def.form === 'dome'
         ? height * def.w * 0.9
@@ -603,9 +606,28 @@ hooks.plants = function* (region, early) {
       strokes = layerAt(rock.x, rock.z, layers);
       random = mkRng(rock.r * 1e9);
       birth = Math.max(early ? startTime + 3.5 + random() * 3 : 0, NOW + LATE + random());
-      boulder(rock, shadeAt(rock.x, rock.z));
+      if (rock.block) lavaBlock(stroke, W, rock, shadeAt(rock.x, rock.z), random);
+      else boulder(rock, shadeAt(rock.x, rock.z));
       castShade(rock.x, rock.z, Math.min(rock.s * 0.9 * shadowLength, 8), rock.s * 1.3, 0.7, rock.s * 0.9, 8);
     }
+  /* the skin of bare lava, as far as the eye comes near */
+  if (!lineupPlants && W.lava && !region.rim) {
+    const dice = mkRng(region.k * 7919 + W.seed * 13 + 5);
+    let layer = null;
+    const lay = (...given) => {
+      strokes = layer || (layer = layerAt(given[1][0], given[1][2], layers));
+      return stroke(...given);
+    };
+    yield* lavaSkin(
+      lay, rank => (currentRank = rank), W, region.cx, region.cz, REGION, shadeAt, dice,
+      () => {
+        layer = null;
+        random = dice;
+        birth = Math.max(early ? startTime + 3.5 + dice() * 3 : 0, NOW + LATE + dice());
+      }
+    );
+    currentRank = 0;
+  }
   /* the stubs an owl sits on (world.js) */
   if (!lineupPlants)
     for (const stub of W.stubs) {
@@ -781,8 +803,9 @@ const layOn = (
 const UP_NORMAL = [0, 1, 0];
 /* how thick the flowers and cushions of one kind (lowKind, of W.low) stand at a place: in its fields, under the trees,
    along the shore or in stretches of the open */
-/* how much of what grows there finds hold: nothing on a dune's sand or on a clay pan (dunes.js) */
-const openAt = (x, z) => (W.dunes ? 1 - W.dunes.bareAt(x, z) : 1);
+/* how much of what grows there finds hold: nothing on a dune's sand or on a clay pan (dunes.js), nor on
+   bare lava (lava.js) */
+const openAt = (x, z) => (W.dunes ? 1 - W.dunes.bareAt(x, z) : W.lava ? 1 - W.lava.at(x, z) : 1);
 const stand = (lowKind, x, z, above, wood) => {
   const thickness = standAnywhere(lowKind, x, z, above, wood) * openAt(x, z);
   return thickness > 0 ? thickness * inBelt(W, lowKind.key, above) : thickness;
@@ -799,18 +822,25 @@ function standAnywhere(lowKind, x, z, above, wood) {
           0.5; /* what covers the ground: in stretches, a patch here and there */
   if (def.where === 'wood') return wood * smooth(0.5, 0.6, fieldAt(W, x, z, lowKind.k + 5)) * 1.2;
   if (def.where === 'shore') return (1 - smooth(1.6, 3.2, above)) * smooth(0.46, 0.56, fieldAt(W, x, z, lowKind.k + 5));
+  if (def.where === 'water') return 0; /* on the water: lilies (sow) */
   return smooth(0.52, 0.62, fieldAt(W, x, z, lowKind.k + 5)) * (1 - wood) * 0.8;
 }
 function lowKinds() {
   const rowAngle = mkRng(W.seed * 5 + 1)() * TAU;
   return {
     B: W.biomeDef, grasses: W.low.filter(kind => kind.def.kind === 'grass'),
-    reed: W.low.find(kind => kind.def.kind === 'reed'),
-    flowers: W.low.filter(kind => !['grass', 'reed', 'fungus'].includes(kind.def.kind)), rc: Math.cos(rowAngle),
+    reed: W.low.find(kind => kind.def.kind === 'reed'), lily: W.low.find(kind => kind.def.kind === 'lily'),
+    flowers: W.low.filter(kind => !['grass', 'reed', 'fungus', 'lily'].includes(kind.def.kind)), rc: Math.cos(rowAngle),
     rs: Math.sin(rowAngle)
   };
 }
-function sow(ci, cj, {B, grasses, reed, flowers, rc, rs}, begin, out) {
+/* THE LILIES lie on still water that is as deep as they like (LILY.deep: from, to), in rafts with open water between:
+   how much of a place they cover, 0 to 1 */
+const LILY = {deep: [0.42, 2.1], raft: [0.47, 0.56]},
+  lilyAt = (x, z, depth) =>
+    smooth(LILY.deep[0], LILY.deep[0] + 0.12, depth) * (1 - smooth(LILY.deep[1] - 0.7, LILY.deep[1], depth)) *
+    smooth(LILY.raft[0], LILY.raft[1], fbm(x * 0.042 + W.nz * 1.1, z * 0.042 + W.nx * 0.7, 2));
+function sow(ci, cj, {B, grasses, reed, lily, flowers, rc, rs}, begin, out) {
   const stepDice = mkRng(Math.imul(ci, 73856093) ^ Math.imul(cj, 19349663) ^ Math.imul(W.seed, 83492791)),
     stepBetween = (a, b) => a + (b - a) * stepDice(),
     newId = () => Math.floor(stepDice() * 1e9) + 1;
@@ -818,7 +848,13 @@ function sow(ci, cj, {B, grasses, reed, flowers, rc, rs}, begin, out) {
     z = (cj + stepDice()) * STEP_SIZE - AREA_HALF,
     height = heightAt(x, z),
     above = height - SEA;
-  if (above < -0.4) return;
+  if (above < -0.4) {
+    if (lily && stepDice() < lilyAt(x, z, -above) * 0.9) {
+      begin(x, z, UP_NORMAL, above);
+      out(lily.def, newId(), x, z, stepBetween(lily.def.h[0], lily.def.h[1]));
+    }
+    return;
+  }
   const normal = normalAt(x, z);
   if (normal[1] < 0.86) return;
   /* on an ice coast nothing grows through the snow, nor where the penguins tread */
@@ -1090,7 +1126,9 @@ hooks.herbs = function* (tile, level, early) {
             )
             : def.kind === 'fungus'
               ? isLarge(def) || champignon(layOn, level, id, x, z, height, colour, lightShare, heightAt)
-              : flowerP(layOn, level, id, def, x, z, height, colour, albedo, lightShare, heightAt);
+              : def.kind === 'lily'
+                ? lilyP(layOn, level, id, x, SEA, z, height, colour, lightShare)
+                : flowerP(layOn, level, id, def, x, z, height, colour, albedo, lightShare, heightAt);
   if (lineupPlants && lineupPlants.W !== W) lineupPlants = null;
   if (lineupPlants && level < 2)
     for (const lowPlant of lineupPlants.low)

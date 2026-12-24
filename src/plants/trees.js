@@ -1422,6 +1422,11 @@ function pillar(x, y, z, height, plant, sunlight, build) {
         wide = width * girth((Math.max(0, from) + to) / 2);
       stroke(0, at(from), at((from + to) / 2), at(to), wide, vary(sky, 0.03), vary(sky, 0.04), 0, 0.12);
     }
+    /* what a far tree keeps: its two sides, each one mark from foot to top, or one third of it would be lit and the next not */
+    for (const [out, colour] of [[-0.2, shaded], [0.2, sunny]]) {
+      const offset = aside(out);
+      stroke(0, add(at(-0.05), offset), add(at(0.47), offset), add(at(0.99), offset), width * 0.72, colour, times(colour, 1.05), 0, 0.15);
+    }
     /* the lit side and the shaded one, each two marks that stand round the trunk: seen from the sun it is lit from edge
        to edge, seen from aside half of it is */
     for (const [from, to] of [[-0.05, 0.38], [0.27, 0.71], [0.6, 0.995]]) {

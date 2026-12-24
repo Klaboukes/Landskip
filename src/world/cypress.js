@@ -273,7 +273,7 @@ Red-shouldered hawk: It hunts frogs and snakes from a branch over the swamp. Blu
 Tree swallow: In winter hundreds of thousands gather over the marshes, and drop into the reeds at dusk like a whirlwind.
 `;
 export const PLACE = {
-  name: 'Cypress swamps', at: [31, -90], good: [213, 224, 257, 258, 232],
+  name: 'The cypress swamps', at: [31, -90], good: [213, 224, 257, 258, 232],
   story:
     'Bald cypress stands in water that few other trees can bear, on a foot that may be wider than a man is tall. What its knees are for nobody knows for certain. | ' +
     'Further south the land is so flat that the water crosses it as one sheet, a hand deep and tens of kilometres wide. Sawgrass covers it to the horizon.'

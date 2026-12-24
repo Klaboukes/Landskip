@@ -187,7 +187,6 @@ Camelthorn: Its roots go down sixty metres for water. The pods lie on the ground
 Dead camelthorn: It died some seven hundred years ago, when the dunes cut off its river. It is too dry here for wood to rot.
 Quiver tree: An aloe as tall as a house. The San made quivers for their arrows of its hollow branches.
 Shepherd's tree: White in the trunk and green in the worst of droughts. No tree known has deeper roots.
-Black thorn: Its thorns are hooked, in pairs, and let nothing go. In spring it is white with flowers before it has a leaf.
 !Nara: A melon without leaves: its green stems and thorns do the work. People have lived off its fruit here for thousands of years.
 Dollar bush: Its leaves are round and thick as coins, and turn their edge to the sun at noon.
 Pencil bush: It grows only here, where the fog comes in from the sea.

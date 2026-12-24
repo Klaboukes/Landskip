@@ -246,9 +246,9 @@ export const REGION = {
   },
   layouts: {coast: 2, lakes: 2.6, river: 2, plain: 1.4, wetland: 1.2, bay: 1.2, hills: 1.2},
   titles: {
-    coast: 'The wild west coast', bay: 'Bay of the west coast', lakes: 'Lake in the rainforest',
+    coast: 'The wild west coast', bay: 'Bay of the west coast', lakes: 'Lake in the rain forest',
       wetland: 'Kahikatea swamp',
-    river: 'River out of the rainforest', hills: 'Hills of ferns', plain: 'Clearing in the rainforest'
+    river: 'River out of the rain forest', hills: 'Hills of ferns', plain: 'Clearing in the rain forest'
   },
   hill: [10, 17],
   looks: {jade: 1.6, azure: 1.4, silver: 1.3, golden: 1.4, rose: 1, ember: 0.7},
@@ -388,7 +388,7 @@ Paradise shelduck: The one with the white head is the female. Pairs stay togethe
 Black swan: Under its folded wings it hides white feathers, which one sees only when it flies. It was brought from Australia, and probably came by itself as well.
 New Zealand scaup: It stays down for half a minute and comes up like a cork. It has no kin of its own size here, and is seldom seen on land.
 Blue duck: It lives in fast mountain rivers, where hardly another duck could swim. It is on the banknote of ten dollars.
-Fiordland penguin: The Māori name is tawaki. It nests in the rainforest, under roots and logs, and walks there from the sea by paths through the ferns.
+Fiordland penguin: The Māori name is tawaki. It nests in the rain forest, under roots and logs, and walks there from the sea by paths through the ferns.
 New Zealand fur seal: Two layers of fur keep it warm, for which it was once hunted nearly to its end. It rests on rocks by day, and dives for squid at night.
 Hector's dolphin: One of the smallest dolphins, no longer than a child is tall. Its back fin is round, like the ear of a mouse.
 Kea: The parrot of the mountains, as clever as an ape in some tests. It opens bins, slides down roofs, and takes the rubber off cars.

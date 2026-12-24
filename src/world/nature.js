@@ -574,7 +574,7 @@ Object.assign(FLORA, {
     'Sundari', 'Heritiera fomes', 'round', 9, 15, 0.42, evergreen(rgb(0.06, 0.15, 0.05)), rgb(0.24, 0.2, 0.18), {e: [0.2, 4], cover: 1.2}
   ),
   greymangrove: tree(
-    'Grey mangrove', 'Avicennia officinalis', 'round', 6, 11, 0.6, evergreen([rgb(0.14, 0.22, 0.13), rgb(0.1, 0.2, 0.09)]),
+    'Indian mangrove', 'Avicennia officinalis', 'round', 6, 11, 0.6, evergreen([rgb(0.14, 0.22, 0.13), rgb(0.1, 0.2, 0.09)]),
     rgb(0.3, 0.3, 0.28), {e: [-0.5, 2.2], silver: 1, stray: 2, cover: 1.3, pencils: 0.3}
   ),
   looproot: tree(
@@ -828,7 +828,7 @@ Object.assign(FLORA, {
     rgb(0.4, 0.2, 0.45), {knobs: 1, stray: 2}
   ),
   puffball: tree(
-    'Orange puffball sponge', 'Tethya californiana', 'dome', 0.3, 0.7, 1.3, evergreen(rgb(0.92, 0.5, 0.1)), rgb(0.6, 0.3, 0.08), {stray: 2}
+    'Orange puffball sponge', 'Tethya californiana', 'dome', 0.06, 0.15, 1.3, evergreen(rgb(0.92, 0.5, 0.1)), rgb(0.6, 0.3, 0.08), {stray: 2}
   ),
   greenanemone: shrub(
     'Giant green anemone', 'Anthopleura xanthogrammica', 0.3, 0.6, 1.6, evergreen(rgb(0.2, 0.7, 0.4)),
@@ -1281,7 +1281,7 @@ export const FAUNA = {
   brownbear: quad('Brown bear', 'Ursus arctos', 1.25, [1, 2], 'shore', rgb(0.2, 0.11, 0.06), rgb(0.28, 0.17, 0.09), {
     len: 1.4, deep: 0.64, leg: 0.4, neck: 0.26, na: 0.1, head: 0.36, thick: 1, hump: 0.1, groups: [1, 1]
   }),
-  arcticfox: quad('Arctic fox', 'Vulpes lagopus', 0.42, [1, 2], 'meadow', rgb(0.84, 0.84, 0.82), rgb(0.72, 0.72, 0.7), {
+  arcticfox: quad('Arctic fox', 'Vulpes lagopus', 0.3, [1, 2], 'meadow', rgb(0.84, 0.84, 0.82), rgb(0.72, 0.72, 0.7), {
     len: 1.5, deep: 0.42, leg: 0.5, neck: 0.3, na: 0.3, head: 0.36, brush: 1, ear: 0.8, nograze: 1, mouse: 1, groups: [1, 2]
   }),
   coyote: quad('Coyote', 'Canis latrans', 0.62, [1, 3], 'meadow', rgb(0.42, 0.33, 0.22), rgb(0.56, 0.47, 0.34), {
@@ -1499,7 +1499,7 @@ export const FAUNA = {
     col2: rgb(0.8, 0.8, 0.78), flip: rgb(0.86, 0.87, 0.86), fu: rgb(0.86, 0.86, 0.84)
   },
   graywhale: {
-    name: 'Gray whale',
+    name: 'Grey whale',
     latin: 'Eschrichtius robustus',
     form: 'whale',
     hab: 'sea',
@@ -2217,7 +2217,7 @@ Object.assign(FAUNA, {
   giantseabass: fish('Giant sea bass', 'Stereolepis gigas', 1.8, [1, 1], rgb(0.2, 0.2, 0.2), {
     col2: rgb(0.3, 0.3, 0.3), mk: [['p', 22, 0.07, 0.2, 0.85, -0.5, 0.7, rgb(0.08, 0.08, 0.08)]], deep: 0.42, alt: [3, 7], speed: 0.5
   }),
-  harborseal: fish('Harbor seal', 'Phoca vitulina', 1.6, [1, 3], rgb(0.4, 0.4, 0.4), {
+  harborseal: fish('Harbour seal', 'Phoca vitulina', 1.6, [1, 3], rgb(0.4, 0.4, 0.4), {
     col2: rgb(0.6, 0.6, 0.6), deep: 0.3, mk: [['p', 22, 0.06, 0.12, 0.85, -0.5, 0.8, rgb(0.15, 0.15, 0.15)]], alt: [6, 14], speed: 1.4
   }),
   sealion: fish('California sea lion', 'Zalophus californianus', 2.1, [2, 5], rgb(0.3, 0.2, 0.13), {deep: 0.26, alt: [8, 15], speed: 2.5}),
@@ -2972,7 +2972,7 @@ export const BIOMES = {
       autumn: {name: 'maple season', ground: {grassA: rgb(0.2, 0.31, 0.09), grassB: rgb(0.3, 0.34, 0.11)}},
       winter: {
         name: 'snow country', snow: 1, sky: {noon: 0, snow: 1.3}, looks: {silver: 2, rose: 2, jade: 1},
-        away: ['moonbear', 'brownbear', 'nightheron', 'boar', 'streaked']
+        away: ['moonbear', 'brownbear', 'nightheron', 'boar', 'streaked', 'tanuki']
       }
     },
     layouts: {
@@ -3027,7 +3027,7 @@ export const BIOMES = {
       spring: {name: 'spring', ground: {grassA: rgb(0.3, 0.4, 0.11), grassB: rgb(0.4, 0.42, 0.14)}},
       summer: {name: 'summer', away: ['snowgoose', 'whooping']},
       autumn: {
-        name: 'fall', ground: {grassA: rgb(0.64, 0.47, 0.18), grassB: rgb(0.56, 0.36, 0.13)},
+        name: 'autumn', ground: {grassA: rgb(0.64, 0.47, 0.18), grassB: rgb(0.56, 0.36, 0.13)},
         away: ['godwit', 'longbilled']
       },
       winter: {

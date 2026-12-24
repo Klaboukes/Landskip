@@ -51,6 +51,8 @@ function begin() {
   if (!on || document.hidden) return;
   clearTimeout(asleep);
   if (!context) {
+    /* on an iPhone the page's sound is otherwise silent while the ring switch is off, and the icon says it is on */
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
     context = new AudioContext({latencyHint: 'playback'});
     context.onstatechange = stay;
     making = (function* () {

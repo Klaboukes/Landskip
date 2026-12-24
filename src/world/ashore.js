@@ -4,7 +4,7 @@
 // an ice coast are (haulOut in icecoast.js); islanders.js moves and paints them. How each lies was looked up: marine
 // iguanas rest by the dozen, one against the other and over one another, a few metres from the water; boobies nest a
 // wing's reach and more apart; sea lions lie close together, on sand by choice.
-import {HALF, SEA, TAU, draw, groundAt, lerp, mkRng, normalAt} from './world.js';
+import {HALF, SEA, TAU, draw, groundAt, hidden, lerp, mkRng, normalAt} from './world.js';
 import {FAUNA} from './nature.js';
 import {thinned, worth} from './icecoast.js';
 
@@ -67,6 +67,8 @@ export function shoreFolk(W) {
       where = ON[def.on];
     if (gone.includes(key) || (def.when && !def.when.includes(W.season)) || !(def.lands || ['coast', 'bay', 'island',
       'archipelago']).includes(W.layout)) continue;
+    /* nor at an hour at which nobody would see it (hours.js): the sunbirds sat on the proteas all night */
+    if (hidden(W, def)) continue;
     if (R() > (def.often || 1)) continue;
     const places = [],
       step = 3.5,

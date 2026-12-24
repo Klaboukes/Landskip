@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Landskip</title>
-<meta name="description" content="A painted world to leave open and look at. Every number is another one, with the real plants and animals of one region of the Earth.">
+<title>Landskip: a painted world to look at</title>
+<meta name="description" content="A painted world to leave open and look at. Every number is another world, with the real plants and animals of one region of the Earth.">
 <!-- what a shared link shows; the address of the picture has to be a whole one -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Landskip">
@@ -16,15 +16,20 @@
 <meta property="og:image:height" content="640">
 <meta property="og:image:alt" content="A maple wood in autumn colours by a lake with swans, painted in rough strokes">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://klaboukes.github.io/Landskip/">
+<!-- the colour a phone gives its own bars round the page: that of the page behind the picture -->
+<meta name="theme-color" content="#1f2b35">
 <link rel="icon" type="image/png" href="pictures/favicon.png">
 <link rel="preload" href="fonts/LandskipBrush-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
 <style>
 /* all words are written with the brush of the picture (fonts/, made by tools/letters.py). No letter-spacing: with it a browser no longer gives two of
    one letter in a word each a painting of its own */
-@font-face{font-family:Brush;src:url(fonts/LandskipBrush-Regular.woff2) format('woff2');font-display:swap}
-html,body{margin:0;height:100%;overflow:hidden;background:#2b2219;color:#f3e9d6;font:15px/1.35 Brush,system-ui,sans-serif}
+@font-face{font-family:Brush;src:url(fonts/LandskipBrush-Regular.woff2) format('woff2');font-display:block}
+html,body{margin:0;height:100%;overflow:hidden;background:#1f2b35;transition:background-color .9s ease;color:#f3e9d6;font:15px/1.35 Brush,system-ui,sans-serif}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+/* the pointer is on the picture too: it goes when the mouse rests, as all else does */
+html:not(.earth) body:not(.awake) #gl:not(.steer,.drag){cursor:none}
 #gl.steer{cursor:crosshair}
 #gl.drag{cursor:grabbing}
 /* everything over the picture shows only while the mouse moves, and comes and goes slowly */
@@ -191,8 +196,9 @@ body.touch .row{min-height:42px}body.touch .tabs button{padding:9px 14px}
  .strip{grid-template-columns:minmax(0,1fr) 190px}.strip.tight .cols{grid-template-columns:repeat(3,1fr)}.strip.tight .cols ul{columns:3}
  .tight .cols li button,.tight .fold,body.touch .tight .cols li button,body.touch .tight .fold{font-size:13px;gap:6px;padding:2px 5px}}
 /* when it cannot be painted (sayWhy, below) */
-#err{position:fixed;inset:0;z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;box-sizing:border-box;padding:24px;text-align:center;background:#a9c0ce;color:#1c2c39;font-size:17px;line-height:1.45}
-#err p{margin:0;max-width:34em}#err img{display:block;max-width:min(640px,100%);max-height:52vh;border-radius:12px}
+#err{display:none}#noscript{display:flex}
+#err,#noscript{position:fixed;inset:0;z-index:9;flex-direction:column;align-items:center;justify-content:center;gap:18px;box-sizing:border-box;padding:24px;text-align:center;background:#a9c0ce;color:#1c2c39;font-size:17px;line-height:1.45}
+:is(#err,#noscript) p{margin:0;max-width:34em}:is(#err,#noscript) img{display:block;max-width:min(640px,100%);max-height:52vh;border-radius:12px}
 #err button{padding:11px 20px;--dab:#f7f9fb;--much:.85;color:inherit}
 </style>
 <!-- the Earth to choose a world from (atlas.js). A visit without a number opens on it: its ground is there at once -->
@@ -202,7 +208,11 @@ body.touch .row{min-height:42px}body.touch .tabs button{padding:9px 14px}
 <script>document.documentElement.className = /[a-z0-9]/.test(location.hash) ? 'waits fresh' : 'opening earth';</script>
 </head>
 <body>
-<canvas id="gl"></canvas>
+<canvas id="gl" role="img" aria-label="A painted landscape. Tab shows its name and the buttons."></canvas>
+<!-- the name on the page of the Earth (atlas.css): here, and not written by a script, so that it stands there while the scripts still come -->
+<div id="brand"><img src="pictures/logo-160.webp" width="64" height="64" alt=""><div><h1>Landskip</h1>
+<p>Stay a while. Something will come by.</p></div></div>
+<noscript><div id="noscript"><p>Landskip paints its picture with scripts, and this browser has them turned off. This is one of its worlds:</p><img src="pictures/tundra-summer.jpg" alt="Reindeer among the flowers of the tundra, in brush strokes"></div></noscript>
 <div id="wait" aria-hidden="true"><div class="paint"></div><div class="coats"><div class="coat"><img src="pictures/wait/ground-0.webp" alt=""></div><div class="coat"><img src="pictures/wait/ground-1.webp" alt=""></div><div class="coat"><img src="pictures/wait/ground-2.webp" alt=""></div><div class="coat"><img src="pictures/wait/ground-3.webp" alt=""></div><div class="coat"><img src="pictures/wait/ground-4.webp" alt=""></div><div class="coat"><img src="pictures/wait/ground-5.webp" alt=""></div></div><div class="logo"><div class="wipe sky"><i><img src="pictures/wait/sky.webp" alt=""></i></div><div class="wipe glow"><i><img src="pictures/wait/glow.webp" alt=""></i></div><div class="ray"><img src="pictures/wait/sun.webp" alt=""></div><div class="ray"><img src="pictures/wait/sun.webp" alt=""></div><div class="ray"><img src="pictures/wait/sun.webp" alt=""></div><div class="ray"><img src="pictures/wait/sun.webp" alt=""></div><div class="ray"><img src="pictures/wait/sun.webp" alt=""></div><div class="ray"><img src="pictures/wait/sun.webp" alt=""></div><div class="ray"><img src="pictures/wait/sun.webp" alt=""></div><div class="ray"><img src="pictures/wait/sun.webp" alt=""></div><div class="ray"><img src="pictures/wait/sun.webp" alt=""></div><div class="ray"><img src="pictures/wait/sun.webp" alt=""></div><div class="ray"><img src="pictures/wait/sun.webp" alt=""></div><div class="ray"><img src="pictures/wait/sun.webp" alt=""></div><div class="ray"><img src="pictures/wait/sun.webp" alt=""></div><div class="ray"><img src="pictures/wait/sun.webp" alt=""></div><div class="ray"><img src="pictures/wait/sun.webp" alt=""></div><div class="ray"><img src="pictures/wait/sun.webp" alt=""></div><div class="wipe land"><i><img src="pictures/wait/land.webp" alt=""></i></div><b>Landskip<em>Landskip</em></b></div></div>
 <div id="name" class="ui live"><h1><button type="button" id="babout" aria-expanded="false" aria-controls="about"><span id="title"></span></button></h1><p id="sub"></p></div>
 <div id="about" class="ui live panel wash" role="region" aria-labelledby="habout"><h2 id="habout"></h2><p id="lies" class="soft"></p><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 17 17" aria-hidden="true"><path d="M3 3.5Q8 8 14 13.5M13.5 3Q9 8 3.5 14"/></svg></button>
@@ -262,9 +272,9 @@ function sayWhy(lost) {
   if (box.style.display === 'flex') return;
   if (location.protocol === 'file:') words = 'This page cannot be opened as a file. Start python tools/serve.py in its folder and open the address it prints.';
   else if (lost) words = 'The picture was lost: this device needed its memory for something else.', again = 'Paint it again';
-  else if (!canvas.getContext('webgl2')) words = 'This browser cannot paint the picture. A newer browser may, and it is at its best on a computer. This is one of its worlds:';
+  else if (!canvas.getContext('webgl2') || !(HTMLScriptElement.supports && HTMLScriptElement.supports('importmap'))) words = 'This browser cannot paint the picture. A newer browser may, and it is at its best on a computer. This is one of its worlds:';
   else words = 'Something went wrong, and there is no picture.', again = 'Try again';
-  box.innerHTML = '<p></p>' + (again ? '<button type="button"></button>' : location.protocol === 'file:' ? '' : '<img src="pictures/tundra-summer.jpg" alt="Caribou among the flowers of the tundra, in brush strokes">');
+  box.innerHTML = '<p></p>' + (again ? '<button type="button"></button>' : location.protocol === 'file:' ? '' : '<img src="pictures/tundra-summer.jpg" alt="Reindeer among the flowers of the tundra, in brush strokes">');
   box.firstChild.textContent = words;
   if (again) { box.lastChild.textContent = again; box.lastChild.onclick = function () { location.reload(); }; }
   box.style.display = 'flex';

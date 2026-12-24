@@ -5,6 +5,8 @@
 //    And a world of every region is painted for some seconds, without a screen (headless.mjs): a name that a painter uses and nothing gives
 //    is not seen by the parser (a merge lost two of them so, 2026-12-24). A painter that is seldom called is not reached so either:
 //    unknown.mjs reads every module for such names.
+//    And the portrait of every kind is drawn (sketch.js): one that fails leaves the panel of its world without its pictures
+//    (three penguins and the puffin ashore did, 2026-12-24).
 // 2. A seed fixes the world: each is made twice, the second time in the opposite order, so that a world that leans on the one made
 //    before it shows as well. Math.random is taken away the whole time: a world that asks for it fails.
 //    The first time it is listened to as well (src/sound/ear.js): every voice has a level that can be played, and the world is the same as one
@@ -13,6 +15,8 @@
 //    (hours.js; --about), and no kind of PLAIN, a short list kept here apart from hours.js so that a slip there shows.
 //    The seeds are shared out over several processes that run side by side (--worlds, --about, --scenes: this file calls itself).
 // 3. Every kind in nature.js has its name, its scientific name and its line in lore.js, and every kind a region names exists.
+//    Every line of the lore belongs to a kind and ends as a sentence does: one that is broken over two lines in its file is cut
+//    off on the label at the break (three of Galápagos were, 2026-12-24).
 // 4. The globe (places.js): every region has a name, a story (stories.js) and a mark on it, every part of a region one mark, on land or in the sea as it
 //    should be; and 50 numbers it finds for a mark and a season give worlds of that place and season.
 // Every fault is printed, and one fault is enough to fail.
@@ -270,6 +274,21 @@ if (!found.length) {
   const run = await node('--import', './tools/headless.mjs', '--eval', pictures);
   if (run.status !== 0) fault(`the page does not start (tools/headless.mjs):\n${run.stderr || run.error}`);
 }
+if (!found.length) {
+  const portraits = `for (let i = 0; !PW.W && i < 600; i++) { PW.run(0.2, 5); await new Promise(rest => setTimeout(rest, 0)); }
+    const {sketch} = await import('./src/sketch.js'), {FAUNA, FLORA, LOW} = await import('./src/world/nature.js');
+    for (const [table, list, kind] of [['FAUNA', FAUNA, 'beast'], ['FLORA', FLORA, 'plant'], ['LOW', LOW, 'low']])
+      for (const [key, def] of Object.entries(list)) {
+        let drawn = '';
+        try { drawn = sketch(PW.W, {defs: [def], kind, name: def.name}); } catch (error) { console.log(table + '.' + key + ': ' + error.message); continue; }
+        if (!drawn.includes('<path')) console.log(table + '.' + key + ': no stroke');
+        else if (/NaN|undefined/.test(drawn)) console.log(table + '.' + key + ': a stroke without a place or a colour');
+      }
+    process.exit(0)`;
+  const run = await node('--import', './tools/headless.mjs', '--input-type=module', '--eval', portraits);
+  if (run.status !== 0 || run.stderr) fault(`the portraits cannot be drawn (src/sketch.js):\n${(run.stderr || String(run.error)).slice(0, 1500)}`);
+  for (const line of run.stdout.split('\n').map(line => line.trim()).filter(Boolean)) fault(`no portrait of ${line} (src/sketch.js)`);
+}
 console.log(`${modules.length} modules read`);
 if (!found.length) {
   const {BIOMES} = await import('../src/world/nature.js'), regions = Object.keys(BIOMES), began = performance.now(), hands = Math.min(4, HANDS);
@@ -399,6 +418,12 @@ try {
       const swum = [...sea.fauna, ...sea.shoals, ...sea.garden.flatMap(([keys]) => keys), ...(sea.passing || []).flatMap(([keys]) => keys), sea.guest];
       named(region, 'reef (animals)', swum.filter(Boolean), FAUNA);
     }
+  }
+  /* the lore is read a line a kind: the second half of a line that was wrapped comes out as a kind of its own */
+  const known = new Set(Object.values(tables).flatMap(list => Object.values(list).map(kind => kind.name)));
+  for (const [name, told] of LORE) {
+    if (!known.has(name)) fault(`lore.js has a line for "${name.trim().slice(0, 60)}", which is no kind (a line broken in two?)`);
+    else if (!/[.?!][’”)]?$/.test(told)) fault(`the lore of "${name}" breaks off: "…${told.slice(-40)}"`);
   }
   console.log(`${kinds} kinds in ${Object.keys(BIOMES).length} regions read`);
 } catch (error) { fault(`the lists of kinds cannot be read: ${error.stack}`); }

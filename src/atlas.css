@@ -14,7 +14,7 @@ html.earth #name,html.earth #about#about,html.earth #cap,.earth #bar button:not(
 html.earth:not(.leaving) #bar,html.earth:not(.leaving) #more.open{opacity:1;visibility:visible;pointer-events:auto}
 /* pale words and paint would be lost on the pale ground: here the icons are dark */
 .icon{transition:filter .6s ease}
-.earth #bar{color:#1c2c39}.earth #bar button::after{text-shadow:none}
+.earth #bar{color:#1c2c39}.earth #bar button::after{text-shadow:none}.earth #bar button:focus-visible{outline-color:#1c2c39}
 .earth .icon{filter:brightness(.24) drop-shadow(0 0 5px rgba(247,249,251,.8))}
 /* it makes room softly */
 .earth #ball{transition:opacity .5s ease,left .7s ease,right .7s ease,top .7s ease,bottom .7s ease}

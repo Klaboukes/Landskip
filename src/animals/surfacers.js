@@ -74,8 +74,12 @@ export function awashAt(group, animal, def, i, time) {
     return flight;
   }
   if (def.awash === 'sail') {
-    /* it goes with the wind, and a little aside of it: some lean to the left and some to the right */
-    const reach = AWASH.sail * (((time + seed * 40) % 400) - 200);
+    /* it goes with the wind, and a little aside of it: some lean to the left and some to the right. After four hundred
+       seconds it is sixty metres on and begins again where it came from: it is let go under over the last quarter of a
+       minute and comes up over the first, or it would jump back in one frame */
+    const gone = (time + seed * 40) % 400,
+      reach = AWASH.sail * (gone - 200);
+    animal.shows = smooth(0, 15, gone) * (1 - smooth(385, 400, gone));
     animal.h = Math.atan2(WIND.z, WIND.x) + (animal.r < 0.5 ? 0.7 : -0.7) + 0.12 * Math.sin(time * 0.21 + seed);
     animal.x = home[0] + WIND.x * reach;
     animal.z = home[1] + WIND.z * reach;
@@ -216,7 +220,7 @@ const PAINT = {turtle, sunfish, sail, flying};
 export function surfacer(bodies, water, opacity, birth, animal, def, time, state, distance) {
   layer = bodies;
   born = birth;
-  seen = opacity;
+  seen = opacity * (def.awash === 'sail' ? animal.shows ?? 1 : 1);
   index = 0;
   own = animal.seed;
   size = def.size * animal.s;

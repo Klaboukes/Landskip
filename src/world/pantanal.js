@@ -60,7 +60,7 @@ export const FLORA = {
 export const LOW = {
   /* the grass of the plain: short and green where the water has just gone, tall and red-brown on its rises */
   mimosograss: grass('Mimoso grass', 'Axonopus purpusii', 0.2, 0.45, {sparse: 0.7, col: {wet: rgb(0.21, 0.3, 0.09), dry: rgb(0.42, 0.42, 0.14)}}),
-  foxtailgrass: grass('Bushy bluestem', 'Andropogon bicornis', 0.8, 1.5, {sparse: 0.75, col: {wet: rgb(0.36, 0.36, 0.15), dry: rgb(0.62, 0.44, 0.24)}}),
+  foxtailgrass: grass('West Indian foxtail grass', 'Andropogon bicornis', 0.8, 1.5, {sparse: 0.75, col: {wet: rgb(0.36, 0.36, 0.15), dry: rgb(0.62, 0.44, 0.24)}}),
   pantanalrice: grass('Broad-leaved wild rice', 'Oryza latifolia', 0.7, 1.3, {sparse: 0.75, col: {wet: rgb(0.15, 0.27, 0.11), dry: rgb(0.5, 0.45, 0.18)}}),
   piri: {
     name: 'Giant sedge', latin: 'Cyperus giganteus', kind: 'reed', h: [1.4, 2.6],
@@ -223,7 +223,7 @@ export const REGION = {
 export const LORE = `
 Pink ipê: It drops every leaf before it flowers. For a week or two in the dry season it is nothing but pink.
 Yellow ipê: It grows in open groves on ground that floods each year. Its corky bark keeps fire out.
-Caranda palm: It stands in the flood for months and in the dust for the rest of the year. Hyacinth macaws like its nuts.
+Caranda palm: It stands in the flood for months and in the dust for the rest of the year. It grows in stands of its own, the carandazal, as far as one can see.
 Acuri palm: Cattle and peccaries clean the flesh off its nuts, and hyacinth macaws come after them to crack what is left.
 Cambara: It can stand in water for months. Young trees move out over the flooded grass and form whole woods of their own.
 Fig tree: Its trunk is held up by broad plates at the foot. When it fruits, birds and bats come from far.
@@ -235,7 +235,7 @@ Canjiqueira: It spreads over the grass in the dry years. Its small sour fruits a
 Candle bush: Its flowers stand up like yellow candles. Ants guard it in return for its nectar.
 Sandpaper tree: Its leaves are so rough that people scour pans with them. It stands bent and corky among the grass.
 Mimoso grass: It greens the ground as soon as the water draws back. Capybaras and deer crop it like a lawn.
-Bushy bluestem: Its white plumes shine against a low sun. It takes the ground that the flood hardly reaches.
+West Indian foxtail grass: Its white plumes shine against a low sun. It takes the ground that the flood hardly reaches.
 Broad-leaved wild rice: It is wild kin of our rice, and grows up through the flood as the water rises. Ducks live on its seeds.
 Giant sedge: It is kin to papyrus, and makes beds higher than a man. Marsh deer lie up in them.
 Southern cattail: One brown head sheds a hundred thousand seeds or more, each on a thread of down.
@@ -260,7 +260,7 @@ Jabiru: It is the tallest flying bird of South America. Its nest of sticks is us
 Wood stork: It fishes by touch, with its bill open in the water. It snaps shut on a fish faster than an eye can blink.
 Cocoi heron: It is the largest heron of South America. It stands alone and still, and defends its stretch of shore.
 Buff-necked ibis: A pair calls loudly together, morning and evening. It walks the short grass for insects and frogs.
-Southern screamer: Its call carries for kilometres. It is kin to the ducks, yet has hardly a web, and a sharp spur on each wing.
+Southern screamer: Its call carries for kilometres. It is kin to the ducks, yet has hardly a web, and two sharp spurs on each wing.
 Greater rhea: It cannot fly, but runs with its wings spread for a sail. The male sits on the eggs of many females.
 Wattled jacana: Its toes are so long that it walks on floating leaves. The male alone hatches the eggs and leads the young.
 White-faced whistling duck: It whistles as it flies, by night as much as by day. It lives in Africa as well.

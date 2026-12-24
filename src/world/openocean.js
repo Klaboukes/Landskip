@@ -37,7 +37,7 @@ export const FAUNA = {
   sunfishafloat: swimmer('Ocean sunfish', 'Mola mola', 1.9, [1, 1], rgb(0.46, 0.49, 0.54), {
     awash: 'sunfish', hab: 'sea', col2: rgb(0.8, 0.82, 0.83), groups: [1, 2]
   }),
-  manowar: swimmer('Portuguese man o’ war', 'Physalia physalis', 0.27, [7, 22], rgb(0.2, 0.3, 0.8), {
+  manowar: swimmer("Portuguese man o' war", 'Physalia physalis', 0.27, [7, 22], rgb(0.2, 0.3, 0.8), {
     awash: 'sail', hab: 'sea', col2: rgb(0.58, 0.5, 0.92), crest: rgb(0.95, 0.42, 0.68), under: rgb(0.05, 0.1, 0.42), groups: [2, 3], spread: 1.3
   }),
   /* UNDER WATER: a fur seal, thick in the neck, grey over a dark belly, that rows with its fore flippers */
@@ -59,7 +59,7 @@ export const FAUNA = {
   },
   /* THE BIRDS OF THE TRADE WINDS. arcs: how they sail (place in fliers.js): every so many seconds, how far to each side, how
      low, how high */
-  corysshearwater: flock('Cory’s shearwater', 'Calonectris borealis', 1.2, [3, 9], rgb(0.33, 0.28, 0.24), {
+  corysshearwater: flock("Cory's shearwater", 'Calonectris borealis', 1.2, [3, 9], rgb(0.33, 0.28, 0.24), {
     under: WHITE, head: rgb(0.42, 0.38, 0.35), bill: rgb(0.9, 0.75, 0.3), tip: rgb(0.13, 0.11, 0.1), glide: 0.85, alt: [1, 6],
     arcs: [7.5, 9, 0.9, 5], rad: [34, 80], needs: 'sea'
   }),
@@ -70,7 +70,7 @@ export const FAUNA = {
   sargassoshearwater: flock('Sargasso shearwater', 'Puffinus lherminieri', 0.69, [4, 12], rgb(0.1, 0.085, 0.08), {
     under: WHITE, bill: BLACK, glide: 0.4, alt: [0.8, 4], arcs: [5.4, 4.6, 0.5, 2.2], needs: 'sea'
   }),
-  bulwerspetrel: flock('Bulwer’s petrel', 'Bulweria bulwerii', 0.7, [1, 3], rgb(0.085, 0.07, 0.065), {
+  bulwerspetrel: flock("Bulwer's petrel", 'Bulweria bulwerii', 0.7, [1, 3], rgb(0.085, 0.07, 0.065), {
     under: rgb(0.11, 0.09, 0.085), bill: BLACK, fore: rgb(0.2, 0.165, 0.14), glide: 0.7, alt: [0.8, 4], arcs: [6, 7, 0.6, 3], needs: 'sea'
   }),
   /* THE BIRDS OF THE SOUTHERN OCEAN */
@@ -191,13 +191,13 @@ Common gulfweed: It never holds on to anything: it drifts and grows on the open 
 Broad-toothed gulfweed: It breaks in two, and both halves grow on. Small crabs, shrimps and a frogfish of its own colour live in it.
 Southern bull kelp: Storms tear it off the rocks of the southern islands. Its fronds are full of cells of air, and it drifts for thousands of kilometres.
 Atlantic flyingfish: It bursts out of the water to get away from dolphins and dolphinfish. The long lower half of its tail still beats in the water as it takes off.
-Portuguese man o’ war: It is not one animal but a colony of many, each with a task. The sail of some leans to the left and of others to the right, so the wind parts them.
+Portuguese man o' war: It is not one animal but a colony of many, each with a task. The sail of some leans to the left and of others to the right, so the wind parts them.
 Antarctic fur seal: It was hunted for its coat until hardly one was left, and there are more than a million again. The mothers swim out for days after krill and fish.
 Hourglass dolphin: It is seldom seen, for it lives where hardly a ship comes. The white on its flanks narrows in the middle as an hourglass does.
-Cory’s shearwater: It nests on islands of the eastern Atlantic and spends the rest of its year at sea, some of it as far off as South Africa.
+Cory's shearwater: It nests on islands of the eastern Atlantic and spends the rest of its year at sea, some of it as far off as South Africa.
 Great shearwater: Nearly all of them nest on a few islands around Tristan da Cunha. After that they go round the whole Atlantic.
 Sargasso shearwater: It flies under water too: it dives after small fish and squid and rows with its wings.
-Bulwer’s petrel: It comes to its burrow only by night. On the wing it stays low over the waves and twists from side to side.
+Bulwer's petrel: It comes to its burrow only by night. On the wing it stays low over the waves and twists from side to side.
 Wandering albatross: No living bird has longer wings: they can be over three metres from tip to tip. It locks them at the shoulder and sails for hours without a beat.
 Black-browed albatross: The dark line over its eye makes it look stern. Pairs meet again on the same nest year after year.
 Light-mantled albatross: Pairs fly side by side along the cliffs where they nest, each turning as the other turns.

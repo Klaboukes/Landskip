@@ -228,7 +228,7 @@ export const FAUNA = {
     col2: rgb(0.8, 0.6, 0.38), legc: rgb(0.26, 0.27, 0.29), hab: 'shore', two: 'belly', bill: rgb(0.85, 0.48, 0.4), tip: BLACK, fleck: rgb(0.2, 0.14, 0.08)
   }),
   americanoystercatcher: wader('American oystercatcher', 'Haematopus palliatus', 0.42, [2, 6], rgb(0.3, 0.23, 0.17), {
-    col2: WHITE, legc: rgb(0.85, 0.7, 0.62), hab: 'shore', two: 'belly', neckc: BLACK, bill: rgb(0.95, 0.35, 0.08)
+    col2: WHITE, legc: rgb(0.85, 0.7, 0.62), hab: 'shore', two: 'belly', neckc: BLACK, bill: rgb(0.95, 0.35, 0.08), needs: 'sea'
   }),
   blackneckedstilt: wader('Black-necked stilt', 'Himantopus mexicanus', 0.42, [4, 12], WHITE, {
     col2: BLACK, legc: rgb(0.92, 0.4, 0.45), two: 'wing back', bill: BLACK, crown: BLACK
@@ -319,7 +319,7 @@ export const FAUNA = {
     femb: rgb(0.17, 0.18, 0.17), femp: {cheek: rgb(0.68, 0.62, 0.55)}, feet: rgb(0.85, 0.35, 0.15)
   }),
   blackguillemot: swimmer('Black guillemot', 'Cepphus grylle', 0.33, [2, 8], rgb(0.045, 0.045, 0.05), {
-    col2: rgb(0.04, 0.04, 0.045), wingbar: WHITE, bill: BLACK, feet: rgb(0.9, 0.12, 0.08)
+    col2: rgb(0.04, 0.04, 0.045), wingbar: WHITE, bill: BLACK, feet: rgb(0.9, 0.12, 0.08), needs: 'sea'
   }),
   redphalarope: swimmer('Red phalarope', 'Phalaropus fulicarius', 0.2, [3, 12], rgb(0.62, 0.22, 0.09), {
     col2: rgb(0.62, 0.22, 0.09), cheek: WHITE, crown: BLACK, back: rgb(0.34, 0.25, 0.16), bill: rgb(0.92, 0.74, 0.18), feet: rgb(0.4, 0.4, 0.36)
@@ -551,7 +551,6 @@ Goosander: Its narrow bill has teeth like a saw to hold a fish. It nests in holl
 Common shelduck: It nests in old rabbit burrows. Many families' young swim together, with a few grown birds to mind them.
 Red-crested pochard: The drake dives for water weeds and brings them to his mate, which hardly any other duck does.
 Red-billed teal: When the pools dry up it may fly more than a thousand kilometres to find the next rain.
-Pacific black duck: It turns up on the smallest island pool. It is not black: it is brown, with a striped face.
 White-cheeked pintail: Drake and duck look nearly the same. It is at home in salt lagoons where few other ducks stay.
 American coot: It is no duck but a rail, with lobes along its toes in place of webs. The chicks have bright orange plumes.
 Canvasback: It dives for the buds of wild celery, and its scientific name is that plant's: valisineria.

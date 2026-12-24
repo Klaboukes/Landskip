@@ -71,3 +71,15 @@ meshes just before each `renderer.render` (wrap it: `render()` sets `visible` ag
 Say that the pane was in the background if it was: the number is then a guide, not a fact.
 
 Measure the heaviest kinds too, not an island alone: a mangrove wetland (seed 29: woods past the map on every side) and a reef (seed 14). On 2026-12-14, in one sitting at 1280x960, waiting after each frame (so compare these only with each other): island 8 ms, valley 9.5, reef 7.7, and the mangrove 13.5 before a world's plants were capped at 10000 (after it, 14% over the island). No world may have plants without end: `plant()` in `world.js` holds the cap, and `animals()` one for the animals (`MOST`). On 2026-12-14, with three and a half times the animals on the ground, old and new in one sitting: savanna delta 8.0 and 8.5 ms, mangrove 13.2 and 14.0, kelp 7.3 and 7.3.
+
+## The frame's clock
+
+After a change to the frame loop in `main.js`: the world must get the time that went by, on any screen. In a browser, a world
+open and running (`PW.run` and the checks step by a fixed time and cannot see this):
+
+```js
+const t0=performance.now(),n0=PW.now;await new Promise(r=>setTimeout(r,25000));(PW.now-n0)/((performance.now()-t0)/1000)
+```
+
+must read 1.00. Until 2026-12-24 what was left over after a frame was given to the world twice: 1.116 on a screen of 104 Hz,
+and by the loop as written 1.23 on 59.94 Hz in a saw-tooth of sixteen seconds; only 60, 120 and 240 Hz were right.

@@ -9,7 +9,7 @@ How to read a line:
 
 - *checked against* names what was really read. **Wikipedia**: the article of the kind, for what it says about its range. **WCVP**: the World Checklist of Vascular Plants (Kew), by country, as GBIF serves it. **GBIF** and
   **iNaturalist** with a number: how many sightings are recorded in a rough box round the region. **A search's summary**: what a web search said the page says; the page itself was not read.
-- **Sightings only** is weak ground: it shows that the kind is seen there, not that it is wild there, nor how high, how deep or in which months. 1031 of the 1395 lines have no more than that (2026-12-23). No kind was taken out of a region or
+- **Sightings only** is weak ground: it shows that the kind is seen there, not that it is wild there, nor how high, how deep or in which months. 2039 of the 2403 lines have no more than that (2026-12-24). No kind was taken out of a region or
   moved on such ground alone, but where the line says *open*.
 - *open* is what could not be made sure. Such a kind stays where it was.
 
@@ -34,7 +34,7 @@ How to read a line:
 | Caribbean | *Hymenocallis littoralis* | native farther south | *H. latifolia*, the same white flower |
 | Mediterranean | red fescue | a grass of cooler land | thatching grass |
 | Mediterranean | noble pen shell | nearly died out since 2016 | the rough pen shell |
-| Gulf of California | gray whale | it keeps to the lagoons of the Pacific side | the fin whale, that stays in the Gulf all year |
+| Gulf of California | grey whale | it keeps to the lagoons of the Pacific side | the fin whale, that stays in the Gulf all year |
 | Gulf of California | the pink coralline of the Pacific reefs | of another ocean | more of the rest |
 | mangrove | spot-billed pelican | breeds in the south of India, Sri Lanka and Cambodia; not on the bird list of the Sundarbans | the little cormorant |
 | Barrier Reef | turtle grass, tape seagrass | they grow shallower than the bed of that sea (14 to 22 m) | paddle weed and fern seagrass |
@@ -562,7 +562,7 @@ Parts: `caribbean` the Caribbean; `southseas` the Solomon Islands and Vanuatu.
 
 ## mediterranean
 
-Parts: `west` the western Mediterranean; `camargue` the Camargue, where the Rhone meets the sea; `east` the eastern Mediterranean.
+Parts: `west` the western Mediterranean; `camargue` the Camargue, where the Rhône meets the sea; `east` the eastern Mediterranean.
 
 | key | kind | where in it | checked against | verdict |
 | --- | --- | --- | --- | --- |
@@ -745,7 +745,7 @@ Parts: `sonora` the Sonoran Desert; `baja` Baja California. Since 2026-12-22 `so
 | coyote | Coyote, *Canis latrans* | all | sightings only (GBIF 12328) | lives there |
 | turkeyvulture | Turkey vulture, *Cathartes aura* | all | sightings only (GBIF 735540) | lives there |
 | pelican | Brown pelican, *Pelecanus occidentalis* | all | sightings only (GBIF 90328) | lives there |
-| finwhale | Fin whale, *Balaenoptera physalus* | all | Wikipedia (stays in the Gulf all year); GBIF 1613 | added, for the gray whale |
+| finwhale | Fin whale, *Balaenoptera physalus* | all | Wikipedia (stays in the Gulf all year); GBIF 1613 | added, for the grey whale |
 | hawk | Harris's hawk, *Parabuteo unicinctus* | all | sightings only (GBIF 59861) | lives there |
 | egret | Great egret, *Ardea alba* | all | sightings only (GBIF 249117) | lives there |
 | javelina | Collared peccary, *Dicotyles tajacu* | all | sightings only (GBIF 5496) | lives there |
@@ -989,7 +989,7 @@ Parts: `hokkaido` Hokkaido, in the north of Japan; `honshu` Honshu, in Japan; `k
 | whitenaped | White-naped crane, *Antigone vipio* | kyushu | Japan Gov Online cranes / MLIT (a search's summary); GBIF 1915 | in that part only |
 | whitenapedflight | White-naped crane, *Antigone vipio* | kyushu | Japan Gov Online cranes / MLIT (a search's summary); GBIF 1915 | in that part only |
 | toki | Crested ibis, *Nipponia nippon* | sado | nippon.com / The Star on crested ibis (a search's summary); GBIF 333 | in that part only; since 2026 also let out in Noto, on Honshu |
-| stimpsonghost | Stimpson’s ghost crab, *Ocypode stimpsoni* | honshu, kyushu, sado | sightings only (GBIF 133) | lives there, summer and autumn (step 57) |
+| stimpsonghost | Stimpson's ghost crab, *Ocypode stimpsoni* | honshu, kyushu, sado | sightings only (GBIF 133) | lives there, summer and autumn (step 57) |
 | sanderling | Sanderling, *Calidris alba* | all | sightings only (GBIF 3765) | lives there, spring and autumn (step 57) |
 | goldbandlily | Golden-rayed lily, *Lilium auratum* | honshu | sightings only (GBIF Hokkaido 1, Honshu 1083, Kyushu 0, Sado 4) | added |
 | flyagaric | Fly agaric, *Amanita muscaria* | hokkaido, honshu | sightings only (GBIF 168; none in the boxes of Kyushu and Sado) | in those parts only |
@@ -1214,7 +1214,7 @@ One land, the Sundarbans.
 | key | kind | where in it | checked against | verdict |
 | --- | --- | --- | --- | --- |
 | sundari | Sundari, *Heritiera fomes* | there | sightings only (GBIF 24) | lives there |
-| greymangrove | Grey mangrove, *Avicennia officinalis* | there | sightings only (GBIF 52) | lives there |
+| greymangrove | Indian mangrove, *Avicennia officinalis* | there | sightings only (GBIF 52) | lives there |
 | looproot | Loop-root mangrove, *Rhizophora mucronata* | there | sightings only (GBIF 7) | lives there |
 | gewa | Blinding tree, *Excoecaria agallocha* | there | sightings only (GBIF 66) | lives there |
 | keora | Mangrove apple, *Sonneratia apetala* | there | sightings only (GBIF 29) | lives there |
@@ -1366,7 +1366,7 @@ Parts: `central` Monterey and Big Sur; `channel` the Channel Islands of Californ
 | sheephead | California sheephead, *Bodianus pulcher* | all | sightings only (iNaturalist 1325) | lives there |
 | leopardshark | Leopard shark, *Triakis semifasciata* | all | sightings only (iNaturalist 1952) | lives there |
 | sardine | Pacific sardine, *Sardinops sagax* | all | sightings only (iNaturalist 181) | lives there |
-| harborseal | Harbor seal, *Phoca vitulina* | all | sightings only (iNaturalist 13107) | lives there |
+| harborseal | Harbour seal, *Phoca vitulina* | all | sightings only (iNaturalist 13107) | lives there |
 | sealion | California sea lion, *Zalophus californianus* | all | sightings only (iNaturalist 20466) | lives there |
 | opaleye | Opaleye, *Girella nigricans* | all | sightings only (iNaturalist 2572) | lives there |
 | halfmoon | Halfmoon, *Medialuna californiensis* | all | sightings only (iNaturalist 436) | lives there |
@@ -1382,7 +1382,7 @@ Parts: `central` Monterey and Big Sur; `channel` the Channel Islands of Californ
 | treefish | Treefish, *Sebastes serriceps* | all | sightings only (iNaturalist 244) | lives there |
 | stripedperch | Striped surfperch, *Embiotoca lateralis* | all | Wikipedia (Alaska to Baja California); iNaturalist 1 at the islands | lives there, few in the south |
 | pileperch | Pile perch, *Rhacochilus vacca* | all | sightings only (iNaturalist 231) | lives there |
-| fisheater | Rose anemone, *Urticina piscivora* | all | Wikipedia (Alaska to La Jolla); iNaturalist 2 at the islands | lives there, few in the south |
+| fisheater | Fish-eating anemone, *Urticina piscivora* | all | Wikipedia (Alaska to La Jolla); iNaturalist 2 at the islands | lives there, few in the south |
 | plumose | Giant plumose anemone, *Metridium farcimen* | central | Wikipedia; iNaturalist 115 | in that part only |
 | turkishtowel | Turkish towel, *Chondracanthus corymbiferus* | all | sightings only (iNaturalist 46) | lives there |
 | splitkelp | Southern stiff kelp, *Laminaria setchellii* | all | sightings only (iNaturalist, none at the islands) | open: at the Channel Islands? |
@@ -1424,7 +1424,7 @@ Parts: `central` Monterey and Big Sur; `channel` the Channel Islands of Californ
 | westerngull | Western gull, *Larus occidentalis* | all | sightings only (iNaturalist 40832) | lives there |
 | heermann | Heermann's gull, *Larus heermanni* | all | sightings only (iNaturalist 13588) | lives there |
 | brandt | Brandt's cormorant, *Urile penicillatus* | all | sightings only (iNaturalist 13006) | lives there |
-| graywhale | Gray whale, *Eschrichtius robustus* | all | sightings only (iNaturalist 1140) | lives there |
+| graywhale | Grey whale, *Eschrichtius robustus* | all | sightings only (iNaturalist 1140) | lives there |
 | humpback | Humpback whale, *Megaptera novaeangliae* | all | sightings only (iNaturalist 5612) | lives there |
 | whitesided | Pacific white-sided dolphin, *Lagenorhynchus obliquidens* | all | sightings only (GBIF 44 round the northern Channel Islands) | lives there |
 | muledeer | Mule deer, *Odocoileus hemionus* | central | National Park Service (a search's summary): fox, skunk and mouse are the only native land mammals of the islands; iNaturalist | in that part only |
@@ -1448,7 +1448,7 @@ Parts: `central` Monterey and Big Sur; `channel` the Channel Islands of Californ
 | plumose | Giant plumose anemone, *Metridium farcimen* | central | Wikipedia; iNaturalist 115 | in that part only |
 | hydrocoral | California hydrocoral, *Stylaster californicus* | all | sightings only (iNaturalist 66) | lives there |
 | sealion | California sea lion, *Zalophus californianus* | all | sightings only (iNaturalist 20466) | lives there |
-| harborseal | Harbor seal, *Phoca vitulina* | all | sightings only (iNaturalist 13107) | lives there |
+| harborseal | Harbour seal, *Phoca vitulina* | all | sightings only (iNaturalist 13107) | lives there |
 | batray | Bat ray, *Myliobatis californica* | all | sightings only (iNaturalist 1144) | lives there |
 | leopardshark | Leopard shark, *Triakis semifasciata* | all | sightings only (iNaturalist 1952) | lives there |
 | senorita | SeÃ±orita, *Oxyjulis californica* | all | sightings only (iNaturalist 500) | lives there |
@@ -1473,7 +1473,7 @@ Parts: `central` Monterey and Big Sur; `channel` the Channel Islands of Californ
 | turkishtowel | Turkish towel, *Chondracanthus corymbiferus* | all | sightings only (iNaturalist 46) | lives there |
 | puffball | Orange puffball sponge, *Tethya californiana* | all | sightings only (iNaturalist 213) | lives there |
 | greenanemone | Giant green anemone, *Anthopleura xanthogrammica* | all | sightings only (iNaturalist 5308) | lives there |
-| fisheater | Rose anemone, *Urticina piscivora* | all | Wikipedia (Alaska to La Jolla); iNaturalist 2 at the islands | lives there, few in the south |
+| fisheater | Fish-eating anemone, *Urticina piscivora* | all | Wikipedia (Alaska to La Jolla); iNaturalist 2 at the islands | lives there, few in the south |
 | strawberryanemone | Strawberry anemone, *Corynactis californica* | all | sightings only (iNaturalist 1307) | lives there |
 | calliarthron | Coralline alga, *Calliarthron tuberculosum* | all | sightings only (iNaturalist 426) | lives there |
 | purpleurchin | Purple sea urchin, *Strongylocentrotus purpuratus* | all | sightings only (iNaturalist 8843) | lives there |
@@ -1623,7 +1623,7 @@ One land, the ranges and the plains round Alice Springs and Uluru, in the dry an
 | corella | Little corella, *Cacatua sanguinea* | there | sightings only (GBIF 3867) | added |
 | blackcockatoo | Red-tailed black cockatoo, *Calyptorhynchus banksii* | there | sightings only (GBIF 3981) | added |
 | cockatiel | Cockatiel, *Nymphicus hollandicus* | there | sightings only (GBIF 5540) | added |
-| zebrafinch | Zebra finch, *Taeniopygia guttata* | there | sightings only (GBIF 33993) | added |
+| zebrafinch | Zebra finch, *Taeniopygia castanotis* | there | sightings only (GBIF 33993) | added |
 | fairymartin | Fairy martin, *Petrochelidon ariel* | there | sightings only (GBIF 5186) | added |
 | rainbowbeeeater | Rainbow bee-eater, *Merops ornatus* | there | sightings only (GBIF 8259) | added |
 | wedgetail | Wedge-tailed eagle, *Aquila audax* | there | sightings only (GBIF 5583) | added |
@@ -1871,7 +1871,7 @@ One land, the Tibetan plateau with the Changtang and its lakes, 4,300 to 5,000 m
 | canjiqueira | Canjiqueira, *Byrsonima cydoniifolia* | there | sightings only (GBIF 150) | added |
 | candlebush | Candle bush, *Senna alata* | there | sightings only (GBIF 84) | added |
 | mimosograss | Mimoso grass, *Axonopus purpusii* | there | sightings only (GBIF 39) | added |
-| foxtailgrass | Bushy bluestem, *Andropogon bicornis* | there | sightings only (GBIF 61) | added |
+| foxtailgrass | West Indian foxtail grass, *Andropogon bicornis* | there | sightings only (GBIF 61) | added |
 | pantanalrice | Broad-leaved wild rice, *Oryza latifolia* | there | sightings only (GBIF 84) | added |
 | piri | Giant sedge, *Cyperus giganteus* | there | sightings only (GBIF 68) | added |
 | taboa | Southern cattail, *Typha domingensis* | there | sightings only (GBIF 21) | added |
@@ -2008,9 +2008,9 @@ The lowlands of the north-east (Sabah), checked against the sightings GBIF has o
 | thinawn | Galápagos grama, *Bouteloua disticha* | there | sightings only (GBIF 88) | added |
 | beachdropseed | Seashore dropseed, *Sporobolus virginicus* | there | sightings only (GBIF 90) | added |
 | galapagospaspalum | Galápagos paspalum, *Paspalum galapageium* | there | sightings only (GBIF 96) | added |
-| anderssonsedge | Andersson’s sedge, *Cyperus anderssonii* | there | sightings only (GBIF 170) | added |
+| anderssonsedge | Andersson's sedge, *Cyperus anderssonii* | there | sightings only (GBIF 170) | added |
 | tiquilia | Galápagos tiquilia, *Tiquilia nesiotica* | there | sightings only (GBIF 39) | added |
-| howellpurslane | Howell’s portulaca, *Portulaca howellii* | there | sightings only (GBIF 77) | added |
+| howellpurslane | Howell's portulaca, *Portulaca howellii* | there | sightings only (GBIF 77) | added |
 | burrnut | Jamaican feverplant, *Tribulus cistoides* | there | sightings only (GBIF 158) | added |
 | needleleafdaisy | Pinnate lecocarpus, *Lecocarpus pinnatifidus* | there | sightings only (GBIF 144) | added |
 | galapagoslantana | Galápagos lantana, *Lantana peduncularis* | there | sightings only (GBIF 334) | added |
@@ -2028,7 +2028,7 @@ The lowlands of the north-east (Sabah), checked against the sightings GBIF has o
 | amflamingo | American flamingo, *Phoenicopterus ruber* | there | sightings only (GBIF 8089) | added |
 | blackneckedstilt | Black-necked stilt, *Himantopus mexicanus* | there | sightings only (GBIF 5790) | added |
 | americanoystercatcher | American oystercatcher, *Haematopus palliatus* | there | sightings only (GBIF 7826) | added |
-| brydeswhale | Bryde’s whale, *Balaenoptera edeni* | there | sightings only (GBIF 93) | added |
+| brydeswhale | Bryde's whale, *Balaenoptera edeni* | there | sightings only (GBIF 93) | added |
 | humpback | Humpback whale, *Megaptera novaeangliae* | there | sightings only (GBIF 65) | added |
 | dolphin | Bottlenose dolphin, *Tursiops truncatus* | there | sightings only (GBIF 443) | added |
 | cattleegret | Western cattle egret, *Bubulcus ibis* | there | sightings only (GBIF 8617) | added |

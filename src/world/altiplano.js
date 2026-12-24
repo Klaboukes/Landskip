@@ -280,5 +280,5 @@ Band-winged nightjar: It sits on bare ground and warm roads at dusk, and flies u
 `;
 export const PLACE = {
   name: 'The Altiplano', at: [-21.5, -67.5], good: [244, 277, 140, 242],
-  story: 'Next to Tibet it is the widest high plain on Earth, some 3,800 metres up. Its rivers never reach the sea, and end in lakes that dry to salt. | Red lakes have their colour from algae, and the flamingos theirs from eating them. When the rains stand on the salt flat of Uyuni, it is the largest mirror in the world.'
+  story: 'After Tibet it is the widest high plain on Earth, some 3,800 metres up. Its rivers never reach the sea, and end in lakes that dry to salt. | Red lakes have their colour from algae, and the flamingos theirs from eating them. When the rains stand on the salt flat of Uyuni, it is the largest mirror in the world.'
 };

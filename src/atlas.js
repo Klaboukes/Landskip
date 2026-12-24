@@ -26,7 +26,8 @@ const GIVEN_KEY = 'paintedworld.given';
 let given = [];
 if (real)
   try {
-    given = JSON.parse(localStorage.getItem(GIVEN_KEY)) || [];
+    const kept = JSON.parse(localStorage.getItem(GIVEN_KEY));
+    if (Array.isArray(kept)) given = kept;
   } catch (e) {}
 
 /* page: what main.js gives: choose(seed, scene): paint that world; fresh(): a number as N draws it; shapes(): those
@@ -49,9 +50,8 @@ const sizes = PLACES.map(() => 1),
   same = (a, b) => (a && a.biome) === (b && b.biome) && (a && a.place) === (b && b.place),
   holds = (choice, place) => !!choice && choice.biome === place.biome && (!choice.place || choice.place === place);
 
+/* the name over it, #brand, stands in index.html: it is there before this script */
 const PARTS = `
-<div id="brand"><img src="pictures/logo.png" width="64" height="64" alt=""><div><h1>Landskip</h1>
-<p>Stay a while. Something will come by.</p></div></div>
 <div id="ball"><span id="tag"></span></div>
 <div id="earth" class="wash none" role="region" aria-label="Choose a place on the Earth">
 <ul class="places">${REGIONS
@@ -228,8 +228,11 @@ function hang(file) {
   };
   picture.decode().then(show, () => {});
 }
-/* fetched beforehand, so that a card does not wait for its picture */
+/* fetched beforehand, so that a card does not wait for its picture: two megabytes that nobody asked for, so not where
+   the visitor saves data or the line is slow (a browser that does not say has them fetched) */
 const fetchPictures = () => {
+  const line = navigator.connection;
+  if (line && (line.saveData || /2g|3g/.test(line.effectiveType))) return;
   if (!earth.querySelector('.view').offsetWidth) return;
   const files = [...Object.keys(NAMES).map(biome => pictureOf(biome)), ...PLACES.map(place => pictureOf(place.biome, place))];
   for (const file of new Set(files)) new Image().src = FOLDER + file;
@@ -305,7 +308,7 @@ export function open(lastWorld) {
   since = idle = leaving = 0;
   mind(lastWorld);
   root.classList.add('opening', 'earth');
-  document.title = 'Landskip';
+  document.title = 'Landskip: a painted world to look at';
   setRows(true);
   makeRoom();
   setTimeout(fetchPictures, 3000);

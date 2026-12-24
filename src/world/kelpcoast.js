@@ -54,7 +54,7 @@ export const FLORA = {
   plumose: tree('Giant plumose anemone', 'Metridium farcimen', 'dome', 0.4, 0.95, 0.55, evergreen([rgb(0.96, 0.95, 0.9), rgb(0.95, 0.7, 0.42)]),
     rgb(0.9, 0.84, 0.74)
   ),
-  fisheater: shrub('Rose anemone', 'Urticina piscivora', 0.25, 0.5, 1.6, evergreen([rgb(0.86, 0.2, 0.2), rgb(0.93, 0.9, 0.84)]), {
+  fisheater: shrub('Fish-eating anemone', 'Urticina piscivora', 0.25, 0.5, 1.6, evergreen([rgb(0.86, 0.2, 0.2), rgb(0.93, 0.9, 0.84)]), {
     trunk: rgb(0.6, 0.07, 0.1), solo: 0, cover: 0.3, lush: 1
   })
 };
@@ -263,7 +263,7 @@ Turkish towel: Its blades are rough as a bath towel. It is a seaweed, and gives 
 Stalked kelp: Its stem has rings like a tree, one for a year. It may live for twenty.
 Southern stiff kelp: It stands upright on a stalk like a small palm, even in heavy surf.
 Giant plumose anemone: It may stand a metre tall, and its crown is as fine as down. Bits of its foot grow into new ones.
-Rose anemone: It can swallow a small fish whole. The painted greenling sleeps safely against it.
+Fish-eating anemone: It can swallow a small fish whole. The painted greenling sleeps safely against it.
 Purple needlegrass: It is the state grass of California. Its roots go down as deep as a man is tall and it may live a century.
 California poppy: It closes at night and on grey days. Whole hills turn orange with it after a wet winter.
 Sky lupine: Each seed pod bursts with a snap. A field of it smells of grapes.

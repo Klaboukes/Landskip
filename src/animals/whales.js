@@ -191,31 +191,38 @@ export function ring(group, def, build, length) {
     baseRadius = def.hab === 'channel' ? 14 : length >= 5 ? lerp(45, 70, random()) : lerp(30, 50, random());
   /* among floes (icecoast.js) it needs a round with no ice over it, or it would come up through one: there it looks further
      from its place, and for smaller rounds */
-  const ice = W.floes && W.floes.length ? W.floes : null,
+  /* only the floes a round can reach are looked at (the furthest try lies 98 from the group, the widest round is 70),
+     and the looking stops at the first round that fits whole: no later one of its size can pass it. With every floe
+     and every try this held the picture still for up to half a second when the animals came */
+  const reach = 98 + Math.max(baseRadius, length * 1.6) + 1.5 + length * 0.3 + 1,
+    near = (W.floes || []).filter(floe => Math.hypot(floe.x - group.x, floe.z - group.z) < reach + floe.r),
+    ice = near.length ? near : null,
     margin = 1.5 + length * 0.3,
     openAt = (x, z) => heightAt(x, z) < SEA - needDepth && !(ice && ice.some(floe => Math.hypot(floe.x - x, floe.z - z) < floe.r + margin));
-  const fit = (cx, cz, radius) => {
-    let inside = 0;
-    for (let k = 0; k < 48; k++) {
-      const t = (k / 48) * TAU;
-      if (openAt(cx + Math.cos(t) * radius, cz + Math.sin(t) * radius)) inside++;
-    }
-    return inside / 48;
-  };
   let best = null,
     bestScore = -1;
+  /* how much of the round lies open; left as soon as it can no longer pass the best one so far */
+  const fit = (cx, cz, radius, bonus) => {
+    let closed = 0;
+    for (let k = 0; k < 48; k++) {
+      const t = (k / 48) * TAU;
+      if (!openAt(cx + Math.cos(t) * radius, cz + Math.sin(t) * radius) && (48 - ++closed) / 48 + bonus <= bestScore) return -1;
+    }
+    return (48 - closed) / 48;
+  };
   for (const shrink of [1, 0.8, 0.62, 0.48, 0.36, 0.26]) {
     const radius = Math.max(baseRadius * shrink, length * 1.6);
-    for (let tryIndex = 0; tryIndex < (ice ? 90 : 7); tryIndex++) {
+    for (let tryIndex = 0; tryIndex < (W.floes && W.floes.length ? 90 : 7); tryIndex++) {
       const angle = tryIndex < 7 ? (tryIndex * TAU) / 6 : tryIndex * 2.4,
         off = tryIndex < 7 ? (tryIndex ? radius * 0.6 : 0) : tryIndex * 1.1,
         cx = group.x + Math.cos(angle) * off,
         cz = group.z + Math.sin(angle) * off,
-        score = fit(cx, cz, radius) + shrink * 0.001;
+        score = fit(cx, cz, radius, shrink * 0.001) + shrink * 0.001;
       if (score > bestScore) {
         bestScore = score;
         best = [cx, cz, radius];
       }
+      if (bestScore >= 1) break;
     }
     if (bestScore >= 1) break;
   }

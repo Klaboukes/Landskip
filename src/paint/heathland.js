@@ -5,7 +5,7 @@
 // its edge, the larger and the fewer the further, so that they cost the same number of strokes in every world.
 import {AREA_HALF, SEA, fieldAt, lerp, mix3, mkRng, smooth, times, trackAt} from '../world/world.js';
 import {leafage, more, put} from './brush.js';
-import {FIELDS, SUNH, fieldMask, heightAt, lit, normalAt, shadeAt} from './paint.js';
+import {FIELDS, SUNH, fieldMask, glowOf, heightAt, lit, normalAt, shadeAt} from './paint.js';
 
 /* SPRAY: how large a fleck of leaf is on a bush near by, in metres */
 const TRIES = 90000,
@@ -56,7 +56,7 @@ export function paintHeath(strokes, W, from) {
       put(
         strokes, x + tiltX, ground + high, z + tiltZ, x, ground + high * 0.45, z, x - tiltX, ground - high * 0.15,
         z - tiltZ, round * 1.9, dark, times(dark, 1.15), leafage(2, round * 1.9, SPRAY), from0, 0.25, 1, R()
-      ), 0.02, 0, 0.15, 0
+      ), 0.02, 0, 0.15, glowOf(dark, 0)
     );
     for (let k = 0; k < 3; k++) {
       /* one on its crown, the others round it, rather to the sun */
@@ -79,7 +79,7 @@ export function paintHeath(strokes, W, from) {
           strokes, px - dx, py - size * 0.22, pz - dz, px, py + size * 0.16, pz, px + dx, py + size * 0.1, pz + dz,
           size * 1.05, times(colour, 0.88), times(colour, 1.1), leafage(0, size * 1.05, SPRAY),
           from0 + 0.3 + k * 0.2, 0.35, 1, R()
-        ), 0.02, 0.03, 0.25, 0
+        ), 0.02, 0.03, 0.25, glowOf(colour, 0)
       );
     }
   }
@@ -129,7 +129,7 @@ export function paintHeath(strokes, W, from) {
       put(
         strokes, ...endAt(-sunward), x, ground + high * 0.46, z, ...endAt(sunward), width, dark, pale,
         leafage(roll < 0.5 ? 2 : 0, width, lerp(0.05, 0.14, far)), from + 3 + R() * 4, 0.45, 1, R()
-      ), 0, 0.02, 0.15, 0
+      ), 0, 0.02, 0.15, glowOf(dark, 0)
     );
   }
 }

@@ -54,11 +54,11 @@ export const LOW = {
     wet: rgb(0.34, 0.45, 0.16)}}),
   galapagospaspalum: grass('Galápagos paspalum', 'Paspalum galapageium', 0.35, 0.8, {sparse: 0.8, col: {dry: rgb(0.33, 0.42, 0.14),
     wet: rgb(0.22, 0.44, 0.09)}}),
-  anderssonsedge: grass('Andersson’s sedge', 'Cyperus anderssonii', 0.2, 0.5, {sparse: 0.7, col: {dry: rgb(0.42, 0.4, 0.17), wet: rgb(0.25,
+  anderssonsedge: grass("Andersson's sedge", 'Cyperus anderssonii', 0.2, 0.5, {sparse: 0.7, col: {dry: rgb(0.42, 0.4, 0.17), wet: rgb(0.25,
     0.42, 0.1)}}),
   /* grey mats on ash and cinders, where nothing else holds */
   tiquilia: cushion('Galápagos tiquilia', 'Tiquilia nesiotica', 0.08, 0.2, rgb(0.46, 0.45, 0.41), null, 'field', {tint: 0.3, rare: 0.05}),
-  howellpurslane: cushion('Howell’s portulaca', 'Portulaca howellii', 0.1, 0.25, rgb(0.97, 0.84, 0.12), WET, 'field'),
+  howellpurslane: cushion("Howell's portulaca", 'Portulaca howellii', 0.1, 0.25, rgb(0.97, 0.84, 0.12), WET, 'field'),
   burrnut: cushion('Jamaican feverplant', 'Tribulus cistoides', 0.1, 0.25, rgb(0.98, 0.8, 0.1), WET, 'meadow'),
   habeliana: cushion('Lava morning glory', 'Ipomoea habeliana', 0.12, 0.26, rgb(0.97, 0.96, 0.93), WET, 'shore'),
   needleleafdaisy: flower('Pinnate lecocarpus', 'Lecocarpus pinnatifidus', 0.5, 1.1, rgb(0.97, 0.82, 0.14), null, 'field'),
@@ -157,7 +157,7 @@ export const FAUNA = {
   }),
   /* IN THE SEA */
   brydeswhale: {
-    name: 'Bryde’s whale', latin: 'Balaenoptera edeni', form: 'whale', hab: 'sea', n: [1, 2], size: 12.5, col: rgb(0.11, 0.115, 0.125),
+    name: "Bryde's whale", latin: 'Balaenoptera edeni', form: 'whale', hab: 'sea', n: [1, 2], size: 12.5, col: rgb(0.11, 0.115, 0.125),
     col2: rgb(0.62, 0.6, 0.58)
   }
 };
@@ -241,8 +241,7 @@ export const REGION = {
   shore: [['sallylightfoot']]
 };
 export const LORE = `
-Giant prickly pear: Where tortoises browse it has grown into a tree,
-  out of their reach. Finches nest in it and drink from its yellow flowers.
+Giant prickly pear: Where tortoises browse it has grown into a tree, out of their reach. Finches nest in it and drink from its yellow flowers.
 Candelabra cactus: It grows on the bare lava and nowhere else on Earth. Its flowers open before the sun is up and are gone by the middle of the morning.
 Palo santo: It stands bare and silver for most of the year and is green within days of rain. Its wood smells of incense when it burns.
 Tree scalesia: It is a daisy that became a tree. Whole woods of it grow up together and fall together.
@@ -258,20 +257,18 @@ Galápagos carpetweed: It is green after rain. When the ground dries it turns re
 Galápagos grama: This thin grass springs up with the first rain and is straw a few weeks later.
 Seashore dropseed: It creeps through salt sand and holds it together.
 Galápagos paspalum: It grows in the damp of the highlands, where the tortoises crop it.
-Andersson’s sedge: It roots in cracks of the lava and in bare cinder, long before the shrubs come.
+Andersson's sedge: It roots in cracks of the lava and in bare cinder, long before the shrubs come.
 Galápagos tiquilia: Its small grey mats are often the only plant on a slope of ash.
-Howell’s portulaca: It sheds its leaves in the dry months and lives on in its thick stems. Land iguanas are fond of its flowers.
+Howell's portulaca: It sheds its leaves in the dry months and lives on in its thick stems. Land iguanas are fond of its flowers.
 Jamaican feverplant: Its yellow flowers turn to follow the sun. Its spiny fruits are cracked by the ground finches with the largest bills.
 Lava morning glory: Its white flowers open at night, on bare lava by the sea.
 Pinnate lecocarpus: It grows wild on the island of Floreana and nowhere else.
 Galápagos lantana: It grows only here. Its small white heads feed butterflies and the carpenter bee.
 Southern bracken: It covers open slopes in the mist, where fire or grazing took the wood.
 White beggarticks: Its seeds have two barbs and travel on feathers, wool and socks.
-Marine iguana: It is the only lizard that feeds in the sea. It grazes on seaweed under water, sneezes out the salt,
-  and lies on the black rock to grow warm again.
+Marine iguana: It is the only lizard that feeds in the sea. It grazes on seaweed under water, sneezes out the salt, and lies on the black rock to grow warm again.
 Galápagos land iguana: It eats the pads and fruit of the prickly pear, spines and all, and gets most of its water from them.
-Galápagos giant tortoise: It can live for well over a hundred years,
-  and for months without food or water. Its slow walks between coast and highland follow paths that are generations old.
+Galápagos giant tortoise: It can live for well over a hundred years, and for months without food or water. Its slow walks between coast and highland follow paths that are generations old.
 Galápagos sea lion: It sleeps on the beach in heaps and hunts far out. A mother knows her pup by its voice.
 Blue-footed booby: He lifts one bright foot and then the other, and points his bill to the sky. The bluer the feet, the better he has eaten.
 Nazca booby: It lays two eggs, but only one of the chicks grows up. It fishes further from land than the blue-footed one.
@@ -289,7 +286,7 @@ Galápagos hawk: It is the only hawk that breeds here. One female may have sever
 Galápagos dove: It has a blue ring round its eye. It probes the flowers of the prickly pear, and helps to pollinate them.
 Small ground finch: It picks ticks off iguanas and tortoises, which stand up tall to let it.
 Yellow warbler: It hops among the iguanas on the shore after flies, as well as in the woods.
-Bryde’s whale: It stays in warm water all year, and lunges through shoals of small fish.
+Bryde's whale: It stays in warm water all year, and lunges through shoals of small fish.
 `;
 export const PLACE = {
   name: 'Galápagos', at: [-0.6, -90.6],

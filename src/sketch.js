@@ -239,6 +239,7 @@ function penguin(def, c1) {
   stroke([77, 27], [70, 40], [70, 51], 5, c1);
   for (const x of [82, 94]) line([x, GY - 1], [x - 9, GY], 4, def.feet);
   if (def.brow) line([84, 6], [90, 6], 4, front);
+  if (col(def.crest, 0)) stroke([82, 8], [90, 5], [99, 9], 2.6, def.crest);
   if (def.ring) dot([82, 10], 5, front);
   if (def.strap) {
     dot([80, 14], 9, front);
@@ -280,17 +281,34 @@ function onRock(def, c1) {
   for (const x of [86, 98]) line([x, GY - 1], [x - 12, GY], 5, def.feet);
   dot([79, 11], 2.6, DARK);
 }
-const FOLK = {sugarbird: onRock, iguana: lizard, landiguana: lizard, tortoise, stands: onRock, stub: onRock, pouch: onRock};
+/* A PUFFIN before its burrow: upright, a pale face, and a bill as deep as it is long */
+function puffin(def, c1) {
+  const front = col(def.under, [0.9, 0.9, 0.9]);
+  ground();
+  stroke([96, 26], [104, 44], [98, GY - 5], 24, c1);
+  stroke([89, 34], [86, 48], [90, GY - 6], 16, front);
+  line([100, GY - 8], [110, GY - 2], 4, c1);
+  stroke([94, 26], [93, 19], [88, 17], 15, c1);
+  dot([84, 20], 11, col(def.head, front));
+  stroke([80, 15], [70, 18], [79, 25], 5.5, def.bill);
+  for (const x of [86, 97]) line([x, GY - 1], [x - 8, GY], 4, def.feet);
+  dot([85, 18], 2.2, DARK);
+}
+/* every way of lying or standing ashore (`folk` in the rows of the kinds) has its portrait here: tools/checks.mjs draws them all */
+const FOLK = {
+  sugarbird: onRock, iguana: lizard, landiguana: lizard, tortoise, stands: onRock, stub: onRock, pouch: onRock, penguin, puffin
+};
 /* A SEAL that lies on the ice */
 function hauled(def, c1) {
   ground();
   stroke([140, GY - 5], [92, GY - 30], [44, GY - 12], 27, c1);
-  stroke([132, GY - 5], [92, GY - 11], [50, GY - 7], 12, def.col2);
+  stroke([132, GY - 5], [92, GY - 11], [50, GY - 7], 12, col(def.col2, mul(c1, 1.4)));
   stroke([52, GY - 13], [42, GY - 19], [34, GY - 19], 15, c1);
   line([31, GY - 17], [27, GY - 16], 7, mul(c1, 0.85));
   for (const y of [-2, -9]) line([140, GY - 5], [153, GY + y], 5, mul(c1, 0.75));
   stroke([66, GY - 9], [72, GY - 4], [82, GY - 1], 6, mul(c1, 0.65));
-  for (let i = 0; i < 12; i++) dot([60 + i * 6, GY - 14 - R() * 12 * Math.sin(((i + 1) / 13) * Math.PI)], 2 + R() * 2, def.blotch);
+  const blotch = col(def.blotch, mul(c1, 0.7));
+  for (let i = 0; i < 12; i++) dot([60 + i * 6, GY - 14 - R() * 12 * Math.sin(((i + 1) / 13) * Math.PI)], 2 + R() * 2, blotch);
   dot([34, GY - 22], 3.4, DARK);
   dot([26, GY - 17], 3, DARK);
 }

@@ -23,6 +23,8 @@ Measure more than one shape of world: an island, one whose land goes on past the
 - **A jump in acceleration is a fault even when the speed is low**: it is a sudden start. Height that followed the ground by a plain ease gave 34 units/s² (the damped spring in `ride`, `eye.js`, cured it); a wood that began at once at the
   water's edge gave 4.
 - The loop still goes through a kelp now and then: known, in `ROADMAP-LATER.md`.
+- **Known, not cured (2026-12-24):** in the cypress glades of seeds 44 and 47 the loop pans 3.05 and 2.24 °/s for some 24 s. `gazeAt` in a creek world moves the place it looks at from 50 units ahead to 130 across the land as
+  the creek's low stretch ends; a cure changes every creek loop.
 
 ## Its own closer looks
 
@@ -39,6 +41,9 @@ Now and then the eye leaves its loop for a look of its own (`wander` in `main.js
 ```bash
 node --import ./tools/headless.mjs tools/closer.mjs 8 30 113 14 secs=900
 ```
+
+Along a creek the loop looks only 25 to 45 units ahead, so each unit of height is two degrees of tilt: on the way back the eye's height changes no faster there than `EASE` in `eye.js` (the Amazon 954 tilted 3.64 °/s before
+2026-12-24, 1.70 after; the way back from 20 units over the loop takes a minute).
 
 gives these for each world with the second each happened at, animals moving, nothing painted. It lists each look (when, the kind, how long, the lens, how far from the loop, why it ended) and the fewest looks and kinds in any 400 seconds;
 `roam=90` or `every=40,80` after the seeds tries a value of `OWN`. On 2026-12-17: 3 to 10 looks a world with the lens in, 7.5 on the average, two or more in every 400 seconds in 11 of the 20. Two runs differ (the eye's dice, a search cut

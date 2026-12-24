@@ -45,10 +45,10 @@ export const PLACES = [
 /* what a region is called on the globe: short, a place rather than a kind of land */
 export const NAMES = {
   boreal: 'The taiga', temperate: 'Atlantic Europe', savanna: 'East Africa', tropical: 'Trade-wind isles',
-  mediterranean: 'Mediterranean',
-  desert: 'Sonora and Baja', tundra: 'The Arctic', japan: 'Japan', prairie: 'Great Plains',
-  alpine: 'The Alps', mangrove: 'Sundarbans', reef: 'Great Barrier Reef', kelp: 'Kelp forest', kelpcoast: 'California',
-  antarctic: 'Antarctica',
+  mediterranean: 'The Mediterranean',
+  desert: 'Sonora and Baja', tundra: 'The Arctic', japan: 'Japan', prairie: 'The Great Plains',
+  alpine: 'The Alps', mangrove: 'The Sundarbans', reef: 'Great Barrier Reef', kelp: 'Kelp forest',
+  kelpcoast: 'California', antarctic: 'Antarctica',
   ...Object.fromEntries(Object.entries(LANDS).map(([biome, {PLACE}]) => [biome, PLACE.name]))
 };
 /* the names as one meets them turning the ball: from the Pacific eastward by each region's first mark, the Arctic before
@@ -63,7 +63,9 @@ export const REGIONS = Object.keys(NAMES).sort((a, b) => eastward(a) - eastward(
    first time gets such a one, where there is one. By their numbers alone: where they lie is asked of kindOf, so a
    number that a change to world.js sends to another region is simply offered there. Look the list through after such
    a change */
-export const GOOD = [21, 26, 102, 30, 38, 185, 20, 12, 314, 470, 590, 609, 89, 291, 389, 478, 595, 1205, 124, 2, 63, 48, 133, 284,
+export const GOOD = [
+  21, 26, 102, 30, 38, 185, 20, 12, 314, 470, 590, 609, 89, 291, 465, 904, 974, 389, 478, 595, 1205, 124, 1176, 2, 63,
+  48, 133, 284,
   ...Object.values(LANDS).flatMap(({PLACE}) => PLACE.good || [])
 ];
 

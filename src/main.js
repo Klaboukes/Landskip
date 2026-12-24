@@ -49,7 +49,7 @@ const store = {
    words for the world on the easel */
 const readAddress = text => {
   const match = /^#?(?:([a-z]+)-?)?(\d*)$/.exec(String(text || ''));
-  if (!match || (match[1] && !SCENES[match[1]])) return null;
+  if (!match || (match[1] && !Object.hasOwn(SCENES, match[1]))) return null;
   const seed = parseInt(match[2], 10);
   return seed > 0 ? {seed: seed, scene: match[1] || null} : match[1] ? {seed: 1, scene: match[1]} : null;
 };
@@ -239,6 +239,9 @@ function words() {
   describe(W, worldTag(W));
   lists();
   document.title = W.title + ' · Landskip';
+  paint.canvas.setAttribute?.(
+    'aria-label', `${W.title}, ${lineUnder(W.sub)}. A painted landscape; Tab shows its name and the buttons.`
+  );
 }
 /* the two lists (ui.js writes them). A name is a button: it can be clicked once it is known that the eye can be sent
    there (visit.js reckons that in the first seconds of a world), and is plain text until then, or for good */
@@ -317,7 +320,7 @@ const SEEN_KEY = 'paintedworld.seen',
 let worldsSeen = (() => {
   try {
     const a = JSON.parse(localStorage.getItem(SEEN_KEY));
-    return Array.isArray(a) ? a : [];
+    return Array.isArray(a) ? a.filter(Array.isArray) : [];
   } catch (e) {
     return [];
   }
@@ -393,7 +396,6 @@ function countRound() {
     !eye.keys &&
     !eye.held &&
     !visit.ph &&
-    !isOpen() &&
     !atlas.isOn() &&
     !isAwake()
   )
@@ -497,19 +499,21 @@ $('bnew').onclick = () => another();
 /* a click beside an open panel puts it away, but not the end of a drag. The buttons do what they say */
 {
   let x = 0,
-    y = 0;
+    y = 0,
+    beside = false;
+  /* beside is known as the button goes down: a row that opens the other panel has closed its own by the time of
+     the click */
   addEventListener(
     'pointerdown',
     e => {
       x = e.clientX;
       y = e.clientY;
+      beside = !e.target.closest?.('.panel.open, #bar, #name');
     },
     true
   );
   addEventListener('click', e => {
-    const beside = !e.target.closest('.panel.open, #bar, #name');
-    if (e.detail && isOpen() && beside && Math.hypot(e.clientX - x, e.clientY - y) < 8)
-      togglePanel();
+    if (e.detail && isOpen() && beside && Math.hypot(e.clientX - x, e.clientY - y) < 8) togglePanel();
   });
 }
 function toEarth() {
@@ -589,8 +593,10 @@ const KEYS = {
     awake();
   },
   f: () => {
+    const none = () => say('This browser does not allow a full screen');
     if (document.fullscreenElement) document.exitFullscreen();
-    else document.documentElement.requestFullscreen().catch(() => say('This browser does not allow a full screen'));
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(none);
+    else none();
   }
 };
 addEventListener('keydown', e => {
@@ -627,15 +633,19 @@ document.addEventListener('visibilitychange', () => {
 });
 addEventListener('hashchange', () => {
   const asked = fromHash();
-  if (asked && W && location.hash.slice(1) !== worldTag(W))
+  if (asked && (!W || location.hash.slice(1) !== worldTag(W)))
     another(asked.seed, asked.scene ? {scene: asked.scene} : null);
 });
 {
   const canvas = paint.canvas;
+  /* one finger, or the left button, drags: a second finger would be taken for a leap of the first, and a button that
+     opens a menu is never heard to come up again */
   let startX = 0,
-    startY = 0;
+    startY = 0,
+    finger = null;
   canvas.addEventListener('pointerdown', e => {
-    if (atlas.isOn()) return;
+    if (atlas.isOn() || finger !== null || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    finger = e.pointerId;
     eye.held = true;
     startX = e.clientX;
     startY = e.clientY;
@@ -643,18 +653,20 @@ addEventListener('hashchange', () => {
     canvas.classList.add('drag');
   });
   canvas.addEventListener('pointermove', e => {
-    if (!eye.held) return;
+    if (!eye.held || e.pointerId !== finger) return;
+    if (e.pointerType === 'mouse' && !(e.buttons & 1)) return release(e);
     const radiansPerPixel = (cam.fov * Math.PI) / 180 / innerHeight;
     drag(-(e.clientX - startX) * radiansPerPixel, (e.clientY - startY) * radiansPerPixel);
     startX = e.clientX;
     startY = e.clientY;
   });
-  const release = () => {
+  const release = e => {
+    if (e.pointerId !== finger) return;
+    finger = null;
     eye.held = false;
     canvas.classList.remove('drag');
   };
-  canvas.addEventListener('pointerup', release);
-  canvas.addEventListener('pointercancel', release);
+  for (const end of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(end, release);
 }
 /* the wheel: the lens. A notch of a mouse is some 100 (Firefox may count it in lines), a finger on a pad sends many
    small ones; with Ctrl it is the browser's own */
@@ -667,9 +679,15 @@ paint.canvas.addEventListener(
   },
   {passive: false}
 );
+/* a canvas that is given another size is empty until it is painted: the next tick paints, also one that thirty frames a
+   second would pass over (emptied) */
+let emptied = false;
 addEventListener('resize', () => {
   if (still) resized = true;
-  else paint.resize();
+  else {
+    paint.resize();
+    emptied = true;
+  }
 });
 /* A PHOTOGRAPH (P, or its row in the panel; photo.js): the moment that is on the canvas, painted finer and saved
    as a file, whose name says which world it is. The picture stands still for the seconds that takes (still), and then goes on as if no
@@ -697,10 +715,13 @@ async function takePhoto() {
     console.error(error);
   } finally {
     still = false;
-    previousStamp = accumulated = lastPainted = 0;
+    previousStamp = accumulated = owed = lastPainted = 0;
     photoRows(false);
     say(done ? 'The photograph is saved' : 'The photograph could not be made on this machine', done ? 4 : 9);
-    if (resized) paint.resize();
+    if (resized) {
+      paint.resize();
+      emptied = true;
+    }
     resized = false;
   }
 }
@@ -725,6 +746,7 @@ let wished = fpsOf(
   fps = wished,
   frameMs = 1000 / fps,
   accumulated = 0,
+  owed = 0,
   previousStamp = 0,
   tried = false;
 function setFps(rate, keep = true) {
@@ -739,7 +761,7 @@ function setFps(rate, keep = true) {
 function setRate(rate) {
   fps = rate;
   frameMs = 1000 / fps;
-  accumulated = 0;
+  accumulated = owed = 0;
   gaps.length = 0;
   showSwitch('pace', wished > 30);
   if (!document.querySelector) return;
@@ -779,7 +801,7 @@ if (['localhost', '127.0.0.1'].includes(location.hostname) && top === self)
   import('../tools/aside.js').then(({stepAside}) =>
     stepAside(wanted => {
       held = wanted;
-      previousStamp = lastPainted = 0;
+      previousStamp = owed = lastPainted = 0;
       sound.rest(held);
     })
   );
@@ -791,8 +813,15 @@ function frame(stamp) {
   if (elapsed) countTick(elapsed);
   previousStamp = stamp;
   accumulated += elapsed;
-  if (accumulated < frameMs - 1) return;
-  const dt = Math.min(accumulated, 100) / 1000;
+  owed += elapsed;
+  if (accumulated < frameMs - 1 && !emptied) return;
+  emptied = false;
+  /* the world is given the time that went by since it was last given any, and no more. `accumulated` only says when a
+     frame is due: what it keeps over for the next frame was given to the world already, and was given twice where the
+     screen's beat is not a whole part of the frame's (59.94 Hz, 50, 75, 144), so that all of it went up to half again
+     as fast as it should and fell back in one frame */
+  const dt = Math.min(owed, 100) / 1000;
+  owed = 0;
   /* the page stands still from the frame in which a world is made: not before the logo is being painted. That is later than
      the ground on the first world of a visit, and on one asked for while the ground still lifted from the last.
      The globe goes on moving: it has its own time to go */
@@ -800,7 +829,7 @@ function frame(stamp) {
     lastPainted = 0;
     return;
   }
-  accumulated = accumulated > frameMs * 3 ? 0 : accumulated - frameMs;
+  accumulated = accumulated > frameMs * 3 ? 0 : Math.max(0, accumulated - frameMs);
   /* the canvas is bare: what a frame takes here is measured, of the world that is left, or of one just laid on */
   if (nextWorld && W && veil + dt / 1.1 >= 1) pace.leaves(paintAgain);
   if (pace.holdsCanvas()) pace.asks(veil > 0.9 ? paintAgain : null);
@@ -847,8 +876,16 @@ function step(dt) {
     veil = Math.min(1, veil + dt / 1.1);
     if (veil >= 1) {
       if (!W) atlas.warm();
-      openWorld(nextWorld);
+      /* a world that cannot be made is not tried again in every frame: the one there was stays, or the page says so */
+      const asked = nextWorld;
       nextWorld = 0;
+      try {
+        openWorld(asked);
+      } catch (error) {
+        console.error(error);
+        if (W) say('That world could not be made', 9);
+        else window.sayWhy?.();
+      }
     }
   } else if (veil > 0) {
     wait.end(); /* the ground lifts, and the logo goes with it */

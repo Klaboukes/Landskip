@@ -35,7 +35,7 @@ export const KEEPS = {
     'muledeer', 'whitetail', 'chital', 'serow',
     'capybara', 'marshdeer', 'krikri', 'mouflon', 'pronghorn', 'pony', 'camargue', 'elephant', 'buffalo', 'eland', 'wildebeest', 'zebra', 'muskox',
     'boar', 'javelina', 'polarbear', 'brownbear', 'blackbear', 'wolf', 'arcticwolf', 'coyote', 'jackal', 'goldenjackal',
-    'redfox', 'arcticfox', 'corsac', 'islandfox', 'arctichare', 'lynx', 'bobcat', 'tiger',
+    'redfox', 'arcticfox', 'corsac', 'islandfox', 'arctichare', 'lynx', 'bobcat', 'tiger', 'goldenwolf', 'batearedfox',
     'redkangaroo', 'euro', 'dingo', 'culpeo', 'humblotheron', 'crabplover',
     /* birds that feed by the tide, or by touch, whatever the hour; ducks, that feed at night as much as by day; and
        two that stay on the wing over the sea */
@@ -65,6 +65,8 @@ export const KEEPS = {
     /* to a burrow, a tree or a cliff for the night */
     'warthog', 'marmot', 'blackcappedmarmot', 'bobak', 'himalayanmarmot', 'plateaupika', 'viscacha', 'baboon', 'macaque', 'rhesus', 'prairiedog',
     'ringtail', 'sifaka',
+    /* birds of the proteas, that sleep deep in a bush */
+    'capesugarbird', 'malachitesunbird', 'orangesunbird',
     /* game birds that go up into a tree, or under a bush */
     'guineafowl', 'junglefowl', 'greenpheasant', 'gambelquail', 'californiaquail', 'blackgrouse',
     /* birds of the ground and the water that go up into a tree or a reed bed to sleep */
@@ -87,7 +89,7 @@ export const KEEPS = {
     'atlanticghost', 'hornedghost', 'pinkghost', 'stimpsonghost', 'caribbeanhermit'
   ],
   nighthid: [
-    'kitfox', 'swiftfox', 'tanuki', 'nightheron', 'barnowl', 'ambarnowl', 'tawnyowl', 'barredowl', 'uralowl', 'soldierfish', 'sabresquirrel',
+    'kitfox', 'swiftfox', 'fennec', 'tanuki', 'nightheron', 'barnowl', 'ambarnowl', 'tawnyowl', 'barredowl', 'uralowl', 'soldierfish', 'sabresquirrel',
     'blackbarsoldier', 'longspinesquirrel'
   ],
   dark: [

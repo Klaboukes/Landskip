@@ -270,7 +270,7 @@ Antarctic brooding star: The mother sits on her eggs for months and does not eat
 Antarctic sun star: It has forty arms or more, and holds some of them up in the current to catch krill.
 Antarctic sea urchin: It wears bits of red weed as a cloak: an anemone that grabs for it is left with the weed.
 Antarctic feather star: It has twenty arms, and can swim by beating them, slowly, one after the other.
-Antarctic hair grass: One of the only two flowering plants of the Antarctic. As the summers grow warmer it spreads.
+Antarctic hair grass: One of only two flowering plants of the Antarctic. As the summers grow warmer it spreads.
 Antarctic pearlwort: The other flowering plant of the Antarctic. Its small cushions can be mistaken for moss.
 Sickle-leaved hook-moss: Its leaves are all curved to one side. It grows in the wet, where the snow melts, in the far north as well as here.
 Strict haircap: With other mosses it builds banks of peat, metres deep, that are thousands of years old and frozen inside.

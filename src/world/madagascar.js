@@ -117,7 +117,7 @@ export const FAUNA = {
     col2: rgb(0.06, 0.065, 0.09), legc: rgb(0.09, 0.085, 0.08), bill: rgb(0.05, 0.05, 0.055), groups: [1, 2]
   }),
   malagasypondheron: wader('Malagasy pond heron', 'Ardeola idae', 0.46, [1, 2], rgb(0.94, 0.94, 0.93), {
-    col2: rgb(0.95, 0.95, 0.94), legc: rgb(0.75, 0.42, 0.4), bill: rgb(0.25, 0.5, 0.78), groups: [1, 2]
+    col2: rgb(0.95, 0.95, 0.94), legc: rgb(0.75, 0.42, 0.4), bill: rgb(0.25, 0.5, 0.78), groups: [1, 2], when: ['wet']
   }),
   crabplover: wader('Crab-plover', 'Dromas ardeola', 0.4, [6, 18], rgb(0.95, 0.95, 0.94), {
     col2: rgb(0.06, 0.06, 0.07), legc: rgb(0.45, 0.53, 0.6), hab: 'shore', two: 'back flight',

@@ -91,7 +91,7 @@ export function paintPeaks(strokes, W) {
     }
     /* spurs and gullies down its faces */
     const rough = smooth(0, 90, height) * smooth(0, 60, under) * 50;
-    return rough && height + rough * (ridged(x * 0.0052 + peaks.z, z * 0.0052 + peaks.x) - 0.4);
+    return height + rough * (ridged(x * 0.0052 + peaks.z, z * 0.0052 + peaks.x) - 0.4);
   };
   const high = (x, z) => {
     const dist = Math.hypot(x, z),

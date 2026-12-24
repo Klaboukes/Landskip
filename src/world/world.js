@@ -17,6 +17,7 @@ import {fungi} from './fungi.js';
 import {bandRises, bands} from './bands.js';
 import {takeSardines, greatSchool} from './school.js';
 import {dunesOf, panTrees} from './dunes.js';
+import {blockHeaps, nearPlants} from './bareland.js';
 import {lavaOf, blocksOf, poolOf} from './lava.js';
 
 /* the map is MAP wide and has its heights on a grid; the ground that is painted (AREA, in regions of REGION) reaches
@@ -298,8 +299,9 @@ function land(W, R) {
   else if (W.biomeDef.rim && W.biomeDef.rim.includes(layout)) dunesOf(W, true);
   if (W.biomeDef.lava) lavaOf(W);
   const hillShare = {plain: 0.3, delta: 0.3, wetland: 0.1, river: 0.8, dunes: 0.12}[layout] || 1,
-    hillHeight = clamp(W.hill * 1.1, 8, 17),
-    region = W.biomeDef;
+    region = W.biomeDef,
+    /* bold (of its region): how much higher its hills are than others */
+    hillHeight = clamp(W.hill * 1.1, 8, 17) * (region.bold || 1);
   W.rise =
     layout === 'valley'
       ? (x, z) => {
@@ -774,10 +776,27 @@ function plant(W, R) {
   }
   if (W.reef) corals(W);
   /* the dead trees of a clay pan stand there and nowhere else (dunes.js) */
-  const ownKind = flora.findIndex(entry => entry.own);
+  const ownKind = flora.findIndex(entry => entry.own && entry.key === region.panTree);
   if (ownKind >= 0)
     for (const {x, z, s, r} of panTrees(W, (px, pz) => offLoop(W, px, pz)[0] > 8))
       W.plants.push({x, z, y: groundAt(W, x, z), species: ownKind, s, r});
+  /* on bare land: what is set in groups by the way of the eye (near, of the region: bareland.js) */
+  const helpers = {
+    loopAt: angle => trackAt(W, angle), offLoop: (x, z) => offLoop(W, x, z)[0], groundAt: (x, z) => groundAt(W, x, z),
+    normalAt: (x, z) => normalAt(W, x, z)
+  };
+  if (region.near && region.near[W.layout])
+    for (const {key, x, z, s, r} of nearPlants(W, region.near[W.layout], helpers)) {
+      let species = flora.findIndex(entry => entry.key === key);
+      if (species < 0) {
+        const def = FLORA[key];
+        species = flora.push({
+          key, def, share: 1, leaf: def.leaf[W.season] || def.leaf.all || null, own: true,
+          bloom: (def.bloom && (def.bloom[W.season] || def.bloom.all)) || null
+        }) - 1;
+      }
+      W.plants.push({x, z, y: groundAt(W, x, z), species, s, r});
+    }
   for (const plant of W.plants)
     byRegion[
       clamp(Math.floor((plant.z + AREA_HALF) / REGION), 0, REGIONS - 1) * REGIONS +
@@ -795,33 +814,8 @@ function plant(W, R) {
       W.boulders.push({x, z, y: hAt(W, x, z), s: lerp(0.6, 2.4, R() * R()), r: R()});
     }
   }
-  if (region.outcrops && region.outcrops[W.layout]) outcrops(W, region.outcrops[W.layout]);
+  if (region.blocks && region.blocks[W.layout]) W.boulders.push(...blockHeaps(W, region.blocks[W.layout], helpers));
   if (W.lava) blocksOf(W);
-}
-
-/* WHERE THE ROCK COMES OUT: heaps of boulders on the higher ground, large ones in the middle and small ones that have
-   rolled off them, n of them (outcrops in a region's words, by shape). By dice of their own */
-function outcrops(W, n) {
-  const R = mkRng(W.seed * 8887 + 29);
-  for (let tries = 0, heaps = 0; tries < n * 6 && heaps < n; tries++) {
-    const x = (R() - 0.5) * MAP * 0.9,
-      z = (R() - 0.5) * MAP * 0.9,
-      way = R() * Math.PI,
-      many = 4 + Math.floor(R() * 9),
-      size = lerp(1.1, 2.6, R());
-    if (offLoop(W, x, z)[0] < 9 || hAt(W, x, z) < SEA + 1) continue;
-    heaps++;
-    for (let i = 0; i < many; i++) {
-      const out = i ? size * lerp(0.8, 4.2, R()) : 0,
-        angle = R() * TAU,
-        along = Math.cos(angle) * out * 1.5,
-        aside = Math.sin(angle) * out * 0.7,
-        rockX = x + Math.cos(way) * along - Math.sin(way) * aside,
-        rockZ = z + Math.sin(way) * along + Math.cos(way) * aside,
-        s = i ? size * lerp(0.25, 0.85, R()) : size;
-      W.boulders.push({x: rockX, z: rockZ, y: hAt(W, rockX, rockZ), s, r: R()});
-    }
-  }
 }
 
 /* THE CORALS OF A REEF ROUND THE LAND (W.reef: an island of the South Seas), seen from above through the water. They

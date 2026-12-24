@@ -18,6 +18,7 @@ import {rooted, floor as floorP, scarce} from './seabed.js';
 import {sward} from './sward.js';
 import {champignon, isLarge, large, lush, ringTurf} from './fungi.js';
 import {ringAt} from '../world/fungi.js';
+import {driftAt} from '../world/bareland.js';
 import {guanoAt} from '../world/icecoast.js';
 import {grass as grassP, reed as reedP, flower as flowerP, cushion as cushionP, lily as lilyP} from './herbs.js';
 import {
@@ -227,15 +228,39 @@ function reach(strokeLayer) {
   }
   return [extent[0] - 4, extent[1] + 4, extent[2] - 4, extent[3] + 4, extent[4] - 1, extent[5] + 2];
 }
-const vary = (colour, amount) => {
-  const gain = 1 + (random() - 0.5) * amount,
-    shift = (random() - 0.5) * amount * 0.5;
-  return handOn([colour[0] * gain * (1 + shift), colour[1] * gain, colour[2] * gain * (1 - shift)], colour);
-};
-const oneOf = choice =>
-  choice ? (Array.isArray(choice[0]) ? choice[Math.floor(random() * choice.length)] : choice) : null;
-/* a boulder: a dark body and the side the light is on */
+/* A BLOCK of dark stone (blockHeaps, in bareland.js): it broke along its joints and has worn since, so it lies in courses,
+   not in the round of a boulder: three flat marks one over the other, each a little out of line, dark at the foot and light
+   on top, where the desert has varnished it; the same across them, for an eye at its end; and the light on the side toward
+   the sun */
+function block(rock, lightShare) {
+  const s = rock.s,
+    turn = random() * TAU,
+    foot = heightAt(rock.x, rock.z) + (rock.up || 0),
+    tall = s * between(0.6, 0.9),
+    stone = times(W.ground.block, between(0.82, 1.2)),
+    sunlit = lit(stone, [SUNH[0] * 0.75, 0.5, SUNH[2] * 0.75], lightShare, foot + tall / 2, 1.1),
+    dark = mix3(lit(stone, [-SUNH[0] * 0.6, 0.35, -SUNH[2] * 0.6], lightShare * 0.7, foot + tall / 2), sunlit, 0.2),
+    top = lit(times(stone, 1.4), [SUNH[0] * 0.3, 0.9, SUNH[2] * 0.3], lightShare, foot + tall),
+    slant = between(-0.07, 0.07) * s,
+    slab = (bearing, up, half, width, colour, dry, sunward = 0) => {
+      const dx = Math.cos(bearing) * half,
+        dz = Math.sin(bearing) * half,
+        x = rock.x + SUNH[0] * sunward + between(-0.05, 0.05) * s,
+        z = rock.z + SUNH[2] * sunward + between(-0.05, 0.05) * s;
+      stroke(
+        [x - dx, foot + up - slant, z - dz], [x, foot + up + width * 0.1, z], [x + dx, foot + up + slant, z + dz], width, colour,
+        times(colour, 1.1), 0, dry, 0, 0, 0, 0
+      );
+    };
+  for (const [bearing, share] of [[turn + Math.PI / 2, 0.8], [turn, 1]]) {
+    slab(bearing, tall * 0.18, s * 0.6 * share, tall * 0.46, dark, 0.12);
+    slab(bearing, tall * 0.5, s * 0.55 * share, tall * 0.46, mix3(dark, sunlit, 0.4), 0.12);
+    slab(bearing, tall * 0.8, s * 0.43 * share, tall * 0.34, mix3(sunlit, top, 0.6), 0.25);
+  }
+  slab(Math.atan2(SUNH[0], -SUNH[2]) + between(-0.3, 0.3), tall * 0.42, s * 0.36, tall * 0.3, sunlit, 0.4, s * 0.3);
+}
 function boulder(rock, lightShare) {
+  if (W.ground.block) return block(rock, lightShare);
   const size = rock.s,
     ground = W.ground,
     count = 1 + Math.floor(random() * 2.4);
@@ -807,7 +832,10 @@ const UP_NORMAL = [0, 1, 0];
    bare lava (lava.js) */
 const openAt = (x, z) => (W.dunes ? 1 - W.dunes.bareAt(x, z) : W.lava ? 1 - W.lava.at(x, z) : 1);
 const stand = (lowKind, x, z, above, wood) => {
-  const thickness = standAnywhere(lowKind, x, z, above, wood) * openAt(x, z);
+  /* on land that is mostly bare the flowers stand where the grass does, and hardly any between: else they are a pattern */
+  const thickness =
+    standAnywhere(lowKind, x, z, above, wood) * openAt(x, z) *
+    (W.biomeDef.drifts ? 0.05 + 0.75 * smooth(0.25, 0.8, driftAt(W, x, z)) : 1);
   return thickness > 0 ? thickness * inBelt(W, lowKind.key, above) : thickness;
 };
 function standAnywhere(lowKind, x, z, above, wood) {
@@ -910,7 +938,9 @@ function sow(ci, cj, {B, grasses, reed, lily, flowers, rc, rs}, begin, out) {
   /* tufts and loose flowers stand in patches, thick here and thin there, with ground between that the brush alone
      covers: one to every step of the ground they were a pattern (step 58). Not the fields of flowers, which are meant
      thick */
-  const patchy = (grass && grass.def.silk ? 0.75 : 0.3) + (grass && grass.def.silk ? 0.25 : 0.7) * smooth(0.4, 0.58, fbm(x * 0.085 + W.nx * 1.3, z * 0.085 + W.nz * 1.7, 2));
+  const clumps = smooth(0.4, 0.58, fbm(x * 0.085 + W.nx * 1.3, z * 0.085 + W.nz * 1.7, 2)),
+    thin = grass && grass.def.silk ? 0.75 : 0.3,
+    patchy = (thin + (1 - thin) * clumps) * (B.drifts ? driftAt(W, x, z) : 1);
   if (
     grass &&
     stepDice() < (grass.def.sparse || 1) * (1 - 0.6 * wood) * (W.snow ? 0.3 : 1) * smooth(...W.banks.grass, above) * patchy * open

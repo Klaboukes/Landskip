@@ -59,9 +59,9 @@ export const FLORA = {
 };
 export const LOW = {
   /* the grass of the plain: short and green where the water has just gone, tall and red-brown on its rises */
-  mimosograss: grass('Mimoso grass', 'Axonopus purpusii', 0.2, 0.45, {sparse: 0.7, col: {wet: rgb(0.2, 0.42, 0.08), dry: rgb(0.42, 0.42, 0.14)}}),
-  foxtailgrass: grass('Bushy bluestem', 'Andropogon bicornis', 0.8, 1.5, {sparse: 0.75, col: {wet: rgb(0.27, 0.38, 0.12), dry: rgb(0.62, 0.44, 0.24)}}),
-  pantanalrice: grass('Broad-leaved wild rice', 'Oryza latifolia', 0.7, 1.3, {sparse: 0.75, col: {wet: rgb(0.2, 0.44, 0.1), dry: rgb(0.5, 0.45, 0.18)}}),
+  mimosograss: grass('Mimoso grass', 'Axonopus purpusii', 0.2, 0.45, {sparse: 0.7, col: {wet: rgb(0.21, 0.3, 0.09), dry: rgb(0.42, 0.42, 0.14)}}),
+  foxtailgrass: grass('Bushy bluestem', 'Andropogon bicornis', 0.8, 1.5, {sparse: 0.75, col: {wet: rgb(0.36, 0.36, 0.15), dry: rgb(0.62, 0.44, 0.24)}}),
+  pantanalrice: grass('Broad-leaved wild rice', 'Oryza latifolia', 0.7, 1.3, {sparse: 0.75, col: {wet: rgb(0.15, 0.27, 0.11), dry: rgb(0.5, 0.45, 0.18)}}),
   piri: {
     name: 'Giant sedge', latin: 'Cyperus giganteus', kind: 'reed', h: [1.4, 2.6],
     col: {all: rgb(0.2, 0.36, 0.1), dry: rgb(0.27, 0.36, 0.12)}
@@ -171,7 +171,10 @@ export const REGION = {
     dry: {name: 'dry season'},
     wet: {
       name: 'high water', sky: {rain: 1.8, storm: 1.6, grey: 1.4, mist: 0.8, noon: 0.7}, looks: {jade: 1.2, golden: 1.2, silver: 1},
-      ground: {grassA: rgb(0.17, 0.37, 0.075), grassB: rgb(0.27, 0.42, 0.1)},
+      ground: {
+        grassA: rgb(0.15, 0.25, 0.07), grassB: rgb(0.23, 0.29, 0.085),
+        tones: {hollow: rgb(0.1, 0.215, 0.12), straw: rgb(0.47, 0.4, 0.17)}
+      },
       banks: {sand: [-0.4, 0.02], grass: [0.05, 0.3]}, away: ['blackskimmer', 'largebilledtern', 'jabiru']
     }
   },

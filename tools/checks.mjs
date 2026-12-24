@@ -417,6 +417,11 @@ try {
     if (BIOMES[biome].under ? isLand(lat, lon) : !isLand(lat, lon) && !isle) fault(`the mark of ${biome} (${lat}, ${lon}) lies ${isLand(lat, lon) ? 'on land' : 'in the sea'}`);
   }
   for (const {biome, parts} of PLACES) for (const key of parts || []) if (!(PARTS[biome] || []).some(part => part.key === key)) fault(`places.js names "${key}" in ${biome}, which has no such part`);
+  /* the numbers a later land calls its own (newlands.js) lie there: not two lands with the same, and none of the old ones that are kept */
+  const {LANDS} = await import('../src/world/newlands.js');
+  for (const [key, {PLACE}] of Object.entries(LANDS)) for (const seed of PLACE.good || []) {
+    if (kindOf(seed).biome !== key) fault(`${key} calls world ${seed} its own, but that lies in ${kindOf(seed).biome} (newlands.js)`);
+  }
   const random = mkRng(64), asked = PLACES.flatMap(place => about(place.biome, place).seasons.map(({key}) => ({biome: place.biome, place, season: key})));
   let right = 0;
   const TIMES = 50;

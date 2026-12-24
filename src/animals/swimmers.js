@@ -1430,7 +1430,12 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
     } else if (build.genus === 'Aythya')
       dab(-0.1, 0.3, -0.45, 0.25, -0.8, 0.0, headDepth * 0.35, crestColour, 1, 0.032);
     else if (build.genus === 'Aix') dab(0.2, 0.4, -0.25, 0.45, -0.65, 0.15, headDepth * 0.6, crestColour, 2, 0.032);
-    else if (build.kind === 'pelican') dab(-0.1, 0.4, -0.35, 0.5, -0.6, 0.4, headDepth * 0.4, crestColour, 1, 0.032);
+    else if (build.kind === 'pelican') {
+      /* loose curls from the crown down the nape, that stand off it at the end */
+      dab(0.35, 0.34, -0.1, 0.44, -0.55, 0.16, headDepth * 0.62, crestColour, 2, 0.032);
+      dab(-0.05, 0.3, -0.5, 0.3, -0.8, 0.42, headDepth * 0.3, crestColour, 1, 0.033);
+      dab(-0.1, 0.1, -0.5, 0, -0.78, 0.12, headDepth * 0.3, crestColour, 1, 0.033);
+    }
     else dab(-0.1, 0.35, -0.4, 0.4, -0.7, 0.2, headDepth * 0.45, crestColour, 2, 0.032);
   }
   if (colours.throat && build.kind === 'loon') {

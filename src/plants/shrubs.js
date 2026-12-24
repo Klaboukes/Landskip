@@ -166,6 +166,11 @@ const BUSH = {
     lumps: 5, lump: 0.58, flat: 0.85, stems: 4, arch: 0.25, dabs: 2, leaf: 0.8, shoots: 24, long: 0.24, wide: 0.16,
     up: 0.6
   },
+  /* a dwarf pine: not a bush but a thicket that lies down, its boughs along the ground and only their ends turned up */
+  creeping: {
+    lumps: 8, lump: 0.42, flat: 0.62, crown: 0.95, spread: 1.75, stems: 5, arch: 0.6, lift: 0, dabs: 2, fine: 0, leaf: 0.8, shoots: 38,
+    long: 0.32, wide: 0.13, up: 0.75
+  },
   drape: {lumps: 5, lump: 0.62, flat: 0.9, droop: 0.55, spread: 1.25, lift: 0},
   stilts: {lumps: 5, lump: 0.6, flat: 0.75, stilts: 1, stems: 0, lift: 0},
   elder: {lumps: 6, lump: 0.5, flat: 0.8, stems: 5, arch: 0.3, lift: 0.12, heads: 2},
@@ -193,7 +198,7 @@ const BKIND = {
   Rhus: 'vase', Alnus: 'vase', Acanthus: 'spikes', Plumeria: 'vase', Chrysobalanus: 'drape', Heteromeles: 'egg',
   Ceanothus: 'broad', Baccharis: 'mound', Arctostaphylos: 'vase', Diplacus: 'thicket', Leptosyne: 'elder',
   Eriogonum: 'mound', Lupinus: 'spikes', Chamaedaphne: 'heath', Corylus: 'vase', Pemphis: 'broad', Vitex: 'drape', Sophora: 'vase',
-  Spiraea: 'spray', Caragana: 'thicket', Lonicera: 'thicket',
+  'Pinus pumila': 'creeping', Sorbus: 'elder', Spiraea: 'spray', Caragana: 'thicket', Lonicera: 'thicket',
   Mulinum: 'mound', Anarthrophyllum: 'mound', Berberis: 'thorn', Mulguraea: 'needle', Chiliotrichum: 'mound', Gaultheria: 'mound',
   Azorella: 'yareta', Parastrephia: 'needle', 'Baccharis tola': 'thicket', Adesmia: 'spiny', Chuquiraga: 'needle',
   Triodia: 'hummock', Senna: 'airy', Eremophila: 'thicket', Acacia: 'vase', Maireana: 'dome', Ptilotus: 'mound',

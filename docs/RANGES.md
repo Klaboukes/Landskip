@@ -2315,6 +2315,77 @@ Two boxes: the swamps from Louisiana to Georgia (29.5 to 33.5 N, 92.5 to 79.5 W)
 | nighthawk | Common nighthawk, *Chordeiles minor* | both | sightings only (GBIF 30872 in the swamps, 14430 in the glades) | added; not in winter (GBIF April 14471, January 33) |
 | freetail | Mexican free-tailed bat, *Tadarida brasiliensis* | both | sightings only (GBIF 2206 in the swamps, 254 in the glades) | added |
 
+## kamchatka
+
+One box: the peninsula (51 to 60 N, 155.5 to 163 E). The sockeye of the rivers (salmonrun.js): *Oncorhynchus nerka*, GBIF 99, 97 of them from July to September.
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| stonebirch | Stone birch, *Betula ermanii* | the slopes | sightings only (GBIF 673) | added, new |
+| whitebirch | Japanese white birch, *Betula platyphylla* | the whole of it | sightings only (GBIF 253) | added |
+| sweetpoplar | Sweet-scented poplar, *Populus suaveolens* | the rivers | sightings only (GBIF 508) | added, new |
+| hairyalder | Hairy alder, *Alnus hirsuta* | the rivers | sightings only (GBIF 415) | added, new |
+| sachalinwillow | Sakhalin willow, *Salix udensis* | the rivers | sightings only (GBIF 765) | added, new |
+| dwarfpine | Siberian dwarf pine, *Pinus pumila* | the slopes and the tundra | sightings only (GBIF 588) | added, new |
+| greenalder | Green alder, *Alnus alnobetula* | the slopes | sightings only (GBIF 543) | added |
+| elderrowan | Siberian mountain ash, *Sorbus sambucifolia* | the whole of it | sightings only (GBIF 428) | added, new |
+| goldenrhododendron | Golden rhododendron, *Rhododendron aureum* | the whole of it | sightings only (GBIF 395) | added, new |
+| kamchatkaspirea | Beauverd's spirea, *Spiraea beauverdiana* | the whole of it | sightings only (GBIF 408) | added, new |
+| kamchatkarose | Kamchatka rose, *Rosa amblyotis* | the whole of it | sightings only (GBIF 523) | added, new |
+| dwarfbirch | Dwarf birch, *Betula nana* | the whole of it | sightings only (GBIF 50) | added |
+| bogbilberry | Bog bilberry, *Vaccinium uliginosum* | the whole of it | sightings only (GBIF 372) | added |
+| bearberry | Alpine bearberry, *Arctous alpina* | the whole of it | sightings only (GBIF 240) | added |
+| crowberry | Crowberry, *Empetrum nigrum* | the whole of it | sightings only (GBIF 364) | added |
+| reedgrass | Purple reed-grass, *Calamagrostis purpurea* | the whole of it | sightings only (GBIF 314) | added, new |
+| sedge | Bigelow's sedge, *Carex bigelowii* | the whole of it | sightings only (GBIF 15) | added; as the sedge of the tundra |
+| shelomaynik | Kamchatka meadowsweet, *Filipendula camtschatica* | the whole of it | sightings only (GBIF 580) | added, new |
+| hempragwort | Hemp-leaved ragwort, *Jacobaea cannabifolia* | the whole of it | sightings only (GBIF 683) | added, new |
+| cowparsnip | Cow parsnip, *Heracleum maximum* | the whole of it | sightings only (GBIF 867) | added, new; *Heracleum lanatum* of the floras there |
+| fireweed | Fireweed, *Chamaenerion angustifolium* | the whole of it | sightings only (GBIF 730) | added |
+| greatmonkshood | Kamchatka monkshood, *Aconitum maximum* | the whole of it | sightings only (GBIF 99) | added, new; flowers in summer and autumn (GBIF August 48, September 6) |
+| chocolatelily | Chocolate lily, *Fritillaria camschatcensis* | the whole of it | sightings only (GBIF 615) | added, new |
+| avalanchelily | Kamchatka lily, *Lilium debile* | the whole of it | sightings only (GBIF 445) | added, new |
+| setosairis | Beachhead iris, *Iris setosa* | the whole of it | sightings only (GBIF 585) | added, new |
+| riederglobe | Rieder's globeflower, *Trollius riederianus* | the whole of it | sightings only (GBIF 134) | added, new |
+| woollygeranium | Woolly geranium, *Geranium erianthum* | the whole of it | sightings only (GBIF 857) | added, new |
+| kamchatkarhododendron | Kamchatka rhododendron, *Rhododendron camtschaticum* | the whole of it | sightings only (GBIF 406) | added, new |
+| mountainheath | Blue heath, *Phyllodoce caerulea* | the whole of it | sightings only (GBIF 258) | added, new |
+| cottongrass | Cotton grass, *Eriophorum angustifolium* | the whole of it | sightings only (GBIF 154) | added |
+| cloudberry | Cloudberry, *Rubus chamaemorus* | the whole of it | sightings only (GBIF 109) | added |
+| riverbeauty | River beauty, *Chamaenerion latifolium* | the whole of it | sightings only (GBIF 142) | added |
+| lingonberry | Lingonberry, *Vaccinium vitis-idaea* | the whole of it | sightings only (GBIF 323) | added |
+| fringemoss | Woolly fringe-moss, *Racomitrium lanuginosum* | the whole of it | sightings only (GBIF 22) | added |
+| brownbear | Brown bear, *Ursus arctos* | the whole of it | sightings only (GBIF 368) | added; not in winter: asleep |
+| reindeer | Reindeer, *Rangifer tarandus* | the whole of it | sightings only (GBIF 3) | added; the wild herds are few and seldom reported |
+| snowsheep | Snow sheep, *Ovis nivicola* | the mountains | sightings only (GBIF 6) | added, new; seldom reported: it lives where few people come |
+| redfox | Red fox, *Vulpes vulpes* | the whole of it | sightings only (GBIF 108) | added |
+| mountainhare | Mountain hare, *Lepus timidus* | the whole of it | sightings only (GBIF 48) | added |
+| blackcappedmarmot | Black-capped marmot, *Marmota camtschatica* | the tundra | sightings only (GBIF 74) | added, new; not in winter: asleep |
+| whooper | Whooper swan, *Cygnus cygnus* | the whole of it | sightings only (GBIF 119) | added; few stay to breed (GBIF January to March 91, June to August 4) |
+| harlequin | Harlequin duck, *Histrionicus histrionicus* | the clear water | sightings only (GBIF 183) | added, new |
+| kamchatkastellers | Steller's sea eagle, *Haliaeetus pelagicus* | the water | sightings only (GBIF 444) | added, new; all year (GBIF June 103, January to March 120) |
+| perchedstellers | Steller's sea eagle, *Haliaeetus pelagicus* | the water | sightings only (GBIF 444) | added, new; all year; the same bird on a dead trunk |
+| icestellers | Steller's sea eagle, *Haliaeetus pelagicus* | the frozen lakes | sightings only (GBIF 444) | added, new; winter; the same bird on the ice |
+| eagle | White-tailed eagle, *Haliaeetus albicilla* | the whole of it | sightings only (GBIF 53) | added |
+| goldeneagle | Golden eagle, *Aquila chrysaetos* | the whole of it | sightings only (GBIF 17) | added; few |
+| raven | Common raven, *Corvus corax* | the whole of it | sightings only (GBIF 356) | added |
+| slatygull | Slaty-backed gull, *Larus schistisagus* | the whole of it | sightings only (GBIF 834) | added, new |
+| redthroated | Red-throated loon, *Gavia stellata* | the whole of it | sightings only (GBIF 151) | added; not in winter |
+| goldeneye | Common goldeneye, *Bucephala clangula* | the whole of it | sightings only (GBIF 106) | added |
+| tuftedduck | Tufted duck, *Aythya fuligula* | the whole of it | sightings only (GBIF 90) | added; not in winter |
+| goosander | Goosander, *Mergus merganser* | the whole of it | sightings only (GBIF 109) | added |
+| greenwinged | Eurasian teal, *Anas crecca* | the whole of it | sightings only (GBIF 362) | added; not in winter |
+| wigeon | Eurasian wigeon, *Mareca penelope* | the whole of it | sightings only (GBIF 151) | added; not in winter |
+| commontern | Common tern, *Sterna hirundo* | the whole of it | sightings only (GBIF 380) | added; summer (GBIF May to September 380) |
+| ptarmigan | Willow ptarmigan, *Lagopus lagopus* | the whole of it | sightings only (GBIF 164) | added |
+| whiteptarmigan | Willow ptarmigan in winter, *Lagopus lagopus* | the whole of it | sightings only (GBIF 164) | added |
+| nutcracker | Spotted nutcracker, *Nucifraga caryocatactes* | the whole of it | sightings only (GBIF 124) | added, new |
+| jaeger | Long-tailed jaeger, *Stercorarius longicaudus* | the whole of it | sightings only (GBIF 36) | added; summer (GBIF May to August 36) |
+| gyrfalcon | Gyrfalcon, *Falco rusticolus* | the whole of it | sightings only (GBIF 6) | added; rare |
+| osprey | Osprey, *Pandion haliaetus* | the whole of it | sightings only (GBIF 60) | added; not in winter (GBIF May to August 60) |
+| brambling | Brambling, *Fringilla montifringilla* | the whole of it | sightings only (GBIF 174) | added; autumn; not in winter |
+| whimbrel | Whimbrel, *Numenius phaeopus* | the whole of it | sightings only (GBIF 82) | added; on passage in July and August |
+
 ## patagonia
 
 The far south of the Andes, from the ice field to the dry steppe east of it. GBIF: the box 49 to 52.2° S, 71 to 73.8° W (2026-12-24). The puma (GBIF 860) and the South American grey fox (332) are there too; they are left out because their frames did not make them well.

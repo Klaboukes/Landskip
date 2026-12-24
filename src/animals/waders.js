@@ -160,6 +160,15 @@ const BUILD = {
     lift: 0.05, pace: 0.4, str: 1.35, turn: 0.4, bob: 0.14, hk: 1.4, mode: 'run', tail: 'long', tln: 1.35, tup: 0.75,
     crest: 'shag'
   },
+  /* a sea eagle that sits: upright and heavy, broad shoulders over a wedge of a tail, trousers of feathers down to the
+     toes, and an eagle's head drawn in between the shoulders over a bill as deep as the skull. On the ice it walks a
+     few steps, and tears at a fish */
+  eagle: {
+    tib: 0.1, tar: 0.075, kx: 0.02, bl: 0.68, bd: 0.36, bw: 0.17, tilt: 0.95, lean: 0.75, drop: 0.02, nbf: 0.4, nbu: 0.2, nl: 0.17,
+    nw: 0.2, nt: 0.15, up: [0.1, 0.13], rest: [0.09, 0.08], bow: -0.1, kink: 0.02, hl: 0.15, hd: 0.125, bk: 0.115, bkw: 0.088, bill: 'hook',
+    face: -0.12, feed: -1.15, fth: 0.95, tw: 0.045, thw: 3.1, toe: 0.09, lat: 0.075, lift: 0.04, pace: 0.32, str: 1.3, turn: 0.5, bob: 0.1, hk: 1.6,
+    pr: 1, mode: 'peck', tail: 'long', tln: 0.42, tup: -0.35, head: 'raptor'
+  },
   /* a grouse, a partridge, a quail: a round heavy body on short legs, a small head on a short neck, a stub of a bill. It
      walks on with its head low, pecking, and stands up to look about */
   /* a bustard: a heavy level body on strong bare legs, a long thick neck held upright, no hind toe */
@@ -192,7 +201,7 @@ const KIND = {
   Neotis: 'bustard', Tetrax: 'bustard',
   Tetraogallus: 'fowl',
   Dromaius: 'emu', Ardeotis: 'bustard', Ocyphaps: 'fowl', Geophaps: 'fowl',
-  Phoenicoparrus: 'flamingo', Chloephaga: 'goose', Tinamotis: 'fowl',
+  Haliaeetus: 'eagle', Phoenicoparrus: 'flamingo', Chloephaga: 'goose', Tinamotis: 'fowl',
   Gallirallus: 'small', Apteryx: 'fowl', Anarhynchus: 'small'
 };
 const GENERA = {
@@ -393,7 +402,8 @@ function makeBuild(def) {
    feathers, back, belly, bustle, tail, thigh); bill, face (bare skin), crown, plume (a crest), prim (the long feathers
    of the wing), feet, tip (of a spoonbill's bill, of a roadrunner's tail); stripe (white, from behind a crane's eye
    down its dark neck); and what shows from near by: streak (dark, down the breast), fleck (dark middles of the feathers
-   of the back), spangle (pale or golden edges there), patch (on the belly: a dunlin's), brow (over the eye). fem,
+   of the back), spangle (pale or golden edges there), patch (on the belly: a dunlin's), brow (over the eye),
+   epaulet (the bend of the folded wing: a Steller's sea eagle's), forehead. fem,
    fem2: a hen that is unlike the cock (an ostrich). Every plumage has every colour, null where the kind has none: one
    make-up for all */
 function plumage(def, build, female) {
@@ -426,7 +436,8 @@ function plumage(def, build, female) {
     bill: def.bill || times(leg, 0.9), face: def.face || null, crown: def.crown || null, plume: def.plume || null,
     collar: def.collar || null, tuft: def.tuft || null, bib: def.bib || null,
     tip: def.tip || null, stripe: def.stripe || null, streak: def.streak || null, fleck: def.fleck || null,
-    spangle: def.spangle || null, patch: def.patch || null, brow: def.brow || null
+    spangle: def.spangle || null, patch: def.patch || null, brow: def.brow || null,
+    epaulet: def.epaulet || null, forehead: def.forehead || null
   };
 }
 const frame = def => def._w || (def._w = makeBuild(def));
@@ -1109,8 +1120,9 @@ const footing = (build, x, z) => build.perch ? Math.max(heightAt(x, z),
 const WING_FEATHERS = 12;
 
 /* THE STUMP it sits on: what is left of a cypress, standing in the water, broken off, wider at its foot */
-const STUMP = [0.24, 0.215, 0.18];
+const DEAD_WOOD = [0.24, 0.215, 0.18];
 function stump(build, def, unit, shade, tone, masses, fine) {
+  const STUMP = def.snag || DEAD_WOOD;
   const top = -0.005 * unit,
     foot = -build.perch - 0.25,
     wide = 0.19;
@@ -1529,6 +1541,21 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
       );
     }
   }
+  /* white shoulders: the small feathers at the bend of the folded wing, an oval that lies along its edge */
+  if (colours.epaulet !== null)
+    for (let sign = -1; sign <= 1; sign += 2) {
+      const nearSide = sign === side,
+        white = shade(colours.epaulet, nearSide ? nearShade : farShade),
+        out = sign * halfWidth * (0.78 + 0.2 * frontShare);
+      for (let k = 0; k < 3; k++) {
+        const x = 0.35 - k * 0.04,
+          y = ratio * (0.29 - k * 0.12);
+        strokeIndex = 276 + k + (sign + 1) * 2;
+        stroke(alongAt(x + 0.03, y + ratio * 0.02), upAt(x + 0.03, y + ratio * 0.02), out * 0.9, alongAt(x - 0.09, y + ratio * 0.05),
+          upAt(x - 0.09, y + ratio * 0.05), out, alongAt(x - 0.24 + k * 0.04, y - ratio * 0.01), upAt(x - 0.24 + k * 0.04, y - ratio * 0.01), out * 0.96,
+          bodyDepth * 0.27, white, times(white, 0.95), k === 1 ? 0 : 2, 0.35, nearSide ? 0.038 : 0.008, showMasses);
+      }
+    }
   /* the back, in the light from above: it comes down to the folded wing, that lies over its edge. A back of another
      colour than the wing (a night heron's) is a mantle that lies over the wing */
   strokeIndex = 6;
@@ -1824,6 +1851,12 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
         headUpAt(0.1, -0.62), headSide, headAlongAt(0.1, -0.45), headUpAt(0.1, -0.45), headSide + headDepth * 0.5,
         headDepth * 0.42, times(neckColour, 0.72), times(neckColour, 0.72), 2, 0.3, 0.0118, before * showMasses * 0.8
       );
+  }
+  if (colours.forehead !== null) {
+    const white = shade(colours.forehead, nearShade * 1.05);
+    strokeIndex = 19;
+    stroke(headAlongAt(0.4, 0.44), headUpAt(0.4, 0.44), headSide, headAlongAt(0.72, 0.38), headUpAt(0.72, 0.38), headSide, headAlongAt(0.96, 0.14),
+      headUpAt(0.96, 0.14), headSide, headDepth * 0.3, white, white, 2, 0.3, 0.0135, showDetail);
   }
   /* the bill: along the head, curved down (an ibis) or up (an avocet), bent (a flamingo), broad at its end (a
      spoonbill), deep at its root and hooked (a secretarybird) */

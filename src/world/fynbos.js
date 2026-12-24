@@ -80,7 +80,7 @@ export const LOW = {
   /* restios: they stand where grass would elsewhere */
   aristerestio: grass('Mountain spike-reed', 'Hypodiscus aristatus', 0.4, 0.75, {
     col: {spring: rgb(0.27, 0.31, 0.12), summer: rgb(0.42, 0.34, 0.15), autumn: rgb(0.38, 0.3, 0.14),
-      winter: rgb(0.23, 0.28, 0.11)}, crowd: 2, close: 1
+      winter: rgb(0.23, 0.28, 0.11)}, close: 1
   }),
   goldenrestio: grass('Golden restio', 'Elegia filacea', 0.3, 0.6, {
     col: {spring: rgb(0.4, 0.36, 0.14), summer: rgb(0.52, 0.38, 0.15), autumn: rgb(0.5, 0.35, 0.14),
@@ -93,11 +93,11 @@ export const LOW = {
   pinkheath: cushion('Pink heath', 'Erica hirtiflora', 0.25, 0.5, rgb(0.82, 0.38, 0.6), null, 'field', {tint: 0.13, rare: 0.03}),
   fireheath: cushion('Fire heath', 'Erica cerinthoides', 0.25, 0.5, rgb(0.85, 0.09, 0.04), null, 'meadow', {tint: 0.1}),
   rainday: flower('Rain daisy', 'Dimorphotheca pluvialis', 0.15, 0.32, rgb(0.96, 0.95, 0.94), ['spring'], 'field',
-    {tint: 0.55, rare: -0.12, crowd: 2}),
+    {tint: 0.9, rare: -0.12, touches: 1}),
   namaquadaisy: flower('Namaqualand daisy', 'Dimorphotheca sinuata', 0.15, 0.32, rgb(0.97, 0.46, 0.04), ['spring'], 'field',
-    {tint: 0.6, rare: -0.12, crowd: 2}),
+    {tint: 1, rare: -0.12, touches: 1}),
   magriet: flower('Marigold ursinia', 'Ursinia anthemoides', 0.15, 0.35, rgb(0.98, 0.68, 0.05), ['spring'], 'field',
-      {tint: 0.4, rare: -0.06}),
+      {tint: 0.8, rare: -0.08, touches: 1}),
   sporrie: flower('Blue flax', 'Heliophila coronopifolia', 0.25, 0.5, rgb(0.22, 0.38, 0.92), ['spring'], 'meadow'),
   goosedaisy: flower('Goose daisy', 'Cotula turbinata', 0.08, 0.2, rgb(0.95, 0.93, 0.8), ['spring', 'winter'], 'meadow'),
   arumlily: flower('Arum lily', 'Zantedeschia aethiopica', 0.5, 0.95, rgb(0.97, 0.96, 0.92), ['winter', 'spring'], 'shore'),
@@ -160,6 +160,12 @@ export const FAUNA = {
         crown: rgb(0.93, 0.93, 0.93),
     bill: rgb(0.74, 0.6, 0.5), prim: rgb(0.12, 0.13, 0.16)
   }),
+  /* the ostrich of the south. Knee-deep in heath, its head down, it was a dark ball on the land: here it stands and walks
+     with its neck up (nograze) */
+  capeostrich: wader('South African ostrich', 'Struthio camelus australis', 2.0, [2, 6], rgb(0.06, 0.05, 0.05), {
+    col2: rgb(0.9, 0.9, 0.88), legc: rgb(0.7, 0.55, 0.5), hab: 'meadow', two: 'wing tail', face: rgb(0.56, 0.52, 0.52),
+    bill: rgb(0.7, 0.6, 0.5), fem: rgb(0.32, 0.25, 0.18), fem2: rgb(0.56, 0.5, 0.43), nograze: 1
+  }),
   africanoystercatcher: wader('African oystercatcher', 'Haematopus moquini', 0.44, [2, 6], rgb(0.035, 0.035, 0.04), {
     legc: rgb(0.86, 0.3, 0.34), hab: 'shallows', needs: 'sea', groups: [1, 2], bill: rgb(0.95, 0.27, 0.07)
   }),
@@ -217,11 +223,18 @@ const OF_THE_MOUNTAIN = [
 /* heath: how thick its shrubs stand, all over the land and not in thickets alone (world.js); capefolds: the
    mountains on its horizon (paint/capefolds.js); folk: who sits and lies on its shore and its flowers (ashore.js); perch:
    see above */
+/* the stands the eye goes low by: proteas and pincushions in flower beside its way, wherever in the year it is */
+const STAND = [
+    {key: 'kingprotea', groups: [4, 5], n: [9, 14], wide: 6, room: 1.1, from: 9, to: 19, low: 1},
+    {key: 'pincushion', groups: [4, 5], n: [8, 12], wide: 6, room: 1.3, from: 9, to: 19, low: 1},
+    {key: 'sugarbush', groups: [2, 3], n: [5, 8], wide: 8, room: 1.9, from: 11, to: 22, low: 1}
+  ],
+  STANDS = {coast: STAND, bay: STAND, hills: STAND, plain: STAND, wetland: STAND};
 export const REGION = {
   title: 'The Cape',
   where: 'the south-western tip of Africa',
   weight: 1.3,
-  lean: 0.45, heath: 3, capefolds: 1, folk: 1, air: 0.6,
+  lean: 0.45, heath: 1.8, thin: 0.45, capefolds: 2, near: STANDS, shoreStones: {bay: 13}, folk: 1, air: 0.6,
   seasons: {spring: 3.4, summer: 1.8, autumn: 1.3, winter: 1.6},
   season: {
     spring: {name: 'flower time', ground: {grassA: rgb(0.22, 0.28, 0.12), grassB: rgb(0.32, 0.32, 0.16)}, looks: {golden: 1.8, azure: 1.8}},
@@ -237,7 +250,9 @@ export const REGION = {
   sky: {noon: 0.8, grey: 0.5, mist: 0.4, rain: 0.6, storm: 0.6, night: 0.8},
   ground: {
     sand: rgb(0.86, 0.82, 0.74), rock: rgb(0.36, 0.33, 0.3), rock2: rgb(0.62, 0.56, 0.48),
-    grassA: rgb(0.27, 0.27, 0.13), grassB: rgb(0.38, 0.32, 0.17), water: rgb(0.02, 0.15, 0.17), tufts: rgb(0.42, 0.29, 0.13)
+    grassA: rgb(0.27, 0.27, 0.13), grassB: rgb(0.38, 0.32, 0.17), water: rgb(0.02, 0.15, 0.17), granite: rgb(0.66, 0.6, 0.52),
+    veil: 0.12,
+    heath: [rgb(0.1, 0.13, 0.06), rgb(0.19, 0.23, 0.14), rgb(0.21, 0.24, 0.1), rgb(0.28, 0.19, 0.09), rgb(0.31, 0.27, 0.13)]
   },
   far: [3, 5],
   cover: 0.7,
@@ -253,20 +268,20 @@ export const REGION = {
         'hangertjie', 'capethatch', 'bietou',
     'kapokbos', 'blombos', 'melkbos'
   ],
-  shrubN: [6, 8],
-  alwaysShrubs: ['kingprotea', 'yellowbush', 'capethatch'],
+  shrubN: [6, 7],
+  alwaysShrubs: ['kingprotea', 'pincushion', 'sugarbush', 'yellowbush'],
   low: [
     'aristerestio', 'goldenrestio', 'dunegrass', 'pinkheath', 'fireheath', 'rainday', 'namaquadaisy', 'magriet',
         'sporrie', 'goosedaisy', 'arumlily',
     'watsonia', 'sparaxis', 'wildcineraria', 'bloukwas', 'capeagapanthus', 'paintedlady', 'aprilfool', 'sorrel', 'sourfig', 'dewflower'
   ],
-  flowerN: [6, 8],
+  flowerN: [5, 6],
   alwaysLow: {
     spring: ['aristerestio', 'pinkheath'], summer: ['aristerestio', 'pinkheath'], autumn: ['aristerestio',
         'pinkheath'], winter: ['aristerestio', 'pinkheath']
   },
   fauna: [
-    'capesugarbird', 'malachitesunbird', 'orangesunbird', 'capezebra', 'eland', 'ostrich', 'bluecrane',
+    'capesugarbird', 'malachitesunbird', 'orangesunbird', 'capezebra', 'eland', 'capeostrich', 'bluecrane',
         'southernrightwhale', 'africanpenguin', 'capefurseal',
     'capecormorant', 'capegannet', 'verreauxseagle', 'jackalbuzzard', 'africanoystercatcher', 'flamingo', 'angulatetortoise'
   ],
@@ -279,11 +294,12 @@ export const REGION = {
 };
 export const PARTS = [
   {key: 'peninsula', where: 'the Cape Peninsula and the Kogelberg', weight: 2, not: ['flamingo', 'rainday',
-      'namaquadaisy', 'magriet', 'melkbos', 'dunegrass']},
+      'namaquadaisy', 'magriet', 'melkbos', 'dunegrass',
+      'dewflower']},
   {
     key: 'westcoast', where: 'the West Coast', layouts: ['coast', 'bay', 'plain', 'wetland'], not: OF_THE_MOUNTAIN,
     own: {
-      hill: [4, 9], woodAt: 0.8, heath: 1.1, always: [], treeN: [1, 1], shrubN: [4, 5], alwaysShrubs: ['bietou', 'capethatch'],
+      hill: [4, 9], woodAt: 0.8, heath: 1.1, capefolds: 1.1, near: null, thin: 0.4, shoreStones: null, always: [], treeN: [1, 1], shrubN: [4, 5], alwaysShrubs: ['bietou', 'capethatch'],
       trees: ['milkwood', 'capeolive'], boulders: 40,
       alwaysLow: {
         spring: ['goldenrestio', 'rainday', 'namaquadaisy', 'magriet'], summer: ['goldenrestio', 'sourfig'],
@@ -340,6 +356,7 @@ African penguin: It brays like a donkey, and was long called the jackass penguin
 Cape fur seal: It is the largest of the fur seals, and breeds in colonies of tens of thousands. In the water it is fast enough to leap clear after fish.
 Angulate tortoise: Males joust with a spur under the chin, and try to turn each other over. It drinks through its nose when rain lies in hollows.
 Cape mountain zebra: Around 1950 fewer than a hundred were left. All that live today, some thousands, descend from three small herds.
+South African ostrich: It runs at up to 70 kilometres an hour on two toes a foot. Around 1900 farmers of the Little Karoo grew rich on its plumes.
 Blue crane: It is the national bird of South Africa. Its long dark plumes are not the tail but feathers of the wing.
 African oystercatcher: It opens mussels with its red bill, and nests on open beaches at the height of summer. Since cars were kept off the sand it has come back.
 Cape cormorant: It follows the cold current for anchovies, in lines low over the sea that seem to have no end. It breeds on small islands.

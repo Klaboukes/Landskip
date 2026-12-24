@@ -20,7 +20,7 @@ import {takeSardines, greatSchool} from './school.js';
 import {dunesOf, panTrees} from './dunes.js';
 import {drown} from './bayou.js';
 import {emerged, layRiver} from './greatriver.js';
-import {blockHeaps, nearPlants} from './bareland.js';
+import {blockHeaps, shoreStones, nearPlants} from './bareland.js';
 import {lavaOf, blocksOf, poolOf} from './lava.js';
 import {stacksOf, rubble} from './stacks.js';
 import {rollOf, rolls} from './rolling.js';
@@ -868,7 +868,7 @@ function plant(W, R) {
     normalAt: (x, z) => normalAt(W, x, z)
   };
   if (region.near && region.near[W.layout])
-    for (const {key, x, z, s, r} of nearPlants(W, region.near[W.layout], helpers)) {
+    for (const {key, x, z, s, r} of nearPlants(W, region.near[W.layout].filter(row => !row.low), helpers)) {
       let species = flora.findIndex(entry => entry.key === key);
       if (species < 0) {
         const def = FLORA[key];
@@ -897,6 +897,7 @@ function plant(W, R) {
     }
   }
   if (region.blocks && region.blocks[W.layout]) W.boulders.push(...blockHeaps(W, region.blocks[W.layout], helpers));
+  if (region.shoreStones && region.shoreStones[W.layout]) W.boulders.push(...shoreStones(W, region.shoreStones[W.layout], helpers));
   if (W.lava) blocksOf(W);
   if (W.stacks) rubble(W);
 }
@@ -3351,6 +3352,24 @@ function grazers(W) {
    there (slow), for what is near slides by the faster. Nothing where no stretch is open enough: over a closed wood it
    stays up */
 export const DIP = {low: 0.5, over: 5, times: 3, stay: 50, ramp: 65, apart: 190, most: 8.5, look: 0.115, slow: 0.35};
+/* THE STANDS IT COMES DOWN BY (near, of a region, its rows with low): plants whose flowers are worth a closer look, set
+   beside the stretches of the loop where the eye is down. After the dips, so that they do not send it up again */
+function standsByDips(W) {
+  const rows = W.biomeDef.near && W.biomeDef.near[W.layout];
+  if (!rows || !W.eye.dip) return;
+  const helpers = {
+    loopAt: angle => trackAt(W, angle), offLoop: (x, z) => offLoop(W, x, z)[0], groundAt: (x, z) => groundAt(W, x, z),
+    normalAt: (x, z) => normalAt(W, x, z), lowAt: (x, z) => dipAt(W, Math.atan2(z - W.mid[1], x - W.mid[0]))
+  };
+  for (const {key, x, z, s, r} of nearPlants(W, rows.filter(row => row.low), helpers)) {
+    const species = W.flora.findIndex(entry => entry.key === key),
+      cell = v => clamp(Math.floor((v + AREA_HALF) / REGION), 0, REGIONS - 1);
+    if (species < 0) continue;
+    const plant = {x, z, y: groundAt(W, x, z), species, s, r, stand: 1};
+    W.plants.push(plant);
+    W.plantsIn[cell(z) * REGIONS + cell(x)].push(plant);
+  }
+}
 function dips(W, view) {
   const path = W.eye,
     both = !!W.reef && !wideRound(W);
@@ -4148,6 +4167,7 @@ export function makeWorld(seed, opt = {}) {
   /* low over the land or high; but a night whose beginning was laid where somebody is about keeps that (begin) */
   const low = mkRng(seed * 4271 + 23)() < DIP.low && !(W.when.hour === 'night' && W.eye.sought);
   dips(W, opt.view === 'low' || opt.view === 'high' ? opt.view : low ? 'low' : 'high');
+  standsByDips(W);
   if (W.reef && !bedded(W)) openLife(W, {hidden, asNow, resting}, FAUNA);
   if (bedded(W)) {
     openWay(W);

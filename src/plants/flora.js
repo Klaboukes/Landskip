@@ -267,6 +267,36 @@ function block(rock, lightShare) {
   }
   slab(Math.atan2(SUNH[0], -SUNH[2]) + between(-0.3, 0.3), tall * 0.42, s * 0.36, tall * 0.3, sunlit, 0.4, s * 0.3);
 }
+/* A ROUNDED BOULDER OF PALE GRANITE on a shore (shoreStones, in bareland.js): a whale's back of stone, wide and low or
+   standing on its end, worn smooth. Round dabs one over the other, each smaller and higher and further to the sun than the
+   one under it, so that the light goes round it; a dark foot where the tide wets it, and a rusty stain that ran down */
+function granite(rock, lightShare) {
+  const s = rock.s,
+    tall = s * lerp(0.62, 1, rock.tall),
+    foot = rock.y - tall * 0.2,
+    slant = between(-0.12, 0.12) * tall,
+    turn = random() * TAU,
+    stone = times(W.ground.granite, between(0.88, 1.1)),
+    wet = rock.y < SEA + 0.6 ? 0.6 : 0.86,
+    dab = (up, half, width, sunward, albedo, normal, gain, dry) => {
+      const x = rock.x + SUNH[0] * sunward * s,
+        z = rock.z + SUNH[2] * sunward * s,
+        y = foot + up * tall,
+        dx = Math.cos(turn) * half * s,
+        dz = Math.sin(turn) * half * s,
+        colour = lit(albedo, normal, lightShare, y, gain);
+      stroke([x - dx, y - slant, z - dz], [x, y + 0.05 * tall, z], [x + dx, y + slant, z + dz], width * tall, colour, times(colour, 1.06), 3, dry, 0, 0, 0, 0);
+    };
+  dab(0.36, 0.42, 0.78, 0, times(stone, wet), [-SUNH[0] * 0.7, 0.15, -SUNH[2] * 0.7], 0.8, 0.08);
+  dab(0.52, 0.4, 0.8, 0.02, times(stone, 0.88), [-SUNH[0] * 0.3, 0.45, -SUNH[2] * 0.3], 0.92, 0.1);
+  dab(0.62, 0.3, 0.58, 0.1, stone, [SUNH[0] * 0.5, 0.5, SUNH[2] * 0.5], 1, 0.2);
+  dab(0.78, 0.2, 0.3, 0.13, times(stone, 1.08), [SUNH[0] * 0.4, 0.85, SUNH[2] * 0.4], 1.05, 0.35);
+  if (s < 1.2) return;
+  const side = between(-0.22, 0.22),
+    [x, z] = [rock.x + SUNH[0] * 0.36 * s + Math.cos(turn) * side * s, rock.z + SUNH[2] * 0.36 * s + Math.sin(turn) * side * s],
+    stain = lit(mix3(stone, [0.36, 0.24, 0.14], 0.5), [SUNH[0] * 0.6, 0.4, SUNH[2] * 0.6], lightShare, foot + tall * 0.5);
+  stroke([x, foot + tall * 0.78, z], [x, foot + tall * 0.6, z], [x + 0.03 * s, foot + tall * 0.36, z], s * 0.08, stain, stain, 1, 0.6, 0, 0, 0, 0);
+}
 function boulder(rock, lightShare) {
   if (W.ground.block) return block(rock, lightShare);
   const size = rock.s,
@@ -641,7 +671,8 @@ hooks.plants = function* (region, early) {
       strokes = layerAt(rock.x, rock.z, layers);
       random = mkRng(rock.r * 1e9);
       birth = Math.max(early ? startTime + 3.5 + random() * 3 : 0, NOW + LATE + random());
-      if (rock.block) lavaBlock(stroke, W, rock, shadeAt(rock.x, rock.z), random);
+      if (rock.granite) granite(rock, shadeAt(rock.x, rock.z));
+      else if (rock.block) lavaBlock(stroke, W, rock, shadeAt(rock.x, rock.z), random);
       else boulder(rock, shadeAt(rock.x, rock.z));
       castShade(rock.x, rock.z, Math.min(rock.s * 0.9 * shadowLength, 8), rock.s * 1.3, 0.7, rock.s * 0.9, 8);
     }
@@ -955,7 +986,8 @@ function sow(ci, cj, {B, grasses, reed, lily, flowers, rc, rs}, begin, out) {
   const clumps = smooth(0.4, 0.58, fbm(x * 0.085 + W.nx * 1.3, z * 0.085 + W.nz * 1.7, 2)),
     thin = grass && (grass.def.silk || grass.def.close) ? 0.75 : 0.3,
     even = grass && grass.def.dense ? 0.85 : 0,
-    patchy = Math.max(even, thin + (1 - thin) * clumps) * (B.drifts ? driftAt(W, x, z) : 1);
+    /* thin, of a region: how thick the low plants stand, where bushes take their place (heathland.js) */
+    patchy = Math.max(even, thin + (1 - thin) * clumps) * (B.drifts ? driftAt(W, x, z) : 1) * (B.thin || 1);
   if (
     grass &&
     stepDice() < (grass.def.sparse || 1) * (1 - 0.6 * wood) * (W.snow ? 0.3 : 1) * smooth(...W.banks.grass, above) * patchy * open
@@ -988,6 +1020,7 @@ function sow(ci, cj, {B, grasses, reed, lily, flowers, rc, rs}, begin, out) {
       stepDice() >
         thickness *
           (def.hues ? 1 : lowKind.amount) *
+          (B.thin || 1) *
           (FIELDS.some(other => other.low === lowKind)
             ? 1
             : 0.4 + 0.6 * smooth(0.42, 0.6, fbm(x * 0.085 + W.nz * 1.9 + lowKind.k * 3.1, z * 0.085 + W.nx * 1.1, 2)))
@@ -1141,8 +1174,8 @@ function* nearGround(steps, startI, startJ, ownDice, strokeLayer, roomFor) {
           if (thickness > 0.03) heads.push({d: lowKind.def, col: colOf(lowKind.def), m: Math.min(1, thickness)});
         }
       sward(layOn, born, ownDice, heightAt, four, {
-        /* spinifex stands on bare earth: no short grass grows between (bare) */
-        grass: grass ? Math.min(1, (grass.def.sparse || 1) * 0.95) * (grass.def.bare ? 0 : 1) * openAt(x, z) : 0,
+        /* spinifex stands on bare earth: no short grass grows between (bare). Under heath there is little */
+        grass: grass ? Math.min(1, (grass.def.sparse || 1) * 0.95) * (grass.def.bare ? 0 : 1) * openAt(x, z) * (B.heath ? 0.4 : 1) : 0,
         tall:
           (grass ? Math.min(0.36, Math.max(0.12, (grass.def.h[0] + grass.def.h[1]) * 0.24)) : 0.12) *
           Math.max(0.45, roomFor(x, z)),

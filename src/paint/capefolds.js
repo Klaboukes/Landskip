@@ -25,7 +25,10 @@ export function paintCapeFolds(strokes, W) {
     haze = LIGHT.haze * (sky.thick || 1),
     heath = HEATH[W.season] || HEATH.summer,
     first = R() * TAU,
-    walls = [];
+    walls = [],
+    /* how large they stand on the picture (capefolds, of the region), and the larger the nearer */
+    grown = W.biomeDef.capefolds,
+    near = lerp(1, 0.62, grown - 1);
   const many = 3 + Math.floor(R() * 2);
   /* the blue ranges behind, long and low on the sky */
   for (let i = 0; i < many; i++)
@@ -47,6 +50,15 @@ export function paintCapeFolds(strokes, W) {
     kind: 'table', bearing: table, wide: between(0.86, 1.02), far: 2000, high: between(0.14, 0.165), noise: R() * 900,
     dip: 0, side: R() < 0.5 ? -1 : 1
   });
+  for (const wall of walls) {
+    wall.high *= wall.kind === 'table' ? lerp(1, grown, 0.6) : wall.back ? lerp(1, grown, 0.8) : grown;
+    wall.far *= near;
+    /* and as much broader, or its peaks were towers */
+    if (wall.kind === 'fold') {
+      wall.wide *= lerp(1, 1.45, grown - 1);
+      if (grown > 1.5) wall.teeth = Math.max(3, wall.teeth - 1);
+    } else wall.wide *= lerp(1, 1.3, grown - 1);
+  }
   walls.sort((a, b) => b.far - a.far);
   const covered = W.season === 'summer' ? R() < 0.6 : R() < 0.2;
 
@@ -161,7 +173,7 @@ export function paintCapeFolds(strokes, W) {
           foot = footOf(u, top),
           shareUp = wall.kind === 'table' ? 1 - (k + 0.35) / (beds + 0.8) : 1 - (k + 0.3) / (beds + 0.4),
           y = lerp(foot, top, shareUp),
-          inside = far => Math.min(crest(u - far), crest(u + far)) > y * 1.05,
+          inside = far => Math.min(crest(u - far), crest(u + far)) > y * lerp(1.05, 1.12, clamp(grown - 1, 0, 1)),
           whole = between(1.3, 2.6) / columns,
           /* a ledge ends where the rock does: on a narrow peak it is short, or it would stick out on both sides as an eave */
           reach = [1, 0.7, 0.45, 0.28].map(part => whole * part).find(inside) || 0,

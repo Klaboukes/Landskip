@@ -38,6 +38,7 @@ import {paintCapeFolds} from './capefolds.js';
 import {paintTowers} from './towers.js';
 import {paintCrust} from './saltcrust.js';
 import {paintDrifts} from './drifts.js';
+import {heathTone, paintHeath} from './heathland.js';
 import {paintBareGround} from './bareground.js';
 import {driftAt, paved} from '../world/bareland.js';
 import {openShower, moveShower} from './curtain.js';
@@ -1345,6 +1346,12 @@ export function groundAlb(x, z, height, ny, under = false) {
     const stony = paved(W, x, z);
     if (stony > 0) colour = mix3(colour, times(ground.pave, 0.8 + 0.4 * n3), stony * 0.88);
   }
+  /* heath closes over the ground (heathland.js): its tones bush by bush, and dark between them */
+  if (ground.heath && elevation > 0.9) {
+    const pick = (n3 * 7.3 + n4 * 5.1) % 1,
+      tone = times(heathTone(W, x, z, pick), 0.62 + 0.6 * n1);
+    colour = mix3(colour, n3 < 0.4 ? times(tone, 0.6) : tone, Math.min(0.95, biome.heath * 0.53) * smooth(0.9, 2.4, elevation + (n1 - 0.5)));
+  }
   const silk = silkAt(x, z);
   if (silk > 0) colour = mix3(colour, SILK_COL, silk * (0.36 + 0.3 * smooth(0.3, 0.7, n1) + 0.24 * smooth(0.45, 0.8, n3)));
   /* a bog in dry country (moor, its colour): green as far as the water reaches, and the dry ground begins where it ends */
@@ -1752,6 +1759,11 @@ function buildGround(k, lv, strokes, base, early, time) {
     /* on bare lava the brush follows its folds, in shorter strokes that each catch the light their own way (lavas.js) */
     const rocky = W.lava && W.lava.at(x, z) > 0.5;
     if (rocky) len *= 0.72;
+    /* on heath the brush dabs: short and broad, bush by bush (heathland.js) */
+    if (W.biomeDef.heath) {
+      len *= 0.7;
+      widthRatio *= lerp(1, 1.75, Math.min(1, W.biomeDef.heath / 1.8));
+    }
     /* bare sand has the wind's ripples: each stroke lies along one, on the side in the light or the other (sands.js) */
     let ripple = null;
     if (lv && !sand && W.biomeDef.ripples && R() < rippled(W, heightAt(x, z) - SEA, 1 - normalAt(x, z)[1])) {
@@ -1798,12 +1810,12 @@ function buildGround(k, lv, strokes, base, early, time) {
           ? fallAngle + (R() - 0.5) * 0.6
           : Math.abs(elevation) < 3
             ? fallAngle + Math.PI / 2 + (R() - 0.5) * 0.3
-            : meadow + (R() - 0.5) * (lv ? 0.8 : 0.55);
+            : meadow + (R() - 0.5) * (W.ground.heath ? 2.6 : lv ? 0.8 : 0.55);
     const way = ripple ? ripple.way + (R() - 0.5) * 0.12 : sand ? sand.at[2] : rocky && !bed ? W.lava.folds(x,
       z) + (R() - 0.5) * 0.9 : angle;
     dx = Math.cos(way);
     dz = Math.sin(way);
-    if (!sand && !rocky && !ripple && !bed && steep <= 0.2 && Math.abs(elevation) >= 3 && R() < 0.25) {
+    if (!sand && !rocky && !ripple && !W.ground.heath && !bed && steep <= 0.2 && Math.abs(elevation) >= 3 && R() < 0.25) {
       len *= between(1.5, 2.3);
       widthRatio *= 0.62;
     }
@@ -3241,6 +3253,7 @@ export function setWorld(world, time) {
   paintFar();
   farWood.n = 0;
   if (W.biomeDef.ridges || W.biomeDef.farbanks) paintFarWood(farWood, W);
+  if (W.biomeDef.heath) paintHeath(farWood, W, startTime);
   farWoodMesh.sync();
   paintDunes();
   bergs.paint(W);

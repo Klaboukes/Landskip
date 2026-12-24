@@ -1,4 +1,5 @@
-// THE ALLIGATOR. On the bank a long low back in the sun, its tail laid in a curve, its mouth now and then open to cool.
+// THE ALLIGATOR, and the caiman of South America: the same body with a narrower snout (snout) and dark bars on jaw and
+// tail (bars). On the bank a long low back in the sun, its tail laid in a curve, its mouth now and then open to cool.
 // On the water a flat head with the bumps of the eyes and the nostrils, behind it a narrow strip of the back and the
 // dotted line of the tail: the rest hangs under water, and shows as a darkness round them. It cruises, the tail waving
 // slowly, waits a little, and goes on: one that lay there with all its back out was a drifting plank (the owner, 2026-12-24).
@@ -41,22 +42,24 @@ function settle(group, animal, def) {
   animal.t = between(1, 9);
   animal.gapes = random() < 0.4 ? 1 : 0;
   animal.basks = group.show ? heightAt(animal.x, animal.z) > SEA : false;
-  if (!group.show && hash(animal.seed, 3) < 0.55)
-    for (let tries = 0; tries < 160 && !animal.basks; tries++) {
+  /* on banks as flat as those of the Pantanal it looks further about, and lies further from the water (flats) */
+  const reach = def.flats ? 3.4 : 1.6;
+  if (!group.show && hash(animal.seed, 3) < (def.basks || 0.55))
+    for (let tries = 0; tries < (def.flats ? 700 : 160) && !animal.basks; tries++) {
       const angle = random() * TAU,
-        off = 34 * Math.sqrt(random()),
+        off = (def.flats || 34) * Math.sqrt(random()),
         x = animal.x + Math.cos(angle) * off,
         z = animal.z + Math.sin(angle) * off,
         way = random() * TAU,
         ends = [0.45, 0.2, -0.2, -0.45].map(share => heightAt(x + Math.cos(way) * length * share,
           z + Math.sin(way) * length * share) - SEA);
-      /* the whole of it on the bank, level, and the water no further off than twice its length */
+      /* the whole of it on the bank, level, and the water no further off than a few times its length */
       if (Math.min(...ends) < 0.04 || Math.max(...ends) > 0.85 ||
         Math.max(...ends) - Math.min(...ends) > 0.07 * length) continue;
       let near = false;
       for (let k = 0; k < 8; k++)
-        if (heightAt(x + Math.cos((k * TAU) / 8) * length * 1.6,
-          z + Math.sin((k * TAU) / 8) * length * 1.6) < SEA - 0.1) near = true;
+        if (heightAt(x + Math.cos((k * TAU) / 8) * length * reach,
+          z + Math.sin((k * TAU) / 8) * length * reach) < SEA - 0.1) near = true;
       if (!near || group.list.some(other => other !== animal && other.basks && Math.hypot(other.x - x,
         other.z - z) < length * 0.8)) continue;
       animal.x = x;
@@ -133,6 +136,7 @@ export function idle(group, animal, def, dt) {
 }
 
 /* A STROKE of it: along, up, to its right, in metres; push brings it toward the eye by that share of its length */
+const points = new Float64Array(9);
 let layer = null,
   opacity = 1,
   birth = 0,
@@ -180,6 +184,8 @@ const TRUNK = makeTube([
   JAW = makeTube([[0.24, 0.036, 0.018, 0.04], [0.37, 0.03, 0.012, 0.036], [0.45, 0.031, 0.01, 0.031],
     [0.492, 0.033, 0.006, 0.022]]);
 const skullUp = Float64Array.from(SKULL.up),
+  skullBroad = Float64Array.from(SKULL.broad),
+  jawBroad = Float64Array.from(JAW.broad),
   trunkUp = Float64Array.from(TRUNK.up),
   tailUp = Float64Array.from(TAIL.up);
 /* on the water: the snout is held level, so that the nostrils are out, the back hangs lower than the head, and of the tail
@@ -246,6 +252,10 @@ export function gator(strokes, waterStrokes, baseOpacity, born, animal, def, tim
     TRUNK.up[k] = trunkUp[k] - (floats ? BACK_DOWN * smooth(0.3, 0.2, TRUNK.along[k]) : 0);
   }
   for (let k = 0; k < TAIL.n; k++) TAIL.up[k] = floats ? TAIL_TOP - TAIL.high[k] : tailUp[k];
+  /* how broad its snout is, from before the eyes to the tip */
+  const narrow = along => lerp(1, def.snout || 1, smooth(0.3, 0.41, along));
+  for (let k = 0; k < SKULL.n; k++) SKULL.broad[k] = skullBroad[k] * narrow(SKULL.along[k]);
+  for (let k = 0; k < JAW.n; k++) JAW.broad[k] = jawBroad[k] * narrow(JAW.along[k]);
   /* the mouth open: the upper jaw goes up, hinged behind the eyes */
   const open = floats ? 0 : smooth(0, 1, animal.gape);
   for (let k = 0; k < SKULL.n; k++) SKULL.up[k] = skullUp[k]
@@ -303,26 +313,42 @@ export function gator(strokes, waterStrokes, baseOpacity, born, animal, def, tim
   column(SKULL, 0, 2, 4, 28, 1.04, 0.008, 1, 1.05, 0);
   cap(SKULL, 3.4, 34, 1, 0.012, 1);
   if (body <= 0) return;
+  if (def.bars && !floats) barred(shade(times(hide, 0.5), 1), body, fine);
   /* the bumps of the eyes, and that of the nostrils */
   const bump = shade(hide, 1.05),
     rise = open * 0.025,
     /* on the water the eyes stand up over the head, and the nostrils over the end of the snout */
-    eyeUp = floats ? 0.007 : 0,
+    eyeUp = floats ? 0.003 : 0,
     noseUp = rise * 3 + (floats ? SNOUT_UP + 0.004 : 0);
   strokeIndex = 90;
   for (let side = -1; side <= 1; side += 2)
-    mark(0.312, 0.079 + rise * 0.4 + eyeUp, side * 0.024, 0.334, 0.084 + rise * 0.7 + eyeUp, side * 0.024, 0.356,
-      0.077 + rise + eyeUp, side * 0.024, floats ? 0.021 : 0.017, bump, times(bump, 0.9), 2, 0.1, 0.012, body);
+    mark(0.312, 0.077 + rise * 0.4 + eyeUp, side * 0.02, 0.334, 0.081 + rise * 0.7 + eyeUp, side * 0.02, 0.356,
+      0.075 + rise + eyeUp, side * 0.02, floats ? 0.024 : 0.019, bump, times(bump, 0.9), 2, 0.1, 0.012, body);
   mark(0.466, 0.055 + noseUp, 0, 0.481, 0.058 + noseUp, 0, 0.496, 0.053 + noseUp, 0, floats ? 0.019 : 0.014, bump, bump, 2, 0.1,
     0.012, body);
   /* the end of the snout, broad and round */
   strokeIndex = 98;
-  mark(0.484, 0.046 + noseUp, -0.03, 0.503, 0.047 + noseUp, 0, 0.484, 0.046 + noseUp, 0.03, 0.026, bump, bump, 2, 0.15, 0.01,
+  const tip = 0.03 * narrow(0.5);
+  mark(0.484, 0.046 + noseUp, -tip, 0.503, 0.047 + noseUp, 0, 0.484, 0.046 + noseUp, tip, 0.026, bump, bump, 2, 0.15, 0.01,
     body);
   /* THE SCUTES: rows of keels down the back, that stand up as a crest, two on the tail and one at its end. They are what
      one sees of it on the water */
   const crest = shade(times(hide, 0.62), 1),
-    edge = shade(mix3(hide, dry, 0.5), 1.12);
+    edge = shade(mix3(hide, dry, 0.2), 0.9);
+  /* the skin between the teeth of the tail's crest: without it they stand in the water one by one */
+  for (let k = 0; k < 4; k++) {
+    const place = (index, u) => {
+      ringAt(TAIL, clamp(u, 0, 3.98));
+      onRing(PI, 0, 0.94);
+      points.set(spot.subarray(0, 3), index);
+    };
+    place(0, k);
+    place(3, k + 0.55);
+    place(6, k + 1.1);
+    strokeIndex = 124 + k;
+    mark(points[0], points[1], points[2], points[3], points[4] + 0.004, points[5], points[6], points[7], points[8],
+      lerp(0.026, 0.016, k / 3), crest, crest, 0, 0.15, 0.01, body);
+  }
   for (let k = 0; k < 15; k++) {
     const u = k / 14,
       onTail = u > 0.46,
@@ -365,6 +391,28 @@ export function gator(strokes, waterStrokes, baseOpacity, born, animal, def, tim
       }
   }
   if (floats && animal.v > 0.02) ripples(waterStrokes, animal, length, time);
+}
+/* THE BARS of a caiman on land: across the tail, down both its sides, and a few blots on the pale of its jaw */
+function barred(dark, body, fine) {
+  for (let side = -1; side <= 1; side += 2) {
+    for (let k = 0; k < 6; k++) {
+      const u = 0.35 + k * 0.62;
+      onTube(TAIL, u, side * (PI - 0.1), 0);
+      onTube(TAIL, u + 0.05, side * (PI - 0.95), 3);
+      onTube(TAIL, u + 0.02, side * (PI - 1.9), 6);
+      strokeIndex = 220 + k * 2 + (side > 0 ? 1 : 0);
+      mark(spot[0], spot[1], spot[2], spot[3], spot[4], spot[5], spot[6], spot[7], spot[8], lerp(0.034, 0.02, k / 5), dark,
+        dark, 0, 0.35, 0.008, body * 0.75);
+    }
+    for (let k = 0; k < 3; k++) {
+      onTube(JAW, 0.7 + k * 0.75, side * 1.9, 0);
+      onTube(JAW, 0.74 + k * 0.75, side * 1.4, 3);
+      onTube(JAW, 0.72 + k * 0.75, side * 0.9, 6);
+      strokeIndex = 240 + k * 2 + (side > 0 ? 1 : 0);
+      mark(spot[0], spot[1], spot[2], spot[3], spot[4], spot[5], spot[6], spot[7], spot[8], 0.017, dark, dark, 2, 0.3, 0.012,
+        fine * 0.8);
+    }
+  }
 }
 /* what hangs under the water: a darkness round what is out of it, along the back and down the tail */
 function drowned(waterStrokes, animal, length, colour) {

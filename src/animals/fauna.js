@@ -37,6 +37,7 @@ import {swarmWorld, swarmStep, swarm} from './swarm.js';
 import {clearSkeins, paintSkein, hangSkeins, skein, farBird} from './skeins.js';
 import {clearCrowds, paintCrowd, hangCrowds, crowdAt, sinceAlarm} from './rising.js';
 import {paintColony, paintHauled} from './icefolk.js';
+import {paintPenguins} from './penguins.js';
 import {paintIslanders} from './islanders.js';
 import {bandWorld, flamingos, membersOf, paintBand} from './flamingos.js';
 import {shoalWorld, shoalStep, shoal, shoalAway} from './shoal.js';
@@ -1541,7 +1542,7 @@ const PAINTERS = {
     def.gator
       ? gators(group, def, time, dt, cosView)
       : group.g.hauled
-        ? (def.folk ? paintIslanders : paintHauled)(group, def, time, lent(cosView))
+        ? (def.folk === 'penguin' ? paintPenguins : def.folk ? paintIslanders : paintHauled)(group, def, time, lent(cosView))
         : crawlers(group, def, time, dt, cosView),
   swim: swims, whale: cetaceans, dolphin: cetaceans, school: schools, glide: glides, jelly: jellies
 };

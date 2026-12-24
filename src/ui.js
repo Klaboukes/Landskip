@@ -128,7 +128,7 @@ const BEASTS = [
 const low = def => !!def.kind,
   PLANTS = [
     ['Trees', def => !low(def) && !def.small && def.form !== 'cactus'], ['Cacti', def => def.form === 'cactus'],
-    ['Shrubs', def => !low(def)], ['Grasses and reeds', def => !['flower', 'cushion', 'fungus'].includes(def.kind)],
+    ['Shrubs', def => !low(def)], ['Grasses and reeds', def => !['flower', 'cushion', 'fungus', 'lily'].includes(def.kind)],
     ['Fungi and lichens', def => def.kind === 'fungus' || /^(Cladonia|Usnea|Rusavskia) /.test(def.latin)],
     ['Flowers and low plants', () => true]
   ];

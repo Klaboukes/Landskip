@@ -276,3 +276,112 @@ export function welwitschia(dice, x, y, z, height, plant, sunlight) {
       times(colour, 1.15), 2, 0.3);
   }
 }
+
+/* A PRICKLY PEAR THAT BECAME A TREE (the Galápagos, where tortoises eat what hangs low): one stout trunk, as bare and red
+   as a pine's, its bark in papery plates; a few thick boughs, made of old pads grown into one; and on them, in chains that
+   spill over and hang, the flat pads. Each pad is a stroke of its own, lit by the way its face looks, so the crown
+   is a heap of green coins with sky between, not a ball of leaf */
+export function padtree(dice, x, y, z, height, plant, sunlight) {
+  R = dice;
+  const {def} = plant,
+    leaf = plant.leaf,
+    bloom = plant.bloom && !Array.isArray(plant.bloom[0]) ? plant.bloom : null,
+    thick = height * between(0.07, 0.1) + 0.12,
+    lean = height * between(0, 0.06),
+    leanWay = R() * TAU,
+    fork = [x + Math.cos(leanWay) * lean, y + height * between(0.36, 0.48), z + Math.sin(leanWay) * lean],
+    trunk = fork[1] - y,
+    dark = lit(def.trunk, [-SUNH[0], 0.12, -SUNH[2]], sunlight, y + trunk / 2),
+    bright = lit(times(def.trunk, 1.4), [SUNH[0] * 0.85, 0.25, SUNH[2] * 0.85], sunlight, y + trunk / 2),
+    along = share => toward([x, y, z], fork, share),
+    sunward = share => [SUNH[0] * thick * share, 0, SUNH[2] * thick * share];
+  stroke(0, along(-0.08), along(0.5), along(1.06), thick, vary(dark, 0.1), vary(dark, 0.2), 0, 0.15);
+  stroke(0, along(-0.12), along(0.12), along(0.42), thick * 1.35, dark, vary(dark, 0.2), 1, 0.2);
+  stroke(HOLDS, add(along(-0.02), sunward(0.24)), add(along(0.5), sunward(0.24)), add(along(1), sunward(0.2)), thick * 0.46, bright,
+    vary(bright, 0.14), 0, 0.4);
+  /* the plates of its bark, their edges curling off */
+  for (let i = 0; i < 9; i++) {
+    const at = along(between(0.05, 0.98)),
+      off = between(-0.36, 0.36),
+      point = [at[0] + SUNH[0] * thick * 0.3 - SUNH[2] * thick * off, at[1], at[2] + SUNH[2] * thick * 0.3 + SUNH[0] * thick * off],
+      pale = i % 3 === 0;
+    stroke(2, point, raise(point, thick * 0.3), raise(point, thick * between(0.5, 0.95)), thick * between(0.16, 0.3),
+      pale ? times(bright, 1.3) : times(dark, 0.62), pale ? bright : dark, 1, 0.5);
+  }
+  const pad = between(0.4, 0.5) + height * 0.034,
+    turn = R() * TAU,
+    boughs = 5 + Math.floor(R() * 3),
+    reach = height * def.w * 0.5;
+  let count = 0;
+  /* one pad: from its narrow foot, the way it stands (slant from upright, bearing), and the next one out of its rim */
+  const grow = (foot, slant, bearing, size, left, rank) => {
+    if (count > 96) return;
+    count++;
+    const out = Math.sin(slant),
+      up = Math.cos(slant),
+      dx = Math.cos(bearing),
+      dz = Math.sin(bearing),
+      place = share => [foot[0] + dx * out * size * share, foot[1] + up * size * share, foot[2] + dz * out * size * share],
+      tip = place(1),
+      side = R() < 0.5 ? 1 : -1,
+      /* its flat face looks across the way it grows, up a little */
+      facing = norm([-dz * side + dx * 0.25 + between(-0.35, 0.35), between(0.05, 0.6), dx * side + dz * 0.25 + between(-0.35, 0.35)]),
+      low = left < 2 ? 1 : 0.9,
+      colour = lit(vary(leaf, 0.2), facing, sunlight, tip[1], between(0.82, 1.16) * low),
+      wide = size * between(0.6, 0.84);
+    stroke(rank, tip, place(0.5), place(-0.04), wide, vary(times(colour, 1.12), 0.08), times(colour, 0.82), 0, 0.12);
+    /* the light on its rim */
+    if (count % 2) {
+      const rim = lit(times(leaf, 1.5), norm([SUNH[0] * 0.6, 0.8, SUNH[2] * 0.6]), sunlight, tip[1], 1.05);
+      stroke(2.5, add(place(0.74), [-dz * wide * 0.36, 0, dx * wide * 0.36]), place(1.02), add(place(0.74), [dz * wide * 0.36, 0, -dx * wide * 0.36]),
+        size * 0.09, rim, times(rim, 1.08), 2, 0.4);
+    }
+    if (bloom && left === 0 && R() < 0.35) {
+      const flower = lit(bloom, [0, 1, 0], sunlight, tip[1], 1.05);
+      stroke(1.5, tip, raise(tip, size * 0.1), raise(tip, size * 0.24), size * 0.24, flower, times(flower, 1.12), 2, 0.3);
+    }
+    if (left <= 0) return;
+    for (let i = 0, n = left > 2 ? 2 : R() < 0.55 ? 2 : 1; i < n; i++)
+      /* the longer the chain, the more it bows outward and hangs */
+      grow(place(between(0.78, 0.94)), slant + between(0.05, 0.62) * (i ? -0.6 : 1), bearing + between(-0.75, 0.75), size * between(0.86, 1.02), left - 1,
+        Math.min(1.5, rank + 0.3));
+  };
+  for (let i = 0; i < boughs; i++) {
+    const bearing = turn + (i * TAU) / boughs + between(-0.4, 0.4),
+      slant = i === 0 ? between(0.05, 0.3) : between(0.5, 1.05),
+      long = reach * between(0.5, 0.85),
+      end = [fork[0] + Math.cos(bearing) * Math.sin(slant) * long, fork[1] + Math.cos(slant) * long + height * 0.05,
+        fork[2] + Math.sin(bearing) * Math.sin(slant) * long],
+      bark = lit(mix3(times(def.trunk, 0.8), leaf, 0.3), norm([Math.cos(bearing) * 0.5, 0.4, Math.sin(bearing) * 0.5]), sunlight, end[1]);
+    stroke(HOLDS, along(0.94), add(toward(fork, end, 0.55), [Math.cos(bearing) * long * 0.08, -height * 0.015, Math.sin(bearing) * long * 0.08]), end,
+      thick * between(0.42, 0.55), vary(bark, 0.12), vary(bark, 0.2), 1, 0.2);
+    for (let k = 0; k < 4; k++)
+      grow(toward(fork, end, lerp(0.3, 1, k / 3)), slant * between(0.5, 1.3) + (k - 1) * 0.25, bearing + (k % 2 ? 1 : -1) * between(0.3, 1.3), pad * between(0.9, 1.1),
+        k === 3 ? 3 : 2, 0);
+  }
+}
+
+/* A LAVA CACTUS: a clump of short fingers, close together, straight out of a crack in the bare rock; the young ends yellow,
+   the old stems grey and nearly black */
+export function fingers(dice, x, y, z, height, plant, sunlight) {
+  R = dice;
+  const {def, leaf} = plant,
+    wide = height * def.w * 0.5,
+    many = 15 + Math.floor(R() * 8),
+    old = [0.2, 0.15, 0.1];
+  for (let i = 0; i < many; i++) {
+    const angle = i * 2.4 + between(-0.3, 0.3),
+      share = Math.sqrt((i + 0.5) / many),
+      dx = Math.cos(angle),
+      dz = Math.sin(angle),
+      tall = height * between(0.62, 1) * (1 - 0.45 * share * share),
+      thick = height * between(0.13, 0.17),
+      foot = [x + dx * wide * share * 0.8, y - height * 0.1, z + dz * wide * share * 0.8],
+      top = [x + dx * wide * share * 1.15, y + tall, z + dz * wide * share * 1.15],
+      facing = norm([dx * share, 0.4, dz * share]),
+      colour = lit(vary(leaf, 0.18), facing, sunlight, y + tall),
+      stem = lit(vary(old, 0.2), facing, sunlight, y);
+    stroke(i < 7 ? 0 : 0.7, top, toward(foot, top, 0.5), foot, thick, colour, stem, 0, 0.2);
+    stroke(1.5, raise(top, thick * 0.2), toward(foot, top, 0.9), toward(foot, top, 0.66), thick * 0.62, times(colour, 1.35), colour, 1, 0.5);
+  }
+}

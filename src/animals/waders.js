@@ -187,6 +187,7 @@ const KIND = {
   Ardeola: 'heron', Nyctanassa: 'heron', Mycteria: 'stork', Eudocimus: 'ibis', Tringa: 'small', Arenaria: 'small', Charadrius: 'small',
   Limosa: 'small', Vanellus: 'small', Porphyrio: 'small', Lagopus: 'fowl', Lyrurus: 'fowl', Perdix: 'fowl', Alectoris: 'fowl',
   Numida: 'fowl', Callipepla: 'fowl', Phasianus: 'fowl', Tympanuchus: 'fowl', Gallus: 'fowl',
+  Coua: 'roadrunner', Dromas: 'small',
   Jabiru: 'stork', Theristicus: 'ibis', Chauna: 'goose', Rhea: 'rhea', Jacana: 'small',
   Neotis: 'bustard', Tetrax: 'bustard',
   Tetraogallus: 'fowl',
@@ -274,6 +275,17 @@ const GENERA = {
   Geophaps: {
     tib: 0.1, tar: 0.11, bl: 0.68, bd: 0.34, bw: 0.16, tilt: 0.24, nl: 0.17, nw: 0.17, nt: 0.1, up: [0.06, 0.15], rest: [0.05, 0.09],
     hl: 0.11, hd: 0.095, bkw: 0.028, tw: 0.024, toe: 0.07, pace: 0.6, bob: 0.9, tail: 'long', tln: 0.4, tup: 0.1, crest: 'shag'
+  },
+  /* a coua: a cuckoo that walks, stout and smooth-headed, its broad tail trailed low behind it */
+  Coua: {
+    bl: 0.58, bd: 0.27, bw: 0.115, tilt: 0.26, bk: 0.1, bkw: 0.036, hl: 0.13, hd: 0.1, tln: 1.25, tup: 0.22, crest: '',
+      pace: 0.5, run: 0.4
+  },
+  /* the crab-plover: a stilt's legs under a stout white body, and a heavy black dagger of a bill */
+  Dromas: {
+    tib: 0.16, tar: 0.22, bl: 0.5, bd: 0.24, bw: 0.11, tilt: 0.24, nl: 0.15, nw: 0.12, nt: 0.09, up: [0.06, 0.14],
+      rest: [0.04, 0.05],
+    hl: 0.12, hd: 0.095, bk: 0.14, bkw: 0.042, bill: 'heavy', tw: 0.02, mode: 'run'
   },
   Balearica: {bk: 0.065, bkw: 0.025, crest: 'crown'},
   Leptoptilos: {

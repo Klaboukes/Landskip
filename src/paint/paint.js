@@ -21,6 +21,8 @@ import {
 } from './brush.js';
 import {paintPeaks} from './peaks.js';
 import {paintRanges} from './ranges.js';
+import {paintCones} from './cones.js';
+import {lavaColour, heaved} from './lavas.js';
 import {paintVolcanoes} from './volcanoes.js';
 import {paintCrust} from './saltcrust.js';
 import {openShower, moveShower} from './curtain.js';
@@ -654,6 +656,8 @@ function setLight(given) {
     uniforms.uIce.value = UNDER ? 0 : W.ice || 0;
     uniforms.uSurf.value = W.lagoon ? (W.ground.own < 0 ? 0 : 0.1) : W.biomeDef.creeks ? 0.12 : W.biomeDef.still ? 0.03 : 1; /* no surf runs up a
       creek, nor over a salt lake, nor on still water (still) */
+    if (W.pool) uniforms.uStill.value.set(W.pool.x, W.pool.z, W.pool.r * W.pool.long * 1.3);
+    else uniforms.uStill.value.set(1e6, 1e6, 1);
     uniforms.uIceS.value.set(snowLit[0], snowLit[1], snowLit[2]);
     uniforms.uIceB.value.set(iceLit[0], iceLit[1], iceLit[2]);
   }
@@ -1340,6 +1344,11 @@ export function groundAlb(x, z, height, ny) {
     const sand = sandShare(W.dunes, x, z);
     if (sand > 0) colour = mix3(colour, sandColour(W, x, z, W.dunes.near(x, z)), sand);
   }
+  /* bare lava (world/lava.js); under water it is the dark foot of the tongue, till the sand comes over it */
+  if (W.lava && elevation > -7) {
+    const bare = W.lava.at(x, z) * smooth(-6.5, -2, elevation + (n1 - 0.5) * 5);
+    if (bare > 0) colour = mix3(colour, lavaColour(W, x, z, elevation, n3), bare);
+  }
   /* a reef round an island (world.js: corals): where the corals stand, the bed is the dark rock they grow on. That is
      how a reef shows from the air, the dark in a pale lagoon, and from much further than its corals are seen one by
      one */
@@ -1650,6 +1659,9 @@ function buildGround(k, lv, strokes, base, early, time) {
       [x, z, , len] = sand.at;
       widthRatio = sand.at[4] / len;
     }
+    /* on bare lava the brush follows its folds, in shorter strokes that each catch the light their own way (lavas.js) */
+    const rocky = W.lava && W.lava.at(x, z) > 0.5;
+    if (rocky) len *= 0.72;
     const height = heightAt(x, z),
       normal = sand && sand.close ? faceOf(W.dunes.near(x, z)) : normalAt(x, z),
       elevation = height - SEA,
@@ -1683,9 +1695,10 @@ function buildGround(k, lv, strokes, base, early, time) {
           : Math.abs(elevation) < 3
             ? fallAngle + Math.PI / 2 + (R() - 0.5) * 0.3
             : meadow + (R() - 0.5) * (lv ? 0.8 : 0.55);
-    dx = Math.cos(sand ? sand.at[2] : angle);
-    dz = Math.sin(sand ? sand.at[2] : angle);
-    if (!sand && !bed && steep <= 0.2 && Math.abs(elevation) >= 3 && R() < 0.25) {
+    const way = sand ? sand.at[2] : rocky && !bed ? W.lava.folds(x, z) + (R() - 0.5) * 0.9 : angle;
+    dx = Math.cos(way);
+    dz = Math.sin(way);
+    if (!sand && !rocky && !bed && steep <= 0.2 && Math.abs(elevation) >= 3 && R() < 0.25) {
       len *= between(1.5, 2.3);
       widthRatio *= 0.62;
     }
@@ -1701,7 +1714,9 @@ function buildGround(k, lv, strokes, base, early, time) {
     const albedo = groundAlb(x, z, height, normal[1]),
       colour = sand
         ? sandLit(albedo, normal, openAt(x, z), height, gain)
-        : lit(albedo, normal, W.dunes ? openAt(x, z) : shadeAt(x, z), height, gain);
+        : lit(
+            albedo, rocky && elevation > -0.5 ? heaved(normal, x, z) : normal, W.dunes ? openAt(x, z) : shadeAt(x, z), height, gain
+          );
     const startX = x - dx * halfLen,
       startZ = z - dz * halfLen,
       endX = x + dx * halfLen,
@@ -1736,7 +1751,7 @@ function buildGround(k, lv, strokes, base, early, time) {
       strokes.a[at + 28] =
         grassy *
         (1 + 0.8 * silkAt(x, z)) /* nothing shows the wind as its plumes do */ *
-        (W.dunes ? 1 - W.dunes.bareAt(x, z) : 1) *
+        (W.dunes ? 1 - W.dunes.bareAt(x, z) : rocky ? 0 : 1) *
         smooth(W.banks.grass[0], W.banks.sand[1], elevation) *
         (1 - smooth(0.16, 0.4, steep)) *
         (1 - 0.75 * smooth(treeline, treeline + 45, elevation)) *
@@ -2150,6 +2165,12 @@ function paintFar() {
     farMesh.sync();
     return;
   }
+  /* volcanoes (cones.js) */
+  if (W.biomeDef.cones) {
+    paintCones(farStrokes, W);
+    farMesh.sync();
+    return;
+  }
   /* a row of volcanoes (volcanoes.js) */
   if (W.biomeDef.volcanoes) {
     paintVolcanoes(farStrokes, W);
@@ -2270,7 +2291,7 @@ const seaMesh = hang(
               reach = .1 + .22 * lap + (noise.g - .5) * .3;
             float foam = smoothstep(reach + .2, reach - .05, depth)
                 * smoothstep(.44, .64, foamNoise.r * .65 + foamNoise.b * .35);
-            foam *= (1. - iceAmount) * uSurf;
+            foam *= (1. - iceAmount) * surfAt(vW.xz);
             color = mix(color, uPale * (.85 + .3 * foamNoise.g), foam * .5);
             alpha = max(alpha, foam * .6);
             /* a frozen lake: the ice over all of it, nothing of the mirror */
@@ -2764,7 +2785,8 @@ function tileShape(piece) {
 /* what is still to be painted of a tile, for the nearest of which is painted first: calls owe(tile, how soon) */
 function tileOwes(piece, lensZoom, owe) {
   if (piece.hi < -1e8) tileShape(piece);
-  if (piece.hi < SEA - 0.4) return;
+  /* reeds stand so deep at the most, and where a world has water lilies those lie over deeper water (flora.js) */
+  if (piece.hi < SEA - (W.low.some(kind => kind.def.kind === 'lily') ? 2.1 : 0.4)) return;
   const dist = (piece.d = tileDist(piece, true));
   if (!piece.o) {
     if (dist < lowAll() * 1.46 || (dist < lowFar * 1.46 && tileSeen(piece))) owe(piece, dist + 15);

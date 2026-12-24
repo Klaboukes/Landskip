@@ -6,6 +6,7 @@
 // short steps, and swing from side to side as they do (the short legs make them): three to four steps a second is
 // what a gentoo does, and here it is held to that. Its going under and its coming out are on the bed itself, below
 // the surface.
+// The few that stand on warmer shores do the same (posed, strollAt), and are painted for an eye that comes near: penguins.js.
 // A SEAL lies like a full sack: it breathes, and now and then lifts its head and looks round.
 import {SPOT, iceOver} from '../world/icecoast.js';
 import {SEA, TAU, clamp, lerp, mix3, smooth, times} from '../world/world.js';
@@ -185,7 +186,7 @@ export function walkerAt(colony, own, time, animal, tall = 0.74) {
 
 /* THE PLACE OF ONE THAT STROLLS (way: the places of its stroll, from icecoast.js): along them, back, and round again. At
    each it stands a while, turns to the next, and goes. The stretches are laid out once (legs) */
-function layStroll(bird, way) {
+export function layStroll(bird, way) {
   const own = bird.seed,
     there = way.concat(way.slice(1, -1).reverse());
   let until = 0;
@@ -206,7 +207,7 @@ function layStroll(bird, way) {
   bird.round = until;
 }
 const TURNING = 2.6;
-function strollAt(bird, time) {
+export function strollAt(bird, time) {
   const {legs, round, seed: own} = bird,
     now = (time + hash(own, 39) * round) % round;
   let k = legs.length - 1;
@@ -233,12 +234,12 @@ function strollAt(bird, time) {
    Now and then it turns round on the spot, and one on a nest gets up for that and lies down again.
    pose: up (0 lying, 1 upright), look (the head to the side, radians), call, bend, preen, shake, beat (the flippers);
    in the water wet (afloat), dive (under it) and nose (the way it points, up or down, radians) */
-const pose = {up: 1, look: 0, call: 0, bend: 0, preen: 0, shake: 0, beat: 0, wet: 0, dive: 0, nose: 0},
-  ACTS = {
+export const pose = {up: 1, look: 0, call: 0, bend: 0, preen: 0, shake: 0, beat: 0, wet: 0, dive: 0, nose: 0};
+const ACTS = {
     /* the chance of each in a spell: [calls, bends, preens, shakes]; a wave of calls adds to the first */
     lies: [0.05, 0.2, 0.17, 0], stands: [0.09, 0.1, 0.26, 0.1]
   };
-function posed(bird, time) {
+export function posed(bird, time) {
   const own = bird.seed,
     luck = (k, index) => hash((own + k * 0.61803) % 1, index),
     long = lerp(4, 10, hash(own, 20)),

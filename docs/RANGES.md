@@ -1891,6 +1891,7 @@ One land, the Tibetan plateau with the Changtang and its lakes, 4,300 to 5,000 m
 | waterlettuce | Water lettuce, *Pistia stratiotes* | there | sightings only (GBIF 137) | added |
 | capybara | Capybara, *Hydrochoerus hydrochaeris* | there | sightings only (GBIF 1767) | added |
 | marshdeer | Marsh deer, *Blastocerus dichotomus* | there | sightings only (GBIF 732) | added |
+| yacare | Yacare caiman, *Caiman yacare* | there | sightings only (GBIF 3034) | added, new |
 | jabiru | Jabiru, *Jabiru mycteria* | there | sightings only (GBIF 16281) | added; away at high water |
 | woodstork | Wood stork, *Mycteria americana* | there | sightings only (GBIF 11362) | added |
 | cocoi | Cocoi heron, *Ardea cocoi* | there | sightings only (GBIF 17293) | added |
@@ -2044,6 +2045,7 @@ The lowlands of the north-east (Sabah), checked against the sightings GBIF has o
 | galapagossealion | Galápagos sea lion, *Zalophus wollebaeki* | there | sightings only (GBIF 8452) | added |
 | bluefootedstanding | Blue-footed booby, *Sula nebouxii* | there | sightings only (GBIF 32485) | added |
 | flightlesscormorant | Flightless cormorant, *Nannopterum harrisi* | there | sightings only (GBIF 4988) | added |
+| galapagospenguin | Galápagos penguin, *Spheniscus mendiculus* | there, on the lava by the water | sightings only (GBIF 9834) | added, new |
 | frigatedisplay | Magnificent frigatebird, *Fregata magnificens* | there | sightings only (GBIF 26307) | added |
 | nazcastanding | Nazca booby, *Sula granti* | there | sightings only (GBIF 16836) | added |
 | landiguana | Galápagos land iguana, *Conolophus subcristatus* | there | sightings only (GBIF 3119) | added |
@@ -2109,6 +2111,7 @@ The west coast: 40.8 to 43.6 south, 169.6 to 172.4 east. The high country: 43.3 
 | spottedshag | Spotted shag, *Phalacrocorax punctatus* | west coast | sightings only (GBIF 786) | added |
 | hectorsdolphin | Hector's dolphin, *Cephalorhynchus hectori* | west coast | sightings only (GBIF 64) | added |
 | newzealandfurseal | New Zealand fur seal, *Arctocephalus forsteri* | west coast | sightings only (GBIF 755) | added |
+| tawaki | Fiordland penguin, *Eudyptes pachyrhynchus* | the west coast, winter and spring | sightings only (GBIF 3596 in the south and west of the South Island) | added, new |
 | wrybill | Wrybill, *Anarhynchus frontalis* | high country | sightings only (GBIF 753) | added |
 | doublebanded | Double-banded plover, *Charadrius bicinctus* | west coast, high country | sightings only (GBIF 15, 30) | added |
 | nzscaup | New Zealand scaup, *Aythya novaeseelandiae* | west coast, high country | sightings only (GBIF 2188, 6221) | added |

@@ -2,7 +2,7 @@
 // islands of trees, with groves of fan palms that stand in it; giant water lilies, rafts of water hyacinth and beds of small
 // round leaves lie on it (float: rafts.js says where, plants/afloat.js paints them). In the dry season the pink and the
 // yellow trumpet trees flower without a leaf and the birds crowd at what water is left; at high water all of it is green.
-import {rgb, tree, shrub, evergreen, flower, cushion, grass, quad, flock, soarer, wader, swimmer} from './kinds.js';
+import {rgb, tree, shrub, evergreen, flower, cushion, grass, quad, flock, soarer, wader, swimmer, crawler} from './kinds.js';
 
 const DRY = ['dry'],
   WET = ['wet'],
@@ -103,6 +103,11 @@ export const FAUNA = {
   marshdeer: quad('Marsh deer', 'Blastocerus dichotomus', 1.15, [1, 3], 'shore', rgb(0.47, 0.215, 0.08), rgb(0.55, 0.32, 0.15), {
     antler: 'branch', len: 1.1, legc: rgb(0.09, 0.07, 0.06), stockings: 1, groups: [1, 2]
   }),
+  /* a caiman: animals/gators.js. basks: how many of them lie on the bank, a share; flats: how far they look for one (m) */
+  yacare: crawler('Yacare caiman', 'Caiman yacare', 2.1, [3, 6], rgb(0.075, 0.07, 0.045), {
+    col2: rgb(0.255, 0.22, 0.14), belly: rgb(0.72, 0.64, 0.42), mouth: rgb(0.8, 0.55, 0.4), eye: rgb(0.5, 0.42, 0.2), gator: 1, snout: 0.8, bars: 1,
+    basks: 0.72, flats: 60, hab: 'pool', groups: [2, 3]
+  }),
   /* that wade */
   jabiru: wader('Jabiru', 'Jabiru mycteria', 1.4, [1, 5], WHITE, {
     legc: rgb(0.07, 0.07, 0.075), neckc: rgb(0.055, 0.052, 0.055), bill: rgb(0.06, 0.058, 0.06), collar: rgb(0.74, 0.08, 0.06), groups: [1, 3]
@@ -178,6 +183,7 @@ export const REGION = {
       banks: {sand: [-0.4, 0.02], grass: [0.05, 0.3]}, away: ['blackskimmer', 'largebilledtern', 'jabiru']
     }
   },
+  star: 'yacare',
   /* still: no surf; dark: how much sooner than other water it hides its bed: it lies a hand deep over mud and mirrors the sky */
   still: 1,
   dark: 16,
@@ -207,10 +213,10 @@ export const REGION = {
   flowerN: [5, 7],
   float: {victoria: 1, aguape: 0.9, camalote: 0.7, waterpoppy: 0.6, waterlettuce: 0.35},
   fauna: [
-    'capybara', 'marshdeer', 'jabiru', 'woodstork', 'cocoi', 'roseate', 'egret', 'hyacinthmacaw', 'toucan', 'rhea', 'screamer', 'snailkite',
+    'capybara', 'marshdeer', 'yacare', 'jabiru', 'woodstork', 'cocoi', 'roseate', 'egret', 'hyacinthmacaw', 'toucan', 'rhea', 'screamer', 'snailkite',
     'yellowheadedvulture', 'blackskimmer', 'whitefacedduck', 'neotropiccormorant', 'bulldogbat'
   ],
-  faunaN: [9, 12],
+  faunaN: [10, 12],
   smallLife: ['jacana', 'snowyegret', 'buffneckedibis', 'monkparakeet', 'whitewingedswallow', 'largebilledtern', 'cattleegret'],
   smallN: [5, 7]
 };
@@ -248,6 +254,7 @@ Anchored water hyacinth: Unlike its drifting cousin it is rooted in the bed. Its
 Water poppy: Its yellow flowers stand a hand above the water and last one day.
 Water lettuce: It is a single plant of soft pleated leaves that no water wets. It roots in nothing but the water.
 Capybara: It is the largest rodent there is, and may weigh sixty kilos. Its eyes, ears and nose lie high on its head, so that it can swim with little else above the water.
+Yacare caiman: Where the ponds shrink in the dry season it lies on the banks by the hundred. It lives mostly on fish and snails.
 Marsh deer: It is the largest deer of South America. Its long hooves spread, with skin between them, to carry it over the mud.
 Jabiru: It is the tallest flying bird of South America. Its nest of sticks is used year after year and grows as wide as a man is tall.
 Wood stork: It fishes by touch, with its bill open in the water. It snaps shut on a fish faster than an eye can blink.

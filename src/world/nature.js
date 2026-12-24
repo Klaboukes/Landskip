@@ -1193,6 +1193,7 @@ const AIR = {
   Turdus: 12.5, Fulmarus: 13, Ardenna: 13, Delichon: 10, Progne: 10, Tachycineta: 10, Petrochelidon: 10, Ptyonoprogne: 10,
   Chlidonias: 9,
   Coracopsis: 11, Agapornis: 13, Falculea: 10, Dicrurus: 9, Foudia: 10, Upupa: 8, Phedina: 10, Polyboroides: 9,
+  Ara: 15, Amazona: 13, Brotogeris: 14, Cacicus: 11, Hydropsalis: 7, Busarellus: 10,
   Anodorhynchus: 15, Ramphastos: 11, Myiopsitta: 14, Rynchops: 10, Phaetusa: 10.5, Nannopterum: 15, Rostrhamus: 9,
   Pterocles: 17, Torgos: 11, Melierax: 10, Philetairus: 10, Onychognathus: 11,
   Melopsittacus: 13, Eolophus: 13, Cacatua: 13, Calyptorhynchus: 11, Nymphicus: 15, Taeniopygia: 11, Eurostopodus: 7,
@@ -1201,6 +1202,7 @@ const AIR = {
   Elanoides: 9.5,
   Fratercula: 17, Buceros: 11, Anthracoceros: 11, Aerodramus: 11, Spilornis: 10,
   Diomedea: 15, Thalassarche: 14, Phoebetria: 14, Procellaria: 13, Pachyptila: 12, Bulweria: 11, Puffinus: 13, Hydrobates: 10,
+  Promerops: 9, Nectarinia: 10, Cinnyris: 10, Ploceus: 11, Euplectes: 10, Cecropis: 10,
   Nestor: 12, Hemiphaga: 15, Prosthemadera: 11, Anthornis: 10, Rhipidura: 6
 };
 export const flightPace = def => AIR[def.latin.split(' ')[0]] || 12;

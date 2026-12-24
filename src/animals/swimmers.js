@@ -98,7 +98,7 @@ const BUILD = {
 };
 /* which frame a kind is built on, by its genus; and what a genus has besides */
 const KIND = {
-  Cygnus: 'swan', Alopochen: 'goose', Dendrocygna: 'goose', Anas: 'dabbler', Spatula: 'dabbler', Aix: 'dabbler',
+  Cairina: 'goose', Cygnus: 'swan', Alopochen: 'goose', Dendrocygna: 'goose', Anas: 'dabbler', Spatula: 'dabbler', Aix: 'dabbler',
   Aythya: 'diver', Bucephala: 'diver', Clangula: 'diver', Somateria: 'eider', Gavia: 'loon', Podiceps: 'grebe',
   Fulica: 'coot', Pelecanus: 'pelican', Mareca: 'dabbler', Tadorna: 'goose', Netta: 'diver', Mergus: 'diver', Melanitta: 'eider',
   Aechmophorus: 'grebe', Cepphus: 'diver', Phalaropus: 'dabbler', Lophonetta: 'dabbler', Oxyura: 'diver', Tachyeres: 'eider',
@@ -114,6 +114,11 @@ const GENERA = {
   Alopochen: {
     nl: 0.25, nw: 0.09, nt: 0.062, up: [0.05, 0.235], rest: [0.02, 0.12], bow: 0.2, kink: 0.04, bh: 0.2, stern: 0.6,
     hl: 0.1, hd: 0.07, bk: 0.065, bkw: 0.036
+  },
+  /* a Muscovy duck: long, low and heavy, a broad tail, a thick neck of a duck's length and a large flat head */
+  Cairina: {
+    bl: 0.66, bh: 0.165, bw: 0.17, stern: 0.2, tl: 0.13, nl: 0.19, nw: 0.12, nt: 0.095, up: [0.07, 0.165], rest: [0.03, 0.1], bow: 0.2, kink: 0.04,
+    hl: 0.145, hd: 0.095, bk: 0.095, bkw: 0.04, bill: 'duck', face: -0.08
   },
   Aix: {hd: 0.09, stern: 0.6},
   Spatula: {bk: 0.11, bkw: 0.03},

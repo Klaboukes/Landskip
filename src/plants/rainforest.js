@@ -267,3 +267,76 @@ export function greatleaf(dice, x, y, z, height, plant, sunlight) {
     }
   }
 }
+
+/* A CECROPIA, the first tree on every new bank of the Amazon: a thin pale trunk with rings on it, bare for half its height,
+   then a few arms that swing out and turn up like those of a candlestick, and at the end of each, and nowhere else, one
+   whorl of leaves as large as trays, held out level. So it is made of parasols with sky between them. The under side of a
+   leaf is nearly white, and when the wind lifts one it flashes */
+const PALE_SIDE = [0.42, 0.47, 0.39];
+export function cecropia(dice, x, y, z, height, plant, sunlight) {
+  R = dice;
+  const {def} = plant,
+    half = height * def.w * 0.5,
+    lean = R() * TAU,
+    thick = height * 0.013 + 0.07,
+    leanOut = height * between(0.02, 0.07),
+    on = t => [x + Math.cos(lean) * leanOut * t * t, y + height * t, z + Math.sin(lean) * leanOut * t * t],
+    arms = 4 + Math.floor(R() * 4),
+    turn = R() * TAU,
+    crowns = [on(between(0.93, 1))];
+  wood(0, [x, y - height * 0.1, z], on(0.4), on(0.94), thick * 2, def.trunk, sunlight, def.trunk2, 0);
+  /* the rings, where one stands near it */
+  for (let i = 0; i < 6; i++) {
+    const at = on(0.2 + i * 0.09),
+      dark = lit(times(def.trunk, 0.6), [0, 0.3, 0], sunlight, at[1]);
+    stroke(3, [at[0] - thick * 0.8, at[1], at[2]], raise(at, -thick * 0.2), [at[0] + thick * 0.8, at[1], at[2]], thick * 0.35, dark, dark, 2,
+      0.3);
+  }
+  for (let i = 0; i < arms; i++) {
+    const angle = turn + i * 2.4 + between(-0.3, 0.3),
+      from = on(lerp(0.5, 0.8, (i + R()) / arms)),
+      reach = half * between(0.55, 1) * lerp(1, 0.72, i / arms),
+      top = Math.min(y + height * between(0.8, 0.97), from[1] + height * between(0.16, 0.3)),
+      tip = [from[0] + Math.cos(angle) * reach, top, from[2] + Math.sin(angle) * reach],
+      elbow = [lerp(from[0], tip[0], 0.72), lerp(from[1], tip[1], 0.24), lerp(from[2], tip[2], 0.72)];
+    wood(i < 4 ? 0.4 : 1, from, elbow, tip, thick * 1.05, def.trunk, sunlight, def.trunk2, 0);
+    crowns.push(tip);
+  }
+  crowns.forEach((tip, index) => {
+    const leaf = vary(oneOf(plant.leaf), 0.25),
+      size = between(1, 1.35) * (0.6 + height * 0.045),
+      shift = R() * TAU,
+      shade = lit(times(leaf, 0.72), [-SUNH[0] * 0.3, 0.5, -SUNH[2] * 0.3], sunlight * 0.7, tip[1]),
+      across = R() * TAU;
+    /* the shade under the parasol, that makes one of its leaves */
+    stroke(0.3, [tip[0] - Math.cos(across) * size, tip[1] - size * 0.12, tip[2] - Math.sin(across) * size], raise(tip, size * 0.16),
+      [tip[0] + Math.cos(across) * size, tip[1] - size * 0.12, tip[2] + Math.sin(across) * size], size * 0.36, vary(shade, 0.1),
+      vary(shade, 0.2), 2, 0.3);
+    const count = 9;
+    for (let k = 0; k < count; k++) {
+      const angle = shift + k * 2.4,
+        out = [Math.cos(angle), 0, Math.sin(angle)],
+        long = size * between(0.85, 1.25),
+        up = between(-0.05, 0.3) * size,
+        droop = between(0.1, 0.55) * size,
+        turned = R() < 0.16,
+        albedo = turned ? mix3(leaf, PALE_SIDE, 0.75) : leaf,
+        colour = lit(albedo, norm([out[0] * 0.35, 0.85, out[2] * 0.35]), sunlight, tip[1], between(0.85, 1.12)),
+        at = (share, rise) => [tip[0] + out[0] * long * share, tip[1] + rise, tip[2] + out[2] * long * share],
+        aside = [-out[2], 0, out[0]];
+      stroke(k < 5 ? 0.6 : 1.3, at(0.12, up * 0.6), at(0.7, up), at(1.25, up - droop), long * 0.66, vary(colour, 0.08),
+        vary(times(colour, 1.12), 0.12), 2, 0.22, 0.4);
+      /* near by it is a hand: fingers that part from the middle of it */
+      if (index < 5)
+        for (const finger of [-0.55, 0.55]) {
+          const light = times(colour, 1.16),
+            middle = at(0.62, up + 0.02),
+            end = [
+              middle[0] + (out[0] * 0.5 + aside[0] * finger) * long * 0.75, middle[1] - droop * 0.55,
+              middle[2] + (out[2] * 0.5 + aside[2] * finger) * long * 0.75
+            ];
+          stroke(2.4, middle, toward(middle, end, 0.5), end, long * 0.24, light, vary(light, 0.15), 2, 0.25, 0.4);
+        }
+    }
+  });
+}

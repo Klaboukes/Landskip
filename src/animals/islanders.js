@@ -10,6 +10,7 @@
 import {SEA, TAU, clamp, lerp, mix3, smooth, times} from '../world/world.js';
 import {put} from '../paint/brush.js';
 import {cam, heightAt, lit, SUNH, DIVED, W} from '../paint/paint.js';
+import {sugarbird} from './sugarbirds.js';
 import {begin, cap, column, core, fill, makeTube, mark, onTube, spot, strip, tint, hash, through} from './tubes.js';
 
 const PI = Math.PI,
@@ -930,7 +931,8 @@ export function paintIslanders(group, def, time, tools) {
     } else if (def.folk === 'iguana' || def.folk === 'landiguana') {
       if (dist < 70 && dry) tools.shadow(animal, long * 0.5, long * 0.16);
       iguana(tools.bodyLayer, animal, def, time, share, animal.sun);
-    } else if (def.folk === 'puffin') {
+    } else if (def.folk === 'sugarbird') sugarbird(tools.bodyLayer, animal, def, time, share, animal.sun, {birth, opacity});
+    else if (def.folk === 'puffin') {
       if (dist < 60) tools.shadow(animal, long * 0.42, long);
       puffin(tools.bodyLayer, animal, def, time, share, animal.sun);
     } else {

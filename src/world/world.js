@@ -19,6 +19,7 @@ import {bandRises, bands} from './bands.js';
 import {takeSardines, greatSchool} from './school.js';
 import {dunesOf, panTrees} from './dunes.js';
 import {drown} from './bayou.js';
+import {emerged, layRiver} from './greatriver.js';
 import {blockHeaps, nearPlants} from './bareland.js';
 import {lavaOf, blocksOf, poolOf} from './lava.js';
 import {stacksOf, rubble} from './stacks.js';
@@ -732,7 +733,7 @@ function plant(W, R) {
           to = [lerp(x, middleX, pull), lerp(z, middleZ, pull)];
         }
       }
-    const height = groundAt(W, ...to) - SEA,
+    const height = groundAt(W, ...to) - SEA + W.flood,
       lowest = def.e ? def.e[0] : 0.9,
       highest = def.e ? def.e[1] : 999;
     return height < lowest || height > highest || normalAt(W, ...to)[1] < 0.9 ? [x, z] : to;
@@ -750,7 +751,8 @@ function plant(W, R) {
           roll = R(),
           rollKind = R(),
           rollSize = R();
-        const height = groundAt(W, x, z) - SEA;
+        /* a flooded forest stands where it stood before the water came (flood: greatriver.js) */
+        const height = groundAt(W, x, z) - SEA + W.flood;
         if (height < -0.6 || height > treeline + 6) continue;
         const normal = normalAt(W, x, z);
         if (normal[1] < 0.9) continue;
@@ -811,7 +813,8 @@ function plant(W, R) {
         /* how likely a tree stands here: the cover of the kinds that fit, less where hardly any does */
         /* shrubs stand in thickets with bare ground between them, not sprinkled evenly over it (step 58): thick where
            this noise is high, hardly any elsewhere (alone on a bright meadow, seen from high up, one is a dot), about as many in all */
-        const clump = small ? 0.035 + 2.4 * smooth(0.44, 0.6, fbm(x * 0.036 + W.nz * 2.3, z * 0.036 + W.nx * 1.9, 2)) : 1;
+        const clump = small && region.heath ? region.heath * (0.45 + 1.1 * smooth(0.36, 0.6, fbm(x * 0.03 + W.nz * 2.3, z * 0.03 + W.nx * 1.9, 2)))
+          : small ? 0.035 + 2.4 * smooth(0.44, 0.6, fbm(x * 0.036 + W.nz * 2.3, z * 0.036 + W.nx * 1.9, 2)) : 1;
         if (total <= 0 || roll > (total / fits) * clamp(fits / 0.6, 0, 1) * thin * clump) continue;
         let left = rollKind * total;
         for (let kind = 0; kind < kinds; kind++) {
@@ -845,6 +848,7 @@ function plant(W, R) {
         );
       }
   }
+  if (W.flood) plants = W.plants = emerged(W, plants);
   /* no more than can be painted with ease: a world that would have more has every kind thinned alike */
   const most = W.under ? 20000 : 10000;
   if (plants.length > most) {
@@ -864,7 +868,7 @@ function plant(W, R) {
     normalAt: (x, z) => normalAt(W, x, z)
   };
   if (region.near && region.near[W.layout])
-    for (const {key, x, z, s, r} of nearPlants(W, region.near[W.layout], helpers)) {
+    for (const {key, x, z, s, r} of nearPlants(W, region.near[W.layout].filter(row => !row.low), helpers)) {
       let species = flora.findIndex(entry => entry.key === key);
       if (species < 0) {
         const def = FLORA[key];
@@ -1141,7 +1145,7 @@ export function highAt(W, x, z, swell, swell2) {
     wood = Math.max(
       wood,
       smooth(region.woodAt - 0.05, region.woodAt + 0.06, woodAt(W, px, pz)) *
-        smooth(-0.7, 0.6, groundAt(W, px, pz) - SEA)
+        smooth(-0.7, 0.6, groundAt(W, px, pz) - SEA + W.flood)
     );
   } /* it comes in softly at the water's edge: a wood that began at once was a jolt */
   wood *= Math.min(1, region.cover * 1.5) * W.treeH * 1.2;
@@ -1496,6 +1500,8 @@ function animals(W, R) {
                 ? height > 10 && height < W.treeline + 60 && normal[1] > 0.93
                 : hab === 'shore'
                   ? height > 0.5 && height < 2.6 && normal[1] > 0.97
+                  : hab === 'bank' /* where the trees by the water stand, flooded or not (greatriver.js) */
+                    ? height + W.flood > 1 && height + W.flood < 6
                   : hab === 'shallows'
                     ? !W.ice && height < -0.12 && height > -0.55
                     : hab === 'pool' /* still water by the way the eye goes: an alligator's */
@@ -2548,11 +2554,15 @@ const STONE_TOP = 0.88; /* its painted top, in shares of that */
    boughs that go out to the side, seen from there, and on them the seats, all turned to the open. Where no tree will do
    there is no troop. By dice of its own, so that nothing else in a world changes */
 function perches(W) {
-  const taken = [];
+  const taken = [],
+    kinds = []; /* of what kind each of those troops is */
   W.groups = W.groups.filter(group => {
     if (!group.species.def.perched) return true;
     /* two troops at the most, along a river or a shore: far from the water there are none */
-    if (taken.length > 1 || (!W.creek && W.layout !== 'coast')) return false;
+    if (taken.length > (W.biomeDef.troops || 2) - 1 || (!W.creek && W.layout !== 'coast')) return false;
+    /* and of a kind that has a number of its own no more than that (troops, of the kind) */
+    const most = group.species.def.troops;
+    if (most && kinds.filter(kind => kind === group.species).length >= most) return false;
     const R = mkRng(W.seed * 4421 + 19 + taken.length),
       [nearest, furthest] = group.species.def.perched;
     let best = null,
@@ -2566,7 +2576,9 @@ function perches(W) {
       const tall = lerp(def.h[0], def.h[1], clamp((plant.s - 0.5) * 1.6, 0, 1));
       if (tall < 13) continue;
       const [eyeX, eyeZ] = trackAt(W, angle),
-        up = clamp(tall * 0.4, 5.5, 12);
+        /* some sit low over the water (low, of the kind); in a flooded forest all of it is counted from there */
+        low = group.species.def.low,
+        up = (low ? lerp(...low, R()) : clamp(tall * 0.4, 5.5, 12)) + (W.flood ? Math.max(0, SEA - plant.y) : 0);
       /* how many crowns lie across the line from the eye to the seats: from where it is nearest, and from a little before
          that and after it. The eye is a man's height or two over the water there */
       let before = 0;
@@ -2595,6 +2607,7 @@ function perches(W) {
     }
     if (!best) return false;
     taken.push(best.plant);
+    kinds.push(group.species);
     const {plant, up, eyeX, eyeZ, thick} = best,
       facing = Math.atan2(eyeZ - plant.z, eyeX - plant.x),
       perch = {boughs: [], seats: []};
@@ -3338,6 +3351,24 @@ function grazers(W) {
    there (slow), for what is near slides by the faster. Nothing where no stretch is open enough: over a closed wood it
    stays up */
 export const DIP = {low: 0.5, over: 5, times: 3, stay: 50, ramp: 65, apart: 190, most: 8.5, look: 0.115, slow: 0.35};
+/* THE STANDS IT COMES DOWN BY (near, of a region, its rows with low): plants whose flowers are worth a closer look, set
+   beside the stretches of the loop where the eye is down. After the dips, so that they do not send it up again */
+function standsByDips(W) {
+  const rows = W.biomeDef.near && W.biomeDef.near[W.layout];
+  if (!rows || !W.eye.dip) return;
+  const helpers = {
+    loopAt: angle => trackAt(W, angle), offLoop: (x, z) => offLoop(W, x, z)[0], groundAt: (x, z) => groundAt(W, x, z),
+    normalAt: (x, z) => normalAt(W, x, z), lowAt: (x, z) => dipAt(W, Math.atan2(z - W.mid[1], x - W.mid[0]))
+  };
+  for (const {key, x, z, s, r} of nearPlants(W, rows.filter(row => row.low), helpers)) {
+    const species = W.flora.findIndex(entry => entry.key === key),
+      cell = v => clamp(Math.floor((v + AREA_HALF) / REGION), 0, REGIONS - 1);
+    if (species < 0) continue;
+    const plant = {x, z, y: groundAt(W, x, z), species, s, r, stand: 1};
+    W.plants.push(plant);
+    W.plantsIn[cell(z) * REGIONS + cell(x)].push(plant);
+  }
+}
 function dips(W, view) {
   const path = W.eye,
     both = !!W.reef && !wideRound(W);
@@ -3971,6 +4002,7 @@ export function makeWorld(seed, opt = {}) {
   land(W, R);
   middle(W);
   track(W);
+  layRiver(W);
   W.glades = (typeof region.glades === 'object' ? region.glades[layout] : region.glades) || 0;
   drown(W);
   carveCreek(W);
@@ -4134,6 +4166,7 @@ export function makeWorld(seed, opt = {}) {
   /* low over the land or high; but a night whose beginning was laid where somebody is about keeps that (begin) */
   const low = mkRng(seed * 4271 + 23)() < DIP.low && !(W.when.hour === 'night' && W.eye.sought);
   dips(W, opt.view === 'low' || opt.view === 'high' ? opt.view : low ? 'low' : 'high');
+  standsByDips(W);
   if (W.reef && !bedded(W)) openLife(W, {hidden, asNow, resting}, FAUNA);
   if (bedded(W)) {
     openWay(W);

@@ -32,7 +32,8 @@ export function afloat(W) {
       continue;
     }
     const def = LOW[key],
-      rule = BEDS[def.float],
+      /* a kind may lie in larger or closer beds than its like (lies) */
+      rule = {...BEDS[def.float], ...def.lies},
       places = [],
       here = R() < often,
       fits = (x, z) => {

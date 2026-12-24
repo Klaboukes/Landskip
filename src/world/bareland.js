@@ -32,31 +32,32 @@ export function paved(W, x, z) {
 
 /* a place by the loop of the eye: how far along it, and how far in from it (out, below 0): the eye looks in over the land
    more than out. trackAt, offLoop: of world.js */
-function byLoop(R, near, far, loopAt, W) {
+function byLoop(R, near, far, loopAt, W, inward = 0.72) {
   const angle = R() * TAU,
     [, , radius] = loopAt(angle),
-    off = lerp(near, far, Math.pow(R(), 0.8)) * (R() < 0.72 ? 1 : -1),
+    off = lerp(near, far, Math.pow(R(), 0.8)) * (R() < inward ? 1 : -1),
     from = Math.max(radius - off, 6);
   return [W.mid[0] + Math.cos(angle) * from, W.mid[1] + Math.sin(angle) * from];
 }
 
 /* THE PLANTS SET NEAR THE EYE (near, of a region, by the shape of its land): rows of {key, groups: how many, n: how many in
    one [least, most], wide: how far a group goes, room: how far apart two stand, from, to: how far from the loop, high: 1
-   where it stands on the crest of the land, against the sky}. Gives [{key, x, z, s, r}] */
-export function nearPlants(W, rows, {loopAt, offLoop, groundAt, normalAt}) {
+   where it stands on the crest of the land, against the sky, low: 1
+   where the eye comes down (dips, in world.js), and rather on the side it looks to}. Gives [{key, x, z, s, r}] */
+export function nearPlants(W, rows, {loopAt, offLoop, groundAt, normalAt, lowAt}) {
   const R = mkRng(W.seed * 6151 + 41),
     set = [];
-  for (const {key, groups, n, wide, room, from = 12, to = 46, high = 0} of rows)
+  for (const {key, groups, n, wide, room, from = 12, to = 46, high = 0, low = 0} of rows)
     for (let g = 0, many = Math.round(lerp(groups[0], groups[1], R())); g < many; g++) {
       let place = null;
       /* of some places by the loop the best: for one that stands on the crest the highest over the land round it */
-      for (let k = 0, best = -1e9; k < (high ? 9 : 3); k++) {
-        const [x, z] = byLoop(R, from, to, loopAt, W);
+      for (let k = 0, best = -1e9; k < (low ? 40 : high ? 9 : 3); k++) {
+        const [x, z] = byLoop(R, from, to, loopAt, W, low ? 0.86 : 0.72);
         if (Math.max(Math.abs(x), Math.abs(z)) > HALF - 12 || (W.dunes && W.dunes.bareAt(x, z) > 0.4)) continue;
         const here = groundAt(x, z),
           over = here - (groundAt(x + 26, z) + groundAt(x - 26, z) + groundAt(x, z + 26) + groundAt(x, z - 26)) / 4,
           crowd = set.reduce((least, plant) => Math.min(least, Math.hypot(plant.x - x, plant.z - z)), 60),
-          worth = (high ? over * 3 : 0) + crowd * 0.12;
+          worth = (high ? over * 3 : 0) + (low ? lowAt(x, z) * 9 : 0) + crowd * 0.12;
         if (worth > best) [best, place] = [worth, [x, z]];
       }
       if (!place) continue;

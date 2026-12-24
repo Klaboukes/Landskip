@@ -33,11 +33,11 @@ import {FLORA, LOW, growsAs} from '../world/nature.js';
 const reefMaterial = strokeMat(COMMON, ['WORLD', 'LENS 1.', 'RANK', 'CULL', 'SUNK', 'RELIT 2'], {
   uniforms: {uRank: {value: RANKC}}
 });
-const treeMaterial = strokeMat(COMMON, ['WORLD', 'LENS 1.', 'RANK', 'CULL', 'RELIT 2'], {
+const treeMaterial = strokeMat(COMMON, ['WORLD', 'STANDS', 'LENS 1.', 'RANK', 'CULL', 'RELIT 2'], {
     uniforms: {uRank: {value: RANKD}}
   }),
   shadeMaterial = strokeMat(COMMON, ['WORLD', 'CAST', 'RELIT 3'], {blend: true, minPx: 2});
-const herbMaterial = strokeMat(COMMON, ['WORLD', 'LENS 1.', 'THIN', 'RANK', 'HERB', 'CULL', 'RELIT 2'], {
+const herbMaterial = strokeMat(COMMON, ['WORLD', 'STANDS', 'LENS 1.', 'THIN', 'RANK', 'HERB', 'CULL', 'RELIT 2'], {
   blend: true, minPx: 2, uniforms: {uLod: {value: LOWLOD}, uRank: {value: RANKL}}
 });
 /* a brush is built when it is first drawn with, which holds up that frame for .1 to .2 s. A mesh without a stroke has
@@ -374,8 +374,10 @@ function castShade(x, z, length, width, opacity, tall, longest, own) {
     midZ = (startZ + endZ) / 2,
     midHeight = heightAt(midX, midZ);
   if (day ? heightAt(x, z) < SEA - 1 : midHeight < SEA + 0.15) return;
-  const normal = normalAt(midX, midZ),
-    colour = own || lit(groundAlb(midX, midZ, midHeight, normal[1]), normal, 0, midHeight, 0.8),
+  const normal = normalAt(midX, midZ);
+  /* over the lip of a river bank it hung in the air, a dark slab (amazon.js) */
+  if (W.biomeDef.greatriver && normal[1] < 0.975) return;
+  const colour = own || lit(groundAlb(midX, midZ, midHeight, normal[1]), normal, 0, midHeight, 0.8),
     index = put(
       shadowStrokes, startX, heightAt(startX, startZ) + 0.28, startZ, midX, midHeight + 0.3, midZ, endX,
       Math.max(heightAt(endX, endZ), SEA) + 0.28, endZ, width, colour, times(colour, 1.12), 4, birth - 0.3, 0.3,
@@ -979,7 +981,8 @@ function sow(ci, cj, {B, grasses, reed, lily, flowers, rc, rs}, begin, out) {
   const clumps = smooth(0.4, 0.58, fbm(x * 0.085 + W.nx * 1.3, z * 0.085 + W.nz * 1.7, 2)),
     thin = grass && (grass.def.silk || grass.def.close) ? 0.75 : 0.3,
     even = grass && grass.def.dense ? 0.85 : 0,
-    patchy = Math.max(even, thin + (1 - thin) * clumps) * (B.drifts ? driftAt(W, x, z) : 1);
+    /* thin, of a region: how thick the low plants stand, where bushes take their place (heathland.js) */
+    patchy = Math.max(even, thin + (1 - thin) * clumps) * (B.drifts ? driftAt(W, x, z) : 1) * (B.thin || 1);
   if (
     grass &&
     stepDice() < (grass.def.sparse || 1) * (1 - 0.6 * wood) * (W.snow ? 0.3 : 1) * smooth(...W.banks.grass, above) * patchy * open
@@ -1012,6 +1015,7 @@ function sow(ci, cj, {B, grasses, reed, lily, flowers, rc, rs}, begin, out) {
       stepDice() >
         thickness *
           (def.hues ? 1 : lowKind.amount) *
+          (B.thin || 1) *
           (FIELDS.some(other => other.low === lowKind)
             ? 1
             : 0.4 + 0.6 * smooth(0.42, 0.6, fbm(x * 0.085 + W.nz * 1.9 + lowKind.k * 3.1, z * 0.085 + W.nx * 1.1, 2)))
@@ -1165,8 +1169,8 @@ function* nearGround(steps, startI, startJ, ownDice, strokeLayer, roomFor) {
           if (thickness > 0.03) heads.push({d: lowKind.def, col: colOf(lowKind.def), m: Math.min(1, thickness)});
         }
       sward(layOn, born, ownDice, heightAt, four, {
-        /* spinifex stands on bare earth: no short grass grows between (bare) */
-        grass: grass ? Math.min(1, (grass.def.sparse || 1) * 0.95) * (grass.def.bare ? 0 : 1) * openAt(x, z) : 0,
+        /* spinifex stands on bare earth: no short grass grows between (bare). Under heath there is little */
+        grass: grass ? Math.min(1, (grass.def.sparse || 1) * 0.95) * (grass.def.bare ? 0 : 1) * openAt(x, z) * (B.heath ? 0.3 : 1) : 0,
         tall:
           (grass ? Math.min(0.36, Math.max(0.12, (grass.def.h[0] + grass.def.h[1]) * 0.24)) : 0.12) *
           Math.max(0.45, roomFor(x, z)),

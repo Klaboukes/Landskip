@@ -86,6 +86,8 @@ const BUILD = {
     deep: 0.31, mx: 0.46, h0: 0.5, ns: 0.15, head: 'bow', span: 0.36, blow: 'v', bh: 5, hole: 0.24, v: 1.2, a: 12, show: 0.42,
     nb: [3, 6], dive: [55, 85], dang: 55, fl: 0.7
   },
+  /* the southern right whale: as the bowhead, but with pale crusts on its head (callus, of the kind), broad square paddles */
+  right: {deep: 0.29, mx: 0.42, h0: 0.44, span: 0.38, pec: [0.27, 0.14, 0], v: 1.2, bh: 4.5, nb: [4, 6], fl: 0.8, dive: [45, 70]},
   sperm: {
     deep: 0.22, wd: 0.72, mx: 0.22, h0: 0.44, head: 'box', dor: [0.62, 0.7, 0.07, 0.01], span: 0.26,
     pec: [0.3, 0.06, 0], blow: 'slant', bh: 4, hole: 0.02, fl: 0.6
@@ -123,6 +125,14 @@ const BUILD = {
   /* Hector's: a stout small one without a beak, its fin round as an ear */
   hector: {coat: '', deep: 0.27, dor: [0.5, 0.72, 0.17, 0.075], v: 1.7, a: 18, show: 0.5, nb: [3, 5], ib: 4,
     dive: [10, 18]},
+  /* the boto, the pink dolphin of the Amazon: a full forehead over a long thin beak, no fin but a low ridge along the hind
+     half of its back, broad paddles; slow. It rolls up no higher than its back, and never leaps clear (true: 0.4 to 0.9 m/s) */
+  boto: {
+    deep: 0.25, wd: 1, mx: 0.4, h0: 0.46, ped: 0.2, beak: 0.13, ns: 0.13, mel: 0.34, dor: [0.5, 0.76, 0.13, 0.0], span: 0.3,
+    pec: [0.29, 0.18, 0], blow: 'puff', bh: 0.8, v: 0.9, a: 17, show: 0.42, nb: [2, 4], ib: 7, dive: [16, 30], dang: 24, leap: 0
+  },
+  tucuxi: {deep: 0.24, beak: 0.06, ns: 0.06, mel: 0.16, dor: [0.47, 0.6, 0.24, 0.02], v: 1.7, a: 20, nb: [2, 3], ib: 5, dive: [8, 16],
+    leap: 0.12, lh: 0.5},
   irrawaddy: {
     deep: 0.25, mx: 0.4, h0: 0.5, head: 'round', beak: 0, ns: 0, mel: 0.22, dor: [0.56, 0.64, 0.18, 0.05], v: 1.3,
     a: 16, show: 0.4, nb: [2, 3], ib: 6, dive: [10, 18], leap: 0
@@ -131,10 +141,10 @@ const BUILD = {
 /* which frame a genus is built on (and the frame of its own that it has besides), and a species that differs from its
    genus */
 const KIND = {
-  Megaptera: ['humpback'], Balaenoptera: ['rorqual'], Eschrichtius: ['gray'], Balaena: ['bowhead'], Physeter: ['sperm'],
+  Megaptera: ['humpback'], Balaenoptera: ['rorqual'], Eschrichtius: ['gray'], Balaena: ['bowhead'], Eubalaena: ['bowhead', 'right'], Physeter: ['sperm'],
   Delphinapterus: ['beluga'], Monodon: ['narwhal'], Tursiops: ['dolphin'], Delphinus: ['dolphin'],
   Stenella: ['dolphin', 'spinner'], Lagenorhynchus: ['dolphin', 'whitesided'], Phocoena: ['dolphin', 'porpoise'],
-  Orcaella: ['dolphin', 'irrawaddy'], Orcinus: ['dolphin', 'orca'], Cephalorhynchus: ['dolphin', 'porpoise', 'hector']
+  Inia: ['dolphin', 'boto'], Sotalia: ['dolphin', 'tucuxi'], Orcaella: ['dolphin', 'irrawaddy'], Orcinus: ['dolphin', 'orca'], Cephalorhynchus: ['dolphin', 'porpoise', 'hector']
 };
 const SPEC = {'Balaenoptera acutorostrata': 'minke', 'Balaenoptera bonaerensis': 'minke'};
 function makeBuild(def) {
@@ -1229,6 +1239,22 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
         ),
         0.07
       );
+    }
+    /* the crusts of a right whale: on the tip of the snout, in a row back to the blowholes, over the eye and along the jaw */
+    if (def.callus) {
+      const colour = inLight(def.callus, lightSide);
+      [[0.02, -0.02, 0, 0.13], [0.058, 0.09, 0, 0.075], [0.1, 0.19, 0, 0.065], [0.15, 0.28, 0, 0.08], [0.2, 0.08, 0.72, 0.07],
+        [0.05, -0.13, 0.5, 0.055], [0.11, -0.25, 0.72, 0.05]].forEach(([u, v, out, wide], i) => {
+        strokeIndex = 54 + i;
+        side(
+          stroke(
+            u - 0.017, v - 0.05, sideSign * w0 * out, u, v + 0.01, sideSign * w0 * out, u + 0.015, v + 0.02,
+            sideSign * w0 * out,
+            depth * wide, colour, times(colour, 0.85), 0, 0.5, 0.009, i < 4 ? massShown : massShown * sideOn
+          ),
+          u
+        );
+      });
     }
   } else if (kind === 'melon' || kind === 'round') {
     /* a dolphin's head: the forehead (the melon) rises steeply from the crease behind the beak and runs into the

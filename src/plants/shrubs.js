@@ -16,6 +16,7 @@ import {hand, stroke, wood, rooted, snowOn, lump, lighter} from './trees.js';
 import {welwitschia, fingers} from './dryland.js';
 import {ownPalm} from './treeferns.js';
 import {datepalm, doum} from './oasispalms.js';
+import {ownFynbos} from './fynbosbush.js';
 
 let R = Math.random;
 const between = (a, b) => a + (b - a) * R();
@@ -80,6 +81,12 @@ const PALM = {
   yucca: {
     stems: 2, strap: 1, lean: 0.22, bow: 0.3, top: 0.62, fronds: 18, arch: 0.8, droop: 0.05, tw: 0.5, skirt: 1, dead: 1, len: 0.8
   },
+  /* the palms of the Amazon. An açaí: one stem as thin as a mast, a green sleeve, and a few long feathers whose leaflets
+     hang like a comb; a buriti: a stout grey column under a round head of great fans, the old ones brown below; a jauari:
+     dark stems in a clump, that lean out over the water, their feathers up like brushes */
+  euterpe: {lean: 0.04, bow: 0.14, top: 0.86, fronds: 11, arch: 0.45, droop: 0.95, tw: 0.5, len: 1.25},
+  mauritia: {fan: 1, lean: 0.015, bow: 0.05, top: 0.84, fronds: 19, arch: 0.5, droop: 0.22, tw: 1.35, dead: 1, len: 1.15},
+  jauari: {stems: 3, lean: 0.12, bow: 0.3, top: 0.78, fronds: 12, arch: 0.75, droop: 0.4, tw: 0.62, dead: 1},
   /* a tree fern: a slim dark stem and a wide level wheel of fronds that arch over at their ends, a few dead ones under it */
   treefern: {lean: 0.05, bow: 0.3, top: 0.84, fronds: 13, arch: 0.62, droop: 0.62, tw: 0.75, dead: 1, len: 1},
   /* a nibong: many thin straight stems from one foot, each with a small head of hanging feathers */
@@ -105,6 +112,7 @@ const PKIND = {
   'Phoenix dactylifera': 'dactylifera', 'Hyphaene thebaica': 'thebaica',
   Phoenix: 'phoenix', Hyphaene: 'hyphaene', Washingtonia: 'washingtonia', Pandanus: 'pandanus', Nypa: 'nypa',
   Alsophila: 'treefern', Oncosperma: 'oncosperma', Caryota: 'caryota',
+  Euterpe: 'euterpe', Mauritia: 'mauritia', Astrocaryum: 'jauari',
   Bismarckia: 'bismarckia', Pachypodium: 'pachypodium',
   Cordyline: 'cordyline', Acrostichum: 'fern', Yucca: 'yucca', Copernicia: 'copernicia', Sabal: 'sabal', 'Sabal minor': 'palmetto', Serenoa: 'palmetto', Attalea: 'attalea'
 };
@@ -207,6 +215,8 @@ const BKIND = {
   Acanthosicyos: 'spiny', Tetraena: 'mound', Rhigozum: 'thorn', Arthraerua: 'wands', Tamarix: 'wands',
     Parkinsonia: 'airy', Cordia: 'thicket', Cryptocarpus: 'drape', Gossypium: 'vase', Miconia: 'egg', Nolana: 'mound',
       Psidium: 'egg',
+  /* the Cape (fynbos.js); its proteas and pincushions have a painter of their own (fynbosbush.js) */
+  Erica: 'wands', Osteospermum: 'mound', 'Euphorbia mauritanica': 'rods', Thamnochortus: 'rods', Elegia: 'rods',
   Discaria: 'thorn', Leptospermum: 'vase', Veronica: 'egg', Podocarpus: 'mat', Coprosma: 'thicket'
 };
 
@@ -218,6 +228,7 @@ export function build(def) {
   const genus = def.latin.split(' ')[0],
     form = def.form;
   if ((form === 'palm' || form === 'shrub') && ownPalm(def)) frame = {kind: 'own', own: ownPalm(def)};
+  else if ((form === 'palm' || form === 'shrub') && ownFynbos(def)) frame = {kind: 'own', own: ownFynbos(def)};
   else if (form === 'palm' || (form === 'shrub' && PKIND[genus] && genus !== 'Pachypodium'))
     frame = {...PBASE, ...PALM[PKIND[def.latin] || PKIND[genus] || 'cocos'], kind: 'palm'};
   else if (genus === 'Welwitschia') frame = {kind: 'welwitschia'};
@@ -1822,6 +1833,7 @@ export function plant(brush, dice, x, y, z, height, specimen, sunlight, density)
   let spray = 0;
   if (kind === 'column') spray = columnSpray(frame, height);
   else if (kind === 'shrub' && !frame.cact) spray = sprayOf(frame, height);
+  else if (frame.own && frame.own.spray) spray = frame.own.spray;
   hand(brush, dice, x, y, z, height, swayAmount, 0, spray);
   if (kind === 'welwitschia') welwitschia(dice, x, y, z, height, specimen, sunlight);
   else if (frame.own) frame.own(dice, x, y, z, height, specimen, sunlight, density);

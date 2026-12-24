@@ -1891,6 +1891,7 @@ One land, the Tibetan plateau with the Changtang and its lakes, 4,300 to 5,000 m
 | waterlettuce | Water lettuce, *Pistia stratiotes* | there | sightings only (GBIF 137) | added |
 | capybara | Capybara, *Hydrochoerus hydrochaeris* | there | sightings only (GBIF 1767) | added |
 | marshdeer | Marsh deer, *Blastocerus dichotomus* | there | sightings only (GBIF 732) | added |
+| yacare | Yacare caiman, *Caiman yacare* | there | sightings only (GBIF 3034) | added, new |
 | jabiru | Jabiru, *Jabiru mycteria* | there | sightings only (GBIF 16281) | added; away at high water |
 | woodstork | Wood stork, *Mycteria americana* | there | sightings only (GBIF 11362) | added |
 | cocoi | Cocoi heron, *Ardea cocoi* | there | sightings only (GBIF 17293) | added |
@@ -2044,6 +2045,7 @@ The lowlands of the north-east (Sabah), checked against the sightings GBIF has o
 | galapagossealion | Galápagos sea lion, *Zalophus wollebaeki* | there | sightings only (GBIF 8452) | added |
 | bluefootedstanding | Blue-footed booby, *Sula nebouxii* | there | sightings only (GBIF 32485) | added |
 | flightlesscormorant | Flightless cormorant, *Nannopterum harrisi* | there | sightings only (GBIF 4988) | added |
+| galapagospenguin | Galápagos penguin, *Spheniscus mendiculus* | there, on the lava by the water | sightings only (GBIF 9834) | added, new |
 | frigatedisplay | Magnificent frigatebird, *Fregata magnificens* | there | sightings only (GBIF 26307) | added |
 | nazcastanding | Nazca booby, *Sula granti* | there | sightings only (GBIF 16836) | added |
 | landiguana | Galápagos land iguana, *Conolophus subcristatus* | there | sightings only (GBIF 3119) | added |
@@ -2109,6 +2111,7 @@ The west coast: 40.8 to 43.6 south, 169.6 to 172.4 east. The high country: 43.3 
 | spottedshag | Spotted shag, *Phalacrocorax punctatus* | west coast | sightings only (GBIF 786) | added |
 | hectorsdolphin | Hector's dolphin, *Cephalorhynchus hectori* | west coast | sightings only (GBIF 64) | added |
 | newzealandfurseal | New Zealand fur seal, *Arctocephalus forsteri* | west coast | sightings only (GBIF 755) | added |
+| tawaki | Fiordland penguin, *Eudyptes pachyrhynchus* | the west coast, winter and spring | sightings only (GBIF 3596 in the south and west of the South Island) | added, new |
 | wrybill | Wrybill, *Anarhynchus frontalis* | high country | sightings only (GBIF 753) | added |
 | doublebanded | Double-banded plover, *Charadrius bicinctus* | west coast, high country | sightings only (GBIF 15, 30) | added |
 | nzscaup | New Zealand scaup, *Aythya novaeseelandiae* | west coast, high country | sightings only (GBIF 2188, 6221) | added |
@@ -2566,3 +2569,139 @@ Two seas without a shore. GBIF (2026-12-24): the trade part is the box 15 to 35�
 | mauvestinger | Mauve stinger, *Pelagia noctiluca* | the trade winds, under water | sightings only (GBIF 46) | kept (of the catalogue) |
 | krill | Antarctic krill, *Euphausia superba* | the Southern Ocean, under water | sightings only (GBIF 10378) | kept (of antarctic) |
 | antarcticfurseal | Antarctic fur seal, *Arctocephalus gazella* | the Southern Ocean, under water | sightings only (GBIF 110297) | added |
+
+## fynbos
+
+The Cape. GBIF (2026-12-24): the box 32.5 to 34.9° S, 17.7 to 20.9° E, by season of the south: spring, summer, autumn, winter. The orange Namaqualand daisy is commoner north of the box. The bontebok, the baboon and the hyrax live here too and are not painted.
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| silvertree | Silver tree, *Leucadendron argenteum* | the mountains | sightings only (GBIF 1992; by season 529, 376, 670, 396) | added |
+| milkwood | White milkwood, *Sideroxylon inerme* | both | sightings only (GBIF 1179; by season 293, 218, 540, 125) | added |
+| capeolive | Wild olive, *Olea europaea* | both | sightings only (GBIF 1831; by season 338, 205, 928, 350) | added |
+| kingprotea | King protea, *Protea cynaroides* | the mountains | sightings only (GBIF 6825; by season 1895, 1254, 2653, 1011) | added |
+| sugarbush | Common sugarbush, *Protea repens* | the mountains | sightings only (GBIF 7972; by season 1757, 783, 3579, 1833) | added |
+| botriverprotea | Bot River protea, *Protea compacta* | the mountains | sightings only (GBIF 1410; by season 482, 107, 443, 372) | added |
+| pincushion | Pincushion, *Leucospermum cordifolium* | the mountains | sightings only (GBIF 1592; by season 961, 314, 133, 172) | added |
+| kreupelhout | Tree pincushion, *Leucospermum conocarpodendron* | the mountains | sightings only (GBIF 4643; by season 2006, 717, 1051, 846) | added |
+| yellowbush | Golden conebush, *Leucadendron laureolum* | the mountains | sightings only (GBIF 3750; by season 929, 426, 1333, 1052) | added |
+| tolbos | Common sunshine conebush, *Leucadendron salignum* | the mountains | sightings only (GBIF 7829; by season 2134, 884, 2547, 2220) | added |
+| pagodabush | Common pagoda, *Mimetes cucullatus* | the mountains | sightings only (GBIF 4658; by season 2092, 762, 1086, 678) | added |
+| hangertjie | Hangertjie heath, *Erica plukenetii* | the mountains | sightings only (GBIF 5800; by season 1772, 809, 1755, 1426) | added |
+| capethatch | Thatching reed, *Thamnochortus insignis* | both | sightings only (GBIF 272; by season 44, 48, 107, 71) | added |
+| bietou | Bietou, *Osteospermum moniliferum* | both | sightings only (GBIF 6781; by season 1932, 452, 3113, 1277) | added |
+| kapokbos | Wild rosemary, *Eriocephalus africanus* | both | sightings only (GBIF 2095; by season 401, 47, 858, 770) | added |
+| blombos | Blombos, *Metalasia muricata* | both | sightings only (GBIF 1290; by season 254, 100, 709, 220) | added |
+| melkbos | Yellow milk bush, *Euphorbia mauritanica* | the West Coast | sightings only (GBIF 1147; by season 428, 76, 163, 477) | added |
+| aristerestio | Mountain spike-reed, *Hypodiscus aristatus* | the mountains | sightings only (GBIF 740; by season 159, 58, 240, 262) | added |
+| goldenrestio | Golden restio, *Elegia filacea* | both | sightings only (GBIF 494; by season 167, 147, 125, 40) | added |
+| dunegrass | Dune ehrharta, *Ehrharta villosa* | the West Coast | sightings only (GBIF 201; by season 101, 35, 40, 19) | added |
+| pinkheath | Pink heath, *Erica hirtiflora* | the mountains | sightings only (GBIF 1231; by season 317, 278, 271, 351) | added |
+| fireheath | Fire heath, *Erica cerinthoides* | the mountains | sightings only (GBIF 3975; by season 1106, 980, 1203, 665) | added |
+| rainday | Rain daisy, *Dimorphotheca pluvialis* | the West Coast | sightings only (GBIF 1139; by season 634, 10, 27, 455) | added |
+| namaquadaisy | Namaqualand daisy, *Dimorphotheca sinuata* | the West Coast | sightings only (GBIF 66; by season 36, 1, 1, 27) | added |
+| magriet | Marigold ursinia, *Ursinia anthemoides* | the West Coast | sightings only (GBIF 739; by season 663, 5, 7, 51) | added |
+| sporrie | Blue flax, *Heliophila coronopifolia* | both | sightings only (GBIF 606; by season 368, 8, 0, 219) | added |
+| goosedaisy | Goose daisy, *Cotula turbinata* | both | sightings only (GBIF 2327; by season 889, 17, 204, 1199) | added |
+| arumlily | Arum lily, *Zantedeschia aethiopica* | both | sightings only (GBIF 4785; by season 2018, 184, 1171, 1409) | added |
+| watsonia | Pink watsonia, *Watsonia borbonica* | the mountains | sightings only (GBIF 1555; by season 1069, 384, 29, 63) | added |
+| sparaxis | Harlequin flower, *Sparaxis bulbifera* | both | sightings only (GBIF 1052; by season 997, 3, 2, 37) | added |
+| wildcineraria | Wild cineraria, *Senecio elegans* | both | sightings only (GBIF 815; by season 547, 93, 103, 60) | added |
+| bloukwas | Blue sceptre, *Aristea capitata* | the mountains | sightings only (GBIF 1446; by season 1016, 181, 194, 44) | added |
+| capeagapanthus | Cape agapanthus, *Agapanthus africanus* | the mountains | sightings only (GBIF 596; by season 86, 420, 67, 20) | added |
+| paintedlady | Painted lady, *Gladiolus carneus* | the mountains | sightings only (GBIF 2476; by season 2054, 378, 1, 12) | added |
+| aprilfool | April fool, *Haemanthus coccineus* | both | sightings only (GBIF 2408; by season 248, 193, 1533, 421) | added |
+| sorrel | Bermuda buttercup, *Oxalis pes-caprae* | both | sightings only (GBIF 4347; by season 976, 5, 1032, 2323) | added |
+| sourfig | Sour fig, *Carpobrotus acinaciformis* | both | sightings only (GBIF 660; by season 411, 46, 137, 61) | added |
+| dewflower | Pale dewplant, *Drosanthemum floribundum* | both | sightings only (GBIF 92; by season 59, 9, 7, 11) | added |
+| capesugarbird | Cape sugarbird, *Promerops cafer* | the mountains | sightings only (GBIF 37913; by season 10037, 10403, 8441, 9025) | added |
+| malachitesunbird | Malachite sunbird, *Nectarinia famosa* | both | sightings only (GBIF 49051; by season 16678, 10293, 9392, 12672) | added |
+| orangesunbird | Orange-breasted sunbird, *Anthobaphes violacea* | the mountains | sightings only (GBIF 27313; by season 6884, 6090, 7551, 6776) | added |
+| capezebra | Cape mountain zebra, *Equus zebra zebra* | both | sightings only (GBIF 693; by season 251, 126, 145, 170) | added |
+| eland | Common eland, *Taurotragus oryx* | both | sightings only (GBIF 1585; by season 461, 254, 487, 369) | kept (of another land) |
+| capeostrich | South African ostrich, *Struthio camelus australis* | both | sightings only (GBIF 18908; by season 6468, 4436, 3982, 4018) | kept (a line of its own: it stands with its neck up) |
+| bluecrane | Blue crane, *Grus paradisea* | both | sightings only (GBIF 26744; by season 9601, 7595, 4523, 5025) | added |
+| southernrightwhale | Southern right whale, *Eubalaena australis* | both | sightings only (GBIF 977; by season 600, 23, 36, 315) | added |
+| africanpenguin | African penguin, *Spheniscus demersus* | both | sightings only (GBIF 14086; by season 4407, 3407, 3016, 3242) | added |
+| capefurseal | Cape fur seal, *Arctocephalus pusillus* | both | sightings only (GBIF 4528; by season 1747, 1116, 973, 663) | added |
+| capecormorant | Cape cormorant, *Phalacrocorax capensis* | both | sightings only (GBIF 37941; by season 12894, 9380, 7227, 8429) | added |
+| capegannet | Cape gannet, *Morus capensis* | both | sightings only (GBIF 37044; by season 12217, 20494, 2052, 2279) | added |
+| verreauxseagle | Verreaux's eagle, *Aquila verreauxii* | the mountains | sightings only (GBIF 6086; by season 1778, 1226, 1558, 1521) | added |
+| jackalbuzzard | Jackal buzzard, *Buteo rufofuscus* | both | sightings only (GBIF 38801; by season 11341, 9711, 8503, 9231) | added |
+| africanoystercatcher | African oystercatcher, *Haematopus moquini* | both | sightings only (GBIF 36394; by season 10250, 11483, 7449, 7210) | added |
+| flamingo | Greater flamingo, *Phoenicopterus roseus* | the West Coast | sightings only (GBIF 13904; by season 4942, 4036, 2249, 2676) | kept (of another land) |
+| angulatetortoise | Angulate tortoise, *Chersina angulata* | both | sightings only (GBIF 6572; by season 2776, 1390, 1234, 1164) | added |
+| kelpgull | Kelp gull, *Larus dominicanus* | both | sightings only (GBIF 77425; by season 22921, 21497, 15356, 17641) | kept (of another land) |
+| hartlaubsgull | Hartlaub's gull, *Chroicocephalus hartlaubii* | both | sightings only (GBIF 72736; by season 22453, 20553, 14009, 15714) | added |
+| swifttern | Greater crested tern, *Thalasseus bergii* | both | sightings only (GBIF 46179; by season 12911, 18934, 7586, 6744) | added |
+| capeweaver | Cape weaver, *Ploceus capensis* | both | sightings only (GBIF 110095; by season 32820, 23910, 22723, 30635) | added |
+| redbishop | Southern red bishop, *Euplectes orix* | both | sightings only (GBIF 52152; by season 15917, 10433, 13478, 12302) | added |
+| stripedswallow | Greater striped swallow, *Cecropis cucullata* | both | sightings only (GBIF 33956; by season 15268, 12034, 5161, 1493) | added |
+| blackharrier | Black harrier, *Circus maurus* | both | sightings only (GBIF 10590; by season 4085, 2308, 1561, 2365) | added |
+| egyptiangoose | Egyptian goose, *Alopochen aegyptiaca* | both | sightings only (GBIF 98829; by season 31133, 23086, 19978, 24629) | kept (of another land) |
+| sacredibis | African sacred ibis, *Threskiornis aethiopicus* | both | sightings only (GBIF 75184; by season 22202, 21087, 15254, 16638) | kept (of another land) |
+| smithlapwing | Blacksmith lapwing, *Vanellus armatus* | both | sightings only (GBIF 67842; by season 19679, 16816, 14630, 16714) | kept (of another land) |
+
+## amazon
+
+The great rivers above Manaus, in two parts: the Rio Negro and the Solimões. GBIF: two boxes that overlap, the Rio Negro 3.2° S to 0.5° N, 60 to 65° W, and the Solimões 1.5 to 4.8° S, 56.5 to 67.5° W (2026-12-24); the first number is of the Rio Negro. Left out for want of a record in either box: *Thalia geniculata*, *Heliconia marginata* and *Hymenocallis tubiflora*. The jaguar lives there and is left out: one hardly sees it.
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| kapok | Kapok, *Ceiba pentandra* | both | sightings only (GBIF 13 and 36) | added, new |
+| cecropia | Cecropia, *Cecropia latiloba* | both | sightings only (GBIF 46 and 85) | added, new |
+| munguba | Munguba, *Pseudobombax munguba* | the Solimões | sightings only (GBIF 25 and 95) | added, new |
+| macacarecuia | Macacarecuia, *Eschweilera tenuifolia* | the Rio Negro | sightings only (GBIF 532 and 569) | added, new |
+| arapari | Arapari, *Macrolobium acaciifolium* | both | sightings only (GBIF 211 and 290) | added, new |
+| aldina | Macucu, *Aldina latifolia* | the Rio Negro | sightings only (GBIF 59 and 55) | added, new |
+| jacareuba | Jacareúba, *Calophyllum brasiliense* | both | sightings only (GBIF 56 and 104) | added, new |
+| rubbertree | Swamp rubber tree, *Hevea spruceana* | both | sightings only (GBIF 75 and 95) | added, new |
+| capitari | Capitari, *Handroanthus barbatus* | the Rio Negro | sightings only (GBIF 73 and 84) | added, new |
+| acai | Açaí, *Euterpe precatoria* | both | sightings only (GBIF 16 and 90) | added, new |
+| buriti | Buriti, *Mauritia flexuosa* | both | sightings only (GBIF 49 and 87) | added, new |
+| jauari | Jauari palm, *Astrocaryum jauari* | both | sightings only (GBIF 24 and 28) | added, new |
+| camucamu | Camu-camu, *Myrciaria dubia* | both | sightings only (GBIF 28 and 28) | added, new |
+| carauacu | Carauaçu, *Symmeria paniculata* | the Rio Negro | sightings only (GBIF 31 and 55) | added, new |
+| aninga | Aninga, *Montrichardia arborescens* | the Solimões | sightings only (GBIF 35 and 37) | added, new |
+| catclaw | Giant sensitive plant, *Mimosa pigra* | the Solimões | sightings only (GBIF 8 and 43) | added, new |
+| canarana | Canarana, *Echinochloa polystachya* | the Solimões | sightings only (GBIF 0 and 25) | added, new |
+| murigrass | Water paspalum, *Paspalum repens* | both | sightings only (GBIF 5 and 58) | added, new |
+| amazonrice | Amazonian wild rice, *Oryza grandiglumis* | both | sightings only (GBIF 19 and 68) | added, new |
+| spiralginger | Spiral ginger, *Costus scaber* | both | sightings only (GBIF 16 and 32) | added, new |
+| whitespiralginger | White spiral ginger, *Costus arabicus* | the Solimões | sightings only (GBIF 19 and 33) | added, new |
+| parrotheliconia | Parrot heliconia, *Heliconia psittacorum* | both | sightings only (GBIF 45 and 105) | added |
+| primrosewillow | Primrose-willow, *Ludwigia leptocarpa* | the Solimões | sightings only (GBIF 3 and 32) | added |
+| indianheliotrope | Indian heliotrope, *Heliotropium indicum* | both | sightings only (GBIF 4 and 33) | added; at low water alone |
+| victoriaamazonica | Giant water lily, *Victoria amazonica* | the Solimões | sightings only (GBIF 37 and 233) | added, new |
+| aguape | Water hyacinth, *Pontederia crassipes* | the Solimões | sightings only (GBIF 14 and 91) | added |
+| waterlettuce | Water lettuce, *Pistia stratiotes* | the Solimões | sightings only (GBIF 5 and 47) | added |
+| boto | Pink river dolphin, *Inia geoffrensis* | both | sightings only (GBIF 249 and 326) | added, new |
+| redhowler | Juruá red howler, *Alouatta juara* | both | sightings only (GBIF 27 and 59) | added, new |
+| hoatzin | Hoatzin, *Opisthocomus hoazin* | both | sightings only (GBIF 648 and 1325) | added, new |
+| scarletmacaw | Scarlet macaw, *Ara macao* | both | sightings only (GBIF 1295 and 2519) | added, new |
+| blueyellowmacaw | Blue-and-yellow macaw, *Ara ararauna* | both | sightings only (GBIF 1651 and 2042) | added, new |
+| tucuxi | Tucuxi, *Sotalia fluviatilis* | both | sightings only (GBIF 74 and 149) | added, new |
+| egret | Great egret, *Ardea alba* | both | sightings only (GBIF 1038 and 2780) | added |
+| cocoi | Cocoi heron, *Ardea cocoi* | both | sightings only (GBIF 981 and 2083) | added |
+| whitethroatedtoucan | White-throated toucan, *Ramphastos tucanus* | both | sightings only (GBIF 4241 and 7058) | added, new |
+| anhinga | Anhinga, *Anhinga anhinga* | both | sightings only (GBIF 698 and 1293) | added |
+| blackcaiman | Black caiman, *Melanosuchus niger* | both | sightings only (GBIF 104 and 224) | added, new |
+| capybara | Capybara, *Hydrochoerus hydrochaeris* | the Solimões | sightings only (GBIF 4 and 5) | added |
+| hornedscreamer | Horned screamer, *Anhima cornuta* | the Solimões | sightings only (GBIF 267 and 786) | added, new |
+| muscovyduck | Muscovy duck, *Cairina moschata* | both | sightings only (GBIF 913 and 1392) | added, new |
+| blackskimmer | Black skimmer, *Rynchops niger* | both | sightings only (GBIF 299 and 789) | added; at low water alone |
+| neotropiccormorant | Neotropic cormorant, *Nannopterum brasilianum* | both | sightings only (GBIF 1135 and 2569) | added |
+| blackcollaredhawk | Black-collared hawk, *Busarellus nigricollis* | both | sightings only (GBIF 636 and 1792) | added, new |
+| osprey | Osprey, *Pandion haliaetus* | both | sightings only (GBIF 693 and 1670) | added |
+| yellowheadedvulture | Lesser yellow-headed vulture, *Cathartes burrovianus* | both | sightings only (GBIF 449 and 1668) | added |
+| bulldogbat | Greater bulldog bat, *Noctilio leporinus* | both | sightings only (GBIF 2 and 50) | added |
+| largebilledtern | Large-billed tern, *Phaetusa simplex* | both | sightings only (GBIF 1688 and 3646) | added; at low water alone |
+| whitewingedswallow | White-winged swallow, *Tachycineta albiventer* | both | sightings only (GBIF 1654 and 2747) | added |
+| jacana | Wattled jacana, *Jacana jacana* | both | sightings only (GBIF 641 and 2530) | added |
+| snowyegret | Snowy egret, *Egretta thula* | both | sightings only (GBIF 390 and 1667) | added |
+| festiveamazon | Festive amazon, *Amazona festiva* | both | sightings only (GBIF 1820 and 2453) | added, new |
+| whitewingedparakeet | White-winged parakeet, *Brotogeris versicolurus* | both | sightings only (GBIF 997 and 2675) | added, new |
+| yellowrumpedcacique | Yellow-rumped cacique, *Cacicus cela* | both | sightings only (GBIF 3141 and 5584) | added, new |
+| piedlapwing | Pied lapwing, *Hoploxypterus cayanus* | both | sightings only (GBIF 104 and 169) | added, new; at low water alone |
+| nightheron | Black-crowned night heron, *Nycticorax nycticorax* | both | sightings only (GBIF 44 and 266) | added |
+| laddertailednightjar | Ladder-tailed nightjar, *Hydropsalis climacocerca* | both | sightings only (GBIF 302 and 556) | added, new |

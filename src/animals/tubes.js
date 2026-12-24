@@ -108,6 +108,8 @@ export function onTube(tube, u, round, at) {
   ringAt(tube, u);
   onRing(round, at);
 }
+/* how much the place that onTube or onRing gave last faces the eye: 1 straight, 0 at the outline, below that away from it */
+export const faces = () => faceAlong * eyeAlong + faceUp * eyeUp + faceSide * eyeSide;
 /* how light a patch of skin is that faces so: the side the sun is on, and more so what is turned up to the sky */
 export const lightOf = (along, up, side) =>
   lerp(0.72, 1.05, 0.5 + 0.5 * (along * sunAlong + side * sunSide)) * lerp(0.62, 1.14, smooth(-0.95, 0.85, up));

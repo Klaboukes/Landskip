@@ -22,6 +22,7 @@ import {sitsAt, swimsFrom} from '../world/ponds.js';
 import {amble, beast, feed, mouth, reachTop, travel} from './beasts.js';
 import {bound, roo} from './kangaroos.js';
 import {boughs, sitter, takeSeats} from './proboscis.js';
+import {percher} from './hoatzin.js';
 import {lemur, lope} from './lemurs.js';
 import {wade, wader, wash} from './waders.js';
 import {paddle, swimmer, waterline} from './swimmers.js';
@@ -36,6 +37,7 @@ import {swarmWorld, swarmStep, swarm} from './swarm.js';
 import {clearSkeins, paintSkein, hangSkeins, skein, farBird} from './skeins.js';
 import {clearCrowds, paintCrowd, hangCrowds, crowdAt, sinceAlarm} from './rising.js';
 import {paintColony, paintHauled} from './icefolk.js';
+import {paintPenguins} from './penguins.js';
 import {paintIslanders} from './islanders.js';
 import {bandWorld, flamingos, membersOf, paintBand} from './flamingos.js';
 import {shoalWorld, shoalStep, shoal, shoalAway} from './shoal.js';
@@ -675,7 +677,7 @@ function troop(group, def, time, cosView) {
     mark(animal.x, animal.y, animal.z, size);
     animal.sv = shadeAt(animal.x, animal.z);
     animal.asleep = !!group.g.rest;
-    sitter(bodyLayer, opacity, birth, animal, def, time);
+    (def.plume ? percher : sitter)(bodyLayer, opacity, birth, animal, def, time);
   }
 }
 /* THE FOUR-LEGGED ANIMALS: the herd here; how each walks and how it is painted is in beasts.js */
@@ -1540,7 +1542,7 @@ const PAINTERS = {
     def.gator
       ? gators(group, def, time, dt, cosView)
       : group.g.hauled
-        ? (def.folk ? paintIslanders : paintHauled)(group, def, time, lent(cosView))
+        ? (def.folk === 'penguin' ? paintPenguins : def.folk ? paintIslanders : paintHauled)(group, def, time, lent(cosView))
         : crawlers(group, def, time, dt, cosView),
   swim: swims, whale: cetaceans, dolphin: cetaceans, school: schools, glide: glides, jelly: jellies
 };

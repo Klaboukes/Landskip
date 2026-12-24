@@ -197,7 +197,7 @@ const KIND = {
   Limosa: 'small', Vanellus: 'small', Porphyrio: 'small', Lagopus: 'fowl', Lyrurus: 'fowl', Perdix: 'fowl', Alectoris: 'fowl',
   Numida: 'fowl', Callipepla: 'fowl', Phasianus: 'fowl', Tympanuchus: 'fowl', Gallus: 'fowl',
   Coua: 'roadrunner', Dromas: 'small', Anhinga: 'heron', Aramus: 'ibis',
-  Jabiru: 'stork', Theristicus: 'ibis', Chauna: 'goose', Rhea: 'rhea', Jacana: 'small',
+  Jabiru: 'stork', Theristicus: 'ibis', Chauna: 'goose', Anhima: 'goose', Hoploxypterus: 'small', Rhea: 'rhea', Jacana: 'small',
   Neotis: 'bustard', Tetrax: 'bustard',
   Tetraogallus: 'fowl',
   Dromaius: 'emu', Ardeotis: 'kori', Ocyphaps: 'fowl', Geophaps: 'fowl',
@@ -215,6 +215,11 @@ const GENERA = {
   Chauna: {
     tib: 0.15, tar: 0.17, bl: 0.6, bd: 0.31, bw: 0.15, tilt: 0.16, nl: 0.27, nw: 0.1, nt: 0.058, up: [0.06, 0.25], rest: [0.03, 0.12],
     hl: 0.085, hd: 0.066, bk: 0.045, bkw: 0.032, toe: 0.12, tw: 0.034, crest: 'quill', ring: [0.42, 0.62], str: 1.75
+  },
+  /* a horned screamer: heavier still, and in place of the crest one thin quill that stands up from its brow */
+  Anhima: {
+    tib: 0.14, tar: 0.16, bl: 0.64, bd: 0.32, bw: 0.155, tilt: 0.14, nl: 0.27, nw: 0.1, nt: 0.056, up: [0.08, 0.25], rest: [0.03, 0.12],
+    hl: 0.085, hd: 0.066, bk: 0.05, bkw: 0.034, toe: 0.13, tw: 0.036, crest: 'quill', str: 1.7
   },
   /* a jacana: a small hen on stilts, with toes as long as its legs, that share its weight over a leaf */
   Jacana: {

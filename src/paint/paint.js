@@ -13,6 +13,7 @@ import * as THREE from 'three';
 import {swellPhases} from '../world/wind.js';
 import {rollNow, calmNow} from '../world/rolling.js';
 import {paintCumulus} from './cumulus.js';
+import {paintFarBanks} from './farbanks.js';
 import {paintFarberg} from './farberg.js';
 import {setStormlight} from './stormlight.js';
 import {
@@ -33,9 +34,11 @@ import {bankOver} from './mosslava.js';
 import {paintVolcanoes} from './volcanoes.js';
 import {douse, paintSnowCones, smoke, smoking} from './snowcones.js';
 import {paintIceCap} from './icecaps.js';
+import {paintCapeFolds} from './capefolds.js';
 import {paintTowers} from './towers.js';
 import {paintCrust} from './saltcrust.js';
 import {paintDrifts} from './drifts.js';
+import {heathTone, paintHeath} from './heathland.js';
 import {paintBareGround} from './bareground.js';
 import {driftAt, paved} from '../world/bareland.js';
 import {openShower, moveShower} from './curtain.js';
@@ -1343,6 +1346,12 @@ export function groundAlb(x, z, height, ny, under = false) {
     const stony = paved(W, x, z);
     if (stony > 0) colour = mix3(colour, times(ground.pave, 0.8 + 0.4 * n3), stony * 0.88);
   }
+  /* heath closes over the ground (heathland.js): its tones bush by bush, and dark between them */
+  if (ground.heath && elevation > 0.9) {
+    const pick = (n3 * 7.3 + n4 * 5.1) % 1,
+      tone = times(heathTone(W, x, z, pick), 0.62 + 0.6 * n1);
+    colour = mix3(colour, n3 < 0.4 ? times(tone, 0.6) : tone, Math.min(0.95, biome.heath * 0.68) * smooth(0.9, 2.4, elevation + (n1 - 0.5)));
+  }
   const silk = silkAt(x, z);
   if (silk > 0) colour = mix3(colour, SILK_COL, silk * (0.36 + 0.3 * smooth(0.3, 0.7, n1) + 0.24 * smooth(0.45, 0.8, n3)));
   /* a bog in dry country (moor, its colour): green as far as the water reaches, and the dry ground begins where it ends */
@@ -1407,6 +1416,9 @@ export function groundAlb(x, z, height, ny, under = false) {
   colour =
     elevation > 0
       ? mix3(ground.sand, colour, smooth(...W.banks.sand, elevation + (n1 - 0.5) * (W.banks.sand[1] - W.banks.sand[0]) * 1.11))
+      : ground.tea /* black water over white sand: amber a man's depth down (amazon.js). Not sooner: a stroke of the
+           bed is long, and its tip stands out of the water at the foot of a bank, where it was a dark lump */
+        ? mix3(ground.sand, ground.tea, smooth(0.6, 3.4, -elevation + (n1 - 0.5) * 0.3))
       : ground.brine && !ground.moor /* a salt lake: what colours its water lies on its bed as well */
         ? mix3(ground.sand, ground.brine, smooth(0.02, 0.3, -elevation + (n1 - 0.5) * 0.25))
         : mix3(ground.sand, mix3(ground.sand, ground.bed || BED_COLOR, 0.62), smooth(1, 20, -elevation + (n1 - 0.5) * 8));
@@ -1747,6 +1759,11 @@ function buildGround(k, lv, strokes, base, early, time) {
     /* on bare lava the brush follows its folds, in shorter strokes that each catch the light their own way (lavas.js) */
     const rocky = W.lava && W.lava.at(x, z) > 0.5;
     if (rocky) len *= 0.72;
+    /* on heath the brush dabs: short and broad, bush by bush (heathland.js) */
+    if (W.biomeDef.heath) {
+      len *= 0.7;
+      widthRatio *= lerp(1, 1.75, Math.min(1, W.biomeDef.heath / 1.3));
+    }
     /* bare sand has the wind's ripples: each stroke lies along one, on the side in the light or the other (sands.js) */
     let ripple = null;
     if (lv && !sand && W.biomeDef.ripples && R() < rippled(W, heightAt(x, z) - SEA, 1 - normalAt(x, z)[1])) {
@@ -1793,12 +1810,12 @@ function buildGround(k, lv, strokes, base, early, time) {
           ? fallAngle + (R() - 0.5) * 0.6
           : Math.abs(elevation) < 3
             ? fallAngle + Math.PI / 2 + (R() - 0.5) * 0.3
-            : meadow + (R() - 0.5) * (lv ? 0.8 : 0.55);
+            : meadow + (R() - 0.5) * (W.ground.heath ? 2.6 : lv ? 0.8 : 0.55);
     const way = ripple ? ripple.way + (R() - 0.5) * 0.12 : sand ? sand.at[2] : rocky && !bed ? W.lava.folds(x,
       z) + (R() - 0.5) * 0.9 : angle;
     dx = Math.cos(way);
     dz = Math.sin(way);
-    if (!sand && !rocky && !ripple && !bed && steep <= 0.2 && Math.abs(elevation) >= 3 && R() < 0.25) {
+    if (!sand && !rocky && !ripple && !W.ground.heath && !bed && steep <= 0.2 && Math.abs(elevation) >= 3 && R() < 0.25) {
       len *= between(1.5, 2.3);
       widthRatio *= 0.62;
     }
@@ -2281,6 +2298,13 @@ function paintFar() {
     farMesh.sync();
     return;
   }
+  /* the far shore of a river that is kilometres wide, and the clouds that stand over it (farbanks.js) */
+  if (W.biomeDef.farbanks) {
+    if (W.biomeDef.cumulus) paintCumulus(farStrokes, W);
+    paintFarBanks(farStrokes, W);
+    farMesh.sync();
+    return;
+  }
   /* the snow-striped cones of Kamchatka (snowcones.js) */
   if (W.biomeDef.snowcones) {
     paintSnowCones(farStrokes, W);
@@ -2290,6 +2314,12 @@ function paintFar() {
   /* the ice over Iceland and the table mountains before it (icecaps.js) */
   if (W.biomeDef.icecap) {
     paintIceCap(farStrokes, W);
+    farMesh.sync();
+    return;
+  }
+  /* the table and the tilted ranges of the Cape (capefolds.js) */
+  if (W.biomeDef.capefolds) {
+    paintCapeFolds(farStrokes, W);
     farMesh.sync();
     return;
   }
@@ -3062,7 +3092,8 @@ function paintTile(piece, early) {
 } /* a tile that fails stays bare; the rest goes on */
 /* does anything grow in a region: on its land, or, round an island with a reef, on the bed of its sea. Until 2026-12-21
    only regions with land in them were asked, and all corals further out were never painted */
-const grows = region => region.land || (!!W.reef && W.plantsIn[region.k].length > 0);
+/* a flooded forest stands where no land shows (W.flood) */
+const grows = region => region.land || ((!!W.reef || W.flood > 0) && W.plantsIn[region.k].length > 0);
 /* and on the plants of a region, the same way */
 function paintPlants(region, early) {
   if (!region.work) region.work = hooks.plants(region, early);
@@ -3130,6 +3161,7 @@ export function setWorld(world, time) {
   attenuation = world.att || 0;
   bedFall = (world.reef && world.reef.sea.fall) || 0.05;
   uniforms.uUnder.value = UNDER ? 1 : 0;
+  uniforms.uFlood.value = world.flood > 0 ? 1 : 0;
   uniforms.uClear.value = world.reef ? world.reef.sea.clear || REEF_CLEAR : world.biomeDef.dark || 1;
   uniforms.uRed.value = (world.reef && world.reef.sea.red) || 0;
   uniforms.uBed.value = world.bed;
@@ -3221,7 +3253,8 @@ export function setWorld(world, time) {
   paintSky();
   paintFar();
   farWood.n = 0;
-  if (W.biomeDef.ridges) paintFarWood(farWood, W);
+  if (W.biomeDef.ridges || W.biomeDef.farbanks) paintFarWood(farWood, W);
+  if (W.biomeDef.heath) paintHeath(farWood, W, startTime);
   farWoodMesh.sync();
   paintDunes();
   bergs.paint(W);
@@ -3413,7 +3446,8 @@ function paintMirror() {
     if (hooks.mirror) hooks.mirror(true);
     for (const region of regions) {
       if (region.off) continue;
-      const visible = region.hi > SEA && region.d < 420 && seen(region, true);
+      /* a flooded forest has its image, though its ground lies under the water */
+      const visible = (region.hi > SEA || W.flood > 0) && region.d < 420 && seen(region, true);
       if (region.l1) {
         region.l1.M.visible = visible && region.d < 110;
         region.l1.M.coarse(1);

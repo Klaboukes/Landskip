@@ -28,7 +28,7 @@ export function paintFarWood(strokes, W) {
   strokes.n = 0;
   const count = Math.ceil(OUT / CELL),
     /* on a coast the beach stays free, in a swamp they stand down to the water */
-    lowest = SEA + (W.layout === 'coast' ? 2.2 : 0.45),
+    lowest = SEA + (W.layout === 'coast' ? 2.2 : 0.45) - W.flood,
     taken = new Set(),
     cellOf = (x, z) => `${Math.floor(x / ROOM)} ${Math.floor(z / ROOM)}`;
   for (const plant of W.plants) if (!W.flora[plant.species].def.small) taken.add(cellOf(plant.x, plant.z));
@@ -39,7 +39,8 @@ export function paintFarWood(strokes, W) {
         roll = R(),
         off = Math.hypot(x, z),
         inside = Math.max(Math.abs(x), Math.abs(z)) < HALF + 20;
-      if (off > OUT || (inside && (offLoop(W, x, z)[0] < CLEAR || taken.has(cellOf(x, z))))) continue;
+      /* beside a great river the water is open, and one sees a long way: there they stand past the edge of the map alone */
+      if (off > OUT || (inside && W.biomeDef.farbanks) || (inside && (offLoop(W, x, z)[0] < CLEAR || taken.has(cellOf(x, z))))) continue;
       const ground = groundAt(W, x, z);
       if (ground < lowest) continue;
       const pick = valueNoise(x * 0.02 + 40, z * 0.02 + W.seed) * (GREENS.length - 1.01),

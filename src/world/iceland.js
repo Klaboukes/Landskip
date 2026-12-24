@@ -104,15 +104,15 @@ export const REGION = {
     autumn: {
       name: 'September', looks: {golden: 2, silver: 1.8, azure: 1.4, ember: 0.4, rose: 0.8},
       ground: {
-        grassA: rgb(0.27, 0.29, 0.07), grassB: rgb(0.42, 0.25, 0.07), moss: rgb(0.35, 0.38, 0.22), moss2: rgb(0.29, 0.34, 0.075)
+        grassA: rgb(0.27, 0.29, 0.07), grassB: rgb(0.35, 0.28, 0.08), moss: rgb(0.35, 0.38, 0.22), moss2: rgb(0.29, 0.34, 0.075)
       },
-      away: ['tern', 'whimbrel', 'jaeger', 'kittiwake', 'commonmurre']
+      away: ['tern', 'whimbrel', 'kittiwake', 'commonmurre']
     },
     winter: {
       name: 'winter', snow: 0.75, ice: 1.1, sky: {noon: 0, snow: 1.3, night: 2}, looks: {rose: 2.2, silver: 1.8, azure: 1.2, golden: 0.8},
       away: [
         'tern', 'whimbrel', 'europeangoldenplover', 'pinkfoot', 'greylag', 'redthroated', 'redshank', 'dunlin', 'gannet', 'kittiwake', 'commonmurre',
-        'ringedplover', 'greenwinged', 'humpback', 'minke'
+        'ringedplover', 'humpback', 'minke'
       ]
     }
   },
@@ -127,7 +127,7 @@ export const REGION = {
   ground: {
     sand: LAVA_SAND, rock: rgb(0.1, 0.1, 0.112), rock2: rgb(0.17, 0.14, 0.125), block: rgb(0.075, 0.075, 0.085),
     lava: rgb(0.045, 0.045, 0.052), lava2: rgb(0.1, 0.085, 0.08), moss: rgb(0.34, 0.39, 0.23), moss2: rgb(0.25, 0.38, 0.07), bed: rgb(0.03, 0.05, 0.06),
-    grassA: rgb(0.17, 0.32, 0.045), grassB: rgb(0.29, 0.39, 0.075), veil: 0.3, water: rgb(0.012, 0.06, 0.085)
+    grassA: rgb(0.17, 0.32, 0.045), grassB: rgb(0.29, 0.39, 0.075), veil: 0.12, cushions: 0.05, water: rgb(0.012, 0.06, 0.085)
   },
   lava: {
     share: {plain: 0.52, hills: 0.3, coast: 0.3, bay: 0.34, lakes: 0.3}, sands: [[1, LAVA_SAND]], blocks: [120, 24], shallow: 0.8

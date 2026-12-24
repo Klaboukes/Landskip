@@ -303,7 +303,7 @@ export function paintIceCap(strokes, W) {
       /* its mass, from the foot up to a broken tip; then a face in the light and the splits between its columns */
       for (const [shift, top, broad] of [[-0.26, 0.72, 0.55], [0.24, 0.86, 0.5], [0, 1, 0.62]])
         lay([place(own + side(shift * 1.3), off, -14), place(own + side(shift) + (lean * 0.4) / off, off, tall * top * 0.5), place(own + side(shift * 0.5) + lean / off, off, tall * top)],
-          wide * broad, mix3(BEDS[0], BEDS[1], between(0.1, 0.5)), faces(own, shift * 3, 0.3), 0.95, 1, 0.12, off, 60);
+          wide * broad, mix3(BEDS[0], BEDS[1], between(0.1, 0.5)), faces(own, shift * 3, 0.3), 0.95, 0, 0.12, off, 60);
       for (let i = 0; i < 6; i++) {
         const shift = between(-0.36, 0.36),
           from = between(0.02, 0.4),

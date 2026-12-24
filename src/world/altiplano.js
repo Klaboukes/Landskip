@@ -10,14 +10,14 @@ import {
 
 export const FLORA = {
   quenoa: tree('Queñoa', 'Polylepis tarapacana', 'round', 2, 4.2, 1.05,
-    evergreen([rgb(0.19, 0.25, 0.1), rgb(0.24, 0.28, 0.13)]), rgb(0.33, 0.13, 0.07), {trunk2: rgb(0.55, 0.26, 0.14), solo: 4}
+    evergreen([rgb(0.27, 0.33, 0.13), rgb(0.32, 0.36, 0.16)]), rgb(0.42, 0.17, 0.09), {trunk2: rgb(0.55, 0.26, 0.14), solo: 4}
   ),
   pasacana: tree('Cardón grande', 'Leucostele atacamensis', 'cactus', 3.5, 9, 0.09, evergreen(rgb(0.25, 0.29, 0.13)), rgb(0.25, 0.29, 0.13), {
     solo: 6
   }),
   yareta: shrub('Yareta', 'Azorella compacta', 0.4, 1.2, 1.5, evergreen([rgb(0.27, 0.45, 0.07), rgb(0.33, 0.5, 0.09)]), {solo: 1}),
   tola: shrub('Tola', 'Parastrephia quadrangularis', 0.5, 1.2, 1,
-    evergreen([rgb(0.21, 0.26, 0.09), rgb(0.26, 0.28, 0.1)]), {bloom: {rains: rgb(0.85, 0.66, 0.16)}, solo: 3}
+    evergreen([rgb(0.31, 0.35, 0.13), rgb(0.36, 0.37, 0.14)]), {bloom: {rains: rgb(0.85, 0.66, 0.16)}, solo: 3}
   ),
   leatola: shrub('Broom tola', 'Baccharis tola', 0.5, 1.1, 1,
     evergreen([rgb(0.27, 0.3, 0.12), rgb(0.31, 0.32, 0.14)]), {bloom: {dry: rgb(0.86, 0.8, 0.62)}, solo: 2}
@@ -29,8 +29,8 @@ export const FLORA = {
     evergreen([rgb(0.2, 0.22, 0.09), rgb(0.24, 0.24, 0.1)]), {bloom: {rains: rgb(0.92, 0.5, 0.08), dry: rgb(0.7, 0.42, 0.14)}, solo: 1}
   )
 };
-const GOLD = rgb(0.74, 0.58, 0.25),
-  RIPE = rgb(0.62, 0.55, 0.22);
+const GOLD = rgb(0.72, 0.52, 0.19),
+  RIPE = rgb(0.62, 0.5, 0.16);
 export const LOW = {
   ichu: grass('Ichu', 'Jarava ichu', 0.45, 0.9, {col: {dry: GOLD, rains: RIPE}, bare: 1, sparse: 0.95}),
   pajabrava: grass('Paja brava', 'Festuca orthophylla', 0.35, 0.7, {
@@ -40,12 +40,12 @@ export const LOW = {
   oxychloe: cushion('Oxychloe', 'Oxychloe andina', 0.1, 0.24, rgb(0.9, 0.88, 0.72), null, 'shore'),
   werneria: cushion('Bog werneria', 'Werneria pygmaea', 0.05, 0.12, rgb(0.95, 0.94, 0.9), ['rains'], 'shore'),
   andeangentian: cushion('Andean gentian', 'Gentiana sedifolia', 0.05, 0.1, rgb(0.36, 0.45, 0.92), ['rains'], 'shore'),
-  pycnophyllum: cushion('Pycnophyllum', 'Pycnophyllum molle', 0.1, 0.22, rgb(0.42, 0.44, 0.13), null, 'meadow'),
+  pycnophyllum: cushion('Pycnophyllum', 'Pycnophyllum molle', 0.1, 0.22, rgb(0.42, 0.44, 0.13), null, 'meadow', {tint: 0.1}),
   puskayo: cushion('Puskayo', 'Cumulopuntia boliviana', 0.15, 0.3, rgb(0.95, 0.6, 0.1), null, 'meadow', {
-    shift: {dry: {fl: 'none'}}
+    tint: 0.06, shift: {dry: {fl: 'none'}}
   }),
-  nototriche: cushion('Nototriche', 'Nototriche turritella', 0.05, 0.12, rgb(0.76, 0.62, 0.86), ['rains'], 'meadow'),
-  calandrinia: cushion('Cushion purslane', 'Calandrinia compacta', 0.05, 0.12, rgb(0.9, 0.2, 0.55), ['rains'], 'meadow')
+  nototriche: cushion('Nototriche', 'Nototriche turritella', 0.05, 0.12, rgb(0.76, 0.62, 0.86), ['rains'], 'meadow', {tint: 0.06}),
+  calandrinia: cushion('Cushion purslane', 'Calandrinia compacta', 0.05, 0.12, rgb(0.9, 0.2, 0.55), ['rains'], 'meadow', {tint: 0.08})
 };
 const WHITE = rgb(0.94, 0.94, 0.93),
   BLACK = rgb(0.04, 0.04, 0.045);
@@ -54,11 +54,11 @@ export const FAUNA = {
   vicuna: quad('Vicuña', 'Vicugna vicugna', 0.86, [4, 9], 'meadow', rgb(0.56, 0.33, 0.155), rgb(0.9, 0.85, 0.76), {
     len: 1.02, deep: 0.4, leg: 0.6, neck: 0.52, na: 0.95, head: 0.27, pale: 1, legc: rgb(0.74, 0.58, 0.4), groups: [1, 3], spread: 1.6
   }),
-  culpeo: quad('Culpeo', 'Lycalopex culpaeus', 0.42, [1, 1], 'meadow', rgb(0.38, 0.33, 0.27), rgb(0.6, 0.32, 0.14), {
-    len: 1.5, deep: 0.4, leg: 0.56, neck: 0.3, na: 0.4, head: 0.42, brush: 1, nograze: 1, hunt: 1, groups: [1, 1], legc: rgb(0.62, 0.34, 0.15)
+  culpeo: quad('Culpeo', 'Lycalopex culpaeus', 0.42, [1, 1], 'meadow', rgb(0.4, 0.25, 0.13), rgb(0.42, 0.32, 0.21), {
+    len: 1.5, deep: 0.42, leg: 0.52, neck: 0.3, na: 0.4, head: 0.36, brush: 1, nograze: 1, hunt: 1, groups: [1, 1], legc: rgb(0.62, 0.34, 0.15)
   }),
-  viscacha: quad('Southern viscacha', 'Lagidium viscacia', 0.24, [3, 7], 'crag', rgb(0.42, 0.36, 0.28), rgb(0.62, 0.53, 0.38), {
-    len: 1.75, deep: 0.74, leg: 0.24, neck: 0.12, na: 0.4, head: 0.46, thick: 1, muz: rgb(0.62, 0.55, 0.43), tailc: rgb(0.14, 0.09, 0.06),
+  viscacha: quad('Southern viscacha', 'Lagidium viscacia', 0.24, [3, 7], 'crag', rgb(0.33, 0.27, 0.2), rgb(0.5, 0.4, 0.26), {
+    len: 1.5, deep: 0.66, leg: 0.34, neck: 0.12, na: 0.6, head: 0.46, ear: 1.5, plainear: 1, tailc: rgb(0.14, 0.085, 0.05),
     groups: [1, 3]
   }),
   /* three flamingos of the same lakes: James's the smallest, its bill yellow and its legs red; the Andean black over the
@@ -105,8 +105,8 @@ export const FAUNA = {
     col2: rgb(0.1, 0.075, 0.06), cheek: rgb(0.86, 0.82, 0.73), breast: rgb(0.66, 0.57, 0.45), back: rgb(0.36, 0.31, 0.26), prim: rgb(0.2, 0.18, 0.16),
     stern: rgb(0.5, 0.48, 0.45), bill: rgb(0.2, 0.46, 0.72), feet: rgb(0.4, 0.42, 0.44)
   }),
-  crestedduck: swimmer('Crested duck', 'Lophonetta specularioides', 0.6, [2, 8], rgb(0.5, 0.41, 0.31), {
-    col2: rgb(0.62, 0.55, 0.45), mask: rgb(0.24, 0.18, 0.13), breast: rgb(0.56, 0.42, 0.3), back: rgb(0.34, 0.27, 0.21), prim: rgb(0.13, 0.11, 0.1),
+  crestedduck: swimmer('Crested duck', 'Lophonetta specularioides', 0.6, [2, 8], rgb(0.39, 0.31, 0.23), {
+    col2: rgb(0.47, 0.4, 0.32), mask: rgb(0.27, 0.2, 0.15), breast: rgb(0.42, 0.3, 0.21), back: rgb(0.34, 0.27, 0.21), prim: rgb(0.13, 0.11, 0.1),
     tail: rgb(0.09, 0.08, 0.07), bill: rgb(0.15, 0.15, 0.16), eye: rgb(0.9, 0.55, 0.1), feet: rgb(0.2, 0.2, 0.2), fleck: rgb(0.32, 0.24, 0.17)
   }),
   wilsonsphalarope: swimmer("Wilson's phalarope", 'Phalaropus tricolor', 0.23, [10, 30], rgb(0.86, 0.86, 0.85), {
@@ -155,8 +155,8 @@ const LAGOONS = {
   white: {title: 'The white lagoon', band: 'saltlakes', weight: 1.2, layouts: INLAND, ground: {brine: rgb(0.42, 0.55, 0.56), water: rgb(0.08, 0.15, 0.17), own: 0.45}},
   mirror: {title: 'The mirror of salt', not: OFF_THE_SALT, season: 'rains', layouts: ['saltflat'], flood: 0.17, still: 0.75, boulders: 150, ground: {...ISLAND, brine: rgb(0.8, 0.8, 0.8), own: -0.92}},
   bog: {
-    title: 'Bofedal', layouts: ['wetland'],
-    ground: {moor: rgb(0.29, 0.42, 0.09), sand: rgb(0.33, 0.35, 0.13), water: rgb(0.02, 0.06, 0.07), salt: 0}
+    title: 'Bofedal', still: 0.6, layouts: ['wetland'],
+    ground: {moor: rgb(0.28, 0.42, 0.085), sand: rgb(0.36, 0.42, 0.13), brine: rgb(0.74, 0.86, 0.98), own: -0.7, water: rgb(0.02, 0.08, 0.12), salt: 0}
   },
   crust: {title: 'The plain of salt', not: [...OFF_THE_SALT, ...WATERBIRDS], season: 'dry', layouts: ['saltflat'], flood: -0.32, crust: 1, boulders: 150, ground: ISLAND}
 };
@@ -184,10 +184,10 @@ export const REGION = {
     andeangentian: [0.3, 0.6]
   },
   hill: [5, 12],
-  looks: {puna: 2.6, golden: 1.4, rose: 0.7, ember: 0.9, silver: 0.4, jade: 0.2},
+  looks: {puna: 2.6, golden: 1.4, rose: 0.5, ember: 0.4, silver: 0.4, jade: 0.2},
   sky: {noon: 0.8, grey: 0.15, mist: 0, rain: 0.4, storm: 0.6, night: 1.4},
   ground: {
-    sand: rgb(0.78, 0.76, 0.72), rock: rgb(0.36, 0.25, 0.18), rock2: rgb(0.47, 0.33, 0.22), salt: 1,
+    sand: rgb(0.78, 0.76, 0.72), rock: rgb(0.47, 0.35, 0.26), rock2: rgb(0.56, 0.42, 0.3), salt: 1,
     grassA: rgb(0.45, 0.32, 0.18), grassB: rgb(0.38, 0.23, 0.135), tufts: rgb(0.72, 0.56, 0.24)
   },
   far: [6, 9],

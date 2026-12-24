@@ -491,8 +491,13 @@ FRAMES.vicuna = {
   head: 'hoofed', flare: 0.5, wd: 0.54, str: 1.1, sw: 0.3, pace: 1.1, up: 1.24, nl: 1.24, nk: 0.44, nbf: 0.42, nbu: 0.76, croup: 1, dip: 0.015,
   rump: 0.1, tuck: 0.72, face: -0.3, graze: -1.25, hdd: 0.5, arm: 0.115, gask: 0.165, can: 0.042, ear: 1.05, tail: 'flag'
 };
-/* a viscacha: a marmot's body with a hare's ears, that sits upright on its rock with its long tail curled behind it */
-FRAMES.viscacha = {...FRAMES.marmot, tail: 'curl', head: 'hare', ear: 0.75, hdd: 0.72, mz: 0.7, sit: 0.85, sita: 1.05, wd: 0.86, rump: 0.36};
+/* a viscacha: the round back and the long hind feet of a hare, a blunter head with shorter ears, and a marmot's way of
+   sitting upright, on its rock, with its long tail curled behind it */
+const {sit, sita, sitb, sitd, sitn, sitv, hand} = FRAMES.marmot;
+FRAMES.viscacha = {
+  ...FRAMES.hare, sit, sita, sitb, sitd, sitn, sitv, hand, hgf: 0.02, hgu: -0.4, tail: 'curl', wd: 0.9, mz: 0.68, hdd: 0.76, nk: 1.1, can: 0.12,
+  dip: -0.13
+};
 const FRAME_OF_GENUS = {
   Bison: 'bison', Ovibos: 'muskox', Syncerus: 'ox', Taurotragus: 'eland', Connochaetes: 'gnu', Alces: 'moose',
   Equus: 'horse', Capreolus: 'roe', Rangifer: 'caribou', Loxodonta: 'elephant', Eudorcas: 'antelope', Aepyceros: 'antelope',
@@ -2837,7 +2842,7 @@ const HEAD = {
         0.02, 0.3, z0, 0.02 + earAlong * 0.5 - 0.03 * earRaise, 0.3 + earUp * 0.5 + 0.05 * (1 - earRaise),
         (z0 + z2) * 0.5, 0.02 + earAlong, 0.3 + earUp, z2, earWidth, headColour1, earColour, 2, 0.3, liftBase, bodyDetail
       );
-      if (midDetail > 0)
+      if (midDetail > 0 && !def.plainear)
         headStroke(
           0.02 + earAlong * 0.82, 0.3 + earUp * 0.82, lerp(z0, z2, 0.82), 0.02 + earAlong * 0.91, 0.3 + earUp * 0.91,
           lerp(z0, z2, 0.91), 0.02 + earAlong, 0.3 + earUp, z2, 0.22, blackColour, blackColour, 2, 0.35,

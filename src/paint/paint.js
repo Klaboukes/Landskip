@@ -1275,7 +1275,7 @@ export function groundAlb(x, z, height, ny) {
   colour =
     elevation > 0
       ? mix3(ground.sand, colour, ground.salt ? smooth(0.45, 1.5, elevation + (n1 - 0.5) * 1.5) : smooth(0.5, 2.3, elevation + (n1 - 0.5) * 2))
-      : ground.brine /* a salt lake: what colours its water lies on its bed as well */
+      : ground.brine && !ground.moor /* a salt lake: what colours its water lies on its bed as well */
         ? mix3(ground.sand, ground.brine, smooth(0.02, 0.3, -elevation + (n1 - 0.5) * 0.25))
         : mix3(ground.sand, mix3(ground.sand, ground.bed || BED_COLOR, 0.62), smooth(1, 20, -elevation + (n1 - 0.5) * 8));
   /* a reef round an island (world.js: corals): where the corals stand, the bed is the dark rock they grow on. That is

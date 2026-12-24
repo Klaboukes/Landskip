@@ -101,8 +101,8 @@ const BROAD = {
   },
   /* queñoa: low and crooked, several red stems that wind apart, a dense dark cap of small leaf in cushions */
   quenoa: {
-    stems: 3, clear: 0.2, limbs: 4, rise: 0.75, deep: 0.62, shape: 'flat', cw: 1.05, lumps: 9, lump: 0.4, flat: 0.7, dabs: 4, airy: 0.35,
-    leaf: 0.5, body: 0, gnarl: 1, flare: 0.4, tw: 1.5, lean: 0.12
+    stems: 3, clear: 0.2, limbs: 4, rise: 0.75, deep: 0.62, shape: 'flat', cw: 1.05, lumps: 14, lump: 0.29, flat: 0.72, dabs: 4, airy: 0.45,
+    leaf: 0.24, body: 0, gnarl: 1, flare: 0.4, tw: 1.5, lean: 0.12
   },
   /* the birches: a slender leader, white bark, a narrow crown */
   birch: {

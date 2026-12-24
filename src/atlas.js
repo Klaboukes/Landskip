@@ -305,7 +305,7 @@ export function open(lastWorld) {
   since = idle = leaving = 0;
   mind(lastWorld);
   root.classList.add('opening', 'earth');
-  document.title = 'Landskip';
+  document.title = 'Landskip: a painted world to look at';
   setRows(true);
   makeRoom();
   setTimeout(fetchPictures, 3000);

@@ -9,7 +9,7 @@ How to read a line:
 
 - *checked against* names what was really read. **Wikipedia**: the article of the kind, for what it says about its range. **WCVP**: the World Checklist of Vascular Plants (Kew), by country, as GBIF serves it. **GBIF** and
   **iNaturalist** with a number: how many sightings are recorded in a rough box round the region. **A search's summary**: what a web search said the page says; the page itself was not read.
-- **Sightings only** is weak ground: it shows that the kind is seen there, not that it is wild there, nor how high, how deep or in which months. 1031 of the 1395 lines have no more than that (2026-12-23). No kind was taken out of a region or
+- **Sightings only** is weak ground: it shows that the kind is seen there, not that it is wild there, nor how high, how deep or in which months. 2039 of the 2403 lines have no more than that (2026-12-24). No kind was taken out of a region or
   moved on such ground alone, but where the line says *open*.
 - *open* is what could not be made sure. Such a kind stays where it was.
 

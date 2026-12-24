@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Landskip</title>
-<meta name="description" content="A painted world to leave open and look at. Every number is another one, with the real plants and animals of one region of the Earth.">
+<title>Landskip: a painted world to look at</title>
+<meta name="description" content="A painted world to leave open and look at. Every number is another world, with the real plants and animals of one region of the Earth.">
 <!-- what a shared link shows; the address of the picture has to be a whole one -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Landskip">
@@ -264,7 +264,7 @@ function sayWhy(lost) {
   else if (lost) words = 'The picture was lost: this device needed its memory for something else.', again = 'Paint it again';
   else if (!canvas.getContext('webgl2')) words = 'This browser cannot paint the picture. A newer browser may, and it is at its best on a computer. This is one of its worlds:';
   else words = 'Something went wrong, and there is no picture.', again = 'Try again';
-  box.innerHTML = '<p></p>' + (again ? '<button type="button"></button>' : location.protocol === 'file:' ? '' : '<img src="pictures/tundra-summer.jpg" alt="Caribou among the flowers of the tundra, in brush strokes">');
+  box.innerHTML = '<p></p>' + (again ? '<button type="button"></button>' : location.protocol === 'file:' ? '' : '<img src="pictures/tundra-summer.jpg" alt="Reindeer among the flowers of the tundra, in brush strokes">');
   box.firstChild.textContent = words;
   if (again) { box.lastChild.textContent = again; box.lastChild.onclick = function () { location.reload(); }; }
   box.style.display = 'flex';

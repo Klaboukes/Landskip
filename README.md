@@ -22,7 +22,7 @@ a wader or a turtle for a closer look. Some worlds lie under water: a reef, a ke
 <table>
 <tr>
 <td width="50%"><a href="https://klaboukes.github.io/Landskip/#26"><img src="pictures/prairie-winter.jpg" alt="Bison in the snow beside a winding water under a pink sky"></a><br>Prairie potholes, winter, last light: <a href="https://klaboukes.github.io/Landskip/#26">world 26</a></td>
-<td width="50%"><a href="https://klaboukes.github.io/Landskip/#102"><img src="pictures/tundra-summer.jpg" alt="Caribou grazing among flowers on the tundra"></a><br>Open tundra, brief summer: <a href="https://klaboukes.github.io/Landskip/#102">world 102</a></td>
+<td width="50%"><a href="https://klaboukes.github.io/Landskip/#102"><img src="pictures/tundra-summer.jpg" alt="Reindeer grazing among flowers on the tundra"></a><br>Open tundra, brief summer: <a href="https://klaboukes.github.io/Landskip/#102">world 102</a></td>
 </tr>
 <tr>
 <td width="50%"><a href="https://klaboukes.github.io/Landskip/#30"><img src="pictures/savanna-night.jpg" alt="Umbrella thorns and elephants by a river under a half moon"></a><br>Delta in a great lake, a half moon: <a href="https://klaboukes.github.io/Landskip/#30">world 30</a></td>
@@ -61,11 +61,11 @@ Then open http://localhost:8765/ in a browser.
 
 ## Using it
 
-The page opens on a painted globe, with a mark where each of the thirty-three regions lies. It turns by itself, or under your hand. A click on a mark or on a name says where that is, in which seasons it can be seen and who lives there; a click on
+The page opens on a painted globe, with a mark where each of the thirty-three regions lies. It turns by itself, or under your hand. A click on a mark says where that is, in which seasons it can be seen and who lives there; "All places" lists the regions by name, to click instead. A click on
 a season paints a world of it, and a second click on the mark or the name one in any season. "Anywhere" gives a world as N does, and the last world of an earlier visit is marked with a ring and has a button. If nobody touches
 anything, the globe picks a place by itself after 40 seconds. An address with a number goes straight to its world.
 
-Inside a world, move the mouse: at the left stands what is told, its name, and at the right what is done, five painted icons (a new world, the Earth, hold still, sound, more). They go away again when the mouse rests.
+Inside a world, move the mouse: at the left stands what is told, its name, and at the right what is done, five painted icons (a new world, the Earth, hold still, sound, more). They go away again when the mouse rests. As a world opens they show by themselves for some seconds.
 In the middle, at the foot, it says what the eye is on its way to see.
 
 A click on the name opens the panel of the place: what is worth knowing of that part of the Earth, three animals to go and see, and the lists of all that live and grow there. Each list has the label of one kind on top:
@@ -83,7 +83,7 @@ the picture is) and the keys; a row there with one key can be clicked instead, f
 | I | About this place: the panel that the name of the world opens |
 | A click on a name in either list | The eye goes to one of them for a closer look, and then back to its loop. A click on the same name while it looks takes it on to another of that kind |
 | The mouse on a name | Its label comes on top of the list: its portrait, its scientific name, something worth knowing of the kind, and whether the eye can go to it |
-| H | The keys, in the panel of "More". A click beside an open panel, its cross, or Esc puts it away |
+| H or ? | The keys, in the panel of "More". A click beside an open panel, its cross, or Esc puts it away |
 | Space | Hold the eye still, or let it drift again. An eye that is held can still be steered, and stays where it is left |
 | F | Full screen |
 | P | A photograph of this moment: painted once more, four times as fine and with every stroke there is, and saved as a file by the browser, 7680x4320 in a window of that shape. The picture stands still for two or three seconds and then goes on |
@@ -123,7 +123,7 @@ No build step: plain ES modules, and three.js from `vendor/`. Every script in `s
 | --- | --- |
 | `index.html` | The page and its style |
 | `src/` | `main.js` (the page at work, the keys, when the eye looks closer by itself), `ui.js` (what lies over the picture), `atlas.js` (the Earth to choose a world from), `wait.js` (the wait for a world), `sketch.js` (the portrait on a label) |
-| `src/world/` | A world from its seed: `world.js` makes it; `nature.js` has the regions with their plants and animals, and the files beside it the seas, the shore, the ice and the small life; the wind, the day, and what happens in a world |
+| `src/world/` | A world from its seed: `world.js` makes it; `nature.js` has the regions with their plants and animals, and the files beside it the seas, the shore, the ice and the small life; the eighteen regions that came later have a file each (`newlands.js` lists them); the wind, the day, and what happens in a world |
 | `src/eye/` | The loop the eye goes, how it is steered, and how it finds a place to look from |
 | `src/paint/` | The brush (`brush.js`: every mark is one stroke, drawn by one shader), the sky, the land, the water, the light and the weather (`paint.js`), the globe, the photograph, and how rich a picture this machine can carry |
 | `src/plants/`, `src/animals/` | A file for each family: how it is built, how it moves, how it is painted. `flora.js` and `fauna.js` hold them together |

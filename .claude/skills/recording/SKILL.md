@@ -7,7 +7,7 @@ argument-hint: "[path to the .mp4 | nothing for the newest Snipping Tool recordi
 # Recording
 
 The owner records with the Windows Snipping Tool. Its files are in
-`C:\Users\barth\AppData\Local\Packages\Microsoft.ScreenSketch_8wekyb3d8bbwe\TempState\Recordings\` (newest last by name, `YYYYMMDD-HHMM-SS.*.mp4`), 30 fps, a few to 20 seconds, any size the owner dragged.
+`%LOCALAPPDATA%\Packages\Microsoft.ScreenSketch_8wekyb3d8bbwe\TempState\Recordings\` (newest last by name, `YYYYMMDD-HHMM-SS.*.mp4`), 30 fps, a few to 20 seconds, any size the owner dragged.
 
 **Everything goes in the scratchpad**: frames, averages, scripts. Nothing of it in the repo. Below, `$S` is the scratchpad, `$V` the recording.
 

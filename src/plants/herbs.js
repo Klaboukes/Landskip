@@ -2336,7 +2336,8 @@ export function cushion(
           0.03 + height * (berries ? 0.05 : 0.09),
           footColour,
           light(sprigColour),
-          2,
+          /* broken into its small bells: whole, it was one long petal */
+          berries ? 2 : leafage(2, 0.03 + height * 0.09, 0.02),
           0.55,
           sway * 0.5,
           sway * 1.5,
@@ -2508,7 +2509,7 @@ export function cushion(
             BODY + 0.05 * i, [point[0], point[1] - height * 0.15, point[2]],
             [point[0], point[1] + height * 0.12, point[2]],
             [point[0] + dx * u * 0.06, point[1] + height * (build.long || 0.4), point[2] + dz * u * 0.06],
-            0.03 + height * 0.06, dabColour, light(dabColour), 2, 0.3, sway, sway * 2.4, heath ? 0.31 : 0.4, 0.3, 0.8,
+            0.03 + height * 0.06, dabColour, light(dabColour), heath ? leafage(2, 0.03 + height * 0.06, 0.02) : 2, 0.3, sway, sway * 2.4, heath ? 0.31 : 0.4, 0.3, 0.8,
             NEARGO
           );
         else
@@ -2597,22 +2598,28 @@ export function cushion(
         {
           const length = height * (build.long || 0.4) * between(0.8, 1.2),
             top = [point[0] + dx * u * 0.08, point[1] + length, point[2] + dz * u * 0.08];
-          if (build.long) {
+          /* what carries its flowers: without it they hung in the air, one over the other */
+          if (build.long || heath) {
             const stalkColour = tone([0, 0.7, 0], 1);
             stroke(
-              FINE, [point[0], point[1] - height * 0.3, point[2]], point, mid(point, top), 0.008, stalkColour,
+              FINE, [point[0], point[1] - height * 0.3, point[2]], point, heath ? top : mid(point, top), 0.008, stalkColour,
               stalkColour, 1, 0.1, sway, sway * 2
             );
           }
-          for (let k = 0; k < 3; k++) {
-            const fraction = (k + 0.6) / 3,
+          /* a heather has many small bells, close together and to both sides of its twig */
+          const bells = heath ? 7 : 3,
+            reach = heath ? 0.1 : 0.15;
+          for (let k = 0; k < bells; k++) {
+            const fraction = (k + 0.6) / bells,
+              aside = heath ? (k % 2 ? 0.009 : -0.009) * (1.2 - fraction) : 0,
               spot = [
-                lerp(point[0], top[0], fraction) + between(-0.006, 0.006), lerp(point[1], top[1], fraction),
-                lerp(point[2], top[2], fraction) + between(-0.006, 0.006)
+                lerp(point[0], top[0], fraction) + between(-0.006, 0.006) + dx * aside, lerp(point[1], top[1], fraction),
+                lerp(point[2], top[2], fraction) + between(-0.006, 0.006) + dz * aside
               ],
-              width = build.long ? 0.022 : 0.016;
+              width = build.long ? 0.022 : heath ? 0.02 : 0.016;
             stroke(
-              FINE, [spot[0], spot[1] - length * 0.14, spot[2]], spot, [spot[0], spot[1] + length * 0.16, spot[2]],
+              FINE, [spot[0] + aside * dx, spot[1] - length * reach, spot[2] + aside * dz], spot,
+              [spot[0], spot[1] + length * reach, spot[2]],
               width * (1.2 - 0.3 * fraction), times(flowerColour, between(0.85, 1.15)), light(flowerColour), 2, 0.2,
               sway * 2, sway * 2.2, heath ? 0.31 : 0.4, 0.2
             );

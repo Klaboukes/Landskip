@@ -132,9 +132,9 @@ const BUILD = {
     bk: 0.05, bkw: 0.03, bill: 'heavy', face: -0.12, feed: -1.2, fth: 0.6, tw: 0.026, thw: 3.4, toe: 0.07, lat: 0.05,
     pace: 0.78, str: 1.65, bob: 0.14, mode: 'peck', tail: 'short'
   },
-  /* a bustard: a heavy level body on stout legs, a long thick neck, and its bill held up as if the world were beneath it.
+  /* the Australian bustard, of the kori's kin: a heavy level body on stout legs, a long thick neck, and its bill held up as if the world were beneath it.
      It stalks, step by step */
-  bustard: {
+  kori: {
     tib: 0.17, tar: 0.2, bl: 0.58, bd: 0.27, bw: 0.125, tilt: 0.14, lean: 0.28, nbf: 0.42, nbu: 0.28, nl: 0.34, nw: 0.085,
     nt: 0.058, up: [0.06, 0.32], rest: [0.05, 0.26], bow: -0.2, kink: 0.04, hl: 0.085, hd: 0.055, bk: 0.07, bkw: 0.028,
     face: 0.14, feed: -1.1, fth: 0.55, tw: 0.024, thw: 3, toe: 0.05, lat: 0.05, pace: 0.6, str: 1.3, bob: 0.2, mode: 'peck',
@@ -200,7 +200,7 @@ const KIND = {
   Jabiru: 'stork', Theristicus: 'ibis', Chauna: 'goose', Rhea: 'rhea', Jacana: 'small',
   Neotis: 'bustard', Tetrax: 'bustard',
   Tetraogallus: 'fowl',
-  Dromaius: 'emu', Ardeotis: 'bustard', Ocyphaps: 'fowl', Geophaps: 'fowl',
+  Dromaius: 'emu', Ardeotis: 'kori', Ocyphaps: 'fowl', Geophaps: 'fowl',
   Haliaeetus: 'eagle', Phoenicoparrus: 'flamingo', Chloephaga: 'goose', Tinamotis: 'fowl',
   Gallirallus: 'small', Apteryx: 'fowl', Anarhynchus: 'small'
 };

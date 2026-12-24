@@ -246,7 +246,7 @@ const KIND = {
   Hakea: 'olive', Polylepis: 'quenoa', 'Cupressus dupreziana': 'oldcypress', 'Tamarix aphylla': 'athel',
   Morinda: 'fruit', 'Cordia subcordata': 'dense', Conocarpus: 'low', Swietenia: 'dense', Xylocarpus: 'fig',
   Handroanthus: 'ipe', 'Tabebuia aurea': 'paratudo', Vochysia: 'dense', 'Ficus insipida': 'fig', Inga: 'cherry', Triplaris: 'alder',
-  Curatella: 'olive', Nyssa: 'tupelo', 'Quercus virginiana': 'spreading',
+  Nyssa: 'tupelo', 'Quercus virginiana': 'spreading',
   Curatella: 'olive', Scalesia: 'scalesia', 'Bursera graveolens': 'palosanto', Hippomane: 'dense', Psidium: 'low', Laguncularia: 'low',
   'Avicennia germinans': 'avicennia',
   Koompassia: 'tualang', Rubroshorea: 'dipterocarp', Shorea: 'dipterocarp', Dipterocarpus: 'dipterocarp', Dryobalanops: 'kapur',

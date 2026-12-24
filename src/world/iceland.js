@@ -122,12 +122,14 @@ export const REGION = {
     hills: 'Green hills under the ice', wetland: 'Bog of cotton grass'
   },
   hill: [7, 14],
+  /* the sand ends low, and moss and sedge come down to it (bank, of the ground: mosslava.js) */
+  banks: {sand: [0.06, 0.8], grass: [0.18, 0.7]},
   sky: {noon: 0.3, grey: 0.9, mist: 0.8, rain: 0.8, storm: 0.9, night: 0.8, before: 1.2, behind: 1.2},
   sunTop: 30,
   ground: {
     sand: LAVA_SAND, rock: rgb(0.1, 0.1, 0.112), rock2: rgb(0.17, 0.14, 0.125), block: rgb(0.075, 0.075, 0.085),
     lava: rgb(0.045, 0.045, 0.052), lava2: rgb(0.1, 0.085, 0.08), moss: rgb(0.34, 0.39, 0.23), moss2: rgb(0.25, 0.38, 0.07), bed: rgb(0.03, 0.05, 0.06),
-    grassA: rgb(0.17, 0.32, 0.045), grassB: rgb(0.29, 0.39, 0.075), veil: 0.12, cushions: 0.05, water: rgb(0.012, 0.06, 0.085)
+    grassA: rgb(0.17, 0.32, 0.045), grassB: rgb(0.29, 0.39, 0.075), bank: rgb(0.2, 0.29, 0.08), veil: 0.12, cushions: 0.05, water: rgb(0.012, 0.06, 0.085)
   },
   lava: {
     share: {plain: 0.52, hills: 0.3, coast: 0.3, bay: 0.34, lakes: 0.3}, sands: [[1, LAVA_SAND]], blocks: [120, 24], shallow: 0.8
@@ -148,11 +150,11 @@ export const REGION = {
   shrubN: [4, 6],
   low: [
     'redfescue', 'tuftedhair', 'sedge', 'lymegrass', 'nootkalupin', 'gardenangelica', 'cottongrass', 'scheuchzer', 'arcticthyme', 'avens', 'mosscampion', 'riverbeauty',
-    'cranesbill', 'marshmarigold', 'buttercup', 'thrift', 'bistort', 'grassofparnassus', 'heather', 'fringemoss', 'crowberry', 'dwarfwillow',
+    'cranesbill', 'marshmarigold', 'buttercup', 'thrift', 'bistort', 'grassofparnassus', 'heather', 'fringemoss', 'dwarfwillow',
     'saxifrage', 'tuftedsaxifrage'
   ],
-  alwaysLow: {summer: ['redfescue', 'nootkalupin', 'cottongrass', 'arcticthyme'], autumn: ['redfescue', 'sedge'], winter: ['redfescue', 'lymegrass']},
-  flowerN: [6, 8],
+  alwaysLow: {summer: ['redfescue', 'nootkalupin', 'cottongrass'], autumn: ['redfescue', 'sedge'], winter: ['redfescue', 'lymegrass']},
+  flowerN: [1, 3],
   fauna: [
     'icelandichorse', 'reindeer', 'bluefox', 'whooper', 'pinkfoot', 'greylag', 'tern', 'puffin', 'puffinafloat', 'eider', 'harlequin', 'greatskua',
     'gyrfalcon', 'raven', 'eagle', 'redthroated', 'gannet', 'humpback', 'minke',

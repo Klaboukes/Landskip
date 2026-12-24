@@ -25,6 +25,7 @@ import {paintInselbergs, paintRanges} from './ranges.js';
 import {paintForestRidges, paintFarWood} from './forestridges.js';
 import {paintCones} from './cones.js';
 import {lavaColour, heaved} from './lavas.js';
+import {bankOver} from './mosslava.js';
 import {paintVolcanoes} from './volcanoes.js';
 import {douse, paintSnowCones, smoke, smoking} from './snowcones.js';
 import {paintIceCap} from './icecaps.js';
@@ -1404,6 +1405,7 @@ export function groundAlb(x, z, height, ny, under = false) {
       : ground.brine && !ground.moor /* a salt lake: what colours its water lies on its bed as well */
         ? mix3(ground.sand, ground.brine, smooth(0.02, 0.3, -elevation + (n1 - 0.5) * 0.25))
         : mix3(ground.sand, mix3(ground.sand, ground.bed || BED_COLOR, 0.62), smooth(1, 20, -elevation + (n1 - 0.5) * 8));
+  if (ground.bank && elevation > 0) colour = bankOver(W, colour, x, z, elevation, n3);
   /* the old beaches of a lake that stood higher (strands, of its region): thin lines of pale shingle, one above another */
   if (biome.strands && elevation > 1.2 && elevation < 6) {
     const step = elevation / 0.62 + (n2 - 0.5) * 0.7,

@@ -26,6 +26,63 @@ export function mossOver(W, colour, x, z, elevation, fine) {
   return mix3(colour, times(mossTone(W, x, z, fine), 0.84 + 0.26 * fine), moss * (fine < 0.1 ? 0.35 : 0.96));
 }
 
+/* THE BANK of a water where there is no lava (bank, of the ground): the black sand is not bare. Moss lies on it in pads, the
+   more the higher; bankOver is its colour from afar, bankSkin what lies there near the eye, with the stones the ice left */
+const bankMoss = (W, x, z, elevation) =>
+  smooth(0.36, 0.5, fbm((x + W.nz) * 0.13, (z + W.nx) * 0.13, 2) + 0.12 * smooth(0.4, 1.3, elevation)) * smooth(0.04, 0.22, elevation);
+export function bankOver(W, colour, x, z, elevation, fine) {
+  if (elevation > 2) return colour;
+  return mix3(colour, times(W.ground.bank, 0.75 + 0.5 * fine), 0.85 * bankMoss(W, x, z, elevation) * (1 - (W.snow || 0)) * (1 - smooth(1.4, 2, elevation)));
+}
+export function* bankSkin(stroke, ranked, W, cx, cz, wide, shade, dice, begin) {
+  const between = (a, b) => a + (b - a) * dice(),
+    step = 1.2,
+    n = Math.round(wide / step),
+    white = W.snow || 0,
+    sunX = SUNH[0],
+    sunZ = SUNH[2];
+  for (let j = 0; j < n; j++) {
+    yield;
+    for (let i = 0; i < n; i++) {
+      const x = cx - wide / 2 + (i + between(0.05, 0.95)) * step,
+        z = cz - wide / 2 + (j + between(0.05, 0.95)) * step,
+        roll = dice(),
+        fine = dice(),
+        y = heightAt(x, z),
+        above = y - SEA;
+      if (above < 0.03 || above > 1.5 || (W.lava && W.lava.at(x, z) > 0.4)) continue;
+      const light = shade(x, z),
+        turn = dice() * TAU,
+        dx = Math.cos(turn),
+        dz = Math.sin(turn),
+        heap = smooth(0.45, 0.68, valueNoise(x * 0.16 + W.nx, z * 0.16 + 4)),
+        line = (long, off, up, width, albedo, normal, gain, shape) => {
+          const colour = lit(albedo, normal, light, y, gain * between(0.95, 1.05)),
+            on = share => [x + dx * long * share + sunX * off, y + up * (share ? 0.6 : 1), z + dz * long * share + sunZ * off];
+          stroke(on(-1), on(0), on(1), width, colour, times(colour, between(0.95, 1.07)), shape, 0.28, 0, 0, 0, 0);
+        };
+      if (roll < 0.16 + 0.44 * heap) {
+        /* a stone: its dark side on the sand, its top in the light */
+        const size = 0.12 + 0.5 * fine ** 3 + 0.12 * heap,
+          rock = mix3(W.ground.rock, W.ground.rock2, dice());
+        begin();
+        ranked(size > 0.3 ? between(0.05, 0.4) : between(0.4, 1));
+        line(size * 0.8, -size * 0.15, size * 0.28, size * 0.85, times(rock, 0.75), [-sunX, 0.3, -sunZ], 1, 2);
+        line(size * 0.55, size * 0.12, size * 0.52, size * 0.5, white ? mix3(rock, SNOW, 0.7 * white) : mix3(rock, LICHEN, 0.12 + 0.25 * fine),
+          [sunX * 0.5, 0.85, sunZ * 0.5], 1.15, 2);
+      } else if (!white && fine < bankMoss(W, x, z, above)) {
+        /* a pad of moss, flat on the sand */
+        const size = between(0.25, 0.6),
+          tone = times(mix3(W.ground.bank, W.ground.moss2, 0.6 * dice()), 0.85);
+        begin();
+        ranked(between(0.2, 0.9));
+        line(size, 0, 0.05, size * 0.8, times(tone, 0.85), [0, 1, 0], 0.95, 2);
+        line(size * 0.6, size * 0.12, 0.1, size * 0.42, tone, [sunX * 0.3, 1, sunZ * 0.3], 1.02, 2);
+      }
+    }
+  }
+}
+
 /* THE CUSHIONS near the eye, for a region of the land round (cx, cz); the same words as lavaSkin in lavas.js */
 const CELL = 1.65;
 export function* mossSkin(stroke, ranked, W, cx, cz, wide, shade, dice, begin) {
@@ -49,7 +106,8 @@ export function* mossSkin(stroke, ranked, W, cx, cz, wide, shade, dice, begin) {
       if (y < SEA + 0.3) continue;
       const moss = mossAt(W, x, z, y - SEA),
         light = shade(x, z),
-        bare = roll > 0.35 + 0.6 * moss,
+        /* under snow most blocks are only a swelling of it */
+        bare = roll > 0.35 + 0.6 * moss && fine >= 0.65 * white,
         way = W.lava.folds(x, z) + between(-0.6, 0.6),
         high = size * between(0.24, 0.4),
         on = (px, pz, up) => [px, heightAt(px, pz) + up, pz];
@@ -59,7 +117,7 @@ export function* mossSkin(stroke, ranked, W, cx, cz, wide, shade, dice, begin) {
         /* a block: its dark side, its top, and lichen on that */
         const dx = Math.cos(way) * size,
           dz = Math.sin(way) * size,
-          rock = mix3(W.ground.lava, W.ground.lava2, dice());
+          rock = mix3(mix3(W.ground.lava, W.ground.lava2, dice()), SNOW, 0.16 * white);
         line(on(x - dx * 0.8, z - dz * 0.8, high * 0.2), on(x, z, high * 0.45), on(x + dx * 0.8, z + dz * 0.8, high * 0.15), high * 0.9, times(rock, 0.9),
           [-SUNH[0], 0.2, -SUNH[2]], light, 0.9, 2, 0.35);
         line(on(x - dx * 0.5, z - dz * 0.5, high * 0.8), on(x + dz * 0.12, z - dx * 0.12, high * 0.98), on(x + dx * 0.55, z + dz * 0.55, high * 0.62), high * 0.55,
@@ -83,7 +141,7 @@ export function* mossSkin(stroke, ranked, W, cx, cz, wide, shade, dice, begin) {
           line(on(mx - alongX * long * share, mz - alongZ * long * share, high * up * 0.55), on(mx - alongZ * bend, mz + alongX * bend, high * up),
             on(mx + alongX * long * share, mz + alongZ * long * share, high * up * between(0.45, 0.7)), width * size, coat(normal[1]), normal, light, gain, shape);
         };
-      if (roll < 0.2)
+      if (roll < 0.2 * (1 - white))
         line(on(x - alongX * long * 0.7 - sunX * size * 0.66, z - alongZ * long * 0.7 - sunZ * size * 0.66, 0.05), on(x - sunX * size * 0.8, z - sunZ * size * 0.8, 0.07),
           on(x + alongX * long * 0.6 - sunX * size * 0.6, z + alongZ * long * 0.6 - sunZ * size * 0.6, 0.05), size * 0.2, CRACK, [0, 1, 0], light * 0.5, 0.9, 1, 0.55);
       mound(-0.2, 0, 1, 0.5, [-sunX * 0.18, 1, -sunZ * 0.18], 0.9, 1.5, 2);

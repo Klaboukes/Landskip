@@ -12,7 +12,7 @@ import {
 } from '../world/world.js';
 import {STROKE_SIZE, layer, put, lie, more, leafage, strokeMesh, strokeMat} from '../paint/brush.js';
 import {lavaBlock, lavaSkin} from '../paint/lavas.js';
-import {mossSkin} from '../paint/mosslava.js';
+import {bankSkin, mossSkin} from '../paint/mosslava.js';
 import {tree, HOLDS} from './trees.js';
 import {plant} from './shrubs.js';
 import {rooted, floor as floorP, scarce} from './seabed.js';
@@ -643,15 +643,17 @@ hooks.plants = function* (region, early) {
       else boulder(rock, shadeAt(rock.x, rock.z));
       castShade(rock.x, rock.z, Math.min(rock.s * 0.9 * shadowLength, 8), rock.s * 1.3, 0.7, rock.s * 0.9, 8);
     }
-  /* the skin of bare lava, as far as the eye comes near */
-  if (!lineupPlants && W.lava && !region.rim) {
-    const dice = mkRng(region.k * 7919 + W.seed * 13 + 5);
+  /* the skin of bare lava, as far as the eye comes near; and what lies on a bank of black sand */
+  const skins = lineupPlants || region.rim ? [] : [W.lava && (W.ground.moss ? mossSkin : lavaSkin), W.ground.bank && bankSkin];
+  for (const [which, skin] of skins.entries()) {
+    if (!skin) continue;
+    const dice = mkRng(region.k * 7919 + W.seed * 13 + 5 + which * 101);
     let layer = null;
     const lay = (...given) => {
       strokes = layer || (layer = layerAt(given[1][0], given[1][2], layers));
       return stroke(...given);
     };
-    yield* (W.ground.moss ? mossSkin : lavaSkin)(
+    yield* skin(
       lay, rank => (currentRank = rank), W, region.cx, region.cz, REGION, shadeAt, dice,
       () => {
         layer = null;

@@ -39,6 +39,8 @@ export function paintIceCap(strokes, W) {
     faces = (bearing, turn, up) => norm([-Math.sin(bearing + turn), up, Math.cos(bearing + turn)]),
     airAt = (far, height) =>
       Math.min(0.95, 1 - Math.exp(-haze * far * (0.08 + 0.15 * Math.exp(-height / 90))) + (sky.mist || 0) * 0.6 * Math.exp(-height / 90)) * (height > 120 ? 0.8 : 1),
+    /* how much further off than it is painted the air makes a thing look */
+    away = {by: 1},
     lay = (points, width, albedo, normal, gain, shape, dry, far, height, vary = 0.07, opacity = 1) => {
       const colour = lit(albedo, normal, 1, SEA + height, gain);
       more(
@@ -47,7 +49,7 @@ export function paintIceCap(strokes, W) {
           strokes, ...points[0], ...points[1], ...points[2], width, times(colour, 1 + (R() - 0.5) * vary),
           times(colour, 1 + (R() - 0.5) * vary * 1.5), shape, 1.3 + R() * 2.2, dry, opacity, R()
         ),
-        0, 0, airAt(far, height), glowOf(colour, 0)
+        0, 0, airAt(far * away.by, height), glowOf(colour, 0)
       );
     };
 
@@ -81,8 +83,10 @@ export function paintIceCap(strokes, W) {
   };
 
   /* A TABLE: a mountain with a level top, its sides cliffs in beds, a slope of green under them that climbs up its gullies
-     in points. half: how wide, as a bearing; cap: how much ice lies on it */
-  const table = (bearing, half, far, high, cap) => {
+     in points. half: how wide, as a bearing; cap: how much ice lies on it. No two are alike: slant, how much its top (and
+     every bed with it) falls from one end to the other; shoulder {at, side, share}, a lower step on one side; breaks
+     [[at, width, depth]], where the top has fallen in; climb, how far the green goes up, 1 as far as it goes with most */
+  const table = (bearing, half, far, high, cap, {slant = 0, shoulder = null, breaks = [], climb = 1} = {}) => {
     const noise = R() * 900,
       long = half * far * 2,
       columns = Math.max(7, Math.round(long / 34)),
@@ -93,8 +97,7 @@ export function paintIceCap(strokes, W) {
           wall = clamp((high * between(0.2, 0.42)) / long, 0.012, 0.055);
         return {foot, wall, half: between(0.42, 0.62), ledge: between(0.72, 0.9), step: between(0.01, 0.045)};
       }),
-      dip = between(-0.16, 0.16),
-      notch = between(0.3, 0.7),
+      slantAt = u => 1 + slant * (u - 0.5),
       endAt = (end, u) => {
         const {foot, wall, half: middleOf, ledge, step: wide} = end;
         if (u < foot) return middleOf * Math.pow(u / foot, 1.25);
@@ -104,8 +107,10 @@ export function paintIceCap(strokes, W) {
       },
       crest = u => {
         if (u <= 0 || u >= 1) return 0;
-        const level = (1 + dip * (u - 0.5)) * (1 - 0.07 * smooth(0.06, 0.02, Math.abs(u - notch)) + 0.035 * valueNoise(u * long / 90 + noise, 2.5));
-        return high * Math.min(endAt(ends[0], u), endAt(ends[1], 1 - u)) * level;
+        let level = 1 + 0.035 * valueNoise(u * long / 90 + noise, 2.5);
+        for (const [middleOf, wide, deep] of breaks) level *= 1 - deep * (1 - smooth(wide * 0.55, wide, Math.abs(u - middleOf)));
+        if (shoulder) level *= lerp(1, shoulder.share, smooth(-10, 10, (u - shoulder.at) * shoulder.side * long));
+        return high * Math.min(endAt(ends[0], u), endAt(ends[1], 1 - u)) * level * slantAt(u);
       },
       spur = u => valueNoise(u * long / 95 + noise, 3.5) + 0.4 * valueNoise(u * long / 40 + noise, 9.5),
       turnAt = u => clamp((spur(u + 12 / long) - spur(u - 12 / long)) * 3.2, -1.1, 1.1),
@@ -120,15 +125,16 @@ export function paintIceCap(strokes, W) {
       level = (y, wide, albedoOf, gain, shape, dry, out, chance = 1) => {
         for (let i = 0; i <= columns; i++) {
           const u = (i + (chance < 1 ? between(0, 1) : 0)) / columns,
-            top = y + wide * 0.42;
-          if (R() > chance || crest(u) < top) continue;
+            top = v => (y + wide * 0.42) * slantAt(v);
+          if (R() > chance || crest(u) < top(u)) continue;
           let from = u,
             to = u;
           for (let k = 0; k < 6; k++) {
-            if (crest(from - 0.27 / columns) >= top) from -= 0.27 / columns;
-            if (crest(to + 0.27 / columns) >= top) to += 0.27 / columns;
+            if (crest(from - 0.27 / columns) >= top(from)) from -= 0.27 / columns;
+            if (crest(to + 0.27 / columns) >= top(to)) to += 0.27 / columns;
           }
-          lay([at(from, y, out), at((from + to) / 2, y, out), at(to, y, out)], wide, albedoOf(u), face(u, gain > 1 ? 0.9 : 0.35), gain * between(0.95, 1.05), shape, dry, far, y, 0.05);
+          const bed = v => at(v, y * slantAt(v), out);
+          lay([bed(from), bed((from + to) / 2), bed(to)], wide, albedoOf(u), face(u, gain > 1 ? 0.9 : 0.35), gain * between(0.95, 1.05), shape, dry, far, y, 0.05);
         }
       };
     for (let row = 0; row < rows * 1.6; row++)
@@ -162,7 +168,7 @@ export function paintIceCap(strokes, W) {
         full = crest(u);
       if (full < 6) continue;
       const gullies = valueNoise(u * long / 55 + noise, 7.5),
-        top = full * lerp(0.3, 0.68, gullies) * between(0.9, 1.05),
+        top = full * Math.min(0.86, lerp(0.3, 0.68, gullies) * climb) * between(0.9, 1.05),
         aside = between(-14, 14) / long,
         patch = smooth(0.3, 0.7, valueNoise(u * long / 120 + noise, 11.5));
       lay([at(u, top, 14), at(u + aside * 0.4, top * 0.45, 40), at(u + aside, -4, 90)], step * between(0.45, 0.85),
@@ -180,16 +186,29 @@ export function paintIceCap(strokes, W) {
     const thick = high * (cap || 0.035 + 0.05 * white);
     for (let i = 0; i < columns; i++) {
       const u = (i + between(0.35, 0.65)) / columns,
-        reach = (cap ? 1.35 : between(0.5, 1)) / columns,
-        rim = ends[0].foot + ends[0].wall,
-        top = v => crest(v) + (cap ? thick * 0.5 * Math.sin(Math.PI * clamp((v - rim) / (1 - rim - ends[1].foot - ends[1].wall), 0, 1)) : -thick * 0.35);
-      if (crest(u) < high * 0.72 || (!cap && !white && R() < 0.5)) continue;
-      lay([at(u - reach, top(u - reach), 10), at(u, top(u), 10), at(u + reach, top(u + reach), 10)], thick * between(0.85, 1.2), SNOW, faces(bearing, 0, 1.4),
-        1, cap ? 0 : 1, 0.2, far, high, 0.04);
+        reach = (cap ? 1.2 : between(0.5, 1)) / columns,
+        /* how far a stroke goes to each side: as far as the top is level, or it would hang off the edge in the air */
+        end = sign => {
+          let v = u;
+          for (let k = 1; k <= 4; k++) if (Math.abs(crest(u + (sign * reach * k) / 4) - crest(u)) < high * 0.07) v = u + (sign * reach * k) / 4;
+          else break;
+          return v;
+        };
+      if (crest(u) < high * (cap ? 0.8 : 0.45) || (!cap && !white && R() < 0.6)) continue;
+      const from = end(-1),
+        to = end(1);
+      if (to - from < reach * 0.7) continue;
+      /* the ice is a skin over the rock: its lower edge laps down over the uppermost bed, and it swells a little to its middle */
+      for (const [lift, wide] of cap ? [[-0.32, 0.8], [0.04, 0.62]] : [[-0.35, 1]]) {
+        const swell = v => crest(v) + thick * (lift + (lift > 0 ? 0.3 * Math.sin(Math.PI * clamp((v - 0.2) / 0.6, 0, 1)) : 0));
+        lay([at(from, swell(from), 10), at((from + to) / 2, swell((from + to) / 2), 10), at(to, swell(to), 10)], thick * wide * between(0.9, 1.15),
+          lift < 0 && cap ? mix3(SNOW, SHADE, between(0.1, 0.35)) : SNOW, faces(bearing, 0, 1.4), 1, cap ? 0 : 1, 0.2, far, high, 0.04);
+      }
       /* and runs down the first of the gullies */
-      if (R() < 0.55 + white) {
-        const down = crest(u) * lerp(0.86, 0.62, R() * (cap ? 1 : 0.5 + 0.5 * white));
-        lay([at(u, crest(u), 14), at(u, (crest(u) + down) / 2, 14), at(u + between(-6, 6) / long, down, 14)], step * between(0.12, 0.3), SNOW, face(u, 0.8), 1, 1,
+      if (R() < (cap ? 0.3 : 0.16)) {
+        const v = u + between(-0.6, 0.6) / columns,
+          down = crest(v) * lerp(0.84, 0.5, R());
+        lay([at(v, crest(v) * 0.97, 14), at(v, (crest(v) + down) / 2, 14), at(v + between(-14, 14) / long, down, 14)], step * between(0.1, 0.22), SNOW, face(v, 0.8), 1, 1,
           0.25, far, high * 0.9, 0.04);
       }
     }
@@ -198,10 +217,10 @@ export function paintIceCap(strokes, W) {
   /* A TONGUE of the glacier: out of the ice above between two tables, spreading as it comes to the plain. Its strokes run
      the way it flows; it is white above and grey below, with a line or two of rubble down its length */
   const tongue = (bearing, half, far, high) => {
-    const bow = between(-0.35, 0.35) * half,
+    const bow = (R() < 0.5 ? -1 : 1) * between(0.3, 0.7) * half,
       rocks = [between(-0.45, -0.1), between(0.15, 0.5)],
       at = (aside, down) => {
-        const wide = half * lerp(0.5, 1, smooth(0.1, 0.95, down));
+        const wide = half * lerp(0.74, 1, smooth(0.3, 0.95, down));
         return place(bearing + bow * Math.sin(down * Math.PI) + aside * wide, lerp(far, far * 0.8, down), high * Math.pow(1 - down, 1.25) + 3);
       },
       heightOf = down => high * Math.pow(1 - down, 1.25) + 3,
@@ -252,8 +271,10 @@ export function paintIceCap(strokes, W) {
 
   /* the table volcano by itself, in another part of the sky; and one that is only a shoulder, further round */
   const lone = middle + (R() < 0.5 ? -1 : 1) * (half + between(0.6, 1.2));
-  table(lone, between(0.13, 0.17), 2900, between(250, 330), 0.17);
-  if (R() < 0.6) table(middle + Math.PI + between(-0.7, 0.7), between(0.12, 0.24), 3000, between(130, 190), 0);
+  table(lone, between(0.13, 0.19), 2900, between(230, 330), 0.13, {slant: between(-0.12, 0.12), climb: between(0.7, 1.1),
+    shoulder: R() < 0.6 ? {at: between(0.62, 0.76), side: 1, share: between(0.5, 0.7)} : null});
+  if (R() < 0.6)
+    table(middle + Math.PI + between(-0.7, 0.7), between(0.16, 0.34), 3000, between(90, 170), 0, {slant: between(-0.5, 0.5), climb: between(0.8, 1.4)});
   for (const hill of hills) {
     if (Math.abs(((hill.bearing - middle + Math.PI * 3) % TAU) - Math.PI) < half * 0.95) continue;
     for (let i = 0; i < 8; i++) {
@@ -268,20 +289,42 @@ export function paintIceCap(strokes, W) {
     }
   }
 
-  /* before the ice: tables and tongues by turns */
-  const many = 4 + Math.floor(R() * 2),
-    room = (half * 2) / many,
-    fronts = [];
-  for (let i = 0; i <= many; i++) {
-    const bearing = middle - half + room * (i + between(-0.12, 0.12));
-    fronts.push([bearing, room * between(0.3, 0.42), between(2550, 2850), high * between(0.42, 0.74) * (i === 0 || i === many ? 0.8 : 1)]);
-    if (i < many) {
-      const own = bearing + room * 0.5;
-      tongue(own, room * between(0.17, 0.27), 3050, Math.min(high * 0.7, iceAt((own - middle) / half) * 0.82));
-    }
+  /* before the ice, as the dice lay it: one long wall of several mountains grown together, a block or two that stand by
+     themselves, a few far ones that are hardly more than their outline, and between them open ice down to the plain, with a
+     tongue in one or two of the gaps. Even gaps made a row of stamps of it */
+  const reachAt = share => middle + half * share,
+    turned = R() < 0.5 ? -1 : 1,
+    fronts = [],
+    shape = () => ({
+      slant: between(-0.45, 0.45), climb: between(0.55, 1.4),
+      shoulder: R() < 0.55 ? {at: between(0.35, 0.7), side: R() < 0.5 ? -1 : 1, share: between(0.45, 0.75)} : null,
+      breaks: R() < 0.5 ? [[between(0.25, 0.75), between(0.05, 0.11), between(0.15, 0.45)]] : []
+    });
+  /* the far ones, pale, low on the ice */
+  for (let i = 0, share = between(-0.9, -0.5); i < 3; i++, share += between(0.35, 0.8))
+    if (share < 0.95) fronts.push([reachAt(share * turned), between(0.035, 0.09), 3150, high * between(0.16, 0.34), {...shape(), breaks: []}, 2.4]);
+  /* the wall: two or three that run into each other, each of its own height */
+  const wallAt = turned * between(0.3, 0.62),
+    parts = 2 + Math.floor(R() * 2);
+  for (let i = 0, bearing = reachAt(wallAt) - 0.16 * (parts - 1); i < parts; i++) {
+    const wide = between(0.13, 0.24);
+    fronts.push([bearing, wide, between(2680, 2880), high * between(0.4, 0.78), shape(), 1.15]);
+    bearing += wide * between(0.9, 1.35);
   }
+  /* and what stands by itself on the other side: a narrow tall one, or a broad low one */
+  const single = -turned * between(0.35, 0.8);
+  if (R() < 0.5) {
+    const own = {...shape(), climb: between(1, 1.4), breaks: []};
+    fronts.push([reachAt(single), between(0.095, 0.135), between(2450, 2600), high * between(0.5, 0.72), own, 1]);
+  } else fronts.push([reachAt(single), between(0.15, 0.24), between(2450, 2600), high * between(0.2, 0.36), shape(), 1]);
+  for (const share of R() < 0.5 ? [between(-0.12, 0.05)] : [between(-0.2, -0.05), -turned * between(0.86, 0.95)])
+    tongue(reachAt(share * (share > -0.3 ? turned : 1)), between(0.07, 0.17), 3050, Math.min(high * 0.62, iceAt(share) * 0.8));
   fronts.sort((a, b) => b[2] - a[2]);
-  for (const front of fronts) table(...front, 0);
+  for (const [bearing, wide, distance, tall, own, by] of fronts) {
+    away.by = by;
+    table(bearing, wide, distance, tall, 0, own);
+  }
+  away.by = 1;
 
   /* off an open shore the last of a cliff stands in the sea: a few black needles, close together, the highest not in the
      middle; where the ice does not stand behind them */

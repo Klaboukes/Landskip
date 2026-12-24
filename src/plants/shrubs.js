@@ -13,6 +13,7 @@ import {TAU, lerp, times, mix3, clamp, handOn} from '../world/world.js';
 import {W, lit, shady, SUN, SUNH, add, norm, faces, HEART, heightAt} from '../paint/paint.js';
 import {leafage} from '../paint/brush.js';
 import {hand, stroke, wood, rooted, snowOn, lump, lighter} from './trees.js';
+import {welwitschia} from './dryland.js';
 
 let R = Math.random;
 const between = (a, b) => a + (b - a) * R();
@@ -63,6 +64,10 @@ const PALM = {
   },
   royal: {lean: 0.015, bow: 0.04, top: 0.86, fronds: 16, arch: 0.5, droop: 0.7, tw: 1.45, len: 0.9},
   thrinax: {fan: 1, lean: 0.08, bow: 0.25, top: 0.86, fronds: 14, arch: 0.4, droop: 0.3, tw: 0.7, dead: 1},
+  /* a caranda: a slender grey stem, and a small round head of stiff fans on it, the dead ones under the live */
+  copernicia: {fan: 1, lean: 0.03, bow: 0.1, top: 0.92, fronds: 22, arch: 0.33, droop: 0.05, tw: 0.62, dead: 1},
+  /* an acuri: long feathers that rise steeply from a short stout trunk set with stubs, and arch over */
+  attalea: {lean: 0.04, bow: 0.1, top: 0.5, fronds: 16, arch: 0.95, droop: 0.55, tw: 1.7, dead: 1, boots: 1},
   nypa: {low: 1, fronds: 9, arch: 0.55, droop: 0.5, len: 1.5},
   cordyline: {
     stems: 3, strap: 2.2, lean: 0.12, bow: 0.3, top: 0.68, fronds: 11, arch: 0.75, droop: 0.4, tw: 0.35, len: 1
@@ -76,7 +81,7 @@ const PALM = {
 const PKIND = {
   Cocos: 'cocos', Roystonea: 'royal', Thrinax: 'thrinax', 'Phoenix theophrasti': 'phoenix', 'Phoenix reclinata': 'reclinata', 'Phoenix paludosa': 'paludosa',
   Phoenix: 'phoenix', Hyphaene: 'hyphaene', Washingtonia: 'washingtonia', Pandanus: 'pandanus', Nypa: 'nypa',
-  Cordyline: 'cordyline', Acrostichum: 'fern', Yucca: 'yucca'
+  Cordyline: 'cordyline', Acrostichum: 'fern', Yucca: 'yucca', Copernicia: 'copernicia', Attalea: 'attalea'
 };
 
 /* the cacti that stand as columns: w how thick a stem is (of h); arms: a saguaro's arms that leave the stem and turn
@@ -163,7 +168,10 @@ const BKIND = {
   Eriogonum: 'mound', Lupinus: 'spikes', Chamaedaphne: 'heath', Corylus: 'vase', Pemphis: 'broad', Vitex: 'drape', Sophora: 'vase',
   Azorella: 'yareta', Parastrephia: 'needle', 'Baccharis tola': 'thicket', Adesmia: 'spiny', Chuquiraga: 'needle',
   Triodia: 'hummock', Senna: 'airy', Eremophila: 'thicket', Acacia: 'vase', Maireana: 'dome', Ptilotus: 'mound',
-  Suriana: 'egg', Heliotropium: 'mound', Lantana: 'thicket', Ambrosia: 'sage', Aegiceras: 'egg', Volkameria: 'drape'
+  Suriana: 'egg', Heliotropium: 'mound', Lantana: 'thicket', Ambrosia: 'sage', Aegiceras: 'egg', Volkameria: 'drape',
+  Ipomoea: 'vase', Combretum: 'spray', Byrsonima: 'vase', 'Senna alata': 'spikes',
+  Acanthosicyos: 'spiny', Tetraena: 'mound', Rhigozum: 'thorn', Arthraerua: 'wands', Tamarix: 'wands',
+    Parkinsonia: 'airy'
 };
 
 const frames = new Map();
@@ -175,6 +183,7 @@ export function build(def) {
     form = def.form;
   if (form === 'palm' || (form === 'shrub' && PKIND[genus]))
     frame = {...PBASE, ...PALM[PKIND[def.latin] || PKIND[genus] || 'cocos'], kind: 'palm'};
+  else if (genus === 'Welwitschia') frame = {kind: 'welwitschia'};
   else if (form === 'bamboo') frame = {kind: 'bamboo'};
   else if (form === 'cactus') frame = {...CACTUS[CKIND[genus] || 'saguaro'], kind: 'cactus'};
   else if (form === 'column')
@@ -1630,7 +1639,7 @@ export function plant(brush, dice, x, y, z, height, specimen, sunlight, density)
         ? height * (frame.low ? 0.02 : 0.012)
         : kind === 'bamboo'
           ? height * 0.014
-          : kind === 'cactus' || frame.cact
+          : kind === 'cactus' || kind === 'welwitschia' || frame.cact
             ? 0
             : kind === 'column'
               ? height * 0.008
@@ -1642,7 +1651,8 @@ export function plant(brush, dice, x, y, z, height, specimen, sunlight, density)
   if (kind === 'column') spray = columnSpray(frame, height);
   else if (kind === 'shrub' && !frame.cact) spray = sprayOf(frame, height);
   hand(brush, dice, x, y, z, height, swayAmount, 0, spray);
-  if (kind === 'palm') palm(x, y, z, height, specimen, sunlight, density, frame);
+  if (kind === 'welwitschia') welwitschia(dice, x, y, z, height, specimen, sunlight);
+  else if (kind === 'palm') palm(x, y, z, height, specimen, sunlight, density, frame);
   else if (kind === 'bamboo') bamboo(x, y, z, height, specimen, sunlight, density);
   else if (kind === 'cactus') cactus(x, y, z, height, specimen, sunlight, frame);
   else if (kind === 'column') column(x, y, z, height, specimen, sunlight, density, frame);

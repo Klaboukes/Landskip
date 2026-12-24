@@ -1151,7 +1151,8 @@ Object.assign(LOW, {
    the coat, in coat2), ear (how long, 1 is a deer's), ruff (the mane of a male), fleck (the few dark spots of a lynx;
    bars: on its legs too), muz (a pale muzzle and chin), scut (a hare's tail, dark on top), face (the bare skin of a
    monkey's face and seat), mask (a raccoon dog's dark eye patches, back stripe and chest), saddle (the pale patch on a
-   muskox's back), legc (legs of another colour).
+   muskox's back), legc (legs of another colour), flank (the dark band along the side of a springbok and a gemsbok),
+   belly (its white below that band, where coat2 is not white).
    wint: its coat in winter, where that turns white (the mountain hare).
    mouse: a fox that hunts mice and lemmings by ear: it stands and listens, then leaps and comes down on them nose first
    (beasts.js). In winter: lichen, it scrapes the snow off lichen (the reindeer); bare, it grazes where the wind has
@@ -1191,6 +1192,8 @@ const AIR = {
   Columba: 16, Patagioenas: 16, Ducula: 15, Streptopelia: 14, Spilopelia: 13, Trichoglossus: 14, Uria: 18, Alle: 15, Coloeus: 12.5,
   Turdus: 12.5, Fulmarus: 13, Ardenna: 13, Delichon: 10, Progne: 10, Tachycineta: 10, Petrochelidon: 10, Ptyonoprogne: 10,
   Chlidonias: 9,
+  Anodorhynchus: 15, Ramphastos: 11, Myiopsitta: 14, Rynchops: 10, Phaetusa: 10.5, Nannopterum: 15, Rostrhamus: 9,
+  Pterocles: 17, Torgos: 11, Melierax: 10, Philetairus: 10, Onychognathus: 11,
   Melopsittacus: 13, Eolophus: 13, Cacatua: 13, Calyptorhynchus: 11, Nymphicus: 15, Taeniopygia: 11, Eurostopodus: 7,
   Vultur: 14, Geranoaetus: 11, Orochelidon: 10, Systellura: 7, Spinus: 11
 };
@@ -2425,7 +2428,9 @@ for (const [k, n] of Object.entries({
    snow, night ...; 0 for never), for the region and again for a season. inland: far from any sea (parts.js). dry: no ponds and
    no brooks, sandy washes instead (WASH in world.js). sunTop: the highest the sun stands there, in
    degrees. belts: how high up a mountain a kind stands, from and to, as a share of the way to where the trees end
-   (inBelt in world.js); stands: how high up the land lies as a whole, in the shapes that are no valley. */
+   (inBelt in world.js); stands: how high up the land lies as a whole, in the shapes that are no valley. Of the dry
+   lands (namib.js): grounds: other colours of the ground in one shape; outcrops: heaps of rock, how many in which shape;
+   rim: the shapes with dunes on their horizon; panTree: the dead tree that stands on the clay pans of the dunes. */
 /* the hunters: they keep away from the herds, and the herds from them (hunt) */
 for (const k of [
   'polarbear', 'brownbear', 'blackbear', 'moonbear', 'wolf', 'arcticwolf', 'coyote', 'lynx', 'bobcat', 'lion',

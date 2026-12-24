@@ -60,7 +60,8 @@ const hash = (seed, index) => {
    fro); head: raptor (an eagle's skull over a hooked bill: the secretarybird); crest: crown (golden bristles), quill (a
    secretarybird's), shag (a roadrunner's, raised when it stands); bald: head and neck bare (a marabou). The small
    waders and the roadrunner keep the slow pace they had: at their true one their legs would go fifteen steps a second,
-   which is a blur (the owner, 2026-12-16: the true pace is meant for the larger animals). Every frame has every number
+   which is a blur (the owner, 2026-12-16: the true pace is meant for the larger animals). ring: from where
+   to where on its neck a collar goes (a jabiru's red one, a screamer's black). Every frame has every number
    (BASE names them all; brisk: how fast it gathers speed and turns): a frame that lacks one costs Firefox time each
    time it is asked for (beasts.js, step 27) */
 const BASE = {
@@ -68,7 +69,8 @@ const BASE = {
   nbu: 0.2, nl: 0.5, nw: 0.05, nt: 0.032, up: [0.06, 0.3], rest: [0.02, 0.1], bow: 0.75, kink: 0.12, hl: 0.07, hd: 0.04,
   bk: 0.13, bkw: 0.02, bc: 0, bill: 'spear', face: -0.1, feed: -1.3, fth: 0.35, tw: 0.016, toe: 0.075, lat: 0.04,
   lift: 0.05, pace: 0.32, turn: 0.8, bob: 0.9, hk: 4, pr: 2.2, mode: 'stalk', tail: 'short', tln: 0.7, tup: 0, run: 0,
-  str: 1.05, thw: 2.6, head: '', crest: '', cap: 0, bald: 0, brisk: 2
+  str: 1.05, thw: 2.6, head: '', crest: '', cap: 0, bald: 0, brisk: 2,
+  ring: [0, 0]
 };
 const BUILD = {
   heron: {str: 1.33},
@@ -138,6 +140,13 @@ const BUILD = {
     face: 0.14, feed: -1.1, fth: 0.55, tw: 0.024, thw: 3, toe: 0.05, lat: 0.05, pace: 0.6, str: 1.3, bob: 0.2, mode: 'peck',
     tail: 'long', tln: 0.42, tup: 0.05
   },
+  /* a rhea: a haycock of loose feathers on two strong legs, no tail; a slender feathered neck */
+  rhea: {
+    tib: 0.22, tar: 0.24, kh: 0.93, kx: 0.02, bl: 0.52, bd: 0.31, bw: 0.15, tilt: 0.04, lean: 0.22, nbf: 0.42, nbu: 0.2,
+    nl: 0.42, nw: 0.058, nt: 0.036, up: [0.06, 0.35], rest: [0.06, 0.24], bow: -0.4, kink: 0.08, hl: 0.064, hd: 0.044,
+    bk: 0.045, bkw: 0.026, bill: 'heavy', face: -0.1, feed: -1.2, fth: 0.7, tw: 0.024, thw: 3.6, toe: 0.055, lat: 0.05,
+    pace: 0.75, str: 1.6, bob: 0.14, mode: 'peck', tail: 'short'
+  },
   secretary: {
     tib: 0.25, tar: 0.27, bl: 0.42, bd: 0.215, bw: 0.1, tilt: 0.18, lean: 0.3, nbf: 0.42, nbu: 0.28, nl: 0.215,
     nw: 0.088, nt: 0.064, up: [0.07, 0.19], rest: [0.05, 0.13], bow: -0.3, kink: 0.04, hl: 0.1, hd: 0.076, bk: 0.06,
@@ -153,6 +162,13 @@ const BUILD = {
   },
   /* a grouse, a partridge, a quail: a round heavy body on short legs, a small head on a short neck, a stub of a bill. It
      walks on with its head low, pecking, and stands up to look about */
+  /* a bustard: a heavy level body on strong bare legs, a long thick neck held upright, no hind toe */
+  bustard: {
+    tib: 0.19, tar: 0.21, kx: 0.02, bl: 0.6, bd: 0.27, bw: 0.13, tilt: 0.12, lean: 0.4, drop: 0.03, nbf: 0.38, nbu: 0.2, nl: 0.32,
+    nw: 0.1, nt: 0.07, up: [0.05, 0.32], rest: [0.06, 0.14], bow: 0.2, kink: 0.03, hl: 0.1, hd: 0.06, bk: 0.07, bkw: 0.022,
+    bill: 'heavy', bc: 0.15, face: -0.05, feed: -1.1, fth: 0.5, tw: 0.026, toe: 0.07, lat: 0.05, lift: 0.05, pace: 0.55, str: 1.35,
+    turn: 0.5, bob: 0.2, hk: 2.4, mode: 'peck'
+  },
   fowl: {
     tib: 0.13, tar: 0.13, kx: 0.02, bl: 0.74, bd: 0.4, bw: 0.18, tilt: 0.2, lean: 0.4, drop: 0.03, nbf: 0.38, nbu: 0.22, nl: 0.2,
     nw: 0.21, nt: 0.13, up: [0.08, 0.17], rest: [0.05, 0.09], bow: 0.2, kink: 0.03, hl: 0.135, hd: 0.115, bk: 0.05, bkw: 0.04,
@@ -171,10 +187,28 @@ const KIND = {
   Ardeola: 'heron', Nyctanassa: 'heron', Mycteria: 'stork', Eudocimus: 'ibis', Tringa: 'small', Arenaria: 'small', Charadrius: 'small',
   Limosa: 'small', Vanellus: 'small', Porphyrio: 'small', Lagopus: 'fowl', Lyrurus: 'fowl', Perdix: 'fowl', Alectoris: 'fowl',
   Numida: 'fowl', Callipepla: 'fowl', Phasianus: 'fowl', Tympanuchus: 'fowl', Gallus: 'fowl',
+  Jabiru: 'stork', Theristicus: 'ibis', Chauna: 'goose', Rhea: 'rhea', Jacana: 'small',
+  Neotis: 'bustard',
   Dromaius: 'emu', Ardeotis: 'bustard', Ocyphaps: 'fowl', Geophaps: 'fowl',
-  Phoenicoparrus: 'flamingo', Rhea: 'emu', Chloephaga: 'goose', Tinamotis: 'fowl'
+  Phoenicoparrus: 'flamingo', Chloephaga: 'goose', Tinamotis: 'fowl'
 };
 const GENERA = {
+  /* a jabiru: the tallest of the storks here, a neck that is bare skin, and a bill as heavy as a mason's trowel, turned up */
+  Jabiru: {
+    bl: 0.45, bd: 0.215, nl: 0.31, nw: 0.085, nt: 0.055, up: [0.07, 0.25], hd: 0.052, bk: 0.21, bkw: 0.056, bc: -0.22, face: -0.3,
+    tw: 0.022, ring: [-0.02, 0.24]
+  },
+  Theristicus: {tib: 0.13, tar: 0.13, bl: 0.52, bd: 0.23, bw: 0.105, nl: 0.27, nw: 0.075, nt: 0.052, bk: 0.2, bkw: 0.022, bc: 0.75, tw: 0.02},
+  /* a screamer: as heavy as a goose, high on thick legs, a small head with a ragged crest, a hen's bill */
+  Chauna: {
+    tib: 0.15, tar: 0.17, bl: 0.6, bd: 0.31, bw: 0.15, tilt: 0.16, nl: 0.27, nw: 0.1, nt: 0.058, up: [0.06, 0.25], rest: [0.03, 0.12],
+    hl: 0.085, hd: 0.066, bk: 0.045, bkw: 0.032, toe: 0.12, tw: 0.034, crest: 'quill', ring: [0.42, 0.62], str: 1.75
+  },
+  /* a jacana: a small hen on stilts, with toes as long as its legs, that share its weight over a leaf */
+  Jacana: {
+    tib: 0.19, tar: 0.21, bl: 0.52, bd: 0.24, bw: 0.105, tilt: 0.12, nl: 0.19, nw: 0.11, nt: 0.075, up: [0.07, 0.17], rest: [0.05, 0.05],
+    hl: 0.1, hd: 0.08, bk: 0.115, bkw: 0.034, bill: 'heavy', tw: 0.02, toe: 0.22, pace: 0.45, mode: 'peck'
+  },
   Egretta: {bd: 0.15, bw: 0.06, nw: 0.042, nt: 0.028, bk: 0.12, bkw: 0.016, pace: 0.5, str: 1.55},
   /* a night heron: stocky, on short legs, its thick neck drawn in so that the large head sits on the shoulders */
   Nycticorax: {
@@ -247,8 +281,6 @@ const GENERA = {
   },
   Anastomus: {bk: 0.17},
   Phoenicoparrus: {bk: 0.07, bkw: 0.038, tar: 0.26},
-  /* a rhea: a level oval body with the wings laid over it like a cloak, a longer and thinner neck than an emu's */
-  Rhea: {tib: 0.2, tar: 0.24, bl: 0.52, bd: 0.34, bw: 0.17, tilt: 0.14, nl: 0.4, nw: 0.06, nt: 0.036, up: [0.05, 0.35], rest: [0.08, 0.2]},
   /* a tinamou: a hen without a tail, on a thin neck */
   Tinamotis: {bl: 0.76, bd: 0.42, tilt: 0.12, nl: 0.27, nw: 0.12, nt: 0.075, up: [0.07, 0.23], hl: 0.11, hd: 0.08, bkw: 0.03},
   Phoeniconaias: {bk: 0.075},
@@ -290,6 +322,7 @@ function makeBuild(def) {
   const genus = def.latin.split(' ')[0],
     kind = KIND[genus] || 'heron',
     build = {...BASE, ...BUILD[kind], ...(GENERA[genus] || {}), ...(SPECIES[def.latin] || {}), kind, genus: genus};
+  build.treads = def.treads || 0;
   build.pl = plumage(def, build, false);
   build.plf = def.fem ? plumage(def, build, true) : null;
   /* where the bill comes down when it feeds on level ground, and how far that is from where it stands */
@@ -333,6 +366,7 @@ function plumage(def, build, female) {
         : belly,
     leg, feet: def.feet || leg,
     bill: def.bill || times(leg, 0.9), face: def.face || null, crown: def.crown || null, plume: def.plume || null,
+    collar: def.collar || null,
     tip: def.tip || null, stripe: def.stripe || null, streak: def.streak || null, fleck: def.fleck || null,
     spangle: def.spangle || null, patch: def.patch || null, brow: def.brow || null
   };
@@ -481,7 +515,7 @@ function stand(animal, def, size, build) {
     homeZ += Math.sin(animal.h) * shift;
     feet[offset] = homeX;
     feet[offset + 1] = homeZ;
-    feet[offset + 2] = heightAt(homeX, homeZ);
+    feet[offset + 2] = footing(build, homeX, homeZ);
     feet[offset + 6] = 1;
     feet[offset + 7] = Math.floor(animal.cycle - PHASE_OFFSET[i]);
     sumY += feet[offset + 2];
@@ -515,7 +549,7 @@ function step(animal, size, build, dt, cruise, stride) {
         feet[offset + 5] = feet[offset + 2];
         swing = 0;
         const landAhead = halfStride + animal.v * swingTime;
-        feet[offset + 8] = heightAt(homeX + cosHeading * landAhead, homeZ + sinHeading * landAhead);
+        feet[offset + 8] = footing(build, homeX + cosHeading * landAhead, homeZ + sinHeading * landAhead);
       } else if (due > feet[offset + 7] + 1) feet[offset + 7] = due - 1;
     }
     if (swing < 1) {
@@ -1002,6 +1036,9 @@ const legKnee = new Float64Array(6),
   legLift = new Float64Array(2),
   TOES_TWO = [0, 0.3],
   TOES_THREE = [-0.5, 0, 0.5];
+
+/* where a foot of it comes down: on the ground, or, of one that walks on lily pads (treads), on what lies on the water */
+const footing = (build, x, z) => (build.treads ? Math.max(heightAt(x, z), SEA + 0.06) : heightAt(x, z));
 
 /* how many feathers cover the folded wing of one that stands large: two rows of them */
 const WING_FEATHERS = 12;
@@ -1585,6 +1622,18 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
         neckEndColour, neckTopColour, 0, 0.15, 0.008, 1
       );
     }
+  }
+  if (colours.collar !== null && showMasses > 0) {
+    const [from, to] = build.ring,
+      collarColour = shade(colours.collar, nearShade),
+      along = t => (t < 0.5 ? lerp(baseAlong, midAlong, t * 2) : lerp(midAlong, headAlong, t * 2 - 1)),
+      up = t => (t < 0.5 ? lerp(baseUp, midUp, t * 2) : lerp(midUp, headUp, t * 2 - 1)),
+      middle = (from + to) / 2;
+    strokeIndex = 17;
+    stroke(
+      along(from), up(from), sweep * 0.05, along(middle), up(middle), sweep * 0.25, along(to), up(to), sweep * 0.45,
+      lerp(build.nw, build.nt, middle) * unit * 1.12, collarColour, times(collarColour, 0.9), 0, 0.15, 0.011, showMasses
+    );
   }
   const headSide = sweep,
     headAlongAt = (x, height) => headAlong + (x * headCos - height * headSin) * headLength,

@@ -408,7 +408,7 @@ const CUSHION = {
   /* the Altiplano (altiplano.js): cushions of a bog and of stony ground, and a cactus that grows as a cushion */
   Distichia: {body: 'pad', lc: [0.17, 0.36, 0.06], fl: 'none'}, Oxychloe: {body: 'pad', lc: [0.26, 0.38, 0.1], fl: 'stars', nf: 5, fr: 0.012},
   Pycnophyllum: {body: 'pad', lc: [0.42, 0.44, 0.13], fl: 'none', stone: 0.3},
-  Cumulopuntia: {body: 'pad', lc: [0.6, 0.47, 0.2], fl: 'cups', nf: 5, fr: 0.03},
+  Cumulopuntia: {body: 'pad', lc: [0.4, 0.39, 0.17], fl: 'cups', nf: 5, fr: 0.03},
   Nototriche: {body: 'pad', lc: [0.32, 0.37, 0.26], fl: 'cups', nf: 9, fr: 0.017, stone: 0.2},
   Werneria: {body: 'pad', lc: [0.16, 0.33, 0.07], fl: 'rays', nf: 10, fr: 0.014},
   Gentiana: {body: 'pad', lc: [0.2, 0.34, 0.08], fl: 'stars', nf: 9, fr: 0.012},

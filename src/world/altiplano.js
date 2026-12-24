@@ -191,7 +191,7 @@ export const REGION = {
     grassA: rgb(0.45, 0.32, 0.18), grassB: rgb(0.38, 0.23, 0.135), tufts: rgb(0.72, 0.56, 0.24)
   },
   far: [6, 9],
-  cover: 0.3,
+  banks: {sand: [0.45, 1.5]}, cover: 0.3,
   woodAt: 0.56,
   boulders: 50,
   wind: 0.9,
@@ -255,6 +255,6 @@ Variable hawk: Hardly two of them look the same: it may be white below, grey, or
 Band-winged nightjar: It sits on bare ground and warm roads at dusk, and flies up after moths. The male has a white band in each wing.
 `;
 export const PLACE = {
-  name: 'The Altiplano', at: [-21.5, -67.5], good: [],
+  name: 'The Altiplano', at: [-21.5, -67.5], good: [244, 277, 140, 242, 258],
   story: 'Next to Tibet it is the widest high plain on Earth, some 3,800 metres up. Its rivers never reach the sea, and end in lakes that dry to salt. | Red lakes have their colour from algae, and the flamingos theirs from eating them. When the rains stand on the salt flat of Uyuni, it is the largest mirror in the world.'
 };

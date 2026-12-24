@@ -32,7 +32,7 @@ export const KEEPS = {
   both: [
     /* that graze or browse by day and by night, most at dusk and at dawn; hunters that go when they are hungry */
     'moose', 'reindeer', 'caribou', 'reddeer', 'fallow', 'sika', 'roe', 'elk', 'muledeer', 'whitetail', 'chital', 'serow',
-    'krikri', 'mouflon', 'pronghorn', 'pony', 'camargue', 'elephant', 'buffalo', 'eland', 'wildebeest', 'zebra', 'muskox',
+    'capybara', 'marshdeer', 'krikri', 'mouflon', 'pronghorn', 'pony', 'camargue', 'elephant', 'buffalo', 'eland', 'wildebeest', 'zebra', 'muskox',
     'boar', 'javelina', 'polarbear', 'brownbear', 'blackbear', 'wolf', 'arcticwolf', 'coyote', 'jackal', 'goldenjackal',
     'redfox', 'arcticfox', 'islandfox', 'arctichare', 'lynx', 'bobcat', 'tiger',
     'redkangaroo', 'euro', 'dingo', 'culpeo',
@@ -86,7 +86,7 @@ export const KEEPS = {
     'blackbarsoldier', 'longspinesquirrel'
   ],
   dark: [
-    'nightjar', 'spottednightjar', 'andeannightjar', 'nighthawk', 'lessernighthawk', 'largetailed', 'pipistrelle', 'jpipistrelle', 'freetail', 'strawbat', 'flyingfox',
+    'nightjar', 'spottednightjar', 'andeannightjar', 'nighthawk', 'lessernighthawk', 'largetailed', 'pipistrelle', 'jpipistrelle', 'freetail', 'egyptianfreetail', 'strawbat', 'flyingfox',
     'pacificfox', 'bulldogbat'
   ]
 };

@@ -128,7 +128,9 @@ export function baldcypress(dice, x, y, z, height, plant, sunlight) {
     const wide = girth((from + to) / 2),
       upper = from > 0.2;
     for (const [out, side, breadth, colour, rank] of [
-      [-0.24, 0.14, 0.5, mix3(shaded, body, 0.4), 0.5], [0.26, 0.02, 0.46, times(sunny, 1.04), 0.5]
+      /* (they let go before the trunk does: far off it is one mark. With its two sides on it, a wood of thin trunks
+         flickered as the eye went by) */
+      [-0.24, 0.14, 0.5, mix3(shaded, body, 0.4), 1.4], [0.26, 0.02, 0.46, times(sunny, 1.04), 1.4]
     ]) {
       /* they wind a little about the trunk, as its grain does. Straight up, such a mark lay as far off as the trunk
          itself over its whole length, seen from one side or the other, and the whole trunk flickered */

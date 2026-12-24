@@ -103,6 +103,11 @@ export const FAUNA = {
       hook: 1, beak: 0.2,
     feet: rgb(0.06, 0.055, 0.055), eye: rgb(0.1, 0.55, 0.55)
   }),
+  /* folk penguin: penguins.js paints it, and says what band, cheek and bare are */
+  galapagospenguin: crawler('Galápagos penguin', 'Spheniscus mendiculus', 0.5, [3, 7], rgb(0.075, 0.075, 0.085), {
+    laid: 'ashore', folk: 'penguin', on: 'rock', groups: [1, 2], tall: 0.95, col2: rgb(0.9, 0.89, 0.85), band: 1, cheek: 0.6,
+    bill: rgb(0.16, 0.12, 0.12), bare: rgb(0.78, 0.5, 0.46), feet: rgb(0.1, 0.085, 0.085)
+  }),
   frigatedisplay: crawler('Magnificent frigatebird', 'Fregata magnificens', 0.8, [4, 9], BLACK, {
     laid: 'ashore', folk: 'pouch', on: 'scrub', groups: [1, 2], often: 0.8, under: BLACK, col2: rgb(0.1, 0.09, 0.12), pouch: rgb(0.8, 0.035,
       0.03),
@@ -226,7 +231,7 @@ export const REGION = {
     'blackneckedstilt', 'americanoystercatcher', 'brydeswhale', 'humpback', 'dolphin', 'cattleegret', 'bahamapintail',
     /* that lie and stand on the shore (ashore.js), in the order in which they choose their places */
     'marineiguana', 'galapagossealion', 'bluefootedstanding', 'flightlesscormorant', 'frigatedisplay', 'nazcastanding', 'landiguana',
-    'gianttortoise'
+    'gianttortoise', 'galapagospenguin'
   ],
   faunaN: [5, 8],
   smallLife: ['turnstone', 'tattler', 'lavaheron', 'lavagull', 'wedgerumped', 'galapagosdove', 'groundfinch', 'yellowwarbler'],
@@ -270,6 +275,7 @@ Galápagos giant tortoise: It can live for well over a hundred years,
 Galápagos sea lion: It sleeps on the beach in heaps and hunts far out. A mother knows her pup by its voice.
 Blue-footed booby: He lifts one bright foot and then the other, and points his bill to the sky. The bluer the feet, the better he has eaten.
 Nazca booby: It lays two eggs, but only one of the chicks grows up. It fishes further from land than the blue-footed one.
+Galápagos penguin: It is the only penguin that breeds on the equator. A cold current feeds it, and in the heat it holds its flippers over its feet to shade them.
 Flightless cormorant: It is the only cormorant that cannot fly. It still hangs its small ragged wings out to dry.
 Magnificent frigatebird: The male blows up his red pouch like a balloon and rattles his bill on it when a female flies over.
 Sally Lightfoot crab: Its young are as black as the lava. Grown, it is red as fire, and jumps from rock to rock.

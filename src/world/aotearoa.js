@@ -166,6 +166,12 @@ export const FAUNA = {
     laid: 'ashore', on: 'rocks', lands: ['coast', 'bay'], groups: [1, 2], col2: rgb(0.24, 0.18, 0.12),
       blotch: rgb(0.09, 0.065, 0.05), stout: 0.9, tall: 0.24
   }),
+  /* it breeds in winter and spring in the wet forest behind the beach, and is at sea for the rest of the year, but to
+     moult. folk penguin: penguins.js paints it, and says what crest and streaks are */
+  tawaki: crawler('Fiordland penguin', 'Eudyptes pachyrhynchus', 0.55, [2, 6], rgb(0.07, 0.085, 0.115), {
+    laid: 'ashore', folk: 'penguin', on: 'rocks', lands: ['coast', 'bay'], groups: [1, 2], when: ['winter', 'spring'], tall: 0.95,
+    col2: WHITE, crest: rgb(0.93, 0.8, 0.3), streaks: 1, stout: 1.35, bill: rgb(0.72, 0.27, 0.08), feet: rgb(0.8, 0.62, 0.56)
+  }),
   hectorsdolphin: {
     name: "Hector's dolphin", latin: 'Cephalorhynchus hectori', form: 'dolphin', hab: 'sea', n: [3, 7], size: 1.4,
     col: rgb(0.42, 0.44, 0.47), col2: rgb(0.93, 0.93, 0.92), cape: rgb(0.42, 0.44, 0.47), fin2: rgb(0.06, 0.06, 0.07),
@@ -274,7 +280,7 @@ export const REGION = {
   fauna: [
     'kea', 'takahe', 'swampharrier', 'paradiseshelduck', 'grebe', 'blackswan', 'southoystercatcher', 'blackstilt',
       'egret', 'royalspoonbill',
-    'kereru', 'kaka', 'kelpgull', 'blueduck', 'spottedkiwi', 'spottedshag', 'hectorsdolphin', 'newzealandfurseal'
+    'kereru', 'kaka', 'kelpgull', 'blueduck', 'spottedkiwi', 'spottedshag', 'hectorsdolphin', 'newzealandfurseal', 'tawaki'
   ],
   faunaN: [6, 9],
   smallLife: [
@@ -294,7 +300,7 @@ const OF_THE_HEIGHTS = [
     'mamaku', 'silverfern', 'wheki', 'nikau', 'rimu', 'kahikatea', 'kamahi', 'southernrata', 'cabbagetree', 'koromiko',
       'kiokio', 'crownfern', 'raupo', 'pingao', 'horokaka',
     'mikoikoi', 'royalspoonbill', 'egret', 'kaka', 'kereru', 'spottedkiwi', 'spottedshag', 'hectorsdolphin',
-      'newzealandfurseal', 'whitefrontedtern', 'swamphen',
+      'newzealandfurseal', 'tawaki', 'whitefrontedtern', 'swamphen',
     'weka', 'tui', 'blueduck'
   ];
 /* where in it (parts.js says what the words mean) */
@@ -382,6 +388,7 @@ Paradise shelduck: The one with the white head is the female. Pairs stay togethe
 Black swan: Under its folded wings it hides white feathers, which one sees only when it flies. It was brought from Australia, and probably came by itself as well.
 New Zealand scaup: It stays down for half a minute and comes up like a cork. It has no kin of its own size here, and is seldom seen on land.
 Blue duck: It lives in fast mountain rivers, where hardly another duck could swim. It is on the banknote of ten dollars.
+Fiordland penguin: The Māori name is tawaki. It nests in the rainforest, under roots and logs, and walks there from the sea by paths through the ferns.
 New Zealand fur seal: Two layers of fur keep it warm, for which it was once hunted nearly to its end. It rests on rocks by day, and dives for squid at night.
 Hector's dolphin: One of the smallest dolphins, no longer than a child is tall. Its back fin is round, like the ear of a mouse.
 Kea: The parrot of the mountains, as clever as an ape in some tests. It opens bins, slides down roofs, and takes the rubber off cars.

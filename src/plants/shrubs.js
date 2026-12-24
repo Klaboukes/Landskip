@@ -669,20 +669,27 @@ function bamboo(x, y, z, height, specimen, sunlight, density) {
 }
 
 /* a stem of a cactus from its rounded tip, down through middle, into foot (in the ground or in the stem it grows
-   from): its shaded body, the side the sun is on, and near by the ribs that run down it. The flat brush is round
-   where it starts and runs dry where it ends */
+   from): its body, the side in the shade, the side the sun is on, and near by the ribs that run down it. The flat
+   brush is round where it starts and runs dry where it ends */
 function pillar(tip, middle, foot, width, colour, sunlight, rank, ribs = 2) {
   const dark = lit(colour, [-SUNH[0] * 0.7, 0.15, -SUNH[2] * 0.7], sunlight, middle[1], 0.92),
     light = lit(times(colour, 1.18), [SUNH[0] * 0.9, 0.35, SUNH[2] * 0.9], sunlight, middle[1], 1.04),
-    offset = [SUNH[0] * width * 0.2, 0, SUNH[2] * width * 0.2];
-  stroke(rank, tip, middle, foot, width, dark, times(dark, 1.12), 0, 0.2);
+    offset = [SUNH[0] * width * 0.2, 0, SUNH[2] * width * 0.2],
+    halfway = mix3(dark, light, 0.4),
+    away = times(offset, -1.3);
+  /* its body is of the tone between: dark all through, it stood round the light side as a line of ink */
+  stroke(rank, tip, middle, foot, width, halfway, times(halfway, 1.08), 0, 0.2);
+  stroke(
+    rank < 0.4 ? 0.9 : rank, add(raise(tip, -width * 0.2), away), add(middle, away), add(foot, away), width * 0.46, dark,
+    mix3(dark, halfway, 0.3), 0, 0.45
+  );
   stroke(
     rank < 0.4 ? 1 : rank, add(raise(tip, -width * 0.15), offset), add(middle, offset), add(foot, offset), width * 0.45,
     light, mix3(light, dark, 0.2), 0, 0.35
   );
   const sideX = -SUNH[2] * width,
     sideZ = SUNH[0] * width,
-    ribColour = times(dark, 0.82);
+    ribColour = times(mix3(dark, light, 0.25), 0.82);
   for (let k = 0; k < ribs; k++) {
     const shift = (k / (Math.max(ribs, 2) - 1) - 0.5) * 0.5,
       ribOffset = [sideX * shift + offset[0] * 0.5, 0, sideZ * shift + offset[2] * 0.5];

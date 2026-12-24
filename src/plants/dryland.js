@@ -27,12 +27,19 @@ export function quiver(dice, x, y, z, height, plant, sunlight) {
     trunk = fork[1] - y,
     dark = lit(def.trunk, [-SUNH[0], 0.15, -SUNH[2]], sunlight, y + trunk / 2),
     bright = lit(times(def.trunk, 1.35), [SUNH[0] * 0.8, 0.3, SUNH[2] * 0.8], sunlight, y + trunk / 2),
+    halfway = mix3(dark, bright, 0.42),
     sunward = share => [SUNH[0] * width * share, 0, SUNH[2] * width * share];
   /* the trunk: one mark that is broad at the ground, and one as wide as its neck up to the fork */
-  stroke(0, [x, y - trunk * 0.22, z], [x, y + trunk * 0.4, z], raise(fork, height * 0.02), width, vary(dark, 0.1),
-    vary(dark, 0.2), 1, 0.15);
-  stroke(0, [x, y + trunk * 0.1, z], toward([x, y, z], fork, 0.6), raise(fork, height * 0.03), width * 0.52, dark,
-    vary(dark, 0.2), 0, 0.15);
+  stroke(0, [x, y - trunk * 0.22, z], [x, y + trunk * 0.4, z], raise(fork, height * 0.02), width, vary(halfway, 0.1),
+    vary(halfway, 0.16), 1, 0.15);
+  stroke(0, [x, y + trunk * 0.1, z], toward([x, y, z], fork, 0.6), raise(fork, height * 0.03), width * 0.52, halfway,
+    vary(halfway, 0.16), 0, 0.15);
+  /* the side in the shade, and the side the sun is on */
+  stroke(
+    0.5, add([x, y - trunk * 0.1, z], sunward(-0.24)), add(toward([x, y, z], fork, 0.5), sunward(-0.2)), add(fork,
+      sunward(-0.1)),
+    width * 0.4, dark, mix3(dark, halfway, 0.4), 1, 0.45
+  );
   stroke(
     0.6, add([x, y - trunk * 0.1, z], sunward(0.22)), add(toward([x, y, z], fork, 0.5), sunward(0.2)), add(fork,
       sunward(0.1)),

@@ -11,7 +11,7 @@
 // Painting uses Math.random or its own seeded generators, and never changes the world it paints.
 import * as THREE from 'three';
 import {swellPhases} from '../world/wind.js';
-import {rollNow} from '../world/rolling.js';
+import {rollNow, calmNow} from '../world/rolling.js';
 import {paintCumulus} from './cumulus.js';
 import {paintFarberg} from './farberg.js';
 import {setStormlight} from './stormlight.js';
@@ -3131,6 +3131,7 @@ export function setWorld(world, time) {
   bedFall = (world.reef && world.reef.sea.fall) || 0.05;
   uniforms.uUnder.value = UNDER ? 1 : 0;
   uniforms.uClear.value = world.reef ? world.reef.sea.clear || REEF_CLEAR : world.biomeDef.dark || 1;
+  uniforms.uRed.value = (world.reef && world.reef.sea.red) || 0;
   uniforms.uBed.value = world.bed;
   uniforms.uOut.value.set(world.out.dx, world.out.dz, world.out.off, world.out.base);
   seaMesh.visible = waterMesh.visible = !UNDER;
@@ -3282,7 +3283,8 @@ export function render(time, dt, shown = true, again = false) {
   uniforms.uGale.value.z = WIND.v * time;
   uniforms.uSurge.value.set(...swellPhases(time));
   if (W.rolling) {
-    rollNow(W, time);
+    rollNow(W, time, cam);
+    uniforms.uRollS.value.w = calmNow();
     uniforms.uSeen.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
   }
   moveShower(time - startTime);
@@ -3459,12 +3461,21 @@ function paintPicture(air, water, piece = null) {
   else uniforms.uPiece.value.set(0, 0, finer);
   uniforms.uGrain.value = uniforms.uPiece.value.z > 1 ? 0.13 : 0;
   seaMesh.visible = waterMesh.visible = !UNDER && !DIVED;
+  /* what the open sea has on it and round it is not seen from below: whitecaps, foam, clouds, an iceberg far off */
+  if (W.rolling) {
+    capMesh.visible = !DIVED && W.rolling.caps > 0;
+    blownMesh.visible = !DIVED && W.rolling.streaks > 0.05;
+    farMesh.visible = !DIVED;
+  } else farMesh.visible = true;
+  /* nor has it a bed in sight: under the eye the water goes on down into the dark (seaCol in brush.js) */
+  const bedless = DIVED && !!W.reef.sea.open;
+  terrainMesh.visible = !bedless;
   snowMesh.visible = snowFalls && !DIVED;
   crackMesh.visible = crackStrokes.n > 0;
   crustMesh.visible = crustStrokes.n > 0;
   for (const region of regions) {
     if (region.off) continue;
-    const visible = region.d < sight + region.rad && seen(region, false);
+    const visible = !bedless && region.d < sight + region.rad && seen(region, false);
     if (region.l1) {
       region.l1.M.visible = visible && region.d < 135 + region.rad;
       region.l1.M.coarse(0);

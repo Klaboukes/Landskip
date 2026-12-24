@@ -1202,41 +1202,51 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
     );
     {
       const fade = massShown * smooth(0.3, 0.7, Math.abs(setNormal(0, 1, 0, 0))),
-        sideways = halfWidth(build, 0.2, depth) * 2.1;
+        headOn = smooth(0.88, 0.98, Math.abs(setNormal(0, 1, 0, 0))),
+        sideways = halfWidth(build, 0.2, depth) * lerp(1.75, 2.1, headOn);
       strokeIndex = 51;
       across(
-        stroke(0.004, -0.46, 0, 0, 0.01, 0, 0.004, 0.48, 0, sideways, midColour, sideColour, 0, 0.25, 0.004, fade), 0
+        stroke(0.004, -0.41, 0, 0, 0.01, 0, 0.004, 0.43, 0, sideways, midColour, sideColour, 0, 0.25, 0.004, fade), 0
       );
       strokeIndex = 58;
       across(
-        stroke(0.004, 0.46, 0, 0, 0, 0, 0.004, -0.44, 0, sideways * 0.9, sideColour, midColour, 0, 0.25, 0.005, fade), 0
+        stroke(0.004, 0.41, 0, 0, 0, 0, 0.004, -0.4, 0, sideways * 0.9, sideColour, midColour, 0, 0.25, 0.005, fade), 0
       );
       /* its corners: the crown and the underside of the box each a firm mass across the face, where the ends of the
          strokes down it frayed */
       strokeIndex = 59;
       across(
         stroke(
-          0.004, 0.37, -sideways * 0.36, 0, 0.41, 0, 0.004, 0.37, sideways * 0.36, depth * 0.24, midColour, topColour,
-          2, 0.25, 0.0055, fade
+          0.02, 0.35, -sideways * 0.27, 0.012, 0.38, 0, 0.02, 0.35, sideways * 0.27, depth * 0.2, midColour, topColour,
+          2, 0.25, 0.0055, fade * headOn
         ),
         0
       );
       strokeIndex = 61;
       across(
         stroke(
-          0.004, -0.36, -sideways * 0.33, 0, -0.39, 0, 0.004, -0.36, sideways * 0.33, depth * 0.2, sideColour,
-          sideColour, 2, 0.25, 0.0055, fade
+          0.02, -0.33, -sideways * 0.25, 0.012, -0.36, 0, 0.02, -0.33, sideways * 0.25, depth * 0.17, sideColour,
+          sideColour, 2, 0.25, 0.0055, fade * headOn
         ),
         0
       );
     }
-    /* and from the side the face is flat: one stroke down it */
+    /* and from the side one mass along the head, as deep before as behind, so that the face is flat; over it the
+       crown, which runs back into the shoulders */
     strokeIndex = 62;
     side(
       stroke(
-        0.048, -0.47, 0, 0.042, 0, 0, 0.048, 0.5, 0, size * 0.1, sideColour, midColour, 3, 0.15, 0.0025, massShown
+        0.0, -0.02, 0, 0.16, 0.01, 0, 0.36, 0, 0, depth * 0.98, mix3(sideColour, midColour, 0.4), sideColour, 0, 0.1, 0.0025, massShown
       ),
-      0.01
+      0.16
+    );
+    strokeIndex = 63;
+    side(
+      stroke(
+        0.012, 0.28, 0, 0.17, 0.34, 0, 0.44, 0.32, 0, depth * 0.22, midColour, mix3(sideColour, midColour, 0.4), 2, 0.25, 0.0035,
+        massShown * smooth(-0.3, -0.05, setNormal(0.17, 0, 1, 0))
+      ),
+      0.17
     );
     strokeIndex = 52;
     flat(

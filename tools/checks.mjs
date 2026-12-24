@@ -329,7 +329,7 @@ try {
   const kindsOf = of => {
     const keys = [...(of.trees || []), ...(of.shrubs || []), ...(of.low || []), ...Object.keys(of.float || {}), ...(of.fauna || []), ...(of.smallLife || []), ...(of.shore || []).map(([key]) => key), ...(of.panTree ? [of.panTree] : [])];
     for (const sea of [of.reef, of.gardens]) if (sea) {
-      keys.push(...(sea.trees || []), ...(sea.fauna || []), ...(sea.shoals || []), ...sea.garden.flatMap(([kinds]) => kinds));
+      keys.push(...(sea.trees || []), ...(sea.fauna || []), ...(sea.shoals || []), ...sea.garden.flatMap(([kinds]) => kinds), ...(sea.passing || []).flatMap(([kinds]) => kinds));
       keys.push(...[...(sea.lead || []), ...sea.between, ...(sea.forest ? sea.forest.kelps : [])].map(([key]) => key));
       keys.push(...[sea.meadow, sea.host, sea.guest, sea.grazer && sea.grazer[0]].filter(Boolean));
     }
@@ -396,7 +396,7 @@ try {
       if (!sea) continue;
       const grown = [...(sea.lead || []), ...sea.between, ...(sea.forest ? sea.forest.kelps : [])].map(([key]) => key);
       named(region, 'reef (plants)', [...sea.trees, ...grown, sea.meadow, sea.host].filter(Boolean), plants);
-      const swum = [...sea.fauna, ...sea.shoals, ...sea.garden.flatMap(([keys]) => keys), sea.guest];
+      const swum = [...sea.fauna, ...sea.shoals, ...sea.garden.flatMap(([keys]) => keys), ...(sea.passing || []).flatMap(([keys]) => keys), sea.guest];
       named(region, 'reef (animals)', swum.filter(Boolean), FAUNA);
     }
   }

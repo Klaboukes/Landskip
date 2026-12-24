@@ -38,6 +38,16 @@ export function rolls(W) {
   };
 }
 
+/* THE WAVES LIE DOWN ROUND THE EYE as it comes down to them, or it would go through a hill of water, in and out of it, where
+   it dives (reef, of the region): the nearer it is to the level of the water, the less they stand up within some tens of
+   metres of it, and never as high as it is itself. much: how much less, 0 to 1. NEAR, FAR: in how many metres from it all
+   of that, and none of it */
+const calm = {x: 0, z: 0, much: 0},
+  NEAR = 12,
+  FAR = 120;
+export const calmNow = () => calm.much;
+const calmFor = (W, eye) => 1 - clamp((eye.y - SEA - 0.4) / (W.rolling.high + 0.6), 0, 1);
+
 /* the height of the water at a place and a time: the same sum as rollAt below */
 export function waterAt(W, x, z, time) {
   if (!W.rolling) return SEA;
@@ -48,11 +58,13 @@ export function waterAt(W, x, z, time) {
     const angle = kx * bentX + kz * bentZ - w * time;
     sum += a * (Math.cos(angle) + PEAK * Math.cos(2 * angle));
   }
-  return SEA + sum;
+  const near = clamp((FAR - Math.hypot(x - calm.x, z - calm.z)) / (FAR - NEAR), 0, 1);
+  return SEA + sum * (1 - calm.much * near * near * (3 - 2 * near));
 }
 
 /* uRoll: a train each: kx, kz, how far it has come (an angle), half its height. uRollW: how fast it comes (w).
-   uRollS: the highest crest, how readily it breaks, how much of the foam the wind draws out into streaks.
+   uRollS: the highest crest, how readily it breaks, how much of the foam the wind draws out into streaks, how much the
+   waves lie down round the eye (calm).
    rollAt: x: how far the water stands over its level at a place, y, z: how steeply it rises that way. late: as it was so
    many seconds ago. coarse: waves shorter than this are left out (a mark longer than a wave cannot show it) */
 const glsl = value => value.toFixed(4);
@@ -72,13 +84,13 @@ vec3 rollAt(vec2 p, float late, float coarse) {
       a = uRoll[i].w * smoothstep(1.6, .7, coarse * length(uRoll[i].xy) * .16);
     sum += a * vec3(c + ${glsl(PEAK)} * (2. * c * c - 1.), -(s + ${glsl(4 * PEAK)} * s * c) * uRoll[i].xy);
   }
-  return sum;
+  return sum * (1. - uRollS.w * smoothstep(${glsl(FAR)}, ${glsl(NEAR)}, distance(p, cameraPosition.xz)));
 }
 /* how much of what is at a place goes up and down with the water: all that is on it or in it, and less the higher it is
-   over it (a bird that skims it follows the waves, a mast head does not). Not what is far off */
+   over it (a bird that skims it follows the waves, a mast head does not) or the deeper it is under it. Not what is far off */
 float rollLift(vec3 p) {
   float dist = distance(p.xz, cameraPosition.xz);
-  return dist > 520. ? 0. : rollAt(p.xz, 0., 0.).x * smoothstep(9., 1.6, p.y - uSea) * smoothstep(520., 330., dist);
+  return dist > 520. ? 0. : rollAt(p.xz, 0., 0.).x * smoothstep(9., 1.6, p.y - uSea) * exp(.12 * min(p.y - uSea, 0.)) * smoothstep(520., 330., dist);
 }
 /* WHITECAPS: a crest that stands high enough breaks, here and there, and what it leaves lies on the water for some
    seconds, less and less: how white it is at a place. site: the middle of the whitecap, which says whether it is one now:
@@ -127,8 +139,11 @@ vec3 rolledCol(vec3 M, vec3 wave, vec2 own, float ruf, float wide) {
 export const rollValues = new Float32Array(MOST_TRAINS * 4);
 export const rollSpeeds = new Float32Array(MOST_TRAINS);
 /* the trains as the brush takes them, at a time; the angles kept within one round, so that they stay exact */
-export function rollNow(W, time) {
+export function rollNow(W, time, eye) {
   if (!W.rolling) return;
+  calm.x = eye.x;
+  calm.z = eye.z;
+  calm.much = calmFor(W, eye);
   rollValues.fill(0);
   W.rolling.trains.forEach(({kx, kz, w, a}, i) => {
     rollValues.set([kx, kz, (w * time) % TAU, a], i * 4);

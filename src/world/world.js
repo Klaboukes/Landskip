@@ -23,6 +23,7 @@ import {blockHeaps, nearPlants} from './bareland.js';
 import {lavaOf, blocksOf, poolOf} from './lava.js';
 import {stacksOf, rubble} from './stacks.js';
 import {rollOf, rolls} from './rolling.js';
+import {openLife} from './openwater.js';
 
 /* the map is MAP wide and has its heights on a grid; the ground that is painted (AREA, in regions of REGION) reaches
    past it on every side, for the worlds whose land goes on beyond the map */
@@ -106,8 +107,11 @@ const REEF_LAND = {atoll: 0.1, archipelago: 0.12};
    water: its light, two of the LOOKS mixed (a, b, t) and how thick it is (haze); clear: how far one sees into it from the
    air; fall: how fast the light goes out on the way down; rock: the colour its bed has from the air (all in paint.js) */
 /* landFirst: the land is as large as without such a sea (but where land says so), and the eye goes about it as about any land (wideRound: false),
-   low passes and all; it only dives besides (the Antarctic, whose land has the penguins) */
-const wideRound = W => !!W.reef && !W.reef.sea.landFirst;
+   low passes and all; it only dives besides (the Antarctic, whose land has the penguins).
+   open: there is no bed in sight and nothing grows; passing: who comes by in the water, in place of all the lists of a reef (openwater.js);
+   red: how much of the red the light loses with every metre down (uRed in brush.js) */
+const wideRound = W => !!W.reef && !W.reef.sea.landFirst,
+  bedded = W => !!W.reef && !W.reef.sea.open;
 const SHELF = {out: 4, by: 0.2, uneven: 2.6, edge: 0.6, drop: 24};
 /* THE SHAPES a world can have. The first four have the sea all round: they are for lands that lie by a sea, and no
    part of the Earth that is far from one has them (inland, in parts.js; tools/checks.mjs looks). out: the land goes on
@@ -848,7 +852,7 @@ function plant(W, R) {
     plants = W.plants = plants.filter(plant => plant.r < share);
     for (const plant of plants) plant.r /= share;
   }
-  if (W.reef) corals(W);
+  if (bedded(W)) corals(W);
   /* the dead trees of a clay pan stand there and nowhere else (dunes.js) */
   const ownKind = flora.findIndex(entry => entry.own && entry.key === region.panTree);
   if (ownKind >= 0)
@@ -1755,7 +1759,7 @@ function animals(W, R) {
   }
   /* who goes over on its way elsewhere (passage.js): the lines are laid once the wind is known (makeWorld) */
   W.passers = passers(W, groups, key => gone.includes(key) || hidden(W, FAUNA[key]));
-  if (W.reef) {
+  if (bedded(W)) {
     offTheReef(W, groups);
     reefLife(W, groups);
   }
@@ -2822,6 +2826,12 @@ function dives(W, taken = []) {
         if (Math.abs(k) <= half) score += corals[at] * 0.2 + 60 * fertile[at];
       }
       if (!fits) continue;
+      /* in the open sea one stretch is as good as another, but best where whales or dolphins are */
+      if (W.reef.sea.open) {
+        score += 400;
+        for (const group of W.groups)
+          if (group.species.def.hab === 'sea' && Math.hypot(group.x - way[i][0], group.z - way[i][1]) < 70) score += 100;
+      }
       /* where the penguins swim */
       if (swimmers.some(([x, z]) => Math.hypot(way[i][0] - x, way[i][1] - z) < 45)) score += 600;
       /* and where a berg stands before it, down to the bed */
@@ -3441,7 +3451,8 @@ function dips(W, view) {
   /* where it both dives and has land to go low over: the dive comes first, but for the opening, and the other low
      passes keep clear of it */
   const low = stretch => [wrap(stretch.i + half), half + 4 + DIP.ramp];
-  if (both) dives(W, got.map(low));
+  /* (not under the open sea at night: there is nothing down there but the dark, and the picture is above) */
+  if (both && !(W.reef.sea.open && W.when.hour === 'night')) dives(W, got.map(low));
   const dive = path.dip,
     dry = stretch =>
       (path.dives || []).every(([middle, wide]) => gap(low(stretch)[0], middle) > wide + half + 4 + DIP.ramp);
@@ -3797,7 +3808,8 @@ export function guestsAt(W, sky) {
   const other = {...W, when: whenOf(sky)};
   animals(other, mkRng(W.seed * 9341 + (sky === 'night' ? 7 : 3)));
   shoreLife(other, other.groups, W.groups);
-  if (W.garden || W.reef) gardenLife(other);
+  if (W.garden || bedded(W)) gardenLife(other);
+  else if (W.reef) openLife(other, {hidden, asNow, resting}, FAUNA);
   if (W.biomeDef.gardens && W.biomeDef.gardens.grazer) grazers(other);
   const herds = W.groups.filter(group => group.species.def.form === 'quad'),
     masses = W.groups.filter(group => group.crowd || group.band || group.great),
@@ -4122,7 +4134,8 @@ export function makeWorld(seed, opt = {}) {
   /* low over the land or high; but a night whose beginning was laid where somebody is about keeps that (begin) */
   const low = mkRng(seed * 4271 + 23)() < DIP.low && !(W.when.hour === 'night' && W.eye.sought);
   dips(W, opt.view === 'low' || opt.view === 'high' ? opt.view : low ? 'low' : 'high');
-  if (W.reef) {
+  if (W.reef && !bedded(W)) openLife(W, {hidden, asNow, resting}, FAUNA);
+  if (bedded(W)) {
     openWay(W);
     gardens(W);
     gardenLife(W);

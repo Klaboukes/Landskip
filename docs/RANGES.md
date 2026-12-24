@@ -2553,3 +2553,16 @@ Two seas without a shore. GBIF (2026-12-24): the trade part is the box 15 to 35Â
 | orca | Killer whale, *Orcinus orca* | the Southern Ocean | sightings only (GBIF 1664) | kept (of antarctic) |
 | antarcticminke | Antarctic minke whale, *Balaenoptera bonaerensis* | the Southern Ocean | sightings only (GBIF 98) | not in winter |
 | antarcticprion | Antarctic prion, *Pachyptila desolata* | the Southern Ocean | sightings only (GBIF 1858) | added |
+| spermwhale | Sperm whale, *Physeter macrocephalus* | both, under water | sightings only (GBIF 6398; southern part 7981) | kept (of the catalogue) |
+| finwhaledeep | Fin whale, *Balaenoptera physalus* | the trade winds, under water | sightings only (GBIF 11) | kept (of the catalogue) |
+| whaleshark | Whale shark, *Rhincodon typus* | the trade winds, under water | sightings only (GBIF 8) | kept (of the catalogue) |
+| bluefin | Atlantic bluefin tuna, *Thunnus thynnus* | the trade winds, under water | sightings only (GBIF 189) | kept (of the catalogue) |
+| commondolphin | Common dolphin, *Delphinus delphis* | the trade winds, under water | sightings only (GBIF 55) | kept (of the catalogue) |
+| blueshark | Blue shark, *Prionace glauca* | the trade winds, under water | sightings only (GBIF 56) | kept (of the catalogue) |
+| sunfish | Ocean sunfish, *Mola mola* | the trade winds, under water | sightings only (GBIF 17) | kept (of the catalogue) |
+| devilray | Sicklefin devil ray, *Mobula tarapacana* | the trade winds, under water | sightings only (GBIF 1: hardly recorded, but it is known from the open Atlantic round the Azores) | kept (of the catalogue) |
+| loggerhead | Loggerhead sea turtle, *Caretta caretta* | the trade winds, under water | sightings only (GBIF 708) | kept (of the catalogue) |
+| youngloggerhead | Loggerhead sea turtle, young, *Caretta caretta* | the trade winds, under water | sightings only (GBIF 708) | kept (of the catalogue) |
+| mauvestinger | Mauve stinger, *Pelagia noctiluca* | the trade winds, under water | sightings only (GBIF 46) | kept (of the catalogue) |
+| krill | Antarctic krill, *Euphausia superba* | the Southern Ocean, under water | sightings only (GBIF 10378) | kept (of antarctic) |
+| antarcticfurseal | Antarctic fur seal, *Arctocephalus gazella* | the Southern Ocean, under water | sightings only (GBIF 110297) | added |

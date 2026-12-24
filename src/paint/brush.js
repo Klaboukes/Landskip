@@ -171,6 +171,7 @@ export const uniforms = {
   uBrine: {value: new THREE.Vector4(0, 0, 0, 0)},
   uBed: {value: -30},
   uClear: {value: 1},
+  uRed: {value: 0}, /* how much of the red the light loses with every metre it comes down (red, of a reef: the open sea) */
   uTop: {value: 1e9},
   uOut: {value: new THREE.Vector4(0, 0, 1e6, 3.7)},
   uUnder: {value: 0},
@@ -281,7 +282,7 @@ uniform vec2 uRes, uSwell, uPools;
 uniform vec3 uPiece;
 uniform float uGrain;
 uniform vec3 uSurge, uSun, uWaterC, uLit, uTint, uPale, uGlint, uFlake, uSky[11];
-uniform float uBed, uUnder, uClear, uTop;
+uniform float uBed, uUnder, uClear, uTop, uRed;
 uniform vec4 uShade;
 uniform vec4 uBrine;
 uniform vec4 uOut, uBank, uMist, uSnow, uGale;
@@ -527,7 +528,7 @@ ${stormlightGLSL}
 vec3 skyCol(vec3 d, float t) {
   vec3 color = skyBase(d);
 #ifdef ROLL
-  color += auroraAt(d);
+  if (uUnder < .5) color += auroraAt(d);
 #endif
   /* from below, the surface: slow bands of light and dark in the window */
   vec2 uv = d.xz / (max(d.y, 0.) + .25) * .2 + vec2(t * .004, t * .0025);
@@ -606,7 +607,7 @@ void hazeOf(vec3 p, out vec3 keep, out vec3 added) {
     /* over a reef round the land (uTop: only there) the way through the water takes the colour itself, the red first:
        a coral at arm's length is warm, and one thirty metres off is a shape in blue. Before, near and far were as
        bright as each other (the owner, 2026-12-21: "a bit too crisp for an underwater look") */
-    if (uTop < 1e8) keep *= exp(-vec3(.032, .012, .004) * dist);
+    if (uTop < 1e8) keep *= exp(-vec3(.032, .012, .004) * dist - vec3(1., .2, .04) * uRed * clamp(uSea - p.y, 0., 30.));
     added = air * underFog;
     return;
   }

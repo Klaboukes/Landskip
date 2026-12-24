@@ -5,7 +5,7 @@
 // ground in either: the shape `ocean` of world.js has none, rolling.js has the waves, cumulus.js the clouds, rafts.js lays
 // the weed and plants/afloat.js paints it, surfacers.js what lies at the surface and the flying fish, and the birds that
 // sail on the wind over the waves (arcs) are in fliers.js. Where each kind was looked up: docs/RANGES.md.
-import {rgb, flock, swimmer} from './kinds.js';
+import {rgb, fish, flock, swimmer} from './kinds.js';
 
 const WHITE = rgb(0.94, 0.94, 0.93),
   BLACK = rgb(0.045, 0.045, 0.05),
@@ -39,6 +39,10 @@ export const FAUNA = {
   }),
   manowar: swimmer('Portuguese man o’ war', 'Physalia physalis', 0.27, [7, 22], rgb(0.2, 0.3, 0.8), {
     awash: 'sail', hab: 'sea', col2: rgb(0.58, 0.5, 0.92), crest: rgb(0.95, 0.42, 0.68), under: rgb(0.05, 0.1, 0.42), groups: [2, 3], spread: 1.3
+  }),
+  /* UNDER WATER: a fur seal, thick in the neck, grey over a dark belly, that rows with its fore flippers */
+  antarcticfurseal: fish('Antarctic fur seal', 'Arctocephalus gazella', 1.5, [3, 7], rgb(0.27, 0.25, 0.23), {
+    col2: rgb(0.17, 0.13, 0.1), belly: rgb(0.2, 0.15, 0.11), deep: 0.28, alt: [6, 14], speed: 2.2
   }),
   /* WHALES AND DOLPHINS */
   spermwhaleafloat: {
@@ -97,6 +101,26 @@ export const FAUNA = {
    foam a hard wind draws out into lines; stormlight: how bright the light is that comes through a rent in a heavy sky, and
    how many clear nights have the southern lights (stormlight.js); farberg: how many worlds have an iceberg far off */
 const NOTHING = {trees: [], treeN: [0, 0], shrubs: [], shrubN: [0, 0], low: [], flowerN: [0, 0]};
+/* UNDER IT, where the eye goes down some eight metres (REEF as other seas have it: what each word means stands above SHELF in
+   world.js, and openwater.js says how who passes is laid). Nothing grows there. passing: some of these kinds, and how
+   many groups of them come by on each dive */
+const BLUE = {
+  open: 1, landFirst: 1, depth: [0, 60], clear: 1, red: 0.09, lead: [], trees: [], treeN: [0, 0], between: [], garden: [], fauna: [], shoals: [],
+  dive: {deep: 8, top: 5, times: 2, stay: 50, ramp: 62, look: 0.005}
+};
+const TRADES = {
+  ...BLUE,
+  water: {a: 'blue', b: 'lagoon', t: 0.2, haze: 0.62},
+  passing: [
+    [['spermwhale', 'whaleshark', 'finwhaledeep'], [1, 1]], [['bluefin', 'commondolphin'], [1, 1]], [['blueshark', 'sunfish'], [1, 2]],
+    [['devilray', 'loggerhead', 'youngloggerhead'], [1, 1]], [['mauvestinger'], [1, 2]]
+  ]
+};
+const SOUTH = {
+  ...BLUE,
+  water: {a: 'blue', b: 'lagoon', t: 0.45, haze: 0.85},
+  passing: [[['spermwhale'], [1, 1]], [['krill'], [3, 4]], [['antarcticfurseal'], [2, 3]]]
+};
 export const REGION = {
   ...NOTHING,
   title: 'Trade-wind sea',
@@ -110,6 +134,7 @@ export const REGION = {
     autumn: {name: 'autumn', away: ['humpback', 'stormpetrel'], sky: {rain: 1.6, storm: 1.4}}
   },
   layouts: {ocean: 1},
+  reef: TRADES,
   hill: [8, 9],
   looks: {azure: 2.2, golden: 1.5, rose: 1, ember: 0.8, silver: 0.5},
   sky: {snow: 0, mist: 0, grey: 0.35, before: 1.3, noon: 1.3},
@@ -139,6 +164,7 @@ export const PARTS = [
         winter: {away: ['antarcticminke', 'humpback', 'stormpetrel', 'lightmantledalbatross'], sky: {grey: 1.4, noon: 0.3}},
         spring: {}, summer: {sky: {grey: 0.8, fair: 1.3}}, autumn: {away: ['stormpetrel']}
       },
+      reef: SOUTH,
       looks: {silver: 2.4, jade: 1.6, azure: 1, golden: 0.9, rose: 0.4},
       sky: {snow: 0, mist: 0.2, grey: 1.7, storm: 1.7, rain: 1.4, noon: 0.4},
       ground: {
@@ -166,6 +192,7 @@ Broad-toothed gulfweed: It breaks in two, and both halves grow on. Small crabs, 
 Southern bull kelp: Storms tear it off the rocks of the southern islands. Its fronds are full of cells of air, and it drifts for thousands of kilometres.
 Atlantic flyingfish: It bursts out of the water to get away from dolphins and dolphinfish. The long lower half of its tail still beats in the water as it takes off.
 Portuguese man o’ war: It is not one animal but a colony of many, each with a task. The sail of some leans to the left and of others to the right, so the wind parts them.
+Antarctic fur seal: It was hunted for its coat until hardly one was left, and there are more than a million again. The mothers swim out for days after krill and fish.
 Hourglass dolphin: It is seldom seen, for it lives where hardly a ship comes. The white on its flanks narrows in the middle as an hourglass does.
 Cory’s shearwater: It nests on islands of the eastern Atlantic and spends the rest of its year at sea, some of it as far off as South Africa.
 Great shearwater: Nearly all of them nest on a few islands around Tristan da Cunha. After that they go round the whole Atlantic.

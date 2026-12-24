@@ -2240,9 +2240,10 @@ Object.assign(FAUNA, {
   blueshark: fish('Blue shark', 'Prionace glauca', 2.8, [1, 3], rgb(0.15, 0.3, 0.6), {
     col2: rgb(0.8, 0.85, 0.9), deep: 0.15, alt: [15, 40], speed: 0.7, groups: [1, 2]
   }),
-  whaleshark: fish('Whale shark', 'Rhincodon typus', 10, [1, 1], rgb(0.2, 0.26, 0.34), {
+  whaleshark: fish('Whale shark', 'Rhincodon typus', 10, [1, 1], rgb(0.27, 0.34, 0.42), {
     col2: rgb(0.5, 0.56, 0.62), deep: 0.2,
-    mk: [['v', 10, 0.2, 0.85, rgb(0.82, 0.86, 0.9)], ['p', 40, 0.05, 0.04, 0.9, -0.2, 0.95, rgb(0.85, 0.88, 0.9)]], alt: [25, 45],
+    /* narrow pale lines down its flanks, with rows of pale spots between them */
+    mk: [['v', 13, 0.16, 0.74, rgb(0.5, 0.58, 0.66), 0.006], ['p', 90, 0.036, 0.03, 0.76, -0.25, 0.95, rgb(0.7, 0.78, 0.84)]], alt: [25, 45],
     speed: 0.9, rad: [100, 170]
   }),
   bluefin: fish('Atlantic bluefin tuna', 'Thunnus thynnus', 2.2, [8, 20], rgb(0.1, 0.15, 0.3), {

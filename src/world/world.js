@@ -3,7 +3,7 @@
 // Nothing here draws anything; paint.js paints what this file describes.
 import {BIOMES, FLORA, LOW, FAUNA, flightPace, asThere, growsAs, ashore, roosting, asleep} from './nature.js';
 import {LANDS, laterLand} from './newlands.js';
-import {afloat} from './afloat.js';
+import {afloat} from './rafts.js';
 import {salmonRun} from './salmonrun.js';
 import {PARTS, partsFor, partOf, inPart} from './parts.js';
 import {doing, whenOf} from './hours.js';
@@ -18,7 +18,7 @@ import {fungi} from './fungi.js';
 import {bandRises, bands} from './bands.js';
 import {takeSardines, greatSchool} from './school.js';
 import {dunesOf, panTrees} from './dunes.js';
-import {drown} from './swamp.js';
+import {drown} from './bayou.js';
 import {blockHeaps, nearPlants} from './bareland.js';
 import {lavaOf, blocksOf, poolOf} from './lava.js';
 import {stacksOf, rubble} from './stacks.js';

@@ -1014,7 +1014,7 @@ export function* plots(r) {
     fromJ = Math.max(0, stepOf(midZ - r)),
     toJ = Math.min(REGIONS * LOW_STEPS - 1, stepOf(midZ + r));
   for (const kind of W.low) found.set(kind.def, []);
-  /* what lies on the water has its places already (world/afloat.js) */
+  /* what lies on the water has its places already (world/rafts.js) */
   for (const {def, places} of W.afloat || [])
     found.set(def, places.filter((place, i) => i % 7 === 0).map(place => ({x: place.x, z: place.z, h: def.h[1], w: place.r * 3, few: 1})));
   /* the fungi stand where the world has laid them. A ring is looked at whole; of a troop the tallest, with a little room

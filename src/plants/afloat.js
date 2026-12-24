@@ -1,4 +1,4 @@
-// WHAT LIES ON THE WATER (world/afloat.js says where): painted once as a world opens, as the ice of the sea is (bergs.js).
+// WHAT LIES ON THE WATER (world/rafts.js says where): painted once as a world opens, as the ice of the sea is (bergs.js).
 //   plate   the leaf of a giant water lily: a round floor laid in rows, with a rim that stands up all round it, red-brown
 //           outside and pale green within; ribs from its middle; here and there a flower, white, or pink on its second day
 //   raft    water hyacinth and its like: a dark mat, on it a cushion of leaves that stand up and lean out, and spikes of

@@ -5,7 +5,7 @@
 // its back now and then. Under water fish go round in schools or hang over a coral, rays and turtles glide, jellyfish
 // drift.
 // Nobody is in a hurry.
-import {onPads} from '../world/afloat.js';
+import {onPads} from '../world/rafts.js';
 import {wadeable} from '../world/salmonrun.js';
 import {sockeye} from './sockeye.js';
 import {TAU, SEA, MAP, lerp, smooth, times, mix3, mkRng, grownAt, diet, guestsAt, isAbout} from '../world/world.js';

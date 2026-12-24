@@ -3,7 +3,7 @@
 // bald cypress, whose trunks flare out into folded feet at the waterline with their knees standing round them, hung with
 // grey moss (plants/swamp.js); in autumn the whole of it is rust red over black. In the glades a sea of sawgrass lies open
 // to the horizon under tall clouds, with tree islands of cabbage palm and live oak on it, and round domes of pond cypress
-// where the ground sinks; there the eye follows a slough. The land is hardly a hand higher than its water (sodden: world/swamp.js).
+// where the ground sinks; there the eye follows a slough. The land is hardly a hand higher than its water (sodden: bayou.js).
 import {rgb, tree, shrub, evergreen, deciduous, flower, grass, flock, soarer, wader, swimmer, crawler} from './kinds.js';
 
 const SPRING = ['spring'],

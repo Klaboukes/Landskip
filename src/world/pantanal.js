@@ -1,6 +1,6 @@
 // THE PANTANAL, the great flooded plain of Brazil and Bolivia: a region of its own (REGION). Wide shallow water between low
 // islands of trees, with groves of fan palms that stand in it; giant water lilies, rafts of water hyacinth and beds of small
-// round leaves lie on it (float: afloat.js says where, plants/afloat.js paints them). In the dry season the pink and the
+// round leaves lie on it (float: rafts.js says where, plants/afloat.js paints them). In the dry season the pink and the
 // yellow trumpet trees flower without a leaf and the birds crowd at what water is left; at high water all of it is green.
 import {rgb, tree, shrub, evergreen, flower, cushion, grass, quad, flock, soarer, wader, swimmer} from './kinds.js';
 

@@ -592,8 +592,11 @@ void hazeOf(vec3 p, out vec3 keep, out vec3 added) {
       pointY = max(p.y - uSea, 0.) / uMist.y,
       slopeY = pointY - eyeY,
       mistWay = abs(slopeY) > .02 ? (exp(-eyeY) - exp(-pointY)) / slopeY : exp(-eyeY);
-    float mistFog = 1. - exp(-dist * uMist.x * mistWay
-        * (.3 + 1.4 * textureLod(tNoise, (p.xz - uGale.xy * (uTime * (.15 + .5 * uWind))) * .0021, 0.).r));
+    float drift = textureLod(tNoise, (p.xz - uGale.xy * (uTime * (.15 + .5 * uWind))) * .0021, 0.).r;
+#ifdef BANKED
+    drift = .12 + 1.9 * smoothstep(.38, .72, drift);
+#endif
+    float mistFog = 1. - exp(-dist * uMist.x * mistWay * (.3 + 1.4 * drift));
     keepAir *= 1. - mistFog;
     addAir = addAir * (1. - mistFog) + mistCol(ray) * mistFog;
   }
@@ -2375,6 +2378,8 @@ function compile(name, on) {
     }
 }
 export const weather = mist => compile('MIST', mist);
+/* mist that lies in banks, with clear air between them (BANKED): that of a rain forest at dawn */
+export const inBanks = on => compile('BANKED', on);
 export const showery = on => compile('SHOWER', on);
 export const passing = on => compile('DAY', on);
 /* where the picture is stretched over more pixels than it has (resize in paint.js), the slope of the paint is reckoned

@@ -980,32 +980,38 @@ export function trackAt(W, angle) {
    better half of it the eye goes down there, a few units over the water, and looks along the creek (creekLow: how far
    down it is, 0 to 1); in between it rises over the crowns. CREEK: half how wide the water is and how much that
    changes, how deep, how far the bare mud slopes up from it at low water, how far the land beside it is made over, how
-   high the eye goes (over, and how much more in its swell) */
-const CREEK = {half: 9.5, more: 4.5, deep: 1.7, mud: 13, bank: 34, over: 3.1, swell: 1.3, ahead: 0.44};
-export const creekLow = (W, angle) => (W.creek ? smooth(-0.62, -0.02, Math.sin(angle + W.eye.p4)) : 0);
+   high the eye goes (over, and how much more in its swell), on how much of its way it goes down and comes up (from, to),
+   how far over the crowns it is in between (above: at the least, and in its two swells). A region may have other
+   figures of its own, and only in some shapes (layouts): in Borneo it is a river under trees three times as tall */
+const CREEK = {
+  half: 9.5, more: 4.5, deep: 1.7, mud: 13, rise: 0.75, bank: 34, over: 3.1, swell: 1.3, ahead: 0.44, from: -0.62, to: -0.02,
+  above: [9, 8, 6], layouts: null
+};
+export const creekLow = (W, angle) => (W.creek ? smooth(W.creek.from, W.creek.to, Math.sin(angle + W.eye.p4)) : 0);
 /* how far a place lies from the loop, and at what angle of it */
 export const offLoop = (W, x, z) => {
   const angle = Math.atan2(z - W.mid[1], x - W.mid[0]);
   return [Math.abs(Math.hypot(x - W.mid[0], z - W.mid[1]) - trackAt(W, angle)[2]), angle];
 };
 function carveCreek(W) {
-  if (!W.biomeDef.creeks) return;
-  W.creek = true;
+  const own = W.biomeDef.creeks;
+  if (!own || (own.layouts && !own.layouts.includes(W.layout))) return;
+  const CREEK_HERE = (W.creek = {...CREEK, ...own});
   for (let j = 0; j < GRID; j++)
     for (let i = 0; i < GRID; i++) {
       const x = (i / (GRID - 1)) * MAP - HALF,
         z = (j / (GRID - 1)) * MAP - HALF,
         [off] = offLoop(W, x, z);
-      if (off > CREEK.half + CREEK.more + CREEK.bank) continue;
+      if (off > CREEK_HERE.half + CREEK_HERE.more + CREEK_HERE.bank) continue;
       const at = j * GRID + i,
         height = W.h[at] - SEA,
-        half = CREEK.half + CREEK.more * 2 * (fbm(x * 0.021 + W.nz, z * 0.021 + W.nx, 2) - 0.5),
+        half = CREEK_HERE.half + CREEK_HERE.more * 2 * (fbm(x * 0.021 + W.nz, z * 0.021 + W.nx, 2) - 0.5),
         past = off - half,
         bed = past < 0
-          ? -0.12 - CREEK.deep * (1 - (off / half) ** 2)
-          : -0.12 + 0.75 * smooth(0, CREEK.mud, past) + (fbm(x * 0.09 + W.nx, z * 0.09 + W.nz, 2) - 0.5) * 0.35 * smooth(0, 5, past);
+          ? -0.12 - CREEK_HERE.deep * (1 - (off / half) ** 2)
+          : -0.12 + CREEK_HERE.rise * smooth(0, CREEK_HERE.mud, past) + (fbm(x * 0.09 + W.nx, z * 0.09 + W.nz, 2) - 0.5) * 0.35 * smooth(0, 5, past);
       /* the open sea and the wide arms of a delta stay as they are: the creek runs out into them */
-      const stays = Math.max(smooth(CREEK.mud, CREEK.bank, past), smooth(-1.6, -3.2, height));
+      const stays = Math.max(smooth(CREEK_HERE.mud, CREEK_HERE.bank, past), smooth(-1.6, -3.2, height));
       W.h[at] = SEA + Math.min(lerp(bed, height, stays), past < 0 ? bed : 1e9);
     }
 }
@@ -1044,8 +1050,9 @@ export function highAt(W, x, z, swell, swell2) {
   if (W.creek) {
     const [off, angle] = offLoop(W, x, z),
       down = creekLow(W, angle) * (1 - smooth(7, 26, off)),
-      wide = ground + wood + 9 + 8 * swell + 6 * swell2;
-    return [lerp(wide, Math.max(SEA + CREEK.over + CREEK.swell * swell, groundAt(W, x, z) + 2.6), down), false];
+      {over, swell: rising, above} = W.creek,
+      wide = ground + wood + above[0] + above[1] * swell + above[2] * swell2;
+    return [lerp(wide, Math.max(SEA + over + rising * swell, groundAt(W, x, z) + 2.6), down), false];
   }
   return [
     deep
@@ -1069,7 +1076,7 @@ export function gazeAt(W, angle) {
     lookRadius = W.ring * ((out ? 0.45 : wideRound(W) ? 0.6 : 0.3) + 0.14 * Math.sin(angle * 2 + path.p2));
   if (W.creek) {
     const low = creekLow(W, angle),
-      [aheadX, aheadZ] = trackAt(W, angle + path.dir * CREEK.ahead);
+      [aheadX, aheadZ] = trackAt(W, angle + path.dir * W.creek.ahead);
     return [
       lerp(W.mid[0] + Math.cos(lookAngle) * lookRadius, aheadX, low),
       lerp(W.mid[1] + Math.sin(lookAngle) * lookRadius, aheadZ, low)
@@ -3759,7 +3766,7 @@ export function makeWorld(seed, opt = {}) {
   land(W, R);
   middle(W);
   track(W);
-  W.glades = region.glades || 0;
+  W.glades = (typeof region.glades === 'object' ? region.glades[layout] : region.glades) || 0;
   carveCreek(W);
   /* the ice off the shore of the Antarctic, and later who lies and stands there (icecoast.js) */
   iceberg(W);
@@ -3856,7 +3863,7 @@ export function makeWorld(seed, opt = {}) {
   for (const key of floor) W.low.push({key: key, def: growsAs(key, W), k: W.low.length, amount: lerp(0.6, 1, floorDice())});
   W.treeH = 0;
   for (const kind of W.flora)
-    if (!kind.def.small && !kind.def.solo && !kind.reef) W.treeH = Math.max(W.treeH, kind.def.h[1] * 0.9);
+    if (!kind.def.small && !kind.def.solo && !kind.def.emergent && !kind.reef) W.treeH = Math.max(W.treeH, kind.def.h[1] * 0.9);
   plant(W, R);
   if (W.scene) {
     roost(W);

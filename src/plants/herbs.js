@@ -95,6 +95,8 @@ const GRASS = {
   cynodon: {turf: 1, fine: 3, wide: 0.8, fan: 0.8, head: 'fingers', fingers: 4, hc: [0.42, 0.38, 0.24], tall: 1.1},
   panicum: {fine: 4, fan: 0.4, stiff: 0.55, head: 'airy', hn: 2, hc: [0.55, 0.36, 0.28], tall: 1.25},
   schizachyrium: {fine: 5, wide: 0.7, fan: 0.35, stiff: 0.8, head: 'plume', hn: 1, hc: [0.62, 0.46, 0.34], tall: 1.05},
+  /* cogon: upright blades that turn red at the tip, and a silver-white plume like a cat's tail */
+  imperata: {fine: 4, wide: 1.1, fan: 0.4, stiff: 0.75, head: 'plume', hn: 1, hc: [0.86, 0.84, 0.78], tall: 1.15},
   fern: {fern: 1, head: ''}, sasa: {sasa: 1, head: ''},
   triodia: {hummock: 1, head: ''},
   ichu: {tussock: 1, fan: 0.55, head: 'plume'}, fescue: {tussock: 1, fan: 0.85, head: ''}
@@ -104,7 +106,7 @@ const GKIND = {
   Andropogon: 'andropogon', Carex: 'carex', Paspalum: 'paspalum', Hilaria: 'hilaria', Chloris: 'chloris',
   Cenchrus: 'cenchrus', Avena: 'avena', Muhlenbergia: 'muhlenbergia', Bouteloua: 'bouteloua', Porteresia: 'porteresia',
   Nephrolepis: 'fern', Sasa: 'sasa', Stipa: 'avena', Hyparrhenia: 'andropogon', Cynodon: 'cynodon',
-  Panicum: 'panicum', Schizachyrium: 'schizachyrium', Triodia: 'triodia',
+  Imperata: 'imperata', 'Axonopus compressus': 'cynodon', Panicum: 'panicum', Schizachyrium: 'schizachyrium', Triodia: 'triodia',
   Jarava: 'ichu', 'Festuca orthophylla': 'fescue'
 };
 
@@ -341,6 +343,10 @@ const FLOWER = {
   Dipterostemon: {head: 'ball', r: 0.02, n: 7, st: 3, lf: 'strap', ll: 0.6, lw: 0.03},
   Tacca: {head: 'spider', r: 0.05, n: 8, st: 1, lf: 'lobed', ll: 0.6, sc: [0.2, 0.26, 0.12]},
   /* boat-shaped red bracts, one over the other, among leaves like a banana's */
+  /* Borneo (borneo.js) */
+  Cheilocostus: {head: 'spike', len: 0.2, w: 0.36, fl: 'cup', few: 5, dense: 1, c2: [0.6, 0.07, 0.06], st: 2, lf: 'broad', ll: 0.3, lw: 0.3, lc: [0.1, 0.28, 0.07], leaves: 7},
+  Arundina: {head: 'cup', r: 0.032, n: 5, per: 2, st: 5, pw: 0.6, up: 0.35, hub: [0.55, 0.1, 0.42], lf: 'sword', ll: 0.3, lw: 0.07, lc: [0.16, 0.32, 0.09]},
+  Ixora: {head: 'cup', r: 0.05, n: 9, per: 3, st: 3, pw: 0.4, up: 0.5, hub: [0.8, 0.2, 0.06], lf: 'broad', ll: 0.26, lw: 0.4, lc: [0.06, 0.2, 0.05]},
   Heliconia: {head: 'spike', len: 0.34, w: 0.2, fl: 'pea', few: 7, dense: 1, c2: [0.95, 0.75, 0.12], st: 1, lf: 'broad', ll: 0.85, lw: 0.26, lc: [0.09, 0.26, 0.06], leaves: 6},
   Lythrum: {head: 'spike', len: 0.42, w: 0.09, fl: 'star', dense: 1, st: 4, lf: 'stem', ll: 0.12, lw: 0.2, leaves: 7},
   Dactylorhiza: {head: 'spike', len: 0.36, w: 0.2, fl: 'brush', dense: 1, pale: 0.3, st: 1, lf: 'strap', ll: 0.45, lw: 0.1},

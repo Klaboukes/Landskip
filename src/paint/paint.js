@@ -16,11 +16,12 @@ import {
   valueNoise, fbm, groundAt, woodAt, fieldAt, reefAt, gardenAt, LAYOUTS, inBelt
 } from '../world/world.js';
 import {
-  STROKE_SIZE, layer, put, lie, more, uniforms, commonGLSL, strokeMesh, strokeMat, plainMat, weather, passing, FINE, fine,
+  STROKE_SIZE, layer, put, lie, more, uniforms, commonGLSL, strokeMesh, strokeMat, plainMat, weather, inBanks, passing, FINE, fine,
   GROUND, uGround
 } from './brush.js';
 import {paintPeaks} from './peaks.js';
 import {paintRanges} from './ranges.js';
+import {paintForestRidges} from './forestridges.js';
 import {paintVolcanoes} from './volcanoes.js';
 import {paintCrust} from './saltcrust.js';
 import {openShower, moveShower} from './curtain.js';
@@ -587,6 +588,8 @@ function setLight(given) {
   {
     const bank = sky.bank,
       mist = sky.mist || 0,
+      /* a forest that breathes (breath, of its region): its mist reaches up among the crowns and lies in banks */
+      breath = W.biomeDef.breath,
       R = mkRng(W.seed * 29 + 3),
       snowDrift =
         (0.18 + 0.3 * R()) * Math.min(WIND.k, 1.2); /* snowDrift: how fast the falling snow drifts with the wind */
@@ -599,8 +602,10 @@ function setLight(given) {
        world 12) mist of a few units lay under everything the eye looks at. And a low sun is drawn out into a path on
        the water as the moon is */
     uniforms.uMist.value.set(
-      UNDER ? 0 : mist * 0.042,
-      (mist > 0 || given) && !UNDER ? Math.max(sky.mistH, (given ? given.high : landHigh()) + 0.4 * sky.mistH) : 4,
+      UNDER ? 0 : mist * 0.042 * (breath ? breath.thick : 1),
+      (mist > 0 || given) && !UNDER
+        ? Math.max(sky.mistH, (given ? given.high : landHigh()) + 0.4 * sky.mistH, breath ? breath.high : 0)
+        : 4,
       UNDER ? 0 : Math.min(1, mist * 0.95),
       UNDER
         ? 0
@@ -608,7 +613,10 @@ function setLight(given) {
           ? 0.8 * (given ? given.moonlit : 1)
           : -0.8 * smooth(17, 9, SUNEL) * SUNK
     );
-    if (!given) weather(!UNDER && mist > 0);
+    if (!given) {
+      weather(!UNDER && mist > 0);
+      inBanks(!UNDER && mist > 0 && !!breath);
+    }
     uniforms.uSnow.value.set(WIND.x * snowDrift, WIND.z * snowDrift, UNDER ? 0 : sky.snow || 0, 1);
     snowFalls = !UNDER && sky.snow > 0;
     const light = luma(look.sun) + luma(look.amb),
@@ -2101,6 +2109,12 @@ function paintFar() {
   /* a row of volcanoes (volcanoes.js) */
   if (W.biomeDef.volcanoes) {
     paintVolcanoes(farStrokes, W);
+    farMesh.sync();
+    return;
+  }
+  /* forested ridges, one behind the other (forestridges.js) */
+  if (W.biomeDef.ridges) {
+    paintForestRidges(farStrokes, W);
     farMesh.sync();
     return;
   }

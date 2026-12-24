@@ -78,6 +78,12 @@ export const GAZE = (6.6 * TAU) / 360;
    climbs or sinks (rise, riseSea), and how fast its head turns to what it looks at and back (gaze: under the two
    degrees a second that a closer look always kept). Turn these down for a calmer eye */
 export const CALM = {go: 3.2, sea: 1.8, back: 1.6, backSea: 1, rise: 1.8, riseSea: 1, gaze: (1.7 * TAU) / 360};
+/* EASE: along a creek the loop looks at a place on its own way, 25 to 45 units ahead, and on the way back the head is
+   the loop's again: every unit the eye climbs or sinks there tilts the picture two degrees. Over the crowns and down
+   into the creek at CALM.rise that was 3.6 degrees a second (the Amazon 954, 2026-12-24). So there its height changes
+   only as fast as tilts the picture this much, radians a second; with what the head turns back by meanwhile (head)
+   it stays under the two degrees a second of a closer look. easeAt: how many units a second that is */
+export const EASE = (1.1 * TAU) / 360;
 /* NEAR: steered by hand, how near the ground, the water or a coral it may come, on land and under water, and how near
    the ground it never is; CLIMB: how fast the ground may lift it, SKY: how far over the loop's own height it may rise;
    LOWPACE: near the ground it goes this much slower, for what is close by slides past so much faster */
@@ -471,6 +477,12 @@ function loopBearing(t) {
   ];
 }
 const slowed = t => 1 - DIP.slow * dipAt(W, (eye.dir * t * TAU) / eye.period);
+function easeAt(loopX, loopZ) {
+  if (!W.creek || eye.free) return 99;
+  const far = Math.max(1, Math.hypot(eye.look[0] - loopX, eye.look[1] - loopZ)),
+    drop = eye.lookY - eye.y;
+  return (EASE * (far * far + drop * drop)) / far;
+}
 const loopMotion = t => {
   const step = 0.5,
     slow = slowed(t),
@@ -769,7 +781,7 @@ export function ride(dt, pace = 1) {
            comes down only behind a hill */
         const swell = swellAt(W, (state.dir * state.t * TAU) / state.period),
           ownRate = Math.min(
-            state.calm ? (under ? CALM.riseSea : CALM.rise) : 99,
+            state.calm ? Math.min(under ? CALM.riseSea : CALM.rise, easeAt(loopX, loopZ)) : 99,
             state.goal
               ? under
                 ? 2.2
@@ -815,7 +827,8 @@ export function ride(dt, pace = 1) {
     }
   } else ((state.px = newSpring()), (state.pz = newSpring()));
   if (!state.over) {
-    if (Math.abs(state.hr) > 1e-4) state.hr -= softLimit(state.hr * 0.5, 1) * dt;
+    /* what it still is over the loop, or under it, goes softly, and along a creek no faster than EASE */
+    if (Math.abs(state.hr) > 1e-4) state.hr -= softLimit(state.hr * 0.5, Math.min(1, easeAt(loopX, loopZ))) * dt;
     else state.hr = 0;
     state.yc = loopHeight + state.hr;
   }
@@ -950,8 +963,12 @@ export function drag(yawChange, pitchChange) {
   state.gp.c += moved;
   state.gp.d += moved;
 }
-/* is it back on its loop after it was away, near enough for it to leave again by itself */
-export const back = () => !eye.free && Math.hypot(eye.px.d, eye.pz.d) < 2 && Math.hypot(eye.gy.d, eye.gp.d) < 0.06;
+/* is it back on its loop after it was away, near enough for it to leave again by itself: its height too, for main.js
+   ends the calm by this, and while the eye still sinks to its loop a head that turns back at its own pace again adds
+   to the tilt of that */
+export const back = () =>
+  !eye.free && !eye.over && Math.abs(eye.hr) < 0.5 && Math.hypot(eye.px.d, eye.pz.d) < 2 &&
+  Math.hypot(eye.gy.d, eye.gp.d) < 0.06;
 /* A WORLD THAT BEGINS OFF THE LOOP (first in world.js): the eye stands at (x, z) at height y, its head turned as given,
    calm, and stays (goal.park) until main.js lets it go: then it makes for its loop */
 export function park(x, z, y, yaw, pitch) {

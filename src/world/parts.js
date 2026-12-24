@@ -44,7 +44,7 @@ export const PARTS = {
     /* the one place where the great animals of the savanna come down to the sea */
     {
       key: 'saadani', where: 'Saadani, on the coast of Tanzania', layouts: ['coast', 'bay'],
-      not: ['gazelle', 'cheetah', 'flamingoflight', 'superbstarling', 'whitefrontedbeeeater', 'dikdik']
+      not: ['gazelle', 'cheetah', 'flamingoflight', 'superbstarling', 'whitefrontedbeeeater', 'dikdik', 'baboon']
     }
   ],
   tropical: [
@@ -76,7 +76,7 @@ export const PARTS = {
     },
     {
       key: 'baja', where: 'Baja California', bySea: 'Baja California, on the Gulf', layouts: ['bay', 'island', 'coast', 'plain', 'hills'],
-      not: ['saguaro', 'penstemon', 'soaptree', 'gambelquail']
+      not: ['saguaro', 'penstemon', 'soaptree', 'gambelquail', 'javelina']
     }
   ],
   tundra: [

@@ -2972,7 +2972,7 @@ export const BIOMES = {
       autumn: {name: 'maple season', ground: {grassA: rgb(0.2, 0.31, 0.09), grassB: rgb(0.3, 0.34, 0.11)}},
       winter: {
         name: 'snow country', snow: 1, sky: {noon: 0, snow: 1.3}, looks: {silver: 2, rose: 2, jade: 1},
-        away: ['moonbear', 'brownbear', 'nightheron', 'boar', 'streaked']
+        away: ['moonbear', 'brownbear', 'nightheron', 'boar', 'streaked', 'tanuki']
       }
     },
     layouts: {

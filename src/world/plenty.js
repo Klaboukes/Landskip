@@ -228,7 +228,7 @@ export const FAUNA = {
     col2: rgb(0.8, 0.6, 0.38), legc: rgb(0.26, 0.27, 0.29), hab: 'shore', two: 'belly', bill: rgb(0.85, 0.48, 0.4), tip: BLACK, fleck: rgb(0.2, 0.14, 0.08)
   }),
   americanoystercatcher: wader('American oystercatcher', 'Haematopus palliatus', 0.42, [2, 6], rgb(0.3, 0.23, 0.17), {
-    col2: WHITE, legc: rgb(0.85, 0.7, 0.62), hab: 'shore', two: 'belly', neckc: BLACK, bill: rgb(0.95, 0.35, 0.08)
+    col2: WHITE, legc: rgb(0.85, 0.7, 0.62), hab: 'shore', two: 'belly', neckc: BLACK, bill: rgb(0.95, 0.35, 0.08), needs: 'sea'
   }),
   blackneckedstilt: wader('Black-necked stilt', 'Himantopus mexicanus', 0.42, [4, 12], WHITE, {
     col2: BLACK, legc: rgb(0.92, 0.4, 0.45), two: 'wing back', bill: BLACK, crown: BLACK
@@ -319,7 +319,7 @@ export const FAUNA = {
     femb: rgb(0.17, 0.18, 0.17), femp: {cheek: rgb(0.68, 0.62, 0.55)}, feet: rgb(0.85, 0.35, 0.15)
   }),
   blackguillemot: swimmer('Black guillemot', 'Cepphus grylle', 0.33, [2, 8], rgb(0.045, 0.045, 0.05), {
-    col2: rgb(0.04, 0.04, 0.045), wingbar: WHITE, bill: BLACK, feet: rgb(0.9, 0.12, 0.08)
+    col2: rgb(0.04, 0.04, 0.045), wingbar: WHITE, bill: BLACK, feet: rgb(0.9, 0.12, 0.08), needs: 'sea'
   }),
   redphalarope: swimmer('Red phalarope', 'Phalaropus fulicarius', 0.2, [3, 12], rgb(0.62, 0.22, 0.09), {
     col2: rgb(0.62, 0.22, 0.09), cheek: WHITE, crown: BLACK, back: rgb(0.34, 0.25, 0.16), bill: rgb(0.92, 0.74, 0.18), feet: rgb(0.4, 0.4, 0.36)

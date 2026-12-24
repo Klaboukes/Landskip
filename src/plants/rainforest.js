@@ -137,6 +137,19 @@ function blade(rank, from, angle, pitch, length, broad, hang, leaf, sunlight, to
         end = [at[0] + aside[0] * broad * 0.62 * side, at[1] - broad * 0.3, at[2] + aside[2] * broad * 0.62 * side];
       stroke(3, at, toward(at, end, 0.5), end, broad * 0.07, dark, dark, 1, 0.3);
     }
+  /* the brush goes once more from the rib to the edge, along its side veins, a shade darker and a shade lighter in turn:
+     without them a leaf as long as a man was one smooth piece, cut out of paper */
+  for (let i = 0; i < 6; i++) {
+    const t = 0.16 + 0.125 * i + between(-0.03, 0.03),
+      at = t < 0.5 ? toward(from, middle, t * 2) : toward(middle, tip, t * 2 - 1),
+      onward = t < 0.5 ? toward(from, middle, Math.min(1, t * 2 + 0.34)) : toward(middle, tip, Math.min(1, t * 2 - 0.66)),
+      side = i % 2 ? 1 : -1,
+      wide = broad * 0.4 * Math.sin(Math.PI * Math.min(0.92, t + 0.12)),
+      end = [onward[0] + aside[0] * wide * side, onward[1] - broad * 0.1, onward[2] + aside[2] * wide * side],
+      faces = norm([normal[0] + aside[0] * side * 0.55, normal[1], normal[2] + aside[2] * side * 0.55]),
+      vein = lit(leaf, faces, sunlight, at[1], i % 4 < 2 ? 0.84 : 1.24);
+    stroke(2.4, at, raise(toward(at, end, 0.5), broad * 0.05), end, broad * 0.1, vein, times(vein, 1.06), 1, 0.55, 0.45);
+  }
   return tip;
 }
 
@@ -146,14 +159,23 @@ export function greatleaf(dice, x, y, z, height, plant, sunlight) {
     build = GREAT[GREAT_OF[def.latin.split(' ')[0]] || 'aroid'],
     turn = R() * TAU,
     clump = build.clump + (build.clump > 1 && R() < 0.5 ? 1 : 0);
-  /* the shade among its stalks, that it stands in */
+  /* the shade among its stalks, that it stands in: old sheaths and dead leaf, short marks that fan out from its foot. It
+     was one broad mark, and stood there as a dark egg with an edge all round, before the leaves and not among them */
   const heart = lit(times(oneOf(plant.leaf), 0.5), [-SUNH[0] * 0.4, 0.4, -SUNH[2] * 0.4], sunlight * 0.5,
-    y + height * 0.2);
-  stroke(
-    0.5, [x, y - height * 0.04, z], [x, y + height * 0.14, z], [x, y + height * 0.34, z],
-      height * (build.canes ? 0.34 : 0.26),
-    vary(heart, 0.15), vary(heart, 0.25), 2, 0.45
-  );
+      y + height * 0.2),
+    spread = height * (build.canes ? 0.13 : 0.09);
+  for (let i = 0; i < 7; i++) {
+    const angle = turn + i * 2.4,
+      out = spread * Math.sqrt((i + 0.5) / 7),
+      dx = Math.cos(angle) * out,
+      dz = Math.sin(angle) * out,
+      tall = height * between(0.16, 0.3);
+    stroke(
+      i < 3 ? 0.5 : 1.2, [x + dx * 0.5, y - height * 0.03, z + dz * 0.5], [x + dx, y + tall * 0.5, z + dz],
+      [x + dx * 2.1, y + tall, z + dz * 2.1], height * between(0.045, 0.075), vary(heart, 0.3), vary(times(heart, 1.35), 0.3),
+      1, 0.5
+    );
+  }
   if (build.canes) {
     for (let i = 0; i < build.canes; i++) {
       const angle = turn + i * 2.4,

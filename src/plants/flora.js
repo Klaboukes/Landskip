@@ -7,7 +7,7 @@
 // seabed.js. What is left here paints the boulders and the far forms.
 import * as THREE from 'three';
 import {
-  REGION, REGIONS, AREA_HALF, HALF, TAU, SEA, lerp, smooth, mix3, times, mkRng, woodAt, fieldAt, fbm, handOn, stoneTop,
+  REGION, REGIONS, AREA_HALF, HALF, TAU, SEA, clamp, lerp, smooth, mix3, times, mkRng, woodAt, fieldAt, fbm, handOn, stoneTop,
   inBelt
 } from '../world/world.js';
 import {STROKE_SIZE, layer, put, lie, more, leafage, strokeMesh, strokeMat} from '../paint/brush.js';
@@ -25,7 +25,7 @@ import {grass as grassP, reed as reedP, flower as flowerP, cushion as cushionP, 
 import {
   W, startTime, NOW, heightAt, normalAt, lit, sunVis, shadeAt, SUNK, BACK, groundAlb, meadowAlb, snowAt, fieldMask,
   FIELDS, rimAt, SUN, SUNH, shadowLength, glowOf, faces, HEART, day, SURF, UNDER_THE_SEA, colOf, hooks, hang, COMMON,
-  lightReef, RANKD, RANKC, keepAt, builtFor, RANKL, LOWLOD, dropTile, regions, scene
+  norm, lightReef, RANKD, RANKC, keepAt, builtFor, RANKL, LOWLOD, dropTile, regions, scene
 } from '../paint/paint.js';
 import {FLORA, LOW, growsAs} from '../world/nature.js';
 
@@ -267,33 +267,59 @@ function block(rock, lightShare) {
   }
   slab(Math.atan2(SUNH[0], -SUNH[2]) + between(-0.3, 0.3), tall * 0.42, s * 0.36, tall * 0.3, sunlit, 0.4, s * 0.3);
 }
+/* A BOULDER: a worn stone with planes to it, each one short mark of a flat brush, as light as the way it looks. Under
+   them its shaded body goes over it three ways, so that it is whole from every side. It was one soft ball in the shade
+   and a smaller one in the light until 2026-12-24: near by, a black comma with a pink hat. Its top stands where the
+   world says: birds sit on it (STONE_TOP) */
 function boulder(rock, lightShare) {
   if (W.ground.block) return block(rock, lightShare);
   const size = rock.s,
     ground = W.ground,
     count = 1 + Math.floor(random() * 2.4);
   for (let i = 0; i < count; i++) {
-    const offsetX = i ? between(-0.6, 0.6) * size : 0,
-      offsetZ = i ? between(-0.6, 0.6) * size : 0,
+    const x = rock.x + (i ? between(-0.6, 0.6) * size : 0),
+      z = rock.z + (i ? between(-0.6, 0.6) * size : 0),
       r = i ? size * between(0.6, 1) * 0.7 : stoneTop(rock),
-      centre = [rock.x + offsetX, heightAt(rock.x + offsetX, rock.z + offsetZ) + r * 0.4, rock.z + offsetZ];
-    const shadeColour = lit(ground.rock, [-SUNH[0] * 0.6, 0.2, -SUNH[2] * 0.6], lightShare * 0.6, centre[1], 0.85),
-      lightColour = lit(
-        W.snow ? SNOW_COLOR : ground.rock2, [SUNH[0] * 0.6, 0.7, SUNH[2] * 0.6], lightShare, centre[1], 1.1
+      foot = heightAt(x, z),
+      middle = foot + r * 0.4,
+      turn = random() * TAU,
+      own = mix3(ground.rock, ground.rock2, between(0.25, 0.75)),
+      /* what the ground and the sky throw back into its shade: without it the stone was a hole in the picture */
+      back = lit(own, [0, 1, 0], lightShare, middle, 0.8),
+      shadeColour = mix3(
+        lit(own, [-SUNH[0] * 0.6, 0.3, -SUNH[2] * 0.6], lightShare * 0.6, middle, 0.9), back, ground.salt ? 0.5 : 0.24
       ),
-      /* on salt the ground throws light back up into the shade of a stone: as dark as elsewhere it was a hole in the white */
-      darkColour = ground.salt ? mix3(shadeColour, lightColour, 0.38) : shadeColour;
-    stroke(
-      [centre[0] - r * 0.7, centre[1] - r * 0.1, centre[2]], [centre[0], centre[1] + r * 0.05, centre[2]],
-      [centre[0] + r * 0.7, centre[1] - r * 0.1, centre[2]], r * 1.05, darkColour, times(darkColour, 1.25), 3, 0.3, 0,
-      0, 0, 0
-    );
-    stroke(
-      [centre[0] - r * 0.4 + SUNH[0] * r * 0.25, centre[1] + r * 0.25, centre[2] + SUNH[2] * r * 0.25],
-      [centre[0] + SUNH[0] * r * 0.25, centre[1] + r * 0.36, centre[2] + SUNH[2] * r * 0.25],
-      [centre[0] + r * 0.4 + SUNH[0] * r * 0.25, centre[1] + r * 0.22, centre[2] + SUNH[2] * r * 0.25], r * 0.5,
-      lightColour, times(lightColour, 1.2), 3, 0.5, 0, 0, 0, 0
-    );
+      /* a mark over it: which way it runs, its middle (out from the stone's own, to dirX, dirZ), how far to either side,
+         how high its middle lies and how much lower its ends, how broad, all in shares of r */
+      mark = (way, dirX, dirZ, out, reach, up, drop, width, colour, dry) => {
+        const overX = Math.cos(way) * r * reach,
+          overZ = Math.sin(way) * r * reach,
+          midX = x + dirX * r * out,
+          midZ = z + dirZ * r * out,
+          tilt = between(-0.05, 0.05) * r;
+        stroke(
+          [midX - overX, foot + r * (up - drop) - tilt, midZ - overZ], [midX, foot + r * up, midZ],
+          [midX + overX, foot + r * (up - drop) + tilt, midZ + overZ], r * width, colour, times(colour, 1.1), 0, dry,
+          0, 0, 0, 0
+        );
+      };
+    for (let k = 0; k < 3; k++) mark(turn + k * 1.05, 0, 0, 0, 0.56, 0.36, 0.14, 0.78, vary(shadeColour, 0.08), 0.2);
+    /* the planes: the lowest first, those on top last */
+    for (let k = 8; k >= 0; k--) {
+      const way = turn + k * 2.4,
+        out = 0.62 * Math.sqrt((k + 0.2) / 9),
+        dirX = Math.cos(way),
+        dirZ = Math.sin(way),
+        toSun = dirX * SUNH[0] + dirZ * SUNH[2],
+        normal = norm([dirX * out * 1.9, 0.62, dirZ * out * 1.9]),
+        top = k < 3,
+        stone = W.snow && top ? SNOW_COLOR : own,
+        colour = mix3(lit(stone, normal, lightShare, middle, top ? 1.08 : 1), shadeColour, clamp(-toSun, 0, 1) * out * 0.9);
+      mark(
+        way + 1.57 + between(-0.4, 0.4), dirX, dirZ, out, between(0.26, 0.4), 0.76 - 0.95 * out * out, 0.07,
+        between(0.26, 0.38), vary(colour, 0.12), 0.4
+      );
+    }
   }
 }
 /* the foot of a tree that broke off long ago: grey bare wood, thick at the ground, its top splintered, a dead limb or two,

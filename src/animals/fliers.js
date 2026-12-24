@@ -75,13 +75,13 @@ const capped = colour => {
    wrist (a vulture's); b1, b2: how broad it is halfway the arm and halfway the hand, where its back edge is no plain
    curve: it bulges at the feathers of the arm and is drawn in at the body and before the fingers (an eagle's; c2 is then
    its breadth where the fingers begin). 0: a plain curve. gape: the colour of the bare skin at the root of the bill and round
-   the eye (a macaw's) */
+   the eye (a macaw's). whir: how many times a second it beats, where that is a blur (an auk's) */
 const BASE = {
   bb: 0.13, bf: 0.07, bd: 0.05, bw: 0.045, nl: 0.04, na: 0, nw: 0.035, tuck: 0, hl: 0.05, hd: 0.035, bk: 0.03,
   bkw: 0.012, bc: 0, bill: 'spear', tl: 0.12, tw: 0.05, tail: 'square', pin: 0, lg: 0, rw: 0.04, ar: 0.42, c0: 0.2,
   c1: 0.19, c2: 0.08, fing: 0, fl: 0, af: 0.08, hb: 0.2, hold: [0.04, -0.02], mid: 0.08, amp: 0.5, hamp: 0.25, lag: 0.1,
   fold: 0.3, down: 0.6, fq: 4, mode: 'row', gl: 0, fg: 0.35, rock: 0, form: '', ears: 0, swerve: 0, sits: 0, hen: null,
-  angled: 0, wave: 0, b1: 0, b2: 0, gape: null
+  angled: 0, wave: 0, b1: 0, b2: 0, gape: null, whir: 0
 },
   SMALL = {small: 1, swift: 1, swallow: 1, beeeater: 1, dove: 1, parakeet: 1, nightjar: 1, bat: 1, auk: 1};
 const BUILD = {
@@ -191,10 +191,12 @@ const BUILD = {
     bk: 0.05, bkw: 0.014, bill: 'dagger', tl: 0.08, tw: 0.04, tail: 'pins', pin: 0.45, c0: 0.15, c1: 0.14, c2: 0.035,
     af: 0.12, hb: 0.35, amp: 0.45, fq: 4.4
   },
-  /* an auk: a stout bird that is all body, with small narrow wings that whir, and hardly a tail */
+  /* an auk: a stout bird that is all body, with small narrow wings that whir, and hardly a tail. Its beat is too quick to
+     follow: each wing is painted twice, thinly, one a little behind the other (whir), as the smear a quick wing leaves */
   auk: {
     bb: 0.19, bf: 0.13, bd: 0.095, bw: 0.085, nl: 0.05, nw: 0.075, hl: 0.075, hd: 0.055, bk: 0.055, bkw: 0.016, bill: 'dagger', tl: 0.06,
-    tw: 0.045, tail: 'wedge', ar: 0.42, c0: 0.17, c1: 0.15, c2: 0.05, af: 0.07, hb: 0.26, amp: 0.45, hamp: 0.12, fold: 0.15, fq: 3
+    tw: 0.045, tail: 'wedge', ar: 0.4, c0: 0.135, c1: 0.115, c2: 0.035, af: 0.05, hb: 0.3, amp: 0.4, hamp: 0.1, fold: 0.12, fq: 3,
+    whir: 6
   },
   swift: {
     bb: 0.1, bf: 0.06, bd: 0.04, bw: 0.04, nl: 0, hl: 0.05, hd: 0.04, bk: 0.01, bkw: 0.01, tl: 0.12, tw: 0.05,
@@ -492,6 +494,8 @@ const GENERA = {
 const SPECIES = {
   /* a great skua: a heavy bird, broad in the wing, its tail a short wedge without the long pins of the smaller ones */
   'Stercorarius skua': {tail: 'wedge', pin: 0, tl: 0.095, tw: 0.055, bd: 0.062, bw: 0.06, c0: 0.165, c1: 0.15, c2: 0.04, fq: 3.6},
+  /* a little auk: hardly any neck, and a stub of a bill */
+  'Alle alle': {bk: 0.022, bkw: 0.02, nl: 0.025, hl: 0.085, hd: 0.065},
   /* a puffin on the wing: a stub of a bird behind a deep bill */
   'Fratercula arctica': {bk: 0.06, bkw: 0.05, hl: 0.095, hd: 0.08, bb: 0.18, tl: 0.05},
   /* a wedge-tailed eagle: long in the wing, that it holds up in a V, and long in the tail, which comes to a point */
@@ -554,7 +558,7 @@ function makeFrame(def) {
   /* how often it beats: a larger bird as the real one does, a small one never more than 3 times a second */
   build.small = !!SMALL[kind];
   build.hz = build.fq / Math.sqrt(def.span);
-  if (build.small) build.hz = Math.min(3, build.hz);
+  if (build.small) build.hz = build.whir || Math.min(3, build.hz);
   return build;
 }
 const frame = def => def._f || (def._f = makeFrame(def));
@@ -1520,10 +1524,12 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
   /* THE WINGS, the far one first: each from the shoulder to the wrist and on to the tip, bent there. They lie flat: in
      a layer of their own, with no round body to the strokes */
   strokes = flatStrokes;
-  strokeOpacity = opacity * spread;
-  for (let k = 0; k < 2 && spread > 0; k++) {
-    const wingSign = k ? side : -side;
-    wing(build, size, wingSign, animal.cycle, animal.am, damp);
+  const passes = build.whir ? 2 : 1;
+  strokeOpacity = opacity * spread * (build.whir ? 0.78 : 1);
+  for (let pass = 0; pass < 2 * passes && spread > 0; pass++) {
+    const k = Math.floor(pass / passes),
+      wingSign = k ? side : -side;
+    wing(build, size, wingSign, animal.cycle + (pass % passes) * 0.045, animal.am, damp);
     const broadBody = build.c0 * size,
       broadWrist = build.c1 * size,
       broadTip = build.c2 * size,

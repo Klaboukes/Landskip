@@ -206,8 +206,9 @@ function branch(start, direction, length, width, generations, options, albedo, r
     if (options.tip) {
       const tipColour = shade(options.tip, norm([direction[0] * 0.4, 0.8, direction[2] * 0.4]), tip[1], 1.05);
       stroke(
-        rank > 1 ? 3 : 0.7, offset(tip, direction, width * 0.5), offset(tip, direction, -width * 0.3),
-        offset(tip, direction, -length * 0.3), width * 1.06, tipColour, light(tipColour), 0, 0.5, 0.2, 0.1
+        /* it narrows to its end: the flat brush cut it off as a pipe */
+        rank > 1 ? 3 : 0.7, offset(tip, direction, width * 1.1), offset(tip, direction, -width * 0.1),
+        offset(tip, direction, -length * 0.4), width * 1.25, tipColour, light(tipColour), 2, 0.4, 0.2, 0.1
       );
     }
     if (options.end) options.end(tip, direction, length, width);
@@ -279,7 +280,7 @@ const FORM = {
   nest: {how: barrel, cup: 1},
   puff: {how: puff},
   carpet: {how: tentacles, n: 42, len: 0.62, column: 0.34, thick: 0.085, sw: 0.12},
-  rosette: {how: tentacles, n: 27, len: 0.42, column: 0.3, thick: 0.085, disc: 1, plain: 0.8, sw: 0.06},
+  rosette: {how: tentacles, n: 46, len: 0.42, column: 0.3, thick: 0.085, disc: 1, plain: 0.8, sw: 0.06},
   ropes: {how: giant, plain: 0.84},
   float: {how: bull, plain: 0.9},
   boa: {how: boa, plain: 1, sw: 0.8},
@@ -430,11 +431,21 @@ function plates(x, y, z, height, def, albedo) {
   const plateCount = R() < 0.4 ? 3 : 2,
     plateRadius = height * def.w * 0.5,
     startAngle = R() * TAU,
-    stalkColour = shade(dark(mix3(albedo, def.trunk, 0.4), 0.7), [0, 0.25, 0], y + height * 0.2, 0.78);
-  stroke(
-    0, [x, y + height * 0.6, z], [x, y + height * 0.25, z], [x, y - height * 0.3, z], height * 0.36, stalkColour,
-    light(stalkColour), 0, 0
-  );
+    stalkAlbedo = dark(mix3(albedo, def.trunk, 0.4), 0.8);
+  /* the foot: its body, and on that the ridges that run down it, each in its own light. As one flat mark it was a board */
+  for (let k = 0; k < 6; k++) {
+    const turn = startAngle + k * 1.05,
+      outX = k ? Math.cos(turn) : 0,
+      outZ = k ? Math.sin(turn) : 0,
+      share = k ? 0.12 : 0,
+      ridge = shade(vary(stalkAlbedo, 0.12), k ? norm([outX, 0.3, outZ]) : [0, 0.4, 0], y + height * 0.2, 0.84);
+    stroke(
+      k ? 0.7 : 0, [x + outX * height * share * 1.3, y + height * 0.6, z + outZ * height * share * 1.3],
+      [x + outX * height * share * 0.8, y + height * 0.25, z + outZ * height * share * 0.8],
+      [x + outX * height * share * 1.3, y - height * (k ? 0.1 : 0.3), z + outZ * height * share * 1.3],
+      height * (k ? 0.13 : 0.28), ridge, light(ridge), 0, k ? 0.4 : 0.1
+    );
+  }
   for (let k = 0; k < plateCount; k++) {
     const angle = startAngle + k * 2.7,
       shift = plateRadius * (k ? between(0.38, 0.5) : 0.08),
@@ -1607,10 +1618,11 @@ function barrel(x, y, z, height, def, albedo, build) {
   heart(x, y - height * 0.1, y + height * 0.95, z, halfWidth * 1.45, tintedAlbedo, 0.5);
   /* its wall, rib by rib: each lies on the side it faces */
   for (let i = 0; i < ribCount; i++) {
-    const angle = startAngle + (i / ribCount) * TAU,
+    /* no two ribs stand equally far apart, or as high */
+    const angle = startAngle + ((i + (build.cup ? 0 : between(-0.28, 0.28))) / ribCount) * TAU,
       cosAngle = Math.cos(angle),
       sinAngle = Math.sin(angle),
-      ribHeight = height * between(0.96, 1.04),
+      ribHeight = height * (build.cup ? between(0.96, 1.04) : between(0.9, 1.07)),
       normal = norm([cosAngle, 0.08, sinAngle]),
       colour = shade(
         vary(tintedAlbedo, 0.14), norm([cosAngle * 0.9, 0.3, sinAngle * 0.9]), y + height * 0.5, between(0.9, 1.08)
@@ -1625,38 +1637,39 @@ function barrel(x, y, z, height, def, albedo, build) {
     /* the ridge of the rib, and the furrow beside it */
     const nextAngle = angle + (TAU / ribCount) * 0.5,
       ridgeColour = shade(
-        pale(tintedAlbedo, 0.28), norm([cosAngle * 0.8, 0.5, sinAngle * 0.8]), y + height * 0.6, 1.04
+        pale(tintedAlbedo, 0.15), norm([cosAngle * 0.8, 0.5, sinAngle * 0.8]), y + height * 0.6, 1.04
       ),
       furrowColour = shade(
         dark(tintedAlbedo, 0.5), norm([Math.cos(nextAngle), 0.2, Math.sin(nextAngle)]), y + height * 0.5, 0.85
-      ),
-      rib = (angle, scale, colour, width, rank) =>
-        stroke(
-          rank,
-          [
-            x + Math.cos(angle) * halfWidth * (mouthRatio + 0.12) * scale, y + height * between(0.95, 1.02),
-            z + Math.sin(angle) * halfWidth * (mouthRatio + 0.12) * scale
-          ],
-          [
-            x + Math.cos(angle) * halfWidth * bulge * scale, y + height * 0.53,
-            z + Math.sin(angle) * halfWidth * bulge * scale
-          ],
-          [
-            x + Math.cos(angle) * halfWidth * 0.68 * scale, y + height * 0.06,
-            z + Math.sin(angle) * halfWidth * 0.68 * scale
-          ],
-          width,
-          colour,
-          light(colour),
-          0,
-          0.4,
-          0,
-          0,
-          [Math.cos(angle), 0.05, Math.sin(angle)]
-        );
+      );
     if (!build.cup) {
-      rib(angle, 1.06, ridgeColour, halfWidth * 0.13, 1);
-      rib(nextAngle, 1.045, furrowColour, halfWidth * 0.07, 2);
+      /* its ridge is a row of knobs and horns, not a stripe: short marks down it, each a little aside of the last */
+      const onWall = (angle, share, scale) => {
+        const wide = share > 0.53
+          ? lerp(bulge, mouthRatio + 0.12, ((share - 0.53) / 0.47) ** 1.6)
+          : lerp(0.68, bulge, 1 - ((0.53 - share) / 0.53) ** 1.8);
+        return [
+          x + Math.cos(angle) * halfWidth * wide * scale, y + ribHeight * share, z + Math.sin(angle) * halfWidth * wide * scale
+        ];
+      };
+      for (let share = between(0.92, 1); share > 0.12; ) {
+        const long = between(0.16, 0.36),
+          aside = angle + between(-0.09, 0.09),
+          slant = between(-0.07, 0.07),
+          knob = times(ridgeColour, lerp(0.68, 1.06, share) * between(0.9, 1.1));
+        stroke(
+          share > 0.5 ? 1 : 2, onWall(aside, share, 1.03), onWall(aside + slant * 0.5, share - long * 0.5, 1.09),
+          onWall(aside + slant, share - long, 1.02), halfWidth * between(0.08, 0.16), knob, light(knob), 0, 0.55, 0, 0, normal
+        );
+        share -= long * between(0.8, 1.25);
+      }
+      const top = between(0.72, 0.98),
+        middle = top - between(0.18, 0.3);
+      stroke(
+        2, onWall(nextAngle, top, 1.045), onWall(nextAngle + between(-0.05, 0.05), middle, 1.045),
+        onWall(nextAngle, middle - between(0.12, 0.36), 1.045), halfWidth * between(0.05, 0.12), furrowColour,
+        light(furrowColour), 2, 0.4, 0, 0, normal
+      );
     } else {
       const tip = [
         x + cosAngle * halfWidth * (mouthRatio + 0.22), y + ribHeight * 1.13,
@@ -1845,7 +1858,28 @@ function tentacles(x, y, z, height, def, albedo, build) {
     );
   }
   const discColour = shade(dark(tintedAlbedo, build.disc ? 0.95 : 0.55), [0, 1, 0], discY, build.disc ? 1 : 0.75);
-  disc(0.5, [x, discY + height * 0.05, z], halfWidth * (build.disc ? 0.84 : 0.85), discColour, light(discColour));
+  disc(0.5, [x, discY + height * 0.045, z], halfWidth * 0.86, discColour, light(discColour));
+  /* the lip, where the disc goes over into the column: short marks round it, or the floor shows between the two */
+  for (let i = 0; i < 10; i++) {
+    const angle = (i / 10) * TAU,
+      lip = shade(mix3(def.trunk, tintedAlbedo, build.disc ? 0.45 : 0.2), [Math.cos(angle) * 0.4, 0.8, Math.sin(angle) * 0.4], discY, between(0.88, 1)),
+      rimAt = turn => [
+        x + Math.cos(turn) * columnWidth * 0.9, discY + height * 0.03, z + Math.sin(turn) * columnWidth * 0.9
+      ];
+    stroke(
+      i % 2 ? 0.5 : 0, rimAt(angle - 0.42), rimAt(angle), rimAt(angle + 0.42), columnWidth * 0.36, lip, light(lip), 0, 0.15, 0.1, 0,
+      norm([Math.cos(angle) * 0.5, 1, Math.sin(angle) * 0.5])
+    );
+  }
+  /* the disc is laid from its middle out in short marks, one over the next: as one round touch it was a dish of glass */
+  const petals = 11;
+  for (let i = 0; i < petals; i++) {
+    const angle = i * 2.4 + between(-0.15, 0.15),
+      far = halfWidth * between(0.8, 0.9),
+      outAt = share => [x + Math.cos(angle) * far * share, discY + height * (0.05 + i * 0.0006), z + Math.sin(angle) * far * share],
+      petal = times(discColour, between(0.92, 1.07));
+    stroke(i % 3 ? 0.5 : 0, outAt(0.08), outAt(0.55), outAt(1), halfWidth * 0.62, petal, light(petal), 0, 0.35, 0.1, 0, UP_NORMAL);
+  }
   if (build.disc) {
     const mouthColour = shade(pale(tintedAlbedo, 0.35), UP_NORMAL, discY, 1.05);
     disc(2, [x, discY + height * 0.075, z], halfWidth * 0.16, mouthColour, light(mouthColour));
@@ -1864,7 +1898,7 @@ function tentacles(x, y, z, height, def, albedo, build) {
   fringeFrom = discY + height * 0.05;
   fringeSway = gives(fringeLength * (build.disc ? 0.7 : 1.5), discY);
   for (let i = 0; i < count; i++) {
-    const reach = build.disc ? lerp(0.62, 1, (i % 3) / 2) : Math.sqrt((i + 0.5) / count),
+    const reach = build.disc ? lerp(0.5, 1, (i % 3) / 2) : Math.sqrt((i + 0.5) / count),
       angle = i * 2.4,
       cosAngle = Math.cos(angle),
       sinAngle = Math.sin(angle),

@@ -187,8 +187,26 @@ export function makeTowers(COMMON, hang, {glowOf, SUN, startTime, skin, scene}) 
             up = row.height / one.high,
             broad = rockAt(row.bed, middle, up),
             lift = p => along3(p, normal, coarse ? 0.12 : 0.24);
-          mark(lift(at(k - span * 0.55)), lift(middle), lift(at(k + span * 0.55)), (thick / lanes) * between(1.02, 1.3), broad, normal,
+          /* no wall is plumb: here it leans back, there it hangs over. Under a sun that stands high, along a wall that is
+             plumb, every stroke had the same light, and the tower was cut wood */
+          const slope = between(-0.42, 0.5),
+            leans = norm([normal[0], normal[1] + slope, normal[2]]);
+          mark(lift(at(k - span * 0.55)), lift(middle), lift(at(k + span * 0.55)), (thick / lanes) * between(1.02, 1.3), broad, leans,
             birth + up * 1.6 + R() * 0.6, between(0.93, 1.07));
+        }
+      /* a hard bed is broken into blocks: a crack down it, and beside that the edge of the next block, in the light */
+      if (!coarse && row.bed.hard > 0.5)
+        for (let k = R() * 1.6; k < sides; k += between(0.8, 2.3)) {
+          const normal = normalNear(Math.min(r, normals.length - 1), k),
+            reach = between(0.62, 0.95),
+            from = 0.97,
+            wide = between(0.3, 0.8) * clamp(one.high / 26, 0.35, 1),
+            crack = (share, aside) => along3(across(r, top, k + aside, 0, clamp(from - reach * share, 0.03, 0.97)), normal, 0.27),
+            bend = between(-0.07, 0.07);
+          mark(crack(0, 0), crack(0.5, bend), crack(1, bend * 1.5), wide, times(W.ground.varnish, 0.55), normal, birth + 2.2 + R(),
+            0.8, 0.4, 1);
+          mark(crack(0, 0.13), crack(0.5, 0.13 + bend), crack(0.9, 0.13 + bend), wide * between(0.9, 1.6),
+            mix3(rockAt(row.bed, crack(0.5, 0), 0), W.ground.rock2, 0.4), norm([normal[0], 0.55, normal[2]]), birth + 2.3 + R(), 1.08, 0.5, 1);
         }
       /* the lines of its layers, as far as the eye comes near */
       if (!coarse)

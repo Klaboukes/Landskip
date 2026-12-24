@@ -205,7 +205,7 @@ export const PARTS = [
     key: 'swamp', where: 'the bayous of Louisiana and the swamps of Georgia', weight: 1, layouts: ['wetland', 'lakes', 'river'], inland: 1,
     own: {
       sodden: {lie: -0.34, uneven: 0.16, hump: 1.15, at: [0.56, 0.7], fill: 1.7},
-      creeks: {half: 6.5, more: 3.5, deep: 1.5, mud: 3, bank: 11, rise: -0.26, over: 2.6, swell: 1.4, clear: 0.5},
+      creeks: {half: 6.5, more: 3.5, deep: 1.5, mud: 3, bank: 11, rise: -0.26, over: 2.6, swell: 1.4, above: [4.5, 4, 3]},
       aisle: 10,
       always: ['baldcypress']
     },
@@ -218,7 +218,7 @@ export const PARTS = [
     own: {
       sodden: {lie: 0.17, uneven: 0.3, island: [0.75, 0.5]},
       /* the eye goes along a slough: a lane of open water in the sawgrass, a metre deep, that lilies grow in */
-      creeks: {half: 6, more: 4, deep: 1, mud: 2.5, bank: 12, rise: 0.2, over: 2.7, swell: 1.6, clear: 0.6},
+      creeks: {half: 6, more: 4, deep: 1, mud: 2.5, bank: 12, rise: 0.2, over: 2.7, swell: 1.6, above: [5.4, 4.8, 3.6]},
       always: ['pondcypress', 'cabbagepalm'], cover: 1.1, woodAt: 0.5, aisle: 11, wind: 0.8,
       ground: {
         sand: rgb(0.2, 0.165, 0.115), rock: rgb(0.5, 0.48, 0.42), rock2: rgb(0.6, 0.58, 0.5), grassA: rgb(0.27, 0.31, 0.105),
@@ -273,7 +273,7 @@ Red-shouldered hawk: It hunts frogs and snakes from a branch over the swamp. Blu
 Tree swallow: In winter hundreds of thousands gather over the marshes, and drop into the reeds at dusk like a whirlwind.
 `;
 export const PLACE = {
-  name: 'The cypress swamps', at: [31, -90], good: [213, 224, 257, 236, 275],
+  name: 'The cypress swamps', at: [31, -90], good: [213, 224, 257, 258, 232],
   story:
     'Bald cypress stands in water that few other trees can bear, on a foot that may be wider than a man is tall. What its knees are for nobody knows for certain. | ' +
     'Further south the land is so flat that the water crosses it as one sheet, a hand deep and tens of kilometres wide. Sawgrass covers it to the horizon.'

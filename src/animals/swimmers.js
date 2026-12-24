@@ -101,7 +101,7 @@ const KIND = {
   Cygnus: 'swan', Alopochen: 'goose', Dendrocygna: 'goose', Anas: 'dabbler', Spatula: 'dabbler', Aix: 'dabbler',
   Aythya: 'diver', Bucephala: 'diver', Clangula: 'diver', Somateria: 'eider', Gavia: 'loon', Podiceps: 'grebe',
   Fulica: 'coot', Pelecanus: 'pelican', Mareca: 'dabbler', Tadorna: 'goose', Netta: 'diver', Mergus: 'diver', Melanitta: 'eider',
-  Aechmophorus: 'grebe', Cepphus: 'diver', Phalaropus: 'dabbler', Lophonetta: 'dabbler'
+  Aechmophorus: 'grebe', Cepphus: 'diver', Phalaropus: 'dabbler', Lophonetta: 'dabbler', Oxyura: 'diver'
 };
 /* a whistling duck: a duck that stands tall on the water, its neck upright and as thick as a duck's, a large head; an
    Egyptian goose: a thick neck of middle length, a small head, the stern high */
@@ -125,6 +125,8 @@ const GENERA = {
     nl: 0.23, nw: 0.095, nt: 0.07, up: [0.05, 0.215], rest: [0.02, 0.12], bow: 0.15, kink: 0.04, bh: 0.2, stern: 0.5, hl: 0.105, hd: 0.08,
     bk: 0.085, bkw: 0.036, bill: 'duck'
   },
+  /* a white-headed duck: a big head on a short neck, a bill swollen at its root, and a stiff tail that it holds up */
+  Oxyura: {bh: 0.16, bw: 0.15, stern: 0.3, tl: 0.19, tup: 0.95, hl: 0.17, hd: 0.135, bk: 0.11, bkw: 0.055, nl: 0.12, up: [0.05, 0.14]},
   Netta: {hd: 0.135, hl: 0.15, bk: 0.085, bkw: 0.03, bh: 0.15, stern: 0.05},
   /* a goosander: long and low, a thin red bill with a hook, a mane down the nape */
   Mergus: {bl: 0.68, bh: 0.125, bw: 0.13, nl: 0.17, nw: 0.1, nt: 0.08, up: [0.06, 0.165], rest: [0.03, 0.08], hl: 0.13, hd: 0.085, bk: 0.11, bkw: 0.02, bill: 'dagger'},

@@ -15,8 +15,9 @@
 import {SEA, TAU, lerp, times, mix3, clamp, handOn} from '../world/world.js';
 import {W, lit, shady, SUN, SUNH, add, norm, faces, heightAt, HEART} from '../paint/paint.js';
 import {leafage} from '../paint/brush.js';
-import {quiver, snag, nest} from './dryland.js';
 import {baldcypress, mossOn, swollen} from './swamp.js';
+import {quiver, snag, nest, padtree} from './dryland.js';
+import {greatleaf, planks, hangings} from './rainforest.js';
 
 /* THE FRAMES. In shares of the tree's height h; the crown's half-width is h times the kind's own w (nature.js) times
    cw. stems: how many stems rise from the foot; clear: where the trunk divides (or the first bough leaves the leader);
@@ -28,7 +29,8 @@ import {baldcypress, mossOn, swollen} from './swamp.js';
    its limbs show through it; droop: the leaf hangs in curtains; gnarl: crooked limbs; flare: the foot of the trunk
    spreads; tw: how thick the trunk is; lean: how far it may lean; tiers: level layers of leaf (shape tiers); bark:
    'birch' white with dark marks, 'gum' smooth and pale all round, its own shade on one side; leaf: how
-   large the flecks of its leaf are, in metres (0.32): larger ones keep a thin crown ragged from far off */
+   large the flecks of its leaf are, in metres (0.32): larger ones keep a thin crown ragged from far off; planks: how
+   high the planks of root at its foot go, hung: how much hangs from it (rainforest.js) */
 const BASE = {
   stems: 1, clear: 0.3, lead: 0, limbs: 3, rise: 0.85, deep: 0.68, shape: 'dome', cw: 1, lumps: 5, lump: 0.55,
   flat: 0.82, dabs: 5, lights: 2, body: 1, airy: 0, droop: 0, gnarl: 0, flare: 0, tw: 1, lean: 0.04, tiers: 0, bark: ''
@@ -124,9 +126,46 @@ const BROAD = {
     clear: 0.36, limbs: 5, rise: 0.95, deep: 0.6, shape: 'dome', cw: 1.05, lumps: 12, lump: 0.39, flat: 0.82, airy: 0.4, body: 0, tw: 0.85,
     gnarl: 0.25, lean: 0.05, full: 1
   },
+  /* palo santo: a short trunk and wide boughs that fork and fork again into a round lace of twigs, all of it silver */
+  palosanto: {
+    clear: 0.22, limbs: 6, rise: 0.75, deep: 0.76, shape: 'dome', cw: 1, lumps: 11, lump: 0.34, flat: 0.8, dabs: 3, airy: 0.6, leaf: 0.7, body: 0,
+    gnarl: 0.55, tw: 1, lean: 0.06, bark: 'gum', twigs: 9
+  },
+  /* a daisy that grew into a tree: slim stems, bare to the top, and there a low dome of small round heads of leaf, as even
+     as if it were clipped */
+  scalesia: {
+    clear: 0.4, limbs: 7, rise: 0.95, deep: 0.55, shape: 'dome', cw: 1.15, lumps: 14, lump: 0.34, flat: 0.6, dabs: 4, airy: 0.2, leaf: 0.8, body: 0,
+    gnarl: 0.3, tw: 1, lean: 0.08
+  },
   paratudo: {
     clear: 0.32, limbs: 4, rise: 0.8, deep: 0.6, shape: 'dome', cw: 1.05, lumps: 10, lump: 0.42, flat: 0.78, airy: 0.4, body: 0, tw: 1.1,
     gnarl: 0.8, lean: 0.12, full: 1
+  },
+  /* THE RAIN FOREST OF BORNEO. The tualang: the tallest there is, a straight silver column on planks of root, bare for two
+     thirds of its height, then a few great limbs that go up like the arms of a candlestick, each with its own clouds of
+     fine leaf, and sky between them */
+  tualang: {
+    clear: 0.62, limbs: 5, rise: 0.85, deep: 0.34, shape: 'dome', lumps: 18, lump: 0.37, flat: 0.6, dabs: 4, airy: 0.36, leaf: 0.75,
+      body: 0,
+    gnarl: 0.25, tw: 0.36, lean: 0.015, bark: 'gum', planks: 0.075, hung: 0.35
+  },
+  /* the dipterocarps: a tall pole too, but its crown is close, a cauliflower of round bosses */
+  dipterocarp: {
+    clear: 0.56, limbs: 4, rise: 0.95, deep: 0.38, shape: 'dome', lumps: 8, lump: 0.42, flat: 0.72, dabs: 4, leaf: 0.95, body: 1, tw: 0.62,
+    lean: 0.02, planks: 0.05, hung: 0.55
+  },
+  kapur: {
+    clear: 0.54, limbs: 5, rise: 1.1, deep: 0.42, shape: 'vase', lumps: 9, lump: 0.36, flat: 0.62, dabs: 4, airy: 0.35, leaf: 1, body: 0,
+      tw: 0.6,
+    lean: 0.02, planks: 0.05, hung: 0.6
+  },
+  /* what closes the forest under them: a deep round crown on a short stem, lianas over it */
+  middling: {clear: 0.34, limbs: 4, rise: 0.8, deep: 0.62, shape: 'egg', lumps: 6, lump: 0.52, dabs: 4, leaf: 0.7, hung: 0.7, tw: 0.75},
+  /* a macaranga: thin stems, and few leaves, each as large as a tray, in flat storeys */
+  macaranga: {
+    clear: 0.4, lead: 1, limbs: 5, rise: 0.45, deep: 0.56, shape: 'flat', lumps: 11, lump: 0.43, flat: 0.45, dabs: 5, airy: 0.5, leaf: 2.3,
+      body: 0,
+    tw: 0.5
   },
   /* the birches: a slender leader, white bark, a narrow crown */
   birch: {
@@ -163,14 +202,19 @@ const KIND = {
   Artocarpus: 'dense', Barringtonia: 'dense', Thespesia: 'dense', Kigelia: 'dense', Sclerocarya: 'plane',
   Ceratonia: 'holm', Taxus: 'yew', Ilex: 'holly', Prosopis: 'thorn', Olneya: 'thorn', Parkinsonia: 'thorn',
   Chilopsis: 'thorn', Balanites: 'thorn', Bursera: 'thorn', Rhizophora: 'mangrove', Bruguiera: 'mangrove',
-  Heritiera: 'sundari', Avicennia: 'avicennia', Excoecaria: 'low', Betula: 'birch', 'Betula pubescens': 'downy',
+  Elaeagnus: 'fruit', Heritiera: 'sundari', Avicennia: 'avicennia', Excoecaria: 'low', Betula: 'birch', 'Betula pubescens': 'downy',
   'Bursera simaruba': 'plane', Coccoloba: 'low', Cordia: 'fruit', Tabebuia: 'fruit', Guaiacum: 'holm', Aesculus: 'low',
   'Quercus agrifolia': 'oak', Hesperocyparis: 'cypress', 'Betula papyrifera': 'paper', 'Betula platyphylla': 'downy', Sonneratia: 'keora',
   Corymbia: 'gum', 'Eucalyptus camaldulensis': 'redgum', Eucalyptus: 'mulga', Acacia: 'mulga', 'Acacia estrophiolata': 'willow',
   Hakea: 'olive', Polylepis: 'quenoa',
   Morinda: 'fruit', 'Cordia subcordata': 'dense', Conocarpus: 'low', Swietenia: 'dense', Xylocarpus: 'fig',
   Handroanthus: 'ipe', 'Tabebuia aurea': 'paratudo', Vochysia: 'dense', 'Ficus insipida': 'fig', Inga: 'cherry', Triplaris: 'alder',
-  Curatella: 'olive', Nyssa: 'tupelo', 'Quercus virginiana': 'spreading'
+  Curatella: 'olive', Nyssa: 'tupelo', 'Quercus virginiana': 'spreading',
+  Curatella: 'olive', Scalesia: 'scalesia', 'Bursera graveolens': 'palosanto', Hippomane: 'dense', Psidium: 'low', Laguncularia: 'low',
+  'Avicennia germinans': 'avicennia',
+  Koompassia: 'tualang', Rubroshorea: 'dipterocarp', Shorea: 'dipterocarp', Dipterocarpus: 'dipterocarp', Dryobalanops: 'kapur',
+  Eusideroxylon: 'middling', 'Ficus racemosa': 'fig', Macaranga: 'macaranga', 'Sonneratia caseolaris': 'keora', Dillenia: 'middling',
+  Saraca: 'middling', Lagerstroemia: 'middling'
 };
 /* the outline of a crown: its half-width at t (0 its foot, 1 its top) as a share of the widest, which is at c; p: how
    full (2 round, more boxy) */
@@ -274,7 +318,7 @@ export function frame(def) {
     build = {...SBASE, ...SPIRE[SKIND[def.latin] || SKIND[genus] || 'spruce'], kind: 'spire'};
   else if (def.form === 'umbrella') build = UKIND[def.latin] ? {...UMB[UKIND[def.latin]], kind: 'umbrella'} : null;
   else if (def.form === 'baobab') build = {kind: def.pillar ? 'pillar' : def.bottle ? 'bottle' : 'baobab'};
-  else if (['quiver', 'snag', 'buttress'].includes(def.form)) build = {kind: def.form};
+  else if (['quiver', 'snag', 'padtree', 'greatleaf', 'buttress'].includes(def.form)) build = {kind: def.form};
   else build = null;
   frames.set(def, build);
   return build;
@@ -361,8 +405,8 @@ function wood(rank, start, middle, end, width, bark, sunlight, lightBark, shape 
    brush has its full width only an eighth of the way along such a mark, so begun at the ground the tree stood on a
    point. That eighth lies under the ground */
 export const rooted = (foot, top) => raise(foot, -0.16 * Math.max(0, top[1] - foot[1]));
-/* bare twigs: fine strokes that fan up and out from centre */
-function twigs(rank, centre, r, bark, sunlight, count) {
+/* bare twigs: fine strokes that fan up and out from centre; thin: their width, in shares of the common one */
+function twigs(rank, centre, r, bark, sunlight, count, thin = 1) {
   const barkColour = lit(
     [bark[0] * 1.3 + 0.03, bark[1] * 1.3 + 0.03, bark[2] * 1.3 + 0.04], [0, 0.6, 0], sunlight, centre[1]
   );
@@ -378,7 +422,7 @@ function twigs(rank, centre, r, bark, sunlight, count) {
     stroke(
       rank, raise(centre, -r * 0.25),
       [(centre[0] + end[0]) / 2 + between(-0.1, 0.1) * r, (centre[1] + end[1]) / 2, (centre[2] + end[2]) / 2], end,
-      0.06 + r * 0.025, colour, times(colour, 1.3), 1, 0.5
+      (0.06 + r * 0.025) * thin, colour, times(colour, 1.3), 1, 0.5
     );
     /* and a finer one from it, seen only near by */
     const angle2 = angle + between(-0.8, 0.8),
@@ -387,7 +431,7 @@ function twigs(rank, centre, r, bark, sunlight, count) {
         end[2] + Math.sin(angle2) * length * 0.4
       ];
     stroke(
-      2, toward(centre, end, 0.6), toward(toward(centre, end, 0.6), end2, 0.5), end2, 0.03 + r * 0.012, colour,
+      2, toward(centre, end, 0.6), toward(toward(centre, end, 0.6), end2, 0.5), end2, (0.03 + r * 0.012) * lerp(thin, 1, 0.4), colour,
       times(colour, 1.3), 1, 0.55
     );
   }
@@ -804,6 +848,8 @@ function broad(x, y, z, height, plant, sunlight, density, build) {
       wood(holding, stem.root, middle, end, stem.w * 0.62, def.trunk, sunlight);
       limbs.push({e: end, am: limbAngle, w: stem.w * 0.62});
     }
+    if (build.planks) planks(R, stems[0].b, height, build.planks, trunkWidth, def.trunk, sunlight);
+    if (build.hung) hangings(R, stems[0].b, stems[0].f, limbs.map(limb => limb.e), trunkWidth, build.hung, sunlight);
     for (const mass of masses) {
       let best = limbs[0],
         bestDiff = 9;
@@ -884,10 +930,12 @@ function broad(x, y, z, height, plant, sunlight, density, build) {
         leafage(2, half, 0.16), 0.7, 0, 0, 0, 0, [0, 1, 0]
       );
     }
-  const crownLeaf = leaf && vary(leaf, 0.14);
+  const crownLeaf = leaf && vary(leaf, 0.14),
+    /* new leaf, that comes out red or bronze at the top of the crown of one tree in some (flush: its colour, and how many) */
+    flushed = def.flush && !bare && R() < def.flush[1];
   for (const mass of masses) {
     if (bare) {
-      twigs(1, toward(axis, mass.c, 0.75), mass.rc * 1.1, def.trunk, sunlight, 5);
+      twigs(1, toward(axis, mass.c, 0.75), mass.rc * 1.1, def.trunk, sunlight, build.twigs || 5, build.twigs ? 0.5 : 1);
       if (bloom && build.full)
         lump(
           mass.c, mass.rc, mass.ry, mass.ne, vary(bloom, 0.1), shadedSun(mass.t), {...lumpBuild, core: 1, dabs: 3, lights: 2, droop: 0}, null,
@@ -901,7 +949,11 @@ function broad(x, y, z, height, plant, sunlight, density, build) {
     } else if (build.needle)
       cloud(mass.c, mass.rc, mass.ry, mass.a, crownLeaf, shadedSun(mass.t), {tufts: 3});
     else
-      lump(mass.c, mass.rc, mass.ry, mass.ne, vary(crownLeaf, 0.08), shadedSun(mass.t), lumpBuild, bloom, def.silver);
+      lump(
+        mass.c, mass.rc, mass.ry, mass.ne, vary(flushed && mass.t > 0.45 ? mix3(crownLeaf, def.flush[0], between(0.45, 0.85)) : crownLeaf,
+          0.08),
+        shadedSun(mass.t), lumpBuild, bloom, def.silver
+      );
     if (W.snow && !build.needle && mass.ne[1] > 0.2 && (bare || def.leaf.all))
       snowOn(mass.c, mass.rc, mass.ry, sunlight);
   }
@@ -1632,6 +1684,8 @@ export function crownFoot(def) {
   if (build.kind === 'quiver') return [0.6, 0.12];
   if (build.kind === 'snag') return [0.35, 0.1];
   if (build.kind === 'buttress') return [0.5, 0.05];
+  if (build.kind === 'greatleaf') return [0.05, 0.05];
+  if (build.kind === 'padtree') return [0.48, 0.1];
   if (build.kind === 'pine') return [build.clear, 0.04];
   if (build.kind === 'spire') return [build.foot, 0.03];
   return [Math.max(0.04, 1 - build.deep * 1.04), 0.045 * build.tw * (build.stems > 1 ? 1.6 : 1)];
@@ -1672,7 +1726,7 @@ export function tree(brush, dice, x, y, z, height, plant, sunlight, density) {
         ? 0.01
         : build.kind === 'umbrella'
           ? 0.008
-          : ['baobab', 'pillar', 'bottle', 'quiver', 'snag'].includes(build.kind)
+          : ['baobab', 'pillar', 'bottle', 'quiver', 'snag', 'padtree'].includes(build.kind)
             ? 0.004
             : 0.012);
   if (build.kind === 'pine') pine(x, y, z, height, plant, sunlight, density, build);
@@ -1681,8 +1735,10 @@ export function tree(brush, dice, x, y, z, height, plant, sunlight, density) {
   else if (build.kind === 'baobab') baobab(x, y, z, height, plant, sunlight);
   else if (build.kind === 'pillar' || build.kind === 'bottle') pillar(x, y, z, height, plant, sunlight, build);
   else if (build.kind === 'quiver') quiver(dice, x, y, z, height, plant, sunlight);
+  else if (build.kind === 'greatleaf') greatleaf(dice, x, y, z, height, plant, sunlight);
   else if (build.kind === 'snag') snag(dice, x, y, z, height, plant, sunlight);
   else if (build.kind === 'buttress') baldcypress(dice, x, y, z, height, plant, sunlight);
+  else if (build.kind === 'padtree') padtree(dice, x, y, z, height, plant, sunlight);
   else broad(x, y, z, height, plant, sunlight, density, build);
   if (plant.def.swollen) swollen(dice, x, y, z, height, plant.def, sunlight);
   if (plant.def.moss && build.kind !== 'buttress') mossOn(dice, x, y, z, height, plant.def, sunlight, build);

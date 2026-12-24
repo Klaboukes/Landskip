@@ -383,8 +383,9 @@ export function elephant(animal, def, build, size, time, hand, view, detail, sha
           rimBack = lerp(EAR_RIM[i][0], EAR_RIM[i + 1][0], t),
           rimUp = lerp(EAR_RIM[i][1], EAR_RIM[i + 1][1], t),
           hingeUp = lerp(0.075, -0.3, q / (rimCount - 1)),
-          back = rimBack * reach,
-          up = lerp(hingeUp, rimUp, reach),
+          /* that of an Asian elephant is smaller: it ends at the neck, and hangs to a point */
+          back = rimBack * reach * (def.ears < 1 ? 0.66 : 1),
+          up = lerp(hingeUp, rimUp * (def.ears < 1 ? lerp(1, 0.74, smooth(-0.05, -0.3, rimUp)) : 1), reach),
           x = 0.085 - 0.02 * (q / (rimCount - 1)) - back * Math.cos(swing);
         spot[at] = headA(0.085, 0.075) + (x - 0.085) * hangCos - (up - 0.075) * hangSin;
         spot[at + 1] = headU(0.085, 0.075) + (x - 0.085) * hangSin + (up - 0.075) * hangCos;

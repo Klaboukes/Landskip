@@ -128,6 +128,14 @@ export const DEER = {
     rump: [0.78, 0.7, 0.56], wide: 0.6, edge: NONE, tail: [0.27, 0.05], top: [0.46, 0.26, 0.12], under: WHITE,
     raised: 0.8, tip: NONE, back: [0.17, 0.09, 0.05], low: NONE
   },
+  /* the sambar: large, dark and rough, its neck maned, its tail long and bushy, black above */
+  'Rusa unicolor': {
+    antlers: ANTLERS.sika, hers: 0, ear: 1.25, neck: [0.17, 0.115, 0.075], mane: 0.12, manes: 0.03, belly: [0.3, 0.22,
+      0.14], throat: NONE,
+    rump: [0.42, 0.3, 0.18], wide: 0.5, edge: NONE, tail: [0.22, 0.07], top: [0.09, 0.065, 0.05], under: [0.55, 0.42,
+      0.28], raised: 0.7,
+    tip: DARK, back: NONE, low: NONE
+  },
   'Odocoileus virginianus': {
     antlers: ANTLERS.whitetail, hers: 0, ear: 1.15, neck: NONE, mane: 0, manes: 0, belly: WHITE, throat: WHITE,
     rump: NONE, wide: 0.7, edge: NONE, tail: [0.25, 0.085], top: [0.4, 0.24, 0.12], under: [0.88, 0.86, 0.8],

@@ -19,6 +19,7 @@ import {FAUNA, ashore} from '../world/nature.js';
 import {sitsAt, swimsFrom} from '../world/ponds.js';
 import {amble, beast, feed, mouth, reachTop, travel} from './beasts.js';
 import {bound, roo} from './kangaroos.js';
+import {boughs, sitter, takeSeats} from './proboscis.js';
 import {lemur, lope} from './lemurs.js';
 import {wade, wader, wash} from './waders.js';
 import {paddle, swimmer, waterline} from './swimmers.js';
@@ -32,6 +33,7 @@ import {swarmWorld, swarmStep, swarm} from './swarm.js';
 import {clearSkeins, paintSkein, hangSkeins, skein, farBird} from './skeins.js';
 import {clearCrowds, paintCrowd, hangCrowds, crowdAt, sinceAlarm} from './rising.js';
 import {paintColony, paintHauled} from './icefolk.js';
+import {paintIslanders} from './islanders.js';
 import {bandWorld, flamingos, membersOf, paintBand} from './flamingos.js';
 import {shoalWorld, shoalStep, shoal, shoalAway} from './shoal.js';
 
@@ -247,6 +249,7 @@ function settleIn(world, entries, R) {
       }
       group.list.push(animal);
     }
+    if (entry.perch) takeSeats(group);
     if (entry.bank) ontoBank(world, group, entry.bank);
     if (entry.band) group.members = membersOf(entry, entry.n);
     allGroups.push(group);
@@ -654,9 +657,22 @@ function burrow(group, def, cosView) {
   lying(0, 0, wide * 0.8, wide * 1.7, dark, 0.045, 1, 0.35);
 }
 
+/* those that sit in a tree over the river, on their boughs (proboscis.js) */
+function troop(group, def, time, cosView) {
+  if (group.perch) boughs(bodyLayer, opacity, birth, group.perch, shadeAt);
+  for (const animal of group.list) {
+    const size = def.size * animal.s;
+    if (!visible(animal.x, animal.y + size * 0.3, animal.z, 330, cosView)) continue;
+    mark(animal.x, animal.y, animal.z, size);
+    animal.sv = shadeAt(animal.x, animal.z);
+    animal.asleep = !!group.g.rest;
+    sitter(bodyLayer, opacity, birth, animal, def, time);
+  }
+}
 /* THE FOUR-LEGGED ANIMALS: the herd here; how each walks and how it is painted is in beasts.js */
 function quads(group, def, time, dt, cosView) {
   if (group.g.cross) return herd(group, def, time, cosView);
+  if (def.perched) return troop(group, def, time, cosView);
   /* the herd moves on now and then, to a place nearby */
   if (!group.g.rest) group.t -= dt; /* a herd that rests stays where it lies */
   if (day) thirst(group, def);
@@ -1503,8 +1519,11 @@ const PAINTERS = {
       ? paintBand(group, time, opacity)
       : group.g.colony ? paintColony(group, def, time, lent(cosView)) : waders(group, def, time, dt, cosView),
   crawl: (group, def, time, dt, cosView) =>
-    def.gator ? gators(group, def, time, dt, cosView) : group.g.hauled ? paintHauled(group, def, time,
-      lent(cosView)) : crawlers(group, def, time, dt, cosView),
+    def.gator
+      ? gators(group, def, time, dt, cosView)
+      : group.g.hauled
+        ? (def.folk ? paintIslanders : paintHauled)(group, def, time, lent(cosView))
+        : crawlers(group, def, time, dt, cosView),
   swim: swims, whale: cetaceans, dolphin: cetaceans, school: schools, glide: glides, jelly: jellies
 };
 hooks.step = (dt, time, cosView) => {
@@ -1977,6 +1996,7 @@ census.parade = (keys, x, z, options = {}) => {
       sn: UP_NORMAL, sx: 1e9, sz: 0, sv: 1
     };
     if (isWader || isSwimmer) animal.g = 0;
+    if (def.perched) animal.y += def.size * 1.2; /* as on a bough, for its tail */
     if (options.walk) {
       animal.st = 1;
       animal.t = 0;

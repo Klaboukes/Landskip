@@ -168,6 +168,7 @@ const LOOKS = {
     ring: [0.92, 0.9, 0.86],
     band: [0.24, 0.11, 0.05], brow: [0.86, 0.82, 0.76]
   },
+  Saiga: {skull: 0.98, broad: 0.8, snout: 0.62, chin: [0.88, 0.83, 0.74], ring: [0.86, 0.78, 0.64]},
   /* a buck's face is black but for its lips, and swollen before the eyes; a doe's is as pale as her neck (hers) */
   Pantholops: {
     skull: 0.98, nose: 0.62, snout: 0.54, pad: 0.2, chin: [0.8, 0.75, 0.68], muz: [0.075, 0.06, 0.055], band: [0.06, 0.05, 0.045],
@@ -202,6 +203,12 @@ const FRAMES = {
     head: 'hoofed', flare: 0.78, wd: 0.56, str: 1.1, sw: 0.29, pace: 1.1, up: 0.8, croup: 1, dip: 0.02, arm: 0.13,
       gask: 0.17, can: 0.045,
     nk: 0.66, tuck: 0.84, tail: 'switch', hdd: 0.47
+  },
+  /* a saiga: a sheep's barrel on an antelope's thin legs; the neck short and carried level, so that the heavy head hangs
+     below the line of the back, at a walk and at a run */
+  saiga: {
+    head: 'saiga', flare: 0.78, wd: 0.6, str: 1.12, sw: 0.3, pace: 1.12, up: 0.42, nl: 1.05, nbu: 0.74, croup: 1.01, dip: 0.015, arm: 0.105,
+    gask: 0.145, can: 0.04, nk: 0.6, tuck: 0.86, face: -0.62, hdd: 0.56, ear: 0.62
   },
   goat: {
     head: 'hoofed', pace: 0.97, up: 0.75, nl: 1.1, croup: 1, dip: 0.01, tuck: 0.92, hdd: 0.55, arm: 0.14, can: 0.055, ear: 0.8, nk: 0.66
@@ -304,6 +311,12 @@ const FRAMES = {
     str: 1.27, sw: 0.34, wd: 0.64, upfore: 1
   },
   /* a fox no larger than a cat: short legs under a deep coat, grey, with rust on its neck, its ears and its legs */
+  /* a bat-eared fox: low on dark legs, a small round head with a short fine muzzle, and ears as long as its face */
+  batear: {
+    pace: 1.3, up: 0.55, nl: 0.72, croup: 1, dip: -0.01, tuck: 0.78, nbu: 0.8, face: -0.34, hdd: 0.74, mz: 0.4,
+    nk: 0.8, arm: 0.12, gask: 0.16, can: 0.07, fh: 0.05, tail: 'brush', ear: 0.9, foot: 'paw', head: 'dog', dk: 1.15,
+    flare: 0.9, str: 1.2, sw: 0.34, wd: 0.7, upfore: 1
+  },
   islandfox: {
     pace: 1.2, up: 0.6, nl: 0.75, croup: 0.98, dip: 0.02, tuck: 0.74, nbu: 0.8, face: -0.2, hdd: 0.66, mz: 0.42,
     nk: 0.82, arm: 0.14, gask: 0.18, can: 0.085, fh: 0.05, tail: 'brush', ear: 0.85, foot: 'paw', head: 'dog', dk: 1.2,
@@ -559,7 +572,9 @@ const FRAME_OF_GENUS = {
   Marmota: 'marmot', Papio: 'baboon', Macaca: 'monkey', Oryctolagus: 'hare', Sylvilagus: 'hare',
   Bos: 'yak', Pantholops: 'antelope', Procapra: 'antelope', Ochotona: 'pika',
   Cynomys: 'marmot', Madoqua: 'antelope', Vicugna: 'vicuna', Lagidium: 'viscacha', Lycalopex: 'dog', Oryx: 'oryx', Antidorcas: 'antelope',
-  Otocyon: 'dog'
+  Otocyon: 'batear', Saiga: 'saiga',
+  /* of the rain forest of Borneo (borneo.js) */
+  Elephas: 'elephant'
 };
 
 /* a leg as a chain of bones, from where they lie when the animal stands (joints: along the body and up). Each
@@ -961,6 +976,7 @@ export function travel(animal, def, dt, targetX, targetZ, want, accel, carryHigh
    the painting has it (beast: sita, sitd): a marmot upright is taller than it stands, a baboon on its haunches lower */
 export function tallNow(animal, def) {
   if (def.hop) return rooTall(animal);
+  if (def.perched) return 1;
   if (def.lemur) return lemurTall(animal);
   const build = def._b;
   if (!build) return 1;
@@ -1452,7 +1468,7 @@ const hash = (seed, i) => {
 const MARK_SHARE = {stripezebra: 0.48};
 /* the builds whose neck begins deep inside the body */
 const DEEP_NECK = {
-  monkey: 1, baboon: 1, muskox: 1, tanuki: 1, lynx: 1, bobcat: 1, dog: 1, islandfox: 1
+  monkey: 1, baboon: 1, muskox: 1, tanuki: 1, lynx: 1, bobcat: 1, dog: 1, batear: 1, islandfox: 1
 };
 /* the red of an island fox, on its neck, its ears and its legs */
 const RUST = [0.4, 0.235, 0.135];
@@ -2758,6 +2774,101 @@ const HEAD = {
       0.05, blackColour, blackColour, 1, 0.3, 0.05, fineDetail * fromSide * 0.75
     );
   },
+  /* A SAIGA: a short high skull, and before it the nose, blown up like a cushion: it bulges out over the face from
+     between the eyes, hangs down over the mouth like a short trunk and ends in two wide nostrils that look at the ground.
+     Folds run across it. The mouth and the pale chin lie behind it */
+  saiga(
+    animal, def, build, shade, nearShade, side, headColour1, headColour2, headAlbedo, bodyDetail, midDetail, fineDetail
+  ) {
+    const look = build.look,
+      fromSide = 1 - faceOn,
+      male = animal.male ? 1 : 0.84,
+      eyeLength = Math.hypot(toEyeX, toEyeZ) || 1,
+      notBehind = smooth(-0.75, -0.3, (aheadX * toEyeX + aheadZ * toEyeZ) / eyeLength),
+      noseAlbedo = mix3(headAlbedo, [0.62, 0.52, 0.42], 0.35),
+      noseColour = shade(noseAlbedo, nearShade),
+      noseLight = shade(noseAlbedo, Math.min(nearShade * 1.16, 1.2)),
+      noseDark = shade(noseAlbedo, nearShade * 0.7),
+      blackColour = shade(BLACK, nearShade),
+      out = animal.male ? 1.02 : 0.95,
+      hang = 0.62 * male;
+    strokeIndex = 240;
+    headStroke(-0.2, 0.02, 0, 0.14, 0.02, 0, 0.62, -0.1, 0, lerp(look.skull, look.broad, faceOn), headColour1, headColour2, 2, 0.2, 0.02, 1);
+    /* the nose: out from the brow, over, and down */
+    headStroke(
+      0.16, 0.04, 0, 0.72, 0.12, 0, out - 0.08, -hang * 0.8, 0, lerp(0.92, 0.74, faceOn) * male, noseColour, noseColour, 0, 0.2, 0.024, 1
+    );
+    headStroke(
+      0.3, 0.14, 0, 0.74, 0.12, 0, out - 0.02, -0.2, 0, lerp(0.86, 0.78, faceOn) * male, noseColour, noseColour, 2, 0.2, 0.025, 1
+    );
+    if (bodyDetail <= 0) return;
+    const roundColour = shade(headAlbedo, nearShade * 0.66);
+    headStroke(
+      0.05, 0, 0, 0.6, -0.1, 0, 1.12, -0.5, 0, look.snout + 0.36, roundColour, roundColour, 3, 0.3, 0.012,
+      bodyDetail * faceOn * notBehind * 0.7
+    );
+    /* its blunt end, that hangs */
+    headStroke(
+      out - 0.2, -hang * 0.2, 0, out - 0.12, -hang * 0.66, 0, out - 0.12, -hang * 1.12, 0, 0.66 * male, noseColour, noseDark, 0, 0.2,
+      0.028, bodyDetail
+    );
+    if (midDetail <= 0) return;
+    const chinColour = shade(look.chin, nearShade * 0.95),
+      jawColour = shade(headAlbedo, nearShade * 0.78);
+    strokeIndex = 246;
+    headStroke(0.02, -0.24, 0, 0.24, -0.36, 0, 0.56, -0.32, 0, 0.3, jawColour, jawColour, 2, 0.25, 0.025, midDetail * fromSide);
+    headStroke(0.42, -0.34, 0, 0.62, -0.46, 0, 0.82, -0.52, 0, 0.24, chinColour, chinColour, 2, 0.25, 0.022, midDetail * fromSide);
+    /* the light along the top of the bulge, and the shade under it where it lies against the cheek */
+    headStroke(
+      0.26, 0.34, 0, 0.68, 0.46 * male, 0, out + 0.02, -hang * 0.1, 0, lerp(0.16, 0.34, faceOn), noseLight, noseLight, 2, 0.3,
+      0.036 + 0.02 * faceOn, midDetail * notBehind
+    );
+    headStroke(
+      0.44, -0.02, 0, 0.62, -0.18, 0, 0.8, -hang * 0.92, 0, 0.11, noseDark, noseDark, 1, 0.3, 0.036, midDetail * fromSide
+    );
+    /* the ears: short and round, out to the side */
+    const earLength = (0.42 * (def.ear || 1) * build.ear) / build.hdd,
+      earColour = shade(times(headAlbedo, 0.78), nearShade);
+    for (let s = -1; s <= 1; s += 2) {
+      const rootZ = s * look.broad * 0.36;
+      strokeIndex = 252 + (s + 1) * 2;
+      headStroke(
+        -0.06, 0.2, rootZ, -0.12, 0.3 + earLength * 0.3, rootZ + s * earLength * 0.4, -0.17, 0.3 + earLength * 0.6,
+        rootZ + s * earLength * 0.72, earLength * 0.62, headColour1, earColour, 2, 0.25, 0.03, midDetail
+      );
+    }
+    /* the nostrils: two dark mouths at the end, side by side, that look down */
+    strokeIndex = 260;
+    for (let s = -1; s <= 1; s += 2)
+      headStroke(
+        out - 0.2, -hang * 0.98, s * 0.14, out - 0.13, -hang * 1.03, s * 0.15, out - 0.04, -hang * 0.95, s * 0.14, 0.15 * male, blackColour,
+        blackColour, 2, 0.25, 0.045, midDetail * notBehind
+      );
+    if (fineDetail <= 0) return;
+    /* the folds across it */
+    for (let k = 0; k < 3; k++) {
+      const x = 0.6 + 0.15 * k,
+        top = 0.36 - 0.17 * k - 0.05 * k * k;
+      strokeIndex = 266 + k;
+      headStroke(
+        x + 0.05, top, side * 0.16, x, top - 0.2, side * 0.3, x - 0.03, top - 0.42, side * 0.28, 0.045, noseDark, noseDark, 1, 0.3, 0.045,
+        fineDetail * 0.7 * notBehind
+      );
+    }
+    for (let s = -1; s <= 1; s += 2) {
+      const eyeOut = look.broad * 0.43;
+      strokeIndex = 272 + (s + 1) * 3;
+      const ringColour = shade(look.ring, nearShade);
+      headStroke(
+        0.12, 0.15, s * eyeOut * 0.97, 0.22, 0.17, s * eyeOut, 0.33, 0.11, s * eyeOut * 0.93, 0.25, ringColour, ringColour, 2, 0.3, 0.05,
+        fineDetail * notBehind * 0.7
+      );
+      headStroke(
+        0.17, 0.16, s * eyeOut, 0.225, 0.18, s * eyeOut * 1.02, 0.28, 0.14, s * eyeOut, 0.16, blackColour, blackColour, 2, 0.2, 0.065,
+        fineDetail * notBehind
+      );
+    }
+  },
   /* a zebra: deep and round at the jaw, a straight nose, a blunt dark muzzle; upright round ears with dark tips; fine
      stripes, round the cheek and lengthwise down the nose */
   zebra(
@@ -2819,6 +2930,8 @@ const HEAD = {
     animal, def, build, shade, nearShade, side, headColour1, headColour2, headAlbedo, bodyDetail, midDetail, fineDetail
   ) {
     const isHyena = build.kind === 'hyena',
+      /* a bat-eared fox: its muzzle is half as long, its ears broad ovals, dark inside and at the rim, and a mask */
+      isBatear = build.kind === 'batear',
       blackColour = shade(BLACK, nearShade),
       muzzleColour = shade(def.muz || times(headAlbedo, isHyena ? 0.42 : 1.18), nearShade),
       earColour = shade(build.kind === 'islandfox' ? RUST : times(headAlbedo, isHyena ? 0.6 : 0.5), nearShade),
@@ -2833,7 +2946,8 @@ const HEAD = {
       );
     else
       headStroke(
-        0.16, -0.03, 0, 0.72, -0.105, 0, 1.24, -0.19, 0, muzzleWidth * 1.75, headColour1, muzzleColour, 1, 0.25, 0.03, 1
+        0.16, -0.03, 0, isBatear ? 0.56 : 0.72, -0.105, 0, isBatear ? 0.9 : 1.24, -0.19, 0, muzzleWidth * 1.75,
+        isBatear ? mix3(headColour1, blackColour, 0.45) : headColour1, isBatear ? blackColour : muzzleColour, 1, 0.25, 0.03, 1
       );
     if (bodyDetail <= 0) return;
     headStroke(
@@ -2864,12 +2978,13 @@ const HEAD = {
         );
       else
         headStroke(
-          0.06, 0.2, s * 0.26, 0, 0.28 + 0.4 * earScale, s * 0.36, -0.05, 0.28 + 0.72 * earScale, s * 0.4, 0.36,
-          headColour1, earColour, 2, 0.35, 0.03, midDetail
+          0.06, 0.2, s * 0.26, 0, 0.28 + 0.4 * earScale, s * 0.36, -0.05, 0.28 + 0.72 * earScale, s * 0.4, isBatear ? 0.62 : 0.36,
+          headColour1, isBatear ? blackColour : earColour, 2, 0.35, 0.03, midDetail
         );
     }
     strokeIndex = 212;
-    headStroke(0.94, -0.1, 0, 0.99, -0.14, 0, 1.04, -0.22, 0, 0.17, blackColour, blackColour, 2, 0.4, 0.05, midDetail);
+    const nose = isBatear ? -0.26 : 0;
+    headStroke(0.94 + nose, -0.1, 0, 0.99 + nose, -0.14, 0, 1.04 + nose, -0.22, 0, 0.17, blackColour, blackColour, 2, 0.4, 0.05, midDetail);
     if (fineDetail > 0)
       for (let s = -1; s <= 1; s += 2)
         headStroke(
@@ -3782,7 +3897,25 @@ function extras(
       /* two rapiers, almost as long as its leg, in the line of the face and hardly apart */
       hornStroke(0.04, 0.1, 0.08, -0.62, 0.95, 0.16, -1.38, 1.72, 0.27, headLengthMetres * 0.085 + 0.008, darkColour,
         1);
-    else if (def.latin.startsWith('Antidorcas')) {
+    else if (kind === 'saiga') {
+      /* a buck's alone: amber and nearly clear, upright, bent a little out and in again, with rings up to the smooth
+         dark tip */
+      if (animal.male) {
+        const amber = shade([0.72, 0.47, 0.2], 1),
+          ring = shade([0.4, 0.24, 0.1], 1),
+          tip = shade([0.2, 0.13, 0.08], 1);
+        hornStroke(0.05, 0.12, 0.11, -0.1, 0.46, 0.2, -0.24, 0.8, 0.24, headLengthMetres * 0.12, amber, 0);
+        hornStroke(-0.21, 0.74, 0.235, -0.31, 0.98, 0.25, -0.34, 1.2, 0.19, headLengthMetres * 0.085, tip, 1);
+        for (let k = 0; k < 4; k++) {
+          const u = 0.14 + 0.21 * k,
+            x = lerp(0.03, -0.24, u),
+            y = lerp(0.16, 0.8, u),
+            z = 0.12 + 0.17 * u - 0.05 * u * u;
+          strokeIndex = 94 + k * 2;
+          hornStroke(x - 0.05, y - 0.015, z, x, y, z + 0.004, x + 0.05, y + 0.015, z, headLengthMetres * 0.04, ring, 0, fineDetail);
+        }
+      }
+    } else if (def.latin.startsWith('Antidorcas')) {
       /* a lyre: up and out, and the tips turned in */
       const share = animal.male ? 1 : 0.72;
       hornStroke(0.02, 0.1, 0.09, -0.1, 0.5 * share, 0.26, -0.16, 0.92 * share, 0.34, headLengthMetres * 0.09 + 0.01,

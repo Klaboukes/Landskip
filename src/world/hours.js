@@ -85,7 +85,7 @@ export const KEEPS = {
     'atlanticghost', 'hornedghost', 'pinkghost', 'stimpsonghost', 'caribbeanhermit'
   ],
   nighthid: [
-    'kitfox', 'swiftfox', 'tanuki', 'nightheron', 'barnowl', 'ambarnowl', 'tawnyowl', 'uralowl', 'soldierfish', 'sabresquirrel',
+    'kitfox', 'swiftfox', 'tanuki', 'nightheron', 'barnowl', 'ambarnowl', 'tawnyowl', 'barredowl', 'uralowl', 'soldierfish', 'sabresquirrel',
     'blackbarsoldier', 'longspinesquirrel'
   ],
   dark: [
@@ -116,7 +116,7 @@ export const SKY = {
   sun: ['swift', 'alpineswift', 'beeeater', 'littleswift', 'whitethroated', 'whitefrontedbeeeater', 'greenbeeeater', 'olivebeeeater'],
   low: [
     'swallow', 'housemartin', 'asianmartin', 'cragmartin', 'cliffswallow', 'violetgreen', 'pacificswallow', 'caribbeanmartin', 'snowyowl', 'mascarenemartin',
-    ...KEEPS.dark, 'barnowl', 'ambarnowl', 'tawnyowl', 'uralowl'
+    ...KEEPS.dark, 'barnowl', 'ambarnowl', 'tawnyowl', 'uralowl', 'barredowl'
   ]
 };
 SKY.sun.push('bluethroatedbeeeater');

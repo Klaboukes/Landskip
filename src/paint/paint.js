@@ -669,7 +669,7 @@ function setLight(given) {
       snowLit = lit(SNOW, upNormal, 1, SEA + 0.1, 0.97),
       iceLit = lit([0.36, 0.44, 0.5], upNormal, 1, SEA);
     uniforms.uIce.value = UNDER ? 0 : W.ice || 0;
-    uniforms.uSurf.value = W.lagoon ? (W.ground.own < 0 || W.biomeDef.oasis ? 0 : 0.1) : W.biomeDef.still ? 0.03 : W.biomeDef.creeks ? 0.12 : 1; /* no surf runs up a
+    uniforms.uSurf.value = W.lagoon ? (W.ground.own < 0 || W.biomeDef.oasis ? 0 : 0.1) : W.biomeDef.still ? (W.biomeDef.still > 1 ? 0 : 0.03) : W.biomeDef.creeks ? 0.12 : 1; /* no surf runs up a
       creek, nor over a salt lake, nor on still water (still) */
     if (W.pool) uniforms.uStill.value.set(W.pool.x, W.pool.z, W.pool.r * W.pool.long * 1.3);
     else uniforms.uStill.value.set(1e6, 1e6, 1);

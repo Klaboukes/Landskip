@@ -15,6 +15,7 @@
 import {SEA, TAU, lerp, times, mix3, clamp, smooth, handOn} from '../world/world.js';
 import {W, lit, shady, SUN, SUNH, add, norm, faces, heightAt, HEART} from '../paint/paint.js';
 import {leafage} from '../paint/brush.js';
+import {baldcypress, mossOn, swollen} from './swamp.js';
 import {quiver, snag, nest, padtree} from './dryland.js';
 import {greatleaf, planks, hangings} from './rainforest.js';
 
@@ -85,6 +86,18 @@ const BROAD = {
   cypress: {
     clear: 0.26, limbs: 5, rise: 0.7, deep: 0.58, shape: 'tiers', tiers: 3, cw: 1.05, lumps: 8, lump: 0.64, flat: 0.26,
     needle: 1, gnarl: 0.35, flare: 0.5, tw: 1.4, lean: 0.14, airy: 0.25, body: 0
+  },
+  /* a tupelo of the swamps: a straight stem on a swollen foot, a small narrow crown high up */
+  tupelo: {
+    clear: 0.42, lead: 1, limbs: 6, rise: 0.45, deep: 0.56, shape: 'egg', cw: 0.95, lumps: 12, lump: 0.33, flat: 0.7,
+      dabs: 4, airy: 0.42, leaf: 0.6, body: 0,
+    tw: 1.1
+  },
+  /* a southern live oak: low limbs as thick as trunks that run out level and crooked, a wide flat roof of small leaf */
+  spreading: {
+    clear: 0.2, limbs: 6, rise: 0.32, deep: 0.66, shape: 'flat', cw: 1.05, lumps: 14, lump: 0.3, flat: 0.62, dabs: 4,
+      airy: 0.42, leaf: 0.45,
+    body: 0, gnarl: 0.8, flare: 0.7, tw: 1.9
   },
   avicennia: {clear: 0.2, limbs: 4, rise: 0.6, deep: 0.66, lumps: 6, lump: 0.5, dabs: 4, lights: 1, gnarl: 0.3},
   /* the gums: smooth pale limbs that climb steeply out of one trunk and carry their leaf in separate clouds at their
@@ -208,6 +221,7 @@ const KIND = {
   Hakea: 'olive', Polylepis: 'quenoa', 'Cupressus dupreziana': 'oldcypress', 'Tamarix aphylla': 'athel',
   Morinda: 'fruit', 'Cordia subcordata': 'dense', Conocarpus: 'low', Swietenia: 'dense', Xylocarpus: 'fig',
   Handroanthus: 'ipe', 'Tabebuia aurea': 'paratudo', Vochysia: 'dense', 'Ficus insipida': 'fig', Inga: 'cherry', Triplaris: 'alder',
+  Curatella: 'olive', Nyssa: 'tupelo', 'Quercus virginiana': 'spreading',
   Curatella: 'olive', Scalesia: 'scalesia', 'Bursera graveolens': 'palosanto', Hippomane: 'dense', Psidium: 'low', Laguncularia: 'low',
   'Avicennia germinans': 'avicennia',
   Koompassia: 'tualang', Rubroshorea: 'dipterocarp', Shorea: 'dipterocarp', Dipterocarpus: 'dipterocarp', Dryobalanops: 'kapur',
@@ -319,7 +333,7 @@ export function frame(def) {
     build = {...SBASE, ...SPIRE[SKIND[def.latin] || SKIND[genus] || 'spruce'], kind: 'spire'};
   else if (def.form === 'umbrella') build = UKIND[def.latin] ? {...UMB[UKIND[def.latin]], kind: 'umbrella'} : null;
   else if (def.form === 'baobab') build = {kind: def.pillar ? 'pillar' : def.bottle ? 'bottle' : 'baobab'};
-  else if (['quiver', 'snag', 'padtree', 'greatleaf'].includes(def.form)) build = {kind: def.form};
+  else if (['quiver', 'snag', 'padtree', 'greatleaf', 'buttress'].includes(def.form)) build = {kind: def.form};
   else build = null;
   frames.set(def, build);
   return build;
@@ -349,6 +363,9 @@ const between = (a, b) => a + (b - a) * R();
 const sway = point => swayAmount * Math.pow(clamp((point[1] - footY) / treeHeight, 0, 1.3), 1.5);
 const stroke = (rank, start, middle, end, width, c1, c2, shape, dry, translucent = 0, glow = 0) =>
   paintStroke(rank, start, middle, end, width, c1, c2, shape, dry, sway(start), sway(end), translucent, glow);
+/* what hangs from it (moss, swamp.js): its end swings so many metres further than the bough it is fast to */
+export const hanging = (rank, start, middle, end, width, c1, c2, shape, dry, swing) =>
+  paintStroke(rank, start, middle, end, width, c1, c2, shape, dry, sway(start), sway(start) + swing, 0.25, 0);
 const vary = (colour, amount) => {
   const scale = 1 + (R() - 0.5) * amount,
     tilt = (R() - 0.5) * amount * 0.5;
@@ -1706,6 +1723,7 @@ export function crownFoot(def) {
   if (build.kind === 'umbrella') return [0.62, 0.06];
   if (build.kind === 'quiver') return [0.6, 0.12];
   if (build.kind === 'snag') return [0.35, 0.1];
+  if (build.kind === 'buttress') return [0.5, 0.05];
   if (build.kind === 'greatleaf') return [0.05, 0.05];
   if (build.kind === 'padtree') return [0.48, 0.1];
   if (build.kind === 'pine') return [build.clear, 0.04];
@@ -1759,7 +1777,10 @@ export function tree(brush, dice, x, y, z, height, plant, sunlight, density) {
   else if (build.kind === 'quiver') quiver(dice, x, y, z, height, plant, sunlight);
   else if (build.kind === 'greatleaf') greatleaf(dice, x, y, z, height, plant, sunlight);
   else if (build.kind === 'snag') snag(dice, x, y, z, height, plant, sunlight);
+  else if (build.kind === 'buttress') baldcypress(dice, x, y, z, height, plant, sunlight);
   else if (build.kind === 'padtree') padtree(dice, x, y, z, height, plant, sunlight);
   else broad(x, y, z, height, plant, sunlight, density, build);
+  if (plant.def.swollen) swollen(dice, x, y, z, height, plant.def, sunlight);
+  if (plant.def.moss && build.kind !== 'buttress') mossOn(dice, x, y, z, height, plant.def, sunlight, build);
   return true;
 }

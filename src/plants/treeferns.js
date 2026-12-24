@@ -5,7 +5,7 @@
 // colour, shape, dryness, light through). shrubs.js has them among its palms.
 import {TAU, lerp, times, mix3} from '../world/world.js';
 import {lit, faces, SUNH, add, norm, HEART} from '../paint/paint.js';
-import {stroke, wood, rooted, lighter, HOLDS} from './trees.js';
+import {stroke, wood, rooted, HOLDS} from './trees.js';
 
 let R = Math.random;
 const between = (a, b) => a + (b - a) * R();
@@ -199,7 +199,7 @@ function nikau(x, y, z, height, plant, sunlight, density) {
         at = along(start, middle, end, t),
         length = long * between(0.24, 0.3) * (1.2 - t * 0.65),
         aside = [way[0] * 0.75 - dz * side * 0.62, way[1] * 0.75 - 0.05, way[2] * 0.75 + dx * side * 0.62],
-        own = vary(k % 3 ? colour : lighter(colour), 0.14);
+        own = vary(k % 3 ? colour : times(colour, 1.16), 0.14);
       stroke(k < 4 ? 1 : 2, at, add(at, times(aside, length * 0.5)),
         raise(add(at, times(aside, length)), -length * 0.1), length * 0.2, own,
         times(own, 1.12), 1, 0.4, 0.5);
@@ -304,7 +304,7 @@ function flax(x, y, z, height, plant, sunlight, density) {
       facing = norm([dx * 0.6 + SUNH[0] * 0.4, 0.45, dz * 0.6 + SUNH[2] * 0.4]),
       colour = lit(vary(leaf, 0.18), facing, light, middle[1], between(0.9, 1.14));
     stroke(i % 3 ? (i % 3 === 1 ? 0.5 : 1) : 0.4, foot, middle, end, 0.035 + height * 0.045, colour,
-      times(lighter(colour), 1.08), 1, 0.3, 0.4);
+      times(colour, 1.22), 1, 0.3, 0.4);
   }
   if (!plant.bloom) return;
   for (let i = 0, stalks = 1 + Math.floor(R() * 3); i < stalks; i++) {

@@ -981,7 +981,7 @@ function sow(ci, cj, {B, grasses, reed, lily, flowers, rc, rs}, begin, out) {
       thickness <= 0 ||
       stepDice() >
         thickness *
-          lowKind.amount *
+          (def.hues ? 1 : lowKind.amount) *
           (FIELDS.some(other => other.low === lowKind)
             ? 1
             : 0.4 + 0.6 * smooth(0.42, 0.6, fbm(x * 0.085 + W.nz * 1.9 + lowKind.k * 3.1, z * 0.085 + W.nx * 1.1, 2)))

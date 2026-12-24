@@ -88,7 +88,7 @@ export const LOW = {
   toetoe: {name: 'Toetoe', latin: 'Austroderia richardii', kind: 'plume', h: [1.4, 2.4], col: rgb(0.88, 0.82, 0.66),
     where: 'shore', when: ['spring', 'summer', 'autumn']},
   russelllupin: flower('Russell lupin', 'Lupinus polyphyllus', 0.6, 1.15, rgb(0.5, 0.24, 0.66), WARM, 'field', {
-    spike: 1, tint: 0.36, rare: -0.06, along: 6,
+    spike: 1, tint: 0.24, crowd: 2, rare: -0.06, along: 6,
     hues: [rgb(0.3, 0.18, 0.78), rgb(0.5, 0.2, 0.74), rgb(0.86, 0.3, 0.55), rgb(0.9, 0.55, 0.7), rgb(0.24, 0.24, 0.82),
       rgb(0.62, 0.3, 0.8)]
   }),

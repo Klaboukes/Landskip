@@ -1382,11 +1382,15 @@ function animals(W, R) {
       kind = {key, def: def},
       air = IN_THE_AIR[def.form];
     if (awake.needs && !can(awake.needs)) return;
+    /* a kind of which hardly any are left (seldom: the share of its worlds that have it), and then a single group */
+    if (def.seldom && mkRng(W.seed * 131 + 7)() > def.seldom) return;
     /* cranes that fly by day and cranes that stand are the same birds on their roost */
     if (rest && def.form === 'wader' && W.fauna.some(other => other.def.latin === def.latin)) return;
     const walks = def.form === 'quad',
       thin = walks ? lean : 0,
-      groupCount = (def.groups ? draw(R, def.groups) : 1) + Math.round(draw(R, more(def)) * (1 - 0.8 * thin)),
+      groupCount = def.seldom
+        ? 1
+        : (def.groups ? draw(R, def.groups) : 1) + Math.round(draw(R, more(def)) * (1 - 0.8 * thin)),
       big = (def.size || def.span || 1) >= 1.8,
       spread = Math.min(80, ring * 0.7),
       crowding = W.under ? crowd(def) : 1;

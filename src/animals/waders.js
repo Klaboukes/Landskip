@@ -307,7 +307,9 @@ const GENERA = {
 const SPECIES = {
   /* the smallest crane: a short bill, a slender neck */
   /* a little bustard: for its size it steps out longer than the great ones, on a shorter neck */
-  'Tetrax tetrax': {pace: 0.74, str: 1.5, nl: 0.2, bk: 0.055},
+  'Tetrax tetrax': {
+    pace: 0.74, str: 1.5, nl: 0.17, nw: 0.075, nt: 0.05, up: [0.05, 0.24], hl: 0.095, hd: 0.066, bk: 0.055, ring: [0.22, 0.36]
+  },
   'Grus virgo': {bk: 0.055, nw: 0.045, nt: 0.03},
   /* the tallest cranes go no slower for it: they step as often as the others, a little shorter for their legs */
   'Grus japonensis': {str: 1.11},

@@ -36,7 +36,8 @@ export const FLORA = {
 };
 /* silk: this grass carries its long plumes, of that colour, and the land where it stands has a sheen of them; only as it
    flowers. tints: a flower that comes in several colours, the second of them leading in patches of its own; edges: the
-   colour toward the tips of the petals, for each of those (0: none); crowd: so many clumps to a step of the ground */
+   colour toward the tips of the petals, for each of those (0: none); crowd: so many clumps to a step of the ground;
+   touches: the ground under it stays green, with single strokes full of the flower's colour */
 export const LOW = {
   feathergrass: grass('European feather grass', 'Stipa pennata', 0.45, 0.85, {silk: SILVER, crowd: 2, shift: {
     spring: {silk: 0}, autumn: {silk: 0}, winter: {silk: 0}
@@ -58,7 +59,7 @@ export const LOW = {
     all: rgb(0.24, 0.4, 0.13), autumn: rgb(0.66, 0.05, 0.13)
   }, ['summer', 'autumn'], 'rim', {tint: 0.8}),
   schrenktulip: flower("Schrenck's tulip", 'Tulipa suaveolens', 0.2, 0.4, rgb(0.84, 0.07, 0.03), ['spring'], 'field', {
-    tint: 0.5, crowd: 3,
+    tint: 0.5, rare: -0.07, crowd: 4, touches: 1,
     tints: [
       rgb(0.86, 0.035, 0.025), rgb(0.98, 0.76, 0.06), rgb(0.95, 0.92, 0.82), rgb(0.88, 0.1, 0.03), rgb(0.9, 0.34, 0.3), rgb(0.97, 0.8, 0.2)
     ],
@@ -83,7 +84,7 @@ export const FAUNA = {
   }),
   takhi: quad("Przewalski's horse", 'Equus ferus przewalskii', 1.32, [4, 8], 'meadow', rgb(0.6, 0.4, 0.2), rgb(0.8, 0.64, 0.42), {
     len: 1.2, deep: 0.52, neck: 0.46, na: 0.68, head: 0.45, mane: rgb(0.06, 0.045, 0.035), tail: 1, muz: rgb(0.86, 0.79, 0.68),
-    ring: rgb(0.74, 0.58, 0.38), legc: rgb(0.09, 0.065, 0.05), stockings: 1, upright: 1, groups: [1, 1]
+    ring: rgb(0.74, 0.58, 0.38), legc: rgb(0.09, 0.065, 0.05), stockings: 1, upright: 1, seldom: 0.45
   }),
   corsac: quad('Corsac fox', 'Vulpes corsac', 0.3, [1, 2], 'meadow', rgb(0.6, 0.47, 0.32), rgb(0.82, 0.76, 0.64), {
     ...dog, len: 1.55, hunt: 1, mouse: 1, groups: [1, 1], shift: {winter: {coat: rgb(0.7, 0.62, 0.5)}}

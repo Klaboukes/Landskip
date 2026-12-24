@@ -1224,7 +1224,7 @@ export function groundAlb(x, z, height, ny) {
   if (ground.tufts)
     colour = mix3(colour, ground.tufts, 0.75 * smooth(0.55, 0.7, n3) * smooth(0.34, 0.52, n1) * smooth(1.4, 2.6, elevation));
   const silk = silkAt(x, z);
-  if (silk > 0) colour = mix3(colour, SILK_COL, silk * (0.16 + 0.4 * smooth(0.3, 0.7, n1) + 0.3 * smooth(0.45, 0.8, n3)));
+  if (silk > 0) colour = mix3(colour, SILK_COL, silk * (0.36 + 0.3 * smooth(0.3, 0.7, n1) + 0.24 * smooth(0.45, 0.8, n3)));
   if (elevation > W.banks.grass[0] + 0.2)
     for (const field of FIELDS) {
       const amount = fieldMask(field, x, z, elevation);
@@ -1232,6 +1232,7 @@ export function groundAlb(x, z, height, ny) {
          is still a field past where its flowers are painted, and near by the ground between them keeps its green */
       const touches = ground.tufts
         ? 0.1 + 1.3 * smooth(0.58, 0.8, n3) /* on bare earth hardly a veil, and more in the touches */
+        : field.touches ? 0.25 + 1.7 * smooth(0.5, 0.68, n3)
         : field.tint < 0.2 ? 0.6 + 1.7 * smooth(0.52, 0.78, n3) : 0.75 + 0.5 * n4;
       if (amount > 0) colour = mix3(colour, field.col, amount * field.tint * touches);
     }
@@ -2842,7 +2843,8 @@ export function setWorld(world, time) {
     .filter(entry => entry.def.where === 'field' || (entry.def.kind === 'cushion' && entry.def.where === 'meadow'))
     .map(entry => ({
       k: entry.k, col: colOf(entry.def), th: lerp(0.6, 0.5, entry.amount) + (entry.def.rare || 0),
-      tint: entry.def.tint ? entry.def.tint : entry.def.kind === 'grass' ? 0.55 : entry.def.kind === 'cushion' ? 0.22 : 0.1, low: entry
+      tint: entry.def.tint ? entry.def.tint : entry.def.kind === 'grass' ? 0.55 : entry.def.kind === 'cushion' ? 0.22 : 0.1, low: entry,
+      touches: entry.def.touches
     }));
   {
     let sum = [0, 0, 0],

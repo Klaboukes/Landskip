@@ -972,9 +972,27 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
     put(0.08, 0.2, 0.36, 0.26, 0.16, 0.38, 0.44, 0.24, 0.32, 0.075, bone, point, 1, 0.036);
   }
 
+  /* the beard of a bearded pig (beard: its colour): long pale hair that stands off the cheek and the jaw, and a tuft on
+     the bridge of the nose */
+  function beard(s, light, seen, own) {
+    const hair = shade(def.beard, light),
+      tip = shade(times(def.beard, 0.8), light),
+      share = midDetail * lerp(0.5, 1, seen);
+    ink(360 + own * 10);
+    for (let k = 0; k < 6; k++) {
+      const along = lerp(0.3, 0.84, k / 5),
+        long = lerp(0.3, 0.16, k / 5) * (0.9 + 0.3 * hash(seed, k + own * 7));
+      onHead(
+        along, -0.05, s * lerp(0.2, 0.12, k / 5), along - 0.05, -0.05 - long * 0.6, s * lerp(0.27, 0.17, k / 5), along - 0.13, -0.08 - long,
+        s * lerp(0.2, 0.12, k / 5), 0.13, hair, tip, 1, 0.35, 0.046, share
+      );
+    }
+    onHead(0.56, 0.1, s * 0.03, 0.64, 0.16, s * 0.07, 0.6, 0.14, s * 0.15, 0.09, hair, tip, 1, 0.35, 0.05, share);
+  }
   /* the tusks of the swine, out of the lip and up; a warthog has the longer ones, and warts under its eyes */
   function swine(s, light, seen, own) {
     const isWarthog = def.tusk > 1;
+    if (def.beard && midDetail > 0) beard(s, light, seen, own);
     if (isWarthog && midDetail > 0) {
       const wart = shade(times(coat, 0.72), light);
       ink(390 + own * 4);

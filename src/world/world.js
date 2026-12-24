@@ -590,6 +590,7 @@ export function woodAt(W, x, z) {
    from high above such a wood is one even green. There the wood stands back, from a little outside the loop to half way
    its middle, which is where the eye looks; and it comes down with the trees (highAt). How much of one there is at a
    place, 0 to 1 */
+const GLADE = [0.75, 0.45, 22, 45];
 export function gladeAt(W, x, z) {
   if (!W.glades) return 0;
   const angle = Math.atan2(z - W.mid[1], x - W.mid[0]),
@@ -597,7 +598,9 @@ export function gladeAt(W, x, z) {
   if (!along) return 0;
   const [, , radius] = trackAt(W, angle),
     off = Math.hypot(x - W.mid[0], z - W.mid[1]) - radius;
-  return along * smooth(-0.75 * radius, -0.45 * radius, off) * (1 - smooth(22, 45, off));
+  /* glade, of its region: how far one reaches in, as shares of the loop's own width, and out, in metres (GLADE) */
+  const [deep, full, edge, end] = W.biomeDef.glade || GLADE;
+  return along * smooth(-deep * radius, -full * radius, off) * (1 - smooth(edge, end, off));
 }
 export function standAt(W, x, z) {
   return fbm(x * 0.006 + W.nz * 1.7, z * 0.006 + W.nx * 1.3, 2);
@@ -687,8 +690,10 @@ function plant(W, R) {
           (1 - smooth(treeline - 12, treeline + 6, height));
         /* no tree right on the way of the eye where it goes low */
         if (!small && W.glades && gladeAt(W, x, z) > 0.2 && offLoop(W, x, z)[0] < 9) continue;
+        /* and no giant so near it that the eye would go through its crown (emergent) */
         const wood = woodAt(W, x, z),
-          stand = standAt(W, x, z);
+          stand = standAt(W, x, z),
+          byTheWay = !small && region.canopy && offLoop(W, x, z)[0] < 24;
         let best = -1,
           total = 0,
           fits = 0;
@@ -696,7 +701,7 @@ function plant(W, R) {
         for (let kind = 0; kind < kinds; kind++) {
           const entry = flora[kind],
             def = entry.def;
-          if (entry.reef || entry.garden || entry.own || (def.small || false) !== small) {
+          if (entry.reef || entry.garden || entry.own || (def.small || false) !== small || (byTheWay && def.emergent)) {
             weights.push(0);
             continue;
           }
@@ -2430,6 +2435,73 @@ function begin(W) {
 export const stoneTop = rock => rock.s * (0.6 + 0.4 * ((rock.r * 7.31) % 1));
 const STUB_OWLS = /^(Tyto|Strix) /; /* a snowy owl hunts over open ground and sits on it, or on a stone */
 const STONE_TOP = 0.88; /* its painted top, in shares of that */
+/* THOSE THAT SIT IN A TREE (perched, in the line of a kind; proboscis.js): each troop gets a tree of its own, beside the
+   way of the eye and rather where that goes low, with as little as may be standing before it; under its crown two or three
+   boughs that go out to the side, seen from there, and on them the seats, all turned to the open. Where no tree will do
+   there is no troop. By dice of its own, so that nothing else in a world changes */
+function perches(W) {
+  const taken = [];
+  W.groups = W.groups.filter(group => {
+    if (!group.species.def.perched) return true;
+    /* two troops at the most, along a river or a shore: far from the water there are none */
+    if (taken.length > 1 || (!W.creek && W.layout !== 'coast')) return false;
+    const R = mkRng(W.seed * 4421 + 19 + taken.length),
+      [nearest, furthest] = group.species.def.perched;
+    let best = null,
+      bestScore = -1e9;
+    for (const plant of W.plants) {
+      const {def} = W.flora[plant.species];
+      if (def.small || def.form !== 'round' || def.h[1] < 14 || taken.some(own => Math.hypot(own.x - plant.x, own.z - plant.z) < 70)) continue;
+      const [off, angle] = offLoop(W, plant.x, plant.z);
+      if (off < nearest || off > furthest || R() < 0.4) continue;
+      const tall = lerp(def.h[0], def.h[1], clamp((plant.s - 0.5) * 1.6, 0, 1));
+      if (tall < 13) continue;
+      const [eyeX, eyeZ] = trackAt(W, angle),
+        up = clamp(tall * 0.4, 5.5, 12);
+      let before = 0;
+      for (const other of W.plants) {
+        const alongX = plant.x - eyeX,
+          alongZ = plant.z - eyeZ,
+          t = ((other.x - eyeX) * alongX + (other.z - eyeZ) * alongZ) / (alongX * alongX + alongZ * alongZ);
+        if (other === plant || t < 0.05 || t > 1.02) continue;
+        const {h: size, w: across} = W.flora[other.species].def;
+        if (size[1] > up * 0.55 && Math.hypot(eyeX + alongX * t - other.x, eyeZ + alongZ * t - other.z) < 2 + size[1] * across * 0.6) before++;
+      }
+      const score = 2 * creekLow(W, angle) - 0.6 * before - Math.abs(off - 24) / 40 + 0.4 * R();
+      if (score > bestScore) {
+        bestScore = score;
+        best = {plant, up, eyeX, eyeZ, thick: tall * 0.012 + 0.06};
+      }
+    }
+    if (!best) return false;
+    taken.push(best.plant);
+    const {plant, up, eyeX, eyeZ, thick} = best,
+      facing = Math.atan2(eyeZ - plant.z, eyeX - plant.x),
+      perch = {boughs: [], seats: []};
+    for (let b = 0; perch.seats.length < group.n && b < 4; b++) {
+      const way = facing + (b % 2 ? -1 : 1) * lerp(0.95, 1.3, R()),
+        long = lerp(3, 4.4, R()),
+        foot = plant.y + up + b * lerp(1.1, 1.7, R()),
+        wide = lerp(0.16, 0.21, R()),
+        from = [plant.x + Math.cos(facing) * thick, foot, plant.z + Math.sin(facing) * thick],
+        to = [plant.x + Math.cos(way) * long, foot + long * lerp(0.08, 0.2, R()), plant.z + Math.sin(way) * long];
+      perch.boughs.push({from, to, wide, r: R()});
+      /* the male sits by himself */
+      const seats = b ? 3 : 1 + (R() < 0.5 ? 1 : 0);
+      for (let k = 0; k < seats && perch.seats.length < group.n; k++) {
+        const t = 0.34 + (0.58 * (k + lerp(0.35, 0.65, R()))) / seats,
+          male = !perch.seats.length;
+        perch.seats.push({
+          x: lerp(from[0], to[0], t), y: lerp(from[1], to[1], t) - Math.sin(Math.PI * t) * wide * 0.7 + wide * 0.42, z: lerp(from[2], to[2], t),
+          h: facing + (R() < 0.5 ? -1 : 1) * lerp(0.15, 1.75, R()), s: male ? 1 : lerp(0.74, 0.84, R()), male
+        });
+      }
+    }
+    Object.assign(group, {perch, x: plant.x, z: plant.z, n: perch.seats.length, rad: 5});
+    return true;
+  });
+  W.fauna = W.fauna.filter(kind => !kind.def.perched || W.groups.some(group => group.species === kind));
+}
 /* WHERE A HUNTER THAT QUARTERS THE GROUND COMES DOWN (group.stoop; fliers.js follows it): it drops into the grass on what
    it heard or saw there, sits a while, and goes on. at, every: how far along its way, in metres, the first time and
    from one to the next; spots: the places in turn, a third of its round apart: x, z, and top, how high the stone is that
@@ -3898,6 +3970,7 @@ export function makeWorld(seed, opt = {}) {
     if (region.gardens.grazer) grazers(W);
   }
   bands(W);
+  perches(W);
   /* the great school of a kelp forest is laid where the eye will be looking, so once that is known (school.js) */
   const sardines = takeSardines(W);
   begin(W);

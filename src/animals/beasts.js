@@ -530,7 +530,9 @@ const FRAME_OF_GENUS = {
   Phacochoerus: 'pig', Dicotyles: 'pig', Hippopotamus: 'hippo', Hydrochoerus: 'capybara', Lepus: 'hare',
   Marmota: 'marmot', Papio: 'baboon', Macaca: 'monkey', Oryctolagus: 'hare', Sylvilagus: 'hare',
   Cynomys: 'marmot', Madoqua: 'antelope', Vicugna: 'vicuna', Lagidium: 'viscacha', Lycalopex: 'dog', Oryx: 'oryx', Antidorcas: 'antelope',
-  Otocyon: 'dog'
+  Otocyon: 'dog',
+  /* of the rain forest of Borneo (borneo.js) */
+  Elephas: 'elephant'
 };
 
 /* a leg as a chain of bones, from where they lie when the animal stands (joints: along the body and up). Each
@@ -932,6 +934,7 @@ export function travel(animal, def, dt, targetX, targetZ, want, accel, carryHigh
    the painting has it (beast: sita, sitd): a marmot upright is taller than it stands, a baboon on its haunches lower */
 export function tallNow(animal, def) {
   if (def.hop) return rooTall(animal);
+  if (def.perched) return 1;
   const build = def._b;
   if (!build) return 1;
   const onAllFours = Math.max(build.top(0.2), build.top(-0.47)) - build.lied * (animal.lieShare || 0),

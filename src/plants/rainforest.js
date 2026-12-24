@@ -40,7 +40,7 @@ export function planks(dice, foot, height, share, width, bark, sunlight) {
 /* WHAT HANGS from a tree and sits on it (hung, in its frame: how much). limbs: the places where its limbs end, fork: where
    they begin. Lianas fall from the limbs, bend in at the trunk or hang free with a turn at their end; bird's nest ferns
    sit in the fork, a ring of upright blades, light green against the shade of the crown */
-const LIANA = [0.13, 0.115, 0.075],
+const LIANA = [0.17, 0.16, 0.09],
   NEST_FERN = [0.17, 0.33, 0.06];
 export function hangings(dice, foot, fork, limbs, width, amount, sunlight) {
   R = dice;
@@ -48,12 +48,15 @@ export function hangings(dice, foot, fork, limbs, width, amount, sunlight) {
   for (let i = 0; i < lianas; i++) {
     const limb = limbs[Math.floor(R() * limbs.length)],
       from = toward(fork, limb, between(0.35, 0.95)),
-      drop = (from[1] - foot[1]) * between(0.35, 0.95),
-      home = R() < 0.5 ? between(0.4, 0.85) : 0 /* how far it comes back to the trunk */,
+      drop = (from[1] - foot[1]) * between(0.3, 0.8),
+      home = R() < 0.65 ? between(0.55, 0.95) : between(-0.5, -0.1) /* how far it comes back to the trunk, or swings out */,
       end = [lerp(from[0], foot[0], home) + between(-0.6, 0.6), from[1] - drop, lerp(from[2], foot[2], home) + between(-0.6, 0.6)],
-      middle = [lerp(from[0], end[0], 0.35) + between(-0.8, 0.8), from[1] - drop * 0.62, lerp(from[2], end[2], 0.35) + between(-0.8, 0.8)],
+      /* it hangs in a bow: out from its limb first, and in at its foot */
+      middle = [
+        lerp(from[0], end[0], -0.15) + between(-1.2, 1.2), from[1] - drop * 0.68, lerp(from[2], end[2], -0.15) + between(-1.2, 1.2)
+      ],
       colour = lit(LIANA, [SUNH[0] * 0.3, 0.3, SUNH[2] * 0.3], sunlight * 0.7, middle[1]);
-    stroke(i ? 2 : 1.4, from, middle, end, width * between(0.07, 0.13) + 0.05, vary(colour, 0.2), vary(times(colour, 1.25), 0.2), 0, 0.35);
+    stroke(i ? 2 : 1.4, from, middle, end, width * between(0.045, 0.08) + 0.04, vary(colour, 0.2), vary(times(colour, 1.25), 0.2), 0, 0.35);
     /* leaf on it here and there */
     if (R() < 0.6)
       for (let k = 0; k < 3; k++) {

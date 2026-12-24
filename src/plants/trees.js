@@ -121,8 +121,8 @@ const BROAD = {
      thirds of its height, then a few great limbs that go up like the arms of a candlestick, each with its own clouds of
      fine leaf, and sky between them */
   tualang: {
-    clear: 0.62, limbs: 5, rise: 0.85, deep: 0.33, shape: 'dome', lumps: 11, lump: 0.3, flat: 0.6, dabs: 4, airy: 0.42, leaf: 1.15, body: 0,
-    gnarl: 0.25, tw: 0.62, lean: 0.015, bark: 'gum', planks: 0.075, hung: 0.7
+    clear: 0.62, limbs: 5, rise: 0.85, deep: 0.34, shape: 'dome', lumps: 18, lump: 0.37, flat: 0.6, dabs: 4, airy: 0.36, leaf: 0.75, body: 0,
+    gnarl: 0.25, tw: 0.36, lean: 0.015, bark: 'gum', planks: 0.075, hung: 0.35
   },
   /* the dipterocarps: a tall pole too, but its crown is close, a cauliflower of round bosses */
   dipterocarp: {
@@ -137,7 +137,7 @@ const BROAD = {
   middling: {clear: 0.34, limbs: 4, rise: 0.8, deep: 0.62, shape: 'egg', lumps: 6, lump: 0.52, dabs: 4, leaf: 0.7, hung: 0.7, tw: 0.75},
   /* a macaranga: thin stems, and few leaves, each as large as a tray, in flat storeys */
   macaranga: {
-    clear: 0.4, lead: 1, limbs: 5, rise: 0.45, deep: 0.56, shape: 'flat', lumps: 7, lump: 0.42, flat: 0.5, dabs: 5, airy: 0.4, leaf: 1.5, body: 0,
+    clear: 0.4, lead: 1, limbs: 5, rise: 0.45, deep: 0.56, shape: 'flat', lumps: 11, lump: 0.43, flat: 0.45, dabs: 5, airy: 0.5, leaf: 2.3, body: 0,
     tw: 0.5
   },
   /* the birches: a slender leader, white bark, a narrow crown */
@@ -896,7 +896,9 @@ function broad(x, y, z, height, plant, sunlight, density, build) {
         leafage(2, half, 0.16), 0.7, 0, 0, 0, 0, [0, 1, 0]
       );
     }
-  const crownLeaf = leaf && vary(leaf, 0.14);
+  const crownLeaf = leaf && vary(leaf, 0.14),
+    /* new leaf, that comes out red or bronze at the top of the crown of one tree in some (flush: its colour, and how many) */
+    flushed = def.flush && !bare && R() < def.flush[1];
   for (const mass of masses) {
     if (bare) {
       twigs(1, toward(axis, mass.c, 0.75), mass.rc * 1.1, def.trunk, sunlight, 5);
@@ -913,7 +915,10 @@ function broad(x, y, z, height, plant, sunlight, density, build) {
     } else if (build.needle)
       cloud(mass.c, mass.rc, mass.ry, mass.a, crownLeaf, shadedSun(mass.t), {tufts: 3});
     else
-      lump(mass.c, mass.rc, mass.ry, mass.ne, vary(crownLeaf, 0.08), shadedSun(mass.t), lumpBuild, bloom, def.silver);
+      lump(
+        mass.c, mass.rc, mass.ry, mass.ne, vary(flushed && mass.t > 0.45 ? mix3(crownLeaf, def.flush[0], between(0.45, 0.85)) : crownLeaf, 0.08),
+        shadedSun(mass.t), lumpBuild, bloom, def.silver
+      );
     if (W.snow && !build.needle && mass.ne[1] > 0.2 && (bare || def.leaf.all))
       snowOn(mass.c, mass.rc, mass.ry, sunlight);
   }

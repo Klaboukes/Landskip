@@ -3,12 +3,102 @@
 // blue-green, the last hardly more than a breath on the sky. The air between them does that, and in the morning the mist
 // that lies at the foot of each and parts it from the one before. Nobody comes there: strokes alone, from the furthest
 // to the nearest, as with the mountains of peaks.js.
-import {mkRng, valueNoise, clamp, lerp, smooth, mix3, times, TAU, SEA} from '../world/world.js';
+import {mkRng, valueNoise, clamp, lerp, smooth, mix3, times, groundAt, offLoop, HALF, TAU, SEA} from '../world/world.js';
 import {put, more, leafage} from './brush.js';
-import {lit, glowOf, norm, LIGHT} from './paint.js';
+import {lit, glowOf, norm, LIGHT, SUNH} from './paint.js';
 
 /* the greens of far crowns, darker than the same tree near by: one sees the shade between them too */
 const GREENS = [[0.055, 0.13, 0.05], [0.07, 0.155, 0.05], [0.045, 0.12, 0.06], [0.1, 0.16, 0.055], [0.085, 0.17, 0.075]];
+
+/* THE FOREST BETWEEN THE LAST TREES AND THE FIRST RIDGE: the plants of a world thin out toward the edge of what is
+   painted, and past that the ground lay bare, a field as far as the hills. There, and wherever far from the way of the
+   eye no tree of the world stands, the canopy goes on in five marks a tree: the dark under it down to the ground, the
+   bushes at its foot, its crown, and two boughs in the light. In the mist and the light of the world, as the trees are */
+const UNDERWOOD = [0.045, 0.085, 0.035],
+  CELL = 15,
+  OUT = 540,
+  CLEAR = 78 /* this far off the eye's way, or a tree of five marks would be found out */,
+  ROOM = 9;
+export function paintFarWood(strokes, W) {
+  const R = mkRng(W.seed * 41 + 7),
+    between = (a, b) => a + (b - a) * R();
+  strokes.n = 0;
+  const count = Math.ceil(OUT / CELL),
+    /* on a coast the beach stays free, in a swamp they stand down to the water */
+    lowest = SEA + (W.layout === 'coast' ? 2.2 : 0.45),
+    taken = new Set(),
+    cellOf = (x, z) => `${Math.floor(x / ROOM)} ${Math.floor(z / ROOM)}`;
+  for (const plant of W.plants) if (!W.flora[plant.species].def.small) taken.add(cellOf(plant.x, plant.z));
+  for (let j = -count; j <= count; j++)
+    for (let i = -count; i <= count; i++) {
+      const x = (i + between(-0.45, 0.45)) * CELL,
+        z = (j + between(-0.45, 0.45)) * CELL,
+        roll = R(),
+        off = Math.hypot(x, z),
+        inside = Math.max(Math.abs(x), Math.abs(z)) < HALF + 20;
+      if (off > OUT || (inside && (offLoop(W, x, z)[0] < CLEAR || taken.has(cellOf(x, z))))) continue;
+      const ground = groundAt(W, x, z);
+      if (ground < lowest) continue;
+      const pick = valueNoise(x * 0.02 + 40, z * 0.02 + W.seed) * (GREENS.length - 1.01),
+        k = Math.floor(pick),
+        leaf = times(mix3(GREENS[k], GREENS[Math.floor(R() * GREENS.length)], 0.5), between(0.85, 1.35)),
+        half = CELL * between(0.5, 0.82),
+        top = ground + between(19, 31),
+        middle = top - half * 0.62,
+        /* across the line of sight, for an eye that goes round the middle of the world: its crown is an arch along that */
+        off0 = Math.hypot(x - W.mid[0], z - W.mid[1]) || 1,
+        sideX = -(z - W.mid[1]) / off0,
+        sideZ = (x - W.mid[0]) / off0,
+        arch = (from, foot, height, rise, long) => [
+          [from[0] - sideX * long, foot, from[1] - sideZ * long], [from[0], height + rise, from[1]], [from[0] + sideX * long, foot, from[1] + sideZ * long]
+        ],
+        mark = (start, mid, end, width, albedo, normal, gain, shape) => {
+          const colour = lit(albedo, normal, 1, mid[1], gain);
+          more(
+            strokes,
+            put(
+              strokes, ...start, ...mid, ...end, width, times(colour, between(0.92, 1.08)), times(colour, between(0.95, 1.2)), leafage(shape, width, 0.9),
+              1.5 + R() * 2.5, 0.35, 1, R()
+            ),
+            0.1, 0.25, 0.2, glowOf(colour, 0)
+          );
+        };
+      mark(
+        [x, ground - 1, z], [x, lerp(ground, middle, 0.5), z], [x, middle, z], half * 2.3, UNDERWOOD, [-SUNH[0] * 0.5, 0.2, -SUNH[2] * 0.5], 0.7, 0
+      );
+      mark(
+        [x, ground - 1, z], [x, ground + half * 0.35, z], [x, ground + half * 0.8, z], half * 2.6, times(leaf, 0.8), [-SUNH[0] * 0.5, 0.5, -SUNH[2] * 0.5], 0.7, 0
+      );
+      mark(
+        ...arch([x, z], middle - half * 0.3, middle, half * 0.2, half * 1.05), half * 1.5, leaf, [-SUNH[0] * 0.5, 0.45, -SUNH[2] * 0.5], 0.8, 2
+      );
+      /* nearer by its crown is made of more: boughs all over it, or it would be found out as an egg */
+      const boughs = inside && offLoop(W, x, z)[0] < 175 ? 11 : 2;
+      for (let m = 0; m < boughs; m++) {
+        if (m > 1) {
+          const turn = m * 2.4 + roll * 9,
+            up = between(-0.35, 0.75),
+            out = half * Math.sqrt(1 - Math.min(0.9, up * up)) * between(0.7, 0.98),
+            at = [x + Math.cos(turn) * out, middle + half * 0.72 * up, z + Math.sin(turn) * out],
+            facing = norm([Math.cos(turn), 0.3 + up, Math.sin(turn)]),
+            sunny = facing[0] * SUNH[0] + facing[2] * SUNH[2];
+          mark(
+            [at[0], at[1] - half * 0.2, at[2]], at, [at[0], at[1] + half * 0.2, at[2]], half * between(0.6, 0.85),
+            times(leaf, between(0.75, 1.1)), facing, lerp(0.72, 1.1, 0.5 + 0.5 * sunny), 3
+          );
+          continue;
+        }
+        const aside = (m ? 0.5 : -0.35) * half + between(-1, 1),
+          lightX = x + SUNH[0] * half * 0.4 - SUNH[2] * aside,
+          lightZ = z + SUNH[2] * half * 0.4 + SUNH[0] * aside,
+          y = middle + half * between(0.1, 0.45);
+        mark(
+          ...arch([lightX, lightZ], y - half * 0.06, y, half * 0.12, half * between(0.4, 0.6)), half * between(0.5, 0.7), leaf,
+          norm([SUNH[0] * 0.6, 0.75, SUNH[2] * 0.6]), between(0.98, 1.16), 0
+        );
+      }
+    }
+}
 
 export function paintForestRidges(strokes, W) {
   const R = mkRng(W.seed * 37 + 11),
@@ -21,7 +111,7 @@ export function paintForestRidges(strokes, W) {
     landward = W.out && (W.out.dx || W.out.dz) ? Math.atan2(W.out.dx, -W.out.dz) : null;
   for (let i = count - 1; i >= 0; i--) {
     const near = i === 0,
-      far = 500 * Math.pow(1.62, i) * between(0.94, 1.08),
+      far = 560 * Math.pow(1.6, i) * between(0.95, 1.08),
       /* how high they stand against the sky goes up slowly, one behind the other */
       high = far * lerp(0.075, 0.115, i / count) * (0.75 + 0.25 * W.farH) * between(0.9, 1.12) + 26,
       wide = landward === null ? TAU : 2.3,
@@ -110,9 +200,9 @@ export function paintForestRidges(strokes, W) {
         place(u - half, top - size * 0.22), place(u, top + size * 0.24), place(u + half, top - size * 0.22), size * 0.8, green(u),
         facing(u, 0.7), between(0.9, 1.05), near ? leafage(2, size, 4) : 2, 0.3, top
       );
-      if (i < 3 && R() < 0.075) {
+      if (i < 3 && R() < 0.05) {
         const tall = lerp(26, 40, R()) * (1 + i * 0.25),
-          head = tall * between(0.5, 0.75),
+          head = tall * between(0.42, 0.62),
           reach = head / 2 / (far * wide);
         lay(
           place(u, top - 6), place(u, top + tall * 0.4), place(u, top + tall * 0.85), 1.6 + i * 1.1, [0.42, 0.4, 0.35], facing(u, 0.3), 0.95, 0,

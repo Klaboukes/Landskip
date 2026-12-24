@@ -234,6 +234,13 @@ const BUILD = {
     tw: 0.055, tail: 'square', ar: 0.42, c0: 0.26, c1: 0.25, c2: 0.13, fing: 5, fl: 0.035, af: 0.05, hb: 0.14, hold: [0.02, -0.05],
     amp: 0.5, hamp: 0.25, fq: 4, mode: 'flap', gl: 0.45, fg: 0.9
   },
+  /* a hornbill: a long neck and a great bill that curves down, on it a casque; broad wings with deep fingers, a long tail.
+     Some slow, heavy beats, and then it sails. casque: how high that stands over the bill, and whether it turns up */
+  hornbill: {
+    bb: 0.15, bf: 0.1, bd: 0.062, bw: 0.058, nl: 0.075, na: 0.06, nw: 0.045, hl: 0.07, hd: 0.052, bk: 0.155, bkw: 0.036, bc: 0.35,
+    bill: 'casque', casque: [0.055, 1], tl: 0.24, tw: 0.075, tail: 'fan', ar: 0.42, c0: 0.25, c1: 0.27, c2: 0.17, fing: 6, fl: 0.06, af: 0.05,
+    hb: 0.12, hold: [0.05, -0.02], amp: 0.5, hamp: 0.25, fq: 3.4, mode: 'flap', gl: 0.45, fg: 0.45
+  },
   /* a nightjar: long wings and a long tail, a large flat head with hardly a bill; it beats slowly and sails, silent */
   nightjar: {
     bb: 0.13, bf: 0.07, bd: 0.045, bw: 0.045, nl: 0, hl: 0.07, hd: 0.045, bk: 0.01, bkw: 0.01, tl: 0.2, tw: 0.055,
@@ -278,9 +285,13 @@ const KIND = {
   Noctilio: 'bat', Eidolon: 'fruitbat', Pteropus: 'fruitbat',
   /* of the dry south of Africa (namib.js) */
   Torgos: 'vulture', Melierax: 'buzzard', Pterocles: 'dove',
-  Vultur: 'vulture', Geranoaetus: 'buzzard', Orochelidon: 'swallow', Systellura: 'nightjar'
+  Vultur: 'vulture', Geranoaetus: 'buzzard', Orochelidon: 'swallow', Systellura: 'nightjar',
+  /* of the rain forest of Borneo (borneo.js) */
+  Buceros: 'hornbill', Anthracoceros: 'hornbill', Aerodramus: 'swift', Spilornis: 'buzzard'
 };
 const GENERA = {
+  Anthracoceros: {casque: [0.04, 0], bk: 0.135, bkw: 0.034, fq: 3.6},
+  Spilornis: {c0: 0.24, c1: 0.25, c2: 0.17, hold: [0.17, 0.05], tl: 0.14, tw: 0.075, tail: 'fan', hd: 0.05},
   /* a skimmer: a bill like a knife, its lower half the longer; long wings that it holds and beats above its back, to keep
      them clear of the water */
   Rynchops: {
@@ -1489,6 +1500,11 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
     }
     /* a broad wing in bands, side by side, each running on from the body over the wrist to where the fingers begin: the
        last of them is the back edge */
+    /* the white tips of the long feathers, a pale hem along the back of the wing (hem: its colour) */
+    if (def.hem) {
+      strokeIndex = 180 + k;
+      onWing(0.16, 0.97, 0.98, 0.95, 0.045 * size, shade(def.hem, above ? topLight : bellySideLight), shade(def.hem, above ? topLight : bellySideLight), 0, 0.2, wingLift + 0.004, levelBody);
+    }
     if (edged) edgedWing(flightColour, handColour, wingLift, 140 + k * 20);
     else if (blunt) {
       const broadest = Math.max(broadBody, broadWrist),
@@ -1744,6 +1760,30 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
       part(at(0.05, -0.36), at(0.5, -0.38), at(0.9, 0.05), billWidth * 0.24, red, 2, 0.0346, levelFins);
       part(at(0.8, 0.1), at(0.92, 0.3), at(1, 0.75), billWidth * 0.62, dark, 2, 0.0348, levelBody);
       part(at(0.01, -0.45), at(-0.01, 0.05), at(0.01, 0.5), billLength * 0.09, dark, 0, 0.035, levelFins);
+    } else if (build.bill === 'casque') {
+      /* the bill, pale, bent down to its point; on its root the casque, red to yellow, that turns up at its end like a
+         horn (a rhinoceros hornbill's) or runs level to a blunt end (a pied hornbill's) */
+      const [high, turned] = build.casque,
+        tall = high * size,
+        horn = shade(def.casque || colours.bill, sideLight),
+        hornEnd = shade(def.casque2 || colours.bill, sideLight),
+        root = shade(def.casque ? mix3(def.casque, colours.bill, 0.45) : colours.bill, sideLight);
+      stroke(
+        billX - headLength * 0.25, billY - billWidth * 0.1, 0, billX + billLength * 0.5, billY + billWidth * 0.12, 0, billX + billLength,
+        billY - billWidth * 1.15, 0, billWidth * 1.3, root, billColour, 1, 0.2, 0.034, levelBody
+      );
+      stroke(
+        billX - headLength * 0.5, billY + billWidth * 0.75, 0, billX + billLength * 0.22, billY + billWidth * 0.95 + tall * 0.15, 0,
+        billX + billLength * (turned ? 0.52 : 0.58), billY + billWidth * (turned ? 1.1 : 0.7) + tall * turned, 0, tall * (turned ? 0.62 : 0.8), horn,
+        hornEnd, turned ? 2 : 0, 0.2, 0.0345, levelBody
+      );
+      if (def.casqueline) {
+        const line = shade(def.casqueline, sideLight);
+        stroke(
+          billX - headLength * 0.1, billY + billWidth * 0.5, 0, billX + billLength * 0.2, billY + billWidth * 0.6, 0, billX + billLength * 0.42,
+          billY + billWidth * 0.62, 0, billWidth * 0.26, line, line, 2, 0.2, 0.0352, levelFins
+        );
+      }
     } else if (build.bill === 'skim') {
       const dark = shade([0.04, 0.035, 0.035], sideLight),
         blade = (length, drop, colour, end, lift) =>
@@ -1802,6 +1842,19 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
           sign * tailWidth * 0.36 * wide, t0, sign * tailWidth * 0.1, tailWidth * wide * 1.3, 1, sign ? 0.02 : 0.021
         );
       }
+    }
+    /* a black band across a white tail, near its end (band: its colour) */
+    if (def.band) {
+      const bandColour = above ? shade(def.band, topLight) : shade(def.band, bellySideLight),
+        at = lerp(t0, t1, 0.72),
+        reach = tailWidth * 1.02;
+      strokeIndex = 68;
+      layOn(
+        stroke(
+          at + tailLength * 0.05, 0, -reach, at, 0, 0, at + tailLength * 0.05, 0, reach, tailLength * 0.24, bandColour, bandColour, 0, 0.2, 0.024,
+          levelBody
+        ), tailUp
+      );
     }
     if (form === 'pins') {
       tailStroke(t0, 0, (t0 + t1) * 0.5, 0, t1, 0, tailWidth * 1.6, 2);

@@ -1,7 +1,8 @@
 // THE EARTH TO CHOOSE A WORLD FROM: a painted globe (globe.js) with the regions marked where they lie (places.js), and a
 // card of the one that is chosen at the right. One click on a mark says which region, a second one which season, and a
-// world of it is painted. A list of names stood beside it until there were too many (the owner, 2026-12-24); it is still there
-// for the keyboard and for who listens to a page, out of sight: Tab goes from place to place, and the globe turns along. It is one screen, and it comes twice: who comes without a number
+// world of it is painted. The names of them all stood beside it until there were too many (the owner, 2026-12-24): now they
+// come when they are asked for (All places), written on the painted air, and the globe goes a little aside. Out of sight
+// they are there for the keyboard and for who listens to a page: Tab goes from place to place, and the globe turns along. It is one screen, and it comes twice: who comes without a number
 // in the address begins on it, on a painted ground of its own; and inside a world (G, or its icon) it stands over the
 // picture, which goes pale behind it, with a way back. How it looks is in atlas.css. main.js opens it, gives it its turn
 // in every frame, and paints the world it asks for; nothing here makes one.
@@ -60,7 +61,7 @@ const PARTS = `
 Choose one, and a season.</p></div>
 <div class="place wash"><div class="view"></div><h2></h2><p class="story"></p><p class="where"></p><p class="who"></p>
 <div class="seasons"></div><p class="near"></p></div>
-<div class="ways"><button type="button" id="again"></button><button type="button" id="anywhere">Anywhere</button></div></div>`;
+<div class="ways"><button type="button" id="again"></button><button type="button" id="anywhere">Anywhere</button><button type="button" id="all" aria-expanded="false">All places</button></div></div>`;
 const capital = text => text[0].toUpperCase() + text.slice(1);
 let earth, ball, tag;
 
@@ -72,8 +73,14 @@ export function setUp(main) {
   for (const button of earth.querySelectorAll('[data-biome]')) {
     const choice = {biome: button.dataset.biome, place: null};
     button.onclick = () => pick(choice);
-    button.addEventListener('focus', () => (picked && picked.biome === choice.biome) || pick(choice));
+    button.addEventListener('pointerenter', event => event.pointerType === 'mouse' && point(choice));
+    button.addEventListener('pointerleave', () => point(null));
+    /* by the keyboard alone: a click comes to its button as well, and would then choose twice */
+    button.addEventListener('focus', () => {
+      if (button.matches(':focus-visible') && !(picked && picked.biome === choice.biome)) pick(choice);
+    });
   }
+  byId('all').onclick = () => list(!root.classList.contains('listed'));
   byId('anywhere').onclick = () => go(page.fresh());
   byId('again').onclick = () => (stage ? go(last.seed, last.scene) : close());
   for (const type of ['pointerdown', 'pointermove', 'keydown', 'wheel'])
@@ -84,6 +91,13 @@ export function setUp(main) {
   new ResizeObserver(makeRoom).observe(earth);
   addEventListener('resize', makeRoom);
 }
+/* the names, there or not */
+function list(on) {
+  root.classList.toggle('listed', on);
+  byId('all').ariaExpanded = String(on);
+}
+/* where there is no room for them beside the card (atlas.css) they go as soon as one is chosen */
+const narrow = () => getComputedStyle(earth.querySelector('.place')).position !== 'fixed';
 const makeRoom = () => {
   const high = innerHeight - earth.getBoundingClientRect().top;
   root.style.setProperty('--earth', Math.round(high) + 'px');
@@ -170,6 +184,7 @@ function pick(choice) {
   pointed = null;
   view.goal = null;
   if (choice) {
+    if (narrow()) list(false);
     /* of several marks the one that needs the shortest turn */
     const places = choice.place ? [choice.place] : placesOf(choice.biome),
       way = place => -facing(place.at)[2],
@@ -243,6 +258,7 @@ function tell() {
       card.querySelector(name)
     );
   for (const button of earth.querySelectorAll('[data-biome]')) {
+    button.classList.toggle('on', !!choice && button.dataset.biome === choice.biome);
     button.ariaPressed = String(!!picked && button.dataset.biome === picked.biome);
   }
   if (told && same(told.choice, choice)) return;
@@ -338,7 +354,11 @@ export function toggle() {
   if (over) close();
   else raise();
 }
-export const escape = () => (over ? close() : stage && pick(null));
+export function escape() {
+  if (isOn() && root.classList.contains('listed')) list(false);
+  else if (over) close();
+  else if (stage) pick(null);
+}
 
 /* ITS TURN IN A FRAME, before the picture's. While it stands before any world it paints the whole canvas, and says so
    (true). waits: a world has been asked for: the globe goes, softly, and when nothing is left of it but the bare
@@ -367,6 +387,7 @@ export function before(dt, waits) {
 function gone() {
   picked = pointed = view.goal = null;
   root.classList.remove('opening', 'earth', 'leaving');
+  list(false);
   setRows(false);
   tell();
 }

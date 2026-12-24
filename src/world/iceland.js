@@ -22,14 +22,14 @@ const SUMMER = ['summer'],
 export const LOW = {
   /* it came from Alaska in 1945 to hold the blown soil, and has not stopped since */
   nootkalupin: flower('Nootka lupin', 'Lupinus nootkatensis', 0.45, 0.85, rgb(0.3, 0.24, 0.8), SUMMER, 'field', {
-    spike: 1, tint: 0.42, crowd: 3, rare: -0.06, along: 6, hues: [rgb(0.17, 0.16, 0.8), rgb(0.22, 0.24, 0.88), rgb(0.3, 0.2, 0.78), rgb(0.16, 0.16, 0.66)]
+    spike: 1, tint: 0.42, rare: -0.06, along: 6, hues: [rgb(0.17, 0.16, 0.8), rgb(0.22, 0.24, 0.88), rgb(0.3, 0.2, 0.78), rgb(0.16, 0.16, 0.66)]
   }),
   gardenangelica: flower('Garden angelica', 'Angelica archangelica', 0.9, 1.7, rgb(0.72, 0.82, 0.36), SUMMER, 'shore'),
   lymegrass: grass('Lyme grass', 'Leymus arenarius', 0.6, 1.2, {
     col: {summer: rgb(0.3, 0.42, 0.33), autumn: rgb(0.6, 0.53, 0.3), winter: rgb(0.62, 0.55, 0.37)}, where: 'shore'
   }),
   redfescue: grass('Red fescue', 'Festuca rubra', 0.14, 0.32, {
-    col: {summer: rgb(0.24, 0.38, 0.06), autumn: rgb(0.62, 0.47, 0.17), winter: rgb(0.6, 0.5, 0.3)}, crowd: 2, close: 1
+    col: {summer: rgb(0.24, 0.38, 0.06), autumn: rgb(0.62, 0.47, 0.17), winter: rgb(0.6, 0.5, 0.3)}, close: 1
   }),
   arcticthyme: cushion('Arctic thyme', 'Thymus praecox', 0.04, 0.09, rgb(0.56, 0.17, 0.52), SUMMER, 'meadow', {tint: 0.05}),
   grassofparnassus: flower('Grass of Parnassus', 'Parnassia palustris', 0.12, 0.28, rgb(0.96, 0.96, 0.93), WARM, 'shore')

@@ -27,6 +27,7 @@ import {paintCones} from './cones.js';
 import {lavaColour, heaved} from './lavas.js';
 import {paintVolcanoes} from './volcanoes.js';
 import {douse, paintSnowCones, smoke, smoking} from './snowcones.js';
+import {paintIceCap} from './icecaps.js';
 import {paintTowers} from './towers.js';
 import {paintCrust} from './saltcrust.js';
 import {paintDrifts} from './drifts.js';
@@ -2269,6 +2270,12 @@ function paintFar() {
   /* the snow-striped cones of Kamchatka (snowcones.js) */
   if (W.biomeDef.snowcones) {
     paintSnowCones(farStrokes, W);
+    farMesh.sync();
+    return;
+  }
+  /* the ice over Iceland and the table mountains before it (icecaps.js) */
+  if (W.biomeDef.icecap) {
+    paintIceCap(farStrokes, W);
     farMesh.sync();
     return;
   }

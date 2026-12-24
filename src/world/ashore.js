@@ -19,6 +19,9 @@ const ON = {
   /* on the stones along any shore, where there is no lava (folk, of its region) */
   rocks: {lava: [0, 1], high: [0.3, 1.25], level: 0.93, sea: 14, r: 5, apart: 0.8, near: 7, far: 80},
   sand: {lava: [0, 0.1], high: [0.25, 1.2], level: 0.96, sea: 13, r: 4.6, apart: 0.62, near: 7, far: 80},
+  /* the turf over a shore, where a burrow can be dug; a level spit of stones or sand, close by the water */
+  turf: {lava: [0, 1], high: [1.9, 12], level: 0.88, sea: 34, r: 5.5, apart: 1.9, near: 5, far: 45},
+  shingle: {lava: [0, 0.2], high: [0.25, 1.2], level: 0.96, sea: 13, r: 5.5, apart: 0.75, near: 7, far: 80},
   scrub: {lava: [0, 1], high: [1, 12], level: 0.9, sea: 90, r: 12, apart: 2, near: 7, far: 60, bush: true},
   dry: {lava: [0, 0.35], high: [1.4, 14], level: 0.95, sea: 0, r: 7, apart: 2.4, near: 6, far: 50},
   meadow: {lava: [0, 0.05], high: [1, 20], level: 0.95, sea: 0, r: 15, apart: 4, near: 8, far: 70}

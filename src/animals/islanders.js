@@ -761,6 +761,106 @@ function perched(layer, animal, def, time, share, sunlight) {
       width * size, ...rest);
   }
 }
+/* =====================================================================
+   A PUFFIN before its burrow: upright and stout, all head and breast. What makes it one is the head: a pale round face on
+     black, and a bill as deep as the face is, laid on in bands from slate to orange. size: how high it stands. A pair rub
+     their bills together, their heads going quickly from side to side
+   ===================================================================== */
+const BILL_BANDS = [
+  /* how far out along the bill, how high above and below its middle, how broad, the colour */
+  [0.135, 0.105, 0.115, 0.06, [0.2, 0.25, 0.32]], [0.166, 0.1, 0.105, 0.032, [0.86, 0.7, 0.32]], [0.2, 0.082, 0.082, 0.06, null],
+  [0.24, 0.056, 0.05, 0.052, null], [0.272, 0.026, 0.02, 0.04, null]
+];
+function puffin(layer, animal, def, time, share, sunlight) {
+  const size = def.size * animal.s;
+  take(animal, size, size * 0.5, share, sunlight, layer, [0.01, 0.018, 0.024, 0.045]);
+  const {midDetail, fineDetail} = detail,
+    {look, preen, sky} = stand,
+    side = clamp(view.beside / 0.3, -1, 1),
+    before = smooth(-0.35, 0.55, view.ahead),
+    back = shade([0.05, 0.05, 0.056], 1),
+    sheen = shade([0.12, 0.12, 0.135], 1.1),
+    breast = shade(def.under, 1.03),
+    low = shade(def.under, 0.74),
+    face = shade(def.head, 1.12),
+    feet = shade(def.feet, 1.08);
+  /* it turns its weight from one foot to the other */
+  roll += 0.03 * Math.sin(time * 0.7 + animal.seed * 40);
+  for (const leg of [-1, 1]) {
+    index = 2 + leg;
+    part(-0.02, 0.2, leg * 0.09, 0.01, 0.1, leg * 0.1, 0.02, 0.03, leg * 0.105, 0.055, feet, feet, 0, 0.1, 0.01, 1);
+    for (const toe of [-1, 0, 1]) {
+      index = 6 + leg * 3 + toe;
+      part(0, 0.035, leg * 0.105, 0.08, 0.03, leg * 0.11 + toe * 0.035, 0.17, 0.012, leg * 0.115 + toe * 0.07, 0.06, feet, times(feet, 0.88), 0, 0.1,
+        0.02, toe ? midDetail : 1);
+    }
+  }
+  /* the tail, the black back, and the white of the breast and the belly, which goes round to its sides */
+  index = 12;
+  part(-0.12, 0.27, 0, -0.2, 0.19, 0, -0.29, 0.13, 0, 0.13, back, back, 0, 0.15, -0.01, 1);
+  index = 13;
+  part(-0.13, 0.17, 0, -0.05, 0.42, 0, 0.0, 0.74, 0, 0.42, back, sheen, 2, 0.08, 0, 1);
+  index = 14;
+  part(-0.02, 0.13, 0, 0.09, 0.36, 0, 0.07, 0.68, 0, 0.35, low, breast, 2, 0.08, 0.03 + 0.17 * before, smooth(-0.75, -0.3, view.ahead));
+  index = 15;
+  part(-0.05, 0.16, 0, 0.015, 0.25, 0, 0.09, 0.3, 0, 0.2, low, breast, 0, 0.1, 0.034 + 0.16 * before, smooth(-0.75, -0.3, view.ahead));
+  /* the head on its thick black neck */
+  const tucked = Math.abs(preen),
+    headA = 0.055 - 0.13 * tucked,
+    headU = 0.83 - 0.13 * tucked,
+    headS = 0.1 * preen,
+    gaze = look + preen * 2.1,
+    down = -0.08 - 0.6 * tucked + 0.35 * sky,
+    outA = Math.cos(gaze) * Math.cos(down),
+    outU = Math.sin(down),
+    outS = Math.sin(gaze) * Math.cos(down),
+    /* across the head, to its own right */
+    sideA = -Math.sin(gaze),
+    sideS = Math.cos(gaze),
+    toEye = sideA * view.ahead + sideS * view.beside,
+    ahead = outA * view.ahead + outS * view.beside,
+    head = (out, up, aside) => [headA + outA * out + sideA * aside, headU + outU * out + up, headS + outS * out + sideS * aside];
+  index = 16;
+  part(-0.03, 0.56, 0, 0.02, 0.68, headS * 0.4, headA, headU - 0.03, headS, 0.29, back, back, 0, 0.08, 0.055, 1);
+  index = 17;
+  part(...head(-0.13, 0.0, 0), ...head(-0.01, 0.035, 0), ...head(0.1, 0.01, 0), 0.27, back, sheen, 2, 0.06, 0.06, 1);
+  /* the pale face, on the side the eye sees; from before a half to each side of the bill */
+  for (const cheek of [-1, 1]) {
+    const shown = smooth(-0.28, 0.12, toEye * cheek + 0.34 * Math.max(0, ahead)) * smooth(-0.8, -0.3, ahead),
+      wide = lerp(0.12, 0.2, Math.abs(toEye));
+    index = 19 + cheek;
+    part(...head(-0.075, -0.035, cheek * 0.1), ...head(0.02, -0.005, cheek * 0.105), ...head(0.115, -0.015, cheek * 0.055), wide, face, times(face, 1.05), 2,
+      0.06, 0.12, shown);
+    /* the eye, with the dark line that makes it look sad */
+    const dark = shade([0.03, 0.03, 0.035], 1);
+    index = 22 + cheek;
+    part(...head(0.045, 0.04, cheek * 0.1), ...head(0.056, 0.03, cheek * 0.1), ...head(0.07, 0.025, cheek * 0.095), 0.04, dark, dark, 2, 0.05, 0.15,
+      shown * midDetail);
+    index = 26 + cheek;
+    part(...head(-0.02, 0.0, cheek * 0.112), ...head(0.01, 0.022, cheek * 0.11), ...head(0.045, 0.032, cheek * 0.105), 0.013, dark, dark, 1, 0.1, 0.14,
+      shown * fineDetail);
+  }
+  /* the bill, band by band */
+  BILL_BANDS.forEach(([out, above, below, wide, own], k) => {
+    const colour = shade(own || def.bill, 1.12 - 0.05 * (k % 2));
+    index = 30 + k;
+    part(...head(out, -0.018 + above, 0), ...head(out + 0.012, -0.02, 0), ...head(out - 0.004, -0.022 - below, 0), wide, colour, times(colour, 0.94), 0, 0.05,
+      0.115 + 0.012 * k * Math.max(0, ahead), k === 1 ? midDetail : 1);
+  });
+  /* the wings, short, folded along its sides; now and then it stretches them and whirs */
+  const whirs = stand.flap,
+    beat = Math.sin(time * 19 + animal.seed * 9);
+  for (const wing of [-1, 1]) {
+    const near = 0.5 + 0.5 * wing * side;
+    index = 40 + wing;
+    part(0.0, 0.64, wing * 0.17, lerp(-0.07, -0.03, whirs), lerp(0.42, 0.64 + 0.1 * beat, whirs), wing * lerp(0.21, 0.36, whirs), lerp(-0.2, -0.08, whirs),
+      lerp(0.2, 0.6 + 0.24 * beat, whirs), wing * lerp(0.09, 0.56, whirs), 0.16, mix3(back, sheen, near), back, 2, 0.1, 0.02 + 0.09 * near, 1);
+  }
+  function part(a0, u0, s0, a1, u1, s1, a2, u2, s2, width, ...rest) {
+    stroke(a0 * size, u0 * size, s0 * size, a1 * size, u1 * size, s1 * size, a2 * size, u2 * size, s2 * size, width * size, ...rest);
+  }
+}
+
 /* WHAT A STANDING BIRD DOES. Two that stand face to face dance: he lifts one bright foot and then the other, high
    and slowly, and then points his bill, his tail and his wings to the sky */
 function idles(animal, def, time) {
@@ -775,6 +875,16 @@ function idles(animal, def, time) {
   stand.preen = luck(23) < 0.18 ? acts * (luck(24) < 0.5 ? -1 : 1) : 0;
   stand.step = stand.sky = 0;
   stand.flap = luck(25) < 0.45 ? acts : 0;
+  if (def.folk === 'puffin') {
+    stand.flap = luck(25) < 0.2 ? acts * smooth(0.3, 0.36, at) * (1 - smooth(0.5, 0.56, at)) : 0;
+    if (animal.dances && !dark()) {
+      const since = (time + own * 97) % 21,
+        rubs = smooth(0, 0.8, since) * (1 - smooth(6, 6.8, since));
+      stand.look = stand.look * (1 - rubs) + rubs * 0.42 * Math.sin((since * TAU) / 0.55) * (animal.mate ? 1 : -1);
+      stand.preen *= 1 - rubs;
+    }
+    return;
+  }
   if (animal.dances && !dark()) {
     /* the two of a pair share their dice: she answers when he has done */
     const round = 26,
@@ -820,6 +930,9 @@ export function paintIslanders(group, def, time, tools) {
     } else if (def.folk === 'iguana' || def.folk === 'landiguana') {
       if (dist < 70 && dry) tools.shadow(animal, long * 0.5, long * 0.16);
       iguana(tools.bodyLayer, animal, def, time, share, animal.sun);
+    } else if (def.folk === 'puffin') {
+      if (dist < 60) tools.shadow(animal, long * 0.42, long);
+      puffin(tools.bodyLayer, animal, def, time, share, animal.sun);
     } else {
       if (dist < 90 && def.folk !== 'pouch') tools.shadow(animal, long * 0.36, long);
       perched(tools.bodyLayer, animal, def, time, share, animal.sun);

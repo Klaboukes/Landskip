@@ -23,10 +23,11 @@ import * as steppe from './steppe.js';
 import * as kamchatka from './kamchatka.js';
 import * as patagonia from './patagonia.js';
 import * as sahara from './sahara.js';
+import * as iceland from './iceland.js';
 
 export const LANDS = {
   redcentre, madagascar, namib, pantanal, altiplano, tibet, galapagos, steppe, borneo, cypress, patagonia, sahara,
-  aotearoa, kamchatka
+  aotearoa, kamchatka, iceland
 };
 
 /* WHICH NUMBERS LIE THERE. The regions that were there before them are drawn as they always were, and then some of the

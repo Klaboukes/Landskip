@@ -276,7 +276,7 @@ const KIND = {
   Psittacula: 'parakeet', Vanellus: 'lapwing', Thalasseus: 'tern', Gymnogyps: 'vulture', Urile: 'cormorant',
   Columba: 'dove', Patagioenas: 'dove', Ducula: 'dove', Streptopelia: 'dove', Spilopelia: 'dove', Trichoglossus: 'parakeet',
   Coloeus: 'corvid', Rissa: 'gull', Chlidonias: 'tern', Fulmarus: 'shearwater', Ardenna: 'shearwater',
-  Macronectes: 'shearwater', Pagodroma: 'shearwater', Daption: 'shearwater', Oceanites: 'shearwater', Leucocarbo: 'cormorant', Chionis: 'dove', Uria: 'auk', Alle: 'auk',
+  Macronectes: 'shearwater', Pagodroma: 'shearwater', Daption: 'shearwater', Oceanites: 'shearwater', Leucocarbo: 'cormorant', Chionis: 'dove', Uria: 'auk', Alle: 'auk', Fratercula: 'auk',
   Delichon: 'swallow', Progne: 'swallow', Tachycineta: 'swallow', Petrochelidon: 'swallow', Ptyonoprogne: 'swallow', Aeronautes: 'swift',
   Coracopsis: 'cockatoo', Agapornis: 'parakeet', Falculea: 'corvid', Phedina: 'swallow', Polyboroides: 'buzzard',
   Melopsittacus: 'parakeet', Eolophus: 'cockatoo', Cacatua: 'cockatoo', Calyptorhynchus: 'cockatoo', Nymphicus: 'parakeet',

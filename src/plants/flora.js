@@ -12,6 +12,7 @@ import {
 } from '../world/world.js';
 import {STROKE_SIZE, layer, put, lie, more, leafage, strokeMesh, strokeMat} from '../paint/brush.js';
 import {lavaBlock, lavaSkin} from '../paint/lavas.js';
+import {mossSkin} from '../paint/mosslava.js';
 import {tree, HOLDS} from './trees.js';
 import {plant} from './shrubs.js';
 import {rooted, floor as floorP, scarce} from './seabed.js';
@@ -650,7 +651,7 @@ hooks.plants = function* (region, early) {
       strokes = layer || (layer = layerAt(given[1][0], given[1][2], layers));
       return stroke(...given);
     };
-    yield* lavaSkin(
+    yield* (W.ground.moss ? mossSkin : lavaSkin)(
       lay, rank => (currentRank = rank), W, region.cx, region.cz, REGION, shadeAt, dice,
       () => {
         layer = null;

@@ -34,6 +34,10 @@ export const smoking = () => !!vent;
 export const douse = () => {
   vent = null;
 };
+/* and steam that stands somewhere else (icecaps.js) */
+export const steamFrom = where => {
+  vent = where;
+};
 export function smoke(strokes, time) {
   strokes.n = 0;
   if (!vent) return;

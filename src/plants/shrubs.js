@@ -1018,14 +1018,15 @@ function arms(x, y, z, height, specimen, sunlight, frame) {
     rod(i < 5 ? 0 : 0.5, 0, 1.25, bark, times(bark, 1.1), 1, 0.25);
     /* the leaf stands off it all along in small tufts, thickest toward the tip; the side the sun is on is paler */
     rod(i < 5 ? 0.5 : 1, 0.1, octopus ? 1.35 : 1.7, fur, times(fur, 1.12), leafage(1, thick * 1.7, 0.1), 0.55, 0.2);
-    rod(1, 0.36, 0.55, lighter(fur), times(lighter(fur), 1.1), 1, 0.6, 0.2);
+    /* fur is lit already: lighter() would add a constant to it, which shines at night */
+    rod(1, 0.36, 0.55, times(fur, 1.12), times(fur, 1.23), 1, 0.6, 0.2);
     /* near by the thorns and the leaf break its edge */
     for (let k = 0; k < 7; k++) {
       const at = along(knee, middle, end, between(0.12, 0.97)),
         way = R() * TAU,
         out = thick * between(0.9, 1.5),
         tip = [at[0] + Math.cos(way) * out, at[1] + out * between(0.2, 0.8), at[2] + Math.sin(way) * out],
-        colour = k % 3 ? fur : lighter(bark);
+        colour = k % 3 ? fur : times(bark, 1.12);
       stroke(3, at, toward(at, tip, 0.5), tip, thick * (k % 3 ? 0.42 : 0.12), colour, times(colour, 1.12),
         k % 3 ? 2 : 1, 0.3, 0.2);
     }

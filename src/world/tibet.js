@@ -32,7 +32,7 @@ export const LOW = {
   veitchgentian: flower("Veitch's gentian", 'Gentiana veitchiorum', 0.05, 0.1, rgb(0.12, 0.2, 0.82), ['summer', 'autumn'], 'meadow'),
   tibetedelweiss: flower('Dwarf edelweiss', 'Leontopodium pusillum', 0.03, 0.09, rgb(0.86, 0.86, 0.78), ['summer', 'autumn'], 'meadow'),
   yellowlousewort: flower('Long-tubed lousewort', 'Pedicularis longiflora', 0.1, 0.2, rgb(0.97, 0.8, 0.14), ['summer'], 'shore'),
-  incarvillea: flower('Tibetan trumpet flower', 'Incarvillea younghusbandii', 0.05, 0.1, rgb(0.82, 0.3, 0.56), ['summer'], 'meadow'),
+  incarvillea: flower('Tibetan trumpet flower', 'Incarvillea younghusbandii', 0.05, 0.1, rgb(0.82, 0.3, 0.56), ['summer'], 'shore'),
   tibetdelphinium: flower('Tibetan larkspur', 'Delphinium caeruleum', 0.1, 0.3, rgb(0.24, 0.32, 0.86), ['summer', 'autumn'], 'meadow', {spike: 1}),
   smalllocoweed: flower('Small-leaved locoweed', 'Oxytropis microphylla', 0.06, 0.16, rgb(0.72, 0.34, 0.68), ['summer'], 'shore', {spike: 1}),
   flaccidaster: flower('Tibetan aster', 'Aster flaccidus', 0.08, 0.2, rgb(0.6, 0.48, 0.86), ['summer'], 'meadow')
@@ -107,8 +107,9 @@ export const FAUNA = {
   })
 };
 /* shade: how strong the shadows of clouds lie on the land, 0 to 1, over what every land has, and how large they are;
-   air: how thick the air is to what it is lower down; strands: the old beaches of its lakes show; folds: how high the bare hills go past where the eye travels, in rows one behind the other, and their colours
-   (ground.fold: three of them); peaks.wall: the mountains stand along one side alone, as a wall */
+   air: how thick the air is to what it is lower down; strands: the old beaches of its lakes show; folds: how high the
+   bare hills go past where the eye travels, in rows one behind the other, and their colours (ground.fold: three of
+   them); peaks.wall: the mountains stand along one side alone, as a wall */
 export const REGION = {
   title: 'The Tibetan plateau',
   where: 'the roof of the world',
@@ -124,7 +125,9 @@ export const REGION = {
       ground: {grassA: rgb(0.54, 0.4, 0.15), grassB: rgb(0.44, 0.24, 0.1)}
     },
     winter: {
-      name: 'winter', away: ['himalayanmarmot', 'brownheadedgull', 'grebe', 'redshank', 'goosander'], snow: 0.56, ice: 2.2, sky: {noon: 0.5, snow: 1.2, grey: 0.6}, looks: {silver: 2.4, azure: 2, rose: 0.25, ember: 0.2},
+      name: 'winter', away: ['himalayanmarmot', 'brownheadedgull', 'grebe', 'redshank', 'goosander'], snow: 0.56, ice: 2.2,
+      sky: {noon: 0.5, snow: 1.2, grey: 0.6},
+      looks: {silver: 2.4, azure: 2, rose: 0.25, ember: 0.2},
       ground: {grassA: rgb(0.56, 0.44, 0.25), grassB: rgb(0.46, 0.33, 0.2)}
     }
   },
@@ -143,7 +146,7 @@ export const REGION = {
     water: rgb(0.004, 0.075, 0.16), bed: rgb(0.1, 0.34, 0.36)
   },
   far: [2, 4],
-  cover: 0.4,
+  cover: 0.58,
   woodAt: 0.6,
   boulders: 14,
   wind: 1.2,
@@ -162,7 +165,8 @@ export const REGION = {
   ],
   faunaN: [7, 9],
   smallLife: [
-    'plateaupika', 'woollyhare', 'tibetsnowcock', 'tibetpartridge', 'redbilledchough', 'tibetsnowfinch', 'hornedlark', 'redshank', 'goosander', 'raven'
+    'plateaupika', 'woollyhare', 'tibetsnowcock', 'tibetpartridge', 'redbilledchough', 'tibetsnowfinch',
+    'hornedlark', 'redshank', 'goosander', 'raven'
   ],
   smallN: [5, 7]
 };
@@ -207,6 +211,7 @@ Saker falcon: It takes a pika or a lark in a low fast flight over the plain. On 
 export const PLACE = {
   name: 'The Tibetan plateau', at: [32, 89], good: [],
   story:
-    'The highest and largest plateau on Earth, more than 4,500 metres up on average. It rose when India ran into Asia, and it is rising still. | ' +
+    'The highest and largest plateau on Earth, more than 4,500 metres up on average. ' +
+    'It rose when India ran into Asia, and it is rising still. | ' +
     'Many of its great lakes have no way out, and are salt. The Yangtze, the Mekong and the Indus begin on it.'
 };

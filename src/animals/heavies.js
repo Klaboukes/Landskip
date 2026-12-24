@@ -652,8 +652,8 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
       onTube(trunk, u, 0, 0);
       ink(870 + k);
       mark(
-        spot[0] + 0.02, spot[1] - 0.03, 0, spot[0] + 0.004, spot[1] + long * 0.45, 0, spot[0] - 0.02, spot[1] + long, 0, 0.08, colour,
-        colour, 0, 0.4, 0.02, midDetail
+        spot[0] + 0.02, spot[1] - 0.03, 0, spot[0] + 0.004, spot[1] + long * 0.45, 0, spot[0] - 0.02, spot[1] + long, 0, 0.08,
+        colour, colour, 0, 0.4, 0.02, midDetail
       );
     }
   }
@@ -677,8 +677,8 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
         onTube(trunk, u, s * 1.75, 0);
         ink(960 + at + k);
         mark(
-          spot[0], spot[1], spot[2] * 0.92, spot[0] - 0.01, lerp(spot[1], hem, 0.55), spot[2] * 0.98 + sway(k) * 0.4, spot[0] - 0.025 + sway(k),
-          hem, spot[2] * 0.95, 0.3, tone, tone, 0, 0.35, 0.026, seen
+          spot[0], spot[1], spot[2] * 0.92, spot[0] - 0.01, lerp(spot[1], hem, 0.55), spot[2] * 0.98 + sway(k) * 0.4,
+          spot[0] - 0.025 + sway(k), hem, spot[2] * 0.95, 0.3, tone, tone, 0, 0.35, 0.026, seen
         );
       }
       if (midDetail <= 0) continue;
@@ -700,7 +700,8 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
         ink(1000 + at + k);
         mark(
           spot[0] + 0.02, spot[1] + 0.02, out * 0.96, spot[0], lerp(spot[1], hem, 0.5), out, spot[0] - back + sway(k), hem, out,
-          lerp(0.1, 0.16, own), c1, c2, k & 1 ? 2 : 1, 0.6, 0.034 + 0.003 * low, midDetail * smooth(-0.5, 0.1, s * eyeSide + 0.35)
+          lerp(0.1, 0.16, own), c1, c2, k & 1 ? 2 : 1, 0.6, 0.034 + 0.003 * low,
+          midDetail * smooth(-0.5, 0.1, s * eyeSide + 0.35)
         );
       }
     }
@@ -710,7 +711,8 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
         tone = shade(coat, lerp(0.7, 1.1, hash(seed, 1130 + k)));
       ink(1130 + k);
       mark(
-        0.42 * def.len, 0.62, out * 0.9, 0.46 * def.len, 0.44, out * 1.15, 0.43 * def.len + sway(k), floor(lerp(0.2, 0.3, hash(seed, 1140 + k))), out * 1.15,
+        0.42 * def.len, 0.62, out * 0.9, 0.46 * def.len, 0.44, out * 1.15,
+        0.43 * def.len + sway(k), floor(lerp(0.2, 0.3, hash(seed, 1140 + k))), out * 1.15,
         0.12, tone, tone, 1, 0.45, 0.02, bodyDetail
       );
     }
@@ -723,12 +725,12 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
       tip = shade([0.1, 0.092, 0.088], light);
     ink(378 + own * 4);
     onHead(
-      0.02, 0.2, s * 0.14, -0.04, 0.2, s * 0.44 * scale, 0.05 * scale, 0.36 * scale, s * 0.68 * scale, 0.14, base, base, 0, 0.14, 0.05,
-      midDetail
+      0.02, 0.2, s * 0.14, -0.04, 0.2, s * 0.44 * scale, 0.05 * scale, 0.36 * scale, s * 0.68 * scale, 0.14,
+      base, base, 0, 0.14, 0.05, midDetail
     );
     onHead(
-      0.03 * scale, 0.31 * scale, s * 0.64 * scale, 0.06 * scale, 0.66 * scale, s * 0.8 * scale, -0.18 * scale, 0.98 * scale, s * 0.6 * scale, 0.1,
-      base, tip, 1, 0.14, 0.052, midDetail
+      0.03 * scale, 0.31 * scale, s * 0.64 * scale, 0.06 * scale, 0.66 * scale, s * 0.8 * scale, -0.18 * scale, 0.98 * scale, s * 0.6 * scale,
+      0.1, base, tip, 1, 0.14, 0.052, midDetail
     );
     /* the wool between them, that falls over the brow */
     const wool = shade(times(coat, 1.3), light);

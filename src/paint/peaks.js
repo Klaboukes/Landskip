@@ -48,32 +48,61 @@ export function paintPeaks(strokes, W) {
         off += 0.5 * (valueNoise((x / r) * 4 + peaks.z, (z / r) * 4 + r * 0.0011) - 0.5);
         stands = smooth(peaks.open.wide, peaks.open.wide + 0.55, off);
       }
-      /* or they stand along one side alone, as a wall (wall: which way, and how far to both sides) */
-      if (peaks.wall) {
-        let off = Math.atan2(x, -z) - peaks.wall.az;
-        off = Math.abs(off - Math.round(off / TAU) * TAU);
-        return (
-          smooth(peaks.wall.wide, peaks.wall.wide - 0.5, off) *
-          lerp(0.78, 1.12, smooth(0.25, 0.7, valueNoise((x / r) * 2.6 + peaks.x, (z / r) * 2.6 + peaks.z)))
-        );
-      }
       return (
         stands *
         lerp(0.5, 1.1, smooth(0.25, 0.7, valueNoise((x / r) * 1.7 + peaks.x, (z / r) * 1.7 + peaks.z))) *
         lerp(1, lowSun, Math.exp((-offset * offset) / 0.3))
       );
     };
+  /* Or they stand along one side alone, as one long wall (peaks.wall: which way, and how far to both sides). From so far
+     a range is a chain of pyramids grown together, each with an edge towards the eye, a face in the light and one in the
+     shadow; out of the noise that makes the mountains round a valley it came out as a bank of cloud, or a heap of
+     boulders. Each: where its top is, how high, and which way its edges run */
+  const chain = [];
+  if (peaks.wall) {
+    const dice = mkRng(Math.floor(Math.abs(peaks.x) * 4096) + 7),
+      {az, wide} = peaks.wall;
+    for (let off = -wide; off < wide; off += lerp(0.055, 0.17, dice())) {
+      const ends = smooth(wide, wide * 0.55, Math.abs(off)),
+        great = dice() < 0.25 ? 1.4 : 1;
+      for (const [near, share] of [[lerp(2560, 2760, dice()), 1], [lerp(2180, 2330, dice()), 0.48]]) {
+        const bearing = az + off + (dice() - 0.5) * 0.05 + (share < 1 ? 0.05 : 0),
+          turn = bearing + lerp(-0.3, 0.3, dice());
+        chain.push({
+          near, bearing,
+          x: Math.sin(bearing) * near, z: -Math.cos(bearing) * near,
+          top: peaks.h * share * great * lerp(0.5, 1, dice()) * lerp(0.3, 1, ends),
+          turn, alongX: Math.sin(turn), alongZ: -Math.cos(turn), fall: lerp(0.58, 0.8, dice())
+        });
+      }
+    }
+  }
+  let under = 0; /* how far the last place asked of the range lies under the top it belongs to */
+  const range = (x, z) => {
+    let height = 0;
+    for (const top of chain) {
+      const dx = x - top.x,
+        dz = z - top.z;
+      const down = top.fall * (Math.abs(dx * top.alongX + dz * top.alongZ) + Math.abs(dx * top.alongZ - dz * top.alongX));
+      if (top.top - down > height) {
+        height = top.top - down;
+        under = down;
+      }
+    }
+    /* spurs and gullies down its faces */
+    const rough = smooth(0, 90, height) * smooth(0, 60, under) * 50;
+    return rough && height + rough * (ridged(x * 0.0052 + peaks.z, z * 0.0052 + peaks.x) - 0.4);
+  };
   const high = (x, z) => {
     const dist = Math.hypot(x, z),
-      ridgeNoise = peaks.wall
-        ? ridged(x * 0.0021 + peaks.x, z * 0.0021 + peaks.z) /* closer together, so sharper */
-        : ridged(x * 0.00135 + peaks.x, z * 0.00135 + peaks.z);
+      ridgeNoise = peaks.wall ? 0 : ridged(x * 0.00135 + peaks.x, z * 0.00135 + peaks.z);
     /* before the wall, and on the sides where it does not stand, soft bare hills one behind the other */
     if (folds)
       return (
-        1.5 * folds * smooth(NEAR - 250, 1700, dist) * lerp(0.3, 1, smooth(0.25, 0.7, valueNoise(x * 0.0009 + peaks.z, z * 0.0009))) *
+        1.5 * folds * smooth(NEAR - 250, 1700, dist) *
+          lerp(0.3, 1, smooth(0.25, 0.7, valueNoise(x * 0.0009 + peaks.z, z * 0.0009))) *
           smooth(0.22, 0.88, fbm(x * 0.0026 + peaks.z, z * 0.0026 + peaks.x, 2)) +
-        peaks.h * smooth(1900, 2700, dist) * (0.14 + 1.3 * Math.pow(ridgeNoise, 1.45)) * side(x, z, dist)
+        (dist > 1300 ? range(x, z) : 0)
       );
     return (
       (75 * smooth(NEAR, 1400, dist) * (0.5 + 0.5 * valueNoise(x * 0.004 + peaks.z, z * 0.004 + peaks.x)) +
@@ -84,8 +113,36 @@ export function paintPeaks(strokes, W) {
   const marks = [],
     skyline = new Float32Array(720).fill(-1),
     haze = LIGHT.haze * (sky.thick || 1);
+  const airBefore = (radius, height) =>
+    Math.min(
+      0.95,
+      1 -
+        Math.exp(-haze * radius * (0.1 + 0.17 * Math.exp(-height / 110))) +
+        (sky.mist || 0) * 0.6 * Math.exp(-height / 90)
+    );
+  /* the top of a pyramid: two strokes up to it that end in a point, one on the face to the left of the edge that comes towards
+     the eye and one on the face to the right. The round ends of the other strokes made knobs of the tops */
+  const tip = top => {
+    if (top.top < 60 || high(top.x, top.z) > top.top * 1.12 + 40) return;
+    for (const s of [-1, 1]) {
+      const way = top.turn + Math.PI + s * 0.38,
+        [wayX, wayZ] = [Math.sin(way), -Math.cos(way)],
+        face = top.turn + Math.PI + s * 0.8,
+        fall = top.fall * 1.41,
+        long = Math.min(0.5 * top.top, 165) * (0.85 + 0.3 * R()),
+        slopeLen = Math.hypot(1, fall * 1.9),
+        normal = [(Math.sin(face) * fall * 1.9) / slopeLen, 1 / slopeLen, (-Math.cos(face) * fall * 1.9) / slopeLen],
+        rise = high(top.x, top.z) + 6,
+        white = mix3(SNOW, times(ground.rock, 0.62), 0.12 * R()),
+        shaded = lit(white, normal, 1, SEA + rise, 1),
+        air = airBefore(top.near, rise),
+        at = share => [top.x + wayX * long * share, rise - fall * long * share, top.z + wayZ * long * share];
+      marks.push([at(1), at(0.5), at(0), long * 0.6, 0, times(shaded, 0.96), shaded, 2.6 + R(), 0.25, R(), air, 1]);
+    }
+  };
   for (let ring = NEAR, step; ring < FAR; ring += step) {
     step = lerp(32, 58, (ring - NEAR) / (FAR - NEAR));
+    for (const top of chain) if (top.near >= ring && top.near < ring + step) tip(top);
     const count = Math.round((TAU * ring) / (ring * 0.0185)),
       crest = new Float32Array(720).fill(-1);
     for (let i = 0; i < count; i++) {
@@ -96,6 +153,7 @@ export function paintPeaks(strokes, W) {
         x = sinB * radius,
         z = negCosB * radius,
         height = high(x, z),
+        summit = peaks.wall && radius > 1700 ? smooth(110, 15, under) : 0,
         bucket = Math.floor((bearing / TAU) * 720) % 720,
         elevation = height / radius;
       crest[bucket] = Math.max(crest[bucket], elevation);
@@ -111,8 +169,8 @@ export function paintPeaks(strokes, W) {
         slopeZ = (high(x, z + eps) - high(x, z - eps)) / (2 * eps),
         slopeLen = Math.hypot(slopeX, 1, slopeZ),
         /* a wall of snow is told from a bank of cloud by its edges: finer strokes along its crests, a deeper shadow */
-        crag = peaks.wall && radius > 1900 ? 1 : 0,
-        lean = 1 + 0.7 * crag,
+        crag = peaks.wall && radius > 1700 ? 1 : 0,
+        lean = 1 + 0.9 * crag,
         leanLen = Math.hypot(slopeX * lean, 1, slopeZ * lean),
         normal = [(-slopeX * lean) / leanLen, 1 / leanLen, (-slopeZ * lean) / leanLen];
       let sunlit = 1;
@@ -142,28 +200,30 @@ export function paintPeaks(strokes, W) {
       const snowAmount =
         Math.max(
           smooth(peaks.snow - 30, peaks.snow + 35, altitude),
-          W.snow ? (folds ? 0.5 * smooth(0.4, 0.6, valueNoise(x * 0.02, z * 0.02 + 4)) : lerp(0.45, 0.95, smooth(peaks.tree - 30, peaks.tree + 20, altitude))) : 0
+          !W.snow
+            ? 0
+            : folds
+              ? 0.5 * smooth(0.4, 0.6, valueNoise(x * 0.02, z * 0.02 + 4))
+              : lerp(0.45, 0.95, smooth(peaks.tree - 30, peaks.tree + 20, altitude))
         ) *
         (1 -
           /* on the wall rock shows in dark ribs, fewer where it is highest: there it is ice */
           (peaks.wall ? 0.9 - 0.4 * smooth(peaks.snow + 60, peaks.snow + 230, altitude) : 0.85) *
-            smooth(peaks.wall ? 0.24 : 0.34, peaks.wall ? 0.38 : 0.52, steep + (jitter3 - 0.5) * 0.12));
+            smooth(
+              peaks.wall ? 0.24 : 0.34, peaks.wall ? 0.38 : 0.52,
+              steep + (crag ? 0.42 * (valueNoise(bearing * 95, height * 0.011 + 3) - 0.56) : (jitter3 - 0.5) * 0.12)
+            ));
       colour = mix3(colour, SNOW, snowAmount);
       const slope = Math.hypot(slopeX, slopeZ) || 1,
         shaded = lit(colour, normal, sunlit, SEA + height, 1),
         tone1 = 0.93 + 0.14 * jitter1,
         tone2 = 0.9 + 0.2 * jitter2;
       /* the air before it: thicker low down, and where mist lies */
-      const air = Math.min(
-        0.95,
-        1 -
-          Math.exp(-haze * radius * (0.1 + 0.17 * Math.exp(-height / 110))) +
-          (sky.mist || 0) * 0.6 * Math.exp(-height / 90)
-      );
+      const air = airBefore(radius, height);
       const birth = 1.2 + (1 - (radius - NEAR) / (FAR - NEAR)) * 2.2 + born;
       /* the list is laid down from its end: over the broad stroke one down the slope from there, a little aside */
-      if (slope > 0.25 && jitter3 < 0.75) {
-        const length = radius * lerp(0.02, 0.042, jitter1),
+      if (slope > 0.25 && jitter3 < 0.75 && summit < 0.6) {
+        const length = radius * lerp(0.02, 0.042, jitter1) * (1 - 0.35 * summit),
           width = length * lerp(0.3, 0.5, jitter2),
           downX = -slopeX / slope - negCosB * (jitter1 - 0.5) * 0.8,
           downZ = -slopeZ / slope + sinB * (jitter1 - 0.5) * 0.8,
@@ -177,10 +237,10 @@ export function paintPeaks(strokes, W) {
         ]);
       }
       /* under it a broad stroke along the ridge, that follows its crest and leaves no sky behind it */
-      {
-        const halfLength = radius * (crag ? 0.012 : 0.017),
+      if (summit < 0.85) {
+        const halfLength = radius * (crag ? 0.013 : 0.017) * (1 - 0.6 * summit),
           ridgePoint = along => [x - negCosB * along, high(x - negCosB * along, z + sinB * along), z + sinB * along],
-          width = step * Math.min(slope, 2.4) * 1.15 + radius * (crag ? 0.006 : 0.014);
+          width = step * Math.min(slope, 2.4) * 1.15 + radius * (crag ? 0.01 : 0.014) * (1 - summit);
         marks.push([
           ridgePoint(-halfLength), [x, height, z], ridgePoint(halfLength), width, width * 0.42, times(shaded, tone1),
           times(shaded, tone2), birth, 0.2 + 0.2 * jitter2, seed, air
@@ -195,12 +255,12 @@ export function paintPeaks(strokes, W) {
   marks.reverse();
   /* each lies lower by the half of its own width (drop), or it would lift the skyline */
   for (const own of marks) {
-    const [start, middle, end, width, drop, c1, c2, birth, dry, seed, air] = own;
+    const [start, middle, end, width, drop, c1, c2, birth, dry, seed, air, shape] = own;
     more(
       strokes,
       put(
         strokes, start[0], SEA + start[1] - drop, start[2], middle[0], SEA + middle[1] - drop, middle[2], end[0],
-        SEA + end[1] - drop, end[2], width, c1, c2, 0, birth, dry, 1, seed
+        SEA + end[1] - drop, end[2], width, c1, c2, shape || 0, birth, dry, 1, seed
       ),
       0,
       0,

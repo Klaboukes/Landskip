@@ -2992,7 +2992,8 @@ const HEAD = {
     const isPika = build.kind === 'pika';
     for (let s = -1; s <= 1; s += 2)
       headStroke(
-        0.02, isPika ? 0.2 : 0.1, s * 0.47, 0, isPika ? 0.42 : 0.18, s * 0.52, -0.02, isPika ? 0.66 : 0.26, s * 0.48, isPika ? 0.44 : 0.15,
+        0.02, isPika ? 0.2 : 0.1, s * 0.47, 0, isPika ? 0.42 : 0.18, s * 0.52, -0.02, isPika ? 0.66 : 0.26,
+        s * 0.48, isPika ? 0.44 : 0.15,
         headColour1, darkColour, 2, 0.35, 0.03, midDetail
       );
     headStroke(0.9, -0.03, 0, 0.935, -0.06, 0, 0.965, -0.11, 0, 0.2, blackColour, blackColour, 2, 0.4, 0.05, midDetail);
@@ -3733,7 +3734,8 @@ function extras(
       }
     } else if (def.latin.startsWith('Procapra')) {
       /* close together and straight up, then back in a bow */
-      if (animal.male) hornStroke(0.05, 0.12, 0.07, 0.02, 0.8, 0.14, -0.62, 1.12, 0.24, headLengthMetres * 0.08 + 0.008, darkColour, 1);
+      if (animal.male)
+        hornStroke(0.05, 0.12, 0.07, 0.02, 0.8, 0.14, -0.62, 1.12, 0.24, headLengthMetres * 0.08 + 0.008, darkColour, 1);
     } else hornStroke(0.02, 0.1, 0.1, -0.2, 0.62, 0.3, -0.1, 1.2, 0.2, headLengthMetres * 0.07 + 0.012, darkColour, 1);
   }
   /* a dark line down the front of the fore legs (shins: a chiru buck) */
@@ -3743,7 +3745,8 @@ function extras(
         colour = shade(def.shins, nearShade * 1.1);
       strokeIndex = 524 + i;
       stroke(
-        legAlong[at + 2] + size * 0.012, legUp[at + 2], legSide[at + 2], legAlong[at + 3] + size * 0.016, legUp[at + 3], legSide[at + 3],
+        legAlong[at + 2] + size * 0.012, legUp[at + 2], legSide[at + 2],
+        legAlong[at + 3] + size * 0.016, legUp[at + 3], legSide[at + 3],
         legAlong[at + 4] + size * 0.01, legUp[at + 4], legSide[at + 4], size * 0.034, colour, colour, 0, 0.3, 0.03, midDetail
       );
     }

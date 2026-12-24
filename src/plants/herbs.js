@@ -1983,7 +1983,10 @@ export function cushion(
       const halfLength = inRows ? 0.8 : moundRadius * 0.95,
         /* blooms: how much of it is flower, on a pad that shows green between them */
         patchColour = shade(
-          def.blooms ? mix3(leafColour, colour, def.blooms) : build.fl === 'berries' ? leafColour : build.fl === 'none' ? mix3(leafColour, albedo, 0.55) : colour, upNormal,
+          def.blooms
+            ? mix3(leafColour, colour, def.blooms)
+            : build.fl === 'berries' ? leafColour : build.fl === 'none' ? mix3(leafColour, albedo, 0.55) : colour,
+          upNormal,
           between(0.88, 1.12)
         );
       stroke(

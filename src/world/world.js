@@ -3812,7 +3812,7 @@ export function makeWorld(seed, opt = {}) {
       /* a single wall of them along one side of the land, on which the sun of the seed falls from aside (tibet.js) */
       for (const part of ['h', 'tree', 'snow']) W.peaks[part] = lerp(...region.peaks[part], peakDice());
       W.peaks.wall = {
-        az: W.light.az + (peakDice() < 0.5 ? -1 : 1) * lerp(1.3, 2.5, peakDice()), wide: lerp(...region.peaks.wall.wide, peakDice())
+        az: W.light.az + (peakDice() < 0.5 ? -1 : 1) * lerp(1, 1.8, peakDice()), wide: lerp(...region.peaks.wall.wide, peakDice())
       };
     }
     if (strait) {

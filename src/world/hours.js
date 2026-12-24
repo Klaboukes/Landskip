@@ -58,7 +58,7 @@ export const KEEPS = {
   day: ['hawksbill', 'greenturtle', 'loggerhead', 'youngloggerhead'],
   dayhid: [
     /* to a burrow, a tree or a cliff for the night */
-    'warthog', 'marmot', 'baboon', 'macaque', 'rhesus', 'prairiedog',
+    'warthog', 'marmot', 'himalayanmarmot', 'plateaupika', 'baboon', 'macaque', 'rhesus', 'prairiedog',
     /* game birds that go up into a tree, or under a bush */
     'guineafowl', 'junglefowl', 'greenpheasant', 'gambelquail', 'californiaquail', 'blackgrouse',
     /* birds of the ground and the water that go up into a tree or a reed bed to sleep */

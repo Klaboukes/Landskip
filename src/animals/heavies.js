@@ -130,6 +130,28 @@ const FORMS = {
     fur: 0, arch: 0, sock: 0
   }
 };
+/* a yak is broader and thicker than an ox, all hair. A kiang is a horse with an ass's head and tail. like: whose
+   parts (ears, nostrils, a mane) it has where its own are not named */
+FORMS.yak = {
+  ...FORMS.ox,
+  like: 'ox', round: 0.8, neck: [0.27, 0.225, 0.155], thin: 0.8,
+  hind: [[0.17, 0.13], [0.2, 0.14], [0.125, 0.1], [0.075, 0.065], [0.058, 0.055], [0.066, 0.062]],
+  fore: [[0.18, 0.13], [0.15, 0.12], [0.1, 0.09], [0.075, 0.07], [0.058, 0.056], [0.066, 0.062]],
+  skull: [
+    [-0.12, 0.02, 0.2, 0.19], [0.08, 0.04, 0.27, 0.24], [0.32, 0, 0.23, 0.205], [0.6, -0.04, 0.17, 0.15],
+    [0.83, -0.065, 0.16, 0.15], [0.97, -0.08, 0.14, 0.14], [1.02, -0.09, 0.08, 0.09]
+  ],
+  tail: 'hair', tailLong: 0.62, belly: [0.8, 0.8, 0.8], low: 0.9, fur: 1
+};
+FORMS.kiang = {
+  ...FORMS.horse,
+  like: 'horse', neck: [0.215, 0.16, 0.122],
+  skull: [
+    [-0.1, 0, 0.17, 0.11], [0.1, 0, 0.235, 0.15], [0.32, -0.03, 0.23, 0.14], [0.58, -0.05, 0.165, 0.105],
+    [0.82, -0.07, 0.14, 0.1], [0.95, -0.085, 0.13, 0.098], [1.01, -0.095, 0.08, 0.07]
+  ],
+  tail: 'tuft', tailLong: 0.56, sock: 1, fur: 0.35
+};
 /* a roe is small, with a short face; a reindeer thick in the neck, blunt in the muzzle, on broad hooves */
 FORMS.roe = {
   ...FORMS.deer,
@@ -189,8 +211,10 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
     {bodyDetail, midDetail, fineDetail, largeDetail} = detail,
     {neckAlong, neckUp, headAlong, headUp, faceCos, faceSin, ground, lying} = parts,
     {ahead: eyeAlong, over: eyeUp, beside: eyeSide} = view,
-    kind = build.kind,
-    form = FORMS[kind],
+    form = FORMS[build.kind],
+    kind = form.like || build.kind,
+    isYak = build.kind === 'yak',
+    isKiang = build.kind === 'kiang',
     tubes = tubesOf(def, build),
     {trunk, skull, deer} = tubes,
     seed = animal.seed,
@@ -314,11 +338,14 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
   if (kind === 'eland') elandCoat();
   if (deer) paleBelow();
   hair();
+  if (isKiang) whiteBelow();
   for (let i = 0; i < 4; i++) leg(i);
   tail();
+  if (isYak) skirt();
   if (kind === 'pig') bristles();
   if (isManed) mane();
-  if (kind === 'horse') crest();
+  if (isKiang) brushMane();
+  else if (kind === 'horse') crest();
   if (kind === 'moose') bell();
   if (deer) {
     coatMarks(deer, def, trunk, seed, view, ink, shade, detail);
@@ -411,7 +438,7 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
     core(tube, 5, 4, 2.6, 1, at + 10, tone * 0.9);
     /* it ends well under the thigh: higher up, dark patches of it show through */
     column(tube, 5, 4.1, 3.1, at, tone, 0.012, bodyDetail, 1.3, 0, largeDetail);
-    tint(mix3(lower, upper, form.sock ? 0.95 : 0.55));
+    tint(mix3(lower, upper, isKiang ? 0.12 : form.sock ? 0.95 : 0.55));
     core(tube, 1.6, 2.6, 3.5, 1, at + 11, tone * 0.9);
     column(tube, 1.3, 2.4, 3.6, at + 4, tone, 0.015, bodyDetail, 1.45, form.sock ? 2 : 0, largeDetail);
     tint(upper);
@@ -594,6 +621,122 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
     }
   }
 
+  /* A KIANG is chestnut above and white below, with a sharp edge between: the white takes the belly and the lower third of
+     the flank, and runs on under the neck to the chin. A dark line lies along the back */
+  function whiteBelow() {
+    for (let s = -1; s <= 1; s += 2) {
+      const from = (a, b) => (s > 0 ? [a, b] : [-b, -a]),
+        lay = (u0, u1, u2, high, low, own, lean = 0) => {
+          tint(times(def.under, 1 - 0.06 * hash(seed, own)));
+          strip(trunk, u0, u1, u2, ...from(high, low), own + (s > 0 ? 40 : 0), 1, 0.027, bodyDetail, 1.12, lean * s);
+        };
+      lay(0.9, 2.9, 4.9, 1.86, 2.5, 640);
+      lay(3.2, 4.8, 6.2, 1.9, 2.55, 641);
+      lay(1, 3.4, 6, 2.4, 3.14, 642);
+      lay(5.9, 7.2, 8.9, 2.02, 2.72, 645);
+      lay(6.1, 7.4, 8.9, 2.6, 3.14, 646);
+    }
+    tint(def.mane);
+    strip(trunk, 0.3, 2.1, 4, -0.1, 0.1, 650, 1, 0.032, midDetail, 1, 0, 2);
+    strip(trunk, 2.9, 4.9, 6.9, -0.1, 0.1, 651, 1, 0.036, midDetail, 1, 0, 2);
+  }
+  /* its mane: short, dark and upright, a brush from the withers to the poll */
+  function brushMane() {
+    tint(def.mane);
+    strip(trunk, 6.4, 7.7, 9, -0.3, 0.3, 860, 1, 0.03, bodyDetail, 1.1);
+    for (let k = 0; k < 17; k++) {
+      const u = lerp(6.5, 9, k / 16),
+        own = hash(seed, 870 + k),
+        colour = shade(def.mane, lerp(0.85, 1.25, own)),
+        long = 0.075 * Math.min(1, 0.45 + 0.13 * k) * lerp(0.92, 1.08, own);
+      onTube(trunk, u, 0, 0);
+      ink(870 + k);
+      mark(
+        spot[0] + 0.02, spot[1] - 0.03, 0, spot[0] + 0.004, spot[1] + long * 0.45, 0, spot[0] - 0.02, spot[1] + long, 0, 0.08, colour,
+        colour, 0, 0.4, 0.02, midDetail
+      );
+    }
+  }
+
+  /* A YAK'S SKIRT: long hair that hangs from its flanks, its shoulders and its haunches down to the knees, all round. First
+     what it is as a whole, broad and dark, then locks of every length on it, browner at their ends, that sway with its
+     walk. Lying, it is spread on the ground */
+  function skirt() {
+    const floor = up => (lying > 0 ? Math.max(up, lerp(-1, ground + 0.02, lying)) : up),
+      sway = i => Math.sin(animal.cycle * 2 * PI * 2 + i * 1.7) * 0.012 * Math.min(1, animal.v * 1.4),
+      brown = mix3(coat, def.coat2, 0.35);
+    for (let s = -1; s <= 1; s += 2) {
+      const near = smooth(-0.3, 0.3, s * eyeSide),
+        at = s < 0 ? 0 : 60,
+        /* from before or behind both sides hang beside the legs; from the side the far one is only its hem */
+        seen = lerp(0.85, 1, near) * bodyDetail;
+      for (let k = 0; k < 6; k++) {
+        const u = lerp(0.75, 6.1, k / 5),
+          tone = shade(times(coat, 0.74), lerp(0.62, 0.95, near)),
+          hem = floor(lerp(0.25, 0.17, Math.sin((PI * k) / 5)) + 0.03 * hash(seed, 960 + k));
+        onTube(trunk, u, s * 1.75, 0);
+        ink(960 + at + k);
+        mark(
+          spot[0], spot[1], spot[2] * 0.92, spot[0] - 0.01, lerp(spot[1], hem, 0.55), spot[2] * 0.98 + sway(k) * 0.4, spot[0] - 0.025 + sway(k),
+          hem, spot[2] * 0.95, 0.3, tone, tone, 0, 0.35, 0.026, seen
+        );
+      }
+      if (midDetail <= 0) continue;
+      /* they are rooted high on the flank, under the hair of the back, and hardly differ from what they lie on: pale ones
+         looked like feathers stuck on it */
+      for (let k = 0; k < 26; k++) {
+        const own = hash(seed, 1000 + at + k),
+          along = (k * 0.618034 + 0.07 * own) % 1,
+          u = lerp(0.35, 6.5, along),
+          low = k % 3,
+          round = s * lerp(0.75, 1.85, (low + own) / 3),
+          tone = lerp(0.82, 1.16, hash(seed, 1040 + at + k)) * lerp(0.7, 0.98, near),
+          c1 = shade(coat, tone),
+          c2 = shade(brown, tone * 1.04);
+        onTube(trunk, u, round, 0);
+        const hem = floor(lerp(0.3, 0.13, own) + (low ? 0 : 0.08)),
+          out = spot[2] * (1.04 + 0.03 * low),
+          back = lerp(0.015, 0.07, hash(seed, 1080 + k));
+        ink(1000 + at + k);
+        mark(
+          spot[0] + 0.02, spot[1] + 0.02, out * 0.96, spot[0], lerp(spot[1], hem, 0.5), out, spot[0] - back + sway(k), hem, out,
+          lerp(0.1, 0.16, own), c1, c2, k & 1 ? 2 : 1, 0.6, 0.034 + 0.003 * low, midDetail * smooth(-0.5, 0.1, s * eyeSide + 0.35)
+        );
+      }
+    }
+    /* the hair of its breast, between and before the fore legs, and what falls from the hump over the shoulder */
+    for (let k = 0; k < 7; k++) {
+      const out = (k - 3) * 0.055,
+        tone = shade(coat, lerp(0.7, 1.1, hash(seed, 1130 + k)));
+      ink(1130 + k);
+      mark(
+        0.42 * def.len, 0.62, out * 0.9, 0.46 * def.len, 0.44, out * 1.15, 0.43 * def.len + sway(k), floor(lerp(0.2, 0.3, hash(seed, 1140 + k))), out * 1.15,
+        0.12, tone, tone, 1, 0.45, 0.02, bodyDetail
+      );
+    }
+  }
+  /* its horns: grey, smooth, out to the side from a broad brow, then up and forward, and the points in and back */
+  function yakHorn(s, light, own) {
+    if (midDetail <= 0) return;
+    const scale = grown ? 1.12 : 0.82,
+      base = shade([0.24, 0.225, 0.21], light),
+      tip = shade([0.1, 0.092, 0.088], light);
+    ink(378 + own * 4);
+    onHead(
+      0.02, 0.2, s * 0.14, -0.04, 0.2, s * 0.44 * scale, 0.05 * scale, 0.36 * scale, s * 0.68 * scale, 0.14, base, base, 0, 0.14, 0.05,
+      midDetail
+    );
+    onHead(
+      0.03 * scale, 0.31 * scale, s * 0.64 * scale, 0.06 * scale, 0.66 * scale, s * 0.8 * scale, -0.18 * scale, 0.98 * scale, s * 0.6 * scale, 0.1,
+      base, tip, 1, 0.14, 0.052, midDetail
+    );
+    /* the wool between them, that falls over the brow */
+    const wool = shade(times(coat, 1.3), light);
+    onHead(
+      -0.12, 0.24, s * 0.05, 0.08, 0.32, s * 0.09, 0.32, 0.12, s * 0.12, 0.2, wool, wool, 2, 0.5, 0.056, midDetail
+    );
+  }
+
   /* a moose's bell: a flap of skin and hair under its throat, longer on a bull */
   function bell() {
     const colour = shade(times(coat, 0.8), 0.95),
@@ -718,6 +861,7 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
     if (kind === 'cat') return mix3(def.coat2, [0.86, 0.8, 0.68], 0.5);
     if (kind === 'hippo') return mix3(coat, [0.56, 0.36, 0.33], 0.12);
     if (kind === 'pig') return times(coat, 0.8);
+    if (isYak) return def.muz;
     if (kind === 'ox') return times(coat, 0.7);
     if (kind === 'horse') return def.muz;
     if (kind === 'moose') return mix3(coat, [0.24, 0.2, 0.165], 0.42);
@@ -819,7 +963,8 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
       );
     }
     ears(s, light, own);
-    if (kind === 'ox') buffaloHorn(s, light, own);
+    if (isYak) yakHorn(s, light, own);
+    else if (kind === 'ox') buffaloHorn(s, light, own);
     if (kind === 'eland') elandHorn(s, light, own);
     if (kind === 'moose' && grown) palm(s, light, own);
     if (deer && midDetail > 0 && (grown || deer.hers))
@@ -861,8 +1006,10 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
       };
     if (kind === 'hippo') ear(-0.02, 0.2, 0.19, -0.05, 0.33, 0.23, -0.06, 0.42, 0.25, 0.14, 0.11);
     else if (kind === 'cat') ear(0, 0.2, 0.2, -0.05, 0.37, 0.28, -0.07, 0.47, 0.29, 0.21);
+    else if (isYak) ear(-0.04, -0.02, 0.17, -0.08, -0.1, 0.32, -0.08, -0.22, 0.42, 0.16, 0.1);
     else if (kind === 'ox') ear(-0.02, 0.02, 0.16, -0.07, -0.1, 0.42, -0.06, -0.3, 0.6, 0.24, 0.13);
     else if (kind === 'eland') ear(-0.02, 0.09, 0.1, -0.13, 0.14, 0.28, -0.18, 0.13, 0.46, 0.15);
+    else if (isKiang) ear(-0.01, 0.15, 0.07, -0.09, 0.32, 0.12, -0.15, 0.48, 0.12, 0.13);
     else if (kind === 'horse') ear(0, 0.15, 0.07, -0.09, 0.27, 0.1, -0.16, 0.37, 0.095, 0.115);
     else if (kind === 'moose') ear(-0.02, 0.12, 0.1, -0.17, 0.23, 0.2, -0.3, 0.28, 0.27, 0.15);
     else if (deer) {

@@ -141,7 +141,7 @@ const BASE_FRAME = {
    eye, band from the eye to the nose, brow from between the eyes down the bridge */
 const BASE_LOOK = {
   skull: 1, nose: 0.54, broad: 0.84, snout: 0.5, droop: 0, pad: 0.3, muz: null, chin: null, ring: null, band: null,
-  brow: null
+  brow: null, hers: null
 };
 const LOOKS = {
   Cervus: {muz: [0.15, 0.1, 0.07], chin: [0.5, 0.42, 0.32], ring: [0.44, 0.32, 0.2]},
@@ -166,6 +166,13 @@ const LOOKS = {
     ring: [0.92, 0.9, 0.86],
     band: [0.24, 0.11, 0.05], brow: [0.86, 0.82, 0.76]
   },
+  /* a buck's face is black but for its lips, and swollen before the eyes; a doe's is as pale as her neck (hers) */
+  Pantholops: {
+    skull: 0.98, nose: 0.62, snout: 0.54, pad: 0.2, chin: [0.8, 0.75, 0.68], muz: [0.075, 0.06, 0.055], band: [0.06, 0.05, 0.045],
+    brow: [0.075, 0.06, 0.055],
+    hers: {skull: 0.94, nose: 0.54, snout: 0.48, pad: 0.2, chin: [0.86, 0.82, 0.76], muz: [0.6, 0.52, 0.43], ring: [0.8, 0.74, 0.66]}
+  },
+  Procapra: {skull: 0.96, nose: 0.48, snout: 0.42, pad: 0.22, chin: [0.84, 0.79, 0.7], muz: [0.7, 0.62, 0.52], ring: [0.76, 0.69, 0.58]},
   Antilocapra: {nose: 0.52, snout: 0.46, muz: [0.12, 0.08, 0.06], chin: [0.88, 0.82, 0.72], brow: [0.15, 0.09, 0.06]},
   Ovis: {nose: 0.6, snout: 0.5, pad: 0.12, muz: [0.68, 0.61, 0.52], chin: [0.68, 0.61, 0.52]},
   Capra: {nose: 0.56, snout: 0.46, pad: 0.2, brow: [0.27, 0.19, 0.13]},
@@ -176,6 +183,7 @@ const LOOKS = {
 };
 const lookOf = def => {
   const look = {...BASE_LOOK, ...LOOKS[def.latin.split(' ')[0]]};
+  if (look.hers) look.hers = {...BASE_LOOK, ...look.hers};
   return {...look, muz: def.muz || look.muz, ring: def.ring || look.ring};
 };
 
@@ -209,6 +217,17 @@ const FRAMES = {
   ox: {
     head: 'far', hide: 'heavy', up: 0.15, nl: 1, croup: 0.97, dip: 0.02, tuck: 0.92, nbu: 0.72, face: -0.8, hdd: 0.6, mz: 0.62,
     nk: 0.78, arm: 0.18, gask: 0.2, can: 0.075, lat: 0.11, tail: 'tuft', ear: 1.1, earup: 0, pace: 0.93, wd: 0.68
+  },
+  /* a yak: the shoulders far over the croup, a broad head hung low before them, short thick legs; its hair hangs from its
+     flanks to the knees (heavies.js) */
+  yak: {
+    head: 'far', hide: 'heavy', up: -0.12, nl: 0.96, croup: 0.84, dip: -0.01, tuck: 0.98, hmp: 0.8, nbu: 0.62, face: -0.98, hdd: 0.6,
+    mz: 0.64, nk: 0.92, arm: 0.2, gask: 0.22, can: 0.085, lat: 0.11, tail: 'tuft', ear: 0.7, earup: 0, pace: 0.88, wd: 0.76
+  },
+  /* a kiang: a wild ass, large in the head, straight in the back */
+  kiang: {
+    head: 'far', hide: 'heavy', pace: 1.1, up: 0.62, nl: 1, croup: 1.01, dip: 0.03, tuck: 0.93, nbu: 0.82, face: -0.9, hdd: 0.47, mz: 0.62, nk: 0.7,
+    arm: 0.15, gask: 0.2, can: 0.06, tail: 'hair', ear: 0.8, upfore: 1
   },
   /* an eland: an antelope with the body of an ox; it carries its head over its back */
   eland: {
@@ -375,6 +394,14 @@ const FRAMES = {
     fhi: 3.4, str: 1, sit: 0.7, sita: 1.25, sitb: 0, sitd: 0.2, sitn: 0.75, sitv: 2.2, hand: 'hang', hgf: -0.02,
     hgu: -0.84, wd: 0.94, upfore: 1
   },
+  /* a pika: an egg of fur on feet that hardly show, a round head without a neck, round ears, no tail */
+  pika: {
+    flare: 0,
+    pace: 1.1, up: 0.5, nl: 0.7, croup: 0.98, dip: -0.16, rump: 0.4, tuck: 1, nbf: 0.4, nbu: 0.6, face: -0.2, hdd: 0.86,
+    mz: 0.6, nk: 0.9, arm: 0.2, gask: 0.2, can: 0.13, fh: 0.05, lat: 0.12, lift: 0.1, tail: 'none', ear: 1,
+    foot: 'paw', head: 'marmot', hq: 1.05, sq: 0.9, th: 0.34, sh: 0.34, hft: 0.36, hipf: -0.3, hipd: 0.36, hfo: 0.24,
+    fhi: 3.4, str: 1, sit: 0.5, sita: 0.6, sitb: 0, sitd: 0.1, sitn: 0.35, sitv: 2.2, wd: 1, upfore: 1
+  },
   /* a raccoon dog: short legs under a long coat, a back a little arched, a short muzzle, a short bushy tail that hangs
    */
   tanuki: {
@@ -507,7 +534,8 @@ const FRAME_OF_GENUS = {
   Crocuta: 'hyena', Lynx: 'lynx', Panthera: 'cat', Acinonyx: 'cheetah', Sus: 'pig',
   Phacochoerus: 'pig', Dicotyles: 'pig', Hippopotamus: 'hippo', Lepus: 'hare',
   Marmota: 'marmot', Papio: 'baboon', Macaca: 'monkey', Oryctolagus: 'hare', Sylvilagus: 'hare',
-  Cynomys: 'marmot', Madoqua: 'antelope', Oryx: 'oryx', Antidorcas: 'antelope', Otocyon: 'dog'
+  Cynomys: 'marmot', Madoqua: 'antelope', Oryx: 'oryx', Antidorcas: 'antelope', Otocyon: 'dog', Bos: 'yak',
+  Pantholops: 'antelope', Procapra: 'antelope', Ochotona: 'pika'
 };
 
 /* a leg as a chain of bones, from where they lie when the animal stands (joints: along the body and up). Each
@@ -534,7 +562,7 @@ function makeFrame(def) {
   const genus = FRAME_OF_GENUS[def.latin.split(' ')[0]] || 'deer',
     kind = genus === 'lynx' && def.bars
       ? 'bobcat'
-      : def.mark !== 'stripe' ? genus : genus === 'horse' ? 'zebra' : genus === 'cat' ? 'tiger' : genus,
+      : genus === 'horse' && def.under ? 'kiang' : def.mark !== 'stripe' ? genus : genus === 'horse' ? 'zebra' : genus === 'cat' ? 'tiger' : genus,
     build = {...BASE_FRAME, ...FRAMES[kind], kind, look: lookOf(def)},
     lengthShare = def.len,
     hump = def.hump || 0,
@@ -1415,7 +1443,7 @@ const HIDE_HAND = {
   hideDetail = {bodyDetail: 0, midDetail: 0, fineDetail: 0, largeDetail: 0};
 /* what heavies.js is told: where the neck leaves the body and where the skull is, which way the face points; and what
    elephants.js is told: where its skull is and how it is tilted, where it is when the head is carried high */
-const LONG_NECK = {horse: 1, moose: 1, deer: 1, roe: 1, caribou: 1};
+const LONG_NECK = {horse: 1, kiang: 1, moose: 1, deer: 1, roe: 1, caribou: 1};
 const heavyParts = {
   neckAlong: 0, neckUp: 0, headAlong: 0, headUp: 0, faceCos: 1, faceSin: 0, headLong: 0, ground: 0, lying: 0,
   gallop: 0
@@ -2580,7 +2608,7 @@ const HEAD = {
   hoofed(
     animal, def, build, shade, nearShade, side, headColour1, headColour2, headAlbedo, bodyDetail, midDetail, fineDetail
   ) {
-    const look = build.look,
+    const look = (!animal.male && build.look.hers) || build.look,
       fromSide = 1 - faceOn,
       skullWidth = lerp(look.skull, look.broad, faceOn),
       noseWidth = lerp(look.nose, look.snout, faceOn),
@@ -2791,6 +2819,16 @@ const HEAD = {
       0.8, -0.17, -0.2, 0.86, -0.17, 0, 0.8, -0.17, 0.2, muzzleWidth * 0.8, muzzleColour, muzzleColour, 3, 0.3,
       0.035 + 0.02 * faceOn, bodyDetail * faceOn
     );
+    /* a Tibetan fox: cheeks so full of fur that its face is square, as broad at the jaw as at the ears */
+    if (def.square) {
+      const cheekColour = shade(def.square, nearShade);
+      for (let s = -1; s <= 1; s += 2) {
+        strokeIndex = 214 + s;
+        headStroke(
+          0.1, 0.34, s * 0.4, 0.2, -0.1, s * 0.66, 0.2, -0.56, s * 0.4, 0.62, headColour1, cheekColour, 2, 0.3, 0.026, bodyDetail
+        );
+      }
+    }
     if (midDetail <= 0) return;
     for (let s = -1; s <= 1; s += 2) {
       strokeIndex = 206 + (s + 1) * 2;
@@ -2951,10 +2989,11 @@ const HEAD = {
       0.2, 0.34, -0.3, 0.26, 0.38, 0, 0.2, 0.34, 0.3, 0.3, darkColour, darkColour, 3, 0.35, 0.03 + 0.02 * faceOn,
       midDetail
     );
+    const isPika = build.kind === 'pika';
     for (let s = -1; s <= 1; s += 2)
       headStroke(
-        0.02, 0.1, s * 0.47, 0, 0.18, s * 0.52, -0.02, 0.26, s * 0.48, 0.15, headColour1, darkColour, 2, 0.35, 0.03,
-        midDetail
+        0.02, isPika ? 0.2 : 0.1, s * 0.47, 0, isPika ? 0.42 : 0.18, s * 0.52, -0.02, isPika ? 0.66 : 0.26, s * 0.48, isPika ? 0.44 : 0.15,
+        headColour1, darkColour, 2, 0.35, 0.03, midDetail
       );
     headStroke(0.9, -0.03, 0, 0.935, -0.06, 0, 0.965, -0.11, 0, 0.2, blackColour, blackColour, 2, 0.4, 0.05, midDetail);
     if (fineDetail > 0)
@@ -3686,8 +3725,28 @@ function extras(
         darkColour, 0);
       hornStroke(-0.14, 0.84 * share, 0.33, -0.12, 1.12 * share, 0.36, -0.02, 1.2 * share, 0.2,
         headLengthMetres * 0.055 + 0.01, darkColour, 1);
+    } else if (def.latin.startsWith('Pantholops')) {
+      /* two thin rods, longer than its face twice over, nearly upright, a little back and the points forward again */
+      if (animal.male) {
+        hornStroke(0.02, 0.12, 0.09, -0.3, 0.98, 0.2, -0.36, 1.72, 0.3, headLengthMetres * 0.075 + 0.007, darkColour, 0);
+        hornStroke(-0.35, 1.45, 0.265, -0.33, 1.95, 0.33, -0.2, 2.3, 0.33, headLengthMetres * 0.05 + 0.006, darkColour, 1);
+      }
+    } else if (def.latin.startsWith('Procapra')) {
+      /* close together and straight up, then back in a bow */
+      if (animal.male) hornStroke(0.05, 0.12, 0.07, 0.02, 0.8, 0.14, -0.62, 1.12, 0.24, headLengthMetres * 0.08 + 0.008, darkColour, 1);
     } else hornStroke(0.02, 0.1, 0.1, -0.2, 0.62, 0.3, -0.1, 1.2, 0.2, headLengthMetres * 0.07 + 0.012, darkColour, 1);
   }
+  /* a dark line down the front of the fore legs (shins: a chiru buck) */
+  if (def.shins && animal.male)
+    for (const i of [1, 3]) {
+      const at = i * 5,
+        colour = shade(def.shins, nearShade * 1.1);
+      strokeIndex = 524 + i;
+      stroke(
+        legAlong[at + 2] + size * 0.012, legUp[at + 2], legSide[at + 2], legAlong[at + 3] + size * 0.016, legUp[at + 3], legSide[at + 3],
+        legAlong[at + 4] + size * 0.01, legUp[at + 4], legSide[at + 4], size * 0.034, colour, colour, 0, 0.3, 0.03, midDetail
+      );
+    }
   /* the neck from the withers to the poll, for what grows along it */
   const witherAlong = 0.22 * bodyLength,
     witherUp = (topLine(0.22) - 0.02) * size;

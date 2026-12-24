@@ -65,13 +65,15 @@ export function paintPeaks(strokes, W) {
     };
   const high = (x, z) => {
     const dist = Math.hypot(x, z),
-      ridgeNoise = ridged(x * 0.00135 + peaks.x, z * 0.00135 + peaks.z);
+      ridgeNoise = peaks.wall
+        ? ridged(x * 0.0021 + peaks.x, z * 0.0021 + peaks.z) /* closer together, so sharper */
+        : ridged(x * 0.00135 + peaks.x, z * 0.00135 + peaks.z);
     /* before the wall, and on the sides where it does not stand, soft bare hills one behind the other */
     if (folds)
       return (
         1.5 * folds * smooth(NEAR - 250, 1700, dist) * lerp(0.3, 1, smooth(0.25, 0.7, valueNoise(x * 0.0009 + peaks.z, z * 0.0009))) *
           smooth(0.22, 0.88, fbm(x * 0.0026 + peaks.z, z * 0.0026 + peaks.x, 2)) +
-        peaks.h * smooth(1900, 2700, dist) * (0.3 + 0.9 * ridgeNoise) * side(x, z, dist)
+        peaks.h * smooth(1900, 2700, dist) * (0.22 + 1.05 * ridgeNoise) * side(x, z, dist)
       );
     return (
       (75 * smooth(NEAR, 1400, dist) * (0.5 + 0.5 * valueNoise(x * 0.004 + peaks.z, z * 0.004 + peaks.x)) +
@@ -138,7 +140,7 @@ export function paintPeaks(strokes, W) {
           smooth(peaks.snow - 30, peaks.snow + 35, altitude),
           W.snow ? (folds ? 0.5 * smooth(0.4, 0.6, valueNoise(x * 0.02, z * 0.02 + 4)) : lerp(0.45, 0.95, smooth(peaks.tree - 30, peaks.tree + 20, altitude))) : 0
         ) *
-        (1 - 0.85 * smooth(0.34, 0.52, steep + (jitter3 - 0.5) * 0.12));
+        (1 - 0.85 * smooth(peaks.wall ? 0.24 : 0.34, peaks.wall ? 0.38 : 0.52, steep + (jitter3 - 0.5) * 0.12));
       colour = mix3(colour, SNOW, snowAmount);
       const slope = Math.hypot(slopeX, slopeZ) || 1,
         shaded = lit(colour, normal, sunlit, SEA + height, 1),

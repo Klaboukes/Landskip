@@ -284,6 +284,7 @@ const KIND = {
   Melopsittacus: 'parakeet', Eolophus: 'cockatoo', Cacatua: 'cockatoo', Calyptorhynchus: 'cockatoo', Nymphicus: 'parakeet',
   /* what flies at night (hours.js) */
   Tyto: 'owl', Strix: 'owl', Caprimulgus: 'nightjar', Chordeiles: 'nightjar', Eurostopodus: 'nightjar', Pipistrellus: 'bat', Tadarida: 'bat',
+  Ara: 'macaw', Amazona: 'parakeet', Brotogeris: 'parakeet', Cacicus: 'pigeon', Hydropsalis: 'nightjar', Busarellus: 'buzzard',
   Anodorhynchus: 'macaw', Ramphastos: 'toucan', Myiopsitta: 'parakeet', Rynchops: 'tern', Phaetusa: 'tern', Nannopterum: 'cormorant',
   Rostrhamus: 'kite', Elanoides: 'kite',
   Noctilio: 'bat', Eidolon: 'fruitbat', Pteropus: 'fruitbat',
@@ -321,7 +322,7 @@ const GENERA = {
   },
   Phaetusa: {tl: 0.1, tw: 0.05, bk: 0.066, bkw: 0.017, bd: 0.042, bw: 0.04, c0: 0.14, c1: 0.13, c2: 0.03, fq: 3},
   Rostrhamus: {tail: 'square', tl: 0.17, tw: 0.075, c0: 0.25, c1: 0.255, c2: 0.13, af: 0.1, hb: 0.2, hold: [0, -0.1], bk: 0.032, gl: 0.6, fg: 0.4},
-  Anodorhynchus: {gape: [0.98, 0.78, 0.07]},
+  Anodorhynchus: {gape: [0.98, 0.78, 0.07]}, Ara: {gape: [0.93, 0.91, 0.87], tl: 0.42},
   Ciconia: {nl: 0.15, mode: 'soar', gl: 0.95, fg: 0.12},
   Phoeniconaias: {
     bb: 0.1, bd: 0.045, bw: 0.04, nl: 0.28, na: -0.08, nw: 0.016, bk: 0.05, bkw: 0.018, bc: 0.5, bill: 'bent', tl: 0.05,

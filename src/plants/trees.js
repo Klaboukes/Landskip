@@ -17,7 +17,7 @@ import {W, lit, shady, SUN, SUNH, add, norm, faces, heightAt, HEART} from '../pa
 import {leafage} from '../paint/brush.js';
 import {baldcypress, mossOn, swollen} from './swamp.js';
 import {quiver, snag, nest, padtree} from './dryland.js';
-import {greatleaf, planks, hangings} from './rainforest.js';
+import {cecropia, greatleaf, planks, hangings} from './rainforest.js';
 
 /* THE FRAMES. In shares of the tree's height h; the crown's half-width is h times the kind's own w (nature.js) times
    cw. stems: how many stems rise from the foot; clear: where the trunk divides (or the first bough leaves the leader);
@@ -186,6 +186,28 @@ const BROAD = {
       body: 0,
     tw: 0.5
   },
+  /* THE FLOODED FOREST OF THE AMAZON. A kapok: the giant of the river, a pale column on high planks of root, and far above
+     the others a crown as wide as it is high, on limbs that run out level: a flat roof with sky under it */
+  kapok: {
+    clear: 0.56, limbs: 6, rise: 0.36, deep: 0.36, shape: 'flat', cw: 1.06, lumps: 19, lump: 0.3, flat: 0.52, dabs: 4, airy: 0.4, leaf: 0.8,
+    body: 0, gnarl: 0.2, tw: 0.62, lean: 0.012, bark: 'gum', planks: 0.1, hung: 0.5
+  },
+  /* a macacarecuia, the oldest of the black water: a thick crooked trunk that has stood in the river for centuries, short
+     limbs, and the leaf in small tufts at the ends of them */
+  macacarecuia: {
+    clear: 0.3, limbs: 6, rise: 0.7, deep: 0.62, shape: 'dome', cw: 1.05, lumps: 13, lump: 0.32, flat: 0.62, dabs: 4, airy: 0.42, leaf: 0.5,
+    body: 0, gnarl: 1, flare: 0.8, tw: 1.6, lean: 0.1, bark: 'gum'
+  },
+  /* an arapari: leaf as fine as a fern's in level layers that hang out over the water */
+  arapari: {
+    clear: 0.24, limbs: 5, rise: 0.45, deep: 0.62, shape: 'tiers', tiers: 4, cw: 1.05, lumps: 12, lump: 0.44, flat: 0.34, dabs: 5, airy: 0.32,
+    leaf: 0.22, body: 0, gnarl: 0.4, tw: 0.95, lean: 0.12
+  },
+  /* a munguba at high water: not a leaf on it, limbs in storeys, and red pods as long as a hand at the ends of its twigs */
+  munguba: {
+    clear: 0.42, lead: 1, limbs: 7, rise: 0.5, deep: 0.56, shape: 'dome', lumps: 14, lump: 0.17, flat: 0.9, dabs: 3, airy: 0.5, leaf: 0.6,
+    body: 0, tw: 0.95, lean: 0.03, bark: 'gum', twigs: 6
+  },
   /* a southern beech: small leaf in thin level plates, one over the other with air between them, on crooked limbs that
      reach out nearly level; the wind has drawn the whole crown to one side (blown, of the kind) */
   /* a firebush: red from top to foot as it flowers */
@@ -249,6 +271,9 @@ const KIND = {
   Nyssa: 'tupelo', 'Quercus virginiana': 'spreading',
   Curatella: 'olive', Scalesia: 'scalesia', 'Bursera graveolens': 'palosanto', Hippomane: 'dense', Psidium: 'low', Laguncularia: 'low',
   'Avicennia germinans': 'avicennia',
+  /* of the Amazon (amazon.js) */
+  Ceiba: 'kapok', Eschweilera: 'macacarecuia', Macrolobium: 'arapari', Pseudobombax: 'munguba', Aldina: 'plane', Hevea: 'middling',
+  Calophyllum: 'middling', Hura: 'middling',
   Koompassia: 'tualang', Rubroshorea: 'dipterocarp', Shorea: 'dipterocarp', Dipterocarpus: 'dipterocarp', Dryobalanops: 'kapur',
   Eusideroxylon: 'middling', 'Ficus racemosa': 'fig', Macaranga: 'macaranga', 'Sonneratia caseolaris': 'keora', Dillenia: 'middling',
   Nothofagus: 'lenga', 'Nothofagus antarctica': 'nirre', Embothrium: 'firebush', Drimys: 'dense', Maytenus: 'dense',
@@ -362,7 +387,7 @@ export function frame(def) {
     build = {...SBASE, ...SPIRE[SKIND[def.latin] || SKIND[genus] || 'spruce'], kind: 'spire'};
   else if (def.form === 'umbrella') build = UKIND[def.latin] ? {...UMB[UKIND[def.latin]], kind: 'umbrella'} : null;
   else if (def.form === 'baobab') build = {kind: def.pillar ? 'pillar' : def.bottle ? 'bottle' : 'baobab'};
-  else if (['quiver', 'snag', 'padtree', 'greatleaf', 'buttress'].includes(def.form)) build = {kind: def.form};
+  else if (['quiver', 'snag', 'padtree', 'greatleaf', 'buttress', 'cecropia'].includes(def.form)) build = {kind: def.form};
   else build = null;
   frames.set(def, build);
   return build;
@@ -1795,6 +1820,7 @@ export function crownFoot(def) {
   if (build.kind === 'snag') return [0.35, 0.1];
   if (build.kind === 'buttress') return [0.5, 0.05];
   if (build.kind === 'greatleaf') return [0.05, 0.05];
+  if (build.kind === 'cecropia') return [0.62, 0.035];
   if (build.kind === 'padtree') return [0.48, 0.1];
   if (build.kind === 'pine') return [build.clear, 0.04];
   if (build.kind === 'spire') return [build.foot, 0.03];
@@ -1845,6 +1871,7 @@ export function tree(brush, dice, x, y, z, height, plant, sunlight, density) {
   else if (build.kind === 'baobab') baobab(x, y, z, height, plant, sunlight);
   else if (build.kind === 'pillar' || build.kind === 'bottle') pillar(x, y, z, height, plant, sunlight, build);
   else if (build.kind === 'quiver') quiver(dice, x, y, z, height, plant, sunlight);
+  else if (build.kind === 'cecropia') cecropia(dice, x, y, z, height, plant, sunlight);
   else if (build.kind === 'greatleaf') greatleaf(dice, x, y, z, height, plant, sunlight);
   else if (build.kind === 'snag') snag(dice, x, y, z, height, plant, sunlight);
   else if (build.kind === 'buttress') baldcypress(dice, x, y, z, height, plant, sunlight);

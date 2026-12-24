@@ -22,6 +22,7 @@ import {sitsAt, swimsFrom} from '../world/ponds.js';
 import {amble, beast, feed, mouth, reachTop, travel} from './beasts.js';
 import {bound, roo} from './kangaroos.js';
 import {boughs, sitter, takeSeats} from './proboscis.js';
+import {percher} from './hoatzin.js';
 import {lemur, lope} from './lemurs.js';
 import {wade, wader, wash} from './waders.js';
 import {paddle, swimmer, waterline} from './swimmers.js';
@@ -675,7 +676,7 @@ function troop(group, def, time, cosView) {
     mark(animal.x, animal.y, animal.z, size);
     animal.sv = shadeAt(animal.x, animal.z);
     animal.asleep = !!group.g.rest;
-    sitter(bodyLayer, opacity, birth, animal, def, time);
+    (def.plume ? percher : sitter)(bodyLayer, opacity, birth, animal, def, time);
   }
 }
 /* THE FOUR-LEGGED ANIMALS: the herd here; how each walks and how it is painted is in beasts.js */

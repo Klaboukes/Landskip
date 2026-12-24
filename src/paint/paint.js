@@ -13,6 +13,7 @@ import * as THREE from 'three';
 import {swellPhases} from '../world/wind.js';
 import {rollNow, calmNow} from '../world/rolling.js';
 import {paintCumulus} from './cumulus.js';
+import {paintFarBanks} from './farbanks.js';
 import {paintFarberg} from './farberg.js';
 import {setStormlight} from './stormlight.js';
 import {
@@ -2281,6 +2282,13 @@ function paintFar() {
     farMesh.sync();
     return;
   }
+  /* the far shore of a river that is kilometres wide, and the clouds that stand over it (farbanks.js) */
+  if (W.biomeDef.farbanks) {
+    if (W.biomeDef.cumulus) paintCumulus(farStrokes, W);
+    paintFarBanks(farStrokes, W);
+    farMesh.sync();
+    return;
+  }
   /* the snow-striped cones of Kamchatka (snowcones.js) */
   if (W.biomeDef.snowcones) {
     paintSnowCones(farStrokes, W);
@@ -3221,7 +3229,7 @@ export function setWorld(world, time) {
   paintSky();
   paintFar();
   farWood.n = 0;
-  if (W.biomeDef.ridges) paintFarWood(farWood, W);
+  if (W.biomeDef.ridges || W.biomeDef.farbanks) paintFarWood(farWood, W);
   farWoodMesh.sync();
   paintDunes();
   bergs.paint(W);

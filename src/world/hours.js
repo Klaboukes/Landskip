@@ -110,6 +110,9 @@ KEEPS.both.push('pygmyelephant', 'beardedpig', 'sambar');
 KEEPS.dayhid.push('longtailedmacaque', 'stormsstork');
 KEEPS.dark.push('largeflyingfox');
 
+/* and one of the Amazon (amazon.js) */
+KEEPS.dark.push('laddertailednightjar');
+
 /* THE WEATHER, for the birds of the air alone. sun: it sails on air the sun has warmed, or hunts the insects that air
    lifts; there is none under a closed sky, in rain or snow, or before a storm. low: a hunter of insects that comes down
    low with them under a grey sky, but not in rain. A kind that no list names flies in any weather */

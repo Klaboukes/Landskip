@@ -28,7 +28,7 @@ export function paintFarWood(strokes, W) {
   strokes.n = 0;
   const count = Math.ceil(OUT / CELL),
     /* on a coast the beach stays free, in a swamp they stand down to the water */
-    lowest = SEA + (W.layout === 'coast' ? 2.2 : 0.45),
+    lowest = SEA + (W.layout === 'coast' ? 2.2 : 0.45) - W.flood,
     taken = new Set(),
     cellOf = (x, z) => `${Math.floor(x / ROOM)} ${Math.floor(z / ROOM)}`;
   for (const plant of W.plants) if (!W.flora[plant.species].def.small) taken.add(cellOf(plant.x, plant.z));

@@ -14,7 +14,8 @@ import {LOOP} from './crowds.js';
    WIND: the least it needs, of the wind's strength: a slower shower takes too long. */
 export const SHOWERS = {
   prairie: {seasons: ['spring', 'summer', 'autumn'], share: 0.5}, savanna: {seasons: ['wet'], share: 0.6},
-  tundra: {seasons: ['summer', 'autumn'], share: 0.4}, steppe: {seasons: ['spring', 'summer', 'autumn'], share: 0.5}
+  tundra: {seasons: ['summer', 'autumn'], share: 0.4}, steppe: {seasons: ['spring', 'summer', 'autumn'], share: 0.5},
+  amazon: {seasons: ['dry', 'wet'], share: 0.6}
 };
 const SHAPES = ['lakes', 'plain', 'hills', 'river', 'wetland'],
   SKIES = ['fair', 'before', 'behind', 'noon', 'rain'],

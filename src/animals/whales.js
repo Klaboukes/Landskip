@@ -123,6 +123,14 @@ const BUILD = {
   /* Hector's: a stout small one without a beak, its fin round as an ear */
   hector: {coat: '', deep: 0.27, dor: [0.5, 0.72, 0.17, 0.075], v: 1.7, a: 18, show: 0.5, nb: [3, 5], ib: 4,
     dive: [10, 18]},
+  /* the boto, the pink dolphin of the Amazon: a full forehead over a long thin beak, no fin but a low ridge along the hind
+     half of its back, broad paddles; slow. It rolls up no higher than its back, and never leaps clear (true: 0.4 to 0.9 m/s) */
+  boto: {
+    deep: 0.25, wd: 1, mx: 0.4, h0: 0.46, ped: 0.2, beak: 0.13, ns: 0.13, mel: 0.34, dor: [0.5, 0.76, 0.13, 0.0], span: 0.3,
+    pec: [0.29, 0.18, 0], blow: 'puff', bh: 0.8, v: 0.9, a: 17, show: 0.42, nb: [2, 4], ib: 7, dive: [16, 30], dang: 24, leap: 0
+  },
+  tucuxi: {deep: 0.24, beak: 0.06, ns: 0.06, mel: 0.16, dor: [0.47, 0.6, 0.24, 0.02], v: 1.7, a: 20, nb: [2, 3], ib: 5, dive: [8, 16],
+    leap: 0.12, lh: 0.5},
   irrawaddy: {
     deep: 0.25, mx: 0.4, h0: 0.5, head: 'round', beak: 0, ns: 0, mel: 0.22, dor: [0.56, 0.64, 0.18, 0.05], v: 1.3,
     a: 16, show: 0.4, nb: [2, 3], ib: 6, dive: [10, 18], leap: 0
@@ -134,7 +142,7 @@ const KIND = {
   Megaptera: ['humpback'], Balaenoptera: ['rorqual'], Eschrichtius: ['gray'], Balaena: ['bowhead'], Physeter: ['sperm'],
   Delphinapterus: ['beluga'], Monodon: ['narwhal'], Tursiops: ['dolphin'], Delphinus: ['dolphin'],
   Stenella: ['dolphin', 'spinner'], Lagenorhynchus: ['dolphin', 'whitesided'], Phocoena: ['dolphin', 'porpoise'],
-  Orcaella: ['dolphin', 'irrawaddy'], Orcinus: ['dolphin', 'orca'], Cephalorhynchus: ['dolphin', 'porpoise', 'hector']
+  Inia: ['dolphin', 'boto'], Sotalia: ['dolphin', 'tucuxi'], Orcaella: ['dolphin', 'irrawaddy'], Orcinus: ['dolphin', 'orca'], Cephalorhynchus: ['dolphin', 'porpoise', 'hector']
 };
 const SPEC = {'Balaenoptera acutorostrata': 'minke', 'Balaenoptera bonaerensis': 'minke'};
 function makeBuild(def) {

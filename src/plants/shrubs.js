@@ -80,6 +80,12 @@ const PALM = {
   yucca: {
     stems: 2, strap: 1, lean: 0.22, bow: 0.3, top: 0.62, fronds: 18, arch: 0.8, droop: 0.05, tw: 0.5, skirt: 1, dead: 1, len: 0.8
   },
+  /* the palms of the Amazon. An açaí: one stem as thin as a mast, a green sleeve, and a few long feathers whose leaflets
+     hang like a comb; a buriti: a stout grey column under a round head of great fans, the old ones brown below; a jauari:
+     dark stems in a clump, that lean out over the water, their feathers up like brushes */
+  euterpe: {lean: 0.04, bow: 0.14, top: 0.86, fronds: 11, arch: 0.45, droop: 0.95, tw: 0.5, len: 1.25},
+  mauritia: {fan: 1, lean: 0.015, bow: 0.05, top: 0.84, fronds: 19, arch: 0.5, droop: 0.22, tw: 1.35, dead: 1, len: 1.15},
+  jauari: {stems: 3, lean: 0.12, bow: 0.3, top: 0.78, fronds: 12, arch: 0.75, droop: 0.4, tw: 0.62, dead: 1},
   /* a tree fern: a slim dark stem and a wide level wheel of fronds that arch over at their ends, a few dead ones under it */
   treefern: {lean: 0.05, bow: 0.3, top: 0.84, fronds: 13, arch: 0.62, droop: 0.62, tw: 0.75, dead: 1, len: 1},
   /* a nibong: many thin straight stems from one foot, each with a small head of hanging feathers */
@@ -105,6 +111,7 @@ const PKIND = {
   'Phoenix dactylifera': 'dactylifera', 'Hyphaene thebaica': 'thebaica',
   Phoenix: 'phoenix', Hyphaene: 'hyphaene', Washingtonia: 'washingtonia', Pandanus: 'pandanus', Nypa: 'nypa',
   Alsophila: 'treefern', Oncosperma: 'oncosperma', Caryota: 'caryota',
+  Euterpe: 'euterpe', Mauritia: 'mauritia', Astrocaryum: 'jauari',
   Bismarckia: 'bismarckia', Pachypodium: 'pachypodium',
   Cordyline: 'cordyline', Acrostichum: 'fern', Yucca: 'yucca', Copernicia: 'copernicia', Sabal: 'sabal', 'Sabal minor': 'palmetto', Serenoa: 'palmetto', Attalea: 'attalea'
 };

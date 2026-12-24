@@ -347,6 +347,10 @@ export function sitter(strokes, baseOpacity, born, animal, def, time) {
       rim(-0.03, 0.05, s * 0.085, 0.005, -0.03, s * 0.1, 0.05, -0.1, s * 0.05, 0.075, collar, 1, 0.034);
     }
     rim(-0.05, -0.05, 0, 0.02, -0.105, 0, 0.09, -0.1, 0, 0.09, collar, 0.95, 0.03);
+    if (def.snub) {
+      rim(-0.03, -0.06, 0, 0.05, -0.15, 0, 0.1, -0.17, 0, 0.13, times(collar, 0.85), 1, 0.026);
+      for (const s of [-1, 1]) rim(0, -0.02, s * 0.09, 0.04, -0.1, s * 0.075, 0.075, -0.17, s * 0.02, 0.085, collar, 0.96, 0.036);
+    }
     if (frontal <= 0) return;
     const skin = (x, y, s, x1, y1, s1, x2, y2, s2, width, tone, push) => {
       const c = shade(face, tone);
@@ -366,6 +370,8 @@ export function sitter(strokes, baseOpacity, born, animal, def, time) {
         3, 0, 0.056, bodyDetail * frontal * fineDetail);
     }
     rim(0.075, 0.068, -0.055, 0.1, 0.076, 0, 0.075, 0.068, 0.055, 0.026, times(cap, 0.8), 1, 0.055);
+    /* another monkey has none: a bare black face, and under it a beard as full as its mane */
+    if (def.snub) return;
     /* the nose, over all of it */
     tint(mix3(face, [0.72, 0.36, 0.26], 0.3));
     core(nose, 0, 1.4, 3, 1.1, 240, 1.02, true);

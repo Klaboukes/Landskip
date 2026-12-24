@@ -23,6 +23,11 @@ export const BANDS = {
   },
   camargue: {
     kind: 'flamingo', share: 0.5, n: [320, 900], line: 0.24, deep: 0.5, dry: 0, wide: 9, room: 1.6, sheet: [60, 160]
+  },
+  /* on the red lagoons of the Altiplano (band, of a lagoon in altiplano.js): James's flamingos, that breed there by the
+     ten thousand */
+  saltlakes: {
+    kind: 'jamesflamingo', share: 0.75, n: [900, 2400], line: 0.3, deep: 0.62, dry: 0, wide: 14, room: 1.5, sheet: [120, 300]
   }
 };
 /* TURN: how tight a sheet wheels, seconds of flight on the radius (as in crowds.js). MARCH: metres the band wades to
@@ -188,8 +193,9 @@ const MEMBERS = 40,
   LONGEST = 210, /* points of the line: a longer band would be a thread */
   LEAST_WIDE = 6, /* metres across, on the whole: narrower, as in a creek, they would be a string of birds */
   LOOKS = 8;
+const bandOf = W => BANDS[W.part ? W.part.key : W.lagoon && W.lagoon.band] || null;
 export function bands(W) {
-  const band = W.part && !W.scene && !W.ice ? BANDS[W.part.key] : null;
+  const band = !W.scene && !W.ice ? bandOf(W) : null;
   if (!band) return;
   const R = mkRng(W.seed * 6047 + 71),
     has = R() < band.share,
@@ -302,7 +308,7 @@ export function bandRises(W) {
     R = mkRng(W.seed * 6113 + 5),
     last = path.length - 1,
     near = Math.min(20, last >> 2),
-    many = Math.min(draw(R, BANDS[W.part.key].sheet), spots.length >> 2),
+    many = Math.min(draw(R, bandOf(W).sheet), spots.length >> 2),
     turn = flightPace(species.def) * TURN,
     views = viewsOf(W),
     posts = postsOf(W),

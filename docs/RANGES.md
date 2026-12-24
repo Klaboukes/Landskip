@@ -1702,3 +1702,214 @@ One land, the dry west and south-west of Madagascar, from Morondava down to the 
 | glossyibis | Glossy ibis, *Plegadis falcinellus* | there | sightings only (GBIF 45) | added |
 | whimbrel | Whimbrel, *Numenius phaeopus* | there | sightings only (GBIF 1644) | added |
 | crestedtern | Greater crested tern, *Thalasseus bergii* | there | sightings only (GBIF 460) | added |
+
+## altiplano
+
+One land, the high plain where Bolivia, Chile and Argentina meet, in the dry and in the rains; and its salt flat (Uyuni). GBIF: the box 18.5 to 24° S, 66 to 69.3° W (2026-12-24). Left out for want of sightings there: the mountain caracara (*Phalcoboenus megalopterus*, 8). *Nototriche turritella* was not looked up by itself, only its genus. Baird's sandpiper and Wilson's phalarope are there in the rains alone: they breed in North America.
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| quenoa | Queñoa, *Polylepis tarapacana* | there | sightings only (GBIF 70) | added |
+| pasacana | Cardón grande, *Leucostele atacamensis* | there | sightings only (GBIF 479) | added |
+| yareta | Yareta, *Azorella compacta* | there | sightings only (GBIF 285) | added |
+| tola | Tola, *Parastrephia quadrangularis* | there | sightings only (GBIF 90) | added |
+| leatola | Broom tola, *Baccharis tola* | there | sightings only (GBIF 81) | added |
+| anaguaya | Añagua, *Adesmia spinosissima* | there | sightings only (GBIF 23) | added |
+| chuquiraga | Chuquiraga, *Chuquiraga atacamensis* | there | sightings only (GBIF 48) | added |
+| ichu | Ichu, *Jarava ichu* | there | sightings only (GBIF 37) | added |
+| pajabrava | Paja brava, *Festuca orthophylla* | there | sightings only (GBIF 139) | added |
+| distichia | Distichia, *Distichia muscoides* | there | sightings only (GBIF 10) | added |
+| oxychloe | Oxychloe, *Oxychloe andina* | there | sightings only (GBIF 77) | added |
+| werneria | Bog werneria, *Werneria pygmaea* | there | sightings only (GBIF 27) | added |
+| andeangentian | Andean gentian, *Gentiana sedifolia* | there | sightings only (GBIF 9) | added |
+| pycnophyllum | Pycnophyllum, *Pycnophyllum molle* | there | sightings only (GBIF 15) | added |
+| puskayo | Puskayo, *Cumulopuntia boliviana* | there | sightings only (GBIF 119) | added |
+| nototriche | Nototriche, *Nototriche turritella* | there | sightings only (GBIF 56 for the genus) | added |
+| calandrinia | Cushion purslane, *Calandrinia compacta* | there | sightings only (GBIF 5) | added |
+| vicuna | Vicuña, *Vicugna vicugna* | there | sightings only (GBIF 1197) | added |
+| culpeo | Culpeo, *Lycalopex culpaeus* | there | sightings only (GBIF 425) | added |
+| viscacha | Southern viscacha, *Lagidium viscacia* | there | sightings only (GBIF 1428) | added |
+| jamesflamingo | James's flamingo, *Phoenicoparrus jamesi* | there | sightings only (GBIF 3112) | added |
+| andeanflamingo | Andean flamingo, *Phoenicoparrus andinus* | there | sightings only (GBIF 3993) | added |
+| chileanflamingo | Chilean flamingo, *Phoenicopterus chilensis* | there | sightings only (GBIF 3709) | added |
+| punarhea | Puna rhea, *Rhea tarapacensis* | there | sightings only (GBIF 101 under this name, 1523 as *Rhea pennata*) | added |
+| andeangoose | Andean goose, *Chloephaga melanoptera* | there | sightings only (GBIF 3851 as *Oressochen melanopterus*) | added |
+| punaibis | Puna ibis, *Plegadis ridgwayi* | there | sightings only (GBIF 791) | added |
+| andeanavocet | Andean avocet, *Recurvirostra andina* | there | sightings only (GBIF 2452) | added |
+| andeanlapwing | Andean lapwing, *Vanellus resplendens* | there | sightings only (GBIF 769) | added |
+| bairds | Baird's sandpiper, *Calidris bairdii* | there | sightings only (GBIF 3095) | added |
+| punatinamou | Puna tinamou, *Tinamotis pentlandii* | there | sightings only (GBIF 721) | added |
+| giantcoot | Giant coot, *Fulica gigantea* | there | sightings only (GBIF 1815) | added |
+| punateal | Puna teal, *Spatula puna* | there | sightings only (GBIF 2182) | added |
+| crestedduck | Crested duck, *Lophonetta specularioides* | there | sightings only (GBIF 4030) | added |
+| wilsonsphalarope | Wilson's phalarope, *Phalaropus tricolor* | there | sightings only (GBIF 914) | added |
+| andeangull | Andean gull, *Chroicocephalus serranus* | there | sightings only (GBIF 4350) | added |
+| blacksiskin | Black siskin, *Spinus atratus* | there | sightings only (GBIF 1053) | added |
+| andeanswallow | Andean swallow, *Orochelidon andecola* | there | sightings only (GBIF 264) | added |
+| andeancondor | Andean condor, *Vultur gryphus* | there | sightings only (GBIF 206) | added |
+| variablehawk | Variable hawk, *Geranoaetus polyosoma* | there | sightings only (GBIF 1593) | added |
+| andeannightjar | Band-winged nightjar, *Systellura longirostris* | there | sightings only (GBIF 31) | added |
+
+## namib
+
+One land, the Namib of Namibia between the Kuiseb and the Orange with the foot of the escarpment. GBIF: the box 22 to 27° S, 14 to 17° E (2026-12-24). The sand sea, the gravel plains and the stony hills are its three shapes; a kind that keeps to some of them has them named.
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| camelthorn | Camelthorn, *Vachellia erioloba* | the sand sea, the plains | sightings only (GBIF 708) | added |
+| quivertree | Quiver tree, *Aloidendron dichotomum* | the hills | sightings only (GBIF 334) | added |
+| shepherdstree | Shepherd's tree, *Boscia albitrunca* | all | sightings only (GBIF 144) | added |
+| deadthorn | Dead camelthorn, *Vachellia erioloba* | the white pans | sightings only (GBIF 708) | added |
+| nara | !Nara, *Acanthosicyos horridus* | the sand sea | sightings only (GBIF 480) | added |
+| dollarbush | Dollar bush, *Tetraena stapffii* | the sand sea, the plains | sightings only (GBIF 444) | added |
+| waitabit | Wait-a-bit thorn, *Senegalia mellifera* | the hills | sightings only (GBIF 80) | lives there |
+| pencilbush | Pencil bush, *Arthraerua leubnitziae* | the plains | sightings only (GBIF 282) | added |
+| trumpetthorn | Three-thorn, *Rhigozum trichotomum* | the plains, the hills | sightings only (GBIF 73) | added |
+| damaraspurge | Damara milkbush, *Euphorbia damarana* | the plains, the hills | sightings only (GBIF 33) | added |
+| welwitschia | Welwitschia, *Welwitschia mirabilis* | the plains | sightings only (GBIF 509) | added |
+| bushmangrass | Tall bushman grass, *Stipagrostis ciliata* | all | sightings only (GBIF 177) | added |
+| silkygrass | Silky bushman grass, *Stipagrostis uniplumis* | all | sightings only (GBIF 76) | added |
+| dubbeltjie | Zeyher's devil's thorn, *Tribulus zeyheri* | all | sightings only (GBIF 84) | added |
+| goldencleome | Yellow mouse-whiskers, *Cleome foliosa* | all | sightings only (GBIF 59) | added |
+| desertsesame | Desert sesame, *Sesamum capense* | all | sightings only (GBIF 41) | added |
+| desertrose | Desert rose, *Hermannia stricta* | all | sightings only (GBIF 33) | added |
+| duikerroot | Duiker's root, *Grielum sinuatum* | all | sightings only (GBIF 47) | added |
+| whitegazania | White gazania, *Gazania jurineifolia* | all | sightings only (GBIF 80) | added |
+| vermeerbos | Vermeerbos, *Geigeria ornativa* | all | sightings only (GBIF 152) | added |
+| duneparsley | Dune succulent, *Trianthema hereroensis* | the sand sea | sightings only (GBIF 19) | added |
+| iceplant | Giant ice plant, *Mesembryanthemum guerichianum* | all | sightings only (GBIF 134) | added |
+| krantzaloe | Sand aloe, *Aloe asperifolia* | the plains | sightings only (GBIF 144) | added |
+| hereroaloe | Herero aloe, *Aloe hereroensis* | the plains, the hills | sightings only (GBIF 101) | added |
+| gemsbok | Gemsbok, *Oryx gazella* | all | sightings only (GBIF 1152) | added |
+| springbok | Springbok, *Antidorcas marsupialis* | all | sightings only (GBIF 656) | added |
+| mountainzebra | Hartmann's mountain zebra, *Equus zebra* | the plains, the hills | sightings only (GBIF 16) | added |
+| ostrich | Common ostrich, *Struthio camelus* | all | sightings only (GBIF 3714) | lives there |
+| jackal | Black-backed jackal, *Lupulella mesomelas* | all | sightings only (GBIF 504) | lives there |
+| batearedfox | Bat-eared fox, *Otocyon megalotis* | the sand sea, the plains | sightings only (GBIF 111) | added |
+| ludwigsbustard | Ludwig's bustard, *Neotis ludwigii* | the plains | sightings only (GBIF 1216) | added |
+| secretarybird | Secretarybird, *Sagittarius serpentarius* | all | sightings only (GBIF 317) | lives there |
+| lappetvulture | Lappet-faced vulture, *Torgos tracheliotos* | all | sightings only (GBIF 752) | added |
+| chantinggoshawk | Pale chanting goshawk, *Melierax canorus* | all | sightings only (GBIF 3944) | added |
+| vulture | White-backed vulture, *Gyps africanus* | all | sightings only (GBIF 969) | lives there |
+| egyptianfreetail | Egyptian free-tailed bat, *Tadarida aegyptiaca* | all | sightings only (GBIF 15) | added |
+| sociableweaver | Sociable weaver, *Philetairus socius* | the sand sea, the plains | sightings only (GBIF 5059) | added |
+| sandgrouse | Namaqua sandgrouse, *Pterocles namaqua* | all | sightings only (GBIF 3466) | added |
+| piedcrow | Pied crow, *Corvus albus* | all | sightings only (GBIF 3906) | added |
+| palewinged | Pale-winged starling, *Onychognathus nabouroup* | the hills | sightings only (GBIF 4165) | added |
+| rockmartin | Rock martin, *Ptyonoprogne fuligula* | the plains, the hills | sightings only (GBIF 4268) | added |
+| capedove | Ring-necked dove, *Streptopelia capicola* | all | sightings only (GBIF 4341) | lives there |
+| littleswift | Little swift, *Apus affinis* | all | sightings only (GBIF 1346) | lives there |
+| guineafowl | Helmeted guineafowl, *Numida meleagris* | all | sightings only (GBIF 2469) | lives there |
+
+## tibet
+
+One land, the Tibetan plateau with the Changtang and its lakes, 4,300 to 5,000 m. GBIF: the box 29.5 to 36° N, 80 to 96° E (2026-12-24). The box takes in the edge of the Himalaya and much of the lower south, so a kind was also looked for in the middle of the plateau (30 to 33° N, 86 to 93° E); each has records there but the saker, which few people go to see. Of the wild yak there are none in that middle: it lives in the empty north-west of the box.
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| tibetcaragana | Tibetan peashrub, *Caragana versicolor* | all | sightings only (GBIF 18) | added |
+| shrubbycinquefoil | Small-leaved cinquefoil, *Dasiphora parvifolia* | all | sightings only (GBIF 94) | added |
+| tibetseabuckthorn | Tibetan sea buckthorn, *Hippophae tibetana* | the rivers, the slopes | sightings only (GBIF 57) | added |
+| creepingtamarisk | Creeping false tamarisk, *Myricaria prostrata* | the rivers | sightings only (GBIF 95) | added |
+| pingiijuniper | Ping juniper, *Juniperus pingii* | all | sightings only (GBIF 45) | added |
+| kobresia | Tibetan turf sedge, *Carex parvula* | all | sightings only (GBIF 178) | added |
+| featherstipa | Purple feather grass, *Stipa purpurea* | all | sightings only (GBIF 257) | added |
+| moorcroftsedge | Moorcroft's sedge, *Carex moorcroftii* | all | sightings only (GBIF 126) | added |
+| cushionjasmine | Cushion rock jasmine, *Androsace tapete* | all | sightings only (GBIF 162) | added |
+| mosssandwort | Moss sandwort, *Arenaria bryophylla* | all | sightings only (GBIF 171) | added |
+| bluepoppy | Prickly blue poppy, *Meconopsis horridula* | all | sightings only (GBIF 126) | added |
+| veitchgentian | Veitch's gentian, *Gentiana veitchiorum* | all | sightings only (GBIF 52) | added |
+| tibetedelweiss | Dwarf edelweiss, *Leontopodium pusillum* | all | sightings only (GBIF 195) | added |
+| yellowlousewort | Long-tubed lousewort, *Pedicularis longiflora* | all | sightings only (GBIF 111) | added |
+| incarvillea | Tibetan trumpet flower, *Incarvillea younghusbandii* | all | sightings only (GBIF 61) | added |
+| flaccidaster | Tibetan aster, *Aster flaccidus* | all | sightings only (GBIF 126) | added |
+| tibetdelphinium | Tibetan larkspur, *Delphinium caeruleum* | all | sightings only (GBIF 121) | added |
+| smalllocoweed | Small-leaved locoweed, *Oxytropis microphylla* | all | sightings only (GBIF 86) | added |
+| silverweed | Silverweed, *Potentilla anserina* | all | sightings only (GBIF 77) | lives there |
+| wildyak | Wild yak, *Bos mutus* | all | sightings only (GBIF 25) | added |
+| kiang | Kiang, *Equus kiang* | all | sightings only (GBIF 128) | added |
+| chiru | Chiru, *Pantholops hodgsonii* | all | sightings only (GBIF 110) | added |
+| tibetgazelle | Tibetan gazelle, *Procapra picticaudata* | all | sightings only (GBIF 77) | added |
+| tibetfox | Tibetan fox, *Vulpes ferrilata* | all | sightings only (GBIF 39) | added |
+| wolf | Grey wolf, *Canis lupus* | all | sightings only (GBIF 48) | lives there |
+| blackneckedcrane | Black-necked crane, *Grus nigricollis* | the lakes, the rivers, the wet meadows | sightings only (GBIF 141) | added |
+| barheadedgoose | Bar-headed goose, *Anser indicus* | all | sightings only (GBIF 308) | added |
+| ruddyshelduck | Ruddy shelduck, *Tadorna ferruginea* | the lakes, the rivers, the wet meadows | sightings only (GBIF 551) | added |
+| brownheadedgull | Brown-headed gull, *Chroicocephalus brunnicephalus* | the lakes, the rivers, the wet meadows | sightings only (GBIF 372) | lives there |
+| grebe | Great crested grebe, *Podiceps cristatus* | the lakes | sightings only (GBIF 183) | lives there |
+| himalayangriffon | Himalayan griffon, *Gyps himalayensis* | all | sightings only (GBIF 2221) | added |
+| lammergeier | Bearded vulture, *Gypaetus barbatus* | all | sightings only (GBIF 1120) | lives there |
+| uplandbuzzard | Upland buzzard, *Buteo hemilasius* | all | sightings only (GBIF 347) | added |
+| saker | Saker falcon, *Falco cherrug* | all | sightings only (GBIF 38) | added |
+| himalayanmarmot | Himalayan marmot, *Marmota himalayana* | all | sightings only (GBIF 72) | added |
+| plateaupika | Plateau pika, *Ochotona curzoniae* | all | sightings only (GBIF 83) | added |
+| woollyhare | Woolly hare, *Lepus oiostolus* | all | sightings only (GBIF 22) | added |
+| tibetsnowcock | Tibetan snowcock, *Tetraogallus tibetanus* | all | sightings only (GBIF 96) | added |
+| tibetpartridge | Tibetan partridge, *Perdix hodgsoniae* | all | sightings only (GBIF 143) | added |
+| redbilledchough | Red-billed chough, *Pyrrhocorax pyrrhocorax* | all | sightings only (GBIF 772) | added |
+| tibetsnowfinch | Tibetan snowfinch, *Montifringilla henrici* | all | sightings only (GBIF 54) | added |
+| hornedlark | Horned lark, *Eremophila alpestris* | all | sightings only (GBIF 306) | lives there |
+| redshank | Common redshank, *Tringa totanus* | the lakes, the rivers, the wet meadows | sightings only (GBIF 99) | lives there |
+| goosander | Goosander, *Mergus merganser* | the lakes, the rivers | sightings only (GBIF 376) | lives there |
+| raven | Common raven, *Corvus corax* | all | sightings only (GBIF 345) | lives there |
+
+## pantanal
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| pinkipe | Pink ipê, *Handroanthus heptaphyllus* | there | sightings only (GBIF 102) | added; the name *H. impetiginosus* has no sighting in this box |
+| paratudo | Yellow ipê, *Tabebuia aurea* | there | sightings only (GBIF 131) | added |
+| caranda | Caranda palm, *Copernicia alba* | there | sightings only (GBIF 182) | added |
+| acuri | Acuri palm, *Attalea phalerata* | there | sightings only (GBIF 268) | added |
+| cambara | Cambara, *Vochysia divergens* | there | sightings only (GBIF 195) | added |
+| figueira | Fig tree, *Ficus insipida* | there | sightings only (GBIF 16) | added |
+| inga | Riverside inga, *Inga vera* | there | sightings only (GBIF 124) | added |
+| anttree | Ant tree, *Triplaris gardneriana* | there | sightings only (GBIF 124) | added |
+| lixeira | Sandpaper tree, *Curatella americana* | there | sightings only (GBIF 127) | added |
+| bushmorningglory | Bush morning glory, *Ipomoea carnea* | there | sightings only (GBIF 212) | added |
+| redcombretum | Pantanal combretum, *Combretum lanceolatum* | there | sightings only (GBIF 112) | added |
+| canjiqueira | Canjiqueira, *Byrsonima cydoniifolia* | there | sightings only (GBIF 150) | added |
+| candlebush | Candle bush, *Senna alata* | there | sightings only (GBIF 84) | added |
+| mimosograss | Mimoso grass, *Axonopus purpusii* | there | sightings only (GBIF 39) | added |
+| foxtailgrass | Bushy bluestem, *Andropogon bicornis* | there | sightings only (GBIF 61) | added |
+| pantanalrice | Broad-leaved wild rice, *Oryza latifolia* | there | sightings only (GBIF 84) | added |
+| piri | Giant sedge, *Cyperus giganteus* | there | sightings only (GBIF 68) | added |
+| taboa | Southern cattail, *Typha domingensis* | there | sightings only (GBIF 21) | added |
+| thalia | Alligator flag, *Thalia geniculata* | there | sightings only (GBIF 107) | added |
+| burhead | Burhead, *Echinodorus paniculatus* | there | sightings only (GBIF 163) | added |
+| primrosewillow | Primrose-willow, *Ludwigia leptocarpa* | there | sightings only (GBIF 105) | added |
+| melochia | Pink melochia, *Melochia simplex* | there | sightings only (GBIF 71) | added |
+| marshmallow | Marsh hibiscus, *Hibiscus furcellatus* | there | sightings only (GBIF 21) | added |
+| milkwort | Pantanal milkwort, *Polygala molluginifolia* | there | sightings only (GBIF 39) | added |
+| indianheliotrope | Indian heliotrope, *Heliotropium indicum* | there | sightings only (GBIF 37) | added |
+| parrotheliconia | Parrot heliconia, *Heliconia psittacorum* | there | sightings only (GBIF 37) | added |
+| waterprimrose | Creeping water primrose, *Ludwigia peploides* | there | sightings only (GBIF 28) | added |
+| victoria | Santa Cruz water lily, *Victoria cruziana* | there | sightings only (GBIF 18) | added |
+| aguape | Water hyacinth, *Pontederia crassipes* | there | sightings only (GBIF 254) | added |
+| camalote | Anchored water hyacinth, *Pontederia azurea* | there | sightings only (GBIF 328) | added |
+| waterpoppy | Water poppy, *Hydrocleys nymphoides* | there | sightings only (GBIF 64) | added |
+| waterlettuce | Water lettuce, *Pistia stratiotes* | there | sightings only (GBIF 137) | added |
+| capybara | Capybara, *Hydrochoerus hydrochaeris* | there | sightings only (GBIF 1767) | added |
+| marshdeer | Marsh deer, *Blastocerus dichotomus* | there | sightings only (GBIF 732) | added |
+| jabiru | Jabiru, *Jabiru mycteria* | there | sightings only (GBIF 16281) | added; away at high water |
+| woodstork | Wood stork, *Mycteria americana* | there | sightings only (GBIF 11362) | added |
+| cocoi | Cocoi heron, *Ardea cocoi* | there | sightings only (GBIF 17293) | added |
+| roseate | Roseate spoonbill, *Platalea ajaja* | there | sightings only (GBIF 7781) | added |
+| egret | Great egret, *Ardea alba* | there | sightings only (GBIF 15986) | added |
+| hyacinthmacaw | Hyacinth macaw, *Anodorhynchus hyacinthinus* | there | sightings only (GBIF 12702) | added |
+| toucan | Toco toucan, *Ramphastos toco* | there | sightings only (GBIF 13244) | added |
+| rhea | Greater rhea, *Rhea americana* | there | sightings only (GBIF 8665) | added |
+| screamer | Southern screamer, *Chauna torquata* | there | sightings only (GBIF 9682) | added |
+| snailkite | Snail kite, *Rostrhamus sociabilis* | there | sightings only (GBIF 9963) | added |
+| yellowheadedvulture | Lesser yellow-headed vulture, *Cathartes burrovianus* | there | sightings only (GBIF 11008) | added |
+| blackskimmer | Black skimmer, *Rynchops niger* | there | sightings only (GBIF 5408) | added; hardly there from January to April: away at high water |
+| whitefacedduck | White-faced whistling duck, *Dendrocygna viduata* | there | sightings only (GBIF 2650) | added |
+| neotropiccormorant | Neotropic cormorant, *Nannopterum brasilianum* | there | sightings only (GBIF 12710) | added |
+| bulldogbat | Greater bulldog bat, *Noctilio leporinus* | there | sightings only (GBIF 18) | added |
+| jacana | Wattled jacana, *Jacana jacana* | there | sightings only (GBIF 15425) | added |
+| snowyegret | Snowy egret, *Egretta thula* | there | sightings only (GBIF 11594) | added |
+| buffneckedibis | Buff-necked ibis, *Theristicus caudatus* | there | sightings only (GBIF 12980) | added |
+| monkparakeet | Monk parakeet, *Myiopsitta monachus* | there | sightings only (GBIF 11720) | added |
+| whitewingedswallow | White-winged swallow, *Tachycineta albiventer* | there | sightings only (GBIF 7553) | added |
+| largebilledtern | Large-billed tern, *Phaetusa simplex* | there | sightings only (GBIF 7938) | added |
+| cattleegret | Western cattle egret, *Bubulcus ibis* | there | sightings only (GBIF 7016) | added |

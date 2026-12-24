@@ -243,10 +243,12 @@ function boulder(rock, lightShare) {
       offsetZ = i ? between(-0.6, 0.6) * size : 0,
       r = i ? size * between(0.6, 1) * 0.7 : stoneTop(rock),
       centre = [rock.x + offsetX, heightAt(rock.x + offsetX, rock.z + offsetZ) + r * 0.4, rock.z + offsetZ];
-    const darkColour = lit(ground.rock, [-SUNH[0] * 0.6, 0.2, -SUNH[2] * 0.6], lightShare * 0.6, centre[1], 0.85),
+    const shadeColour = lit(ground.rock, [-SUNH[0] * 0.6, 0.2, -SUNH[2] * 0.6], lightShare * 0.6, centre[1], 0.85),
       lightColour = lit(
         W.snow ? SNOW_COLOR : ground.rock2, [SUNH[0] * 0.6, 0.7, SUNH[2] * 0.6], lightShare, centre[1], 1.1
-      );
+      ),
+      /* on salt the ground throws light back up into the shade of a stone: as dark as elsewhere it was a hole in the white */
+      darkColour = ground.salt ? mix3(shadeColour, lightColour, 0.38) : shadeColour;
     stroke(
       [centre[0] - r * 0.7, centre[1] - r * 0.1, centre[2]], [centre[0], centre[1] + r * 0.05, centre[2]],
       [centre[0] + r * 0.7, centre[1] - r * 0.1, centre[2]], r * 1.05, darkColour, times(darkColour, 1.25), 3, 0.3, 0,
@@ -389,7 +391,8 @@ const wideOf = (def, height) =>
   def.form === 'wands' ||
   def.form === 'bamboo' ||
   def.form === 'kelp' ||
-  def.form === 'fan'
+  def.form === 'fan' ||
+  def.form === 'snag'
     ? height * 0.18
     : def.pillar
       ? height * def.pillar * 1.25 /* a baobab that is a column throws the shadow of a post */
@@ -780,8 +783,10 @@ const layOn = (
 const UP_NORMAL = [0, 1, 0];
 /* how thick the flowers and cushions of one kind (lowKind, of W.low) stand at a place: in its fields, under the trees,
    along the shore or in stretches of the open */
+/* how much of what grows there finds hold: nothing on a dune's sand or on a clay pan (dunes.js) */
+const openAt = (x, z) => (W.dunes ? 1 - W.dunes.bareAt(x, z) : 1);
 const stand = (lowKind, x, z, above, wood) => {
-  const thickness = standAnywhere(lowKind, x, z, above, wood);
+  const thickness = standAnywhere(lowKind, x, z, above, wood) * openAt(x, z);
   return thickness > 0 ? thickness * inBelt(W, lowKind.key, above) : thickness;
 };
 function standAnywhere(lowKind, x, z, above, wood) {
@@ -833,6 +838,8 @@ function sow(ci, cj, {B, grasses, reed, lily, flowers, rc, rs}, begin, out) {
   if (normal[1] < 0.86) return;
   /* on an ice coast nothing grows through the snow, nor where the penguins tread */
   if (B.snowline && (snowAt(x, z) > 0.4 || guanoAt(W, x, z) > 0.25)) return;
+  const open = openAt(x, z);
+  if (open < 0.02) return;
   begin(x, z, normal, above);
   /* reeds: beds in the shallows and on the wet shore */
   if (reed && above < 0.9) {
@@ -842,7 +849,7 @@ function sow(ci, cj, {B, grasses, reed, lily, flowers, rc, rs}, begin, out) {
         out(def, newId(), x + stepBetween(-0.7, 0.7), z + stepBetween(-0.7, 0.7), stepBetween(def.h[0], def.h[1]));
     }
   }
-  if (above < 0.9) return;
+  if (above < W.banks.grass[0]) return;
   const wood = smooth(B.woodAt, B.woodAt + 0.13, woodAt(W, x, z)) * Math.min(1, B.cover);
   /* under water: sea grass and the crusts in fields of their own, what lies and sits on the floor between the corals */
   if (W.under) {
@@ -866,7 +873,7 @@ function sow(ci, cj, {B, grasses, reed, lily, flowers, rc, rs}, begin, out) {
   const patchy = 0.3 + 0.7 * smooth(0.4, 0.58, fbm(x * 0.085 + W.nx * 1.3, z * 0.085 + W.nz * 1.7, 2));
   if (
     grass &&
-    stepDice() < (grass.def.sparse || 1) * (1 - 0.6 * wood) * (W.snow ? 0.3 : 1) * smooth(0.9, 2, above) * patchy
+    stepDice() < (grass.def.sparse || 1) * (1 - 0.6 * wood) * (W.snow ? 0.3 : 1) * smooth(...W.banks.grass, above) * patchy * open
   )
     out(
       grass.def, newId(), x, z,
@@ -910,6 +917,9 @@ export function* plots(r) {
     fromJ = Math.max(0, stepOf(midZ - r)),
     toJ = Math.min(REGIONS * LOW_STEPS - 1, stepOf(midZ + r));
   for (const kind of W.low) found.set(kind.def, []);
+  /* what lies on the water has its places already (world/afloat.js) */
+  for (const {def, places} of W.afloat || [])
+    found.set(def, places.filter((place, i) => i % 7 === 0).map(place => ({x: place.x, z: place.z, h: def.h[1], w: place.r * 3, few: 1})));
   /* the fungi stand where the world has laid them. A ring is looked at whole; of a troop the tallest, with a little room
      round it: with the whole troop in the picture each was a speck */
   for (const group of W.fungi)
@@ -1028,7 +1038,7 @@ function* nearGround(steps, startI, startJ, ownDice, strokeLayer, roomFor) {
         }
       sward(layOn, born, ownDice, heightAt, four, {
         /* spinifex stands on bare earth: no short grass grows between (bare) */
-        grass: grass ? Math.min(1, (grass.def.sparse || 1) * 0.95) * (grass.def.bare ? 0 : 1) : 0,
+        grass: grass ? Math.min(1, (grass.def.sparse || 1) * 0.95) * (grass.def.bare ? 0 : 1) * openAt(x, z) : 0,
         tall:
           (grass ? Math.min(0.36, Math.max(0.12, (grass.def.h[0] + grass.def.h[1]) * 0.24)) : 0.12) *
           Math.max(0.45, roomFor(x, z)),
@@ -1118,7 +1128,7 @@ hooks.herbs = function* (tile, level, early) {
       lightShare = shadeAt(x, z);
       if (shadowAt) lightShare *= 1 - shadowAt(x, z);
       birth = Math.max(early ? startTime + 7 + random() * 3.5 : 0, NOW + random() * 1.2);
-      albedo = above < 0.9 || W.under ? 0 : W.snow ? [0.5, 0.42, 0.26] : meadowAlb(x, z);
+      albedo = above < W.banks.grass[0] || W.under ? 0 : W.snow ? [0.5, 0.42, 0.26] : meadowAlb(x, z);
     }; /* by the clock of this frame: the tile may have been begun some frames ago */
   /* the fungi whose place reaches into this tile: nothing stands on them, and the grass round them is short. They like
      grazed turf, and in tall grass none was seen */
@@ -1198,7 +1208,7 @@ export function grassAt(x, z) {
   if (!W || W.under) return null;
   const above = heightAt(x, z) - SEA;
   /* a bed of reeds, which hides a wader that stands behind it */
-  if (above < 0.9) {
+  if (above < 0.9 && (above < W.banks.grass[0] || fbm(x * 0.05 + W.nx, z * 0.05 + W.nz, 2) > (W.reedy || 0.52))) {
     if (above < -0.4 || fbm(x * 0.05 + W.nx, z * 0.05 + W.nz, 2) <= (W.reedy || 0.52)) return null;
     const reedKind = W.low.find(kind => kind.def.kind === 'reed');
     return reedKind ? [reedKind.def.h[0], reedKind.def.h[1], REEDS] : null;
@@ -1209,7 +1219,7 @@ export function grassAt(x, z) {
   const def = grasses[grasses.length > 1 && fieldAt(W, x, z, 7) > 0.5 ? 1 : 0].def,
     biome = W.biomeDef,
     wood = smooth(biome.woodAt, biome.woodAt + 0.13, woodAt(W, x, z)) * Math.min(1, biome.cover);
-  const share = (def.sparse || 1) * (1 - 0.6 * wood) * (W.snow ? 0.3 : 1) * smooth(0.9, 2, above),
+  const share = (def.sparse || 1) * (1 - 0.6 * wood) * (W.snow ? 0.3 : 1) * smooth(...W.banks.grass, above) * openAt(x, z),
     tall = 0.8 + 0.5 * fbm(x * 0.03 + W.nz, z * 0.03 + W.nx, 2);
   return share > 0 ? [def.h[0] * tall, def.h[1] * tall, share] : null;
 }

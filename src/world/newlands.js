@@ -4,14 +4,19 @@
 //   REGION              the region itself, as BIOMES in nature.js has the others; its hunters say hunt: 1 themselves
 //   LORE                a line for each of its own kinds (lore.js)
 //   PLACE               name: what it is called on the globe; at: its mark, latitude and longitude; story: what is worth
-//                       knowing of it, in two parts (stories.js); good: numbers of worlds known to be good (GOOD in places.js)
+//                       knowing of it, in two parts (stories.js); good: numbers of worlds known to be good (GOOD in places.js):
+//                       these lie there whatever the dice say, so no two lands may name the same, nor one that is KEPT (below)
 //   PARTS               if it is more than one land: its parts (parts.js)
 //
 // Besides these it needs its picture in pictures/places, by its key, and its table in docs/RANGES.md.
 import * as redcentre from './redcentre.js';
 import * as madagascar from './madagascar.js';
+import * as namib from './namib.js';
+import * as tibet from './tibet.js';
+import * as pantanal from './pantanal.js';
+import * as altiplano from './altiplano.js';
 
-export const LANDS = {redcentre, madagascar};
+export const LANDS = {redcentre, madagascar, namib, pantanal, altiplano, tibet};
 
 /* WHICH NUMBERS LIE THERE. The regions that were there before them are drawn as they always were, and then some of the
    numbers go to a later one instead, by dice of their own: as many as these weigh among them all. So a number keeps its
@@ -21,11 +26,14 @@ const KEPT = new Set([
   45, 48, 53, 60, 62, 63, 70, 73, 79, 89, 102, 111, 113, 118, 119, 124, 125, 133, 143, 153, 185, 216, 223, 275,
   284, 291, 314, 389, 407, 451, 470, 478, 590, 595, 609, 715, 717, 748, 1205
 ]);
+/* the numbers a land names as good are its own, however many lands are added after it */
+const GOOD_OF = new Map(Object.entries(LANDS).flatMap(([key, {PLACE}]) => (PLACE.good || []).map(seed => [seed, key])));
 const total = weights => Object.values(weights).reduce((sum, weight) => sum + weight, 0);
 /* later, before: how much each region weighs; the key of a later one, or null */
 export function laterLand(seed, later, before) {
   const all = total(later);
   if (!all || KEPT.has(seed)) return null;
+  if (GOOD_OF.has(seed)) return GOOD_OF.get(seed);
   let state = Math.imul(seed ^ 0x5bd1e995, 0x9e3779b1);
   state = Math.imul(state ^ (state >>> 15), 0x85ebca6b);
   state = Math.imul(state ^ (state >>> 13), 0xc2b2ae35);

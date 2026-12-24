@@ -120,10 +120,6 @@ export const FAUNA = {
     col2: rgb(0.06, 0.06, 0.07), legc: rgb(0.45, 0.53, 0.6), hab: 'shore', two: 'back flight',
     bill: rgb(0.05, 0.05, 0.05), groups: [1, 2]
   }),
-  whitefacedduck: swimmer('White-faced whistling duck', 'Dendrocygna viduata', 0.45, [6, 18], rgb(0.33, 0.25, 0.17), {
-    col2: rgb(0.93, 0.92, 0.9), breast: rgb(0.34, 0.13, 0.06), back: rgb(0.2, 0.15, 0.1), prim: rgb(0.05, 0.045, 0.045),
-    bill: rgb(0.09, 0.09, 0.1), feet: rgb(0.25, 0.28, 0.32), groups: [1, 2]
-  }),
   /* the birds of the air */
   sicklebill: flock('Sickle-billed vanga', 'Falculea palliata', 0.55, [6, 14], rgb(0.05, 0.05, 0.06), {
     under: rgb(0.94, 0.94, 0.93), flight: rgb(0.04, 0.04, 0.05), flightu: rgb(0.06, 0.06, 0.07), tailc: rgb(0.04, 0.04, 0.05),
@@ -149,11 +145,6 @@ export const FAUNA = {
   malagasyhoopoe: flock('Madagascar hoopoe', 'Upupa marginata', 0.46, [1, 3], rgb(0.72, 0.42, 0.24), {
     under: rgb(0.76, 0.48, 0.3), flight: rgb(0.05, 0.045, 0.045), flightu: rgb(0.4, 0.38, 0.36), tailc: rgb(0.05, 0.045, 0.045), glide: 0.1,
     alt: [3, 8]
-  }),
-  piedcrow: flock('Pied crow', 'Corvus albus', 0.98, [2, 7], rgb(0.035, 0.035, 0.04), {
-    under: rgb(0.88, 0.88, 0.87), flight: rgb(0.035, 0.035, 0.04), flightu: rgb(0.05, 0.05, 0.055), head: rgb(0.035, 0.035, 0.04),
-      groups: [1, 1],
-    glide: 0.3, alt: [9, 22]
   }),
   malagasyflyingfox: flock('Madagascan flying fox', 'Pteropus rufus', 1.15, [6, 20], rgb(0.4, 0.2, 0.08), {
     flight: rgb(0.06, 0.05, 0.045), head: rgb(0.55, 0.36, 0.14), alt: [14, 32]
@@ -317,6 +308,6 @@ Pied crow: The crow of open land and villages, in a white waistcoat. It is at ho
 Yellow-billed kite: It steers with its forked tail, turning it at every moment. It eats what it finds, and is not afraid of villages.
 `;
 export const PLACE = {
-  name: 'Madagascar', at: [-20.5, 45], good: [35, 76, 140, 160, 187],
+  name: 'Madagascar', at: [-20.5, 45], good: [35, 76, 160, 187, 234],
   story: 'The island has been alone for some eighty-eight million years, and most of what lives on it lives nowhere else. Six of the eight kinds of baobab are found only here. | The trunk of Grandidier\'s baobab is a store of water, and swells and shrinks with the seasons. In the south-west whole woods are of thorny wands that belong to a family of the island alone.'
 };

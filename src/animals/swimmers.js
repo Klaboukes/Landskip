@@ -101,7 +101,7 @@ const KIND = {
   Cygnus: 'swan', Alopochen: 'goose', Dendrocygna: 'goose', Anas: 'dabbler', Spatula: 'dabbler', Aix: 'dabbler',
   Aythya: 'diver', Bucephala: 'diver', Clangula: 'diver', Somateria: 'eider', Gavia: 'loon', Podiceps: 'grebe',
   Fulica: 'coot', Pelecanus: 'pelican', Mareca: 'dabbler', Tadorna: 'goose', Netta: 'diver', Mergus: 'diver', Melanitta: 'eider',
-  Aechmophorus: 'grebe', Cepphus: 'diver', Phalaropus: 'dabbler'
+  Aechmophorus: 'grebe', Cepphus: 'diver', Phalaropus: 'dabbler', Lophonetta: 'dabbler'
 };
 /* a whistling duck: a duck that stands tall on the water, its neck upright and as thick as a duck's, a large head; an
    Egyptian goose: a thick neck of middle length, a small head, the stern high */

@@ -13,8 +13,9 @@
 // what joins moves
 // together. flora.js lends the brush (each stroke gets a rank there: the trunk first, what is hidden in a crown last).
 import {SEA, TAU, lerp, times, mix3, clamp, handOn} from '../world/world.js';
-import {W, lit, shady, SUN, SUNH, add, norm, faces, HEART} from '../paint/paint.js';
+import {W, lit, shady, SUN, SUNH, add, norm, faces, heightAt, HEART} from '../paint/paint.js';
 import {leafage} from '../paint/brush.js';
+import {quiver, snag, nest} from './dryland.js';
 
 /* THE FRAMES. In shares of the tree's height h; the crown's half-width is h times the kind's own w (nature.js) times
    cw. stems: how many stems rise from the foot; clear: where the trunk divides (or the first bough leaves the leader);
@@ -99,6 +100,21 @@ const BROAD = {
     stems: 3, clear: 0.2, limbs: 4, rise: 1.15, deep: 0.7, shape: 'vase', lumps: 10, lump: 0.33, flat: 0.95, dabs: 4, airy: 0.42, leaf: 0.6,
     body: 0, tw: 0.6, lean: 0.04
   },
+  /* queñoa: low and crooked, several red stems that wind apart, a dense dark cap of small leaf in cushions */
+  quenoa: {
+    stems: 3, clear: 0.2, limbs: 4, rise: 0.75, deep: 0.62, shape: 'flat', cw: 1.05, lumps: 14, lump: 0.29, flat: 0.72, dabs: 4, airy: 0.45,
+    leaf: 0.24, body: 0, gnarl: 1, flare: 0.4, tw: 1.5, lean: 0.12
+  },
+  /* a trumpet tree in the dry season: no leaf, and round heads of flowers at the end of every bough, so many that they are
+     its crown (full); the boughs show between them */
+  ipe: {
+    clear: 0.36, limbs: 5, rise: 0.95, deep: 0.6, shape: 'dome', cw: 1.05, lumps: 12, lump: 0.39, flat: 0.82, airy: 0.4, body: 0, tw: 0.85,
+    gnarl: 0.25, lean: 0.05, full: 1
+  },
+  paratudo: {
+    clear: 0.32, limbs: 4, rise: 0.8, deep: 0.6, shape: 'dome', cw: 1.05, lumps: 10, lump: 0.42, flat: 0.78, airy: 0.4, body: 0, tw: 1.1,
+    gnarl: 0.8, lean: 0.12, full: 1
+  },
   /* the birches: a slender leader, white bark, a narrow crown */
   birch: {
     clear: 0.3, lead: 1, limbs: 5, rise: 0.9, deep: 0.7, shape: 'egg', lumps: 8, lump: 0.62, dabs: 4, droop: 0.55,
@@ -138,8 +154,10 @@ const KIND = {
   'Bursera simaruba': 'plane', Coccoloba: 'low', Cordia: 'fruit', Tabebuia: 'fruit', Guaiacum: 'holm', Aesculus: 'low',
   'Quercus agrifolia': 'oak', Hesperocyparis: 'cypress', 'Betula papyrifera': 'paper', 'Betula platyphylla': 'downy', Sonneratia: 'keora',
   Corymbia: 'gum', 'Eucalyptus camaldulensis': 'redgum', Eucalyptus: 'mulga', Acacia: 'mulga', 'Acacia estrophiolata': 'willow',
-  Hakea: 'olive',
-  Morinda: 'fruit', 'Cordia subcordata': 'dense', Conocarpus: 'low', Swietenia: 'dense', Xylocarpus: 'fig'
+  Hakea: 'olive', Polylepis: 'quenoa',
+  Morinda: 'fruit', 'Cordia subcordata': 'dense', Conocarpus: 'low', Swietenia: 'dense', Xylocarpus: 'fig',
+  Handroanthus: 'ipe', 'Tabebuia aurea': 'paratudo', Vochysia: 'dense', 'Ficus insipida': 'fig', Inga: 'cherry', Triplaris: 'alder',
+  Curatella: 'olive'
 };
 /* the outline of a crown: its half-width at t (0 its foot, 1 its top) as a share of the widest, which is at c; p: how
    full (2 round, more boxy) */
@@ -219,9 +237,11 @@ const SKIND = {
 /* the umbrella thorns: stems that fork low into crooked limbs under a flat crown of one to three level layers */
 const UMB = {
   tortilis: {stems: 1, clear: 0.36, limbs: 4, tiers: 2, cw: 0.8, thick: 0.2, rim: 8},
-  fever: {stems: 1, clear: 0.5, limbs: 3, tiers: 3, cw: 0.66, thick: 0.25, rim: 7}
+  fever: {stems: 1, clear: 0.5, limbs: 3, tiers: 3, cw: 0.66, thick: 0.25, rim: 7},
+  /* a camelthorn: a deep round crown that hangs low, and in many a large one the house of the weavers (dryland.js) */
+  camelthorn: {stems: 1, clear: 0.3, limbs: 4, tiers: 4, cw: 0.82, thick: 0.3, rim: 7, nests: 0.42}
 };
-const UKIND = {'Vachellia tortilis': 'tortilis', 'Vachellia xanthophloea': 'fever'};
+const UKIND = {'Vachellia tortilis': 'tortilis', 'Vachellia xanthophloea': 'fever', 'Vachellia erioloba': 'camelthorn'};
 
 const frames = new Map();
 /* the frame of a kind, or null where this file does not paint it (the corals of the umbrella form, under water) */
@@ -241,6 +261,7 @@ export function frame(def) {
     build = {...SBASE, ...SPIRE[SKIND[def.latin] || SKIND[genus] || 'spruce'], kind: 'spire'};
   else if (def.form === 'umbrella') build = UKIND[def.latin] ? {...UMB[UKIND[def.latin]], kind: 'umbrella'} : null;
   else if (def.form === 'baobab') build = {kind: def.pillar ? 'pillar' : def.bottle ? 'bottle' : 'baobab'};
+  else if (['quiver', 'snag'].includes(def.form)) build = {kind: def.form};
   else build = null;
   frames.set(def, build);
   return build;
@@ -829,11 +850,34 @@ function broad(x, y, z, height, plant, sunlight, density, build) {
         vary(times(dark, 1.12), 0.1), leafFlecks(2, width * 1.6), 0.35, 0.15
       );
     }
+  /* what has fallen lies under it, a carpet of its flowers */
+  if (def.sheds && bare && bloom && y > SEA)
+    for (let i = 0; i < 30; i++) {
+      const angle = startAngle + i * 2.4,
+        off = crownRadius * 1.15 * Math.sqrt((i + 0.6) / 30),
+        px = axis[0] + Math.cos(angle) * off,
+        pz = axis[2] + Math.sin(angle) * off,
+        half = between(0.14, 0.42),
+        turn = R() * TAU,
+        dx = Math.cos(turn) * half,
+        dz = Math.sin(turn) * half,
+        at = (ax, az) => [ax, Math.max(heightAt(ax, az), SEA) + 0.05, az],
+        colour = lit(vary(bloom, 0.1), [0, 1, 0], sunlight * 0.7, y + 0.1, between(0.6, 0.85));
+      paintStroke(
+        i % 4 ? 3 : 1, at(px - dx, pz - dz), at(px, pz), at(px + dx, pz + dz), half * between(0.7, 1.1), colour, vary(times(colour, 0.85), 0.1),
+        leafage(2, half, 0.16), 0.7, 0, 0, 0, 0, [0, 1, 0]
+      );
+    }
   const crownLeaf = leaf && vary(leaf, 0.14);
   for (const mass of masses) {
     if (bare) {
       twigs(1, toward(axis, mass.c, 0.75), mass.rc * 1.1, def.trunk, sunlight, 5);
-      if (bloom)
+      if (bloom && build.full)
+        lump(
+          mass.c, mass.rc, mass.ry, mass.ne, vary(bloom, 0.1), shadedSun(mass.t), {...lumpBuild, core: 1, dabs: 3, lights: 2, droop: 0}, null,
+          false
+        );
+      else if (bloom)
         lump(
           mass.c, mass.rc * 0.8, mass.ry * 0.8, mass.ne, bloom, shadedSun(mass.t),
           {...lumpBuild, core: 0, dabs: 3, lights: 0, droop: 0}, null, false
@@ -1299,6 +1343,18 @@ function umbrella(x, y, z, height, plant, sunlight, density, build) {
       mass.c, mass.rc, mass.ry, mass.ne, vary(crownLeaf, 0.08), layerSun, {core: 1, dabs: 3, lights: 1, droop: 0},
       null, false
     );
+  /* the weavers' house, on a limb under the crown: an old tree has it, on some two in five */
+  if (build.nests && height > 5.5 && R() < build.nests) {
+    const limb = crown[1 + Math.floor(R() * build.limbs)];
+    leafSpray = 0;
+    /* it hangs clear of the leaf, between the fork and the lowest layer, out along the limb */
+    const under = toward(fork, into(limb), 0.5),
+      off = Math.hypot(under[0] - fork[0], under[2] - fork[2]) || 1,
+      out = (height * between(0.15, 0.2)) / off,
+      hung = [fork[0] + (under[0] - fork[0]) * out, fork[1] + height * between(0.11, 0.16),
+        fork[2] + (under[2] - fork[2]) * out];
+    nest(R, hung, height * between(0.27, 0.38), sunlight);
+  }
 }
 
 /* A BAOBAB: a bottle of a trunk, short thick limbs that spread from its top like roots, leaves only in the wet season
@@ -1557,6 +1613,8 @@ export function crownFoot(def) {
   if (build.kind === 'pillar') return [0.78, def.pillar];
   if (build.kind === 'bottle') return [0.64, def.bottle];
   if (build.kind === 'umbrella') return [0.62, 0.06];
+  if (build.kind === 'quiver') return [0.6, 0.12];
+  if (build.kind === 'snag') return [0.35, 0.1];
   if (build.kind === 'pine') return [build.clear, 0.04];
   if (build.kind === 'spire') return [build.foot, 0.03];
   return [Math.max(0.04, 1 - build.deep * 1.04), 0.045 * build.tw * (build.stems > 1 ? 1.6 : 1)];
@@ -1597,7 +1655,7 @@ export function tree(brush, dice, x, y, z, height, plant, sunlight, density) {
         ? 0.01
         : build.kind === 'umbrella'
           ? 0.008
-          : build.kind === 'baobab' || build.kind === 'pillar' || build.kind === 'bottle'
+          : ['baobab', 'pillar', 'bottle', 'quiver', 'snag'].includes(build.kind)
             ? 0.004
             : 0.012);
   if (build.kind === 'pine') pine(x, y, z, height, plant, sunlight, density, build);
@@ -1605,6 +1663,8 @@ export function tree(brush, dice, x, y, z, height, plant, sunlight, density) {
   else if (build.kind === 'umbrella') umbrella(x, y, z, height, plant, sunlight, density, build);
   else if (build.kind === 'baobab') baobab(x, y, z, height, plant, sunlight);
   else if (build.kind === 'pillar' || build.kind === 'bottle') pillar(x, y, z, height, plant, sunlight, build);
+  else if (build.kind === 'quiver') quiver(dice, x, y, z, height, plant, sunlight);
+  else if (build.kind === 'snag') snag(dice, x, y, z, height, plant, sunlight);
   else broad(x, y, z, height, plant, sunlight, density, build);
   return true;
 }

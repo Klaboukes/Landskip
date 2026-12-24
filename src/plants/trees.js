@@ -1615,15 +1615,15 @@ function pillar(x, y, z, height, plant, sunlight, build) {
         }
     }
     if (leaf) {
-      const size = reach * (late ? between(0.2, 0.28) : column ? between(0.46, 0.6) : between(0.4, 0.52)),
+      const size = reach * (late ? between(0.2, 0.28) : column ? between(0.52, 0.66) : between(0.4, 0.52)),
         /* on the column in flat plates, those of the upper layer over those of the lower */
         centre = [end[0] + dx * size * 0.2, column
           ? end[1] + head * between(0.24, 0.36)
           : Math.max(end[1], y + height - size * 0.75) + size * between(-0.05, 0.12),
           end[2] + dz * size * 0.2];
       lump(
-        centre, size, size * (late ? 0.4 : column ? 0.3 : 0.5), norm([dx * 0.7, 0.8, dz * 0.7]), leaf, sunlight,
-        {core: late ? 0 : 1, dabs: late ? 2 : 4, lights: late ? 1 : 2, droop: 0}, null, false
+        centre, size, size * (late ? 0.4 : column ? 0.44 : 0.5), norm([dx * 0.7, 0.8, dz * 0.7]), leaf, sunlight,
+        {core: late ? 0 : 1, dabs: late ? 2 : column ? 6 : 4, lights: late ? 1 : 2, droop: 0}, null, false
       );
     }
   }

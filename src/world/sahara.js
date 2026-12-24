@@ -169,7 +169,7 @@ const ROCKS = {
       winter: {name: 'winter'},
       spring: {name: 'spring'},
       summer: {name: 'high summer', sky: {noon: 1.6}, away: ['swallow', 'beeeater']},
-      autumn: {name: 'after the rain', sky: {storm: 2.5, rain: 3}, ground: {grassA: rgb(0.52, 0.52, 0.24), grassB: rgb(0.7, 0.55, 0.32)}}
+      autumn: {name: 'after the rain', sky: {storm: 2.5, rain: 3}, ground: {grassA: rgb(0.6, 0.51, 0.31), grassB: rgb(0.74, 0.58, 0.38)}}
     }
   },
   OF_THE_LAKES = ['datepalmtrue', 'reed', 'arabianrush', 'halfa', 'cistanche', 'flamingo', 'stilt', 'littleegret', 'coot', 'greenwinged', 'garganey', 'whitestork'],
@@ -192,6 +192,40 @@ export const PARTS = [
   }
 ];
 export const LORE = `
+Date palm: It stands, people say here, with its feet in water and its head in fire. They dust its flowers by hand, as was done four thousand years ago.
+Doum palm: Few palms branch; this one forks again and again. Its brown fruits taste of gingerbread, and lay in the tombs of the pharaohs.
+Saharan acacia: One stood alone in the Ténéré, with no other tree for some hundreds of kilometres, until a lorry ran into it in 1973.
+Saharan cypress: Some two hundred old trees are left in the wild, some of them older than two thousand years. Their roots live on water from a wetter time.
+Athel tamarisk: Its twigs sweat out salt, which draws damp from the air at night. Sand gathers round it, until it stands on a hill of its own.
+Saharan myrtle: It grows only on a few high plateaus of the central Sahara, in the shade of the rocks. The Tuareg use its leaves as medicine.
+Zilla: It is all thorns and pale lilac flowers. Camels chew it whole.
+Drinn: It holds the sand of the dunes with long roots. In lean years the Tuareg gathered its seeds for flour.
+Desert millet: Its tufts can live through years of drought. The seeds are still eaten as porridge at the desert's edge.
+Halfa grass: The Egyptians twisted it into ropes and mats. It roots so deep that a field is hardly ever rid of it.
+Arabian rush: It stands with its feet in water too salt for most plants. People weave their mats of it.
+Schouwia: After good rain it covers whole valleys in violet. Camels that graze it can go for months without drinking.
+Violet cabbage: It is a wild cousin of the cabbage. In a hot summer it makes small white flowers in place of its large violet ones.
+Desert groundsel: It comes up after a shower, flowers, sets seed and is gone within weeks.
+Onion weed: Its leaves are hollow like an onion's. It lives for one spring only.
+Desert caltrop: Its fruits have hard spines that stick to feet and to tyres, and so it has travelled round the world.
+Colocynth: A bitter wild cousin of the watermelon. Its dry fruits roll before the wind and scatter their seeds.
+Desert broomrape: It has no green leaf at all. It takes its food from the roots of salt bushes.
+Dromedary: None is wild: each has an owner, whose brand it wears, though it may roam for months alone. It can drink a hundred litres in some ten minutes.
+Dorcas gazelle: It can live its whole life without drinking, on the water in leaves and pods. When it sees danger it bounces on stiff legs.
+Scimitar-horned oryx: It died out in the wild around the year 2000. Since 2016 herds bred in zoos have been set free again in Chad.
+Barbary sheep: Neither quite sheep nor quite goat. Without a bush to hide behind it stands stock still, and is the colour of the rock.
+Fennec fox: The smallest of the foxes, with the largest ears for its size. They hear a beetle under the sand, and let out the heat.
+African golden wolf: Until 2015 it was taken for a jackal. Its genes showed that it is nearer to the wolf.
+White-crowned wheatear: It nests in walls and holes in the rock, and lays a little path of stones before its door. The Tuareg hold that it brings good luck.
+Desert sparrow: The cock is pale grey as the sand is pale gold. It nests in palms and in the walls of wells.
+Crowned sandgrouse: Flocks fly to water every morning, over tens of kilometres. The cock soaks the feathers of his belly and carries the water to his chicks.
+Laughing dove: Its call is a low bubbling laugh. It lives in every oasis, close to people.
+Eurasian hoopoe: It raises its crest as it lands. In the Quran it is the hoopoe that brings Solomon news of the Queen of Sheba.
+Garganey: Hundreds of thousands cross the whole Sahara twice a year, to winter by the lakes south of it. The lakes on the way are a rest for a few.
+Brown-necked raven: It follows caravans and herds, and lives where hardly another bird can.
+Pale crag martin: It sails along the rock face all day for insects, and glues its cup of mud under a ledge.
+Egyptian vulture: It breaks ostrich eggs by throwing stones at them, one of the few birds that use a tool.
+Spiny-tailed lizard: It eats plants, and is dark in the morning and pale at noon. In its burrow it bars the way with its spiny tail.
 `;
 export const PLACE = {
   name: 'The Sahara', at: [21.5, 13], good: [],

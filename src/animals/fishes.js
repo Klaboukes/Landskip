@@ -244,7 +244,7 @@ const KIND = {
   Stenella: 'dolphin',
   Lagenorhynchus: 'dolphin',
   Phocoena: 'dolphin', Cephalorhynchus: 'dolphin',
-  Orcaella: 'dolphin',
+  Orcaella: 'dolphin', Inia: 'dolphin', Sotalia: 'dolphin',
   /* the Caribbean */
   Azurina: 'damsel',
   Clepticus: 'wrasse',

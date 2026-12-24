@@ -5,7 +5,7 @@
 // gone, and the trees stand in the river up to their crowns, for half of the year.
 // The land, and how the water stands in it, is in greatriver.js; the far shore in farbanks.js (paint). The seasons have the
 // names of the Pantanal's (dry, wet), so that what lives in both is as it is there.
-import {rgb, tree, shrub, evergreen, flower, grass, quad, flock, soarer, wader, swimmer} from './kinds.js';
+import {rgb, tree, shrub, evergreen, flower, grass, quad, flock, soarer, wader, swimmer, crawler} from './kinds.js';
 
 const DRY = ['dry'],
   WHITE = rgb(0.95, 0.95, 0.94),
@@ -101,6 +101,11 @@ export const FAUNA = {
     name: 'Tucuxi', latin: 'Sotalia fluviatilis', form: 'dolphin', hab: 'channel', n: [2, 5], size: 1.45,
     col: rgb(0.26, 0.28, 0.31), col2: rgb(0.62, 0.58, 0.58), cape: rgb(0.19, 0.2, 0.23), groups: [1, 2]
   },
+  /* a caiman: animals/gators.js. Heavier in the snout than the yacare of the Pantanal, and near black */
+  blackcaiman: crawler('Black caiman', 'Melanosuchus niger', 3, [1, 3], rgb(0.036, 0.036, 0.034), {
+    col2: rgb(0.2, 0.18, 0.13), belly: rgb(0.7, 0.65, 0.48), mouth: rgb(0.78, 0.55, 0.42), eye: rgb(0.42, 0.34, 0.2), gator: 1, snout: 0.92, bars: 1,
+    basks: 0.6, flats: 60, hab: 'pool', groups: [1, 2]
+  }),
   redhowler: quad('Juruá red howler', 'Alouatta juara', 0.6, [4, 7], 'bank', rgb(0.42, 0.125, 0.03), rgb(0.55, 0.25, 0.08), {
     len: 0.7, perched: [14, 44], snub: 1, nograze: 1, hood: rgb(0.34, 0.09, 0.025), collar: rgb(0.47, 0.15, 0.035), bellyc: rgb(0.5, 0.21, 0.06),
     legc: rgb(0.3, 0.075, 0.025), tailc: rgb(0.44, 0.15, 0.04), face: rgb(0.06, 0.05, 0.05), groups: [1, 1]
@@ -219,8 +224,8 @@ export const REGION = {
   float: {victoriaamazonica: 1, aguape: 0.7, waterlettuce: 0.6},
   star: 'boto',
   fauna: [
-    'boto', 'redhowler', 'hoatzin', 'scarletmacaw', 'blueyellowmacaw', 'tucuxi', 'egret', 'cocoi', 'whitethroatedtoucan', 'anhinga', 'capybara',
-    'hornedscreamer', 'muscovyduck', 'blackskimmer', 'neotropiccormorant', 'blackcollaredhawk', 'osprey', 'yellowheadedvulture', 'bulldogbat'
+    'boto', 'redhowler', 'hoatzin', 'scarletmacaw', 'blueyellowmacaw', 'tucuxi', 'egret', 'cocoi', 'whitethroatedtoucan', 'anhinga', 'blackcaiman',
+    'capybara', 'hornedscreamer', 'muscovyduck', 'blackskimmer', 'neotropiccormorant', 'blackcollaredhawk', 'osprey', 'yellowheadedvulture', 'bulldogbat'
   ],
   faunaN: [9, 11],
   smallLife: [
@@ -275,6 +280,7 @@ White spiral ginger: Each paper-white flower lasts one day. Ants guard it for th
 Giant water lily: A leaf may be three metres wide and carry a small child, on ribs armed with spines. The flower opens white, and pink on the second night.
 Pink river dolphin: It is born grey and turns pink with age. Its neck can bend, and in the high water it hunts between the trees of the forest.
 Tucuxi: It looks like a small bottlenose dolphin, but it lives in the river alone. It leaps, which the pink one hardly ever does.
+Black caiman: It is the largest hunter of these waters, up to five metres long. Hunted for its hide until few were left, it has come back in the lakes of Mamirauá.
 Juruá red howler: At dawn a whole troop roars, and it carries for kilometres. A bone in the throat, hollow as a cup, makes the sound.
 Hoatzin: It digests leaves as a cow does, and smells of it. Its chicks have claws on their wings, and climb back up after a dive into the water.
 Scarlet macaw: A pair stays together for life, and flies wing to wing also within a flock. It may live for more than fifty years.

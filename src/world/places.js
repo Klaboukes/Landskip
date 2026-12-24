@@ -38,7 +38,9 @@ export const PLACES = [
   /* the west side, by the Gerlache Strait */
   {biome: 'antarctic', at: [-65, -62.5]},
   /* and the regions that came later (newlands.js), whose files say it themselves */
-  ...Object.entries(LANDS).map(([biome, {PLACE}]) => ({biome, at: PLACE.at}))
+  ...Object.entries(LANDS).map(([biome, {PLACE, PARTS}]) => ({
+    biome, at: PLACE.at, ...(PARTS && {parts: PARTS.map(part => part.key)})
+  }))
 ];
 /* what a region is called on the globe: short, a place rather than a kind of land */
 export const NAMES = {

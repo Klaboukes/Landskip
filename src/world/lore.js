@@ -70,7 +70,7 @@ White-naped crane: Many pass the winter in the strip between North and South Kor
 White-backed vulture: A flock can strip an antelope to the bone in less than half an hour. Its stomach acid kills the germs in the meat.
 Turkey vulture: It finds its food by smell, which few birds can do. It warms itself in the morning with its wings spread wide.
 White-tailed eagle: It had vanished from Britain by 1918. Young birds brought from Norway made it a British bird again.
-Bald eagle: It uses the same nest year after year and keeps adding to it. Some have grown heavier than a car.
+Bald eagle: It uses the same nest year after year and keeps adding to it. Some nests have grown heavier than a car.
 Common buzzard: It often walks over wet fields, looking for worms. No two have quite the same plumage, from nearly white to dark brown.
 Black kite: It snatches food from market stalls and even from people's hands, without landing. It may be the most numerous bird of prey.
 Magnificent frigatebird: Its feathers are not waterproof, so this seabird never lands on the sea. It chases other birds until they drop their fish.
@@ -232,7 +232,7 @@ Irrawaddy dolphin: In Myanmar it drives fish toward the nets of fishermen who ca
 Yellowtail fusilier: It feeds all day in the open water on drifting specks, and sleeps at night tucked into the coral.
 Blue-green chromis: At the first sign of danger the whole cloud drops into one coral. The male guards and fans the eggs.
 Sea goldie: All are born female. When the male of a group is lost, the strongest female turns into a male within weeks.
-Blue tang: A sharp blade sits folded at the root of its tail. The young are bright yellow.
+Blue tang: A sharp blade sits folded at the root of its tail. The young keep to one branching coral, and dart into it at any alarm.
 Orange clownfish: A family keeps to one anemone, whose stings do it no harm. The largest is the mother; if she dies, her mate turns female.
 Barrier Reef anemonefish: It lays its eggs beside its anemone, and the male fans and guards them until they hatch by night.
 Potato cod: It is named for its dark blotches. The great ones at the Cod Hole, on the Ribbon Reefs, swim up to divers and look them over.
@@ -269,7 +269,7 @@ Kelp bass: It grows slowly and may live for over thirty years. It hangs motionle
 California sheephead: Every one begins as a female and may later turn male. It crushes sea urchins, and so protects the kelp.
 Leopard shark: It is harmless to people. In late summer, females gather by the hundred in warm shallow water near the beach.
 Pacific sardine: Its numbers rise and fall over decades, with the sea's own rhythm. The canneries of Steinbeck's novel lived on it.
-Giant sea bass: It can live for seventy years or more, and weigh as much as a horse calf. It was nearly fished out, and is slowly coming back.
+Giant sea bass: It can live for seventy years or more, and weigh as much as a small horse. It was nearly fished out, and is slowly coming back.
 Harbour seal: With its whiskers it can follow the trail a fish left in the water, even blindfolded. It can sleep under water.
 California sea lion: It can be taught to keep time with music. Unlike a seal it has ear flaps, and can walk on its flippers.
 Opaleye: It is named for its blue, opal-like eyes. The young live in rock pools, and can breathe air for a while.
@@ -412,7 +412,7 @@ Swiss stone pine: A bird, the nutcracker, plants it: it hides thousands of seeds
 Silver fir: It was among the first trees used as a Christmas tree, in Alsace. Its cones stand upright like candles.
 Sycamore maple: Its winged seeds spin down like little helicopters. In the Alps, old ones stand alone in the high meadows.
 Sundari: It may have given the Sundarbans their name. Its roots stick up out of the mud, to breathe.
-Grey mangrove: It takes in salt water and sweats the salt out through its leaves. Pencil-like roots stand up round it for air.
+Indian mangrove: It takes in salt water and sweats the salt out through its leaves. Pencil-like roots stand up round it for air.
 Loop-root mangrove: Its arching roots break the waves and hold the mud. Young fish and crabs grow up among them.
 Blinding tree: Its milky sap can blind for a time. In the dry season its leaves turn red before they fall.
 Mangrove apple: It is the first to settle on new mud banks. Deer wait under it for leaves that monkeys drop.
@@ -635,7 +635,7 @@ Alpine aster: It grows in sunny cracks from the Alps to Siberia. Its flower turn
 Spring crocus: It can push up right through the last snow. Whole meadows turn white and violet within days of the thaw.
 Alpine forget-me-not: The yellow ring in the flower turns white once it has nothing left to offer, and bees pass it by.
 Great yellow gentian: A bitter schnapps is made from its root, not its flower. It may take ten years to bloom, and then live for fifty.
-Bearded bellflower: The hairs in its bells keep small thieves from the nectar, and shelter for bees in the rain.
+Bearded bellflower: The hairs in its bells keep small thieves from the nectar, and the bells shelter bees in the rain.
 Sea purslane: Its thick leaves are salty and can be eaten. It grows on beaches all round the tropics.
 Pacific turtle grass: It is not a seaweed but a real flowering plant. Green turtles graze it like a lawn.
 Paddle weed: Dugongs like it best. Its small leaves grow in pairs, and it can live with less light than most sea grasses.

@@ -551,7 +551,6 @@ Goosander: Its narrow bill has teeth like a saw to hold a fish. It nests in holl
 Common shelduck: It nests in old rabbit burrows. Many families' young swim together, with a few grown birds to mind them.
 Red-crested pochard: The drake dives for water weeds and brings them to his mate, which hardly any other duck does.
 Red-billed teal: When the pools dry up it may fly more than a thousand kilometres to find the next rain.
-Pacific black duck: It turns up on the smallest island pool. It is not black: it is brown, with a striped face.
 White-cheeked pintail: Drake and duck look nearly the same. It is at home in salt lagoons where few other ducks stay.
 American coot: It is no duck but a rail, with lobes along its toes in place of webs. The chicks have bright orange plumes.
 Canvasback: It dives for the buds of wild celery, and its scientific name is that plant's: valisineria.

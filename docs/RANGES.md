@@ -1214,7 +1214,7 @@ One land, the Sundarbans.
 | key | kind | where in it | checked against | verdict |
 | --- | --- | --- | --- | --- |
 | sundari | Sundari, *Heritiera fomes* | there | sightings only (GBIF 24) | lives there |
-| greymangrove | Grey mangrove, *Avicennia officinalis* | there | sightings only (GBIF 52) | lives there |
+| greymangrove | Indian mangrove, *Avicennia officinalis* | there | sightings only (GBIF 52) | lives there |
 | looproot | Loop-root mangrove, *Rhizophora mucronata* | there | sightings only (GBIF 7) | lives there |
 | gewa | Blinding tree, *Excoecaria agallocha* | there | sightings only (GBIF 66) | lives there |
 | keora | Mangrove apple, *Sonneratia apetala* | there | sightings only (GBIF 29) | lives there |
@@ -1382,7 +1382,7 @@ Parts: `central` Monterey and Big Sur; `channel` the Channel Islands of Californ
 | treefish | Treefish, *Sebastes serriceps* | all | sightings only (iNaturalist 244) | lives there |
 | stripedperch | Striped surfperch, *Embiotoca lateralis* | all | Wikipedia (Alaska to Baja California); iNaturalist 1 at the islands | lives there, few in the south |
 | pileperch | Pile perch, *Rhacochilus vacca* | all | sightings only (iNaturalist 231) | lives there |
-| fisheater | Rose anemone, *Urticina piscivora* | all | Wikipedia (Alaska to La Jolla); iNaturalist 2 at the islands | lives there, few in the south |
+| fisheater | Fish-eating anemone, *Urticina piscivora* | all | Wikipedia (Alaska to La Jolla); iNaturalist 2 at the islands | lives there, few in the south |
 | plumose | Giant plumose anemone, *Metridium farcimen* | central | Wikipedia; iNaturalist 115 | in that part only |
 | turkishtowel | Turkish towel, *Chondracanthus corymbiferus* | all | sightings only (iNaturalist 46) | lives there |
 | splitkelp | Southern stiff kelp, *Laminaria setchellii* | all | sightings only (iNaturalist, none at the islands) | open: at the Channel Islands? |
@@ -1473,7 +1473,7 @@ Parts: `central` Monterey and Big Sur; `channel` the Channel Islands of Californ
 | turkishtowel | Turkish towel, *Chondracanthus corymbiferus* | all | sightings only (iNaturalist 46) | lives there |
 | puffball | Orange puffball sponge, *Tethya californiana* | all | sightings only (iNaturalist 213) | lives there |
 | greenanemone | Giant green anemone, *Anthopleura xanthogrammica* | all | sightings only (iNaturalist 5308) | lives there |
-| fisheater | Rose anemone, *Urticina piscivora* | all | Wikipedia (Alaska to La Jolla); iNaturalist 2 at the islands | lives there, few in the south |
+| fisheater | Fish-eating anemone, *Urticina piscivora* | all | Wikipedia (Alaska to La Jolla); iNaturalist 2 at the islands | lives there, few in the south |
 | strawberryanemone | Strawberry anemone, *Corynactis californica* | all | sightings only (iNaturalist 1307) | lives there |
 | calliarthron | Coralline alga, *Calliarthron tuberculosum* | all | sightings only (iNaturalist 426) | lives there |
 | purpleurchin | Purple sea urchin, *Strongylocentrotus purpuratus* | all | sightings only (iNaturalist 8843) | lives there |
@@ -1623,7 +1623,7 @@ One land, the ranges and the plains round Alice Springs and Uluru, in the dry an
 | corella | Little corella, *Cacatua sanguinea* | there | sightings only (GBIF 3867) | added |
 | blackcockatoo | Red-tailed black cockatoo, *Calyptorhynchus banksii* | there | sightings only (GBIF 3981) | added |
 | cockatiel | Cockatiel, *Nymphicus hollandicus* | there | sightings only (GBIF 5540) | added |
-| zebrafinch | Zebra finch, *Taeniopygia guttata* | there | sightings only (GBIF 33993) | added |
+| zebrafinch | Zebra finch, *Taeniopygia castanotis* | there | sightings only (GBIF 33993) | added |
 | fairymartin | Fairy martin, *Petrochelidon ariel* | there | sightings only (GBIF 5186) | added |
 | rainbowbeeeater | Rainbow bee-eater, *Merops ornatus* | there | sightings only (GBIF 8259) | added |
 | wedgetail | Wedge-tailed eagle, *Aquila audax* | there | sightings only (GBIF 5583) | added |
@@ -1871,7 +1871,7 @@ One land, the Tibetan plateau with the Changtang and its lakes, 4,300 to 5,000 m
 | canjiqueira | Canjiqueira, *Byrsonima cydoniifolia* | there | sightings only (GBIF 150) | added |
 | candlebush | Candle bush, *Senna alata* | there | sightings only (GBIF 84) | added |
 | mimosograss | Mimoso grass, *Axonopus purpusii* | there | sightings only (GBIF 39) | added |
-| foxtailgrass | Bushy bluestem, *Andropogon bicornis* | there | sightings only (GBIF 61) | added |
+| foxtailgrass | West Indian foxtail grass, *Andropogon bicornis* | there | sightings only (GBIF 61) | added |
 | pantanalrice | Broad-leaved wild rice, *Oryza latifolia* | there | sightings only (GBIF 84) | added |
 | piri | Giant sedge, *Cyperus giganteus* | there | sightings only (GBIF 68) | added |
 | taboa | Southern cattail, *Typha domingensis* | there | sightings only (GBIF 21) | added |

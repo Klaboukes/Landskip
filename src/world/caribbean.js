@@ -289,7 +289,7 @@ Sea grape: Its leaves are round as plates, and people have written letters on th
 Gumbo-limbo: The red bark peels like sunburnt skin, so it is called the tourist tree. A branch stuck in the ground takes root.
 Geiger tree: The leaves are rough as sandpaper, and were used so. Hummingbirds come to its orange flowers.
 Pink trumpet tree: It often drops its leaves before it flowers, and then the whole crown is pink. The petals lie under it like snow.
-Lignum vitae: Its wood is so heavy that it sinks. Ship's propeller shafts used to turn in bearings made of it.
+Lignum vitae: Its wood is so heavy that it sinks. Ships' propeller shafts used to turn in bearings made of it.
 White frangipani: It smells strongest at night, for the hawkmoths. They find no nectar, but carry its pollen all the same.
 Coco plum: Its roots hold the dunes together. The seeds are so oily that they were strung on sticks and burnt as candles.
 Red mangrove: It walks out into the sea on arching roots. Its seedlings float away and stand up where they strand.
@@ -302,7 +302,7 @@ Finger coral: Brittle stars, worms and small fish live between its fingers. Parr
 Blade fire coral: It is no true coral but a kin of the jellyfish. Whoever touches it will not do so twice.
 Lettuce coral: Its thin leaves catch the weak light of deep water. In the shallows it grows as small upright ruffles.
 Common sea fan: It stands square to the swell, so that the water passes through its net. The flamingo tongue snail grazes on it.
-Purple sea plume: Its feathers sway with every wave. A substance from it calms the skin and is used in creams.
+Purple sea plume: Its feathers sway with every wave. A close relative gives a substance that calms the skin and is used in creams.
 Black sea rod: It is black inside its brown coat of animals. Few fish eat it, as it tastes of its own medicine.
 Knobby sea rod: Every knob is a small cup into which an animal can draw back. At night all of them reach out.
 Stove-pipe sponge: It pumps water through its walls and out at the top. Gobies and brittle stars live inside the pipes.

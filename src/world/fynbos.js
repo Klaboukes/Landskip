@@ -362,7 +362,6 @@ African oystercatcher: It opens mussels with its red bill, and nests on open bea
 Cape cormorant: It follows the cold current for anchovies, in lines low over the sea that seem to have no end. It breeds on small islands.
 Cape gannet: It drops from thirty metres with its wings folded back like an arrow. It breeds on no more than six islands in the world.
 Hartlaub's gull: It is a small gull of the cold current alone. It has learned to nest on flat roofs in Cape Town.
-Greater crested tern: At the Cape it follows the anchovies, and its whole colony may settle on another island from one year to the next.
 Cape weaver: He weaves a nest of green strips, hangs under it and sings. If she does not like it he begins another.
 Southern red bishop: For the breeding season he turns scarlet and black, and buzzes over the reeds like a large bumblebee. In winter he is brown as a sparrow.
 Greater striped swallow: It builds a bowl of mud with a tunnel for a door. It is away from the Cape in winter, further north in Africa.

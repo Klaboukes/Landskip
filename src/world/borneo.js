@@ -259,7 +259,7 @@ Tree simpoh: Its yellow flowers stay open for one day. By the next morning the p
 Giant macaranga: Its leaves are as large as an umbrella. It comes first wherever a great tree has fallen and let in the light.
 Cluster fig: Its figs grow in bunches straight from the trunk. Hornbills, monkeys and fruit bats all come when they are ripe.
 Red saraca: Its flowers open orange on the bare wood of the branches and turn red as they age. It likes to stand with its feet near a stream.
-Bungur: For some weeks it is all pink and purple. Its flowers are crumpled like silk paper, which gave its family the name of crape myrtle.
+Bungur: For some weeks it is all pink and purple. Its flowers are crumpled like silk paper, which gave it and its kin the name of crape myrtle.
 Crabapple mangrove: Its flowers open at dusk and drop their stamens by morning. Fireflies gather on some of these trees and flash together.
 Tall-stilt mangrove: Its seed grows into a young plant while it still hangs on the tree. Then it drops like a dart into the mud, or floats away.
 Nibong: Its stem is ringed with black thorns. Split, it does not rot in salt water, and fishing villages stand on it.

@@ -574,7 +574,7 @@ Object.assign(FLORA, {
     'Sundari', 'Heritiera fomes', 'round', 9, 15, 0.42, evergreen(rgb(0.06, 0.15, 0.05)), rgb(0.24, 0.2, 0.18), {e: [0.2, 4], cover: 1.2}
   ),
   greymangrove: tree(
-    'Grey mangrove', 'Avicennia officinalis', 'round', 6, 11, 0.6, evergreen([rgb(0.14, 0.22, 0.13), rgb(0.1, 0.2, 0.09)]),
+    'Indian mangrove', 'Avicennia officinalis', 'round', 6, 11, 0.6, evergreen([rgb(0.14, 0.22, 0.13), rgb(0.1, 0.2, 0.09)]),
     rgb(0.3, 0.3, 0.28), {e: [-0.5, 2.2], silver: 1, stray: 2, cover: 1.3, pencils: 0.3}
   ),
   looproot: tree(
@@ -828,7 +828,7 @@ Object.assign(FLORA, {
     rgb(0.4, 0.2, 0.45), {knobs: 1, stray: 2}
   ),
   puffball: tree(
-    'Orange puffball sponge', 'Tethya californiana', 'dome', 0.3, 0.7, 1.3, evergreen(rgb(0.92, 0.5, 0.1)), rgb(0.6, 0.3, 0.08), {stray: 2}
+    'Orange puffball sponge', 'Tethya californiana', 'dome', 0.06, 0.15, 1.3, evergreen(rgb(0.92, 0.5, 0.1)), rgb(0.6, 0.3, 0.08), {stray: 2}
   ),
   greenanemone: shrub(
     'Giant green anemone', 'Anthopleura xanthogrammica', 0.3, 0.6, 1.6, evergreen(rgb(0.2, 0.7, 0.4)),
@@ -1281,7 +1281,7 @@ export const FAUNA = {
   brownbear: quad('Brown bear', 'Ursus arctos', 1.25, [1, 2], 'shore', rgb(0.2, 0.11, 0.06), rgb(0.28, 0.17, 0.09), {
     len: 1.4, deep: 0.64, leg: 0.4, neck: 0.26, na: 0.1, head: 0.36, thick: 1, hump: 0.1, groups: [1, 1]
   }),
-  arcticfox: quad('Arctic fox', 'Vulpes lagopus', 0.42, [1, 2], 'meadow', rgb(0.84, 0.84, 0.82), rgb(0.72, 0.72, 0.7), {
+  arcticfox: quad('Arctic fox', 'Vulpes lagopus', 0.3, [1, 2], 'meadow', rgb(0.84, 0.84, 0.82), rgb(0.72, 0.72, 0.7), {
     len: 1.5, deep: 0.42, leg: 0.5, neck: 0.3, na: 0.3, head: 0.36, brush: 1, ear: 0.8, nograze: 1, mouse: 1, groups: [1, 2]
   }),
   coyote: quad('Coyote', 'Canis latrans', 0.62, [1, 3], 'meadow', rgb(0.42, 0.33, 0.22), rgb(0.56, 0.47, 0.34), {

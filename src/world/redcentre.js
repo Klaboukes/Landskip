@@ -135,7 +135,7 @@ export const FAUNA = {
   cockatiel: flock('Cockatiel', 'Nymphicus hollandicus', 0.45, [10, 24], rgb(0.4, 0.4, 0.42), {
     under: rgb(0.45, 0.45, 0.47), flight: rgb(0.22, 0.22, 0.24), head: rgb(0.86, 0.78, 0.36), glide: 0.1, alt: [7, 18]
   }),
-  zebrafinch: flock('Zebra finch', 'Taeniopygia guttata', 0.17, [16, 40], rgb(0.42, 0.37, 0.33), {
+  zebrafinch: flock('Zebra finch', 'Taeniopygia castanotis', 0.17, [16, 40], rgb(0.42, 0.37, 0.33), {
     under: rgb(0.78, 0.74, 0.7), bill: rgb(0.86, 0.26, 0.08), tailc: rgb(0.07, 0.07, 0.07), glide: 0.1, swirl: 1,
     alt: [2, 7]
   }),
@@ -244,7 +244,7 @@ White-faced heron: It walks slowly through the shallows, and stirs the mud with 
 Pied stilt: It follows the rain, and nests in numbers round lakes that were dust the month before. Its young can walk and feed within hours.
 Australian pelican: When rain fills the great salt lakes of the interior, it comes from the coasts in tens of thousands to breed. How it knows is not understood.
 Grey teal: It wanders over the whole continent after water, and can cross it in days. It breeds wherever a flood has made food.
-Pacific black duck: Its face is striped like a badger's. It turns up on any water, from a mountain lake to a stock tank in the desert.
+Pacific black duck: Its face is striped like a badger's. It turns up on any water.
 Budgerigar: Flocks of many thousands follow the rain across the interior. Wild ones are always green: all other colours were bred by people.
 Galah: Pairs stay together for life, and they play: they hang upside down from wires and slide down roofs. In Australia its name is also a word for a fool.
 Little corella: It digs for roots and seeds with its bill, in flocks that may be thousands strong. The noise at their roost carries for kilometres.

@@ -902,7 +902,7 @@ export function fly(group, def, time) {
     animal.pitch = clamp(Math.atan2(vy, Math.max(flatSpeed, 1)), -0.3, 0.3);
     /* it banks into its turn as much as the turn needs, and a turkey vulture or a bateleur rocks as it sails */
     animal.ro =
-      clamp(Math.atan((flatSpeed * animal.w) / 9.8), def.arcs ? -1.05 : -0.6, def.arcs ? 1.05 : 0.6) +
+      clamp(Math.atan((flatSpeed * animal.w) / 9.8), def.arcs ? -0.85 : -0.6, def.arcs ? 0.85 : 0.6) +
       build.rock * (Math.sin(time * 0.5 + animal.ph * 3) + 0.5 * Math.sin(time * 1.3 + animal.ph * 5));
     /* the beat. In a line each bird beats and glides when the one before it did */
     const beatTime = build.form === 'line' ? time - (i * 1.3 * def.span) / Math.max(group.v, 1) : time;

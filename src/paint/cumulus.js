@@ -61,16 +61,18 @@ export function paintCumulus(strokes, W) {
        its foot smaller ones. x, y: where (km), r: how large, front: how far it stands out toward the eye */
     const balls = [],
       heads = Math.max(2, Math.round(wide / between(0.8, 1.2))),
-      tallest = Math.floor(R() * heads);
+      /* its highest head stands well within it, and it goes down to both its ends: else it ended in a wall */
+      tallest = Math.round(lerp(0.3, 0.7, R()) * (heads - 1));
     for (let head = 0; head < heads; head++) {
       const at = lerp(-0.62, 0.62, heads > 1 ? head / (heads - 1) : 0.5) * half + between(-0.08, 0.08) * wide,
-        tall = high * (head === tallest ? 1 : between(0.35, 0.78) * (1 - 0.4 * Math.abs(at) / half)),
+        apart = Math.abs(head - tallest),
+        tall = high * (apart ? (apart > 1 ? between(0.25, 0.48) : between(0.52, 0.76)) : 1),
         lean = between(-0.1, 0.24) * tall,
         foot = (wide / heads) * between(0.62, 0.8),
         steps = Math.max(3, Math.round(tall / 0.24));
       for (let step = 0; step < steps; step++) {
         const up = step / (steps - 1),
-          r = lerp(Math.min(foot, tall * 0.6), Math.min(foot * 0.55, tall * 0.26), Math.pow(up, 0.7)) * between(0.8, 1.1);
+          r = lerp(Math.min(foot, tall * 0.6), Math.min(foot * 0.42, tall * 0.24), Math.pow(up, 0.8)) * between(0.8, 1.1);
         for (const aside of step && r > 0.16 ? [-0.55, 0.5] : [0])
           balls.push({x: at + lean * up + (aside + between(-0.25, 0.25)) * r, y: FOOT + (tall - r) * up, r, front: between(-0.3, 0.3) * r});
       }
@@ -115,7 +117,7 @@ export function paintCumulus(strokes, W) {
           bow = cell * 0.22 * rim;
         lay(
           [px - tx - right * bow, Math.max(py - ty - up * bow, FOOT)], [px + right * bow, py + up * bow], [px + tx - right * bow, Math.max(py + ty - up * bow, FOOT)],
-          cell * between(1.25, 1.7) * lerp(1, 0.8, rim), faces(right * 1.15, up + 0.12 - 0.5 * low, near * 0.8), (1 - 0.22 * low) * between(0.97, 1.04),
+          cell * between(1.7, 2.2) * lerp(1, 0.8, rim), faces(right * 1.15, up + 0.12 - 0.5 * low, near * 0.8), (1 - 0.22 * low) * between(0.97, 1.04),
           R() < 0.35 ? 0 : 2, 0.2, 0.08 * low
         );
       }

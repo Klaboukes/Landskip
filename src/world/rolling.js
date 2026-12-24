@@ -7,7 +7,8 @@
 //   high    how high the highest crest can stand over the level of the water, in metres
 //   trains  each: kx, kz (by the metre, along its bearing), w (by the second), a (half its height)
 //   caps    how readily a crest breaks white, 0 to 1
-import {SEA, TAU} from './world.js';
+//   streaks how much foam the wind draws out into long lines, 0 to 1 (streaks, of the region, and how hard it blows)
+import {SEA, TAU, clamp} from './world.js';
 
 const GRAVITY = 9.81;
 /* the most that one crest stands over the level of the water, in shares of its half height: a crest is sharper than a
@@ -28,6 +29,7 @@ export function rolls(W) {
   W.rolling = {
     high: rollOf(W.biomeDef),
     caps: rolling.caps || 0,
+    streaks: (rolling.streaks || 0) * clamp((W.light.wind - 0.55) / 0.5, 0, 1),
     trains: rolling.trains.slice(0, MOST_TRAINS).map(([long, askew, half]) => {
       const k = TAU / long,
         bearing = Math.atan2(W.wind.z, W.wind.x) + askew;
@@ -50,7 +52,7 @@ export function waterAt(W, x, z, time) {
 }
 
 /* uRoll: a train each: kx, kz, how far it has come (an angle), half its height. uRollW: how fast it comes (w).
-   uRollS: the highest crest, how readily it breaks.
+   uRollS: the highest crest, how readily it breaks, how much of the foam the wind draws out into streaks.
    rollAt: x: how far the water stands over its level at a place, y, z: how steeply it rises that way. late: as it was so
    many seconds ago. coarse: waves shorter than this are left out (a mark longer than a wave cannot show it) */
 const glsl = value => value.toFixed(4);
@@ -58,7 +60,7 @@ export const rollGLSL = /* glsl */ `
 #ifdef ROLL
 uniform vec4 uRoll[${MOST_TRAINS}];
 uniform float uRollW[${MOST_TRAINS}];
-uniform vec2 uRollS;
+uniform vec4 uRollS;
 uniform mat4 uSeen;
 vec3 rollAt(vec2 p, float late, float coarse) {
   vec2 q = p + 5. * sin(p.yx * vec2(.019, .023) + vec2(1.3, .4));
@@ -92,8 +94,9 @@ float capAt(vec2 p, vec2 site) {
 /* THE COLOUR OF A WAVE. M: the place, wave: rollAt there, own: two numbers of the mark's own. A side that faces the eye is
    looked into: the water's own colour, deep, and near a crest with the light through it; a side that leans away mirrors
    the sky. The mirror image is of a level sea, so it is asked where a level sea would mirror the same piece of sky, and
-   what lies outside the picture is the clear sky */
-vec3 rolledCol(vec3 M, vec3 wave, vec2 own, float ruf) {
+   what lies outside the picture is the clear sky. wide: how coarse a picture of the mirror it takes (the mean of
+   what a stroke covers) */
+vec3 rolledCol(vec3 M, vec3 wave, vec2 own, float ruf, float wide) {
   /* the small waves on a wave make it look steeper than it is */
   vec3 v = normalize(M - cameraPosition);
   vec2 ahead = normalize(v.xz + 1e-5),
@@ -107,13 +110,17 @@ vec3 rolledCol(vec3 M, vec3 wave, vec2 own, float ruf) {
   vec4 cp = uSeen * vec4(cameraPosition + vec3(R.x, -R.y, R.z) * 900., 1.);
   vec2 s = cp.xy / max(cp.w, .01) * .5 + .5;
   float outside = cp.w <= 0. ? 1. : smoothstep(-.02, .06, max(-min(s.x, s.y), max(s.x, s.y) - 1.));
-  vec3 refl = mix(textureLod(tRefl, clamp(s, .004, .996), 3.4).rgb, skyBase(R), max(outside, .35));
+  vec3 refl = mix(textureLod(tRefl, clamp(s, .004, .996), wide).rgb, openSky(R), max(outside, .35));
   /* the light through a crest, most of it toward the sun and on the side that faces the eye */
   float high = wave.x / uRollS.x,
     through = smoothstep(-.1, .7, high) * smoothstep(-.02, .2, dot(wave.yz, normalize(v.xz + 1e-5)))
         * (.4 + .6 * smoothstep(-.4, .9, dot(normalize(v.xz + 1e-5), normalize(uSun.xz + 1e-5))));
-  vec3 body = uWaterC * (.62 + .45 * own.x + .3 * high) + uLit * vec3(1., 1.2, .8) * (.02 + .3 * through);
-  return mix(body, refl, F) * mix(vec3(1.), dapple(M.xz), .8);
+  /* no two strokes alike: one is deeper, another has more of the sky in it, or dark water is one smooth tone */
+  F += .24 * smoothstep(.55, 1., own.x) * (1. - F);
+  vec3 body = uWaterC * (.42 + .85 * own.x + .3 * high) + uLit * vec3(1., 1.2, .8) * (.02 + .3 * through);
+  /* what falls through a rent in the cloud (stormlight.js) lies on it stroke by stroke */
+  vec3 fallen = uRentC * rentOn(M.xz) * (.05 + .5 * F) * (.35 + 1.3 * own.x);
+  return mix(body, refl, F) * mix(vec3(1.), dapple(M.xz), .8) + fallen;
 }
 #endif
 `;

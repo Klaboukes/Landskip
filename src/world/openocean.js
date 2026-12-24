@@ -47,7 +47,7 @@ export const FAUNA = {
   },
   commondolphinafloat: {
     name: 'Common dolphin', latin: 'Delphinus delphis', form: 'dolphin', hab: 'sea', n: [8, 16], size: 2.1, col: rgb(0.075, 0.08, 0.1),
-    col2: rgb(0.86, 0.85, 0.82), cape: rgb(0.06, 0.065, 0.085), mk: [['s', 0.2, 0.46, 0.42, 0.26, rgb(0.72, 0.55, 0.28)], ['s', 0.52, 0.76, 0.4, 0.22, rgb(0.46, 0.49, 0.53)]]
+    col2: rgb(0.86, 0.85, 0.82), cape: rgb(0.06, 0.065, 0.085), mk: [['s', 0.13, 0.54, 0.16, 0.36, rgb(0.7, 0.55, 0.31)], ['s', 0.48, 0.86, 0.2, 0.28, rgb(0.42, 0.45, 0.49)]]
   },
   hourglassdolphin: {
     name: 'Hourglass dolphin', latin: 'Lagenorhynchus cruciger', form: 'dolphin', hab: 'sea', n: [4, 8], size: 1.75, col: BLACK,
@@ -57,11 +57,11 @@ export const FAUNA = {
      low, how high */
   corysshearwater: flock('Cory’s shearwater', 'Calonectris borealis', 1.2, [3, 9], rgb(0.33, 0.28, 0.24), {
     under: WHITE, head: rgb(0.42, 0.38, 0.35), bill: rgb(0.9, 0.75, 0.3), tip: rgb(0.13, 0.11, 0.1), glide: 0.85, alt: [1, 6],
-    arcs: [7.5, 9, 0.9, 5], needs: 'sea'
+    arcs: [7.5, 9, 0.9, 5], rad: [34, 80], needs: 'sea'
   }),
   greatshearwater: flock('Great shearwater', 'Ardenna gravis', 1.12, [4, 14], rgb(0.24, 0.19, 0.16), {
     under: WHITE, head: rgb(0.09, 0.075, 0.07), bill: BLACK, tip: rgb(0.08, 0.07, 0.065), tailc: rgb(0.4, 0.36, 0.33), glide: 0.8, alt: [1, 6],
-    arcs: [7, 8.5, 0.8, 4.6], needs: 'sea'
+    arcs: [7, 8.5, 0.8, 4.6], rad: [36, 90], needs: 'sea'
   }),
   sargassoshearwater: flock('Sargasso shearwater', 'Puffinus lherminieri', 0.69, [4, 12], rgb(0.1, 0.085, 0.08), {
     under: WHITE, bill: BLACK, glide: 0.4, alt: [0.8, 4], arcs: [5.4, 4.6, 0.5, 2.2], needs: 'sea'
@@ -72,15 +72,15 @@ export const FAUNA = {
   /* THE BIRDS OF THE SOUTHERN OCEAN */
   wanderingalbatross: flock('Wandering albatross', 'Diomedea exulans', 3.1, [1, 3], WHITE, {
     under: WHITE, head: WHITE, bill: rgb(0.93, 0.68, 0.55), tip: BLACK, flight: rgb(0.1, 0.1, 0.105), tailc: WHITE, glide: 1, alt: [2, 9],
-    rad: [70, 130], arcs: [11.5, 18, 2, 12], groups: [2, 2], needs: 'sea'
+    rad: [48, 85], arcs: [11.5, 18, 2, 12], groups: [3, 3], needs: 'sea'
   }),
   blackbrowedalbatross: flock('Black-browed albatross', 'Thalassarche melanophris', 2.25, [2, 6], rgb(0.1, 0.1, 0.105), {
-    under: WHITE, head: WHITE, bill: rgb(0.93, 0.56, 0.2), tip: BLACK, tailc: rgb(0.3, 0.31, 0.32), glide: 1, alt: [2, 8], rad: [70, 140],
+    under: WHITE, head: WHITE, bill: rgb(0.93, 0.56, 0.2), tip: BLACK, tailc: rgb(0.3, 0.31, 0.32), glide: 1, alt: [2, 8], rad: [48, 95], groups: [2, 3],
     arcs: [9.5, 14, 1.5, 9], needs: 'sea'
   }),
   lightmantledalbatross: flock('Light-mantled albatross', 'Phoebetria palpebrata', 2.05, [1, 2], rgb(0.34, 0.33, 0.33), {
     under: rgb(0.24, 0.235, 0.235), head: rgb(0.1, 0.095, 0.095), bill: BLACK, tip: rgb(0.09, 0.085, 0.085), flight: rgb(0.13, 0.125, 0.125),
-    tailc: rgb(0.1, 0.095, 0.095), glide: 1, alt: [2, 10], rad: [70, 140], arcs: [10.5, 16, 1.5, 12], needs: 'sea'
+    tailc: rgb(0.1, 0.095, 0.095), glide: 1, alt: [2, 10], rad: [48, 95], groups: [1, 2], arcs: [10.5, 16, 1.5, 12], needs: 'sea'
   }),
   whitechinnedpetrel: flock('White-chinned petrel', 'Procellaria aequinoctialis', 1.4, [2, 7], rgb(0.075, 0.063, 0.058), {
     under: rgb(0.09, 0.077, 0.07), bill: rgb(0.85, 0.8, 0.62), glide: 0.86, alt: [1.5, 7], arcs: [8.4, 11, 1, 7], needs: 'sea'
@@ -93,7 +93,9 @@ export const FAUNA = {
 /* NO LAND: the lists of what grows are empty, and what is said of the ground is there because every region says it. rolling: the
    waves (rolling.js), each train: how long from crest to crest, how far askew of the wind, half its height, all in metres;
    caps: how readily a crest breaks. cumulus: how many heaped clouds stand along the skyline, and towers among them
-   (cumulus.js); clouds: how much less there is of the flat clouds of the sky. air: how thick the air is */
+   (cumulus.js); clouds: how much less there is of the flat clouds of the sky. air: how thick the air is. streaks: how much
+   foam a hard wind draws out into lines; stormlight: how bright the light is that comes through a rent in a heavy sky, and
+   how many clear nights have the southern lights (stormlight.js); farberg: how many worlds have an iceberg far off */
 const NOTHING = {trees: [], treeN: [0, 0], shrubs: [], shrubN: [0, 0], low: [], flowerN: [0, 0]};
 export const REGION = {
   ...NOTHING,
@@ -143,7 +145,8 @@ export const PARTS = [
         water: rgb(0.022, 0.066, 0.075), sand: rgb(0.5, 0.5, 0.48), rock: rgb(0.2, 0.2, 0.2), rock2: rgb(0.24, 0.24, 0.24),
         bed: rgb(0.02, 0.05, 0.06), grassA: rgb(0.2, 0.3, 0.1), grassB: rgb(0.25, 0.3, 0.12)
       },
-      rolling: {trains: [[185, 0, 1.35], [112, 0.32, 0.72], [58, -0.42, 0.42], [27, 0.3, 0.2], [11, -0.25, 0.1]], caps: 1},
+      rolling: {trains: [[185, 0, 1.35], [112, 0.32, 0.72], [58, -0.42, 0.42], [27, 0.3, 0.2], [11, -0.25, 0.1]], caps: 1, streaks: 1},
+      stormlight: {bright: 0.72, aurora: 0.7}, farberg: 0.6,
       cumulus: null, clouds: -0.02, air: 0.6, wind: 1.5,
       float: {bullkelpraft: 0.45},
       star: 'wanderingalbatross',
@@ -174,7 +177,18 @@ Light-mantled albatross: Pairs fly side by side along the cliffs where they nest
 White-chinned petrel: It is the largest petrel that nests in a burrow. It dives well, and feeds by night as much as by day.
 Antarctic prion: It runs over the water with its bill under, and sieves small life out of it through a comb, much as a whale does.
 `;
+/* two seas far from each other, so two marks: each with a name, a picture and a story of its own (places.js, stories.js) */
 export const PLACE = {
-  name: 'The open ocean', at: [28, -48], good: [2000, 2005, 2006, 2007],
+  marks: [
+    {
+      name: 'Sargasso Sea', parts: ['sargasso'], at: [28, -48],
+      story: 'Columbus met this weed in 1492 and hoped that land was near. It was still weeks away. | Eels of Europe and America come here from their rivers to spawn, thousands of kilometres. Nobody has yet seen them do it.'
+    },
+    {
+      name: 'Southern Ocean', parts: ['southern'], at: [-55, 88],
+      story: 'Sailors named the winds here by their latitude: the roaring forties, the furious fifties and the screaming sixties. | The current that runs round Antarctica carries more water than any other on Earth, over a hundred times as much as all the rivers together.'
+    }
+  ],
+  name: 'The open ocean', at: [28, -48], good: [2000, 2004, 2006, 2009, 2016, 2019],
   story: 'The Sargasso Sea is the only sea without a shore: four currents of the Atlantic are its bounds. Golden weed drifts on it that has never grown on any rock. | Around Antarctica the west wind blows right round the Earth and meets hardly any land. Nowhere else do the waves run so far.'
 };

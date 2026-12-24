@@ -3637,6 +3637,7 @@ function skyOf(W, {kind, askMoon, rolls}) {
     first = W.eye && W.eye.first,
     firstGaze = first ? Math.atan2(first.lx - first.x, -(first.lz - first.z)) : gazeBearing(startAngle),
     turns = Math.sin(gazeBearing(startAngle + (W.eye ? W.eye.dir : 1) * 0.25) - firstGaze) < 0 ? -1 : 1;
+  if (region.rolling) sky.gaze = firstGaze; /* what stands on the skyline of the open sea stands before the eye (farberg.js) */
   /* and low enough to stand in it: the picture ends some 13 degrees over the skyline (paint.js adds el to the look's
      own height, and never goes under 7.5) */
   const before = () => {

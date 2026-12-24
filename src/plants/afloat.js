@@ -181,16 +181,27 @@ export function makeAfloat(COMMON, hang, {lit, glowOf, startTime}) {
       long = r * between(1.1, 1.7),
       dx = Math.cos(turn) * long,
       dz = Math.sin(turn) * long,
-      sprigs = Math.round(lerp(2, 9, detail) * between(0.8, 1.2));
-    mark([x - dx, y, z - dz], [x + between(-0.2, 0.2) * r, y, z + between(-0.2, 0.2) * r], [x + dx, y, z + dz], r * between(0.9, 1.4), vary(times(def.leaf, 0.62), 0.14), UP, birth,
-      {dry: 0.5, shape: 2, flat: UP, tone: 0.2});
+      sprigs = Math.round(lerp(5, 15, detail) * between(0.8, 1.2)),
+      pieces = detail > 0.5 ? 1 : 2;
+    /* one patch of the dark, or two that lie ragged beside each other: a large one in one stroke was a plank */
+    for (let piece = 0; piece < pieces; piece++) {
+      const share = pieces > 1 ? 0.55 : 1,
+        away = pieces > 1 ? (piece - 0.5) * between(0.7, 1.1) : 0,
+        askew = pieces > 1 ? between(-0.35, 0.35) * r : 0,
+        /* near by the sprigs make its edge, and the dark lies within */
+        inner = share * lerp(1, 0.72, detail),
+        mx = x + dx * away - (dz / long) * askew,
+        mz = z + dz * away + (dx / long) * askew;
+      mark([mx - dx * inner, y, mz - dz * inner], [mx + between(-0.25, 0.25) * r, y, mz + between(-0.25, 0.25) * r], [mx + dx * inner, y, mz + dz * inner],
+        r * between(0.9, 1.4) * lerp(1, inner, 0.7), vary(times(def.leaf, 0.62), 0.14), UP, birth, {dry: 0.6, shape: 2, flat: UP, tone: 0.2});
+    }
     for (let i = 0; i < sprigs; i++) {
       const angle = turn + between(-1.5, 1.5) * lerp(0.4, 1, detail),
-        spot = between(-0.85, 0.85),
+        spot = lerp(-1, 1, (i + R()) / sprigs),
         aside = between(-0.4, 0.4) * r,
         px = x + dx * spot - (dz / long) * aside,
         pz = z + dz * spot + (dx / long) * aside,
-        reach = lerp(r * 0.62, def.frond, detail) * between(0.7, 1.25),
+        reach = lerp(r * 0.5, def.frond, detail) * between(0.7, 1.25),
         up = between(0.02, 0.07) * detail + 0.02,
         colour = vary(mix3(def.leaf, def.col, R()), 0.12);
       mark([px, y + 0.01, pz], [px + Math.cos(angle) * reach * 0.55, y + up, pz + Math.sin(angle) * reach * 0.55 + between(-0.05, 0.05)],

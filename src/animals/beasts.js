@@ -16,6 +16,7 @@ import {hide} from './hides.js';
 import {elephant} from './elephants.js';
 import {heavy} from './heavies.js';
 import {rooTall} from './kangaroos.js';
+import {lemurTall} from './lemurs.js';
 
 const random = Math.random,
   PI = Math.PI,
@@ -966,6 +967,7 @@ export function travel(animal, def, dt, targetX, targetZ, want, accel, carryHigh
    the painting has it (beast: sita, sitd): a marmot upright is taller than it stands, a baboon on its haunches lower */
 export function tallNow(animal, def) {
   if (def.hop) return rooTall(animal);
+  if (def.lemur) return lemurTall(animal);
   const build = def._b;
   if (!build) return 1;
   const onAllFours = Math.max(build.top(0.2), build.top(-0.47)) - build.lied * (animal.lieShare || 0),

@@ -699,6 +699,8 @@ function plant(W, R) {
           (1 - smooth(treeline - 12, treeline + 6, height));
         /* no tree right on the way of the eye where it goes low */
         if (!small && W.glades && gladeAt(W, x, z) > 0.2 && offLoop(W, x, z)[0] < 9) continue;
+        /* where the trees stand as high as the eye goes, it goes by an avenue between them (aisle, of its region) */
+        if (!small && region.aisle && offLoop(W, x, z)[0] < region.aisle) continue;
         const wood = woodAt(W, x, z),
           stand = standAt(W, x, z);
         let best = -1,
@@ -1612,9 +1614,11 @@ function animals(W, R) {
   };
   const kinds = some(R, region.fauna.filter(here), 999).filter(key => !passing(key)),
     want = draw(R, region.faunaN);
+  /* the animal a region is known for comes first, by dice of its own, so that it has a place (star, of its region) */
+  if (region.star && !scene && here(region.star)) settle(region.star, mkRng(W.seed * 5381 + 77), true);
   for (const key of kinds) {
     if (W.fauna.length >= want) break;
-    settle(key, R);
+    if (key !== region.star) settle(key, R);
   }
   /* THE SMALL LIFE BESIDES (the owner, 2026-12-23: the land had far less in it than the sea). After the rest and by dice of
      their own, so that the herds, the hunters and the great birds are as many as they were, and stand where they stood:
@@ -3846,14 +3850,15 @@ export function makeWorld(seed, opt = {}) {
       return (!def.when || def.when.includes(W.season)) && atHeight(region, layout, key);
     }),
     /* the fungi have places of their own (fungi.js) */
-    isBase = key => LOW[key].kind === 'grass' || LOW[key].kind === 'reed' || LOW[key].kind === 'fungus',
+    isBase = key => LOW[key].kind === 'grass' || ['reed', 'fungus', 'lily'].includes(LOW[key].kind),
     flowers = lows.filter(key => !isBase(key) && !LOW[key].floor),
     floorDice = mkRng(W.seed * 7 + 3),
     floor = some(floorDice, lows.filter(key => LOW[key].floor), 4);
   /* the ground cover: two of the grasses, one kind of reed, and a handful of the flowers */
   const base = [
     ...some(R, lows.filter(key => LOW[key].kind === 'grass'), 2),
-    ...some(R, lows.filter(key => LOW[key].kind === 'reed'), 1)
+    ...some(R, lows.filter(key => LOW[key].kind === 'reed'), 1),
+    ...lows.filter(key => LOW[key].kind === 'lily') /* wherever there is still water for them */
   ];
   W.low = [...base, ...some(R, flowers, draw(R, region.flowerN || [4, 6]))].map((key, i) => ({
     key: key, def: growsAs(key, W), k: i, amount: lerp(0.6, 1, R())

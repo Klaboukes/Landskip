@@ -19,7 +19,7 @@ import {champignon, isLarge, large, lush, ringTurf} from './fungi.js';
 import {ringAt} from '../world/fungi.js';
 import {driftAt} from '../world/bareland.js';
 import {guanoAt} from '../world/icecoast.js';
-import {grass as grassP, reed as reedP, flower as flowerP, cushion as cushionP} from './herbs.js';
+import {grass as grassP, reed as reedP, flower as flowerP, cushion as cushionP, lily as lilyP} from './herbs.js';
 import {
   W, startTime, NOW, heightAt, normalAt, lit, sunVis, shadeAt, SUNK, BACK, groundAlb, meadowAlb, snowAt, fieldMask,
   FIELDS, SUN, SUNH, shadowLength, glowOf, faces, HEART, day, SURF, UNDER_THE_SEA, colOf, hooks, hang, COMMON,
@@ -419,7 +419,9 @@ const wideOf = (def, height) =>
   def.form === 'fan' ||
   def.form === 'snag'
     ? height * 0.18
-    : def.form === 'spire'
+    : def.pillar
+      ? height * def.pillar * 1.25 /* a baobab that is a column throws the shadow of a post */
+      : def.form === 'spire'
       ? height * def.w * 1.5
       : def.form === 'shrub' || def.form === 'dome'
         ? height * def.w * 0.9
@@ -827,18 +829,25 @@ function standAnywhere(lowKind, x, z, above, wood) {
           0.5; /* what covers the ground: in stretches, a patch here and there */
   if (def.where === 'wood') return wood * smooth(0.5, 0.6, fieldAt(W, x, z, lowKind.k + 5)) * 1.2;
   if (def.where === 'shore') return (1 - smooth(1.6, 3.2, above)) * smooth(0.46, 0.56, fieldAt(W, x, z, lowKind.k + 5));
+  if (def.where === 'water') return 0; /* on the water: lilies (sow) */
   return smooth(0.52, 0.62, fieldAt(W, x, z, lowKind.k + 5)) * (1 - wood) * 0.8;
 }
 function lowKinds() {
   const rowAngle = mkRng(W.seed * 5 + 1)() * TAU;
   return {
     B: W.biomeDef, grasses: W.low.filter(kind => kind.def.kind === 'grass'),
-    reed: W.low.find(kind => kind.def.kind === 'reed'),
-    flowers: W.low.filter(kind => !['grass', 'reed', 'fungus'].includes(kind.def.kind)), rc: Math.cos(rowAngle),
+    reed: W.low.find(kind => kind.def.kind === 'reed'), lily: W.low.find(kind => kind.def.kind === 'lily'),
+    flowers: W.low.filter(kind => !['grass', 'reed', 'fungus', 'lily'].includes(kind.def.kind)), rc: Math.cos(rowAngle),
     rs: Math.sin(rowAngle)
   };
 }
-function sow(ci, cj, {B, grasses, reed, flowers, rc, rs}, begin, out) {
+/* THE LILIES lie on still water that is as deep as they like (LILY.deep: from, to), in rafts with open water between:
+   how much of a place they cover, 0 to 1 */
+const LILY = {deep: [0.42, 2.1], raft: [0.47, 0.56]},
+  lilyAt = (x, z, depth) =>
+    smooth(LILY.deep[0], LILY.deep[0] + 0.12, depth) * (1 - smooth(LILY.deep[1] - 0.7, LILY.deep[1], depth)) *
+    smooth(LILY.raft[0], LILY.raft[1], fbm(x * 0.042 + W.nz * 1.1, z * 0.042 + W.nx * 0.7, 2));
+function sow(ci, cj, {B, grasses, reed, lily, flowers, rc, rs}, begin, out) {
   const stepDice = mkRng(Math.imul(ci, 73856093) ^ Math.imul(cj, 19349663) ^ Math.imul(W.seed, 83492791)),
     stepBetween = (a, b) => a + (b - a) * stepDice(),
     newId = () => Math.floor(stepDice() * 1e9) + 1;
@@ -846,7 +855,13 @@ function sow(ci, cj, {B, grasses, reed, flowers, rc, rs}, begin, out) {
     z = (cj + stepDice()) * STEP_SIZE - AREA_HALF,
     height = heightAt(x, z),
     above = height - SEA;
-  if (above < -0.4) return;
+  if (above < -0.4) {
+    if (lily && stepDice() < lilyAt(x, z, -above) * 0.9) {
+      begin(x, z, UP_NORMAL, above);
+      out(lily.def, newId(), x, z, stepBetween(lily.def.h[0], lily.def.h[1]));
+    }
+    return;
+  }
   const normal = normalAt(x, z);
   if (normal[1] < 0.86) return;
   /* on an ice coast nothing grows through the snow, nor where the penguins tread */
@@ -1119,7 +1134,9 @@ hooks.herbs = function* (tile, level, early) {
             )
             : def.kind === 'fungus'
               ? isLarge(def) || champignon(layOn, level, id, x, z, height, colour, lightShare, heightAt)
-              : flowerP(layOn, level, id, def, x, z, height, colour, albedo, lightShare, heightAt);
+              : def.kind === 'lily'
+                ? lilyP(layOn, level, id, x, SEA, z, height, colour, lightShare)
+                : flowerP(layOn, level, id, def, x, z, height, colour, albedo, lightShare, heightAt);
   if (lineupPlants && lineupPlants.W !== W) lineupPlants = null;
   if (lineupPlants && level < 2)
     for (const lowPlant of lineupPlants.low)

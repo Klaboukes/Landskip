@@ -6,15 +6,17 @@
 //   PLACE               name: what it is called on the globe; at: its mark, latitude and longitude; story: what is worth
 //                       knowing of it, in two parts (stories.js); good: numbers of worlds known to be good (GOOD in places.js):
 //                       these lie there whatever the dice say, so no two lands may name the same, nor one that is KEPT (below)
+//   PARTS               if it is more than one land: its parts (parts.js)
 //
 // Besides these it needs its picture in pictures/places, by its key, and its table in docs/RANGES.md.
 import * as redcentre from './redcentre.js';
+import * as madagascar from './madagascar.js';
 import * as namib from './namib.js';
 import * as tibet from './tibet.js';
 import * as pantanal from './pantanal.js';
 import * as altiplano from './altiplano.js';
 
-export const LANDS = {redcentre, namib, pantanal, altiplano, tibet};
+export const LANDS = {redcentre, madagascar, namib, pantanal, altiplano, tibet};
 
 /* WHICH NUMBERS LIE THERE. The regions that were there before them are drawn as they always were, and then some of the
    numbers go to a later one instead, by dice of their own: as many as these weigh among them all. So a number keeps its

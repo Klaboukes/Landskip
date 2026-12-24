@@ -36,7 +36,7 @@ export function pair(W, entry) {
     c2 = first(record && record.bloom) || c1;
   } else {
     c1 = first(now(def.col)) || W.ground.grassA;
-    c2 = ['flower', 'cushion', 'fungus'].includes(def.kind) ? W.ground.grassA : c1;
+    c2 = ['flower', 'cushion', 'fungus', 'lily'].includes(def.kind) ? W.ground.grassA : c1;
   }
   c1 = col(c1, [0.4, 0.35, 0.3]);
   c2 = col(c2, c1);
@@ -722,6 +722,17 @@ function low(def, colour, grass, sea) {
     stroke([54, GY - 3], [80, GY - 28], [106, GY - 3], 12, colour);
     for (let i = 0; i < 8; i++)
       dot([60 + R() * 40, GY - 5 - R() * 12], 3, colour.map(v => v * 1.4 + 0.05));
+    return;
+  }
+  /* a water lily: leaves that lie flat, and a flower held over them */
+  if (kind === 'lily') {
+    for (let i = 0; i < 6; i++) line([34 + i * 16, GY - 2 - (i % 2) * 7], [50 + i * 16, GY - 2 - (i % 2) * 7], 5, mul([0.2, 0.34, 0.13], 0.8 + 0.1 * (i % 3)));
+    stroke([84, GY - 5], [82, GY - 18], [80, GY - 30], 2, [0.2, 0.26, 0.1]);
+    for (let i = 0; i < 7; i++) {
+      const angle = -2.75 + i * 0.39;
+      line([80, GY - 30], [80 + Math.cos(angle) * 19, GY - 30 + Math.sin(angle) * 19], 5, colour);
+    }
+    dot([80, GY - 33], 4, GOLD);
     return;
   }
   if (kind === 'fungus') {

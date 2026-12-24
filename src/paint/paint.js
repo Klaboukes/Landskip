@@ -2752,7 +2752,8 @@ function tileShape(piece) {
 /* what is still to be painted of a tile, for the nearest of which is painted first: calls owe(tile, how soon) */
 function tileOwes(piece, lensZoom, owe) {
   if (piece.hi < -1e8) tileShape(piece);
-  if (piece.hi < SEA - 0.4) return;
+  /* reeds stand so deep at the most, and where a world has water lilies those lie over deeper water (flora.js) */
+  if (piece.hi < SEA - (W.low.some(kind => kind.def.kind === 'lily') ? 2.1 : 0.4)) return;
   const dist = (piece.d = tileDist(piece, true));
   if (!piece.o) {
     if (dist < lowAll() * 1.46 || (dist < lowFar * 1.46 && tileSeen(piece))) owe(piece, dist + 15);

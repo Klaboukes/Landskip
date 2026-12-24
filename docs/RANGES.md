@@ -1631,6 +1631,78 @@ One land, the ranges and the plains round Alice Springs and Uluru, in the dry an
 | spottednightjar | Spotted nightjar, *Eurostopodus argus* | there | sightings only (GBIF 807) | added |
 | kite | Black kite, *Milvus migrans* | there | sightings only (GBIF 12730) | added |
 
+## madagascar
+
+One land, the dry west and south-west of Madagascar, from Morondava down to the spiny forest, in the dry and in the rains. GBIF: the box 19 to 25.7° S, 43 to 46° E (2026-12-24). The ring-tailed lemur has its northern limit just south of Morondava (Kirindy Mitea), so it stands in both halves; Grandidier's baobab is left out of the spiny forest, the octopus trees out of the north. Left out for want of sightings there: papyrus (1), the sacred ibis of the island (*Threskiornis bernieri*, 2), the fiddler crabs (10 at most).
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| grandidier | Grandidier's baobab, *Adansonia grandidieri* | there | sightings only (GBIF 351) | added |
+| fony | Fony baobab, *Adansonia rubrostipa* | there | sightings only (GBIF 728) | added |
+| bismarck | Bismarck palm, *Bismarckia nobilis* | there | sightings only (GBIF 111) | added |
+| tamarind | Tamarind, *Tamarindus indica* | there | sightings only (GBIF 102) | added |
+| ilala | Ilala palm, *Hyphaene coriacea* | there | sightings only (GBIF 84) | added |
+| marula | Marula, *Sclerocarya birrea* | there | sightings only (GBIF 116) | added |
+| colvillea | Colville's glory, *Colvillea racemosa* | there | sightings only (GBIF 30) | added |
+| octopustree | Octopus tree, *Didierea madagascariensis* | there | sightings only (GBIF 385) | added |
+| fantsilotse | Madagascar ocotillo, *Alluaudia procera* | there | sightings only (GBIF 103) | added |
+| pachypodium | Geay's pachypodium, *Pachypodium geayi* | there | sightings only (GBIF 198) | added |
+| whitemangrove | White mangrove, *Avicennia marina* | there | sightings only (GBIF 44) | added |
+| mangroveapple | White-flowered apple mangrove, *Sonneratia alba* | there | sightings only (GBIF 47) | added |
+| looproot | Loop-root mangrove, *Rhizophora mucronata* | there | sightings only (GBIF 45) | added |
+| elephantsfoot | Elephant's foot, *Pachypodium rosulatum* | there | sightings only (GBIF 230) | added |
+| silverthicket | Silver thicket, *Euphorbia stenoclada* | there | sightings only (GBIF 315) | added |
+| crownofthorns | Crown of thorns, *Euphorbia milii* | there | sightings only (GBIF 41) | added |
+| uncarina | Succulent sesame, *Uncarina grandidieri* | there | sightings only (GBIF 48) | added |
+| feltbush | Felt bush, *Kalanchoe beharensis* | there | sightings only (GBIF 35) | added |
+| mustardtree | Narrow-leaved mustard tree, *Salvadora angustifolia* | there | sightings only (GBIF 135) | added |
+| tanglehead | Tanglehead, *Heteropogon contortus* | there | sightings only (GBIF 70) | added |
+| threeawn | Reddish three-awn, *Aristida rufescens* | there | sightings only (GBIF 23) | added |
+| couchgrass | Star grass, *Cynodon dactylon* | there | sightings only (GBIF 78) | added |
+| mauritiusreed | Mauritius reed, *Phragmites mauritianus* | there | sightings only (GBIF 46) | added |
+| bluewaterlily | Blue water lily, *Nymphaea nouchali* | there | sightings only (GBIF 45) | added |
+| periwinkle | Madagascar periwinkle, *Catharanthus roseus* | there | sightings only (GBIF 100) | added |
+| rattlepod | Rattlepod, *Crotalaria retusa* | there | sightings only (GBIF 60) | added |
+| chandelierplant | Chandelier plant, *Kalanchoe delagoensis* | there | sightings only (GBIF 23) | added |
+| treealoe | Malagasy tree aloe, *Aloe divaricata* | there | sightings only (GBIF 169) | added |
+| malagasybindweed | Dwarf morning glory, *Evolvulus alsinoides* | there | sightings only (GBIF 113) | added |
+| dayflower | Tropical spiderwort, *Commelina benghalensis* | there | sightings only (GBIF 6) | added |
+| flamelily | Flame lily, *Gloriosa superba* | there | sightings only (GBIF 84) | added |
+| devilsthorn | Devil's thorn, *Tribulus terrestris* | there | sightings only (GBIF 50) | added |
+| morningglory | Beach morning glory, *Ipomoea pes-caprae* | there | sightings only (GBIF 44) | added |
+| ringtail | Ring-tailed lemur, *Lemur catta* | there | sightings only (GBIF 308) | added |
+| sifaka | Verreaux's sifaka, *Propithecus verreauxi* | there | sightings only (GBIF 642) | added |
+| egret | Great egret, *Ardea alba* | there | sightings only (GBIF 788) | added |
+| cattleegret | Western cattle egret, *Bubulcus ibis* | there | sightings only (GBIF 1083) | added |
+| dimorphicegret | Dimorphic egret, *Egretta dimorpha* | there | sightings only (GBIF 1483 as *Egretta garzetta*) | added |
+| humblotheron | Humblot's heron, *Ardea humbloti* | there | sightings only (GBIF 533) | added |
+| blackheron | Black heron, *Egretta ardesiaca* | there | sightings only (GBIF 112) | added |
+| malagasyfisheagle | Madagascar fish eagle, *Haliaeetus vociferoides* | there | sightings only (GBIF 42) | added |
+| harrierhawk | Madagascar harrier-hawk, *Polyboroides radiatus* | there | sightings only (GBIF 1184) | added |
+| yellowbilledkite | Yellow-billed kite, *Milvus aegyptius* | there | sightings only (GBIF 92) | added |
+| sicklebill | Sickle-billed vanga, *Falculea palliata* | there | sightings only (GBIF 1171) | added |
+| vasaparrot | Greater vasa parrot, *Coracopsis vasa* | there | sightings only (GBIF 1581) | added |
+| whitefacedduck | White-faced whistling duck, *Dendrocygna viduata* | there | sightings only (GBIF 483) | added |
+| giantcoua | Giant coua, *Coua gigas* | there | sightings only (GBIF 1376) | added |
+| piedcrow | Pied crow, *Corvus albus* | there | sightings only (GBIF 4608) | added |
+| malagasyflyingfox | Madagascan flying fox, *Pteropus rufus* | there | sightings only (GBIF 27) | added |
+| barnowl | Western barn owl, *Tyto alba* | there | sightings only (GBIF 70) | added |
+| crabplover | Crab-plover, *Dromas ardeola* | there | sightings only (GBIF 480) | added |
+| olivebeeeater | Olive bee-eater, *Merops superciliosus* | there | sightings only (GBIF 4042) | added |
+| lovebird | Grey-headed lovebird, *Agapornis canus* | there | sightings only (GBIF 2086) | added |
+| fody | Red fody, *Foudia madagascariensis* | there | sightings only (GBIF 2961) | added |
+| malagasyhoopoe | Madagascar hoopoe, *Upupa marginata* | there | sightings only (GBIF 2699) | added |
+| cresteddrongo | Crested drongo, *Dicrurus forficatus* | there | sightings only (GBIF 4684) | added |
+| mascarenemartin | Mascarene martin, *Phedina borbonica* | there | sightings only (GBIF 700) | added |
+| guineafowl | Helmeted guineafowl, *Numida meleagris* | there | sightings only (GBIF 469) | added |
+| malagasypondheron | Malagasy pond heron, *Ardeola idae* | there | sightings only (GBIF 214) | added |
+| squacco | Squacco heron, *Ardeola ralloides* | there | sightings only (GBIF 266) | added |
+| redbilledteal | Red-billed teal, *Anas erythrorhyncha* | there | sightings only (GBIF 437) | added |
+| stilt | Black-winged stilt, *Himantopus himantopus* | there | sightings only (GBIF 1455) | added |
+| glossyibis | Glossy ibis, *Plegadis falcinellus* | there | sightings only (GBIF 45) | added |
+| whimbrel | Whimbrel, *Numenius phaeopus* | there | sightings only (GBIF 1644) | added |
+| crestedtern | Greater crested tern, *Thalasseus bergii* | there | sightings only (GBIF 460) | added |
+
 ## altiplano
 
 One land, the high plain where Bolivia, Chile and Argentina meet, in the dry and in the rains; and its salt flat (Uyuni). GBIF: the box 18.5 to 24° S, 66 to 69.3° W (2026-12-24). Left out for want of sightings there: the mountain caracara (*Phalcoboenus megalopterus*, 8). *Nototriche turritella* was not looked up by itself, only its genus. Baird's sandpiper and Wilson's phalarope are there in the rains alone: they breed in North America.

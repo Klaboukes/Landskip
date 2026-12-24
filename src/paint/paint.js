@@ -3161,6 +3161,7 @@ export function setWorld(world, time) {
   attenuation = world.att || 0;
   bedFall = (world.reef && world.reef.sea.fall) || 0.05;
   uniforms.uUnder.value = UNDER ? 1 : 0;
+  uniforms.uFlood.value = world.flood > 0 ? 1 : 0;
   uniforms.uClear.value = world.reef ? world.reef.sea.clear || REEF_CLEAR : world.biomeDef.dark || 1;
   uniforms.uRed.value = (world.reef && world.reef.sea.red) || 0;
   uniforms.uBed.value = world.bed;
@@ -3445,7 +3446,8 @@ function paintMirror() {
     if (hooks.mirror) hooks.mirror(true);
     for (const region of regions) {
       if (region.off) continue;
-      const visible = region.hi > SEA && region.d < 420 && seen(region, true);
+      /* a flooded forest has its image, though its ground lies under the water */
+      const visible = (region.hi > SEA || W.flood > 0) && region.d < 420 && seen(region, true);
       if (region.l1) {
         region.l1.M.visible = visible && region.d < 110;
         region.l1.M.coarse(1);

@@ -136,7 +136,7 @@ html.earth:not(.leaving) #bar,html.earth:not(.leaving) #more.open{opacity:1;visi
 @media (max-height:520.98px) and (min-width:481px){
 .earth #earth{left:auto;right:26px;bottom:16px;width:min(450px,61vw);padding:0}
 .earth #ball{left:12px;right:calc(min(450px,61vw) + 46px);top:52px;bottom:8px}
-#earth .places{columns:4;column-gap:0}#earth .places button,body.touch #earth .places button{font-size:12px;padding:2px 5px;line-height:1.15;white-space:nowrap}
+#earth .places{columns:4;column-gap:0}#earth .places button,body.touch #earth .places button{font-size:12px;padding:1px 5px;line-height:1.15;white-space:nowrap}
 #earth .place,#earth .ask{height:96px;margin-top:4px;padding-top:4px}#earth h2{font-size:18px}#earth .place p,#earth .ask p{font-size:12px}#earth .where{-webkit-line-clamp:1}#earth .story{display:none}
 #earth .seasons button,#earth .ways button{padding:5px 10px;font-size:12.5px}
 #earth .ways{margin-top:5px;padding-top:5px}

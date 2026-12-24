@@ -29,7 +29,7 @@ export const LOW = {
     col: {summer: rgb(0.3, 0.42, 0.33), autumn: rgb(0.6, 0.53, 0.3), winter: rgb(0.62, 0.55, 0.37)}, where: 'shore'
   }),
   redfescue: grass('Red fescue', 'Festuca rubra', 0.14, 0.32, {
-    col: {summer: rgb(0.24, 0.38, 0.06), autumn: rgb(0.62, 0.47, 0.17), winter: rgb(0.6, 0.5, 0.3)}, sparse: 0.42
+    col: {summer: rgb(0.24, 0.38, 0.06), autumn: rgb(0.62, 0.47, 0.17), winter: rgb(0.6, 0.5, 0.3)}, sparse: 0.3
   }),
   arcticthyme: cushion('Arctic thyme', 'Thymus praecox', 0.04, 0.09, rgb(0.56, 0.17, 0.52), SUMMER, 'meadow', {tint: 0.05}),
   grassofparnassus: flower('Grass of Parnassus', 'Parnassia palustris', 0.12, 0.28, rgb(0.96, 0.96, 0.93), WARM, 'shore')
@@ -152,7 +152,7 @@ export const REGION = {
     'redfescue', 'sedge', 'lymegrass', 'nootkalupin', 'gardenangelica', 'cottongrass', 'scheuchzer', 'arcticthyme', 'avens', 'mosscampion', 'riverbeauty',
     'cranesbill', 'marshmarigold', 'buttercup', 'thrift', 'bistort', 'grassofparnassus', 'heather', 'fringemoss', 'saxifrage'
   ],
-  alwaysLow: {summer: ['redfescue', 'nootkalupin', 'cottongrass'], autumn: ['redfescue', 'sedge'], winter: ['redfescue', 'lymegrass']},
+  alwaysLow: {summer: ['redfescue', 'nootkalupin'], autumn: ['redfescue', 'sedge'], winter: ['redfescue', 'lymegrass']},
   flowerN: [1, 2],
   fauna: [
     'icelandichorse', 'reindeer', 'bluefox', 'whooper', 'pinkfoot', 'greylag', 'tern', 'puffin', 'puffinafloat', 'eider', 'harlequin', 'greatskua',

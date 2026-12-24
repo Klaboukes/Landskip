@@ -208,7 +208,7 @@ const FRAMES = {
      below the line of the back, at a walk and at a run */
   saiga: {
     head: 'saiga', flare: 0.78, wd: 0.6, str: 1.12, sw: 0.3, pace: 1.12, up: 0.42, nl: 1.05, nbu: 0.74, croup: 1.01, dip: 0.015, arm: 0.105,
-    gask: 0.145, can: 0.04, nk: 0.6, tuck: 0.86, face: -0.62, hdd: 0.56, ear: 0.62
+    gask: 0.145, can: 0.04, nk: 0.6, tuck: 0.86, face: -0.62, hdd: 0.58, ear: 0.62, tail: 'stub'
   },
   goat: {
     head: 'hoofed', pace: 0.97, up: 0.75, nl: 1.1, croup: 1, dip: 0.01, tuck: 0.92, hdd: 0.55, arm: 0.14, can: 0.055, ear: 0.8, nk: 0.66
@@ -609,6 +609,11 @@ function makeFrame(def) {
     standHeight = build.wt || 1,
     chestBottom = standHeight - def.deep * (build.dk || 1),
     witherHeight = standHeight - hump * build.hmp;
+  /* a winter coat that is long as well as pale (woolly, in the table of its kind): a deeper body on shorter legs, a thick neck */
+  if (def.wool) {
+    build.nk *= 1.3;
+    for (const bone of ['arm', 'gask', 'can']) build[bone] *= 1.14;
+  }
   if (def.brush && build.tail !== 'bush') build.tail = 'brush';
   else if (def.tail === 0 && build.tail === 'flag') build.tail = 'stub';
   /* the line of the back and the line of the belly, from the rump (-.5) to the chest (.45) */
@@ -1566,7 +1571,8 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
     def =
       def._wd ||
       (def._wd = {
-        ...def, coat: def.wint, coat2: def.wint, _b: undefined, _wd: undefined
+        ...def, coat: def.wint, coat2: def.wint, _b: undefined, _wd: undefined,
+        ...(def.woolly ? {deep: def.deep * def.woolly, wool: def.woolly, legc: mix3(def.legc || def.coat, def.wint, 0.5)} : {})
       }); /* a coat that turns white in winter */
   const size = def.size * animal.s,
     build = frame(def),
@@ -2286,7 +2292,7 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
     const behind = smooth(0.15, 0.85, -(aheadX * viewX + aheadZ * viewZ) / eyeDist);
     stroke(
       -0.45 * bodyLength, (topLine(-0.47) - 0.09) * size, 0, -0.482 * bodyLength, (topLine(-0.47) - 0.2) * size, 0,
-      -0.46 * bodyLength, (topLine(-0.47) - 0.34) * size, 0, bodyDepth * lerp(0.17, 0.46, behind), paleColour,
+      -0.46 * bodyLength, (topLine(-0.47) - 0.34) * size, 0, bodyDepth * lerp(kind === 'saiga' ? 0.09 : 0.17, 0.46, behind), paleColour,
       paleColour, 2, 0.4, lerp(0.09, 0.16, behind), midDetail
     );
     /* the belly: it passes under the thigh and the shoulder, so that its two ends are not seen */
@@ -2791,25 +2797,26 @@ const HEAD = {
       noseDark = shade(noseAlbedo, nearShade * 0.7),
       blackColour = shade(BLACK, nearShade),
       out = animal.male ? 1.02 : 0.95,
-      hang = 0.62 * male;
+      hang = 0.7 * male;
     strokeIndex = 240;
     headStroke(-0.2, 0.02, 0, 0.14, 0.02, 0, 0.62, -0.1, 0, lerp(look.skull, look.broad, faceOn), headColour1, headColour2, 2, 0.2, 0.02, 1);
     /* the nose: out from the brow, over, and down */
     headStroke(
-      0.16, 0.04, 0, 0.72, 0.12, 0, out - 0.08, -hang * 0.8, 0, lerp(0.92, 0.74, faceOn) * male, noseColour, noseColour, 0, 0.2, 0.024, 1
+      0.16, 0.04, 0, 0.72, 0.12, 0, out - 0.08, -hang * 0.8, 0, lerp(1, 0.84, faceOn) * male, noseColour, noseColour, 0, 0.2, 0.024, 1
     );
     headStroke(
-      0.3, 0.14, 0, 0.74, 0.12, 0, out - 0.02, -0.2, 0, lerp(0.86, 0.78, faceOn) * male, noseColour, noseColour, 2, 0.2, 0.025, 1
+      0.3, 0.14, 0, 0.74, 0.12, 0, out - 0.02, -0.2, 0, lerp(0.96, 0.86, faceOn) * male, noseColour, noseColour, 2, 0.2, 0.025, 1
     );
     if (bodyDetail <= 0) return;
-    const roundColour = shade(headAlbedo, nearShade * 0.66);
+    /* from before: the bulge, broader than the brow, darker round its edge and light down its middle */
+    const roundColour = shade(headAlbedo, nearShade * 0.6);
     headStroke(
-      0.05, 0, 0, 0.6, -0.1, 0, 1.12, -0.5, 0, look.snout + 0.36, roundColour, roundColour, 3, 0.3, 0.012,
-      bodyDetail * faceOn * notBehind * 0.7
+      0.05, 0, 0, 0.6, -0.1, 0, 1.12, -0.5, 0, look.snout + 0.44, roundColour, roundColour, 3, 0.3, 0.012,
+      bodyDetail * faceOn * notBehind * 0.85
     );
     /* its blunt end, that hangs */
     headStroke(
-      out - 0.2, -hang * 0.2, 0, out - 0.12, -hang * 0.66, 0, out - 0.12, -hang * 1.12, 0, 0.66 * male, noseColour, noseDark, 0, 0.2,
+      out - 0.2, -hang * 0.2, 0, out - 0.12, -hang * 0.66, 0, out - 0.12, -hang * 1.1, 0, 0.76 * male, noseColour, noseDark, 0, 0.2,
       0.028, bodyDetail
     );
     if (midDetail <= 0) return;
@@ -2841,8 +2848,8 @@ const HEAD = {
     strokeIndex = 260;
     for (let s = -1; s <= 1; s += 2)
       headStroke(
-        out - 0.2, -hang * 0.98, s * 0.14, out - 0.13, -hang * 1.03, s * 0.15, out - 0.04, -hang * 0.95, s * 0.14, 0.15 * male, blackColour,
-        blackColour, 2, 0.25, 0.045, midDetail * notBehind
+        out - 0.27, -hang * 0.93, s * 0.17, out - 0.13, -hang * 1.03, s * 0.19, out + 0.03, -hang * 0.86, s * 0.17,
+        0.21 * male, blackColour, blackColour, 2, 0.2, 0.05, midDetail * notBehind
       );
     if (fineDetail <= 0) return;
     /* the folds across it */
@@ -2852,7 +2859,7 @@ const HEAD = {
       strokeIndex = 266 + k;
       headStroke(
         x + 0.05, top, side * 0.16, x, top - 0.2, side * 0.3, x - 0.03, top - 0.42, side * 0.28, 0.045, noseDark, noseDark, 1, 0.3, 0.045,
-        fineDetail * 0.7 * notBehind
+        fineDetail * 0.9 * notBehind
       );
     }
     for (let s = -1; s <= 1; s += 2) {
@@ -2936,6 +2943,8 @@ const HEAD = {
       muzzleColour = shade(def.muz || times(headAlbedo, isHyena ? 0.42 : 1.18), nearShade),
       earColour = shade(build.kind === 'islandfox' ? RUST : times(headAlbedo, isHyena ? 0.6 : 0.5), nearShade),
       muzzleWidth = build.mz * (isHyena ? 1 : lerp(0.82, 1, clamp((def.size - 0.4) / 0.4, 0, 1))),
+      /* a corsac: a short face, and broad ears */
+      snub = def.snub || 0,
       earScale = (def.ear || clamp(1.75 - def.size * 1.2, 0.9, 1.45)) * build.ear;
     strokeIndex = 200;
     headStroke(-0.2, 0, 0, 0.14, 0.1, 0, 0.54, -0.03, 0, 0.98, headColour1, headColour2, 2, 0.25, 0.02, 1);
@@ -2946,7 +2955,7 @@ const HEAD = {
       );
     else
       headStroke(
-        0.16, -0.03, 0, isBatear ? 0.56 : 0.72, -0.105, 0, isBatear ? 0.9 : 1.24, -0.19, 0, muzzleWidth * 1.75,
+        0.16, -0.03, 0, isBatear ? 0.56 : 0.72 - snub * 0.5, -0.105, 0, isBatear ? 0.9 : 1.24 - snub, -0.19, 0, muzzleWidth * 1.75,
         isBatear ? mix3(headColour1, blackColour, 0.45) : headColour1, isBatear ? blackColour : muzzleColour, 1, 0.25, 0.03, 1
       );
     if (bodyDetail <= 0) return;
@@ -2978,12 +2987,12 @@ const HEAD = {
         );
       else
         headStroke(
-          0.06, 0.2, s * 0.26, 0, 0.28 + 0.4 * earScale, s * 0.36, -0.05, 0.28 + 0.72 * earScale, s * 0.4, isBatear ? 0.62 : 0.36,
+          0.06, 0.2, s * 0.26, 0, 0.28 + 0.4 * earScale, s * 0.36, -0.05, 0.28 + 0.72 * earScale, s * 0.4, isBatear ? 0.62 : 0.36 + snub * 0.6,
           headColour1, isBatear ? blackColour : earColour, 2, 0.35, 0.03, midDetail
         );
     }
     strokeIndex = 212;
-    const nose = isBatear ? -0.26 : 0;
+    const nose = isBatear ? -0.26 : -snub * 0.45;
     headStroke(0.94 + nose, -0.1, 0, 0.99 + nose, -0.14, 0, 1.04 + nose, -0.22, 0, 0.17, blackColour, blackColour, 2, 0.4, 0.05, midDetail);
     if (fineDetail > 0)
       for (let s = -1; s <= 1; s += 2)

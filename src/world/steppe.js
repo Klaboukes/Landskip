@@ -77,17 +77,18 @@ export const LOW = {
 };
 /* the rest as nature.js has it over its FAUNA */
 export const FAUNA = {
-  /* nose: it hangs down over the mouth, blown up like a short trunk (beasts.js); wint: its coat in winter */
+  /* its nose hangs down over the mouth, blown up like a short trunk (beasts.js); wint: its coat in winter, woolly: which is
+     that much thicker */
   saiga: quad('Saiga antelope', 'Saiga tatarica', 0.72, [10, 22], 'meadow', rgb(0.58, 0.44, 0.28), rgb(0.88, 0.84, 0.76), {
     horn: 1, pale: 1, len: 1.16, deep: 0.51, leg: 0.53, neck: 0.34, na: 0.2, head: 0.41, groups: [1, 3], spread: 1.3,
-    wint: rgb(0.86, 0.82, 0.74), legc: rgb(0.76, 0.62, 0.44)
+    wint: rgb(0.84, 0.79, 0.69), woolly: 1.14, legc: rgb(0.76, 0.62, 0.44)
   }),
   takhi: quad("Przewalski's horse", 'Equus ferus przewalskii', 1.32, [4, 8], 'meadow', rgb(0.6, 0.4, 0.2), rgb(0.8, 0.64, 0.42), {
     len: 1.2, deep: 0.52, neck: 0.46, na: 0.68, head: 0.45, mane: rgb(0.06, 0.045, 0.035), tail: 1, muz: rgb(0.86, 0.79, 0.68),
     ring: rgb(0.74, 0.58, 0.38), legc: rgb(0.09, 0.065, 0.05), stockings: 1, upright: 1, seldom: 0.45
   }),
-  corsac: quad('Corsac fox', 'Vulpes corsac', 0.3, [1, 2], 'meadow', rgb(0.6, 0.47, 0.32), rgb(0.82, 0.76, 0.64), {
-    ...dog, len: 1.55, hunt: 1, mouse: 1, groups: [1, 1], shift: {winter: {coat: rgb(0.7, 0.62, 0.5)}}
+  corsac: quad('Corsac fox', 'Vulpes corsac', 0.3, [1, 2], 'meadow', rgb(0.6, 0.47, 0.32), rgb(0.7, 0.58, 0.43), {
+    ...dog, len: 1.3, deep: 0.5, leg: 0.5, neck: 0.26, ear: 0.95, snub: 0.24, muz: rgb(0.84, 0.77, 0.64), legc: rgb(0.56, 0.44, 0.3), hunt: 1, mouse: 1, groups: [1, 1], shift: {winter: {coat: rgb(0.7, 0.62, 0.5)}}
   }),
   bobak: quad('Bobak marmot', 'Marmota bobak', 0.2, [4, 10], 'meadow', rgb(0.6, 0.45, 0.25), rgb(0.72, 0.56, 0.32), {
     len: 2.1, deep: 0.82, leg: 0.2, neck: 0.1, na: 0.3, head: 0.5, thick: 1, muz: rgb(0.34, 0.24, 0.15), burrow: 0.17, groups: [1, 3]
@@ -149,7 +150,8 @@ export const FAUNA = {
     bill: rgb(0.9, 0.36, 0.1)
   })
 };
-/* stands: which shapes have which plants (atHeight in world.js): the lakes are salt, with glasswort and no reed; the marsh and
+/* scour: the wind sweeps the snow off in long tongues and cuts what lies into waves (scouredAt in paint.js).
+   stands: which shapes have which plants (atHeight in world.js): the lakes are salt, with glasswort and no reed; the marsh and
    the river are fresh; trees stand where the land lies higher and by the river, and nowhere on the open plain. band: the
    flamingos of the salt lakes (bands.js) */
 export const REGION = {
@@ -171,7 +173,7 @@ export const REGION = {
       away: ['snowyowl', 'snowbunting', 'hornedlark', 'rosystarling', 'lesserkestrel', 'redfootedfalcon', 'whiteheadedduck']
     },
     winter: {
-      name: 'deep winter', snow: 0.68, ice: 99, sky: {noon: 0.6, night: 1.4, snow: 1.3, grey: 0.6}, looks: {silver: 2.4, azure: 2, rose: 1.4},
+      name: 'deep winter', snow: 0.68, ice: 99, ground: {grassA: rgb(0.44, 0.31, 0.16), grassB: rgb(0.3, 0.2, 0.12)}, sky: {noon: 0.6, night: 1.4, snow: 1.3, grey: 0.6}, looks: {silver: 2.4, azure: 2, rose: 1.4},
       away: [
         'bobak', 'demoiselle', 'littlebustard', 'sociablelapwing', 'dalmatianpelican', 'ruddyshelduck', 'whiteheadedduck',
         'pallasgull', 'rosystarling', 'steppeeagle', 'pallidharrier', 'lesserkestrel', 'redfootedfalcon', 'flamingo', 'stilt',
@@ -198,6 +200,7 @@ export const REGION = {
   woodAt: 0.64,
   boulders: 12,
   wind: 1.35,
+  scour: 1,
   stands: {lakes: 0.1, plain: 0.3, wetland: 0.4, river: 0.6, hills: 0.9},
   belts: {
     birch: [0.5, 1], euaspen: [0.5, 1], scotspine: [0.8, 1], oleaster: [0.5, 0.7], tatarhoneysuckle: [0.5, 1], saltcedar: [0, 0.2],

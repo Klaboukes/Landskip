@@ -893,7 +893,7 @@ vec3 waterCol(vec3 M, float k, float depth, float ruf) {
   float still = max(-uBrine.a, 0.);
   off *= 1. - .85 * still;
   ruf *= 1. - .7 * still;
-  vec3 refl = textureLod(tRefl, clamp(s + off, .003, .997), 1.5).rgb;
+  vec3 refl = textureLod(tRefl, clamp(s + off, .003, .997), 1.5 * (1. - still)).rgb;
   return mix(waterBody(depth) * (.7 + .3 * max(uBrine.a, 0.)), refl, mirrorShare(F, depth) * (1. - .6 * ruf)) * mix(.86 + .28 * r1, .96 + .06 * r1, still);
 }
 #endif

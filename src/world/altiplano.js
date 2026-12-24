@@ -12,7 +12,8 @@ export const FLORA = {
   quenoa: tree('Queñoa', 'Polylepis tarapacana', 'round', 2, 4.2, 1.05,
     evergreen([rgb(0.27, 0.33, 0.13), rgb(0.32, 0.36, 0.16)]), rgb(0.42, 0.17, 0.09), {trunk2: rgb(0.55, 0.26, 0.14), solo: 4}
   ),
-  pasacana: tree('Cardón grande', 'Leucostele atacamensis', 'cactus', 3.5, 9, 0.09, evergreen(rgb(0.25, 0.29, 0.13)), rgb(0.25, 0.29, 0.13), {
+  pasacana: tree('Cardón grande', 'Leucostele atacamensis', 'cactus', 3.5, 9, 0.09, evergreen(rgb(0.25, 0.29, 0.13)),
+    rgb(0.25, 0.29, 0.13), {
     solo: 6
   }),
   yareta: shrub('Yareta', 'Azorella compacta', 0.4, 1.2, 1.5, evergreen([rgb(0.27, 0.45, 0.07), rgb(0.33, 0.5, 0.09)]), {solo: 1}),
@@ -55,7 +56,8 @@ export const FAUNA = {
     len: 1.02, deep: 0.4, leg: 0.6, neck: 0.52, na: 0.95, head: 0.27, pale: 1, legc: rgb(0.74, 0.58, 0.4), groups: [1, 3], spread: 1.6
   }),
   culpeo: quad('Culpeo', 'Lycalopex culpaeus', 0.42, [1, 1], 'meadow', rgb(0.4, 0.25, 0.13), rgb(0.42, 0.32, 0.21), {
-    len: 1.5, deep: 0.42, leg: 0.52, neck: 0.3, na: 0.4, head: 0.36, brush: 1, nograze: 1, hunt: 1, groups: [1, 1], legc: rgb(0.62, 0.34, 0.15)
+    len: 1.5, deep: 0.42, leg: 0.52, neck: 0.3, na: 0.4, head: 0.36, brush: 1, nograze: 1, hunt: 1, groups: [1, 1],
+    legc: rgb(0.62, 0.34, 0.15)
   }),
   viscacha: quad('Southern viscacha', 'Lagidium viscacia', 0.24, [3, 7], 'crag', rgb(0.33, 0.27, 0.2), rgb(0.5, 0.4, 0.26), {
     len: 1.5, deep: 0.66, leg: 0.34, neck: 0.12, na: 0.6, head: 0.46, ear: 1.5, plainear: 1, tailc: rgb(0.14, 0.085, 0.05),
@@ -78,10 +80,12 @@ export const FAUNA = {
     spangle: rgb(0.9, 0.87, 0.8)
   }),
   andeangoose: wader('Andean goose', 'Chloephaga melanoptera', 0.78, [2, 8], WHITE, {
-    legc: rgb(0.86, 0.32, 0.14), bill: rgb(0.86, 0.36, 0.36), hab: 'shore', groups: [1, 3], prim: BLACK, tail: 1, fleck: rgb(0.2, 0.17, 0.16)
+    legc: rgb(0.86, 0.32, 0.14), bill: rgb(0.86, 0.36, 0.36), hab: 'shore', groups: [1, 3], prim: BLACK, tail: 1,
+    fleck: rgb(0.2, 0.17, 0.16)
   }),
   punaibis: wader('Puna ibis', 'Plegadis ridgwayi', 0.6, [3, 10], rgb(0.15, 0.09, 0.08), {
-    col2: rgb(0.3, 0.12, 0.075), two: 'neck', legc: rgb(0.24, 0.12, 0.1), bill: rgb(0.5, 0.16, 0.13), hab: 'shore', prim: rgb(0.07, 0.1, 0.08)
+    col2: rgb(0.3, 0.12, 0.075), two: 'neck', legc: rgb(0.24, 0.12, 0.1), bill: rgb(0.5, 0.16, 0.13), hab: 'shore',
+    prim: rgb(0.07, 0.1, 0.08)
   }),
   andeanavocet: wader('Andean avocet', 'Recurvirostra andina', 0.45, [3, 10], WHITE, {
     col2: rgb(0.1, 0.075, 0.065), two: 'wing back flight', legc: rgb(0.42, 0.47, 0.54), bill: BLACK
@@ -94,7 +98,8 @@ export const FAUNA = {
     col2: WHITE, two: 'belly', legc: BLACK, bill: BLACK, fleck: rgb(0.16, 0.13, 0.1), when: ['rains']
   }),
   punatinamou: wader('Puna tinamou', 'Tinamotis pentlandii', 0.4, [2, 6], rgb(0.42, 0.37, 0.28), {
-    col2: rgb(0.82, 0.78, 0.7), two: 'neck', bellyc: rgb(0.55, 0.32, 0.17), legc: rgb(0.6, 0.55, 0.45), bill: rgb(0.45, 0.4, 0.32), hab: 'meadow',
+    col2: rgb(0.82, 0.78, 0.7), two: 'neck', bellyc: rgb(0.55, 0.32, 0.17), legc: rgb(0.6, 0.55, 0.45), bill: rgb(0.45, 0.4, 0.32),
+    hab: 'meadow',
     fleck: rgb(0.82, 0.76, 0.62), streak: rgb(0.2, 0.17, 0.14)
   }),
   giantcoot: swimmer('Giant coot', 'Fulica gigantea', 0.56, [2, 7], rgb(0.055, 0.055, 0.065), {
@@ -102,22 +107,28 @@ export const FAUNA = {
     feet: rgb(0.6, 0.14, 0.1)
   }),
   punateal: swimmer('Puna teal', 'Spatula puna', 0.48, [4, 12], rgb(0.62, 0.56, 0.47), {
-    col2: rgb(0.1, 0.075, 0.06), cheek: rgb(0.86, 0.82, 0.73), breast: rgb(0.66, 0.57, 0.45), back: rgb(0.36, 0.31, 0.26), prim: rgb(0.2, 0.18, 0.16),
+    col2: rgb(0.1, 0.075, 0.06), cheek: rgb(0.86, 0.82, 0.73), breast: rgb(0.66, 0.57, 0.45), back: rgb(0.36, 0.31, 0.26),
+    prim: rgb(0.2, 0.18, 0.16),
     stern: rgb(0.5, 0.48, 0.45), bill: rgb(0.2, 0.46, 0.72), feet: rgb(0.4, 0.42, 0.44)
   }),
   crestedduck: swimmer('Crested duck', 'Lophonetta specularioides', 0.6, [2, 8], rgb(0.39, 0.31, 0.23), {
-    col2: rgb(0.47, 0.4, 0.32), mask: rgb(0.27, 0.2, 0.15), breast: rgb(0.42, 0.3, 0.21), back: rgb(0.34, 0.27, 0.21), prim: rgb(0.13, 0.11, 0.1),
-    tail: rgb(0.09, 0.08, 0.07), bill: rgb(0.15, 0.15, 0.16), eye: rgb(0.9, 0.55, 0.1), feet: rgb(0.2, 0.2, 0.2), fleck: rgb(0.32, 0.24, 0.17)
+    col2: rgb(0.47, 0.4, 0.32), mask: rgb(0.27, 0.2, 0.15), breast: rgb(0.42, 0.3, 0.21), back: rgb(0.34, 0.27, 0.21),
+    prim: rgb(0.13, 0.11, 0.1),
+    tail: rgb(0.09, 0.08, 0.07), bill: rgb(0.15, 0.15, 0.16), eye: rgb(0.9, 0.55, 0.1), feet: rgb(0.2, 0.2, 0.2),
+    fleck: rgb(0.32, 0.24, 0.17)
   }),
   wilsonsphalarope: swimmer("Wilson's phalarope", 'Phalaropus tricolor', 0.23, [10, 30], rgb(0.86, 0.86, 0.85), {
-    col2: rgb(0.8, 0.8, 0.79), back: rgb(0.52, 0.53, 0.55), breast: WHITE, prim: rgb(0.28, 0.27, 0.27), bill: BLACK, feet: rgb(0.7, 0.62, 0.3),
+    col2: rgb(0.8, 0.8, 0.79), back: rgb(0.52, 0.53, 0.55), breast: WHITE, prim: rgb(0.28, 0.27, 0.27), bill: BLACK,
+    feet: rgb(0.7, 0.62, 0.3),
     when: ['rains']
   }),
   andeangull: flock('Andean gull', 'Chroicocephalus serranus', 1.05, [5, 14], rgb(0.66, 0.68, 0.7), {
-    under: WHITE, flight: rgb(0.84, 0.85, 0.86), head: rgb(0.07, 0.06, 0.055), bill: rgb(0.36, 0.08, 0.06), tip: BLACK, tailc: WHITE, alt: [6, 18]
+    under: WHITE, flight: rgb(0.84, 0.85, 0.86), head: rgb(0.07, 0.06, 0.055), bill: rgb(0.36, 0.08, 0.06), tip: BLACK, tailc: WHITE,
+    alt: [6, 18]
   }),
   blacksiskin: flock('Black siskin', 'Spinus atratus', 0.21, [8, 20], rgb(0.05, 0.05, 0.045), {
-    under: rgb(0.12, 0.11, 0.05), flight: rgb(0.72, 0.62, 0.05), flightu: rgb(0.8, 0.7, 0.08), tailc: rgb(0.4, 0.35, 0.04), glide: 0.1, swirl: 1,
+    under: rgb(0.12, 0.11, 0.05), flight: rgb(0.72, 0.62, 0.05), flightu: rgb(0.8, 0.7, 0.08), tailc: rgb(0.4, 0.35, 0.04), glide: 0.1,
+    swirl: 1,
     alt: [2, 7]
   }),
   andeanswallow: flock('Andean swallow', 'Orochelidon andecola', 0.3, [4, 12], rgb(0.07, 0.09, 0.14), {
@@ -125,7 +136,8 @@ export const FAUNA = {
   }),
   /* the wing white above over its hinder half, black below; a white ruff under the bare head */
   andeancondor: soarer('Andean condor', 'Vultur gryphus', 3.0, rgb(0.045, 0.045, 0.05), {
-    flight: rgb(0.82, 0.82, 0.81), flightu: rgb(0.1, 0.1, 0.11), tip: rgb(0.04, 0.04, 0.045), head: rgb(0.82, 0.76, 0.72), bill: rgb(0.8, 0.74, 0.6),
+    flight: rgb(0.82, 0.82, 0.81), flightu: rgb(0.1, 0.1, 0.11), tip: rgb(0.04, 0.04, 0.045), head: rgb(0.82, 0.76, 0.72),
+    bill: rgb(0.8, 0.74, 0.6),
     n: [1, 3]
   }),
   variablehawk: soarer('Variable hawk', 'Geranoaetus polyosoma', 1.2, rgb(0.36, 0.38, 0.42), {
@@ -144,21 +156,30 @@ const ISLAND = {grassA: rgb(0.31, 0.23, 0.17), grassB: rgb(0.42, 0.36, 0.29), ro
    those that live on the rock of its island */
 const FLAMINGOS = ['jamesflamingo', 'andeanflamingo', 'chileanflamingo'],
   WATERBIRDS = [
-    ...FLAMINGOS, 'punaibis', 'andeanavocet', 'bairds', 'giantcoot', 'punateal', 'crestedduck', 'wilsonsphalarope', 'andeangoose', 'andeangull'
+    ...FLAMINGOS, 'punaibis', 'andeanavocet', 'bairds', 'giantcoot', 'punateal', 'crestedduck', 'wilsonsphalarope', 'andeangoose',
+    'andeangull'
   ],
-  OFF_THE_SALT = ['vicuna', 'punarhea', 'andeangoose', 'punaibis', 'giantcoot', 'punateal', 'crestedduck', 'andeanlapwing', 'bairds', 'punatinamou'];
+  OFF_THE_SALT = ['vicuna', 'punarhea', 'andeangoose', 'punaibis', 'giantcoot', 'punateal', 'crestedduck', 'andeanlapwing', 'bairds',
+    'punatinamou'];
 const INLAND = ['lakes', 'plain', 'hills', 'valley'];
 const LAGOONS = {
-  red: {title: 'The red lagoon', band: 'saltlakes', weight: 3, layouts: INLAND, ground: {brine: rgb(0.44, 0.085, 0.045), water: rgb(0.2, 0.04, 0.025), own: 0.85}},
-  wine: {title: 'The wine-red lagoon', band: 'saltlakes', weight: 1.2, layouts: INLAND, ground: {brine: rgb(0.3, 0.065, 0.075), water: rgb(0.14, 0.03, 0.04), own: 0.8}},
-  green: {title: 'The green lagoon', not: WATERBIRDS, weight: 1.8, layouts: INLAND, ground: {brine: rgb(0.13, 0.42, 0.36), water: rgb(0.03, 0.17, 0.15), own: 0.8}},
-  white: {title: 'The white lagoon', band: 'saltlakes', weight: 1.2, layouts: INLAND, ground: {brine: rgb(0.42, 0.55, 0.56), water: rgb(0.08, 0.15, 0.17), own: 0.45}},
-  mirror: {title: 'The mirror of salt', not: OFF_THE_SALT, season: 'rains', layouts: ['saltflat'], flood: 0.17, still: 0.75, boulders: 150, ground: {...ISLAND, brine: rgb(0.8, 0.8, 0.8), own: -0.92}},
+  red: {title: 'The red lagoon', band: 'saltlakes', weight: 3, layouts: INLAND, ground: {brine: rgb(0.44, 0.085, 0.045),
+  water: rgb(0.2, 0.04, 0.025), own: 0.85}},
+  wine: {title: 'The wine-red lagoon', band: 'saltlakes', weight: 1.2, layouts: INLAND, ground: {brine: rgb(0.3, 0.065, 0.075),
+    water: rgb(0.14, 0.03, 0.04), own: 0.8}},
+  green: {title: 'The green lagoon', not: WATERBIRDS, weight: 1.8, layouts: INLAND, ground: {brine: rgb(0.13, 0.42, 0.36),
+    water: rgb(0.03, 0.17, 0.15), own: 0.8}},
+  white: {title: 'The white lagoon', band: 'saltlakes', weight: 1.2, layouts: INLAND, ground: {brine: rgb(0.42, 0.55, 0.56),
+    water: rgb(0.08, 0.15, 0.17), own: 0.45}},
+  mirror: {title: 'The mirror of salt', not: OFF_THE_SALT, season: 'rains', layouts: ['saltflat'], flood: 0.17, still: 0.75,
+    boulders: 150, ground: {...ISLAND, brine: rgb(0.8, 0.8, 0.8), own: -0.92}},
   bog: {
     title: 'Bofedal', still: 0.6, layouts: ['wetland'],
-    ground: {moor: rgb(0.28, 0.42, 0.085), sand: rgb(0.36, 0.42, 0.13), brine: rgb(0.74, 0.86, 0.98), own: -0.7, water: rgb(0.02, 0.08, 0.12), salt: 0}
+    ground: {moor: rgb(0.28, 0.42, 0.085), sand: rgb(0.36, 0.42, 0.13), brine: rgb(0.74, 0.86, 0.98), own: -0.7,
+    water: rgb(0.02, 0.08, 0.12), salt: 0}
   },
-  crust: {title: 'The plain of salt', not: [...OFF_THE_SALT, ...WATERBIRDS], season: 'dry', layouts: ['saltflat'], flood: -0.32, crust: 1, boulders: 150, ground: ISLAND}
+  crust: {title: 'The plain of salt', not: [...OFF_THE_SALT, ...WATERBIRDS], season: 'dry', layouts: ['saltflat'], flood: -0.32,
+    crust: 1, boulders: 150, ground: ISLAND}
 };
 /* volcanoes: the row of cones on its horizon (volcanoes.js; far: how many); lagoons: above; shallow: its lakes are that
    deep at the most; air: how thick the air is; stars: how many more a night has. ground.salt: its shores are salt.
@@ -203,11 +224,13 @@ export const REGION = {
     'ichu', 'pajabrava', 'distichia', 'oxychloe', 'werneria', 'andeangentian', 'pycnophyllum', 'puskayo', 'nototriche', 'calandrinia'
   ],
   flowerN: [5, 7],
-  fauna: ['vicuna', 'jamesflamingo', 'andeanflamingo', 'chileanflamingo', 'punarhea', 'andeangoose', 'andeancondor', 'culpeo', 'viscacha', 'andeangull',
+  fauna: ['vicuna', 'jamesflamingo', 'andeanflamingo', 'chileanflamingo', 'punarhea', 'andeangoose', 'andeancondor', 'culpeo',
+    'viscacha', 'andeangull',
     'andeannightjar'],
   faunaN: [6, 8],
   smallLife: [
-    'punaibis', 'andeanavocet', 'andeanlapwing', 'bairds', 'punatinamou', 'giantcoot', 'punateal', 'crestedduck', 'wilsonsphalarope', 'blacksiskin',
+    'punaibis', 'andeanavocet', 'andeanlapwing', 'bairds', 'punatinamou', 'giantcoot', 'punateal', 'crestedduck', 'wilsonsphalarope',
+    'blacksiskin',
     'andeanswallow', 'variablehawk'
   ],
   smallN: [4, 6]

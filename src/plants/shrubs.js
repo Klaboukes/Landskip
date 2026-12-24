@@ -13,7 +13,7 @@ import {TAU, lerp, times, mix3, clamp, handOn} from '../world/world.js';
 import {W, lit, shady, SUN, SUNH, add, norm, faces, HEART, heightAt} from '../paint/paint.js';
 import {leafage} from '../paint/brush.js';
 import {hand, stroke, wood, rooted, snowOn, lump, lighter} from './trees.js';
-import {welwitschia} from './dryland.js';
+import {welwitschia, fingers} from './dryland.js';
 
 let R = Math.random;
 const between = (a, b) => a + (b - a) * R();
@@ -100,11 +100,12 @@ const PKIND = {
 const CACTUS = {
   saguaro: {w: 0.06, arms: 1}, cardon: {w: 0.07, trunk: 0.2, branch: 7}, organ: {w: 0.045, stems: 11, spread: 0.24},
   senita: {w: 0.04, stems: 13, spread: 0.2, shaggy: 1}, candelabra: {w: 0.04, trunk: 0.42, branch: 15, crown: 0.3},
+  galapagos: {w: 0.058, trunk: 0.26, branch: 7, crown: 0.24},
   /* the cardón of the Andes: a stout column in a fleece of golden spines, and many arms that leave it low and climb beside it */
   pasacana: {w: 0.085, arms: 1, fleece: [0.62, 0.5, 0.27]}
 };
 const CKIND = {
-  Carnegiea: 'saguaro', Pachycereus: 'cardon', Stenocereus: 'organ', Lophocereus: 'senita', Euphorbia: 'candelabra',
+  Jasminocereus: 'galapagos', Carnegiea: 'saguaro', Pachycereus: 'cardon', Stenocereus: 'organ', Lophocereus: 'senita', Euphorbia: 'candelabra',
   Leucostele: 'pasacana'
 };
 
@@ -117,7 +118,7 @@ const CKIND = {
    length), up: how steeply it stands; wands: how many leafy wands rise out of it, set with needles from foot to tip (a
    rosemary), as long and wide (of the height); heads: flowers in large heads (1 round, 2 flat); spikes: flowers on
    spikes over the leaf; stilts: a mangrove on its roots; open: no body, its stems show (a thorn, a creosote bush);
-   cact: pads, cholla, barrel, the cacti that grow as shrubs */
+   cact: pads, cholla, barrel, fingers, the cacti that grow as shrubs */
 const BBASE = {
   lumps: 4, lump: 0.62, flat: 0.8, crown: 1.15, spread: 1.15, stems: 3, arch: 0.1, rods: 0, dabs: 3, fine: 1, lights: 1,
   droop: 0, core: 1, heads: 0, spikes: 0, stilts: 0, open: 0, lift: 0.05, canes: 0, shoots: 0, wands: 0,
@@ -159,7 +160,7 @@ const BUSH = {
     long: 0.42, wide: 0.05, up: 0.55
   },
   yareta: {cact: 'yareta', stems: 0, lift: 0},
-  pads: {cact: 'pads'}, cholla: {cact: 'cholla'}, barrel: {cact: 'barrel'}
+  fingers: {cact: 'fingers'}, pads: {cact: 'pads'}, cholla: {cact: 'cholla'}, barrel: {cact: 'barrel'}
 };
 const BKIND = {
   Juniperus: 'needle', Pinus: 'needle', Ulex: 'spiny', Betula: 'heath', 'Salix arctica': 'mat', Salix: 'vase',
@@ -170,7 +171,7 @@ const BKIND = {
   'Rhododendron ferrugineum': 'heath', Camellia: 'egg', Artemisia: 'sage', Prunus: 'thicket', Rosa: 'spray',
   Sambucus: 'elder', Salvadora: 'drape', Calotropis: 'vase', Scaevola: 'drape', Gardenia: 'egg', Myrtus: 'dome',
   Cistus: 'mound', Pistacia: 'broad', Salvia: 'wands', Euphorbia: 'mound', Simmondsia: 'thicket',
-  Cylindropuntia: 'cholla', Opuntia: 'pads', Ferocactus: 'barrel', Justicia: 'airy', Calliandra: 'thorn',
+  Brachycereus: 'fingers', Cylindropuntia: 'cholla', Opuntia: 'pads', Ferocactus: 'barrel', Justicia: 'airy', Calliandra: 'thorn',
   Empetrum: 'mat', Cassiope: 'heath', Arctous: 'mat', Vaccinium: 'heath', Hydrangea: 'heads', Kerria: 'spray',
   Nandina: 'vase', Lespedeza: 'spray', Enkianthus: 'vase', Shepherdia: 'vase', Ericameria: 'wands', Elaeagnus: 'vase',
   Rhus: 'vase', Alnus: 'vase', Acanthus: 'spikes', Plumeria: 'vase', Chrysobalanus: 'drape', Heteromeles: 'egg',
@@ -181,7 +182,7 @@ const BKIND = {
   Suriana: 'egg', Heliotropium: 'mound', Lantana: 'thicket', Ambrosia: 'sage', Aegiceras: 'egg', Volkameria: 'drape',
   Ipomoea: 'vase', Combretum: 'spray', Byrsonima: 'vase', 'Senna alata': 'spikes',
   Acanthosicyos: 'spiny', Tetraena: 'mound', Rhigozum: 'thorn', Arthraerua: 'wands', Tamarix: 'wands',
-    Parkinsonia: 'airy'
+    Parkinsonia: 'airy', Cordia: 'thicket', Cryptocarpus: 'drape', Gossypium: 'vase', Miconia: 'egg', Nolana: 'mound', Psidium: 'egg'
 };
 
 const frames = new Map();
@@ -1787,6 +1788,7 @@ export function plant(brush, dice, x, y, z, height, specimen, sunlight, density)
   else if (kind === 'wands' && frame.arms) arms(x, y, z, height, specimen, sunlight, frame);
   else if (kind === 'caudex') caudex(x, y, z, height, specimen, sunlight);
   else if (kind === 'wands') wands(x, y, z, height, specimen, sunlight);
+  else if (frame.cact === 'fingers') fingers(dice, x, y, z, height, specimen, sunlight);
   else if (frame.cact === 'pads') pads(x, y, z, height, specimen, sunlight);
   else if (frame.cact === 'cholla') cholla(x, y, z, height, specimen, sunlight);
   else if (frame.cact === 'yareta') yareta(x, y, z, height, specimen, sunlight);

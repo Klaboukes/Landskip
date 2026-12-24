@@ -14,7 +14,7 @@ import {viewsOf} from './crowds.js';
 
 /* how well a place shows on the loop of the eye, summed over a round: ahead, neither under the eye nor far off.
    views: [x, z, , look x, look z] */
-const worth = (views, x, z, near, far) =>
+export const worth = (views, x, z, near, far) =>
   views.reduce((sum, [eyeX, eyeZ, , lookX, lookZ]) => {
     const dx = x - eyeX,
       dz = z - eyeZ,
@@ -300,7 +300,7 @@ export function floes(W) {
   }
 }
 
-const thinned = W => viewsOf(W).filter((_, i) => i % 3 === 0);
+export const thinned = W => viewsOf(W).filter((_, i) => i % 3 === 0);
 
 /* THE COLONY: on a low rise of bare ground by the sea, where the eye has it before it longest. low, high: how high
    over the water; level: how flat; sea: the furthest it may be to the water; members: so many of them the eye can be

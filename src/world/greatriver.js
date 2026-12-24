@@ -112,11 +112,11 @@ export function layRiver(W) {
             level * smooth(0, beach, inland)
           : Math.max(-how.deep, inland * how.falls + level * smooth(0, -9, inland));
       if (bars.length) height = Math.max(height, onBar(u, v, x, z));
-      /* and clear of the way of the eye: there it is deep */
+      /* and clear of the way of the eye: there it is deep, and from there it comes up as gently as any beach */
       const [off] = offLoop(W, x, z),
         [near, far] = how.open,
-        uneven = off + 11 * noise(x, z, 26);
-      height = Math.min(height, lerp(-how.deep, 7, smooth(near, far, uneven)));
+        dry = off + 11 * noise(x, z, 34) - far;
+      height = Math.min(height, dry > 0 ? dry * 0.16 : Math.max(-how.deep, (dry * how.deep) / (far - near)));
       W.h[j * GRID + i] = SEA + height - W.flood;
     }
   /* past the edge of the map: the shore goes on, and on the other hand the river */

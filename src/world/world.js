@@ -2553,11 +2553,15 @@ const STONE_TOP = 0.88; /* its painted top, in shares of that */
    boughs that go out to the side, seen from there, and on them the seats, all turned to the open. Where no tree will do
    there is no troop. By dice of its own, so that nothing else in a world changes */
 function perches(W) {
-  const taken = [];
+  const taken = [],
+    kinds = []; /* of what kind each of those troops is */
   W.groups = W.groups.filter(group => {
     if (!group.species.def.perched) return true;
     /* two troops at the most, along a river or a shore: far from the water there are none */
     if (taken.length > (W.biomeDef.troops || 2) - 1 || (!W.creek && W.layout !== 'coast')) return false;
+    /* and of a kind that has a number of its own no more than that (troops, of the kind) */
+    const most = group.species.def.troops;
+    if (most && kinds.filter(kind => kind === group.species).length >= most) return false;
     const R = mkRng(W.seed * 4421 + 19 + taken.length),
       [nearest, furthest] = group.species.def.perched;
     let best = null,
@@ -2602,6 +2606,7 @@ function perches(W) {
     }
     if (!best) return false;
     taken.push(best.plant);
+    kinds.push(group.species);
     const {plant, up, eyeX, eyeZ, thick} = best,
       facing = Math.atan2(eyeZ - plant.z, eyeX - plant.x),
       perch = {boughs: [], seats: []};

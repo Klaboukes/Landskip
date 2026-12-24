@@ -89,7 +89,7 @@ export const LOW = {
     lies: {beds: [16, 21], r: [9, 22], near: [2, 26], most: 980}
   }
 };
-/* plume: it sits on a bough over the water as the monkeys do (hoatzin.js), low: how high that is; snub: a monkey without
+/* plume: it sits on a bough over the water as the monkeys do (hoatzin.js), low: how high that is, troops: how many groups of it at the most; snub: a monkey without
    the nose of the proboscis (proboscis.js) */
 export const FAUNA = {
   boto: {
@@ -111,7 +111,7 @@ export const FAUNA = {
     legc: rgb(0.3, 0.075, 0.025), tailc: rgb(0.44, 0.15, 0.04), face: rgb(0.06, 0.05, 0.05), groups: [1, 1]
   }),
   hoatzin: quad('Hoatzin', 'Opisthocomus hoazin', 0.5, [3, 6], 'bank', rgb(0.17, 0.115, 0.08), rgb(0.6, 0.45, 0.28), {
-    len: 0.7, perched: [12, 34], plume: 1, low: [2.4, 4], nograze: 1, col: rgb(0.17, 0.11, 0.075), neckc: rgb(0.5, 0.36, 0.2),
+    len: 0.7, perched: [12, 34], plume: 1, low: [2.4, 4], troops: 3, nograze: 1, col: rgb(0.17, 0.11, 0.075), neckc: rgb(0.5, 0.36, 0.2),
     bellyc: rgb(0.62, 0.42, 0.24), flight: rgb(0.46, 0.15, 0.05), crest: rgb(0.52, 0.24, 0.08), face: rgb(0.16, 0.4, 0.68), tip: rgb(0.86, 0.76, 0.56),
     groups: [2, 3]
   }),
@@ -156,9 +156,9 @@ export const FAUNA = {
   })
 };
 /* THE REGION, as those of BIOMES in nature.js. greatriver: how its land is laid, by its shape (greatriver.js): ring: the
-   loop of the eye, in metres; open: from where to where from it the ground comes up; beach: how wide the sand is, least and
-   most; falls: how steeply its bed goes down, deep: how far; lanes: its islands: [across the stream, half as long, half as
-   wide]; bars: how many banks of sand; shore: how far its shore lies; flood, of a season: how far the water stands
+   loop of the eye, in metres; open: how far from it the bed begins to come up, and how far off the water ends at the
+   least; beach: how wide the sand is, least and most; falls: how steeply its bed goes down, deep: how far; lanes: its
+   islands: [across the stream, half as long, half as wide]; bars: how many banks of sand; shore: how far its shore lies; flood, of a season: how far the water stands
    higher than at low water. farbanks: how many rows of far forest stand over the water (farbanks.js); troops: how many
    groups may sit in the trees by the water */
 export const REGION = {
@@ -178,15 +178,15 @@ export const REGION = {
   titles: {river: 'The great river', wetland: 'The drowned forest', lakes: 'Lake of the giant lilies'},
   greatriver: {
     river: {
-      ring: 104, open: [9, 40], beach: [9, 40], falls: 0.11, deep: 7, shore: 104, wide: 1, bars: 7,
+      ring: 104, open: [4, 26], beach: [9, 40], falls: 0.11, deep: 7, shore: 104, wide: 1, bars: 7,
       lanes: [[-128, 130, 24], [-52, 88, 19], [4, 74, 23], [62, 105, 17]], eye: {ahead: 0.46, over: 3.3, swell: 4, above: [3, 6, 5]}
     },
     wetland: {
-      ring: 96, open: [4, 19], beach: [10, 24], falls: 0.14, deep: 5.5, bars: 0,
+      ring: 96, open: [1, 15], beach: [10, 24], falls: 0.14, deep: 5.5, bars: 0,
       eye: {ahead: 0.36, from: -1.6, to: -1.1, over: 2.7, swell: 1.8, above: [5, 6, 5]}
     },
     lakes: {
-      ring: 100, open: [12, 38], beach: [9, 20], falls: 0.09, deep: 4.2, shore: 58, isle: 26, bars: 0,
+      ring: 100, open: [8, 25], beach: [9, 20], falls: 0.09, deep: 4.2, shore: 58, isle: 26, bars: 0,
       eye: {ahead: 0.5, from: -1.3, to: -0.3, over: 3, swell: 3.4, above: [5, 6, 5]}
     }
   },
@@ -199,7 +199,7 @@ export const REGION = {
   farbanks: 3,
   cumulus: {n: [9, 15], towers: [1.4, 3.4]},
   clouds: 0.05,
-  troops: 4,
+  troops: 5,
   looks: {golden: 1.6, rose: 1.5, silver: 1.1, azure: 1.1, ember: 0.9, jade: 0.7},
   sky: {mist: 1.7, storm: 1, rain: 1, grey: 0.6, noon: 0.8},
   ground: {
@@ -296,7 +296,7 @@ Pied lapwing: It runs on the river beaches, and lays its eggs in bare sand once 
 Muscovy duck: The people of South America tamed it long before Columbus. The wild one is black and shy, and sleeps in trees.
 `;
 export const PLACE = {
-  name: 'The Amazon', at: [-2.7, -61.5], good: [2253, 2258, 2209, 2218, 2231],
+  name: 'The Amazon', at: [-2.7, -61.5], good: [2258, 2218, 2209, 2223, 2231],
   story:
     'About a fifth of all the river water on Earth runs to the sea here. Between the lowest and the highest water lie some ten metres, and for half of the year the forest beside it stands flooded. | ' +
     'The Rio Negro is as dark as tea, the Solimões pale with silt. Where they meet, below Manaus, they flow side by side for kilometres before they mix.'

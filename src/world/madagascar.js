@@ -169,7 +169,7 @@ export const FAUNA = {
 export const REGION = {
   title: 'Madagascar',
   where: 'the dry west of the island',
-  weight: 2,
+  weight: 1.3,
   lean: 0.35,
   seasons: {dry: 3, wet: 2.2},
   season: {

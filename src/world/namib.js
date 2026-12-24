@@ -122,7 +122,7 @@ export const REGION = {
   inselbergs: {plain: 7, hills: 4},
   title: 'The Namib',
   where: 'the Namib, Namibia',
-  weight: 0.6,
+  weight: 1,
   seasons: {dry: 3, wet: 1.4},
   season: {
     dry: {name: 'dry season'},

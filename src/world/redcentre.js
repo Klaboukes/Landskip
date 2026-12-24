@@ -160,7 +160,7 @@ export const FAUNA = {
 export const REGION = {
   title: 'The red centre',
   where: 'the heart of Australia',
-  weight: 2,
+  weight: 1,
   lean: 0.55, dry: 1, inland: 1, apart: 1, pools: 1, ranges: 1, worn: 0.5,
   seasons: {dry: 3, wet: 2.4},
   season: {

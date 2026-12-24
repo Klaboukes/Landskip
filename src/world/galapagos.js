@@ -160,7 +160,7 @@ export const REGION = {
   lean: 0.6, apart: 1,
   title: 'The Galápagos',
   where: 'the Galápagos Islands, Ecuador',
-  weight: 0.6,
+  weight: 1,
   seasons: {dry: 2.4, wet: 1.6},
   season: {
     dry: {name: 'garúa season', looks: {silver: 5, jade: 0.8, azure: 0.8, golden: 0.6}, sky: {mist: 2.4, grey: 1.6, noon: 0.4}},

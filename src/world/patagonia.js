@@ -174,7 +174,7 @@ const WATERS = {
 export const REGION = {
   title: 'Southern Patagonia',
   where: 'the far south of the Andes',
-  weight: 2.4,
+  weight: 1,
   lean: 0.35, apart: 1, towers: 1, lenses: [1, 4], growlers: [5, 12], lagoons: WATERS, air: 0.6,
   seasons: {spring: 2, summer: 1.8, autumn: 3.4, winter: 1},
   season: {

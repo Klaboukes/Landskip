@@ -104,7 +104,7 @@ export const FAUNA = {
 export const REGION = {
   title: 'Kamchatka',
   where: 'the volcanoes at the end of Asia',
-  weight: 2,
+  weight: 1,
   lean: 0.15, snowcones: {plume: 0.7}, air: 0.62,
   seasons: {summer: 3, autumn: 3, winter: 1.8},
   season: {

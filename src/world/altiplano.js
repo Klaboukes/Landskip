@@ -188,7 +188,7 @@ const LAGOONS = {
 export const REGION = {
   title: 'The Altiplano',
   where: 'the high plain of the Andes',
-  weight: 2,
+  weight: 1,
   lean: 0.6, inland: 1, apart: 1, volcanoes: 1, lagoons: LAGOONS, shallow: 0.9, worn: 0.6, air: 0.7, stars: 2.2,
   seasons: {dry: 3, rains: 2.2},
   season: {

@@ -107,7 +107,7 @@ export const FAUNA = {
     basks: 0.6, flats: 60, hab: 'pool', groups: [1, 2]
   }),
   redhowler: quad('Juruá red howler', 'Alouatta juara', 0.6, [4, 7], 'bank', rgb(0.42, 0.125, 0.03), rgb(0.55, 0.25, 0.08), {
-    len: 0.7, perched: [14, 44], snub: 1, nograze: 1, hood: rgb(0.34, 0.09, 0.025), collar: rgb(0.47, 0.15, 0.035), bellyc: rgb(0.5, 0.21, 0.06),
+    len: 0.7, perched: [12, 36], snub: 1, low: [3.2, 4.8], nograze: 1, hood: rgb(0.34, 0.09, 0.025), collar: rgb(0.47, 0.15, 0.035), bellyc: rgb(0.5, 0.21, 0.06),
     legc: rgb(0.3, 0.075, 0.025), tailc: rgb(0.44, 0.15, 0.04), face: rgb(0.06, 0.05, 0.05), groups: [1, 1]
   }),
   hoatzin: quad('Hoatzin', 'Opisthocomus hoazin', 0.5, [3, 6], 'bank', rgb(0.17, 0.115, 0.08), rgb(0.6, 0.45, 0.28), {

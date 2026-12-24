@@ -21,7 +21,7 @@ import {guanoAt} from '../world/icecoast.js';
 import {grass as grassP, reed as reedP, flower as flowerP, cushion as cushionP} from './herbs.js';
 import {
   W, startTime, NOW, heightAt, normalAt, lit, sunVis, shadeAt, SUNK, BACK, groundAlb, meadowAlb, snowAt, fieldMask,
-  FIELDS, SUN, SUNH, shadowLength, glowOf, faces, HEART, day, SURF, UNDER_THE_SEA, colOf, hooks, hang, COMMON,
+  FIELDS, rimAt, SUN, SUNH, shadowLength, glowOf, faces, HEART, day, SURF, UNDER_THE_SEA, colOf, hooks, hang, COMMON,
   lightReef, RANKD, RANKC, keepAt, builtFor, RANKL, LOWLOD, dropTile, regions, scene
 } from '../paint/paint.js';
 import {FLORA, LOW, growsAs} from '../world/nature.js';
@@ -795,9 +795,18 @@ function standAnywhere(lowKind, x, z, above, wood) {
       : (def.where === 'wood' ? wood : 1 - wood) *
           smooth(0.55, 0.65, fieldAt(W, x, z, lowKind.k + 5)) *
           0.5; /* what covers the ground: in stretches, a patch here and there */
+  if (def.where === 'rim') return rimAt(lowKind, x, z, above) * 1.2;
   if (def.where === 'wood') return wood * smooth(0.5, 0.6, fieldAt(W, x, z, lowKind.k + 5)) * 1.2;
   if (def.where === 'shore') return (1 - smooth(1.6, 3.2, above)) * smooth(0.46, 0.56, fieldAt(W, x, z, lowKind.k + 5));
   return smooth(0.52, 0.62, fieldAt(W, x, z, lowKind.k + 5)) * (1 - wood) * 0.8;
+}
+/* a flower that comes in several colours (tints): most have the first; in patches of their own most have the second; and
+   one in three has any of them, so that a drift is never of one colour */
+function tintAt(def, id, x, z) {
+  const roll = (id * 0.6180339887) % 1,
+    patch = fbm(x * 0.045 + W.nz * 1.7, z * 0.045 + W.nx * 2.3, 2);
+  if (roll < 0.36) return def.tints[Math.floor((roll / 0.36) * def.tints.length)];
+  return def.tints[patch > 0.58 ? 1 : 0];
 }
 function lowKinds() {
   const rowAngle = mkRng(W.seed * 5 + 1)() * TAU;
@@ -832,7 +841,17 @@ function sow(ci, cj, {B, grasses, reed, flowers, rc, rs}, begin, out) {
         out(def, newId(), x + stepBetween(-0.7, 0.7), z + stepBetween(-0.7, 0.7), stepBetween(def.h[0], def.h[1]));
     }
   }
-  if (above < W.banks.grass[0]) return;
+  if (above < W.banks.grass[0]) {
+    /* below the grass there is only what stands round the water of a salt lake (rimAt in paint.js) */
+    for (const lowKind of flowers)
+      if (lowKind.def.where === 'rim' && stepDice() < rimAt(lowKind, x, z, above) * 1.2)
+        for (let k = 0; k < 2; k++)
+          out(
+            lowKind.def, newId(), x + stepBetween(-0.8, 0.8), z + stepBetween(-0.8, 0.8),
+            stepBetween(lowKind.def.h[0], lowKind.def.h[1])
+          );
+    return;
+  }
   const wood = smooth(B.woodAt, B.woodAt + 0.13, woodAt(W, x, z)) * Math.min(1, B.cover);
   /* under water: sea grass and the crusts in fields of their own, what lies and sits on the floor between the corals */
   if (W.under) {
@@ -853,7 +872,7 @@ function sow(ci, cj, {B, grasses, reed, flowers, rc, rs}, begin, out) {
   /* tufts and loose flowers stand in patches, thick here and thin there, with ground between that the brush alone
      covers: one to every step of the ground they were a pattern (step 58). Not the fields of flowers, which are meant
      thick */
-  const patchy = 0.3 + 0.7 * smooth(0.4, 0.58, fbm(x * 0.085 + W.nx * 1.3, z * 0.085 + W.nz * 1.7, 2));
+  const patchy = (grass && grass.def.silk ? 0.75 : 0.3) + (grass && grass.def.silk ? 0.25 : 0.7) * smooth(0.4, 0.58, fbm(x * 0.085 + W.nx * 1.3, z * 0.085 + W.nz * 1.7, 2));
   if (
     grass &&
     stepDice() < (grass.def.sparse || 1) * (1 - 0.6 * wood) * (W.snow ? 0.3 : 1) * smooth(...W.banks.grass, above) * patchy * open
@@ -862,6 +881,14 @@ function sow(ci, cj, {B, grasses, reed, flowers, rc, rs}, begin, out) {
       grass.def, newId(), x, z,
       stepBetween(grass.def.h[0], grass.def.h[1]) * (0.8 + 0.5 * fbm(x * 0.03 + W.nz, z * 0.03 + W.nx, 2))
     );
+  /* feather grass in flower stands closer: more of it between the tussocks */
+  if (grass && grass.def.silk && above > W.banks.grass[1])
+    for (let k = 1; k < (grass.def.crowd || 1); k++)
+      if (stepDice() < patchy * open * (1 - 0.6 * wood))
+        out(
+          grass.def, newId(), x + stepBetween(-0.85, 0.85), z + stepBetween(-0.85, 0.85),
+          stepBetween(grass.def.h[0], grass.def.h[1])
+        );
   for (const lowKind of flowers) {
     const def = lowKind.def,
       thickness = stand(lowKind, x, z, above, wood);
@@ -885,6 +912,8 @@ function sow(ci, cj, {B, grasses, reed, flowers, rc, rs}, begin, out) {
       flowerZ = u * rs + v * rc;
     }
     out(def, newId(), flowerX, flowerZ, plantHeight);
+    for (let k = 1; k < (def.crowd || 1); k++)
+      out(def, newId(), x + stepBetween(-0.85, 0.85), z + stepBetween(-0.85, 0.85), stepBetween(def.h[0], def.h[1]));
   }
 }
 /* WHERE THE LOW PLANTS ARE, for the eye that is sent to one (visit.js): a Map of each kind to places where it stands
@@ -1083,7 +1112,7 @@ hooks.herbs = function* (tile, level, early) {
           ? reedP(layOn, level, id, def, x, z, height, colour, lightShare, heightAt, ripeness)
           : def.kind === 'cushion'
             ? cushionP(
-              layOn, level, id, def, x, z, height, colour, albedo, lightShare, heightAt, def.rows ? rc : undefined, rs,
+              layOn, level, id, def, x, z, height, colour, albedo || colour, lightShare, heightAt, def.rows ? rc : undefined, rs,
               W.ground.rock2 || W.ground.rock
             )
             : def.kind === 'fungus'
@@ -1095,7 +1124,8 @@ hooks.herbs = function* (tile, level, early) {
       if (Math.abs(lowPlant.x - tile.cx) <= tile.half && Math.abs(lowPlant.z - tile.cz) <= tile.half) {
         birth = NOW + random();
         paintOne(
-          lowPlant.d, lowPlant.id, lowPlant.x, lowPlant.z, lowPlant.hh, colOf(lowPlant.d),
+          lowPlant.d, lowPlant.id, lowPlant.x, lowPlant.z, lowPlant.hh,
+          lowPlant.d.tints ? lowPlant.d.tints[lowPlant.id % lowPlant.d.tints.length] : colOf(lowPlant.d),
           meadowAlb(lowPlant.x, lowPlant.z), normalAt(lowPlant.x, lowPlant.z), shadeAt(lowPlant.x, lowPlant.z)
         );
       }
@@ -1146,7 +1176,7 @@ hooks.herbs = function* (tile, level, early) {
         sow(startI + i, startJ + j, kinds, begin, (def, id, x, z, height) => {
           const share = fungi.length ? roomFor(x, z) : 1;
           const tall = def.kind === 'grass' ? height * share : height;
-          if (share) paintOne(def, id, x, z, tall, colOf(def), albedo, normal, lightShare);
+          if (share) paintOne(def, id, x, z, tall, def.tints ? tintAt(def, id, x, z) : colOf(def), albedo, normal, lightShare);
         });
       }
   if (level < 2)

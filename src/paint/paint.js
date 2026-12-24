@@ -1112,6 +1112,30 @@ export let CANOPY = [
   0.06, 0.12, 0.05
 ]; /* the woods seen from far off, as one tone: what this world's trees have for leaves */
 export const colOf = def => (def.col && !Array.isArray(def.col) ? def.col[W.season] || def.col.all : def.col);
+/* FEATHER GRASS IN FLOWER (silk, in steppe.js): the land it stands on has the sheen of its plumes, far past where they
+   are painted one by one. A world has two grasses, each with its own stretches (grasses, in flora.js: the same sum).
+   silkAt: how much of the ground there it covers, 0 to 1, and in SILK_COL its colour */
+let SILKS = [];
+const SILK_COL = [0, 0, 0];
+function silkAt(x, z) {
+  if (!SILKS.length) return 0;
+  const second = smooth(0.45, 0.55, fieldAt(W, x, z, 7));
+  let all = 0;
+  SILK_COL[0] = SILK_COL[1] = SILK_COL[2] = 0;
+  for (const {col, only, first} of SILKS) {
+    const share = only ? 1 : first ? 1 - second : second;
+    all += share;
+    for (let i = 0; i < 3; i++) SILK_COL[i] += col[i] * share;
+  }
+  if (all > 0) for (let i = 0; i < 3; i++) SILK_COL[i] /= all;
+  return all;
+}
+/* A RIM ROUND THE WATER (where: 'rim'): glasswort stands in a band along the edge of a salt lake, from where its foot is
+   wet to where the ground is dry: how thick, at a height above the water */
+let RIMS = [];
+export const rimAt = (entry, x, z, above) =>
+  smooth(0.04, 0.16, above) * (1 - smooth(0.7, 1.45, above + (valueNoise(x * 0.3 + W.nx, z * 0.3 + W.nz) - 0.5) * 0.7)) *
+  smooth(0.3, 0.46, fieldAt(W, x, z, entry.k + 5));
 export function fieldMask(field, x, z, elevation) {
   const from = W.banks.grass[0] + 0.2;
   if (elevation < from) return 0;
@@ -1199,6 +1223,8 @@ export function groundAlb(x, z, height, ny) {
      five has it, or the far land would be all earth */
   if (ground.tufts)
     colour = mix3(colour, ground.tufts, 0.75 * smooth(0.55, 0.7, n3) * smooth(0.34, 0.52, n1) * smooth(1.4, 2.6, elevation));
+  const silk = silkAt(x, z);
+  if (silk > 0) colour = mix3(colour, SILK_COL, silk * (0.16 + 0.4 * smooth(0.3, 0.7, n1) + 0.3 * smooth(0.45, 0.8, n3)));
   if (elevation > W.banks.grass[0] + 0.2)
     for (const field of FIELDS) {
       const amount = fieldMask(field, x, z, elevation);
@@ -1254,6 +1280,9 @@ export function groundAlb(x, z, height, ny) {
     elevation > 0
       ? mix3(ground.sand, colour, smooth(...W.banks.sand, elevation + (n1 - 0.5) * (W.banks.sand[1] - W.banks.sand[0]) * 1.11))
       : mix3(ground.sand, mix3(ground.sand, ground.bed || BED_COLOR, 0.62), smooth(1, 20, -elevation + (n1 - 0.5) * 8));
+  if (RIMS.length && elevation > 0 && elevation < 1.9)
+    for (const rim of RIMS)
+      colour = mix3(colour, rim.col, rimAt(rim.low, x, z, elevation) * rim.tint * (0.55 + 0.45 * smooth(0.25, 0.6, n3)));
   /* dunes: their sand, and the pale clay of the pans between them (world/dunes.js) */
   if (W.dunes && elevation > 0) {
     const pan = W.dunes.panAt(x, z);
@@ -1656,6 +1685,7 @@ function buildGround(k, lv, strokes, base, early, time) {
     if (grassy && elevation > W.banks.grass[0] && steep < 0.4)
       strokes.a[at + 28] =
         grassy *
+        (1 + 0.8 * silkAt(x, z)) /* nothing shows the wind as its plumes do */ *
         (W.dunes ? 1 - W.dunes.bareAt(x, z) : 1) *
         smooth(W.banks.grass[0], W.banks.sand[1], elevation) *
         (1 - smooth(0.16, 0.4, steep)) *
@@ -2799,6 +2829,15 @@ export function setWorld(world, time) {
     : world.low
         .filter(entry => entry.def.kind === 'flower' && entry.def.where !== 'field')
         .map(entry => ({k: entry.k, col: colOf(entry.def), amount: entry.amount, where: entry.def.where}));
+  {
+    const grasses = world.low.filter(entry => entry.def.kind === 'grass');
+    SILKS = grasses
+      .map((entry, i) => ({col: entry.def.silk, only: grasses.length < 2, first: !i}))
+      .filter(silk => silk.col);
+    RIMS = world.low
+      .filter(entry => entry.def.where === 'rim')
+      .map(entry => ({low: entry, col: colOf(entry.def), tint: entry.def.tint}));
+  }
   FIELDS = world.low
     .filter(entry => entry.def.where === 'field' || (entry.def.kind === 'cushion' && entry.def.where === 'meadow'))
     .map(entry => ({

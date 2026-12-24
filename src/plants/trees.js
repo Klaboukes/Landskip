@@ -144,7 +144,7 @@ const KIND = {
   Artocarpus: 'dense', Barringtonia: 'dense', Thespesia: 'dense', Kigelia: 'dense', Sclerocarya: 'plane',
   Ceratonia: 'holm', Taxus: 'yew', Ilex: 'holly', Prosopis: 'thorn', Olneya: 'thorn', Parkinsonia: 'thorn',
   Chilopsis: 'thorn', Balanites: 'thorn', Bursera: 'thorn', Rhizophora: 'mangrove', Bruguiera: 'mangrove',
-  Heritiera: 'sundari', Avicennia: 'avicennia', Excoecaria: 'low', Betula: 'birch', 'Betula pubescens': 'downy',
+  Elaeagnus: 'fruit', Heritiera: 'sundari', Avicennia: 'avicennia', Excoecaria: 'low', Betula: 'birch', 'Betula pubescens': 'downy',
   'Bursera simaruba': 'plane', Coccoloba: 'low', Cordia: 'fruit', Tabebuia: 'fruit', Guaiacum: 'holm', Aesculus: 'low',
   'Quercus agrifolia': 'oak', Hesperocyparis: 'cypress', 'Betula papyrifera': 'paper', 'Betula platyphylla': 'downy', Sonneratia: 'keora',
   Corymbia: 'gum', 'Eucalyptus camaldulensis': 'redgum', Eucalyptus: 'mulga', Acacia: 'mulga', 'Acacia estrophiolata': 'willow',

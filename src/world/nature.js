@@ -1187,7 +1187,7 @@ const AIR = {
   /* what flies at night: an owl that quarters the ground some 5, a nightjar 7, a small bat 5 (4 to 7 as it hunts), a
      free-tailed bat and the great fruit bats 10 */
   Tyto: 5, Strix: 6, Caprimulgus: 7, Chordeiles: 8, Pipistrellus: 5, Tadarida: 10, Eidolon: 10, Pteropus: 9, Noctilio: 6,
-  Haliastur: 10, Milvus: 9.5, Gygis: 9, Nipponoluciola: 0.5,
+  Haliastur: 10, Circus: 8, Pastor: 11, Melanocorypha: 10, Alauda: 10, Ichthyaetus: 12, Milvus: 9.5, Gygis: 9, Nipponoluciola: 0.5,
   /* pigeons and auks are fast for their size, martins and marsh terns slow */
   Columba: 16, Patagioenas: 16, Ducula: 15, Streptopelia: 14, Spilopelia: 13, Trichoglossus: 14, Uria: 18, Alle: 15, Coloeus: 12.5,
   Turdus: 12.5, Fulmarus: 13, Ardenna: 13, Delichon: 10, Progne: 10, Tachycineta: 10, Petrochelidon: 10, Ptyonoprogne: 10,

@@ -162,6 +162,7 @@ const BKIND = {
   Rhus: 'vase', Alnus: 'vase', Acanthus: 'spikes', Plumeria: 'vase', Chrysobalanus: 'drape', Heteromeles: 'egg',
   Ceanothus: 'broad', Baccharis: 'mound', Arctostaphylos: 'vase', Diplacus: 'thicket', Leptosyne: 'elder',
   Eriogonum: 'mound', Lupinus: 'spikes', Chamaedaphne: 'heath', Corylus: 'vase', Pemphis: 'broad', Vitex: 'drape', Sophora: 'vase',
+  Spiraea: 'spray', Caragana: 'thicket', Lonicera: 'thicket',
   Triodia: 'hummock', Senna: 'airy', Eremophila: 'thicket', Acacia: 'vase', Maireana: 'dome', Ptilotus: 'mound',
   Suriana: 'egg', Heliotropium: 'mound', Lantana: 'thicket', Ambrosia: 'sage', Aegiceras: 'egg', Volkameria: 'drape',
   Ipomoea: 'vase', Combretum: 'spray', Byrsonima: 'vase', 'Senna alata': 'spikes',

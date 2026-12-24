@@ -3655,7 +3655,7 @@ function begun(seed, opt) {
   W.snow = season.snow || 0;
   /* how far up its shores the sand goes, and from where to where the grass comes in, in metres above the water: a flooded
      plain (banks, of a region or a season) is green down to its edge */
-  W.banks = {...BANKS, ...region.banks, ...season.banks};
+  W.banks = {...BANKS, ...region.banks, ...((region.grounds && region.grounds[W.layout]) || {}).banks, ...season.banks};
   W.ice = region.under ? 0 : season.ice || 0;
   return {W, R, region, season};
 }
@@ -3777,7 +3777,18 @@ export function makeWorld(seed, opt = {}) {
     ...some(R, lows.filter(key => LOW[key].kind === 'grass'), 2),
     ...some(R, lows.filter(key => LOW[key].kind === 'reed'), 1)
   ];
-  W.low = [...base, ...some(R, flowers, draw(R, region.flowerN || [4, 6]))].map((key, i) => ({
+  /* what a season of this region is known for comes whatever the dice say (alwaysLow): a grass in the place of one of the
+     two that were drawn, a flower before the others */
+  const asked = ((region.alwaysLow && region.alwaysLow[W.season]) || []).filter(key => lows.includes(key)),
+    drawn = [...base, ...some(R, flowers, draw(R, region.flowerN || [4, 6]))],
+    grown = !asked.length
+      ? drawn
+      : [
+        ...[...asked.filter(isBase), ...base.filter(key => LOW[key].kind === 'grass' && !asked.includes(key))].slice(0, 2),
+        ...base.filter(key => LOW[key].kind !== 'grass'), ...asked.filter(key => !isBase(key)),
+        ...drawn.filter(key => !isBase(key) && !asked.includes(key))
+      ];
+  W.low = grown.map((key, i) => ({
     key: key, def: growsAs(key, W), k: i, amount: lerp(0.6, 1, R())
   }));
   /* and what covers the ground between them, by dice of its own: it changes nothing else of the world */

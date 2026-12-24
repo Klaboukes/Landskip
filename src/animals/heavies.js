@@ -576,10 +576,26 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
     const main = hash(seed, 890) < 0.5 ? -1 : 1;
     tint(def.mane);
     strip(trunk, 6.5, 7.7, 9, -0.36, 0.36, 860, 1, 0.03, bodyDetail, 1.1);
+    if (def.upright) return brushMane();
     for (let falls = -1; falls <= 1; falls += 2) locks(falls, falls === main ? 1 : 0.55);
     const lock = shade(def.mane, 1);
     ink(884);
     onHead(-0.05, 0.17, 0, 0.13, 0.245, 0.01, 0.4, 0.17, 0.03, 0.14, lock, lock, 1, 0.35, 0.05, midDetail);
+  }
+  /* a wild horse's stands up like a brush from the withers to between the ears, and it has no forelock */
+  function brushMane() {
+    for (let k = 0; k < 22; k++) {
+      const u = lerp(6.45, 9, k / 21),
+        own = hash(seed, 884 + k),
+        long = 0.085 * Math.min(1, 0.45 + 0.1 * k) * lerp(0.94, 1.05, own),
+        colour = shade(def.mane, lerp(0.9, 1.25, own));
+      onTube(trunk, u, 0, 0);
+      ink(840 + k);
+      mark(
+        spot[0] + 0.012, spot[1] - 0.045, 0, spot[0] + 0.004, spot[1] + long * 0.5, 0, spot[0] - 0.012, spot[1] + long, 0, 0.1, colour,
+        colour, 0, 0.4, 0.034, bodyDetail
+      );
+    }
   }
   /* what of it falls to that side, and how far */
   function locks(falls, share) {

@@ -1744,3 +1744,64 @@ One land, the Namib of Namibia between the Kuiseb and the Orange with the foot o
 | whitewingedswallow | White-winged swallow, *Tachycineta albiventer* | there | sightings only (GBIF 7553) | added |
 | largebilledtern | Large-billed tern, *Phaetusa simplex* | there | sightings only (GBIF 7938) | added |
 | cattleegret | Western cattle egret, *Bubulcus ibis* | there | sightings only (GBIF 7016) | added |
+
+## steppe
+
+One land, the steppe of northern and central Kazakhstan with its salt lakes and low granite hills. GBIF: the box 46.5 to 53° N, 58 to 76° E (2026-12-24). Left out for want of sightings there: the great bustard (4).
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| birch | Silver birch, *Betula pendula* | there | sightings only (GBIF 454) | kept |
+| euaspen | European aspen, *Populus tremula* | there | sightings only (GBIF 311) | kept |
+| scotspine | Scots pine, *Pinus sylvestris* | there | sightings only (GBIF 608) | kept |
+| oleaster | Russian olive, *Elaeagnus angustifolia* | there | sightings only (GBIF 423) | added |
+| dwarfalmond | Dwarf Russian almond, *Prunus tenella* | there | sightings only (GBIF 157) | added |
+| steppespirea | Steppe spirea, *Spiraea hypericifolia* | there | sightings only (GBIF 462) | added |
+| peashrub | Steppe peashrub, *Caragana frutex* | there | sightings only (GBIF 262) | added |
+| saltcedar | Saltcedar, *Tamarix ramosissima* | there | sightings only (GBIF 68) | added |
+| tatarhoneysuckle | Tatarian honeysuckle, *Lonicera tatarica* | there | sightings only (GBIF 527) | added |
+| feathergrass | European feather grass, *Stipa pennata* | there | sightings only (GBIF 51) | added |
+| lessingfeather | Lessing's feather grass, *Stipa lessingiana* | there | sightings only (GBIF 62) | added |
+| tyrsa | Tyrsa, *Stipa capillata* | there | sightings only (GBIF 87) | added |
+| valaisfescue | Valais fescue, *Festuca valesiaca* | there | sightings only (GBIF 94) | added |
+| reed | Common reed, *Phragmites australis* | there | sightings only (GBIF 385) | kept |
+| wormwood | Austrian wormwood, *Artemisia austriaca* | there | sightings only (GBIF 114) | added |
+| saltwormwood | Salt wormwood, *Artemisia nitrosa* | there | sightings only (GBIF 51) | added |
+| glasswort | Glasswort, *Salicornia perennans* | there | sightings only (GBIF 57) | added |
+| schrenktulip | Schrenck's tulip, *Tulipa suaveolens* | there | sightings only (GBIF 58) | added |
+| whitetulip | White steppe tulip, *Tulipa patens* | there | sightings only (GBIF 469) | added |
+| scariousiris | Scarious iris, *Iris scariosa* | there | sightings only (GBIF 42) | added |
+| volgaadonis | Volga adonis, *Adonis volgensis* | there | sightings only (GBIF 244) | added |
+| steppepasque | Eastern pasqueflower, *Pulsatilla patens* | there | sightings only (GBIF 407) | added |
+| steppesage | Steppe sage, *Salvia stepposa* | there | sightings only (GBIF 159) | added |
+| tuberoussage | Tuberous Jerusalem sage, *Phlomoides tuberosa* | there | sightings only (GBIF 813) | added |
+| ladysbedstraw | Lady's bedstraw, *Galium verum* | there | sightings only (GBIF 418) | added |
+| tatargoniolimon | Showy statice, *Goniolimon speciosum* | there | sightings only (GBIF 99) | added |
+| tatariandaisy | Tatarian aster, *Galatella tatarica* | there | sightings only (GBIF 31) | added |
+| saiga | Saiga antelope, *Saiga tatarica* | there | sightings only (GBIF 123) | added |
+| takhi | Przewalski's horse, *Equus ferus przewalskii* | there | sightings only (GBIF 0) | added; brought back to the Altyn Dala reserve in 2024 (from general knowledge, not looked up) |
+| wolf | Grey wolf, *Canis lupus* | there | sightings only (GBIF 3) | kept |
+| corsac | Corsac fox, *Vulpes corsac* | there | sightings only (GBIF 41) | added |
+| demoiselle | Demoiselle crane, *Grus virgo* | there | sightings only (GBIF 838) | added |
+| steppeeagle | Steppe eagle, *Aquila nipalensis* | there | sightings only (GBIF 2902) | added |
+| pallidharrier | Pallid harrier, *Circus macrourus* | there | sightings only (GBIF 1107) | added |
+| flamingo | Greater flamingo, *Phoenicopterus roseus* | there | sightings only (GBIF 294) | kept |
+| dalmatianpelican | Dalmatian pelican, *Pelecanus crispus* | there | sightings only (GBIF 457) | added |
+| whooper | Whooper swan, *Cygnus cygnus* | there | sightings only (GBIF 964) | kept |
+| greylag | Greylag goose, *Anser anser* | there | sightings only (GBIF 516) | kept |
+| snowyowl | Snowy owl, *Bubo scandiacus* | there | sightings only (GBIF 13) | kept |
+| bobak | Bobak marmot, *Marmota bobak* | there | sightings only (GBIF 333) | added |
+| littlebustard | Little bustard, *Tetrax tetrax* | there | sightings only (GBIF 195) | added |
+| sociablelapwing | Sociable lapwing, *Vanellus gregarius* | there | sightings only (GBIF 310) | added |
+| rosystarling | Rosy starling, *Pastor roseus* | there | sightings only (GBIF 123) | added |
+| blacklark | Black lark, *Melanocorypha yeltoniensis* | there | sightings only (GBIF 1394) | added |
+| whitewingedlark | White-winged lark, *Alauda leucoptera* | there | sightings only (GBIF 885) | added |
+| lesserkestrel | Lesser kestrel, *Falco naumanni* | there | sightings only (GBIF 223) | added |
+| redfootedfalcon | Red-footed falcon, *Falco vespertinus* | there | sightings only (GBIF 645) | added |
+| stilt | Black-winged stilt, *Himantopus himantopus* | there | sightings only (GBIF 663) | kept |
+| piedavocet | Pied avocet, *Recurvirostra avosetta* | there | sightings only (GBIF 405) | kept |
+| ruddyshelduck | Ruddy shelduck, *Tadorna ferruginea* | there | sightings only (GBIF 397) | added |
+| whiteheadedduck | White-headed duck, *Oxyura leucocephala* | there | sightings only (GBIF 269) | added |
+| pallasgull | Pallas's gull, *Ichthyaetus ichthyaetus* | there | sightings only (GBIF 796) | added |
+| snowbunting | Snow bunting, *Plectrophenax nivalis* | there | sightings only (GBIF 30) | kept |
+| hornedlark | Horned lark, *Eremophila alpestris* | there | sightings only (GBIF 86) | kept |

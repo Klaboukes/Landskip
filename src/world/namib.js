@@ -143,7 +143,7 @@ export const REGION = {
     grassA: rgb(0.82, 0.68, 0.45), grassB: rgb(0.77, 0.58, 0.38),
     dune: rgb(0.8, 0.44, 0.2), dune2: rgb(0.62, 0.23, 0.08), pan: rgb(0.84, 0.79, 0.71),
     /* the colour of its drifts of grass from afar; of its blocks */
-    tufts: rgb(0.92, 0.68, 0.27), block: rgb(0.25, 0.165, 0.125)
+    tufts: rgb(0.92, 0.68, 0.27), block: rgb(0.18, 0.128, 0.108)
   },
   grounds: {
     plain: {pave: rgb(0.27, 0.18, 0.145), sand: rgb(0.76, 0.64, 0.5), grassA: rgb(0.88, 0.8, 0.6), grassB: rgb(0.82, 0.68, 0.48)},

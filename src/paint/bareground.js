@@ -14,7 +14,7 @@ const UP = [0, 1, 0],
   LIFT = 0.55;
 
 export function paintBareGround(strokes, W, from) {
-  if (W.dunes) ripples(strokes, W, from);
+  if (W.layout === 'dunes') ripples(strokes, W, from);
   if (W.dunes && W.dunes.pans.length) plates(strokes, W, from);
 }
 

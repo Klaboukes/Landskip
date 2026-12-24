@@ -474,7 +474,7 @@ const CUSHION = {
   /* New Zealand (aotearoa.js) */
   Raoulia: {body: 'pad', lc: [0.36, 0.4, 0.27], fl: 'dots', nf: 14, fr: 0.007},
     Leucogenes: {body: 'pad', lc: [0.44, 0.48, 0.38], fl: 'stars', nf: 9, fr: 0.017, stone: 0.4},
-  Disphyma: {body: 'runner', lc: [0.24, 0.3, 0.1], fl: 'rays', nf: 7, fr: 0.022, fleshy: 1},
+  Disphyma: {body: 'runner', lc: [0.24, 0.3, 0.1], fl: 'rays', nf: 10, fr: 0.012, fleshy: 1},
   Gentiana: {body: 'pad', lc: [0.2, 0.34, 0.08], fl: 'stars', nf: 9, fr: 0.012},
   Swainsona: {body: 'runner', lc: [0.26, 0.32, 0.24], fl: 'peas', nf: 4, fr: 0.034, big: 1},
   Sesuvium: {body: 'runner', lc: [0.2, 0.28, 0.08], fl: 'stars', nf: 4, fr: 0.01, fleshy: 1},

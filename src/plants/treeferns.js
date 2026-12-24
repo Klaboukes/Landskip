@@ -285,7 +285,7 @@ function flax(x, y, z, height, plant, sunlight, density) {
     leaf = oneOf(plant.leaf),
     light = sunlight * (1 - 0.2 * density),
     turn = R() * TAU,
-    count = 19,
+    count = 16,
     heart = faces(lit(leaf, [-SUNH[0] * 0.5, 0.2, -SUNH[2] * 0.5], light * 0.5, y + height * 0.3, 0.62), HEART,
       light * 0.5);
   stroke(0, [x, y - height * 0.06, z], [x, y + height * 0.2, z], [x, y + height * 0.46, z], height * 0.24, heart,
@@ -298,7 +298,7 @@ function flax(x, y, z, height, plant, sunlight, density) {
       out = height * def.w * share * between(0.8, 1.1),
       tall = height * lerp(1, 0.62, share * share) * between(0.86, 1.08),
       bent = share > 0.55 && R() < 0.5 ? height * between(0.14, 0.3) : 0,
-      foot = [x + dx * height * 0.08 * share, y - 0.06, z + dz * height * 0.08 * share],
+      foot = [x + dx * height * 0.17 * share, y - 0.06, z + dz * height * 0.17 * share],
       end = [x + dx * (out + bent * 0.35), y + tall - bent, z + dz * (out + bent * 0.35)],
       middle = [x + dx * out * 0.42, y + tall * (bent ? 0.66 : 0.55), z + dz * out * 0.42],
       facing = norm([dx * 0.6 + SUNH[0] * 0.4, 0.45, dz * 0.6 + SUNH[2] * 0.4]),

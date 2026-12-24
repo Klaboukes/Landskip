@@ -2828,10 +2828,12 @@ const HEAD = {
     headStroke(-0.2, 0.02, 0, 0.14, 0.02, 0, 0.62, -0.1, 0, lerp(look.skull, look.broad, faceOn), headColour1, headColour2, 2, 0.2, 0.02, 1);
     /* the nose: out from the brow, over, and down */
     headStroke(
-      0.16, 0.04, 0, 0.72, 0.12, 0, out - 0.08, -hang * 0.8, 0, lerp(0.92, 0.74, faceOn) * male, noseColour, noseColour, 0, 0.2, 0.024, 1
+      0.16, 0.04, 0, 0.72, 0.12, 0, out - 0.08, -hang * 0.8, 0, lerp(0.92, 0.74, faceOn) * male, noseColour, noseColour,
+        0, 0.2, 0.024, 1
     );
     headStroke(
-      0.3, 0.14, 0, 0.74, 0.12, 0, out - 0.02, -0.2, 0, lerp(0.86, 0.78, faceOn) * male, noseColour, noseColour, 2, 0.2, 0.025, 1
+      0.3, 0.14, 0, 0.74, 0.12, 0, out - 0.02, -0.2, 0, lerp(0.86, 0.78, faceOn) * male, noseColour, noseColour, 2, 0.2,
+        0.025, 1
     );
     if (bodyDetail <= 0) return;
     const roundColour = shade(headAlbedo, nearShade * 0.66);
@@ -2841,7 +2843,8 @@ const HEAD = {
     );
     /* its blunt end, that hangs */
     headStroke(
-      out - 0.2, -hang * 0.2, 0, out - 0.12, -hang * 0.66, 0, out - 0.12, -hang * 1.12, 0, 0.66 * male, noseColour, noseDark, 0, 0.2,
+      out - 0.2, -hang * 0.2, 0, out - 0.12, -hang * 0.66, 0, out - 0.12, -hang * 1.12, 0, 0.66 * male, noseColour,
+        noseDark, 0, 0.2,
       0.028, bodyDetail
     );
     if (midDetail <= 0) return;
@@ -2873,7 +2876,8 @@ const HEAD = {
     strokeIndex = 260;
     for (let s = -1; s <= 1; s += 2)
       headStroke(
-        out - 0.2, -hang * 0.98, s * 0.14, out - 0.13, -hang * 1.03, s * 0.15, out - 0.04, -hang * 0.95, s * 0.14, 0.15 * male, blackColour,
+        out - 0.2, -hang * 0.98, s * 0.14, out - 0.13, -hang * 1.03, s * 0.15, out - 0.04, -hang * 0.95, s * 0.14,
+          0.15 * male, blackColour,
         blackColour, 2, 0.25, 0.045, midDetail * notBehind
       );
     if (fineDetail <= 0) return;
@@ -3010,7 +3014,8 @@ const HEAD = {
         );
       else
         headStroke(
-          0.06, 0.2, s * 0.26, 0, 0.28 + 0.4 * earScale, s * 0.36, -0.05, 0.28 + 0.72 * earScale, s * 0.4, isBatear ? 0.62 : 0.36,
+          0.06, 0.2, s * 0.26, 0, 0.28 + 0.4 * earScale, s * 0.36, -0.05, 0.28 + 0.72 * earScale, s * 0.4,
+            isBatear ? 0.62 : 0.36,
           headColour1, isBatear ? blackColour : earColour, 2, 0.35, 0.03, midDetail
         );
     }

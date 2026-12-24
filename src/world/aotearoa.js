@@ -398,7 +398,7 @@ Welcome swallow: It flew over from Australia in the last century and stayed. Its
 Swamp harrier: It glides low over tussock and swamp with its wings raised. It came some hundreds of years ago, when people had opened the forest.
 `;
 export const PLACE = {
-  name: 'New Zealand', at: [-43.6, 170.2], good: [],
+  name: 'New Zealand', at: [-43.6, 170.2], good: [512, 496, 507, 539, 403],
   story: 'These islands broke away from Australia and Antarctica some eighty million years ago. No mammal but bats and seals lived on them, and birds took their place on the ground. | ' +
     'The Southern Alps still rise by some millimetres a year, and rain and ice wear them down as fast. The flour of that rock turns their lakes milky blue.'
 };

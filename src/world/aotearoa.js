@@ -230,7 +230,7 @@ export const FAUNA = {
 export const REGION = {
   title: 'New Zealand',
   where: 'the west coast of the South Island',
-  weight: 2,
+  weight: 1.3,
   seasons: {spring: 2.4, summer: 3, autumn: 1.4, winter: 1.2},
   season: {
     spring: {name: 'late spring', sky: {rain: 1.3}},

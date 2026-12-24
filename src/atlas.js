@@ -1,6 +1,7 @@
-// THE EARTH TO CHOOSE A WORLD FROM: a painted globe (globe.js) with the regions marked where they lie (places.js), their
-// names at the left and a card of the one that is chosen at the right. One click on a mark or a name says which region, a
-// second one which season, and a world of it is painted. It is one screen, and it comes twice: who comes without a number
+// THE EARTH TO CHOOSE A WORLD FROM: a painted globe (globe.js) with the regions marked where they lie (places.js), and a
+// card of the one that is chosen at the right. One click on a mark says which region, a second one which season, and a
+// world of it is painted. A list of names stood beside it until there were too many (the owner, 2026-12-24); it is still there
+// for the keyboard and for who listens to a page, out of sight: Tab goes from place to place, and the globe turns along. It is one screen, and it comes twice: who comes without a number
 // in the address begins on it, on a painted ground of its own; and inside a world (G, or its icon) it stands over the
 // picture, which goes pale behind it, with a way back. How it looks is in atlas.css. main.js opens it, gives it its turn
 // in every frame, and paints the world it asks for; nothing here makes one.
@@ -58,7 +59,7 @@ const PARTS = `
 <div class="ask"><h2>Where shall it be?</h2><p>Every mark is a real place, with the plants and animals that live there.
 Choose one, and a season.</p></div>
 <div class="place wash"><div class="view"></div><h2></h2><p class="story"></p><p class="where"></p><p class="who"></p>
-<div class="seasons"></div></div>
+<div class="seasons"></div><p class="near"></p></div>
 <div class="ways"><button type="button" id="again"></button><button type="button" id="anywhere">Anywhere</button></div></div>`;
 const capital = text => text[0].toUpperCase() + text.slice(1);
 let earth, ball, tag;
@@ -71,8 +72,7 @@ export function setUp(main) {
   for (const button of earth.querySelectorAll('[data-biome]')) {
     const choice = {biome: button.dataset.biome, place: null};
     button.onclick = () => pick(choice);
-    button.addEventListener('pointerenter', event => event.pointerType === 'mouse' && point(choice));
-    button.addEventListener('pointerleave', () => point(null));
+    button.addEventListener('focus', () => (picked && picked.biome === choice.biome) || pick(choice));
   }
   byId('anywhere').onclick = () => go(page.fresh());
   byId('again').onclick = () => (stage ? go(last.seed, last.scene) : close());
@@ -90,7 +90,8 @@ const makeRoom = () => {
 };
 
 /* THE HAND ON THE BALL: it turns under a finger or a held mouse, and a click takes the mark that is nearest */
-const GRASP = 26; /* how near a mark a click must be, in pixels; a finger 40 */
+const GRASP = 26 /* how near a mark a click must be, in pixels */,
+  FINGER = 40; /* and a finger */
 const box = () => {
   const rect = ball.getBoundingClientRect(),
     size = Math.floor(Math.min(rect.width, rect.height));
@@ -104,7 +105,7 @@ const spotOf = place => {
 };
 function nearest(event) {
   let best = null,
-    least = event.pointerType === 'mouse' ? GRASP : 40;
+    least = event.pointerType === 'mouse' ? GRASP : FINGER;
   for (const place of PLACES) {
     const spot = spotOf(place),
       far = Math.hypot(spot.x - event.clientX, spot.y - event.clientY);
@@ -218,14 +219,30 @@ const fetchPictures = () => {
   const files = [...Object.keys(NAMES).map(biome => pictureOf(biome)), ...PLACES.map(place => pictureOf(place.biome, place))];
   for (const file of new Set(files)) new Image().src = FOLDER + file;
 };
+/* marks that lie so near the chosen one that a finger cannot tell them apart have a button on its card */
+function closeBy(choice) {
+  const place = choice.place || choice.shows,
+    name = nameOf(choice.biome, choice.place),
+    half = (box().size / 2) * 0.94;
+  if (!place) return [];
+  const [x, y, z] = facing(place.at);
+  const far = other => {
+    const [otherX, otherY, otherZ] = facing(other.at);
+    return Math.hypot(x - otherX, y - otherY, z - otherZ) * half;
+  };
+  return PLACES.filter(other => other !== place && nameOf(other.biome, other) !== name && far(other) < FINGER)
+    .sort((a, b) => far(a) - far(b))
+    .slice(0, 2);
+}
 let told = null;
 function tell() {
   const choice = pointed || picked,
     text = choice ? about(choice.biome, choice.place) : null,
     card = earth.querySelector('.place'),
-    [head, story, where, who, seasons] = ['h2', '.story', '.where', '.who', '.seasons'].map(name => card.querySelector(name));
+    [head, story, where, who, seasons, near] = ['h2', '.story', '.where', '.who', '.seasons', '.near'].map(name =>
+      card.querySelector(name)
+    );
   for (const button of earth.querySelectorAll('[data-biome]')) {
-    button.classList.toggle('on', !!choice && button.dataset.biome === choice.biome);
     button.ariaPressed = String(!!picked && button.dataset.biome === picked.biome);
   }
   if (told && same(told.choice, choice)) return;
@@ -247,6 +264,14 @@ function tell() {
       return button;
     })
   );
+  const others = closeBy(choice).map(place => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = nameOf(place.biome, place);
+    button.onclick = () => pick({biome: place.biome, place});
+    return button;
+  });
+  near.replaceChildren(...(others.length ? ['Close by:', ...others] : []));
 }
 
 /* the keys that do something here; the others are of a world one looks at, and their rows in the panel are pale */

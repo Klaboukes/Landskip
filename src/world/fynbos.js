@@ -2,11 +2,10 @@
 // its bays stand mountains of old sandstone, a table and tilted ranges (paint/capefolds.js), and on their foot grows
 // the fynbos, a heath with hardly a tree in it: proteas, pincushions and yellowbushes that hold their flowers up at
 // the end of stiff shoots (plants/fynbosbush.js), silver trees, pink and red heaths, and everywhere restios, green
-// rods that glow bronze in low sun (herbs.js). Beaches of white sand lie between round blocks of granite, with torn
-// kelp on a cold green sea. On the other side is the West Coast, low and sandy, that the winter rain turns for some
-// weeks into sheets of white and orange daisies. The rain falls in winter; the summer is dry and gold, and the south-
-// easter bends everything. nature.js takes its kinds up into the catalogue. Where each kind was looked up:
-// docs/RANGES.md.
+// rods that glow bronze in low sun (herbs.js). Penguins and seals lie on beaches of white sand. On the other side is
+// the West Coast, low and sandy, that the winter rain turns for some weeks into sheets of white and orange daisies.
+// The rain falls in winter; the summer is dry and gold, and the south-easter bends everything. nature.js takes its
+// kinds up into the catalogue. Where each kind was looked up: docs/RANGES.md.
 import {
   rgb, tree, shrub, evergreen, cushion, flower, grass, quad, wader, swimmer, flock, soarer, crawler
 } from './kinds.js';
@@ -162,7 +161,7 @@ export const FAUNA = {
     bill: rgb(0.74, 0.6, 0.5), prim: rgb(0.12, 0.13, 0.16)
   }),
   africanoystercatcher: wader('African oystercatcher', 'Haematopus moquini', 0.44, [2, 6], rgb(0.035, 0.035, 0.04), {
-    legc: rgb(0.86, 0.3, 0.34), hab: 'shore', groups: [1, 3], bill: rgb(0.95, 0.27, 0.07)
+    legc: rgb(0.86, 0.3, 0.34), hab: 'shallows', needs: 'sea', groups: [1, 2], bill: rgb(0.95, 0.27, 0.07)
   }),
   capecormorant: flock('Cape cormorant', 'Phalacrocorax capensis', 1.05, [14, 34], rgb(0.045, 0.05, 0.055), {
     vee: 1, alt: [2, 9], needs: 'sea', groups: [1, 2], face: rgb(0.9, 0.55, 0.1)
@@ -215,7 +214,8 @@ const OF_THE_MOUNTAIN = [
       'pagodabush', 'hangertjie', 'aristerestio',
   'pinkheath', 'fireheath', 'watsonia', 'bloukwas', 'capeagapanthus', 'paintedlady', 'capesugarbird', 'orangesunbird', 'verreauxseagle'
 ];
-/* heath: how thick its shrubs stand, all over the land and not in thickets alone (world.js); capefolds: the mountains on its horizon (paint/capefolds.js); folk: who sits and lies on its shore and its flowers (ashore.js); perch:
+/* heath: how thick its shrubs stand, all over the land and not in thickets alone (world.js); capefolds: the
+   mountains on its horizon (paint/capefolds.js); folk: who sits and lies on its shore and its flowers (ashore.js); perch:
    see above */
 export const REGION = {
   title: 'The Cape',

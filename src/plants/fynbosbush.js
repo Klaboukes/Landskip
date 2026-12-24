@@ -1,12 +1,15 @@
 // THE GREAT FLOWERS OF THE CAPE: the proteas and their kin (world/fynbos.js). They are not built as other shrubs are.
 // From one foot rise stiff, upright shoots, each clothed in leaves that point up, and each bears its flower at the
 // very end: so what one sees is a round of candles, not a dome of leaf, and the flowers stand on it as cups on a
-// table. How each kind is built is in SORTS, by its latin name; a head is a few strokes that follow it: rosette  a
-// king protea: pointed bracts, pink, laid open round a pale dome cup      a sugarbush: bracts that stand up close as a
-// goblet, paler at the rim pins     a pincushion: a globe of stiff styles, orange, that all stand off from its middle
-// cone     a yellowbush: the last leaves of the shoot, yellow, open round a small cone tuft     a pagoda bush: the
-// upper shoot red, leaf over leaf balls    an everlasting or a daisy bush: a flat spray of small heads And the SILVER
-// TREE, whose leaves are felted with silk: a bristling grey cone of upright shoots that shines on the side of the sun.
+// table. How each kind is built is in SORTS, by its latin name; a head is a few strokes that follow it:
+//   rosette  a king protea: pointed bracts, pink, laid open round a pale dome
+//   cup      a sugarbush: bracts that stand up close as a goblet, paler at the rim
+//   pins     a pincushion: a globe of stiff styles, orange, that all stand off from its middle
+//   cone     a yellowbush: the last leaves of the shoot, yellow, open round a small cone
+//   tuft     a pagoda bush: the upper shoot red, leaf over leaf
+//   balls    an everlasting or a daisy bush: a flat spray of small heads
+// And the SILVER TREE, whose leaves are felted with silk: a bristling grey cone of upright shoots that shines on the
+// side of the sun.
 import {TAU, lerp, times, mix3, clamp, handOn, mkRng} from '../world/world.js';
 import {lit, SUN, SUNH, norm, faces, HEART, GLINT} from '../paint/paint.js';
 import {stroke, wood, rooted, lump} from './trees.js';

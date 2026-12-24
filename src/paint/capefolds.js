@@ -31,20 +31,22 @@ export function paintCapeFolds(strokes, W) {
   for (let i = 0; i < many; i++)
     walls.push({
       kind: 'fold', bearing: first + ((i + 0.5) * TAU) / many + between(-0.4, 0.4), wide: between(1, 1.7),
-          far: between(3000, 3500),
-      high: between(0.066, 0.092), noise: R() * 900, dip: (R() < 0.5 ? -1 : 1) * between(0.25, 0.5),
-          teeth: 5 + Math.floor(R() * 4), back: 1
+      far: between(3000, 3500), high: between(0.066, 0.092), noise: R() * 900,
+      dip: (R() < 0.5 ? -1 : 1) * between(0.25, 0.5), teeth: 5 + Math.floor(R() * 4), back: 1
     });
   const table = first + between(-0.2, 0.2);
-  walls.push({kind: 'fold', bearing: table + between(1.7, 2.3), wide: between(0.9, 1.3), far: 2300,
-      high: between(0.105, 0.135), noise: R() * 900,
-    dip: between(0.3, 0.6), teeth: 4 + Math.floor(R() * 2)});
-  walls.push({kind: 'fold', bearing: table - between(1.6, 2.2), wide: between(0.7, 1.1), far: 2150,
-      high: between(0.09, 0.12), noise: R() * 900,
-    dip: -between(0.3, 0.6), teeth: 3 + Math.floor(R() * 2)});
-  walls.push({kind: 'table', bearing: table, wide: between(0.86, 1.02), far: 2000, high: between(0.14, 0.165),
-      noise: R() * 900, dip: 0,
-    side: R() < 0.5 ? -1 : 1});
+  walls.push({
+    kind: 'fold', bearing: table + between(1.7, 2.3), wide: between(0.9, 1.3), far: 2300, high: between(0.105, 0.135),
+    noise: R() * 900, dip: between(0.3, 0.6), teeth: 4 + Math.floor(R() * 2)
+  });
+  walls.push({
+    kind: 'fold', bearing: table - between(1.6, 2.2), wide: between(0.7, 1.1), far: 2150, high: between(0.09, 0.12),
+    noise: R() * 900, dip: -between(0.3, 0.6), teeth: 3 + Math.floor(R() * 2)
+  });
+  walls.push({
+    kind: 'table', bearing: table, wide: between(0.86, 1.02), far: 2000, high: between(0.14, 0.165), noise: R() * 900,
+    dip: 0, side: R() < 0.5 ? -1 : 1
+  });
   walls.sort((a, b) => b.far - a.far);
   const covered = W.season === 'summer' ? R() < 0.6 : R() < 0.2;
 
@@ -131,6 +133,20 @@ export function paintCapeFolds(strokes, W) {
         ochre = smooth(0.45, 0.75, valueNoise(u * 46 + wall.noise, 2.5)),
         cleft = smooth(0.55, 0.25, spur(u)),
         rock = mix3(mix3(PALE, OCHRE, ochre * 0.8), DARK, cleft * 0.65);
+      /* where the skyline falls away steeply (a peak, the end of the table) an upright stroke would stand there as a
+         pillar with a round head: there the strokes lie down along the slope, close under it, one over the other */
+      const fall = crest(u + 0.6 / columns) - crest(u - 0.6 / columns),
+        steep = Math.abs(fall) > top * 0.055;
+      if (steep) {
+        const down = fall < 0 ? 1 : -1;
+        for (const under of [0.86, 0.68, 0.5]) {
+          const long = (down * between(1.1, 1.7)) / columns,
+            at = v => place(v, crest(v) * under, 6);
+          lay([at(u - long * 0.45), at(u + long * 0.2), at(u + long)], Math.max(step * 0.6, top * 0.24), under > 0.6 ? rock : heath[0], face(u, 0.35),
+            between(0.95, 1.1), 0, 0.2, top * under);
+        }
+        continue;
+      }
       lay([place(u, top * 0.97), place(u + between(-0.15, 0.15) / columns, (top + foot) / 2, 8), place(u, foot, 20)],
           step * between(1.1, 1.7), rock,
         face(u, 0.28), between(0.96, 1.1), 0, 0.3, top * 0.75);

@@ -2,19 +2,19 @@
 // which the clay of a pan splits as it dries. They are strokes that lie flat, in the layer of the salt crust (paint.js), and
 // fade out with the distance (LOD); past that the ground's own strokes stand alone. The land is of dunes.js.
 import {TAU, HALF, fbm, handOn, hash2, lerp, mix3, mkRng, smooth, times, trackAt} from '../world/world.js';
-import {paved} from '../world/bareland.js';
+import {driftAt, paved} from '../world/bareland.js';
 import {lie, put} from './brush.js';
 import {SUNH, SUNK, groundAlb, heightAt, lit, normalAt, shadeAt} from './paint.js';
 
 const UP = [0, 1, 0],
   /* metres, one side of a plate of clay; how far one ripple lies from the next */
-  PLATE = 2.7,
-  RIPPLE = 1.5,
+  PLATE = 3.5,
+  RIPPLE = 1.35,
   /* the strokes of the ground lie a hand or two over it, the longest highest (GROUND_LEVELS in paint.js): these lie over them */
-  LIFT = 0.42;
+  LIFT = 0.55;
 
 export function paintBareGround(strokes, W, from) {
-  ripples(strokes, W, from);
+  if (W.dunes) ripples(strokes, W, from);
   if (W.dunes && W.dunes.pans.length) plates(strokes, W, from);
 }
 
@@ -30,7 +30,7 @@ function ripples(strokes, W, from) {
     low = lerp(0.5, 1, SUNK),
     /* which side of a ripple the sun is on */
     sunward = wind.x * SUNH[0] + wind.z * SUNH[2] >= 0 ? 1 : -1;
-  for (let sheet = 0; sheet < 30; sheet++) {
+  for (let sheet = 0; sheet < 34; sheet++) {
     const angle = R() * TAU,
       [, , radius] = trackAt(W, angle),
       off = between(-26, 48),
@@ -55,16 +55,16 @@ function ripples(strokes, W, from) {
         ends = [at(-half), at(0), at(half)];
       if (ends.some(([x, z]) => !sandy(W, x, z))) continue;
       const birth = from + 3 + R() * 3.5,
-        width = between(0.32, 0.52);
-      flat(strokes, ends, wind.x * sunward * -0.4, wind.z * sunward * -0.4, width * 1.25, 1 - 0.2 * low, birth, R);
-      flat(strokes, ends, 0, 0, width, 1 + 0.13 * low, birth, R);
+        width = between(0.3, 0.46);
+      flat(strokes, ends, wind.x * sunward * -0.4, wind.z * sunward * -0.4, width * 1.25, 1 - 0.17 * low, birth, R);
+      flat(strokes, ends, 0, 0, width, 1 + 0.07 * low, birth, R);
     }
   }
 }
 /* where the wind has sand to draw in: not on clay, on a dune's side or in the hills' stones, and not in the grass */
 function sandy(W, x, z) {
   if (Math.max(Math.abs(x), Math.abs(z)) > HALF - 4 || normalAt(x, z)[1] < 0.95) return false;
-  if (W.dunes && W.dunes.panAt(x, z) > 0.1) return false;
+  if ((W.dunes && W.dunes.panAt(x, z) > 0.1) || driftAt(W, x, z) > 0.5) return false;
   return !W.ground.pave || paved(W, x, z) < 0.3;
 }
 function flat(strokes, points, dx, dz, width, tone, birth, R) {
@@ -99,26 +99,27 @@ function plates(strokes, W, from) {
       const x = (a[0] + b[0]) / 2,
         z = (a[1] + b[1]) / 2;
       const clay = W.dunes.panAt(x, z);
-      if (clay < 0.9 || R() < 0.12) return;
+      if (clay < 0.9 || R() < 0.06) return;
       const long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
         bow = (R() - 0.5) * 0.7,
         thick = smooth(0.4, 0.58, fbm(x * 0.035 + 7, z * 0.035 + 2, 2)),
         height = heightAt(x, z),
-        colour = lit(times(mix3(groundAlb(x, z, height, 1), W.ground.sand, 0.5), 0.52), UP, shadeAt(x, z), height, 0.9),
-        light = lit(times(groundAlb(x, z, height, 1), 1.1), UP, shadeAt(x, z), height, 1.06),
+        colour = lit(times(mix3(groundAlb(x, z, height, 1), W.ground.sand, 0.5), 0.46), UP, shadeAt(x, z), height, 0.9),
         birth = from + 3 + R() * 3,
-        line = (dx, dz, width, tone, dry) => {
+        /* it runs on a little past its two corners, or the net has gaps in it */
+        past = 0.05,
+        end = (from, to) => [from[0] + (from[0] - to[0]) * past, from[1] + (from[1] - to[1]) * past],
+        [start, stop] = [end(a, b), end(b, a)],
+        line = (width, tone) => {
           const at = put(
-            strokes, a[0] + dx, heightAt(...a) + LIFT, a[1] + dz, x - ((b[1] - a[1]) / long) * bow + dx, height + LIFT,
-            z + ((b[0] - a[0]) / long) * bow + dz, b[0] + dx, heightAt(...b) + LIFT, b[1] + dz, width, tone,
-            handOn(times(tone, 1.08), tone), 0, birth, dry, 0.9, R()
+            strokes, start[0], heightAt(...start) + LIFT, start[1], x - ((b[1] - a[1]) / long) * bow, height + LIFT,
+            z + ((b[0] - a[0]) / long) * bow, stop[0], heightAt(...stop) + LIFT, stop[1], width, tone,
+            handOn(times(tone, 1.08), tone), 0, birth, 0.08, 0.92, R()
           );
           lie(strokes, at, UP);
         },
-        width = lerp(0.1, 0.26, thick);
-      /* the lip of the plate on the side away from the sun catches the light */
-      line(-SUNH[0] * width * 1.1, -SUNH[2] * width * 1.1, width * 1.2, light, 0.5);
-      line(0, 0, width, colour, 0.2);
+        width = lerp(0.17, 0.32, thick);
+      line(width, colour);
     };
   for (const [px, pz, wide] of W.dunes.pans) {
     /* the pans run together: each crack belongs to the first that holds it */

@@ -2429,7 +2429,10 @@ for (const [k, n] of Object.entries({
    no brooks, sandy washes instead (WASH in world.js). sunTop: the highest the sun stands there, in
    degrees. belts: how high up a mountain a kind stands, from and to, as a share of the way to where the trees end
    (inBelt in world.js); stands: how high up the land lies as a whole, in the shapes that are no valley. Of the dry
-   lands (namib.js): grounds: other colours of the ground in one shape; outcrops: heaps of rock, how many in which shape;
+   lands (namib.js): grounds: other colours of the ground in one shape; what is set by the way of the eye on bare land
+   (bareland.js), each by the shape: near: groups of plants, blocks: heaps of dark stone (ground.block, its colour); drifts:
+   its grass stands in drifts; inselbergs: clusters of hills far out on the plain (ranges.js); bold: how much higher its
+   hills are than others; ground.pave: the dark pebbles of a gravel plain;
    rim: the shapes with dunes on their horizon; panTree: the dead tree that stands on the clay pans of the dunes. */
 /* the hunters: they keep away from the herds, and the herds from them (hunt) */
 for (const k of [

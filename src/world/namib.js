@@ -62,8 +62,8 @@ export const FAUNA = {
   mountainzebra: quad("Hartmann's mountain zebra", 'Equus zebra', 1.4, [4, 9], 'meadow', rgb(0.82, 0.78, 0.7), rgb(0.06, 0.05, 0.05), {
     len: 1.08, deep: 0.48, neck: 0.48, na: 0.7, head: 0.42, ear: 1.35, mane: rgb(0.08, 0.08, 0.08), tail: 1, mark: 'stripe', groups: [1, 1]
   }),
-  batearedfox: quad('Bat-eared fox', 'Otocyon megalotis', 0.35, [2, 4], 'meadow', rgb(0.46, 0.39, 0.29), rgb(0.66, 0.6, 0.48), {
-    ...dog, len: 1.45, leg: 0.52, ear: 2, legc: rgb(0.07, 0.06, 0.055), groups: [1, 1]
+  batearedfox: quad('Bat-eared fox', 'Otocyon megalotis', 0.35, [2, 4], 'meadow', rgb(0.36, 0.29, 0.21), rgb(0.5, 0.43, 0.32), {
+    ...dog, len: 1.4, deep: 0.46, leg: 0.48, ear: 1.7, legc: rgb(0.07, 0.06, 0.055), groups: [1, 1]
   }),
   ludwigsbustard: wader("Ludwig's bustard", 'Neotis ludwigii', 0.85, [1, 4], rgb(0.34, 0.24, 0.16), {
     col2: rgb(0.9, 0.88, 0.82), legc: rgb(0.62, 0.58, 0.42), hab: 'meadow', two: 'belly', neckc: rgb(0.32, 0.23, 0.18),
@@ -109,7 +109,7 @@ export const REGION = {
       {key: 'camelthorn', groups: [3, 4], n: [1, 3], wide: 20, room: 11, from: 20, to: 60}
     ],
     hills: [
-      {key: 'quivertree', groups: [9, 11], n: [3, 7], wide: 17, room: 5, from: 13, to: 50, high: 1},
+      {key: 'quivertree', groups: [13, 15], n: [3, 7], wide: 16, room: 5, from: 11, to: 44, high: 1},
       {key: 'damaraspurge', groups: [6, 8], n: [2, 5], wide: 12, room: 3, from: 9, to: 40}
     ],
     dunes: [
@@ -143,7 +143,7 @@ export const REGION = {
     grassA: rgb(0.82, 0.68, 0.45), grassB: rgb(0.77, 0.58, 0.38),
     dune: rgb(0.8, 0.44, 0.2), dune2: rgb(0.62, 0.23, 0.08), pan: rgb(0.84, 0.79, 0.71),
     /* the colour of its drifts of grass from afar; of its blocks */
-    tufts: rgb(0.92, 0.68, 0.27), block: rgb(0.2, 0.135, 0.105)
+    tufts: rgb(0.92, 0.68, 0.27), block: rgb(0.25, 0.165, 0.125)
   },
   grounds: {
     plain: {pave: rgb(0.27, 0.18, 0.145), sand: rgb(0.76, 0.64, 0.5), grassA: rgb(0.88, 0.8, 0.6), grassB: rgb(0.82, 0.68, 0.48)},

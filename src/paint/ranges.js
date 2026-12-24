@@ -163,7 +163,7 @@ export function paintInselbergs(strokes, W, clusters) {
       /* which of its sides the sun is on, for an eye in the middle of the land, and how much of its light comes this way */
       sunSide = SUN[0] * Math.cos(hill.bearing) + SUN[2] * Math.sin(hill.bearing),
       before = -(SUN[0] * Math.sin(hill.bearing) - SUN[2] * Math.cos(hill.bearing)),
-      air = 0.6 + 0.16 * (hill.far / 3000),
+      air = 0.47 + 0.18 * (hill.far / 3000),
       toneOf = (u, tone) => times(mix3(blue, pale, clamp(0.42 + 0.6 * u * sunSide + 0.3 * before, 0, 1) * 0.62), tone),
       lay = (from, middle, to, width, tone, shape, dry) => {
         const at = put(

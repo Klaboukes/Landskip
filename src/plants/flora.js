@@ -227,47 +227,39 @@ function reach(strokeLayer) {
   }
   return [extent[0] - 4, extent[1] + 4, extent[2] - 4, extent[3] + 4, extent[4] - 1, extent[5] + 2];
 }
-/* A BLOCK of a heap of dark stone (blockHeaps, in bareland.js): it broke along flat joints, so it has faces and edges, not
-   the round of a boulder. Its four sides, each in the light it faces, the nearest over the others; and its top, a slab that
-   shines a little where the desert has varnished it */
+/* A BLOCK of dark stone (blockHeaps, in bareland.js): it broke along its joints and has worn since, so it lies in courses,
+   not in the round of a boulder: three flat marks one over the other, each a little out of line, dark at the foot and light
+   on top, where the desert has varnished it; the same across them, for an eye at its end; and the light on the side toward
+   the sun */
 function block(rock, lightShare) {
   const s = rock.s,
     turn = random() * TAU,
-    deep = s * between(0.6, 0.8),
-    tall = s * between(0.75, 1.15),
-    foot = heightAt(rock.x, rock.z) + rock.up - s * 0.12,
-    stone = times(W.ground.block || W.ground.rock, between(0.82, 1.2)),
-    lean = between(-0.1, 0.1) * s;
-  for (let k = 0; k < 4; k++) {
-    const angle = turn + (k * Math.PI) / 2,
-      out = [Math.cos(angle), Math.sin(angle)],
-      off = (k & 1 ? s : deep) * 0.42,
-      wide = (k & 1 ? deep : s) * 1.08,
-      face = lit(times(stone, between(0.94, 1.06)), [out[0] * 0.95, 0.25, out[1] * 0.95], lightShare, foot + tall / 2),
-      x = rock.x + out[0] * off,
-      z = rock.z + out[1] * off;
-    stroke(
-      [x, foot, z], [x + lean * 0.5, foot + tall * 0.5, z], [x + lean - out[0] * off * 0.15, foot + tall, z - out[1] * off * 0.15],
-      wide, times(face, 0.82), face, 0, 0.15, 0, 0, 0, 0
-    );
+    foot = heightAt(rock.x, rock.z) + (rock.up || 0),
+    tall = s * between(0.6, 0.9),
+    stone = times(W.ground.block, between(0.82, 1.2)),
+    sunlit = lit(stone, [SUNH[0] * 0.75, 0.5, SUNH[2] * 0.75], lightShare, foot + tall / 2, 1.1),
+    dark = mix3(lit(stone, [-SUNH[0] * 0.6, 0.35, -SUNH[2] * 0.6], lightShare * 0.7, foot + tall / 2), sunlit, 0.2),
+    top = lit(times(stone, 1.4), [SUNH[0] * 0.3, 0.9, SUNH[2] * 0.3], lightShare, foot + tall),
+    slant = between(-0.07, 0.07) * s,
+    slab = (bearing, up, half, width, colour, dry, sunward = 0) => {
+      const dx = Math.cos(bearing) * half,
+        dz = Math.sin(bearing) * half,
+        x = rock.x + SUNH[0] * sunward + between(-0.05, 0.05) * s,
+        z = rock.z + SUNH[2] * sunward + between(-0.05, 0.05) * s;
+      stroke(
+        [x - dx, foot + up - slant, z - dz], [x, foot + up + width * 0.1, z], [x + dx, foot + up + slant, z + dz], width, colour,
+        times(colour, 1.1), 0, dry, 0, 0, 0, 0
+      );
+    };
+  for (const [bearing, share] of [[turn + Math.PI / 2, 0.8], [turn, 1]]) {
+    slab(bearing, tall * 0.18, s * 0.6 * share, tall * 0.46, dark, 0.12);
+    slab(bearing, tall * 0.5, s * 0.55 * share, tall * 0.46, mix3(dark, sunlit, 0.4), 0.12);
+    slab(bearing, tall * 0.8, s * 0.43 * share, tall * 0.34, mix3(sunlit, top, 0.6), 0.25);
   }
-  const top = lit(times(stone, 1.5), [SUNH[0] * 0.3, 0.9, SUNH[2] * 0.3], lightShare, foot + tall),
-    run = [Math.cos(turn + Math.PI / 2) * s * 0.46, Math.sin(turn + Math.PI / 2) * s * 0.46];
-  stroke(
-    [rock.x + lean - run[0], foot + tall, rock.z - run[1]], [rock.x + lean, foot + tall * 1.05, rock.z],
-    [rock.x + lean + run[0], foot + tall * 0.98, rock.z + run[1]], deep * 0.42, top, times(top, 1.12), 0, 0.3, 0, 0, 0, 0
-  );
+  slab(Math.atan2(SUNH[0], -SUNH[2]) + between(-0.3, 0.3), tall * 0.42, s * 0.36, tall * 0.3, sunlit, 0.4, s * 0.3);
 }
-const vary = (colour, amount) => {
-  const gain = 1 + (random() - 0.5) * amount,
-    shift = (random() - 0.5) * amount * 0.5;
-  return handOn([colour[0] * gain * (1 + shift), colour[1] * gain, colour[2] * gain * (1 - shift)], colour);
-};
-const oneOf = choice =>
-  choice ? (Array.isArray(choice[0]) ? choice[Math.floor(random() * choice.length)] : choice) : null;
-/* a boulder: a dark body and the side the light is on */
 function boulder(rock, lightShare) {
-  if (rock.up !== undefined) return block(rock, lightShare);
+  if (W.ground.block) return block(rock, lightShare);
   const size = rock.s,
     ground = W.ground,
     count = 1 + Math.floor(random() * 2.4);
@@ -1060,7 +1052,7 @@ function* nearGround(steps, startI, startJ, ownDice, strokeLayer, roomFor) {
         }
       sward(layOn, born, ownDice, heightAt, four, {
         /* spinifex stands on bare earth: no short grass grows between (bare) */
-        grass: grass ? Math.min(1, (grass.def.sparse || 1) * 0.95) * (grass.def.bare ? 0 : 1) * openAt(x, z) * (B.drifts ? driftAt(W, x, z) : 1) : 0,
+        grass: grass ? Math.min(1, (grass.def.sparse || 1) * 0.95) * (grass.def.bare ? 0 : 1) * openAt(x, z) : 0,
         tall:
           (grass ? Math.min(0.36, Math.max(0.12, (grass.def.h[0] + grass.def.h[1]) * 0.24)) : 0.12) *
           Math.max(0.45, roomFor(x, z)),

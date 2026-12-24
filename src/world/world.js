@@ -804,33 +804,7 @@ function plant(W, R) {
       W.boulders.push({x, z, y: hAt(W, x, z), s: lerp(0.6, 2.4, R() * R()), r: R()});
     }
   }
-  if (region.outcrops && region.outcrops[W.layout]) outcrops(W, region.outcrops[W.layout]);
   if (region.blocks && region.blocks[W.layout]) W.boulders.push(...blockHeaps(W, region.blocks[W.layout], helpers));
-}
-
-/* WHERE THE ROCK COMES OUT: heaps of boulders on the higher ground, large ones in the middle and small ones that have
-   rolled off them, n of them (outcrops in a region's words, by shape). By dice of their own */
-function outcrops(W, n) {
-  const R = mkRng(W.seed * 8887 + 29);
-  for (let tries = 0, heaps = 0; tries < n * 6 && heaps < n; tries++) {
-    const x = (R() - 0.5) * MAP * 0.9,
-      z = (R() - 0.5) * MAP * 0.9,
-      way = R() * Math.PI,
-      many = 4 + Math.floor(R() * 9),
-      size = lerp(1.1, 2.6, R());
-    if (offLoop(W, x, z)[0] < 9 || hAt(W, x, z) < SEA + 1) continue;
-    heaps++;
-    for (let i = 0; i < many; i++) {
-      const out = i ? size * lerp(0.8, 4.2, R()) : 0,
-        angle = R() * TAU,
-        along = Math.cos(angle) * out * 1.5,
-        aside = Math.sin(angle) * out * 0.7,
-        rockX = x + Math.cos(way) * along - Math.sin(way) * aside,
-        rockZ = z + Math.sin(way) * along + Math.cos(way) * aside,
-        s = i ? size * lerp(0.25, 0.85, R()) : size;
-      W.boulders.push({x: rockX, z: rockZ, y: hAt(W, rockX, rockZ), s, r: R()});
-    }
-  }
 }
 
 /* THE CORALS OF A REEF ROUND THE LAND (W.reef: an island of the South Seas), seen from above through the water. They

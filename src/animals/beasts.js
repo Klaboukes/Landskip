@@ -303,6 +303,12 @@ const FRAMES = {
     str: 1.27, sw: 0.34, wd: 0.64, upfore: 1
   },
   /* a fox no larger than a cat: short legs under a deep coat, grey, with rust on its neck, its ears and its legs */
+  /* a bat-eared fox: low on dark legs, a small round head with a short fine muzzle, and ears as long as its face */
+  batear: {
+    pace: 1.3, up: 0.55, nl: 0.72, croup: 1, dip: -0.01, tuck: 0.78, nbu: 0.8, face: -0.34, hdd: 0.74, mz: 0.4,
+    nk: 0.8, arm: 0.12, gask: 0.16, can: 0.07, fh: 0.05, tail: 'brush', ear: 0.9, foot: 'paw', head: 'dog', dk: 1.15,
+    flare: 0.9, str: 1.2, sw: 0.34, wd: 0.7, upfore: 1
+  },
   islandfox: {
     pace: 1.2, up: 0.6, nl: 0.75, croup: 0.98, dip: 0.02, tuck: 0.74, nbu: 0.8, face: -0.2, hdd: 0.66, mz: 0.42,
     nk: 0.82, arm: 0.14, gask: 0.18, can: 0.085, fh: 0.05, tail: 'brush', ear: 0.85, foot: 'paw', head: 'dog', dk: 1.2,
@@ -558,7 +564,7 @@ const FRAME_OF_GENUS = {
   Marmota: 'marmot', Papio: 'baboon', Macaca: 'monkey', Oryctolagus: 'hare', Sylvilagus: 'hare',
   Bos: 'yak', Pantholops: 'antelope', Procapra: 'antelope', Ochotona: 'pika',
   Cynomys: 'marmot', Madoqua: 'antelope', Vicugna: 'vicuna', Lagidium: 'viscacha', Lycalopex: 'dog', Oryx: 'oryx', Antidorcas: 'antelope',
-  Otocyon: 'dog'
+  Otocyon: 'batear'
 };
 
 /* a leg as a chain of bones, from where they lie when the animal stands (joints: along the body and up). Each
@@ -1450,7 +1456,7 @@ const hash = (seed, i) => {
 const MARK_SHARE = {stripezebra: 0.48};
 /* the builds whose neck begins deep inside the body */
 const DEEP_NECK = {
-  monkey: 1, baboon: 1, muskox: 1, tanuki: 1, lynx: 1, bobcat: 1, dog: 1, islandfox: 1
+  monkey: 1, baboon: 1, muskox: 1, tanuki: 1, lynx: 1, bobcat: 1, dog: 1, batear: 1, islandfox: 1
 };
 /* the red of an island fox, on its neck, its ears and its legs */
 const RUST = [0.4, 0.235, 0.135];
@@ -2817,6 +2823,8 @@ const HEAD = {
     animal, def, build, shade, nearShade, side, headColour1, headColour2, headAlbedo, bodyDetail, midDetail, fineDetail
   ) {
     const isHyena = build.kind === 'hyena',
+      /* a bat-eared fox: its muzzle is half as long, its ears broad ovals, dark inside and at the rim, and a mask */
+      isBatear = build.kind === 'batear',
       blackColour = shade(BLACK, nearShade),
       muzzleColour = shade(def.muz || times(headAlbedo, isHyena ? 0.42 : 1.18), nearShade),
       earColour = shade(build.kind === 'islandfox' ? RUST : times(headAlbedo, isHyena ? 0.6 : 0.5), nearShade),
@@ -2831,7 +2839,8 @@ const HEAD = {
       );
     else
       headStroke(
-        0.16, -0.03, 0, 0.72, -0.105, 0, 1.24, -0.19, 0, muzzleWidth * 1.75, headColour1, muzzleColour, 1, 0.25, 0.03, 1
+        0.16, -0.03, 0, isBatear ? 0.56 : 0.72, -0.105, 0, isBatear ? 0.9 : 1.24, -0.19, 0, muzzleWidth * 1.75,
+        isBatear ? mix3(headColour1, blackColour, 0.45) : headColour1, isBatear ? blackColour : muzzleColour, 1, 0.25, 0.03, 1
       );
     if (bodyDetail <= 0) return;
     headStroke(
@@ -2862,12 +2871,13 @@ const HEAD = {
         );
       else
         headStroke(
-          0.06, 0.2, s * 0.26, 0, 0.28 + 0.4 * earScale, s * 0.36, -0.05, 0.28 + 0.72 * earScale, s * 0.4, 0.36,
-          headColour1, earColour, 2, 0.35, 0.03, midDetail
+          0.06, 0.2, s * 0.26, 0, 0.28 + 0.4 * earScale, s * 0.36, -0.05, 0.28 + 0.72 * earScale, s * 0.4, isBatear ? 0.62 : 0.36,
+          headColour1, isBatear ? blackColour : earColour, 2, 0.35, 0.03, midDetail
         );
     }
     strokeIndex = 212;
-    headStroke(0.94, -0.1, 0, 0.99, -0.14, 0, 1.04, -0.22, 0, 0.17, blackColour, blackColour, 2, 0.4, 0.05, midDetail);
+    const nose = isBatear ? -0.26 : 0;
+    headStroke(0.94 + nose, -0.1, 0, 0.99 + nose, -0.14, 0, 1.04 + nose, -0.22, 0, 0.17, blackColour, blackColour, 2, 0.4, 0.05, midDetail);
     if (fineDetail > 0)
       for (let s = -1; s <= 1; s += 2)
         headStroke(

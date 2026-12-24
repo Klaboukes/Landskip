@@ -108,7 +108,10 @@ export function blockHeaps(W, heaps, {loopAt, offLoop, groundAt}) {
         s = size * lerp(1.15, 0.55, Math.abs(share) * 2) * lerp(0.5, 1.2, R());
       lay((share * 2 + (R() - 0.5) * 0.4) * long, (R() - 0.5) * size * 1.7, s, 0, k ? 0 : 1);
       /* and one on top of two, toward the middle of the heap */
-      if (Math.abs(share) < 0.34) lay(share * 2 * long + size * 0.4, (R() - 0.5) * size * 0.6, size * lerp(0.45, 0.8, R()), size * lerp(0.4, 0.65, R()));
+      if (Math.abs(share) < 0.34)
+        lay(
+          share * 2 * long + size * 0.4, (R() - 0.5) * size * 0.6, size * lerp(0.45, 0.8, R()), size * lerp(0.4, 0.65, R())
+        );
     }
     for (let k = 0; k < many * 0.8; k++) {
       const angle = R() * TAU,

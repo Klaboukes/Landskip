@@ -72,7 +72,8 @@ const FINE = 0.935,
    fingers (spikes from one point), flag (combs that stand out sideways), nod (hanging spikelets), tuft (bunches of red
    spikelets down the stem), dark (a sedge's small dark spikes); hn: how many stems of them; hc: their colour; fern,
    sasa: fronds, broad leaves on canes; hummock: a round cushion of stiff needles on bare earth (spinifex);
-   tussock: a sheaf that stands by itself on bare ground and falls open to all sides (ichu) */
+   tussock: a sheaf that stands by itself on bare ground and falls open to all sides (ichu); loose: thinner in its heart,
+   and from afar still blades, not a cushion */
 const GBASE = {
   turf: 0, n: 4, fine: 3, wide: 1, fan: 0.5, stiff: 0.4, head: 'airy', hn: 1, hc: [0.5, 0.42, 0.26], tall: 1.15, body: 1
 };
@@ -98,7 +99,7 @@ const GRASS = {
   fern: {fern: 1, head: ''}, sasa: {sasa: 1, head: ''},
   triodia: {hummock: 1, head: ''},
   ichu: {tussock: 1, fan: 0.55, head: 'plume'}, fescue: {tussock: 1, fan: 0.85, head: ''},
-  stipagrostis: {tussock: 1, fan: 0.62, head: 'plume'}
+  stipagrostis: {tussock: 1, loose: 1, fan: 0.62, head: 'plume'}
 };
 const GKIND = {
   Poa: 'poa', Festuca: 'festuca', Deschampsia: 'deschampsia', Holcus: 'holcus', Themeda: 'themeda',
@@ -873,7 +874,7 @@ function tussock(x, y, z, height, albedo, normal, floorColour, groundAt, build) 
   /* the heart, dark at its foot, and the sheaves of it that fall open; the side toward the sun and the tips are gold */
   const heart = shade(times(albedo, 0.55), norm([-SUNH[0] * 0.6, 0.4, -SUNH[2] * 0.6]), 0.95);
   stroke(
-    TURF * touchDice(), [x, y - 0.05, z], [x, y + height * 0.3, z], [x, y + height * 0.62, z], height * 0.62, heart,
+    TURF * touchDice(), [x, y - 0.05, z], [x, y + height * 0.3, z], [x, y + height * 0.62, z], height * (build.loose ? 0.4 : 0.62), heart,
     times(heart, 1.25), 2, 0.4, 0, height * 0.05, 0.2, 0, 0.35
   );
   for (let k = 0; k < 4; k++) {
@@ -881,7 +882,7 @@ function tussock(x, y, z, height, albedo, normal, floorColour, groundAt, build) 
       dx = Math.cos(angle),
       dz = Math.sin(angle),
       reach = height * build.fan * 0.42,
-      wide = height * between(0.42, 0.56),
+      wide = height * between(0.42, 0.56) * (build.loose ? 0.72 : 1),
       tone = shade(vary(albedo, 0.1), norm([dx * 0.5 + SUNH[0] * 0.3, 0.6, dz * 0.5 + SUNH[2] * 0.3]), k % 2 ? 0.86 : 1.02);
     stroke(
       TURF * (0.5 + 1.3 * touchDice()), [x + dx * height * 0.05, y, z + dz * height * 0.05],
@@ -889,7 +890,8 @@ function tussock(x, y, z, height, albedo, normal, floorColour, groundAt, build) 
       wide, tone, times(tone, 1.2), leafage(2, wide, 0.02 + height * 0.05), 0.5, 0, height * 0.1, 0.5, 0, 0.4
     );
   }
-  for (let k = 0; k < 14; k++) blade(0.16 + 0.5 * touchDice(), 0.012 + height * 0.026, k, 14, between(0.9, 1.22), 1.08, true);
+  for (let k = 0; k < 14; k++)
+    blade((build.loose && k > 8 ? 0.06 : 0.16) + (build.loose && k > 8 ? 0.1 : 0.5) * touchDice(), 0.012 + height * (build.loose && k > 8 ? 0.06 : 0.026), k, 14, between(0.9, 1.22), 1.08, true);
 }
 /* SPINIFEX: a round cushion of stiff needles, as wide as it is high or wider, that stands by itself on bare earth. Its
    shadow lies on the earth beside it, its foot is dark, the side toward the sun pale gold, and needles stand out of it

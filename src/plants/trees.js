@@ -100,6 +100,11 @@ const BROAD = {
     stems: 3, clear: 0.2, limbs: 4, rise: 1.15, deep: 0.7, shape: 'vase', lumps: 10, lump: 0.33, flat: 0.95, dabs: 4, airy: 0.42, leaf: 0.6,
     body: 0, tw: 0.6, lean: 0.04
   },
+  /* queñoa: low and crooked, several red stems that wind apart, a dense dark cap of small leaf in cushions */
+  quenoa: {
+    stems: 3, clear: 0.2, limbs: 4, rise: 0.75, deep: 0.62, shape: 'flat', cw: 1.05, lumps: 14, lump: 0.29, flat: 0.72, dabs: 4, airy: 0.45,
+    leaf: 0.24, body: 0, gnarl: 1, flare: 0.4, tw: 1.5, lean: 0.12
+  },
   /* a trumpet tree in the dry season: no leaf, and round heads of flowers at the end of every bough, so many that they are
      its crown (full); the boughs show between them */
   ipe: {
@@ -159,7 +164,7 @@ const KIND = {
   'Bursera simaruba': 'plane', Coccoloba: 'low', Cordia: 'fruit', Tabebuia: 'fruit', Guaiacum: 'holm', Aesculus: 'low',
   'Quercus agrifolia': 'oak', Hesperocyparis: 'cypress', 'Betula papyrifera': 'paper', 'Betula platyphylla': 'downy', Sonneratia: 'keora',
   Corymbia: 'gum', 'Eucalyptus camaldulensis': 'redgum', Eucalyptus: 'mulga', Acacia: 'mulga', 'Acacia estrophiolata': 'willow',
-  Hakea: 'olive',
+  Hakea: 'olive', Polylepis: 'quenoa',
   Morinda: 'fruit', 'Cordia subcordata': 'dense', Conocarpus: 'low', Swietenia: 'dense', Xylocarpus: 'fig',
   Handroanthus: 'ipe', 'Tabebuia aurea': 'paratudo', Vochysia: 'dense', 'Ficus insipida': 'fig', Inga: 'cherry', Triplaris: 'alder',
   Curatella: 'olive', Scalesia: 'scalesia', 'Bursera graveolens': 'palosanto', Hippomane: 'dense', Psidium: 'low', Laguncularia: 'low',

@@ -17,7 +17,7 @@ import {fungi} from './fungi.js';
 import {bandRises, bands} from './bands.js';
 import {takeSardines, greatSchool} from './school.js';
 import {dunesOf, panTrees} from './dunes.js';
-import {lavaOf, blocksOf, lagoonOf} from './lava.js';
+import {lavaOf, blocksOf, poolOf} from './lava.js';
 
 /* the map is MAP wide and has its heights on a grid; the ground that is painted (AREA, in regions of REGION) reaches
    past it on every side, for the worlds whose land goes on beyond the map */
@@ -107,11 +107,12 @@ const SHELF = {out: 4, by: 0.2, uneven: 2.6, edge: 0.6, drop: 24};
 /* THE SHAPES a world can have. The first four have the sea all round: they are for lands that lie by a sea, and no
    part of the Earth that is far from one has them (inland, in parts.js; tools/checks.mjs looks). out: the land goes on
    past the edge of the map, on every side (1) or on one side with the sea on the other (.5). under: the
-   eye is under water, and the land is the floor of the sea. reach: how far from the middle the eye may wander. */
+   eye is under water, and the land is the floor of the sea. reach: how far from the middle the eye may wander.
+   saltflat: a plain of salt, as level as water, with an island of rock in it (only a region that has one names it) */
 export const LAYOUTS = {
   island: {}, bay: {}, archipelago: {}, atoll: {}, coast: {out: 0.5, reach: 112},
   delta: {out: 0.5, reach: 112}, lakes: {out: 1, reach: 112}, plain: {out: 1, reach: 112}, hills: {out: 1, reach: 112},
-  river: {out: 1, reach: 112}, valley: {out: 1, reach: 90}, wetland: {out: 1, reach: 112},
+  river: {out: 1, reach: 112}, valley: {out: 1, reach: 90}, wetland: {out: 1, reach: 112}, saltflat: {out: 1, reach: 112},
   /* sand dunes round a floor of grass and clay pans (dunes.js) */
   dunes: {out: 1, reach: 84},
   reef: {out: 1, under: 1, reach: 100}, bank: {out: 1, under: 1, reach: 100}
@@ -222,7 +223,7 @@ function land(W, R) {
     ringRadius = lerp(105, 140, R()),
     ringWidth = lerp(26, 40, R()),
     gapBearing = R() * TAU,
-    lakeLevel = lerp(0.57, 0.65, R());
+    lakeLevel = lerp(0.57, 0.65, R()) - (W.biomeDef.shallow ? 0.085 : 0);
   const islands = [];
   if (layout === 'archipelago') {
     const n = 4 + Math.floor(R() * 4);
@@ -246,7 +247,7 @@ function land(W, R) {
     bendLength2 = lerp(22, 36, R()),
     bendPhase2 = R() * TAU,
     riverWidth = lerp(7, 13, R());
-  const pondLevel = lerp(0.66, 0.75, R()),
+  const pondLevel = lerp(0.66, 0.75, R()) - (W.biomeDef.shallow ? 0.075 : 0), /* salt lakes are wide */
     brook = R() < 0.6,
     wetLevel = lerp(0.44, 0.52, R());
   const basin = lerp(102, 128, R()),
@@ -326,7 +327,18 @@ function land(W, R) {
                   0.5 * hillNoise(x, z) +
                   0.3 * smooth(region.woodAt - 0.06, region.woodAt + 0.2, woodAt(W, x, z)))
             : (x, z) => W.hill * hillShare * hillNoise(x, z);
+  /* bare hills that fold one behind the other past where the eye goes (folds, of its region: how high they are) */
+  if (region.folds && layout !== 'valley') {
+    const near = W.rise;
+    W.rise = (x, z) => {
+      const off = Math.hypot(x, z);
+      return off < 210
+        ? near(x, z)
+        : near(x, z) + region.folds * smooth(210, 700, off) * smooth(0.26, 0.88, fbm(x * 0.0042 + ox, z * 0.0042 + oz, 2));
+    };
+  }
   const rollShare = {delta: 0.5, wetland: 0.4, plain: 0.7, dunes: 0.5}[layout] || 1;
+  if (layout === 'saltflat') return saltFlat(W);
   for (let j = 0; j < GRID; j++)
     for (let i = 0; i < GRID; i++) {
       const x = (i / (GRID - 1)) * MAP - HALF,
@@ -453,9 +465,18 @@ function land(W, R) {
             2.9 * smooth(0.32, 0.8, inland) +
             hills +
             roll * smooth(0.3, 0.6, inland)
-          : 1.5 * smooth(0, 0.11, inland) + 2.2 * smooth(0.07, 0.45, inland) + hills + roll;
+          : region.shallow
+            ? /* its shore is wide and nearly level: the lake was larger once */
+              0.45 * smooth(0, 0.03, inland) + 0.5 * smooth(0.02, 0.12, inland) + 2.8 * smooth(0.09, 0.4, inland) + hills + roll
+            : 1.5 * smooth(0, 0.11, inland) + 2.2 * smooth(0.07, 0.45, inland) + hills + roll;
         if (layout === 'atoll') height = Math.min(height, 2.2 + inland * 5);
-      } else if (layout === 'wetland') height = -(1.3 * -inland + 14 * smooth(0.3, 1.3, -inland));
+      } else if (region.shallow)
+        /* a salt lake: a man could walk through it, and here and there its bed stands out as an islet of salt */
+        height =
+          -(0.55 * smooth(0, 0.3, -inland) + region.shallow * smooth(0.2, 1.1, -inland)) +
+          (fbm(x * 0.045 + ox, z * 0.045 + oz, 2) - 0.5) * 0.4 * smooth(0, 0.1, -inland) +
+          1.5 * smooth(0.6, 0.78, fbm(x * 0.021 + oz, z * 0.021 + ox, 2)) * smooth(0.02, 0.2, -inland);
+      else if (layout === 'wetland') height = -(1.3 * -inland + 14 * smooth(0.3, 1.3, -inland));
       /* and round that land lies a wide shelf, four to seven deep, on which the corals grow: uneven, with heads and
          hollows, and at its edge (further out round an atoll, whose lagoon is all shelf) the bed drops to the deep */
       else if (W.reef) {
@@ -495,6 +516,45 @@ function land(W, R) {
     dx: shape.out === 0.5 ? cosRot : 0, dz: shape.out === 0.5 ? sinRot : 0,
     off: shape.out === 1 ? -1e6 : shape.out ? (layout === 'delta' ? deltaShore : -coastOff) - 32 : 1e6, base: SEA + 3.7
   };
+}
+
+/* A PLAIN OF SALT, level to the horizon, and in the middle of it an island: the top of a drowned hill of dark rock,
+   higher to one side, with a skirt of stones; further off one or two small ones. flood, of its lagoon: how high the rain
+   stands on it, or how far the salt lies above the water under it. Dice of its own */
+function saltFlat(W) {
+  const R = mkRng(W.seed * 6367 + 11),
+    level = -(W.lagoon ? W.lagoon.flood : -0.32),
+    islands = [[0, 0, lerp(78, 104, R()), lerp(44, 60, R()), R() * TAU, lerp(11, 16, R())]];
+  for (let i = 0, count = 1 + Math.floor(R() * 2); i < count; i++) {
+    const bearing = R() * TAU,
+      off = lerp(165, 205, R()),
+      long = lerp(18, 34, R());
+    islands.push([Math.cos(bearing) * off, Math.sin(bearing) * off, long, long * lerp(0.5, 0.8, R()), R() * TAU, long * 0.17]);
+  }
+  const shiftX = R() * 900,
+    shiftZ = R() * 900;
+  W.rise = () => 0;
+  for (let j = 0; j < GRID; j++)
+    for (let i = 0; i < GRID; i++) {
+      const x = (i / (GRID - 1)) * MAP - HALF,
+        z = (j / (GRID - 1)) * MAP - HALF,
+        bend = fbm(x * 0.03 + shiftX, z * 0.03 + shiftZ, 3) - 0.5,
+        rough = fbm(x * 0.055 + shiftZ, z * 0.055 + shiftX, 3);
+      let height = level + (valueNoise(x * 0.02 + shiftX, z * 0.02 + shiftZ) - 0.5) * 0.06;
+      for (const [cx, cz, long, wide, turn, high] of islands) {
+        const along = ((x - cx) * Math.cos(turn) + (z - cz) * Math.sin(turn)) / long,
+          across = ((z - cz) * Math.cos(turn) - (x - cx) * Math.sin(turn)) / wide,
+          inside = 1 - Math.hypot(along, across) + bend * 0.7;
+        if (inside > 0)
+          height = Math.max(
+            height,
+            level + 1.3 * smooth(0, 0.09, inside) + high * smooth(0.03, 0.8, inside) * (0.62 + 0.3 * along + 0.55 * rough)
+          );
+      }
+      W.h[j * GRID + i] = SEA + height;
+    }
+  W.bed = SEA + level;
+  W.out = {dx: 0, dz: 0, off: -1e6, base: SEA + level};
 }
 
 /* where the eye goes: round the middle of the land (W.mid), in a loop about as wide as the land is (W.ring), and where
@@ -723,13 +783,13 @@ function plant(W, R) {
     ].push(plant);
   /* boulders, where the land has them */
   if (region.boulders && W.layout !== 'dunes') {
-    const n = Math.floor(region.boulders * (0.6 + 0.8 * R()));
+    const n = Math.floor(((W.lagoon && W.lagoon.boulders) || region.boulders) * (0.6 + 0.8 * R()));
     W.boulders = [];
     for (let i = 0; i < n * 4 && W.boulders.length < n; i++) {
       const x = (R() - 0.5) * MAP * 0.86,
         z = (R() - 0.5) * MAP * 0.86,
         height = hAt(W, x, z) - SEA;
-      if (height < -0.3 || height > 60) continue;
+      if (height < (W.layout === 'saltflat' ? 0.8 : -0.3) || height > 60) continue;
       W.boulders.push({x, z, y: hAt(W, x, z), s: lerp(0.6, 2.4, R() * R()), r: R()});
     }
   }
@@ -3508,13 +3568,17 @@ function skyOf(W, {kind, askMoon, rolls}) {
     }
     if (rolls[8] < 0.6 && !valley) before();
   }
+  /* high up the air is thin, and what is far stands clear (air, of its region) */
+  if (W.biomeDef.air) sky.thick = (sky.thick || 1) * W.biomeDef.air;
   /* the sun stays low over the tundra */
   if (region.sunTop && kind !== 'night') light.top = region.sunTop;
+  /* high up the air is thin (air, of its region: how thick against elsewhere) */
+  if (region.air) sky.thick = (sky.thick || 1) * region.air;
 }
 /* the few words for the light: the hour, and the weather where it has some */
 const HOUR = {
   golden: 'golden evening', rose: 'rose dawn', silver: 'silver morning', ember: 'last light', jade: 'jade evening',
-  azure: 'clear afternoon', noon: 'high noon', grey: 'a grey day', storm: 'before the storm', moon: 'night',
+  azure: 'clear afternoon', puna: 'thin clear air', noon: 'high noon', grey: 'a grey day', storm: 'before the storm', moon: 'night',
   lagoon: 'bright shallows', blue: 'clear blue water', green: 'green-gold light', emerald: 'emerald water',
   indigo: 'the blue deep'
 };
@@ -3663,12 +3727,32 @@ function begun(seed, opt) {
     az: R() * TAU, cloud: lerp(-0.07, 0.1, R()), wind: lerp(0.5, 1.3, R()) * (region.wind || 1)
   };
   W.ground = {...region.ground, ...((region.grounds && region.grounds[W.layout]) || {}), ...(season.ground || {})};
+  if (region.lagoons) lagoon(W, region.lagoons);
   W.snow = season.snow || 0;
   /* how far up its shores the sand goes, and from where to where the grass comes in, in metres above the water: a flooded
      plain (banks, of a region or a season) is green down to its edge */
   W.banks = {...BANKS, ...region.banks, ...season.banks};
   W.ice = region.under ? 0 : season.ice || 0;
   return {W, R, region, season};
+}
+/* A LAGOON OF ONE COLOUR (lagoons, of a region): which of them this world has, by dice of its own. Each gives its ground
+   what it has of its own (ground), and may name its world (title). own: how much of its colour the water shows against
+   the sky that lies in it, 0 to 1; under 0: so still and thin a sheet that it is all mirror (paint.js, uBrine) */
+function lagoon(W, lagoons) {
+  const open = Object.entries(lagoons).filter(
+    ([, one]) => (!one.layouts || one.layouts.includes(W.layout)) && (!one.season || one.season === W.season)
+  );
+  if (!open.length) return;
+  const key = pick(mkRng(W.seed * 7451 + 31), Object.fromEntries(open.map(([name, one]) => [name, one.weight || 1])));
+  W.lagoon = {key, ...lagoons[key]};
+  W.ground = {...W.ground, ...(W.lagoon.ground || {})};
+  /* who does not live by it: nothing feeds in the green one, and there is no grass on the plain of salt */
+  if (W.lagoon.not) {
+    const lives = keys => keys.filter(one => !W.lagoon.not.includes(one)),
+      region = W.biomeDef;
+    W.biomeDef = {...region, fauna: lives(region.fauna), smallLife: lives(region.smallLife || [])};
+  }
+  if (W.lagoon.still) W.light.wind *= 1 - W.lagoon.still;
 }
 /* WHAT LIGHT A WORLD WILL HAVE, and what ground, found without making it, by the same dice: what is laid on the screen
    while it is made has its colours (coming.js). There is no eye yet, so which way the sun stands is not known */
@@ -3700,7 +3784,7 @@ export function makeWorld(seed, opt = {}) {
   track(W);
   W.glades = region.glades || 0;
   carveCreek(W);
-  if (W.lava) lagoonOf(W, offLoop);
+  if (W.lava) poolOf(W, offLoop);
   /* the ice off the shore of the Antarctic, and later who lies and stands there (icecoast.js) */
   iceberg(W);
   floes(W);
@@ -3813,6 +3897,13 @@ export function makeWorld(seed, opt = {}) {
       snow: lerp(330, 390, peakDice()) - (W.season === 'summer' ? 0 : 90)
     };
     /* mountains across the water, white to the shore (antarctic.js) */
+    if (region.peaks.wall) {
+      /* a single wall of them along one side of the land, on which the sun of the seed falls from aside (tibet.js) */
+      for (const part of ['h', 'tree', 'snow']) W.peaks[part] = lerp(...region.peaks[part], peakDice());
+      W.peaks.wall = {
+        az: W.light.az + (peakDice() < 0.5 ? -1 : 1) * lerp(1, 1.8, peakDice()), wide: lerp(...region.peaks.wall.wide, peakDice())
+      };
+    }
     if (strait) {
       for (const part of ['h', 'tree', 'snow']) W.peaks[part] = lerp(...strait[part], peakDice());
       W.peaks.open = {az: seaward(W), wide: lerp(...strait.open, peakDice())};
@@ -3857,7 +3948,7 @@ export function makeWorld(seed, opt = {}) {
   bandRises(W);
   showers(W);
   fungi(W);
-  W.title = (region.titles && region.titles[layout]) || region.title;
+  W.title = (W.lagoon && W.lagoon.title) || (region.titles && region.titles[layout]) || region.title;
   W.sub = [season.name || W.season, hour(W)].join(', ');
   W.where = (W.reef && W.part && W.part.bySea) || region.where;
   if (W.scene) {

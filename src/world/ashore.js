@@ -28,27 +28,27 @@ export function shoreFolk(W) {
   const region = W.biomeDef,
     R = mkRng(W.seed * 7879 + 23),
     views = thinned(W),
-    taken = W.lagoon ? [[W.lagoon.x, W.lagoon.z, W.lagoon.r]] : [];
+    taken = W.pool ? [[W.pool.x, W.pool.z, W.pool.r]] : [];
   const wetNear = (x, z, reach) => {
     for (let k = 0; k < 8; k++)
       if (groundAt(W, x + Math.cos((k * TAU) / 8) * reach,
         z + Math.sin((k * TAU) / 8) * reach) < SEA - 0.5) return true;
     return false;
   };
-  /* THE LAGOON (lagoonOf in lava.js): flamingos, stilts and ducks of brackish water stand in it, or there are none */
+  /* THE LAGOON (poolOf in lava.js): flamingos, stilts and ducks of brackish water stand in it, or there are none */
   const waded = {};
   for (const group of W.groups.filter(({species}) => (region.brackish || []).includes(species.key))) {
     /* one party of each kind: there is only the one lagoon */
-    if (W.lagoon && !waded[group.species.key]) {
+    if (W.pool && !waded[group.species.key]) {
       waded[group.species.key] = true;
       const angle = R() * TAU,
-        off = W.lagoon.r * 0.3 * R();
-      group.x = W.lagoon.x + Math.cos(angle) * off;
-      group.z = W.lagoon.z + Math.sin(angle) * off;
-      group.rad = Math.min(group.rad, W.lagoon.r * 0.5);
+        off = W.pool.r * 0.3 * R();
+      group.x = W.pool.x + Math.cos(angle) * off;
+      group.z = W.pool.z + Math.sin(angle) * off;
+      group.rad = Math.min(group.rad, W.pool.r * 0.5);
     } else W.groups.splice(W.groups.indexOf(group), 1);
   }
-  W.fauna = W.fauna.filter(({key}) => W.lagoon || !(region.brackish || []).includes(key));
+  W.fauna = W.fauna.filter(({key}) => W.pool || !(region.brackish || []).includes(key));
   /* no body lies through a block of lava */
   const blocked = (x, z, reach) => W.boulders.some(rock => Math.abs(rock.x - x) < 3 && Math.hypot(rock.x - x,
     rock.z - z) < rock.s * 0.85 + reach);

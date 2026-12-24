@@ -93,10 +93,10 @@ export function blocksOf(W) {
   }
 }
 
-/* A LAGOON behind the beach (lagoon, of the region: how often, by shape): brackish, still and hardly a hand deep,
+/* A LAGOON behind the beach (W.pool; pool, of the region: how often, by shape): brackish, still and hardly a hand deep,
    where the flamingos wade. Laid into old ground, not into lava, where the eye comes past; dice of its own */
-export function lagoonOf(W, offLoop) {
-  const often = (W.biomeDef.lagoon || {})[W.layout] || 0,
+export function poolOf(W, offLoop) {
+  const often = (W.biomeDef.pool || {})[W.layout] || 0,
     R = mkRng(W.seed * 9521 + 3);
   if (R() >= often) return;
   let best = null;
@@ -122,7 +122,7 @@ export function lagoonOf(W, offLoop) {
     if (!best || score > best.score) best = {x, z, r, long, way, score};
   }
   if (!best || best.score < -5) return;
-  W.lagoon = best;
+  W.pool = best;
   const cosWay = Math.cos(best.way),
     sinWay = Math.sin(best.way);
   for (let j = 0; j < GRID; j++)

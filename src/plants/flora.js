@@ -244,10 +244,12 @@ function boulder(rock, lightShare) {
       offsetZ = i ? between(-0.6, 0.6) * size : 0,
       r = i ? size * between(0.6, 1) * 0.7 : stoneTop(rock),
       centre = [rock.x + offsetX, heightAt(rock.x + offsetX, rock.z + offsetZ) + r * 0.4, rock.z + offsetZ];
-    const darkColour = lit(ground.rock, [-SUNH[0] * 0.6, 0.2, -SUNH[2] * 0.6], lightShare * 0.6, centre[1], 0.85),
+    const shadeColour = lit(ground.rock, [-SUNH[0] * 0.6, 0.2, -SUNH[2] * 0.6], lightShare * 0.6, centre[1], 0.85),
       lightColour = lit(
         W.snow ? SNOW_COLOR : ground.rock2, [SUNH[0] * 0.6, 0.7, SUNH[2] * 0.6], lightShare, centre[1], 1.1
-      );
+      ),
+      /* on salt the ground throws light back up into the shade of a stone: as dark as elsewhere it was a hole in the white */
+      darkColour = ground.salt ? mix3(shadeColour, lightColour, 0.38) : shadeColour;
     stroke(
       [centre[0] - r * 0.7, centre[1] - r * 0.1, centre[2]], [centre[0], centre[1] + r * 0.05, centre[2]],
       [centre[0] + r * 0.7, centre[1] - r * 0.1, centre[2]], r * 1.05, darkColour, times(darkColour, 1.25), 3, 0.3, 0,

@@ -189,7 +189,9 @@ const KIND = {
   Numida: 'fowl', Callipepla: 'fowl', Phasianus: 'fowl', Tympanuchus: 'fowl', Gallus: 'fowl',
   Jabiru: 'stork', Theristicus: 'ibis', Chauna: 'goose', Rhea: 'rhea', Jacana: 'small',
   Neotis: 'bustard',
-  Dromaius: 'emu', Ardeotis: 'bustard', Ocyphaps: 'fowl', Geophaps: 'fowl'
+  Tetraogallus: 'fowl',
+  Dromaius: 'emu', Ardeotis: 'bustard', Ocyphaps: 'fowl', Geophaps: 'fowl',
+  Phoenicoparrus: 'flamingo', Chloephaga: 'goose', Tinamotis: 'fowl'
 };
 const GENERA = {
   /* a jabiru: the tallest of the storks here, a neck that is bare skin, and a bill as heavy as a mason's trowel, turned up */
@@ -279,6 +281,9 @@ const GENERA = {
     tw: 0.018, thw: 3.4, pace: 0.52, str: 1.32, bald: 1
   },
   Anastomus: {bk: 0.17},
+  Phoenicoparrus: {bk: 0.07, bkw: 0.038, tar: 0.26},
+  /* a tinamou: a hen without a tail, on a thin neck */
+  Tinamotis: {bl: 0.76, bd: 0.42, tilt: 0.12, nl: 0.27, nw: 0.12, nt: 0.075, up: [0.07, 0.23], hl: 0.11, hd: 0.08, bkw: 0.03},
   Phoeniconaias: {bk: 0.075},
   Platalea: {bill: 'spoon', bc: 0, bk: 0.25, bkw: 0.026, mode: 'sweep'},
   Numenius: {

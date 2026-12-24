@@ -178,7 +178,7 @@ export const REGION = {
     sands: [[5, rgb(0.86, 0.78, 0.64)], [1.4, rgb(0.55, 0.25, 0.15)]],
     blocks: [360, 110], shallow: 0.42, less: {coast: 0.32, bay: 0.12, island: 0.32, archipelago: 0.1}
   },
-  lagoon: {coast: 0.6, bay: 0.45, island: 0.35},
+  pool: {coast: 0.6, bay: 0.45, island: 0.35},
   cones: {shields: [1, 2], cones: [3, 5]},
   hill: [8, 15],
   looks: {azure: 1.6, golden: 1.4, rose: 1, silver: 0.8, ember: 0.7},
@@ -288,5 +288,5 @@ Bryde’s whale: It stays in warm water all year, and lunges through shoals of s
 export const PLACE = {
   name: 'Galápagos', at: [-0.6, -90.6],
   story: 'These islands rose from the sea as volcanoes, far from any other land, and some of them still erupt. | What reached them changed as it stayed: here lizards swim, cormorants cannot fly and cacti became trees.',
-  good: []
+  good: [354, 411, 304, 65, 72]
 };

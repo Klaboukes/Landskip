@@ -27,7 +27,7 @@
 // side a wing is a thin bent line and from below its whole outline. The upper side and the underside of a wing have
 // colours of their own,
 // and which shows goes by which faces the eye.
-import {TAU, lerp, smooth, times, mix3} from '../world/world.js';
+import {TAU, SEA, lerp, smooth, times, mix3} from '../world/world.js';
 import {put, lie} from '../paint/brush.js';
 import {heightAt, lit, cam, WIND} from '../paint/paint.js';
 import {ashore, flightPace} from '../world/nature.js';
@@ -276,6 +276,8 @@ const KIND = {
   Psittacula: 'parakeet', Vanellus: 'lapwing', Thalasseus: 'tern', Gymnogyps: 'vulture', Urile: 'cormorant',
   Columba: 'dove', Patagioenas: 'dove', Ducula: 'dove', Streptopelia: 'dove', Spilopelia: 'dove', Trichoglossus: 'parakeet',
   Coloeus: 'corvid', Rissa: 'gull', Chlidonias: 'tern', Fulmarus: 'shearwater', Ardenna: 'shearwater',
+  /* of the open sea (openocean.js) */
+  Puffinus: 'shearwater', Diomedea: 'shearwater', Thalassarche: 'shearwater', Phoebetria: 'shearwater', Pachyptila: 'shearwater', Procellaria: 'shearwater', Bulweria: 'shearwater', Hydrobates: 'shearwater',
   Macronectes: 'shearwater', Pagodroma: 'shearwater', Daption: 'shearwater', Oceanites: 'shearwater', Leucocarbo: 'cormorant', Chionis: 'dove', Uria: 'auk', Alle: 'auk',
   Delichon: 'swallow', Progne: 'swallow', Tachycineta: 'swallow', Petrochelidon: 'swallow', Ptyonoprogne: 'swallow', Aeronautes: 'swift',
   Coracopsis: 'cockatoo', Agapornis: 'parakeet', Falculea: 'corvid', Phedina: 'swallow', Polyboroides: 'buzzard',
@@ -356,6 +358,14 @@ const GENERA = {
   Fulmarus: {bd: 0.055, bw: 0.055, nw: 0.055, hl: 0.055, hd: 0.048, c0: 0.15, c1: 0.14, c2: 0.04, hold: [0, -0.02]},
   /* its large kin of the south: long narrow wings, a heavy bill; the small petrels: rounder, the wing short and broad */
   Macronectes: {bd: 0.05, bw: 0.05, nw: 0.045, hl: 0.055, hd: 0.042, bk: 0.05, bkw: 0.018, c0: 0.12, c1: 0.11, c2: 0.035, fq: 3.9},
+  /* the albatrosses: the wing very long and narrow, held stiff and a little down, the body heavy, a great pale bill; the light-
+     mantled one slimmer, with a long pointed tail. They sail on it and hardly ever beat it */
+  Diomedea: {bb: 0.1, bd: 0.05, bw: 0.05, nl: 0.035, nw: 0.045, hl: 0.055, hd: 0.042, bk: 0.052, bkw: 0.02, tl: 0.055, tw: 0.045, ar: 0.55, c0: 0.085, c1: 0.075, c2: 0.026, hb: 0.13, hold: [0.02, -0.09], gl: 1, fq: 2.4},
+  Thalassarche: {bb: 0.1, bd: 0.047, bw: 0.047, nw: 0.044, hl: 0.055, hd: 0.043, bk: 0.052, bkw: 0.018, tl: 0.07, tw: 0.045, ar: 0.54, c0: 0.095, c1: 0.083, c2: 0.028, hb: 0.14, hold: [0.02, -0.09], gl: 1, fq: 2.7},
+  Phoebetria: {bb: 0.1, bd: 0.042, bw: 0.042, hl: 0.05, hd: 0.04, bk: 0.046, bkw: 0.014, tl: 0.125, tw: 0.03, tail: 'wedge', ar: 0.53, c0: 0.092, c1: 0.08, c2: 0.024, hb: 0.17, hold: [0.02, -0.1], gl: 1, fq: 2.7},
+  Procellaria: {bd: 0.048, bw: 0.048, bk: 0.038, bkw: 0.013, c0: 0.125, c1: 0.115, c2: 0.034, gl: 0.86, fq: 3.4},
+  Pachyptila: {bd: 0.055, bw: 0.052, bk: 0.03, bkw: 0.013, c0: 0.15, c1: 0.14, c2: 0.038, tl: 0.1, gl: 0.6, fq: 4.8},
+  Bulweria: {bd: 0.036, bw: 0.036, bk: 0.026, tl: 0.13, tw: 0.025, tail: 'wedge', c0: 0.12, c1: 0.11, c2: 0.03, gl: 0.7, fq: 4.4},
   Pagodroma: {bd: 0.05, bw: 0.05, bk: 0.022, c0: 0.15, c1: 0.135, c2: 0.035, gl: 0.45, fq: 5},
   Daption: {bd: 0.055, bw: 0.055, bk: 0.025, c0: 0.15, c1: 0.14, c2: 0.04, fq: 4.6},
   Oceanites: {bd: 0.05, bw: 0.045, bk: 0.025, c0: 0.17, c1: 0.15, c2: 0.04, gl: 0.4, fq: 4.6},
@@ -657,7 +667,25 @@ function path(entry, bearing, out) {
   out[0] = entry.cx + Math.cos(bearing) * radius;
   out[1] = entry.cz + Math.sin(bearing) * radius;
 }
+/* A BIRD OF THE OPEN SEA IN THE WIND (arcs, of its kind: every so many seconds, how far to either side, how low, how high):
+   an albatross or a shearwater hardly beats its wings. It comes down along the lee of the waves, low over the water, swings
+   round into the wind and is lifted by it, and tips over again at the top, on and on. Its lean follows from the bends, as
+   any bird's does */
 function place(group, def, build, animal, i, t, out) {
+  placed(group, def, build, animal, i, t, out);
+  if (!def.arcs || group.show) return;
+  const [every, aside, low, high] = def.arcs,
+    turn = (t / every) * TAU + animal.seed * TAU,
+    fromX = out[0] - group.g.cx,
+    fromZ = out[2] - group.g.cz,
+    off = Math.hypot(fromX, fromZ) || 1,
+    /* the bends are never quite alike */
+    swing = aside * (0.8 + 0.2 * Math.sin(turn * 0.37 + animal.ph)) * Math.sin(turn);
+  out[0] += (fromX / off) * swing;
+  out[2] += (fromZ / off) * swing;
+  out[1] = SEA + low + (high - low) * (0.5 - 0.5 * Math.cos(turn + 0.6)) * (0.75 + 0.25 * Math.sin(turn * 0.29 + animal.seed * 9));
+}
+function placed(group, def, build, animal, i, t, out) {
   const entry = group.g,
     size = def.span * (animal.s || 1),
     count = group.list.length,
@@ -874,7 +902,7 @@ export function fly(group, def, time) {
     animal.pitch = clamp(Math.atan2(vy, Math.max(flatSpeed, 1)), -0.3, 0.3);
     /* it banks into its turn as much as the turn needs, and a turkey vulture or a bateleur rocks as it sails */
     animal.ro =
-      clamp(Math.atan((flatSpeed * animal.w) / 9.8), -0.6, 0.6) +
+      clamp(Math.atan((flatSpeed * animal.w) / 9.8), def.arcs ? -1.05 : -0.6, def.arcs ? 1.05 : 0.6) +
       build.rock * (Math.sin(time * 0.5 + animal.ph * 3) + 0.5 * Math.sin(time * 1.3 + animal.ph * 5));
     /* the beat. In a line each bird beats and glides when the one before it did */
     const beatTime = build.form === 'line' ? time - (i * 1.3 * def.span) / Math.max(group.v, 1) : time;

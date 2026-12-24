@@ -25,6 +25,7 @@ import {boughs, sitter, takeSeats} from './proboscis.js';
 import {lemur, lope} from './lemurs.js';
 import {wade, wader, wash} from './waders.js';
 import {paddle, swimmer, waterline} from './swimmers.js';
+import {awashAt, surfacer} from './surfacers.js';
 import {crawl, crawler, groundBed} from './crawlers.js';
 import {idle, gator} from './gators.js';
 import {glide, glider, pulse, jelly, glideSpeed} from './gliders.js';
@@ -1133,6 +1134,16 @@ function gators(group, def, time, dt, cosView) {
 /* THE BIRDS ON THE WATER: the group here; how each paddles and feeds and how it is painted is in swimmers.js. Its wake
    is painted out to 150 */
 function swims(group, def, time, dt, cosView) {
+  /* what lies at the surface of the open sea, and what bursts out of it (surfacers.js) */
+  if (def.awash) {
+    group.list.forEach((animal, i) => {
+      const state = awashAt(group, animal, def, i, time);
+      if (!visible(animal.x, SEA, animal.z, def.size > 0.5 ? 240 : 170, cosView)) return;
+      if (def.awash !== 'flying' || state.out) mark(animal.x, SEA + (def.awash === 'flying' ? state.up : 0), animal.z, def.size, def.size * 0.4);
+      surfacer(swimmerLayer, waterLayer, opacity, birth, animal, def, time, state, distance);
+    });
+    return;
+  }
   for (const animal of group.list) {
     const size = def.size * animal.s * SIZE_SCALE;
     paddle(group, animal, def, dt, fits, time);

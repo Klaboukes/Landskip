@@ -80,7 +80,7 @@ const placeOf = cell => [(cell % GRID) * cellSize() - MAP / 2, Math.floor(cell /
     clamp(Math.round((x + MAP / 2) / cellSize()), 0, GRID - 1);
 
 export function spreadOut(W, groups) {
-  const afloat = groups.filter(group => !group.air && group.species.def.form === 'swim');
+  const afloat = groups.filter(group => !group.air && group.species.def.form === 'swim' && !group.species.def.awash);
   if (!afloat.length) return;
   const R = mkRng(W.seed * 8887 + 29),
     {at, pieces} = waters(W),

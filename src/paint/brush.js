@@ -1080,7 +1080,10 @@ void main() {
     op = smoothstep(.02, .16, foam) * smoothstep(a2.y * .72, a2.y, eyeDist) * (1. - smoothstep(a2.z * .8, a2.z, eyeDist));
     along = vec2(-uSwell.y, uSwell.x);
 #else
-    width *= 1.2;
+    /* close by they are larger, or the water before the eye is bare */
+    float close = 1. - smoothstep(18., 60., eyeDist);
+    width *= 1.2 + .7 * close;
+    markLength *= 1. + .5 * close;
     op = min(op * 1.75, .95);
     if (fract(seed * 5.77) < .6) shape = 0.;
 #endif
@@ -1098,6 +1101,15 @@ void main() {
     start.y -= dot(wave.yz, along) * half0;
     end.y += dot(wave.yz, along) * half0;
     surfaceNormal = normalize(vec3(-wave.y, 1., -wave.z));
+#ifdef CAPS
+    /* foam stands up: a tumbling crest has a front, which the eye sees from low down as well */
+    vec2 toEye = normalize(cameraPosition.xz - place + 1e-4);
+    surfaceNormal = normalize(surfaceNormal + vec3(toEye.x, 0., toEye.y) * mix(.35, 1.1, a5.z));
+    vec3 stands = vec3(0., width * .22 * a5.z, 0.);
+    start += stands;
+    middle += stands;
+    end += stands;
+#endif
 #endif
     birth = a2.w + uT0;
   }

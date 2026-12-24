@@ -4,6 +4,8 @@
 //   raft    water hyacinth and its like: a dark mat, on it a cushion of leaves that stand up and lean out, and spikes of
 //           flowers over them
 //   pads    small round leaves, flat, one stroke each, with flowers a hand above the water
+//   weed    seaweed that drifts (sargassum, torn kelp): a flat dark tangle, on it golden sprigs that lie every way, and
+//           the small round floats that carry it
 // Each has the detail it can show: the eye goes a way that is known, so what lies far from that is painted with a stroke
 // or two (off, of its place).
 import {SEA, TAU, lerp, mkRng, smooth, times, mix3} from '../world/world.js';
@@ -170,13 +172,47 @@ export function makeAfloat(COMMON, hang, {lit, glowOf, startTime}) {
     }
   }
 
+  /* A MAT OF WEED, awash: under it the dark of what hangs in the water. Drawn out the way the wind has it (wind) */
+  function weed(def, place, birth, wind) {
+    const {x, z, r, off} = place,
+      detail = near(off, 14, 60),
+      y = SEA + 0.03,
+      turn = Math.atan2(wind.z, wind.x) + between(-0.35, 0.35),
+      long = r * between(1.1, 1.7),
+      dx = Math.cos(turn) * long,
+      dz = Math.sin(turn) * long,
+      sprigs = Math.round(lerp(2, 9, detail) * between(0.8, 1.2));
+    mark([x - dx, y, z - dz], [x + between(-0.2, 0.2) * r, y, z + between(-0.2, 0.2) * r], [x + dx, y, z + dz], r * between(0.9, 1.4), vary(times(def.leaf, 0.62), 0.14), UP, birth,
+      {dry: 0.5, shape: 2, flat: UP, tone: 0.2});
+    for (let i = 0; i < sprigs; i++) {
+      const angle = turn + between(-1.5, 1.5) * lerp(0.4, 1, detail),
+        spot = between(-0.85, 0.85),
+        aside = between(-0.4, 0.4) * r,
+        px = x + dx * spot - (dz / long) * aside,
+        pz = z + dz * spot + (dx / long) * aside,
+        reach = lerp(r * 0.62, def.frond, detail) * between(0.7, 1.25),
+        up = between(0.02, 0.07) * detail + 0.02,
+        colour = vary(mix3(def.leaf, def.col, R()), 0.12);
+      mark([px, y + 0.01, pz], [px + Math.cos(angle) * reach * 0.55, y + up, pz + Math.sin(angle) * reach * 0.55 + between(-0.05, 0.05)],
+        [px + Math.cos(angle) * reach, y + 0.015, pz + Math.sin(angle) * reach], reach * between(0.24, 0.42), colour, [Math.cos(angle) * 0.2, 0.95, Math.sin(angle) * 0.2],
+        birth + 0.15 + i * 0.03, {shape: R() < 0.6 ? 2 : 1, dry: 0.35, flat: UP, tone: 0.18});
+      /* its floats */
+      if (detail > 0.55 && R() < 0.5) {
+        const bx = px + Math.cos(angle) * reach * between(0.3, 0.8),
+          bz = pz + Math.sin(angle) * reach * between(0.3, 0.8);
+        mark([bx - 0.02, y + up + 0.015, bz], [bx, y + up + 0.03, bz], [bx + 0.02, y + up + 0.015, bz], 0.045, times(def.col, 1.25), UP, birth + 0.5, {shape: 2, tone: 0.05});
+      }
+    }
+  }
+
   function paint(W) {
     strokes.n = 0;
     for (const {def, places} of W.afloat || [])
       for (const place of places) {
         R = mkRng(place.own);
         const birth = startTime() + 3 + 0.03 * Math.min(place.off, 60) + R() * 2.5;
-        if (def.float === 'plate') {
+        if (def.float === 'weed') weed(def, place, birth, W.wind);
+        else if (def.float === 'plate') {
           plate(def, place, birth);
           if (R() < def.often && place.r > def.wide * 0.35) {
             const angle = R() * TAU,

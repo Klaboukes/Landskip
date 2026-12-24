@@ -189,14 +189,14 @@ const BROAD = {
   /* THE FLOODED FOREST OF THE AMAZON. A kapok: the giant of the river, a pale column on high planks of root, and far above
      the others a crown as wide as it is high, on limbs that run out level: a flat roof with sky under it */
   kapok: {
-    clear: 0.56, limbs: 6, rise: 0.36, deep: 0.36, shape: 'flat', cw: 1.06, lumps: 19, lump: 0.3, flat: 0.52, dabs: 4, airy: 0.4, leaf: 0.8,
-    body: 0, gnarl: 0.2, tw: 0.62, lean: 0.012, bark: 'gum', planks: 0.1, hung: 0.5
+    clear: 0.52, limbs: 6, rise: 0.36, deep: 0.38, shape: 'flat', cw: 1.06, lumps: 19, lump: 0.3, flat: 0.52, dabs: 4, airy: 0.4, leaf: 0.8,
+    body: 0, gnarl: 0.2, tw: 1.05, lean: 0.012, bark: 'gum', planks: 0.1, hung: 0.5
   },
   /* a macacarecuia, the oldest of the black water: a thick crooked trunk that has stood in the river for centuries, short
      limbs, and the leaf in small tufts at the ends of them */
   macacarecuia: {
     clear: 0.3, limbs: 6, rise: 0.7, deep: 0.62, shape: 'dome', cw: 1.05, lumps: 13, lump: 0.32, flat: 0.62, dabs: 4, airy: 0.42, leaf: 0.5,
-    body: 0, gnarl: 1, flare: 0.8, tw: 1.6, lean: 0.1, bark: 'gum'
+    body: 0, gnarl: 1, tw: 1.7, lean: 0.1, bark: 'gum'
   },
   /* an arapari: leaf as fine as a fern's in level layers that hang out over the water */
   arapari: {

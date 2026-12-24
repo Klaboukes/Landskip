@@ -1952,7 +1952,8 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
     /* headcoat: the head alone has a colour of its own, not the neck */
     const own = def.headcoat && shade(def.headcoat, nearShade);
     HEAD[build.head](
-      animal, def, build, shade, nearShade, side, own || headColour1, own || headColour2, def.headcoat || headAlbedo, bodyDetail, midDetail,
+      animal, def, build, shade, nearShade, side, own || headColour1, own || headColour2, def.headcoat || headAlbedo,
+      bodyDetail, midDetail,
       fineDetail, afar
     );
   }

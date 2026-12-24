@@ -37,13 +37,15 @@ export const FLORA = {
     {spring: rgb(0.3, 0.4, 0.09), summer: rgb(0.4, 0.42, 0.08), autumn: rgb(0.52, 0.42, 0.14), winter: rgb(0.44, 0.35, 0.17)},
     {bloom: {spring: rgb(0.88, 0.76, 0.12), summer: rgb(0.86, 0.68, 0.1)}, solo: 4.2}
   ),
-  scarletgorse: shrub('Scarlet gorse', 'Anarthrophyllum desideratum', 0.3, 0.8, 1.3, evergreen([rgb(0.23, 0.29, 0.15), rgb(0.27, 0.32, 0.17)]),
+  scarletgorse: shrub('Scarlet gorse', 'Anarthrophyllum desideratum', 0.3, 0.8, 1.3,
+    evergreen([rgb(0.23, 0.29, 0.15), rgb(0.27, 0.32, 0.17)]),
     {bloom: {spring: rgb(0.93, 0.16, 0.03), summer: rgb(0.9, 0.24, 0.05)}, solo: 2.6}
   ),
   calafate: shrub('Calafate', 'Berberis microphylla', 0.8, 2, 0.95, {
     spring: rgb(0.13, 0.21, 0.07), summer: rgb(0.09, 0.16, 0.06), autumn: rgb(0.32, 0.12, 0.06), winter: rgb(0.16, 0.13, 0.09)
   }, {bloom: {spring: rgb(0.96, 0.64, 0.06)}, fruit: {summer: rgb(0.1, 0.09, 0.22)}, solo: 3}),
-  mataBarrosa: shrub('Mata barrosa', 'Mulguraea tridens', 0.4, 1, 1.1, evergreen([rgb(0.12, 0.14, 0.09), rgb(0.15, 0.16, 0.1)]), {solo: 2.2}),
+  mataBarrosa: shrub('Mata barrosa', 'Mulguraea tridens', 0.4, 1, 1.1, evergreen([rgb(0.12, 0.14, 0.09), rgb(0.15, 0.16, 0.1)]),
+    {solo: 2.2}),
   romerillo: shrub('Magellan daisy bush', 'Chiliotrichum diffusum', 0.5, 1.3, 0.95, evergreen([rgb(0.23, 0.3, 0.2), rgb(0.27, 0.33, 0.22)]),
     {bloom: {spring: rgb(0.94, 0.94, 0.9), summer: rgb(0.95, 0.95, 0.92)}, solo: 1.8}
   ),
@@ -64,24 +66,30 @@ export const LOW = {
     col: {spring: rgb(0.6, 0.55, 0.27), summer: PALE, autumn: PALE, winter: rgb(0.7, 0.58, 0.35)}, close: 1
   }),
   coironblanco: grass('White coirón', 'Festuca pallescens', 0.4, 0.8, {
-    col: {spring: rgb(0.42, 0.47, 0.2), summer: rgb(0.56, 0.52, 0.26), autumn: rgb(0.66, 0.53, 0.27), winter: rgb(0.62, 0.51, 0.3)}, crowd: 2, close: 1
+    col: {spring: rgb(0.42, 0.47, 0.2), summer: rgb(0.56, 0.52, 0.26), autumn: rgb(0.66, 0.53, 0.27), winter: rgb(0.62, 0.51, 0.3)},
+      crowd: 2, close: 1
   }),
   californiabulrush: {
     name: 'California bulrush', latin: 'Schoenoplectus californicus', kind: 'reed', h: [0.8, 1.5], where: 'shore',
     col: {spring: rgb(0.17, 0.3, 0.09), summer: rgb(0.13, 0.26, 0.07), autumn: rgb(0.4, 0.33, 0.13), winter: rgb(0.45, 0.37, 0.2)}
   },
-  llareta: cushion('Balsam bog', 'Bolax gummifera', 0.12, 0.3, rgb(0.24, 0.38, 0.1), null, 'meadow', {tint: 0.06}),
-  slipper: cushion("Darwin's slipper", 'Calceolaria uniflora', 0.06, 0.12, rgb(0.93, 0.46, 0.05), ['spring', 'summer'], 'meadow', {tint: 0.06}),
+  llareta: cushion('Balsam bog', 'Bolax gummifera', 0.12, 0.3, rgb(0.24, 0.38, 0.1), ['spring', 'summer', 'autumn'], 'meadow',
+    {tint: 0.06}),
+  slipper: cushion("Darwin's slipper", 'Calceolaria uniflora', 0.06, 0.12, rgb(0.93, 0.46, 0.05), ['spring', 'summer'], 'meadow',
+    {tint: 0.06}),
   patagonianoxalis: cushion('Patagonian oxalis', 'Oxalis laciniata', 0.05, 0.1, rgb(0.72, 0.52, 0.84), ['spring'], 'meadow', {tint: 0.08}),
   bluepearly: cushion('Blue perezia', 'Perezia recurvata', 0.08, 0.16, rgb(0.32, 0.46, 0.93), ['spring', 'summer'], 'meadow', {tint: 0.08}),
-  redcrowberry: cushion('Red crowberry', 'Empetrum rubrum', 0.12, 0.28, rgb(0.6, 0.06, 0.05), null, 'meadow', {tint: 0.08}),
+  redcrowberry: cushion('Red crowberry', 'Empetrum rubrum', 0.12, 0.28, rgb(0.6, 0.06, 0.05), ['spring', 'summer', 'autumn'], 'meadow',
+    {tint: 0.08}),
   devilsstrawberry: cushion('Magellan gunnera', 'Gunnera magellanica', 0.06, 0.14, rgb(0.72, 0.1, 0.05), null, 'wood', {floor: 1}),
   campanilla: flower('Grass-of-the-snow', 'Olsynium biflorum', 0.15, 0.3, rgb(0.95, 0.9, 0.72), ['spring'], 'meadow'),
   yellowviolet: flower('Patagonian violet', 'Viola maculata', 0.06, 0.14, rgb(0.97, 0.79, 0.06), ['spring', 'summer'], 'wood'),
   patagoniananemone: flower('Cut-leaved anemone', 'Anemone multifida', 0.2, 0.4, rgb(0.95, 0.92, 0.78), ['spring', 'summer'], 'meadow'),
   porcelainorchid: flower('Porcelain orchid', 'Chloraea magellanica', 0.25, 0.5, rgb(0.9, 0.93, 0.82), ['spring', 'summer'], 'meadow'),
-  patagonianlily: flower('Patagonian lily of the Incas', 'Alstroemeria patagonica', 0.08, 0.18, rgb(0.97, 0.78, 0.1), ['spring', 'summer'], 'meadow'),
-  patagoniansenecio: flower('Patagonian groundsel', 'Senecio patagonicus', 0.25, 0.55, rgb(0.96, 0.75, 0.08), ['spring', 'summer', 'autumn'], 'meadow'),
+  patagonianlily: flower('Patagonian lily of the Incas', 'Alstroemeria patagonica', 0.08, 0.18, rgb(0.97, 0.78, 0.1), ['spring', 'summer'],
+    'meadow'),
+  patagoniansenecio: flower('Patagonian groundsel', 'Senecio patagonicus', 0.25, 0.55, rgb(0.96, 0.75, 0.08),
+    ['spring', 'summer', 'autumn'], 'meadow'),
   palomita: flower('Dove orchid', 'Codonorchis lessonii', 0.15, 0.3, rgb(0.96, 0.95, 0.95), ['spring', 'summer'], 'wood')
 };
 const WHITE = rgb(0.94, 0.94, 0.93),
@@ -89,7 +97,8 @@ const WHITE = rgb(0.94, 0.94, 0.93),
 export const FAUNA = {
   /* the vicuña's bigger brother, of a deeper red, with a grey face and a white belly: a male with his few females */
   guanaco: quad('Guanaco', 'Lama guanicoe', 1.15, [4, 10], 'meadow', rgb(0.44, 0.245, 0.125), rgb(0.88, 0.83, 0.74), {
-    headcoat: rgb(0.3, 0.27, 0.25), len: 1.04, deep: 0.44, leg: 0.57, neck: 0.52, na: 0.92, head: 0.27, pale: 1, legc: rgb(0.66, 0.48, 0.32), groups: [1, 3], spread: 1.5
+    headcoat: rgb(0.3, 0.27, 0.25), len: 1.04, deep: 0.44, leg: 0.57, neck: 0.52, na: 0.92, head: 0.27, pale: 1,
+      legc: rgb(0.66, 0.48, 0.32), groups: [1, 3], spread: 1.5
   }),
   huemul: quad('Huemul', 'Hippocamelus bisulcus', 0.88, [1, 3], 'wood', rgb(0.27, 0.2, 0.13), rgb(0.42, 0.34, 0.25), {
     antler: 'branch', len: 1.16, deep: 0.5, leg: 0.5, neck: 0.36, na: 0.5, groups: [1, 1], eats: 'browse'
@@ -122,14 +131,16 @@ export const FAUNA = {
     prim: rgb(0.2, 0.2, 0.21), bill: rgb(0.94, 0.55, 0.1), feet: rgb(0.86, 0.6, 0.16)
   }),
   chiloewigeon: swimmer('Chiloé wigeon', 'Mareca sibilatrix', 0.5, [4, 12], rgb(0.7, 0.38, 0.2), {
-    col2: rgb(0.06, 0.12, 0.09), cheek: rgb(0.93, 0.93, 0.9), breast: rgb(0.5, 0.5, 0.49), scal: rgb(0.12, 0.12, 0.12), back: rgb(0.16, 0.16, 0.16),
+    col2: rgb(0.06, 0.12, 0.09), cheek: rgb(0.93, 0.93, 0.9), breast: rgb(0.5, 0.5, 0.49), scal: rgb(0.12, 0.12, 0.12),
+      back: rgb(0.16, 0.16, 0.16),
     stern: WHITE, tail: BLACK, prim: rgb(0.2, 0.19, 0.18), bill: rgb(0.4, 0.48, 0.55), feet: rgb(0.3, 0.3, 0.3)
   }),
   blackchestedbuzzard: soarer('Black-chested buzzard-eagle', 'Geranoaetus melanoleucus', 1.75, rgb(0.17, 0.18, 0.21), {
     under: rgb(0.9, 0.9, 0.89), flight: rgb(0.3, 0.32, 0.36), flightu: rgb(0.62, 0.63, 0.66), tailc: rgb(0.1, 0.1, 0.12), n: [1, 2]
   }),
   crestedcaracara: soarer('Crested caracara', 'Caracara plancus', 1.25, rgb(0.13, 0.095, 0.075), {
-    under: rgb(0.16, 0.12, 0.09), head: rgb(0.86, 0.82, 0.74), neckc: rgb(0.84, 0.79, 0.7), bill: rgb(0.85, 0.4, 0.16), tip: rgb(0.86, 0.83, 0.76),
+    under: rgb(0.16, 0.12, 0.09), head: rgb(0.86, 0.82, 0.74), neckc: rgb(0.84, 0.79, 0.7), bill: rgb(0.85, 0.4, 0.16),
+      tip: rgb(0.86, 0.83, 0.76),
     tailc: rgb(0.8, 0.77, 0.7), n: [1, 2]
   }),
   australparakeet: flock('Austral parakeet', 'Enicognathus ferrugineus', 0.5, [8, 20], rgb(0.13, 0.32, 0.09), {
@@ -139,10 +150,12 @@ export const FAUNA = {
     under: WHITE, flightu: rgb(0.4, 0.4, 0.42), glide: 0.45, swirl: 1, alt: [3, 12], when: ['spring', 'summer']
   }),
   longtailedmeadowlark: flock('Long-tailed meadowlark', 'Leistes loyca', 0.36, [4, 12], rgb(0.24, 0.18, 0.12), {
-    under: rgb(0.8, 0.07, 0.05), lining: rgb(0.7, 0.65, 0.6), flight: rgb(0.2, 0.15, 0.1), flightu: rgb(0.62, 0.56, 0.51), tailc: rgb(0.2, 0.15, 0.1), swirl: 1, alt: [2, 6]
+    under: rgb(0.8, 0.07, 0.05), lining: rgb(0.7, 0.65, 0.6), flight: rgb(0.2, 0.15, 0.1), flightu: rgb(0.62, 0.56, 0.51),
+      tailc: rgb(0.2, 0.15, 0.1), swirl: 1, alt: [2, 6]
   }),
   brownhoodedgull: flock('Brown-hooded gull', 'Chroicocephalus maculipennis', 0.95, [4, 12], rgb(0.68, 0.7, 0.72), {
-    under: WHITE, flight: rgb(0.86, 0.87, 0.88), head: rgb(0.14, 0.08, 0.06), bill: rgb(0.5, 0.08, 0.06), tip: BLACK, tailc: WHITE, alt: [6, 18],
+    under: WHITE, flight: rgb(0.86, 0.87, 0.88), head: rgb(0.14, 0.08, 0.06), bill: rgb(0.5, 0.08, 0.06), tip: BLACK, tailc: WHITE,
+      alt: [6, 18],
     needs: 'water'
   })
 };
@@ -209,7 +222,8 @@ export const REGION = {
   ],
   faunaN: [5, 7],
   smallLife: [
-    'ashyheadedgoose', 'southernlapwing', 'steamerduck', 'crestedduck', 'chiloewigeon', 'crestedcaracara', 'australparakeet', 'chileanswallow',
+    'ashyheadedgoose', 'southernlapwing', 'steamerduck', 'crestedduck', 'chiloewigeon', 'crestedcaracara', 'australparakeet',
+      'chileanswallow',
     'longtailedmeadowlark', 'brownhoodedgull'
   ],
   smallN: [4, 6]
@@ -263,7 +277,7 @@ Long-tailed meadowlark: On a post in the wind it shows a breast as red as a stov
 Brown-hooded gull: It wears its hood only in the summer. It follows whatever stirs up the water or the soil.
 `;
 export const PLACE = {
-  name: 'Patagonia', at: [-50, -72.5], good: [],
+  name: 'Patagonia', at: [-50, -72.5], good: [57, 41, 50, 54, 58],
   story:
     'The towers are granite that rose under older rock some twelve million years ago. Ice has since carried the softer stone away from round them. | ' +
     'The ice field behind them is the largest in the southern half of the world outside Antarctica. The flour its glaciers grind gives the lakes their colour.'

@@ -650,10 +650,10 @@ export function offing(W) {
   }
 }
 
-/* WHAT A GLACIER HAS LET GO on a lake (growlers, of its region: how many, from and to): blocks of blue ice, few and small,
-   blown together toward the lee shore. They stand clear of the way of the eye and of the birds on the water. deep: the
+/* WHAT A GLACIER HAS LET GO on a lake (growlers, of its region: how many, from and to): blocks of blue ice, few and
+   small, blown together toward the lee shore. They stand clear of the way of the eye and of the birds on the water. deep: the
    water one needs, in shares of its height; knots: how many heaps they lie in, wide: how wide one is */
-const GROWLER = {deep: 1.2, room: 8, knots: 3, wide: 42, kinds: {low: 1.6, peak: 1.3, dome: 0.6}, tries: 900};
+const GROWLER = {deep: 1.2, room: 8, knots: 3, wide: 42, kinds: {low: 0.7, peak: 1.7, dome: 0.7}, tries: 900};
 export function growlers(W) {
   const {growlers: range} = W.biomeDef;
   if (!range || !W.lagoon || W.lagoon.key === 'clear' || W.ice > 50) return;
@@ -663,12 +663,12 @@ export function growlers(W) {
     birds = W.groups.filter(group => group.species.def.form === 'swim'),
     depthAt = (x, z) => SEA - groundAt(W, x, z),
     knots = [];
-  let most = GROWLER.knots;
-  for (let i = 0; i < 400 && knots.length < most; i++) {
+  for (let i = 0; i < 400 && knots.length < GROWLER.knots; i++) {
     const x = (R() - 0.5) * MAP * 0.95,
       z = (R() - 0.5) * MAP * 0.95;
     /* a lake's lee: open water here, and the shore not far down the wind */
-    if (depthAt(x, z) > 2.2 && [30, 55, 80].some(off => depthAt(x + W.wind.x * off, z + W.wind.z * off) < 0)) knots.push([x, z]);
+    if (depthAt(x, z) > 2.2 && [30, 55, 80].some(off => depthAt(x + W.wind.x * off, z + W.wind.z * off) < 0))
+      knots.push([x, z]);
   }
   if (!knots.length) return;
   const laid = [];
@@ -683,11 +683,13 @@ export function growlers(W) {
       h = r * {low: 0.42, peak: 0.95, dome: 0.6}[kind] * lerp(0.8, 1.2, R()),
       own = Math.floor(R() * 1e9),
       turn = R() * TAU,
-      tilt = R() * 0.5;
-    if (depthAt(x, z) < Math.max(0.8, h * GROWLER.deep) || lane.some(at => Math.hypot(at[0] - x, at[1] - z) < r + GROWLER.room)) continue;
+      tilt = R() * 0.5,
+      blue = 0.08 + 0.5 * R();
+    if (depthAt(x, z) < Math.max(0.8, h * GROWLER.deep)) continue;
+    if (lane.some(at => Math.hypot(at[0] - x, at[1] - z) < r + GROWLER.room)) continue;
     if (laid.some(other => Math.hypot(other.x - x, other.z - z) < other.r + r + 1.5)) continue;
     if (birds.some(group => Math.hypot(group.x - x, group.z - z) < Math.max(group.r, group.rad || 0) + r + 5)) continue;
-    laid.push({kind, x, z, r, h, turn, tilt, blue: 1, own});
+    laid.push({kind, x, z, r, h, turn, tilt, blue, own});
   }
   W.offing.push(...laid);
 }

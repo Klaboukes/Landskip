@@ -2110,3 +2110,60 @@ One land, the steppe of northern and central Kazakhstan with its salt lakes and 
 | pallasgull | Pallas's gull, *Ichthyaetus ichthyaetus* | there | sightings only (GBIF 796) | added |
 | snowbunting | Snow bunting, *Plectrophenax nivalis* | there | sightings only (GBIF 30) | kept |
 | hornedlark | Horned lark, *Eremophila alpestris* | there | sightings only (GBIF 86) | kept |
+
+## patagonia
+
+The far south of the Andes, from the ice field to the dry steppe east of it. GBIF: the box 49 to 52.2° S, 71 to 73.8° W (2026-12-24). The puma (GBIF 860) and the South American grey fox (332) are there too; they are left out because their frames did not make them well.
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| lenga | Lenga beech, *Nothofagus pumilio* | there | sightings only (GBIF 466) | added |
+| nirre | Ñirre, *Nothofagus antarctica* | there | sightings only (GBIF 287) | added |
+| coihue | Magellan beech, *Nothofagus betuloides* | there | sightings only (GBIF 158) | added |
+| notro | Chilean firebush, *Embothrium coccineum* | there | sightings only (GBIF 770) | added |
+| canelo | Winter's bark, *Drimys winteri* | there | sightings only (GBIF 47) | added |
+| maiten | Magellan mayten, *Maytenus magellanica* | there | sightings only (GBIF 82) | added |
+| neneo | Neneo, *Mulinum spinosum* | there | sightings only (GBIF 411) | added |
+| scarletgorse | Scarlet gorse, *Anarthrophyllum desideratum* | there | sightings only (GBIF 230) | added |
+| calafate | Calafate, *Berberis microphylla* | there | sightings only (GBIF 530) | added |
+| mataBarrosa | Mata barrosa, *Mulguraea tridens* | there | sightings only (GBIF 116) | added |
+| romerillo | Magellan daisy bush, *Chiliotrichum diffusum* | there | sightings only (GBIF 294) | added |
+| chaura | Chaura, *Gaultheria mucronata* | there | sightings only (GBIF 419) | added |
+| paramela | Paramela, *Adesmia boronioides* | there | sightings only (GBIF 278) | added |
+| coiron | Coirón, *Festuca gracillima* | there | sightings only (GBIF 36) | added |
+| coironamargo | Coirón amargo, *Pappostipa speciosa* | there | sightings only (GBIF 18) | added |
+| coironblanco | White coirón, *Festuca pallescens* | there | sightings only (GBIF 19) | added |
+| californiabulrush | California bulrush, *Schoenoplectus californicus* | there | sightings only (GBIF 11) | added |
+| llareta | Balsam bog, *Bolax gummifera* | there | sightings only (GBIF 33) | added |
+| slipper | Darwin's slipper, *Calceolaria uniflora* | there | sightings only (GBIF 417) | added |
+| patagonianoxalis | Patagonian oxalis, *Oxalis laciniata* | there | sightings only (GBIF 81) | added |
+| bluepearly | Blue perezia, *Perezia recurvata* | there | sightings only (GBIF 113) | added |
+| redcrowberry | Red crowberry, *Empetrum rubrum* | there | sightings only (GBIF 323) | added |
+| devilsstrawberry | Magellan gunnera, *Gunnera magellanica* | there | sightings only (GBIF 154) | added |
+| campanilla | Grass-of-the-snow, *Olsynium biflorum* | there | sightings only (GBIF 167) | added |
+| yellowviolet | Patagonian violet, *Viola maculata* | there | sightings only (GBIF 48) | added |
+| patagoniananemone | Cut-leaved anemone, *Anemone multifida* | there | sightings only (GBIF 337) | added |
+| porcelainorchid | Porcelain orchid, *Chloraea magellanica* | there | sightings only (GBIF 362) | added |
+| patagonianlily | Patagonian lily of the Incas, *Alstroemeria patagonica* | there | sightings only (GBIF 88) | added |
+| patagoniansenecio | Patagonian groundsel, *Senecio patagonicus* | there | sightings only (GBIF 61) | added |
+| palomita | Dove orchid, *Codonorchis lessonii* | there | sightings only (GBIF 305) | added |
+| guanaco | Guanaco, *Lama guanicoe* | there | sightings only (GBIF 7468) | added |
+| huemul | Huemul, *Hippocamelus bisulcus* | there | sightings only (GBIF 119) | added |
+| culpeo | Culpeo, *Lycalopex culpaeus* | there | sightings only (GBIF 289) | kept (of altiplano) |
+| lesserrhea | Darwin's rhea, *Rhea pennata* | there | sightings only (GBIF 3802) | added |
+| uplandgoose | Upland goose, *Chloephaga picta* | there | sightings only (GBIF 14584) | added |
+| blackneckedswan | Black-necked swan, *Cygnus melancoryphus* | there | sightings only (GBIF 7337) | added |
+| chileanflamingo | Chilean flamingo, *Phoenicopterus chilensis* | there | sightings only (GBIF 5602) | kept (of altiplano) |
+| andeancondor | Andean condor, *Vultur gryphus* | there | sightings only (GBIF 9464) | kept (of altiplano) |
+| blackchestedbuzzard | Black-chested buzzard-eagle, *Geranoaetus melanoleucus* | there | sightings only (GBIF 4793) | added |
+| blackfacedibis | Black-faced ibis, *Theristicus melanopis* | there | sightings only (GBIF 6876) | added |
+| ashyheadedgoose | Ashy-headed goose, *Chloephaga poliocephala* | there | sightings only (GBIF 2441) | added |
+| southernlapwing | Southern lapwing, *Vanellus chilensis* | there | sightings only (GBIF 9845) | added |
+| steamerduck | Flying steamer duck, *Tachyeres patachonicus* | there | sightings only (GBIF 2054) | added |
+| crestedduck | Crested duck, *Lophonetta specularioides* | there | sightings only (GBIF 6836) | kept (of altiplano) |
+| chiloewigeon | Chiloé wigeon, *Mareca sibilatrix* | there | sightings only (GBIF 6364) | added |
+| crestedcaracara | Crested caracara, *Caracara plancus* | there | sightings only (GBIF 10060) | added |
+| australparakeet | Austral parakeet, *Enicognathus ferrugineus* | there | sightings only (GBIF 4058) | added |
+| chileanswallow | Chilean swallow, *Tachycineta leucopyga* | there | sightings only (GBIF 7148) | added |
+| longtailedmeadowlark | Long-tailed meadowlark, *Leistes loyca* | there | sightings only (GBIF 7636) | added |
+| brownhoodedgull | Brown-hooded gull, *Chroicocephalus maculipennis* | there | sightings only (GBIF 4571) | added |

@@ -1126,7 +1126,7 @@ function* whales(groups) {
               x = breath[1] + Math.cos(angle) * distance,
               z = breath[2] + Math.sin(angle) * distance;
             if (!inReach(x, z)) continue;
-            const y = Math.max(groundHeight(x, z) + 2, SEA + distance * 0.13),
+            const y = Math.max(groundHeight(x, z) + (W.rollHigh || 0) + 2, SEA + distance * 0.13),
               arriveIn = tripTime(x, z, y),
               lead = breath[0] - arriveIn;
             if (lead < 2) continue;

@@ -249,7 +249,9 @@ function high(x, z, swell) {
 export const FOOT = under => (under ? 1.2 : 1.5);
 export function lowest(W, x, z, clearance = FOOT(W.under), radius = 2.5, dry = !W.under) {
   const ground = groundAt;
-  let height = Math.max(ground(W, x, z), dry ? SEA : -1e9) + clearance;
+  /* on the open sea over its highest crest (rolling.js), or a wave goes over the eye and one sees the sea from below. Not
+     up and down with each wave: that would rock the picture */
+  let height = Math.max(ground(W, x, z), dry ? SEA + (W.rollHigh || 0) : -1e9) + clearance;
   for (let i = 0; i < 6; i++) {
     const angle = (i * TAU) / 6;
     height = Math.max(height, ground(W, x + Math.cos(angle) * radius, z + Math.sin(angle) * radius) + clearance * 0.7);

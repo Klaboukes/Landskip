@@ -283,9 +283,11 @@ function land(W, R) {
     },
     braidAt = (along, off) => {
       let height =
-        0.5 + 0.55 * smooth(0.35, 0.7, fbm(along * 0.028 + ox, off * 0.075 + oz, 2)) + 0.35 * (valueNoise(along * 0.11 + oz, off * 0.16 + ox) - 0.5);
+        0.5 + 0.55 * smooth(0.35, 0.7, fbm(along * 0.028 + ox, off * 0.075 + oz,
+          2)) + 0.35 * (valueNoise(along * 0.11 + oz, off * 0.16 + ox) - 0.5);
       for (let k = 0; k < 6; k++) {
-        const middle = braids * 1.5 * (fbm(along * 0.0125 + ox + k * 41, k * 17 + oz, 2) - 0.5) * (k ? 1.25 : 0.8) + (k ? (k - 3) * braids * 0.27 : 0),
+        const middle = braids * 1.5 * (fbm(along * 0.0125 + ox + k * 41, k * 17 + oz,
+          2) - 0.5) * (k ? 1.25 : 0.8) + (k ? (k - 3) * braids * 0.27 : 0),
           half = (k ? 1 : 3) + (k ? 3 : 2.6) * valueNoise(along * 0.021 + k * 23, oz + k * 7),
           aside = Math.abs(off - middle);
         height = Math.min(height, lerp(k ? -0.7 : -1.4, height, smooth(half * 0.4, half + 3, aside)));
@@ -417,7 +419,8 @@ function land(W, R) {
         }
       } else if (layout === 'river') {
         inland = 1;
-        cut = braids ? Math.max(0.03, (Math.abs(bedAt(turnedX, turnedZ)) - braids) / 34) : (river(turnedX, turnedZ) - riverWidth) / 34;
+        cut = braids ? Math.max(0.03, (Math.abs(bedAt(turnedX, turnedZ)) - braids) / 34) : (river(turnedX,
+          turnedZ) - riverWidth) / 34;
       } else if (layout === 'plain') {
         inland = 0.8;
         if (!region.dry) cut = (pondLevel - fbm(x * 0.0095 + ox * 3, z * 0.0095 + oz * 3, 2)) * 2 + 0.05;
@@ -1460,7 +1463,8 @@ function animals(W, R) {
   const here = key => {
       const def = FAUNA[key];
       return (
-        !def.laid && (!def.lands || def.lands.includes(W.layout)) && (!def.when || def.when.includes(W.season)) && !gone.includes(key) && !hidden(W, def) &&
+        !def.laid && (!def.lands || def.lands.includes(W.layout)) && (!def.when || def.when.includes(W.season)) &&
+          !gone.includes(key) && !hidden(W, def) &&
         atHeight(region, W.layout, key) && !(scene && scene.cast.includes(key))
       );
     },
@@ -3905,7 +3909,8 @@ export function makeWorld(seed, opt = {}) {
   /* alwaysLow, of its region: the flowers it is known for, first of all where they flower */
   const alwaysLow = region.alwaysLow || [],
     known = flowers.filter(key => alwaysLow.includes(key));
-  W.low = [...base, ...known, ...some(R, flowers.filter(key => !alwaysLow.includes(key)), draw(R, region.flowerN || [4, 6]))].map((key, i) => ({
+  W.low = [...base, ...known, ...some(R, flowers.filter(key => !alwaysLow.includes(key)),
+    draw(R, region.flowerN || [4, 6]))].map((key, i) => ({
     key: key, def: growsAs(key, W), k: i, amount: lerp(0.6, 1, R())
   }));
   /* and what covers the ground between them, by dice of its own: it changes nothing else of the world */

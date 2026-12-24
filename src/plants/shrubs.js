@@ -183,7 +183,8 @@ const BKIND = {
   Suriana: 'egg', Heliotropium: 'mound', Lantana: 'thicket', Ambrosia: 'sage', Aegiceras: 'egg', Volkameria: 'drape',
   Ipomoea: 'vase', Combretum: 'spray', Byrsonima: 'vase', 'Senna alata': 'spikes',
   Acanthosicyos: 'spiny', Tetraena: 'mound', Rhigozum: 'thorn', Arthraerua: 'wands', Tamarix: 'wands',
-    Parkinsonia: 'airy', Cordia: 'thicket', Cryptocarpus: 'drape', Gossypium: 'vase', Miconia: 'egg', Nolana: 'mound', Psidium: 'egg',
+    Parkinsonia: 'airy', Cordia: 'thicket', Cryptocarpus: 'drape', Gossypium: 'vase', Miconia: 'egg', Nolana: 'mound',
+      Psidium: 'egg',
   Discaria: 'thorn', Leptospermum: 'vase', Veronica: 'egg', Podocarpus: 'mat', Coprosma: 'thicket'
 };
 

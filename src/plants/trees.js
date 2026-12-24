@@ -62,9 +62,12 @@ const BROAD = {
   },
   fig: {clear: 0.22, limbs: 5, rise: 0.4, deep: 0.6, shape: 'flat', lumps: 8, lump: 0.46, flare: 1, tw: 1.4},
   /* the podocarps of New Zealand. A rimu: a bare trunk, and a tall crown in loose masses whose twigs hang like
-     weed in water; a kahikatea: a straight grey mast with a narrow crown, its leaf in small dense tufts on short boughs */
-  rimu: {clear: 0.4, lead: 1, limbs: 7, rise: 0.75, deep: 0.62, shape: 'egg', cw: 0.95, lumps: 9, lump: 0.42, droop: 0.85, airy: 0.3, tw: 1.15},
-  kahikatea: {clear: 0.42, lead: 1, limbs: 9, rise: 0.7, deep: 0.6, shape: 'egg', cw: 0.95, lumps: 14, lump: 0.5, droop: 0.12, airy: 0.2, tw: 1.2},
+     weed in water; a kahikatea: a straight grey mast with a narrow crown, its leaf in small dense tufts on short boughs
+     */
+  rimu: {clear: 0.4, lead: 1, limbs: 7, rise: 0.75, deep: 0.62, shape: 'egg', cw: 0.95, lumps: 9, lump: 0.42,
+    droop: 0.85, airy: 0.3, tw: 1.15},
+  kahikatea: {clear: 0.42, lead: 1, limbs: 9, rise: 0.7, deep: 0.6, shape: 'egg', cw: 0.95, lumps: 14, lump: 0.5,
+    droop: 0.12, airy: 0.2, tw: 1.2},
   low: {stems: 3, clear: 0.12, limbs: 2, rise: 1, deep: 0.8, lumps: 5, lump: 0.55},
   plane: {clear: 0.3, limbs: 4, rise: 0.8, deep: 0.72, lumps: 8, lump: 0.43, airy: 0.25, flare: 0.35, tw: 1.2},
   vase: {clear: 0.2, limbs: 6, rise: 1.15, deep: 0.75, shape: 'vase', lumps: 7, lump: 0.44},
@@ -173,7 +176,8 @@ const KIND = {
   Morinda: 'fruit', 'Cordia subcordata': 'dense', Conocarpus: 'low', Swietenia: 'dense', Xylocarpus: 'fig',
   Handroanthus: 'ipe', 'Tabebuia aurea': 'paratudo', Vochysia: 'dense', 'Ficus insipida': 'fig', Inga: 'cherry', Triplaris: 'alder',
   Curatella: 'olive', Scalesia: 'scalesia', 'Bursera graveolens': 'palosanto', Hippomane: 'dense', Psidium: 'low', Laguncularia: 'low',
-  'Avicennia germinans': 'avicennia', Dacrydium: 'rimu', Dacrycarpus: 'kahikatea', Metrosideros: 'oak', Fuscospora: 'cherry',
+  'Avicennia germinans': 'avicennia', Dacrydium: 'rimu', Dacrycarpus: 'kahikatea', Metrosideros: 'oak',
+    Fuscospora: 'cherry',
   Sophora: 'thorn', Pterophylla: 'dense'
 };
 /* the outline of a crown: its half-width at t (0 its foot, 1 its top) as a share of the widest, which is at c; p: how

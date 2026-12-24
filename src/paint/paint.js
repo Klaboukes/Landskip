@@ -1150,7 +1150,8 @@ export function fieldMask(field, x, z, elevation) {
   const from = W.banks.grass[0] + 0.2;
   if (elevation < from) return 0;
   const biome = W.biomeDef,
-    /* a kind that follows the water (along, how high above it, in metres): thick there, and thinner on the ground behind */
+    /* a kind that follows the water (along, how high above it, in metres): thick there, and thinner on the ground
+       behind */
     along = field.low.def.along,
     above = along ? field.th + lerp(-0.1, 0.06, smooth(along * 0.5, along * 2, elevation)) : field.th;
   return (
@@ -1258,7 +1259,8 @@ export function groundAlb(x, z, height, ny) {
         : ground.tufts
         ? 0.1 + 1.3 * smooth(0.58, 0.8, n3) /* on bare earth hardly a veil, and more in the touches */
         : field.tint < 0.2 ? 0.6 + 1.7 * smooth(0.52, 0.78, n3) : 0.75 + 0.5 * n4;
-      if (amount > 0) colour = mix3(colour, hues ? hues[Math.floor(n1 * 61) % hues.length] : field.col, Math.min(1, amount * field.tint * touches));
+      if (amount > 0) colour = mix3(colour, hues ? hues[Math.floor(n1 * 61) % hues.length] : field.col,
+        Math.min(1, amount * field.tint * touches));
     }
   /* the flowers that stand in stretches (stand in flora.js: the same sums) are painted one by one only near the eye,
      and from far off their meadow was plain green: a breath of their colour in the ground, and here and there a touch

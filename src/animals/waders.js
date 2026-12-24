@@ -260,19 +260,23 @@ const GENERA = {
   },
   /* a weka: a brown hen on short strong legs, that carries itself level and flicks its tail */
   Gallirallus: {
-    tib: 0.12, tar: 0.13, bl: 0.64, bd: 0.3, bw: 0.14, tilt: 0.12, nl: 0.17, nw: 0.15, nt: 0.1, up: [0.08, 0.13], rest: [0.06, 0.05],
+    tib: 0.12, tar: 0.13, bl: 0.64, bd: 0.3, bw: 0.14, tilt: 0.12, nl: 0.17, nw: 0.15, nt: 0.1, up: [0.08, 0.13],
+      rest: [0.06, 0.05],
     hl: 0.125, hd: 0.1, bk: 0.1, bkw: 0.042, bill: 'heavy', bc: 0.15, tw: 0.034, toe: 0.09, pace: 0.6, mode: 'peck'
   },
-  /* a kiwi: a pear of hair without wings or tail, thick legs set far back, a small head low before it, and a bill as long as a
-     hand, with which it taps the ground as it goes */
+  /* a kiwi: a pear of hair without wings or tail, thick legs set far back, a small head low before it, and a bill as
+     long as a hand, with which it taps the ground as it goes */
   Apteryx: {
-    tib: 0.13, tar: 0.12, kx: -0.04, bl: 0.72, bd: 0.46, bw: 0.2, tilt: 0.3, lean: 0.25, nbf: 0.36, nbu: 0.12, nl: 0.2, nw: 0.2, nt: 0.11,
-    up: [0.13, 0.04], rest: [0.13, 0], hl: 0.13, hd: 0.1, bk: 0.27, bkw: 0.022, bc: 0.25, bill: 'curve', face: -0.75, feed: -1.25, tw: 0.045,
+    tib: 0.13, tar: 0.12, kx: -0.04, bl: 0.72, bd: 0.46, bw: 0.2, tilt: 0.3, lean: 0.25, nbf: 0.36, nbu: 0.12, nl: 0.2,
+      nw: 0.2, nt: 0.11,
+    up: [0.13, 0.04], rest: [0.13, 0], hl: 0.13, hd: 0.1, bk: 0.27, bkw: 0.022, bc: 0.25, bill: 'curve', face: -0.75,
+      feed: -1.25, tw: 0.045,
     toe: 0.1, pace: 0.5, bob: 0.2, mode: 'probe'
   },
   /* a wrybill: a plover with a longer bill */
   Anarhynchus: {
-    tib: 0.1, tar: 0.16, bl: 0.54, bd: 0.26, bw: 0.115, tilt: 0.22, nl: 0.09, nw: 0.14, nt: 0.12, up: [0.05, 0.09], rest: [0.03, 0.04],
+    tib: 0.1, tar: 0.16, bl: 0.54, bd: 0.26, bw: 0.115, tilt: 0.22, nl: 0.09, nw: 0.14, nt: 0.12, up: [0.05, 0.09],
+      rest: [0.03, 0.04],
     hl: 0.13, hd: 0.11, bk: 0.13, bkw: 0.022, tw: 0.022, mode: 'run'
   },
   /* of the birds of the ground: a pheasant and a junglefowl trail a long tail; a black cock's is short and broad; a
@@ -346,7 +350,8 @@ const SPECIES = {
   'Antigone vipio': {str: 1.17},
   /* a takahe: a swamphen that has become a heavy walker, with a bill like a pair of shears */
   'Porphyrio hochstetteri': {
-    tib: 0.13, tar: 0.14, bl: 0.6, bd: 0.39, bw: 0.185, tilt: 0.16, nl: 0.19, nw: 0.19, nt: 0.13, up: [0.07, 0.16], hl: 0.13, hd: 0.115, bk: 0.095,
+    tib: 0.13, tar: 0.14, bl: 0.6, bd: 0.39, bw: 0.185, tilt: 0.16, nl: 0.19, nw: 0.19, nt: 0.13, up: [0.07, 0.16],
+      hl: 0.13, hd: 0.115, bk: 0.095,
     bkw: 0.1, tw: 0.042, toe: 0.1, pace: 0.5
   },
   'Calidris alba': {

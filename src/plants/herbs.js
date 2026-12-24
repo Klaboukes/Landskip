@@ -445,7 +445,7 @@ const CBASE = {body: 'leafy', lc: GREEN, fl: 'dots', nf: 7, fr: 0.012, stone: 0,
 const CUSHION = {
   Calluna: {body: 'heath', lc: [0.1, 0.11, 0.05], fl: 'spikes', nf: 9},
   'Rhododendron camtschaticum': {lc: [0.12, 0.22, 0.06], fl: 'cups', nf: 8, fr: 0.02, big: 1, red: 0.1},
-  Phyllodoce: {body: 'heath', lc: [0.07, 0.15, 0.05], fl: 'dots', nf: 13, fr: 0.011},
+  Phyllodoce: {lc: [0.07, 0.15, 0.05], fl: 'dots', nf: 13, fr: 0.011},
   Lavandula: {body: 'dome', lc: [0.26, 0.32, 0.24], fl: 'spikes', nf: 13, long: 0.75},
   Saxifraga: {body: 'pad', lc: [0.1, 0.21, 0.06], fl: 'stars', nf: 18, fr: 0.011, stone: 0.3, red: 0.04},
   Silene: {body: 'pad', lc: [0.1, 0.22, 0.05], fl: 'dots', nf: 17, fr: 0.0095, stone: 0.5, red: 0.03},
@@ -468,7 +468,7 @@ const CUSHION = {
   Bellis: {lc: [0.1, 0.26, 0.06], fl: 'rays', nf: 6, fr: 0.011, stalk: 1},
   Plantago: {body: 'blades', lc: [0.11, 0.25, 0.07], fl: 'spikes', nf: 5, long: 0.5},
   Oxalis: {lc: [0.14, 0.33, 0.08], fl: 'stars', nf: 4, fr: 0.009},
-  Empetrum: {body: 'heath', lc: [0.1, 0.2, 0.06], fl: 'berries', nf: 5, fr: 0.006},
+  Empetrum: {lc: [0.1, 0.2, 0.06], fl: 'berries', nf: 5, fr: 0.006},
   'Salix herbacea': {lc: [0.14, 0.3, 0.07], fl: 'none'}, Hylocomium: {body: 'pad', lc: [0.22, 0.27, 0.07], fl: 'none'},
   Fragaria: {lc: [0.1, 0.27, 0.06], fl: 'berries', nf: 4, fr: 0.008},
   Ptilotus: {body: 'dome', lc: [0.36, 0.38, 0.31], fl: 'balls', nf: 11, fr: 0.013},
@@ -2306,8 +2306,7 @@ export function cushion(
       }
     } else if (build.body === 'heath') {
       const darkColour = tone([0, 0.5, 0], 0.85),
-        berries = build.fl === 'berries',
-        bodyShape = berries ? 0 : leafage(0, moundRadius * 1.25, 0.03);
+        bodyShape = leafage(0, moundRadius * 1.25, 0.03);
       for (let i = 0; i < 2; i++) {
         const u = i - 0.5;
         stroke(
@@ -2318,10 +2317,10 @@ export function cushion(
         );
       }
       /* its sprays: leaf at the foot, bloom toward the tip */
-      const bloomShare = berries ? 0 : 0.75;
+      const bloomShare = 0.75;
       for (let i = 0; i < 8; i++) {
         const [u, v] = randomSpot(),
-          point = onMound(u, v, berries ? 0.3 : 0.55),
+          point = onMound(u, v, 0.55),
           facing = [u * dx, 0.8, u * dz],
           brightness = between(0.85, 1.15),
           footColour = shade(leafColour, facing, brightness),
@@ -2333,11 +2332,11 @@ export function cushion(
           [
             point[0] + dx * u * 0.08 - dz * v * 0.08, point[1] + height * 0.62, point[2] + dz * u * 0.08 + dx * v * 0.08
           ],
-          0.03 + height * (berries ? 0.05 : 0.09),
+          0.03 + height * 0.09,
           footColour,
           light(sprigColour),
           /* broken into its small bells: whole, it was one long petal */
-          berries ? 2 : leafage(2, 0.03 + height * 0.09, 0.02),
+          leafage(2, 0.03 + height * 0.09, 0.02),
           0.55,
           sway * 0.5,
           sway * 1.5,
@@ -2463,8 +2462,10 @@ export function cushion(
         layerWidth = moundRadius * (inRows ? 0.85 : 1.1) * (build.body === 'pad' ? 0.85 : 0.7),
         bodyWidth = moundRadius * (inRows ? 1.1 : build.body === 'pad' ? 1.25 : 1.6),
         leafSize = Math.min((build.big ? 0.05 : build.body === 'dome' ? 0.022 : 0.03) + height * 0.03, height * 0.2),
+        /* a pad (a llareta) is a dome however high it is: of upright touches it was a heap of bricks */
+        arched = height < 0.2 || build.body === 'pad',
         leafed = (shape, width) => (build.body === 'pad' ? shape : leafage(0, width, leafSize));
-      if (height < 0.2)
+      if (arched)
         /* a low one: over it from edge to edge, or little of it is left */
         for (let k = 0; k < 3; k++)
           arch(
@@ -2476,7 +2477,7 @@ export function cushion(
           0.08, [x, baseY - 0.04, z], [x, baseY + height * 0.36, z], [x, baseY + height * 0.8, z], bodyWidth, darkColour,
           times(darkColour, 1.15), leafed(3, bodyWidth), 0.2, 0, 0, 0.1
         );
-      if (height < 0.2) scales(0.12, 0.05, [x, baseY, z], moundRadius, height * 1.1, 9, leafColour, 0.9, build.body === 'pad' ? 0 : leafSize, startAngle);
+      if (arched) scales(0.12, 0.05, [x, baseY, z], moundRadius, height * 1.1, height < 0.2 ? 9 : 16, leafColour, 0.9, build.body === 'pad' ? 0 : leafSize, startAngle);
       else for (let i = 0; i < layerCount * 2; i++) {
         const u = (((i % layerCount) + 0.5) / layerCount) * 1.7 - 0.85 + between(-0.08, 0.08),
           v = i < layerCount ? 0.25 : -0.45,

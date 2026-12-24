@@ -274,5 +274,8 @@ Red-footed falcon: It moves into the old nests of rooks, many pairs together. In
 `;
 export const PLACE = {
   name: 'The Kazakh steppe', at: [49, 66], good: [613, 616, 633, 638, 657],
-  story: 'This is the largest dry steppe on Earth, and in summer the feather grass runs before the wind like water. For thousands of years people crossed it with their herds; some of the earliest signs of tame horses were found here. | In the 1950s the plough turned over vast stretches of it. Where fields were left again in the 1990s the grass has come back, and with it the saiga.'
+  story:
+    'The largest dry steppe on Earth. In summer its feather grass runs before the wind like water. | ' +
+    'Some of the earliest signs of tame horses were found here. In the 1950s the plough turned over vast stretches of it; ' +
+    'where fields were left again in the 1990s the grass has come back, and with it the saiga.'
 };

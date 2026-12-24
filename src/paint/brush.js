@@ -181,6 +181,7 @@ export const uniforms = {
   uTop: {value: 1e9},
   uOut: {value: new THREE.Vector4(0, 0, 1e6, 3.7)},
   uUnder: {value: 0},
+  uFlood: {value: 0}, /* 1: the forest stands in deep water (W.flood, greatriver.js) */
   uHaze: {value: 0.0019},
   uCloud: {value: 0},
   uCloudS: {value: 0},
@@ -288,7 +289,7 @@ uniform vec2 uRes, uSwell, uPools;
 uniform vec3 uPiece;
 uniform float uGrain;
 uniform vec3 uSurge, uSun, uWaterC, uLit, uTint, uPale, uGlint, uFlake, uSky[11];
-uniform float uBed, uUnder, uClear, uTop, uRed;
+uniform float uBed, uUnder, uClear, uTop, uRed, uFlood;
 uniform vec4 uShade;
 uniform vec4 uBrine;
 uniform vec4 uOut, uBank, uMist, uSnow, uGale;
@@ -2342,6 +2343,11 @@ void main() {
      the surface is a ceiling: nothing shows over it. But a whale's back (BREACH): an animal cut along the water was a
      sliver of belly from below, and it is seen whole through the surface */
   if (uUnder > .5 && vY > uTop) discard;
+#endif
+#ifdef STANDS
+  /* a tree in the flood: its trunk goes into the water at one line, and its foot, metres down, is not seen. Painted down
+     to the bed, over the water, every trunk stood on top of the river, nearer than it was */
+  if (uFlood > .5 && uMirror > 0. && uUnder < .5 && vY < uSea) discard;
 #endif
 #ifdef FLOAT
   /* a bird on the water: what lies under the surface is not seen, so its body meets the water in one line. To an eye

@@ -33,11 +33,11 @@ import {FLORA, LOW, growsAs} from '../world/nature.js';
 const reefMaterial = strokeMat(COMMON, ['WORLD', 'LENS 1.', 'RANK', 'CULL', 'SUNK', 'RELIT 2'], {
   uniforms: {uRank: {value: RANKC}}
 });
-const treeMaterial = strokeMat(COMMON, ['WORLD', 'LENS 1.', 'RANK', 'CULL', 'RELIT 2'], {
+const treeMaterial = strokeMat(COMMON, ['WORLD', 'STANDS', 'LENS 1.', 'RANK', 'CULL', 'RELIT 2'], {
     uniforms: {uRank: {value: RANKD}}
   }),
   shadeMaterial = strokeMat(COMMON, ['WORLD', 'CAST', 'RELIT 3'], {blend: true, minPx: 2});
-const herbMaterial = strokeMat(COMMON, ['WORLD', 'LENS 1.', 'THIN', 'RANK', 'HERB', 'CULL', 'RELIT 2'], {
+const herbMaterial = strokeMat(COMMON, ['WORLD', 'STANDS', 'LENS 1.', 'THIN', 'RANK', 'HERB', 'CULL', 'RELIT 2'], {
   blend: true, minPx: 2, uniforms: {uLod: {value: LOWLOD}, uRank: {value: RANKL}}
 });
 /* a brush is built when it is first drawn with, which holds up that frame for .1 to .2 s. A mesh without a stroke has

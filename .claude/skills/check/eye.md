@@ -28,6 +28,9 @@ Measure more than one shape of world: an island, one whose land goes on past the
 - Under water it keeps close over the floor (3 units at the least) and stays 3.5 or more under the surface.
 - **A jump in acceleration is a fault even when the speed is low**: it is a sudden start. Height that followed the ground by a plain ease gave 34 units/s² (the damped spring in `ride`, `eye.js`, cured it); a wood that began at once at the
   water's edge gave 4.
+- **The height of the loop is `W.eye.high`** (`evenLoop` in `world.js`): `highAt` along it, kept four seconds to both sides, no steeper than 1.2 units/s, smoothed, never lower than `highAt`. `highAt` has steps: off a shore where the wood
+  stands to the water's edge it fell 20 units in 4 seconds (the coral island 6: 3.2 units/s, tilt 2.3 °/s; now 1.5 and 1.0). Not under water, nor along a creek. What is left: a dive that has little water goes down and comes up in
+  less time (`quick` in `dives`), from 50 units over a wooded shore at 2 units/s (the island 27: tilt 1.76 °/s).
 - The loop still goes through a kelp now and then: known, in `ROADMAP-LATER.md`.
 - **The gaze of the loop turns no faster than `PAN`** (`world.js`: 1.6 °/s), in any world. Where the low stretch of a creek begins or ends the gaze goes from across the land to the creek ahead, with the loop's own turn or against
   it: that was 3.05 °/s in the cypress glades 44 and 3.08 in the mangrove 171, and over 2 in 12 of 24 cypress and mangrove worlds (2026-12-24). Now it goes from the one to the other by its bearing, not by the place it looks at

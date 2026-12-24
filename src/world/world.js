@@ -1065,7 +1065,7 @@ function track(W) {
     swing2 = lerp(0.05, 0.12, R()) * W.ring;
   W.eye = {
     R1: swing1, R2: swing2, p1: R() * TAU, p2: R() * TAU, p3: R() * TAU, p4: R() * TAU, dir: R() < 0.5 ? 1 : -1,
-    start: 0, first: null, turn: null
+    start: 0, first: null, turn: null, high: null
   };
 }
 export function trackAt(W, angle) {
@@ -1168,6 +1168,49 @@ export function highAt(W, x, z, swell, swell2) {
     deep
   ];
 } /* at a spectacle it stays low: the sky is the picture */
+/* THE LOOP'S OWN HEIGHT, second by second. highAt is the least height over a place, and it has steps: where the loop
+   leaves a wood that stands to the water's edge, it falls by the height of the trees within a few units of its way.
+   Off the palm shore of a coral island that was twenty units in four seconds: the eye sank three units a second, and
+   the picture tilted 2.3 degrees a second (seed 6, 2026-12-24; two is the most it may). So the loop does not take
+   highAt as it comes: it keeps what highAt asks for some seconds to both sides (hold), rises to it and comes down from
+   it no steeper than STEEP.slope units a second, and is smoothed, by as much as it was held, so that it is never
+   lower than highAt. W.eye.high: that height at each second of the loop (by its angle, as W.eye.turn). Reckoned when
+   the land lies and its plants stand, no dice. Not under water, where the surface is over it and the floor under it,
+   nor along a creek, where it goes down between the trees on purpose (highAt does both as before) */
+const STEEP = {hold: 4, slope: 1.2};
+function evenLoop(W) {
+  const path = W.eye,
+    seconds = 780,
+    wrap = i => ((i % seconds) + seconds) % seconds,
+    least = new Float64Array(seconds);
+  path.high = null;
+  if (W.under || W.creek) return;
+  let lowest = 1e9,
+    highest = -1e9;
+  for (let i = 0; i < seconds; i++) {
+    const angle = (i / seconds) * TAU,
+      [x, z] = trackAt(W, angle);
+    least[i] = highAt(W, x, z, ...swellAt(W, angle))[0];
+    lowest = Math.min(lowest, least[i]);
+    highest = Math.max(highest, least[i]);
+  }
+  /* (further off than this, nothing on the loop is high enough to be risen to) */
+  const reach = Math.min(seconds / 2, STEEP.hold + Math.ceil((highest - lowest) / STEEP.slope));
+  let heights = least.map((_, i) => {
+    let height = -1e9;
+    for (let k = -reach; k <= reach; k++)
+      height = Math.max(height, least[wrap(i + k)] - Math.max(0, Math.abs(k) - STEEP.hold) * STEEP.slope);
+    return height;
+  });
+  const half = Math.floor(STEEP.hold / 2);
+  for (let pass = 0; pass < 2; pass++)
+    heights = heights.map((_, i) => {
+      let sum = 0;
+      for (let k = -half; k <= half; k++) sum += heights[wrap(i + k)];
+      return sum / (2 * half + 1);
+    });
+  path.high = heights;
+}
 const wrapAngle = angle => Math.atan2(Math.sin(angle), Math.cos(angle));
 /* where it looks at angle of its loop: across the land, to a place that goes ahead of it on a smaller loop; at a
    spectacle, to where that plays, and a little about it */
@@ -1260,7 +1303,8 @@ function lookUpAt(W, angle) {
 const OPEN_LOOK = -0.055;
 export function eyeAt(W, angle) {
   const [x, z] = trackAt(W, angle),
-    [want, deep] = highAt(W, x, z, ...swellAt(W, angle)),
+    even = W.eye.high,
+    [want, deep] = even ? [onLoop(even, angle), false] : highAt(W, x, z, ...swellAt(W, angle)),
     [lookX, lookZ] = gazeAt(W, angle),
     out = LAYOUTS[W.layout].out,
     dip = dipAt(W, angle);
@@ -4190,6 +4234,7 @@ export function makeWorld(seed, opt = {}) {
     track(W);
     calmGaze(W);
   } /* where it plays is found once the land lies, and the eye's loop is laid where it is seen from */
+  evenLoop(W);
   /* mountains far off round land that is gentle itself (peaks.js paints them): how high they go, and from where there
      are no trees and the snow stays. Dice of their own */
   W.peaks = null;

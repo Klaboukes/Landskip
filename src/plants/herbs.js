@@ -105,7 +105,9 @@ const GRASS = {
   /* feather grass: fine stiff blades, and in flower a sheaf of long silver plumes that all stream the way the wind blows */
   silk: {n: 3, fine: 4, wide: 0.5, fan: 0.4, stiff: 0.7, head: 'silk', hn: 6, tall: 1, body: 0.85},
   ichu: {tussock: 1, fan: 0.55, head: 'plume'}, fescue: {tussock: 1, fan: 0.85, head: ''},
-  stipagrostis: {tussock: 1, loose: 1, fan: 0.62, head: 'plume'}
+  stipagrostis: {tussock: 1, loose: 1, fan: 0.62, head: 'plume'},
+  /* a restio of the Cape: green rods without a leaf, upright, and at the end of each a brown spikelet that glows in low sun */
+  restio: {tussock: 1, loose: 1, fan: 0.42, head: 'rods', hc: [0.5, 0.25, 0.1]}
 };
 const GKIND = {
   Poa: 'poa', Festuca: 'festuca', Deschampsia: 'deschampsia', Holcus: 'holcus', Themeda: 'themeda',
@@ -118,7 +120,8 @@ const GKIND = {
   Panicum: 'panicum', Schizachyrium: 'schizachyrium', Triodia: 'triodia',
   Pappostipa: 'stipagrostis', Blechnum: 'fern', Jarava: 'ichu', Stipagrostis: 'stipagrostis', 'Festuca orthophylla': 'fescue',
   Chionochloa: 'chionochloa', 'Festuca novae-zelandiae': 'hardtussock', 'Poa cita': 'chionochloa',
-  Parablechnum: 'fern', Lomaria: 'fern'
+  Parablechnum: 'fern', Lomaria: 'fern',
+  Hypodiscus: 'restio', Elegia: 'restio', Restio: 'restio', Ehrharta: 'stipagrostis'
 };
 
 /* REEDS. leaf: ranks (blades that leave the culm in turn and arch over), straight (blades as tall as the plant), none;
@@ -358,6 +361,20 @@ const FLOWER = {
     hub: [0.95, 0.5, 0.05], hr: 0.16, leaves: 6
   },
   Iris: {head: 'iris', r: 0.05, per: 1, st: 3, lf: 'sword', ll: 0.9, lw: 0.055, lc: [0.13, 0.28, 0.12]},
+  /* the Cape (fynbos.js): daisies that open to the sun, an arum lily, tall watsonias, blue squill-like spikes */
+  Dimorphotheca: {head: 'rays', r: 0.028, n: 12, pw: 0.36, up: 0.12, hub: [0.24, 0.12, 0.2], hr: 0.32, st: 4, lf: 'stem', ll: 0.3},
+  'Dimorphotheca sinuata': {head: 'rays', r: 0.028, n: 12, pw: 0.38, up: 0.12, hub: [0.2, 0.09, 0.03], hr: 0.32, st: 4, lf: 'stem', ll: 0.3},
+  Ursinia: {head: 'rays', r: 0.02, n: 9, pw: 0.45, up: 0.15, hub: [0.4, 0.14, 0.03], hr: 0.42, st: 4, lf: 'feather', ll: 0.35},
+  Heliophila: {r: 0.011, n: 4, pw: 0.9, up: 0.15, hub: [0.9, 0.9, 0.8], hr: 0.3, per: 4, st: 3, lf: 'stem', ll: 0.2, lw: 0.08},
+  Cotula: {head: 'ball', r: 0.012, st: 5, lf: 'feather', ll: 0.4},
+  Zantedeschia: {head: 'hood', r: 0.055, st: 3, lf: 'broad', ll: 0.8, lw: 0.5, lc: [0.08, 0.24, 0.06]},
+  Watsonia: {head: 'spike', len: 0.4, w: 0.12, fl: 'star', few: 8, st: 4, lf: 'sword', ll: 0.6, lw: 0.05, lc: [0.14, 0.27, 0.1]},
+  Sparaxis: {r: 0.024, n: 6, pw: 0.6, up: 0.5, hub: [0.9, 0.75, 0.2], per: 2, st: 3, lf: 'sword', ll: 0.6, lw: 0.06},
+  'Senecio elegans': {head: 'rays', r: 0.016, n: 9, pw: 0.45, up: 0.1, hr: 0.45, per: 4, st: 3, lf: 'feather', ll: 0.25, lc: [0.14, 0.26, 0.1]},
+  Aristea: {head: 'spike', len: 0.42, w: 0.085, fl: 'cup', dense: 1, st: 3, lf: 'sword', ll: 0.6, lw: 0.045, lc: [0.12, 0.24, 0.1]},
+  Agapanthus: {head: 'umbel', r: 0.055, per: 1, rays: 9, dome: 0.7, st: 2, lf: 'strap', ll: 0.5, lw: 0.07, lc: [0.11, 0.24, 0.08]},
+  'Gladiolus carneus': {head: 'trumpet', r: 0.03, n: 6, long: 1.4, up: 0.5, per: 4, st: 2, lf: 'sword', ll: 0.7, lw: 0.05},
+  Haemanthus: {head: 'brush', r: 0.035, st: 2, lf: 'none', sc: [0.55, 0.1, 0.06]},
   Lysichiton: {head: 'hood', r: 0.05, st: 1, lf: 'broad', ll: 1.1, lw: 0.42, lc: [0.16, 0.36, 0.08]},
   Miscanthus: {head: 'silver'},
   /* more flowers of the land (plenty.js) */
@@ -443,6 +460,11 @@ const FLOWER = {
    many; stone: it sits on a stone; red: how much of its bloom's colour is in its leaf */
 const CBASE = {body: 'leafy', lc: GREEN, fl: 'dots', nf: 7, fr: 0.012, stone: 0, red: 0, hub: GOLD};
 const CUSHION = {
+  /* the heaths of the Cape (fynbos.js), and the sour figs of its dunes */
+  Erica: {body: 'heath', lc: [0.12, 0.17, 0.06], fl: 'spikes', nf: 11},
+  Carpobrotus: {body: 'runner', lc: [0.17, 0.27, 0.09], fl: 'rays', nf: 5, fr: 0.036, big: 1, fleshy: 1},
+  Drosanthemum: {body: 'pad', lc: [0.22, 0.3, 0.13], fl: 'rays', nf: 16, fr: 0.014, red: 0.1},
+  'Oxalis pes-caprae': {lc: [0.16, 0.34, 0.08], fl: 'cups', nf: 6, fr: 0.017, stalk: 1},
   Calluna: {body: 'heath', lc: [0.1, 0.11, 0.05], fl: 'spikes', nf: 9},
   'Rhododendron camtschaticum': {lc: [0.12, 0.22, 0.06], fl: 'cups', nf: 8, fr: 0.02, big: 1, red: 0.1},
   Phyllodoce: {body: 'heath', lc: [0.07, 0.15, 0.05], fl: 'dots', nf: 13, fr: 0.011},
@@ -986,7 +1008,19 @@ function tussock(x, y, z, height, albedo, normal, floorColour, groundAt, build) 
     };
   if (level) {
     for (let k = 0; k < 12; k++) blade(FINE * between(0.985, 1.005), 0.01 + height * 0.02, k, 12, between(0.85, 1.25), 1.08, true);
-    if (build.head)
+    if (build.head === 'rods')
+      for (let k = 0; k < 9; k++) {
+        const share = Math.sqrt((k + 0.5) / 9),
+          angle = startAngle + k * 2.4,
+          reach = height * build.fan * share * 1.02,
+          topY = y + height * (1.05 - 0.4 * share * share),
+          top = [x + Math.cos(angle) * reach, topY, z + Math.sin(angle) * reach],
+          tip = light(shade(vary(build.hc, 0.25), norm([Math.cos(angle) * 0.4, 0.7, Math.sin(angle) * 0.4]), 1.05)),
+          low = [x + Math.cos(angle) * reach * 0.86, topY - height * 0.17, z + Math.sin(angle) * reach * 0.86];
+        stroke(FINE * between(0.985, 1), low, mid(low, top), top, 0.012 + height * 0.028, tip, times(tip, 1.25), 2, 0.4, height * 0.11, height * 0.15,
+          0.6, 0, 0.5);
+      }
+    else if (build.head)
       for (let k = 0; k < 3; k++) {
         /* its plumes: soft, silver, bent over with the wind */
         const angle = startAngle + k * 2.1,

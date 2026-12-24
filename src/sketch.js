@@ -280,7 +280,7 @@ function onRock(def, c1) {
   for (const x of [86, 98]) line([x, GY - 1], [x - 12, GY], 5, def.feet);
   dot([79, 11], 2.6, DARK);
 }
-const FOLK = {iguana: lizard, landiguana: lizard, tortoise, stands: onRock, stub: onRock, pouch: onRock};
+const FOLK = {sugarbird: onRock, iguana: lizard, landiguana: lizard, tortoise, stands: onRock, stub: onRock, pouch: onRock};
 /* A SEAL that lies on the ice */
 function hauled(def, c1) {
   ground();

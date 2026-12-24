@@ -86,6 +86,8 @@ const BUILD = {
     deep: 0.31, mx: 0.46, h0: 0.5, ns: 0.15, head: 'bow', span: 0.36, blow: 'v', bh: 5, hole: 0.24, v: 1.2, a: 12, show: 0.42,
     nb: [3, 6], dive: [55, 85], dang: 55, fl: 0.7
   },
+  /* the southern right whale: as the bowhead, but with pale crusts on its head (callus, of the kind), broad square paddles */
+  right: {deep: 0.29, mx: 0.42, h0: 0.44, span: 0.38, pec: [0.27, 0.14, 0], v: 1.2, bh: 4.5, nb: [4, 6], fl: 0.8, dive: [45, 70]},
   sperm: {
     deep: 0.22, wd: 0.72, mx: 0.22, h0: 0.44, head: 'box', dor: [0.62, 0.7, 0.07, 0.01], span: 0.26,
     pec: [0.3, 0.06, 0], blow: 'slant', bh: 4, hole: 0.02, fl: 0.6
@@ -131,7 +133,7 @@ const BUILD = {
 /* which frame a genus is built on (and the frame of its own that it has besides), and a species that differs from its
    genus */
 const KIND = {
-  Megaptera: ['humpback'], Balaenoptera: ['rorqual'], Eschrichtius: ['gray'], Balaena: ['bowhead'], Physeter: ['sperm'],
+  Megaptera: ['humpback'], Balaenoptera: ['rorqual'], Eschrichtius: ['gray'], Balaena: ['bowhead'], Eubalaena: ['bowhead', 'right'], Physeter: ['sperm'],
   Delphinapterus: ['beluga'], Monodon: ['narwhal'], Tursiops: ['dolphin'], Delphinus: ['dolphin'],
   Stenella: ['dolphin', 'spinner'], Lagenorhynchus: ['dolphin', 'whitesided'], Phocoena: ['dolphin', 'porpoise'],
   Orcaella: ['dolphin', 'irrawaddy'], Orcinus: ['dolphin', 'orca'], Cephalorhynchus: ['dolphin', 'porpoise', 'hector']
@@ -1229,6 +1231,21 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
         ),
         0.07
       );
+    }
+    /* the crusts of a right whale: on the tip of the snout, in a row back to the blowholes, over the eye and along the jaw */
+    if (def.callus) {
+      const colour = inLight(def.callus, lightSide);
+      [[0.012, 0.12, 0, 0.12], [0.06, 0.3, 0, 0.07], [0.105, 0.4, 0, 0.06], [0.155, 0.47, 0, 0.07], [0.2, 0.12, 0.72, 0.075],
+        [0.05, -0.12, 0.55, 0.06], [0.11, -0.25, 0.75, 0.055]].forEach(([u, v, out, wide], i) => {
+        strokeIndex = 54 + i;
+        side(
+          stroke(
+            u - 0.013, v - 0.02, sideSign * w0 * out, u, v + 0.02, sideSign * w0 * out, u + 0.013, v - 0.01, sideSign * w0 * out,
+            depth * wide, colour, times(colour, 0.85), 0, 0.5, 0.009, i < 4 ? massShown : massShown * sideOn
+          ),
+          u
+        );
+      });
     }
   } else if (kind === 'melon' || kind === 'round') {
     /* a dolphin's head: the forehead (the melon) rises steeply from the crease behind the beak and runs into the

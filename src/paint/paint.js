@@ -33,6 +33,7 @@ import {bankOver} from './mosslava.js';
 import {paintVolcanoes} from './volcanoes.js';
 import {douse, paintSnowCones, smoke, smoking} from './snowcones.js';
 import {paintIceCap} from './icecaps.js';
+import {paintCapeFolds} from './capefolds.js';
 import {paintTowers} from './towers.js';
 import {paintCrust} from './saltcrust.js';
 import {paintDrifts} from './drifts.js';
@@ -2290,6 +2291,12 @@ function paintFar() {
   /* the ice over Iceland and the table mountains before it (icecaps.js) */
   if (W.biomeDef.icecap) {
     paintIceCap(farStrokes, W);
+    farMesh.sync();
+    return;
+  }
+  /* the table and the tilted ranges of the Cape (capefolds.js) */
+  if (W.biomeDef.capefolds) {
+    paintCapeFolds(farStrokes, W);
     farMesh.sync();
     return;
   }

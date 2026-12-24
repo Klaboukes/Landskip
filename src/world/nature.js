@@ -1201,6 +1201,7 @@ const AIR = {
   Elanoides: 9.5,
   Fratercula: 17, Buceros: 11, Anthracoceros: 11, Aerodramus: 11, Spilornis: 10,
   Diomedea: 15, Thalassarche: 14, Phoebetria: 14, Procellaria: 13, Pachyptila: 12, Bulweria: 11, Puffinus: 13, Hydrobates: 10,
+  Promerops: 9, Nectarinia: 10, Cinnyris: 10, Ploceus: 11, Euplectes: 10, Cecropis: 10,
   Nestor: 12, Hemiphaga: 15, Prosthemadera: 11, Anthornis: 10, Rhipidura: 6
 };
 export const flightPace = def => AIR[def.latin.split(' ')[0]] || 12;

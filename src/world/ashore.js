@@ -23,6 +23,8 @@ const ON = {
   turf: {lava: [0, 0.1], high: [1.9, 12], level: 0.88, sea: 34, r: 5.5, apart: 1.9, near: 5, far: 45},
   shingle: {lava: [0, 0.2], high: [0.25, 1.2], level: 0.96, sea: 13, r: 5.5, apart: 0.75, near: 7, far: 80},
   scrub: {lava: [0, 1], high: [1, 12], level: 0.9, sea: 90, r: 12, apart: 2, near: 7, far: 60, bush: true},
+  /* on the topmost flower of a bush that has one to sit on (perch), close by the way of the eye: such a bird is small */
+  flowers: {lava: [0, 1], high: [0.6, 40], level: 0.8, sea: 0, r: 9, apart: 2, near: 4, far: 26, bush: true, sits: 1.03},
   dry: {lava: [0, 0.35], high: [1.4, 14], level: 0.95, sea: 0, r: 7, apart: 2.4, near: 6, far: 50},
   meadow: {lava: [0, 0.05], high: [1, 20], level: 0.95, sea: 0, r: 15, apart: 4, near: 8, far: 70}
 };
@@ -98,7 +100,7 @@ export function shoreFolk(W) {
             /* highOf in flora.js: the first of the bush's own dice says how high it is */
             high = lerp(plant.h[0], plant.h[1], bush.s > 0.5 ? Math.min(1,
               (bush.s - 0.5) * 1.6) : 0) * (0.9 + 0.2 * mkRng(bush.r * 1e9)());
-          hauled.push([bush.x, bush.z, groundAt(W, bush.x, bush.z) + high * 0.86, R() * TAU, R()]);
+          hauled.push([bush.x, bush.z, groundAt(W, bush.x, bush.z) + high * (where.sits || 0.86), R() * TAU, R()]);
         }
       } else
         for (let tries = 0; tries < many * 14 && hauled.length < many; tries++) {

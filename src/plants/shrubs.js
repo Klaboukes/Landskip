@@ -16,6 +16,7 @@ import {hand, stroke, wood, rooted, snowOn, lump, lighter} from './trees.js';
 import {welwitschia, fingers} from './dryland.js';
 import {ownPalm} from './treeferns.js';
 import {datepalm, doum} from './oasispalms.js';
+import {ownFynbos} from './fynbosbush.js';
 
 let R = Math.random;
 const between = (a, b) => a + (b - a) * R();
@@ -207,6 +208,8 @@ const BKIND = {
   Acanthosicyos: 'spiny', Tetraena: 'mound', Rhigozum: 'thorn', Arthraerua: 'wands', Tamarix: 'wands',
     Parkinsonia: 'airy', Cordia: 'thicket', Cryptocarpus: 'drape', Gossypium: 'vase', Miconia: 'egg', Nolana: 'mound',
       Psidium: 'egg',
+  /* the Cape (fynbos.js); its proteas and pincushions have a painter of their own (fynbosbush.js) */
+  Erica: 'wands', Osteospermum: 'mound', 'Euphorbia mauritanica': 'rods', Thamnochortus: 'rods', Elegia: 'rods',
   Discaria: 'thorn', Leptospermum: 'vase', Veronica: 'egg', Podocarpus: 'mat', Coprosma: 'thicket'
 };
 
@@ -218,6 +221,7 @@ export function build(def) {
   const genus = def.latin.split(' ')[0],
     form = def.form;
   if ((form === 'palm' || form === 'shrub') && ownPalm(def)) frame = {kind: 'own', own: ownPalm(def)};
+  else if ((form === 'palm' || form === 'shrub') && ownFynbos(def)) frame = {kind: 'own', own: ownFynbos(def)};
   else if (form === 'palm' || (form === 'shrub' && PKIND[genus] && genus !== 'Pachypodium'))
     frame = {...PBASE, ...PALM[PKIND[def.latin] || PKIND[genus] || 'cocos'], kind: 'palm'};
   else if (genus === 'Welwitschia') frame = {kind: 'welwitschia'};

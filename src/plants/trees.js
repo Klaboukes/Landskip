@@ -255,7 +255,9 @@ const KIND = {
   Saraca: 'middling', Lagerstroemia: 'middling',
   /* of New Zealand (aotearoa.js) */
   Dacrydium: 'rimu', Dacrycarpus: 'kahikatea', Metrosideros: 'oak', Fuscospora: 'cherry', Sophora: 'thorn',
-  Pterophylla: 'dense'
+  Pterophylla: 'dense',
+  /* the milkwood of the Cape's dunes (fynbos.js): a dense dark crown close to the ground */
+  Sideroxylon: 'low'
 };
 /* the outline of a crown: its half-width at t (0 its foot, 1 its top) as a share of the widest, which is at c; p: how
    full (2 round, more boxy) */

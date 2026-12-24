@@ -3114,7 +3114,8 @@ let view = null;
 function ranksFrom() {
   /* a plant far off is a few pixels: half the pieces to a stroke will do, then a quarter, and fewer strokes (ranked). A
      narrow lens brings it nearer. Of a quarter a pointed stroke is a bare diamond: on a stretched picture (FINE) that
-     is large enough to see, and it stays at half */
+     is large enough to see, and it stays at half; so does it on a giant that stands twice as high as other trees, against
+     the sky (canopy, of its region) */
   if (W.reef) reefRanks(DIVED ? -1 : Math.max(cam.y - SEA, 0.01));
   for (const region of regions) if (region.pl) for (const part of region.pl.parts) ranked(part, view.lensZoom);
 }
@@ -3201,7 +3202,7 @@ function paintPicture(air, water, piece = null) {
               : part.cut
                 ? part.d * lensZoom < 75
                   ? 0
-                  : part.d * lensZoom < 180 || FINE
+                  : part.d * lensZoom < (W.biomeDef.canopy ? 420 : 180) || FINE
                     ? 1
                     : 2
                 : region.d * lensZoom < 85

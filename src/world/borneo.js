@@ -174,8 +174,8 @@ export const FAUNA = {
   })
 };
 /* THE REGION, as those of BIOMES in nature.js. breath: the mist of a forest that breathes, thick: how much more of it
-   than elsewhere,
-   high: how far up it reaches; it lies in banks with clear air between them. canopy: its giants keep clear of the way of the eye */
+   than elsewhere, high: how far up it reaches; it lies in banks with clear air between them. canopy: its giants keep
+   clear of the way of the eye, and their crowns keep their outline far off (paint.js) */
 export const REGION = {
   title: 'The rain forest of Borneo',
   where: 'the lowlands of Sabah',

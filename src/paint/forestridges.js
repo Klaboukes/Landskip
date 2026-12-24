@@ -19,8 +19,8 @@ const GREENS = [[0.055, 0.13, 0.05], [0.07, 0.155, 0.05], [0.045, 0.12, 0.06], [
      as the trees are */
 const UNDERWOOD = [0.045, 0.085, 0.035],
   CELL = 15,
-  OUT = 540,
-  CLEAR = 78 /* this far off the eye's way, or a tree of five marks would be found out */,
+  OUT = 605 /* up to the foot of the first ridge */,
+  CLEAR = 92 /* this far off the eye's way, or a tree of five marks would be found out */,
   ROOM = 9;
 export function paintFarWood(strokes, W) {
   const R = mkRng(W.seed * 41 + 7),
@@ -103,7 +103,8 @@ export function paintFarWood(strokes, W) {
         mark(
           ...arch([lightX, lightZ], y - half * 0.06, y, half * 0.12, half * between(0.4, 0.6)), half * between(0.5,
             0.7), leaf,
-          norm([SUNH[0] * 0.6, 0.75, SUNH[2] * 0.6]), between(0.98, 1.16), 0
+          /* its rim is of leaves where one may see it, not the smooth end of a stroke */
+          norm([SUNH[0] * 0.6, 0.75, SUNH[2] * 0.6]), between(0.98, 1.16), boughs > 2 ? 3 : 0
         );
       }
     }

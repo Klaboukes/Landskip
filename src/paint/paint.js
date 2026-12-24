@@ -2159,7 +2159,7 @@ const seaMesh = hang(
 #ifdef SHOWER
             ruffle = max(ruffle, .9 * rainAt(vW.xz));
 #endif
-            vec3 color = mix(waterBody(depth) * (.7 + .3 * max(uBrine.a, 0.)), textureLod(tRefl, screen, 3.).rgb, fresnel * (1. - .6 * ruffle))
+            vec3 color = mix(waterBody(depth) * (.7 + .3 * max(uBrine.a, 0.)), textureLod(tRefl, screen, 3. - 1.8 * max(-uBrine.a, 0.)).rgb, fresnel * (1. - .6 * ruffle))
                 * (.94 * (1. - .5 * ruffle));
             float alpha = 1. - (1. - fresnel) * exp(-max(depth, 0.) * (uClear * mix(.21, .11, shoal(depth)) + 5. * max(uBrine.a, 0.))) * .92;
             /* surf: broken touches of pale paint where the water thins out, sliding in and out with a slow swell */

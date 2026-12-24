@@ -56,8 +56,10 @@ export function mossOn(dice, x, y, z, height, def, sunlight, build) {
 /* THE FOOT: a body that narrows from the water up, and round it the flutes, broad at the water, drawn in to the trunk,
      with a dark fold between each two. Each stands out as it is lit, so the foot is round from any side */
 function buttress(x, line, z, top, flare, spread, thick, flutes, bark, fair, body, sunlight) {
-  stroke(0, [x, line - flare * 0.22, z], [x, line + flare * 0.42, z], top, spread * 0.86,
-    vary(times(body, 0.72), 0.08), times(body, 0.8), 1, 0.12);
+  /* where two marks lie in one plane, end over end, they have one colour: which of them is in front changes with every
+     breath of wind, and with two colours that was a flicker on the trunk */
+  stroke(0, [x, line - flare * 0.22, z], [x, line + flare * 0.42, z], top, spread * 0.86, times(body, 0.72), body, 1,
+    0.12);
   const turn = R() * TAU;
   for (let i = 0; i < flutes; i++) {
     const angle = turn + (i / flutes) * TAU + between(-0.16, 0.16),
@@ -119,17 +121,25 @@ export function baldcypress(dice, x, y, z, height, plant, sunlight) {
     sunny = lit(fair, norm([SUNH[0] * 0.85, 0.3, SUNH[2] * 0.85]), sunlight, middleY),
     body = mix3(shaded, sunny, 0.32);
   /* the trunk: flat marks end over end, on them the side in shade and the side the sun is on */
-  stroke(0, at(0.02), at(0.28), at(0.56), girth(0.16), vary(body, 0.06), vary(body, 0.1), 0, 0.2);
-  stroke(0, at(0.48), at(0.72), at(0.97), girth(0.52) * 1.12, body, vary(body, 0.1), 1, 0.25);
-  for (const [from, to] of [[0.05, 0.33], [0.27, 0.6]]) {
-    const wide = girth((from + to) / 2);
+  const foot = (line - y + flare * 1.05) / height;
+  stroke(0, at(foot), at((foot + 0.52) / 2), at(0.52), girth(0.16), body, body, 0, 0.2);
+  stroke(0, at(0.49), at(0.72), at(0.97), girth(0.52) * 1.12, body, vary(body, 0.1), 1, 0.25);
+  for (const [from, to] of [[0.05, 0.31], [0.29, 0.6]]) {
+    const wide = girth((from + to) / 2),
+      upper = from > 0.2;
     for (const [out, side, breadth, colour, rank] of [
-      [-0.24, 0.14, 0.5, mix3(shaded, body, 0.4), 0.5], [0.24, -0.1, 0.46, sunny, 0.5],
-        [0.3, 0.16, 0.2, times(sunny, 1.1), 1]
+      [-0.24, 0.14, 0.5, mix3(shaded, body, 0.4), 0.5], [0.26, 0.02, 0.46, times(sunny, 1.04), 0.5]
     ]) {
-      const offset = [(SUNH[0] * out - SUNH[2] * side) * wide, 0, (SUNH[2] * out + SUNH[0] * side) * wide];
-      stroke(rank, add(at(from), offset), add(at((from + to) / 2), offset), add(at(to), offset), wide * breadth, colour,
-        mix3(colour, body, 0.55), from > 0.2 ? 1 : 0, 0.4);
+      /* they wind a little about the trunk, as its grain does. Straight up, such a mark lay as far off as the trunk
+         itself over its whole length, seen from one side or the other, and the whole trunk flickered */
+      const beside = share => {
+        const wound = (share - 0.3) * 1.5,
+          across = (out * Math.cos(wound) - side * Math.sin(wound)) * wide,
+          aside = (out * Math.sin(wound) + side * Math.cos(wound)) * wide;
+        return add(at(share), [SUNH[0] * across - SUNH[2] * aside, 0, SUNH[2] * across + SUNH[0] * aside]);
+      };
+      stroke(rank, beside(from), beside((from + to) / 2), beside(to), wide * breadth, colour,
+        upper ? mix3(colour, body, 0.55) : colour, upper ? 1 : 0, 0.4);
     }
   }
   /* its bark hangs in long strips */

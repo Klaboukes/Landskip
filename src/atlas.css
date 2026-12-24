@@ -45,20 +45,21 @@ html.earth:not(.leaving) #bar,html.earth:not(.leaving) #more.open{opacity:1;visi
 /* ROOM FOR THE GLOBE IN THE MIDDLE (the next rule is for every other screen). The names stand on the painted air itself, as in the index of
    an atlas; the card of a place comes up at the other side, with a picture of it, and only when there is one to tell of */
 @media (min-width:1091px) and (min-height:521px),(min-width:900px) and (min-height:521px) and (max-height:899px){
-.earth{--edge:36px;--side:352px;--row:clamp(1px,calc((100vh - 640px)/36),6px)}
+.earth{--edge:36px;--side:396px;--row:clamp(1px,calc((100vh - 560px)/40),7px)}
 #earth.wash::before,#earth.wash::after{content:none}
 .earth #brand{left:var(--edge);top:24px;gap:14px}
 #brand img{width:74px;height:74px}#brand h1{font-size:54px;line-height:1}#brand p{font-size:16px;margin-top:2px}
 .earth #ball{left:var(--side);right:var(--side);top:20px;bottom:20px}
-.earth #earth{left:var(--edge);top:36px;bottom:28px;width:330px;display:flex;flex-direction:column;color:#1c2c39}
+.earth #earth{left:var(--edge);top:36px;bottom:28px;width:366px;display:flex;flex-direction:column;color:#1c2c39}
 .opening #earth{top:132px}
 #earth .ask{order:-1;margin:0 0 10px}
 #earth .ask h2{font-size:31px;margin:0 0 4px;white-space:nowrap}
 #earth .ask p{font-size:15px;color:inherit}
-#earth .places{margin-left:-12px}
-#earth .places button{position:relative;width:auto;font-size:17px;padding:var(--row) 34px var(--row) 12px}
+/* in two columns: there are more names than a small laptop is high */
+#earth .places{margin-left:-12px;columns:2;column-gap:0}
+#earth .places button{position:relative;width:auto;font-size:16.5px;padding:var(--row) 28px var(--row) 12px;white-space:nowrap}
 /* the mark of the globe, beside the name it belongs to */
-#earth .places button::after{content:'';position:absolute;right:13px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50% 46% 52% 48%;
+#earth .places button::after{content:'';position:absolute;right:10px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50% 46% 52% 48%;
  background:#ee6f45;box-shadow:0 0 0 2.5px #fff8ec;opacity:0;transition:opacity .3s}
 #earth .places button.on::after{opacity:1}
 #earth .ways{margin:auto 0 0}
@@ -76,17 +77,17 @@ html.earth:not(.leaving) #bar,html.earth:not(.leaving) #more.open{opacity:1;visi
 #earth .seasons{margin:12px 5px 0;gap:5px}#earth .seasons button{padding:7px 12px}}
 /* narrower */
 @media (min-width:900px) and (max-width:1399px) and (min-height:521px){
-.earth{--edge:26px;--side:300px}.earth #ball{right:344px}.earth #earth{width:264px}}
+.earth{--edge:26px;--side:330px}.earth #ball{right:344px}.earth #earth{width:312px}
+#earth .places button{font-size:15.5px;padding-left:10px;padding-right:25px}#earth .places button::after{right:9px}}
 @media (min-width:900px) and (max-width:1179px) and (min-height:521px) and (max-height:899px){
-.earth{--side:226px}.earth #ball{right:300px}.earth #earth{width:210px}#earth .place{width:254px}}
-/* lower: the names in two columns, the card without its picture and then without its story */
+.earth{--side:306px}.earth #ball{right:300px}.earth #earth{width:290px}#earth .place{width:254px}}
+/* lower: the card without its picture and then without its story */
 @media (min-width:900px) and (min-height:521px) and (max-height:679px){
 .earth #earth{top:24px}.opening #earth{top:108px}.opening #brand{top:18px}#brand img{width:64px;height:64px}#brand h1{font-size:40px}
-#earth .places{columns:2;column-gap:0;width:300px;--row:3px}
-#earth .places button{font-size:15.5px;padding-left:10px;padding-right:26px;white-space:nowrap}#earth .places button::after{right:9px}
+#earth .places{--row:2px}
 #earth .place{top:84px}#earth .view{height:104px}#earth .where{-webkit-line-clamp:2}}
+@media (min-width:900px) and (min-height:521px) and (max-height:639px){#earth .ask p{display:none}#earth .places{--row:1px}}
 @media (min-width:900px) and (min-height:521px) and (max-height:599px){#earth .view{height:70px}#earth .story{display:none}}
-@media (min-width:900px) and (max-width:1179px) and (min-height:521px) and (max-height:679px){.earth{--side:306px}}
 
 /* every other screen: the names and the card in one panel, the globe beside or above it, and the icons in the upper corner. The hundredths: on a
    screen that is scaled a window may be 520.8 high, and one of the two must hold */
@@ -122,7 +123,7 @@ html.earth:not(.leaving) #bar,html.earth:not(.leaving) #more.open{opacity:1;visi
 #earth .place,#earth .ask{height:152px;margin-top:7px;padding-top:8px}#earth .where{-webkit-line-clamp:2}
 #earth .places button{padding:2px 10px}#earth .ways{margin-top:9px;padding-top:8px}}
 @media (max-width:680px) and (max-height:700px){
-#earth .places button{font-size:12.5px;padding:5px 6px}
+#earth .places button{font-size:12.5px;padding:3.5px 6px}
 #earth .place,#earth .ask{height:112px;margin-top:4px;padding-top:5px}#earth .where{-webkit-line-clamp:1}#earth h2{font-size:19px}
 #earth .seasons button{padding:8px 10px;font-size:13px}#earth .seasons{gap:4px}
 #earth .ways{margin-top:7px;padding-top:7px}#earth .ways button{padding:8px 11px}
@@ -133,9 +134,9 @@ html.earth:not(.leaving) #bar,html.earth:not(.leaving) #more.open{opacity:1;visi
 @media (max-width:350px){#earth .places button{font-size:11.5px;padding-left:4px;padding-right:2px}#earth .seasons button{padding-left:7px;padding-right:7px;font-size:12px}#earth .who{display:none}}
 /* a phone on its side: the globe at the left, the panel beside it */
 @media (max-height:520.98px) and (min-width:481px){
-.earth #earth{left:auto;right:26px;bottom:16px;width:min(430px,60vw);padding:0}
-.earth #ball{left:12px;right:calc(min(430px,60vw) + 46px);top:52px;bottom:8px}
-#earth .places{columns:3}#earth .places button,body.touch #earth .places button{font-size:12.5px;padding:2px 6px;line-height:1.15;white-space:nowrap}
+.earth #earth{left:auto;right:26px;bottom:16px;width:min(450px,61vw);padding:0}
+.earth #ball{left:12px;right:calc(min(450px,61vw) + 46px);top:52px;bottom:8px}
+#earth .places{columns:4;column-gap:0}#earth .places button,body.touch #earth .places button{font-size:12px;padding:2px 5px;line-height:1.15;white-space:nowrap}
 #earth .place,#earth .ask{height:96px;margin-top:4px;padding-top:4px}#earth h2{font-size:18px}#earth .place p,#earth .ask p{font-size:12px}#earth .where{-webkit-line-clamp:1}#earth .story{display:none}
 #earth .seasons button,#earth .ways button{padding:5px 10px;font-size:12.5px}
 #earth .ways{margin-top:5px;padding-top:5px}

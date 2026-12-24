@@ -193,6 +193,6 @@ Slaty-backed gull: It breeds on the coasts of Kamchatka and the sea of Okhotsk. 
 Spotted nutcracker: It hides tens of thousands of pine nuts each autumn, and finds most of them under the snow. What it forgets becomes a pine.
 `;
 export const PLACE = {
-  name: 'Kamchatka', at: [54, 159], good: [709, 723, 711, 718],
+  name: 'Kamchatka', at: [54, 159], good: [709, 723, 711, 718, 724],
   story: 'Some thirty of its volcanoes are awake, and the highest, Klyuchevskaya Sopka, stands 4,700 metres over the woods. No higher one erupts in all Asia. | Millions of sockeye come up to Kurile Lake each summer. Hundreds of bears live on them, and in winter the eagles come for the last.'
 };

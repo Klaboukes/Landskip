@@ -870,7 +870,7 @@ function sow(ci, cj, {B, grasses, reed, lily, flowers, rc, rs}, begin, out) {
   /* tufts and loose flowers stand in patches, thick here and thin there, with ground between that the brush alone
      covers: one to every step of the ground they were a pattern (step 58). Not the fields of flowers, which are meant
      thick */
-  const patchy = 0.3 + 0.7 * smooth(0.4, 0.58, fbm(x * 0.085 + W.nx * 1.3, z * 0.085 + W.nz * 1.7, 2));
+  const patchy = Math.max(grass && grass.def.dense ? 0.85 : 0, 0.3 + 0.7 * smooth(0.4, 0.58, fbm(x * 0.085 + W.nx * 1.3, z * 0.085 + W.nz * 1.7, 2)));
   if (
     grass &&
     stepDice() < (grass.def.sparse || 1) * (1 - 0.6 * wood) * (W.snow ? 0.3 : 1) * smooth(...W.banks.grass, above) * patchy * open
@@ -879,6 +879,13 @@ function sow(ci, cj, {B, grasses, reed, lily, flowers, rc, rs}, begin, out) {
       grass.def, newId(), x, z,
       stepBetween(grass.def.h[0], grass.def.h[1]) * (0.8 + 0.5 * fbm(x * 0.03 + W.nz, z * 0.03 + W.nx, 2))
     );
+  /* a grass that covers the land (dense: how many tufts more to a step): a sea of it, not a meadow */
+  for (let k = 0; grass && k < (grass.def.dense || 0); k++)
+    if (stepDice() < smooth(...W.banks.grass, above) * (1 - 0.8 * wood) * open)
+      out(
+        grass.def, newId(), x + stepBetween(-0.85, 0.85), z + stepBetween(-0.85, 0.85),
+        stepBetween(grass.def.h[0], grass.def.h[1]) * (0.75 + 0.6 * fbm(x * 0.03 + W.nz, z * 0.03 + W.nx, 2))
+      );
   for (const lowKind of flowers) {
     const def = lowKind.def,
       thickness = stand(lowKind, x, z, above, wood);

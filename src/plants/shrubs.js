@@ -84,13 +84,17 @@ const PALM = {
     fork: 2, at: [0.66, 0.76], strap: 1.5, lean: 0.05, bow: 0.1, top: 0.9, fronds: 20, arch: 0.75, droop: 0.12, tw: 2.7,
       len: 1.35
   },
+  /* a cabbage palm: a round head of fans whose midribs bend down, a grey stem that keeps the crossed stubs of its leaves */
+  sabal: {fan: 1, lean: 0.05, bow: 0.2, top: 0.86, fronds: 20, arch: 0.35, droop: 0.4, tw: 1.15, dead: 1, boots: 1},
+  /* the palmettos: stiff fans on stalks that come straight out of the ground */
+  palmetto: {low: 1, fan: 1, fronds: 12, arch: 0.8, droop: 0.1, len: 1},
   fern: {low: 1, fronds: 11, arch: 0.85, droop: 0.6, len: 1.1}
 };
 const PKIND = {
   Cocos: 'cocos', Roystonea: 'royal', Thrinax: 'thrinax', 'Phoenix theophrasti': 'phoenix', 'Phoenix reclinata': 'reclinata', 'Phoenix paludosa': 'paludosa',
   Phoenix: 'phoenix', Hyphaene: 'hyphaene', Washingtonia: 'washingtonia', Pandanus: 'pandanus', Nypa: 'nypa',
   Bismarckia: 'bismarckia', Pachypodium: 'pachypodium',
-  Cordyline: 'cordyline', Acrostichum: 'fern', Yucca: 'yucca', Copernicia: 'copernicia', Attalea: 'attalea'
+  Cordyline: 'cordyline', Acrostichum: 'fern', Yucca: 'yucca', Copernicia: 'copernicia', Sabal: 'sabal', 'Sabal minor': 'palmetto', Serenoa: 'palmetto', Attalea: 'attalea'
 };
 
 /* the cacti that stand as columns: w how thick a stem is (of h); arms: a saguaro's arms that leave the stem and turn

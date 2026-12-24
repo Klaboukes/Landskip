@@ -16,6 +16,7 @@ import {fungi} from './fungi.js';
 import {bandRises, bands} from './bands.js';
 import {takeSardines, greatSchool} from './school.js';
 import {dunesOf, panTrees} from './dunes.js';
+import {drown} from './swamp.js';
 
 /* the map is MAP wide and has its heights on a grid; the ground that is painted (AREA, in regions of REGION) reaches
    past it on every side, for the worlds whose land goes on beyond the map */
@@ -716,7 +717,7 @@ function plant(W, R) {
             highest = def.e ? def.e[1] : 999;
           let weight =
             entry.share * smooth(lowest - 0.4, lowest + 0.6, height) * (1 - smooth(highest - 1, highest + 3, height)) *
-            inBelt(W, entry.key, height);
+            inBelt(W, entry.key, height) * (def.wet ? 1 - smooth(...def.wet, height) : 1);
           /* each kind has its own part of the stand noise, so that a wood is mostly of one or two kinds */
           const middle = (kind + 0.5) / landKinds,
             fromMiddle = Math.abs(stand - (0.3 + 0.4 * middle));
@@ -751,6 +752,15 @@ function plant(W, R) {
           }
         }
         if (best < 0) continue;
+        /* a dome (pond cypress): the tallest stand in the middle, where the water is deepest, and close together */
+        if (flora[best].def.domes) {
+          const size = 0.5 + 0.62 * smooth(region.woodAt, region.woodAt + 0.1, wood) * (0.78 + 0.3 * rollSize),
+            asideX = x + 3.1 * Math.cos(roll * 977),
+            asideZ = z + 3.1 * Math.sin(roll * 977);
+          place(x, z, best, size);
+          if (groundAt(W, asideX, asideZ) - SEA < flora[best].def.wet[1]) place(asideX, asideZ, best, size * (0.86 + 0.16 * rollKind));
+          continue;
+        }
         place(
           ...(small ? gathered(x, z, flora[best].def) : [x, z]), best,
           lerp(0.62, 1.12, Math.pow(rollSize, 0.8)) * (0.85 + 0.3 * smooth(region.woodAt, region.woodAt + 0.25, wood))
@@ -990,19 +1000,22 @@ export function trackAt(W, angle) {
 /* A CREEK along the loop of the eye (creeks, in nature.js: the mangrove). From high above, that forest is one even green;
    what it is lies under it: roots, mud and still water. So the water parts the wood along the whole loop, and for the
    better half of it the eye goes down there, a few units over the water, and looks along the creek (creekLow: how far
-   down it is, 0 to 1); in between it rises over the crowns. CREEK: half how wide the water is and how much that
+   down it is, 0 to 1); in between it rises over the crowns. COMMON_CREEK: half how wide the water is and how much that
    changes, how deep, how far the bare mud slopes up from it at low water, how far the land beside it is made over, how
-   high the eye goes (over, and how much more in its swell) */
-const CREEK = {half: 9.5, more: 4.5, deep: 1.7, mud: 13, bank: 34, over: 3.1, swell: 1.3, ahead: 0.44};
+   high the eye goes (over, and how much more in its swell), how high the mud rises, how far it goes over the crowns.
+   A region may give some of these its own
+   (creeks: {...}): a lane of open water through a flooded wood has no mud beside it */
+const COMMON_CREEK = {half: 9.5, more: 4.5, deep: 1.7, mud: 13, bank: 34, over: 3.1, swell: 1.3, ahead: 0.44, rise: 0.75, clear: 1};
 export const creekLow = (W, angle) => (W.creek ? smooth(-0.62, -0.02, Math.sin(angle + W.eye.p4)) : 0);
 /* how far a place lies from the loop, and at what angle of it */
 export const offLoop = (W, x, z) => {
   const angle = Math.atan2(z - W.mid[1], x - W.mid[0]);
   return [Math.abs(Math.hypot(x - W.mid[0], z - W.mid[1]) - trackAt(W, angle)[2]), angle];
 };
+const creekOf = W => ({...COMMON_CREEK, ...(typeof W.biomeDef.creeks === 'object' ? W.biomeDef.creeks : {})});
 function carveCreek(W) {
   if (!W.biomeDef.creeks) return;
-  W.creek = true;
+  const CREEK = (W.creek = creekOf(W));
   for (let j = 0; j < GRID; j++)
     for (let i = 0; i < GRID; i++) {
       const x = (i / (GRID - 1)) * MAP - HALF,
@@ -1015,7 +1028,7 @@ function carveCreek(W) {
         past = off - half,
         bed = past < 0
           ? -0.12 - CREEK.deep * (1 - (off / half) ** 2)
-          : -0.12 + 0.75 * smooth(0, CREEK.mud, past) + (fbm(x * 0.09 + W.nx, z * 0.09 + W.nz, 2) - 0.5) * 0.35 * smooth(0, 5, past);
+          : -0.12 + CREEK.rise * smooth(0, CREEK.mud, past) + (fbm(x * 0.09 + W.nx, z * 0.09 + W.nz, 2) - 0.5) * 0.35 * smooth(0, 5, past);
       /* the open sea and the wide arms of a delta stay as they are: the creek runs out into them */
       const stays = Math.max(smooth(CREEK.mud, CREEK.bank, past), smooth(-1.6, -3.2, height));
       W.h[at] = SEA + Math.min(lerp(bed, height, stays), past < 0 ? bed : 1e9);
@@ -1056,8 +1069,8 @@ export function highAt(W, x, z, swell, swell2) {
   if (W.creek) {
     const [off, angle] = offLoop(W, x, z),
       down = creekLow(W, angle) * (1 - smooth(7, 26, off)),
-      wide = ground + wood + 9 + 8 * swell + 6 * swell2;
-    return [lerp(wide, Math.max(SEA + CREEK.over + CREEK.swell * swell, groundAt(W, x, z) + 2.6), down), false];
+      wide = ground + wood + (9 + 8 * swell + 6 * swell2) * W.creek.clear;
+    return [lerp(wide, Math.max(SEA + W.creek.over + W.creek.swell * swell, groundAt(W, x, z) + 2.6), down), false];
   }
   return [
     deep
@@ -1081,7 +1094,7 @@ export function gazeAt(W, angle) {
     lookRadius = W.ring * ((out ? 0.45 : wideRound(W) ? 0.6 : 0.3) + 0.14 * Math.sin(angle * 2 + path.p2));
   if (W.creek) {
     const low = creekLow(W, angle),
-      [aheadX, aheadZ] = trackAt(W, angle + path.dir * CREEK.ahead);
+      [aheadX, aheadZ] = trackAt(W, angle + path.dir * W.creek.ahead);
     return [
       lerp(W.mid[0] + Math.cos(lookAngle) * lookRadius, aheadX, low),
       lerp(W.mid[1] + Math.sin(lookAngle) * lookRadius, aheadZ, low)
@@ -3776,6 +3789,7 @@ export function makeWorld(seed, opt = {}) {
   middle(W);
   track(W);
   W.glades = region.glades || 0;
+  drown(W);
   carveCreek(W);
   /* the ice off the shore of the Antarctic, and later who lies and stands there (icecoast.js) */
   iceberg(W);

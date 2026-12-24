@@ -1992,6 +1992,9 @@ ${curtainGLSL}
   hazeOf(level, rollKeep, rollAdd);
   vec3 crestPale = pale * mix(vec3(1.), dapple(centre.xz), .8);
 #ifdef CAPS
+  /* foam is white by the light of the sky over it: under a storm it is grey, never a lamp on the water */
+  vec3 overIt = skyBase(normalize(vec3(-wave.y, .5, -wave.z))) * 1.35 + .012 * uPale;
+  crestPale = min(crestPale, mix(overIt, vec3(dot(overIt, vec3(.3, .5, .2))), .4));
   c1 = mix(rolledCol(centre, wave, vec2(.5, 0.), gust), crestPale, a5.z * (.55 + .45 * foam)) * rollKeep + rollAdd;
   old = c1;
 #else

@@ -2442,3 +2442,40 @@ The far south of the Andes, from the ice field to the dry steppe east of it. GBI
 | chileanswallow | Chilean swallow, *Tachycineta leucopyga* | there | sightings only (GBIF 7148) | added |
 | longtailedmeadowlark | Long-tailed meadowlark, *Leistes loyca* | there | sightings only (GBIF 7636) | added |
 | brownhoodedgull | Brown-hooded gull, *Chroicocephalus maculipennis* | there | sightings only (GBIF 4571) | added |
+
+## openocean
+
+Two seas without a shore. GBIF (2026-12-24): the trade part is the box 15 to 35° N, 25 to 68° W, which also takes in islands (Bermuda, the Lesser Antilles), so its counts of birds that nest there are high; the southern part is the box 44 to 60° S, 20 to 110° E, with Marion, the Crozets, Kerguelen and Heard in it. Four counts: December to February, March to May, June to August, September to November.
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| gulfweed | Common gulfweed, *Sargassum natans* | the trade winds | sightings only (GBIF 672) | added |
+| broadgulfweed | Broad-toothed gulfweed, *Sargassum fluitans* | the trade winds | sightings only (GBIF 254) | added |
+| atlanticflyingfish | Atlantic flyingfish, *Cheilopogon melanurus* | the trade winds | sightings only (GBIF 36) | added |
+| commondolphinafloat | Common dolphin, *Delphinus delphis* | the trade winds | sightings only (GBIF 55) | added |
+| spinner | Spinner dolphin, *Stenella longirostris* | the trade winds | sightings only (GBIF 57) | kept (of the catalogue) |
+| spermwhaleafloat | Sperm whale, *Physeter macrocephalus* | the trade winds | sightings only (GBIF 6398) | added |
+| finwhale | Fin whale, *Balaenoptera physalus* | the trade winds | sightings only (GBIF 11) | kept (of the catalogue) |
+| humpback | Humpback whale, *Megaptera novaeangliae* | both | sightings only (GBIF 2451; by season 539, 1788, 5, 9; southern part 347: 244, 20, 13, 55) | winter and spring only |
+| redbilledtropicbird | Red-billed tropicbird, *Phaethon aethereus* | the trade winds | sightings only (GBIF 24841) | kept (of galapagos) |
+| whitetailtropic | White-tailed tropicbird, *Phaethon lepturus* | the trade winds | sightings only (GBIF 10309; by season 1275, 5126, 3256, 615) | kept (of caribbean) |
+| corysshearwater | Cory's shearwater, *Calonectris borealis* | the trade winds | sightings only (GBIF 346; by season 9, 151, 121, 63) | added; not in winter |
+| greatshearwater | Great shearwater, *Ardenna gravis* | the trade winds | sightings only (GBIF 1688; by season 29, 288, 1177, 176) | added; not in winter |
+| sootytern | Sooty tern, *Onychoprion fuscatus* | the trade winds | sightings only (GBIF 1813; by season 58, 734, 973, 34) | not in winter |
+| loggerheadafloat | Loggerhead sea turtle, *Caretta caretta* | the trade winds | sightings only (GBIF 708) | added |
+| manowar | Portuguese man o' war, *Physalia physalis* | the trade winds | sightings only (GBIF 610) | added |
+| sunfishafloat | Ocean sunfish, *Mola mola* | the trade winds | sightings only (GBIF 17) | added |
+| stormpetrel | Wilson's storm petrel, *Oceanites oceanicus* | both | sightings only (GBIF 659; by season 3, 529, 118, 3; southern part 2750: 2437, 168, 1, 136) | spring and summer here |
+| sargassoshearwater | Sargasso shearwater, *Puffinus lherminieri* | the trade winds | sightings only (GBIF 1018; by season 147, 582, 247, 27) | added |
+| bulwerspetrel | Bulwer's petrel, *Bulweria bulwerii* | the trade winds | sightings only (GBIF 68; by season 2, 24, 34, 5) | added; not in winter |
+| bullkelpraft | Southern bull kelp, *Durvillaea antarctica* | the Southern Ocean | sightings only (GBIF 27) | added |
+| wanderingalbatross | Wandering albatross, *Diomedea exulans* | the Southern Ocean | sightings only (GBIF 49537) | added |
+| blackbrowedalbatross | Black-browed albatross, *Thalassarche melanophris* | the Southern Ocean | sightings only (GBIF 67893) | added |
+| lightmantledalbatross | Light-mantled albatross, *Phoebetria palpebrata* | the Southern Ocean | sightings only (GBIF 12394) | added; not in winter |
+| giantpetrel | Southern giant petrel, *Macronectes giganteus* | the Southern Ocean | sightings only (GBIF 9219) | kept (of antarctic) |
+| capepetrel | Cape petrel, *Daption capense* | the Southern Ocean | sightings only (GBIF 3862) | kept (of antarctic) |
+| whitechinnedpetrel | White-chinned petrel, *Procellaria aequinoctialis* | the Southern Ocean | sightings only (GBIF 19283) | added |
+| hourglassdolphin | Hourglass dolphin, *Lagenorhynchus cruciger* | the Southern Ocean | sightings only (GBIF 300) | added |
+| orca | Killer whale, *Orcinus orca* | the Southern Ocean | sightings only (GBIF 1664) | kept (of antarctic) |
+| antarcticminke | Antarctic minke whale, *Balaenoptera bonaerensis* | the Southern Ocean | sightings only (GBIF 98) | not in winter |
+| antarcticprion | Antarctic prion, *Pachyptila desolata* | the Southern Ocean | sightings only (GBIF 1858) | added |

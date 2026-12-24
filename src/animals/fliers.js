@@ -360,10 +360,10 @@ const GENERA = {
   Macronectes: {bd: 0.05, bw: 0.05, nw: 0.045, hl: 0.055, hd: 0.042, bk: 0.05, bkw: 0.018, c0: 0.12, c1: 0.11, c2: 0.035, fq: 3.9},
   /* the albatrosses: the wing very long and narrow, held stiff and a little down, the body heavy, a great pale bill; the light-
      mantled one slimmer, with a long pointed tail. They sail on it and hardly ever beat it */
-  Diomedea: {bb: 0.1, bd: 0.05, bw: 0.05, nl: 0.035, nw: 0.045, hl: 0.055, hd: 0.042, bk: 0.052, bkw: 0.02, tl: 0.055, tw: 0.045, ar: 0.55, c0: 0.085, c1: 0.075, c2: 0.026, hb: 0.13, hold: [0.02, -0.09], gl: 1, fq: 2.4},
-  Thalassarche: {bb: 0.1, bd: 0.047, bw: 0.047, nw: 0.044, hl: 0.055, hd: 0.043, bk: 0.052, bkw: 0.018, tl: 0.07, tw: 0.045, ar: 0.54, c0: 0.095, c1: 0.083, c2: 0.028, hb: 0.14, hold: [0.02, -0.09], gl: 1, fq: 2.7},
-  Phoebetria: {bb: 0.1, bd: 0.042, bw: 0.042, hl: 0.05, hd: 0.04, bk: 0.046, bkw: 0.014, tl: 0.125, tw: 0.03, tail: 'wedge', ar: 0.53, c0: 0.092, c1: 0.08, c2: 0.024, hb: 0.17, hold: [0.02, -0.1], gl: 1, fq: 2.7},
-  Procellaria: {bd: 0.048, bw: 0.048, bk: 0.038, bkw: 0.013, c0: 0.125, c1: 0.115, c2: 0.034, gl: 0.86, fq: 3.4},
+  Diomedea: {bb: 0.1, bd: 0.05, bw: 0.05, nl: 0.035, nw: 0.045, hl: 0.055, hd: 0.042, bk: 0.052, bkw: 0.02, tl: 0.055, tw: 0.045, ar: 0.55, c0: 0.085, c1: 0.075, c2: 0.026, hb: 0.13, hold: [0.02, -0.09], gl: 1, fq: 4.4},
+  Thalassarche: {bb: 0.1, bd: 0.047, bw: 0.047, nw: 0.044, hl: 0.055, hd: 0.043, bk: 0.052, bkw: 0.018, tl: 0.07, tw: 0.045, ar: 0.54, c0: 0.095, c1: 0.083, c2: 0.028, hb: 0.14, hold: [0.02, -0.09], gl: 1, fq: 4.5},
+  Phoebetria: {bb: 0.1, bd: 0.042, bw: 0.042, hl: 0.05, hd: 0.04, bk: 0.046, bkw: 0.014, tl: 0.125, tw: 0.03, tail: 'wedge', ar: 0.53, c0: 0.092, c1: 0.08, c2: 0.024, hb: 0.17, hold: [0.02, -0.1], gl: 1, fq: 4},
+  Procellaria: {bd: 0.048, bw: 0.048, bk: 0.038, bkw: 0.013, c0: 0.125, c1: 0.115, c2: 0.034, gl: 0.86, fq: 4.5},
   Pachyptila: {bd: 0.055, bw: 0.052, bk: 0.03, bkw: 0.013, c0: 0.15, c1: 0.14, c2: 0.038, tl: 0.1, gl: 0.6, fq: 4.8},
   Bulweria: {bd: 0.036, bw: 0.036, bk: 0.026, tl: 0.13, tw: 0.025, tail: 'wedge', c0: 0.12, c1: 0.11, c2: 0.03, gl: 0.7, fq: 4.4},
   Pagodroma: {bd: 0.05, bw: 0.05, bk: 0.022, c0: 0.15, c1: 0.135, c2: 0.035, gl: 0.45, fq: 5},

@@ -7,7 +7,7 @@ Contents: [The regions](#the-regions) · [The shape of a world](#the-shape-of-a-
 
 ## The regions
 
-Twenty-nine regions. The first fifteen: boreal lake country, temperate woodland, savanna, coral island, Mediterranean shore, desert shore, the kelp coast
+Thirty-one regions. The first fifteen: boreal lake country, temperate woodland, savanna, coral island, Mediterranean shore, desert shore, the kelp coast
 of California, Arctic tundra, the hills of Japan, prairie, the Alps, the mangroves of the Sundarbans, the shore of the Antarctic
 Peninsula with its icebergs and penguins, and two under water: the Great Barrier Reef and a kelp forest off California. Each has its seasons, its own
 trees, shrubs, grasses and flowers, and its own animals: herds that graze, birds in flight, waders in the shallows, swans and
@@ -35,8 +35,10 @@ out there takes the land out):
 | Kamchatka | snow-striped volcanoes, one of them now and then steaming, stone birches over tall herbs; rivers red with salmon and a bear in them; Steller's sea eagles | [`#709`](https://klaboukes.github.io/Landskip/#709), [`#724`](https://klaboukes.github.io/Landskip/#724) |
 | The red centre | red earth and rock, spinifex, ghost gums and desert oaks, carpets of flowers after rain; red kangaroos, emus, clouds of budgerigars | [`#109`](https://klaboukes.github.io/Landskip/#109), [`#144`](https://klaboukes.github.io/Landskip/#144) |
 | New Zealand | tree ferns and nikau palms under tall podocarps by the sea; or tawny tussock, braided rivers and milky blue lakes under the Southern Alps; keas, takahē, paradise shelducks | [`#512`](https://klaboukes.github.io/Landskip/#512), [`#496`](https://klaboukes.github.io/Landskip/#496) |
+| Iceland | black sand and moss on lava, braided meltwater, table mountains of dark layers, ice behind them, sea stacks off the shore, lupins and cranesbill; the small horses, whooper swans, puffins | [`#2124`](https://klaboukes.github.io/Landskip/#2124), [`#2113`](https://klaboukes.github.io/Landskip/#2113) |
+| The open ocean | no land at all: a long swell under a wide sky. The Sargasso Sea has golden weed in lines down the wind, heaped clouds, dolphins and tropicbirds; the Southern Ocean has albatrosses, storms with light under them, an iceberg far off and southern lights | [`#2016`](https://klaboukes.github.io/Landskip/#2016), [`#2009`](https://klaboukes.github.io/Landskip/#2009) |
 
-**Where in its region.** Fifteen of the regions are several lands or seas, and a world lies in one of them by its seed; the line under its title says which. Japan is Hokkaido, Honshu, Kyushu or Sado, and the red-crowned
+**Where in its region.** Seventeen of the regions are several lands or seas, and a world lies in one of them by its seed; the line under its title says which. Japan is Hokkaido, Honshu, Kyushu or Sado, and the red-crowned
 crane is of the first alone, the crested ibis of the last; a savanna is a soda lake of the Rift Valley with its lesser flamingos, the plains, or Saadani in Tanzania, where the great animals come down to the sea; the desert is the Sonoran Desert, inland, or Baja California with the Gulf before it; the
 tundra is Arctic Canada, Greenland or Svalbard; a coral island is of the Caribbean or of the South Seas. What a part has is in `src/world/parts.js`; where every kind was looked up, and what is still open, in
 [RANGES.md](RANGES.md).
@@ -68,6 +70,7 @@ A region has the shapes that suit it:
 | valley | A valley floor with mountains standing round it, snow on the tops |
 | dunes | Dunes standing round level ground: white clay pans in the Namib, lakes with palms in the Sahara |
 | saltflat | The Altiplano alone: a salt crust to the horizon with islands of cacti, and in the rains a sheet of water that mirrors the sky |
+| ocean | The open ocean alone: no land at all, a long swell to the horizon on every side |
 | reef, bank | Under water: coral heads on a sandy floor, or a rise of the sea floor |
 
 Only a land that lies by a sea has the shapes of the first row of the table, or a coast: the Great Plains, the taiga beyond the Urals, the soda lakes and the Sonoran Desert are

@@ -335,6 +335,8 @@ try {
     }
     return new Set(keys);
   };
+  /* the cards of the globe say them */
+  for (const [region, of] of Object.entries(BIOMES)) for (const season of Object.keys(of.seasons)) if (!of.season[season]?.name) fault(`${region}: ${season} has no name`);
   const tables = {FLORA, LOW, FAUNA};
   let kinds = 0;
   /* the lists of hours.js name kinds that exist, each once */

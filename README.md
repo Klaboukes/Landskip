@@ -10,7 +10,7 @@ A painted world: a picture to leave open and look at now and then. It paints a s
 the trees and flowers of one region of the Earth, and the animals that live there. A slow eye drifts round it, and now and then goes to a herd,
 a wader or a turtle for a closer look. Some worlds lie under water: a reef, a kelp forest.
 
-- **Real plants and animals**, more than seven hundred kinds of animal in twenty-nine regions, each at its true size, in the seasons and places where it lives. The larger ones move at their true pace.
+- **Real plants and animals**, more than seven hundred kinds of animal in thirty-one regions, each at its true size, in the seasons and places where it lives. The larger ones move at their true pace.
 - **One wind** goes through each world: the grass, the crowns, the clouds, the water and the birds agree on it. Under water it is the swell.
 - **A sky of its own**: a low sun, noon, mist, rain far off, snow, a storm coming, a night with a moon. Or let the day go by, twenty minutes from one morning to the next.
 - **Something happens** in some of them: starlings come in to roost, geese pass over, flamingos rise from a soda lake, a shower crosses the plain.
@@ -61,7 +61,7 @@ Then open http://localhost:8765/ in a browser.
 
 ## Using it
 
-The page opens on a painted globe, with a mark where each of the twenty-nine regions lies. It turns by itself, or under your hand. A click on a mark or on a name says where that is, in which seasons it can be seen and who lives there; a click on
+The page opens on a painted globe, with a mark where each of the thirty-one regions lies. It turns by itself, or under your hand. A click on a mark or on a name says where that is, in which seasons it can be seen and who lives there; a click on
 a season paints a world of it, and a second click on the mark or the name one in any season. "Anywhere" gives a world as N does, and the last world of an earlier visit is marked with a ring and has a button. If nobody touches
 anything, the globe picks a place by itself after 40 seconds. An address with a number goes straight to its world.
 

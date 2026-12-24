@@ -104,10 +104,10 @@ export const REGION = {
   weight: 1.3,
   seasons: {winter: 1, spring: 1.2, summer: 1.3, autumn: 1},
   season: {
-    winter: {away: ['corysshearwater', 'greatshearwater', 'stormpetrel', 'sootytern', 'bulwerspetrel']},
-    spring: {},
-    summer: {away: ['humpback'], sky: {noon: 1.4, rain: 1.3}},
-    autumn: {away: ['humpback', 'stormpetrel'], sky: {rain: 1.6, storm: 1.4}}
+    winter: {name: 'winter', away: ['corysshearwater', 'greatshearwater', 'stormpetrel', 'sootytern', 'bulwerspetrel']},
+    spring: {name: 'spring'},
+    summer: {name: 'summer', away: ['humpback'], sky: {noon: 1.4, rain: 1.3}},
+    autumn: {name: 'autumn', away: ['humpback', 'stormpetrel'], sky: {rain: 1.6, storm: 1.4}}
   },
   layouts: {ocean: 1},
   hill: [8, 9],

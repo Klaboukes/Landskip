@@ -131,8 +131,8 @@ export const REGION = {
   sky: {noon: 0.7, grey: 0.6, mist: 0.9, rain: 0.8, storm: 0.6, night: 0.8},
   sunTop: 48,
   ground: {
-    sand: rgb(0.2, 0.19, 0.19), rock: rgb(0.17, 0.165, 0.175), rock2: rgb(0.2, 0.185, 0.18), grassA: rgb(0.15, 0.27, 0.075),
-    grassB: rgb(0.21, 0.32, 0.1)
+    sand: rgb(0.2, 0.19, 0.19), rock: rgb(0.17, 0.165, 0.175), rock2: rgb(0.2, 0.185, 0.18), block: rgb(0.21, 0.2, 0.205),
+    grassA: rgb(0.15, 0.27, 0.075), grassB: rgb(0.21, 0.32, 0.1)
   },
   /* the sockeye come up from July on, and the last of them spawn in September */
   salmon: {seasons: ['summer', 'autumn'], layouts: ['lakes', 'river']},

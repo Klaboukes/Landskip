@@ -23,6 +23,7 @@ import {lemur, lope} from './lemurs.js';
 import {wade, wader, wash} from './waders.js';
 import {paddle, swimmer, waterline} from './swimmers.js';
 import {crawl, crawler, groundBed} from './crawlers.js';
+import {idle, gator} from './gators.js';
 import {glide, glider, pulse, jelly, glideSpeed} from './gliders.js';
 import {school, swim, fish, fishSpeed, crowded} from './fishes.js';
 import {birdAt, fly, flier, heading, lead, RUNS_OUT, sinceTouch, stops} from './fliers.js';
@@ -178,6 +179,7 @@ function fits(def, x, z) {
       : def.hab === 'meadow'
         ? above > 0.9 && normalAt(x, z)[1] > 0.92
         : above < (def.size < 0.5 ? 0.25 : -0.03) && above > -Math.min(0.7, 0.36 * def.size);
+  if (def.gator) return above < -0.3;
   if (form === 'swim') return above < -Math.max(swimsFrom(def), W.ice ? W.ice + 0.35 : 0);
   return above < -5;
 }
@@ -1092,6 +1094,19 @@ function crawlers(group, def, time, dt, cosView) {
   }
 }
 
+/* ALLIGATORS (gators.js): on the bank, or on the water and cut where they meet it, as the birds there are */
+function gators(group, def, time, dt, cosView) {
+  for (const animal of group.list) {
+    idle(group, animal, def, dt);
+    const length = def.size * animal.s;
+    if (!visible(animal.x, animal.by, animal.z, 220, cosView)) continue;
+    mark(animal.x, animal.by, animal.z, length * 0.6);
+    animal.sv = shadeAt(animal.x, animal.z);
+    if (animal.basks) shadow(animal, length * 0.42, length * 0.12, 0.03);
+    gator(animal.basks ? bodyLayer : swimmerLayer, waterLayer, opacity, birth, animal, def, time);
+  }
+}
+
 /* THE BIRDS ON THE WATER: the group here; how each paddles and feeds and how it is painted is in swimmers.js. Its wake
    is painted out to 150 */
 function swims(group, def, time, dt, cosView) {
@@ -1488,7 +1503,7 @@ const PAINTERS = {
       ? paintBand(group, time, opacity)
       : group.g.colony ? paintColony(group, def, time, lent(cosView)) : waders(group, def, time, dt, cosView),
   crawl: (group, def, time, dt, cosView) =>
-    group.g.hauled ? paintHauled(group, def, time, lent(cosView)) : crawlers(group, def, time, dt, cosView),
+    def.gator ? gators(group, def, time, dt, cosView) : group.g.hauled ? paintHauled(group, def, time, lent(cosView)) : crawlers(group, def, time, dt, cosView),
   swim: swims, whale: cetaceans, dolphin: cetaceans, school: schools, glide: glides, jelly: jellies
 };
 hooks.step = (dt, time, cosView) => {

@@ -1415,6 +1415,8 @@ function animals(W, R) {
                   ? height > 0.5 && height < 2.6 && normal[1] > 0.97
                   : hab === 'shallows'
                     ? !W.ice && height < -0.12 && height > -0.55
+                    : hab === 'pool' /* still water by the way the eye goes: an alligator's */
+                      ? height < -0.32 && height > -4 && fromLoop(x, z) < 38
                     : hab === 'water'
                       ? height < -Math.max(1.1, W.ice + 0.7) && height > -9 && Math.hypot(x, z) < 200
                       : hab === 'channel'

@@ -1196,7 +1196,8 @@ const AIR = {
   Anodorhynchus: 15, Ramphastos: 11, Myiopsitta: 14, Rynchops: 10, Phaetusa: 10.5, Nannopterum: 15, Rostrhamus: 9,
   Pterocles: 17, Torgos: 11, Melierax: 10, Philetairus: 10, Onychognathus: 11,
   Melopsittacus: 13, Eolophus: 13, Cacatua: 13, Calyptorhynchus: 11, Nymphicus: 15, Taeniopygia: 11, Eurostopodus: 7,
-  Vultur: 14, Geranoaetus: 11, Orochelidon: 10, Systellura: 7, Spinus: 11
+  Vultur: 14, Geranoaetus: 11, Orochelidon: 10, Systellura: 7, Spinus: 11,
+  Elanoides: 9.5, Dryocopus: 9, Protonotaria: 9
 };
 export const flightPace = def => AIR[def.latin.split(' ')[0]] || 12;
 export const FAUNA = {
@@ -1649,7 +1650,7 @@ Object.assign(FAUNA, {
   ),
   whitetail: quad(
     'White-tailed deer', 'Odocoileus virginianus', 1.0, [2, 7], 'meadow', rgb(0.5, 0.32, 0.17), rgb(0.6, 0.42, 0.26),
-    {antler: 'branch', groups: [1, 2], eats: 'browse'}
+    {antler: 'branch', groups: [1, 2], eats: 'browse', shift: {cypress: {hab: 'shore'}}}
   ),
   swiftfox: quad('Swift fox', 'Vulpes velox', 0.3, [1, 2], 'meadow', rgb(0.6, 0.46, 0.3), rgb(0.72, 0.62, 0.46), {
     ...dog, len: 1.5, leg: 0.5, groups: [1, 2]

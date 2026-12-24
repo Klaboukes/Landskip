@@ -48,6 +48,43 @@ export function mossOn(dice, x, y, z, height, def, sunlight, build) {
   }
 }
 
+/* THE FOOT: a body that narrows from the water up, and round it the flutes, broad at the water, drawn in to the trunk,
+     with a dark fold between each two. Each stands out as it is lit, so the foot is round from any side */
+function buttress(x, line, z, top, flare, spread, thick, flutes, bark, fair, body, sunlight) {
+  stroke(0, [x, line - flare * 0.22, z], [x, line + flare * 0.42, z], top, spread * 0.86,
+    vary(times(body, 0.72), 0.08), times(body, 0.8), 1, 0.12);
+  const turn = R() * TAU;
+  for (let i = 0; i < flutes; i++) {
+    const angle = turn + (i / flutes) * TAU + between(-0.16, 0.16),
+      out = spread * 0.5 * between(0.82, 1.2),
+      tall = flare * between(0.85, 1.35),
+      ridge = (dir, far, rise, near) => [
+        [x + Math.cos(dir) * far * 1.1, line - tall * 0.18, z + Math.sin(dir) * far * 1.1],
+        [x + Math.cos(dir) * lerp(near, far, 0.26), line + rise * 0.34, z + Math.sin(dir) * lerp(near, far, 0.26)],
+        [x + Math.cos(dir) * near, line + rise, z + Math.sin(dir) * near]
+      ],
+      normal = norm([Math.cos(angle), 0.35, Math.sin(angle)]),
+      colour = lit(mix3(bark, fair, 0.45), normal, sunlight, line + 1, between(0.92, 1.08));
+    stroke(0.9, ...ridge(angle, out, tall, thick * 0.38), spread * 0.27, colour, vary(times(colour, 1.1), 0.1), 1, 0.22);
+    const fold = angle + Math.PI / flutes,
+      dark = lit(times(bark, 0.42), norm([Math.cos(fold), 0.2, Math.sin(fold)]), sunlight * 0.5, line + 1);
+    stroke(2, ...ridge(fold, out * 0.82, tall * 0.8, thick * 0.4), spread * 0.09, dark, dark, 1, 0.3);
+    /* as far as the water stands in a wet year it is dark */
+    const wet = lit(times(bark, 0.5), normal, sunlight, line, 0.95),
+      foot = [x + Math.cos(angle) * out * 1.03, line - 0.16, z + Math.sin(angle) * out * 1.03];
+    stroke(2, foot, raise(foot, 0.25), [x + Math.cos(angle) * out * 0.86, line + between(0.35, 0.6), z + Math.sin(angle) * out * 0.86],
+      spread * 0.2, wet, times(wet, 1.12), 2, 0.4);
+  }
+}
+/* the foot of a tree that trees.js made: a tupelo's is swollen as a cypress's is, smoother and lower */
+export function swollen(dice, x, y, z, height, def, sunlight) {
+  R = dice;
+  const line = Math.max(y, SEA),
+    flare = height * between(0.1, 0.15),
+    fair = times(def.trunk, 1.35),
+    body = lit(def.trunk, norm([SUNH[0] * 0.2, 0.2, SUNH[2] * 0.2]), sunlight, line + 1);
+  buttress(x, line, z, [x, line + flare * 1.35, z], flare, height * 0.1 * def.swollen, height * 0.034, 5, def.trunk, fair, body, sunlight);
+}
 /* def (cypress.js): stem, how thick the trunk is over its foot (of its height); foot: how much wider that is where it
    stands in the water; knees: how many; moss: how much hangs in it; slender: a pond cypress */
 export function baldcypress(dice, x, y, z, height, plant, sunlight) {
@@ -74,9 +111,7 @@ export function baldcypress(dice, x, y, z, height, plant, sunlight) {
     sunny = lit(fair, norm([SUNH[0] * 0.85, 0.3, SUNH[2] * 0.85]), sunlight, middleY),
     body = mix3(shaded, sunny, 0.32);
   /* the trunk: flat marks end over end, on them the side in shade and the side the sun is on */
-  const cuts = [0.02, 0.2, 0.38, 0.57];
-  for (let i = 0; i < 3; i++)
-    stroke(0, at(cuts[i]), at((cuts[i] + cuts[i + 1]) / 2), at(cuts[i + 1] + 0.03), girth(cuts[i]), vary(body, 0.06), vary(body, 0.1), 0, 0.2);
+  stroke(0, at(0.02), at(0.28), at(0.56), girth(0.16), vary(body, 0.06), vary(body, 0.1), 0, 0.2);
   stroke(0, at(0.48), at(0.72), at(0.97), girth(0.52) * 1.12, body, vary(body, 0.1), 1, 0.25);
   for (const [from, to] of [[0.05, 0.33], [0.27, 0.6]]) {
     const wide = girth((from + to) / 2);
@@ -99,33 +134,7 @@ export function baldcypress(dice, x, y, z, height, plant, sunlight) {
       offset = [Math.cos(angle) * out, 0, Math.sin(angle) * out];
     stroke(3, add(at(from), offset), add(at(from + long / 2), offset), add(at(from + long), offset), thick * 0.09, colour, colour, 1, 0.45);
   }
-  /* the foot: a body that narrows from the water up, and round it the flutes, broad at the water, drawn in to the trunk,
-     with a dark fold between each two. Each stands out as it is lit, so the foot is round from any side */
-  stroke(0, [x, line - flare * 0.22, z], [x, line + flare * 0.42, z], at((line - y + flare * 1.5) / height), spread * 0.86,
-    vary(times(body, 0.72), 0.08), times(body, 0.8), 1, 0.12);
-  const flutes = slender ? 5 : 7,
-    turn = R() * TAU;
-  for (let i = 0; i < flutes; i++) {
-    const angle = turn + (i / flutes) * TAU + between(-0.16, 0.16),
-      out = spread * 0.5 * between(0.82, 1.2),
-      tall = flare * between(0.85, 1.35),
-      ridge = (dir, far, rise, near) => [
-        [x + Math.cos(dir) * far * 1.1, line - tall * 0.18, z + Math.sin(dir) * far * 1.1],
-        [x + Math.cos(dir) * lerp(near, far, 0.26), line + rise * 0.34, z + Math.sin(dir) * lerp(near, far, 0.26)],
-        [x + Math.cos(dir) * near, line + rise, z + Math.sin(dir) * near]
-      ],
-      normal = norm([Math.cos(angle), 0.35, Math.sin(angle)]),
-      colour = lit(mix3(bark, fair, 0.45), normal, sunlight, line + 1, between(0.92, 1.08));
-    stroke(i % 2 ? 0.5 : 0.9, ...ridge(angle, out, tall, thick * 0.38), spread * 0.27, colour, vary(times(colour, 1.1), 0.1), 1, 0.22);
-    const fold = angle + Math.PI / flutes,
-      dark = lit(times(bark, 0.42), norm([Math.cos(fold), 0.2, Math.sin(fold)]), sunlight * 0.5, line + 1);
-    stroke(2, ...ridge(fold, out * 0.82, tall * 0.8, thick * 0.4), spread * 0.09, dark, dark, 1, 0.3);
-    /* as far as the water stands in a wet year it is dark */
-    const wet = lit(times(bark, 0.5), normal, sunlight, line, 0.95),
-      foot = [x + Math.cos(angle) * out * 1.03, line - 0.16, z + Math.sin(angle) * out * 1.03];
-    stroke(2, foot, raise(foot, 0.25), [x + Math.cos(angle) * out * 0.86, line + between(0.35, 0.6), z + Math.sin(angle) * out * 0.86],
-      spread * 0.2, wet, times(wet, 1.12), 2, 0.4);
-  }
+  buttress(x, line, z, at((line - y + flare * 1.5) / height), flare, spread, thick, slender ? 5 : 7, bark, fair, body, sunlight);
   /* the knees */
   if (y < SEA + 0.4) {
     const count = Math.round(def.knees * between(0.4, 1.3));
@@ -165,7 +174,8 @@ export function baldcypress(dice, x, y, z, height, plant, sunlight) {
       climb = reach * (slender ? 0.42 : old ? 0.1 : 0.22),
       end = [from[0] + dx * reach, from[1] + climb, from[2] + dz * reach],
       middle = [from[0] + dx * reach * 0.5, from[1] + climb * 0.62 + reach * 0.07, from[2] + dz * reach * 0.5];
-    wood(leaf ? HOLDS : 0.5, from, middle, end, thick * (0.34 - 0.16 * up), bark, sunlight * (leaf ? 0.6 : 1), fair);
+    if (leaf) wood(i % 3 ? 1 : HOLDS, from, middle, end, thick * (0.34 - 0.16 * up), bark, sunlight * 0.6, fair);
+    else wood(0.5, from, middle, end, thick * (0.24 - 0.11 * up), mix3(bark, fair, 0.55), sunlight, times(fair, 1.1));
     const plates = slender ? 2 : 2 + (reach > half * 0.8 ? 1 : 0);
     for (let k = 0; k < plates; k++) {
       const along = [0.96, 0.52, 0.76][k],
@@ -180,7 +190,7 @@ export function baldcypress(dice, x, y, z, height, plant, sunlight) {
           {core: 1, dabs: 4, lights: 2, droop: 0.3, fine: 2}, null, false);
       else twigs(k ? 2 : 1, centre, size * 1.05, times(def.trunk, 0.85), sunlight, 3);
     }
-    if (R() < def.moss) {
+    if (R() < def.moss * (leaf ? 1 : 0.7)) {
       const strands = 1 + Math.floor(R() * 2.4);
       for (let k = 0; k < strands; k++) {
         const along = between(0.3, 0.98),

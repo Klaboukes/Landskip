@@ -16,7 +16,7 @@ import {SEA, TAU, lerp, times, mix3, clamp, handOn} from '../world/world.js';
 import {W, lit, shady, SUN, SUNH, add, norm, faces, heightAt, HEART} from '../paint/paint.js';
 import {leafage} from '../paint/brush.js';
 import {quiver, snag, nest} from './dryland.js';
-import {baldcypress, mossOn} from './swamp.js';
+import {baldcypress, mossOn, swollen} from './swamp.js';
 
 /* THE FRAMES. In shares of the tree's height h; the crown's half-width is h times the kind's own w (nature.js) times
    cw. stems: how many stems rise from the foot; clear: where the trunk divides (or the first bough leaves the leader);
@@ -88,7 +88,7 @@ const BROAD = {
   /* a tupelo of the swamps: a straight stem on a swollen foot, a small narrow crown high up */
   tupelo: {
     clear: 0.42, lead: 1, limbs: 6, rise: 0.45, deep: 0.56, shape: 'egg', cw: 0.95, lumps: 12, lump: 0.33, flat: 0.7, dabs: 4, airy: 0.42, leaf: 0.6, body: 0,
-    flare: 1.3, tw: 1.1
+    tw: 1.1
   },
   /* a southern live oak: low limbs as thick as trunks that run out level and crooked, a wide flat roof of small leaf */
   spreading: {
@@ -1682,6 +1682,7 @@ export function tree(brush, dice, x, y, z, height, plant, sunlight, density) {
   else if (build.kind === 'snag') snag(dice, x, y, z, height, plant, sunlight);
   else if (build.kind === 'buttress') baldcypress(dice, x, y, z, height, plant, sunlight);
   else broad(x, y, z, height, plant, sunlight, density, build);
+  if (plant.def.swollen) swollen(dice, x, y, z, height, plant.def, sunlight);
   if (plant.def.moss && build.kind !== 'buttress') mossOn(dice, x, y, z, height, plant.def, sunlight, build);
   return true;
 }

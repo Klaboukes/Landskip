@@ -789,6 +789,8 @@ const SPINDLE = [
   ],
   STRETCHES = [[-0.47, -0.27, -0.06], [-0.27, -0.06, 0.16], [-0.06, 0.13, 0.31], [0.1, 0.29, 0.46]],
   ROUND = 13,
+  HOOPS = [-0.4, -0.3, -0.19, -0.08, 0.03, 0.12, 0.2, 0.27, 0.33, 0.39],
+  ACROSS = 9,
   /* both ends of a stroke dip so far into the body: seen from before, blunt ends round it made a scallop shell of it */
   DIP = 0.042;
 const girth = [0, 0];
@@ -852,6 +854,8 @@ function paintSeal(layer, seal, def, time, share) {
     eyeAside = -aheadZ * eyeX + aheadX * eyeZ,
     detail = smooth(0.02, 0.05, share),
     fine = smooth(0.07, 0.14, share),
+    /* seen along its length, from before or behind (HOOPS) */
+    endOn = smooth(0.74, 0.93, Math.abs(eyeAhead)),
     spell = time * 0.085 + own * 30,
     raised = smooth(0.72, 0.97, Math.sin(spell)) * (0.8 + 0.2 * Math.sin(time * 0.6 + own * 9)),
     /* now and then it scratches its side with the near fore flipper */
@@ -864,9 +868,9 @@ function paintSeal(layer, seal, def, time, share) {
     ),
     faces = () => outward[0] * eyeAhead + outward[1] * eyeY + outward[2] * eyeAside,
     /* dark above, pale below, one into the other */
-    coatAt = (round, index) => {
+    coatAt = (round, index, even = 0) => {
       const low = Math.abs(clamp(round + leans, -0.2, 1.2) - 0.5) * 2;
-      return times(mix3(def.col, def.col2, smooth(0.5, 1.05, low)), lerp(0.93, 1.07, hash(own, index)));
+      return times(mix3(def.col, def.col2, smooth(0.5, 1.05, low)), lerp(lerp(0.93, 1.07, hash(own, index)), 1, even * 0.8));
     };
   skin.stout = def.stout * lerp(0.94, 1.08, hash(own, 91));
   skin.breath = 1 + 0.035 * Math.sin(time * 1.1 + own * 20);
@@ -874,7 +878,7 @@ function paintSeal(layer, seal, def, time, share) {
   skin.looks = 0.05 * (hash(own, 92) - 0.5) + raised * 0.09 * Math.sin(time * 0.5 + own * 13);
   /* where it presses on the ground there is little light; and what fills the body under its skin */
   const dark = shade(times(def.col, 0.4), eyeAhead, 0.4, eyeAside, 0.7),
-    core = shade(mix3(def.col, def.col2, 0.3), eyeAhead * 0.6, 0.5, eyeAside * 0.6, 0.8);
+    core = shade(mix3(def.col, def.col2, 0.3), eyeAhead * 0.6, 0.5, eyeAside * 0.6, lerp(0.8, 0.95, endOn));
   stroke(
     -0.45, 0.008, 0, 0, 0.008, 0, 0.42, 0.008, 0, 0.3 * skin.stout, dark, dark, 2, -0.02, 0.75, 1
   );
@@ -901,18 +905,41 @@ function paintSeal(layer, seal, def, time, share) {
       const [ahead, up, aside] = outward,
         [mx, my, ms] = onSkin,
         /* as broad as the eye has its place: on the edge of the body it is seen aslant */
-        width = ((girth[0] + girth[1] * 2) * skin.stout * 1.35 * lerp(0.55, 1, clamp(toward, 0, 1))) / ROUND * 1.7,
-        coat = coatAt(round, 100 + k * 20 + i),
+        width = ((girth[0] + girth[1] * 2) * skin.stout * 1.35 * lerp(0.55, 1, clamp(toward, 0, 1))) / ROUND * lerp(1.7, 2.7, endOn),
+        coat = coatAt(round, 100 + k * 20 + i, endOn),
         colour = shade(coat, ahead, up, aside),
-        colour2 = shade(coat, ahead, up, aside, lerp(0.93, 1.09, hash(own, 200 + k * 20 + i)));
-      skinAt(from, round, k ? -DIP : 0);
+        colour2 = shade(coat, ahead, up, aside, lerp(lerp(0.93, 1.09, hash(own, 200 + k * 20 + i)), 1, endOn));
+      skinAt(from, round, k ? -DIP * (1 + 0.5 * endOn) : 0);
       const [ax, ay, as] = onSkin;
       /* the throat ends sooner than the nape: it runs up into the chin */
-      skinAt(k === 3 ? to - 0.09 * smooth(0.22, 0.5, Math.abs(round - 0.5)) : to, round, k === 3 ? -0.012 : -DIP);
+      skinAt(k === 3 ? to - 0.09 * smooth(0.22, 0.5, Math.abs(round - 0.5)) : to, round, k === 3 ? -0.012 : -DIP * (1 + 0.5 * endOn));
       stroke(ax, ay, as, mx, my, ms, onSkin[0], onSkin[1], onSkin[2], width, colour, colour2, 1, 0.01, shown,
         10 + k * 20 + i);
     }
   });
+  /* strokes along the body all point at an eye that looks along it: each of a tone of its own, they met in a fan behind
+     the head, like a shell. For that eye they are broader and of one tone, and over them lie some thin marks round the
+     body */
+  if (endOn > 0.01) {
+    HOOPS.forEach((u, k) => {
+      for (let i = 0; i < ACROSS; i++) {
+        const round = clamp((i + 0.5 * (k & 1) + 0.3 * (hash(own, 600 + k * 20 + i) - 0.5)) / (ACROSS - 1), 0, 1);
+        skinAt(u, round);
+        const shown = smooth(0.25, 0.8, faces() + 0.25 * outward[1]);
+        if (shown <= 0) continue;
+        const [ahead, up, aside] = outward,
+          [mx, my, ms] = onSkin,
+          reach = lerp(0.075, 0.12, hash(own, 700 + k * 20 + i)),
+          width = (girth[0] + girth[1]) * skin.stout * lerp(0.19, 0.27, hash(own, 800 + k * 20 + i)),
+          colour = shade(coatAt(round, 900), ahead * 0.25, up, aside * 0.8, lerp(0.97, 1.04, hash(own, 900 + k * 20 + i)));
+        skinAt(u - 0.012, clamp(round - reach, -0.02, 1.02), -0.004);
+        const [ax, ay, as] = onSkin;
+        skinAt(u + 0.012, clamp(round + reach, -0.02, 1.02), -0.004);
+        stroke(ax, ay, as, mx, my, ms, onSkin[0], onSkin[1], onSkin[2], width, colour,
+          times(colour, lerp(0.97, 1.04, hash(own, 1000 + k * 20 + i))), 1, 0.012, shown * endOn * 0.42, 700 + k * 20 + i);
+      }
+    });
+  }
   /* the spots: small streaks along the body, most of them low on its sides */
   if (detail > 0.01)
     for (let i = 0; i < 44; i++) {

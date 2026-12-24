@@ -26,7 +26,8 @@ const GIVEN_KEY = 'paintedworld.given';
 let given = [];
 if (real)
   try {
-    given = JSON.parse(localStorage.getItem(GIVEN_KEY)) || [];
+    const kept = JSON.parse(localStorage.getItem(GIVEN_KEY));
+    if (Array.isArray(kept)) given = kept;
   } catch (e) {}
 
 /* page: what main.js gives: choose(seed, scene): paint that world; fresh(): a number as N draws it; shapes(): those

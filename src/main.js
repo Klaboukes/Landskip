@@ -317,7 +317,7 @@ const SEEN_KEY = 'paintedworld.seen',
 let worldsSeen = (() => {
   try {
     const a = JSON.parse(localStorage.getItem(SEEN_KEY));
-    return Array.isArray(a) ? a : [];
+    return Array.isArray(a) ? a.filter(Array.isArray) : [];
   } catch (e) {
     return [];
   }

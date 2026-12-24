@@ -3,6 +3,7 @@
 // dark field is the light: its skin is heaved and folded, so that one stroke takes the sun and the next does not.
 import {SEA, TAU, smooth, mix3, times, fbm, valueNoise} from '../world/world.js';
 import {lit, SUNH, heightAt} from './paint.js';
+import {mossAt, mossOver} from './mosslava.js';
 
 /* what grows on the rock where the waves reach it, and the grey lichen higher up */
 const WEED = [0.2, 0.27, 0.06],
@@ -21,7 +22,8 @@ export function lavaColour(W, x, z, elevation, fine) {
   colour = mix3(colour, LICHEN, 0.3 * smooth(0.6, 0.8, skin) * smooth(1.6, 3.4, elevation));
   /* a hem of green weed at the water, which the iguanas come down for */
   const hem = smooth(-0.7, -0.1, elevation) * (1 - smooth(0.12, 0.5, elevation));
-  return mix3(colour, WEED, 0.62 * hem * smooth(0.3, 0.6, skin));
+  colour = mix3(colour, WEED, 0.62 * hem * smooth(0.3, 0.6, skin));
+  return W.ground.moss ? mossOver(W, colour, x, z, elevation, fine) : colour;
 }
 /* how a stroke on it faces: the ground's own way, tilted by the folds and swells that the grid of the land is too
    coarse for */
@@ -65,7 +67,9 @@ export function lavaBlock(stroke, W, rock, lightShare, random) {
       [Math.cos(middle) * 0.85, 0.4, Math.sin(middle) * 0.85], 1);
   });
   /* and its top, tilted a little, with a crack */
-  const lean = [between(-0.25, 0.25), 0.95, between(-0.25, 0.25)];
+  const lean = [between(-0.25, 0.25), 0.95, between(-0.25, 0.25)],
+    moss = W.ground.moss ? mossAt(W, rock.x, rock.z, y - SEA) : 0;
+  if (moss > 0) for (let i = 0; i < 3; i++) tint[i] += (W.ground.moss[i] - tint[i]) * moss * 0.8;
   for (const side of [-0.3, 0.28])
     put(place(way + 0.6, 0.55, 0.86 + side * 0.12), [rock.x + Math.cos(way + 2) * size * side, y + high * 0.95,
       rock.z + Math.sin(way + 2) * size * side],

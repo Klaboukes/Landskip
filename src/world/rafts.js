@@ -27,6 +27,10 @@ export function afloat(W) {
     taken = [],
     found = [];
   for (const [key, often] of Object.entries(kinds)) {
+    if (LOW[key].float === 'weed') {
+      if (R() < often) found.push({key, def: LOW[key], places: windrows(W, LOW[key], R)});
+      continue;
+    }
     const def = LOW[key],
       rule = BEDS[def.float],
       places = [],
@@ -96,6 +100,36 @@ export function afloat(W) {
   }
   if (found.length) W.afloat = found;
   settleOnPads(W, R);
+}
+
+/* WEED IN ROWS (weed: sargassum, torn kelp): under a steady wind the water of the open sea turns over in long rolls that lie
+   side by side along it, and all that floats is swept together where two of them meet. So it lies in long lines down the
+   wind, broken here and there, some twenty to forty metres from one to the next (rows, of the kind: how far apart, from and
+   to; thick: how much of a line is grown over). near: more and smaller mats, further off fewer and larger ones */
+function windrows(W, def, R) {
+  const between = (a, b) => lerp(a, b, R()),
+    {x: windX, z: windZ} = W.wind,
+    places = [],
+    shift = R() * 700;
+  for (let row = -HALF - R() * 20; row < HALF && places.length < def.most; row += between(...def.rows)) {
+    const own = R() * 300;
+    for (let along = -HALF * 1.3; along < HALF * 1.3 && places.length < def.most; along += between(0.5, 1.5)) {
+      const bend = 7 * (fbm(along * 0.013 + own, shift, 2) - 0.5) + 1.6 * (fbm(along * 0.07 + own, shift, 2) - 0.5),
+        grown = smooth(0.62 - 0.3 * def.thick, 0.78 - 0.3 * def.thick, fbm(along * 0.022 + own * 1.7, shift + 40, 2));
+      if (R() > grown) continue;
+      const aside = row + bend + (R() + R() - 1) * (0.5 + 1.5 * grown * def.thick),
+        x = windX * along - windZ * aside,
+        z = windZ * along + windX * aside;
+      if (Math.max(Math.abs(x), Math.abs(z)) > HALF) continue;
+      const off = offLoop(W, x, z)[0],
+        far = smooth(20, 90, off);
+      if (R() < far * 0.8) continue;
+      places.push({
+        x, z, r: def.wide * lerp(0.25, 0.75, R() ** 1.6) * (1 + 0.9 * far), off, own: Math.floor(R() * 1e9), rim: 0
+      });
+    }
+  }
+  return places;
 }
 
 /* WHO WALKS ON THEM (treads, of a kind: a jacana): its groups are moved to a bed the eye comes by, on the leaves that

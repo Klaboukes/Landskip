@@ -7,7 +7,7 @@ Contents: [The regions](#the-regions) · [The shape of a world](#the-shape-of-a-
 
 ## The regions
 
-Twenty-nine regions. The first fifteen: boreal lake country, temperate woodland, savanna, coral island, Mediterranean shore, desert shore, the kelp coast
+Thirty-one regions. The first fifteen: boreal lake country, temperate woodland, savanna, coral island, Mediterranean shore, desert shore, the kelp coast
 of California, Arctic tundra, the hills of Japan, prairie, the Alps, the mangroves of the Sundarbans, the shore of the Antarctic
 Peninsula with its icebergs and penguins, and two under water: the Great Barrier Reef and a kelp forest off California. Each has its seasons, its own
 trees, shrubs, grasses and flowers, and its own animals: herds that graze, birds in flight, waders in the shallows, swans and
@@ -35,8 +35,10 @@ out there takes the land out):
 | Kamchatka | snow-striped volcanoes, one of them now and then steaming, stone birches over tall herbs; rivers red with salmon and a bear in them; Steller's sea eagles | [`#709`](https://klaboukes.github.io/Landskip/#709), [`#724`](https://klaboukes.github.io/Landskip/#724) |
 | The red centre | red earth and rock, spinifex, ghost gums and desert oaks, carpets of flowers after rain; red kangaroos, emus, clouds of budgerigars | [`#109`](https://klaboukes.github.io/Landskip/#109), [`#144`](https://klaboukes.github.io/Landskip/#144) |
 | New Zealand | tree ferns and nikau palms under tall podocarps by the sea; or tawny tussock, braided rivers and milky blue lakes under the Southern Alps; keas, takahē, paradise shelducks | [`#512`](https://klaboukes.github.io/Landskip/#512), [`#496`](https://klaboukes.github.io/Landskip/#496) |
+| Iceland | black sand and moss on lava, braided meltwater, table mountains of dark layers, ice behind them, sea stacks off the shore, lupins and cranesbill; the small horses, whooper swans, puffins | [`#2124`](https://klaboukes.github.io/Landskip/#2124), [`#2113`](https://klaboukes.github.io/Landskip/#2113) |
+| The open ocean | no land at all: a long swell under a wide sky. The Sargasso Sea has golden weed in lines down the wind, heaped clouds, dolphins and tropicbirds; the Southern Ocean has albatrosses, storms with light under them, an iceberg far off and southern lights. By day the eye goes down through the surface twice on its round: whales from below, sharks, tuna, dolphins and turtles in the one, sperm whales, fur seals and krill in the other | [`#2016`](https://klaboukes.github.io/Landskip/#2016), [`#2009`](https://klaboukes.github.io/Landskip/#2009) |
 
-**Where in its region.** Fifteen of the regions are several lands or seas, and a world lies in one of them by its seed; the line under its title says which. Japan is Hokkaido, Honshu, Kyushu or Sado, and the red-crowned
+**Where in its region.** Seventeen of the regions are several lands or seas, and a world lies in one of them by its seed; the line under its title says which. Japan is Hokkaido, Honshu, Kyushu or Sado, and the red-crowned
 crane is of the first alone, the crested ibis of the last; a savanna is a soda lake of the Rift Valley with its lesser flamingos, the plains, or Saadani in Tanzania, where the great animals come down to the sea; the desert is the Sonoran Desert, inland, or Baja California with the Gulf before it; the
 tundra is Arctic Canada, Greenland or Svalbard; a coral island is of the Caribbean or of the South Seas. What a part has is in `src/world/parts.js`; where every kind was looked up, and what is still open, in
 [RANGES.md](RANGES.md).
@@ -68,6 +70,7 @@ A region has the shapes that suit it:
 | valley | A valley floor with mountains standing round it, snow on the tops |
 | dunes | Dunes standing round level ground: white clay pans in the Namib, lakes with palms in the Sahara |
 | saltflat | The Altiplano alone: a salt crust to the horizon with islands of cacti, and in the rains a sheet of water that mirrors the sky |
+| ocean | The open ocean alone: no land at all, a long swell to the horizon on every side |
 | reef, bank | Under water: coral heads on a sandy floor, or a rise of the sea floor |
 
 Only a land that lies by a sea has the shapes of the first row of the table, or a coast: the Great Plains, the taiga beyond the Urals, the soda lakes and the Sonoran Desert are
@@ -204,7 +207,7 @@ birds are held back: a starling's wings beat three times a second, not eleven (`
 **Whales and dolphins.** Out at sea a whale comes up to breathe a few times and dives: its back rolls through the surface from the head to the tail, each kind
 by its own back, fin and blow: a humpback's knobbly head, small fin on a hump and bushy blow; a fin whale's long back, its fin far back
 and a tall straight blow; a minke's small faint one; a gray whale's mottled back with knuckles instead of a fin and a blow shaped like a
-heart; a bowhead's broad smooth back and a V; a beluga's white back and a narwhal's mottled one, with no fin, and a small puff. A blow
+heart; a bowhead's broad smooth back and a V; a beluga's white back and a narwhal's mottled one, with no fin, and a small puff; a sperm whale's square head, dark wrinkled skin and a blow that leans forward. A blow
 rises in a moment, hangs and drifts off on the wind. Before a deep dive the back arches, and a humpback, a gray whale and a bowhead lift
 their flukes out of the water as they go down, a humpback's ragged along their edge. Dolphins roll through the surface with their fins, and some leap clear, a spinner turning
 over in the air, and fall back with a splash that is gone in two seconds. One that swims just under the surface shows through the water as a dark shape before it comes up; a porpoise rolls quickly with its small fin, an Irrawaddy dolphin slowly with its round head.
@@ -242,7 +245,7 @@ fans, sponges, anemones and crusts between them, sea grass on the patches of san
 ones and twos an emperor angelfish, a clown triggerfish, a lionfish, a cuttlefish or a hawksbill turtle. Humpback whales keep to the
 deep water off the edge of the shelf; the dolphins come into the lagoon.
 
-**Seas with a life of their own.** Not the South Seas alone: four more shores are one world above and below the water, and the eye goes under there as it does round
+**Seas with a life of their own.** Not the South Seas alone: four more shores and the open ocean are one world above and below the water, and the eye goes under there as it does round
 a coral island. Each has its own bed, its own fish, and its own colour of water:
 
 | Sea | Where | What grows on the bed | Who swims there |
@@ -250,6 +253,7 @@ a coral island. Each has its own bed, its own fish, and its own colour of water:
 | The Caribbean | the coral island, in its other part | elkhorn, staghorn and pillar coral, sea fans and sea plumes, tube sponges, turtle grass | grunts, blue tangs, queen and French angelfish, parrotfish, reef sharks, nurse sharks, eagle rays |
 | The Mediterranean | Mediterranean shore, where it has a sea | meadows of Neptune grass, wracks, coralline rock, violescent and yellow sea fans, red coral, fan mussels | salema, damselfish, sea perch, bream, groupers, the monk seal, the fried egg jellyfish |
 | The Gulf of California | the desert, on the shores of Baja California | Gulf weed, lobe and pavona corals, Panamic sea fans, orange cup coral, rhodoliths | king and Cortez angelfish, surgeonfish, porkfish, devil rays, giant mantas, sea lions |
+| The open ocean | far from any land, by day | nothing: there is no bed in sight, the blue goes down into the dark (`openwater.js`) | in the trade winds sperm and fin whales, a whale shark, bluefin tuna, dolphins, blue sharks, sunfish, devil rays, turtles and mauve stingers; in the Southern Ocean sperm whales, fur seals and krill. The waves lie down round the eye as it goes through the surface |
 | California | kelp coast | a forest of giant and bull kelp that reaches the surface, pink coralline rock, anemones, gorgonians, surf grass | garibaldi, rockfish, sheephead, kelp bass, leopard sharks, seals and sea lions |
 
 What a sea is like stands in `reef` of its region, or of the part of it; the comment THE SEA ROUND THE LAND in `world.js` says what each word there means.

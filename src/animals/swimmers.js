@@ -102,7 +102,7 @@ const KIND = {
   Aythya: 'diver', Bucephala: 'diver', Clangula: 'diver', Somateria: 'eider', Gavia: 'loon', Podiceps: 'grebe',
   Fulica: 'coot', Pelecanus: 'pelican', Mareca: 'dabbler', Tadorna: 'goose', Netta: 'diver', Mergus: 'diver', Melanitta: 'eider',
   Aechmophorus: 'grebe', Cepphus: 'diver', Phalaropus: 'dabbler', Lophonetta: 'dabbler', Oxyura: 'diver', Tachyeres: 'eider',
-  Hymenolaimus: 'dabbler'
+  Hymenolaimus: 'dabbler', Fratercula: 'diver'
 };
 /* a whistling duck: a duck that stands tall on the water, its neck upright and as thick as a duck's, a large head; an
    Egyptian goose: a thick neck of middle length, a small head, the stern high */
@@ -136,6 +136,8 @@ const GENERA = {
   Aechmophorus: {nl: 0.4, nw: 0.05, nt: 0.04, up: [0.03, 0.39], rest: [0, 0.16], bow: 0.12, kink: 0.03, hl: 0.095, bk: 0.115},
   /* an auk on the water: short and high-backed, a thin pointed bill */
   Cepphus: {bl: 0.6, bh: 0.16, bw: 0.15, stern: 0.2, nl: 0.13, nw: 0.12, nt: 0.09, up: [0.05, 0.15], hl: 0.12, hd: 0.085, bk: 0.095, bkw: 0.02, bill: 'dagger'},
+  /* a puffin: rides high, a big round head, a bill as deep as it is long */
+  Fratercula: {bl: 0.62, bh: 0.21, bw: 0.17, stern: 0.35, tl: 0.05, nl: 0.13, nw: 0.15, nt: 0.13, up: [0.05, 0.16], hl: 0.17, hd: 0.16, bk: 0.1, bkw: 0.05},
   /* a wader that swims: it rides high as a cork */
   Phalaropus: {bl: 0.6, bh: 0.2, bw: 0.13, stern: 0.4, nl: 0.19, nw: 0.085, nt: 0.06, up: [0.04, 0.19], hl: 0.1, hd: 0.075, bk: 0.115, bkw: 0.018, bill: 'dagger'}
 };

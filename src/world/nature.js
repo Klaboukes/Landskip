@@ -854,7 +854,7 @@ export const LOW = {
   thatchgrass: grass('Thatching grass', 'Hyparrhenia hirta', 0.4, 0.8),
   oatgrass: {name: 'Red oat grass', latin: 'Themeda triandra', kind: 'grass', h: [0.7, 1.4], where: 'meadow'},
   bluestem: {name: 'Big bluestem', latin: 'Andropogon gerardi', kind: 'grass', h: [0.7, 1.5], where: 'meadow'},
-  sedge: {name: "Bigelow's sedge", latin: 'Carex bigelowii', kind: 'grass', h: [0.2, 0.45], where: 'meadow'},
+  sedge: {name: "Bigelow's sedge", latin: 'Carex bigelowii', kind: 'grass', h: [0.2, 0.45], where: 'meadow', shift: {iceland: {sparse: 0.3}}},
   beachgrass: {name: 'Seashore paspalum', latin: 'Paspalum vaginatum', kind: 'grass', h: [0.3, 0.7], where: 'meadow'},
   bunchgrass: {name: 'Big galleta', latin: 'Hilaria rigida', kind: 'grass', h: [0.3, 0.6], where: 'meadow', sparse: 0.3},
   reed: {
@@ -1199,7 +1199,8 @@ const AIR = {
   Enicognathus: 14, Leistes: 11, Caracara: 11,
   Vultur: 14, Geranoaetus: 11, Orochelidon: 10, Systellura: 7, Spinus: 11,
   Elanoides: 9.5,
-  Buceros: 11, Anthracoceros: 11, Aerodramus: 11, Spilornis: 10,
+  Fratercula: 17, Buceros: 11, Anthracoceros: 11, Aerodramus: 11, Spilornis: 10,
+  Diomedea: 15, Thalassarche: 14, Phoebetria: 14, Procellaria: 13, Pachyptila: 12, Bulweria: 11, Puffinus: 13, Hydrobates: 10,
   Nestor: 12, Hemiphaga: 15, Prosthemadera: 11, Anthornis: 10, Rhipidura: 6
 };
 export const flightPace = def => AIR[def.latin.split(' ')[0]] || 12;
@@ -2239,9 +2240,10 @@ Object.assign(FAUNA, {
   blueshark: fish('Blue shark', 'Prionace glauca', 2.8, [1, 3], rgb(0.15, 0.3, 0.6), {
     col2: rgb(0.8, 0.85, 0.9), deep: 0.15, alt: [15, 40], speed: 0.7, groups: [1, 2]
   }),
-  whaleshark: fish('Whale shark', 'Rhincodon typus', 10, [1, 1], rgb(0.2, 0.26, 0.34), {
+  whaleshark: fish('Whale shark', 'Rhincodon typus', 10, [1, 1], rgb(0.27, 0.34, 0.42), {
     col2: rgb(0.5, 0.56, 0.62), deep: 0.2,
-    mk: [['v', 10, 0.2, 0.85, rgb(0.82, 0.86, 0.9)], ['p', 40, 0.05, 0.04, 0.9, -0.2, 0.95, rgb(0.85, 0.88, 0.9)]], alt: [25, 45],
+    /* narrow pale lines down its flanks, with rows of pale spots between them */
+    mk: [['v', 13, 0.16, 0.74, rgb(0.5, 0.58, 0.66), 0.006], ['p', 90, 0.036, 0.03, 0.76, -0.25, 0.95, rgb(0.7, 0.78, 0.84)]], alt: [25, 45],
     speed: 0.9, rad: [100, 170]
   }),
   bluefin: fish('Atlantic bluefin tuna', 'Thunnus thynnus', 2.2, [8, 20], rgb(0.1, 0.15, 0.3), {

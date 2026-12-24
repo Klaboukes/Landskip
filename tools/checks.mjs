@@ -313,7 +313,9 @@ for (const [i, run] of (await shareOut(runs.map(run => () => node('tools/checks.
     all.set(seed, one);
   }
 }
-if (new Set([...all.values()].map(one => one.h)).size < all.size) fault('two seeds gave the same land');
+/* the open sea has no land: one floor lies under all of its worlds */
+const openSea = marks({layout: 'ocean'}).layout, lands = [...all.values()].filter(one => one.layout !== openSea).map(one => one.h);
+if (new Set(lands).size < lands.length) fault('two seeds gave the same land');
 if (all.size < seeds) fault(`only ${all.size} of ${seeds} worlds were made`);
 console.log(`${seeds} worlds made twice in ${((performance.now() - began) / 1000).toFixed(0)} s, ${HANDS} at a time`);
 
@@ -327,12 +329,14 @@ try {
   const kindsOf = of => {
     const keys = [...(of.trees || []), ...(of.shrubs || []), ...(of.low || []), ...Object.keys(of.float || {}), ...(of.fauna || []), ...(of.smallLife || []), ...(of.shore || []).map(([key]) => key), ...(of.panTree ? [of.panTree] : [])];
     for (const sea of [of.reef, of.gardens]) if (sea) {
-      keys.push(...(sea.trees || []), ...(sea.fauna || []), ...(sea.shoals || []), ...sea.garden.flatMap(([kinds]) => kinds));
+      keys.push(...(sea.trees || []), ...(sea.fauna || []), ...(sea.shoals || []), ...sea.garden.flatMap(([kinds]) => kinds), ...(sea.passing || []).flatMap(([kinds]) => kinds));
       keys.push(...[...(sea.lead || []), ...sea.between, ...(sea.forest ? sea.forest.kelps : [])].map(([key]) => key));
       keys.push(...[sea.meadow, sea.host, sea.guest, sea.grazer && sea.grazer[0]].filter(Boolean));
     }
     return new Set(keys);
   };
+  /* the cards of the globe say them */
+  for (const [region, of] of Object.entries(BIOMES)) for (const season of Object.keys(of.seasons)) if (!of.season[season]?.name) fault(`${region}: ${season} has no name`);
   const tables = {FLORA, LOW, FAUNA};
   let kinds = 0;
   /* the lists of hours.js name kinds that exist, each once */
@@ -392,7 +396,7 @@ try {
       if (!sea) continue;
       const grown = [...(sea.lead || []), ...sea.between, ...(sea.forest ? sea.forest.kelps : [])].map(([key]) => key);
       named(region, 'reef (plants)', [...sea.trees, ...grown, sea.meadow, sea.host].filter(Boolean), plants);
-      const swum = [...sea.fauna, ...sea.shoals, ...sea.garden.flatMap(([keys]) => keys), sea.guest];
+      const swum = [...sea.fauna, ...sea.shoals, ...sea.garden.flatMap(([keys]) => keys), ...(sea.passing || []).flatMap(([keys]) => keys), sea.guest];
       named(region, 'reef (animals)', swum.filter(Boolean), FAUNA);
     }
   }
@@ -419,7 +423,7 @@ try {
   }
   for (const {biome, at: [lat, lon]} of PLACES) {
     const isle = ISLES.some((value, i) => i % 3 === 0 && Math.hypot(value - lon, ISLES[i + 1] - lat) < 4);
-    if (BIOMES[biome].under ? isLand(lat, lon) : !isLand(lat, lon) && !isle) fault(`the mark of ${biome} (${lat}, ${lon}) lies ${isLand(lat, lon) ? 'on land' : 'in the sea'}`);
+    if (BIOMES[biome].under || BIOMES[biome].layouts?.ocean ? isLand(lat, lon) : !isLand(lat, lon) && !isle) fault(`the mark of ${biome} (${lat}, ${lon}) lies ${isLand(lat, lon) ? 'on land' : 'in the sea'}`);
   }
   for (const {biome, parts} of PLACES) for (const key of parts || []) if (!(PARTS[biome] || []).some(part => part.key === key)) fault(`places.js names "${key}" in ${biome}, which has no such part`);
   /* the numbers a later land calls its own (newlands.js) lie there: not two lands with the same, and none of the old ones that are kept */

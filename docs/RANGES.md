@@ -2442,3 +2442,127 @@ The far south of the Andes, from the ice field to the dry steppe east of it. GBI
 | chileanswallow | Chilean swallow, *Tachycineta leucopyga* | there | sightings only (GBIF 7148) | added |
 | longtailedmeadowlark | Long-tailed meadowlark, *Leistes loyca* | there | sightings only (GBIF 7636) | added |
 | brownhoodedgull | Brown-hooded gull, *Chroicocephalus maculipennis* | there | sightings only (GBIF 4571) | added |
+
+## iceland
+
+The whole island and the sea along it. GBIF: the box 63.2 to 66.7° N, 13.3 to 24.7° W (2026-12-24). The Arctic skua (GBIF 17970) is there too and is left out: the great skua stands for both. The long-tailed skua (103) only passes by.
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| dwarfbirch | Dwarf birch, *Betula nana* | there | sightings only (GBIF 2554) | kept |
+| arcticwillow | Arctic willow, *Salix arctica* | there | sightings only (GBIF 3092) | kept |
+| tealeafwillow | Tea-leaved willow, *Salix phylicifolia* | there | sightings only (GBIF 2005) | kept |
+| crowberry | Crowberry, *Empetrum nigrum* | there | sightings only (GBIF 6148) | kept |
+| bogbilberry | Bog bilberry, *Vaccinium uliginosum* | there | sightings only (GBIF 4310) | kept |
+| mountainbirch | Mountain birch, *Betula pubescens* | there | sightings only (GBIF 2746) | added |
+| woollywillow | Woolly willow, *Salix lanata* | there | sightings only (GBIF 4115) | added |
+| sedge | Bigelow's sedge, *Carex bigelowii* | there | sightings only (GBIF 3556) | kept |
+| cottongrass | Cotton grass, *Eriophorum angustifolium* | there | sightings only (GBIF 3203) | kept |
+| scheuchzer | Scheuchzer's cotton grass, *Eriophorum scheuchzeri* | there | sightings only (GBIF 2094) | kept |
+| heather | Heather, *Calluna vulgaris* | there | sightings only (GBIF 2435) | kept |
+| buttercup | Meadow buttercup, *Ranunculus acris* | there | sightings only (GBIF 3000) | kept |
+| saxifrage | Purple saxifrage, *Saxifraga oppositifolia* | there | sightings only (GBIF 2744) | kept |
+| mosscampion | Moss campion, *Silene acaulis* | there | sightings only (GBIF 5474) | kept |
+| cranesbill | Wood cranesbill, *Geranium sylvaticum* | there | sightings only (GBIF 3592) | kept |
+| marshmarigold | Marsh marigold, *Caltha palustris* | there | sightings only (GBIF 1473) | kept |
+| thrift | Thrift, *Armeria maritima* | there | sightings only (GBIF 5955) | kept |
+| avens | Mountain avens, *Dryas octopetala* | there | sightings only (GBIF 5606) | kept |
+| riverbeauty | River beauty, *Chamaenerion latifolium* | there | sightings only (GBIF 1201) | kept |
+| fringemoss | Woolly fringe-moss, *Racomitrium lanuginosum* | there | sightings only (GBIF 977) | kept |
+| bistort | Alpine bistort, *Bistorta vivipara* | there | sightings only (GBIF 4691) | kept |
+| nootkalupin | Nootka lupin, *Lupinus nootkatensis* | there, brought from Alaska in 1945 | sightings only (GBIF 3094) | added |
+| gardenangelica | Garden angelica, *Angelica archangelica* | there | sightings only (GBIF 2512) | added |
+| lymegrass | Lyme grass, *Leymus arenarius* | there | sightings only (GBIF 1059) | added |
+| redfescue | Red fescue, *Festuca rubra* | there | sightings only (GBIF 4161) | added |
+| arcticthyme | Arctic thyme, *Thymus praecox* | there | sightings only (GBIF 5979) | added |
+| grassofparnassus | Grass of Parnassus, *Parnassia palustris* | there | sightings only (GBIF 2879) | added |
+| reindeer | Reindeer, *Rangifer tarandus* | the east only | sightings only (GBIF 1001) | kept |
+| tern | Arctic tern, *Sterna paradisaea* | there | sightings only (GBIF 47211) | kept |
+| greylag | Greylag goose, *Anser anser* | there | sightings only (GBIF 46578) | kept |
+| eagle | White-tailed eagle, *Haliaeetus albicilla* | there | sightings only (GBIF 2094) | kept |
+| raven | Common raven, *Corvus corax* | there | sightings only (GBIF 42175) | kept |
+| whooper | Whooper swan, *Cygnus cygnus* | there | sightings only (GBIF 43803) | kept |
+| eider | Common eider, *Somateria mollissima* | there | sightings only (GBIF 64064) | kept |
+| humpback | Humpback whale, *Megaptera novaeangliae* | there | sightings only (GBIF 17820) | kept |
+| gannet | Northern gannet, *Morus bassanus* | there | sightings only (GBIF 11046) | kept |
+| snowbunting | Snow bunting, *Plectrophenax nivalis* | there | sightings only (GBIF 16534) | kept |
+| pinkfoot | Pink-footed goose, *Anser brachyrhynchus* | there | sightings only (GBIF 9510) | kept |
+| gyrfalcon | Gyrfalcon, *Falco rusticolus* | there | sightings only (GBIF 426) | kept |
+| oystercatcher | Eurasian oystercatcher, *Haematopus ostralegus* | there | sightings only (GBIF 38901) | kept |
+| dunlin | Dunlin, *Calidris alpina* | there | sightings only (GBIF 16084) | kept |
+| longtail | Long-tailed duck, *Clangula hyemalis* | there | sightings only (GBIF 24238) | kept |
+| redthroated | Red-throated loon, *Gavia stellata* | there | sightings only (GBIF 16534) | kept |
+| minke | Common minke whale, *Balaenoptera acutorostrata* | there | sightings only (GBIF 925) | kept |
+| rockptarmigan | Rock ptarmigan, *Lagopus muta* | there | sightings only (GBIF 18990) | kept |
+| snowptarmigan | Rock ptarmigan in winter, *Lagopus muta* | there | sightings only (GBIF 18990) | kept |
+| redshank | Common redshank, *Tringa totanus* | there | sightings only (GBIF 46872) | kept |
+| europeangoldenplover | European golden plover, *Pluvialis apricaria* | there | sightings only (GBIF 33604) | kept |
+| ringedplover | Common ringed plover, *Charadrius hiaticula* | there | sightings only (GBIF 18431) | kept |
+| purplesandpiper | Purple sandpiper, *Calidris maritima* | there | sightings only (GBIF 12194) | kept |
+| whimbrel | Whimbrel, *Numenius phaeopus* | there | sightings only (GBIF 26513) | kept |
+| kittiwake | Black-legged kittiwake, *Rissa tridactyla* | there | sightings only (GBIF 24870) | kept |
+| fulmar | Northern fulmar, *Fulmarus glacialis* | there | sightings only (GBIF 44234) | kept |
+| commonmurre | Common murre, *Uria aalge* | there | sightings only (GBIF 9143) | kept |
+| harlequin | Harlequin duck, *Histrionicus histrionicus* | there | sightings only (GBIF 15035) | kept |
+| icelandichorse | Icelandic horse, *Equus caballus* | there, kept by people | sightings only (GBIF 107) | added |
+| bluefox | Arctic fox, *Vulpes lagopus* | there | sightings only (GBIF 639) | added |
+| puffinstanding | Atlantic puffin, *Fratercula arctica* | there | sightings only (GBIF 19130) | added |
+| puffinafloat | Atlantic puffin, *Fratercula arctica* | there | sightings only (GBIF 19130) | added |
+| puffin | Atlantic puffin, *Fratercula arctica* | there | sightings only (GBIF 19130) | added |
+| greatskua | Great skua, *Stercorarius skua* | there | sightings only (GBIF 8132) | added |
+| greyseal | Grey seal, *Halichoerus grypus* | there | sightings only (GBIF 417) | added |
+| harbourseal | Harbour seal, *Phoca vitulina* | there | sightings only (GBIF 1925) | added |
+| barrowsgoldeneye | Barrow's goldeneye, *Bucephala islandica* | Mývatn and the north | sightings only (GBIF 6718) | added |
+| redneckedphalarope | Red-necked phalarope, *Phalaropus lobatus* | there | sightings only (GBIF 18394) | added |
+| blacktailedgodwit | Black-tailed godwit, *Limosa limosa* | there | sightings only (GBIF 23563) | added |
+| icelandicredwing | Redwing, *Turdus iliacus* | there | sightings only (GBIF 72840) | added |
+
+## openocean
+
+Two seas without a shore. GBIF (2026-12-24): the trade part is the box 15 to 35° N, 25 to 68° W, which also takes in islands (Bermuda, the Lesser Antilles), so its counts of birds that nest there are high; the southern part is the box 44 to 60° S, 20 to 110° E, with Marion, the Crozets, Kerguelen and Heard in it. Four counts: December to February, March to May, June to August, September to November.
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| gulfweed | Common gulfweed, *Sargassum natans* | the trade winds | sightings only (GBIF 672) | added |
+| broadgulfweed | Broad-toothed gulfweed, *Sargassum fluitans* | the trade winds | sightings only (GBIF 254) | added |
+| atlanticflyingfish | Atlantic flyingfish, *Cheilopogon melanurus* | the trade winds | sightings only (GBIF 36) | added |
+| commondolphinafloat | Common dolphin, *Delphinus delphis* | the trade winds | sightings only (GBIF 55) | added |
+| spinner | Spinner dolphin, *Stenella longirostris* | the trade winds | sightings only (GBIF 57) | kept (of the catalogue) |
+| spermwhaleafloat | Sperm whale, *Physeter macrocephalus* | the trade winds | sightings only (GBIF 6398) | added |
+| finwhale | Fin whale, *Balaenoptera physalus* | the trade winds | sightings only (GBIF 11) | kept (of the catalogue) |
+| humpback | Humpback whale, *Megaptera novaeangliae* | both | sightings only (GBIF 2451; by season 539, 1788, 5, 9; southern part 347: 244, 20, 13, 55) | winter and spring only |
+| redbilledtropicbird | Red-billed tropicbird, *Phaethon aethereus* | the trade winds | sightings only (GBIF 24841) | kept (of galapagos) |
+| whitetailtropic | White-tailed tropicbird, *Phaethon lepturus* | the trade winds | sightings only (GBIF 10309; by season 1275, 5126, 3256, 615) | kept (of caribbean) |
+| corysshearwater | Cory's shearwater, *Calonectris borealis* | the trade winds | sightings only (GBIF 346; by season 9, 151, 121, 63) | added; not in winter |
+| greatshearwater | Great shearwater, *Ardenna gravis* | the trade winds | sightings only (GBIF 1688; by season 29, 288, 1177, 176) | added; not in winter |
+| sootytern | Sooty tern, *Onychoprion fuscatus* | the trade winds | sightings only (GBIF 1813; by season 58, 734, 973, 34) | not in winter |
+| loggerheadafloat | Loggerhead sea turtle, *Caretta caretta* | the trade winds | sightings only (GBIF 708) | added |
+| manowar | Portuguese man o' war, *Physalia physalis* | the trade winds | sightings only (GBIF 610) | added |
+| sunfishafloat | Ocean sunfish, *Mola mola* | the trade winds | sightings only (GBIF 17) | added |
+| stormpetrel | Wilson's storm petrel, *Oceanites oceanicus* | both | sightings only (GBIF 659; by season 3, 529, 118, 3; southern part 2750: 2437, 168, 1, 136) | spring and summer here |
+| sargassoshearwater | Sargasso shearwater, *Puffinus lherminieri* | the trade winds | sightings only (GBIF 1018; by season 147, 582, 247, 27) | added |
+| bulwerspetrel | Bulwer's petrel, *Bulweria bulwerii* | the trade winds | sightings only (GBIF 68; by season 2, 24, 34, 5) | added; not in winter |
+| bullkelpraft | Southern bull kelp, *Durvillaea antarctica* | the Southern Ocean | sightings only (GBIF 27) | added |
+| wanderingalbatross | Wandering albatross, *Diomedea exulans* | the Southern Ocean | sightings only (GBIF 49537) | added |
+| blackbrowedalbatross | Black-browed albatross, *Thalassarche melanophris* | the Southern Ocean | sightings only (GBIF 67893) | added |
+| lightmantledalbatross | Light-mantled albatross, *Phoebetria palpebrata* | the Southern Ocean | sightings only (GBIF 12394) | added; not in winter |
+| giantpetrel | Southern giant petrel, *Macronectes giganteus* | the Southern Ocean | sightings only (GBIF 9219) | kept (of antarctic) |
+| capepetrel | Cape petrel, *Daption capense* | the Southern Ocean | sightings only (GBIF 3862) | kept (of antarctic) |
+| whitechinnedpetrel | White-chinned petrel, *Procellaria aequinoctialis* | the Southern Ocean | sightings only (GBIF 19283) | added |
+| hourglassdolphin | Hourglass dolphin, *Lagenorhynchus cruciger* | the Southern Ocean | sightings only (GBIF 300) | added |
+| orca | Killer whale, *Orcinus orca* | the Southern Ocean | sightings only (GBIF 1664) | kept (of antarctic) |
+| antarcticminke | Antarctic minke whale, *Balaenoptera bonaerensis* | the Southern Ocean | sightings only (GBIF 98) | not in winter |
+| antarcticprion | Antarctic prion, *Pachyptila desolata* | the Southern Ocean | sightings only (GBIF 1858) | added |
+| spermwhale | Sperm whale, *Physeter macrocephalus* | both, under water | sightings only (GBIF 6398; southern part 7981) | kept (of the catalogue) |
+| finwhaledeep | Fin whale, *Balaenoptera physalus* | the trade winds, under water | sightings only (GBIF 11) | kept (of the catalogue) |
+| whaleshark | Whale shark, *Rhincodon typus* | the trade winds, under water | sightings only (GBIF 8) | kept (of the catalogue) |
+| bluefin | Atlantic bluefin tuna, *Thunnus thynnus* | the trade winds, under water | sightings only (GBIF 189) | kept (of the catalogue) |
+| commondolphin | Common dolphin, *Delphinus delphis* | the trade winds, under water | sightings only (GBIF 55) | kept (of the catalogue) |
+| blueshark | Blue shark, *Prionace glauca* | the trade winds, under water | sightings only (GBIF 56) | kept (of the catalogue) |
+| sunfish | Ocean sunfish, *Mola mola* | the trade winds, under water | sightings only (GBIF 17) | kept (of the catalogue) |
+| devilray | Sicklefin devil ray, *Mobula tarapacana* | the trade winds, under water | sightings only (GBIF 1: hardly recorded, but it is known from the open Atlantic round the Azores) | kept (of the catalogue) |
+| loggerhead | Loggerhead sea turtle, *Caretta caretta* | the trade winds, under water | sightings only (GBIF 708) | kept (of the catalogue) |
+| youngloggerhead | Loggerhead sea turtle, young, *Caretta caretta* | the trade winds, under water | sightings only (GBIF 708) | kept (of the catalogue) |
+| mauvestinger | Mauve stinger, *Pelagia noctiluca* | the trade winds, under water | sightings only (GBIF 46) | kept (of the catalogue) |
+| krill | Antarctic krill, *Euphausia superba* | the Southern Ocean, under water | sightings only (GBIF 10378) | kept (of antarctic) |
+| antarcticfurseal | Antarctic fur seal, *Arctocephalus gazella* | the Southern Ocean, under water | sightings only (GBIF 110297) | added |

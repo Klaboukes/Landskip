@@ -12,6 +12,7 @@ import {
 } from '../world/world.js';
 import {STROKE_SIZE, layer, put, lie, more, leafage, strokeMesh, strokeMat} from '../paint/brush.js';
 import {lavaBlock, lavaSkin} from '../paint/lavas.js';
+import {bankSkin, mossSkin} from '../paint/mosslava.js';
 import {tree, HOLDS} from './trees.js';
 import {plant} from './shrubs.js';
 import {rooted, floor as floorP, scarce} from './seabed.js';
@@ -642,15 +643,17 @@ hooks.plants = function* (region, early) {
       else boulder(rock, shadeAt(rock.x, rock.z));
       castShade(rock.x, rock.z, Math.min(rock.s * 0.9 * shadowLength, 8), rock.s * 1.3, 0.7, rock.s * 0.9, 8);
     }
-  /* the skin of bare lava, as far as the eye comes near */
-  if (!lineupPlants && W.lava && !region.rim) {
-    const dice = mkRng(region.k * 7919 + W.seed * 13 + 5);
+  /* the skin of bare lava, as far as the eye comes near; and what lies on a bank of black sand */
+  const skins = lineupPlants || region.rim ? [] : [W.lava && (W.ground.moss ? mossSkin : lavaSkin), W.ground.bank && bankSkin];
+  for (const [which, skin] of skins.entries()) {
+    if (!skin) continue;
+    const dice = mkRng(region.k * 7919 + W.seed * 13 + 5 + which * 101);
     let layer = null;
     const lay = (...given) => {
       strokes = layer || (layer = layerAt(given[1][0], given[1][2], layers));
       return stroke(...given);
     };
-    yield* lavaSkin(
+    yield* skin(
       lay, rank => (currentRank = rank), W, region.cx, region.cz, REGION, shadeAt, dice,
       () => {
         layer = null;
@@ -838,6 +841,7 @@ const UP_NORMAL = [0, 1, 0];
 /* how much of what grows there finds hold: nothing on a dune's sand or on a clay pan (dunes.js), nor on
    bare lava (lava.js) */
 const openAt = (x, z) =>
+  W.turf && W.turf.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r + 1.5) ? 0.12 :
   W.dunes ? 1 - W.dunes.bareAt(x, z) : W.lava ? 1 - W.lava.at(x, z) : W.stacks && W.stacks.at(x, z, 0.6) ? 0 : 1;
 const stand = (lowKind, x, z, above, wood) => {
   /* on land that is mostly bare the flowers stand where the grass does, and hardly any between: else they are a pattern */

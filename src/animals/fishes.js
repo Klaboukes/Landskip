@@ -230,6 +230,7 @@ const KIND = {
   Choerodon: 'wrasse',
   Chaetodontoplus: 'angel',
   Zalophus: 'sealion',
+  Arctocephalus: 'sealion',
   Physeter: 'whale',
   Balaenoptera: 'whale',
   Delphinus: 'dolphin',
@@ -338,8 +339,8 @@ const GENERA = {
   },
   Choerodon: {hd: 'big', hu: 0.08, tail: 'trunc', wd: 0.4},
   Rhincodon: {
-    hd: 'flat', wd: 1.1, dor: [[0.38, 0.5, 0.6, 0.04], [0.7, 0.74, 0.2, 0.01]], anal: [[0.72, 0.75, 0.18, 0.01]],
-    amp: 0.06, bp: 2, stride: 0.45, pec: [0.27, 0.18, 0, 'wing'], lo: 0.7
+    hd: 'flat', wd: 1.1, eye: 0.009, mx: 0.3, tl: 0.21, dor: [[0.44, 0.56, 0.5, 0.05], [0.68, 0.72, 0.2, 0.02]],
+    anal: [[0.7, 0.73, 0.18, 0.02]], amp: 0.06, bp: 2, stride: 0.45, pec: [0.26, 0.19, 0, 'wing'], lob: [0.8, 1.25, 1.05, -0.8, 0.72, 0.95]
   },
   Prionace: {pec: [0.27, 0.32, 0, 'wing'], dor: [[0.38, 0.48, 0.7, 0.05], [0.7, 0.74, 0.25, 0.01]]},
   Triakis: {
@@ -539,7 +540,15 @@ export function swim(group, animal, def, dt, time, fresh) {
     headingX = vx / pathSpeed,
     headingZ = vz / pathSpeed,
     curvature = ((WAY_AT[2] * WAY_AT[5] - WAY_AT[3] * WAY_AT[4]) * direction) / (pathSpeed * pathSpeed * pathSpeed);
-  const lateral = (animal.r2 - 0.5) * group.wid * 2 + Math.sin(clock * 0.047 + animal.ph) * Math.min(size * 1.2, 1.5),
+  /* a school's fish have their places by chance; great ones (whales) swim beside each other, half their length apart, or
+     two of them went through each other: each further in on the round they go, away from the eye outside it */
+  if (animal.beside === undefined) {
+    const count = group.list.length;
+    animal.beside =
+      def.size >= 6 && count > 1 ? direction * (group.list.indexOf(animal) + 0.2) * def.size * 0.55
+        : (animal.r2 - 0.5) * group.wid * 2;
+  }
+  const lateral = animal.beside + Math.sin(clock * 0.047 + animal.ph) * Math.min(size * 1.2, 1.5),
     curveScale = 1 - curvature * lateral;
   animal.x = WAY_AT[0] - headingZ * lateral;
   animal.z = WAY_AT[1] + headingX * lateral;
@@ -1273,14 +1282,17 @@ export function fish(layer, opacity, birth, animal, def, time, quality = 1, melt
               ? 0.12
               : build.hd === 'arms'
                 ? 0.24
+                : build.hd === 'flat'
+                  ? 0.055
                 : build.plane
                   ? 0.11
                   : build.kind === 'seal' || build.kind === 'sealion'
                     ? 0.06
                     : 0.085,
-      eyeV = build.hd === 'blunt' ? -0.15 : build.plane ? -0.05 : build.hd === 'horn' ? 0.27 : 0.1 + brow * 0.5,
+      eyeV = build.hd === 'blunt' ? -0.15 : build.plane ? -0.05 : build.hd === 'horn' ? 0.27 : build.hd === 'flat' ? -0.04 : 0.1 + brow * 0.5,
       eyeRadius = Math.min(depth * 0.3, size * build.eye),
-      visible = levelFins * smooth(0.25, 0.55, rightSeen);
+      /* (from far below or above it would stand beside the head) */
+      visible = levelFins * smooth(0.25, 0.55, rightSeen) * (1 - smooth(0.35, 0.55, Math.abs(setNormal(0, 1, 0))));
     const eyeHalf = (eyeRadius / size) * 0.7;
     strokeIndex = 63;
     laySide(
@@ -1575,10 +1587,26 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
         );
       }
   } else if (headKind === 'flat') {
+    /* a whale shark's from the side: as deep before as behind, blunt, the jaw paler under it */
+    strokeIndex = 17;
+    laySide(
+      stroke(
+        -0.004, -0.02, 0, 0.1, 0, 0, 0.27, 0, 0, depth * 0.6, blendColour, sideColour, 0, 0.12, HEAD, levelBody * smooth(0.2, 0.5, Math.abs(setNormal(0, 0, 1)))
+      ),
+      0.1
+    );
+    strokeIndex = 16;
+    laySide(
+      stroke(
+        0.0, -0.2, 0, 0.12, -0.27, 0, 0.3, -0.33, 0, depth * 0.17, mix3(bellyColour, sideColour, 0.25), bellyColour, 2, 0.2,
+        HEAD + 0.001, levelBody * smooth(0.2, 0.5, Math.abs(setNormal(0, 0, 1)))
+      ),
+      0.1
+    );
     strokeIndex = 18;
     layFlat(
       stroke(
-        -0.01, 0.05, 0, 0.06, 0.1, 0, 0.2, 0.1, 0, thickness * 1.15, topColour, blendColour, 0, 0.3, DETAIL,
+        0.0, 0.08, 0, 0.09, 0.13, 0, 0.28, 0.16, 0, thickness * 0.92, topColour, blendColour, 0, 0.2, HEAD + 0.002,
         levelBody * smooth(0.25, 0.6, Math.abs(setNormal(0, 1, 0)))
       ),
       0.1
@@ -2091,7 +2119,7 @@ function marks(animal, def, build, size, depth, sideLight, sideColour, rightSeen
         if (k >= 8) strokeIndex = 200 + j * 16 + k;
         laySide(
           stroke(
-            u + 0.015, halfDepth * 0.95, 0, u - 0.004, halfDepth * 0.4, 0, u - 0.012, -halfDepth * 0.1, 0, size * 0.022,
+            u + 0.015, halfDepth * (mark[5] ? 0.72 : 0.95), 0, u - 0.004, halfDepth * 0.4, 0, u - 0.012, -halfDepth * 0.1, 0, size * (mark[5] || 0.022),
             colour, colour, 1, 0.4, MARKS + over, levelFins * visible
           ),
           u

@@ -11,12 +11,16 @@
 // Painting uses Math.random or its own seeded generators, and never changes the world it paints.
 import * as THREE from 'three';
 import {swellPhases} from '../world/wind.js';
+import {rollNow, calmNow} from '../world/rolling.js';
+import {paintCumulus} from './cumulus.js';
+import {paintFarberg} from './farberg.js';
+import {setStormlight} from './stormlight.js';
 import {
   MAP, GRID, REGIONS, REGION, REGION_COUNT, HALF, AREA_HALF, TAU, SEA, clamp, lerp, smooth, mix3, times, mkRng,
   valueNoise, fbm, groundAt, woodAt, fieldAt, reefAt, gardenAt, LAYOUTS, inBelt
 } from '../world/world.js';
 import {
-  STROKE_SIZE, layer, put, lie, more, uniforms, commonGLSL, strokeMesh, strokeMat, plainMat, weather, inBanks, passing,
+  STROKE_SIZE, layer, put, lie, more, uniforms, commonGLSL, rolling, strokeMesh, strokeMat, plainMat, weather, inBanks, passing,
     FINE, fine,
   GROUND, uGround
 } from './brush.js';
@@ -25,8 +29,10 @@ import {paintInselbergs, paintRanges} from './ranges.js';
 import {paintForestRidges, paintFarWood} from './forestridges.js';
 import {paintCones} from './cones.js';
 import {lavaColour, heaved} from './lavas.js';
+import {bankOver} from './mosslava.js';
 import {paintVolcanoes} from './volcanoes.js';
 import {douse, paintSnowCones, smoke, smoking} from './snowcones.js';
+import {paintIceCap} from './icecaps.js';
 import {paintTowers} from './towers.js';
 import {paintCrust} from './saltcrust.js';
 import {paintDrifts} from './drifts.js';
@@ -565,8 +571,9 @@ function setLight(given) {
   look.sky.forEach((colour, i) => uniforms.uSky.value.set(colour, i * 3));
   uniforms.uPale.value.set(look.pale[0] * look.tint[0], look.pale[1] * look.tint[1], look.pale[2] * look.tint[2]);
   uniforms.uHaze.value = look.haze * (sky.thick || 1);
-  uniforms.uCloud.value = worldLight.cloud;
+  uniforms.uCloud.value = worldLight.cloud + (W.biomeDef.clouds || 0);
   uniforms.uGlow.value = 0.45;
+  if (W.rolling) setStormlight(uniforms, W, look, !!given);
   Object.assign(WIND, W.wind);
   uniforms.uWind.value = WIND.k;
   uniforms.uGale.value.set(WIND.x, WIND.z, 0, WIND.gust);
@@ -1360,7 +1367,7 @@ export function groundAlb(x, z, height, ny, under = false) {
      that has more of it */
   if (elevation > 0.9 && BLOOMS.length) {
     const woods = smooth(biome.woodAt, biome.woodAt + 0.13, woodAt(W, x, z)) * Math.min(1, biome.cover),
-      flowers = (0.1 + 0.3 * smooth(0.5, 0.8, n3)) * (ground.tufts || ground.tones ? 0.4 : 1); /* on bare red earth a veil of blue
+      flowers = (0.1 + 0.3 * smooth(0.5, 0.8, n3)) * (ground.veil || (ground.tufts || ground.tones ? 0.4 : 1)); /* on bare red earth a veil of blue
         is a mauve ground, and a flooded meadow all of which lies as low as a shore went white with burhead */
     for (const bloom of BLOOMS) {
       const patch = fieldAt(W, x, z, bloom.k + 5),
@@ -1403,6 +1410,7 @@ export function groundAlb(x, z, height, ny, under = false) {
       : ground.brine && !ground.moor /* a salt lake: what colours its water lies on its bed as well */
         ? mix3(ground.sand, ground.brine, smooth(0.02, 0.3, -elevation + (n1 - 0.5) * 0.25))
         : mix3(ground.sand, mix3(ground.sand, ground.bed || BED_COLOR, 0.62), smooth(1, 20, -elevation + (n1 - 0.5) * 8));
+  if (ground.bank && elevation > 0) colour = bankOver(W, colour, x, z, elevation, n3);
   /* the old beaches of a lake that stood higher (strands, of its region): thin lines of pale shingle, one above another */
   if (biome.strands && elevation > 1.2 && elevation < 6) {
     const step = elevation / 0.62 + (n2 - 0.5) * 0.7,
@@ -2266,9 +2274,22 @@ function paintFar() {
     farMesh.sync();
     return;
   }
+  /* the heaped clouds over the open sea (cumulus.js) */
+  if (W.layout === 'ocean') {
+    if (W.biomeDef.cumulus) paintCumulus(farStrokes, W);
+    if (W.biomeDef.farberg) paintFarberg(farStrokes, W);
+    farMesh.sync();
+    return;
+  }
   /* the snow-striped cones of Kamchatka (snowcones.js) */
   if (W.biomeDef.snowcones) {
     paintSnowCones(farStrokes, W);
+    farMesh.sync();
+    return;
+  }
+  /* the ice over Iceland and the table mountains before it (icecaps.js) */
+  if (W.biomeDef.icecap) {
+    paintIceCap(farStrokes, W);
     farMesh.sync();
     return;
   }
@@ -2377,6 +2398,23 @@ function seaSheet() {
     for (let i = 0; i < count; i++) corners.setXYZ(j * count + i, across[i], 0, across[j]);
   return sheet;
 }
+/* the sheet of the open sea, which goes up and down (rolling.js): squares of four metres as far as the eye goes and a
+   good way past that, and larger ones out to the horizon, where it is level again */
+function rollingSheet() {
+  const FAR = 15000,
+    lines = [0];
+  for (let piece = 4; lines[lines.length - 1] < FAR; piece *= lines[lines.length - 1] < 300 ? 1.012 : 1.35)
+    lines.push(Math.min(FAR, lines[lines.length - 1] + piece));
+  const across = [...lines.slice(1).reverse().map(line => -line), ...lines],
+    count = across.length,
+    sheet = new THREE.PlaneGeometry(1, 1, count - 1, count - 1),
+    corners = sheet.attributes.position;
+  for (let j = 0; j < count; j++)
+    for (let i = 0; i < count; i++) corners.setXYZ(j * count + i, across[i], 0, across[j]);
+  return sheet;
+}
+let levelSheet = null,
+  wavySheet = null;
 const seaMesh = hang(
   new THREE.Mesh(
     seaSheet(),
@@ -2387,11 +2425,14 @@ const seaMesh = hang(
           out vec3 vW;
           void main() {
             vW = vec3(position.x, uSea, position.z);
+#ifdef ROLL
+            float eyeDist = distance(vW.xz, cameraPosition.xz);
+            vW.y += rollAt(vW.xz, 0., 0.).x * smoothstep(520., 330., eyeDist);
+#endif
             gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.);
           }
         `,
         `
-          uniform sampler2D tRefl;
           in vec3 vW;
           void main() {
             vec2 screen = (gl_FragCoord.xy + uPiece.xy) / (uRes * uPiece.z);
@@ -2411,6 +2452,11 @@ const seaMesh = hang(
 #endif
             vec3 color = mix(waterBody(depth) * (.7 + .3 * max(uBrine.a, 0.)), textureLod(tRefl, screen, 3. * (1. - max(-uBrine.a, 0.))).rgb, fresnel * (1. - .15 * ruffle))
                 * (.94 * (1. - .1 * ruffle));
+#ifdef ROLL
+            float along = distance(vW, cameraPosition),
+              low = max(cameraPosition.y - uSea, 1.);
+            color = rolledCol(vW, rollAt(vW.xz, 0., along * along * .0016 / low), vec2(.4 + .3 * noise.g, 0.), .25 * ruffle, 3.4);
+#endif
             float alpha = 1. - (1. - fresnel) * exp(-max(depth, 0.) * (uClear * mix(.21, .11, shoal(depth)) + 5. * max(uBrine.a, 0.))) * .92;
             /* surf: broken touches of pale paint where the water thins out, sliding in and out with a slow swell */
             vec4 foamNoise = texture(tNoise, (vW.xz - uGale.xy * (uTime * .033)) * .06);
@@ -2429,7 +2475,7 @@ const seaMesh = hang(
             /* the water's edge follows the height of the ground and runs out softly, so it never shows where two
                surfaces cut each other */
             alpha *= smoothstep(0., .1, depth);
-            color = hazed(color, vW);
+            color = hazed(color, vec3(vW.x, uSea, vW.z));
             float amount = smoothstep(0., .25, uWash * 1.25 - texture(tNoise, vW.xz * .0031).g);
             oCol = vec4(wash(color, amount) * alpha, alpha);
           }
@@ -2474,6 +2520,63 @@ const DARK_WATER = 4;
   }
 }
 const waterMesh = hang(strokeMesh(waterStrokes, strokeMat(COMMON, ['WATER'], {blend: true, minPx: 2}), 4), 6);
+/* THE WHITECAPS of the open sea (CAPS): places in a tile that repeats round the eye, each a ragged line of touches along
+   the crest and behind it the lace that the crest leaves; when it is white the brush says (capAt in rolling.js). x, y, z of
+   the surface they lie on hold where in its whitecap a touch has its place: along the crest, down the wind, how pale */
+const capStrokes = layer(9600);
+{
+  const R = mkRng(11),
+    between = (a, b) => a + (b - a) * R();
+  for (const [span, near, far, count, size] of [[260, 0.01, 105, 330, 1.35], [900, 70, 360, 560, 3], [3000, 260, 1150, 330, 6.5]])
+    for (let i = 0; i < count; i++) {
+      const x = (R() - 0.5) * span,
+        z = (R() - 0.5) * span,
+        big = size * between(0.6, 1.5),
+        own = R();
+      for (let touch = 0; touch < 8; touch++) {
+        const behind = touch > 4,
+          along = (behind ? between(-1.5, 1.5) : (touch - 2) * 0.72 + between(-0.25, 0.25)) * big,
+          len = big * (behind ? between(0.5, 1) : between(0.75, 1.25)),
+          at = put(capStrokes, x, z, len, 0, 0, 0, span, near, far, len * (behind ? between(0.2, 0.34) : between(0.42, 0.66)), [0, 0, 0], [0, 0, 0],
+            2, 3.4 + R() * 2, behind ? 0.75 : 0.45, 1, own);
+        capStrokes.a[at + 4] = between(-0.12, 0.12);
+        capStrokes.a[at + 5] = between(-0.35, 0.35);
+        capStrokes.a[at + 8] = span;
+        capStrokes.a[at + 9] = near;
+        capStrokes.a[at + 10] = far;
+        capStrokes.a.set([along, (behind ? between(0.8, 2.4) : between(-0.25, 0.25)) * big, behind ? between(0.35, 0.6) : between(0.85, 1)], at + 20);
+      }
+    }
+}
+const capMesh = hang(strokeMesh(capStrokes, strokeMat(COMMON, ['WATER', 'CAPS'], {blend: true, minPx: 1.5}), 4), 6.05);
+/* WHAT THE WIND DOES WITH THE FOAM (BLOWN): long pale streaks down the wind, and the spindrift it tears off a crest. The
+   third number of the surface: under 1.5 a streak and how pale it is, over it spindrift. Of that a0.z is how long a
+   fleck of it lasts, in seconds */
+const blownStrokes = layer(5200);
+{
+  const R = mkRng(23),
+    between = (a, b) => a + (b - a) * R(),
+    lay = (span, near, far, x, z, long, width, own, extra) => {
+      const at = put(blownStrokes, x, z, long, 0, 0, 0, span, near, far, width, [0, 0, 0], [0, 0, 0], 2, 3.4 + R() * 2, 0.6, 1, own);
+      blownStrokes.a[at + 4] = between(-0.03, 0.03);
+      blownStrokes.a[at + 5] = between(-0.05, 0.05);
+      blownStrokes.a[at + 8] = span;
+      blownStrokes.a[at + 9] = near;
+      blownStrokes.a[at + 10] = far;
+      blownStrokes.a.set(extra, at + 20);
+    };
+  for (const [span, near, far, count, long, width] of [[150, 0.01, 70, 800, 2.8, 0.26], [520, 50, 240, 1300, 13, 0.75], [1900, 180, 900, 1100, 38, 2.2]])
+    for (let i = 0; i < count; i++)
+      lay(span, near, far, (R() - 0.5) * span, (R() - 0.5) * span, long * between(0.5, 1.5), width * between(0.6, 1.6), R(), [0, 0, between(0.18, 0.42)]);
+  for (const [span, near, far, count, size] of [[260, 0.01, 105, 260, 1], [900, 70, 360, 300, 2.2]])
+    for (let i = 0; i < count; i++) {
+      const x = (R() - 0.5) * span,
+        z = (R() - 0.5) * span;
+      for (let fleck = 0; fleck < 3; fleck++)
+        lay(span, near, far, x, z, between(1.6, 2.6), size * between(0.1, 0.24), R(), [between(-1.5, 1.5) * size, between(-0.4, 0.6), 2]);
+    }
+}
+const blownMesh = hang(strokeMesh(blownStrokes, strokeMat(COMMON, ['WATER', 'CAPS', 'BLOWN'], {blend: true, minPx: 1.2}), 4), 6.04);
 
 /* THE CRACKS IN THE ICE: where a lake is frozen far enough out, long dark lines run over it, a little crooked, now and
    then one forks off, and along some the ice has been pressed up into a pale ridge. They lie there once and for all, as
@@ -3028,12 +3131,18 @@ export function setWorld(world, time) {
   bedFall = (world.reef && world.reef.sea.fall) || 0.05;
   uniforms.uUnder.value = UNDER ? 1 : 0;
   uniforms.uClear.value = world.reef ? world.reef.sea.clear || REEF_CLEAR : world.biomeDef.dark || 1;
+  uniforms.uRed.value = (world.reef && world.reef.sea.red) || 0;
   uniforms.uBed.value = world.bed;
   uniforms.uOut.value.set(world.out.dx, world.out.dz, world.out.off, world.out.base);
   seaMesh.visible = waterMesh.visible = !UNDER;
   const dark = world.biomeDef.dark >= DARK_WATER;
   /* and it lies sheltered: each stroke has its colour from near where it lies, so that what is mirrored can still be read */
   uniforms.uRipple.value = dark ? 0.28 : 0.8;
+  capMesh.visible = blownMesh.visible = false;
+  rolling(!!world.rolling);
+  if (world.rolling) uniforms.uRollS.value.set(world.rolling.high, world.rolling.caps, world.rolling.streaks, 0);
+  if (!levelSheet) levelSheet = seaMesh.geometry;
+  seaMesh.geometry = world.rolling ? (wavySheet = wavySheet || rollingSheet()) : levelSheet;
   for (const region of regions) {
     for (const key of ['l1', 'l2', 'pl']) {
       const old = region[key];
@@ -3071,7 +3180,7 @@ export function setWorld(world, time) {
     .filter(entry => entry.def.where === 'field' || (entry.def.kind === 'cushion' && entry.def.where === 'meadow'))
     .map(entry => ({
       k: entry.k, col: colOf(entry.def), th: lerp(0.6, 0.5, entry.amount) + (entry.def.rare || 0),
-      tint: entry.def.tint ? entry.def.tint : entry.def.kind === 'grass' ? 0.55 : entry.def.kind === 'cushion' ? 0.22 : 0.1, low: entry,
+      tint: entry.def.tint ? entry.def.tint : entry.def.kind === 'grass' ? 0.55 : entry.def.kind === 'cushion' ? (world.ground.cushions ?? 0.22) : 0.1, low: entry,
       touches: entry.def.touches, tints: entry.def.tints
     }));
   {
@@ -3098,7 +3207,7 @@ export function setWorld(world, time) {
   paintTerrain();
   let base = 0;
   for (const region of regions) {
-    region.off = region.rim && !landGoesOn;
+    region.off = (region.rim && !landGoesOn) || !!LAYOUTS[world.layout].open;
     if (region.off) {
       region.land = false;
       continue;
@@ -3173,6 +3282,11 @@ export function render(time, dt, shown = true, again = false) {
   uniforms.uTime.value = time;
   uniforms.uGale.value.z = WIND.v * time;
   uniforms.uSurge.value.set(...swellPhases(time));
+  if (W.rolling) {
+    rollNow(W, time, cam);
+    uniforms.uRollS.value.w = calmNow();
+    uniforms.uSeen.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  }
   moveShower(time - startTime);
   if (plumeMesh.visible = smoking()) {
     smoke(plumeStrokes, time);
@@ -3292,7 +3406,7 @@ function paintMirror() {
   snowMesh.visible = crackMesh.visible = crustMesh.visible = false;
   if (!UNDER && !DIVED) {
     uniforms.uMirror.value = -1;
-    seaMesh.visible = waterMesh.visible = false;
+    seaMesh.visible = waterMesh.visible = capMesh.visible = blownMesh.visible = false;
     uniforms.uRes.value.set(mirror.width, mirror.height);
     uniforms.uPiece.value.set(0, 0, 1);
     broadMesh.coarse(1);
@@ -3322,6 +3436,8 @@ function paintMirror() {
     renderer.clear();
     renderer.render(scene, camera);
     seaMesh.visible = waterMesh.visible = true;
+    capMesh.visible = !!W.rolling && W.rolling.caps > 0;
+    blownMesh.visible = !!W.rolling && W.rolling.streaks > 0.05;
     broadMesh.coarse(0);
     if (hooks.mirror) hooks.mirror(false);
   }
@@ -3345,12 +3461,21 @@ function paintPicture(air, water, piece = null) {
   else uniforms.uPiece.value.set(0, 0, finer);
   uniforms.uGrain.value = uniforms.uPiece.value.z > 1 ? 0.13 : 0;
   seaMesh.visible = waterMesh.visible = !UNDER && !DIVED;
+  /* what the open sea has on it and round it is not seen from below: whitecaps, foam, clouds, an iceberg far off */
+  if (W.rolling) {
+    capMesh.visible = !DIVED && W.rolling.caps > 0;
+    blownMesh.visible = !DIVED && W.rolling.streaks > 0.05;
+    farMesh.visible = !DIVED;
+  } else farMesh.visible = true;
+  /* nor has it a bed in sight: under the eye the water goes on down into the dark (seaCol in brush.js) */
+  const bedless = DIVED && !!W.reef.sea.open;
+  terrainMesh.visible = !bedless;
   snowMesh.visible = snowFalls && !DIVED;
   crackMesh.visible = crackStrokes.n > 0;
   crustMesh.visible = crustStrokes.n > 0;
   for (const region of regions) {
     if (region.off) continue;
-    const visible = region.d < sight + region.rad && seen(region, false);
+    const visible = !bedless && region.d < sight + region.rad && seen(region, false);
     if (region.l1) {
       region.l1.M.visible = visible && region.d < 135 + region.rad;
       region.l1.M.coarse(0);

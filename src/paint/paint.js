@@ -1347,7 +1347,8 @@ export function groundAlb(x, z, height, ny, under = false) {
      that has more of it */
   if (elevation > 0.9 && BLOOMS.length) {
     const woods = smooth(biome.woodAt, biome.woodAt + 0.13, woodAt(W, x, z)) * Math.min(1, biome.cover),
-      flowers = (0.1 + 0.3 * smooth(0.5, 0.8, n3)) * (ground.tufts ? 0.4 : 1) /* on bare red earth a veil of blue is a mauve ground */;
+      flowers = (0.1 + 0.3 * smooth(0.5, 0.8, n3)) * (ground.tufts || ground.tones ? 0.4 : 1); /* on bare red earth a veil of blue
+        is a mauve ground, and a flooded meadow all of which lies as low as a shore went white with burhead */
     for (const bloom of BLOOMS) {
       const patch = fieldAt(W, x, z, bloom.k + 5),
         amount =

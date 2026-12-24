@@ -88,7 +88,8 @@ export const FAUNA = {
     ring: rgb(0.74, 0.58, 0.38), legc: rgb(0.09, 0.065, 0.05), stockings: 1, upright: 1, seldom: 0.45
   }),
   corsac: quad('Corsac fox', 'Vulpes corsac', 0.3, [1, 2], 'meadow', rgb(0.6, 0.47, 0.32), rgb(0.7, 0.58, 0.43), {
-    ...dog, len: 1.3, deep: 0.5, leg: 0.5, neck: 0.26, ear: 0.95, snub: 0.24, muz: rgb(0.84, 0.77, 0.64), legc: rgb(0.56, 0.44, 0.3), hunt: 1, mouse: 1, groups: [1, 1], shift: {winter: {coat: rgb(0.7, 0.62, 0.5)}}
+    ...dog, len: 1.3, deep: 0.5, leg: 0.5, neck: 0.26, ear: 0.95, snub: 0.24, muz: rgb(0.84, 0.77, 0.64),
+    legc: rgb(0.56, 0.44, 0.3), hunt: 1, mouse: 1, groups: [1, 1], shift: {winter: {coat: rgb(0.7, 0.62, 0.5)}}
   }),
   bobak: quad('Bobak marmot', 'Marmota bobak', 0.2, [4, 10], 'meadow', rgb(0.6, 0.45, 0.25), rgb(0.72, 0.56, 0.32), {
     len: 2.1, deep: 0.82, leg: 0.2, neck: 0.1, na: 0.3, head: 0.5, thick: 1, muz: rgb(0.34, 0.24, 0.15), burrow: 0.17, groups: [1, 3]
@@ -173,7 +174,8 @@ export const REGION = {
       away: ['snowyowl', 'snowbunting', 'hornedlark', 'rosystarling', 'lesserkestrel', 'redfootedfalcon', 'whiteheadedduck']
     },
     winter: {
-      name: 'deep winter', snow: 0.68, ice: 99, ground: {grassA: rgb(0.44, 0.31, 0.16), grassB: rgb(0.3, 0.2, 0.12)}, sky: {noon: 0.6, night: 1.4, snow: 1.3, grey: 0.6}, looks: {silver: 2.4, azure: 2, rose: 1.4},
+      name: 'deep winter', snow: 0.68, ice: 99, ground: {grassA: rgb(0.44, 0.31, 0.16), grassB: rgb(0.3, 0.2, 0.12)},
+      sky: {noon: 0.6, night: 1.4, snow: 1.3, grey: 0.6}, looks: {silver: 2.4, azure: 2, rose: 1.4},
       away: [
         'bobak', 'demoiselle', 'littlebustard', 'sociablelapwing', 'dalmatianpelican', 'ruddyshelduck', 'whiteheadedduck',
         'pallasgull', 'rosystarling', 'steppeeagle', 'pallidharrier', 'lesserkestrel', 'redfootedfalcon', 'flamingo', 'stilt',

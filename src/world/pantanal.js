@@ -68,7 +68,7 @@ export const LOW = {
   },
   taboa: {
     name: 'Southern cattail', latin: 'Typha domingensis', kind: 'reed', h: [1.4, 2.4],
-    col: {all: rgb(0.2, 0.36, 0.13), dry: rgb(0.36, 0.38, 0.15)}
+    col: {all: rgb(0.2, 0.36, 0.13), dry: rgb(0.36, 0.38, 0.15), autumn: rgb(0.36, 0.35, 0.15), winter: rgb(0.44, 0.36, 0.2)}
   },
   thalia: flower('Alligator flag', 'Thalia geniculata', 0.9, 1.7, rgb(0.62, 0.42, 0.78), null, 'shore', {spike: 1}),
   burhead: flower('Burhead', 'Echinodorus paniculatus', 0.5, 1, rgb(0.97, 0.97, 0.94), null, 'shore'),

@@ -947,7 +947,8 @@ function sow(ci, cj, {B, grasses, reed, lily, flowers, rc, rs}, begin, out) {
      thick */
   const clumps = smooth(0.4, 0.58, fbm(x * 0.085 + W.nx * 1.3, z * 0.085 + W.nz * 1.7, 2)),
     thin = grass && grass.def.silk ? 0.75 : 0.3,
-    patchy = (thin + (1 - thin) * clumps) * (B.drifts ? driftAt(W, x, z) : 1);
+    even = grass && grass.def.dense ? 0.85 : 0,
+    patchy = Math.max(even, thin + (1 - thin) * clumps) * (B.drifts ? driftAt(W, x, z) : 1);
   if (
     grass &&
     stepDice() < (grass.def.sparse || 1) * (1 - 0.6 * wood) * (W.snow ? 0.3 : 1) * smooth(...W.banks.grass, above) * patchy * open
@@ -956,6 +957,13 @@ function sow(ci, cj, {B, grasses, reed, lily, flowers, rc, rs}, begin, out) {
       grass.def, newId(), x, z,
       stepBetween(grass.def.h[0], grass.def.h[1]) * (0.8 + 0.5 * fbm(x * 0.03 + W.nz, z * 0.03 + W.nx, 2))
     );
+  /* a grass that covers the land (dense: how many tufts more to a step): a sea of it, not a meadow */
+  for (let k = 0; grass && k < (grass.def.dense || 0); k++)
+    if (stepDice() < smooth(...W.banks.grass, above) * (1 - 0.8 * wood) * open)
+      out(
+        grass.def, newId(), x + stepBetween(-0.85, 0.85), z + stepBetween(-0.85, 0.85),
+        stepBetween(grass.def.h[0], grass.def.h[1]) * (0.75 + 0.6 * fbm(x * 0.03 + W.nz, z * 0.03 + W.nx, 2))
+      );
   /* feather grass in flower stands closer: more of it between the tussocks */
   if (grass && grass.def.silk && above > W.banks.grass[1])
     for (let k = 1; k < (grass.def.crowd || 1); k++)

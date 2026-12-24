@@ -17,6 +17,7 @@ import {fungi} from './fungi.js';
 import {bandRises, bands} from './bands.js';
 import {takeSardines, greatSchool} from './school.js';
 import {dunesOf, panTrees} from './dunes.js';
+import {drown} from './swamp.js';
 import {blockHeaps, nearPlants} from './bareland.js';
 import {lavaOf, blocksOf, poolOf} from './lava.js';
 
@@ -730,7 +731,7 @@ function plant(W, R) {
             highest = def.e ? def.e[1] : 999;
           let weight =
             entry.share * smooth(lowest - 0.4, lowest + 0.6, height) * (1 - smooth(highest - 1, highest + 3, height)) *
-            inBelt(W, entry.key, height);
+            inBelt(W, entry.key, height) * (def.wet ? 1 - smooth(...def.wet, height) : 1);
           if (W.lava) weight *= onLava ? def.rock || 0 : def.rockOnly ? 0 : 1;
           /* each kind has its own part of the stand noise, so that a wood is mostly of one or two kinds */
           const middle = (kind + 0.5) / landKinds,
@@ -775,6 +776,16 @@ function plant(W, R) {
         const near = room && room * (0.55 + rollKind);
         if (room && plants.some(other => other.species === best && Math.hypot(other.x - x, other.z - z) < near))
           continue;
+        /* a dome (pond cypress): the tallest stand in the middle, where the water is deepest, and close together */
+        if (flora[best].def.domes) {
+          const size = 0.5 + 0.62 * smooth(region.woodAt, region.woodAt + 0.1, wood) * (0.78 + 0.3 * rollSize),
+            asideX = x + 3.1 * Math.cos(roll * 977),
+            asideZ = z + 3.1 * Math.sin(roll * 977);
+          place(x, z, best, size);
+          if (groundAt(W, asideX, asideZ) - SEA < flora[best].def.wet[1])
+            place(asideX, asideZ, best, size * (0.86 + 0.16 * rollKind));
+          continue;
+        }
         place(
           ...(small ? gathered(x, z, flora[best].def) : [x, z]), best,
           lerp(least || 0.62, 1.12, Math.pow(rollSize, 0.8)) * (0.85 + 0.3 * smooth(region.woodAt, region.woodAt + 0.25, wood))
@@ -1429,6 +1440,8 @@ function animals(W, R) {
                   ? height > 0.5 && height < 2.6 && normal[1] > 0.97
                   : hab === 'shallows'
                     ? !W.ice && height < -0.12 && height > -0.55
+                    : hab === 'pool' /* still water by the way the eye goes: an alligator's */
+                      ? height < -0.32 && height > -4 && fromLoop(x, z) < 38
                     : hab === 'water'
                       ? height < -Math.max(1.1, W.ice + 0.7) && height > -9 && Math.hypot(x, z) < 200
                       : hab === 'channel'
@@ -3890,6 +3903,7 @@ export function makeWorld(seed, opt = {}) {
   middle(W);
   track(W);
   W.glades = (typeof region.glades === 'object' ? region.glades[layout] : region.glades) || 0;
+  drown(W);
   carveCreek(W);
   if (W.lava) poolOf(W, offLoop);
   /* the ice off the shore of the Antarctic, and later who lies and stands there (icecoast.js) */

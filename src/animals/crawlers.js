@@ -91,6 +91,7 @@ export const crawlFrame = def =>
     kind: KIND[def.latin.split(' ')[0]] || 'shore'});
 /* how high it stands, as a share of its size: for the eye that is sent to it (visit.js) */
 export const crawlTall = def => {
+  if (def.gator) return 0.1;
   if (def.tall) return def.tall; /* a seal (icefolk.js) */
   const build = crawlFrame(def);
   return build.fish ? 0.24 : build.house ? 0.6 : build.cy + build.ch * 0.5 + build.stalk;

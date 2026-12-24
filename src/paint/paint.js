@@ -1678,7 +1678,7 @@ function buildGround(k, lv, strokes, base, early, time) {
     }
     const height = heightAt(x, z),
       flatNormal = sand && sand.close ? faceOf(W.dunes.near(x, z)) : normalAt(x, z),
-      normal = ripple ? norm([flatNormal[0] + ripple.nx * ripple.side * 0.24, flatNormal[1], flatNormal[2] + ripple.nz * ripple.side * 0.24]) : flatNormal,
+      normal = ripple ? norm([flatNormal[0] + ripple.nx * ripple.side * 0.36, flatNormal[1], flatNormal[2] + ripple.nz * ripple.side * 0.36]) : flatNormal,
       elevation = height - SEA,
       steep = 1 - normal[1];
     /* rock runs down the fall line, sand runs along the water. The rest is swept as the sky is: along the lie of

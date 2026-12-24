@@ -31,9 +31,9 @@ export const FLORA = {
     solo: 1.7})
 };
 export const LOW = {
-  drinn: grass('Drinn', 'Stipagrostis pungens', 0.5, 1.2, {sparse: 0.36}),
-  turgidum: grass('Desert millet', 'Panicum turgidum', 0.4, 0.9, {sparse: 0.4}),
-  halfa: grass('Halfa grass', 'Desmostachya bipinnata', 0.35, 0.9, {where: 'shore', sparse: 0.34}),
+  drinn: grass('Drinn', 'Stipagrostis pungens', 0.5, 1.2, {sparse: 0.42, bare: 1}),
+  turgidum: grass('Desert millet', 'Panicum turgidum', 0.4, 0.9, {sparse: 0.42, bare: 1}),
+  halfa: grass('Halfa grass', 'Desmostachya bipinnata', 0.35, 0.9, {where: 'shore', sparse: 0.4, bare: 1}),
   arabianrush: {name: 'Arabian rush', latin: 'Juncus rigidus', kind: 'reed', h: [0.6, 1.1], where: 'shore',
     col: {all: rgb(0.33, 0.35, 0.15), spring: rgb(0.27, 0.35, 0.12)}},
   schouwia: flower('Schouwia', 'Schouwia purpurea', 0.25, 0.6, rgb(0.78, 0.36, 0.8), ['autumn', 'spring'], 'meadow', {spike: 1}),
@@ -114,7 +114,7 @@ const LAKES = {
   green: {title: 'The green lake', still: 0.6, weight: 1.7, ground: {shoal: rgb(0.36, 0.56, 0.34), brine: rgb(0.13, 0.4, 0.26), water: rgb(0.02, 0.15, 0.1), own: -0.3}},
   rose: {title: 'The rose lake', still: 0.6, weight: 1.2, ground: {shoal: rgb(0.8, 0.5, 0.42), brine: rgb(0.6, 0.27, 0.25), water: rgb(0.2, 0.065, 0.07), own: 0.26}}
 };
-const DRY = {grassA: rgb(0.83, 0.66, 0.43), grassB: rgb(0.76, 0.55, 0.34)};
+const DRY = {grassA: rgb(0.83, 0.67, 0.46), grassB: rgb(0.76, 0.55, 0.34)};
 /* oasis: its dunes stand round lakes (oasis.js); stacks: the shapes of land with towers of rock (stacks.js), and ground.rock3 and varnish the
    other colours of that rock (paint/towers.js); ripples: the wind's ripples on the sand near the eye (paint.js) */
 export const REGION = {
@@ -169,7 +169,7 @@ const ROCKS = {
       winter: {name: 'winter'},
       spring: {name: 'spring'},
       summer: {name: 'high summer', sky: {noon: 1.6}, away: ['swallow', 'beeeater']},
-      autumn: {name: 'after the rain', sky: {storm: 2.5, rain: 3}, ground: {grassA: rgb(0.6, 0.51, 0.31), grassB: rgb(0.74, 0.58, 0.38)}}
+      autumn: {name: 'after the rain', sky: {storm: 2.5, rain: 3}, ground: {grassA: rgb(0.66, 0.54, 0.37), grassB: rgb(0.79, 0.62, 0.44)}}
     }
   },
   OF_THE_LAKES = ['datepalmtrue', 'reed', 'arabianrush', 'halfa', 'cistanche', 'flamingo', 'stilt', 'littleegret', 'coot', 'greenwinged', 'garganey', 'whitestork'],

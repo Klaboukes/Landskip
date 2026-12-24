@@ -94,7 +94,7 @@ export const LOW = {
 export const FAUNA = {
   boto: {
     name: 'Pink river dolphin', latin: 'Inia geoffrensis', form: 'dolphin', hab: 'channel', n: [2, 4], size: 2.3,
-    col: rgb(0.74, 0.39, 0.39), col2: rgb(0.84, 0.52, 0.5), cape: rgb(0.5, 0.33, 0.35), finc: rgb(0.56, 0.35, 0.36), beakc: rgb(0.76, 0.44, 0.42),
+    col: rgb(0.68, 0.38, 0.42), col2: rgb(0.8, 0.52, 0.54), cape: rgb(0.47, 0.32, 0.37), finc: rgb(0.56, 0.35, 0.36), beakc: rgb(0.76, 0.44, 0.42),
     groups: [2, 3]
   },
   tucuxi: {

@@ -209,7 +209,7 @@ Upland buzzard: It lives on pikas, and breeds well only in years when there are 
 Saker falcon: It takes a pika or a lark in a low fast flight over the plain. On the plateau it stays through the winter.
 `;
 export const PLACE = {
-  name: 'The Tibetan plateau', at: [32, 89], good: [],
+  name: 'The Tibetan plateau', at: [32, 89], good: [103, 120, 131, 117, 115],
   story:
     'The highest and largest plateau on Earth, more than 4,500 metres up on average. ' +
     'It rose when India ran into Asia, and it is rising still. | ' +

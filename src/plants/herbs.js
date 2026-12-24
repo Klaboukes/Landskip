@@ -733,13 +733,18 @@ function silk(build, x, z, height, colour, groundAt) {
       start = [footX + dx * up * 0.16, footY + up * 0.8, footZ + dz * up * 0.16],
       middle = [start[0] + dx * long * 0.46, start[1] + long * 0.24, start[2] + dz * long * 0.46],
       end = [start[0] + dx * long, start[1] + long * plantBetween(-0.12, 0.12), start[2] + dz * long],
-      swayRoot = height * 0.3,
-      swayTip = height * 0.8;
+      /* a plume that goes further than its own width in a frame glitters: it leans less than a blade would */
+      swayRoot = height * 0.2,
+      swayTip = height * 0.42;
     const lit1 = shade(colour, UP_NORMAL(), between(0.86, 1.02));
+    /* from far off fewer and longer streaks: plumes narrower than a point of the picture glitter as the wind moves them */
     if (!level) {
+      if (i % 3 === 2) continue;
+      const far = [end[0] + dx * long * 0.55, end[1] - long * 0.1, end[2] + dz * long * 0.55];
       stroke(
-        0.04 + 0.09 * i + 0.05 * touchDice(), start, middle, end, 0.02 + height * 0.06, times(lit1, 0.86), light(lit1), 1, 0.7,
-        swayRoot, swayTip, 0.8, 0.1, 1.1, 0, 1.25
+        0.04 + 0.09 * i + 0.05 * touchDice(), start, [lerp(start[0], far[0], 0.5), lerp(start[1], far[1], 0.5) + long * 0.2, lerp(start[2], far[2], 0.5)],
+        far, 0.03 + height * 0.085, times(lit1, 0.8), times(lit1, 0.94), 1, 0.7,
+        swayRoot * 0.7, swayTip * 0.7, 0.8, 0.1, 1.1, 0, 1.25
       );
       continue;
     }
@@ -748,15 +753,15 @@ function silk(build, x, z, height, colour, groundAt) {
       FINE, [footX, footY, footZ], [footX + dx * up * 0.05, footY + up * 0.45, footZ + dz * up * 0.05], start,
       0.008 + height * 0.008, stemColour, stemColour, 1, 0.1, 0, swayRoot, 0.3
     );
-    for (let k = 0; k < 3; k++) {
-      const aside = (k - 1) * long * 0.13 + between(-0.02, 0.02),
+    for (let k = 0; k < 2; k++) {
+      const aside = (k - 0.5) * long * 0.2 + between(-0.02, 0.02),
         rise = between(-0.06, 0.1) * long,
         reach = between(0.85, 1.15),
         thread = shade(vary(colour, 0.12), UP_NORMAL(), between(0.92, 1.12));
       stroke(
         FINE * between(0.99, 1.005), start,
         [lerp(start[0], middle[0], reach) - dz * aside * 0.5, middle[1] + rise * 0.5, lerp(start[2], middle[2], reach) + dx * aside * 0.5],
-        [lerp(start[0], end[0], reach) - dz * aside, end[1] + rise, lerp(start[2], end[2], reach) + dx * aside], 0.01 + height * 0.022,
+        [lerp(start[0], end[0], reach) - dz * aside, end[1] + rise, lerp(start[2], end[2], reach) + dx * aside], 0.012 + height * 0.029,
         thread, light(thread), 1, 0.55, swayRoot, swayTip * between(0.9, 1.1), 0.9, 0.15
       );
     }

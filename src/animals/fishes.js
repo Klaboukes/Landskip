@@ -242,7 +242,7 @@ const KIND = {
   Tursiops: 'dolphin',
   Stenella: 'dolphin',
   Lagenorhynchus: 'dolphin',
-  Phocoena: 'dolphin',
+  Phocoena: 'dolphin', Cephalorhynchus: 'dolphin',
   Orcaella: 'dolphin',
   /* the Caribbean */
   Azurina: 'damsel',

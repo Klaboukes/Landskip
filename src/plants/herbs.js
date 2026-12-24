@@ -97,7 +97,9 @@ const GRASS = {
   schizachyrium: {fine: 5, wide: 0.7, fan: 0.35, stiff: 0.8, head: 'plume', hn: 1, hc: [0.62, 0.46, 0.34], tall: 1.05},
   fern: {fern: 1, head: ''}, sasa: {sasa: 1, head: ''},
   triodia: {hummock: 1, head: ''},
-  ichu: {tussock: 1, fan: 0.55, head: 'plume'}, fescue: {tussock: 1, fan: 0.85, head: ''}
+  ichu: {tussock: 1, fan: 0.55, head: 'plume'}, fescue: {tussock: 1, fan: 0.85, head: ''},
+  /* a snow tussock: it falls open far, and its long tips hang; hard tussock: a stiff low tuft */
+  chionochloa: {tussock: 1, fan: 1, head: 'plume'}, hardtussock: {tussock: 1, fan: 0.6, head: ''}
 };
 const GKIND = {
   Poa: 'poa', Festuca: 'festuca', Deschampsia: 'deschampsia', Holcus: 'holcus', Themeda: 'themeda',
@@ -105,7 +107,8 @@ const GKIND = {
   Cenchrus: 'cenchrus', Avena: 'avena', Muhlenbergia: 'muhlenbergia', Bouteloua: 'bouteloua', Porteresia: 'porteresia',
   Nephrolepis: 'fern', Sasa: 'sasa', Stipa: 'avena', Hyparrhenia: 'andropogon', Cynodon: 'cynodon',
   Panicum: 'panicum', Schizachyrium: 'schizachyrium', Triodia: 'triodia',
-  Jarava: 'ichu', 'Festuca orthophylla': 'fescue'
+  Jarava: 'ichu', 'Festuca orthophylla': 'fescue', Chionochloa: 'chionochloa', 'Festuca novae-zelandiae': 'hardtussock',
+  'Poa cita': 'chionochloa', Parablechnum: 'fern', Lomaria: 'fern'
 };
 
 /* REEDS. leaf: ranks (blades that leave the culm in turn and arch over), straight (blades as tall as the plant), none;
@@ -251,6 +254,18 @@ const FLOWER = {
   },
   /* spikes */
   Chamaenerion: {head: 'spike', len: 0.42, w: 0.15, fl: 'pea', st: 3, lf: 'stem', ll: 0.14, lw: 0.14, leaves: 7},
+  /* a garden lupin gone wild: tall dense candles over a mound of leaf */
+  'Lupinus polyphyllus': {
+    head: 'spike', len: 0.52, w: 0.12, st: 4, fl: 'pea', dense: 1, pale: 0.25, lf: 'lobed', ll: 0.3, lc: [0.16, 0.29, 0.1], leaves: 6
+  },
+  Bulbinella: {head: 'spike', len: 0.3, w: 0.2, fl: 'star', dense: 1, st: 3, lf: 'strap', ll: 0.75, lw: 0.05},
+  Aciphylla: {head: 'spike', len: 0.62, w: 0.14, fl: 'brush', dense: 1, st: 1, lf: 'sword', ll: 0.62, lw: 0.05, leaves: 13, lc: [0.5, 0.42, 0.12], stem: 2.2},
+  Ranunculus: {r: 0.034, n: 8, pw: 0.75, up: 0.25, hub: [0.85, 0.75, 0.1], hr: 0.34, per: 7, st: 3, lf: 'broad', ll: 0.24, lw: 0.95, lc: [0.12, 0.27, 0.08], stem: 1.3},
+  Celmisia: {head: 'rays', r: 0.036, n: 15, pw: 0.3, up: 0.08, hr: 0.32, st: 4, lf: 'sword', ll: 0.85, lw: 0.1, lc: [0.4, 0.46, 0.38], leaves: 8},
+  Gentianella: {r: 0.017, n: 5, pw: 0.85, up: 0.4, hub: [0.7, 0.75, 0.5], hr: 0.25, per: 7, st: 2, lf: 'rosette', ll: 0.3, lw: 0.25},
+  Libertia: {r: 0.016, n: 3, pw: 1.1, up: 0.15, hub: [0.9, 0.7, 0.2], hr: 0.25, per: 5, st: 3, lf: 'sword', ll: 0.8, lw: 0.045},
+  Ficinia: {head: 'spike', len: 0.22, w: 0.12, fl: 'brush', dense: 1, st: 2, lf: 'strap', ll: 0.95, lw: 0.035, lc: [0.62, 0.42, 0.08], leaves: 9},
+  Austroderia: {head: 'silver'},
   Lupinus: {
     head: 'spike', len: 0.42, w: 0.13, st: 3, fl: 'pea', pale: 0.25, lf: 'lobed', ll: 0.28, lc: [0.17, 0.28, 0.18]
   },
@@ -411,6 +426,9 @@ const CUSHION = {
   Cumulopuntia: {body: 'pad', lc: [0.4, 0.39, 0.17], fl: 'cups', nf: 5, fr: 0.03},
   Nototriche: {body: 'pad', lc: [0.32, 0.37, 0.26], fl: 'cups', nf: 9, fr: 0.017, stone: 0.2},
   Werneria: {body: 'pad', lc: [0.16, 0.33, 0.07], fl: 'rays', nf: 10, fr: 0.014},
+  /* New Zealand (aotearoa.js) */
+  Raoulia: {body: 'pad', lc: [0.36, 0.4, 0.27], fl: 'dots', nf: 14, fr: 0.007}, Leucogenes: {body: 'pad', lc: [0.44, 0.48, 0.38], fl: 'stars', nf: 9, fr: 0.017, stone: 0.4},
+  Disphyma: {body: 'runner', lc: [0.24, 0.3, 0.1], fl: 'rays', nf: 7, fr: 0.022, fleshy: 1},
   Gentiana: {body: 'pad', lc: [0.2, 0.34, 0.08], fl: 'stars', nf: 9, fr: 0.012},
   Swainsona: {body: 'runner', lc: [0.26, 0.32, 0.24], fl: 'peas', nf: 4, fr: 0.034, big: 1},
   Sesuvium: {body: 'runner', lc: [0.2, 0.28, 0.08], fl: 'stars', nf: 4, fr: 0.01, fleshy: 1},
@@ -1362,6 +1380,8 @@ export function flower(brush, closeUp, seed, def, x, z, height, colour, albedo, 
   touchDice = mkRng(seed + closeUp * 7919 + 1);
   const build = habit(def),
     groundY = (lightY = groundAt(x, z));
+  /* a kind of many colours: each clump has one of them (hues) */
+  if (def.hues) colour = def.hues[seed % def.hues.length];
   if (build.head === 'silver') return silver(x, groundY, z, height, colour, albedo);
   if (!closeUp) farmark(def, x, groundY, z, height, colour);
   const stemCount = Math.max(1, Math.round(build.st * plantBetween(0.7, 1.3))),

@@ -279,9 +279,20 @@ const KIND = {
   Noctilio: 'bat', Eidolon: 'fruitbat', Pteropus: 'fruitbat',
   /* of the dry south of Africa (namib.js) */
   Torgos: 'vulture', Melierax: 'buzzard', Pterocles: 'dove',
-  Vultur: 'vulture', Geranoaetus: 'buzzard', Orochelidon: 'swallow', Systellura: 'nightjar'
+  Vultur: 'vulture', Geranoaetus: 'buzzard', Orochelidon: 'swallow', Systellura: 'nightjar',
+  /* of New Zealand (aotearoa.js) */
+  Nestor: 'cockatoo', Hemiphaga: 'dove', Circus: 'buzzard'
 };
 const GENERA = {
+  /* a kea and a kaka: heavy parrots with a short tail, broad wings and a long hooked bill. A great pigeon with a small head on a
+     deep breast. A tui and a bellbird: slim, the bill thin and bent. A fantail: half of it is its fan. A harrier: long narrow
+     wings held up in a V, a long tail */
+  Nestor: {nl: 0.035, hl: 0.062, hd: 0.05, bk: 0.036, bkw: 0.018, bd: 0.062, bw: 0.058, c0: 0.22, c1: 0.22, c2: 0.1, tl: 0.15, tw: 0.055, amp: 0.45},
+  Hemiphaga: {bd: 0.082, bw: 0.074, hl: 0.05, hd: 0.036, c0: 0.24, c1: 0.23, c2: 0.09, tl: 0.21, tw: 0.055, amp: 0.55},
+  Prosthemadera: {bb: 0.14, bf: 0.085, bd: 0.057, bw: 0.052, hl: 0.055, hd: 0.042, bk: 0.045, bkw: 0.01, bc: 0.5, tl: 0.23, tw: 0.05, tail: 'fan', c0: 0.22, c1: 0.2, c2: 0.07},
+  Anthornis: {bb: 0.14, bf: 0.085, bd: 0.055, bw: 0.05, hl: 0.055, hd: 0.042, bk: 0.038, bkw: 0.01, bc: 0.4, tl: 0.22, tw: 0.045, tail: 'fork', c0: 0.2, c1: 0.18, c2: 0.055},
+  Rhipidura: {bb: 0.13, bf: 0.085, bd: 0.055, bw: 0.05, hl: 0.06, hd: 0.052, bk: 0.018, bkw: 0.012, tl: 0.4, tw: 0.17, tail: 'fan', c0: 0.22, c1: 0.2, c2: 0.09, amp: 0.6},
+  Circus: {hl: 0.042, hd: 0.034, nl: 0.025, c0: 0.2, c1: 0.2, c2: 0.09, tl: 0.21, tw: 0.055, hold: [0.24, 0.1], bd: 0.045, bw: 0.045},
   /* a skimmer: a bill like a knife, its lower half the longer; long wings that it holds and beats above its back, to keep
      them clear of the water */
   Rynchops: {

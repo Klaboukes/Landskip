@@ -1196,7 +1196,8 @@ const AIR = {
   Anodorhynchus: 15, Ramphastos: 11, Myiopsitta: 14, Rynchops: 10, Phaetusa: 10.5, Nannopterum: 15, Rostrhamus: 9,
   Pterocles: 17, Torgos: 11, Melierax: 10, Philetairus: 10, Onychognathus: 11,
   Melopsittacus: 13, Eolophus: 13, Cacatua: 13, Calyptorhynchus: 11, Nymphicus: 15, Taeniopygia: 11, Eurostopodus: 7,
-  Vultur: 14, Geranoaetus: 11, Orochelidon: 10, Systellura: 7, Spinus: 11
+  Vultur: 14, Geranoaetus: 11, Orochelidon: 10, Systellura: 7, Spinus: 11,
+  Nestor: 12, Hemiphaga: 15, Prosthemadera: 11, Anthornis: 10, Rhipidura: 6, Circus: 8.5
 };
 export const flightPace = def => AIR[def.latin.split(' ')[0]] || 12;
 export const FAUNA = {

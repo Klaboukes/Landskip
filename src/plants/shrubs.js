@@ -14,6 +14,7 @@ import {W, lit, shady, SUN, SUNH, add, norm, faces, HEART, heightAt} from '../pa
 import {leafage} from '../paint/brush.js';
 import {hand, stroke, wood, rooted, snowOn, lump, lighter} from './trees.js';
 import {welwitschia, fingers} from './dryland.js';
+import {ownPalm, paintOwn} from './treeferns.js';
 
 let R = Math.random;
 const between = (a, b) => a + (b - a) * R();
@@ -182,7 +183,8 @@ const BKIND = {
   Suriana: 'egg', Heliotropium: 'mound', Lantana: 'thicket', Ambrosia: 'sage', Aegiceras: 'egg', Volkameria: 'drape',
   Ipomoea: 'vase', Combretum: 'spray', Byrsonima: 'vase', 'Senna alata': 'spikes',
   Acanthosicyos: 'spiny', Tetraena: 'mound', Rhigozum: 'thorn', Arthraerua: 'wands', Tamarix: 'wands',
-    Parkinsonia: 'airy', Cordia: 'thicket', Cryptocarpus: 'drape', Gossypium: 'vase', Miconia: 'egg', Nolana: 'mound', Psidium: 'egg'
+    Parkinsonia: 'airy', Cordia: 'thicket', Cryptocarpus: 'drape', Gossypium: 'vase', Miconia: 'egg', Nolana: 'mound', Psidium: 'egg',
+  Discaria: 'thorn', Leptospermum: 'vase', Veronica: 'egg', Podocarpus: 'mat', Coprosma: 'thicket'
 };
 
 const frames = new Map();
@@ -192,7 +194,8 @@ export function build(def) {
   if (frame !== undefined) return frame;
   const genus = def.latin.split(' ')[0],
     form = def.form;
-  if (form === 'palm' || (form === 'shrub' && PKIND[genus] && genus !== 'Pachypodium'))
+  if ((form === 'palm' || form === 'shrub') && ownPalm(def)) frame = {kind: 'own', own: ownPalm(def)};
+  else if (form === 'palm' || (form === 'shrub' && PKIND[genus] && genus !== 'Pachypodium'))
     frame = {...PBASE, ...PALM[PKIND[def.latin] || PKIND[genus] || 'cocos'], kind: 'palm'};
   else if (genus === 'Welwitschia') frame = {kind: 'welwitschia'};
   else if (form === 'bamboo') frame = {kind: 'bamboo'};
@@ -1764,8 +1767,8 @@ export function plant(brush, dice, x, y, z, height, specimen, sunlight, density)
   R = dice;
   const kind = frame.kind,
     swayAmount =
-      kind === 'palm'
-        ? height * (frame.low ? 0.02 : 0.012)
+      kind === 'palm' || kind === 'own'
+        ? height * (frame.low || specimen.def.small ? 0.02 : 0.012)
         : kind === 'bamboo'
           ? height * 0.014
           : kind === 'cactus' || kind === 'welwitschia' || frame.cact
@@ -1780,7 +1783,8 @@ export function plant(brush, dice, x, y, z, height, specimen, sunlight, density)
   if (kind === 'column') spray = columnSpray(frame, height);
   else if (kind === 'shrub' && !frame.cact) spray = sprayOf(frame, height);
   hand(brush, dice, x, y, z, height, swayAmount, 0, spray);
-  if (kind === 'welwitschia') welwitschia(dice, x, y, z, height, specimen, sunlight);
+  if (kind === 'own') paintOwn(frame.own, dice, x, y, z, height, specimen, sunlight, density);
+  else if (kind === 'welwitschia') welwitschia(dice, x, y, z, height, specimen, sunlight);
   else if (kind === 'palm') palm(x, y, z, height, specimen, sunlight, density, frame);
   else if (kind === 'bamboo') bamboo(x, y, z, height, specimen, sunlight, density);
   else if (kind === 'cactus') cactus(x, y, z, height, specimen, sunlight, frame);

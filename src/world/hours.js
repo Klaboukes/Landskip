@@ -44,6 +44,7 @@ export const KEEPS = {
     'pacificduck', 'bahamapintail', 'pochard', 'shelduck', 'canvasback', 'redshank', 'greenshank', 'willet', 'godwit', 'whimbrel',
     'purplesandpiper', 'piedavocet', 'blackneckedstilt', 'europeangoldenplover', 'americangoldenplover', 'ringedplover', 'killdeer',
     'americanoystercatcher', 'yellowcrowned', 'smithlapwing', 'redwattled', 'whiteheadedstilt', 'greyteal', 'blackduck', 'whitefacedheron',
+    'southoystercatcher', 'blackstilt', 'wrybill', 'doublebanded', 'royalspoonbill', 'paradiseshelduck', 'blackswan', 'nzscaup', 'blueduck',
     'andeanflamingo', 'jamesflamingo', 'chileanflamingo', 'andeanavocet', 'bairds', 'punateal', 'crestedduck', 'wilsonsphalarope',
     /* a colony of penguins is never still: in its summer the night is hardly dark, and one of each pair is always at sea */
     'gentoo', 'adelie', 'chinstrap',
@@ -87,7 +88,7 @@ export const KEEPS = {
     'blackbarsoldier', 'longspinesquirrel'
   ],
   dark: [
-    'nightjar', 'spottednightjar', 'andeannightjar', 'nighthawk', 'lessernighthawk', 'largetailed', 'pipistrelle', 'jpipistrelle', 'freetail', 'egyptianfreetail', 'strawbat', 'flyingfox',
+    'spottedkiwi', 'nightjar', 'spottednightjar', 'andeannightjar', 'nighthawk', 'lessernighthawk', 'largetailed', 'pipistrelle', 'jpipistrelle', 'freetail', 'egyptianfreetail', 'strawbat', 'flyingfox',
     'pacificfox', 'bulldogbat', 'malagasyflyingfox',
     /* a gull that feeds on squid far out, by night alone */
     'swallowtailedgull'

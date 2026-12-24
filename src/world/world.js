@@ -272,6 +272,26 @@ function land(W, R) {
       slope = (bend1 / bendLength1) * Math.cos(angle1) + (bend2 / bendLength2) * Math.cos(angle2);
     return Math.abs(across - bend1 * Math.sin(angle1) - bend2 * Math.sin(angle2)) / Math.sqrt(1 + slope * slope);
   };
+  /* A BRAIDED RIVER (braids, of its region: half how wide its bed is, in metres): a wide flat bed of gravel, and on it a
+     few channels that wander from side to side, part and meet again, with banks of stones between them. bedAt: how far
+     from the middle of the bed a place lies; braidAt: how high the bed is there, over the water */
+  const braids = layout === 'river' && W.biomeDef.braids,
+    bedAt = (along, across) => {
+      const angle = along / bendLength1 + bendPhase1,
+        slope = (bend1 / bendLength1) * Math.cos(angle);
+      return (across - bend1 * Math.sin(angle)) / Math.sqrt(1 + slope * slope);
+    },
+    braidAt = (along, off) => {
+      let height =
+        0.5 + 0.55 * smooth(0.35, 0.7, fbm(along * 0.028 + ox, off * 0.075 + oz, 2)) + 0.35 * (valueNoise(along * 0.11 + oz, off * 0.16 + ox) - 0.5);
+      for (let k = 0; k < 4; k++) {
+        const middle = braids * 1.5 * (fbm(along * 0.0125 + ox + k * 41, k * 17 + oz, 2) - 0.5) * (k ? 1.25 : 0.8) + (k ? (k - 2) * braids * 0.3 : 0),
+          half = (k ? 1 : 3) + (k ? 3 : 2.6) * valueNoise(along * 0.021 + k * 23, oz + k * 7),
+          aside = Math.abs(off - middle);
+        height = Math.min(height, lerp(k ? -0.7 : -1.4, height, smooth(half * 0.4, half + 3, aside)));
+      }
+      return height;
+    };
   const poolDice = mkRng(W.seed * 6563 + 17),
     poolLength = lerp(70, 105, poolDice()),
     poolStart = poolDice() * TAU,
@@ -397,7 +417,7 @@ function land(W, R) {
         }
       } else if (layout === 'river') {
         inland = 1;
-        cut = (river(turnedX, turnedZ) - riverWidth) / 34;
+        cut = braids ? Math.max(0.03, (Math.abs(bedAt(turnedX, turnedZ)) - braids) / 34) : (river(turnedX, turnedZ) - riverWidth) / 34;
       } else if (layout === 'plain') {
         inland = 0.8;
         if (!region.dry) cut = (pondLevel - fbm(x * 0.0095 + ox * 3, z * 0.0095 + oz * 3, 2)) * 2 + 0.05;
@@ -492,6 +512,10 @@ function land(W, R) {
         height =
           -(3.2 * -inland + 26 * smooth(0.1, 1.1, -inland)) +
           (fbm(x * 0.045 + ox, z * 0.045 + oz, 2) - 0.5) * 1.2 * smooth(0, 0.2, -inland);
+      if (braids) {
+        const off = bedAt(turnedX, turnedZ);
+        height = lerp(braidAt(turnedX, off), Math.max(height, 1), smooth(braids - 3, braids + 9, Math.abs(off)));
+      }
       /* a pan is flat, and lies a hand's breadth lower than the land about it */
       if (W.dunes) {
         const pan = W.dunes.panAt(x, z);
@@ -3878,7 +3902,10 @@ export function makeWorld(seed, opt = {}) {
     ...some(R, lows.filter(key => LOW[key].kind === 'reed'), 1),
     ...lows.filter(key => LOW[key].kind === 'lily') /* wherever there is still water for them */
   ];
-  W.low = [...base, ...some(R, flowers, draw(R, region.flowerN || [4, 6]))].map((key, i) => ({
+  /* alwaysLow, of its region: the flowers it is known for, first of all where they flower */
+  const alwaysLow = region.alwaysLow || [],
+    known = flowers.filter(key => alwaysLow.includes(key));
+  W.low = [...base, ...known, ...some(R, flowers.filter(key => !alwaysLow.includes(key)), draw(R, region.flowerN || [4, 6]))].map((key, i) => ({
     key: key, def: growsAs(key, W), k: i, amount: lerp(0.6, 1, R())
   }));
   /* and what covers the ground between them, by dice of its own: it changes nothing else of the world */
@@ -3919,7 +3946,7 @@ export function makeWorld(seed, opt = {}) {
   animals(W, R);
   colony(W);
   haulOut(W);
-  if (W.lava) shoreFolk(W);
+  if (W.lava || region.folk) shoreFolk(W);
   offing(W);
   if (region.gardens) {
     W.garden = {ways: stretches(W)};

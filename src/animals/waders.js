@@ -179,7 +179,7 @@ const KIND = {
   Limosa: 'small', Vanellus: 'small', Porphyrio: 'small', Lagopus: 'fowl', Lyrurus: 'fowl', Perdix: 'fowl', Alectoris: 'fowl',
   Numida: 'fowl', Callipepla: 'fowl', Phasianus: 'fowl', Tympanuchus: 'fowl', Gallus: 'fowl',
   Neotis: 'bustard',
-  Dromaius: 'emu', Ardeotis: 'bustard', Ocyphaps: 'fowl', Geophaps: 'fowl'
+  Tetraogallus: 'fowl', Dromaius: 'emu', Ardeotis: 'bustard', Ocyphaps: 'fowl', Geophaps: 'fowl'
 };
 const GENERA = {
   Egretta: {bd: 0.15, bw: 0.06, nw: 0.042, nt: 0.028, bk: 0.12, bkw: 0.016, pace: 0.5, str: 1.55},

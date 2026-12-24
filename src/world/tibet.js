@@ -26,8 +26,8 @@ export const LOW = {
   kobresia: grass('Tibetan turf sedge', 'Carex parvula', 0.05, 0.12),
   featherstipa: grass('Purple feather grass', 'Stipa purpurea', 0.2, 0.45, {sparse: 0.6}),
   moorcroftsedge: grass("Moorcroft's sedge", 'Carex moorcroftii', 0.12, 0.28, {sparse: 0.7}),
-  cushionjasmine: cushion('Cushion rock jasmine', 'Androsace tapete', 0.08, 0.2, rgb(0.95, 0.86, 0.84), ['summer'], 'meadow', {tint: 0.12}),
-  mosssandwort: cushion('Moss sandwort', 'Arenaria bryophylla', 0.07, 0.16, rgb(0.93, 0.93, 0.88), ['summer'], 'meadow', {tint: 0.12}),
+  cushionjasmine: cushion('Cushion rock jasmine', 'Androsace tapete', 0.08, 0.2, rgb(0.95, 0.86, 0.84), ['summer'], 'meadow', {blooms: 0.22}),
+  mosssandwort: cushion('Moss sandwort', 'Arenaria bryophylla', 0.07, 0.16, rgb(0.93, 0.93, 0.88), ['summer'], 'meadow', {blooms: 0.22}),
   bluepoppy: flower('Prickly blue poppy', 'Meconopsis horridula', 0.2, 0.5, rgb(0.3, 0.46, 0.86), ['summer'], 'meadow'),
   veitchgentian: flower("Veitch's gentian", 'Gentiana veitchiorum', 0.05, 0.1, rgb(0.12, 0.2, 0.82), ['summer', 'autumn'], 'meadow'),
   tibetedelweiss: flower('Dwarf edelweiss', 'Leontopodium pusillum', 0.03, 0.09, rgb(0.86, 0.86, 0.78), ['summer', 'autumn'], 'meadow'),
@@ -57,10 +57,10 @@ export const FAUNA = {
   tibetgazelle: quad('Tibetan gazelle', 'Procapra picticaudata', 0.6, [4, 11], 'meadow', rgb(0.47, 0.38, 0.28), WHITE, {
     horn: 1, pale: 1, legc: rgb(0.66, 0.57, 0.45), groups: [1, 2]
   }),
-  tibetfox: quad('Tibetan fox', 'Vulpes ferrilata', 0.3, [1, 2], 'meadow', rgb(0.5, 0.3, 0.14), rgb(0.33, 0.3, 0.27), {
+  tibetfox: quad('Tibetan fox', 'Vulpes ferrilata', 0.3, [1, 2], 'meadow', rgb(0.5, 0.31, 0.15), rgb(0.34, 0.27, 0.2), {
     ...dog, len: 1.6, leg: 0.48, deep: 0.46, ear: 0.8, head: 0.44, square: rgb(0.45, 0.35, 0.24), mouse: 1, groups: [1, 1], hunt: 1
   }),
-  woollyhare: quad('Woolly hare', 'Lepus oiostolus', 0.3, [1, 3], 'meadow', rgb(0.5, 0.42, 0.31), rgb(0.6, 0.57, 0.53), {
+  woollyhare: quad('Woolly hare', 'Lepus oiostolus', 0.3, [1, 3], 'meadow', rgb(0.42, 0.34, 0.24), rgb(0.52, 0.46, 0.38), {
     ...hare, ear: 2.7, scut: rgb(0.3, 0.27, 0.24), groups: [1, 3]
   }),
   himalayanmarmot: quad('Himalayan marmot', 'Marmota himalayana', 0.23, [3, 9], 'meadow', rgb(0.5, 0.36, 0.2), rgb(0.62, 0.47, 0.28), {
@@ -135,10 +135,10 @@ export const REGION = {
   },
   hill: [8, 14],
   looks: {azure: 2, silver: 1.5, golden: 1.5, rose: 1, ember: 0.7, jade: 0.2},
-  sky: {noon: 1.6, grey: 0.35, mist: 0.2, rain: 1, storm: 1, night: 0.9},
+  sky: {noon: 0.9, grey: 0.35, mist: 0.2, rain: 1, storm: 1, night: 0.9},
   ground: {
-    sand: rgb(0.6, 0.55, 0.47), rock: rgb(0.44, 0.32, 0.27), rock2: rgb(0.56, 0.43, 0.32),
-    grassA: rgb(0.2, 0.26, 0.07), grassB: rgb(0.34, 0.29, 0.12),
+    sand: rgb(0.48, 0.42, 0.33), rock: rgb(0.44, 0.32, 0.27), rock2: rgb(0.56, 0.43, 0.32),
+    grassA: rgb(0.17, 0.23, 0.055), grassB: rgb(0.29, 0.24, 0.09),
     fold: [rgb(0.5, 0.34, 0.17), rgb(0.36, 0.23, 0.24), rgb(0.28, 0.27, 0.13)],
     water: rgb(0.004, 0.075, 0.16), bed: rgb(0.1, 0.34, 0.36)
   },
@@ -155,12 +155,12 @@ export const REGION = {
     'kobresia', 'featherstipa', 'moorcroftsedge', 'cushionjasmine', 'mosssandwort', 'bluepoppy', 'veitchgentian',
     'tibetedelweiss', 'yellowlousewort', 'incarvillea', 'flaccidaster', 'tibetdelphinium', 'smalllocoweed', 'silverweed'
   ],
-  flowerN: [6, 8],
+  flowerN: [5, 7],
   fauna: [
     'wildyak', 'kiang', 'chiru', 'tibetgazelle', 'tibetfox', 'wolf', 'blackneckedcrane', 'barheadedgoose', 'ruddyshelduck',
     'brownheadedgull', 'grebe', 'himalayangriffon', 'lammergeier', 'uplandbuzzard', 'saker', 'himalayanmarmot'
   ],
-  faunaN: [8, 10],
+  faunaN: [7, 9],
   smallLife: [
     'plateaupika', 'woollyhare', 'tibetsnowcock', 'tibetpartridge', 'redbilledchough', 'tibetsnowfinch', 'hornedlark', 'redshank', 'goosander', 'raven'
   ],

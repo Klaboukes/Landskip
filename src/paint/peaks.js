@@ -73,7 +73,7 @@ export function paintPeaks(strokes, W) {
       return (
         1.5 * folds * smooth(NEAR - 250, 1700, dist) * lerp(0.3, 1, smooth(0.25, 0.7, valueNoise(x * 0.0009 + peaks.z, z * 0.0009))) *
           smooth(0.22, 0.88, fbm(x * 0.0026 + peaks.z, z * 0.0026 + peaks.x, 2)) +
-        peaks.h * smooth(1900, 2700, dist) * (0.22 + 1.05 * ridgeNoise) * side(x, z, dist)
+        peaks.h * smooth(1900, 2700, dist) * (0.14 + 1.3 * Math.pow(ridgeNoise, 1.45)) * side(x, z, dist)
       );
     return (
       (75 * smooth(NEAR, 1400, dist) * (0.5 + 0.5 * valueNoise(x * 0.004 + peaks.z, z * 0.004 + peaks.x)) +
@@ -110,7 +110,11 @@ export function paintPeaks(strokes, W) {
         slopeX = (high(x + eps, z) - high(x - eps, z)) / (2 * eps),
         slopeZ = (high(x, z + eps) - high(x, z - eps)) / (2 * eps),
         slopeLen = Math.hypot(slopeX, 1, slopeZ),
-        normal = [-slopeX / slopeLen, 1 / slopeLen, -slopeZ / slopeLen];
+        /* a wall of snow is told from a bank of cloud by its edges: finer strokes along its crests, a deeper shadow */
+        crag = peaks.wall && radius > 1900 ? 1 : 0,
+        lean = 1 + 0.7 * crag,
+        leanLen = Math.hypot(slopeX * lean, 1, slopeZ * lean),
+        normal = [(-slopeX * lean) / leanLen, 1 / leanLen, (-slopeZ * lean) / leanLen];
       let sunlit = 1;
       for (let k = 1; k < 9; k++) {
         const reach = k * k * 9 + 20;
@@ -121,7 +125,7 @@ export function paintPeaks(strokes, W) {
       }
       /* what lies there: woods, meadow, rock, snow; where each begins wanders with the ground */
       const wander = (valueNoise(x * 0.012, z * 0.012) - 0.5) * 70,
-        steep = 1 - normal[1],
+        steep = 1 - 1 / slopeLen,
         altitude = height + wander;
       let colour = mix3(times(CANOPY, 0.9), ground.grassA, smooth(0.45, 0.7, valueNoise(x * 0.008 + 5, z * 0.008)));
       colour = mix3(colour, ground.grassB, smooth(peaks.tree - 25, peaks.tree + 15, altitude));
@@ -140,7 +144,10 @@ export function paintPeaks(strokes, W) {
           smooth(peaks.snow - 30, peaks.snow + 35, altitude),
           W.snow ? (folds ? 0.5 * smooth(0.4, 0.6, valueNoise(x * 0.02, z * 0.02 + 4)) : lerp(0.45, 0.95, smooth(peaks.tree - 30, peaks.tree + 20, altitude))) : 0
         ) *
-        (1 - 0.85 * smooth(peaks.wall ? 0.24 : 0.34, peaks.wall ? 0.38 : 0.52, steep + (jitter3 - 0.5) * 0.12));
+        (1 -
+          /* on the wall rock shows in dark ribs, fewer where it is highest: there it is ice */
+          (peaks.wall ? 0.9 - 0.4 * smooth(peaks.snow + 60, peaks.snow + 230, altitude) : 0.85) *
+            smooth(peaks.wall ? 0.24 : 0.34, peaks.wall ? 0.38 : 0.52, steep + (jitter3 - 0.5) * 0.12));
       colour = mix3(colour, SNOW, snowAmount);
       const slope = Math.hypot(slopeX, slopeZ) || 1,
         shaded = lit(colour, normal, sunlit, SEA + height, 1),
@@ -171,9 +178,9 @@ export function paintPeaks(strokes, W) {
       }
       /* under it a broad stroke along the ridge, that follows its crest and leaves no sky behind it */
       {
-        const halfLength = radius * 0.017,
+        const halfLength = radius * (crag ? 0.012 : 0.017),
           ridgePoint = along => [x - negCosB * along, high(x - negCosB * along, z + sinB * along), z + sinB * along],
-          width = step * Math.min(slope, 2.4) * 1.15 + radius * 0.014;
+          width = step * Math.min(slope, 2.4) * 1.15 + radius * (crag ? 0.006 : 0.014);
         marks.push([
           ridgePoint(-halfLength), [x, height, z], ridgePoint(halfLength), width, width * 0.42, times(shaded, tone1),
           times(shaded, tone2), birth, 0.2 + 0.2 * jitter2, seed, air

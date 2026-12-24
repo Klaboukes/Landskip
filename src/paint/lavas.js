@@ -117,17 +117,18 @@ export function* lavaSkin(stroke, ranked, W, cx, cz, wide, shade, dice, begin) {
           skew = between(-0.35, 0.35);
         let r = size * between(0.3, 0.6);
         for (let k = 0; k < bows; k++) {
-          r += size * between(0.22, 0.46);
-          const off = skew * k + between(-0.12, 0.12),
+          r += size * between(0.2, 0.4);
+          const spread = open * between(0.7, 1.15),
+            off = skew * k + between(-0.12, 0.12),
             at = turn => on(x + Math.cos(way + turn + off * 0.4) * r, z + Math.sin(way + turn + off * 0.4) * r, 0.05 + 0.02 * k),
             facing = [Math.cos(way) * 0.75, 0.6, Math.sin(way) * 0.75],
             sunny = toSun(Math.cos(way), Math.sin(way));
-          line([at(-open), at(0), at(open)], size * between(0.24, 0.36), tint, facing, light, 1.25 + 0.3 * sunny);
+          line([at(-spread), at(0), at(spread)], size * between(0.28, 0.42), tint, facing, light, 1.1 + 0.25 * sunny);
           ranked(between(0.7, 1));
-          line([at(-open * 0.85), at(0), at(open * 0.85)].map(([px, py, pz]) => [px - Math.cos(way) * size * 0.17, py - 0.02, pz - Math.sin(way) * size * 0.17]),
-            size * 0.12, times(tint, 0.55), [0, 1, 0], light * 0.4, 0.9);
+          line([at(-spread * 0.85), at(0), at(spread * 0.85)].map(([px, py, pz]) => [px - Math.cos(way) * size * 0.17, py - 0.02, pz - Math.sin(way) * size * 0.17]),
+            size * 0.13, times(tint, 0.72), [0, 1, 0], light * 0.4, 0.9);
         }
-      } else if (roll < 0.85) {
+      } else if (roll < 0.9) {
         /* a plate that tilted as the crust gave way */
         const dx = Math.cos(way),
           dz = Math.sin(way),
@@ -144,12 +145,18 @@ export function* lavaSkin(stroke, ranked, W, cx, cz, wide, shade, dice, begin) {
             size * between(0.34, 0.46), tint, [-dz * 0.45, 0.85, dx * 0.45], light, 1.4 - k * 0.14, 0, 0.45);
         }
       } else {
-        /* a crack */
-        const bend = between(-0.8, 0.8),
-          long = size * between(1.5, 3.4),
-          knee = [x + Math.cos(way) * long, z + Math.sin(way) * long];
-        line([on(x - Math.cos(way - bend) * long, z - Math.sin(way - bend) * long), on(x, z), on(...knee)], size * between(0.1, 0.2),
-          times(tint, 0.25), [0, 1, 0], light * 0.2, 0.8, 1, 0.5);
+        /* a crack, from corner to corner */
+        let px = x,
+          pz = z,
+          turn = way;
+        for (let k = 0; k < 3; k++) {
+          const long = size * between(0.5, 1),
+            next = [px + Math.cos(turn) * long, pz + Math.sin(turn) * long];
+          line([on(px, pz), on((px + next[0]) / 2, (pz + next[1]) / 2), on(...next)], size * between(0.12, 0.24), times(tint, 0.42), [0, 1, 0],
+            light * 0.3, 0.85, 0, 0.6);
+          [px, pz] = next;
+          turn += between(0.3, 0.9) * (k % 2 ? 1 : -1);
+        }
       }
     }
   }

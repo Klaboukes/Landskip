@@ -90,7 +90,7 @@ const PKIND = {
    (a senita) */
 const CACTUS = {
   saguaro: {w: 0.06, arms: 1}, cardon: {w: 0.07, trunk: 0.2, branch: 7}, organ: {w: 0.045, stems: 11, spread: 0.24},
-  senita: {w: 0.04, stems: 13, spread: 0.2, shaggy: 1}, galapagos: {w: 0.05, trunk: 0.34, branch: 9, crown: 0.2}, candelabra: {w: 0.04, trunk: 0.42, branch: 15, crown: 0.3}
+  senita: {w: 0.04, stems: 13, spread: 0.2, shaggy: 1}, galapagos: {w: 0.058, trunk: 0.26, branch: 7, crown: 0.24}, candelabra: {w: 0.04, trunk: 0.42, branch: 15, crown: 0.3}
 };
 const CKIND = {
   Jasminocereus: 'galapagos', Carnegiea: 'saguaro', Pachycereus: 'cardon', Stenocereus: 'organ', Lophocereus: 'senita', Euphorbia: 'candelabra'
@@ -166,7 +166,7 @@ const BKIND = {
   Suriana: 'egg', Heliotropium: 'mound', Lantana: 'thicket', Ambrosia: 'sage', Aegiceras: 'egg', Volkameria: 'drape',
   Ipomoea: 'vase', Combretum: 'spray', Byrsonima: 'vase', 'Senna alata': 'spikes',
   Acanthosicyos: 'spiny', Tetraena: 'mound', Rhigozum: 'thorn', Arthraerua: 'wands', Tamarix: 'wands',
-    Parkinsonia: 'airy'
+    Parkinsonia: 'airy', Cordia: 'thicket', Cryptocarpus: 'drape', Gossypium: 'vase', Miconia: 'egg', Nolana: 'mound', Psidium: 'egg'
 };
 
 const frames = new Map();

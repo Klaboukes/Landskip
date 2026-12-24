@@ -182,6 +182,7 @@ export const uniforms = {
      way the swell runs under water, uSurge: where its waves are now (wind.js; paint.js sets them) */
   uIce: {value: 0},
   uSurf: {value: 1}, /* how much surf runs up the shore */
+  uStill: {value: new THREE.Vector3(1e6, 1e6, 1)}, /* a lagoon, where none does: x, z, how far it reaches */
   uIceS: {value: new THREE.Vector3(0.8, 0.8, 0.85)},
   uIceB: {value: new THREE.Vector3(0.3, 0.36, 0.4)},
   uBank: {value: new THREE.Vector4(1, 0, 0, 0)},
@@ -255,6 +256,9 @@ vec3 bareGround(float up) {
 `;
 export const commonGLSL = (mapSize, gridSize) => /* glsl */ `
 uniform float uIce, uSurf;
+uniform vec3 uStill;
+/* how much surf there is at a place */
+float surfAt(vec2 place) { return uSurf * smoothstep(uStill.z, uStill.z * 1.2, distance(place, uStill.xy)); }
 uniform vec3 uIceS, uIceB;
 uniform float uTime, uT0, uMirror, uWash, uTone, uHaze, uSea, uCloud, uCloudS, uWind, uPuff, uShadow, uBack, uExpo;
 uniform vec2 uRes, uSwell, uPools;
@@ -996,7 +1000,7 @@ void main() {
 #endif
     markLength *= 1. - .4 * gust;
     /* surf: where the water runs out, some of the flecks turn into pale touches laid along the shore */
-    surf = (1. - smoothstep(.12, .9, depth)) * step(1. - .8 * uSurf, fract(seed * 7.13)) * (1. - icy);
+    surf = (1. - smoothstep(.12, .9, depth)) * step(1. - .8 * surfAt(place), fract(seed * 7.13)) * (1. - icy);
     vec2 groundSlope = vec2(0.);
     if (surf > 0.) {
       groundSlope = vec2(groundH(place + vec2(1.2, 0.)) - groundH(place - vec2(1.2, 0.)),

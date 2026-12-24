@@ -86,7 +86,9 @@ export const KEEPS = {
   ],
   dark: [
     'nightjar', 'spottednightjar', 'nighthawk', 'lessernighthawk', 'largetailed', 'pipistrelle', 'jpipistrelle', 'freetail', 'egyptianfreetail', 'strawbat', 'flyingfox',
-    'pacificfox', 'bulldogbat'
+    'pacificfox', 'bulldogbat',
+    /* a gull that feeds on squid far out, by night alone */
+    'swallowtailedgull'
   ]
 };
 /* FLOCKS THAT ROOST ON THE WATER'S EDGE. A flock of these on the wing by day stands in the shallows at night (roosting

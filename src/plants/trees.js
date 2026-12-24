@@ -109,7 +109,7 @@ const BROAD = {
   /* palo santo: a short trunk and wide boughs that fork and fork again into a round lace of twigs, all of it silver */
   palosanto: {
     clear: 0.22, limbs: 6, rise: 0.75, deep: 0.76, shape: 'dome', cw: 1, lumps: 11, lump: 0.34, flat: 0.8, dabs: 3, airy: 0.6, leaf: 0.7, body: 0,
-    gnarl: 0.55, tw: 1, lean: 0.06, bark: 'gum'
+    gnarl: 0.55, tw: 1, lean: 0.06, bark: 'gum', twigs: 9
   },
   /* a daisy that grew into a tree: slim stems, bare to the top, and there a low dome of small round heads of leaf, as even
      as if it were clipped */
@@ -350,8 +350,8 @@ function wood(rank, start, middle, end, width, bark, sunlight, lightBark, shape 
    brush has its full width only an eighth of the way along such a mark, so begun at the ground the tree stood on a
    point. That eighth lies under the ground */
 export const rooted = (foot, top) => raise(foot, -0.16 * Math.max(0, top[1] - foot[1]));
-/* bare twigs: fine strokes that fan up and out from centre */
-function twigs(rank, centre, r, bark, sunlight, count) {
+/* bare twigs: fine strokes that fan up and out from centre; thin: their width, in shares of the common one */
+function twigs(rank, centre, r, bark, sunlight, count, thin = 1) {
   const barkColour = lit(
     [bark[0] * 1.3 + 0.03, bark[1] * 1.3 + 0.03, bark[2] * 1.3 + 0.04], [0, 0.6, 0], sunlight, centre[1]
   );
@@ -367,7 +367,7 @@ function twigs(rank, centre, r, bark, sunlight, count) {
     stroke(
       rank, raise(centre, -r * 0.25),
       [(centre[0] + end[0]) / 2 + between(-0.1, 0.1) * r, (centre[1] + end[1]) / 2, (centre[2] + end[2]) / 2], end,
-      0.06 + r * 0.025, colour, times(colour, 1.3), 1, 0.5
+      (0.06 + r * 0.025) * thin, colour, times(colour, 1.3), 1, 0.5
     );
     /* and a finer one from it, seen only near by */
     const angle2 = angle + between(-0.8, 0.8),
@@ -376,7 +376,7 @@ function twigs(rank, centre, r, bark, sunlight, count) {
         end[2] + Math.sin(angle2) * length * 0.4
       ];
     stroke(
-      2, toward(centre, end, 0.6), toward(toward(centre, end, 0.6), end2, 0.5), end2, 0.03 + r * 0.012, colour,
+      2, toward(centre, end, 0.6), toward(toward(centre, end, 0.6), end2, 0.5), end2, (0.03 + r * 0.012) * lerp(thin, 1, 0.4), colour,
       times(colour, 1.3), 1, 0.55
     );
   }
@@ -876,7 +876,7 @@ function broad(x, y, z, height, plant, sunlight, density, build) {
   const crownLeaf = leaf && vary(leaf, 0.14);
   for (const mass of masses) {
     if (bare) {
-      twigs(1, toward(axis, mass.c, 0.75), mass.rc * 1.1, def.trunk, sunlight, 5);
+      twigs(1, toward(axis, mass.c, 0.75), mass.rc * 1.1, def.trunk, sunlight, build.twigs || 5, build.twigs ? 0.5 : 1);
       if (bloom && build.full)
         lump(
           mass.c, mass.rc, mass.ry, mass.ne, vary(bloom, 0.1), shadedSun(mass.t), {...lumpBuild, core: 1, dabs: 3, lights: 2, droop: 0}, null,

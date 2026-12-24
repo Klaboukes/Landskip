@@ -630,6 +630,8 @@ function setLight(given) {
       iceLit = lit([0.36, 0.44, 0.5], upNormal, 1, SEA);
     uniforms.uIce.value = UNDER ? 0 : W.ice || 0;
     uniforms.uSurf.value = W.biomeDef.creeks ? 0.12 : W.biomeDef.still ? 0.03 : 1; /* no surf runs up a creek, nor on still water (still) */
+    if (W.lagoon) uniforms.uStill.value.set(W.lagoon.x, W.lagoon.z, W.lagoon.r * W.lagoon.long * 1.3);
+    else uniforms.uStill.value.set(1e6, 1e6, 1);
     uniforms.uIceS.value.set(snowLit[0], snowLit[1], snowLit[2]);
     uniforms.uIceB.value.set(iceLit[0], iceLit[1], iceLit[2]);
   }
@@ -2203,7 +2205,7 @@ const seaMesh = hang(
               reach = .1 + .22 * lap + (noise.g - .5) * .3;
             float foam = smoothstep(reach + .2, reach - .05, depth)
                 * smoothstep(.44, .64, foamNoise.r * .65 + foamNoise.b * .35);
-            foam *= (1. - iceAmount) * uSurf;
+            foam *= (1. - iceAmount) * surfAt(vW.xz);
             color = mix(color, uPale * (.85 + .3 * foamNoise.g), foam * .5);
             alpha = max(alpha, foam * .6);
             /* a frozen lake: the ice over all of it, nothing of the mirror */

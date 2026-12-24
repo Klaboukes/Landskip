@@ -10,6 +10,7 @@ import {windOf, swellOf} from './wind.js';
 import {passers, passages} from './passage.js';
 import {crowds} from './crowds.js';
 import {spreadOut} from './ponds.js';
+import {shoreFolk} from './ashore.js';
 import {colony, floes, haulOut, hunts, iceberg, offing, openWay} from './icecoast.js';
 import {showers} from './shower.js';
 import {fungi} from './fungi.js';
@@ -1686,6 +1687,8 @@ function shoreLife(W, groups, others = []) {
     const kind = {key, def},
       fit = places
         .filter(place => place.height >= def.at[0] && place.height <= def.at[1] && place.slope <= (def.flat || 0.3))
+        /* a crab of the rock (rock) keeps to the lava */
+        .filter(place => !def.rock || (W.lava && W.lava.at(place.x, place.z) > 0.8))
         .map(place => ({...place, score: place.nearest + 24 * R()}))
         .sort((a, b) => a.score - b.score);
     let wanted = draw(R, def.groups),
@@ -3820,6 +3823,7 @@ export function makeWorld(seed, opt = {}) {
   animals(W, R);
   colony(W);
   haulOut(W);
+  if (region.ashore) shoreFolk(W);
   offing(W);
   if (region.gardens) {
     W.garden = {ways: stretches(W)};

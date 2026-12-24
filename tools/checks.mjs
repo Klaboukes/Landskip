@@ -2,6 +2,8 @@
 //   node tools/checks.mjs          everything, with seeds 1 to 50
 //   node tools/checks.mjs 300      the same with seeds 1 to 300
 // 1. Every module under src/ and tools/ parses, and the page's own find each other: what one imports, another exports.
+//    And a world of every region is painted for some seconds, without a screen (headless.mjs): a name that a painter uses and nothing gives
+//    is not seen by the parser (a merge lost two of them so, 2026-12-24).
 // 2. A seed fixes the world: each is made twice, the second time in the opposite order, so that a world that leans on the one made
 //    before it shows as well. Math.random is taken away the whole time: a world that asks for it fails.
 //    The first time it is listened to as well (src/sound/ear.js): every voice has a level that can be played, and the world is the same as one
@@ -264,6 +266,27 @@ if (!found.length) {
   if (run.status !== 0) fault(`the page does not start (tools/headless.mjs):\n${run.stderr || run.error}`);
 }
 console.log(`${modules.length} modules read`);
+if (!found.length) {
+  const {BIOMES} = await import('../src/world/nature.js'), regions = Object.keys(BIOMES), began = performance.now(), hands = Math.min(4, HANDS);
+  const painted = keys => `const until = async there => {
+      for (let i = 0; !there() && i < 600; i++) { PW.run(0.2, 5); await new Promise(rest => setTimeout(rest, 0)); }
+    };
+    await until(() => PW.W);
+    for (const biome of ${JSON.stringify(keys)}) {
+      PW.another(7, {biome});
+      await until(() => PW.W.biome === biome && PW.W.seed === 7);
+      PW.run(3, 5);
+      console.log(PW.W.biome);
+    }
+    process.exit(0)`;
+  const parts = Array.from({length: hands}, (_, hand) => regions.filter((_, i) => i % hands === hand));
+  const runs = await shareOut(parts.map(keys => () => node('--import', './tools/headless.mjs', '--input-type=module', '--eval', painted(keys))));
+  for (const [i, run] of runs.entries()) {
+    const done = run.stdout.split('\n').map(line => line.trim()).filter(Boolean), left = parts[i].filter(key => !done.includes(key));
+    if (run.status !== 0 || run.stderr || left.length) fault(`a world of ${left[0] || parts[i].join(', ')} is not painted:\n${run.stderr.slice(0, 1500)}`);
+  }
+  console.log(`a world of each of ${regions.length} regions painted in ${((performance.now() - began) / 1000).toFixed(0)} s`);
+}
 
 /* 2. the worlds: each process has a run of seeds and the first one of the next run, so that every world is still made once after the
    seed before it and once after the seed behind it; what two processes made of the same seed must agree as well */

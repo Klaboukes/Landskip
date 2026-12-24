@@ -38,7 +38,9 @@ export const PLACES = [
   /* the west side, by the Gerlache Strait */
   {biome: 'antarctic', at: [-65, -62.5]},
   /* and the regions that came later (newlands.js), whose files say it themselves */
-  ...Object.entries(LANDS).map(([biome, {PLACE}]) => ({biome, at: PLACE.at}))
+  ...Object.entries(LANDS).map(([biome, {PLACE, PARTS}]) => ({
+    biome, at: PLACE.at, ...(PARTS && {parts: PARTS.map(part => part.key)})
+  }))
 ];
 /* what a region is called on the globe: short, a place rather than a kind of land */
 export const NAMES = {
@@ -49,6 +51,14 @@ export const NAMES = {
   antarctic: 'Antarctica',
   ...Object.fromEntries(Object.entries(LANDS).map(([biome, {PLACE}]) => [biome, PLACE.name]))
 };
+/* the names as one meets them turning the ball: from the Pacific eastward by each region's first mark, the Arctic before
+   them all and the Antarctic after, so that neighbours stand together */
+const POLAR = 65;
+const eastward = biome => {
+  const [lat, lon] = PLACES.find(place => place.biome === biome).at;
+  return Math.abs(lat) < POLAR ? lon : -360 * Math.sign(lat);
+};
+export const REGIONS = Object.keys(NAMES).sort((a, b) => eastward(a) - eastward(b));
 /* WORLDS KNOWN TO BE GOOD: those README.md and docs/WORLDS.md name, each looked at. Who asks for a region or a season for the
    first time gets such a one, where there is one. By their numbers alone: where they lie is asked of kindOf, so a
    number that a change to world.js sends to another region is simply offered there. Look the list through after such

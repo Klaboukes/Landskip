@@ -678,12 +678,13 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
         ink(960 + at + k);
         mark(
           spot[0], spot[1], spot[2] * 0.92, spot[0] - 0.01, lerp(spot[1], hem, 0.55), spot[2] * 0.98 + sway(k) * 0.4,
-          spot[0] - 0.025 + sway(k), hem, spot[2] * 0.95, 0.3, tone, tone, 0, 0.35, 0.026, seen
+          spot[0] - 0.025 + sway(k), hem, spot[2] * 0.95, 0.3, tone, tone, 0, 0.35, 0.03 + 0.002 * k, seen
         );
       }
       if (midDetail <= 0) continue;
       /* they are rooted high on the flank, under the hair of the back, and hardly differ from what they lie on: pale ones
-         looked like feathers stuck on it */
+         looked like feathers stuck on it. Each lies clear of the hide and of the next (its lift): level with it, they
+         cut in and out of it at every step, and flickered */
       for (let k = 0; k < 26; k++) {
         const own = hash(seed, 1000 + at + k),
           along = (k * 0.618034 + 0.07 * own) % 1,
@@ -699,8 +700,8 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
           back = lerp(0.015, 0.07, hash(seed, 1080 + k));
         ink(1000 + at + k);
         mark(
-          spot[0] + 0.02, spot[1] + 0.02, out * 0.96, spot[0], lerp(spot[1], hem, 0.5), out, spot[0] - back + sway(k), hem, out,
-          lerp(0.1, 0.16, own), c1, c2, k & 1 ? 2 : 1, 0.6, 0.034 + 0.003 * low,
+          spot[0] + 0.02, spot[1] + 0.02, out * 1.02, spot[0], lerp(spot[1], hem, 0.5), out, spot[0] - back + sway(k), hem, out,
+          lerp(0.1, 0.16, own), c1, c2, k & 1 ? 2 : 1, 0.35, 0.058 + 0.0016 * k,
           midDetail * smooth(-0.5, 0.1, s * eyeSide + 0.35)
         );
       }

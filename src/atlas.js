@@ -228,8 +228,11 @@ function hang(file) {
   };
   picture.decode().then(show, () => {});
 }
-/* fetched beforehand, so that a card does not wait for its picture */
+/* fetched beforehand, so that a card does not wait for its picture: two megabytes that nobody asked for, so not where
+   the visitor saves data or the line is slow (a browser that does not say has them fetched) */
 const fetchPictures = () => {
+  const line = navigator.connection;
+  if (line && (line.saveData || /2g|3g/.test(line.effectiveType))) return;
   if (!earth.querySelector('.view').offsetWidth) return;
   const files = [...Object.keys(NAMES).map(biome => pictureOf(biome)), ...PLACES.map(place => pictureOf(place.biome, place))];
   for (const file of new Set(files)) new Image().src = FOLDER + file;

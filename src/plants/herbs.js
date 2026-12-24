@@ -344,9 +344,12 @@ const FLOWER = {
   Tacca: {head: 'spider', r: 0.05, n: 8, st: 1, lf: 'lobed', ll: 0.6, sc: [0.2, 0.26, 0.12]},
   /* boat-shaped red bracts, one over the other, among leaves like a banana's */
   /* Borneo (borneo.js) */
-  Cheilocostus: {head: 'spike', len: 0.2, w: 0.36, fl: 'cup', few: 5, dense: 1, c2: [0.6, 0.07, 0.06], st: 2, lf: 'broad', ll: 0.3, lw: 0.3, lc: [0.1, 0.28, 0.07], leaves: 7},
-  Arundina: {head: 'cup', r: 0.032, n: 5, per: 2, st: 5, pw: 0.6, up: 0.35, hub: [0.55, 0.1, 0.42], lf: 'sword', ll: 0.3, lw: 0.07, lc: [0.16, 0.32, 0.09]},
-  Ixora: {head: 'cup', r: 0.05, n: 9, per: 3, st: 3, pw: 0.4, up: 0.5, hub: [0.8, 0.2, 0.06], lf: 'broad', ll: 0.26, lw: 0.4, lc: [0.06, 0.2, 0.05]},
+  Cheilocostus: {head: 'spike', len: 0.2, w: 0.36, fl: 'cup', few: 5, dense: 1, c2: [0.6, 0.07, 0.06], st: 2, lf: 'broad', ll: 0.3,
+    lw: 0.3, lc: [0.1, 0.28, 0.07], leaves: 7},
+  Arundina: {head: 'cup', r: 0.032, n: 5, per: 2, st: 5, pw: 0.6, up: 0.35, hub: [0.55, 0.1, 0.42], lf: 'sword', ll: 0.3, lw: 0.07,
+    lc: [0.16, 0.32, 0.09]},
+  Ixora: {head: 'cup', r: 0.05, n: 9, per: 3, st: 3, pw: 0.4, up: 0.5, hub: [0.8, 0.2, 0.06], lf: 'broad', ll: 0.26, lw: 0.4, lc: [0.06,
+    0.2, 0.05]},
   Heliconia: {head: 'spike', len: 0.34, w: 0.2, fl: 'pea', few: 7, dense: 1, c2: [0.95, 0.75, 0.12], st: 1, lf: 'broad', ll: 0.85, lw: 0.26, lc: [0.09, 0.26, 0.06], leaves: 6},
   Lythrum: {head: 'spike', len: 0.42, w: 0.09, fl: 'star', dense: 1, st: 4, lf: 'stem', ll: 0.12, lw: 0.2, leaves: 7},
   Dactylorhiza: {head: 'spike', len: 0.36, w: 0.2, fl: 'brush', dense: 1, pale: 0.3, st: 1, lf: 'strap', ll: 0.45, lw: 0.1},

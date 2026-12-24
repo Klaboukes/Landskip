@@ -983,7 +983,8 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
       const along = lerp(0.3, 0.84, k / 5),
         long = lerp(0.3, 0.16, k / 5) * (0.9 + 0.3 * hash(seed, k + own * 7));
       onHead(
-        along, -0.05, s * lerp(0.2, 0.12, k / 5), along - 0.05, -0.05 - long * 0.6, s * lerp(0.27, 0.17, k / 5), along - 0.13, -0.08 - long,
+        along, -0.05, s * lerp(0.2, 0.12, k / 5), along - 0.05, -0.05 - long * 0.6, s * lerp(0.27, 0.17, k / 5),
+          along - 0.13, -0.08 - long,
         s * lerp(0.2, 0.12, k / 5), 0.13, hair, tip, 1, 0.35, 0.046, share
       );
     }

@@ -16,7 +16,8 @@ import {
   valueNoise, fbm, groundAt, woodAt, fieldAt, reefAt, gardenAt, LAYOUTS, inBelt
 } from '../world/world.js';
 import {
-  STROKE_SIZE, layer, put, lie, more, uniforms, commonGLSL, strokeMesh, strokeMat, plainMat, weather, inBanks, passing, FINE, fine,
+  STROKE_SIZE, layer, put, lie, more, uniforms, commonGLSL, strokeMesh, strokeMat, plainMat, weather, inBanks, passing,
+    FINE, fine,
   GROUND, uGround
 } from './brush.js';
 import {paintPeaks} from './peaks.js';
@@ -1063,7 +1064,8 @@ function lightOn(nx, ny, nz, vis, y) {
     lightValue[2] = SUNC[2] * direct * 1.5 + AMBIENT[2] * 0.95 * soft;
     /* water brown with silt lets no blue through: there the edge of a river was a hem of turquoise (silt) */
     if (W.ground.silt)
-      for (let i = 0; i < 3; i++) lightValue[i] = (SUNC[i] * direct * 0.8 + AMBIENT[i] * 0.6 * soft) * [1, 0.86, 0.66][i];
+      for (let i = 0; i < 3; i++) lightValue[i] = (SUNC[i] * direct * 0.8 + AMBIENT[i] * 0.6 * soft) * [1, 0.86,
+        0.66][i];
     if (reefLight > 0) {
       const down = Math.exp(-(SEA - y) * 0.02);
       for (let i = 0; i < 3; i++)

@@ -238,7 +238,8 @@ const BUILD = {
      Some slow, heavy beats, and then it sails. casque: how high that stands over the bill, and whether it turns up */
   hornbill: {
     bb: 0.15, bf: 0.1, bd: 0.062, bw: 0.058, nl: 0.075, na: 0.06, nw: 0.045, hl: 0.07, hd: 0.052, bk: 0.155, bkw: 0.036, bc: 0.35,
-    bill: 'casque', casque: [0.055, 1], tl: 0.24, tw: 0.075, tail: 'fan', ar: 0.42, c0: 0.25, c1: 0.27, c2: 0.17, fing: 6, fl: 0.06, af: 0.05,
+    bill: 'casque', casque: [0.055, 1], tl: 0.24, tw: 0.075, tail: 'fan', ar: 0.42, c0: 0.25, c1: 0.27, c2: 0.17, fing: 6, fl: 0.06,
+      af: 0.05,
     hb: 0.12, hold: [0.05, -0.02], amp: 0.5, hamp: 0.25, fq: 3.4, mode: 'flap', gl: 0.45, fg: 0.45
   },
   /* a nightjar: long wings and a long tail, a large flat head with hardly a bill; it beats slowly and sails, silent */
@@ -1503,7 +1504,8 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
     /* the white tips of the long feathers, a pale hem along the back of the wing (hem: its colour) */
     if (def.hem) {
       strokeIndex = 180 + k;
-      onWing(0.16, 0.97, 0.98, 0.95, 0.045 * size, shade(def.hem, above ? topLight : bellySideLight), shade(def.hem, above ? topLight : bellySideLight), 0, 0.2, wingLift + 0.004, levelBody);
+      onWing(0.16, 0.97, 0.98, 0.95, 0.045 * size, shade(def.hem, above ? topLight : bellySideLight), shade(def.hem,
+        above ? topLight : bellySideLight), 0, 0.2, wingLift + 0.004, levelBody);
     }
     if (edged) edgedWing(flightColour, handColour, wingLift, 140 + k * 20);
     else if (blunt) {
@@ -1774,13 +1776,15 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
       );
       stroke(
         billX - headLength * 0.5, billY + billWidth * 0.75, 0, billX + billLength * 0.22, billY + billWidth * 0.95 + tall * 0.15, 0,
-        billX + billLength * (turned ? 0.52 : 0.58), billY + billWidth * (turned ? 1.1 : 0.7) + tall * turned, 0, tall * (turned ? 0.62 : 0.8), horn,
+        billX + billLength * (turned ? 0.52 : 0.58), billY + billWidth * (turned ? 1.1 : 0.7) + tall * turned, 0,
+          tall * (turned ? 0.62 : 0.8), horn,
         hornEnd, turned ? 2 : 0, 0.2, 0.0345, levelBody
       );
       if (def.casqueline) {
         const line = shade(def.casqueline, sideLight);
         stroke(
-          billX - headLength * 0.1, billY + billWidth * 0.5, 0, billX + billLength * 0.2, billY + billWidth * 0.6, 0, billX + billLength * 0.42,
+          billX - headLength * 0.1, billY + billWidth * 0.5, 0, billX + billLength * 0.2, billY + billWidth * 0.6, 0,
+            billX + billLength * 0.42,
           billY + billWidth * 0.62, 0, billWidth * 0.26, line, line, 2, 0.2, 0.0352, levelFins
         );
       }
@@ -1851,7 +1855,8 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
       strokeIndex = 68;
       layOn(
         stroke(
-          at + tailLength * 0.05, 0, -reach, at, 0, 0, at + tailLength * 0.05, 0, reach, tailLength * 0.24, bandColour, bandColour, 0, 0.2, 0.024,
+          at + tailLength * 0.05, 0, -reach, at, 0, 0, at + tailLength * 0.05, 0, reach, tailLength * 0.24, bandColour, bandColour, 0, 0.2,
+            0.024,
           levelBody
         ), tailUp
       );

@@ -41,7 +41,8 @@ export const FLORA = {
     {all: [DEEP, OLIVE, MOSS, BOTTLE, GREY, DEEP, FRESH], mast: [MOSS, BOTTLE, OLIVE]}, rgb(0.33, 0.28, 0.24),
     {cover: 1.7, flush: [BRONZE, 0.1], bloom: {mast: [rgb(0.94, 0.88, 0.68), rgb(0.93, 0.8, 0.66)]}}
   ),
-  seraya: tree('Seraya', 'Shorea parvifolia', 'round', 21, 32, 0.29, {all: [FRESH, MOSS, DEEP, BOTTLE, OLIVE, MOSS, DEEP], mast: [FRESH, MOSS, DEEP]},
+  seraya: tree('Seraya', 'Shorea parvifolia', 'round', 21, 32, 0.29, {all: [FRESH, MOSS, DEEP, BOTTLE, OLIVE, MOSS, DEEP], mast: [FRESH,
+    MOSS, DEEP]},
     rgb(0.37, 0.32, 0.27), {cover: 1.7, flush: [RED, 0.12], bloom: {mast: [rgb(0.93, 0.66, 0.68), rgb(0.94, 0.82, 0.74)]}}
   ),
   belian: tree('Bornean ironwood', 'Eusideroxylon zwageri', 'round', 14, 23, 0.33, evergreen([DEEP, BOTTLE, GREY]), rgb(0.3, 0.2, 0.15),
@@ -63,10 +64,12 @@ export const FLORA = {
   bungur: tree('Bungur', 'Lagerstroemia speciosa', 'round', 9, 16, 0.4, evergreen([rgb(0.12, 0.24, 0.07), rgb(0.1, 0.22, 0.06)]),
     rgb(0.46, 0.38, 0.29), {e: [0.35, 4], cover: 0.45, stray: 1.4, bloom: {dry: rgb(0.74, 0.4, 0.78), mast: rgb(0.78, 0.44, 0.78)}}
   ),
-  pedada: tree('Crabapple mangrove', 'Sonneratia caseolaris', 'birch', 8, 15, 0.32, evergreen(rgb(0.13, 0.26, 0.09)), rgb(0.32, 0.28, 0.24), {
+  pedada: tree('Crabapple mangrove', 'Sonneratia caseolaris', 'birch', 8, 15, 0.32, evergreen(rgb(0.13, 0.26, 0.09)), rgb(0.32, 0.28,
+    0.24), {
     trunk2: rgb(0.17, 0.15, 0.12), e: [-0.4, 1.6], stray: 2, cover: 0.8, pencils: 0.6
   }),
-  bakau: tree('Tall-stilt mangrove', 'Rhizophora apiculata', 'round', 8, 15, 0.4, evergreen(rgb(0.045, 0.15, 0.04)), rgb(0.26, 0.17, 0.13), {
+  bakau: tree('Tall-stilt mangrove', 'Rhizophora apiculata', 'round', 8, 15, 0.4, evergreen(rgb(0.045, 0.15, 0.04)), rgb(0.26, 0.17, 0.13),
+    {
     e: [-0.6, 1], stilts: 1, stray: 3, cover: 1.2
   }),
   nibong: tree('Nibong', 'Oncosperma tigillarium', 'palm', 10, 18, 0.17, evergreen(rgb(0.09, 0.22, 0.06)), rgb(0.33, 0.3, 0.26), {
@@ -92,7 +95,8 @@ export const FLORA = {
     solo: 0.7, e: [0.4, 20], bloom: rgb(0.9, 0.14, 0.13)
   }),
   /* and shrubs. The first fills the shade under the trees */
-  leea: shrub('Bandicoot berry', 'Leea indica', 1.8, 4.2, 1.1, evergreen([rgb(0.07, 0.19, 0.05), rgb(0.1, 0.23, 0.06)]), {solo: 0, cover: 0.6}),
+  leea: shrub('Bandicoot berry', 'Leea indica', 1.8, 4.2, 1.1, evergreen([rgb(0.07, 0.19, 0.05), rgb(0.1, 0.23, 0.06)]), {solo: 0,
+    cover: 0.6}),
   yellowsimpoh: shrub('Shrubby simpoh', 'Dillenia suffruticosa', 1.8, 4, 0.9, evergreen(rgb(0.12, 0.27, 0.07)), {
     bloom: {all: rgb(0.97, 0.84, 0.1)}, solo: 0.7, e: [0.3, 12]
   }),
@@ -120,31 +124,37 @@ export const LOW = {
 export const FAUNA = {
   /* a male and his females, in a tree over the river (perched: how near its foot is to the way of the eye, and how far) */
   proboscismonkey: quad('Proboscis monkey', 'Nasalis larvatus', 0.7, [5, 8], 'shore', rgb(0.4, 0.155, 0.06), rgb(0.62, 0.42, 0.24), {
-    len: 0.7, perched: [15, 40], nograze: 1, hood: rgb(0.3, 0.1, 0.045), collar: rgb(0.72, 0.52, 0.32), bellyc: rgb(0.62, 0.5, 0.36),
+    len: 0.7, perched: [12, 38], nograze: 1, hood: rgb(0.3, 0.1, 0.045), collar: rgb(0.72, 0.52, 0.32), bellyc: rgb(0.62, 0.5, 0.36),
     legc: rgb(0.44, 0.385, 0.32), tailc: rgb(0.8, 0.78, 0.72), face: rgb(0.6, 0.33, 0.22), groups: [1, 2]
   }),
-  longtailedmacaque: quad('Long-tailed macaque', 'Macaca fascicularis', 0.42, [5, 12], 'shore', rgb(0.25, 0.2, 0.14), rgb(0.42, 0.37, 0.3), {
-    len: 1.15, deep: 0.5, leg: 0.5, neck: 0.14, na: 0.5, head: 0.34, tail: 1, nograze: 1, ear: 0.5, face: rgb(0.56, 0.42, 0.36), groups: [1, 1]
+  longtailedmacaque: quad('Long-tailed macaque', 'Macaca fascicularis', 0.42, [5, 12], 'shore', rgb(0.25, 0.2, 0.14), rgb(0.42, 0.37, 0.3),
+    {
+    len: 1.15, deep: 0.5, leg: 0.5, neck: 0.14, na: 0.5, head: 0.34, tail: 1, nograze: 1, ear: 0.5, face: rgb(0.56, 0.42, 0.36),
+      groups: [1, 1]
   }),
   pygmyelephant: quad('Bornean elephant', 'Elephas maximus', 2.3, [3, 6], 'shore', rgb(0.215, 0.195, 0.18), rgb(0.3, 0.255, 0.23), {
     len: 1.15, deep: 0.68, leg: 0.42, neck: 0.1, na: 0.15, head: 0.42, trunk: 1, ears: 0.6, thick: 1, groups: [1, 1], few: 1
   }),
   beardedpig: quad('Bearded pig', 'Sus barbatus', 0.85, [2, 6], 'shore', rgb(0.17, 0.135, 0.11), rgb(0.27, 0.22, 0.175), {
-    len: 1.5, deep: 0.52, leg: 0.46, neck: 0.16, na: -0.1, head: 0.5, thick: 1, ear: 0.6, tusk: 1, beard: rgb(0.7, 0.6, 0.44), groups: [1, 1], eats: 'wood'
+    len: 1.5, deep: 0.52, leg: 0.46, neck: 0.16, na: -0.1, head: 0.5, thick: 1, ear: 0.6, tusk: 1, beard: rgb(0.7, 0.6, 0.44), groups: [1,
+      1], eats: 'wood'
   }),
   sambar: quad('Sambar', 'Rusa unicolor', 1.3, [1, 3], 'shore', rgb(0.24, 0.17, 0.115), rgb(0.33, 0.25, 0.17), {
     antler: 'branch', groups: [1, 1]
   }),
   stormsstork: wader("Storm's stork", 'Ciconia stormi', 0.85, [1, 2], rgb(0.05, 0.05, 0.06), {
-    col2: WHITE, two: 'belly', neckc: WHITE, crown: BLACK, face: rgb(0.9, 0.6, 0.3), bill: rgb(0.88, 0.22, 0.12), legc: rgb(0.76, 0.32, 0.24),
+    col2: WHITE, two: 'belly', neckc: WHITE, crown: BLACK, face: rgb(0.9, 0.6, 0.3), bill: rgb(0.88, 0.22, 0.12), legc: rgb(0.76, 0.32,
+      0.24),
     hab: 'shore', groups: [1, 2]
   }),
   rhinoceroshornbill: flock('Rhinoceros hornbill', 'Buceros rhinoceros', 1.6, [2, 2], rgb(0.03, 0.03, 0.036), {
-    under: rgb(0.035, 0.035, 0.04), head: rgb(0.03, 0.03, 0.036), tailc: WHITE, band: BLACK, bill: rgb(0.95, 0.83, 0.55), casque: rgb(0.86, 0.13, 0.04),
+    under: rgb(0.035, 0.035, 0.04), head: rgb(0.03, 0.03, 0.036), tailc: WHITE, band: BLACK, bill: rgb(0.95, 0.83, 0.55), casque: rgb(0.86,
+      0.13, 0.04),
     casque2: rgb(0.97, 0.62, 0.08), casqueline: BLACK, alt: [8, 18], groups: [2, 3]
   }),
   piedhornbill: flock('Oriental pied hornbill', 'Anthracoceros albirostris', 1.05, [2, 6], rgb(0.035, 0.035, 0.04), {
-    under: WHITE, flightu: rgb(0.05, 0.05, 0.055), lining: rgb(0.05, 0.05, 0.055), hem: WHITE, head: rgb(0.035, 0.035, 0.04), tailc: rgb(0.05, 0.05, 0.055),
+    under: WHITE, flightu: rgb(0.05, 0.05, 0.055), lining: rgb(0.05, 0.05, 0.055), hem: WHITE, head: rgb(0.035, 0.035, 0.04),
+      tailc: rgb(0.05, 0.05, 0.055),
     bill: rgb(0.94, 0.88, 0.66), casque: rgb(0.93, 0.86, 0.6), casque2: rgb(0.4, 0.34, 0.24), alt: [5, 13], groups: [1, 2]
   }),
   imperialpigeon: flock('Green imperial pigeon', 'Ducula aenea', 0.75, [4, 12], rgb(0.12, 0.27, 0.16), {
@@ -177,13 +187,15 @@ export const REGION = {
     mast: {name: 'a year when the forest flowers'}
   },
   layouts: {river: 3, hills: 2, wetland: 1.3, coast: 0.9},
-  titles: {river: 'River through the rain forest', hills: 'Rain forest hills', wetland: 'Oxbows of the rain forest', coast: 'Rain forest shore'},
+  titles: {river: 'River through the rain forest', hills: 'Rain forest hills', wetland: 'Oxbows of the rain forest',
+    coast: 'Rain forest shore'},
   hill: [13, 21],
   still: 1,
   dark: 9,
   banks: {sand: [0, 0.5], grass: [0.15, 0.6]},
   creeks: {
-    layouts: ['river', 'wetland'], half: 12.5, more: 5, deep: 2.6, mud: 9, rise: 1, bank: 40, over: 3.4, swell: 1.4, from: -0.92, to: 0.2,
+    layouts: ['river', 'wetland'], half: 12.5, more: 5, deep: 2.6, mud: 9, rise: 1, bank: 40, over: 3.4, swell: 1.4, ahead: 0.54,
+      from: -0.92, to: 0.2,
     above: [4, 7, 5]
   },
   glades: {hills: 2, coast: 2},
@@ -212,13 +224,15 @@ export const REGION = {
   },
   always: ['tualang', 'redmeranti', 'seraya'],
   trees: [
-    'kapur', 'keruing', 'belian', 'simpoh', 'mahang', 'riverfig', 'redsaraca', 'bungur', 'pedada', 'bakau', 'nipa', 'nibong',
+    'tualang', 'redmeranti', 'seraya', 'kapur', 'keruing', 'belian', 'simpoh', 'mahang', 'riverfig', 'redsaraca', 'bungur', 'pedada',
+      'bakau', 'nipa', 'nibong',
     'fishtail', 'treefern', 'rasau', 'casuarina', 'seaalmond'
   ],
   treeN: [6, 8],
   alwaysShrubs: ['leea', 'wildbanana', 'giantalocasia'],
   shrubs: [
-    'torchginger', 'yellowsimpoh', 'senduduk', 'kockiana', 'pagodaflower', 'hibiscus', 'leatherfern', 'naupaka'
+    'leea', 'wildbanana', 'giantalocasia', 'torchginger', 'yellowsimpoh', 'senduduk', 'kockiana', 'pagodaflower', 'hibiscus',
+      'leatherfern', 'naupaka'
   ],
   shrubN: [2, 4],
   low: [
@@ -226,7 +240,8 @@ export const REGION = {
   ],
   flowerN: [3, 5],
   fauna: [
-    'proboscismonkey', 'longtailedmacaque', 'pygmyelephant', 'beardedpig', 'sambar', 'stormsstork', 'adjutant', 'egret', 'purpleheron', 'rhinoceroshornbill',
+    'proboscismonkey', 'longtailedmacaque', 'pygmyelephant', 'beardedpig', 'sambar', 'stormsstork', 'adjutant', 'egret', 'purpleheron',
+      'rhinoceroshornbill',
     'piedhornbill', 'imperialpigeon', 'brahminy', 'serpenteagle', 'largeflyingfox'
   ],
   faunaN: [8, 11],

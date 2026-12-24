@@ -26,12 +26,14 @@ export function planks(dice, foot, height, share, width, bark, sunlight) {
       reach = high * between(0.5, 0.75),
       out = [Math.cos(angle), 0, Math.sin(angle)],
       sunny = out[0] * SUNH[0] + out[2] * SUNH[2],
-      colour = lit(bark, norm([out[0] * 0.4 - out[2] * 0.7, 0.25, out[2] * 0.4 + out[0] * 0.7]), sunlight, foot[1] + high * 0.4,
+      colour = lit(bark, norm([out[0] * 0.4 - out[2] * 0.7, 0.25, out[2] * 0.4 + out[0] * 0.7]), sunlight,
+        foot[1] + high * 0.4,
         0.86 + 0.14 * sunny);
     stroke(
       i < 3 ? 0.3 : 1, [foot[0] + out[0] * width * 0.2, foot[1] + high * 1.2, foot[2] + out[2] * width * 0.2],
       [foot[0] + out[0] * reach * 0.24, foot[1] + high * 0.3, foot[2] + out[2] * reach * 0.24],
-      [foot[0] + out[0] * reach * 1.15, foot[1] - 0.5, foot[2] + out[2] * reach * 1.15], width * between(0.5, 0.66), vary(colour, 0.08),
+      [foot[0] + out[0] * reach * 1.15, foot[1] - 0.5, foot[2] + out[2] * reach * 1.15], width * between(0.5, 0.66),
+        vary(colour, 0.08),
       vary(times(colour, 0.82), 0.12), 1, 0.3
     );
   }
@@ -49,21 +51,26 @@ export function hangings(dice, foot, fork, limbs, width, amount, sunlight) {
     const limb = limbs[Math.floor(R() * limbs.length)],
       from = toward(fork, limb, between(0.35, 0.95)),
       drop = (from[1] - foot[1]) * between(0.3, 0.8),
-      home = R() < 0.65 ? between(0.55, 0.95) : between(-0.5, -0.1) /* how far it comes back to the trunk, or swings out */,
-      end = [lerp(from[0], foot[0], home) + between(-0.6, 0.6), from[1] - drop, lerp(from[2], foot[2], home) + between(-0.6, 0.6)],
+      home = R() < 0.65 ? between(0.55, 0.95) : between(-0.5,
+        -0.1) /* how far it comes back to the trunk, or swings out */,
+      end = [lerp(from[0], foot[0], home) + between(-0.6, 0.6), from[1] - drop, lerp(from[2], foot[2],
+        home) + between(-0.6, 0.6)],
       /* it hangs in a bow: out from its limb first, and in at its foot */
       middle = [
-        lerp(from[0], end[0], -0.15) + between(-1.2, 1.2), from[1] - drop * 0.68, lerp(from[2], end[2], -0.15) + between(-1.2, 1.2)
+        lerp(from[0], end[0], -0.15) + between(-1.2, 1.2), from[1] - drop * 0.68, lerp(from[2], end[2],
+          -0.15) + between(-1.2, 1.2)
       ],
       colour = lit(LIANA, [SUNH[0] * 0.3, 0.3, SUNH[2] * 0.3], sunlight * 0.7, middle[1]);
-    stroke(i ? 2 : 1.4, from, middle, end, width * between(0.045, 0.08) + 0.04, vary(colour, 0.2), vary(times(colour, 1.25), 0.2), 0, 0.35);
+    stroke(i ? 2 : 1.4, from, middle, end, width * between(0.045, 0.08) + 0.04, vary(colour, 0.2), vary(times(colour,
+      1.25), 0.2), 0, 0.35);
     /* leaf on it here and there */
     if (R() < 0.6)
       for (let k = 0; k < 3; k++) {
         const at = toward(from, middle, between(0.2, 1)),
           size = width * between(0.3, 0.55),
           green = lit([0.07, 0.17, 0.045], [SUNH[0] * 0.5, 0.5, SUNH[2] * 0.5], sunlight, at[1]);
-        stroke(2, raise(at, size * 0.5), raise(at, -size * 0.4), raise(at, -size * 1.6), size, vary(green, 0.25), vary(green, 0.35), 2, 0.4, 0.3);
+        stroke(2, raise(at, size * 0.5), raise(at, -size * 0.4), raise(at, -size * 1.6), size, vary(green, 0.25),
+          vary(green, 0.35), 2, 0.4, 0.3);
       }
   }
   const nests = R() < 0.55 * amount ? 1 + (R() < 0.35 ? 1 : 0) : 0;
@@ -74,10 +81,13 @@ export function hangings(dice, foot, fork, limbs, width, amount, sunlight) {
     for (let k = 0; k < 7; k++) {
       const angle = turn + k * 2.4,
         out = between(0.5, 1),
-        tip = [at[0] + Math.cos(angle) * size * out, at[1] + size * between(0.45, 1.05), at[2] + Math.sin(angle) * size * out],
-        middle = [at[0] + Math.cos(angle) * size * out * 0.7, at[1] + size * 0.5, at[2] + Math.sin(angle) * size * out * 0.7],
+        tip = [at[0] + Math.cos(angle) * size * out, at[1] + size * between(0.45, 1.05),
+          at[2] + Math.sin(angle) * size * out],
+        middle = [at[0] + Math.cos(angle) * size * out * 0.7, at[1] + size * 0.5,
+          at[2] + Math.sin(angle) * size * out * 0.7],
         colour = lit(NEST_FERN, norm([Math.cos(angle) * 0.5, 0.75, Math.sin(angle) * 0.5]), sunlight, at[1]);
-      stroke(k < 4 ? 1.4 : 2.5, at, middle, tip, size * 0.24, vary(colour, 0.2), vary(times(colour, 1.15), 0.2), 1, 0.25, 0.35);
+      stroke(k < 4 ? 1.4 : 2.5, at, middle, tip, size * 0.24, vary(colour, 0.2), vary(times(colour, 1.15), 0.2), 1,
+        0.25, 0.35);
     }
   }
 }
@@ -87,8 +97,10 @@ export function hangings(dice, foot, fork, limbs, width, amount, sunlight) {
    of the height); hang: how far the blade falls over past the end of its stalk; torn: cut by the wind into strips;
    clump: how many such stand together; canes: long stems with two rows of leaves instead */
 const GREAT = {
-  banana: {leaves: 8, stem: 0.44, rise: 1.2, stalk: 0.12, blade: 0.56, broad: 0.15, hang: 0.55, torn: 1, clump: 2, canes: 0},
-  aroid: {leaves: 7, stem: 0.06, rise: 1.18, stalk: 0.72, blade: 0.46, broad: 0.36, hang: 1.1, torn: 0, clump: 1, canes: 0},
+  banana: {leaves: 8, stem: 0.44, rise: 1.2, stalk: 0.12, blade: 0.56, broad: 0.15, hang: 0.55, torn: 1, clump: 2,
+    canes: 0},
+  aroid: {leaves: 7, stem: 0.06, rise: 1.18, stalk: 0.72, blade: 0.46, broad: 0.36, hang: 1.1, torn: 0, clump: 1,
+    canes: 0},
   ginger: {leaves: 6, stem: 0, rise: 1.25, stalk: 0, blade: 0.17, broad: 0.034, hang: 0.4, torn: 0, clump: 1, canes: 9}
 };
 const GREAT_OF = {Musa: 'banana', Alocasia: 'aroid', Etlingera: 'ginger', Cheilocostus: 'ginger'};
@@ -103,13 +115,15 @@ function blade(rank, from, angle, pitch, length, broad, hang, leaf, sunlight, to
     middle = [from[0] + dx * out * 0.55, from[1] + up * 0.62 + length * 0.06, from[2] + dz * out * 0.55],
     tip = [from[0] + dx * out, from[1] + up - hang * length * 0.62, from[2] + dz * out],
     aside = [-dz, 0, dx],
-    normal = norm([-dx * Math.sin(pitch - hang * 0.7), Math.max(0.25, Math.cos(pitch - hang * 0.7)), -dz * Math.sin(pitch - hang * 0.7)]);
+    normal = norm([-dx * Math.sin(pitch - hang * 0.7), Math.max(0.25, Math.cos(pitch - hang * 0.7)),
+      -dz * Math.sin(pitch - hang * 0.7)]);
   for (const side of [-1, 1]) {
     const faces = norm([normal[0] + aside[0] * side * 0.55, normal[1], normal[2] + aside[2] * side * 0.55]),
       colour = lit(leaf, faces, sunlight, middle[1], 1.05),
       off = broad * 0.25 * side,
       shift = p => [p[0] + aside[0] * off, p[1] - broad * 0.06, p[2] + aside[2] * off];
-    stroke(rank, from, shift(middle), tip, broad * 0.72, vary(colour, 0.1), vary(times(colour, 1.1), 0.14), 2, 0.22, 0.45);
+    stroke(rank, from, shift(middle), tip, broad * 0.72, vary(colour, 0.1), vary(times(colour, 1.1), 0.14), 2, 0.22,
+      0.45);
   }
   /* the rib, and where a banana's leaf is torn the dark between its strips */
   const rib = lit(mix3(leaf, [0.5, 0.56, 0.26], 0.45), normal, sunlight, middle[1], 1.08);
@@ -133,9 +147,11 @@ export function greatleaf(dice, x, y, z, height, plant, sunlight) {
     turn = R() * TAU,
     clump = build.clump + (build.clump > 1 && R() < 0.5 ? 1 : 0);
   /* the shade among its stalks, that it stands in */
-  const heart = lit(times(oneOf(plant.leaf), 0.5), [-SUNH[0] * 0.4, 0.4, -SUNH[2] * 0.4], sunlight * 0.5, y + height * 0.2);
+  const heart = lit(times(oneOf(plant.leaf), 0.5), [-SUNH[0] * 0.4, 0.4, -SUNH[2] * 0.4], sunlight * 0.5,
+    y + height * 0.2);
   stroke(
-    0.5, [x, y - height * 0.04, z], [x, y + height * 0.14, z], [x, y + height * 0.34, z], height * (build.canes ? 0.34 : 0.26),
+    0.5, [x, y - height * 0.04, z], [x, y + height * 0.14, z], [x, y + height * 0.34, z],
+      height * (build.canes ? 0.34 : 0.26),
     vary(heart, 0.15), vary(heart, 0.25), 2, 0.45
   );
   if (build.canes) {
@@ -154,10 +170,13 @@ export function greatleaf(dice, x, y, z, height, plant, sunlight) {
           at = t < 0.5 ? toward(foot, middle, t * 2) : toward(middle, end, t * 2 - 1),
           way = angle + (k % 2 ? 1 : -1) * between(0.9, 1.5),
           long = height * build.blade * between(0.8, 1.2) * (k < 1 ? 0.75 : 1),
-          tip = [at[0] + Math.cos(way) * long * 0.85, at[1] + long * between(-0.12, 0.25), at[2] + Math.sin(way) * long * 0.85],
-          colour = lit(leaf, norm([Math.cos(way) * 0.3, 0.8, Math.sin(way) * 0.3]), sunlight, at[1], between(0.9, 1.15));
+          tip = [at[0] + Math.cos(way) * long * 0.85, at[1] + long * between(-0.12, 0.25),
+            at[2] + Math.sin(way) * long * 0.85],
+          colour = lit(leaf, norm([Math.cos(way) * 0.3, 0.8, Math.sin(way) * 0.3]), sunlight, at[1], between(0.9,
+            1.15));
         stroke(
-          k % 2 ? 1 : 1.6, at, raise(toward(at, tip, 0.5), long * 0.16), tip, height * build.broad * between(0.9, 1.2), vary(colour, 0.12),
+          k % 2 ? 1 : 1.6, at, raise(toward(at, tip, 0.5), long * 0.16), tip, height * build.broad * between(0.9, 1.2),
+            vary(colour, 0.12),
           vary(times(colour, 1.12), 0.16), 2, 0.25, 0.4
         );
       }
@@ -180,11 +199,14 @@ export function greatleaf(dice, x, y, z, height, plant, sunlight) {
         for (let k = 0; k < 5; k++) {
           const way = angle + k * 1.257,
             end = [top[0] + Math.cos(way) * size * 0.95, top[1] - size * 0.42, top[2] + Math.sin(way) * size * 0.95];
-          stroke(1.6, raise(top, size * 0.15), [lerp(top[0], end[0], 0.6), top[1] + size * 0.12, lerp(top[2], end[2], 0.6)], end, size * 0.52,
+          stroke(1.6, raise(top, size * 0.15), [lerp(top[0], end[0], 0.6), top[1] + size * 0.12, lerp(top[2], end[2],
+            0.6)], end, size * 0.52,
             vary(red, 0.12), vary(times(red, 1.12), 0.12), 2, 0.2, 0.25);
         }
-        stroke(0.7, raise(top, -size * 0.1), raise(top, size * 0.55), raise(top, size * 1.35), size * 0.85, deep, red, 2, 0.2, 0.2);
-        stroke(1.6, raise(top, size * 0.1), raise(top, size * 0.6), raise(top, size * 1.2), size * 0.36, red, times(red, 1.2), 2, 0.3, 0.2);
+        stroke(0.7, raise(top, -size * 0.1), raise(top, size * 0.55), raise(top, size * 1.35), size * 0.85, deep, red,
+          2, 0.2, 0.2);
+        stroke(1.6, raise(top, size * 0.1), raise(top, size * 0.6), raise(top, size * 1.2), size * 0.36, red,
+          times(red, 1.2), 2, 0.3, 0.2);
       }
     }
     return;
@@ -196,7 +218,8 @@ export function greatleaf(dice, x, y, z, height, plant, sunlight) {
       foot = [x + Math.cos(side) * off, y - 0.1, z + Math.sin(side) * off],
       lean = own * between(0, 0.06),
       top = [foot[0] + Math.cos(side) * lean, y + own * build.stem, foot[2] + Math.sin(side) * lean];
-    if (build.stem > 0.1) wood(0, [foot[0], foot[1] - own * 0.06, foot[2]], toward(foot, top, 0.5), raise(top, own * 0.12), own * 0.07, def.trunk, sunlight, null, 1);
+    if (build.stem > 0.1) wood(0, [foot[0], foot[1] - own * 0.06, foot[2]], toward(foot, top, 0.5), raise(top,
+      own * 0.12), own * 0.07, def.trunk, sunlight, null, 1);
     const count = Math.round(build.leaves * (c ? 0.75 : 1) * between(0.85, 1.2));
     for (let i = 0; i < count; i++) {
       const age = (i + 0.5) / count /* the young ones stand up in the middle, the old ones hang lowest */,
@@ -211,10 +234,12 @@ export function greatleaf(dice, x, y, z, height, plant, sunlight) {
         long = own * build.blade * between(0.82, 1.12) * (age < 0.15 ? 0.8 : 1);
       if (build.stalk > 0.3) {
         const colour = lit(mix3(leaf, [0.32, 0.4, 0.16], 0.5), [SUNH[0] * 0.5, 0.3, SUNH[2] * 0.5], sunlight, end[1]);
-        stroke(i < 5 ? 0.4 : 1, top, raise(toward(top, end, 0.55), stalkLong * 0.05), end, own * 0.022 + 0.01, colour, times(colour, 1.15), 1, 0.25);
+        stroke(i < 5 ? 0.4 : 1, top, raise(toward(top, end, 0.55), stalkLong * 0.05), end, own * 0.022 + 0.01, colour,
+          times(colour, 1.15), 1, 0.25);
       }
       blade(
-        i < 4 ? 0.5 : 1, end, angle + between(-0.2, 0.2), build.stalk > 0.3 ? lerp(0.5, -0.25, age) : pitch, long, own * build.broad * between(0.85, 1.15),
+        i < 4 ? 0.5 : 1, end, angle + between(-0.2, 0.2), build.stalk > 0.3 ? lerp(0.5, -0.25, age) : pitch, long,
+          own * build.broad * between(0.85, 1.15),
         build.hang * lerp(0.6, 1.25, age), leaf, sunlight, build.torn && age > 0.25
       );
     }

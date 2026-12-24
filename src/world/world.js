@@ -985,11 +985,13 @@ export function trackAt(W, angle) {
    better half of it the eye goes down there, a few units over the water, and looks along the creek (creekLow: how far
    down it is, 0 to 1); in between it rises over the crowns. CREEK: half how wide the water is and how much that
    changes, how deep, how far the bare mud slopes up from it at low water, how far the land beside it is made over, how
-   high the eye goes (over, and how much more in its swell), on how much of its way it goes down and comes up (from, to),
+   high the eye goes (over, and how much more in its swell), on how much of its way it goes down and comes up (from,
+     to),
    how far over the crowns it is in between (above: at the least, and in its two swells). A region may have other
    figures of its own, and only in some shapes (layouts): in Borneo it is a river under trees three times as tall */
 const CREEK = {
-  half: 9.5, more: 4.5, deep: 1.7, mud: 13, rise: 0.75, bank: 34, over: 3.1, swell: 1.3, ahead: 0.44, from: -0.62, to: -0.02,
+  half: 9.5, more: 4.5, deep: 1.7, mud: 13, rise: 0.75, bank: 34, over: 3.1, swell: 1.3, ahead: 0.44, from: -0.62,
+    to: -0.02,
   above: [9, 8, 6], layouts: null
 };
 export const creekLow = (W, angle) => (W.creek ? smooth(W.creek.from, W.creek.to, Math.sin(angle + W.eye.p4)) : 0);
@@ -1014,7 +1016,8 @@ function carveCreek(W) {
         past = off - half,
         bed = past < 0
           ? -0.12 - CREEK_HERE.deep * (1 - (off / half) ** 2)
-          : -0.12 + CREEK_HERE.rise * smooth(0, CREEK_HERE.mud, past) + (fbm(x * 0.09 + W.nx, z * 0.09 + W.nz, 2) - 0.5) * 0.35 * smooth(0, 5, past);
+          : -0.12 + CREEK_HERE.rise * smooth(0, CREEK_HERE.mud, past) + (fbm(x * 0.09 + W.nx, z * 0.09 + W.nz,
+            2) - 0.5) * 0.35 * smooth(0, 5, past);
       /* the open sea and the wide arms of a delta stay as they are: the creek runs out into them */
       const stays = Math.max(smooth(CREEK_HERE.mud, CREEK_HERE.bank, past), smooth(-1.6, -3.2, height));
       W.h[at] = SEA + Math.min(lerp(bed, height, stays), past < 0 ? bed : 1e9);
@@ -2436,7 +2439,8 @@ export const stoneTop = rock => rock.s * (0.6 + 0.4 * ((rock.r * 7.31) % 1));
 const STUB_OWLS = /^(Tyto|Strix) /; /* a snowy owl hunts over open ground and sits on it, or on a stone */
 const STONE_TOP = 0.88; /* its painted top, in shares of that */
 /* THOSE THAT SIT IN A TREE (perched, in the line of a kind; proboscis.js): each troop gets a tree of its own, beside the
-   way of the eye and rather where that goes low, with as little as may be standing before it; under its crown two or three
+   way of the eye and rather where that goes low,
+     with as little as may be standing before it; under its crown two or three
    boughs that go out to the side, seen from there, and on them the seats, all turned to the open. Where no tree will do
    there is no troop. By dice of its own, so that nothing else in a world changes */
 function perches(W) {
@@ -2451,23 +2455,35 @@ function perches(W) {
       bestScore = -1e9;
     for (const plant of W.plants) {
       const {def} = W.flora[plant.species];
-      if (def.small || def.form !== 'round' || def.h[1] < 14 || taken.some(own => Math.hypot(own.x - plant.x, own.z - plant.z) < 70)) continue;
+      if (def.small || def.form !== 'round' || def.h[1] < 14) continue;
+      if (taken.some(own => Math.hypot(own.x - plant.x, own.z - plant.z) < 70)) continue;
       const [off, angle] = offLoop(W, plant.x, plant.z);
       if (off < nearest || off > furthest || R() < 0.4) continue;
       const tall = lerp(def.h[0], def.h[1], clamp((plant.s - 0.5) * 1.6, 0, 1));
       if (tall < 13) continue;
       const [eyeX, eyeZ] = trackAt(W, angle),
         up = clamp(tall * 0.4, 5.5, 12);
+      /* how many crowns lie across the line from the eye to the seats: from where it is nearest, and from a little before
+         that and after it. The eye is a man's height or two over the water there */
       let before = 0;
-      for (const other of W.plants) {
-        const alongX = plant.x - eyeX,
-          alongZ = plant.z - eyeZ,
-          t = ((other.x - eyeX) * alongX + (other.z - eyeZ) * alongZ) / (alongX * alongX + alongZ * alongZ);
-        if (other === plant || t < 0.05 || t > 1.02) continue;
-        const {h: size, w: across} = W.flora[other.species].def;
-        if (size[1] > up * 0.55 && Math.hypot(eyeX + alongX * t - other.x, eyeZ + alongZ * t - other.z) < 2 + size[1] * across * 0.6) before++;
+      for (const aside of [-0.13, 0, 0.13]) {
+        const [fromX, fromZ] = trackAt(W, angle + aside),
+          fromY = Math.max(groundAt(W, fromX, fromZ), SEA) + 4,
+          alongX = plant.x - fromX,
+          alongZ = plant.z - fromZ,
+          squared = alongX * alongX + alongZ * alongZ;
+        for (const other of W.plants) {
+          const t = ((other.x - fromX) * alongX + (other.z - fromZ) * alongZ) / squared;
+          if (other === plant || t < 0.05 || t > 1.05) continue;
+          const {h: size, w: across} = W.flora[other.species].def,
+            gap = Math.hypot(fromX + alongX * t - other.x, fromZ + alongZ * t - other.z);
+          if (gap > 3 + size[1] * across * 0.5) continue;
+          const height = lerp(size[0], size[1], clamp((other.s - 0.5) * 1.6, 0, 1)),
+            line = lerp(fromY, plant.y + up + 1, t) - other.y;
+          if (line < height + 0.5 && line > height * 0.3 - 1.5) before++;
+        }
       }
-      const score = 2 * creekLow(W, angle) - 0.6 * before - Math.abs(off - 24) / 40 + 0.4 * R();
+      const score = 2 * creekLow(W, angle) - 0.35 * before - Math.abs(off - 20) / 40 + 0.4 * R();
       if (score > bestScore) {
         bestScore = score;
         best = {plant, up, eyeX, eyeZ, thick: tall * 0.012 + 0.06};
@@ -2492,7 +2508,8 @@ function perches(W) {
         const t = 0.34 + (0.58 * (k + lerp(0.35, 0.65, R()))) / seats,
           male = !perch.seats.length;
         perch.seats.push({
-          x: lerp(from[0], to[0], t), y: lerp(from[1], to[1], t) - Math.sin(Math.PI * t) * wide * 0.7 + wide * 0.42, z: lerp(from[2], to[2], t),
+          x: lerp(from[0], to[0], t), z: lerp(from[2], to[2], t),
+          y: lerp(from[1], to[1], t) - Math.sin(Math.PI * t) * wide * 0.7 + wide * 0.42,
           h: facing + (R() < 0.5 ? -1 : 1) * lerp(0.15, 1.75, R()), s: male ? 1 : lerp(0.74, 0.84, R()), male
         });
       }
@@ -3935,7 +3952,8 @@ export function makeWorld(seed, opt = {}) {
   for (const key of floor) W.low.push({key: key, def: growsAs(key, W), k: W.low.length, amount: lerp(0.6, 1, floorDice())});
   W.treeH = 0;
   for (const kind of W.flora)
-    if (!kind.def.small && !kind.def.solo && !kind.def.emergent && !kind.reef) W.treeH = Math.max(W.treeH, kind.def.h[1] * 0.9);
+    if (!kind.def.small && !kind.def.solo && !kind.def.emergent && !kind.reef) W.treeH = Math.max(W.treeH,
+      kind.def.h[1] * 0.9);
   plant(W, R);
   if (W.scene) {
     roost(W);

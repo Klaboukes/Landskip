@@ -15,11 +15,13 @@ const PI = Math.PI,
   FULL_LIGHT = [1, 1, 1],
   /* its body from the seat to the neck: the belly is the widest of it, and hangs out before it */
   TRUNK = [
-    [-0.05, 0, 0.1, 0.12], [-0.01, 0.12, 0.175, 0.17], [0.045, 0.29, 0.205, 0.195], [0.02, 0.47, 0.155, 0.175], [0, 0.6, 0.105, 0.14],
+    [-0.05, 0, 0.1, 0.12], [-0.01, 0.12, 0.175, 0.17], [0.045, 0.29, 0.205, 0.195], [0.02, 0.47, 0.155, 0.175], [0,
+      0.6, 0.105, 0.14],
     [0.035, 0.775, 0.078, 0.088]
   ],
   /* its skull, from the nape to the muzzle: [along, up, half its height, half its breadth] */
-  SKULL = [[-0.085, 0.02, 0.05, 0.05], [-0.05, 0.03, 0.095, 0.085], [0.01, 0.025, 0.105, 0.09], [0.06, -0.01, 0.085, 0.074], [0.105, -0.045, 0.05, 0.055]],
+  SKULL = [[-0.085, 0.02, 0.05, 0.05], [-0.05, 0.03, 0.095, 0.085], [0.01, 0.025, 0.105, 0.09], [0.06, -0.01, 0.085,
+    0.074], [0.105, -0.045, 0.05, 0.055]],
   trunk = makeTube(TRUNK),
   skull = makeTube(SKULL),
   nose = makeTube([[0, 0, 0.022, 0.024], [0, 0, 0.032, 0.034], [0, 0, 0.041, 0.046], [0, 0, 0.026, 0.03]]),
@@ -86,7 +88,8 @@ export function boughs(strokes, baseOpacity, born, perch, shadeAt) {
       gap = Math.hypot(cam.x - to[0], cam.y - to[1], cam.z - to[2]);
     if (gap > 260) continue;
     const light = shadeAt(to[0], to[2]),
-      at = (t, up = 0) => [lerp(from[0], to[0], t), lerp(from[1], to[1], t) - Math.sin(PI * Math.min(t, 1)) * wide * 0.7 + up, lerp(from[2], to[2], t)],
+      at = (t, up = 0) => [lerp(from[0], to[0], t), lerp(from[1], to[1], t) - Math.sin(PI * Math.min(t,
+        1)) * wide * 0.7 + up, lerp(from[2], to[2], t)],
       line = (p, q, s, width, albedo, normal, shape, seed) => {
         const colour = lit(albedo, normal, light, q[1], 0.95);
         put(layer, ...p, ...q, ...s, width, colour, times(colour, 0.94), shape, born, 0.3, baseOpacity, (r + seed) % 1);
@@ -102,7 +105,8 @@ export function boughs(strokes, baseOpacity, born, perch, shadeAt) {
         end = at(1.02 + 0.03 * k, wide * (0.6 + 2.2 * hash(r, k + 40))),
         middle = [end[0] + Math.cos(turn) * out * 0.5, end[1] + out * 0.12, end[2] + Math.sin(turn) * out * 0.5],
         tip = [end[0] + Math.cos(turn) * out, end[1] - out * 0.1, end[2] + Math.sin(turn) * out];
-      line(end, middle, tip, wide * 1.7, times(LEAF, 0.8 + 0.6 * hash(r, k + 60)), [Math.cos(turn) * 0.5, 0.8, Math.sin(turn) * 0.5], 2, 0.35 + k * 0.07);
+      line(end, middle, tip, wide * 1.7, times(LEAF, 0.8 + 0.6 * hash(r, k + 60)), [Math.cos(turn) * 0.5, 0.8,
+        Math.sin(turn) * 0.5], 2, 0.35 + k * 0.07);
     }
   }
 }
@@ -177,7 +181,8 @@ export function sitter(strokes, baseOpacity, born, animal, def, time) {
     headUp = 0.83,
     onHead = (x, y, s = 0) => {
       const along = cosNod * x - sinNod * y;
-      return [headAlong + along * cosTurn - s * sinTurn, headUp + sinNod * x + cosNod * y, along * sinTurn + s * cosTurn];
+      return [headAlong + along * cosTurn - s * sinTurn, headUp + sinNod * x + cosNod * y,
+        along * sinTurn + s * cosTurn];
     };
   const setOn = (tube, k, [along, up, side]) => {
     tube.along[k] = along;
@@ -215,9 +220,11 @@ export function sitter(strokes, baseOpacity, born, animal, def, time) {
     };
     strokeIndex = 1;
     touch([-0.12, 0.02, 0], [-0.15, -0.45, 0], [-0.15, -1, 0], 0.075, white, 0);
-    touch([-0.04, -0.02, 0], [-0.03, 0.34, 0], [0, 0.74, 0], 0.4, view.ahead > 0.2 ? mix3(back, belly, 0.6) : back, 0.01);
+    touch([-0.04, -0.02, 0], [-0.03, 0.34, 0], [0, 0.74, 0], 0.4, view.ahead > 0.2 ? mix3(back, belly, 0.6) : back,
+      0.01);
     touch([0.28, -0.06, 0], [0.16, 0.18, 0], [0.02, 0.2, 0], 0.2, limbs, 0.012);
-    touch(onHead(-0.08, 0.06), onHead(0, 0.03), onHead(0.1, -0.04), 0.2, mix3(cap, face, view.ahead > 0.2 ? 0.45 : 0.1), 0.014);
+    touch(onHead(-0.08, 0.06), onHead(0, 0.03), onHead(0.1, -0.04), 0.2, mix3(cap, face,
+      view.ahead > 0.2 ? 0.45 : 0.1), 0.014);
   }
   if (bodyDetail <= 0) return;
   const near = Math.sign(view.beside || 1);
@@ -265,7 +272,8 @@ export function sitter(strokes, baseOpacity, born, animal, def, time) {
     const u = lerp(1.2, 4.6, (k * 0.618) % 1),
       round = lerp(-1.4, 1.4, (k * 0.7549) % 1);
     tint(mix3(back, cap, 0.35 * (k & 1)));
-    strip(trunk, u + 0.4, u, u - 0.4, round - 0.13, round + 0.13, 90 + k, k & 1 ? 0.92 : 1.12, 0.022, largeDetail * 0.65, 1, 0.06, 1);
+    strip(trunk, u + 0.4, u, u - 0.4, round - 0.13, round + 0.13, 90 + k, k & 1 ? 0.92 : 1.12, 0.022,
+      largeDetail * 0.65, 1, 0.06, 1);
   }
 
   leg(near);
@@ -290,7 +298,8 @@ export function sitter(strokes, baseOpacity, born, animal, def, time) {
     column(shin, 0, 1, 2, own + 7, tone, 0.02, bodyDetail, 1.2, 0);
     const dark = shade(times(limbs, 0.55), tone);
     strokeIndex = own + 13;
-    mark(...foot, ...foot.map((v, i) => lerp(v, toes[i], 0.55) + (i === 1 ? 0.012 : 0)), ...toes, 0.055, dark, dark, 2, 0.2, 0.024, bodyDetail);
+    mark(...foot, ...foot.map((v, i) => lerp(v, toes[i], 0.55) + (i === 1 ? 0.012 : 0)), ...toes, 0.055, dark, dark, 2,
+      0.2, 0.024, bodyDetail);
   }
   /* AN ARM: down beside the belly to the knee; or, as it feeds, up to its mouth */
   function armOf(side) {
@@ -314,7 +323,8 @@ export function sitter(strokes, baseOpacity, born, animal, def, time) {
     mark(...elbow.map((v, i) => lerp(v, hand[i], 0.9)), ...hand, ...end, 0.05, dark, dark, 2, 0.2, 0.032, bodyDetail);
     if (lifts > 0.05) {
       const leafColour = shade(LEAF, 1.1);
-      mark(...hand, hand[0] + 0.04, hand[1] + 0.02, hand[2], hand[0] + 0.1, hand[1] - 0.01, hand[2], 0.05, leafColour, leafColour, 2, 0.2, 0.034, bodyDetail * lifts);
+      mark(...hand, hand[0] + 0.04, hand[1] + 0.02, hand[2], hand[0] + 0.1, hand[1] - 0.01, hand[2], 0.05, leafColour,
+        leafColour, 2, 0.2, 0.034, bodyDetail * lifts);
     }
   }
   /* THE HEAD: a red-brown cap down to the brows, cream cheeks and a beard that stand out round the bare face */
@@ -325,7 +335,8 @@ export function sitter(strokes, baseOpacity, born, animal, def, time) {
     /* behind the face, so that the cap shows over it and beside it from before */
     const rim = (x, y, s, x1, y1, s1, x2, y2, s2, width, colour, tone, push) => {
       const c = shade(colour, tone);
-      mark(...onHead(x, y, s), ...onHead(x1, y1, s1), ...onHead(x2, y2, s2), width, c, times(c, 0.93), 2, 0.2, push, bodyDetail);
+      mark(...onHead(x, y, s), ...onHead(x1, y1, s1), ...onHead(x2, y2, s2), width, c, times(c, 0.93), 2, 0.2, push,
+        bodyDetail);
     };
     strokeIndex = 204;
     const seen = view.ahead * cosTurn + view.beside * sinTurn /* 1: it looks at the eye */,
@@ -339,7 +350,8 @@ export function sitter(strokes, baseOpacity, born, animal, def, time) {
     if (frontal <= 0) return;
     const skin = (x, y, s, x1, y1, s1, x2, y2, s2, width, tone, push) => {
       const c = shade(face, tone);
-      mark(...onHead(x, y, s), ...onHead(x1, y1, s1), ...onHead(x2, y2, s2), width, c, times(c, 0.95), 2, 0.1, push, bodyDetail * frontal);
+      mark(...onHead(x, y, s), ...onHead(x1, y1, s1), ...onHead(x2, y2, s2), width, c, times(c, 0.95), 2, 0.1, push,
+        bodyDetail * frontal);
     };
     strokeIndex = 220;
     skin(0.07, 0.065, -0.035, 0.095, 0.01, -0.032, 0.095, -0.06, -0.01, 0.06, 0.96, 0.046);
@@ -350,7 +362,8 @@ export function sitter(strokes, baseOpacity, born, animal, def, time) {
     for (const s of [-1, 1]) {
       const eye = onHead(0.092, 0.042, s * 0.034);
       strokeIndex = 232 + s;
-      mark(eye[0], eye[1] + 0.012, eye[2], eye[0], eye[1], eye[2], eye[0], eye[1] - 0.014, eye[2], 0.026, dark, dark, 3, 0, 0.056, bodyDetail * frontal * fineDetail);
+      mark(eye[0], eye[1] + 0.012, eye[2], eye[0], eye[1], eye[2], eye[0], eye[1] - 0.014, eye[2], 0.026, dark, dark,
+        3, 0, 0.056, bodyDetail * frontal * fineDetail);
     }
     rim(0.075, 0.068, -0.055, 0.1, 0.076, 0, 0.075, 0.068, 0.055, 0.026, times(cap, 0.8), 1, 0.055);
     /* the nose, over all of it */
@@ -363,7 +376,8 @@ export function sitter(strokes, baseOpacity, born, animal, def, time) {
       strokeIndex = 250;
       for (const s of [-1, 1]) {
         const hole = onHead(0.128, -0.137, s * 0.017);
-        mark(hole[0], hole[1] + 0.006, hole[2], hole[0], hole[1], hole[2], hole[0], hole[1] - 0.008, hole[2], 0.013, under, under, 3, 0, 0.074, largeDetail);
+        mark(hole[0], hole[1] + 0.006, hole[2], hole[0], hole[1], hole[2], hole[0], hole[1] - 0.008, hole[2], 0.013,
+          under, under, 3, 0, 0.074, largeDetail);
       }
     }
   }

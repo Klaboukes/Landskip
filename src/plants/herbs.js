@@ -1215,8 +1215,10 @@ export function reed(brush, closeUp, seed, def, x, z, height, colour, seenValue,
     foot = [x, y, z],
     top = [x + Math.cos(angle) * lean, y + height, z + Math.sin(angle) * lean],
     middle = [x + Math.cos(angle) * lean * 0.3, y + height * 0.54, z + Math.sin(angle) * lean * 0.3],
-    sway = height * 0.2,
-    culmColour = shade(colour, UP_NORMAL(), plantBetween(0.8, 1.15)),
+    /* a bed of reeds stands close, one blade before the next: with the sway of grass, and each blade a colour far from
+       its neighbour's, it flickered near the eye more than anything else on the land */
+    sway = height * 0.13,
+    culmColour = shade(colour, UP_NORMAL(), plantBetween(0.86, 1.1)),
     c2 = times(culmColour, 1.3),
     width = (0.02 + height * 0.012) * stoutness;
   const rankOffset =
@@ -1227,16 +1229,16 @@ export function reed(brush, closeUp, seed, def, x, z, height, colour, seenValue,
       reach
     );
   if (build.leaf === 'straight')
-    for (let i = 0; i < (closeUp ? 3 : 2); i++) {
+    for (let i = 0; i < 2; i++) {
       const leafAngle = touchDice() * TAU,
         length = height * between(0.7, 1.02),
         drift = height * between(0.06, 0.22),
-        bladeColour = vary(culmColour, 0.25);
+        bladeColour = vary(culmColour, 0.14);
       stroke(
         closeUp ? FINE : rankOffset + 0.1 * i, [x + between(-0.08, 0.08), y, z + between(-0.08, 0.08)],
         [x + Math.cos(leafAngle) * drift * 0.35, y + length * 0.58, z + Math.sin(leafAngle) * drift * 0.35],
         [x + Math.cos(leafAngle) * drift, y + length, z + Math.sin(leafAngle) * drift],
-        (0.03 + height * 0.017) * (closeUp ? 0.7 : 1), bladeColour, times(bladeColour, 1.3), 1, 0.3, 0, sway, 0.6, 0, 1,
+        (0.03 + height * 0.017) * (closeUp ? 0.85 : 1), bladeColour, times(bladeColour, 1.3), 1, 0.3, 0, sway, 0.6, 0, 1,
         0, reach
       );
     }
@@ -1247,7 +1249,7 @@ export function reed(brush, closeUp, seed, def, x, z, height, colour, seenValue,
         point = along(foot, middle, top, fraction),
         leafAngle = angle + (i % 2 ? 0.5 : -0.5) + between(-0.5, 0.5) + (stoutness > 1 ? (i % 2) * Math.PI : 0),
         length = height * between(0.16, 0.25) * stoutness,
-        bladeColour = vary(culmColour, 0.25);
+        bladeColour = vary(culmColour, 0.14);
       stroke(
         closeUp ? FINE : rankOffset + 0.12 + 0.08 * i,
         point,

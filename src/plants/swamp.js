@@ -20,7 +20,7 @@ const MOSS = [0.245, 0.27, 0.215];
    (way, its bearing), each of its own length, so that its lower edge is ragged and the light comes through it */
 function curtain(from, way, long, sunlight, rank) {
   const tone = lit(vary(MOSS, 0.2), norm([SUNH[0] * 0.5, 0.25, SUNH[2] * 0.5]), sunlight, from[1], between(0.85, 1.1)),
-    strands = 3 + Math.floor(R() * 3),
+    strands = 3 + Math.floor(R() * 2),
     broad = long * between(0.18, 0.34);
   for (let i = 0; i < strands; i++) {
     const off = ((i + 0.5) / strands - 0.5) * broad + between(-0.05, 0.05),
@@ -116,15 +116,15 @@ export function baldcypress(dice, x, y, z, height, plant, sunlight) {
   for (const [from, to] of [[0.05, 0.33], [0.27, 0.6]]) {
     const wide = girth((from + to) / 2);
     for (const [out, side, breadth, colour, rank] of [
-      [-0.24, 0.14, 0.5, shaded, 0.5], [0.24, -0.1, 0.46, sunny, 0.5], [0.3, 0.16, 0.2, times(sunny, 1.1), 1]
+      [-0.24, 0.14, 0.5, mix3(shaded, body, 0.4), 0.5], [0.24, -0.1, 0.46, sunny, 0.5], [0.3, 0.16, 0.2, times(sunny, 1.1), 1]
     ]) {
       const offset = [(SUNH[0] * out - SUNH[2] * side) * wide, 0, (SUNH[2] * out + SUNH[0] * side) * wide];
       stroke(rank, add(at(from), offset), add(at((from + to) / 2), offset), add(at(to), offset), wide * breadth, colour,
-        times(colour, 1.08), 0, 0.4);
+        mix3(colour, body, 0.55), from > 0.2 ? 1 : 0, 0.4);
     }
   }
   /* its bark hangs in long strips */
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 5; i++) {
     const angle = R() * TAU,
       from = between(0.12, 0.5),
       long = between(0.05, 0.13),
@@ -175,7 +175,11 @@ export function baldcypress(dice, x, y, z, height, plant, sunlight) {
       end = [from[0] + dx * reach, from[1] + climb, from[2] + dz * reach],
       middle = [from[0] + dx * reach * 0.5, from[1] + climb * 0.62 + reach * 0.07, from[2] + dz * reach * 0.5];
     if (leaf) wood(i % 3 ? 1 : HOLDS, from, middle, end, thick * (0.34 - 0.16 * up), bark, sunlight * 0.6, fair);
-    else wood(0.5, from, middle, end, thick * (0.24 - 0.11 * up), mix3(bark, fair, 0.55), sunlight, times(fair, 1.1));
+    else {
+      /* bare, against the sky, a bough is one light stroke: the dark under side that wood gives it was a black hook */
+      const grey = lit(vary(mix3(bark, fair, 0.35), 0.14), norm([SUNH[0] * 0.5 + dx * 0.3, 0.45, SUNH[2] * 0.5 + dz * 0.3]), sunlight, from[1]);
+      stroke(0.5, from, middle, end, thick * (0.19 - 0.08 * up), grey, times(grey, 1.05), 1, 0.3);
+    }
     const plates = slender ? 2 : 2 + (reach > half * 0.8 ? 1 : 0);
     for (let k = 0; k < plates; k++) {
       const along = [0.96, 0.52, 0.76][k],
@@ -187,7 +191,7 @@ export function baldcypress(dice, x, y, z, height, plant, sunlight) {
         ];
       if (leaf)
         lump(centre, size, size * (slender ? 0.62 : 0.4), norm([dx * (0.4 + 0.5 * along), 0.75, dz * (0.4 + 0.5 * along)]), leaf, sunlight,
-          {core: 1, dabs: 4, lights: 2, droop: 0.3, fine: 2}, null, false);
+          {core: 1, dabs: 3, lights: 2, droop: 0.3, fine: 1}, null, false);
       else twigs(k ? 2 : 1, centre, size * 1.05, times(def.trunk, 0.85), sunlight, 3);
     }
     if (R() < def.moss * (leaf ? 1 : 0.7)) {

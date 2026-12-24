@@ -110,7 +110,7 @@ if (part) {
         if (group.cast) continue; /* a spectacle has the sky it asks for */
         const def = FAUNA[group.species.key], does = doing(def, when);
         /* far from any sea nothing lives that needs one */
-        if (world.biomeDef.inland && (def.form === 'crawl' || def.hab === 'swash' || def.needs === 'sea')) fault(`${at}: ${def.name}, far from any sea`);
+        if (world.biomeDef.inland && ((def.form === 'crawl' && !def.gator) || def.hab === 'swash' || def.needs === 'sea')) fault(`${at}: ${def.name}, far from any sea`);
         if (does === 'gone') fault(`${at}: ${def.name} would not be there`);
         if ((does === 'rest') !== !!group.rest) fault(`${at}: ${def.name} should ${does === 'rest' ? 'rest' : 'be about'}`);
         if ((PLAIN[when.hour] || []).includes(def.latin.split(' ')[0])) fault(`${at}: ${def.name}, of all animals`);

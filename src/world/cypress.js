@@ -3,7 +3,7 @@
 // bald cypress, whose trunks flare out into folded feet at the waterline with their knees standing round them, hung with
 // grey moss (plants/swamp.js); in autumn the whole of it is rust red over black. In the glades a sea of sawgrass lies open
 // to the horizon under tall clouds, with tree islands of cabbage palm and live oak on it, and round domes of pond cypress
-// where the ground sinks. The land is hardly a hand higher than its water (sodden: world/swamp.js).
+// where the ground sinks; there the eye follows a slough. The land is hardly a hand higher than its water (sodden: world/swamp.js).
 import {rgb, tree, shrub, evergreen, deciduous, flower, grass, flock, soarer, wader, swimmer, crawler} from './kinds.js';
 
 const SPRING = ['spring'],
@@ -20,7 +20,7 @@ export const FLORA = {
   baldcypress: tree('Bald cypress', 'Taxodium distichum', 'buttress', 15, 27, 0.42, {
     spring: [rgb(0.24, 0.38, 0.1), rgb(0.2, 0.34, 0.09)], summer: [rgb(0.115, 0.22, 0.07), rgb(0.14, 0.25, 0.08)], autumn: RUST, winter: 0
   }, rgb(0.27, 0.235, 0.2), {
-    trunk2: rgb(0.45, 0.42, 0.37), stem: 0.046, foot: 2.9, knees: 13, moss: 0.85, e: [-0.75, 999], wet: [0.25, 0.8], cover: 1.15
+    trunk2: rgb(0.45, 0.42, 0.37), stem: 0.046, foot: 2.9, knees: 10, moss: 0.85, e: [-0.75, 999], wet: [0.25, 0.8], cover: 1.15
   }),
   pondcypress: tree('Pond cypress', 'Taxodium ascendens', 'buttress', 6, 17, 0.3, {
     spring: rgb(0.27, 0.4, 0.13), summer: [rgb(0.17, 0.27, 0.1), rgb(0.2, 0.3, 0.12)], autumn: [rgb(0.43, 0.21, 0.075), rgb(0.38, 0.16, 0.06)], winter: 0
@@ -60,15 +60,15 @@ export const FLORA = {
   carolinawillow: shrub('Coastal plain willow', 'Salix caroliniana', 2, 4.5, 0.8, deciduous(rgb(0.16, 0.29, 0.09), rgb(0.62, 0.5, 0.12)), {
     solo: 1.4, e: [-0.45, 999], wet: [0.1, 0.45]
   }),
-  pondapple: shrub('Pond apple', 'Annona glabra', 2.4, 5, 0.85, evergreen(rgb(0.1, 0.23, 0.06)), {solo: 0.9, e: [-0.5, 999], wet: [0.05, 0.35]})
+  pondapple: shrub('Pond apple', 'Annona glabra', 2.4, 5, 0.85, evergreen(rgb(0.085, 0.185, 0.055)), {solo: 0.7, e: [-0.5, 999], wet: [0.05, 0.35]})
 };
 export const LOW = {
   /* the glades: sawgrass, higher than a man where the peat is deep, and muhly, a pink haze over the ground in autumn */
   sawgrass: grass('Sawgrass', 'Cladium jamaicense', 1, 1.9, {
-    dense: 4,
+    dense: 3,
     col: {all: rgb(0.32, 0.37, 0.14), spring: rgb(0.27, 0.38, 0.12), winter: rgb(0.42, 0.37, 0.18)}
   }),
-  muhly: grass('Gulf muhly', 'Muhlenbergia capillaris', 0.5, 0.95, {sparse: 0.85, col: {all: rgb(0.28, 0.34, 0.14), autumn: rgb(0.46, 0.33, 0.26)}}),
+  muhly: grass('Gulf muhly', 'Muhlenbergia capillaris', 0.5, 0.95, {dense: 1, col: {all: rgb(0.28, 0.34, 0.14), autumn: rgb(0.46, 0.33, 0.26)}}),
   maidencane: grass('Maidencane', 'Panicum hemitomon', 0.6, 1.2, {sparse: 0.75, col: {all: rgb(0.2, 0.36, 0.1), autumn: rgb(0.48, 0.38, 0.16)}}),
   pickerelweed: flower('Pickerelweed', 'Pontederia cordata', 0.6, 1.1, rgb(0.36, 0.3, 0.86), ['spring', 'summer', 'autumn'], 'shore', {spike: 1}),
   arrowhead: flower('Bulltongue arrowhead', 'Sagittaria lancifolia', 0.6, 1.2, rgb(0.97, 0.97, 0.95), WARM, 'shore', {spike: 1}),
@@ -137,9 +137,9 @@ export const REGION = {
       name: 'late autumn', sky: {mist: 2, storm: 0.3, rain: 0.4},
       ground: {grassA: rgb(0.4, 0.36, 0.13), grassB: rgb(0.47, 0.34, 0.16)}, looks: {golden: 2, ember: 1.6, rose: 1.4}
     },
-    winter: {name: 'dry winter', sky: {mist: 1.8, storm: 0.1}, ground: {grassA: rgb(0.42, 0.37, 0.17), grassB: rgb(0.5, 0.42, 0.22)}},
+    winter: {name: 'dry winter', away: ['nighthawk'], sky: {mist: 1.8, storm: 0.1}, ground: {grassA: rgb(0.42, 0.37, 0.17), grassB: rgb(0.5, 0.42, 0.22)}},
     spring: {name: 'spring', sky: {mist: 1.2}, ground: {grassA: rgb(0.26, 0.38, 0.1), grassB: rgb(0.36, 0.4, 0.13)}},
-    summer: {name: 'the wet summer', sky: {storm: 2.2, rain: 2, grey: 1.2, noon: 0.8}, looks: {jade: 1.4, azure: 1.4}}
+    summer: {name: 'the wet summer', away: ['teal', 'americancoot'], sky: {storm: 2.2, rain: 2, grey: 1.2, noon: 0.8}, looks: {jade: 1.4, azure: 1.4}}
   },
   layouts: {wetland: 2.6, lakes: 0.8, river: 1.4, plain: 2.6},
   titles: {wetland: 'Cypress swamp', lakes: 'Lake of the cypresses', river: 'Blackwater river', plain: 'The sawgrass glades'},
@@ -196,19 +196,62 @@ export const PARTS = [
     key: 'glades', where: 'the Everglades and Big Cypress', weight: 1, layouts: ['plain'], inland: 1,
     own: {
       sodden: {lie: 0.17, uneven: 0.3, island: [0.75, 0.5]},
-      always: ['pondcypress', 'cabbagepalm'], cover: 1.1, woodAt: 0.52, wind: 0.8,
+      /* the eye goes along a slough: a lane of open water in the sawgrass, a metre deep, that lilies grow in */
+      creeks: {half: 6, more: 4, deep: 1, mud: 2.5, bank: 12, rise: 0.2, over: 2.7, swell: 1.6, clear: 0.6},
+      always: ['pondcypress', 'cabbagepalm'], cover: 1.1, woodAt: 0.5, aisle: 11, wind: 0.8,
       ground: {
         sand: rgb(0.2, 0.165, 0.115), rock: rgb(0.5, 0.48, 0.42), rock2: rgb(0.6, 0.58, 0.5), grassA: rgb(0.27, 0.31, 0.105),
         grassB: rgb(0.36, 0.35, 0.145), water: rgb(0.03, 0.03, 0.018), bed: rgb(0.13, 0.11, 0.07)
       },
       looks: {azure: 1.8, golden: 1.4, rose: 1, silver: 0.8, jade: 0.9, ember: 0.6}, sky: {noon: 0.9, mist: 0.6, grey: 0.5, storm: 1.3, rain: 1.3}
     },
-    not: ['baldcypress', 'watertupelo', 'sweetspire', 'dwarfpalmetto', 'cardinalflower', 'lizardtail', 'swamphibiscus', 'bulrush', 'waterlettuce']
+    not: ['baldcypress', 'watertupelo', 'sweetspire', 'dwarfpalmetto', 'cardinalflower', 'lizardtail', 'swamphibiscus', 'bulrush', 'waterlettuce', 'barredowl', 'woodduck']
   }
 ];
 export const LORE = `
+Bald cypress: It is a conifer that drops its needles every autumn. One in a swamp of North Carolina is more than 2,600 years old.
+Pond cypress: It stands in round domes, the tallest trees in the middle, where the water is deepest. Fire keeps to the edge of the wet.
+Water tupelo: Its foot swells where the water stands in spring. Bees on its flowers and those of its kin make a well-known honey.
+Red maple: It flowers red before any leaf is out, and its leaves turn red among the first. No tree of eastern America grows in more kinds of place.
+Southern live oak: Its limbs grow longer than the tree is tall, and may rest on the ground. The hull of the USS Constitution has frames of its wood.
+Cabbage palm: It is the state tree of Florida and of South Carolina. After a fire its scorched head grows green again.
+Slash pine: Its thick bark lets grass fires pass below. For two centuries it was cut for its resin, which made ships tight.
+Sweetbay magnolia: When the wind turns its leaves the whole tree flashes silver. Beetles pollinate its flowers, as they did before there were many bees.
+Saw palmetto: Its stem creeps along the ground and grows very slowly, and some may be thousands of years old. Bears are fond of its berries.
+Dwarf palmetto: Its stem stays under the ground and only the fans show. The Houma of Louisiana thatched their houses with them.
+Buttonbush: Its flowers stand in round balls, each with a hundred pins. It grows with its feet in the water, and ducks eat the seeds.
+Wax myrtle: The first settlers boiled its berries for a green wax that made scented candles. Tree swallows live on them in winter.
+Virginia sweetspire: Its white flowers hang over the dark water in long tassels. In autumn it is among the last shrubs to turn, and the reddest.
+Coastal plain willow: It is the first tree on any new mud. Many of the great heron colonies of the south stand in its thickets.
+Pond apple: Its wood is so light that fishermen made floats of the roots. Alligators eat the fruit, and so carry the seeds about.
+Sawgrass: It is no grass but a sedge, and the edges of its leaves are set with fine teeth. It made the Everglades a river of grass.
+Gulf muhly: In autumn its flowers stand over the ground like a pink mist. The Gullah of the coast sew baskets of its near kin, sweetgrass.
+Maidencane: It spreads by runners under water and stands green when the marsh is flooded. Many small fishes hide between its stems.
+Pickerelweed: Its blue spikes open from the bottom up over many days. The seeds can be eaten as nuts.
+Bulltongue arrowhead: It has a starchy root that ducks and muskrats dig for. Its three white petals last a single day.
+Southern swamp lily: Its scent is strongest at night, when moths come for it. The seeds float off and take root where they land.
+Prairie iris: In spring it turns whole wet prairies of Florida blue. The dark lines on its petals lead the bees in.
+Cardinal flower: Its red tubes are too deep for most bees, and hummingbirds pollinate it. It is named for the robes of cardinals.
+Scarlet rosemallow: Its flowers are as wide as a hand and open for one day only. It can grow taller than a man in a single summer.
+Leavenworth's tickseed: It grows wild almost nowhere but in Florida. Tickseeds are the state's wildflower.
+Starrush whitetop: What look like petals are leaves dipped in white. Unlike most sedges, it is visited by insects.
+Bur marigold: Its seeds have barbs, and travel in fur and feathers. In autumn it can turn a whole river marsh yellow.
+Lizard's tail: Its spike of flowers nods at the tip like a tail, and straightens as the seeds set. The crushed leaf smells of oranges.
+Fragrant water lily: It opens in the morning and shuts by the afternoon, for three days. Then its stem coils up and draws it under water.
+American alligator: In the dry season it keeps a pool open with its snout and tail, and fish, turtles and birds live by it. The mother carries her young to the water in her jaws.
+Anhinga: Its feathers soak through, so that it can sink and spear fish. Afterwards it has to hang its wings out to dry.
+Little blue heron: The young are white for their first year. That way snowy egrets let them fish among them.
+Limpkin: It lives on apple snails, and the tip of its bill is bent a little to fit into the shell. It wails through the night.
+Purple gallinule: Its long toes carry it over the lily pads. It lifts their edges with a foot to see what is underneath.
+Wood duck: It nests in a hole in a tree. A day after hatching the ducklings jump down, from as high as fifteen metres, and walk to the water.
+Barred owl: Its call sounds like a question: who cooks for you? It wades into shallow water for crayfish.
+Swallow-tailed kite: It hardly ever beats its wings, and steers with its tail. It eats and drinks as it flies.
+Red-shouldered hawk: It hunts frogs and snakes from a branch over the swamp. Blue jays copy its call.
+Tree swallow: In winter hundreds of thousands gather over the marshes, and drop into the reeds at dusk like a whirlwind.
 `;
 export const PLACE = {
-  name: 'The cypress swamps', at: [29.5, -89], good: [],
-  story: ' | '
+  name: 'The cypress swamps', at: [31, -90], good: [],
+  story:
+    'Bald cypress stands in water that few other trees can bear, on a foot that may be wider than a man is tall. What its knees are for nobody knows for certain. | ' +
+    'Further south the land is so flat that the water crosses it as one sheet, a hand deep and tens of kilometres wide. Sawgrass covers it to the horizon.'
 };

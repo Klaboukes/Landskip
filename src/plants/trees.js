@@ -805,19 +805,19 @@ function broad(x, y, z, height, plant, sunlight, density, build) {
     }
   /* what has fallen lies under it, a carpet of its flowers */
   if (def.sheds && bare && bloom && y > SEA)
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < 30; i++) {
       const angle = startAngle + i * 2.4,
-        off = crownRadius * 1.15 * Math.sqrt((i + 0.6) / 16),
+        off = crownRadius * 1.15 * Math.sqrt((i + 0.6) / 30),
         px = axis[0] + Math.cos(angle) * off,
         pz = axis[2] + Math.sin(angle) * off,
-        half = crownRadius * between(0.12, 0.24),
+        half = between(0.14, 0.42),
         turn = R() * TAU,
         dx = Math.cos(turn) * half,
         dz = Math.sin(turn) * half,
         at = (ax, az) => [ax, Math.max(heightAt(ax, az), SEA) + 0.05, az],
-        colour = lit(vary(bloom, 0.1), [0, 1, 0], sunlight * 0.75, y + 0.1, between(0.7, 0.95));
+        colour = lit(vary(bloom, 0.1), [0, 1, 0], sunlight * 0.7, y + 0.1, between(0.6, 0.85));
       paintStroke(
-        i % 3 ? 2 : 1, at(px - dx, pz - dz), at(px, pz), at(px + dx, pz + dz), half * between(0.7, 1.1), colour, vary(times(colour, 0.85), 0.1),
+        i % 4 ? 3 : 1, at(px - dx, pz - dz), at(px, pz), at(px + dx, pz + dz), half * between(0.7, 1.1), colour, vary(times(colour, 0.85), 0.1),
         leafage(2, half, 0.16), 0.7, 0, 0, 0, 0, [0, 1, 0]
       );
     }

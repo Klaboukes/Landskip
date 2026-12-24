@@ -105,7 +105,10 @@ const squareOf = (x, z) => Math.floor(x / PAD_CELL) + ',' + Math.floor(z / PAD_C
 function settleOnPads(W, R) {
   W.pads = null;
   const walkers = W.groups.filter(group => group.species.def.treads),
-    leaves = (W.afloat || []).filter(kind => kind.def.float !== 'pads').flatMap(kind => kind.places);
+    of = float => (W.afloat || []).filter(kind => kind.def.float === float).flatMap(kind => kind.places),
+    plates = of('plate'),
+    /* on the great plates one sees it; between the leaves of a raft it is half hidden */
+    leaves = plates.length > 30 ? plates : of('raft');
   if (!walkers.length || leaves.length < 30) return;
   W.pads = new Map();
   for (const leaf of leaves) {

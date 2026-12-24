@@ -2358,7 +2358,7 @@ function paintFar() {
 
 /* =====================================================================
    THE WATER
-   The sea is a sheet that takes the mirror image; flecks lie on it in four rings of growing size that repeat
+   The sea is a sheet that takes the mirror image; flecks lie on it in rings of growing size that repeat
    round the eye, each fleck with a piece of the mirror image of its own.
    ===================================================================== */
 /* the sheet in pieces, small round the land and larger further out. As two triangles of 30 km, which run on behind the
@@ -2401,15 +2401,16 @@ const seaMesh = hang(
             /* over the shallows the eye sees through to the sand */
             float fresnel = mirrorShare(mix(.34, 1., pow(1. - clamp(-viewDir.y, 0., 1.), 4.)), depth);
             float iceAmount = iceAt(vW.xz, depth);
-            /* a cat's paw: where a gust or a puff passes the water is ruffled and darker (not the ice) */
+            /* a cat's paw: where a gust or a puff passes the water is ruffled (not the ice). That is for the flecks to show: on the
+               sheet it is a breath and no more, or soft dark bands go over the lake that no brush has painted (the owner, 2026-12-24) */
             float ruffle = gustAt(vW.xz);
             ruffle = clamp(ruffle + puffAt(vW.xz, .8) * (.65 + .35 * ruffle), 0., 1.);
             ruffle *= (1. - iceAmount) * (1. - .7 * max(-uBrine.a, 0.));
 #ifdef SHOWER
             ruffle = max(ruffle, .9 * rainAt(vW.xz));
 #endif
-            vec3 color = mix(waterBody(depth) * (.7 + .3 * max(uBrine.a, 0.)), textureLod(tRefl, screen, 3. * (1. - max(-uBrine.a, 0.))).rgb, fresnel * (1. - .6 * ruffle))
-                * (.94 * (1. - .5 * ruffle));
+            vec3 color = mix(waterBody(depth) * (.7 + .3 * max(uBrine.a, 0.)), textureLod(tRefl, screen, 3. * (1. - max(-uBrine.a, 0.))).rgb, fresnel * (1. - .15 * ruffle))
+                * (.94 * (1. - .1 * ruffle));
             float alpha = 1. - (1. - fresnel) * exp(-max(depth, 0.) * (uClear * mix(.21, .11, shoal(depth)) + 5. * max(uBrine.a, 0.))) * .92;
             /* surf: broken touches of pale paint where the water thins out, sliding in and out with a slow swell */
             vec4 foamNoise = texture(tNoise, (vW.xz - uGale.xy * (uTime * .033)) * .06);
@@ -2446,11 +2447,10 @@ const seaMesh = hang(
   5
 );
 const waterStrokes = layer(24000);
-/* water that hides its bed at once (dark, of a region) is seen from low and near, between the trunks of a swamp: there the flecks of every
-   water, a few to a hundred square metres, leave a bare mirror. It has two rings more, near the eye and close together, so that what lies
-   mirrored in it is painted, stroke by stroke. They stand last, and other water is drawn without them (EVERY_WATER) */
+/* water that hides its bed so much sooner than other water (dark, of a region) is seen from low between the trunks of a swamp */
 const DARK_WATER = 4;
-let EVERY_WATER = 0;
+/* the last two rings lie near the eye and close together, so that what is mirrored there is painted, stroke by stroke: without them the
+   water at one's feet was a bare mirror with a fleck here and there, in every world (the owner, 2026-12-24) */
 {
   const R = mkRng(5),
     between = (a, b) => a + (b - a) * R();
@@ -2458,7 +2458,6 @@ let EVERY_WATER = 0;
     [100, 0.01, 48, 4000, 1.2, 3.4], [400, 36, 190, 4200, 4.5, 13], [1600, 150, 760, 3200, 17, 50],
     [6400, 600, 3050, 2400, 70, 200], [30, 0.01, 15, 4600, 0.9, 2.3], [90, 9, 42, 5200, 1.5, 3.6]
   ]) {
-    if (span === 30) EVERY_WATER = waterStrokes.n;
     for (let i = 0; i < count; i++) {
       const len = between(minLen, maxLen),
         at = put(
@@ -3033,7 +3032,6 @@ export function setWorld(world, time) {
   uniforms.uOut.value.set(world.out.dx, world.out.dz, world.out.off, world.out.base);
   seaMesh.visible = waterMesh.visible = !UNDER;
   const dark = world.biomeDef.dark >= DARK_WATER;
-  waterMesh.geometry.instanceCount = dark ? waterStrokes.n : EVERY_WATER;
   /* and it lies sheltered: each stroke has its colour from near where it lies, so that what is mirrored can still be read */
   uniforms.uRipple.value = dark ? 0.28 : 0.8;
   for (const region of regions) {

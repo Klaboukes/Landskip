@@ -715,7 +715,7 @@ async function takePhoto() {
     console.error(error);
   } finally {
     still = false;
-    previousStamp = accumulated = lastPainted = 0;
+    previousStamp = accumulated = owed = lastPainted = 0;
     photoRows(false);
     say(done ? 'The photograph is saved' : 'The photograph could not be made on this machine', done ? 4 : 9);
     if (resized) {
@@ -746,6 +746,7 @@ let wished = fpsOf(
   fps = wished,
   frameMs = 1000 / fps,
   accumulated = 0,
+  owed = 0,
   previousStamp = 0,
   tried = false;
 function setFps(rate, keep = true) {
@@ -760,7 +761,7 @@ function setFps(rate, keep = true) {
 function setRate(rate) {
   fps = rate;
   frameMs = 1000 / fps;
-  accumulated = 0;
+  accumulated = owed = 0;
   gaps.length = 0;
   showSwitch('pace', wished > 30);
   if (!document.querySelector) return;
@@ -800,7 +801,7 @@ if (['localhost', '127.0.0.1'].includes(location.hostname) && top === self)
   import('../tools/aside.js').then(({stepAside}) =>
     stepAside(wanted => {
       held = wanted;
-      previousStamp = lastPainted = 0;
+      previousStamp = owed = lastPainted = 0;
       sound.rest(held);
     })
   );
@@ -812,9 +813,15 @@ function frame(stamp) {
   if (elapsed) countTick(elapsed);
   previousStamp = stamp;
   accumulated += elapsed;
+  owed += elapsed;
   if (accumulated < frameMs - 1 && !emptied) return;
   emptied = false;
-  const dt = Math.min(accumulated, 100) / 1000;
+  /* the world is given the time that went by since it was last given any, and no more. `accumulated` only says when a
+     frame is due: what it keeps over for the next frame was given to the world already, and was given twice where the
+     screen's beat is not a whole part of the frame's (59.94 Hz, 50, 75, 144), so that all of it went up to half again
+     as fast as it should and fell back in one frame */
+  const dt = Math.min(owed, 100) / 1000;
+  owed = 0;
   /* the page stands still from the frame in which a world is made: not before the logo is being painted. That is later than
      the ground on the first world of a visit, and on one asked for while the ground still lifted from the last.
      The globe goes on moving: it has its own time to go */

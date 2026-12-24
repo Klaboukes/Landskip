@@ -23,14 +23,16 @@ Measure more than one shape of world: an island, one whose land goes on past the
 | Tilt | 1.0 °/s | 2 |
 | Least height over the ground | 9 units | not under 6 |
 
-- Lower on purpose: a low view (`dips`) comes to 5, and along the creeks of a mangrove (`W.creek`) the eye goes 3 to 5 over the water the whole way (pan 1.5 °/s there). Over a reef round the land it dives, so its least height is below
+- Lower on purpose: a low view (`dips`) comes to 5, and along the creeks of a mangrove (`W.creek`) the eye goes 3 to 5 over the water the whole way (pan 1.6 °/s there at the most). Over a reef round the land it dives, so its least height is below
   zero: look at the places over land alone.
 - Under water it keeps close over the floor (3 units at the least) and stays 3.5 or more under the surface.
 - **A jump in acceleration is a fault even when the speed is low**: it is a sudden start. Height that followed the ground by a plain ease gave 34 units/s² (the damped spring in `ride`, `eye.js`, cured it); a wood that began at once at the
   water's edge gave 4.
 - The loop still goes through a kelp now and then: known, in `ROADMAP-LATER.md`.
-- **Known, not cured (2026-12-24):** in the cypress glades of seeds 44 and 47 the loop pans 3.05 and 2.24 °/s for some 24 s. `gazeAt` in a creek world moves the place it looks at from 50 units ahead to 130 across the land as
-  the creek's low stretch ends; a cure changes every creek loop.
+- **The gaze of the loop turns no faster than `PAN`** (`world.js`: 1.6 °/s), in any world. Where the low stretch of a creek begins or ends the gaze goes from across the land to the creek ahead, with the loop's own turn or against
+  it: that was 3.05 °/s in the cypress glades 44 and 3.08 in the mangrove 171, and over 2 in 12 of 24 cypress and mangrove worlds (2026-12-24). Now it goes from the one to the other by its bearing, not by the place it looks at
+  (`plainGaze`), and where it would still turn too fast its bearing is smoothed along the loop until it does not (`calmGaze`, `W.eye.turn`): the head begins to turn sooner and is done later, by 15° at the most. 38 creek worlds on
+  2026-12-25 (cypress, mangrove, Amazon, Borneo): 1.6 at the most, the turn 1.68. A gaze that was calm is left as it was.
 
 ## Its own closer looks
 

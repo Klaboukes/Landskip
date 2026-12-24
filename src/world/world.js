@@ -1065,7 +1065,7 @@ function track(W) {
     swing2 = lerp(0.05, 0.12, R()) * W.ring;
   W.eye = {
     R1: swing1, R2: swing2, p1: R() * TAU, p2: R() * TAU, p3: R() * TAU, p4: R() * TAU, dir: R() < 0.5 ? 1 : -1,
-    start: 0, first: null
+    start: 0, first: null, turn: null
   };
 }
 export function trackAt(W, angle) {
@@ -1168,24 +1168,85 @@ export function highAt(W, x, z, swell, swell2) {
     deep
   ];
 } /* at a spectacle it stays low: the sky is the picture */
+const wrapAngle = angle => Math.atan2(Math.sin(angle), Math.cos(angle));
 /* where it looks at angle of its loop: across the land, to a place that goes ahead of it on a smaller loop; at a
    spectacle, to where that plays, and a little about it */
-export function gazeAt(W, angle) {
+function plainGaze(W, angle) {
   const path = W.eye,
     scene = W.scene;
   if (scene) return [scene.x + 14 * Math.sin(angle * 2 + path.p2), scene.z + 14 * Math.cos(angle * 3 + path.p4)];
   const out = LAYOUTS[W.layout].out || LAYOUTS[W.layout].open,
     lookAngle = angle + path.dir * ((out ? 2.2 : 0.95) + 0.3 * Math.sin(angle * 3 + path.p4)),
-    lookRadius = W.ring * ((out ? 0.45 : wideRound(W) ? 0.6 : 0.3) + 0.14 * Math.sin(angle * 2 + path.p2));
-  if (W.creek) {
-    const low = creekLow(W, angle),
-      [aheadX, aheadZ] = trackAt(W, angle + path.dir * W.creek.ahead);
-    return [
-      lerp(W.mid[0] + Math.cos(lookAngle) * lookRadius, aheadX, low),
-      lerp(W.mid[1] + Math.sin(lookAngle) * lookRadius, aheadZ, low)
-    ];
+    lookRadius = W.ring * ((out ? 0.45 : wideRound(W) ? 0.6 : 0.3) + 0.14 * Math.sin(angle * 2 + path.p2)),
+    acrossX = W.mid[0] + Math.cos(lookAngle) * lookRadius,
+    acrossZ = W.mid[1] + Math.sin(lookAngle) * lookRadius;
+  if (!W.creek) return [acrossX, acrossZ];
+  /* down in a creek it looks along it, to a place on its own way. Between the two the head turns evenly from the one
+     bearing to the other, and the place it looks at comes evenly nearer. A place that slid in a straight line from
+     across the land to the creek ahead turned the head fastest where that place was nearest: over three degrees a
+     second as the eye rose from a slough of the cypress glades (seed 44, 2026-12-24) */
+  const [x, z] = trackAt(W, angle),
+    [aheadX, aheadZ] = trackAt(W, angle + path.dir * W.creek.ahead),
+    low = creekLow(W, angle),
+    across = Math.atan2(acrossZ - z, acrossX - x),
+    bearing = across + wrapAngle(Math.atan2(aheadZ - z, aheadX - x) - across) * low,
+    far = lerp(Math.hypot(acrossX - x, acrossZ - z), Math.hypot(aheadX - x, aheadZ - z), low);
+  return [x + Math.cos(bearing) * far, z + Math.sin(bearing) * far];
+}
+/* THE HEAD TURNS CALMLY all round the loop. PAN: how fast the gaze of the loop may turn at the most, radians a second
+   (the picture may pan two degrees a second: the check skill has the limits). Where it would turn faster, its bearing
+   is smoothed along the loop, a little more at every pass, until it does not: the head begins to turn sooner and is
+   done later, and nowhere does its turn start with a jolt. W.eye.turn: how far that turns the gaze aside at each second
+   of the loop (by its angle, not by the way the eye goes round), null where the gaze is calm as it is. onLoop: what
+   such a list of the seconds of the loop gives at any angle, by a curve through the four seconds about it, so that
+   it has no kink from one second to the next */
+const PAN = (1.6 * TAU) / 360;
+function calmGaze(W) {
+  const path = W.eye,
+    seconds = 780,
+    wrap = i => (i + seconds) % seconds,
+    bearings = [];
+  path.turn = null;
+  for (let i = 0; i < seconds; i++) {
+    const angle = (i / seconds) * TAU,
+      [x, z] = trackAt(W, angle),
+      [lookX, lookZ] = plainGaze(W, angle);
+    bearings.push(Math.atan2(lookZ - z, lookX - x));
   }
-  return [W.mid[0] + Math.cos(lookAngle) * lookRadius, W.mid[1] + Math.sin(lookAngle) * lookRadius];
+  /* how far the head turns in each second, and what one pass of smoothing does to the plain gaze */
+  const turns = bearings.map((bearing, i) => wrapAngle(bearings[wrap(i + 1)] - bearing)),
+    bends = turns.map((turn, i) => (turn - turns[wrap(i - 1)]) / 4);
+  let aside = new Float64Array(seconds);
+  /* (the mean turn is a full circle in a whole loop, far under PAN: it always gets there, long before the last pass) */
+  for (let pass = 0; pass < 20000; pass++) {
+    let fastest = 0;
+    for (let i = 0; i < seconds; i++) fastest = Math.max(fastest, Math.abs(turns[i] + aside[wrap(i + 1)] - aside[i]));
+    if (fastest <= PAN) break;
+    aside = aside.map((_, i) => (aside[wrap(i - 1)] + 2 * aside[i] + aside[wrap(i + 1)]) / 4 + bends[i]);
+    path.turn = aside;
+  }
+}
+function onLoop(seconds, angle) {
+  const n = seconds.length,
+    at = ((((angle / TAU) % 1) + 1) % 1) * n,
+    i = Math.floor(at) % n,
+    part = at - Math.floor(at),
+    before = seconds[(i + n - 1) % n],
+    from = seconds[i],
+    to = seconds[(i + 1) % n],
+    after = seconds[(i + 2) % n],
+    square = 2 * before - 5 * from + 4 * to - after,
+    cube = 3 * (from - to) + after - before;
+  return from + 0.5 * part * (to - before + part * (square + part * cube));
+}
+export function gazeAt(W, angle) {
+  const [lookX, lookZ] = plainGaze(W, angle);
+  if (!W.eye.turn) return [lookX, lookZ];
+  const [x, z] = trackAt(W, angle),
+    turn = onLoop(W.eye.turn, angle),
+    cos = Math.cos(turn),
+    sin = Math.sin(turn);
+  return [x + (lookX - x) * cos - (lookZ - z) * sin, z + (lookX - x) * sin + (lookZ - z) * cos];
 }
 /* where the eye is at angle of its loop, how high it would be, and the place it looks at: [x, z, height, look x, look
    z, look height] */
@@ -4012,6 +4073,7 @@ export function makeWorld(seed, opt = {}) {
   W.glades = (typeof region.glades === 'object' ? region.glades[layout] : region.glades) || 0;
   drown(W);
   carveCreek(W);
+  calmGaze(W);
   if (W.lava) poolOf(W, offLoop);
   /* the ice off the shore of the Antarctic, and later who lies and stands there (icecoast.js) */
   iceberg(W);
@@ -4126,6 +4188,7 @@ export function makeWorld(seed, opt = {}) {
   if (W.scene) {
     roost(W);
     track(W);
+    calmGaze(W);
   } /* where it plays is found once the land lies, and the eye's loop is laid where it is seen from */
   /* mountains far off round land that is gentle itself (peaks.js paints them): how high they go, and from where there
      are no trees and the snow stays. Dice of their own */

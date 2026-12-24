@@ -129,7 +129,8 @@ const BROAD = {
   /* the cypress of the Tassili: a trunk as thick as a hut and grooved, a dead limb or two, and an old ragged crown of dark
      plumes, no candle */
   oldcypress: {
-    clear: 0.2, lead: 1, limbs: 6, rise: 0.75, deep: 0.8, shape: 'egg', cw: 1, lumps: 13, lump: 0.36, flat: 1, dabs: 5, airy: 0.32, leaf: 0.2,
+    clear: 0.2, lead: 1, limbs: 6, rise: 0.75, deep: 0.8, shape: 'egg', cw: 1, lumps: 13, lump: 0.36, flat: 1, dabs: 5,
+      airy: 0.32, leaf: 0.2,
     body: 0, gnarl: 0.6, flare: 1, tw: 2.3, lean: 0.06
   },
   /* an athel: a stout crooked foot and grey-green twigs as fine as needles, that hang in soft plumes */
@@ -266,7 +267,8 @@ const UMB = {
   /* a camelthorn: a deep round crown that hangs low, and in many a large one the house of the weavers (dryland.js) */
   camelthorn: {stems: 1, clear: 0.3, limbs: 4, tiers: 4, cw: 0.82, thick: 0.3, rim: 7, nests: 0.42}
 };
-const UKIND = {'Vachellia tortilis': 'tortilis', 'Vachellia tortilis raddiana': 'raddiana', 'Vachellia xanthophloea': 'fever', 'Vachellia erioloba': 'camelthorn'};
+const UKIND = {'Vachellia tortilis': 'tortilis', 'Vachellia tortilis raddiana': 'raddiana',
+  'Vachellia xanthophloea': 'fever', 'Vachellia erioloba': 'camelthorn'};
 
 const frames = new Map();
 /* the frame of a kind, or null where this file does not paint it (the corals of the umbrella form, under water) */

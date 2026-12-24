@@ -43,7 +43,8 @@ function feather(centre, bearing, pitch, long, bend, colour, sunlight, ranks) {
       at = [0, 1, 2].map(i => centre[i] * rest * rest + (2 * middle[i] - 0.5 * (centre[i] + end[i])) * 2 * rest * t + end[i] * t * t),
       side = k % 2 ? 1 : -1,
       reach = long * lerp(0.17, 0.1, t),
-      tip = [at[0] + dx * reach * 0.6 + sideX * side * reach * 0.75, at[1] - reach * between(0.35, 0.75), at[2] + dz * reach * 0.6 + sideZ * side * reach * 0.75],
+      tip = [at[0] + dx * reach * 0.6 + sideX * side * reach * 0.75, at[1] - reach * between(0.35, 0.75),
+        at[2] + dz * reach * 0.6 + sideZ * side * reach * 0.75],
       own = side === sunny ? tone : shade;
     stroke(ranks[2] + (k % 3) * 0.35, at, raise(toward(at, tip, 0.5), reach * 0.1), tip, reach * 0.24, own, times(own, 1.14), 1, 0.5, 0.45);
   }
@@ -78,7 +79,8 @@ export function datepalm(dice, x, y, z, height, plant, sunlight, density) {
         off = between(-0.3, 0.3),
         point = add(at, [SUNH[0] * thick * 0.42 - SUNH[2] * thick * off, 0, SUNH[2] * thick * 0.42 + SUNH[0] * thick * off]),
         tone = lit(times(def.trunk, i % 2 ? 1.5 : 0.7), [SUNH[0] * 0.8, 0.35, SUNH[2] * 0.8], sunlight, at[1]);
-      stroke(2 + (i % 3) * 0.5, raise(point, -thick * 0.35), add(point, sunward(0.08)), raise(add(point, sunward(0.16)), thick * 0.4), thick * 0.42, tone,
+      stroke(2 + (i % 3) * 0.5, raise(point, -thick * 0.35), add(point, sunward(0.08)), raise(add(point, sunward(0.16)),
+        thick * 0.4), thick * 0.42, tone,
         times(tone, 1.15), 1, 0.5);
     }
     head(top, height * def.w * (s ? 0.8 : 1) * between(0.92, 1.08), leaf, sunlight * (1 - 0.25 * density), tended, plant.bloom);
@@ -89,7 +91,8 @@ export function datepalm(dice, x, y, z, height, plant, sunlight, density) {
       count = 5 + Math.floor(R() * 5);
     for (let i = 0; i < count; i++) {
       const angle = from + i * 2.4;
-      feather([x + Math.cos(angle) * 0.4, y + 0.1, z + Math.sin(angle) * 0.4], angle, between(0.75, 1.3), between(1.2, 2.6), between(0.18, 0.4),
+      feather([x + Math.cos(angle) * 0.4, y + 0.1, z + Math.sin(angle) * 0.4], angle, between(0.75, 1.3), between(1.2,
+        2.6), between(0.18, 0.4),
         times(leaf, 1.1), sunlight, [1, 1.6, 2.4]);
     }
   }
@@ -108,14 +111,17 @@ function head(centre, long, leaf, sunlight, tended, dates) {
       dx = Math.cos(angle),
       dz = Math.sin(angle),
       tone = lit(mix3(STRAW, OLD, R()), norm([dx, 0.15, dz]), sunlight * 0.85, centre[1] - length * 0.5, between(0.85, 1.05));
-    stroke(i < 3 ? 0.6 : i < 6 ? 1.4 : 2.4, raise(centre, -long * 0.02), [centre[0] + dx * length * 0.2, centre[1] - length * 0.42, centre[2] + dz * length * 0.2],
-      [centre[0] + dx * length * between(0.16, 0.42), centre[1] - length, centre[2] + dz * length * between(0.16, 0.42)], length * 0.12, tone, times(tone, 1.14), 1, 0.6, 0.2);
+    stroke(i < 3 ? 0.6 : i < 6 ? 1.4 : 2.4, raise(centre, -long * 0.02), [centre[0] + dx * length * 0.2,
+      centre[1] - length * 0.42, centre[2] + dz * length * 0.2],
+      [centre[0] + dx * length * between(0.16, 0.42), centre[1] - length, centre[2] + dz * length * between(0.16,
+        0.42)], length * 0.12, tone, times(tone, 1.14), 1, 0.6, 0.2);
   }
   for (let i = 0; i < count; i++) {
     /* from the oldest, low and outside, to the youngest, that stand up in the middle */
     const age = ((i * 11) % count) / count,
       pitch = lerp(1.42, -0.5, Math.pow(age, 0.82)) + between(-0.08, 0.08);
-    feather(centre, start + i * 2.4 + between(-0.12, 0.12), pitch, long * between(0.9, 1.08) * (age < 0.12 ? 0.8 : 1), lerp(0.1, 0.42, Math.sin(Math.min(age * 1.5, 1) * Math.PI * 0.5)),
+    feather(centre, start + i * 2.4 + between(-0.12, 0.12), pitch, long * between(0.9, 1.08) * (age < 0.12 ? 0.8 : 1),
+      lerp(0.1, 0.42, Math.sin(Math.min(age * 1.5, 1) * Math.PI * 0.5)),
       times(leaf, lerp(1.12, 0.84, age)), sunlight * (1 - 0.35 * age), [i < 14 ? 0 : i < 22 ? HOLDS : 1, i < 16 ? 1 : 1.8, 2.2]);
   }
   if (!dates) return;
@@ -136,7 +142,8 @@ function head(centre, long, leaf, sunlight, tended, dates) {
     stroke(HOLDS, raise(hang, long * 0.06), raise(hang, -long * 0.09), raise(hang, -long * 0.25), long * 0.15, deep, fruit, 2, 0.35);
     for (let k = 0; k < 4; k++) {
       const swing = [(R() - 0.5) * long * 0.1 + dx * long * 0.03, 0, (R() - 0.5) * long * 0.1 + dz * long * 0.03];
-      stroke(1.6 + k * 0.4, raise(hang, long * 0.04), add(raise(hang, -long * 0.09), swing), add(raise(hang, -long * between(0.2, 0.3)), times(swing, 1.2)), long * 0.045,
+      stroke(1.6 + k * 0.4, raise(hang, long * 0.04), add(raise(hang, -long * 0.09), swing), add(raise(hang,
+        -long * between(0.2, 0.3)), times(swing, 1.2)), long * 0.045,
         fruit, times(fruit, 1.16), 2, 0.5);
     }
   }
@@ -154,7 +161,8 @@ export function doum(dice, x, y, z, height, plant, sunlight, density) {
   const arm = (from, bearing, slant, length, wide, left) => {
     const out = Math.sin(slant) * length,
       end = [from[0] + Math.cos(bearing) * out, from[1] + Math.cos(slant) * length, from[2] + Math.sin(bearing) * out],
-      bend = [from[0] + Math.cos(bearing) * out * 0.66, from[1] + Math.cos(slant) * length * 0.42, from[2] + Math.sin(bearing) * out * 0.66];
+      bend = [from[0] + Math.cos(bearing) * out * 0.66, from[1] + Math.cos(slant) * length * 0.42,
+        from[2] + Math.sin(bearing) * out * 0.66];
     wood(left > 1 ? 0 : HOLDS, toward(from, bend, -0.08), bend, raise(end, wide * 0.3), wide, def.trunk, sunlight, null, 0);
     if (left <= 0) return heads.push(end);
     const turn = bearing + Math.PI / 2 + between(-0.5, 0.5);
@@ -162,7 +170,8 @@ export function doum(dice, x, y, z, height, plant, sunlight, density) {
       const spread = between(0.4, 0.58),
         ax = Math.sin(slant) * Math.cos(bearing) * 0.7 + Math.cos(turn + side) * spread,
         az = Math.sin(slant) * Math.sin(bearing) * 0.7 + Math.sin(turn + side) * spread;
-      arm(end, Math.atan2(az, ax), Math.min(Math.atan2(Math.hypot(ax, az), Math.cos(slant)), 0.9), length * between(0.6, 0.8), wide * 0.76, left - 1);
+      arm(end, Math.atan2(az, ax), Math.min(Math.atan2(Math.hypot(ax, az), Math.cos(slant)), 0.9), length * between(0.6,
+        0.8), wide * 0.76, left - 1);
     }
   };
   arm([x, y - 0.3, z], R() * TAU, between(0.02, 0.12), height * (levels > 2 ? 0.34 : 0.42), thick, levels - (R() < 0.2 ? 1 : 0));
@@ -175,7 +184,8 @@ export function doum(dice, x, y, z, height, plant, sunlight, density) {
     for (let i = 0; i < 3; i++) {
       const angle = start + i * 2.1,
         tone = lit(OLD, [Math.cos(angle), 0.1, Math.sin(angle)], sunlight * 0.8, centre[1]);
-      stroke(1.4, centre, add(centre, [Math.cos(angle) * long * 0.22, -long * 0.3, Math.sin(angle) * long * 0.22]), add(centre, [Math.cos(angle) * long * 0.2, -long * 0.8, Math.sin(angle) * long * 0.2]),
+      stroke(1.4, centre, add(centre, [Math.cos(angle) * long * 0.22, -long * 0.3, Math.sin(angle) * long * 0.22]),
+        add(centre, [Math.cos(angle) * long * 0.2, -long * 0.8, Math.sin(angle) * long * 0.2]),
         long * 0.22, tone, times(tone, 1.15), 1, 0.6);
     }
     for (let i = 0; i < count; i++) {
@@ -186,7 +196,8 @@ export function doum(dice, x, y, z, height, plant, sunlight, density) {
         dy = Math.sin(pitch),
         dz = Math.sin(angle) * Math.cos(pitch),
         base = [centre[0] + dx * long * 0.42, centre[1] + dy * long * 0.42, centre[2] + dz * long * 0.42],
-        tone = lit(vary(leaf, 0.14), norm([dx + SUNH[0] * 0.3, dy + 0.5, dz + SUNH[2] * 0.3]), sunlight * (1 - 0.35 * age), base[1], between(0.95, 1.12)),
+        tone = lit(vary(leaf, 0.14), norm([dx + SUNH[0] * 0.3, dy + 0.5, dz + SUNH[2] * 0.3]),
+          sunlight * (1 - 0.35 * age), base[1], between(0.95, 1.12)),
         shade = lit(times(leaf, 0.7), norm([dx, dy * 0.3, dz]), sunlight * 0.7, base[1]);
       stroke(1.4, centre, toward(centre, base, 0.5), base, 0.05, shade, tone, 1, 0.3);
       /* the fan: five blades like the fingers of an open hand, stiff, their tips hardly bent */
@@ -197,8 +208,10 @@ export function doum(dice, x, y, z, height, plant, sunlight, density) {
           c = Math.cos(spread),
           s = Math.sin(spread),
           reach = long * between(0.6, 0.74) * (1 - 0.12 * Math.abs(spread)),
-          tip = [base[0] + (dx * c + sideX * s) * reach, base[1] + dy * c * reach - reach * 0.1 * (1 + Math.abs(spread)), base[2] + (dz * c + sideZ * s) * reach];
-        stroke(k === 2 ? 0 : k % 2 ? 1 : 1.8, base, raise(toward(base, tip, 0.5), reach * 0.06), tip, reach * 0.27, k % 2 ? shade : tone, vary(times(k % 2 ? shade : tone, 1.14), 0.1), 1, 0.4, 0.4);
+          tip = [base[0] + (dx * c + sideX * s) * reach,
+            base[1] + dy * c * reach - reach * 0.1 * (1 + Math.abs(spread)), base[2] + (dz * c + sideZ * s) * reach];
+        stroke(k === 2 ? 0 : k % 2 ? 1 : 1.8, base, raise(toward(base, tip, 0.5), reach * 0.06), tip, reach * 0.27,
+          k % 2 ? shade : tone, vary(times(k % 2 ? shade : tone, 1.14), 0.1), 1, 0.4, 0.4);
       }
     }
   }

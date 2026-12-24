@@ -128,7 +128,8 @@ export function dunesOf(W, rim = false) {
       phase = R() * TAU,
       from = [Math.cos(bearing) * off - Math.cos(way) * half, Math.sin(bearing) * off - Math.sin(way) * half],
       tall = along =>
-        height * Math.pow(Math.sin(Math.PI * clamp(along, 0, 1)), 0.62) * (0.72 + 0.28 * Math.abs(Math.sin(along * waves * Math.PI + phase))),
+        height * Math.pow(Math.sin(Math.PI * clamp(along, 0, 1)),
+          0.62) * (0.72 + 0.28 * Math.abs(Math.sin(along * waves * Math.PI + phase))),
       line = crest(from, way, length, step, along => bend * along + 0.24 * Math.sin(along * 7 + phase), tall);
     crests.push(line);
     for (let i = 0; i < spurs; i++) {
@@ -138,7 +139,8 @@ export function dunesOf(W, rim = false) {
         swing = between(0.5, 0.9),
         room = Math.hypot(x, z) - FLOOR[0] - 14;
       if (room > 24)
-        crests.push(crest([x, z], inward + side * between(0.3, 0.7), Math.min(room, top * between(3, 4.4)), step, along => -side * swing * Math.sin(along * 4.2),
+        crests.push(crest([x, z], inward + side * between(0.3, 0.7), Math.min(room, top * between(3, 4.4)), step,
+          along => -side * swing * Math.sin(along * 4.2),
           along => top * 0.96 * Math.pow(1 - along, 1.06)));
     }
   };
@@ -153,7 +155,8 @@ export function dunesOf(W, rim = false) {
     star(greatest, 150 + height * 2.2, height, 8, 150 + height * 2.2 - between(FLOOR[0], FLOOR[0] + 16));
     const count = 4 + Math.floor(R() * 2);
     for (let i = 0; i < count; i++)
-      swell(open + 0.6 + ((TAU - 1.2) * (i + between(0.3, 0.7))) / count, between(214, 270), between(36, 64) * scale, between(240, 360), 8, 2);
+      swell(open + 0.6 + ((TAU - 1.2) * (i + between(0.3, 0.7))) / count, between(214, 270), between(36, 64) * scale,
+        between(240, 360), 8, 2);
     for (let i = 0; i < 7; i++)
       swell(open + (TAU * (i + between(-0.3, 0.3))) / 7, between(440, 620), between(64, 108) * scale, between(480, 760), 17, 2);
     for (let i = 0; i < 8; i++)

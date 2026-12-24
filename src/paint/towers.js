@@ -44,11 +44,13 @@ export function makeTowers(COMMON, hang, {glowOf, SUN, startTime, skin, scene}) 
   const rockAt = (bed, point, up) => {
     const ground = W.ground,
       broad = fbm(point[0] * 0.02 + bed.tone * 40, point[2] * 0.02 + point[1] * 0.05, 2),
-      own = mix3(mix3(ground.rock2, ground.rock, smooth(0.1, 0.8, bed.hard)), ground.rock3, 0.55 * smooth(0.45, 0.75, bed.tone) * (0.5 + broad));
+      own = mix3(mix3(ground.rock2, ground.rock, smooth(0.1, 0.8, bed.hard)), ground.rock3, 0.55 * smooth(0.45, 0.75,
+        bed.tone) * (0.5 + broad));
     /* thin layers within the bed, darker and paler, at the same height all the way round */
     const layers = valueNoise(point[1] * 0.75, bed.tone * 90) - 0.5;
     return times(
-      mix3(mix3(own, ground.varnish, 0.42 * smooth(0.5, 0.78, broad) * smooth(0.25, 0.8, up)), layers > 0 ? ground.rock2 : ground.rock3, Math.abs(layers) * 0.75),
+      mix3(mix3(own, ground.varnish, 0.42 * smooth(0.5, 0.78, broad) * smooth(0.25, 0.8, up)),
+        layers > 0 ? ground.rock2 : ground.rock3, Math.abs(layers) * 0.75),
       (0.86 + 0.3 * broad) * (1 + layers * 0.34)
     );
   };
@@ -61,7 +63,8 @@ export function makeTowers(COMMON, hang, {glowOf, SUN, startTime, skin, scene}) 
   };
   const mark = (from, middle, to, width, albedo, normal, birth, gain = 1, dry = 0.35, shape = 0, vary = 0.08) => {
     const colour = lightOn(albedo, middle, normal, gain),
-      at = put(strokes, ...from, ...middle, ...to, width, times(colour, 1 + (R() - 0.5) * vary), times(colour, 1 + (R() - 0.5) * vary * 1.8), shape,
+      at = put(strokes, ...from, ...middle, ...to, width, times(colour, 1 + (R() - 0.5) * vary), times(colour,
+        1 + (R() - 0.5) * vary * 1.8), shape,
         birth, dry, 1, R());
     lie(strokes, at, normal);
     more(strokes, at, 0, 0, 0, glowOf(colour, 0));
@@ -93,7 +96,8 @@ export function makeTowers(COMMON, hang, {glowOf, SUN, startTime, skin, scene}) 
           const angle = (k / sides) * TAU,
             place = skinAt(one, height, angle, outAt(one, bed, height, angle) - less);
           /* no bed is as level as a shelf */
-          return [place[0], PLAIN + place[1] + (valueNoise(angle * 2.2 + one.shift, height * 0.3) - 0.5) * (height > one.high * 0.9 ? 2.4 : 0.7), place[2]];
+          return [place[0], PLAIN + place[1] + (valueNoise(angle * 2.2 + one.shift,
+            height * 0.3) - 0.5) * (height > one.high * 0.9 ? 2.4 : 0.7), place[2]];
         })
       ),
       axis = height => [one.x + one.leanX * (height / one.high), PLAIN + height, one.z + one.leanZ * (height / one.high)];
@@ -163,7 +167,8 @@ export function makeTowers(COMMON, hang, {glowOf, SUN, startTime, skin, scene}) 
             const normal = normalNear(Math.min(share < 0.5 ? r : r + 1, normals.length - 1), k),
               reach = between(0.6, 1.3),
               at = u => along3(across(r, top, u, 0, clamp(share, 0.04, 0.96)), normal, 0.18);
-            mark(at(k - reach), at(k), at(k + reach), between(0.14, 0.42), times(rockAt(row.bed, at(k), 0.4), between(0.5, 0.74)), normal, birth + 2 + R(), 0.92, 0.5, 1);
+            mark(at(k - reach), at(k), at(k + reach), between(0.14, 0.42), times(rockAt(row.bed, at(k), 0.4),
+              between(0.5, 0.74)), normal, birth + 2 + R(), 0.92, 0.5, 1);
           }
         }
       /* where a hard bed lies on a soft one: its shade under it, and the light on its lip */
@@ -171,14 +176,16 @@ export function makeTowers(COMMON, hang, {glowOf, SUN, startTime, skin, scene}) 
         for (let k = R() * 2; k < sides; k += coarse ? 2 : between(1.6, 2.6)) {
           const normal = normalNear(r, k),
             low = u => along3(across(r - 1, r, u, 0, 0.55), normal, 0.2);
-          mark(low(k - 0.95), low(k), low(k + 0.95), coarse ? 1.7 : between(0.7, 1.3), times(W.ground.varnish, 0.62), normal, birth + 2 + R(), 0.8, 0.45, 1);
+          mark(low(k - 0.95), low(k), low(k + 0.95), coarse ? 1.7 : between(0.7, 1.3), times(W.ground.varnish, 0.62),
+            normal, birth + 2 + R(), 0.8, 0.45, 1);
         }
       if (row.bed.hard > 0.5 && top < rows.length - 1)
         for (let k = R() * 2; k < sides; k += coarse ? 2.4 : between(2, 4.4)) {
           const side = normalNear(r, k),
             normal = [side[0] * 0.7, 0.71, side[2] * 0.7],
             lip = u => along3(across(top - 1, top, u, 0, 0.96), side, 0.22);
-          mark(lip(k - 0.9), lip(k), lip(k + 0.9), coarse ? 1.5 : between(0.5, 1), mix3(rockAt(row.bed, lip(k), 0), W.ground.rock2, 0.45), normal,
+          mark(lip(k - 0.9), lip(k), lip(k + 0.9), coarse ? 1.5 : between(0.5, 1), mix3(rockAt(row.bed, lip(k), 0),
+            W.ground.rock2, 0.45), normal,
             birth + 2 + R(), 1.08, 0.5, 1);
         }
     });
@@ -214,7 +221,8 @@ export function makeTowers(COMMON, hang, {glowOf, SUN, startTime, skin, scene}) 
       rows = levels(one.high, far),
       under = u => {
         const t = clamp(Math.abs(u) / one.gap, 0, 1);
-        return one.spring + (one.rise - one.spring) * Math.sqrt(1 - t * t) + (valueNoise(u * 0.4 + one.shift, 3.5) - 0.5) * 0.9 - (Math.abs(u) > one.gap ? 40 : 0);
+        return one.spring + (one.rise - one.spring) * Math.sqrt(1 - t * t) + (valueNoise(u * 0.4 + one.shift,
+          3.5) - 0.5) * 0.9 - (Math.abs(u) > one.gap ? 40 : 0);
       },
       lip = u => (valueNoise(u * 0.16 + one.shift, 9.5) - 0.5) * 3.4 - 1.4 * Math.exp(-(u * u) / (one.gap * one.gap * 0.5)),
       place = (u, height, side, out) => {
@@ -249,21 +257,25 @@ export function makeTowers(COMMON, hang, {glowOf, SUN, startTime, skin, scene}) 
           const left = between3(corners[0], corners[3], 0.5),
             right = between3(corners[1], corners[2], 0.5),
             lift = p => along3(p, normal, 0.14);
-          mark(lift(between3(left, right, -0.3)), lift(middle), lift(between3(left, right, 1.3)), Math.max((h[3] - h[0] + h[2] - h[1]) / 2, 0.5) * 1.25, albedo,
+          mark(lift(between3(left, right, -0.3)), lift(middle), lift(between3(left, right, 1.3)),
+            Math.max((h[3] - h[0] + h[2] - h[1]) / 2, 0.5) * 1.25, albedo,
             normal, birth + R(), between(0.94, 1.07), 0.3);
           if (rows[r].share < 0.1 && bed.hard > 0.5 && h[0] > under(u0) + 0.3)
-            mark(lift(corners[0]), lift(between3(corners[0], corners[1], 0.5)), lift(corners[1]), between(0.6, 1.1), times(W.ground.varnish, 0.62), normal,
+            mark(lift(corners[0]), lift(between3(corners[0], corners[1], 0.5)), lift(corners[1]), between(0.6, 1.1),
+              times(W.ground.varnish, 0.62), normal,
               birth + 1 + R(), 0.8, 0.45, 1);
           if (!far)
             for (let line = 0, deep = (h[3] - h[0] + h[2] - h[1]) / 2; line < deep / 1.7; line++) {
               const share = R(),
                 a = between3(corners[0], corners[3], share),
                 b = between3(corners[1], corners[2], share);
-              mark(lift(between3(a, b, -0.25)), lift(between3(a, b, 0.5)), lift(between3(a, b, 1.25)), between(0.14, 0.4), times(rockAt(bed, a, 0.4), between(0.5, 0.74)),
+              mark(lift(between3(a, b, -0.25)), lift(between3(a, b, 0.5)), lift(between3(a, b, 1.25)), between(0.14,
+                0.4), times(rockAt(bed, a, 0.4), between(0.5, 0.74)),
                 normal, birth + 1.4 + R(), 0.92, 0.5, 1);
             }
           if (R() < 0.16)
-            mark(lift(between3(corners[3], corners[2], 0.4)), lift(middle), lift(along3(middle, [0, -1, 0], between(2, 5))), between(0.7, 1.6),
+            mark(lift(between3(corners[3], corners[2], 0.4)), lift(middle), lift(along3(middle, [0, -1, 0], between(2,
+              5))), between(0.7, 1.6),
               mix3(W.ground.varnish, W.ground.rock, 0.3), normal, birth + 1.4 + R(), 0.95, 0.5, 2);
         }
     }
@@ -273,7 +285,8 @@ export function makeTowers(COMMON, hang, {glowOf, SUN, startTime, skin, scene}) 
         u1 = uAt(i + 1);
       if (Math.abs(u0) <= one.gap * 1.02 || Math.abs(u1) <= one.gap * 1.02) {
         const clip = u => under(clamp(u, -one.gap, one.gap)),
-          corners = [place(u0, clip(u0), 1, 0.02), place(u1, clip(u1), 1, 0.02), place(u1, clip(u1), -1, 0.02), place(u0, clip(u0), -1, 0.02)],
+          corners = [place(u0, clip(u0), 1, 0.02), place(u1, clip(u1), 1, 0.02), place(u1, clip(u1), -1, 0.02),
+            place(u0, clip(u0), -1, 0.02)],
           middle = between3(corners[0], corners[2], 0.5),
           normal = faceNormal(...corners, [one.x - middle[0], -3, one.z - middle[2]]),
           albedo = times(rockAt(W.stacks.beds[1], middle, 0.3), 0.92);
@@ -281,7 +294,8 @@ export function makeTowers(COMMON, hang, {glowOf, SUN, startTime, skin, scene}) 
         for (const t of [0.2, 0.5, 0.8]) {
           const a = between3(corners[0], corners[3], t),
             b = between3(corners[1], corners[2], t);
-          mark(between3(a, b, -0.15), between3(a, b, 0.5), between3(a, b, 1.15), one.wide * 0.9, albedo, normal, birth + R(), between(0.8, 0.92), 0.3);
+          mark(between3(a, b, -0.15), between3(a, b, 0.5), between3(a, b, 1.15), one.wide * 0.9, albedo, normal,
+            birth + R(), between(0.8, 0.92), 0.3);
         }
       }
       const top = rows.length - 1,

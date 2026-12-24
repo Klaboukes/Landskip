@@ -31,7 +31,8 @@ export function lakesOf(W, toward) {
     for (let i = 0; i < count; i++) {
       const aside = (i - (count - 1) / 2) * apart;
       line(
-        midX + Math.cos(toward) * aside + Math.cos(way) * between(-16, 16), midZ + Math.sin(toward) * aside + Math.sin(way) * between(-16, 16),
+        midX + Math.cos(toward) * aside + Math.cos(way) * between(-16, 16),
+          midZ + Math.sin(toward) * aside + Math.sin(way) * between(-16, 16),
         between(74, 122), between(9, 13.5), between(-0.2, 0.2)
       );
     }

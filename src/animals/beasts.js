@@ -189,7 +189,8 @@ const LOOKS = {
   Connochaetes: {nose: 0.76, broad: 0.78, snout: 0.72, droop: 0.05, pad: 0.2, muz: [0.035, 0.032, 0.032]}
 };
 LOOKS.Gazella = {
-  skull: 0.95, nose: 0.46, snout: 0.4, pad: 0.22, chin: [0.88, 0.82, 0.72], ring: [0.88, 0.82, 0.72], band: [0.24, 0.13, 0.07], brow: [0.5, 0.29, 0.15]
+  skull: 0.95, nose: 0.46, snout: 0.4, pad: 0.22, chin: [0.88, 0.82, 0.72], ring: [0.88, 0.82, 0.72], band: [0.24, 0.13,
+    0.07], brow: [0.5, 0.29, 0.15]
 };
 /* a scimitar oryx has a gemsbok's face without its black: a brown brow and a brown line through the eye */
 LOOKS['Oryx dammah'] = {
@@ -571,7 +572,8 @@ FRAMES.viscacha = {
    face nearly level; it paces: both legs of a side go forward nearly together */
 FRAMES.camel = {
   head: 'far', hide: 'heavy', pace: 0.86, turn: 0.5, up: 0.74, nl: 1, nk: 0.5, nbf: 0.42, nbu: 0.665, croup: 0.83, dip: 0, rump: 0.1,
-  tuck: 0.5, hmp: 1, hpx: -0.05, hpw: 0.28, face: -0.24, graze: -1.2, hdd: 0.42, mz: 0.7, wd: 0.42, arm: 0.075, gask: 0.09, can: 0.045, fh: 0.05,
+  tuck: 0.5, hmp: 1, hpx: -0.05, hpw: 0.28, face: -0.24, graze: -1.2, hdd: 0.42, mz: 0.7, wd: 0.42, arm: 0.075,
+    gask: 0.09, can: 0.045, fh: 0.05,
   lat: 0.068, lift: 0.06, str: 1.0, sw: 0.32, ord: [0, 0.12, 0.5, 0.62], tail: 'tuft', ear: 0.5, foot: 'paw', hq: 0.8, sq: 0.8
 };
 const FRAME_OF_GENUS = {
@@ -1641,7 +1643,9 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
     ];
   /* THE COAT. A coat with marks is the mix of its two pigments from afar; near by it is plain, and the marks are
      painted on it */
-  const coat = def.mark ? mix3(def.coat, def.coat2, (MARK_SHARE[def.mark + kind] || 0.3) * (1 - midDetail)) : def.coats ? def.coats[Math.floor(hash(animal.seed, 3) * def.coats.length)] : def.coat,
+  const coat = def.mark ? mix3(def.coat, def.coat2,
+    (MARK_SHARE[def.mark + kind] || 0.3) * (1 - midDetail)) : def.coats ? def.coats[Math.floor(hash(animal.seed,
+    3) * def.coats.length)] : def.coat,
     secondColour = /* a zebra is half black: far off a grey, not a pale horse */ def.mark
       ? coat
       : def.pale || kind === 'islandfox' || kind === 'goat'
@@ -3858,7 +3862,8 @@ function rustNeck(def, size, bodyLength, bodyDepth, midDetail, nearShade, shade,
       to = [chestAlong - bodyLength * (0.02 + 0.13 * t), chestUp + bodyDepth * (0.02 + 0.24 * t)];
     for (let s = -1; s <= 1; s += 2)
       stroke(
-        from[0], from[1], s * long * 0.1, lerp(from[0], to[0], 0.5), lerp(from[1], to[1], 0.5) - long * 0.06, s * bodyDepth * 0.13, to[0], to[1],
+        from[0], from[1], s * long * 0.1, lerp(from[0], to[0], 0.5), lerp(from[1], to[1], 0.5) - long * 0.06,
+          s * bodyDepth * 0.13, to[0], to[1],
         s * bodyDepth * 0.17, bodyDepth * 0.3, rust, light, 0, 0.55, 0.045, midDetail
       );
   }
@@ -3878,8 +3883,10 @@ function chaps(animal, def, build, size, bodyLength, bodyDepth, time, midDetail,
       fall = size * lerp(0.1, 0.27, t) * grown,
       sway = Math.sin(time * 1.2 + animal.ph + k * 0.7) * 0.006;
     stroke(
-      along - long * 0.05, up + size * 0.03, ((k % 3) - 1) * bodyDepth * 0.05, along + size * 0.012, up - fall * 0.5, ((k % 3) - 1) * bodyDepth * 0.06,
-      along - size * 0.02 + sway, up - fall, ((k % 3) - 1) * bodyDepth * 0.05, size * 0.09, colour, times(colour, 1.1), 1, 0.45, 0.03, midDetail
+      along - long * 0.05, up + size * 0.03, ((k % 3) - 1) * bodyDepth * 0.05, along + size * 0.012, up - fall * 0.5,
+        ((k % 3) - 1) * bodyDepth * 0.06,
+      along - size * 0.02 + sway, up - fall, ((k % 3) - 1) * bodyDepth * 0.05, size * 0.09, colour, times(colour, 1.1),
+        1, 0.45, 0.03, midDetail
     );
   }
   for (const i of [1, 3])
@@ -3889,7 +3896,8 @@ function chaps(animal, def, build, size, bodyLength, bodyDepth, time, midDetail,
         x = lerp(legAlong[at + 2], legAlong[at + 3], 0.1 + 0.2 * k),
         y = lerp(legUp[at + 2], legUp[at + 3], 0.1 + 0.2 * k);
       stroke(
-        x, y + size * 0.05, legSide[at + 2], x + size * 0.03, y - size * 0.06, legSide[at + 2] * 1.05, x - size * 0.015, y - size * 0.2 * grown,
+        x, y + size * 0.05, legSide[at + 2], x + size * 0.03, y - size * 0.06, legSide[at + 2] * 1.05, x - size * 0.015,
+          y - size * 0.2 * grown,
         legSide[at + 2], size * 0.085, colour, times(colour, 1.1), 1, 0.45, 0.035, midDetail
       );
     }
@@ -3951,7 +3959,8 @@ function extras(
         /* out from the brow, back, and in again over the shoulders: smooth, and pale as its coat is */
         const share = animal.male ? 1 : 0.7,
           colour = shade([0.3, 0.22, 0.14], nearShade);
-        hornStroke(0.02, 0.1, 0.09, -0.18, 0.4 * share, 0.62 * share, -0.66 * share, 0.34 * share, 0.86 * share, headLengthMetres * 0.19, colour, 0);
+        hornStroke(0.02, 0.1, 0.09, -0.18, 0.4 * share, 0.62 * share, -0.66 * share, 0.34 * share, 0.86 * share,
+          headLengthMetres * 0.19, colour, 0);
         hornStroke(-0.58 * share, 0.36 * share, 0.85 * share, -1.02 * share, 0.2 * share, 0.84 * share, -1.2 * share, 0.06, 0.48 * share,
           headLengthMetres * 0.12, colour, 1);
       } else if (def.latin.startsWith('Ovis'))

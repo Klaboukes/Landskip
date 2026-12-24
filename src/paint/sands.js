@@ -27,7 +27,8 @@ export function sandColour(W, x, z, place) {
 export function rippleAt(W, x, z, wide) {
   const wind = W.wind,
     u = (px, pz) =>
-      px * wind.x + pz * wind.z + wide * (3.4 * valueNoise(px * 0.055 + W.nx, pz * 0.055 + W.nz) + 1.1 * valueNoise(px * 0.19 + W.nz, pz * 0.19 + W.nx)),
+      px * wind.x + pz * wind.z + wide * (3.4 * valueNoise(px * 0.055 + W.nx,
+        pz * 0.055 + W.nz) + 1.1 * valueNoise(px * 0.19 + W.nz, pz * 0.19 + W.nx)),
     here = u(x, z),
     step = 0.4,
     dx = (u(x + step, z) - here) / step,

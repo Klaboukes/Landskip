@@ -29,7 +29,8 @@ import {openShower, moveShower} from './curtain.js';
 import {makeBeams} from './beams.js';
 import {makeBergs} from './bergs.js';
 import {makeTowers} from './towers.js';
-import {sandShare, sandColour, sandLit, bakeOpen, openAt, rippled, rippleAt, faceOf, brushWay, clearOf, duneSkin, duneStrokes} from './sands.js';
+import {sandShare, sandColour, sandLit, bakeOpen, openAt, rippled, rippleAt, faceOf, brushWay, clearOf, duneSkin,
+  duneStrokes} from './sands.js';
 import {makeAfloat} from '../plants/afloat.js';
 import {bergFoot, guanoAt} from '../world/icecoast.js';
 import {dayOf, dayAt, wayTo, underWater, hourOf, wordsAt, weatherOf} from '../world/day.js';
@@ -1678,7 +1679,8 @@ function buildGround(k, lv, strokes, base, early, time) {
     }
     const height = heightAt(x, z),
       flatNormal = sand && sand.close ? faceOf(W.dunes.near(x, z)) : normalAt(x, z),
-      normal = ripple ? norm([flatNormal[0] + ripple.nx * ripple.side * 0.36, flatNormal[1], flatNormal[2] + ripple.nz * ripple.side * 0.36]) : flatNormal,
+      normal = ripple ? norm([flatNormal[0] + ripple.nx * ripple.side * 0.36, flatNormal[1],
+        flatNormal[2] + ripple.nz * ripple.side * 0.36]) : flatNormal,
       elevation = height - SEA,
       steep = 1 - normal[1];
     /* rock runs down the fall line, sand runs along the water. The rest is swept as the sky is: along the lie of
@@ -1710,7 +1712,8 @@ function buildGround(k, lv, strokes, base, early, time) {
           : Math.abs(elevation) < 3
             ? fallAngle + Math.PI / 2 + (R() - 0.5) * 0.3
             : meadow + (R() - 0.5) * (lv ? 0.8 : 0.55);
-    const way = ripple ? ripple.way + (R() - 0.5) * 0.12 : sand ? sand.at[2] : rocky && !bed ? W.lava.folds(x, z) + (R() - 0.5) * 0.9 : angle;
+    const way = ripple ? ripple.way + (R() - 0.5) * 0.12 : sand ? sand.at[2] : rocky && !bed ? W.lava.folds(x,
+      z) + (R() - 0.5) * 0.9 : angle;
     dx = Math.cos(way);
     dz = Math.sin(way);
     if (!sand && !rocky && !ripple && !bed && steep <= 0.2 && Math.abs(elevation) >= 3 && R() < 0.25) {
@@ -1730,7 +1733,8 @@ function buildGround(k, lv, strokes, base, early, time) {
       colour = sand
         ? sandLit(albedo, normal, openAt(x, z), height, gain)
         : lit(
-            albedo, rocky && elevation > -0.5 ? heaved(normal, x, z) : normal, W.dunes || W.stacks ? openAt(x, z) : shadeAt(x, z), height, gain
+            albedo, rocky && elevation > -0.5 ? heaved(normal, x, z) : normal, W.dunes || W.stacks ? openAt(x,
+              z) : shadeAt(x, z), height, gain
           );
     const startX = x - dx * halfLen,
       startZ = z - dz * halfLen,

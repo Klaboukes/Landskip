@@ -1,7 +1,8 @@
 // THE SAHARA: a region of its own (REGION), in two parts (PARTS, taken up by parts.js). In the one, still lakes of salt water lie
 // in a sea of pale gold sand, blue, green or rose, with reeds and date palms round them (oasis.js; Ounianga in Chad, Ubari
 // in Libya). In the other old sandstone stands up out of a plain of sand in towers and arches, rust in the sun and violet in the shade
-// (stacks.js, paint/towers.js; the Ennedi and the Tassili n'Ajjer), with a few acacias; and after the rare rain it is green for some weeks. nature.js
+// (stacks.js, paint/towers.js; the Ennedi and the Tassili n'Ajjer), with a few acacias; and after the rare rain it is
+// green for some weeks. nature.js
 // takes its kinds up into the catalogue. Where each kind was looked up: docs/RANGES.md.
 import {
   rgb, crawler, cushion, evergreen, flock, flower, grass, quad, shrub, soarer, swimmer, tree
@@ -15,19 +16,23 @@ export const FLORA = {
   thebaicdoum: tree('Doum palm', 'Hyphaene thebaica', 'palm', 6, 11, 0.36, evergreen([rgb(0.19, 0.26, 0.12), rgb(0.22, 0.28, 0.15)]),
     rgb(0.2, 0.165, 0.14), {e: [0.4, 2.8], bank: 0.07}
   ),
-  raddiana: tree('Saharan acacia', 'Vachellia tortilis raddiana', 'umbrella', 5, 9.5, 0.95, evergreen([rgb(0.15, 0.2, 0.07), rgb(0.18, 0.22, 0.09)]),
+  raddiana: tree('Saharan acacia', 'Vachellia tortilis raddiana', 'umbrella', 5, 9.5, 0.95, evergreen([rgb(0.15, 0.2,
+    0.07), rgb(0.18, 0.22, 0.09)]),
     rgb(0.13, 0.09, 0.07), {solo: 1.6}
   ),
-  saharancypress: tree('Saharan cypress', 'Cupressus dupreziana', 'round', 9, 17, 0.52, evergreen(rgb(0.09, 0.145, 0.07)), rgb(0.27, 0.17, 0.12),
+  saharancypress: tree('Saharan cypress', 'Cupressus dupreziana', 'round', 9, 17, 0.52, evergreen(rgb(0.09, 0.145,
+    0.07)), rgb(0.27, 0.17, 0.12),
     {solo: 0.32}
   ),
-  athel: tree('Athel tamarisk', 'Tamarix aphylla', 'round', 5, 10, 0.75, evergreen([rgb(0.2, 0.26, 0.17), rgb(0.23, 0.27, 0.19)]), rgb(0.2, 0.15, 0.12),
+  athel: tree('Athel tamarisk', 'Tamarix aphylla', 'round', 5, 10, 0.75, evergreen([rgb(0.2, 0.26, 0.17), rgb(0.23,
+    0.27, 0.19)]), rgb(0.2, 0.15, 0.12),
     {e: [0.8, 9], solo: 0.7}
   ),
   saharanmyrtle: shrub('Saharan myrtle', 'Myrtus nivellei', 1, 2.4, 0.95, evergreen(rgb(0.09, 0.16, 0.06)), {
     bloom: {summer: rgb(0.96, 0.95, 0.9)}, solo: 0.8
   }),
-  zilla: shrub('Zilla', 'Zilla spinosa', 0.5, 1.1, 1.2, evergreen(rgb(0.36, 0.41, 0.25)), {bloom: {spring: rgb(0.72, 0.55, 0.85), autumn: rgb(0.72, 0.55, 0.85)},
+  zilla: shrub('Zilla', 'Zilla spinosa', 0.5, 1.1, 1.2, evergreen(rgb(0.36, 0.41, 0.25)), {bloom: {spring: rgb(0.72,
+    0.55, 0.85), autumn: rgb(0.72, 0.55, 0.85)},
     solo: 1.7})
 };
 export const LOW = {
@@ -39,10 +44,12 @@ export const LOW = {
   schouwia: flower('Schouwia', 'Schouwia purpurea', 0.25, 0.6, rgb(0.78, 0.36, 0.8), ['autumn', 'spring'], 'meadow', {spike: 1}),
   moricandia: flower('Violet cabbage', 'Moricandia arvensis', 0.3, 0.6, rgb(0.6, 0.42, 0.86), ['autumn', 'winter', 'spring'], 'meadow'),
   yellowgroundsel: flower('Desert groundsel', 'Senecio flavus', 0.12, 0.3, rgb(0.97, 0.82, 0.14), ['autumn', 'winter', 'spring'], 'meadow'),
-  onionweed: flower('Onion weed', 'Asphodelus tenuifolius', 0.2, 0.45, rgb(0.95, 0.9, 0.9), ['autumn', 'winter', 'spring'], 'meadow', {spike: 1}),
+  onionweed: flower('Onion weed', 'Asphodelus tenuifolius', 0.2, 0.45, rgb(0.95, 0.9, 0.9), ['autumn', 'winter',
+    'spring'], 'meadow', {spike: 1}),
   tribulus: cushion('Desert caltrop', 'Tribulus terrestris', 0.05, 0.14, rgb(0.97, 0.85, 0.2), ['autumn'], 'field'),
   colocynth: cushion('Colocynth', 'Citrullus colocynthis', 0.1, 0.24, rgb(0.72, 0.74, 0.22), null, 'field', {tint: 0.16}),
-  cistanche: flower('Desert broomrape', 'Cistanche phelypaea', 0.25, 0.6, rgb(0.98, 0.84, 0.12), ['winter', 'spring'], 'meadow', {spike: 1, rare: 0.05})
+  cistanche: flower('Desert broomrape', 'Cistanche phelypaea', 0.25, 0.6, rgb(0.98, 0.84, 0.12), ['winter', 'spring'],
+    'meadow', {spike: 1, rare: 0.05})
 };
 const PALE = rgb(0.9, 0.86, 0.78),
   INK = rgb(0.035, 0.033, 0.036);
@@ -63,7 +70,8 @@ export const FAUNA = {
     deep: 0.52, neck: 0.3, na: 0.5, horn: 2, fringe: rgb(0.62, 0.45, 0.28), groups: [1, 2], eats: 'browse'
   }),
   fennec: quad('Fennec fox', 'Vulpes zerda', 0.21, [1, 3], 'meadow', rgb(0.76, 0.61, 0.42), rgb(0.86, 0.76, 0.6), {
-    len: 1.3, deep: 0.42, leg: 0.5, neck: 0.28, na: 0.5, head: 0.42, brush: 1, nograze: 1, mouse: 1, ear: 2.6, legc: rgb(0.84, 0.73, 0.56), groups: [1, 2]
+    len: 1.3, deep: 0.42, leg: 0.5, neck: 0.28, na: 0.5, head: 0.42, brush: 1, nograze: 1, mouse: 1, ear: 2.6,
+      legc: rgb(0.84, 0.73, 0.56), groups: [1, 2]
   }),
   goldenwolf: quad('African golden wolf', 'Canis lupaster', 0.45, [1, 2], 'meadow', rgb(0.55, 0.43, 0.27), rgb(0.34, 0.28, 0.21), {
     len: 1.4, deep: 0.42, leg: 0.58, neck: 0.32, na: 0.35, head: 0.36, brush: 1, nograze: 1, ear: 1.15, hunt: 1, groups: [1, 1]
@@ -81,17 +89,20 @@ export const FAUNA = {
     under: rgb(0.76, 0.58, 0.54), tip: rgb(0.25, 0.23, 0.24), tailc: rgb(0.44, 0.42, 0.44), alt: [4, 12]
   }),
   eurasianhoopoe: flock('Eurasian hoopoe', 'Upupa epops', 0.46, [1, 3], rgb(0.74, 0.5, 0.33), {
-    under: rgb(0.78, 0.58, 0.42), flight: rgb(0.05, 0.045, 0.045), flightu: rgb(0.4, 0.38, 0.36), tailc: rgb(0.05, 0.045, 0.045), glide: 0.1,
+    under: rgb(0.78, 0.58, 0.42), flight: rgb(0.05, 0.045, 0.045), flightu: rgb(0.4, 0.38, 0.36), tailc: rgb(0.05,
+      0.045, 0.045), glide: 0.1,
     alt: [3, 8]
   }),
   garganey: swimmer('Garganey', 'Spatula querquedula', 0.38, [4, 14], rgb(0.6, 0.6, 0.59), {
-    col2: rgb(0.27, 0.16, 0.11), mask: rgb(0.88, 0.86, 0.82), breast: rgb(0.42, 0.29, 0.19), back: rgb(0.3, 0.26, 0.22), stern: rgb(0.5, 0.41, 0.3),
+    col2: rgb(0.27, 0.16, 0.11), mask: rgb(0.88, 0.86, 0.82), breast: rgb(0.42, 0.29, 0.19), back: rgb(0.3, 0.26, 0.22),
+      stern: rgb(0.5, 0.41, 0.3),
     bill: rgb(0.12, 0.12, 0.13), fem: rgb(0.44, 0.35, 0.25), femh: rgb(0.46, 0.38, 0.28),
     femp: {mott: rgb(0.17, 0.12, 0.08), back: rgb(0.27, 0.21, 0.15)}, feet: rgb(0.4, 0.42, 0.42)
   }),
   brownraven: soarer('Brown-necked raven', 'Corvus ruficollis', 1.12, rgb(0.05, 0.04, 0.037), {
     fr: {
-      tail: 'wedge', tl: 0.19, tw: 0.055, nl: 0.07, bk: 0.052, bkw: 0.02, hl: 0.062, ar: 0.41, c1: 0.2, c2: 0.1, fl: 0.075, af: 0.08, hb: 0.2
+      tail: 'wedge', tl: 0.19, tw: 0.055, nl: 0.07, bk: 0.052, bkw: 0.02, hl: 0.062, ar: 0.41, c1: 0.2, c2: 0.1,
+        fl: 0.075, af: 0.08, hb: 0.2
     },
     n: [2, 6]
   }),
@@ -99,7 +110,8 @@ export const FAUNA = {
     under: rgb(0.8, 0.7, 0.57), flightu: rgb(0.52, 0.45, 0.38), swirl: 1, glide: 0.6, alt: [6, 24]
   }),
   egyptianvulture: soarer('Egyptian vulture', 'Neophron percnopterus', 1.6, rgb(0.9, 0.87, 0.79), {
-    under: rgb(0.88, 0.84, 0.75), flight: rgb(0.06, 0.055, 0.05), tip: rgb(0.06, 0.055, 0.05), head: rgb(0.88, 0.6, 0.16), face: rgb(0.9, 0.6, 0.12),
+    under: rgb(0.88, 0.84, 0.75), flight: rgb(0.06, 0.055, 0.05), tip: rgb(0.06, 0.055, 0.05), head: rgb(0.88, 0.6,
+      0.16), face: rgb(0.9, 0.6, 0.12),
     tailc: rgb(0.9, 0.87, 0.8), n: [1, 2]
   }),
   spinytail: crawler('Spiny-tailed lizard', 'Uromastyx acanthinura', 0.42, [1, 3], rgb(0.5, 0.36, 0.13), {
@@ -110,12 +122,16 @@ export const FAUNA = {
 /* LAKES, each of a colour (lagoons, in altiplano.js, says what the words mean). Where the water is fresh enough reeds stand in
    it; in the rose one, four times as salt as the sea, live a small shrimp and what colours it */
 const LAKES = {
-  blue: {title: 'Lake in the sand', still: 0.6, weight: 2.2, ground: {shoal: rgb(0.22, 0.5, 0.52), brine: rgb(0.05, 0.25, 0.38), water: rgb(0.012, 0.09, 0.17), own: -0.4}},
-  green: {title: 'The green lake', still: 0.6, weight: 1.7, ground: {shoal: rgb(0.36, 0.56, 0.34), brine: rgb(0.13, 0.4, 0.26), water: rgb(0.02, 0.15, 0.1), own: -0.3}},
-  rose: {title: 'The rose lake', still: 0.6, weight: 1.2, ground: {shoal: rgb(0.8, 0.5, 0.42), brine: rgb(0.6, 0.27, 0.25), water: rgb(0.2, 0.065, 0.07), own: 0.26}}
+  blue: {title: 'Lake in the sand', still: 0.6, weight: 2.2, ground: {shoal: rgb(0.22, 0.5, 0.52), brine: rgb(0.05,
+    0.25, 0.38), water: rgb(0.012, 0.09, 0.17), own: -0.4}},
+  green: {title: 'The green lake', still: 0.6, weight: 1.7, ground: {shoal: rgb(0.36, 0.56, 0.34), brine: rgb(0.13, 0.4,
+    0.26), water: rgb(0.02, 0.15, 0.1), own: -0.3}},
+  rose: {title: 'The rose lake', still: 0.6, weight: 1.2, ground: {shoal: rgb(0.8, 0.5, 0.42), brine: rgb(0.6, 0.27,
+    0.25), water: rgb(0.2, 0.065, 0.07), own: 0.26}}
 };
 const DRY = {grassA: rgb(0.83, 0.67, 0.46), grassB: rgb(0.76, 0.55, 0.34)};
-/* oasis: its dunes stand round lakes (oasis.js); stacks: the shapes of land with towers of rock (stacks.js), and ground.rock3 and varnish the
+/* oasis: its dunes stand round lakes (oasis.js); stacks: the shapes of land with towers of rock (stacks.js), and
+   ground.rock3 and varnish the
    other colours of that rock (paint/towers.js); ripples: the wind's ripples on the sand near the eye (paint.js) */
 export const REGION = {
   title: 'The Sahara',
@@ -154,12 +170,15 @@ export const REGION = {
   treeN: [2, 3],
   shrubs: ['oleander', 'saharanmyrtle', 'zilla', 'sodomapple', 'toothbrush'],
   shrubN: [3, 4],
-  low: ['drinn', 'turgidum', 'halfa', 'reed', 'arabianrush', 'schouwia', 'moricandia', 'yellowgroundsel', 'onionweed', 'tribulus', 'colocynth', 'cistanche'],
+  low: ['drinn', 'turgidum', 'halfa', 'reed', 'arabianrush', 'schouwia', 'moricandia', 'yellowgroundsel', 'onionweed',
+    'tribulus', 'colocynth', 'cistanche'],
   flowerN: [4, 6],
-  fauna: ['dromedary', 'dorcas', 'scimitaroryx', 'ostrich', 'aoudad', 'fennec', 'goldenwolf', 'flamingo', 'whitestork', 'littleegret', 'coot', 'greenwinged', 'garganey',
+  fauna: ['dromedary', 'dorcas', 'scimitaroryx', 'ostrich', 'aoudad', 'fennec', 'goldenwolf', 'flamingo', 'whitestork',
+    'littleegret', 'coot', 'greenwinged', 'garganey',
     'lappetvulture', 'egyptianvulture', 'brownraven', 'spinytail'],
   faunaN: [6, 8],
-  smallLife: ['stilt', 'crownedsandgrouse', 'laughingdove', 'desertsparrow', 'wheatear', 'eurasianhoopoe', 'palemartin', 'swallow', 'beeeater'],
+  smallLife: ['stilt', 'crownedsandgrouse', 'laughingdove', 'desertsparrow', 'wheatear', 'eurasianhoopoe', 'palemartin',
+    'swallow', 'beeeater'],
   smallN: [4, 6]
 };
 /* the two lands of rock have their light and their rain alike */
@@ -172,7 +191,8 @@ const ROCKS = {
       autumn: {name: 'after the rain', sky: {storm: 2.5, rain: 3}, ground: {grassA: rgb(0.66, 0.54, 0.37), grassB: rgb(0.79, 0.62, 0.44)}}
     }
   },
-  OF_THE_LAKES = ['datepalmtrue', 'reed', 'arabianrush', 'halfa', 'cistanche', 'flamingo', 'stilt', 'littleegret', 'coot', 'greenwinged', 'garganey', 'whitestork'],
+  OF_THE_LAKES = ['datepalmtrue', 'reed', 'arabianrush', 'halfa', 'cistanche', 'flamingo', 'stilt', 'littleegret',
+    'coot', 'greenwinged', 'garganey', 'whitestork'],
   OF_THE_TASSILI = ['saharancypress', 'saharanmyrtle', 'oleander', 'moricandia', 'spinytail'],
   OF_THE_ENNEDI = ['scimitaroryx', 'ostrich'];
 /* where in it (parts.js says what the words mean) */
@@ -180,7 +200,8 @@ export const PARTS = [
   {
     key: 'lakes', where: 'the lakes of Ounianga and Ubari', layouts: ['dunes'], inland: 1,
     own: {always: ['datepalmtrue'], lagoons: LAKES, treeN: [1, 2], shrubN: [1, 2]},
-    not: [...OF_THE_TASSILI, ...OF_THE_ENNEDI, 'aoudad', 'palemartin', 'lappetvulture', 'raddiana', 'schouwia', 'yellowgroundsel', 'onionweed', 'tribulus']
+    not: [...OF_THE_TASSILI, ...OF_THE_ENNEDI, 'aoudad', 'palemartin', 'lappetvulture', 'raddiana', 'schouwia',
+      'yellowgroundsel', 'onionweed', 'tribulus']
   },
   {
     key: 'tassili', where: "the Tassili n'Ajjer, in Algeria", layouts: ['plain', 'hills', 'river'], inland: 1, own: ROCKS,

@@ -20,7 +20,8 @@ function bedsOf(R) {
     hard = false;
   while (y < 150) {
     const thick = hard ? between(4.5, 11) : between(1.6, 4.2);
-    beds.push({from: y, to: y + thick, hard: hard ? between(0.6, 1) : between(0, 0.35), tone: R(), out: hard ? between(-0.02, 0.05) : -between(0.07, 0.17)});
+    beds.push({from: y, to: y + thick, hard: hard ? between(0.6, 1) : between(0, 0.35), tone: R(),
+      out: hard ? between(-0.02, 0.05) : -between(0.07, 0.17)});
     y += thick;
     hard = !hard;
   }
@@ -39,7 +40,8 @@ export function stacksOf(W) {
      much of its width is left at the top; waist: how much is eaten out of its foot (a mushroom); lean: how far its top stands aside */
   const body = (x, z, long, wide, high, turn, more = {}) => {
     const one = {
-      x, z, long, wide, high, turn, taper: between(0.5, 0.86), waist: between(0, 0.12), shift: R() * 900, leanX: between(-0.05, 0.05) * high,
+      x, z, long, wide, high, turn, taper: between(0.5, 0.86), waist: between(0, 0.12), shift: R() * 900,
+        leanX: between(-0.05, 0.05) * high,
       leanZ: between(-0.05, 0.05) * high, joints: 2 + Math.floor(R() * 3), ragged: between(0.1, 0.2), ...more
     };
     one.cos = Math.cos(one.turn);
@@ -59,7 +61,8 @@ export function stacksOf(W) {
       own = {taper: 0.86, waist: 0.03, leanX: 0, leanZ: 0, ragged: 0.09},
       made = [1, -1].map((side, i) => {
         const off = side * heavy * (gap + legs[i] * 0.94);
-        return body(x + cos * off, z + sin * off, legs[i], wide * (i ? 1.2 : 1), high * (i ? between(1.02, 1.25) : between(0.92, 1.02)), turn, own);
+        return body(x + cos * off, z + sin * off, legs[i], wide * (i ? 1.2 : 1), high * (i ? between(1.02,
+          1.25) : between(0.92, 1.02)), turn, own);
       });
     spans.push({x, z, gap, rise, high, wide: wide * 0.86, turn, cos, sin, legs: made, spring: rise * between(0.4, 0.62), shift: R() * 900,
       reach: gap + Math.min(...legs) * 0.9});
@@ -100,7 +103,8 @@ export function stacksOf(W) {
     const bearing = open + 0.7 + ((TAU - 1.4) * (i + between(0.25, 0.75))) / near,
       size = between(38, 74),
       off = FROM + size * between(1, 1.7);
-    group(Math.cos(bearing) * off, Math.sin(bearing) * off, size, 4 + Math.floor(R() * 5), grain + between(-0.25, 0.25), i === withArch || R() < 0.14);
+    group(Math.cos(bearing) * off, Math.sin(bearing) * off, size, 4 + Math.floor(R() * 5), grain + between(-0.25, 0.25),
+      i === withArch || R() < 0.14);
   }
   /* and the rest of the plate, further off: a broken wall with gaps in it */
   const far = 9 + Math.floor(R() * 5);
@@ -151,7 +155,8 @@ export function stacksOf(W) {
      slimmer than it is; way: to the sun */
   const solids = [
     ...bodies.map(one => ({...one, low: -9, top: one.high * 0.97, a: one.long * 0.9, b: one.wide * 0.9})),
-    ...spans.map(one => ({...one, low: lerp(one.spring, one.rise, 0.75), top: one.high * 0.97, a: one.reach, b: one.wide * 0.9, r: one.reach}))
+    ...spans.map(one => ({...one, low: lerp(one.spring, one.rise, 0.75), top: one.high * 0.97, a: one.reach,
+      b: one.wide * 0.9, r: one.reach}))
   ];
   const sun = (x, y, z, way) => {
     const flat = Math.hypot(way[0], way[2]) || 1e-6,

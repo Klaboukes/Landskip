@@ -188,7 +188,8 @@ export function sward(put, born, R, heightAt, corners, step) {
           pz = z - ripple.nz * off,
           facing = [normal[0] + ripple.nx * side * 0.46, 0.95, normal[2] + ripple.nz * side * 0.46],
           colour = lit(groundColour, facing, light, heightAt(px, pz), between(0.96, 1.04));
-        flat(rank, px, pz, between(1.3, 2.3), ripple.way + between(-0.1, 0.1), WIDE * between(0.24, 0.36), colour, times(colour, 1.05), 1, 0.4, normal, 0.03,
+        flat(rank, px, pz, between(1.3, 2.3), ripple.way + between(-0.1, 0.1), WIDE * between(0.24, 0.36), colour,
+          times(colour, 1.05), 1, 0.4, normal, 0.03,
           between(-0.05, 0.05));
       }
     }

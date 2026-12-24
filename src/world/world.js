@@ -20,7 +20,7 @@ import {takeSardines, greatSchool} from './school.js';
 import {dunesOf, panTrees} from './dunes.js';
 import {drown} from './bayou.js';
 import {emerged, layRiver} from './greatriver.js';
-import {blockHeaps, shoreStones, nearPlants} from './bareland.js';
+import {blockHeaps, nearPlants} from './bareland.js';
 import {lavaOf, blocksOf, poolOf} from './lava.js';
 import {stacksOf, rubble} from './stacks.js';
 import {rollOf, rolls} from './rolling.js';
@@ -897,7 +897,6 @@ function plant(W, R) {
     }
   }
   if (region.blocks && region.blocks[W.layout]) W.boulders.push(...blockHeaps(W, region.blocks[W.layout], helpers));
-  if (region.shoreStones && region.shoreStones[W.layout]) W.boulders.push(...shoreStones(W, region.shoreStones[W.layout], helpers));
   if (W.lava) blocksOf(W);
   if (W.stacks) rubble(W);
 }

@@ -160,10 +160,10 @@ export const FAUNA = {
         crown: rgb(0.93, 0.93, 0.93),
     bill: rgb(0.74, 0.6, 0.5), prim: rgb(0.12, 0.13, 0.16)
   }),
-  /* the ostrich of the south. Knee-deep in heath, its head down, it was a dark ball on the land: here it stands and walks
+  /* the ostrich of the south, its neck grey. Knee-deep in heath, its head down, it was a dark ball on the land: here it stands and walks
      with its neck up (nograze) */
   capeostrich: wader('South African ostrich', 'Struthio camelus australis', 2.0, [2, 6], rgb(0.06, 0.05, 0.05), {
-    col2: rgb(0.9, 0.9, 0.88), legc: rgb(0.7, 0.55, 0.5), hab: 'meadow', two: 'wing tail', face: rgb(0.56, 0.52, 0.52),
+    col2: rgb(0.9, 0.9, 0.88), legc: rgb(0.7, 0.55, 0.5), hab: 'meadow', two: 'wing tail', face: rgb(0.27, 0.28, 0.33),
     bill: rgb(0.7, 0.6, 0.5), fem: rgb(0.32, 0.25, 0.18), fem2: rgb(0.56, 0.5, 0.43), nograze: 1
   }),
   africanoystercatcher: wader('African oystercatcher', 'Haematopus moquini', 0.44, [2, 6], rgb(0.035, 0.035, 0.04), {
@@ -220,8 +220,9 @@ const OF_THE_MOUNTAIN = [
       'pagodabush', 'hangertjie', 'aristerestio',
   'pinkheath', 'fireheath', 'watsonia', 'bloukwas', 'capeagapanthus', 'paintedlady', 'capesugarbird', 'orangesunbird', 'verreauxseagle'
 ];
-/* heath: how thick its shrubs stand, all over the land and not in thickets alone (world.js); capefolds: the
-   mountains on its horizon (paint/capefolds.js); folk: who sits and lies on its shore and its flowers (ashore.js); perch:
+/* heath: how thick its shrubs stand, all over the land and not in thickets alone (world.js), with the lumps of heathland.js
+   between them, in the tones of ground.heath; thin: the low plants stand so much thinner for it (flora.js); capefolds: the
+   mountains on its horizon, and how large (paint/capefolds.js); near: see STAND; folk: who sits and lies on its shore and its flowers (ashore.js); perch:
    see above */
 /* the stands the eye goes low by: proteas and pincushions in flower beside its way, wherever in the year it is */
 const STAND = [
@@ -234,7 +235,7 @@ export const REGION = {
   title: 'The Cape',
   where: 'the south-western tip of Africa',
   weight: 1.3,
-  lean: 0.45, heath: 1.8, thin: 0.45, capefolds: 2, near: STANDS, shoreStones: {bay: 13}, folk: 1, air: 0.6,
+  lean: 0.45, heath: 1.3, thin: 0.34, capefolds: 2, near: STANDS, folk: 1, air: 0.6,
   seasons: {spring: 3.4, summer: 1.8, autumn: 1.3, winter: 1.6},
   season: {
     spring: {name: 'flower time', ground: {grassA: rgb(0.22, 0.28, 0.12), grassB: rgb(0.32, 0.32, 0.16)}, looks: {golden: 1.8, azure: 1.8}},
@@ -244,14 +245,13 @@ export const REGION = {
         sky: {rain: 1.3, storm: 1.2, grey: 1}}
   },
   layouts: {coast: 2.8, bay: 2.4, hills: 2, plain: 0.9, wetland: 0.4},
-  titles: {coast: 'Cape shore', bay: 'Bay of boulders', hills: 'Fynbos hills', plain: 'Fynbos flats', wetland: 'Vlei'},
+  titles: {coast: 'Cape shore', bay: 'Cape bay', hills: 'Fynbos hills', plain: 'Fynbos flats', wetland: 'Vlei'},
   hill: [6, 14],
   looks: {golden: 1.7, rose: 1.2, silver: 0.7, azure: 1.8, ember: 0.9, jade: 0.4},
   sky: {noon: 0.8, grey: 0.5, mist: 0.4, rain: 0.6, storm: 0.6, night: 0.8},
   ground: {
     sand: rgb(0.86, 0.82, 0.74), rock: rgb(0.36, 0.33, 0.3), rock2: rgb(0.62, 0.56, 0.48),
-    grassA: rgb(0.27, 0.27, 0.13), grassB: rgb(0.38, 0.32, 0.17), water: rgb(0.02, 0.15, 0.17), granite: rgb(0.66, 0.6, 0.52),
-    veil: 0.12,
+    grassA: rgb(0.27, 0.27, 0.13), grassB: rgb(0.38, 0.32, 0.17), water: rgb(0.02, 0.15, 0.17), veil: 0.12,
     heath: [rgb(0.1, 0.13, 0.06), rgb(0.19, 0.23, 0.14), rgb(0.21, 0.24, 0.1), rgb(0.28, 0.19, 0.09), rgb(0.31, 0.27, 0.13)]
   },
   far: [3, 5],
@@ -299,7 +299,7 @@ export const PARTS = [
   {
     key: 'westcoast', where: 'the West Coast', layouts: ['coast', 'bay', 'plain', 'wetland'], not: OF_THE_MOUNTAIN,
     own: {
-      hill: [4, 9], woodAt: 0.8, heath: 1.1, capefolds: 1.1, near: null, thin: 0.4, shoreStones: null, always: [], treeN: [1, 1], shrubN: [4, 5], alwaysShrubs: ['bietou', 'capethatch'],
+      hill: [4, 9], woodAt: 0.8, heath: 0.85, capefolds: 1.1, near: null, thin: 0.4, always: [], treeN: [1, 1], shrubN: [4, 5], alwaysShrubs: ['bietou', 'capethatch'],
       trees: ['milkwood', 'capeolive'], boulders: 40,
       alwaysLow: {
         spring: ['goldenrestio', 'rainday', 'namaquadaisy', 'magriet'], summer: ['goldenrestio', 'sourfig'],
@@ -372,7 +372,7 @@ Black harrier: It nests on the ground in the last pieces of low heath, and only 
 Southern right whale: Cows come into the bays from June on to calve, and lie so near the beach that one hears them breathe. The pale crusts on the head tell each from the other.
 `;
 export const PLACE = {
-  name: 'The Cape', at: [-33.6, 19.4], good: [2300, 2307, 2308, 2310, 2311],
+  name: 'The Cape', at: [-33.6, 19.4], good: [2300, 2308, 2310, 2318, 2323],
   story:
     'More than nine thousand kinds of plants grow at the Cape, and most of them nowhere else on Earth. Many wait for a fire before they sprout. | ' +
     'Table Mountain is of sand that rivers and a sea laid down more than 400 million years ago. In summer the south-easter lays a cloth of cloud on it.'

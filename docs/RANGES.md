@@ -2619,7 +2619,7 @@ The Cape. GBIF (2026-12-24): the box 32.5 to 34.9° S, 17.7 to 20.9° E, by seas
 | orangesunbird | Orange-breasted sunbird, *Anthobaphes violacea* | the mountains | sightings only (GBIF 27313; by season 6884, 6090, 7551, 6776) | added |
 | capezebra | Cape mountain zebra, *Equus zebra zebra* | both | sightings only (GBIF 693; by season 251, 126, 145, 170) | added |
 | eland | Common eland, *Taurotragus oryx* | both | sightings only (GBIF 1585; by season 461, 254, 487, 369) | kept (of another land) |
-| ostrich | Common ostrich, *Struthio camelus* | both | sightings only (GBIF 18908; by season 6468, 4436, 3982, 4018) | kept (of another land) |
+| capeostrich | South African ostrich, *Struthio camelus australis* | both | sightings only (GBIF 18908; by season 6468, 4436, 3982, 4018) | kept (a line of its own: it stands with its neck up) |
 | bluecrane | Blue crane, *Grus paradisea* | both | sightings only (GBIF 26744; by season 9601, 7595, 4523, 5025) | added |
 | southernrightwhale | Southern right whale, *Eubalaena australis* | both | sightings only (GBIF 977; by season 600, 23, 36, 315) | added |
 | africanpenguin | African penguin, *Spheniscus demersus* | both | sightings only (GBIF 14086; by season 4407, 3407, 3016, 3242) | added |

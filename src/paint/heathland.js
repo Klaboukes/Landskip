@@ -8,7 +8,7 @@ import {leafage, more, put} from './brush.js';
 import {FIELDS, SUNH, fieldMask, heightAt, lit, normalAt, shadeAt} from './paint.js';
 
 const TRIES = 90000,
-  MOST = 40000;
+  MOST = 31000;
 
 /* the tone of the heath at a place: a drift of one kind goes over into the next, and one bush in three is not of it.
    pick: 0 to 1, the bush's own */
@@ -25,7 +25,7 @@ export function paintHeath(strokes, W, from) {
   const R = mkRng(W.seed * 7243 + 17),
     between = (a, b) => a + (b - a) * R(),
     [midX, midZ] = W.mid,
-    share = Math.min(1, W.biomeDef.heath / 1.8),
+    share = Math.min(1, W.biomeDef.heath / 1.3),
     most = strokes.n + MOST,
     /* the proteas set by the way of the eye stand clear, or the heath would hide their flowers */
     clear = new Set(),
@@ -80,7 +80,8 @@ export function paintHeath(strokes, W, from) {
     );
     /* near by a second tuft leans out of it, in the tone of its neighbours, or each bush were a cushion by itself */
     if (fromLoop > 45) continue;
-    const other = lit(times(heathTone(W, x, z, R()), between(0.8, 1.2)), [sunX * 0.4, 0.8, sunZ * 0.4], shadeAt(x, z), ground + high, 1),
+    const tuft = times(heathTone(W, x, z, R()), between(0.8, 1.2)),
+      other = lit(tuft, [sunX * 0.4, 0.8, sunZ * 0.4], shadeAt(x, z), ground + high, 1),
       px = x + between(-0.45, 0.45) * wide,
       pz = z + between(-0.45, 0.45) * wide,
       foot = heightAt(px, pz),
@@ -88,7 +89,8 @@ export function paintHeath(strokes, W, from) {
     more(
       strokes,
       put(
-        strokes, px, foot, pz, px + between(-0.12, 0.12), foot + tall * 0.5, pz + between(-0.12, 0.12), px + between(-0.3, 0.3), foot + tall,
+        strokes, px, foot, pz, px + between(-0.12, 0.12), foot + tall * 0.5, pz + between(-0.12, 0.12),
+        px + between(-0.3, 0.3), foot + tall,
         pz + between(-0.3, 0.3), high * between(0.6, 1), times(other, 0.7), other, leafage(R() < 0.5 ? 2 : 0, high * 0.8, 0.05),
         from + 3.2 + R() * 4, 0.55, 1, R()
       ), 0, 0.04, 0.2, 0

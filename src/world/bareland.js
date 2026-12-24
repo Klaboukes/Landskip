@@ -82,40 +82,6 @@ export function nearPlants(W, rows, {loopAt, offLoop, groundAt, normalAt, lowAt}
   return set;
 }
 
-/* ROUNDED STONES ALONG A SHORE (shoreStones, of a region: {bay: how many heaps}): granite that the sea has worn, in heaps
-   half in the water and half on the sand, great ones leaning together with small ones about them, none in the way of the eye.
-   Gives stones as W.boulders has them, with granite: painted as such (flora.js), tall: 0 a low back, 1 on its end */
-export function shoreStones(W, heaps, {offLoop, groundAt}) {
-  const R = mkRng(W.seed * 9473 + 31),
-    stones = [],
-    lay = (x, z, s) => {
-      const y = groundAt(x, z);
-      if (offLoop(x, z) < 8 + s || y < SEA - 1.3 || y > SEA + 2.2) return;
-      if (stones.some(stone => Math.hypot(stone.x - x, stone.z - z) < (stone.s + s) * 0.46)) return;
-      stones.push({x, z, y, s, r: R(), tall: R(), granite: 1});
-    };
-  for (let tries = 0, made = 0; tries < heaps * 160 && made < heaps; tries++) {
-    const x = (R() - 0.5) * HALF * 1.9,
-      z = (R() - 0.5) * HALF * 1.9,
-      height = groundAt(x, z) - SEA,
-      off = offLoop(x, z);
-    /* most of them where the eye comes by */
-    if (height < -0.5 || height > 1 || off < 12 || (off > 60 && R() < 0.8)) continue;
-    if (stones.some(stone => stone.first && Math.hypot(stone.x - x, stone.z - z) < 17)) continue;
-    const before = stones.length,
-      size = lerp(2.4, 5, R());
-    lay(x, z, size);
-    if (stones.length === before) continue;
-    made++;
-    stones[before].first = 1;
-    for (let k = 0, many = 5 + Math.floor(R() * 7); k < many; k++) {
-      const angle = R() * TAU,
-        out = size * lerp(0.6, 2.6, R());
-      lay(x + Math.cos(angle) * out, z + Math.sin(angle) * out, size * lerp(0.16, 0.75, R() * R()));
-    }
-  }
-  return stones;
-}
 /* HEAPS OF BLOCKS (blocks, of a region: {of: how many heaps by the shape of the land}): dark stone that broke along its
    joints where it lay. A heap is a crest of large blocks with others piled on them, and small ones that rolled off, down the
    slope. Gives stones as W.boulders has them, with up: how high a block lies on the others */

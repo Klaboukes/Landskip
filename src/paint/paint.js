@@ -1350,7 +1350,7 @@ export function groundAlb(x, z, height, ny, under = false) {
   if (ground.heath && elevation > 0.9) {
     const pick = (n3 * 7.3 + n4 * 5.1) % 1,
       tone = times(heathTone(W, x, z, pick), 0.62 + 0.6 * n1);
-    colour = mix3(colour, n3 < 0.4 ? times(tone, 0.6) : tone, Math.min(0.95, biome.heath * 0.53) * smooth(0.9, 2.4, elevation + (n1 - 0.5)));
+    colour = mix3(colour, n3 < 0.4 ? times(tone, 0.6) : tone, Math.min(0.95, biome.heath * 0.68) * smooth(0.9, 2.4, elevation + (n1 - 0.5)));
   }
   const silk = silkAt(x, z);
   if (silk > 0) colour = mix3(colour, SILK_COL, silk * (0.36 + 0.3 * smooth(0.3, 0.7, n1) + 0.24 * smooth(0.45, 0.8, n3)));
@@ -1762,7 +1762,7 @@ function buildGround(k, lv, strokes, base, early, time) {
     /* on heath the brush dabs: short and broad, bush by bush (heathland.js) */
     if (W.biomeDef.heath) {
       len *= 0.7;
-      widthRatio *= lerp(1, 1.75, Math.min(1, W.biomeDef.heath / 1.8));
+      widthRatio *= lerp(1, 1.75, Math.min(1, W.biomeDef.heath / 1.3));
     }
     /* bare sand has the wind's ripples: each stroke lies along one, on the side in the light or the other (sands.js) */
     let ripple = null;

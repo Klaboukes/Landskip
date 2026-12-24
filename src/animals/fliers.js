@@ -74,13 +74,14 @@ const capped = colour => {
    not the male's (a frigatebird's); angled: the wing has a sharp bend at the wrist (a gull's), not one curve; wave: how far the front edge of a broad wing stands forward at the
    wrist (a vulture's); b1, b2: how broad it is halfway the arm and halfway the hand, where its back edge is no plain
    curve: it bulges at the feathers of the arm and is drawn in at the body and before the fingers (an eagle's; c2 is then
-   its breadth where the fingers begin). 0: a plain curve */
+   its breadth where the fingers begin). 0: a plain curve. gape: the colour of the bare skin at the root of the bill and round
+   the eye (a macaw's) */
 const BASE = {
   bb: 0.13, bf: 0.07, bd: 0.05, bw: 0.045, nl: 0.04, na: 0, nw: 0.035, tuck: 0, hl: 0.05, hd: 0.035, bk: 0.03,
   bkw: 0.012, bc: 0, bill: 'spear', tl: 0.12, tw: 0.05, tail: 'square', pin: 0, lg: 0, rw: 0.04, ar: 0.42, c0: 0.2,
   c1: 0.19, c2: 0.08, fing: 0, fl: 0, af: 0.08, hb: 0.2, hold: [0.04, -0.02], mid: 0.08, amp: 0.5, hamp: 0.25, lag: 0.1,
   fold: 0.3, down: 0.6, fq: 4, mode: 'row', gl: 0, fg: 0.35, rock: 0, form: '', ears: 0, swerve: 0, sits: 0, hen: null,
-  angled: 0, wave: 0, b1: 0, b2: 0
+  angled: 0, wave: 0, b1: 0, b2: 0, gape: null
 },
   SMALL = {small: 1, swift: 1, swallow: 1, beeeater: 1, dove: 1, parakeet: 1, nightjar: 1, bat: 1, auk: 1};
 const BUILD = {
@@ -220,6 +221,19 @@ const BUILD = {
     bb: 0.14, bf: 0.09, bd: 0.062, bw: 0.056, hl: 0.07, hd: 0.066, c0: 0.23, c1: 0.22, c2: 0.09, af: 0.1, hb: 0.28, tl: 0.17,
     tw: 0.06, tail: 'fan', bk: 0.022, bkw: 0.022, bill: 'hook', amp: 0.55, fq: 3
   },
+  /* a great macaw: a long body that runs out in a tail as long again, a large head with a deep hooked bill, broad wings
+     that end in a point; it rows on, with quick beats that do not go deep */
+  macaw: {
+    bb: 0.13, bf: 0.085, bd: 0.055, bw: 0.05, nl: 0.02, nw: 0.055, hl: 0.075, hd: 0.064, bk: 0.05, bkw: 0.036, bill: 'macaw', tl: 0.38,
+    tw: 0.042, tail: 'wedge', ar: 0.42, c0: 0.2, c1: 0.2, c2: 0.055, fing: 3, fl: 0.025, af: 0.12, hb: 0.36, hold: [0.02, -0.06],
+    mid: 0.04, amp: 0.42, hamp: 0.22, fold: 0.3, fq: 4.2
+  },
+  /* a toucan: a bill as long as its body, short round wings; some quick beats, and then it glides, sinking a little */
+  toucan: {
+    bb: 0.16, bf: 0.09, bd: 0.075, bw: 0.065, nl: 0.045, nw: 0.07, hl: 0.085, hd: 0.075, bk: 0.24, bkw: 0.07, bill: 'great', tl: 0.24,
+    tw: 0.055, tail: 'square', ar: 0.42, c0: 0.26, c1: 0.25, c2: 0.13, fing: 5, fl: 0.035, af: 0.05, hb: 0.14, hold: [0.02, -0.05],
+    amp: 0.5, hamp: 0.25, fq: 4, mode: 'flap', gl: 0.45, fg: 0.9
+  },
   /* a nightjar: long wings and a long tail, a large flat head with hardly a bill; it beats slowly and sails, silent */
   nightjar: {
     bb: 0.13, bf: 0.07, bd: 0.045, bw: 0.045, nl: 0, hl: 0.07, hd: 0.045, bk: 0.01, bkw: 0.01, tl: 0.2, tw: 0.055,
@@ -259,11 +273,22 @@ const KIND = {
   Melopsittacus: 'parakeet', Eolophus: 'cockatoo', Cacatua: 'cockatoo', Calyptorhynchus: 'cockatoo', Nymphicus: 'parakeet',
   /* what flies at night (hours.js) */
   Tyto: 'owl', Strix: 'owl', Caprimulgus: 'nightjar', Chordeiles: 'nightjar', Eurostopodus: 'nightjar', Pipistrellus: 'bat', Tadarida: 'bat',
+  Anodorhynchus: 'macaw', Ramphastos: 'toucan', Myiopsitta: 'parakeet', Rynchops: 'tern', Phaetusa: 'tern', Nannopterum: 'cormorant',
+  Rostrhamus: 'kite',
   Noctilio: 'bat', Eidolon: 'fruitbat', Pteropus: 'fruitbat',
   /* of the dry south of Africa (namib.js) */
   Torgos: 'vulture', Melierax: 'buzzard', Pterocles: 'dove'
 };
 const GENERA = {
+  /* a skimmer: a bill like a knife, its lower half the longer; long wings that it holds and beats above its back, to keep
+     them clear of the water */
+  Rynchops: {
+    bk: 0.09, bkw: 0.02, bill: 'skim', tl: 0.09, tw: 0.045, c0: 0.12, c1: 0.115, c2: 0.024, bd: 0.042, bw: 0.042, hold: [0.2, -0.1],
+    mid: 0.3, amp: 0.4, fq: 3
+  },
+  Phaetusa: {tl: 0.1, tw: 0.05, bk: 0.066, bkw: 0.017, bd: 0.042, bw: 0.04, c0: 0.14, c1: 0.13, c2: 0.03, fq: 3},
+  Rostrhamus: {tail: 'square', tl: 0.17, tw: 0.075, c0: 0.25, c1: 0.255, c2: 0.13, af: 0.1, hb: 0.2, hold: [0, -0.1], bk: 0.032, gl: 0.6, fg: 0.4},
+  Anodorhynchus: {gape: [0.98, 0.78, 0.07]},
   Ciconia: {nl: 0.15, mode: 'soar', gl: 0.95, fg: 0.12},
   Phoeniconaias: {
     bb: 0.1, bd: 0.045, bw: 0.04, nl: 0.28, na: -0.08, nw: 0.016, bk: 0.05, bkw: 0.018, bc: 0.5, bill: 'bent', tl: 0.05,
@@ -1692,6 +1717,40 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
         kinkY + Math.sin(billAngle - 0.9) * billLength * 0.5, 0, billWidth * 1.3, billColour,
         shade(def.billtip || [0.08, 0.06, 0.06], sideLight), 1, 0.3, 0.034, levelBody
       );
+    } else if (build.bill === 'macaw') {
+      /* it curves over and down to its point; under it the lower half, short */
+      stroke(
+        billX - headLength * 0.05, billY - billWidth * 0.35, 0, billX + billLength * 0.25, billY - billWidth * 0.6, 0,
+        billX + billLength * 0.35, billY - billWidth * 0.95, 0, billWidth * 0.8, times(billColour, 0.8), billColour, 2, 0.2, 0.0335,
+        levelBody
+      );
+      stroke(
+        billX - headLength * 0.22, billY + billWidth * 0.3, 0, billX + billLength * 0.95, billY + billWidth * 0.35, 0,
+        billX + billLength * 0.75, billY - billWidth * 1.5, 0, billWidth * 1.15, billColour, times(billColour, 0.85), 1, 0.2, 0.034,
+        levelBody
+      );
+    } else if (build.bill === 'great') {
+      /* a toucan's: deep, orange, its ridge redder, a black band at its root and a black spot at its end */
+      const dark = shade([0.03, 0.03, 0.035], sideLight),
+        red = shade([0.86, 0.2, 0.03], sideLight),
+        at = (share, drop) => [billX + (tipX - billX) * share, billY + (tipY - billY) * share - drop * billWidth],
+        part = (p0, p1, p2, width, c1, shape, lift, opacity) =>
+          stroke(p0[0], p0[1], 0, p1[0], p1[1], 0, p2[0], p2[1], 0, width, c1, times(c1, 0.92), shape, 0.2, lift, opacity);
+      part(at(-0.04, 0.05), at(0.5, 0), at(0.98, 0.5), billWidth, billColour, 2, 0.034, levelBody);
+      part(at(0, -0.05), at(0.35, 0.02), at(0.75, 0.15), billWidth * 1.02, billColour, 2, 0.0342, levelBody);
+      part(at(0.05, -0.36), at(0.5, -0.38), at(0.9, 0.05), billWidth * 0.24, red, 2, 0.0346, levelFins);
+      part(at(0.8, 0.1), at(0.92, 0.3), at(1, 0.75), billWidth * 0.62, dark, 2, 0.0348, levelBody);
+      part(at(0.01, -0.45), at(-0.01, 0.05), at(0.01, 0.5), billLength * 0.09, dark, 0, 0.035, levelFins);
+    } else if (build.bill === 'skim') {
+      const dark = shade([0.04, 0.035, 0.035], sideLight),
+        blade = (length, drop, colour, end, lift) =>
+          stroke(
+            billX - headLength * 0.2, billY - drop * billWidth * 0.4, 0, billX + billLength * length * 0.5,
+            billY - drop * billWidth * 0.7, 0, billX + billLength * length, billY - drop * billWidth, 0, billWidth * 1.2, colour, end, 1,
+            0.2, lift, levelBody
+          );
+      blade(1.2, 0.6, billColour, dark, 0.034);
+      blade(0.85, -0.2, billColour, dark, 0.0345);
     } else
       stroke(
         billX - headLength * 0.15, billY, 0, (billX + tipX) * 0.5, (billY + tipY) * 0.5, 0, tipX,
@@ -1849,6 +1908,21 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
       );
     }
     return;
+  }
+  if (build.gape) {
+    /* the bare skin of a macaw: a curve behind the lower half of its bill, and a ring round the eye */
+    const skin = shade(build.gape, sideLight),
+      out = side * headDepth * 0.42;
+    strokeIndex = 84;
+    stroke(
+      headX + headLength * 0.3, headY - headDepth * 0.02, out, headX + headLength * 0.24, headY - headDepth * 0.25, out,
+      headX + headLength * 0.36, headY - headDepth * 0.48, out, headDepth * 0.2, skin, skin, 2, 0.2, 0.0362, levelFins
+    );
+    stroke(
+      headX - headLength * 0.02, headY + headDepth * 0.24, out, headX + headLength * 0.1, headY + headDepth * 0.26, out,
+      headX + headLength * 0.22, headY + headDepth * 0.24, out, headDepth * 0.5, skin, skin, 3, 0.2, 0.0365,
+      levelFins * (1 - smooth(0.6, 0.9, upSeen))
+    );
   }
   strokeIndex = 81;
   {

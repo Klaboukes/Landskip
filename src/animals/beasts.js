@@ -152,6 +152,7 @@ const LOOKS = {
   Odocoileus: {
     pad: 0.34, muz: [0.4, 0.33, 0.26], chin: [0.84, 0.8, 0.72], ring: [0.62, 0.54, 0.44], brow: [0.15, 0.1, 0.07]
   },
+  Blastocerus: {nose: 0.52, pad: 0.36, muz: [0.05, 0.04, 0.035], chin: [0.86, 0.8, 0.7], ring: [0.86, 0.76, 0.6]},
   Eudorcas: {
     skull: 0.96, nose: 0.46, snout: 0.4, pad: 0.24, chin: [0.86, 0.8, 0.7], ring: [0.86, 0.8, 0.7],
     band: [0.07, 0.05, 0.04], brow: [0.42, 0.2, 0.09]
@@ -309,6 +310,13 @@ const FRAMES = {
     up: 0.06, nl: 1, croup: 0.98, dip: -0.02, tuck: 1.02, nbu: 0.7, face: -0.34, hdd: 0.85, mz: 1, nk: 1, arm: 0.28,
     gask: 0.28, can: 0.2, fh: 0.04, lat: 0.13, lift: 0.04, tail: 'none', ear: 0.4, pace: 0.71, turn: 0.45,
     foot: 'pad', col: 0.7, wd: 0.95, upfore: 1, head: 'far', hide: 'heavy'
+  },
+  /* a capybara: a barrel on short legs, its rump round and without a tail, hardly a neck, the head carried level */
+  capybara: {
+    flare: 0,
+    up: 0.34, nl: 0.95, croup: 1, dip: -0.06, rump: 0.16, tuck: 1.02, nbu: 0.7, face: -0.2, hdd: 0.6, mz: 0.9, nk: 0.95, arm: 0.2,
+    gask: 0.22, can: 0.1, fh: 0.05, lat: 0.11, lift: 0.05, tail: 'none', ear: 0.35, pace: 1.05, turn: 0.7, foot: 'paw', col: 0.6,
+    wd: 0.86, upfore: 1, head: 'far', hide: 'heavy'
   },
   /* a hare: a back arched over long hind legs that are folded under it, a round rump, short fore legs, long ears. It
      hops: both hind feet, then the fore feet */
@@ -505,7 +513,7 @@ const FRAME_OF_GENUS = {
   Antilocapra: 'antelope', Ovis: 'goat', Capra: 'goat', Rupicapra: 'goat', Capricornis: 'goat', Ursus: 'bear',
   Vulpes: 'dog', Urocyon: 'islandfox', Canis: 'dog', Lupulella: 'dog', Nyctereutes: 'tanuki',
   Crocuta: 'hyena', Lynx: 'lynx', Panthera: 'cat', Acinonyx: 'cheetah', Sus: 'pig',
-  Phacochoerus: 'pig', Dicotyles: 'pig', Hippopotamus: 'hippo', Lepus: 'hare',
+  Phacochoerus: 'pig', Dicotyles: 'pig', Hippopotamus: 'hippo', Hydrochoerus: 'capybara', Lepus: 'hare',
   Marmota: 'marmot', Papio: 'baboon', Macaca: 'monkey', Oryctolagus: 'hare', Sylvilagus: 'hare',
   Cynomys: 'marmot', Madoqua: 'antelope', Oryx: 'oryx', Antidorcas: 'antelope', Otocyon: 'dog'
 };

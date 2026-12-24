@@ -297,7 +297,7 @@ try {
   const ranges = readFileSync(new URL('../docs/RANGES.md', import.meta.url), 'utf8').replaceAll('\r', '');
   /* every kind that the lists of a region name, on its land, in its sea and in its gardens */
   const kindsOf = of => {
-    const keys = [...(of.trees || []), ...(of.shrubs || []), ...(of.low || []), ...(of.fauna || []), ...(of.smallLife || []), ...(of.shore || []).map(([key]) => key), ...(of.panTree ? [of.panTree] : [])];
+    const keys = [...(of.trees || []), ...(of.shrubs || []), ...(of.low || []), ...Object.keys(of.float || {}), ...(of.fauna || []), ...(of.smallLife || []), ...(of.shore || []).map(([key]) => key), ...(of.panTree ? [of.panTree] : [])];
     for (const sea of [of.reef, of.gardens]) if (sea) {
       keys.push(...(sea.trees || []), ...(sea.fauna || []), ...(sea.shoals || []), ...sea.garden.flatMap(([kinds]) => kinds));
       keys.push(...[...(sea.lead || []), ...sea.between, ...(sea.forest ? sea.forest.kelps : [])].map(([key]) => key));

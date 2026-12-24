@@ -199,5 +199,5 @@ export const PLACE = {
   story:
     'It has been dry here for some 55 million years. Few deserts are as old. | ' +
     'The fog of the cold sea is all the water many plants and beetles get. The dunes stand up to 300 metres high.',
-  good: [167, 256, 358, 183, 66]
+  good: [167, 358, 183, 66]
 };

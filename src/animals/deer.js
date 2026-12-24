@@ -138,6 +138,12 @@ export const DEER = {
     throat: [0.68, 0.63, 0.56], rump: [0.78, 0.74, 0.66], wide: 1.05, edge: NONE, tail: [0.25, 0.04],
     top: [0.76, 0.72, 0.64], under: WHITE, raised: 0, tip: DARK, back: NONE, low: NONE
   },
+  /* the marsh deer: red as a fox, its shanks black, great ears lined with white */
+  'Blastocerus dichotomus': {
+    antlers: ANTLERS.mule, hers: 0, ear: 1.6, neck: NONE, mane: 0, manes: 0, belly: [0.62, 0.42, 0.24], throat: [0.8, 0.7, 0.56],
+    rump: NONE, wide: 0.8, edge: NONE, tail: [0.16, 0.07], top: [0.6, 0.28, 0.1], under: [0.1, 0.08, 0.07], raised: 0.1, tip: NONE,
+    back: NONE, low: NONE
+  },
   'Capreolus capreolus': {
     antlers: ANTLERS.roe, hers: 0, ear: 1.3, neck: NONE, mane: 0, manes: 0, belly: [0.6, 0.46, 0.32], throat: NONE,
     rump: [0.76, 0.68, 0.55], wide: 0.85, edge: NONE, tail: [0, 0], top: WHITE, under: WHITE, raised: 0, tip: NONE,

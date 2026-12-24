@@ -3,6 +3,7 @@
 // Nothing here draws anything; paint.js paints what this file describes.
 import {BIOMES, FLORA, LOW, FAUNA, flightPace, asThere, growsAs, ashore, roosting, asleep} from './nature.js';
 import {LANDS, laterLand} from './newlands.js';
+import {afloat} from './afloat.js';
 import {PARTS, partsFor, partOf, inPart} from './parts.js';
 import {doing, whenOf} from './hours.js';
 import {windOf, swellOf} from './wind.js';
@@ -933,7 +934,7 @@ export function trackAt(W, angle) {
 const CREEK = {half: 9.5, more: 4.5, deep: 1.7, mud: 13, bank: 34, over: 3.1, swell: 1.3, ahead: 0.44};
 export const creekLow = (W, angle) => (W.creek ? smooth(-0.62, -0.02, Math.sin(angle + W.eye.p4)) : 0);
 /* how far a place lies from the loop, and at what angle of it */
-const offLoop = (W, x, z) => {
+export const offLoop = (W, x, z) => {
   const angle = Math.atan2(z - W.mid[1], x - W.mid[0]);
   return [Math.abs(Math.hypot(x - W.mid[0], z - W.mid[1]) - trackAt(W, angle)[2]), angle];
 };
@@ -3617,6 +3618,7 @@ export function kindOf(seed, scene) {
     part = partDrawn(seed, drawn);
   return {biome, season, layout, scene: drawn.scene, part: part && part.key};
 }
+const BANKS = {sand: [0.5, 2.3], grass: [0.9, 2]};
 /* a world as far as its light and the colours of its ground, before any land is laid */
 function begun(seed, opt) {
   const drawn = dice(seed, opt),
@@ -3651,6 +3653,9 @@ function begun(seed, opt) {
   };
   W.ground = {...region.ground, ...((region.grounds && region.grounds[W.layout]) || {}), ...(season.ground || {})};
   W.snow = season.snow || 0;
+  /* how far up its shores the sand goes, and from where to where the grass comes in, in metres above the water: a flooded
+     plain (banks, of a region or a season) is green down to its edge */
+  W.banks = {...BANKS, ...region.banks, ...season.banks};
   W.ice = region.under ? 0 : season.ice || 0;
   return {W, R, region, season};
 }
@@ -3834,6 +3839,7 @@ export function makeWorld(seed, opt = {}) {
   W.wind = windOf(mkRng(seed * 8123 + 61)(), W.light.wind, W.under);
   W.swell = swellOf(W.wind);
   passages(W, W.passers, W.hill);
+  afloat(W);
   crowds(W);
   bandRises(W);
   showers(W);

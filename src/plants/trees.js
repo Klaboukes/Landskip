@@ -13,7 +13,7 @@
 // what joins moves
 // together. flora.js lends the brush (each stroke gets a rank there: the trunk first, what is hidden in a crown last).
 import {SEA, TAU, lerp, times, mix3, clamp, handOn} from '../world/world.js';
-import {W, lit, shady, SUN, SUNH, add, norm, faces, HEART} from '../paint/paint.js';
+import {W, lit, shady, SUN, SUNH, add, norm, faces, heightAt, HEART} from '../paint/paint.js';
 import {leafage} from '../paint/brush.js';
 import {quiver, snag, nest} from './dryland.js';
 
@@ -100,6 +100,16 @@ const BROAD = {
     stems: 3, clear: 0.2, limbs: 4, rise: 1.15, deep: 0.7, shape: 'vase', lumps: 10, lump: 0.33, flat: 0.95, dabs: 4, airy: 0.42, leaf: 0.6,
     body: 0, tw: 0.6, lean: 0.04
   },
+  /* a trumpet tree in the dry season: no leaf, and round heads of flowers at the end of every bough, so many that they are
+     its crown (full); the boughs show between them */
+  ipe: {
+    clear: 0.36, limbs: 5, rise: 0.95, deep: 0.6, shape: 'dome', cw: 1.05, lumps: 12, lump: 0.39, flat: 0.82, airy: 0.4, body: 0, tw: 0.85,
+    gnarl: 0.25, lean: 0.05, full: 1
+  },
+  paratudo: {
+    clear: 0.32, limbs: 4, rise: 0.8, deep: 0.6, shape: 'dome', cw: 1.05, lumps: 10, lump: 0.42, flat: 0.78, airy: 0.4, body: 0, tw: 1.1,
+    gnarl: 0.8, lean: 0.12, full: 1
+  },
   /* the birches: a slender leader, white bark, a narrow crown */
   birch: {
     clear: 0.3, lead: 1, limbs: 5, rise: 0.9, deep: 0.7, shape: 'egg', lumps: 8, lump: 0.62, dabs: 4, droop: 0.55,
@@ -139,7 +149,9 @@ const KIND = {
   'Quercus agrifolia': 'oak', Hesperocyparis: 'cypress', 'Betula papyrifera': 'paper', 'Betula platyphylla': 'downy', Sonneratia: 'keora',
   Corymbia: 'gum', 'Eucalyptus camaldulensis': 'redgum', Eucalyptus: 'mulga', Acacia: 'mulga', 'Acacia estrophiolata': 'willow',
   Hakea: 'olive',
-  Morinda: 'fruit', 'Cordia subcordata': 'dense', Conocarpus: 'low', Swietenia: 'dense', Xylocarpus: 'fig'
+  Morinda: 'fruit', 'Cordia subcordata': 'dense', Conocarpus: 'low', Swietenia: 'dense', Xylocarpus: 'fig',
+  Handroanthus: 'ipe', 'Tabebuia aurea': 'paratudo', Vochysia: 'dense', 'Ficus insipida': 'fig', Inga: 'cherry', Triplaris: 'alder',
+  Curatella: 'olive'
 };
 /* the outline of a crown: its half-width at t (0 its foot, 1 its top) as a share of the widest, which is at c; p: how
    full (2 round, more boxy) */
@@ -831,11 +843,34 @@ function broad(x, y, z, height, plant, sunlight, density, build) {
         vary(times(dark, 1.12), 0.1), leafFlecks(2, width * 1.6), 0.35, 0.15
       );
     }
+  /* what has fallen lies under it, a carpet of its flowers */
+  if (def.sheds && bare && bloom && y > SEA)
+    for (let i = 0; i < 30; i++) {
+      const angle = startAngle + i * 2.4,
+        off = crownRadius * 1.15 * Math.sqrt((i + 0.6) / 30),
+        px = axis[0] + Math.cos(angle) * off,
+        pz = axis[2] + Math.sin(angle) * off,
+        half = between(0.14, 0.42),
+        turn = R() * TAU,
+        dx = Math.cos(turn) * half,
+        dz = Math.sin(turn) * half,
+        at = (ax, az) => [ax, Math.max(heightAt(ax, az), SEA) + 0.05, az],
+        colour = lit(vary(bloom, 0.1), [0, 1, 0], sunlight * 0.7, y + 0.1, between(0.6, 0.85));
+      paintStroke(
+        i % 4 ? 3 : 1, at(px - dx, pz - dz), at(px, pz), at(px + dx, pz + dz), half * between(0.7, 1.1), colour, vary(times(colour, 0.85), 0.1),
+        leafage(2, half, 0.16), 0.7, 0, 0, 0, 0, [0, 1, 0]
+      );
+    }
   const crownLeaf = leaf && vary(leaf, 0.14);
   for (const mass of masses) {
     if (bare) {
       twigs(1, toward(axis, mass.c, 0.75), mass.rc * 1.1, def.trunk, sunlight, 5);
-      if (bloom)
+      if (bloom && build.full)
+        lump(
+          mass.c, mass.rc, mass.ry, mass.ne, vary(bloom, 0.1), shadedSun(mass.t), {...lumpBuild, core: 1, dabs: 3, lights: 2, droop: 0}, null,
+          false
+        );
+      else if (bloom)
         lump(
           mass.c, mass.rc * 0.8, mass.ry * 0.8, mass.ne, bloom, shadedSun(mass.t),
           {...lumpBuild, core: 0, dabs: 3, lights: 0, droop: 0}, null, false

@@ -20,7 +20,7 @@ const SNOW = [0.92, 0.93, 0.98],
   /* the moss and the grass that climb the slopes under the cliffs, by season */
   SLOPES = {
     summer: [[0.15, 0.27, 0.05], [0.27, 0.36, 0.075]], spring: [[0.22, 0.24, 0.08], [0.3, 0.32, 0.1]],
-    autumn: [[0.3, 0.25, 0.08], [0.42, 0.24, 0.07]], winter: [[0.4, 0.43, 0.48], [0.76, 0.79, 0.87]]
+    autumn: [[0.19, 0.24, 0.06], [0.33, 0.28, 0.075]], winter: [[0.4, 0.43, 0.48], [0.76, 0.79, 0.87]]
   };
 
 export function paintIceCap(strokes, W) {
@@ -32,13 +32,13 @@ export function paintIceCap(strokes, W) {
     haze = LIGHT.haze * (sky.thick || 1) * 0.8,
     white = W.season === 'winter' ? 1 : W.season === 'spring' ? 0.35 : 0,
     slope = SLOPES[W.season] || SLOPES.summer,
-    /* the ice lies where the sun does not stand behind it */
-    middle = SUNAZ + Math.PI + between(-1.1, 1.1),
+    /* the ice lies to one side of the sun: in the light, and where the eye comes round to it */
+    middle = SUNAZ + (R() < 0.5 ? -1 : 1) * between(1.35, 2.1),
     place = (bearing, far, y) => [Math.sin(bearing) * far, SEA + y, -Math.cos(bearing) * far],
     /* the way something looks that faces the eye: turned aside, and up */
     faces = (bearing, turn, up) => norm([-Math.sin(bearing + turn), up, Math.cos(bearing + turn)]),
     airAt = (far, height) =>
-      Math.min(0.95, 1 - Math.exp(-haze * far * (0.08 + 0.15 * Math.exp(-height / 90))) + (sky.mist || 0) * 0.6 * Math.exp(-height / 90)),
+      Math.min(0.95, 1 - Math.exp(-haze * far * (0.08 + 0.15 * Math.exp(-height / 90))) + (sky.mist || 0) * 0.6 * Math.exp(-height / 90)) * (height > 120 ? 0.8 : 1),
     lay = (points, width, albedo, normal, gain, shape, dry, far, height, vary = 0.07, opacity = 1) => {
       const colour = lit(albedo, normal, 1, SEA + height, gain);
       more(
@@ -58,7 +58,7 @@ export function paintIceCap(strokes, W) {
       columns = Math.max(6, Math.round(half * 34)),
       reach = 1.7 / columns;
     /* row under row, from the crest down, each stroke level along the ice */
-    for (const [share, thick, tone] of [[0.52, 0.62, 0.62], [0.3, 0.6, 0.85], [0.68, 0.4, 0.36], [0.86, 0.27, 0.12]])
+    for (const [share, thick, tone] of [[0.52, 0.62, 0.7], [0.3, 0.6, 1], [0.68, 0.4, 0.34], [0.86, 0.27, 0]])
       for (let i = 0; i < columns; i++) {
         const u = lerp(-0.99, 0.99, (i + between(0.3, 0.7)) / columns),
           y = v => crest(v) * share,
@@ -86,53 +86,83 @@ export function paintIceCap(strokes, W) {
     const noise = R() * 900,
       long = half * far * 2,
       columns = Math.max(7, Math.round(long / 34)),
-      ends = clamp(high * 0.85 / long, 0.08, 0.32),
-      dip = between(-0.1, 0.1),
+      /* its two ends do not fall alike: a slope of rubble half the way up, and from there the cliff, with a step in it where a
+         bed was harder; where the slope begins and where the cliff ends, as shares of its width */
+      ends = [0, 1].map(() => {
+        const foot = clamp((high * between(0.85, 1.6)) / long, 0.05, 0.34),
+          wall = clamp((high * between(0.2, 0.42)) / long, 0.012, 0.12);
+        return {foot, wall, half: between(0.42, 0.62), ledge: between(0.72, 0.9), step: between(0.02, 0.09)};
+      }),
+      dip = between(-0.16, 0.16),
+      notch = between(0.3, 0.7),
+      endAt = (end, u) => {
+        const {foot, wall, half: middleOf, ledge, step: wide} = end;
+        if (u < foot) return middleOf * Math.pow(u / foot, 1.25);
+        if (u < foot + wall) return lerp(middleOf, ledge, (u - foot) / wall);
+        if (u < foot + wall + wide) return ledge;
+        return lerp(ledge, 1, clamp((u - foot - wall - wide) / (wall * 0.5), 0, 1));
+      },
       crest = u => {
         if (u <= 0 || u >= 1) return 0;
-        return high * Math.pow(smooth(0, ends, u) * smooth(1, 1 - ends, u), 0.8) * (1 + dip * (u - 0.5)) *
-          (0.93 + 0.1 * smooth(0.4, 0.6, valueNoise(u * long / 260 + noise, 2.5)));
+        const level = (1 + dip * (u - 0.5)) * (1 - 0.07 * smooth(0.06, 0.02, Math.abs(u - notch)) + 0.035 * valueNoise(u * long / 90 + noise, 2.5));
+        return high * Math.min(endAt(ends[0], u), endAt(ends[1], 1 - u)) * level;
       },
       spur = u => valueNoise(u * long / 95 + noise, 3.5) + 0.4 * valueNoise(u * long / 40 + noise, 9.5),
       turnAt = u => clamp((spur(u + 12 / long) - spur(u - 12 / long)) * 3.2, -1.1, 1.1),
       at = (u, y, out = 0) => place(bearing + (u - 0.5) * 2 * half, far - out, y),
       face = (u, up) => faces(bearing + (u - 0.5) * 2 * half, turnAt(u), up),
       step = long / columns;
-    /* the mass, so that no sky shows through */
-    for (let i = 0; i < columns; i++) {
-      const u = (i + 0.5) / columns,
-        reach = 0.95 / columns,
-        wide = crest(u) * 0.9;
-      if (wide < 5) continue;
-      lay([at(u - reach, crest(u - reach * 0.6) * 0.5), at(u, crest(u) * 0.5), at(u + reach, crest(u + reach * 0.6) * 0.5)], wide,
-        mix3(BEDS[0], BEDS[1], 0.4), face(u, 0.35), 0.9, 0, 0.12, far, crest(u) * 0.5);
+    /* the mass: rows that lie level, one on the other, the uppermost with its edge along the crest. A stroke must be longer
+       than it is wide, or it falls apart in two and the sky shows between */
+    const rows = Math.max(3, Math.ceil(high / 34)),
+      deep = high / rows,
+      /* a level row at the height y, only as far as the mountain is that high: from bearing to bearing */
+      level = (y, wide, albedoOf, gain, shape, dry, out, chance = 1) => {
+        for (let i = 0; i <= columns; i++) {
+          const u = (i + (chance < 1 ? between(0, 1) : 0)) / columns,
+            top = y + wide * 0.42;
+          if (R() > chance || crest(u) < top) continue;
+          let from = u,
+            to = u;
+          for (let k = 0; k < 6; k++) {
+            if (crest(from - 0.27 / columns) >= top) from -= 0.27 / columns;
+            if (crest(to + 0.27 / columns) >= top) to += 0.27 / columns;
+          }
+          lay([at(from, y, out), at((from + to) / 2, y, out), at(to, y, out)], wide, albedoOf(u), face(u, gain > 1 ? 0.9 : 0.35), gain * between(0.95, 1.05), shape, dry, far, y, 0.05);
+        }
+      };
+    for (let row = 0; row < rows * 1.6; row++)
+      level(high * 1.05 - deep * (0.62 * row + 0.5), deep * 1.15, () => mix3(BEDS[0], BEDS[1], between(0.2, 0.6)), 1, 0, 0.08, 0);
+    /* and its two ends, down the slope */
+    for (const [end, sign] of [[ends[0], 1], [ends[1], -1]]) {
+      const from = sign > 0 ? 0 : 1;
+      for (const [a, b] of [[0, 0.55], [0.4, 1]])
+        for (const under of [0.45, 0.85]) {
+          const u = share => from + sign * end.foot * share,
+            y = share => crest(u(share)) * under;
+          lay([at(u(a), y(a)), at(u((a + b) / 2), y((a + b) / 2)), at(u(b), y(b))], Math.max(6, high * end.half * 0.3 * b), mix3(BEDS[0], slope[0], 0.5), face(u(b), 0.6), 1, 2, 0.15, far, 20);
+        }
     }
-    /* its buttresses, each lit by the way it looks */
-    for (let i = 0; i < columns * 1.5; i++) {
-      const u = (i + between(0.2, 0.8)) / (columns * 1.5),
+    /* its buttresses, each lit by the way it looks: broad, uneven, no two as high */
+    for (let i = 0; i < columns * 1.3; i++) {
+      const u = (i + between(0, 1)) / (columns * 1.3),
         top = crest(u);
       if (top < 16) continue;
-      const foot = top * between(0.42, 0.56);
-      lay([at(u, top * 0.95), at(u + between(-3, 3) / long, (top + foot) / 2, 8), at(u, foot, 16)], step * between(0.5, 0.95),
-        mix3(BEDS[0], BEDS[1], valueNoise(u * 40 + noise, 5.5)), face(u, 0.3), between(0.94, 1.12), 0, 0.3, far, top * 0.7);
+      const from = top * between(0.72, 0.92),
+        foot = top * between(0.3, 0.5);
+      lay([at(u, from), at(u + between(-6, 6) / long, (from + foot) / 2, 8), at(u + between(-8, 8) / long, foot, 16)], step * between(0.5, 1.2),
+        mix3(BEDS[0], BEDS[1], valueNoise(u * 40 + noise, 5.5)), face(u, 0.35), between(0.95, 1.1), 2, 0.3, far, top * 0.7, 0.05);
     }
     /* the beds, level from end to end, with snow lying on the ledges when it is cold */
-    for (const [share, gain] of [[0.9, 0.62], [0.79, 1.35], [0.68, 0.62], [0.58, 1.25]])
-      for (let i = 0; i < columns; i++) {
-        const u = (i + between(0, 1)) / columns,
-          reach = between(0.7, 1.3) / columns,
-          top = crest(u);
-        if (top < 26 || R() < 0.22) continue;
-        lay([at(u - reach, crest(u - reach) * share, 12), at(u, top * share, 12), at(u + reach, crest(u + reach) * share, 12)], high * between(0.025, 0.05),
-          white && gain > 1 ? mix3(BEDS[1], SNOW, 0.75 * white) : BEDS[gain > 1 ? 1 : 0], face(u, gain > 1 ? 0.9 : 0.1), gain, 1, 0.5, far, top * share);
-      }
+    for (const [share, gain] of [[0.93, 0.72], [0.85, 1.25], [0.76, 0.7], [0.66, 1.2], [0.56, 0.75]])
+      level(high * share, high * between(0.03, 0.055), () => (white && gain > 1 ? mix3(BEDS[1], SNOW, 0.75 * white) : BEDS[gain > 1 ? 1 : 0]), gain, 1, 0.4, 12, 0.85);
     /* the slopes under them */
     for (let i = 0; i < columns * 3.2; i++) {
       const u = between(0.02, 0.98),
         full = crest(u);
       if (full < 6) continue;
       const gullies = valueNoise(u * long / 55 + noise, 7.5),
-        top = full * lerp(0.34, 0.74, gullies) * between(0.9, 1.05),
+        top = full * lerp(0.3, 0.68, gullies) * between(0.9, 1.05),
         aside = between(-14, 14) / long,
         patch = smooth(0.3, 0.7, valueNoise(u * long / 120 + noise, 11.5));
       lay([at(u, top, 14), at(u + aside * 0.4, top * 0.45, 40), at(u + aside, -4, 90)], step * between(0.45, 0.85),
@@ -151,7 +181,8 @@ export function paintIceCap(strokes, W) {
     for (let i = 0; i < columns; i++) {
       const u = (i + between(0.35, 0.65)) / columns,
         reach = (cap ? 1.35 : between(0.5, 1)) / columns,
-        top = v => crest(v) + (cap ? thick * 0.5 * Math.sin(Math.PI * clamp((v - ends) / (1 - 2 * ends), 0, 1)) : -thick * 0.35);
+        rim = ends[0].foot + ends[0].wall,
+        top = v => crest(v) + (cap ? thick * 0.5 * Math.sin(Math.PI * clamp((v - rim) / (1 - rim - ends[1].foot - ends[1].wall), 0, 1)) : -thick * 0.35);
       if (crest(u) < high * 0.72 || (!cap && !white && R() < 0.5)) continue;
       lay([at(u - reach, top(u - reach), 10), at(u, top(u), 10), at(u + reach, top(u + reach), 10)], thick * between(0.85, 1.2), SNOW, faces(bearing, 0, 1.4),
         1, cap ? 0 : 1, 0.2, far, high, 0.04);
@@ -217,10 +248,10 @@ export function paintIceCap(strokes, W) {
   const half = between(...words.wide) / 2,
     high = between(...words.high),
     far = 3300;
-  sheet(middle, half, far, high);
+  const iceAt = sheet(middle, half, far, high);
 
   /* the table volcano by itself, in another part of the sky; and one that is only a shoulder, further round */
-  const lone = middle + (R() < 0.5 ? -1 : 1) * (half + between(0.75, 1.3));
+  const lone = middle + (R() < 0.5 ? -1 : 1) * (half + between(0.6, 1.2));
   table(lone, between(0.13, 0.17), 2900, between(250, 330), 0.17);
   if (R() < 0.6) table(middle + Math.PI + between(-0.7, 0.7), between(0.12, 0.24), 3000, between(130, 190), 0);
   for (const hill of hills) {
@@ -244,7 +275,10 @@ export function paintIceCap(strokes, W) {
   for (let i = 0; i <= many; i++) {
     const bearing = middle - half + room * (i + between(-0.12, 0.12));
     fronts.push([bearing, room * between(0.3, 0.42), between(2550, 2850), high * between(0.42, 0.74) * (i === 0 || i === many ? 0.8 : 1)]);
-    if (i < many) tongue(bearing + room * 0.5, room * between(0.17, 0.27), 3050, high * between(0.6, 0.72));
+    if (i < many) {
+      const own = bearing + room * 0.5;
+      tongue(own, room * between(0.17, 0.27), 3050, Math.min(high * 0.7, iceAt((own - middle) / half) * 0.82));
+    }
   }
   fronts.sort((a, b) => b[2] - a[2]);
   for (const front of fronts) table(...front, 0);
@@ -265,7 +299,7 @@ export function paintIceCap(strokes, W) {
       way = Math.abs(across) < 0.3 ? 0.3 * (Math.sign(across) || 1) : across,
       colour = gain => lit([0.86, 0.87, 0.9], faces(bearing, 0, gain), 1, SEA + 40, 1);
     steamFrom({
-      at: place(bearing, off, 2), size: between(17, 27), back: colour(1.4), belly: times(colour(-0.5), 0.94),
+      at: place(bearing, off, 2), size: between(24, 36), back: colour(1.4), belly: times(colour(-0.5), 0.94),
       wayX: Math.cos(bearing) * way * 0.45, wayZ: Math.sin(bearing) * way * 0.45, air: airAt(off, 50), glow: glowOf(colour(1.4), 0)
     });
   }

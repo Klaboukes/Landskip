@@ -23,18 +23,18 @@ export function mossOver(W, colour, x, z, elevation, fine) {
   const moss = mossAt(W, x, z, elevation);
   if (moss <= 0) return colour;
   /* the ground's own strokes are what lies low: moss in the shade of the cushions, and the cracks */
-  return mix3(colour, times(mossTone(W, x, z, fine), 0.74 + 0.3 * fine), moss * (fine < 0.14 ? 0.2 : 0.95));
+  return mix3(colour, times(mossTone(W, x, z, fine), 0.84 + 0.26 * fine), moss * (fine < 0.1 ? 0.35 : 0.96));
 }
 
 /* THE CUSHIONS near the eye, for a region of the land round (cx, cz); the same words as lavaSkin in lavas.js */
-const CELL = 2.35;
+const CELL = 1.65;
 export function* mossSkin(stroke, ranked, W, cx, cz, wide, shade, dice, begin) {
   const between = (a, b) => a + (b - a) * dice(),
     n = Math.round(wide / CELL),
     white = W.snow || 0,
     line = (a, b, c, width, albedo, normal, light, gain, shape, dry = 0.25) => {
-      const colour = lit(albedo, normal, light, b[1], gain * between(0.94, 1.07));
-      stroke(a, b, c, width, colour, times(colour, between(0.93, 1.12)), shape, dry, 0, 0, 0, 0);
+      const colour = lit(albedo, normal, light, b[1], gain * between(0.95, 1.05));
+      stroke(a, b, c, width, colour, times(colour, between(0.95, 1.08)), shape, dry, 0, 0, 0, 0);
     };
   for (let j = 0; j < n; j++) {
     yield;
@@ -42,16 +42,16 @@ export function* mossSkin(stroke, ranked, W, cx, cz, wide, shade, dice, begin) {
       const x = cx - wide / 2 + (i + between(0.1, 0.9)) * CELL,
         z = cz - wide / 2 + (j + between(0.1, 0.9)) * CELL,
         roll = dice(),
-        size = between(0.55, 1.05) * (0.75 + 0.6 * valueNoise(x * 0.09 + W.nz, z * 0.09)),
+        size = (0.55 + 0.5 * dice() ** 2) * (0.75 + 0.5 * valueNoise(x * 0.09 + W.nz, z * 0.09)),
         fine = dice();
       if (W.lava.at(x, z) < 0.62) continue;
       const y = heightAt(x, z);
       if (y < SEA + 0.3) continue;
       const moss = mossAt(W, x, z, y - SEA),
         light = shade(x, z),
-        bare = roll > 0.35 + 0.57 * moss,
+        bare = roll > 0.35 + 0.6 * moss,
         way = W.lava.folds(x, z) + between(-0.6, 0.6),
-        high = size * between(0.42, 0.62),
+        high = size * between(0.24, 0.4),
         on = (px, pz, up) => [px, heightAt(px, pz) + up, pz];
       begin();
       ranked(between(0.15, 0.9));
@@ -60,38 +60,39 @@ export function* mossSkin(stroke, ranked, W, cx, cz, wide, shade, dice, begin) {
         const dx = Math.cos(way) * size,
           dz = Math.sin(way) * size,
           rock = mix3(W.ground.lava, W.ground.lava2, dice());
-        line(on(x - dx * 0.8, z - dz * 0.8, high * 0.2), on(x, z, high * 0.45), on(x + dx * 0.8, z + dz * 0.8, high * 0.15), high * 1.1, times(rock, 0.8),
-          [-SUNH[0], 0.2, -SUNH[2]], light, 0.8, 0);
+        line(on(x - dx * 0.8, z - dz * 0.8, high * 0.2), on(x, z, high * 0.45), on(x + dx * 0.8, z + dz * 0.8, high * 0.15), high * 0.9, times(rock, 0.9),
+          [-SUNH[0], 0.2, -SUNH[2]], light, 0.9, 2, 0.35);
         line(on(x - dx * 0.5, z - dz * 0.5, high * 0.8), on(x + dz * 0.12, z - dx * 0.12, high * 0.98), on(x + dx * 0.55, z + dz * 0.55, high * 0.62), high * 0.55,
-          mix3(rock, white ? SNOW : LICHEN, white ? 0.6 * white : 0.22 * fine), [SUNH[0] * 0.4, 0.9, SUNH[2] * 0.4], light, 1.25, 0, 0.4);
+          mix3(rock, white ? SNOW : LICHEN, white ? 0.6 * white : 0.22 * fine), [SUNH[0] * 0.4, 0.9, SUNH[2] * 0.4], light, 1.2, 2, 0.4);
         continue;
       }
-      /* a cushion: the crack it stands in, then arches over it, three ways round, from the side in the shade to the side in
-         the sun, and the crown. Each arch goes down into the ground at both its ends */
+      /* a cushion: the crack on its dark side, its mass, and the crown of it toward the sun. Broad strokes that overlap those
+         of the next, lying every way: one arch beside the other stood there like a field of tortoises */
       const tone = mossTone(W, x, z, fine),
         coat = up => (white ? mix3(tone, SNOW, white * smooth(0.35, 0.8, up)) : tone),
-        /* across the way of the sun: on the far side of it lies the shade */
         sunX = SUNH[0],
         sunZ = SUNH[2],
-        sideX = -sunZ,
-        sideZ = sunX,
-        long = size * between(0.95, 1.4),
-        arch = (off, share, up, normal, gain, width, shape) => {
-          const mx = x + sunX * off * size,
-            mz = z + sunZ * off * size;
-          line(on(mx - sideX * long * share, mz - sideZ * long * share, -0.06), on(mx, mz, high * up), on(mx + sideX * long * share, mz + sideZ * long * share, -0.06),
-            width * size, coat(normal[1]), normal, light, gain, shape);
+        turn = dice() * TAU,
+        alongX = Math.cos(turn),
+        alongZ = Math.sin(turn),
+        long = size * between(0.8, 1.35),
+        mound = (off, aside, share, up, normal, gain, width, shape) => {
+          const mx = x + sunX * off * size - alongZ * aside * size,
+            mz = z + sunZ * off * size + alongX * aside * size,
+            bend = between(-0.22, 0.22) * size;
+          line(on(mx - alongX * long * share, mz - alongZ * long * share, high * up * 0.55), on(mx - alongZ * bend, mz + alongX * bend, high * up),
+            on(mx + alongX * long * share, mz + alongZ * long * share, high * up * between(0.45, 0.7)), width * size, coat(normal[1]), normal, light, gain, shape);
         };
-      line(on(x - sideX * long * 1.02 - sunX * size * 0.5, z - sideZ * long * 1.02 - sunZ * size * 0.5, 0.03), on(x - sunX * size * 0.62, z - sunZ * size * 0.62, 0.07),
-        on(x + sideX * long * 1.02 - sunX * size * 0.5, z + sideZ * long * 1.02 - sunZ * size * 0.5, 0.03), size * 0.42, CRACK, [0, 1, 0], light * 0.4, 0.9, 1, 0.2);
-      arch(-0.34, 0.88, 0.62, [-sunX * 0.8, 0.45, -sunZ * 0.8], 0.86, 0.62, 2);
-      arch(0.34, 0.86, 0.56, [sunX * 0.75, 0.6, sunZ * 0.75], 1.05, 0.6, 2);
-      ranked(between(0.1, 0.6));
-      arch(0, 0.8, 0.98, [sunX * 0.25, 1, sunZ * 0.25], 1.12, 0.6, 2);
-      if (fine > 0.45) {
-        /* the dry tips along its crown, pale */
-        ranked(between(0.6, 1));
-        arch(between(-0.05, 0.2), 0.45, 1.24, [sunX * 0.4, 1, sunZ * 0.4], 1.3, 0.2, 1);
+      if (roll < 0.2)
+        line(on(x - alongX * long * 0.7 - sunX * size * 0.66, z - alongZ * long * 0.7 - sunZ * size * 0.66, 0.05), on(x - sunX * size * 0.8, z - sunZ * size * 0.8, 0.07),
+          on(x + alongX * long * 0.6 - sunX * size * 0.6, z + alongZ * long * 0.6 - sunZ * size * 0.6, 0.05), size * 0.2, CRACK, [0, 1, 0], light * 0.5, 0.9, 1, 0.55);
+      mound(-0.2, 0, 1, 0.5, [-sunX * 0.18, 1, -sunZ * 0.18], 0.9, 1.35, 0);
+      ranked(between(0.1, 0.7));
+      mound(0.12, between(-0.15, 0.15), 0.8, 0.8, [sunX * 0.3, 1, sunZ * 0.3], 1.0, 0.8, fine > 0.5 ? 2 : 0);
+      if (fine > 0.35) {
+        /* the dry tips on it, pale, in short touches */
+        ranked(between(0.55, 1));
+        mound(between(0, 0.3), between(-0.3, 0.3), 0.36, 1, [sunX * 0.4, 1, sunZ * 0.4], 1.18, 0.26, 1);
       }
     }
   }

@@ -839,6 +839,7 @@ const UP_NORMAL = [0, 1, 0];
 /* how much of what grows there finds hold: nothing on a dune's sand or on a clay pan (dunes.js), nor on
    bare lava (lava.js) */
 const openAt = (x, z) =>
+  W.turf && W.turf.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r + 1.5) ? 0.12 :
   W.dunes ? 1 - W.dunes.bareAt(x, z) : W.lava ? 1 - W.lava.at(x, z) : W.stacks && W.stacks.at(x, z, 0.6) ? 0 : 1;
 const stand = (lowKind, x, z, above, wood) => {
   /* on land that is mostly bare the flowers stand where the grass does, and hardly any between: else they are a pattern */

@@ -655,7 +655,8 @@ export function offing(W) {
    water one needs, in shares of its height; knots: how many heaps they lie in, wide: how wide one is */
 const GROWLER = {deep: 1.2, room: 8, knots: 3, wide: 42, kinds: {low: 0.7, peak: 1.7, dome: 0.7}, tries: 900};
 export function growlers(W) {
-  const {growlers: range} = W.biomeDef;
+  /* calved: where the glacier ends in the lake itself they are larger: how wide the widest is (half), and how few are so */
+  const {growlers: range, calved: [widest, seldom] = [5.2, 2.2]} = W.biomeDef;
   if (!range || !W.lagoon || W.lagoon.key === 'clear' || W.ice > 50) return;
   const R = mkRng(W.seed * 7717 + 37),
     count = draw(R, range),
@@ -679,7 +680,7 @@ export function growlers(W) {
       x = middleX + Math.cos(angle) * far,
       z = middleZ + Math.sin(angle) * far,
       kind = pick(R, GROWLER.kinds),
-      r = lerp(0.8, 5.2, R() ** 2.2),
+      r = lerp(0.8, widest, R() ** seldom),
       h = r * {low: 0.42, peak: 0.95, dome: 0.6}[kind] * lerp(0.8, 1.2, R()),
       own = Math.floor(R() * 1e9),
       turn = R() * TAU,

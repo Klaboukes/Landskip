@@ -479,6 +479,10 @@ const GENERA = {
    And the cranes. The sandhill: a shorter neck, bill and legs, slimmer wings, and a stroke up that is a quick flick. The
    white-naped: the longest neck and legs, and a narrow hand */
 const SPECIES = {
+  /* a great skua: a heavy bird, broad in the wing, its tail a short wedge without the long pins of the smaller ones */
+  'Stercorarius skua': {tail: 'wedge', pin: 0, tl: 0.095, tw: 0.055, bd: 0.062, bw: 0.06, c0: 0.165, c1: 0.15, c2: 0.04, fq: 3.6},
+  /* a puffin on the wing: a stub of a bird behind a deep bill */
+  'Fratercula arctica': {bk: 0.06, bkw: 0.05, hl: 0.095, hd: 0.08, bb: 0.18, tl: 0.05},
   /* a wedge-tailed eagle: long in the wing, that it holds up in a V, and long in the tail, which comes to a point */
   'Aquila audax': {
     c0: 0.19, b1: 0.22, c1: 0.215, b2: 0.2, c2: 0.16, fing: 7, hold: [0.16, 0.04], tl: 0.2, tw: 0.065, tail: 'diamond'

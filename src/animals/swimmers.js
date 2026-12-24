@@ -137,7 +137,7 @@ const GENERA = {
   /* an auk on the water: short and high-backed, a thin pointed bill */
   Cepphus: {bl: 0.6, bh: 0.16, bw: 0.15, stern: 0.2, nl: 0.13, nw: 0.12, nt: 0.09, up: [0.05, 0.15], hl: 0.12, hd: 0.085, bk: 0.095, bkw: 0.02, bill: 'dagger'},
   /* a puffin: rides high, a big round head, a bill as deep as it is long */
-  Fratercula: {bl: 0.62, bh: 0.21, bw: 0.17, stern: 0.35, tl: 0.05, nl: 0.13, nw: 0.15, nt: 0.13, up: [0.05, 0.16], hl: 0.17, hd: 0.16, bk: 0.12, bkw: 0.11},
+  Fratercula: {bl: 0.62, bh: 0.21, bw: 0.17, stern: 0.35, tl: 0.05, nl: 0.13, nw: 0.15, nt: 0.13, up: [0.05, 0.16], hl: 0.17, hd: 0.16, bk: 0.1, bkw: 0.075},
   /* a wader that swims: it rides high as a cork */
   Phalaropus: {bl: 0.6, bh: 0.2, bw: 0.13, stern: 0.4, nl: 0.19, nw: 0.085, nt: 0.06, up: [0.04, 0.19], hl: 0.1, hd: 0.075, bk: 0.115, bkw: 0.018, bill: 'dagger'}
 };

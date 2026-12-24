@@ -5,14 +5,13 @@
 // birch and willow red and gold in September. nature.js takes its kinds up into the catalogue. Where each was looked up:
 // docs/RANGES.md.
 import {
-  rgb, tree, shrub, deciduous, cushion, flower, grass, crawler, quad, wader, swimmer, flock, soarer
+  rgb, shrub, deciduous, cushion, flower, grass, crawler, quad, wader, swimmer, flock, soarer
 } from './kinds.js';
 
 export const FLORA = {
   /* the downy birch of the north: no wood but a thicket, many crooked stems, seldom higher than two men */
-  mountainbirch: tree('Mountain birch', 'Betula pubescens', 'round', 2.4, 5, 0.62,
-    deciduous(rgb(0.12, 0.25, 0.06), [rgb(0.85, 0.58, 0.08), rgb(0.8, 0.45, 0.06), rgb(0.88, 0.68, 0.14)]), rgb(0.42, 0.36, 0.31),
-    {trunk2: rgb(0.66, 0.6, 0.54), twig: rgb(0.17, 0.1, 0.09), solo: 3, knots: 1, blown: 0.5}
+  mountainbirch: shrub('Mountain birch', 'Betula pubescens', 1.3, 2.9, 0.85,
+    deciduous(rgb(0.17, 0.31, 0.07), [rgb(0.85, 0.58, 0.08), rgb(0.8, 0.45, 0.06), rgb(0.88, 0.68, 0.14)]), {solo: 1.6}
   ),
   woollywillow: shrub('Woolly willow', 'Salix lanata', 0.4, 1.1, 1.35,
     deciduous(rgb(0.27, 0.34, 0.24), [rgb(0.82, 0.66, 0.16), rgb(0.72, 0.6, 0.22)]), {solo: 4, rock: 0.5}
@@ -23,13 +22,16 @@ const SUMMER = ['summer'],
 export const LOW = {
   /* it came from Alaska in 1945 to hold the blown soil, and has not stopped since */
   nootkalupin: flower('Nootka lupin', 'Lupinus nootkatensis', 0.45, 0.85, rgb(0.3, 0.24, 0.8), SUMMER, 'field', {
-    spike: 1, tint: 0.26, crowd: 2, rare: -0.06, along: 6, hues: [rgb(0.3, 0.22, 0.82), rgb(0.36, 0.3, 0.86), rgb(0.42, 0.28, 0.8), rgb(0.26, 0.22, 0.72)]
+    spike: 1, tint: 0.42, crowd: 3, rare: -0.06, along: 6, hues: [rgb(0.17, 0.16, 0.8), rgb(0.22, 0.24, 0.88), rgb(0.3, 0.2, 0.78), rgb(0.16, 0.16, 0.66)]
   }),
   gardenangelica: flower('Garden angelica', 'Angelica archangelica', 0.9, 1.7, rgb(0.72, 0.82, 0.36), SUMMER, 'shore'),
   lymegrass: grass('Lyme grass', 'Leymus arenarius', 0.6, 1.2, {
     col: {summer: rgb(0.3, 0.42, 0.33), autumn: rgb(0.6, 0.53, 0.3), winter: rgb(0.62, 0.55, 0.37)}, where: 'shore'
   }),
-  arcticthyme: cushion('Arctic thyme', 'Thymus praecox', 0.04, 0.09, rgb(0.62, 0.2, 0.56), SUMMER, 'meadow', {tint: 0.08}),
+  redfescue: grass('Red fescue', 'Festuca rubra', 0.14, 0.32, {
+    col: {summer: rgb(0.24, 0.38, 0.06), autumn: rgb(0.62, 0.47, 0.17), winter: rgb(0.6, 0.5, 0.3)}, crowd: 2, close: 1
+  }),
+  arcticthyme: cushion('Arctic thyme', 'Thymus praecox', 0.04, 0.09, rgb(0.56, 0.17, 0.52), SUMMER, 'meadow', {tint: 0.05}),
   grassofparnassus: flower('Grass of Parnassus', 'Parnassia palustris', 0.12, 0.28, rgb(0.96, 0.96, 0.93), WARM, 'shore')
 };
 const WHITE = rgb(0.94, 0.94, 0.93),
@@ -43,11 +45,16 @@ export const FAUNA = {
     coats: [
       rgb(0.3, 0.13, 0.055), rgb(0.24, 0.085, 0.035), rgb(0.075, 0.055, 0.048), rgb(0.58, 0.42, 0.24), rgb(0.42, 0.4, 0.39), rgb(0.17, 0.09, 0.05),
       rgb(0.74, 0.71, 0.66)
-    ], woolly: 1.08
+    ],
+    /* the hair of each: flaxen on a chestnut, black on a bay or a dun */
+    manes: [
+      rgb(0.66, 0.52, 0.33), rgb(0.045, 0.04, 0.04), rgb(0.05, 0.045, 0.045), rgb(0.09, 0.07, 0.055), rgb(0.6, 0.59, 0.57), rgb(0.74, 0.7, 0.62),
+      rgb(0.82, 0.79, 0.73)
+    ]
   }),
   /* two in three of Iceland's are of the blue morph: brown as peat all year, and black against the snow */
   bluefox: quad('Arctic fox', 'Vulpes lagopus', 0.32, [1, 2], 'meadow', rgb(0.17, 0.125, 0.095), rgb(0.23, 0.18, 0.14), {
-    len: 1.5, deep: 0.42, leg: 0.5, neck: 0.3, na: 0.3, head: 0.36, brush: 1, ear: 0.8, nograze: 1, mouse: 1, hunt: 1, groups: [1, 1]
+    len: 1.42, deep: 0.56, leg: 0.42, neck: 0.24, na: 0.3, head: 0.36, brush: 1, ear: 0.62, snub: 0.4, thick: 1, nograze: 1, mouse: 1, hunt: 1, groups: [1, 1]
   }),
   /* the puffin three times over: before its burrow in the turf, on the sea, and on the wing between the two */
   puffinstanding: crawler('Atlantic puffin', 'Fratercula arctica', 0.27, [9, 18], BLACK, {
@@ -55,7 +62,7 @@ export const FAUNA = {
     when: SUMMER
   }),
   puffinafloat: swimmer('Atlantic puffin', 'Fratercula arctica', 0.28, [5, 14], BLACK, {
-    col2: BLACK, cheek: rgb(0.86, 0.87, 0.88), breast: WHITE, back: BLACK, stern: BLACK, bill: ORANGE, feet: ORANGE, needs: 'sea', when: SUMMER
+    col2: rgb(0.8, 0.81, 0.83), crown: BLACK, ring: BLACK, breast: WHITE, back: BLACK, stern: BLACK, bill: ORANGE, feet: ORANGE, needs: 'sea', when: SUMMER
   }),
   puffin: flock('Atlantic puffin', 'Fratercula arctica', 0.55, [8, 24], BLACK, {
     under: WHITE, head: GREY, flightu: rgb(0.3, 0.3, 0.32), tailc: BLACK, bill: ORANGE, alt: [3, 12], needs: 'sea', when: SUMMER
@@ -95,9 +102,9 @@ export const REGION = {
   season: {
     summer: {name: 'the light summer', sky: {night: 0}, looks: {azure: 1.5, golden: 1.8, rose: 1.3, silver: 1.3}},
     autumn: {
-      name: 'September', looks: {golden: 2, silver: 1.4, ember: 1, rose: 1},
+      name: 'September', looks: {golden: 2, silver: 1.8, azure: 1.4, ember: 0.4, rose: 0.8},
       ground: {
-        grassA: rgb(0.4, 0.3, 0.09), grassB: rgb(0.5, 0.32, 0.1), moss: rgb(0.36, 0.36, 0.2), moss2: rgb(0.3, 0.33, 0.08)
+        grassA: rgb(0.27, 0.29, 0.07), grassB: rgb(0.42, 0.25, 0.07), moss: rgb(0.35, 0.38, 0.22), moss2: rgb(0.29, 0.34, 0.075)
       },
       away: ['tern', 'whimbrel', 'jaeger', 'kittiwake', 'commonmurre']
     },
@@ -120,31 +127,31 @@ export const REGION = {
   ground: {
     sand: LAVA_SAND, rock: rgb(0.1, 0.1, 0.112), rock2: rgb(0.17, 0.14, 0.125), block: rgb(0.075, 0.075, 0.085),
     lava: rgb(0.045, 0.045, 0.052), lava2: rgb(0.1, 0.085, 0.08), moss: rgb(0.34, 0.39, 0.23), moss2: rgb(0.25, 0.38, 0.07), bed: rgb(0.03, 0.05, 0.06),
-    grassA: rgb(0.17, 0.32, 0.045), grassB: rgb(0.29, 0.39, 0.075), water: rgb(0.012, 0.06, 0.085)
+    grassA: rgb(0.17, 0.32, 0.045), grassB: rgb(0.29, 0.39, 0.075), veil: 0.3, water: rgb(0.012, 0.06, 0.085)
   },
   lava: {
-    share: {plain: 0.52, hills: 0.3, coast: 0.3, bay: 0.34, lakes: 0.3}, sands: [[1, LAVA_SAND]], blocks: [150, 60], shallow: 0.8
+    share: {plain: 0.52, hills: 0.3, coast: 0.3, bay: 0.34, lakes: 0.3}, sands: [[1, LAVA_SAND]], blocks: [120, 24], shallow: 0.8
   },
   lagoons: {
     silt: {weight: 1, layouts: ['river'], ground: {brine: rgb(0.27, 0.3, 0.31), water: rgb(0.05, 0.065, 0.075), own: 0.45}},
     clear: {weight: 1, layouts: ['lakes', 'plain', 'hills', 'wetland']}
   },
   far: [2, 4],
-  cover: 0.22,
-  woodAt: 0.6,
+  cover: 0.14,
+  woodAt: 0.62,
   boulders: 40,
   wind: 1.35,
-  trees: ['mountainbirch'],
-  treeN: [1, 1],
-  shrubs: ['dwarfbirch', 'woollywillow', 'tealeafwillow', 'arcticwillow', 'crowberry', 'bogbilberry'],
+  trees: [],
+  treeN: [0, 0],
+  shrubs: ['mountainbirch', 'dwarfbirch', 'woollywillow', 'tealeafwillow', 'arcticwillow', 'crowberry', 'bogbilberry'],
   alwaysShrubs: ['dwarfbirch', 'woollywillow'],
-  shrubN: [3, 5],
+  shrubN: [4, 6],
   low: [
-    'tuftedhair', 'sedge', 'lymegrass', 'nootkalupin', 'gardenangelica', 'cottongrass', 'scheuchzer', 'arcticthyme', 'avens', 'mosscampion', 'riverbeauty',
-    'cranesbill', 'marshmarigold', 'buttercup', 'thrift', 'bistort', 'grassofparnassus', 'ladysbedstraw', 'heather', 'fringemoss', 'crowberry', 'dwarfwillow',
+    'redfescue', 'tuftedhair', 'sedge', 'lymegrass', 'nootkalupin', 'gardenangelica', 'cottongrass', 'scheuchzer', 'arcticthyme', 'avens', 'mosscampion', 'riverbeauty',
+    'cranesbill', 'marshmarigold', 'buttercup', 'thrift', 'bistort', 'grassofparnassus', 'heather', 'fringemoss', 'crowberry', 'dwarfwillow',
     'saxifrage', 'tuftedsaxifrage'
   ],
-  alwaysLow: {summer: ['tuftedhair', 'nootkalupin', 'cottongrass', 'arcticthyme'], autumn: ['tuftedhair', 'sedge'], winter: ['tuftedhair', 'lymegrass']},
+  alwaysLow: {summer: ['redfescue', 'nootkalupin', 'cottongrass', 'arcticthyme'], autumn: ['redfescue', 'sedge'], winter: ['redfescue', 'lymegrass']},
   flowerN: [6, 8],
   fauna: [
     'icelandichorse', 'reindeer', 'bluefox', 'whooper', 'pinkfoot', 'greylag', 'tern', 'puffin', 'puffinafloat', 'eider', 'harlequin', 'greatskua',
@@ -171,9 +178,9 @@ export const PARTS = [
     not: ['barrowsgoldeneye', 'eagle', 'nootkalupin'],
     titles: {lakes: 'Glacier lagoon'},
     own: {
-      growlers: [9, 18], lava: {share: {plain: 0.36, hills: 0.2}, sands: [[1, LAVA_SAND]], blocks: [60, 60]},
+      growlers: [18, 32], calved: [9.5, 1.7], lava: {share: {plain: 0.36, hills: 0.2}, sands: [[1, LAVA_SAND]], blocks: [60, 60]},
       lagoons: {
-        glacial: {weight: 1, layouts: ['lakes'], ground: {brine: rgb(0.2, 0.36, 0.42), water: rgb(0.03, 0.095, 0.12), own: 0.5}},
+        glacial: {weight: 1, layouts: ['lakes'], ground: {brine: rgb(0.33, 0.47, 0.51), water: rgb(0.05, 0.12, 0.14), own: 0.6}},
         silt: {weight: 1, layouts: ['river'], ground: {brine: rgb(0.27, 0.3, 0.31), water: rgb(0.05, 0.065, 0.075), own: 0.45}},
         clear: {weight: 1, layouts: ['plain', 'hills', 'wetland']}
       }
@@ -191,6 +198,7 @@ Woolly willow: Its leaves are felted silver on both sides, against the wind and 
 Nootka lupin: It was brought from Alaska in 1945 to hold the blown soil. It feeds the ground with nitrogen, and has since spread wherever no one asked it.
 Garden angelica: The Vikings ate it as a vegetable and carried it abroad to sell. It flowers once, after some years, and dies.
 Lyme grass: Its roots hold the black sand together, and the dunes grow with it. Its grain was once ground for bread.
+Red fescue: It is the grass of the old hayfields and of the turf that houses were roofed with. Its fine roots hold the thin soil together.
 Arctic thyme: It lies flat on warm gravel and scents it. Icelanders pick it for tea.
 Grass of Parnassus: It is no grass. Drops that shine like nectar on its false stamens draw flies, which find that they are dry.
 Icelandic horse: It has a gait that few others have, the tölt, so smooth that a rider need not spill a full cup. A horse that leaves Iceland may never come back.

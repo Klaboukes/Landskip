@@ -13,6 +13,9 @@ import {TAU, lerp, times, mix3, clamp, handOn} from '../world/world.js';
 import {W, lit, shady, SUN, SUNH, add, norm, faces, HEART, heightAt} from '../paint/paint.js';
 import {leafage} from '../paint/brush.js';
 import {hand, stroke, wood, rooted, snowOn, lump, lighter} from './trees.js';
+import {welwitschia, fingers} from './dryland.js';
+import {ownPalm} from './treeferns.js';
+import {datepalm, doum} from './oasispalms.js';
 
 let R = Math.random;
 const between = (a, b) => a + (b - a) * R();
@@ -63,6 +66,12 @@ const PALM = {
   },
   royal: {lean: 0.015, bow: 0.04, top: 0.86, fronds: 16, arch: 0.5, droop: 0.7, tw: 1.45, len: 0.9},
   thrinax: {fan: 1, lean: 0.08, bow: 0.25, top: 0.86, fronds: 14, arch: 0.4, droop: 0.3, tw: 0.7, dead: 1},
+  /* a caranda: a slender grey stem, and a small round head of stiff fans on it, the dead ones under the live */
+  copernicia: {fan: 1, lean: 0.03, bow: 0.1, top: 0.92, fronds: 22, arch: 0.33, droop: 0.05, tw: 0.62, dead: 1},
+  /* an acuri: long feathers that rise steeply from a short stout trunk set with stubs, and arch over */
+  attalea: {lean: 0.04, bow: 0.1, top: 0.5, fronds: 16, arch: 0.95, droop: 0.55, tw: 1.7, dead: 1, boots: 1},
+  /* the two palms of an oasis stand on a build of their own (oasispalms.js) */
+  dactylifera: {own: datepalm, tw: 1.1}, thebaica: {own: doum, tw: 1},
   nypa: {low: 1, fronds: 9, arch: 0.55, droop: 0.5, len: 1.5},
   cordyline: {
     stems: 3, strap: 2.2, lean: 0.12, bow: 0.3, top: 0.68, fronds: 11, arch: 0.75, droop: 0.4, tw: 0.35, len: 1
@@ -71,12 +80,33 @@ const PALM = {
   yucca: {
     stems: 2, strap: 1, lean: 0.22, bow: 0.3, top: 0.62, fronds: 18, arch: 0.8, droop: 0.05, tw: 0.5, skirt: 1, dead: 1, len: 0.8
   },
+  /* a tree fern: a slim dark stem and a wide level wheel of fronds that arch over at their ends, a few dead ones under it */
+  treefern: {lean: 0.05, bow: 0.3, top: 0.84, fronds: 13, arch: 0.62, droop: 0.62, tw: 0.75, dead: 1, len: 1},
+  /* a nibong: many thin straight stems from one foot, each with a small head of hanging feathers */
+  oncosperma: {stems: 6, lean: 0.09, bow: 0.25, top: 0.88, fronds: 11, arch: 0.42, droop: 0.95, tw: 0.42},
+  /* a fishtail palm: a clump of short stems, the leaf in ragged fishtails */
+  caryota: {stems: 4, lean: 0.12, bow: 0.35, top: 0.72, fronds: 9, arch: 0.7, droop: 0.7, tw: 0.5},
+  /* the Bismarck palm: a stout smooth stem, and a round head of great stiff fans that hardly droop */
+  bismarckia: {fan: 1, lean: 0.03, bow: 0.1, top: 0.86, fronds: 17, arch: 0.55, droop: 0.05, tw: 1.7, dead: 1,
+    len: 1.1},
+  /* a pachypodium: a swollen grey stem, thorny, that parts late into a few short arms, each with a tuft of narrow leaves */
+  pachypodium: {
+    fork: 2, at: [0.66, 0.76], strap: 1.5, lean: 0.05, bow: 0.1, top: 0.9, fronds: 20, arch: 0.75, droop: 0.12, tw: 2.7,
+      len: 1.35
+  },
+  /* a cabbage palm: a round head of fans whose midribs bend down, a grey stem that keeps the crossed stubs of its leaves */
+  sabal: {fan: 1, lean: 0.05, bow: 0.2, top: 0.86, fronds: 20, arch: 0.35, droop: 0.4, tw: 1.15, dead: 1, boots: 1},
+  /* the palmettos: stiff fans on stalks that come straight out of the ground */
+  palmetto: {low: 1, fan: 1, fronds: 12, arch: 0.8, droop: 0.1, len: 1},
   fern: {low: 1, fronds: 11, arch: 0.85, droop: 0.6, len: 1.1}
 };
 const PKIND = {
   Cocos: 'cocos', Roystonea: 'royal', Thrinax: 'thrinax', 'Phoenix theophrasti': 'phoenix', 'Phoenix reclinata': 'reclinata', 'Phoenix paludosa': 'paludosa',
+  'Phoenix dactylifera': 'dactylifera', 'Hyphaene thebaica': 'thebaica',
   Phoenix: 'phoenix', Hyphaene: 'hyphaene', Washingtonia: 'washingtonia', Pandanus: 'pandanus', Nypa: 'nypa',
-  Cordyline: 'cordyline', Acrostichum: 'fern', Yucca: 'yucca'
+  Alsophila: 'treefern', Oncosperma: 'oncosperma', Caryota: 'caryota',
+  Bismarckia: 'bismarckia', Pachypodium: 'pachypodium',
+  Cordyline: 'cordyline', Acrostichum: 'fern', Yucca: 'yucca', Copernicia: 'copernicia', Sabal: 'sabal', 'Sabal minor': 'palmetto', Serenoa: 'palmetto', Attalea: 'attalea'
 };
 
 /* the cacti that stand as columns: w how thick a stem is (of h); arms: a saguaro's arms that leave the stem and turn
@@ -85,10 +115,14 @@ const PKIND = {
    (a senita) */
 const CACTUS = {
   saguaro: {w: 0.06, arms: 1}, cardon: {w: 0.07, trunk: 0.2, branch: 7}, organ: {w: 0.045, stems: 11, spread: 0.24},
-  senita: {w: 0.04, stems: 13, spread: 0.2, shaggy: 1}, candelabra: {w: 0.04, trunk: 0.42, branch: 15, crown: 0.3}
+  senita: {w: 0.04, stems: 13, spread: 0.2, shaggy: 1}, candelabra: {w: 0.04, trunk: 0.42, branch: 15, crown: 0.3},
+  galapagos: {w: 0.058, trunk: 0.26, branch: 7, crown: 0.24},
+  /* the cardón of the Andes: a stout column in a fleece of golden spines, and many arms that leave it low and climb beside it */
+  pasacana: {w: 0.085, arms: 1, fleece: [0.62, 0.5, 0.27]}
 };
 const CKIND = {
-  Carnegiea: 'saguaro', Pachycereus: 'cardon', Stenocereus: 'organ', Lophocereus: 'senita', Euphorbia: 'candelabra'
+  Jasminocereus: 'galapagos', Carnegiea: 'saguaro', Pachycereus: 'cardon', Stenocereus: 'organ', Lophocereus: 'senita', Euphorbia: 'candelabra',
+  Leucostele: 'pasacana'
 };
 
 /* THE SHRUBS, by habit. lumps: how many masses of leaf, lump: how large one is (of the shrub's half-width), flat: how
@@ -100,7 +134,7 @@ const CKIND = {
    length), up: how steeply it stands; wands: how many leafy wands rise out of it, set with needles from foot to tip (a
    rosemary), as long and wide (of the height); heads: flowers in large heads (1 round, 2 flat); spikes: flowers on
    spikes over the leaf; stilts: a mangrove on its roots; open: no body, its stems show (a thorn, a creosote bush);
-   cact: pads, cholla, barrel, the cacti that grow as shrubs */
+   cact: pads, cholla, barrel, fingers, the cacti that grow as shrubs */
 const BBASE = {
   lumps: 4, lump: 0.62, flat: 0.8, crown: 1.15, spread: 1.15, stems: 3, arch: 0.1, rods: 0, dabs: 3, fine: 1, lights: 1,
   droop: 0, core: 1, heads: 0, spikes: 0, stilts: 0, open: 0, lift: 0.05, canes: 0, shoots: 0, wands: 0,
@@ -132,27 +166,48 @@ const BUSH = {
     lumps: 5, lump: 0.58, flat: 0.85, stems: 4, arch: 0.25, dabs: 2, leaf: 0.8, shoots: 24, long: 0.24, wide: 0.16,
     up: 0.6
   },
+  /* a dwarf pine: not a bush but a thicket that lies down, its boughs along the ground and only their ends turned up */
+  creeping: {
+    lumps: 8, lump: 0.42, flat: 0.62, crown: 0.95, spread: 1.75, stems: 5, arch: 0.6, lift: 0, dabs: 2, fine: 0, leaf: 0.8, shoots: 38,
+    long: 0.32, wide: 0.13, up: 0.75
+  },
   drape: {lumps: 5, lump: 0.62, flat: 0.9, droop: 0.55, spread: 1.25, lift: 0},
   stilts: {lumps: 5, lump: 0.6, flat: 0.75, stilts: 1, stems: 0, lift: 0},
   elder: {lumps: 6, lump: 0.5, flat: 0.8, stems: 5, arch: 0.3, lift: 0.12, heads: 2},
   heads: {lump: 0.64, flat: 0.8, heads: 1, leaf: 1.3}, spikes: {lumps: 5, lump: 0.56, flat: 0.7, dabs: 2, fine: 0, spikes: 3},
-  pads: {cact: 'pads'}, cholla: {cact: 'cholla'}, barrel: {cact: 'barrel'}
+  /* a great old hummock of spinifex: one low cushion bristling with needles */
+  hummock: {
+    lumps: 7, lump: 0.48, flat: 0.62, crown: 1.05, spread: 1.1, stems: 0, lift: 0, dabs: 2, fine: 1, leaf: 0.38, shoots: 44,
+    long: 0.42, wide: 0.05, up: 0.55
+  },
+  yareta: {cact: 'yareta', stems: 0, lift: 0},
+  fingers: {cact: 'fingers'}, pads: {cact: 'pads'}, cholla: {cact: 'cholla'}, barrel: {cact: 'barrel'}
 };
 const BKIND = {
   Juniperus: 'needle', Pinus: 'needle', Ulex: 'spiny', Betula: 'heath', 'Salix arctica': 'mat', Salix: 'vase',
   Vachellia: 'thorn', Senegalia: 'thorn', Rhizophora: 'stilts', Ceriops: 'stilts', Hibiscus: 'large',
   Bougainvillea: 'spray', Spartium: 'rods', Cytisus: 'rods', Nerium: 'vase', Larrea: 'airy', Encelia: 'mound',
+  'Euphorbia stenoclada': 'rods', 'Euphorbia milii': 'thorn', Uncarina: 'vase', Kalanchoe: 'large',
   Rhododendron: 'dome', 'Rhododendron tomentosum': 'heath', 'Rhododendron lapponicum': 'heath',
   'Rhododendron ferrugineum': 'heath', Camellia: 'egg', Artemisia: 'sage', Prunus: 'thicket', Rosa: 'spray',
   Sambucus: 'elder', Salvadora: 'drape', Calotropis: 'vase', Scaevola: 'drape', Gardenia: 'egg', Myrtus: 'dome',
   Cistus: 'mound', Pistacia: 'broad', Salvia: 'wands', Euphorbia: 'mound', Simmondsia: 'thicket',
-  Cylindropuntia: 'cholla', Opuntia: 'pads', Ferocactus: 'barrel', Justicia: 'airy', Calliandra: 'thorn',
+  Brachycereus: 'fingers', Cylindropuntia: 'cholla', Opuntia: 'pads', Ferocactus: 'barrel', Justicia: 'airy', Calliandra: 'thorn',
   Empetrum: 'mat', Cassiope: 'heath', Arctous: 'mat', Vaccinium: 'heath', Hydrangea: 'heads', Kerria: 'spray',
   Nandina: 'vase', Lespedeza: 'spray', Enkianthus: 'vase', Shepherdia: 'vase', Ericameria: 'wands', Elaeagnus: 'vase',
   Rhus: 'vase', Alnus: 'vase', Acanthus: 'spikes', Plumeria: 'vase', Chrysobalanus: 'drape', Heteromeles: 'egg',
   Ceanothus: 'broad', Baccharis: 'mound', Arctostaphylos: 'vase', Diplacus: 'thicket', Leptosyne: 'elder',
   Eriogonum: 'mound', Lupinus: 'spikes', Chamaedaphne: 'heath', Corylus: 'vase', Pemphis: 'broad', Vitex: 'drape', Sophora: 'vase',
-  Suriana: 'egg', Heliotropium: 'mound', Lantana: 'thicket', Ambrosia: 'sage', Aegiceras: 'egg', Volkameria: 'drape'
+  'Pinus pumila': 'creeping', Sorbus: 'elder', Spiraea: 'spray', Caragana: 'thicket', Lonicera: 'thicket',
+  Mulinum: 'mound', Anarthrophyllum: 'mound', Berberis: 'thorn', Mulguraea: 'needle', Chiliotrichum: 'mound', Gaultheria: 'mound',
+  Azorella: 'yareta', Parastrephia: 'needle', 'Baccharis tola': 'thicket', Adesmia: 'spiny', Chuquiraga: 'needle',
+  Triodia: 'hummock', Senna: 'airy', Eremophila: 'thicket', Acacia: 'vase', Maireana: 'dome', Ptilotus: 'mound',
+  Suriana: 'egg', Heliotropium: 'mound', Lantana: 'thicket', Ambrosia: 'sage', Aegiceras: 'egg', Volkameria: 'drape',
+  Ipomoea: 'vase', Combretum: 'spray', Byrsonima: 'vase', 'Senna alata': 'spikes',
+  Acanthosicyos: 'spiny', Tetraena: 'mound', Rhigozum: 'thorn', Arthraerua: 'wands', Tamarix: 'wands',
+    Parkinsonia: 'airy', Cordia: 'thicket', Cryptocarpus: 'drape', Gossypium: 'vase', Miconia: 'egg', Nolana: 'mound',
+      Psidium: 'egg',
+  Discaria: 'thorn', Leptospermum: 'vase', Veronica: 'egg', Podocarpus: 'mat', Coprosma: 'thicket'
 };
 
 const frames = new Map();
@@ -162,13 +217,16 @@ export function build(def) {
   if (frame !== undefined) return frame;
   const genus = def.latin.split(' ')[0],
     form = def.form;
-  if (form === 'palm' || (form === 'shrub' && PKIND[genus]))
+  if ((form === 'palm' || form === 'shrub') && ownPalm(def)) frame = {kind: 'own', own: ownPalm(def)};
+  else if (form === 'palm' || (form === 'shrub' && PKIND[genus] && genus !== 'Pachypodium'))
     frame = {...PBASE, ...PALM[PKIND[def.latin] || PKIND[genus] || 'cocos'], kind: 'palm'};
+  else if (genus === 'Welwitschia') frame = {kind: 'welwitschia'};
   else if (form === 'bamboo') frame = {kind: 'bamboo'};
   else if (form === 'cactus') frame = {...CACTUS[CKIND[genus] || 'saguaro'], kind: 'cactus'};
   else if (form === 'column')
     frame = {kind: 'column', sort: genus === 'Fouquieria' ? 'boojum' : genus === 'Juniperus' ? 'juniper' : 'cypress'};
-  else if (form === 'wands' && !def.twigs) frame = {kind: 'wands'};
+  else if (form === 'wands' && !def.twigs) frame = {kind: 'wands', arms: def.arms};
+  else if (def.latin === 'Pachypodium rosulatum') frame = {...BBASE, kind: 'caudex'};
   else if (form === 'shrub') {
     const habit = BKIND[def.latin] || BKIND[genus] || 'dome';
     frame = {...BBASE, ...BUSH[habit], kind: 'shrub', habit: habit};
@@ -222,10 +280,16 @@ function palm(x, y, z, height, specimen, sunlight, density, frame) {
       }
       if (frame.fork) {
         /* a doum palm forks, a screw pine branches: up to the fork, then limbs that lean apart, each with a head */
-        const fork = toward(base, top, between(0.42, 0.56));
+        const fork = toward(base, top, frame.at ? between(...frame.at) : between(0.42, 0.56));
         wood(0, base, toward(base, fork, 0.5), fork, width, def.trunk, sunlight, null, 0);
         const forkCount = frame.fork + 1 + (R() < 0.4 ? 1 : 0),
           forkAngle = R() * TAU;
+        /* a stem as thick as a barrel is round at its top, or its arms would stand loose on it */
+        if (frame.at) {
+          const barkColour = lit(def.trunk, [0, 0.4, 0], sunlight * 0.9, fork[1]);
+          stroke(0, raise(fork, -width * 1.6), fork, raise(fork, width * 0.9), width * 1.05, barkColour,
+            times(barkColour, 1.1), 2, 0.15);
+        }
         for (let k = 0; k < forkCount; k++) {
           const angle2 = forkAngle + (k * TAU) / forkCount + between(-0.4, 0.4),
             length = stemHeight * between(0.2, 0.32),
@@ -285,7 +349,8 @@ function palm(x, y, z, height, specimen, sunlight, density, frame) {
       }
     }
   }
-  for (const head of heads)
+  /* a pachypodium is bare in the dry season */
+  for (const head of leaf ? heads : [])
     crown(head.c, height * def.w * frame.len * head.s * between(0.88, 1.1), leaf, headSun, frame, def, head.s);
   if (W.snow && !frame.low)
     for (const head of heads) snowOn(head.c, height * def.w * 0.25 * head.s, height * 0.02, sunlight);
@@ -358,7 +423,8 @@ function crown(centre, headRadius, leaf, sunlight, frame, def, scale) {
          (with five near by a leaf was a hand; with a round mark for its palm, a paddle) */
       const segments = 9,
         litColour = lit(
-          lighter(leaf), norm([dx * 0.5 + SUNH[0] * 0.4, 0.8, dz * 0.5 + SUNH[2] * 0.4]), sunlight * dim, fanBase[1],
+          lighter(leaf, def.silver), norm([dx * 0.5 + SUNH[0] * 0.4, 0.8, dz * 0.5 + SUNH[2] * 0.4]), sunlight * dim,
+            fanBase[1],
           between(1, 1.08)
         );
       for (let k = 0; k < segments; k++) {
@@ -688,8 +754,23 @@ function cactus(x, y, z, height, specimen, sunlight, frame) {
   }
   /* a saguaro: one column, and in an old one arms that leave it at a third to a half of its height, go out a little and
      turn up */
+  const fleeced = (tip, middle, foot, wide, rank) => {
+    if (!frame.fleece) return;
+    /* its spines are so many that its edges are gold, most where the light comes through them */
+    const gold = lit(frame.fleece, [SUNH[0] * 0.8, 0.5, SUNH[2] * 0.8], sunlight, middle[1], 1.05),
+      dim = lit(times(frame.fleece, 0.7), [-SUNH[0] * 0.6, 0.4, -SUNH[2] * 0.6], sunlight, middle[1], 0.95);
+    for (const side of [-1, 1]) {
+      const shift = [SUNH[0] * wide * 0.36 * side, 0, SUNH[2] * wide * 0.36 * side],
+        tone = side > 0 ? gold : dim;
+      stroke(rank, add(raise(tip, wide * 0.1), times(shift, 0.6)), add(middle, shift), add(foot, shift), wide * 0.36, tone, times(tone, 1.15), 0, 0.72);
+    }
+    stroke(rank, raise(tip, wide * 0.28), tip, raise(tip, -wide * 0.7), wide * 0.95, gold, times(gold, 1.12), 2, 0.55);
+  };
   pillar([x, y + height, z], [x, y + height * 0.5, z], [x, y - 0.3, z], width, colour, sunlight, 0, 2);
-  const armCount = height > 5.5 ? Math.floor(R() * (height > 8 ? 5 : 3.2)) : 0;
+  fleeced([x, y + height, z], [x, y + height * 0.5, z], [x, y - 0.3, z], width, 1);
+  const armCount = frame.fleece
+    ? height > 4 ? Math.floor(1 + R() * (height > 6 ? 6 : 3)) : 0
+    : height > 5.5 ? Math.floor(R() * (height > 8 ? 5 : 3.2)) : 0;
   for (let i = 0; i < armCount; i++) {
     const angle = startAngle + i * 2.4 + between(-0.4, 0.4),
       dx = Math.cos(angle),
@@ -701,6 +782,7 @@ function cactus(x, y, z, height, specimen, sunlight, frame) {
       corner = [x + dx * r * 1.04, armStartY - width * 0.4, z + dz * r * 1.04],
       foot = [x + dx * width * 0.15, armStartY, z + dz * width * 0.15];
     pillar(tip, elbow(tip, corner, foot), foot, width * 0.78, colour, sunlight, 0.5, 1);
+    fleeced(tip, elbow(tip, corner, foot), foot, width * 0.78, 1.5);
   }
 }
 
@@ -872,6 +954,115 @@ function wands(x, y, z, height, specimen, sunlight) {
         [end[0] + dx * height * 0.025, end[1] + height * 0.06, end[2] + dz * height * 0.025], 0.1 + height * 0.014,
         bloomColour, times(bloomColour, 1.15), 2, 0.3, 0.3, 0.3
       );
+    }
+  }
+}
+
+/* THE WANDS OF THE SPINY FOREST of Madagascar, set all along with thorns and small leaves, so that each is a furred rod.
+   octopus: a short trunk that parts close to the ground into a sheaf of thick arms, which rise and all lean one way, to
+   the south, whatever tree they belong to. furred: tall and thin, a few rods that leave a straight stem low down and
+   go up nearly upright, each to a height of its own */
+const SOUTH = [0.12, 0.99];
+function arms(x, y, z, height, specimen, sunlight, frame) {
+  const def = specimen.def,
+    leaf = oneOf(specimen.leaf),
+    octopus = frame.arms === 'octopus',
+    count = octopus ? 9 + Math.floor(R() * 5) : 4 + Math.floor(R() * 4),
+    turn = R() * TAU,
+    thick = octopus ? 0.1 + height * 0.021 : 0.07 + height * 0.0105,
+    parts = height * (octopus ? 0.09 : between(0.1, 0.26)),
+    foot = [x, y - 0.2, z],
+    knee = [x + between(-0.03, 0.03) * height, y + parts, z + between(-0.03, 0.03) * height];
+  wood(0, foot, toward(foot, knee, 0.5), knee, thick * (octopus ? 2.6 : 1.9), def.trunk, sunlight, null, 0);
+  for (let i = 0; i < count; i++) {
+    const angle = turn + i * 2.4 + between(-0.3, 0.3),
+      share = Math.sqrt((i + 0.4) / count),
+      dx = Math.cos(angle),
+      dz = Math.sin(angle),
+      tall = height * between(0.66, 1.02) * (1 - 0.16 * share),
+      spread = height * def.w * (octopus ? 0.62 : 0.5) * share,
+      lean = octopus ? tall * between(0.2, 0.34) : 0,
+      end = [x + dx * spread + SOUTH[0] * lean, y + tall, z + dz * spread + SOUTH[1] * lean],
+      /* it leaves the trunk outward, goes up, and its last third bends over with the others */
+      middle = [
+        x + dx * spread * (octopus ? 0.95 : 0.8) + SOUTH[0] * lean * 0.16, y + parts + (tall - parts) * 0.46,
+        z + dz * spread * (octopus ? 0.95 : 0.8) + SOUTH[1] * lean * 0.16
+      ],
+      side = norm([dx * 0.4 + SUNH[0] * 0.7, 0.3, dz * 0.4 + SUNH[2] * 0.7]),
+      bark = lit(def.trunk, [dx * 0.4 - SUNH[0] * 0.3, 0.3, dz * 0.4 - SUNH[2] * 0.3], sunlight, middle[1],
+        between(0.88, 1.1)),
+      fur = lit(vary(leaf, 0.12), side, sunlight, middle[1], between(0.92, 1.08)),
+      rod = (rank, offset, width, c1, c2, shape, dry, translucent = 0) => {
+        const shift = [SUNH[0] * offset * thick, 0, SUNH[2] * offset * thick];
+        stroke(rank, add(knee, shift), add(middle, shift), add(end, times(shift, 0.6)), width * thick, c1, c2, shape,
+          dry, translucent);
+      };
+    rod(i < 5 ? 0 : 0.5, 0, 1.25, bark, times(bark, 1.1), 1, 0.25);
+    /* the leaf stands off it all along in small tufts, thickest toward the tip; the side the sun is on is paler */
+    rod(i < 5 ? 0.5 : 1, 0.1, octopus ? 1.35 : 1.7, fur, times(fur, 1.12), leafage(1, thick * 1.7, 0.1), 0.55, 0.2);
+    rod(1, 0.36, 0.55, lighter(fur), times(lighter(fur), 1.1), 1, 0.6, 0.2);
+    /* near by the thorns and the leaf break its edge */
+    for (let k = 0; k < 7; k++) {
+      const at = along(knee, middle, end, between(0.12, 0.97)),
+        way = R() * TAU,
+        out = thick * between(0.9, 1.5),
+        tip = [at[0] + Math.cos(way) * out, at[1] + out * between(0.2, 0.8), at[2] + Math.sin(way) * out],
+        colour = k % 3 ? fur : lighter(bark);
+      stroke(3, at, toward(at, tip, 0.5), tip, thick * (k % 3 ? 0.42 : 0.12), colour, times(colour, 1.12),
+        k % 3 ? 2 : 1, 0.3, 0.2);
+    }
+  }
+}
+/* AN ELEPHANT'S FOOT: a swollen grey body like a stone, out of whose top grow short thick arms, each with a rosette of
+   leaves and, in the dry season, yellow flowers on a stalk */
+function caudex(x, y, z, height, specimen, sunlight) {
+  const def = specimen.def,
+    leaf = oneOf(specimen.leaf),
+    bloom = oneOf(specimen.bloom),
+    wide = height * between(0.62, 0.85),
+    high = height * between(0.36, 0.46),
+    turn = R() * TAU,
+    dark = lit(def.trunk, [-SUNH[0], 0.2, -SUNH[2]], sunlight, y + high * 0.5, 0.95),
+    pale = lit(times(def.trunk, 1.25), norm([SUNH[0], 0.6, SUNH[2]]), sunlight, y + high * 0.5, 1),
+    shift = [SUNH[0] * wide * 0.17, 0, SUNH[2] * wide * 0.17];
+  stroke(0, [x, y - high * 0.6, z], [x, y + high * 0.35, z], [x, y + high * 1.25, z], wide * 1.1, dark, times(dark,
+    1.1), 2, 0.2);
+  stroke(0.5, add([x, y - high * 0.4, z], shift), add([x, y + high * 0.4, z], shift), add([x, y + high * 1.12, z],
+    shift),
+    wide * 0.6, pale, times(pale, 1.06), 2, 0.4);
+  const count = 7 + Math.floor(R() * 4);
+  for (let i = 0; i < count; i++) {
+    const angle = turn + i * 2.4,
+      share = Math.sqrt((i + 0.3) / count),
+      dx = Math.cos(angle),
+      dz = Math.sin(angle),
+      start = [x + dx * wide * 0.3 * share, y + high * (1 - 0.3 * share), z + dz * wide * 0.3 * share],
+      end = [x + dx * wide * 0.72 * share, y + height * between(0.6, 0.78) * (1 - 0.2 * share),
+        z + dz * wide * 0.72 * share],
+      arm = lit(def.trunk, norm([dx * 0.5 + SUNH[0] * 0.3, 0.5, dz * 0.5 + SUNH[2] * 0.3]), sunlight, end[1]);
+    stroke(i < 4 ? 0.5 : 1, start, elbow(start, [end[0], start[1] + (end[1] - start[1]) * 0.3, end[2]], end), end,
+      height * 0.11, arm,
+      times(arm, 1.1), 1, 0.3);
+    for (let k = 0; k < 5; k++) {
+      const way = angle + (k * TAU) / 5,
+        out = height * between(0.1, 0.15),
+        tip = [end[0] + Math.cos(way) * out, end[1] + out * 0.45, end[2] + Math.sin(way) * out],
+        green = lit(vary(leaf, 0.12), norm([Math.cos(way) * 0.5, 0.8, Math.sin(way) * 0.5]), sunlight, end[1],
+          between(0.92, 1.1));
+      stroke(k < 2 ? 1 : 2, end, raise(toward(end, tip, 0.5), out * 0.15), tip, out * 0.42, green, times(green, 1.15),
+        2, 0.3, 0.3);
+    }
+    if (bloom && R() < 0.75) {
+      const top = [end[0], end[1] + height * between(0.14, 0.24), end[2]];
+      stroke(2, end, toward(end, top, 0.5), top, height * 0.018, arm, arm, 1, 0.2);
+      for (let k = 0; k < 4; k++) {
+        const way = turn + k * 1.6 + i,
+          tip = [top[0] + Math.cos(way) * height * 0.07, top[1] + height * between(0, 0.05),
+            top[2] + Math.sin(way) * height * 0.07],
+          yellow = lit(vary(bloom, 0.08), norm([Math.cos(way) * 0.4, 0.9, Math.sin(way) * 0.4]), sunlight, top[1],
+            1.04);
+        stroke(0.7, top, toward(top, tip, 0.5), tip, height * 0.06, yellow, times(yellow, 1.08), 2, 0.2, 0.3);
+      }
     }
   }
 }
@@ -1541,6 +1732,57 @@ function barrel(x, y, z, height, specimen, sunlight) {
 
 /* paint a plant without a crown on a trunk at (x, y, z), height high, with the hand of trees.js. Gives false where
    this file does not paint that kind (what grows under water) */
+/* YARETA: a cushion as hard as wood, that has swollen over the stones for a thousand years: domes that press against each
+   other, smooth, of the brightest green there is up there, with dark seams between them and here and there a dead brown
+   patch. Each dome is three broad strokes that arch over it, its shaded side, its body and its light */
+function yareta(x, y, z, height, specimen, sunlight) {
+  const radius = height * specimen.def.w * between(0.85, 1.2),
+    leaf = oneOf(specimen.leaf) || oneOf(specimen.def.leaf.all),
+    startAngle = R() * TAU,
+    stretch = between(0.65, 1),
+    domes = [[0, 0, 0.62, 1]];
+  for (let k = 0, count = 6 + Math.floor(R() * 4); k < count; k++) {
+    const angle = startAngle + (k * TAU) / count + between(-0.25, 0.25),
+      off = between(0.5, 0.78);
+    domes.push([Math.cos(angle) * off, Math.sin(angle) * off * stretch, between(0.32, 0.5), between(0.45, 0.78)]);
+  }
+  for (const [index, [offX, offZ, wide, high]] of domes.entries()) {
+    const cx = x + offX * radius,
+      cz = z + offZ * radius,
+      foot = heightAt(cx, cz),
+      half = wide * radius,
+      top = height * high,
+      dead = index && R() < 0.1,
+      green = vary(dead ? [0.26, 0.19, 0.1] : leaf, 0.12),
+      arch = (rank, angle, share, up, aside, facing, gain, dry) => {
+        const dx = Math.cos(angle) * half * share,
+          dz = Math.sin(angle) * half * share,
+          mx = cx + SUNH[0] * half * aside,
+          mz = cz + SUNH[2] * half * aside,
+          tone = lit(green, norm(facing), sunlight, foot + top, gain),
+          wideOf = Math.min(half * share * 1.35, top * (0.7 + 0.5 * share));
+        stroke(
+          rank, [mx - dx, foot + top * (up - 0.42), mz - dz], [mx, foot + top * up, mz], [mx + dx, foot + top * (up - 0.42), mz + dz],
+          wideOf, tone, times(tone, 1.08), 0, 0.16
+        );
+      };
+    for (let k = 0; k < 2; k++)
+      arch(index ? 0.3 : 0, startAngle + index + k * 1.57, 1, 0.42, -0.06, [-SUNH[0] * 0.75, 0.3, -SUNH[2] * 0.75], 0.62, 0.1);
+    for (let k = 0; k < 2; k++) arch(0.6, startAngle + index * 1.7 + k * 1.57, 0.84, 0.6, 0.05, [SUNH[0] * 0.25, 0.85, SUNH[2] * 0.25], 0.98, 0.15);
+    arch(1, startAngle + index * 2.3, 0.52, 0.8, 0.24, [SUN[0], SUN[1] + 0.35, SUN[2]], 1.14, 0.3);
+    /* the grain of it: small rosettes */
+    for (let k = 0; k < 4; k++) {
+      const angle = R() * TAU,
+        out = between(0.15, 0.7),
+        px = cx + Math.cos(angle) * half * out,
+        pz = cz + Math.sin(angle) * half * out,
+        py = foot + top * (0.96 - 0.55 * out * out),
+        tone = lit(times(green, between(0.8, 1.25)), norm([Math.cos(angle) * out, 0.8, Math.sin(angle) * out]), sunlight, py, 1),
+        size = half * between(0.1, 0.18);
+      stroke(3, [px - size, py, pz], [px, py + size * 0.5, pz], [px + size, py, pz], size * 1.1, tone, times(tone, 1.1), 2, 0.3);
+    }
+  }
+}
 export function plant(brush, dice, x, y, z, height, specimen, sunlight, density) {
   if (W.under) return false;
   const frame = build(specimen.def);
@@ -1548,11 +1790,11 @@ export function plant(brush, dice, x, y, z, height, specimen, sunlight, density)
   R = dice;
   const kind = frame.kind,
     swayAmount =
-      kind === 'palm'
-        ? height * (frame.low ? 0.02 : 0.012)
+      kind === 'palm' || kind === 'own'
+        ? height * (frame.low || specimen.def.small ? 0.02 : 0.012)
         : kind === 'bamboo'
           ? height * 0.014
-          : kind === 'cactus' || frame.cact
+          : kind === 'cactus' || kind === 'welwitschia' || frame.cact
             ? 0
             : kind === 'column'
               ? height * 0.008
@@ -1564,13 +1806,19 @@ export function plant(brush, dice, x, y, z, height, specimen, sunlight, density)
   if (kind === 'column') spray = columnSpray(frame, height);
   else if (kind === 'shrub' && !frame.cact) spray = sprayOf(frame, height);
   hand(brush, dice, x, y, z, height, swayAmount, 0, spray);
-  if (kind === 'palm') palm(x, y, z, height, specimen, sunlight, density, frame);
+  if (kind === 'welwitschia') welwitschia(dice, x, y, z, height, specimen, sunlight);
+  else if (frame.own) frame.own(dice, x, y, z, height, specimen, sunlight, density);
+  else if (kind === 'palm') palm(x, y, z, height, specimen, sunlight, density, frame);
   else if (kind === 'bamboo') bamboo(x, y, z, height, specimen, sunlight, density);
   else if (kind === 'cactus') cactus(x, y, z, height, specimen, sunlight, frame);
   else if (kind === 'column') column(x, y, z, height, specimen, sunlight, density, frame);
+  else if (kind === 'wands' && frame.arms) arms(x, y, z, height, specimen, sunlight, frame);
+  else if (kind === 'caudex') caudex(x, y, z, height, specimen, sunlight);
   else if (kind === 'wands') wands(x, y, z, height, specimen, sunlight);
+  else if (frame.cact === 'fingers') fingers(dice, x, y, z, height, specimen, sunlight);
   else if (frame.cact === 'pads') pads(x, y, z, height, specimen, sunlight);
   else if (frame.cact === 'cholla') cholla(x, y, z, height, specimen, sunlight);
+  else if (frame.cact === 'yareta') yareta(x, y, z, height, specimen, sunlight);
   else if (frame.cact === 'barrel') barrel(x, y, z, height, specimen, sunlight);
   else bush(x, y, z, height, specimen, sunlight, density, frame);
   return true;

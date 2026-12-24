@@ -85,6 +85,19 @@ const FORMS = {
     foot: 'hoof', tail: 'thin', tailLong: 0.33, eye: [0.3, 0.1, 0.14, 0.036], belly: [0.94, 0.94, 0.94], low: 0.72,
     fur: 0.8, arch: 0, sock: 0
   },
+  /* a capybara: the muzzle as deep as the cheek and cut off square, the eye, the ear and the nostril in one line along
+     the top, as one that lies in the water needs them */
+  capybara: {
+    round: 0.88, neck: [0.3, 0.27, 0.235], thin: 0.86, large: 1,
+    hind: [[0.19, 0.13], [0.21, 0.15], [0.125, 0.1], [0.075, 0.066], [0.056, 0.052], [0.062, 0.06]],
+    fore: [[0.18, 0.12], [0.135, 0.105], [0.09, 0.078], [0.066, 0.06], [0.052, 0.05], [0.06, 0.06]],
+    skull: [
+      [-0.18, 0, 0.29, 0.27], [0.06, 0.02, 0.345, 0.28], [0.3, 0.005, 0.345, 0.25], [0.54, -0.03, 0.33, 0.225],
+      [0.76, -0.05, 0.32, 0.215], [0.9, -0.06, 0.3, 0.2], [0.96, -0.065, 0.24, 0.17]
+    ],
+    foot: 'paw', tail: 'none', tailLong: 0, eye: [0.36, 0.22, 0.21, 0.042], belly: [1.12, 1.12, 1.1], low: 0.72,
+    fur: 0.7, arch: 0, sock: 0
+  },
   bear: {
     round: 0.84, neck: [0.255, 0.185, 0.128], thin: 0.92, large: 1.1,
     hind: [[0.17, 0.13], [0.21, 0.15], [0.155, 0.125], [0.112, 0.105], [0.098, 0.095], [0.1, 0.1]],
@@ -130,6 +143,28 @@ const FORMS = {
     fur: 0, arch: 0, sock: 0
   }
 };
+/* a yak is broader and thicker than an ox, all hair. A kiang is a horse with an ass's head and tail. like: whose
+   parts (ears, nostrils, a mane) it has where its own are not named */
+FORMS.yak = {
+  ...FORMS.ox,
+  like: 'ox', round: 0.8, neck: [0.27, 0.225, 0.155], thin: 0.8,
+  hind: [[0.17, 0.13], [0.2, 0.14], [0.125, 0.1], [0.075, 0.065], [0.058, 0.055], [0.066, 0.062]],
+  fore: [[0.18, 0.13], [0.15, 0.12], [0.1, 0.09], [0.075, 0.07], [0.058, 0.056], [0.066, 0.062]],
+  skull: [
+    [-0.12, 0.02, 0.22, 0.22], [0.08, 0.04, 0.3, 0.27], [0.3, 0.005, 0.27, 0.24], [0.54, -0.035, 0.215, 0.19],
+    [0.74, -0.055, 0.195, 0.185], [0.88, -0.07, 0.175, 0.175], [0.95, -0.085, 0.1, 0.11]
+  ],
+  large: 1.14, tail: 'hair', tailLong: 0.66, belly: [0.8, 0.8, 0.8], low: 0.9, fur: 1
+};
+FORMS.kiang = {
+  ...FORMS.horse,
+  like: 'horse', neck: [0.215, 0.16, 0.122],
+  skull: [
+    [-0.1, 0, 0.17, 0.11], [0.1, 0, 0.235, 0.15], [0.32, -0.03, 0.23, 0.14], [0.58, -0.05, 0.165, 0.105],
+    [0.82, -0.07, 0.14, 0.1], [0.95, -0.085, 0.13, 0.098], [1.01, -0.095, 0.08, 0.07]
+  ],
+  tail: 'tuft', tailLong: 0.56, sock: 1, fur: 0.35
+};
 /* a roe is small, with a short face; a reindeer thick in the neck, blunt in the muzzle, on broad hooves */
 FORMS.roe = {
   ...FORMS.deer,
@@ -152,6 +187,25 @@ FORMS.caribou = {
   ],
   fur: 0.6
 };
+/* a dromedary: a narrow deep chest and a flank drawn up high, one hump in the middle of the back, a neck that sinks from
+   the breast and rises again (sway: how far its places lie off the straight line, along and up), thighs that stand clear
+   of the belly, thin shanks on broad soft feet; a long face with a hanging lip. trunk: rings of its own, close together
+   where the hump stands */
+FORMS.camel = {
+  round: 0.6, neck: [0.112, 0.066, 0.052], thin: 0.74, large: 1, sway: [[0.045, -0.105], [0.062, -0.062], [0, 0]],
+  trunk: [
+    [-0.485, 0.15, 0.5, 0.42], [-0.44, 0.05, 0.8, 0.7], [-0.31, 0.004, 0.97, 0.88], [-0.175, 0, 1, 1], [-0.045, 0, 1, 1.04],
+    [0.13, 0, 1, 1], [0.33, 0.004, 0.96, 0.8]
+  ],
+  hind: [[0.1, 0.066], [0.098, 0.066], [0.046, 0.038], [0.027, 0.025], [0.018, 0.017], [0.024, 0.023]],
+  fore: [[0.095, 0.06], [0.064, 0.048], [0.034, 0.031], [0.031, 0.029], [0.019, 0.018], [0.026, 0.025]],
+  skull: [
+    [-0.1, 0, 0.17, 0.13], [0.09, 0.03, 0.205, 0.155], [0.32, 0.01, 0.175, 0.13], [0.57, -0.02, 0.135, 0.1],
+    [0.8, -0.035, 0.135, 0.105], [0.94, -0.055, 0.135, 0.1], [1.02, -0.085, 0.085, 0.07]
+  ],
+  foot: 'pad', tail: 'tuft', tailLong: 0.27, eye: [0.27, 0.095, 0.135, 0.056], belly: [1.1, 1.12, 1.14], low: 1.04,
+    fur: 0.35, arch: 0, sock: 0
+};
 /* a warthog's face is broad and flat, and broad again at the end of its nose */
 const WARTHOG_BROAD = [1.1, 1.3, 1.45, 1.35, 1.4, 1.35, 1.2];
 
@@ -162,7 +216,7 @@ function tubesOf(def, build) {
   if (own) return own;
   const form = FORMS[build.kind],
     isWarthog = def.tusk > 1,
-    knots = TRUNK.map(([x, under, tall, wide]) => {
+    knots = (form.trunk || TRUNK).map(([x, under, tall, wide]) => {
       const half = ((build.top(x) - build.bot(x)) / 2) * tall,
         deepest = (build.top(0) - build.bot(0)) / 2;
       return [x * def.len, build.top(x) - under - half, half, deepest * form.round * wide];
@@ -189,14 +243,17 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
     {bodyDetail, midDetail, fineDetail, largeDetail} = detail,
     {neckAlong, neckUp, headAlong, headUp, faceCos, faceSin, ground, lying} = parts,
     {ahead: eyeAlong, over: eyeUp, beside: eyeSide} = view,
-    kind = build.kind,
-    form = FORMS[kind],
+    form = FORMS[build.kind],
+    kind = form.like || build.kind,
+    isYak = build.kind === 'yak',
+    isKiang = build.kind === 'kiang',
     tubes = tubesOf(def, build),
     {trunk, skull, deer} = tubes,
     seed = animal.seed,
     grown = animal.male && animal.s > 0.8,
     isManed = kind === 'cat' && def.ruff && grown,
-    coat = kind === 'ox' ? times(mix3(def.coat, def.coat2, 0.8), 1.12)
+    /* coats: the colours a kind comes in, one to an animal */
+    coat = def.coats ? def.coats[Math.floor(hash(seed, 3) * def.coats.length)] : kind === 'ox' ? times(mix3(def.coat, def.coat2, 0.8), 1.12)
       : mix3(def.coat, def.coat2, kind === 'eland' ? 0.05 : kind === 'horse' ? 0.1
         /* a spotted one is from afar what its spots and its coat make together */
         : deer ? (def.mark ? 0.22 * (1 - fineDetail) : 0.05) : 0.35),
@@ -224,6 +281,12 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
     const t = [0.22, 0.64, 1.02][k];
     trunk.along[7 + k] = lerp(neckAlong, headAlong, t);
     trunk.up[7 + k] = lerp(neckUp, headUp, t) + (k === 1 ? form.arch : 0);
+    if (form.sway) {
+      /* with the head down the neck is nearly straight */
+      const much = smooth(-0.35, 0.15, headUp - neckUp);
+      trunk.along[7 + k] += form.sway[k][0] * much;
+      trunk.up[7 + k] += form.sway[k][1] * much;
+    }
   }
   /* for an eye before it or behind it what lies along the trunk is a sliver on its edge: there rings stand for it */
   const trunkShare = bodyDetail * (1 - smooth(0.86, 0.96, Math.abs(eyeAlong)));
@@ -314,11 +377,15 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
   if (kind === 'eland') elandCoat();
   if (deer) paleBelow();
   hair();
+  if (isKiang) whiteBelow();
   for (let i = 0; i < 4; i++) leg(i);
   tail();
+  if (isYak) skirt();
+  if (kind === 'camel') wool();
   if (kind === 'pig') bristles();
   if (isManed) mane();
-  if (kind === 'horse') crest();
+  if (isKiang) brushMane();
+  else if (kind === 'horse') crest();
   if (kind === 'moose') bell();
   if (deer) {
     coatMarks(deer, def, trunk, seed, view, ink, shade, detail);
@@ -406,12 +473,12 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
     tube.up[5] = y + 0.02;
     tube.side[5] = z;
     const upper = coat,
-      lower = form.sock ? def.legc : times(coat, form.low);
+      lower = form.sock || def.stockings ? def.legc : times(coat, form.low);
     tint(lower);
     core(tube, 5, 4, 2.6, 1, at + 10, tone * 0.9);
     /* it ends well under the thigh: higher up, dark patches of it show through */
     column(tube, 5, 4.1, 3.1, at, tone, 0.012, bodyDetail, 1.3, 0, largeDetail);
-    tint(mix3(lower, upper, form.sock ? 0.95 : 0.55));
+    tint(mix3(lower, upper, isKiang ? 0.12 : form.sock ? 0.95 : 0.55));
     core(tube, 1.6, 2.6, 3.5, 1, at + 11, tone * 0.9);
     column(tube, 1.3, 2.4, 3.6, at + 4, tone, 0.015, bodyDetail, 1.45, form.sock ? 2 : 0, largeDetail);
     tint(upper);
@@ -434,6 +501,22 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
         x - foot * 0.5, y + foot * 1.15, z, x + foot * 0.1, y + foot * 0.6, z, x + foot * 0.55, y + 0.004, z,
         foot * 2.05, horn, horn, 0, 0.1, 0.02, midDetail
       );
+    } else if (form.foot === 'pad') {
+      /* a broad cushion that spreads on the sand, and two nails on it */
+      const sole = shade(times(lower, 0.86), tone),
+        nail = shade(times(coat, 0.4), tone);
+      ink(at + 20);
+      mark(
+        x - foot * 1.7, y + foot * 0.5, z, x + foot * 0.4, y + foot * 0.85, z, x + foot * 2.4, y + foot * 0.4, z, foot * 1.5, sole,
+        sole, 2, 0.12, 0.018, bodyDetail
+      );
+      for (let k = -1; fineDetail > 0 && k <= 1; k += 2) {
+        ink(at + 22 + k);
+        mark(
+          x + foot * 1.7, y + foot * 0.8, z + k * foot * 0.6, x + foot * 2.1, y + foot * 0.6, z + k * foot * 0.62, x + foot * 2.35,
+          y + foot * 0.2, z + k * foot * 0.6, foot * 0.5, nail, nail, 2, 0.2, 0.03, fineDetail
+        );
+      }
     } else if (form.foot === 'paw') {
       const pad = shade(lower, tone * 1.04),
         gap = shade(lower, tone * 0.6);
@@ -536,15 +619,16 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
         /* from the dock's end the hair spreads; the middle ones hang lowest and lie on top */
         beside = ((k % 2 ? 1 : -1) * Math.ceil(k / 2)) / 3,
         long = form.tailLong * lerp(1.04, 0.8, Math.abs(beside)) * lerp(0.92, 1.06, own),
-        out = beside * 0.045,
-        back = 0.085 + 0.03 * beside * eyeSide,
+        /* a yak's is a brush as thick as its thigh */
+        out = beside * (isYak ? 0.085 : 0.045),
+        back = (isYak ? 0.115 : 0.085) + (isYak ? 0.05 : 0.03) * beside * eyeSide,
         colour = shade(def.mane, lerp(0.82, 1.2, own));
       ink(214 + k);
       mark(
         rootAlong + 0.03, rootUp + 0.01, out * 0.4, rootAlong - back - 0.2 * flies,
         floor(rootUp - long * lerp(0.4, 0.12, flies)), out + sway * 0.5,
         rootAlong - back * lerp(0.75, 1, own) - 0.42 * flies - 0.24 * lying,
-        floor(rootUp - long * lerp(1, 0.52, flies)), out * 1.3 + sway * 1.6, 0.1, colour, colour, 1, 0.35,
+        floor(rootUp - long * lerp(1, 0.52, flies)), out * 1.3 + sway * 1.6, isYak ? 0.15 : 0.1, colour, colour, 1, isYak ? 0.2 : 0.35,
         0.03 - 0.002 * k, bodyDetail
       );
     }
@@ -563,10 +647,26 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
     const main = hash(seed, 890) < 0.5 ? -1 : 1;
     tint(def.mane);
     strip(trunk, 6.5, 7.7, 9, -0.36, 0.36, 860, 1, 0.03, bodyDetail, 1.1);
+    if (def.upright) return brushMane();
     for (let falls = -1; falls <= 1; falls += 2) locks(falls, falls === main ? 1 : 0.55);
     const lock = shade(def.mane, 1);
     ink(884);
     onHead(-0.05, 0.17, 0, 0.13, 0.245, 0.01, 0.4, 0.17, 0.03, 0.14, lock, lock, 1, 0.35, 0.05, midDetail);
+  }
+  /* a wild horse's stands up like a brush from the withers to between the ears, and it has no forelock */
+  function brushMane() {
+    for (let k = 0; k < 22; k++) {
+      const u = lerp(6.45, 9, k / 21),
+        own = hash(seed, 884 + k),
+        long = 0.085 * Math.min(1, 0.45 + 0.1 * k) * lerp(0.94, 1.05, own),
+        colour = shade(def.mane, lerp(0.9, 1.25, own));
+      onTube(trunk, u, 0, 0);
+      ink(840 + k);
+      mark(
+        spot[0] + 0.012, spot[1] - 0.045, 0, spot[0] + 0.004, spot[1] + long * 0.5, 0, spot[0] - 0.012, spot[1] + long, 0, 0.1, colour,
+        colour, 0, 0.4, 0.034, bodyDetail
+      );
+    }
   }
   /* what of it falls to that side, and how far */
   function locks(falls, share) {
@@ -590,6 +690,199 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
       mark(
         spot[0], spot[1] + 0.004, spot[2], spot[3], spot[4] + 0.012, spot[5] * 1.08, spot[3] - 0.03, spot[4] - long,
         spot[5] * 1.16, 0.115, colour, colour, k & 1 ? 2 : 1, 0.45, 0.034, bodyDetail * seen
+      );
+    }
+  }
+
+  /* A KIANG is chestnut above and white below, with a sharp edge between: the white takes the belly and the lower third of
+     the flank, and runs on under the neck to the chin. A dark line lies along the back */
+  function whiteBelow() {
+    for (let s = -1; s <= 1; s += 2) {
+      const from = (a, b) => (s > 0 ? [a, b] : [-b, -a]),
+        lay = (u0, u1, u2, high, low, own, lean = 0) => {
+          tint(times(def.under, 1 - 0.06 * hash(seed, own)));
+          strip(trunk, u0, u1, u2, ...from(high, low), own + (s > 0 ? 40 : 0), 1, 0.027, bodyDetail, 1.12, lean * s);
+        };
+      lay(0.9, 2.9, 4.9, 1.86, 2.5, 640);
+      lay(3.2, 4.8, 6.2, 1.9, 2.55, 641);
+      lay(1, 3.4, 6, 2.4, 3.14, 642);
+      lay(5.9, 7.2, 8.9, 2.02, 2.72, 645);
+      lay(6.1, 7.4, 8.9, 2.6, 3.14, 646);
+    }
+    tint(def.mane);
+    strip(trunk, 0.3, 2.1, 4, -0.1, 0.1, 650, 1, 0.032, midDetail, 1, 0, 2);
+    strip(trunk, 2.9, 4.9, 6.9, -0.1, 0.1, 651, 1, 0.036, midDetail, 1, 0, 2);
+  }
+  /* its mane: short, dark and upright, a brush from the withers to the poll */
+  function brushMane() {
+    tint(def.mane);
+    strip(trunk, 6.4, 7.7, 9, -0.3, 0.3, 860, 1, 0.03, bodyDetail, 1.1);
+    for (let k = 0; k < 17; k++) {
+      const u = lerp(6.5, 9, k / 16),
+        own = hash(seed, 870 + k),
+        colour = shade(def.mane, lerp(0.85, 1.25, own)),
+        long = 0.075 * Math.min(1, 0.45 + 0.13 * k) * lerp(0.92, 1.08, own);
+      onTube(trunk, u, 0, 0);
+      ink(870 + k);
+      mark(
+        spot[0] + 0.02, spot[1] - 0.03, 0, spot[0] + 0.004, spot[1] + long * 0.45, 0, spot[0] - 0.02, spot[1] + long, 0, 0.08,
+        colour, colour, 0, 0.4, 0.02, midDetail
+      );
+    }
+  }
+
+  /* A YAK'S SKIRT: long hair that hangs from its flanks, its shoulders and its haunches nearly to the hocks, all round. It is
+     one dark curtain: broad flat strokes that overlap by half, close in tone to each other and to the body, darker toward the
+     hem. The hem is a fringe of locks of the same dark, rooted high inside the curtain, so that only their ends show; over
+     the top lies the hair of the back, warmer and lighter. (Pale pointed locks all over the flank read as feathers stuck on
+     it, and flickered.) The hair swings in one slow wave along the body, neighbours together. Lying, it is spread on the
+     ground */
+  function skirt() {
+    const floor = up => (lying > 0 ? Math.max(up, lerp(-1, ground + 0.02, lying)) : up),
+      sway = u => Math.sin(animal.cycle * 2 * PI * 2 - u * 0.55) * 0.011 * Math.min(1, animal.v * 1.4),
+      hemAt = u => 0.215 + 0.035 * Math.cos(u * 1.9 + seed) + 0.05 * smooth(1.1, 0.2, u);
+    for (let s = -1; s <= 1; s += 2) {
+      const near = smooth(-0.3, 0.3, s * eyeSide),
+        at = s < 0 ? 0 : 60,
+        light = lerp(0.62, 0.95, near),
+        /* from before or behind both sides hang beside the legs; from the side the far one is only its hem */
+        seen = lerp(0.85, 1, near) * bodyDetail,
+        curtain = 9;
+      for (let k = 0; k < curtain; k++) {
+        const u = lerp(0.55, 6.5, k / (curtain - 1)),
+          grain = 0.95 + 0.1 * hash(seed, 940 + at + k),
+          top = shade(coat, light * grain * 0.98),
+          foot = shade(coat, light * grain * 0.66),
+          hem = floor(hemAt(u) + 0.03);
+        onTube(trunk, u, s * 0.95, 0);
+        const high = spot[1],
+          along = spot[0],
+          from = spot[2];
+        onTube(trunk, u, s * 1.6, 0);
+        ink(960 + at + k);
+        /* the odd ones lie over the even ones, each clear of the last by the same step: they never cut into each other */
+        mark(
+          along, high, from, spot[0], lerp(high, hem, 0.5), spot[2] * 1.02 + sway(u) * 0.3, spot[0] - 0.02 + sway(u), hem,
+          spot[2], 0.27, top, foot, 0, 0.12, 0.034 + (k & 1 ? 0.012 : 0) + 0.0012 * k, seen
+        );
+      }
+      if (midDetail <= 0) continue;
+      const locks = 17;
+      for (let k = 0; k < locks; k++) {
+        const own = hash(seed, 1000 + at + k),
+          u = lerp(0.35, 6.75, (k + 0.6 * own) / locks),
+          /* it begins in the tone the curtain has at its root */
+          tone = light * lerp(0.96, 1.04, hash(seed, 1040 + at + k)),
+          root = shade(coat, tone * 0.77),
+          end = shade(coat, tone * 0.58),
+          hem = floor(hemAt(u) - lerp(0, 0.055, hash(seed, 1080 + at + k)));
+        onTube(trunk, u, s * 1.6, 0);
+        ink(1000 + at + k);
+        mark(
+          spot[0] + 0.015, lerp(spot[1], hem, 0.25), spot[2] * 1.01, spot[0], lerp(spot[1], hem, 0.66), spot[2] * 1.03,
+          spot[0] - 0.035 + sway(u), hem, spot[2], lerp(0.085, 0.125, own), root, end, 1, 0.15, 0.062 + 0.0008 * k,
+          midDetail * lerp(0.7, 1, near)
+        );
+      }
+      /* a few long strands down the curtain, hardly lighter or darker than it: the fall of the hair */
+      for (let k = 0; fineDetail > 0 && k < 9; k++) {
+        const own = hash(seed, 1200 + at + k),
+          u = lerp(0.7, 6.3, ((k * 0.618034 + 0.1 * own) % 1)),
+          tone = light * (k & 1 ? 0.98 : 0.74),
+          colour = shade(coat, tone);
+        onTube(trunk, u, s * lerp(0.95, 1.3, own), 0);
+        const high = spot[1],
+          along = spot[0];
+        onTube(trunk, u, s * 1.6, 0);
+        ink(1200 + at + k);
+        mark(
+          along, high, spot[2] * 0.94, spot[0] + 0.005, lerp(high, hemAt(u), 0.4), spot[2] * 1.03, spot[0] - 0.02 + sway(u) * 0.7,
+          floor(lerp(high, hemAt(u), 0.8)), spot[2] * 1.02, 0.035, colour, times(colour, 0.8), 1, 0.3, 0.078 + 0.0006 * k,
+          fineDetail * near * 0.55
+        );
+      }
+    }
+    /* the hair of the back, that parts along the spine and falls over the top of the curtain; warmest along the ridge */
+    const warm = mix3(coat, def.coat2, 0.5);
+    for (let s = -1; s <= 1; s += 2)
+      for (let k = 0; k < 7; k++) {
+        /* it lies back from the shoulder to the rump, each lock running out over the next, so that no blunt end shows */
+        const u = lerp(6.9, 1.5, k / 6);
+        tint(mix3(coat, warm, 0.35));
+        strip(trunk, u, u - 1.1, Math.max(0.1, u - 2.7), s * (k & 1 ? 0.3 : 0.55), s * (k & 1 ? 0.95 : 1.2), 1250 + k + (s > 0 ? 8 : 0),
+          k & 1 ? 1 : 0.95, 0.066 + 0.002 * k, bodyDetail, 1.35, s * 0.16, 1);
+      }
+    tint(times(warm, 1.22));
+    strip(trunk, 4.6, 3, 1.3, -0.24, 0.24, 1266, 1, 0.082, trunkShare, 1.2, 0, 1);
+    strip(trunk, 6.9, 5.4, 3.2, -0.24, 0.24, 1267, 1, 0.085, trunkShare, 1.2, 0, 1);
+    tint(coat);
+    /* the hair of its breast, between and before the fore legs, and what falls from the hump over the shoulder */
+    for (let k = 0; k < 7; k++) {
+      const out = (k - 3) * 0.055,
+        tone = lerp(0.66, 0.84, hash(seed, 1130 + k)),
+        root = shade(coat, tone * 1.1),
+        end = shade(coat, tone * 0.82);
+      ink(1130 + k);
+      mark(
+        0.42 * def.len, 0.66, out * 0.9, 0.46 * def.len, 0.45, out * 1.15,
+        0.43 * def.len + sway(6.5), floor(lerp(0.2, 0.28, hash(seed, 1140 + k))), out * 1.15,
+        0.15, root, end, k & 1 ? 1 : 0, 0.15, 0.02 + 0.002 * k, bodyDetail
+      );
+    }
+  }
+  /* its horns: grey, smooth, out to the side from a broad brow, then up and forward, and the points in and back */
+  function yakHorn(s, light, own) {
+    if (midDetail <= 0) return;
+    const scale = grown ? 1.24 : 0.86,
+      base = shade([0.15, 0.138, 0.128], light),
+      tip = shade([0.055, 0.05, 0.048], light);
+    ink(378 + own * 4);
+    onHead(
+      0.02, 0.2, s * 0.14, -0.04, 0.2, s * 0.44 * scale, 0.05 * scale, 0.36 * scale, s * 0.68 * scale, 0.14,
+      base, base, 0, 0.14, 0.05, midDetail
+    );
+    onHead(
+      0.03 * scale, 0.31 * scale, s * 0.64 * scale, 0.06 * scale, 0.66 * scale, s * 0.8 * scale, -0.18 * scale, 0.98 * scale, s * 0.6 * scale,
+      0.1, base, tip, 1, 0.14, 0.052, midDetail
+    );
+    /* the wool between them, that falls over the brow */
+    const wool = shade(times(coat, 0.98), light);
+    onHead(
+      -0.12, 0.24, s * 0.05, 0.08, 0.32, s * 0.09, 0.32, 0.12, s * 0.12, 0.2, wool, wool, 2, 0.5, 0.056, midDetail
+    );
+  }
+
+  /* A DROMEDARY'S WOOL: longer and darker on the hump, that ends in a tuft, along the crest of the neck and under the throat */
+  function wool() {
+    if (midDetail <= 0) return;
+    const dark = times(def.wool || times(coat, 0.7), 1);
+    for (let k = 0; k < 18; k++) {
+      const own = hash(seed, 1200 + k),
+        u = lerp(3.3, 4.9, (k * 0.618034) % 1),
+        round = lerp(-0.75, 0.75, (k * 0.7548777 + 0.1 * own) % 1),
+        colour = shade(mix3(coat, dark, lerp(0.35, 0.95, own) * (1 - 0.6 * Math.abs(round))), lightOf(0, 0.9, Math.sign(round) * 0.5));
+      onTube(trunk, u, round * 0.55, 0);
+      onTube(trunk, u - 0.12, round, 3);
+      onTube(trunk, u - 0.3, round * 1.7, 6);
+      ink(1200 + k);
+      mark(
+        spot[0], spot[1] + 0.012, spot[2], spot[3], spot[4] + 0.006, spot[5], spot[6], spot[7], spot[8], lerp(0.035, 0.06, own), colour,
+        colour, 1, 0.45, 0.03 + 0.001 * k, midDetail
+      );
+    }
+    for (let k = 0; k < 15; k++) {
+      const throat = k > 7,
+        share = throat ? (k - 8) / 6 : k / 7,
+        u = lerp(8.85, throat ? 7 : 7.2, share),
+        own = hash(seed, 1230 + k),
+        long = (throat ? 0.03 : 0.025) * lerp(0.7, 1.2, own),
+        colour = shade(mix3(coat, dark, lerp(0.35, 0.85, own)), throat ? 0.86 : 1.02);
+      onTube(trunk, u, throat ? PI : 0, 0);
+      onTube(trunk, u - 0.3, throat ? PI + 0.25 * (own - 0.5) : 0.5 * (own - 0.5), 3);
+      ink(1230 + k);
+      mark(
+        spot[0], spot[1], 0, lerp(spot[0], spot[3], 0.5), lerp(spot[1], spot[4], 0.5) + (throat ? -0.4 : 0.35) * long, spot[5] * 0.5,
+        spot[3], spot[4] + (throat ? -1 : 0.25) * long, spot[5], 0.062, colour, colour, 2, 0.45, 0.022, midDetail
       );
     }
   }
@@ -718,6 +1011,8 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
     if (kind === 'cat') return mix3(def.coat2, [0.86, 0.8, 0.68], 0.5);
     if (kind === 'hippo') return mix3(coat, [0.56, 0.36, 0.33], 0.12);
     if (kind === 'pig') return times(coat, 0.8);
+    if (isYak) return def.muz;
+    if (kind === 'capybara') return times(coat, 0.7);
     if (kind === 'ox') return times(coat, 0.7);
     if (kind === 'horse') return def.muz;
     if (kind === 'moose') return mix3(coat, [0.24, 0.2, 0.165], 0.42);
@@ -734,7 +1029,7 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
       skull.high[k] = high * headLong;
       skull.broad[k] = tubes.broad[k] * headLong;
     }
-    const face = kind === 'ox' ? times(coat, 1.16) : kind === 'moose' ? times(coat, 1.25) : def.darkneck || coat,
+    const face = isYak ? times(coat, 0.92) : kind === 'ox' ? times(coat, 1.16) : kind === 'moose' ? times(coat, 1.25) : def.darkneck || coat,
       muzzle = muzzleOf(),
       last = skull.n - 1;
     tint(face);
@@ -742,6 +1037,7 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
     core(skull, 0.3, 1.8, 3.4, 0.9, 301, 0.92);
     core(skull, 2.6, 4, last, 0.95, 302, 0.92);
     /* a hippopotamus has a muzzle as deep as its cheek, and blunt: strips alone run to a bill */
+    if (kind === 'capybara') fill(headA(0.84, -0.055), headU(0.84, -0.055), 0.2 * headLong, skull.high[5], skull.broad[5] * 0.94, 304, 1);
     if (kind === 'hippo')
       fill(headA(0.86, -0.125), headU(0.86, -0.125), 0.19 * headLong, skull.high[5], skull.broad[5] * 0.94, 304, 1);
     /* the face, then the skull over its end; the muzzle takes its own colour. A small one is two strokes, which lie
@@ -756,7 +1052,7 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
         const first = (r - 0.5 * (m & 1)) * (PI / 4),
           /* a cat is pale at its lips and its chin, not on the bridge of its nose */
           below = kind === 'cat' ? smooth(0.75, -0.1, Math.cos(first + PI / 8)) : 1;
-        tint(m ? face : mix3(face, muzzle, below));
+        tint(m ? face : mix3(face, muzzle, isYak ? 0.5 : below));
         strip(
           skull, u0, u1, u2, first, first + PI / 4, 310 + m * 8 + r, 1.04, 0.024 + 0.003 * m, bodyDetail, 1.4, 0, 0
         );
@@ -771,6 +1067,12 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
     } else {
       tint(face);
       cap(skull, 0.6, 340, 0.98, 0.028, bodyDetail);
+    }
+    if (kind === 'capybara') {
+      /* the end of its face, cut off straight: one stroke down it, that closes what the strips leave open */
+      const end = shade(muzzle, 0.95);
+      ink(305);
+      onHead(0.86, 0.19, 0, 0.93, -0.05, 0, 0.84, -0.3, 0, 0.3, end, end, 0, 0.2, 0.034, bodyDetail);
     }
     for (let s = -1; s <= 1; s += 2) features(s);
     middle();
@@ -819,7 +1121,8 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
       );
     }
     ears(s, light, own);
-    if (kind === 'ox') buffaloHorn(s, light, own);
+    if (isYak) yakHorn(s, light, own);
+    else if (kind === 'ox') buffaloHorn(s, light, own);
     if (kind === 'eland') elandHorn(s, light, own);
     if (kind === 'moose' && grown) palm(s, light, own);
     if (deer && midDetail > 0 && (grown || deer.hers))
@@ -829,9 +1132,9 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
     /* the nostril */
     const hole = shade(BLACK, 1.2),
       [nx, ny, nz, big] = {
-        hippo: [0.93, 0.15, 0.14, 0.05], cat: [0.92, -0.02, 0.045, 0.03], ox: [0.99, -0.07, 0.075, 0.055],
+        hippo: [0.93, 0.15, 0.14, 0.05], capybara: [0.9, 0.14, 0.13, 0.045], cat: [0.92, -0.02, 0.045, 0.03], ox: [0.99, -0.07, 0.075, 0.055],
         eland: [0.98, -0.05, 0.05, 0.04], pig: [1.035, -0.11, 0.035, 0.035], bear: [0.84, -0.04, 0.03, 0.025],
-        horse: [0.94, -0.02, 0.07, 0.045], moose: [0.98, -0.07, 0.09, 0.055],
+        camel: [0.97, 0.02, 0.055, 0.045], horse: [0.94, -0.02, 0.07, 0.045], moose: [0.98, -0.07, 0.09, 0.055],
         deer: [0.985, -0.045, 0.045, 0.036], roe: [0.945, -0.045, 0.05, 0.042], caribou: [0.98, -0.04, 0.06, 0.04]
       }[kind];
     ink(362 + own);
@@ -844,7 +1147,7 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
   function ears(s, light, own) {
     if (midDetail <= 0) return;
     const twitch = 0.03 * Math.sin(time * 0.7 + animal.ph * 3 + s) * Math.max(0, Math.sin(time * 0.31 + animal.ph)),
-      outer = shade(times(coat, kind === 'eland' ? 0.94 : kind === 'ox' ? 1.75 : 0.84), light),
+      outer = shade(times(coat, kind === 'eland' ? 0.94 : isYak ? 1.05 : kind === 'ox' ? 1.75 : 0.84), light),
       inner = shade(times(coat, kind === 'hippo' ? 0.75 : 0.5), light),
       ear = (x0, y0, z0, x1, y1, z1, x2, y2, z2, width, lift = 0.075) => {
         ink(370 + own * 3);
@@ -860,9 +1163,13 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
         );
       };
     if (kind === 'hippo') ear(-0.02, 0.2, 0.19, -0.05, 0.33, 0.23, -0.06, 0.42, 0.25, 0.14, 0.11);
+    else if (kind === 'capybara') ear(0, 0.28, 0.19, -0.04, 0.39, 0.22, -0.07, 0.47, 0.23, 0.18, 0.09);
     else if (kind === 'cat') ear(0, 0.2, 0.2, -0.05, 0.37, 0.28, -0.07, 0.47, 0.29, 0.21);
+    else if (isYak) ear(-0.04, -0.02, 0.17, -0.08, -0.1, 0.32, -0.08, -0.22, 0.42, 0.16, 0.1);
     else if (kind === 'ox') ear(-0.02, 0.02, 0.16, -0.07, -0.1, 0.42, -0.06, -0.3, 0.6, 0.24, 0.13);
     else if (kind === 'eland') ear(-0.02, 0.09, 0.1, -0.13, 0.14, 0.28, -0.18, 0.13, 0.46, 0.15);
+    else if (isKiang) ear(-0.01, 0.15, 0.07, -0.09, 0.32, 0.12, -0.15, 0.48, 0.12, 0.13);
+    else if (kind === 'camel') ear(-0.02, 0.15, 0.1, -0.09, 0.26, 0.17, -0.15, 0.32, 0.17, 0.12);
     else if (kind === 'horse') ear(0, 0.15, 0.07, -0.09, 0.27, 0.1, -0.16, 0.37, 0.095, 0.115);
     else if (kind === 'moose') ear(-0.02, 0.12, 0.1, -0.17, 0.23, 0.2, -0.3, 0.28, 0.27, 0.15);
     else if (deer) {
@@ -950,9 +1257,28 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
     put(0.08, 0.2, 0.36, 0.26, 0.16, 0.38, 0.44, 0.24, 0.32, 0.075, bone, point, 1, 0.036);
   }
 
+  /* the beard of a bearded pig (beard: its colour): long pale hair that stands off the cheek and the jaw, and a tuft on
+     the bridge of the nose */
+  function beard(s, light, seen, own) {
+    const hair = shade(def.beard, light),
+      tip = shade(times(def.beard, 0.8), light),
+      share = midDetail * lerp(0.5, 1, seen);
+    ink(360 + own * 10);
+    for (let k = 0; k < 6; k++) {
+      const along = lerp(0.3, 0.84, k / 5),
+        long = lerp(0.3, 0.16, k / 5) * (0.9 + 0.3 * hash(seed, k + own * 7));
+      onHead(
+        along, -0.05, s * lerp(0.2, 0.12, k / 5), along - 0.05, -0.05 - long * 0.6, s * lerp(0.27, 0.17, k / 5),
+          along - 0.13, -0.08 - long,
+        s * lerp(0.2, 0.12, k / 5), 0.13, hair, tip, 1, 0.35, 0.046, share
+      );
+    }
+    onHead(0.56, 0.1, s * 0.03, 0.64, 0.16, s * 0.07, 0.6, 0.14, s * 0.15, 0.09, hair, tip, 1, 0.35, 0.05, share);
+  }
   /* the tusks of the swine, out of the lip and up; a warthog has the longer ones, and warts under its eyes */
   function swine(s, light, seen, own) {
     const isWarthog = def.tusk > 1;
+    if (def.beard && midDetail > 0) beard(s, light, seen, own);
     if (isWarthog && midDetail > 0) {
       const wart = shade(times(coat, 0.72), light);
       ink(390 + own * 4);
@@ -1049,9 +1375,10 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
     if (kind !== 'cat' && kind !== 'bear' && fineDetail > 0) {
       /* the line of the lips; a hippopotamus has a long one, that turns up at its end */
       const [x0, y0, x1, y1, x2, y2] = {
-        hippo: [1.02, -0.24, 0.72, -0.27, 0.36, -0.12], ox: [0.97, -0.17, 0.84, -0.17, 0.68, -0.15],
+        hippo: [1.02, -0.24, 0.72, -0.27, 0.36, -0.12], capybara: [0.95, -0.21, 0.83, -0.24, 0.66, -0.2], ox: [0.97, -0.17, 0.84, -0.17, 0.68, -0.15],
         eland: [0.98, -0.14, 0.86, -0.14, 0.7, -0.12], pig: [0.98, -0.2, 0.76, -0.2, 0.5, -0.16],
-        horse: [0.98, -0.13, 0.87, -0.145, 0.72, -0.13], moose: [1.01, -0.24, 0.86, -0.215, 0.64, -0.15],
+        camel: [1.02, -0.13, 0.86, -0.15, 0.62, -0.1], horse: [0.98, -0.13, 0.87, -0.145, 0.72, -0.13], moose: [1.01,
+          -0.24, 0.86, -0.215, 0.64, -0.15],
         deer: [0.97, -0.13, 0.86, -0.135, 0.7, -0.12], roe: [0.93, -0.145, 0.82, -0.15, 0.66, -0.13],
         caribou: [0.98, -0.15, 0.86, -0.155, 0.7, -0.14]
       }[kind];

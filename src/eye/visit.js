@@ -146,6 +146,7 @@ export function visitOf(world, tell) {
   for (const plant of W.plants) usedDefs.add(W.flora[plant.species].def);
   for (const flora of W.flora) if (usedDefs.has(flora.def)) addName(grows, flora.def, 'plant');
   for (const lowPlant of W.low) addName(grows, lowPlant.def, 'low');
+  for (const floating of W.afloat || []) addName(grows, floating.def, 'low');
   for (const group of W.groups) addName(who, group.species.def, 'beast');
   names = {who, grows};
   met = new Map(who.map(entry => [entry.name, entry]));
@@ -337,7 +338,6 @@ function* fancy(first) {
       if (
         group.show ||
         group.going ||
-        group.g.cross ||
         !group.list.length ||
         AIR_FORMS[form] ||
         WHALE_FORMS[form] ||
@@ -706,7 +706,8 @@ function* plants(entry) {
     const kelp = UNDER && spot.h > 6,
       size = Math.max(spot.h, spot.w),
       small = size < 3,
-      y = groundAt(W, spot.x, spot.z),
+      /* (a lily lies on the water, not on the floor of its pond) */
+      y = spot.d.where === 'water' ? groundHeight(spot.x, spot.z) : groundAt(W, spot.x, spot.z),
       target = kelp
         ? {x: spot.x, y: y + spot.h * 0.35, z: spot.z, h: spot.h * 0.3, w: 2, me: spot.p}
         : {

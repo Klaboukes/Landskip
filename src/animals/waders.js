@@ -60,7 +60,8 @@ const hash = (seed, index) => {
    fro); head: raptor (an eagle's skull over a hooked bill: the secretarybird); crest: crown (golden bristles), quill (a
    secretarybird's), shag (a roadrunner's, raised when it stands); bald: head and neck bare (a marabou). The small
    waders and the roadrunner keep the slow pace they had: at their true one their legs would go fifteen steps a second,
-   which is a blur (the owner, 2026-12-16: the true pace is meant for the larger animals). Every frame has every number
+   which is a blur (the owner, 2026-12-16: the true pace is meant for the larger animals). ring: from where
+   to where on its neck a collar goes (a jabiru's red one, a screamer's black). Every frame has every number
    (BASE names them all; brisk: how fast it gathers speed and turns): a frame that lacks one costs Firefox time each
    time it is asked for (beasts.js, step 27) */
 const BASE = {
@@ -68,7 +69,8 @@ const BASE = {
   nbu: 0.2, nl: 0.5, nw: 0.05, nt: 0.032, up: [0.06, 0.3], rest: [0.02, 0.1], bow: 0.75, kink: 0.12, hl: 0.07, hd: 0.04,
   bk: 0.13, bkw: 0.02, bc: 0, bill: 'spear', face: -0.1, feed: -1.3, fth: 0.35, tw: 0.016, toe: 0.075, lat: 0.04,
   lift: 0.05, pace: 0.32, turn: 0.8, bob: 0.9, hk: 4, pr: 2.2, mode: 'stalk', tail: 'short', tln: 0.7, tup: 0, run: 0,
-  str: 1.05, thw: 2.6, head: '', crest: '', cap: 0, bald: 0, brisk: 2
+  str: 1.05, thw: 2.6, head: '', crest: '', cap: 0, bald: 0, brisk: 2,
+  ring: [0, 0]
 };
 const BUILD = {
   heron: {str: 1.33},
@@ -122,6 +124,29 @@ const BUILD = {
     bk: 0.05, bkw: 0.032, bill: 'heavy', face: -0.1, feed: -1.2, fth: 0.55, tw: 0.026, thw: 3.4, toe: 0.06, lat: 0.05,
     pace: 0.78, str: 1.7, bob: 0.14, mode: 'peck', tail: 'plume'
   },
+  /* an emu: the ostrich's stride under a shaggy round body that hangs down behind like a haycock, the neck feathered
+     and thicker, no plumes. It carries its neck a little forward as it goes */
+  emu: {
+    tib: 0.2, tar: 0.23, kh: 0.93, kx: 0.02, bl: 0.54, bd: 0.38, bw: 0.18, tilt: 0.3, lean: 0.3, nbf: 0.42, nbu: 0.2,
+    nl: 0.36, nw: 0.075, nt: 0.04, up: [0.08, 0.31], rest: [0.09, 0.2], bow: -0.35, kink: 0.06, hl: 0.07, hd: 0.05,
+    bk: 0.05, bkw: 0.03, bill: 'heavy', face: -0.12, feed: -1.2, fth: 0.6, tw: 0.026, thw: 3.4, toe: 0.07, lat: 0.05,
+    pace: 0.78, str: 1.65, bob: 0.14, mode: 'peck', tail: 'short'
+  },
+  /* the Australian bustard, of the kori's kin: a heavy level body on stout legs, a long thick neck, and its bill
+     held up as if the world were beneath it. It stalks, step by step */
+  kori: {
+    tib: 0.17, tar: 0.2, bl: 0.58, bd: 0.27, bw: 0.125, tilt: 0.14, lean: 0.28, nbf: 0.42, nbu: 0.28, nl: 0.34, nw: 0.085,
+    nt: 0.058, up: [0.06, 0.32], rest: [0.05, 0.26], bow: -0.2, kink: 0.04, hl: 0.085, hd: 0.055, bk: 0.07, bkw: 0.028,
+    face: 0.14, feed: -1.1, fth: 0.55, tw: 0.024, thw: 3, toe: 0.05, lat: 0.05, pace: 0.6, str: 1.3, bob: 0.2, mode: 'peck',
+    tail: 'long', tln: 0.42, tup: 0.05
+  },
+  /* a rhea: a haycock of loose feathers on two strong legs, no tail; a slender feathered neck */
+  rhea: {
+    tib: 0.22, tar: 0.24, kh: 0.93, kx: 0.02, bl: 0.52, bd: 0.31, bw: 0.15, tilt: 0.04, lean: 0.22, nbf: 0.42, nbu: 0.2,
+    nl: 0.42, nw: 0.058, nt: 0.036, up: [0.06, 0.35], rest: [0.06, 0.24], bow: -0.4, kink: 0.08, hl: 0.064, hd: 0.044,
+    bk: 0.045, bkw: 0.026, bill: 'heavy', face: -0.1, feed: -1.2, fth: 0.7, tw: 0.024, thw: 3.6, toe: 0.055, lat: 0.05,
+    pace: 0.75, str: 1.6, bob: 0.14, mode: 'peck', tail: 'short'
+  },
   secretary: {
     tib: 0.25, tar: 0.27, bl: 0.42, bd: 0.215, bw: 0.1, tilt: 0.18, lean: 0.3, nbf: 0.42, nbu: 0.28, nl: 0.215,
     nw: 0.088, nt: 0.064, up: [0.07, 0.19], rest: [0.05, 0.13], bow: -0.3, kink: 0.04, hl: 0.1, hd: 0.076, bk: 0.06,
@@ -135,8 +160,24 @@ const BUILD = {
     lift: 0.05, pace: 0.4, str: 1.35, turn: 0.4, bob: 0.14, hk: 1.4, mode: 'run', tail: 'long', tln: 1.35, tup: 0.75,
     crest: 'shag'
   },
+  /* a sea eagle that sits: upright and heavy, broad shoulders over a wedge of a tail, trousers of feathers down to the
+     toes, and an eagle's head drawn in between the shoulders over a bill as deep as the skull. On the ice it walks a
+     few steps, and tears at a fish */
+  eagle: {
+    tib: 0.1, tar: 0.075, kx: 0.02, bl: 0.68, bd: 0.36, bw: 0.17, tilt: 0.95, lean: 0.75, drop: 0.02, nbf: 0.4, nbu: 0.2, nl: 0.17,
+    nw: 0.2, nt: 0.15, up: [0.1, 0.13], rest: [0.09, 0.08], bow: -0.1, kink: 0.02, hl: 0.15, hd: 0.125, bk: 0.115, bkw: 0.088, bill: 'hook',
+    face: -0.12, feed: -1.15, fth: 0.95, tw: 0.045, thw: 3.1, toe: 0.09, lat: 0.075, lift: 0.04, pace: 0.32, str: 1.3, turn: 0.5, bob: 0.1, hk: 1.6,
+    pr: 1, mode: 'peck', tail: 'long', tln: 0.42, tup: -0.35, head: 'raptor'
+  },
   /* a grouse, a partridge, a quail: a round heavy body on short legs, a small head on a short neck, a stub of a bill. It
      walks on with its head low, pecking, and stands up to look about */
+  /* a bustard: a heavy level body on strong bare legs, a long thick neck held upright, no hind toe */
+  bustard: {
+    tib: 0.19, tar: 0.21, kx: 0.02, bl: 0.6, bd: 0.27, bw: 0.13, tilt: 0.12, lean: 0.4, drop: 0.03, nbf: 0.38, nbu: 0.2, nl: 0.32,
+    nw: 0.1, nt: 0.07, up: [0.05, 0.32], rest: [0.06, 0.14], bow: 0.2, kink: 0.03, hl: 0.1, hd: 0.06, bk: 0.07, bkw: 0.022,
+    bill: 'heavy', bc: 0.15, face: -0.05, feed: -1.1, fth: 0.5, tw: 0.026, toe: 0.07, lat: 0.05, lift: 0.05, pace: 0.55, str: 1.35,
+    turn: 0.5, bob: 0.2, hk: 2.4, mode: 'peck'
+  },
   fowl: {
     tib: 0.13, tar: 0.13, kx: 0.02, bl: 0.74, bd: 0.4, bw: 0.18, tilt: 0.2, lean: 0.4, drop: 0.03, nbf: 0.38, nbu: 0.22, nl: 0.2,
     nw: 0.21, nt: 0.13, up: [0.08, 0.17], rest: [0.05, 0.09], bow: 0.2, kink: 0.03, hl: 0.135, hd: 0.115, bk: 0.05, bkw: 0.04,
@@ -154,9 +195,42 @@ const KIND = {
   Recurvirostra: 'small', Calidris: 'small', Struthio: 'ostrich', Sagittarius: 'secretary', Geococcyx: 'roadrunner',
   Ardeola: 'heron', Nyctanassa: 'heron', Mycteria: 'stork', Eudocimus: 'ibis', Tringa: 'small', Arenaria: 'small', Charadrius: 'small',
   Limosa: 'small', Vanellus: 'small', Porphyrio: 'small', Lagopus: 'fowl', Lyrurus: 'fowl', Perdix: 'fowl', Alectoris: 'fowl',
-  Numida: 'fowl', Callipepla: 'fowl', Phasianus: 'fowl', Tympanuchus: 'fowl', Gallus: 'fowl'
+  Numida: 'fowl', Callipepla: 'fowl', Phasianus: 'fowl', Tympanuchus: 'fowl', Gallus: 'fowl',
+  Coua: 'roadrunner', Dromas: 'small', Anhinga: 'heron', Aramus: 'ibis',
+  Jabiru: 'stork', Theristicus: 'ibis', Chauna: 'goose', Rhea: 'rhea', Jacana: 'small',
+  Neotis: 'bustard', Tetrax: 'bustard',
+  Tetraogallus: 'fowl',
+  Dromaius: 'emu', Ardeotis: 'kori', Ocyphaps: 'fowl', Geophaps: 'fowl',
+  Haliaeetus: 'eagle', Phoenicoparrus: 'flamingo', Chloephaga: 'goose', Tinamotis: 'fowl',
+  Gallirallus: 'small', Apteryx: 'fowl', Anarhynchus: 'small'
 };
 const GENERA = {
+  /* a jabiru: the tallest of the storks here, a neck that is bare skin, and a bill as heavy as a mason's trowel, turned up */
+  Jabiru: {
+    bl: 0.45, bd: 0.215, nl: 0.31, nw: 0.085, nt: 0.055, up: [0.07, 0.25], hd: 0.052, bk: 0.21, bkw: 0.056, bc: -0.22, face: -0.3,
+    tw: 0.022, ring: [-0.02, 0.24]
+  },
+  Theristicus: {tib: 0.13, tar: 0.13, bl: 0.52, bd: 0.23, bw: 0.105, nl: 0.27, nw: 0.075, nt: 0.052, bk: 0.2, bkw: 0.022, bc: 0.75, tw: 0.02},
+  /* a screamer: as heavy as a goose, high on thick legs, a small head with a ragged crest, a hen's bill */
+  Chauna: {
+    tib: 0.15, tar: 0.17, bl: 0.6, bd: 0.31, bw: 0.15, tilt: 0.16, nl: 0.27, nw: 0.1, nt: 0.058, up: [0.06, 0.25], rest: [0.03, 0.12],
+    hl: 0.085, hd: 0.066, bk: 0.045, bkw: 0.032, toe: 0.12, tw: 0.034, crest: 'quill', ring: [0.42, 0.62], str: 1.75
+  },
+  /* a jacana: a small hen on stilts, with toes as long as its legs, that share its weight over a leaf */
+  Jacana: {
+    tib: 0.19, tar: 0.21, bl: 0.52, bd: 0.24, bw: 0.105, tilt: 0.12, nl: 0.19, nw: 0.11, nt: 0.075, up: [0.07, 0.17], rest: [0.05, 0.05],
+    hl: 0.1, hd: 0.08, bk: 0.115, bkw: 0.034, bill: 'heavy', tw: 0.02, toe: 0.22, pace: 0.45, mode: 'peck'
+  },
+  /* an anhinga on its stump: upright, short in the leg, a snake of a neck with a dagger at its end, a long broad tail that
+     hangs down. It stands there with its wings held open to dry (openWings) */
+  Anhinga: {
+    tib: 0.07, tar: 0.08, bl: 0.48, bd: 0.17, bw: 0.075, tilt: 0.78, nl: 0.42, nw: 0.062, nt: 0.042, up: [0.06, 0.33],
+      rest: [0.03, 0.14],
+    hl: 0.075, hd: 0.045, bk: 0.12, bkw: 0.016, tail: 'long', tln: 0.8, tup: -0.95, tw: 0.024, thw: 2.6, toe: 0.08
+  },
+  /* a limpkin: a brown wader between a crane and a rail, its long bill a little bent */
+  Aramus: {tib: 0.17, tar: 0.19, bl: 0.46, bd: 0.21, nl: 0.3, nw: 0.07, nt: 0.048, bk: 0.17, bkw: 0.026, bc: 0.3,
+    tw: 0.022, mode: 'probe'},
   Egretta: {bd: 0.15, bw: 0.06, nw: 0.042, nt: 0.028, bk: 0.12, bkw: 0.016, pace: 0.5, str: 1.55},
   /* a night heron: stocky, on short legs, its thick neck drawn in so that the large head sits on the shoulders */
   Nycticorax: {
@@ -203,6 +277,27 @@ const GENERA = {
     tib: 0.17, tar: 0.19, bl: 0.54, bd: 0.28, bw: 0.125, tilt: 0.2, nl: 0.2, nw: 0.13, nt: 0.09, up: [0.06, 0.18], rest: [0.04, 0.07],
     hl: 0.115, hd: 0.095, bk: 0.085, bkw: 0.056, bill: 'heavy', bc: 0.3, tw: 0.027, toe: 0.13, pace: 0.45, mode: 'peck'
   },
+  /* a weka: a brown hen on short strong legs, that carries itself level and flicks its tail */
+  Gallirallus: {
+    tib: 0.12, tar: 0.13, bl: 0.64, bd: 0.3, bw: 0.14, tilt: 0.12, nl: 0.17, nw: 0.15, nt: 0.1, up: [0.08, 0.13],
+      rest: [0.06, 0.05],
+    hl: 0.125, hd: 0.1, bk: 0.1, bkw: 0.042, bill: 'heavy', bc: 0.15, tw: 0.034, toe: 0.09, pace: 0.6, mode: 'peck'
+  },
+  /* a kiwi: a pear of hair without wings or tail, thick legs set far back, a small head low before it, and a bill as
+     long as a hand, with which it taps the ground as it goes */
+  Apteryx: {
+    tib: 0.13, tar: 0.12, kx: -0.04, bl: 0.72, bd: 0.46, bw: 0.2, tilt: 0.3, lean: 0.25, nbf: 0.36, nbu: 0.12, nl: 0.2,
+      nw: 0.2, nt: 0.11,
+    up: [0.13, 0.04], rest: [0.13, 0], hl: 0.13, hd: 0.1, bk: 0.27, bkw: 0.022, bc: 0.25, bill: 'curve', face: -0.75,
+      feed: -1.25, tw: 0.045,
+    toe: 0.1, pace: 0.5, bob: 0.2, mode: 'probe'
+  },
+  /* a wrybill: a plover with a longer bill */
+  Anarhynchus: {
+    tib: 0.1, tar: 0.16, bl: 0.54, bd: 0.26, bw: 0.115, tilt: 0.22, nl: 0.09, nw: 0.14, nt: 0.12, up: [0.05, 0.09],
+      rest: [0.03, 0.04],
+    hl: 0.13, hd: 0.11, bk: 0.13, bkw: 0.022, tw: 0.022, mode: 'run'
+  },
   /* of the birds of the ground: a pheasant and a junglefowl trail a long tail; a black cock's is short and broad; a
      guineafowl is round-backed, its bare head small on a thin neck; a quail has a plume on its brow */
   Phasianus: {tib: 0.16, tar: 0.16, bl: 0.62, bd: 0.32, nl: 0.27, nw: 0.13, nt: 0.09, up: [0.08, 0.25], tail: 'long', tln: 1.7, tup: 0.12},
@@ -213,12 +308,35 @@ const GENERA = {
     tw: 0.026, str: 1.35
   },
   Callipepla: {crest: 'shag', tilt: 0.3},
+  /* pigeons of the dry country, that walk on the ground: a tall thin crest, a small head that nods at every step */
+  Ocyphaps: {
+    tib: 0.09, tar: 0.1, bl: 0.6, bd: 0.27, bw: 0.13, tilt: 0.14, nl: 0.17, nw: 0.15, nt: 0.09, up: [0.06, 0.14], rest: [0.05, 0.09],
+    hl: 0.1, hd: 0.085, bkw: 0.026, tw: 0.022, toe: 0.07, pace: 0.5, bob: 0.9, tail: 'long', tln: 0.85, tup: 0.08, crest: 'shag'
+  },
+  Geophaps: {
+    tib: 0.1, tar: 0.11, bl: 0.68, bd: 0.34, bw: 0.16, tilt: 0.24, nl: 0.17, nw: 0.17, nt: 0.1, up: [0.06, 0.15], rest: [0.05, 0.09],
+    hl: 0.11, hd: 0.095, bkw: 0.028, tw: 0.024, toe: 0.07, pace: 0.6, bob: 0.9, tail: 'long', tln: 0.4, tup: 0.1, crest: 'shag'
+  },
+  /* a coua: a cuckoo that walks, stout and smooth-headed, its broad tail trailed low behind it */
+  Coua: {
+    bl: 0.58, bd: 0.27, bw: 0.115, tilt: 0.26, bk: 0.1, bkw: 0.036, hl: 0.13, hd: 0.1, tln: 1.25, tup: 0.22, crest: '',
+      pace: 0.5, run: 0.4
+  },
+  /* the crab-plover: a stilt's legs under a stout white body, and a heavy black dagger of a bill */
+  Dromas: {
+    tib: 0.16, tar: 0.22, bl: 0.5, bd: 0.24, bw: 0.11, tilt: 0.24, nl: 0.15, nw: 0.12, nt: 0.09, up: [0.06, 0.14],
+      rest: [0.04, 0.05],
+    hl: 0.12, hd: 0.095, bk: 0.14, bkw: 0.042, bill: 'heavy', tw: 0.02, mode: 'run'
+  },
   Balearica: {bk: 0.065, bkw: 0.025, crest: 'crown'},
   Leptoptilos: {
     bk: 0.28, bkw: 0.075, bd: 0.24, tilt: 0.35, nl: 0.24, nw: 0.07, up: [0.06, 0.14], rest: [0.06, 0.08], face: -0.7,
     tw: 0.018, thw: 3.4, pace: 0.52, str: 1.32, bald: 1
   },
   Anastomus: {bk: 0.17},
+  Phoenicoparrus: {bk: 0.07, bkw: 0.038, tar: 0.26},
+  /* a tinamou: a hen without a tail, on a thin neck */
+  Tinamotis: {bl: 0.76, bd: 0.42, tilt: 0.12, nl: 0.27, nw: 0.12, nt: 0.075, up: [0.07, 0.23], hl: 0.11, hd: 0.08, bkw: 0.03},
   Phoeniconaias: {bk: 0.075},
   Platalea: {bill: 'spoon', bc: 0, bk: 0.25, bkw: 0.026, mode: 'sweep'},
   Numenius: {
@@ -245,10 +363,22 @@ const GENERA = {
 /* and what one kind has unlike the others of its genus. A sanderling: a short straight bill, and it runs. At a full run
    its legs would be a blur as well: it goes half a metre a second, with some nine steps */
 const SPECIES = {
+  /* the smallest crane: a short bill, a slender neck */
+  /* a little bustard: for its size it steps out longer than the great ones, on a shorter neck */
+  'Tetrax tetrax': {
+    pace: 0.74, str: 1.5, nl: 0.17, nw: 0.075, nt: 0.05, up: [0.05, 0.24], hl: 0.095, hd: 0.066, bk: 0.055, ring: [0.22, 0.36]
+  },
+  'Grus virgo': {bk: 0.055, nw: 0.045, nt: 0.03},
   /* the tallest cranes go no slower for it: they step as often as the others, a little shorter for their legs */
   'Grus japonensis': {str: 1.11},
   'Grus americana': {str: 1.1},
   'Antigone vipio': {str: 1.17},
+  /* a takahe: a swamphen that has become a heavy walker, with a bill like a pair of shears */
+  'Porphyrio hochstetteri': {
+    tib: 0.13, tar: 0.14, bl: 0.6, bd: 0.39, bw: 0.185, tilt: 0.16, nl: 0.19, nw: 0.19, nt: 0.13, up: [0.07, 0.16],
+      hl: 0.13, hd: 0.115, bk: 0.095,
+    bkw: 0.1, tw: 0.042, toe: 0.1, pace: 0.5
+  },
   'Calidris alba': {
     str: 2.6, nl: 0.11, nw: 0.135, up: [0.07, 0.1], bk: 0.125, bkw: 0.026, bc: 0, bill: 'spear', pace: 1.2,
     turn: 3.4, hk: 5, pr: 9, mode: 'surf', brisk: 6
@@ -258,6 +388,8 @@ function makeBuild(def) {
   const genus = def.latin.split(' ')[0],
     kind = KIND[genus] || 'heron',
     build = {...BASE, ...BUILD[kind], ...(GENERA[genus] || {}), ...(SPECIES[def.latin] || {}), kind, genus: genus};
+  build.treads = def.treads || 0;
+  build.perch = def.perch || 0;
   build.pl = plumage(def, build, false);
   build.plf = def.fem ? plumage(def, build, true) : null;
   /* where the bill comes down when it feeds on level ground, and how far that is from where it stands */
@@ -270,7 +402,8 @@ function makeBuild(def) {
    feathers, back, belly, bustle, tail, thigh); bill, face (bare skin), crown, plume (a crest), prim (the long feathers
    of the wing), feet, tip (of a spoonbill's bill, of a roadrunner's tail); stripe (white, from behind a crane's eye
    down its dark neck); and what shows from near by: streak (dark, down the breast), fleck (dark middles of the feathers
-   of the back), spangle (pale or golden edges there), patch (on the belly: a dunlin's), brow (over the eye). fem,
+   of the back), spangle (pale or golden edges there), patch (on the belly: a dunlin's), brow (over the eye),
+   epaulet (the bend of the folded wing: a Steller's sea eagle's), forehead. fem,
    fem2: a hen that is unlike the cock (an ostrich). Every plumage has every colour, null where the kind has none: one
    make-up for all */
 function plumage(def, build, female) {
@@ -301,8 +434,10 @@ function plumage(def, build, female) {
         : belly,
     leg, feet: def.feet || leg,
     bill: def.bill || times(leg, 0.9), face: def.face || null, crown: def.crown || null, plume: def.plume || null,
+    collar: def.collar || null, tuft: def.tuft || null, bib: def.bib || null,
     tip: def.tip || null, stripe: def.stripe || null, streak: def.streak || null, fleck: def.fleck || null,
-    spangle: def.spangle || null, patch: def.patch || null, brow: def.brow || null
+    spangle: def.spangle || null, patch: def.patch || null, brow: def.brow || null,
+    epaulet: def.epaulet || null, forehead: def.forehead || null
   };
 }
 const frame = def => def._w || (def._w = makeBuild(def));
@@ -449,7 +584,7 @@ function stand(animal, def, size, build) {
     homeZ += Math.sin(animal.h) * shift;
     feet[offset] = homeX;
     feet[offset + 1] = homeZ;
-    feet[offset + 2] = heightAt(homeX, homeZ);
+    feet[offset + 2] = footing(build, homeX, homeZ);
     feet[offset + 6] = 1;
     feet[offset + 7] = Math.floor(animal.cycle - PHASE_OFFSET[i]);
     sumY += feet[offset + 2];
@@ -483,7 +618,7 @@ function step(animal, size, build, dt, cruise, stride) {
         feet[offset + 5] = feet[offset + 2];
         swing = 0;
         const landAhead = halfStride + animal.v * swingTime;
-        feet[offset + 8] = heightAt(homeX + cosHeading * landAhead, homeZ + sinHeading * landAhead);
+        feet[offset + 8] = footing(build, homeX + cosHeading * landAhead, homeZ + sinHeading * landAhead);
       } else if (due > feet[offset + 7] + 1) feet[offset + 7] = due - 1;
     }
     if (swing < 1) {
@@ -690,6 +825,11 @@ export function wade(group, animal, def, dt, fits, food, time) {
     land = def.hab !== 'shallows',
     snow = !!(food && food.on && land);
   let wantSpeed = 0;
+  /* one that sits on its stump stays there */
+  if (build.perch) {
+    animal.t = 9;
+    animal.st = animal.grazes = 0;
+  }
   if (run) animal.t = 1;
   animal.t -= dt;
   if (build.mode === 'surf' && !group.show) runWithWaves(group, animal, def, size, time, fits);
@@ -808,7 +948,8 @@ export function wade(group, animal, def, dt, fits, food, time) {
      asleep on one leg, nor one that holds still to be looked at */
   if (!animal.st) {
     let windTurn = 0;
-    if (!animal.grazes && !animal.one && animal.ol < 0.03 && WIND.k > 0.4 && !WIND.under && !group.show) {
+    if (!animal.grazes && !animal.one && animal.ol < 0.03 && WIND.k > 0.4 && !WIND.under && !group.show &&
+      !build.perch) {
       const turnToWind = Math.atan2(Math.sin(WIND.az + Math.PI - animal.h), Math.cos(WIND.az + Math.PI - animal.h));
       windTurn = clamp(turnToWind * 0.5, -0.3, 0.3) * Math.min(build.turn, 1) * smooth(0.1, 0.3, Math.abs(turnToWind));
     }
@@ -971,8 +1112,82 @@ const legKnee = new Float64Array(6),
   TOES_TWO = [0, 0.3],
   TOES_THREE = [-0.5, 0, 0.5];
 
+/* where a foot of it comes down: on the ground, on the stump it sits on (perch: how high that is), or, of one that walks on lily pads (treads), on what lies on the water */
+const footing = (build, x, z) => build.perch ? Math.max(heightAt(x, z),
+  SEA) + build.perch : (build.treads ? Math.max(heightAt(x, z), SEA + 0.06) : heightAt(x, z));
+
 /* how many feathers cover the folded wing of one that stands large: two rows of them */
 const WING_FEATHERS = 12;
+
+/* THE STUMP it sits on: what is left of a cypress, standing in the water, broken off, wider at its foot */
+const DEAD_WOOD = [0.24, 0.215, 0.18];
+function stump(build, def, unit, shade, tone, masses, fine) {
+  const STUMP = def.snag || DEAD_WOOD;
+  const top = -0.005 * unit,
+    foot = -build.perch - 0.25,
+    wide = 0.19;
+  strokeIndex = 260;
+  stroke(0, foot, 0, 0, (top + foot) * 0.5, 0, 0.02, top + 0.02, 0, wide, shade(times(STUMP, 0.62), tone),
+    shade(STUMP, tone * 0.85), 0, 0.2, -0.05, 1);
+  stroke(0, foot, 0, 0, foot + 0.3, 0, 0, foot + 0.62, 0, wide * 1.75, shade(times(STUMP, 0.5), tone),
+    shade(times(STUMP, 0.7), tone), 1, 0.2, -0.04, 1);
+  for (let k = 0; k < 4; k++) {
+    const angle = k * 1.57 + 0.5,
+      out = wide * 0.42,
+      colour = shade(times(STUMP, k & 1 ? 0.55 : 1.15), tone);
+    stroke(
+      Math.cos(angle) * out * 1.6, foot, Math.sin(angle) * out * 1.6, Math.cos(angle) * out, (top + foot) * 0.5,
+        Math.sin(angle) * out,
+      Math.cos(angle) * out * 0.7, top + 0.05 + 0.05 * (k % 3), Math.sin(angle) * out * 0.7, wide * 0.3, colour, colour,
+        1, 0.4, -0.02, k < 2 ? masses : fine
+    );
+  }
+}
+/* THE WINGS HELD OPEN to dry: from the shoulder up to the wrist, out along the hand, and all the long feathers hanging
+   from that line side by side; over them a band of silver, the coverts. The wind stirs them a little */
+const LONG_FEATHERS = 9;
+function openWings(animal, colours, unit, alongAt, upAt, ratio, shade, side, time, masses, fine) {
+  const shoulderAlong = alongAt(0.3, ratio * 0.2),
+    shoulderUp = upAt(0.3, ratio * 0.2),
+    silver = shade(colours.spangle || colours.c1, 1);
+  for (let sign = -1; sign <= 1; sign += 2) {
+    const tone = sign === side ? 1 : 0.82,
+      arm = share => [
+        shoulderAlong - unit * (0.03 + 0.05 * share),
+          shoulderUp + unit * (0.13 * Math.sin(Math.min(1, share * 1.9) * 1.7) - 0.05 * share * share),
+        sign * unit * (0.06 + 0.56 * share)
+      ];
+    for (let k = 0; k < LONG_FEATHERS; k++) {
+      const share = (k + 0.4) / LONG_FEATHERS,
+        [along, up, out] = arm(share),
+        long = unit * (0.36 + 0.06 * Math.sin(share * 3) - 0.06 * share),
+        fan = unit * lerp(-0.05, 0.2, share * share),
+        stir = Math.sin(time * 1.7 + k * 0.7 + animal.seed * 9) * unit * 0.006,
+        dark = shade(colours.prim, tone * (k & 1 ? 0.9 : 1.15));
+      strokeIndex = 280 + k + (sign + 1) * 12;
+      stroke(
+        along, up, sign * (Math.abs(out)), along - unit * 0.02 + stir, up - long * 0.5, out + sign * fan * 0.5,
+          along - unit * 0.05 + stir * 2, up - long,
+        out + sign * fan, unit * 0.092, dark, dark, k > 5 ? 1 : 0, 0.3, -0.012, masses
+      );
+    }
+    for (let k = 0; k < 5; k++) {
+      const [along, up, out] = arm((k + 0.5) / 5.6);
+      strokeIndex = 330 + k + (sign + 1) * 6;
+      stroke(
+        along, up - unit * 0.015, out - sign * unit * 0.05, along, up - unit * 0.05, out, along, up - unit * 0.1,
+          out + sign * unit * 0.045, unit * 0.055,
+        times(silver, tone * (k & 1 ? 0.85 : 1)), times(silver, tone * 0.7), 2, 0.5, -0.004, masses
+      );
+    }
+    const [a0, u0, s0] = arm(0),
+      [a1, u1, s1] = arm(0.45),
+      [a2, u2, s2] = arm(1),
+      edge = shade(times(colours.c1, 1.2), tone);
+    strokeIndex = 350 + sign;
+    stroke(a0, u0, s0, a1, u1 + unit * 0.012, s1, a2, u2, s2, unit * 0.05, edge, edge, 1, 0.2, 0.004, masses);
+  }
+}
 
 export function wader(layer, opacity, birthSecond, animal, def, time) {
   const size = def.size * animal.s,
@@ -1202,6 +1417,8 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
       }
     }
   }
+  if (build.perch) stump(build, def, unit, shade, nearShade, showMasses, showFine);
+  if (def.dries) openWings(animal, colours, unit, alongAt, upAt, ratio, shade, side, time, showMasses, showDetail);
   /* THE BODY: an egg from the tail to the breast, and the breast across it, so that it has a front as well as a side */
   strokeIndex = 0;
   stroke(
@@ -1324,6 +1541,21 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
       );
     }
   }
+  /* white shoulders: the small feathers at the bend of the folded wing, an oval that lies along its edge */
+  if (colours.epaulet !== null)
+    for (let sign = -1; sign <= 1; sign += 2) {
+      const nearSide = sign === side,
+        white = shade(colours.epaulet, nearSide ? nearShade : farShade),
+        out = sign * halfWidth * (0.78 + 0.2 * frontShare);
+      for (let k = 0; k < 3; k++) {
+        const x = 0.35 - k * 0.04,
+          y = ratio * (0.29 - k * 0.12);
+        strokeIndex = 276 + k + (sign + 1) * 2;
+        stroke(alongAt(x + 0.03, y + ratio * 0.02), upAt(x + 0.03, y + ratio * 0.02), out * 0.9, alongAt(x - 0.09, y + ratio * 0.05),
+          upAt(x - 0.09, y + ratio * 0.05), out, alongAt(x - 0.24 + k * 0.04, y - ratio * 0.01), upAt(x - 0.24 + k * 0.04, y - ratio * 0.01), out * 0.96,
+          bodyDepth * 0.27, white, times(white, 0.95), k === 1 ? 0 : 2, 0.35, nearSide ? 0.038 : 0.008, showMasses);
+      }
+    }
   /* the back, in the light from above: it comes down to the folded wing, that lies over its edge. A back of another
      colour than the wing (a night heron's) is a mantle that lies over the wing */
   strokeIndex = 6;
@@ -1532,6 +1764,24 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
         neckAlongAt(0.48) + stripeBack * 0.6, neckUpAt(0.48), sweep * 0.4 + side * neckThin * 0.2, neckThin * 0.62,
         stripeColour, stripeColour, 1, 0.3, 0.014, showMasses
       );
+    } else if (colours.bib !== null) {
+      /* the black runs from the face down the front of the neck and hangs before the breast; the back of the neck has the
+         grey of the body */
+      const long = Math.hypot(headAlong - baseAlong, headUp - baseUp),
+        grey = shade(c1, nearShade);
+      stroke(
+        baseAlong, baseUp, 0, midAlong - neckThin * 0.3, midUp, sweep * 0.4, headAlong, headUp, sweep, (neckWidth + neckThin) * 0.5,
+        grey, grey, 0, 0.15, 0.006, 1
+      );
+      stroke(
+        baseAlong + neckWidth * 0.3, baseUp - long * 0.02, 0, midAlong + neckThin * 0.2, midUp, sweep * 0.4, headAlong, headUp, sweep,
+        (neckWidth + neckThin) * 0.42, neckColour, neckHeadColour, 0, 0.15, 0.008, 1
+      );
+      strokeIndex = 17;
+      stroke(
+        midAlong * 0.4 + baseAlong * 0.6 + neckThin * 0.4, midUp * 0.4 + baseUp * 0.6, 0, baseAlong + neckWidth * 0.85, baseUp - long * 0.06,
+        0, baseAlong + neckWidth * 0.75, baseUp - long * 0.42, 0, neckWidth * 0.75, neckColour, neckColour, 1, 0.35, 0.02, showMasses
+      );
     } else if (kink < 0.07)
       stroke(
         baseAlong, baseUp, 0, midAlong, midUp, sweep * 0.4, headAlong, headUp, sweep, (neckWidth + neckThin) * 0.5,
@@ -1553,6 +1803,18 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
         neckEndColour, neckTopColour, 0, 0.15, 0.008, 1
       );
     }
+  }
+  if (colours.collar !== null && showMasses > 0) {
+    const [from, to] = build.ring,
+      collarColour = shade(colours.collar, nearShade),
+      along = t => (t < 0.5 ? lerp(baseAlong, midAlong, t * 2) : lerp(midAlong, headAlong, t * 2 - 1)),
+      up = t => (t < 0.5 ? lerp(baseUp, midUp, t * 2) : lerp(midUp, headUp, t * 2 - 1)),
+      middle = (from + to) / 2;
+    strokeIndex = 17;
+    stroke(
+      along(from), up(from), sweep * 0.05, along(middle), up(middle), sweep * 0.25, along(to), up(to), sweep * 0.45,
+      lerp(build.nw, build.nt, middle) * unit * 1.12, collarColour, times(collarColour, 0.9), 0, 0.15, 0.011, showMasses
+    );
   }
   const headSide = sweep,
     headAlongAt = (x, height) => headAlong + (x * headCos - height * headSin) * headLength,
@@ -1589,6 +1851,12 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
         headUpAt(0.1, -0.62), headSide, headAlongAt(0.1, -0.45), headUpAt(0.1, -0.45), headSide + headDepth * 0.5,
         headDepth * 0.42, times(neckColour, 0.72), times(neckColour, 0.72), 2, 0.3, 0.0118, before * showMasses * 0.8
       );
+  }
+  if (colours.forehead !== null) {
+    const white = shade(colours.forehead, nearShade * 1.05);
+    strokeIndex = 19;
+    stroke(headAlongAt(0.4, 0.44), headUpAt(0.4, 0.44), headSide, headAlongAt(0.72, 0.38), headUpAt(0.72, 0.38), headSide, headAlongAt(0.96, 0.14),
+      headUpAt(0.96, 0.14), headSide, headDepth * 0.3, white, white, 2, 0.3, 0.0135, showDetail);
   }
   /* the bill: along the head, curved down (an ibis) or up (an avocet), bent (a flamingo), broad at its end (a
      spoonbill), deep at its root and hooked (a secretarybird) */
@@ -1804,6 +2072,17 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
       headAlongAt(0.5, -0.4), headUpAt(0.5, -0.4), cheekSide, headAlongAt(0.3, -0.18), headUpAt(0.3, -0.18), cheekSide,
       headAlongAt(0.14, 0.16), headUpAt(0.14, 0.16), cheekSide, headDepth * 0.5, cheekColour, cheekColour, 2, 0.3,
       0.036, showDetail
+    );
+  }
+  /* a demoiselle: a white plume from behind the eye, that hangs over the nape, and long black feathers from the throat
+     down before the breast */
+  if (colours.tuft !== null) {
+    const tuftColour = shade(colours.tuft, nearShade),
+      tuftSide = headSide + side * headDepth * 0.36;
+    strokeIndex = 56;
+    stroke(
+      headAlongAt(0.36, 0.05), headUpAt(0.36, 0.05), tuftSide, headAlongAt(-0.1, 0.02), headUpAt(-0.1, 0.02), tuftSide,
+      headAlongAt(-0.62, -0.75), headUpAt(-0.62, -0.75), tuftSide * 0.9, headDepth * 0.5, tuftColour, tuftColour, 1, 0.35, 0.038, showDetail
     );
   }
   /* the eye */

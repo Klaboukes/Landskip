@@ -14,7 +14,7 @@ import {viewsOf} from './crowds.js';
 
 /* how well a place shows on the loop of the eye, summed over a round: ahead, neither under the eye nor far off.
    views: [x, z, , look x, look z] */
-const worth = (views, x, z, near, far) =>
+export const worth = (views, x, z, near, far) =>
   views.reduce((sum, [eyeX, eyeZ, , lookX, lookZ]) => {
     const dx = x - eyeX,
       dz = z - eyeZ,
@@ -300,7 +300,7 @@ export function floes(W) {
   }
 }
 
-const thinned = W => viewsOf(W).filter((_, i) => i % 3 === 0);
+export const thinned = W => viewsOf(W).filter((_, i) => i % 3 === 0);
 
 /* THE COLONY: on a low rise of bare ground by the sea, where the eye has it before it longest. low, high: how high
    over the water; level: how flat; sea: the furthest it may be to the water; members: so many of them the eye can be
@@ -648,6 +648,50 @@ export function offing(W) {
       r: h * lerp(...OFFING.wide, R() ** 1.5), h, turn: R() * TAU, tilt: R() * 0.12, blue: 0, own: Math.floor(R() * 1e9)
     });
   }
+}
+
+/* WHAT A GLACIER HAS LET GO on a lake (growlers, of its region: how many, from and to): blocks of blue ice, few and
+   small, blown together toward the lee shore. They stand clear of the way of the eye and of the birds on the water. deep: the
+   water one needs, in shares of its height; knots: how many heaps they lie in, wide: how wide one is */
+const GROWLER = {deep: 1.2, room: 8, knots: 3, wide: 42, kinds: {low: 0.7, peak: 1.7, dome: 0.7}, tries: 900};
+export function growlers(W) {
+  const {growlers: range} = W.biomeDef;
+  if (!range || !W.lagoon || W.lagoon.key === 'clear' || W.ice > 50) return;
+  const R = mkRng(W.seed * 7717 + 37),
+    count = draw(R, range),
+    lane = Array.from({length: 180}, (_, i) => trackAt(W, (i / 180) * TAU)),
+    birds = W.groups.filter(group => group.species.def.form === 'swim'),
+    depthAt = (x, z) => SEA - groundAt(W, x, z),
+    knots = [];
+  for (let i = 0; i < 400 && knots.length < GROWLER.knots; i++) {
+    const x = (R() - 0.5) * MAP * 0.95,
+      z = (R() - 0.5) * MAP * 0.95;
+    /* a lake's lee: open water here, and the shore not far down the wind */
+    if (depthAt(x, z) > 2.2 && [30, 55, 80].some(off => depthAt(x + W.wind.x * off, z + W.wind.z * off) < 0))
+      knots.push([x, z]);
+  }
+  if (!knots.length) return;
+  const laid = [];
+  for (let i = 0; i < GROWLER.tries && laid.length < count; i++) {
+    const [middleX, middleZ] = knots[Math.floor(R() ** 1.5 * knots.length)],
+      far = GROWLER.wide * R() ** 0.7,
+      angle = R() * TAU,
+      x = middleX + Math.cos(angle) * far,
+      z = middleZ + Math.sin(angle) * far,
+      kind = pick(R, GROWLER.kinds),
+      r = lerp(0.8, 5.2, R() ** 2.2),
+      h = r * {low: 0.42, peak: 0.95, dome: 0.6}[kind] * lerp(0.8, 1.2, R()),
+      own = Math.floor(R() * 1e9),
+      turn = R() * TAU,
+      tilt = R() * 0.5,
+      blue = 0.08 + 0.5 * R();
+    if (depthAt(x, z) < Math.max(0.8, h * GROWLER.deep)) continue;
+    if (lane.some(at => Math.hypot(at[0] - x, at[1] - z) < r + GROWLER.room)) continue;
+    if (laid.some(other => Math.hypot(other.x - x, other.z - z) < other.r + r + 1.5)) continue;
+    if (birds.some(group => Math.hypot(group.x - x, group.z - z) < Math.max(group.r, group.rad || 0) + r + 5)) continue;
+    laid.push({kind, x, z, r, h, turn, tilt, blue, own});
+  }
+  W.offing.push(...laid);
 }
 
 /* WHERE THE EYE GOES DOWN THROUGH THE SURFACE and comes up again there is open water: no floe stands on its lens. room:

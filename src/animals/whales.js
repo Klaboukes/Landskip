@@ -119,6 +119,9 @@ const BUILD = {
     deep: 0.23, mx: 0.38, h0: 0.44, head: 'round', beak: 0, ns: 0, mel: 0.08, dor: [0.4, 0.53, 0.8, 0.02], span: 0.27,
     pec: [0.25, 0.16, 0], blow: 'puff', bh: 2.2, v: 2.4, a: 16, show: 0.5, nb: [3, 5], ib: 9, dive: [30, 60], dang: 30, leap: 0
   },
+  /* Hector's: a stout small one without a beak, its fin round as an ear */
+  hector: {coat: '', deep: 0.27, dor: [0.5, 0.72, 0.17, 0.075], v: 1.7, a: 18, show: 0.5, nb: [3, 5], ib: 4,
+    dive: [10, 18]},
   irrawaddy: {
     deep: 0.25, mx: 0.4, h0: 0.5, head: 'round', beak: 0, ns: 0, mel: 0.22, dor: [0.56, 0.64, 0.18, 0.05], v: 1.3,
     a: 16, show: 0.4, nb: [2, 3], ib: 6, dive: [10, 18], leap: 0
@@ -130,7 +133,7 @@ const KIND = {
   Megaptera: ['humpback'], Balaenoptera: ['rorqual'], Eschrichtius: ['gray'], Balaena: ['bowhead'], Physeter: ['sperm'],
   Delphinapterus: ['beluga'], Monodon: ['narwhal'], Tursiops: ['dolphin'], Delphinus: ['dolphin'],
   Stenella: ['dolphin', 'spinner'], Lagenorhynchus: ['dolphin', 'whitesided'], Phocoena: ['dolphin', 'porpoise'],
-  Orcaella: ['dolphin', 'irrawaddy'], Orcinus: ['dolphin', 'orca']
+  Orcaella: ['dolphin', 'irrawaddy'], Orcinus: ['dolphin', 'orca'], Cephalorhynchus: ['dolphin', 'porpoise', 'hector']
 };
 const SPEC = {'Balaenoptera acutorostrata': 'minke', 'Balaenoptera bonaerensis': 'minke'};
 function makeBuild(def) {

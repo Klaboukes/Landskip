@@ -7,7 +7,7 @@ Contents: [The regions](#the-regions) · [The shape of a world](#the-shape-of-a-
 
 ## The regions
 
-Fifteen regions: boreal lake country, temperate woodland, savanna, coral island, Mediterranean shore, desert shore, the kelp coast
+Twenty-nine regions. The first fifteen: boreal lake country, temperate woodland, savanna, coral island, Mediterranean shore, desert shore, the kelp coast
 of California, Arctic tundra, the hills of Japan, prairie, the Alps, the mangroves of the Sundarbans, the shore of the Antarctic
 Peninsula with its icebergs and penguins, and two under water: the Great Barrier Reef and a kelp forest off California. Each has its seasons, its own
 trees, shrubs, grasses and flowers, and its own animals: herds that graze, birds in flight, waders in the shallows, swans and
@@ -16,7 +16,27 @@ kelp, schools of fish, rays, turtles and jellyfish. All of them are real species
 those of four seas, and of the shore, in files of their own beside it (`caribbean.js`, `midsea.js`, `cortez.js`, `kelpcoast.js`, `shore.js`), those of the ice in `antarctic.js`, and
 more small life for every region with land in `plenty.js`.
 
-**Where in its region.** Eleven of the regions are several lands or seas, and a world lies in one of them by its seed; the line under its title says which. Japan is Hokkaido, Honshu, Kyushu or Sado, and the red-crowned
+The others came on 2026-12-24, where the globe was still empty. Each is whole in a file of its own, with its kinds, its lore and its story (`src/world/newlands.js` lists them, and taking its line
+out there takes the land out):
+
+| Land | What is there | Worlds to look at |
+| --- | --- | --- |
+| Patagonia | granite towers and blue ice behind lakes of glacier water; southern beeches that burn red in autumn; guanacos, condors; lens-shaped clouds | [`#57`](https://klaboukes.github.io/Landskip/#57), [`#41`](https://klaboukes.github.io/Landskip/#41) |
+| The Pantanal | grassland under water, palms, pink and yellow trumpet trees; jabirus, capybaras, hyacinth macaws, water hyacinths afloat | [`#256`](https://klaboukes.github.io/Landskip/#256), [`#189`](https://klaboukes.github.io/Landskip/#189) |
+| The Altiplano | red and white lakes under volcanoes, cushions of llareta, giant cacti; three kinds of flamingo, vicuñas; the salt flat of Uyuni, dry or as a mirror after rain | [`#244`](https://klaboukes.github.io/Landskip/#244), [`#140`](https://klaboukes.github.io/Landskip/#140) |
+| Galápagos | ropes and slabs of black lava round turquoise coves, tree prickly pears; marine iguanas, giant tortoises, blue-footed boobies that dance, frigatebirds | [`#411`](https://klaboukes.github.io/Landskip/#411), [`#354`](https://klaboukes.github.io/Landskip/#354) |
+| The cypress swamps | bald cypress on its buttresses in black water, hung with Spanish moss, rust red in autumn; or the open sawgrass; alligators, anhingas, spoonbills | [`#213`](https://klaboukes.github.io/Landskip/#213), [`#257`](https://klaboukes.github.io/Landskip/#257) |
+| The Sahara | palm lakes under star dunes; or towers and arches of sandstone on a plain of sand, green for a while after rain; dromedaries, dorcas gazelles, sandgrouse | [`#1820`](https://klaboukes.github.io/Landskip/#1820), [`#1822`](https://klaboukes.github.io/Landskip/#1822) |
+| The Namib | red dunes over white clay pans with dead camel thorns, gravel plains, hills with quiver trees; gemsbok, springbok, the great nests of weavers | [`#358`](https://klaboukes.github.io/Landskip/#358), [`#167`](https://klaboukes.github.io/Landskip/#167) |
+| Madagascar | rows of Grandidier's baobabs, a lagoon, or the spiny forest of the south-west; ring-tailed lemurs, sifakas that dance over the ground | [`#69`](https://klaboukes.github.io/Landskip/#69), [`#160`](https://klaboukes.github.io/Landskip/#160) |
+| The Kazakh steppe | wild tulips in spring, silver feather grass in the wind, salt lakes with a crimson rim, snow; saiga, wild horses, demoiselle cranes | [`#638`](https://klaboukes.github.io/Landskip/#638), [`#616`](https://klaboukes.github.io/Landskip/#616) |
+| Tibet | a cold steppe under a chain of white peaks, blue lakes, the shadows of clouds; wild yaks, kiangs, chiru, black-necked cranes | [`#120`](https://klaboukes.github.io/Landskip/#120), [`#103`](https://klaboukes.github.io/Landskip/#103) |
+| Borneo | a rain forest seen from the air, pale giants over its canopy, mist between its ridges, a brown river; proboscis monkeys, hornbills, elephants | [`#640`](https://klaboukes.github.io/Landskip/#640), [`#604`](https://klaboukes.github.io/Landskip/#604) |
+| Kamchatka | snow-striped volcanoes, one of them now and then steaming, stone birches over tall herbs; rivers red with salmon and a bear in them; Steller's sea eagles | [`#709`](https://klaboukes.github.io/Landskip/#709), [`#724`](https://klaboukes.github.io/Landskip/#724) |
+| The red centre | red earth and rock, spinifex, ghost gums and desert oaks, carpets of flowers after rain; red kangaroos, emus, clouds of budgerigars | [`#109`](https://klaboukes.github.io/Landskip/#109), [`#144`](https://klaboukes.github.io/Landskip/#144) |
+| New Zealand | tree ferns and nikau palms under tall podocarps by the sea; or tawny tussock, braided rivers and milky blue lakes under the Southern Alps; keas, takahē, paradise shelducks | [`#512`](https://klaboukes.github.io/Landskip/#512), [`#496`](https://klaboukes.github.io/Landskip/#496) |
+
+**Where in its region.** Fifteen of the regions are several lands or seas, and a world lies in one of them by its seed; the line under its title says which. Japan is Hokkaido, Honshu, Kyushu or Sado, and the red-crowned
 crane is of the first alone, the crested ibis of the last; a savanna is a soda lake of the Rift Valley with its lesser flamingos, the plains, or Saadani in Tanzania, where the great animals come down to the sea; the desert is the Sonoran Desert, inland, or Baja California with the Gulf before it; the
 tundra is Arctic Canada, Greenland or Svalbard; a coral island is of the Caribbean or of the South Seas. What a part has is in `src/world/parts.js`; where every kind was looked up, and what is still open, in
 [RANGES.md](RANGES.md).
@@ -46,6 +66,8 @@ A region has the shapes that suit it:
 | coast, delta | A shore with the land behind it; in a delta a river parts into arms |
 | lakes, plain, hills, river, wetland | Wide lakes with the land going on behind them, meadows with ponds, rolling hills, a river through its meadows, as much water as land |
 | valley | A valley floor with mountains standing round it, snow on the tops |
+| dunes | Dunes standing round level ground: white clay pans in the Namib, lakes with palms in the Sahara |
+| saltflat | The Altiplano alone: a salt crust to the horizon with islands of cacti, and in the rains a sheet of water that mirrors the sky |
 | reef, bank | Under water: coral heads on a sandy floor, or a rise of the sea floor |
 
 Only a land that lies by a sea has the shapes of the first row of the table, or a coast: the Great Plains, the taiga beyond the Urals, the soda lakes and the Sonoran Desert are
@@ -127,6 +149,9 @@ humpbacks and minkes go round where the water is free of ice (`#48`, `#133`, and
 
 In nine of ten of those worlds the eye goes under the ice too. The icebergs go on down as blue walls to the bed they stand on, the floes, slabs broken and pushed up into ridges, hang down as deep as three metres and let the light through, and the penguins that waddle on land
 fly past in small parties, under the ice and round the bergs, each with a thread of bubbles behind it. Below them lie giant strap weed, sponges, sea stars and urchins; Weddell seals, a leopard seal now and then, krill, icefish and jellyfish pass (`#48` after a minute and a half; `#407` and `#153` later on their way).
+
+**Salmon.** In summer and autumn sockeye salmon come up the lakes and rivers of Kamchatka in some worlds: red shoals that hold against the water, a back or a fin through the surface here and there, and a bear or two that wade in among them
+and look down ([`#724`](https://klaboukes.github.io/Landskip/#724), [`#718`](https://klaboukes.github.io/Landskip/#718) by night).
 
 ## Plants
 

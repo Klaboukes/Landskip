@@ -4,6 +4,7 @@
 import {BIOMES, FAUNA} from './nature.js';
 import {PARTS, inPart} from './parts.js';
 import {STORY} from './stories.js';
+import {LANDS} from './newlands.js';
 import {kindOf} from './world.js';
 
 /* A MARK ON THE GLOBE. biome: the region; parts: which of its parts (parts.js) lie there, by their keys; none: the
@@ -35,7 +36,11 @@ export const PLACES = [
   {biome: 'kelp', parts: ['central', 'channel'], at: [33, -122.5]},
   {biome: 'kelpcoast', parts: ['central', 'channel'], at: [38, -121]},
   /* the west side, by the Gerlache Strait */
-  {biome: 'antarctic', at: [-65, -62.5]}
+  {biome: 'antarctic', at: [-65, -62.5]},
+  /* and the regions that came later (newlands.js), whose files say it themselves */
+  ...Object.entries(LANDS).map(([biome, {PLACE, PARTS}]) => ({
+    biome, at: PLACE.at, ...(PARTS && {parts: PARTS.map(part => part.key)})
+  }))
 ];
 /* what a region is called on the globe: short, a place rather than a kind of land */
 export const NAMES = {
@@ -43,13 +48,24 @@ export const NAMES = {
   mediterranean: 'Mediterranean',
   desert: 'Sonora and Baja', tundra: 'The Arctic', japan: 'Japan', prairie: 'Great Plains',
   alpine: 'The Alps', mangrove: 'Sundarbans', reef: 'Great Barrier Reef', kelp: 'Kelp forest', kelpcoast: 'California',
-  antarctic: 'Antarctica'
+  antarctic: 'Antarctica',
+  ...Object.fromEntries(Object.entries(LANDS).map(([biome, {PLACE}]) => [biome, PLACE.name]))
 };
+/* the names as one meets them turning the ball: from the Pacific eastward by each region's first mark, the Arctic before
+   them all and the Antarctic after, so that neighbours stand together */
+const POLAR = 65;
+const eastward = biome => {
+  const [lat, lon] = PLACES.find(place => place.biome === biome).at;
+  return Math.abs(lat) < POLAR ? lon : -360 * Math.sign(lat);
+};
+export const REGIONS = Object.keys(NAMES).sort((a, b) => eastward(a) - eastward(b));
 /* WORLDS KNOWN TO BE GOOD: those README.md and docs/WORLDS.md name, each looked at. Who asks for a region or a season for the
    first time gets such a one, where there is one. By their numbers alone: where they lie is asked of kindOf, so a
    number that a change to world.js sends to another region is simply offered there. Look the list through after such
    a change */
-export const GOOD = [21, 26, 102, 30, 38, 185, 20, 12, 314, 470, 590, 609, 89, 291, 389, 478, 595, 1205, 124, 2, 63, 48, 133, 284];
+export const GOOD = [21, 26, 102, 30, 38, 185, 20, 12, 314, 470, 590, 609, 89, 291, 389, 478, 595, 1205, 124, 2, 63, 48, 133, 284,
+  ...Object.values(LANDS).flatMap(({PLACE}) => PLACE.good || [])
+];
 
 const partsAt = place => (place.parts || []).map(key => PARTS[place.biome].find(part => part.key === key));
 export const placesOf = biome => PLACES.filter(place => place.biome === biome);

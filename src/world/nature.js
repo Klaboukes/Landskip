@@ -34,6 +34,7 @@ import * as kelpcoast from './kelpcoast.js';
 import * as antarctic from './antarctic.js';
 import * as shore from './shore.js';
 import * as plenty from './plenty.js';
+import {LANDS} from './newlands.js';
 
 export const FLORA = {
   /* conifers */
@@ -1150,7 +1151,8 @@ Object.assign(LOW, {
    the coat, in coat2), ear (how long, 1 is a deer's), ruff (the mane of a male), fleck (the few dark spots of a lynx;
    bars: on its legs too), muz (a pale muzzle and chin), scut (a hare's tail, dark on top), face (the bare skin of a
    monkey's face and seat), mask (a raccoon dog's dark eye patches, back stripe and chest), saddle (the pale patch on a
-   muskox's back), legc (legs of another colour).
+   muskox's back), legc (legs of another colour), flank (the dark band along the side of a springbok and a gemsbok),
+   belly (its white below that band, where coat2 is not white).
    wint: its coat in winter, where that turns white (the mountain hare).
    mouse: a fox that hunts mice and lemmings by ear: it stands and listens, then leaps and comes down on them nose first
    (beasts.js). In winter: lichen, it scrapes the snow off lichen (the reindeer); bare, it grazes where the wind has
@@ -1185,11 +1187,20 @@ const AIR = {
   /* what flies at night: an owl that quarters the ground some 5, a nightjar 7, a small bat 5 (4 to 7 as it hunts), a
      free-tailed bat and the great fruit bats 10 */
   Tyto: 5, Strix: 6, Caprimulgus: 7, Chordeiles: 8, Pipistrellus: 5, Tadarida: 10, Eidolon: 10, Pteropus: 9, Noctilio: 6,
-  Haliastur: 10, Milvus: 9.5, Gygis: 9, Nipponoluciola: 0.5,
+  Haliastur: 10, Circus: 8, Pastor: 11, Melanocorypha: 10, Alauda: 10, Ichthyaetus: 12, Milvus: 9.5, Gygis: 9, Nipponoluciola: 0.5,
   /* pigeons and auks are fast for their size, martins and marsh terns slow */
   Columba: 16, Patagioenas: 16, Ducula: 15, Streptopelia: 14, Spilopelia: 13, Trichoglossus: 14, Uria: 18, Alle: 15, Coloeus: 12.5,
   Turdus: 12.5, Fulmarus: 13, Ardenna: 13, Delichon: 10, Progne: 10, Tachycineta: 10, Petrochelidon: 10, Ptyonoprogne: 10,
-  Chlidonias: 9
+  Chlidonias: 9,
+  Coracopsis: 11, Agapornis: 13, Falculea: 10, Dicrurus: 9, Foudia: 10, Upupa: 8, Phedina: 10, Polyboroides: 9,
+  Anodorhynchus: 15, Ramphastos: 11, Myiopsitta: 14, Rynchops: 10, Phaetusa: 10.5, Nannopterum: 15, Rostrhamus: 9,
+  Pterocles: 17, Torgos: 11, Melierax: 10, Philetairus: 10, Onychognathus: 11,
+  Melopsittacus: 13, Eolophus: 13, Cacatua: 13, Calyptorhynchus: 11, Nymphicus: 15, Taeniopygia: 11, Eurostopodus: 7,
+  Enicognathus: 14, Leistes: 11, Caracara: 11,
+  Vultur: 14, Geranoaetus: 11, Orochelidon: 10, Systellura: 7, Spinus: 11,
+  Elanoides: 9.5,
+  Buceros: 11, Anthracoceros: 11, Aerodramus: 11, Spilornis: 10,
+  Nestor: 12, Hemiphaga: 15, Prosthemadera: 11, Anthornis: 10, Rhipidura: 6
 };
 export const flightPace = def => AIR[def.latin.split(' ')[0]] || 12;
 export const FAUNA = {
@@ -1642,7 +1653,7 @@ Object.assign(FAUNA, {
   ),
   whitetail: quad(
     'White-tailed deer', 'Odocoileus virginianus', 1.0, [2, 7], 'meadow', rgb(0.5, 0.32, 0.17), rgb(0.6, 0.42, 0.26),
-    {antler: 'branch', groups: [1, 2], eats: 'browse'}
+    {antler: 'branch', groups: [1, 2], eats: 'browse', shift: {cypress: {hab: 'shore'}}}
   ),
   swiftfox: quad('Swift fox', 'Vulpes velox', 0.3, [1, 2], 'meadow', rgb(0.6, 0.46, 0.3), rgb(0.72, 0.62, 0.46), {
     ...dog, len: 1.5, leg: 0.5, groups: [1, 2]
@@ -2394,8 +2405,8 @@ Object.assign(FAUNA, {
 /* THE SEAS that have a file of their own, with all that lives in and by them: the Caribbean, the Mediterranean under the
    surface, the Gulf of California and the kelp coast of California. Each gives its kinds here, and its sea (REEF) and
    what else it has to its region (BIOMES, below). shore.js: the small animals of the water's edge in all of them;
-   plenty.js: more small life for every region with land */
-for (const sea of [caribbean, midsea, cortez, kelpcoast, antarctic, shore, plenty]) {
+   plenty.js: more small life for every region with land; LANDS: the regions that came later, each whole in its own file */
+for (const sea of [caribbean, midsea, cortez, kelpcoast, antarctic, shore, plenty, ...Object.values(LANDS)]) {
   /* a key that is there already would take the other kind's place without a word: Japan's red spider lily went so for a day */
   for (const [table, own] of [[FLORA, sea.FLORA || {}], [LOW, sea.LOW || {}], [FAUNA, sea.FAUNA]]) {
     const twice = Object.keys(own).filter(key => Object.hasOwn(table, key));
@@ -2422,7 +2433,12 @@ for (const [k, n] of Object.entries({
    snow, night ...; 0 for never), for the region and again for a season. inland: far from any sea (parts.js). dry: no ponds and
    no brooks, sandy washes instead (WASH in world.js). sunTop: the highest the sun stands there, in
    degrees. belts: how high up a mountain a kind stands, from and to, as a share of the way to where the trees end
-   (inBelt in world.js); stands: how high up the land lies as a whole, in the shapes that are no valley. */
+   (inBelt in world.js); stands: how high up the land lies as a whole, in the shapes that are no valley. Of the dry
+   lands (namib.js): grounds: other colours of the ground in one shape; what is set by the way of the eye on bare land
+   (bareland.js), each by the shape: near: groups of plants, blocks: heaps of dark stone (ground.block, its colour); drifts:
+   its grass stands in drifts; inselbergs: clusters of hills far out on the plain (ranges.js); bold: how much higher its
+   hills are than others; ground.pave: the dark pebbles of a gravel plain;
+   rim: the shapes with dunes on their horizon; panTree: the dead tree that stands on the clay pans of the dunes. */
 /* the hunters: they keep away from the herds, and the herds from them (hunt) */
 for (const k of [
   'polarbear', 'brownbear', 'blackbear', 'moonbear', 'wolf', 'arcticwolf', 'coyote', 'lynx', 'bobcat', 'lion',
@@ -3273,7 +3289,8 @@ export const BIOMES = {
     gardens: kelpcoast.GARDENS
   },
   kelpcoast: kelpcoast.REGION,
-  antarctic: antarctic.REGION
+  antarctic: antarctic.REGION,
+  ...Object.fromEntries(Object.entries(LANDS).map(([key, land]) => [key, land.REGION]))
 };
 /* who lives on the shore, by region (shore.js); on the trade-wind islands by ocean: parts.js */
 for (const [place, kinds] of Object.entries(shore.SHORES)) if (BIOMES[place]) BIOMES[place].shore = kinds;

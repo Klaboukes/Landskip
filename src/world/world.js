@@ -2,17 +2,26 @@
 // plants in the same places and the same animals every time, and another world for another number.
 // Nothing here draws anything; paint.js paints what this file describes.
 import {BIOMES, FLORA, LOW, FAUNA, flightPace, asThere, growsAs, ashore, roosting, asleep} from './nature.js';
+import {LANDS, laterLand} from './newlands.js';
+import {afloat} from './rafts.js';
+import {salmonRun} from './salmonrun.js';
 import {PARTS, partsFor, partOf, inPart} from './parts.js';
 import {doing, whenOf} from './hours.js';
 import {windOf, swellOf} from './wind.js';
 import {passers, passages} from './passage.js';
 import {crowds} from './crowds.js';
 import {spreadOut} from './ponds.js';
-import {colony, floes, haulOut, hunts, iceberg, offing, openWay} from './icecoast.js';
+import {shoreFolk} from './ashore.js';
+import {colony, floes, growlers, haulOut, hunts, iceberg, offing, openWay} from './icecoast.js';
 import {showers} from './shower.js';
 import {fungi} from './fungi.js';
 import {bandRises, bands} from './bands.js';
 import {takeSardines, greatSchool} from './school.js';
+import {dunesOf, panTrees} from './dunes.js';
+import {drown} from './bayou.js';
+import {blockHeaps, nearPlants} from './bareland.js';
+import {lavaOf, blocksOf, poolOf} from './lava.js';
+import {stacksOf, rubble} from './stacks.js';
 
 /* the map is MAP wide and has its heights on a grid; the ground that is painted (AREA, in regions of REGION) reaches
    past it on every side, for the worlds whose land goes on beyond the map */
@@ -102,11 +111,14 @@ const SHELF = {out: 4, by: 0.2, uneven: 2.6, edge: 0.6, drop: 24};
 /* THE SHAPES a world can have. The first four have the sea all round: they are for lands that lie by a sea, and no
    part of the Earth that is far from one has them (inland, in parts.js; tools/checks.mjs looks). out: the land goes on
    past the edge of the map, on every side (1) or on one side with the sea on the other (.5). under: the
-   eye is under water, and the land is the floor of the sea. reach: how far from the middle the eye may wander. */
+   eye is under water, and the land is the floor of the sea. reach: how far from the middle the eye may wander.
+   saltflat: a plain of salt, as level as water, with an island of rock in it (only a region that has one names it) */
 export const LAYOUTS = {
   island: {}, bay: {}, archipelago: {}, atoll: {}, coast: {out: 0.5, reach: 112},
   delta: {out: 0.5, reach: 112}, lakes: {out: 1, reach: 112}, plain: {out: 1, reach: 112}, hills: {out: 1, reach: 112},
-  river: {out: 1, reach: 112}, valley: {out: 1, reach: 90}, wetland: {out: 1, reach: 112},
+  river: {out: 1, reach: 112}, valley: {out: 1, reach: 90}, wetland: {out: 1, reach: 112}, saltflat: {out: 1, reach: 112},
+  /* sand dunes round a floor of grass and clay pans (dunes.js) */
+  dunes: {out: 1, reach: 84},
   reef: {out: 1, under: 1, reach: 100}, bank: {out: 1, under: 1, reach: 100}
 };
 /* WHAT HAPPENS in a world: many small things that move as one, in a world the seed gives. A world of that region and
@@ -151,6 +163,16 @@ export function groundAt(W, x, z) {
     cz = clamp(z, -HALF, HALF),
     past = Math.hypot(x - cx, z - cz),
     side = smooth(-80, 80, x * out.dx + z * out.dz - out.off);
+  /* dunes are known at every place: the floor goes over the edge without them, and they stand on it */
+  if (W.dunes) {
+    const floor = lerp(out.base, hAt(W, cx, cz) - W.dunes.at(cx, cz), Math.exp(-past / 45));
+    return floor + W.rise(x, z) * smooth(0, 70, past) + W.dunes.at(x, z);
+  }
+  /* so is the sand about the foot of a rock (stacks.js) */
+  if (W.stacks) {
+    const floor = lerp(out.base, hAt(W, cx, cz) - W.stacks.lift(cx, cz), Math.exp(-past / 45));
+    return floor + W.rise(x, z) * smooth(0, 70, past) + W.stacks.lift(x, z);
+  }
   const height = lerp(lerp(W.bed, out.base, side), hAt(W, cx, cz), Math.exp(-past / 45)) - past * 0.1 * (1 - side);
   /* between the two, round the water's edge, the ground is that sum alone: there the sea sheet must find the very
      ground the land has */
@@ -210,7 +232,7 @@ function land(W, R) {
     ringRadius = lerp(105, 140, R()),
     ringWidth = lerp(26, 40, R()),
     gapBearing = R() * TAU,
-    lakeLevel = lerp(0.57, 0.65, R());
+    lakeLevel = lerp(0.57, 0.65, R()) - (W.biomeDef.shallow ? 0.085 : 0);
   const islands = [];
   if (layout === 'archipelago') {
     const n = 4 + Math.floor(R() * 4);
@@ -234,12 +256,12 @@ function land(W, R) {
     bendLength2 = lerp(22, 36, R()),
     bendPhase2 = R() * TAU,
     riverWidth = lerp(7, 13, R());
-  const pondLevel = lerp(0.66, 0.75, R()),
+  const pondLevel = lerp(0.66, 0.75, R()) - (W.biomeDef.shallow ? 0.075 : 0), /* salt lakes are wide */
     brook = R() < 0.6,
     wetLevel = lerp(0.44, 0.52, R());
   const basin = lerp(102, 128, R()),
     basinShape = lerp(0.8, 1.15, R()),
-    mountainHeight = lerp(70, 115, R()),
+    mountainHeight = lerp(70, 115, R()) * (W.biomeDef.worn || 1),
     secondPass = R() < 0.5 ? sunBearing + lerp(2, 4.2, R()) : null,
     tarn = R() < 0.65,
     tarnBearing = R() * TAU,
@@ -259,6 +281,32 @@ function land(W, R) {
       slope = (bend1 / bendLength1) * Math.cos(angle1) + (bend2 / bendLength2) * Math.cos(angle2);
     return Math.abs(across - bend1 * Math.sin(angle1) - bend2 * Math.sin(angle2)) / Math.sqrt(1 + slope * slope);
   };
+  /* A BRAIDED RIVER (braids, of its region: half how wide its bed is, in metres): a wide flat bed of gravel, and on it a
+     few channels that wander from side to side, part and meet again, with banks of stones between them. bedAt: how far
+     from the middle of the bed a place lies; braidAt: how high the bed is there, over the water */
+  const braids = layout === 'river' && W.biomeDef.braids,
+    bedAt = (along, across) => {
+      const angle = along / bendLength1 + bendPhase1,
+        slope = (bend1 / bendLength1) * Math.cos(angle);
+      return (across - bend1 * Math.sin(angle)) / Math.sqrt(1 + slope * slope);
+    },
+    braidAt = (along, off) => {
+      let height =
+        0.5 + 0.55 * smooth(0.35, 0.7, fbm(along * 0.028 + ox, off * 0.075 + oz,
+          2)) + 0.35 * (valueNoise(along * 0.11 + oz, off * 0.16 + ox) - 0.5);
+      for (let k = 0; k < 6; k++) {
+        const middle = braids * 1.5 * (fbm(along * 0.0125 + ox + k * 41, k * 17 + oz,
+          2) - 0.5) * (k ? 1.25 : 0.8) + (k ? (k - 3) * braids * 0.27 : 0),
+          half = (k ? 1 : 3) + (k ? 3 : 2.6) * valueNoise(along * 0.021 + k * 23, oz + k * 7),
+          aside = Math.abs(off - middle);
+        height = Math.min(height, lerp(k ? -0.7 : -1.4, height, smooth(half * 0.4, half + 3, aside)));
+      }
+      return height;
+    };
+  const poolDice = mkRng(W.seed * 6563 + 17),
+    poolLength = lerp(70, 105, poolDice()),
+    poolStart = poolDice() * TAU,
+    poolAt = along => smooth(0.45, 0.85, Math.sin(along / (poolLength / 2.6) + poolStart));
   /* the broad shapes: hills as they were, softer and wider ones for hill country, mountains round a valley, the reefs
      of a sea floor */
   const hillNoise = (x, z) => smooth(0.3, 0.74, fbm(x * 0.0075 + oz, z * 0.0075 + ox, 3));
@@ -277,9 +325,14 @@ function land(W, R) {
     }
     return Math.pow(smooth(basin - 30, basin + 175, off), 1.4) * share * (1 - 0.6 * smooth(520, 1050, off));
   };
-  const hillShare = {plain: 0.3, delta: 0.3, wetland: 0.1, river: 0.8}[layout] || 1,
-    hillHeight = clamp(W.hill * 1.1, 8, 17),
-    region = W.biomeDef;
+  if (layout === 'dunes') dunesOf(W);
+  else if (W.biomeDef.rim && W.biomeDef.rim.includes(layout)) dunesOf(W, true);
+  if (W.biomeDef.lava) lavaOf(W);
+  if (W.biomeDef.stacks && W.biomeDef.stacks.includes(layout)) stacksOf(W);
+  const hillShare = {plain: 0.3, delta: 0.3, wetland: 0.1, river: 0.8, dunes: 0.12}[layout] || 1,
+    region = W.biomeDef,
+    /* bold (of its region): how much higher its hills are than others */
+    hillHeight = clamp(W.hill * 1.1, 8, 17) * (region.bold || 1);
   W.rise =
     layout === 'valley'
       ? (x, z) => {
@@ -307,7 +360,18 @@ function land(W, R) {
                   0.5 * hillNoise(x, z) +
                   0.3 * smooth(region.woodAt - 0.06, region.woodAt + 0.2, woodAt(W, x, z)))
             : (x, z) => W.hill * hillShare * hillNoise(x, z);
-  const rollShare = {delta: 0.5, wetland: 0.4, plain: 0.7}[layout] || 1;
+  /* bare hills that fold one behind the other past where the eye goes (folds, of its region: how high they are) */
+  if (region.folds && layout !== 'valley') {
+    const near = W.rise;
+    W.rise = (x, z) => {
+      const off = Math.hypot(x, z);
+      return off < 210
+        ? near(x, z)
+        : near(x, z) + region.folds * smooth(210, 700, off) * smooth(0.26, 0.88, fbm(x * 0.0042 + ox, z * 0.0042 + oz, 2));
+    };
+  }
+  const rollShare = {delta: 0.5, wetland: 0.4, plain: 0.7, dunes: 0.5}[layout] || 1;
+  if (layout === 'saltflat') return saltFlat(W);
   for (let j = 0; j < GRID; j++)
     for (let i = 0; i < GRID; i++) {
       const x = (i / (GRID - 1)) * MAP - HALF,
@@ -366,12 +430,14 @@ function land(W, R) {
         }
       } else if (layout === 'river') {
         inland = 1;
-        cut = (river(turnedX, turnedZ) - riverWidth) / 34;
+        cut = braids ? Math.max(0.03, (Math.abs(bedAt(turnedX, turnedZ)) - braids) / 34) : (river(turnedX,
+          turnedZ) - riverWidth) / 34;
       } else if (layout === 'plain') {
         inland = 0.8;
         if (!region.dry) cut = (pondLevel - fbm(x * 0.0095 + ox * 3, z * 0.0095 + oz * 3, 2)) * 2 + 0.05;
         if (brook) cut = Math.min(cut, (river(turnedX, turnedZ) - 3.4) / 34);
-      } else if (layout === 'hills') {
+      } else if (layout === 'dunes') inland = 1;
+      else if (layout === 'hills') {
         inland = 1;
         if (!region.dry) cut = (pondLevel + 0.02 - fbm(x * 0.0095 + ox * 3, z * 0.0095 + oz * 3, 2)) * 2 + 0.05;
       } else if (layout === 'lakes') {
@@ -406,6 +472,8 @@ function land(W, R) {
           );
       }
       if (region.dry && layout !== 'river') cut = Math.max(cut, WASH);
+      /* a river that seldom runs (pools, of its region): its bed is sand, with a still pool left here and there */
+      else if (region.pools && layout === 'river') cut = Math.max(cut, lerp(WASH, -0.24, poolAt(turnedX)));
       /* the bank of a river or a pond rises half as fast as the water in it deepens: a gentle bank, and water deep
          enough to swim in */
       inland = Math.min(
@@ -417,6 +485,7 @@ function land(W, R) {
         inland -= W.reef.sea.landFirst
           ? W.reef.sea.land[layout] || 0
           : {...REEF_LAND, ...W.reef.sea.land}[layout] || W.reef.sea.less || 0.55;
+      if (W.lava) inland -= W.lava.less;
       if (!shape.out) inland = Math.min(inland, (214 - Math.max(Math.abs(x), Math.abs(z))) / 45);
       let height;
       if (inland > 0) {
@@ -430,9 +499,18 @@ function land(W, R) {
             2.9 * smooth(0.32, 0.8, inland) +
             hills +
             roll * smooth(0.3, 0.6, inland)
-          : 1.5 * smooth(0, 0.11, inland) + 2.2 * smooth(0.07, 0.45, inland) + hills + roll;
+          : region.shallow
+            ? /* its shore is wide and nearly level: the lake was larger once */
+              0.45 * smooth(0, 0.03, inland) + 0.5 * smooth(0.02, 0.12, inland) + 2.8 * smooth(0.09, 0.4, inland) + hills + roll
+            : 1.5 * smooth(0, 0.11, inland) + 2.2 * smooth(0.07, 0.45, inland) + hills + roll;
         if (layout === 'atoll') height = Math.min(height, 2.2 + inland * 5);
-      } else if (layout === 'wetland') height = -(1.3 * -inland + 14 * smooth(0.3, 1.3, -inland));
+      } else if (region.shallow)
+        /* a salt lake: a man could walk through it, and here and there its bed stands out as an islet of salt */
+        height =
+          -(0.55 * smooth(0, 0.3, -inland) + region.shallow * smooth(0.2, 1.1, -inland)) +
+          (fbm(x * 0.045 + ox, z * 0.045 + oz, 2) - 0.5) * 0.4 * smooth(0, 0.1, -inland) +
+          1.5 * smooth(0.6, 0.78, fbm(x * 0.021 + oz, z * 0.021 + ox, 2)) * smooth(0.02, 0.2, -inland);
+      else if (layout === 'wetland') height = -(1.3 * -inland + 14 * smooth(0.3, 1.3, -inland));
       /* and round that land lies a wide shelf, four to seven deep, on which the corals grow: uneven, with heads and
          hollows, and at its edge (further out round an atoll, whose lagoon is all shelf) the bed drops to the deep */
       else if (W.reef) {
@@ -448,6 +526,19 @@ function land(W, R) {
         height =
           -(3.2 * -inland + 26 * smooth(0.1, 1.1, -inland)) +
           (fbm(x * 0.045 + ox, z * 0.045 + oz, 2) - 0.5) * 1.2 * smooth(0, 0.2, -inland);
+      if (braids) {
+        const off = bedAt(turnedX, turnedZ);
+        height = lerp(braidAt(turnedX, off), Math.max(height, 1), smooth(braids - 3, braids + 9, Math.abs(off)));
+      }
+      /* a pan is flat, and lies a hand's breadth lower than the land about it */
+      if (W.dunes) {
+        const pan = W.dunes.panAt(x, z);
+        if (pan > 0) height = lerp(height, 3.4, pan);
+        if (W.dunes.lake) height = W.dunes.lake.shape(x, z, height) + W.dunes.at(x, z) * W.dunes.lake.reachOf(x, z);
+        else height += W.dunes.at(x, z);
+      }
+      if (W.stacks) height += W.stacks.lift(x, z);
+      if (W.lava) height = W.lava.shape(x, z, inland, height);
       heights[j * GRID + i] = SEA + height;
     }
   /* past the edge: the level of the sea bed there is what the edges that lie under water have on average; the land that
@@ -465,6 +556,45 @@ function land(W, R) {
     dx: shape.out === 0.5 ? cosRot : 0, dz: shape.out === 0.5 ? sinRot : 0,
     off: shape.out === 1 ? -1e6 : shape.out ? (layout === 'delta' ? deltaShore : -coastOff) - 32 : 1e6, base: SEA + 3.7
   };
+}
+
+/* A PLAIN OF SALT, level to the horizon, and in the middle of it an island: the top of a drowned hill of dark rock,
+   higher to one side, with a skirt of stones; further off one or two small ones. flood, of its lagoon: how high the rain
+   stands on it, or how far the salt lies above the water under it. Dice of its own */
+function saltFlat(W) {
+  const R = mkRng(W.seed * 6367 + 11),
+    level = -(W.lagoon ? W.lagoon.flood : -0.32),
+    islands = [[0, 0, lerp(78, 104, R()), lerp(44, 60, R()), R() * TAU, lerp(11, 16, R())]];
+  for (let i = 0, count = 1 + Math.floor(R() * 2); i < count; i++) {
+    const bearing = R() * TAU,
+      off = lerp(165, 205, R()),
+      long = lerp(18, 34, R());
+    islands.push([Math.cos(bearing) * off, Math.sin(bearing) * off, long, long * lerp(0.5, 0.8, R()), R() * TAU, long * 0.17]);
+  }
+  const shiftX = R() * 900,
+    shiftZ = R() * 900;
+  W.rise = () => 0;
+  for (let j = 0; j < GRID; j++)
+    for (let i = 0; i < GRID; i++) {
+      const x = (i / (GRID - 1)) * MAP - HALF,
+        z = (j / (GRID - 1)) * MAP - HALF,
+        bend = fbm(x * 0.03 + shiftX, z * 0.03 + shiftZ, 3) - 0.5,
+        rough = fbm(x * 0.055 + shiftZ, z * 0.055 + shiftX, 3);
+      let height = level + (valueNoise(x * 0.02 + shiftX, z * 0.02 + shiftZ) - 0.5) * 0.06;
+      for (const [cx, cz, long, wide, turn, high] of islands) {
+        const along = ((x - cx) * Math.cos(turn) + (z - cz) * Math.sin(turn)) / long,
+          across = ((z - cz) * Math.cos(turn) - (x - cx) * Math.sin(turn)) / wide,
+          inside = 1 - Math.hypot(along, across) + bend * 0.7;
+        if (inside > 0)
+          height = Math.max(
+            height,
+            level + 1.3 * smooth(0, 0.09, inside) + high * smooth(0.03, 0.8, inside) * (0.62 + 0.3 * along + 0.55 * rough)
+          );
+      }
+      W.h[j * GRID + i] = SEA + height;
+    }
+  W.bed = SEA + level;
+  W.out = {dx: 0, dz: 0, off: -1e6, base: SEA + level};
 }
 
 /* where the eye goes: round the middle of the land (W.mid), in a loop about as wide as the land is (W.ring), and where
@@ -515,6 +645,7 @@ export function woodAt(W, x, z) {
    from high above such a wood is one even green. There the wood stands back, from a little outside the loop to half way
    its middle, which is where the eye looks; and it comes down with the trees (highAt). How much of one there is at a
    place, 0 to 1 */
+const GLADE = [0.75, 0.45, 22, 45];
 export function gladeAt(W, x, z) {
   if (!W.glades) return 0;
   const angle = Math.atan2(z - W.mid[1], x - W.mid[0]),
@@ -522,7 +653,9 @@ export function gladeAt(W, x, z) {
   if (!along) return 0;
   const [, , radius] = trackAt(W, angle),
     off = Math.hypot(x - W.mid[0], z - W.mid[1]) - radius;
-  return along * smooth(-0.75 * radius, -0.45 * radius, off) * (1 - smooth(22, 45, off));
+  /* glade, of its region: how far one reaches in, as shares of the loop's own width, and out, in metres (GLADE) */
+  const [deep, full, edge, end] = W.biomeDef.glade || GLADE;
+  return along * smooth(-deep * radius, -full * radius, off) * (1 - smooth(edge, end, off));
 }
 export function standAt(W, x, z) {
   return fbm(x * 0.006 + W.nz * 1.7, z * 0.006 + W.nx * 1.3, 2);
@@ -558,16 +691,16 @@ function plant(W, R) {
   W.stubs = [];
   const flora = W.flora,
     kinds = flora.length,
-    landKinds = flora.filter(entry => !entry.reef && !entry.garden).length; /* the corals of a reef round the land come after (corals) */
+    landKinds = flora.filter(entry => !entry.reef && !entry.garden && !entry.own).length; /* the corals of a reef round the land come after (corals) */
   const place = (x, z, kind, size) => plants.push({x, z, y: groundAt(W, x, z), species: kind, s: size, r: R()});
   /* the shrubs of a thicket stand shoulder to shoulder: each is drawn toward the nearest of a set of places some 13 m
      apart, a third to two thirds of the way, by the place. Sown one to a cell of 4.2 m, as they are, they stood as far
      from each other as they are wide, and from high up a thicket was a sprinkling of dots. None is added or lost. Not
-     in a desert, where shrubs do stand apart (each keeps the water about it to itself), nor to where the kind does not
+     in a desert (or a region that says apart), where shrubs do stand apart (each keeps the water about it to itself), nor to where the kind does not
      grow, nor onto steep ground */
   const THICKET = 13;
   const gathered = (x, z, def) => {
-    if (W.under || W.biome === 'desert') return [x, z];
+    if (W.under || W.biome === 'desert' || region.apart) return [x, z];
     const column = Math.floor(x / THICKET),
       row = Math.floor(z / THICKET),
       own = (i, j, k) => hash2(i * 3 + W.seed * 7 + k * 911, j * 5 + k * 577);
@@ -606,13 +739,21 @@ function plant(W, R) {
         if (height < -0.6 || height > treeline + 6) continue;
         const normal = normalAt(W, x, z);
         if (normal[1] < 0.9) continue;
+        if (W.dunes && W.dunes.bareAt(x, z) > 0.55) continue;
+        if (W.stacks && W.stacks.at(x, z, 1.5)) continue;
+        /* on bare lava stand the few that can (rock: how well, 0 to 1); those that stand nowhere else say rockOnly */
+        const onLava = W.lava ? W.lava.at(x, z) > 0.5 : false;
         const thin =
           (1 - smooth(HALF + 60, AREA_HALF - 4, Math.max(Math.abs(x), Math.abs(z)))) *
           (1 - smooth(treeline - 12, treeline + 6, height));
         /* no tree right on the way of the eye where it goes low */
         if (!small && W.glades && gladeAt(W, x, z) > 0.2 && offLoop(W, x, z)[0] < 9) continue;
+        /* where the trees stand as high as the eye goes, it goes by an avenue between them (aisle, of its region) */
+        if (!small && region.aisle && offLoop(W, x, z)[0] < region.aisle) continue;
+        /* and no giant so near it that the eye would go through its crown (emergent) */
         const wood = woodAt(W, x, z),
-          stand = standAt(W, x, z);
+          stand = standAt(W, x, z),
+          byTheWay = !small && region.canopy && offLoop(W, x, z)[0] < 24;
         let best = -1,
           total = 0,
           fits = 0;
@@ -620,7 +761,7 @@ function plant(W, R) {
         for (let kind = 0; kind < kinds; kind++) {
           const entry = flora[kind],
             def = entry.def;
-          if (entry.reef || entry.garden || (def.small || false) !== small) {
+          if (entry.reef || entry.garden || entry.own || (def.small || false) !== small || (byTheWay && def.emergent)) {
             weights.push(0);
             continue;
           }
@@ -628,13 +769,16 @@ function plant(W, R) {
             highest = def.e ? def.e[1] : 999;
           let weight =
             entry.share * smooth(lowest - 0.4, lowest + 0.6, height) * (1 - smooth(highest - 1, highest + 3, height)) *
-            inBelt(W, entry.key, height);
+            inBelt(W, entry.key, height) * (def.wet ? 1 - smooth(...def.wet, height) : 1);
+          if (W.lava) weight *= onLava ? def.rock || 0 : def.rockOnly ? 0 : 1;
           /* each kind has its own part of the stand noise, so that a wood is mostly of one or two kinds */
           const middle = (kind + 0.5) / landKinds,
             fromMiddle = Math.abs(stand - (0.3 + 0.4 * middle));
           weight *= 0.25 + 1.6 * Math.exp(-fromMiddle * fromMiddle * 90);
           /* in a wood, or alone in the open */
-          const cover = def.solo
+          const cover = def.bank /* along the water and the washes, wherever they run */
+            ? def.bank
+            : def.solo
             ? region.cover *
               0.16 *
               def.solo *
@@ -644,6 +788,8 @@ function plant(W, R) {
               (def.stray || 0) * 0.03;
           fits += weight;
           weight *= cover;
+          /* in loose knots with gaps between them, not evenly over its ground (knots) */
+          if (def.knots) weight *= 1.7 * smooth(0.47, 0.58, fbm(x * 0.024 + W.nx * 2.7, z * 0.024 + W.nz * 3.1, 2));
           weights.push(weight);
           total += weight;
         }
@@ -661,9 +807,26 @@ function plant(W, R) {
           }
         }
         if (best < 0) continue;
+        const {room, least, h: tall, w: wide} = flora[best].def;
+        /* nor does the crown of a wide one hang over that avenue */
+        if (!small && region.aisle && offLoop(W, x, z)[0] < 5 + tall[1] * (wide || 0.3) * 0.7) continue;
+        /* a giant keeps its fellows off, some of them farther than others (room, in metres) */
+        const near = room && room * (0.55 + rollKind);
+        if (room && plants.some(other => other.species === best && Math.hypot(other.x - x, other.z - z) < near))
+          continue;
+        /* a dome (pond cypress): the tallest stand in the middle, where the water is deepest, and close together */
+        if (flora[best].def.domes) {
+          const size = 0.5 + 0.62 * smooth(region.woodAt, region.woodAt + 0.1, wood) * (0.78 + 0.3 * rollSize),
+            asideX = x + 3.1 * Math.cos(roll * 977),
+            asideZ = z + 3.1 * Math.sin(roll * 977);
+          place(x, z, best, size);
+          if (groundAt(W, asideX, asideZ) - SEA < flora[best].def.wet[1])
+            place(asideX, asideZ, best, size * (0.86 + 0.16 * rollKind));
+          continue;
+        }
         place(
           ...(small ? gathered(x, z, flora[best].def) : [x, z]), best,
-          lerp(0.62, 1.12, Math.pow(rollSize, 0.8)) * (0.85 + 0.3 * smooth(region.woodAt, region.woodAt + 0.25, wood))
+          lerp(least || 0.62, 1.12, Math.pow(rollSize, 0.8)) * (0.85 + 0.3 * smooth(region.woodAt, region.woodAt + 0.25, wood))
         );
       }
   }
@@ -675,23 +838,48 @@ function plant(W, R) {
     for (const plant of plants) plant.r /= share;
   }
   if (W.reef) corals(W);
+  /* the dead trees of a clay pan stand there and nowhere else (dunes.js) */
+  const ownKind = flora.findIndex(entry => entry.own && entry.key === region.panTree);
+  if (ownKind >= 0)
+    for (const {x, z, s, r} of panTrees(W, (px, pz) => offLoop(W, px, pz)[0] > 8))
+      W.plants.push({x, z, y: groundAt(W, x, z), species: ownKind, s, r});
+  /* on bare land: what is set in groups by the way of the eye (near, of the region: bareland.js) */
+  const helpers = {
+    loopAt: angle => trackAt(W, angle), offLoop: (x, z) => offLoop(W, x, z)[0], groundAt: (x, z) => groundAt(W, x, z),
+    normalAt: (x, z) => normalAt(W, x, z)
+  };
+  if (region.near && region.near[W.layout])
+    for (const {key, x, z, s, r} of nearPlants(W, region.near[W.layout], helpers)) {
+      let species = flora.findIndex(entry => entry.key === key);
+      if (species < 0) {
+        const def = FLORA[key];
+        species = flora.push({
+          key, def, share: 1, leaf: def.leaf[W.season] || def.leaf.all || null, own: true,
+          bloom: (def.bloom && (def.bloom[W.season] || def.bloom.all)) || null
+        }) - 1;
+      }
+      W.plants.push({x, z, y: groundAt(W, x, z), species, s, r});
+    }
   for (const plant of W.plants)
     byRegion[
       clamp(Math.floor((plant.z + AREA_HALF) / REGION), 0, REGIONS - 1) * REGIONS +
         clamp(Math.floor((plant.x + AREA_HALF) / REGION), 0, REGIONS - 1)
     ].push(plant);
   /* boulders, where the land has them */
-  if (region.boulders) {
-    const n = Math.floor(region.boulders * (0.6 + 0.8 * R()));
+  if (region.boulders && W.layout !== 'dunes') {
+    const n = Math.floor(((W.lagoon && W.lagoon.boulders) || region.boulders) * (0.6 + 0.8 * R()));
     W.boulders = [];
     for (let i = 0; i < n * 4 && W.boulders.length < n; i++) {
       const x = (R() - 0.5) * MAP * 0.86,
         z = (R() - 0.5) * MAP * 0.86,
         height = hAt(W, x, z) - SEA;
-      if (height < -0.3 || height > 60) continue;
+      if (height < (W.layout === 'saltflat' ? 0.8 : -0.3) || height > 60) continue;
       W.boulders.push({x, z, y: hAt(W, x, z), s: lerp(0.6, 2.4, R() * R()), r: R()});
     }
   }
+  if (region.blocks && region.blocks[W.layout]) W.boulders.push(...blockHeaps(W, region.blocks[W.layout], helpers));
+  if (W.lava) blocksOf(W);
+  if (W.stacks) rubble(W);
 }
 
 /* THE CORALS OF A REEF ROUND THE LAND (W.reef: an island of the South Seas), seen from above through the water. They
@@ -824,7 +1012,7 @@ export function grownAt(W, x, z) {
           smooth(W.treeline, W.treeline + 45, height + (valueNoise(noiseX * 0.035 + 3, noiseZ * 0.035) - 0.5) * 24)
         : 0,
     wood = smooth(region.woodAt, region.woodAt + 0.13, woodAt(W, x, z)) * Math.min(1, region.cover);
-  return (1 - sand) * (1 - rock) * (1 - stone) * (1 - 0.6 * wood) * smooth(0.9, 2, height);
+  return (1 - sand) * (1 - rock) * (1 - stone) * (1 - 0.6 * wood) * smooth(0.9, 2, height) * (W.lava ? 1 - W.lava.at(x, z) : 1);
 }
 export function browseAt(W, x, z, r) {
   let n = 0;
@@ -871,32 +1059,41 @@ export function trackAt(W, angle) {
    better half of it the eye goes down there, a few units over the water, and looks along the creek (creekLow: how far
    down it is, 0 to 1); in between it rises over the crowns. CREEK: half how wide the water is and how much that
    changes, how deep, how far the bare mud slopes up from it at low water, how far the land beside it is made over, how
-   high the eye goes (over, and how much more in its swell) */
-const CREEK = {half: 9.5, more: 4.5, deep: 1.7, mud: 13, bank: 34, over: 3.1, swell: 1.3, ahead: 0.44};
-export const creekLow = (W, angle) => (W.creek ? smooth(-0.62, -0.02, Math.sin(angle + W.eye.p4)) : 0);
+   high the eye goes (over, and how much more in its swell), on how much of its way it goes down and comes up (from,
+     to),
+   how far over the crowns it is in between (above: at the least, and in its two swells). A region may have other
+   figures of its own, and only in some shapes (layouts): in Borneo it is a river under trees three times as tall */
+const CREEK = {
+  half: 9.5, more: 4.5, deep: 1.7, mud: 13, rise: 0.75, bank: 34, over: 3.1, swell: 1.3, ahead: 0.44, from: -0.62,
+    to: -0.02,
+  above: [9, 8, 6], layouts: null
+};
+export const creekLow = (W, angle) => (W.creek ? smooth(W.creek.from, W.creek.to, Math.sin(angle + W.eye.p4)) : 0);
 /* how far a place lies from the loop, and at what angle of it */
-const offLoop = (W, x, z) => {
+export const offLoop = (W, x, z) => {
   const angle = Math.atan2(z - W.mid[1], x - W.mid[0]);
   return [Math.abs(Math.hypot(x - W.mid[0], z - W.mid[1]) - trackAt(W, angle)[2]), angle];
 };
 function carveCreek(W) {
-  if (!W.biomeDef.creeks) return;
-  W.creek = true;
+  const own = W.biomeDef.creeks;
+  if (!own || (own.layouts && !own.layouts.includes(W.layout))) return;
+  const CREEK_HERE = (W.creek = {...CREEK, ...own});
   for (let j = 0; j < GRID; j++)
     for (let i = 0; i < GRID; i++) {
       const x = (i / (GRID - 1)) * MAP - HALF,
         z = (j / (GRID - 1)) * MAP - HALF,
         [off] = offLoop(W, x, z);
-      if (off > CREEK.half + CREEK.more + CREEK.bank) continue;
+      if (off > CREEK_HERE.half + CREEK_HERE.more + CREEK_HERE.bank) continue;
       const at = j * GRID + i,
         height = W.h[at] - SEA,
-        half = CREEK.half + CREEK.more * 2 * (fbm(x * 0.021 + W.nz, z * 0.021 + W.nx, 2) - 0.5),
+        half = CREEK_HERE.half + CREEK_HERE.more * 2 * (fbm(x * 0.021 + W.nz, z * 0.021 + W.nx, 2) - 0.5),
         past = off - half,
         bed = past < 0
-          ? -0.12 - CREEK.deep * (1 - (off / half) ** 2)
-          : -0.12 + 0.75 * smooth(0, CREEK.mud, past) + (fbm(x * 0.09 + W.nx, z * 0.09 + W.nz, 2) - 0.5) * 0.35 * smooth(0, 5, past);
+          ? -0.12 - CREEK_HERE.deep * (1 - (off / half) ** 2)
+          : -0.12 + CREEK_HERE.rise * smooth(0, CREEK_HERE.mud, past) + (fbm(x * 0.09 + W.nx, z * 0.09 + W.nz,
+            2) - 0.5) * 0.35 * smooth(0, 5, past);
       /* the open sea and the wide arms of a delta stay as they are: the creek runs out into them */
-      const stays = Math.max(smooth(CREEK.mud, CREEK.bank, past), smooth(-1.6, -3.2, height));
+      const stays = Math.max(smooth(CREEK_HERE.mud, CREEK_HERE.bank, past), smooth(-1.6, -3.2, height));
       W.h[at] = SEA + Math.min(lerp(bed, height, stays), past < 0 ? bed : 1e9);
     }
 }
@@ -935,8 +1132,9 @@ export function highAt(W, x, z, swell, swell2) {
   if (W.creek) {
     const [off, angle] = offLoop(W, x, z),
       down = creekLow(W, angle) * (1 - smooth(7, 26, off)),
-      wide = ground + wood + 9 + 8 * swell + 6 * swell2;
-    return [lerp(wide, Math.max(SEA + CREEK.over + CREEK.swell * swell, groundAt(W, x, z) + 2.6), down), false];
+      {over, swell: rising, above} = W.creek,
+      wide = ground + wood + above[0] + above[1] * swell + above[2] * swell2;
+    return [lerp(wide, Math.max(SEA + over + rising * swell, groundAt(W, x, z) + 2.6), down), false];
   }
   return [
     deep
@@ -960,7 +1158,7 @@ export function gazeAt(W, angle) {
     lookRadius = W.ring * ((out ? 0.45 : wideRound(W) ? 0.6 : 0.3) + 0.14 * Math.sin(angle * 2 + path.p2));
   if (W.creek) {
     const low = creekLow(W, angle),
-      [aheadX, aheadZ] = trackAt(W, angle + path.dir * CREEK.ahead);
+      [aheadX, aheadZ] = trackAt(W, angle + path.dir * W.creek.ahead);
     return [
       lerp(W.mid[0] + Math.cos(lookAngle) * lookRadius, aheadX, low),
       lerp(W.mid[1] + Math.sin(lookAngle) * lookRadius, aheadZ, low)
@@ -989,7 +1187,7 @@ export function eyeAt(W, angle) {
   const lookY = Math.max(
     Math.max(groundAt(W, lookX, lookZ), SEA) + 3,
     want + Math.hypot(lookX - x, lookZ - z) *
-      (W.layout === 'valley' ? 0.02 : deep ? 0.05 : W.under ? lookUpAt(W, angle) : out ? -0.17 : -9)
+      (W.layout === 'valley' ? 0.02 : W.dunes ? (W.layout === 'dunes' ? -0.035 : -0.07) : deep ? 0.05 : W.under ? lookUpAt(W, angle) : out ? -0.17 : -9)
   );
   if (W.creek)
     return [x, z, want, lookX, lookZ, lerp(lookY, want - Math.hypot(lookX - x, lookZ - z) * 0.035, creekLow(W, angle))];
@@ -1281,6 +1479,8 @@ function animals(W, R) {
                   ? height > 0.5 && height < 2.6 && normal[1] > 0.97
                   : hab === 'shallows'
                     ? !W.ice && height < -0.12 && height > -0.55
+                    : hab === 'pool' /* still water by the way the eye goes: an alligator's */
+                      ? height < -0.32 && height > -4 && fromLoop(x, z) < 38
                     : hab === 'water'
                       ? height < -Math.max(1.1, W.ice + 0.7) && height > -9 && Math.hypot(x, z) < 200
                       : hab === 'channel'
@@ -1306,8 +1506,9 @@ function animals(W, R) {
   const here = key => {
       const def = FAUNA[key];
       return (
-        !def.laid && (!def.when || def.when.includes(W.season)) && !gone.includes(key) && !hidden(W, def) &&
-        !(scene && scene.cast.includes(key))
+        !def.laid && (!def.lands || def.lands.includes(W.layout)) && (!def.when || def.when.includes(W.season)) &&
+          !gone.includes(key) && !hidden(W, def) &&
+        atHeight(region, W.layout, key) && !(scene && scene.cast.includes(key))
       );
     },
     /* cranes on their way: passages, below */
@@ -1323,11 +1524,15 @@ function animals(W, R) {
       kind = {key, def: def},
       air = IN_THE_AIR[def.form];
     if (awake.needs && !can(awake.needs)) return;
+    /* a kind of which hardly any are left (seldom: the share of its worlds that have it), and then a single group */
+    if (def.seldom && mkRng(W.seed * 131 + 7)() > def.seldom) return;
     /* cranes that fly by day and cranes that stand are the same birds on their roost */
     if (rest && def.form === 'wader' && W.fauna.some(other => other.def.latin === def.latin)) return;
     const walks = def.form === 'quad',
       thin = walks ? lean : 0,
-      groupCount = (def.groups ? draw(R, def.groups) : 1) + Math.round(draw(R, more(def)) * (1 - 0.8 * thin)),
+      groupCount = def.seldom
+        ? 1
+        : (def.groups ? draw(R, def.groups) : 1) + Math.round(draw(R, more(def)) * (1 - 0.8 * thin)),
       big = (def.size || def.span || 1) >= 1.8,
       spread = Math.min(80, ring * 0.7),
       crowding = W.under ? crowd(def) : 1;
@@ -1499,9 +1704,11 @@ function animals(W, R) {
   };
   const kinds = some(R, region.fauna.filter(here), 999).filter(key => !passing(key)),
     want = draw(R, region.faunaN);
+  /* the animal a region is known for comes first, by dice of its own, so that it has a place (star, of its region) */
+  if (region.star && !scene && here(region.star)) settle(region.star, mkRng(W.seed * 5381 + 77), true);
   for (const key of kinds) {
     if (W.fauna.length >= want) break;
-    settle(key, R);
+    if (key !== region.star) settle(key, R);
   }
   /* THE SMALL LIFE BESIDES (the owner, 2026-12-23: the land had far less in it than the sea). After the rest and by dice of
      their own, so that the herds, the hunters and the great birds are as many as they were, and stand where they stood:
@@ -1619,6 +1826,8 @@ function shoreLife(W, groups, others = []) {
     const kind = {key, def},
       fit = places
         .filter(place => place.height >= def.at[0] && place.height <= def.at[1] && place.slope <= (def.flat || 0.3))
+        /* a crab of the rock (rock) keeps to the lava */
+        .filter(place => !def.rock || (W.lava && W.lava.at(place.x, place.z) > 0.8))
         .map(place => ({...place, score: place.nearest + 24 * R()}))
         .sort((a, b) => a.score - b.score);
     let wanted = draw(R, def.groups),
@@ -2314,6 +2523,87 @@ function begin(W) {
 export const stoneTop = rock => rock.s * (0.6 + 0.4 * ((rock.r * 7.31) % 1));
 const STUB_OWLS = /^(Tyto|Strix) /; /* a snowy owl hunts over open ground and sits on it, or on a stone */
 const STONE_TOP = 0.88; /* its painted top, in shares of that */
+/* THOSE THAT SIT IN A TREE (perched, in the line of a kind; proboscis.js): each troop gets a tree of its own, beside the
+   way of the eye and rather where that goes low,
+     with as little as may be standing before it; under its crown two or three
+   boughs that go out to the side, seen from there, and on them the seats, all turned to the open. Where no tree will do
+   there is no troop. By dice of its own, so that nothing else in a world changes */
+function perches(W) {
+  const taken = [];
+  W.groups = W.groups.filter(group => {
+    if (!group.species.def.perched) return true;
+    /* two troops at the most, along a river or a shore: far from the water there are none */
+    if (taken.length > 1 || (!W.creek && W.layout !== 'coast')) return false;
+    const R = mkRng(W.seed * 4421 + 19 + taken.length),
+      [nearest, furthest] = group.species.def.perched;
+    let best = null,
+      bestScore = -1e9;
+    for (const plant of W.plants) {
+      const {def} = W.flora[plant.species];
+      if (def.small || def.form !== 'round' || def.h[1] < 14) continue;
+      if (taken.some(own => Math.hypot(own.x - plant.x, own.z - plant.z) < 70)) continue;
+      const [off, angle] = offLoop(W, plant.x, plant.z);
+      if (off < nearest || off > furthest || R() < 0.4) continue;
+      const tall = lerp(def.h[0], def.h[1], clamp((plant.s - 0.5) * 1.6, 0, 1));
+      if (tall < 13) continue;
+      const [eyeX, eyeZ] = trackAt(W, angle),
+        up = clamp(tall * 0.4, 5.5, 12);
+      /* how many crowns lie across the line from the eye to the seats: from where it is nearest, and from a little before
+         that and after it. The eye is a man's height or two over the water there */
+      let before = 0;
+      for (const aside of [-0.13, 0, 0.13]) {
+        const [fromX, fromZ] = trackAt(W, angle + aside),
+          fromY = Math.max(groundAt(W, fromX, fromZ), SEA) + 4,
+          alongX = plant.x - fromX,
+          alongZ = plant.z - fromZ,
+          squared = alongX * alongX + alongZ * alongZ;
+        for (const other of W.plants) {
+          const t = ((other.x - fromX) * alongX + (other.z - fromZ) * alongZ) / squared;
+          if (other === plant || t < 0.05 || t > 1.05) continue;
+          const {h: size, w: across} = W.flora[other.species].def,
+            gap = Math.hypot(fromX + alongX * t - other.x, fromZ + alongZ * t - other.z);
+          if (gap > 3 + size[1] * across * 0.5) continue;
+          const height = lerp(size[0], size[1], clamp((other.s - 0.5) * 1.6, 0, 1)),
+            line = lerp(fromY, plant.y + up + 1, t) - other.y;
+          if (line < height + 0.5 && line > height * 0.3 - 1.5) before++;
+        }
+      }
+      const score = 2 * creekLow(W, angle) - 0.35 * before - Math.abs(off - 20) / 40 + 0.4 * R();
+      if (score > bestScore) {
+        bestScore = score;
+        best = {plant, up, eyeX, eyeZ, thick: tall * 0.012 + 0.06};
+      }
+    }
+    if (!best) return false;
+    taken.push(best.plant);
+    const {plant, up, eyeX, eyeZ, thick} = best,
+      facing = Math.atan2(eyeZ - plant.z, eyeX - plant.x),
+      perch = {boughs: [], seats: []};
+    for (let b = 0; perch.seats.length < group.n && b < 4; b++) {
+      const way = facing + (b % 2 ? -1 : 1) * lerp(0.95, 1.3, R()),
+        long = lerp(3, 4.4, R()),
+        foot = plant.y + up + b * lerp(1.1, 1.7, R()),
+        wide = lerp(0.16, 0.21, R()),
+        from = [plant.x + Math.cos(facing) * thick, foot, plant.z + Math.sin(facing) * thick],
+        to = [plant.x + Math.cos(way) * long, foot + long * lerp(0.08, 0.2, R()), plant.z + Math.sin(way) * long];
+      perch.boughs.push({from, to, wide, r: R()});
+      /* the male sits by himself */
+      const seats = b ? 3 : 1 + (R() < 0.5 ? 1 : 0);
+      for (let k = 0; k < seats && perch.seats.length < group.n; k++) {
+        const t = 0.34 + (0.58 * (k + lerp(0.35, 0.65, R()))) / seats,
+          male = !perch.seats.length;
+        perch.seats.push({
+          x: lerp(from[0], to[0], t), z: lerp(from[2], to[2], t),
+          y: lerp(from[1], to[1], t) - Math.sin(Math.PI * t) * wide * 0.7 + wide * 0.42,
+          h: facing + (R() < 0.5 ? -1 : 1) * lerp(0.15, 1.75, R()), s: male ? 1 : lerp(0.74, 0.84, R()), male
+        });
+      }
+    }
+    Object.assign(group, {perch, x: plant.x, z: plant.z, n: perch.seats.length, rad: 5});
+    return true;
+  });
+  W.fauna = W.fauna.filter(kind => !kind.def.perched || W.groups.some(group => group.species === kind));
+}
 /* WHERE A HUNTER THAT QUARTERS THE GROUND COMES DOWN (group.stoop; fliers.js follows it): it drops into the grass on what
    it heard or saw there, sits a while, and goes on. at, every: how far along its way, in metres, the first time and
    from one to the next; spots: the places in turn, a third of its round apart: x, z, and top, how high the stone is that
@@ -3438,13 +3728,17 @@ function skyOf(W, {kind, askMoon, rolls}) {
     }
     if (rolls[8] < 0.6 && !valley) before();
   }
+  /* high up the air is thin, and what is far stands clear (air, of its region) */
+  if (W.biomeDef.air) sky.thick = (sky.thick || 1) * W.biomeDef.air;
   /* the sun stays low over the tundra */
   if (region.sunTop && kind !== 'night') light.top = region.sunTop;
+  /* high up the air is thin (air, of its region: how thick against elsewhere) */
+  if (region.air) sky.thick = (sky.thick || 1) * region.air;
 }
 /* the few words for the light: the hour, and the weather where it has some */
 const HOUR = {
   golden: 'golden evening', rose: 'rose dawn', silver: 'silver morning', ember: 'last light', jade: 'jade evening',
-  azure: 'clear afternoon', noon: 'high noon', grey: 'a grey day', storm: 'before the storm', moon: 'night',
+  azure: 'clear afternoon', puna: 'thin clear air', noon: 'high noon', grey: 'a grey day', storm: 'before the storm', moon: 'night',
   lagoon: 'bright shallows', blue: 'clear blue water', green: 'green-gold light', emerald: 'emerald water',
   indigo: 'the blue deep'
 };
@@ -3520,11 +3814,14 @@ export function isAbout(def, shown, when) {
    the one the dice gave, or a sky (SKIES): for looking at a kind of world */
 /* the first throws of a seed: its region, season and shape. kindOf gives them without making the world, for choosing a
    seed unlike the worlds seen last (freshSeed in main.js) */
+const weightsOf = among =>
+  Object.fromEntries(Object.entries(BIOMES).filter(([key]) => among(key)).map(([key, region]) => [key, region.weight || 1]));
 function dice(seed, opt = {}) {
   const R = mkRng(seed * 9973 + 7),
     drawn = {R, nx: R() * 900, nz: R() * 900},
     asked = SCENES[opt.scene];
-  drawn.biome = pick(R, Object.fromEntries(Object.entries(BIOMES).map(([key, region]) => [key, region.weight || 1])));
+  drawn.biome = pick(R, weightsOf(key => !LANDS[key]));
+  drawn.biome = laterLand(seed, weightsOf(key => LANDS[key]), weightsOf(key => !LANDS[key])) || drawn.biome;
   if (BIOMES[opt.biome]) drawn.biome = opt.biome;
   if (asked) drawn.biome = asked.biome;
   const region = BIOMES[drawn.biome],
@@ -3556,6 +3853,7 @@ export function kindOf(seed, scene) {
     part = partDrawn(seed, drawn);
   return {biome, season, layout, scene: drawn.scene, part: part && part.key};
 }
+const BANKS = {sand: [0.5, 2.3], grass: [0.9, 2]};
 /* a world as far as its light and the colours of its ground, before any land is laid */
 function begun(seed, opt) {
   const drawn = dice(seed, opt),
@@ -3588,10 +3886,33 @@ function begun(seed, opt) {
     a: first, b: Object.keys(others).length ? pick(R, others) : first, t: lerp(0, 0.45, R()), el: (R() - 0.5) * 7,
     az: R() * TAU, cloud: lerp(-0.07, 0.1, R()), wind: lerp(0.5, 1.3, R()) * (region.wind || 1)
   };
-  W.ground = {...region.ground, ...(season.ground || {})};
+  W.ground = {...region.ground, ...((region.grounds && region.grounds[W.layout]) || {}), ...(season.ground || {})};
+  if (region.lagoons) lagoon(W, region.lagoons);
   W.snow = season.snow || 0;
+  /* how far up its shores the sand goes, and from where to where the grass comes in, in metres above the water: a flooded
+     plain (banks, of a region or a season) is green down to its edge */
+  W.banks = {...BANKS, ...region.banks, ...((region.grounds && region.grounds[W.layout]) || {}).banks, ...season.banks};
   W.ice = region.under ? 0 : season.ice || 0;
   return {W, R, region, season};
+}
+/* A LAGOON OF ONE COLOUR (lagoons, of a region): which of them this world has, by dice of its own. Each gives its ground
+   what it has of its own (ground), and may name its world (title). own: how much of its colour the water shows against
+   the sky that lies in it, 0 to 1; under 0: so still and thin a sheet that it is all mirror (paint.js, uBrine) */
+function lagoon(W, lagoons) {
+  const open = Object.entries(lagoons).filter(
+    ([, one]) => (!one.layouts || one.layouts.includes(W.layout)) && (!one.season || one.season === W.season)
+  );
+  if (!open.length) return;
+  const key = pick(mkRng(W.seed * 7451 + 31), Object.fromEntries(open.map(([name, one]) => [name, one.weight || 1])));
+  W.lagoon = {key, ...lagoons[key]};
+  W.ground = {...W.ground, ...(W.lagoon.ground || {})};
+  /* who does not live by it: nothing feeds in the green one, and there is no grass on the plain of salt */
+  if (W.lagoon.not) {
+    const lives = keys => keys.filter(one => !W.lagoon.not.includes(one)),
+      region = W.biomeDef;
+    W.biomeDef = {...region, fauna: lives(region.fauna), smallLife: lives(region.smallLife || [])};
+  }
+  if (W.lagoon.still) W.light.wind *= 1 - W.lagoon.still;
 }
 /* WHAT LIGHT A WORLD WILL HAVE, and what ground, found without making it, by the same dice: what is laid on the screen
    while it is made has its colours (coming.js). There is no eye yet, so which way the sun stands is not known */
@@ -3621,8 +3942,10 @@ export function makeWorld(seed, opt = {}) {
   land(W, R);
   middle(W);
   track(W);
-  W.glades = region.glades || 0;
+  W.glades = (typeof region.glades === 'object' ? region.glades[layout] : region.glades) || 0;
+  drown(W);
   carveCreek(W);
+  if (W.lava) poolOf(W, offLoop);
   /* the ice off the shore of the Antarctic, and later who lies and stands there (icecoast.js) */
   iceberg(W);
   floes(W);
@@ -3642,8 +3965,18 @@ export function makeWorld(seed, opt = {}) {
           ? def.leaf.all
           : def.leaf.summer
       : null;
-  const trees = some(R, region.trees.filter(key => atHeight(region, layout, key)), draw(R, region.treeN)),
-    shrubs = some(R, (region.shrubs || []).filter(key => atHeight(region, layout, key)), draw(R, region.shrubN || [2, 4]));
+  /* always: the trees without which it would not be that place, first of all */
+  const trees = [
+      ...(region.always || []).filter(key => atHeight(region, layout, key)),
+      ...some(R, region.trees.filter(key => atHeight(region, layout, key) && !(region.always || []).includes(key)), draw(R, region.treeN))
+    ],
+    alwaysShrubs = region.alwaysShrubs || [],
+    shrubs = [
+      ...alwaysShrubs,
+      ...some(
+        R, (region.shrubs || []).filter(key => atHeight(region, layout, key) && !alwaysShrubs.includes(key)), draw(R, region.shrubN || [2, 4])
+      )
+    ];
   W.flora = [...trees, ...shrubs].map((key, i) => {
     const def = FLORA[key];
     return {
@@ -3651,6 +3984,8 @@ export function makeWorld(seed, opt = {}) {
       bloom: (def.bloom && (def.bloom[W.season] || def.bloom.all)) || null
     };
   });
+  if (region.panTree && W.dunes && W.dunes.pans.length)
+    W.flora.push({key: region.panTree, def: FLORA[region.panTree], share: 1, leaf: null, bloom: null, own: true});
   /* the corals of a reef round the land, after the plants of the land and by dice of their own */
   if (W.reef) {
     const reefDice = mkRng(seed * 5639 + 13);
@@ -3690,23 +4025,36 @@ export function makeWorld(seed, opt = {}) {
       return (!def.when || def.when.includes(W.season)) && atHeight(region, layout, key);
     }),
     /* the fungi have places of their own (fungi.js) */
-    isBase = key => LOW[key].kind === 'grass' || LOW[key].kind === 'reed' || LOW[key].kind === 'fungus',
+    isBase = key => LOW[key].kind === 'grass' || ['reed', 'fungus', 'lily'].includes(LOW[key].kind),
     flowers = lows.filter(key => !isBase(key) && !LOW[key].floor),
     floorDice = mkRng(W.seed * 7 + 3),
     floor = some(floorDice, lows.filter(key => LOW[key].floor), 4);
   /* the ground cover: two of the grasses, one kind of reed, and a handful of the flowers */
   const base = [
     ...some(R, lows.filter(key => LOW[key].kind === 'grass'), 2),
-    ...some(R, lows.filter(key => LOW[key].kind === 'reed'), 1)
+    ...some(R, lows.filter(key => LOW[key].kind === 'reed'), 1),
+    ...lows.filter(key => LOW[key].kind === 'lily') /* wherever there is still water for them */
   ];
-  W.low = [...base, ...some(R, flowers, draw(R, region.flowerN || [4, 6]))].map((key, i) => ({
+  /* what a season of this region is known for comes whatever the dice say (alwaysLow): a grass in the place of one of the
+     two that were drawn, a flower before the others */
+  const asked = ((region.alwaysLow && region.alwaysLow[W.season]) || []).filter(key => lows.includes(key)),
+    drawn = [...base, ...some(R, flowers, draw(R, region.flowerN || [4, 6]))],
+    grown = !asked.length
+      ? drawn
+      : [
+        ...[...asked.filter(isBase), ...base.filter(key => LOW[key].kind === 'grass' && !asked.includes(key))].slice(0, 2),
+        ...base.filter(key => LOW[key].kind !== 'grass'), ...asked.filter(key => !isBase(key)),
+        ...drawn.filter(key => !isBase(key) && !asked.includes(key))
+      ];
+  W.low = grown.map((key, i) => ({
     key: key, def: growsAs(key, W), k: i, amount: lerp(0.6, 1, R())
   }));
   /* and what covers the ground between them, by dice of its own: it changes nothing else of the world */
   for (const key of floor) W.low.push({key: key, def: growsAs(key, W), k: W.low.length, amount: lerp(0.6, 1, floorDice())});
   W.treeH = 0;
   for (const kind of W.flora)
-    if (!kind.def.small && !kind.def.solo && !kind.reef) W.treeH = Math.max(W.treeH, kind.def.h[1] * 0.9);
+    if (!kind.def.small && !kind.def.solo && !kind.def.emergent && !kind.reef) W.treeH = Math.max(W.treeH,
+      kind.def.h[1] * 0.9);
   plant(W, R);
   if (W.scene) {
     roost(W);
@@ -3723,6 +4071,13 @@ export function makeWorld(seed, opt = {}) {
       snow: lerp(330, 390, peakDice()) - (W.season === 'summer' ? 0 : 90)
     };
     /* mountains across the water, white to the shore (antarctic.js) */
+    if (region.peaks.wall) {
+      /* a single wall of them along one side of the land, on which the sun of the seed falls from aside (tibet.js) */
+      for (const part of ['h', 'tree', 'snow']) W.peaks[part] = lerp(...region.peaks[part], peakDice());
+      W.peaks.wall = {
+        az: W.light.az + (peakDice() < 0.5 ? -1 : 1) * lerp(1, 1.8, peakDice()), wide: lerp(...region.peaks.wall.wide, peakDice())
+      };
+    }
     if (strait) {
       for (const part of ['h', 'tree', 'snow']) W.peaks[part] = lerp(...strait[part], peakDice());
       W.peaks.open = {az: seaward(W), wide: lerp(...strait.open, peakDice())};
@@ -3733,6 +4088,7 @@ export function makeWorld(seed, opt = {}) {
   animals(W, R);
   colony(W);
   haulOut(W);
+  if (W.lava || region.folk) shoreFolk(W);
   offing(W);
   if (region.gardens) {
     W.garden = {ways: stretches(W)};
@@ -3741,6 +4097,7 @@ export function makeWorld(seed, opt = {}) {
     if (region.gardens.grazer) grazers(W);
   }
   bands(W);
+  perches(W);
   /* the great school of a kelp forest is laid where the eye will be looking, so once that is known (school.js) */
   const sardines = takeSardines(W);
   begin(W);
@@ -3760,12 +4117,15 @@ export function makeWorld(seed, opt = {}) {
      the sky has said by now */
   W.wind = windOf(mkRng(seed * 8123 + 61)(), W.light.wind, W.under);
   W.swell = swellOf(W.wind);
+  growlers(W);
   passages(W, W.passers, W.hill);
+  afloat(W);
+  salmonRun(W);
   crowds(W);
   bandRises(W);
   showers(W);
   fungi(W);
-  W.title = (region.titles && region.titles[layout]) || region.title;
+  W.title = (W.lagoon && W.lagoon.title) || (region.titles && region.titles[layout]) || region.title;
   W.sub = [season.name || W.season, hour(W)].join(', ');
   W.where = (W.reef && W.part && W.part.bySea) || region.where;
   if (W.scene) {

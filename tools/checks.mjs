@@ -2,6 +2,9 @@
 //   node tools/checks.mjs          everything, with seeds 1 to 50
 //   node tools/checks.mjs 300      the same with seeds 1 to 300
 // 1. Every module under src/ and tools/ parses, and the page's own find each other: what one imports, another exports.
+//    And a world of every region is painted for some seconds, without a screen (headless.mjs): a name that a painter uses and nothing gives
+//    is not seen by the parser (a merge lost two of them so, 2026-12-24). A painter that is seldom called is not reached so either:
+//    unknown.mjs reads every module for such names.
 // 2. A seed fixes the world: each is made twice, the second time in the opposite order, so that a world that leans on the one made
 //    before it shows as well. Math.random is taken away the whole time: a world that asks for it fails.
 //    The first time it is listened to as well (src/sound/ear.js): every voice has a level that can be played, and the world is the same as one
@@ -110,7 +113,7 @@ if (part) {
         if (group.cast) continue; /* a spectacle has the sky it asks for */
         const def = FAUNA[group.species.key], does = doing(def, when);
         /* far from any sea nothing lives that needs one */
-        if (world.biomeDef.inland && (def.form === 'crawl' || def.hab === 'swash' || def.needs === 'sea')) fault(`${at}: ${def.name}, far from any sea`);
+        if (world.biomeDef.inland && ((def.form === 'crawl' && !def.gator) || def.hab === 'swash' || def.needs === 'sea')) fault(`${at}: ${def.name}, far from any sea`);
         if (does === 'gone') fault(`${at}: ${def.name} would not be there`);
         if ((does === 'rest') !== !!group.rest) fault(`${at}: ${def.name} should ${does === 'rest' ? 'rest' : 'be about'}`);
         if ((PLAIN[when.hour] || []).includes(def.latin.split(' ')[0])) fault(`${at}: ${def.name}, of all animals`);
@@ -254,6 +257,10 @@ const modules = ['src', 'tools'].flatMap(folder => readdirSync(root + folder, {r
 const parsed = await shareOut(modules.map(file => () => node('--check', file)));
 parsed.forEach((run, i) => { if (run.status !== 0) fault(`${modules[i]} does not parse:\n${run.stderr}`); });
 if (!found.length) {
+  const run = await node('--expose-internals', 'tools/unknown.mjs');
+  if (run.status !== 0) fault(`a name that nothing gives (tools/unknown.mjs):\n${run.stdout}${run.stderr}`);
+}
+if (!found.length) {
   /* it starts, and every picture the shaders look into is there: an empty one draws black and says nothing (the mirror
      image of the water was lost so for an afternoon, 2026-12-21) */
   const pictures = `const U = globalThis.PW.paint.debug.U; PW.run(1, 5);
@@ -264,6 +271,27 @@ if (!found.length) {
   if (run.status !== 0) fault(`the page does not start (tools/headless.mjs):\n${run.stderr || run.error}`);
 }
 console.log(`${modules.length} modules read`);
+if (!found.length) {
+  const {BIOMES} = await import('../src/world/nature.js'), regions = Object.keys(BIOMES), began = performance.now(), hands = Math.min(4, HANDS);
+  const painted = keys => `const until = async there => {
+      for (let i = 0; !there() && i < 600; i++) { PW.run(0.2, 5); await new Promise(rest => setTimeout(rest, 0)); }
+    };
+    await until(() => PW.W);
+    for (const biome of ${JSON.stringify(keys)}) {
+      PW.another(7, {biome});
+      await until(() => PW.W.biome === biome && PW.W.seed === 7);
+      PW.run(3, 5);
+      console.log(PW.W.biome);
+    }
+    process.exit(0)`;
+  const parts = Array.from({length: hands}, (_, hand) => regions.filter((_, i) => i % hands === hand));
+  const runs = await shareOut(parts.map(keys => () => node('--import', './tools/headless.mjs', '--input-type=module', '--eval', painted(keys))));
+  for (const [i, run] of runs.entries()) {
+    const done = run.stdout.split('\n').map(line => line.trim()).filter(Boolean), left = parts[i].filter(key => !done.includes(key));
+    if (run.status !== 0 || run.stderr || left.length) fault(`a world of ${left[0] || parts[i].join(', ')} is not painted:\n${run.stderr.slice(0, 1500)}`);
+  }
+  console.log(`a world of each of ${regions.length} regions painted in ${((performance.now() - began) / 1000).toFixed(0)} s`);
+}
 
 /* 2. the worlds: each process has a run of seeds and the first one of the next run, so that every world is still made once after the
    seed before it and once after the seed behind it; what two processes made of the same seed must agree as well */
@@ -297,7 +325,7 @@ try {
   const ranges = readFileSync(new URL('../docs/RANGES.md', import.meta.url), 'utf8').replaceAll('\r', '');
   /* every kind that the lists of a region name, on its land, in its sea and in its gardens */
   const kindsOf = of => {
-    const keys = [...(of.trees || []), ...(of.shrubs || []), ...(of.low || []), ...(of.fauna || []), ...(of.smallLife || []), ...(of.shore || []).map(([key]) => key)];
+    const keys = [...(of.trees || []), ...(of.shrubs || []), ...(of.low || []), ...Object.keys(of.float || {}), ...(of.fauna || []), ...(of.smallLife || []), ...(of.shore || []).map(([key]) => key), ...(of.panTree ? [of.panTree] : [])];
     for (const sea of [of.reef, of.gardens]) if (sea) {
       keys.push(...(sea.trees || []), ...(sea.fauna || []), ...(sea.shoals || []), ...sea.garden.flatMap(([kinds]) => kinds));
       keys.push(...[...(sea.lead || []), ...sea.between, ...(sea.forest ? sea.forest.kelps : [])].map(([key]) => key));
@@ -394,6 +422,11 @@ try {
     if (BIOMES[biome].under ? isLand(lat, lon) : !isLand(lat, lon) && !isle) fault(`the mark of ${biome} (${lat}, ${lon}) lies ${isLand(lat, lon) ? 'on land' : 'in the sea'}`);
   }
   for (const {biome, parts} of PLACES) for (const key of parts || []) if (!(PARTS[biome] || []).some(part => part.key === key)) fault(`places.js names "${key}" in ${biome}, which has no such part`);
+  /* the numbers a later land calls its own (newlands.js) lie there: not two lands with the same, and none of the old ones that are kept */
+  const {LANDS} = await import('../src/world/newlands.js');
+  for (const [key, {PLACE}] of Object.entries(LANDS)) for (const seed of PLACE.good || []) {
+    if (kindOf(seed).biome !== key) fault(`${key} calls world ${seed} its own, but that lies in ${kindOf(seed).biome} (newlands.js)`);
+  }
   const random = mkRng(64), asked = PLACES.flatMap(place => about(place.biome, place).seasons.map(({key}) => ({biome: place.biome, place, season: key})));
   let right = 0;
   const TIMES = 50;

@@ -74,13 +74,14 @@ const capped = colour => {
    not the male's (a frigatebird's); angled: the wing has a sharp bend at the wrist (a gull's), not one curve; wave: how far the front edge of a broad wing stands forward at the
    wrist (a vulture's); b1, b2: how broad it is halfway the arm and halfway the hand, where its back edge is no plain
    curve: it bulges at the feathers of the arm and is drawn in at the body and before the fingers (an eagle's; c2 is then
-   its breadth where the fingers begin). 0: a plain curve */
+   its breadth where the fingers begin). 0: a plain curve. gape: the colour of the bare skin at the root of the bill and round
+   the eye (a macaw's) */
 const BASE = {
   bb: 0.13, bf: 0.07, bd: 0.05, bw: 0.045, nl: 0.04, na: 0, nw: 0.035, tuck: 0, hl: 0.05, hd: 0.035, bk: 0.03,
   bkw: 0.012, bc: 0, bill: 'spear', tl: 0.12, tw: 0.05, tail: 'square', pin: 0, lg: 0, rw: 0.04, ar: 0.42, c0: 0.2,
   c1: 0.19, c2: 0.08, fing: 0, fl: 0, af: 0.08, hb: 0.2, hold: [0.04, -0.02], mid: 0.08, amp: 0.5, hamp: 0.25, lag: 0.1,
   fold: 0.3, down: 0.6, fq: 4, mode: 'row', gl: 0, fg: 0.35, rock: 0, form: '', ears: 0, swerve: 0, sits: 0, hen: null,
-  angled: 0, wave: 0, b1: 0, b2: 0
+  angled: 0, wave: 0, b1: 0, b2: 0, gape: null
 },
   SMALL = {small: 1, swift: 1, swallow: 1, beeeater: 1, dove: 1, parakeet: 1, nightjar: 1, bat: 1, auk: 1};
 const BUILD = {
@@ -214,6 +215,33 @@ const BUILD = {
     c0: 0.18, c1: 0.16, c2: 0.04, af: 0.15, hb: 0.4, tl: 0.28, tw: 0.03, tail: 'wedge', bk: 0.02, bkw: 0.018,
     bill: 'hook', amp: 0.45, fq: 3
   },
+  /* a cockatoo: broad round wings, a large blunt head with a hooked bill, a broad tail. A galah rows along with deep
+     quick strokes and tips from side to side; a black cockatoo beats slowly, as if it were heavier than it is */
+  cockatoo: {
+    bb: 0.14, bf: 0.09, bd: 0.062, bw: 0.056, hl: 0.07, hd: 0.066, c0: 0.23, c1: 0.22, c2: 0.09, af: 0.1, hb: 0.28, tl: 0.17,
+    tw: 0.06, tail: 'fan', bk: 0.022, bkw: 0.022, bill: 'hook', amp: 0.55, fq: 3
+  },
+  /* a great macaw: a long body that runs out in a tail as long again, a large head with a deep hooked bill, broad wings
+     that end in a point; it rows on, with quick beats that do not go deep */
+  macaw: {
+    bb: 0.13, bf: 0.085, bd: 0.055, bw: 0.05, nl: 0.02, nw: 0.055, hl: 0.075, hd: 0.064, bk: 0.05, bkw: 0.036, bill: 'macaw', tl: 0.38,
+    tw: 0.042, tail: 'wedge', ar: 0.42, c0: 0.2, c1: 0.2, c2: 0.055, fing: 3, fl: 0.025, af: 0.12, hb: 0.36, hold: [0.02, -0.06],
+    mid: 0.04, amp: 0.42, hamp: 0.22, fold: 0.3, fq: 4.2
+  },
+  /* a toucan: a bill as long as its body, short round wings; some quick beats, and then it glides, sinking a little */
+  toucan: {
+    bb: 0.16, bf: 0.09, bd: 0.075, bw: 0.065, nl: 0.045, nw: 0.07, hl: 0.085, hd: 0.075, bk: 0.24, bkw: 0.07, bill: 'great', tl: 0.24,
+    tw: 0.055, tail: 'square', ar: 0.42, c0: 0.26, c1: 0.25, c2: 0.13, fing: 5, fl: 0.035, af: 0.05, hb: 0.14, hold: [0.02, -0.05],
+    amp: 0.5, hamp: 0.25, fq: 4, mode: 'flap', gl: 0.45, fg: 0.9
+  },
+  /* a hornbill: a long neck and a great bill that curves down, on it a casque; broad wings with deep fingers, a long tail.
+     Some slow, heavy beats, and then it sails. casque: how high that stands over the bill, and whether it turns up */
+  hornbill: {
+    bb: 0.15, bf: 0.1, bd: 0.062, bw: 0.058, nl: 0.075, na: 0.06, nw: 0.045, hl: 0.07, hd: 0.052, bk: 0.155, bkw: 0.036, bc: 0.35,
+    bill: 'casque', casque: [0.055, 1], tl: 0.24, tw: 0.075, tail: 'fan', ar: 0.42, c0: 0.25, c1: 0.27, c2: 0.17, fing: 6, fl: 0.06,
+      af: 0.05,
+    hb: 0.12, hold: [0.05, -0.02], amp: 0.5, hamp: 0.25, fq: 3.4, mode: 'flap', gl: 0.45, fg: 0.45
+  },
   /* a nightjar: long wings and a long tail, a large flat head with hardly a bill; it beats slowly and sails, silent */
   nightjar: {
     bb: 0.13, bf: 0.07, bd: 0.045, bw: 0.045, nl: 0, hl: 0.07, hd: 0.045, bk: 0.01, bkw: 0.01, tl: 0.2, tw: 0.055,
@@ -250,16 +278,55 @@ const KIND = {
   Coloeus: 'corvid', Rissa: 'gull', Chlidonias: 'tern', Fulmarus: 'shearwater', Ardenna: 'shearwater',
   Macronectes: 'shearwater', Pagodroma: 'shearwater', Daption: 'shearwater', Oceanites: 'shearwater', Leucocarbo: 'cormorant', Chionis: 'dove', Uria: 'auk', Alle: 'auk',
   Delichon: 'swallow', Progne: 'swallow', Tachycineta: 'swallow', Petrochelidon: 'swallow', Ptyonoprogne: 'swallow', Aeronautes: 'swift',
+  Coracopsis: 'cockatoo', Agapornis: 'parakeet', Falculea: 'corvid', Phedina: 'swallow', Polyboroides: 'buzzard',
+  Melopsittacus: 'parakeet', Eolophus: 'cockatoo', Cacatua: 'cockatoo', Calyptorhynchus: 'cockatoo', Nymphicus: 'parakeet',
   /* what flies at night (hours.js) */
-  Tyto: 'owl', Strix: 'owl', Caprimulgus: 'nightjar', Chordeiles: 'nightjar', Pipistrellus: 'bat', Tadarida: 'bat',
-  Noctilio: 'bat', Eidolon: 'fruitbat', Pteropus: 'fruitbat'
+  Tyto: 'owl', Strix: 'owl', Caprimulgus: 'nightjar', Chordeiles: 'nightjar', Eurostopodus: 'nightjar', Pipistrellus: 'bat', Tadarida: 'bat',
+  Anodorhynchus: 'macaw', Ramphastos: 'toucan', Myiopsitta: 'parakeet', Rynchops: 'tern', Phaetusa: 'tern', Nannopterum: 'cormorant',
+  Rostrhamus: 'kite', Elanoides: 'kite',
+  Noctilio: 'bat', Eidolon: 'fruitbat', Pteropus: 'fruitbat',
+  /* of the dry south of Africa (namib.js) */
+  Torgos: 'vulture', Melierax: 'buzzard', Pterocles: 'dove',
+  /* of the steppe (steppe.js) */
+  Circus: 'buzzard', Ichthyaetus: 'gull',
+  Caracara: 'buzzard', Enicognathus: 'parakeet',
+  Vultur: 'vulture', Geranoaetus: 'buzzard', Orochelidon: 'swallow', Systellura: 'nightjar',
+  /* of the rain forest of Borneo (borneo.js) */
+  Buceros: 'hornbill', Anthracoceros: 'hornbill', Aerodramus: 'swift', Spilornis: 'buzzard',
+  /* of New Zealand (aotearoa.js) */
+  Nestor: 'cockatoo', Hemiphaga: 'dove'
 };
 const GENERA = {
+  /* a kea and a kaka: heavy parrots with a short tail, broad wings and a long hooked bill. A great pigeon with a small
+     head on a deep breast. A tui and a bellbird: slim, the bill thin and bent. A fantail: half of it is its
+     fan */
+  Nestor: {nl: 0.035, hl: 0.062, hd: 0.05, bk: 0.036, bkw: 0.018, bd: 0.062, bw: 0.058, c0: 0.22, c1: 0.22, c2: 0.1,
+    tl: 0.15, tw: 0.055, amp: 0.45},
+  Hemiphaga: {bd: 0.082, bw: 0.074, hl: 0.05, hd: 0.036, c0: 0.24, c1: 0.23, c2: 0.09, tl: 0.21, tw: 0.055, amp: 0.55},
+  Prosthemadera: {bb: 0.14, bf: 0.085, bd: 0.057, bw: 0.052, hl: 0.055, hd: 0.042, bk: 0.045, bkw: 0.01, bc: 0.5,
+    tl: 0.23, tw: 0.05, tail: 'fan', c0: 0.22, c1: 0.2, c2: 0.07},
+  Anthornis: {bb: 0.14, bf: 0.085, bd: 0.055, bw: 0.05, hl: 0.055, hd: 0.042, bk: 0.038, bkw: 0.01, bc: 0.4, tl: 0.22,
+    tw: 0.045, tail: 'fork', c0: 0.2, c1: 0.18, c2: 0.055},
+  Rhipidura: {bb: 0.13, bf: 0.085, bd: 0.055, bw: 0.05, hl: 0.06, hd: 0.052, bk: 0.018, bkw: 0.012, tl: 0.4, tw: 0.17,
+    tail: 'fan', c0: 0.22, c1: 0.2, c2: 0.09, amp: 0.6},
+  Anthracoceros: {casque: [0.04, 0], bk: 0.135, bkw: 0.034, fq: 3.6},
+  Spilornis: {c0: 0.24, c1: 0.25, c2: 0.17, hold: [0.17, 0.05], tl: 0.14, tw: 0.075, tail: 'fan', hd: 0.05},
+  /* a skimmer: a bill like a knife, its lower half the longer; long wings that it holds and beats above its back, to keep
+     them clear of the water */
+  Rynchops: {
+    bk: 0.09, bkw: 0.02, bill: 'skim', tl: 0.09, tw: 0.045, c0: 0.12, c1: 0.115, c2: 0.024, bd: 0.042, bw: 0.042, hold: [0.2, -0.1],
+    mid: 0.3, amp: 0.4, fq: 3
+  },
+  Phaetusa: {tl: 0.1, tw: 0.05, bk: 0.066, bkw: 0.017, bd: 0.042, bw: 0.04, c0: 0.14, c1: 0.13, c2: 0.03, fq: 3},
+  Rostrhamus: {tail: 'square', tl: 0.17, tw: 0.075, c0: 0.25, c1: 0.255, c2: 0.13, af: 0.1, hb: 0.2, hold: [0, -0.1], bk: 0.032, gl: 0.6, fg: 0.4},
+  Anodorhynchus: {gape: [0.98, 0.78, 0.07]},
   Ciconia: {nl: 0.15, mode: 'soar', gl: 0.95, fg: 0.12},
   Phoeniconaias: {
     bb: 0.1, bd: 0.045, bw: 0.04, nl: 0.28, na: -0.08, nw: 0.016, bk: 0.05, bkw: 0.018, bc: 0.5, bill: 'bent', tl: 0.05,
     lg: 0.3, c0: 0.15, c1: 0.14, c2: 0.04, fing: 0, af: 0.08, hb: 0.2, amp: 0.45, fq: 4
   },
+  /* a condor: the wing as broad at the hand as at the body, held flat, its fingers long and spread */
+  Vultur: {c0: 0.29, c1: 0.3, c2: 0.24, fing: 7, fl: 0.11, ar: 0.41, hold: [0.05, 0.05], tl: 0.12, tw: 0.07, nl: 0.045, hd: 0.034},
   Cathartes: {
     hold: [0.27, 0.04], rock: 0.12, tl: 0.14, c0: 0.22, c1: 0.23, c2: 0.15, fing: 6, fl: 0.07, hd: 0.025, hl: 0.035
   },
@@ -306,6 +373,8 @@ const GENERA = {
   Streptopelia: {tl: 0.2, tw: 0.065}, Spilopelia: {tl: 0.23, tw: 0.06},
   Trichoglossus: {bd: 0.055, bw: 0.05, tl: 0.2, tw: 0.035, c0: 0.17, c1: 0.14, c2: 0.03},
   Coloeus: {hl: 0.055, bk: 0.028, bkw: 0.015, tl: 0.15, c0: 0.2, c1: 0.2, c2: 0.1, fing: 4, fl: 0.04},
+  /* a swallow-tailed kite: long thin wings, and a tail as deeply forked as a swallow's, as long as half its span */
+  Elanoides: {tail: 'deep', tl: 0.27, tw: 0.045, c0: 0.16, c1: 0.15, c2: 0.04, fing: 0, af: 0.24, hb: 0.6, gl: 0.95},
   Fregata: {hen: [0.86, 0.85, 0.82]},
   /* a barn owl: slighter, its wings longer and narrower than those of an owl of the woods, its tail short */
   Tyto: {bd: 0.06, bw: 0.06, hl: 0.065, hd: 0.075, c0: 0.22, c1: 0.23, c2: 0.13, tl: 0.09, gl: 0.45},
@@ -322,10 +391,65 @@ const GENERA = {
     bb: 0.13, bf: 0.09, bd: 0.055, bw: 0.05, hl: 0.055, hd: 0.04, bk: 0.045, bkw: 0.012, tl: 0.085, tw: 0.04, ar: 0.4,
     c0: 0.21, c1: 0.17, c2: 0.02, af: 0.1, hb: 0.42, amp: 0.5
   },
+  /* a rosy starling is built as one; the larks of the steppe: broad wings, a stout bill */
+  Pastor: {
+    bb: 0.13, bf: 0.09, bd: 0.055, bw: 0.05, hl: 0.055, hd: 0.04, bk: 0.038, bkw: 0.014, tl: 0.095, tw: 0.04, ar: 0.4, c0: 0.21,
+    c1: 0.17, c2: 0.02, af: 0.1, hb: 0.42, amp: 0.5
+  },
+  Melanocorypha: {bb: 0.13, bf: 0.08, bd: 0.052, bw: 0.05, hl: 0.05, hd: 0.042, bk: 0.026, bkw: 0.018, tl: 0.13, tw: 0.05, c0: 0.23, c1: 0.21, c2: 0.045},
+  Alauda: {bb: 0.13, bf: 0.075, bd: 0.046, bw: 0.046, hl: 0.046, hd: 0.036, bk: 0.024, bkw: 0.011, tl: 0.14, tw: 0.045, c0: 0.21, c1: 0.2, c2: 0.05},
+  /* a harrier: slender, long narrow wings held up in a V as it glides, a long tail */
+  Circus: {bd: 0.04, bw: 0.036, hl: 0.042, hd: 0.034, bk: 0.018, tl: 0.21, tw: 0.045, c0: 0.16, c1: 0.17, c2: 0.06, fing: 4, hold: [0.24, 0.08], gl: 0.62,
+    fg: 0.35},
+  /* a sandgrouse: a pigeon's body on long pointed wings, two thin feathers for a tail */
+  Pterocles: {bd: 0.075, bw: 0.07, hl: 0.05, hd: 0.045, bk: 0.02, c0: 0.17, c1: 0.145, c2: 0.03, tl: 0.2, tw: 0.035, tail: 'diamond',
+    gl: 0.05},
+  /* the lappet-faced vulture: the broadest wings of all, a short tail, a huge bill */
+  Torgos: {c0: 0.225, c1: 0.24, c2: 0.14, fing: 7, fl: 0.08, hold: [0.08, 0.02], hl: 0.045, hd: 0.035, bk: 0.03, bkw: 0.02, tl: 0.11},
+  /* a chanting goshawk: long in the wing for its kin, and in the tail */
+  Melierax: {tl: 0.23, tw: 0.055, c0: 0.17, c1: 0.16, c2: 0.07, hold: [0.12, 0.03]},
+  Philetairus: {
+    bb: 0.13, bf: 0.08, bd: 0.06, bw: 0.055, hl: 0.055, hd: 0.05, bk: 0.026, bkw: 0.02, bill: 'heavy', tl: 0.1,
+    tw: 0.04, ar: 0.46, c0: 0.2, c1: 0.17, c2: 0.06, af: 0.06, hb: 0.2, amp: 0.6
+  },
+  Onychognathus: {bb: 0.14, bf: 0.09, bd: 0.055, bw: 0.05, hl: 0.055, hd: 0.042, bk: 0.036, bkw: 0.012, tl: 0.17, ar: 0.42, c0: 0.2,
+    c1: 0.18, c2: 0.05},
   Quelea: {
     bb: 0.13, bf: 0.08, bd: 0.06, bw: 0.055, hl: 0.055, hd: 0.048, bk: 0.026, bkw: 0.022, bill: 'heavy', tl: 0.11,
     tw: 0.04, ar: 0.46, c0: 0.2, c1: 0.17, c2: 0.06, af: 0.06, hb: 0.2, amp: 0.6
   },
+  /* a budgerigar: small and slender, pointed in wing and tail; a zebra finch: a quelea, smaller and shorter; a black
+     cockatoo: the longer tail */
+  Melopsittacus: {bd: 0.05, bw: 0.045, hl: 0.055, hd: 0.046, c0: 0.17, c1: 0.14, c2: 0.03, tl: 0.27, tw: 0.026},
+  Taeniopygia: {
+    bb: 0.14, bf: 0.09, bd: 0.066, bw: 0.06, hl: 0.06, hd: 0.052, bk: 0.026, bkw: 0.024, bill: 'heavy', tl: 0.12, tw: 0.04,
+    ar: 0.46, c0: 0.21, c1: 0.18, c2: 0.06, af: 0.06, hb: 0.2, amp: 0.6
+  },
+  /* of Madagascar. The vasa: a black parrot with a small pale bill, a long neck and a long tail, slow as a crow. A
+     lovebird: a stump of a parrot, hardly any tail. The sickle-billed vanga: a white bird with black wings and a long
+     thin bill bent down like a sickle. A drongo: slim, its long tail forked and turned out. A fody: a stout finch. A
+     hoopoe: broad round wings, a long thin bill. The martin: short-tailed. The harrier-hawk: broad wings,
+       a small head */
+  Coracopsis: {nl: 0.045, hl: 0.055, hd: 0.048, bk: 0.02, bkw: 0.02, bd: 0.055, bw: 0.05, c0: 0.2, c1: 0.2, c2: 0.1,
+    tl: 0.23, tw: 0.055, amp: 0.45},
+  Agapornis: {bd: 0.062, bw: 0.056, hl: 0.065, hd: 0.058, c0: 0.18, c1: 0.16, c2: 0.03, tl: 0.13, tw: 0.04, tail: 'fan',
+    amp: 0.55},
+  Falculea: {bill: 'spear', bk: 0.12, bkw: 0.016, bc: 1.1, hl: 0.055, hd: 0.042, tl: 0.17, fing: 4, fl: 0.04, c1: 0.21,
+    c2: 0.1},
+  Dicrurus: {bb: 0.13, bd: 0.05, bw: 0.045, hl: 0.055, hd: 0.044, bk: 0.03, tl: 0.27, tw: 0.055, tail: 'fork', c0: 0.2,
+    c1: 0.18, c2: 0.05},
+  Foudia: {
+    bb: 0.14, bf: 0.09, bd: 0.062, bw: 0.056, hl: 0.06, hd: 0.05, bk: 0.028, bkw: 0.022, bill: 'heavy', tl: 0.13,
+      tw: 0.04, ar: 0.46,
+    c0: 0.2, c1: 0.18, c2: 0.06, af: 0.06, hb: 0.2, amp: 0.6
+  },
+  Upupa: {bd: 0.05, bw: 0.045, hl: 0.055, hd: 0.036, bk: 0.075, bkw: 0.009, bc: 0.2, tl: 0.17, tw: 0.05, c0: 0.25,
+    c1: 0.27, c2: 0.13, hb: 0.12, af: 0.06, amp: 0.6},
+  Phedina: {tl: 0.12, tail: 'square', pin: 0, bd: 0.05, bw: 0.05, c0: 0.18, c1: 0.16, c2: 0.035},
+  Polyboroides: {hl: 0.04, hd: 0.028, nl: 0.03, c0: 0.24, c1: 0.26, c2: 0.17, tl: 0.2, tw: 0.075, tail: 'fan',
+    hold: [0.05, 0]},
+  Calyptorhynchus: {tl: 0.23, tw: 0.065, c0: 0.22, c1: 0.21, c2: 0.11, amp: 0.45},
+  Nymphicus: {hl: 0.055, hd: 0.046, c0: 0.17, c1: 0.15, c2: 0.035, tl: 0.26, tw: 0.03},
   Agelaius: {
     bb: 0.14, bf: 0.08, bd: 0.055, bw: 0.05, hl: 0.055, hd: 0.04, bk: 0.038, bkw: 0.015, tl: 0.2, tw: 0.05, tail: 'fan',
     ar: 0.45, c0: 0.21, c1: 0.2, c2: 0.06, af: 0.07, hb: 0.24, amp: 0.55
@@ -355,6 +479,10 @@ const GENERA = {
    And the cranes. The sandhill: a shorter neck, bill and legs, slimmer wings, and a stroke up that is a quick flick. The
    white-naped: the longest neck and legs, and a narrow hand */
 const SPECIES = {
+  /* a wedge-tailed eagle: long in the wing, that it holds up in a V, and long in the tail, which comes to a point */
+  'Aquila audax': {
+    c0: 0.19, b1: 0.22, c1: 0.215, b2: 0.2, c2: 0.16, fing: 7, hold: [0.16, 0.04], tl: 0.2, tw: 0.065, tail: 'diamond'
+  },
   'Antigone canadensis': {
     nl: 0.165, nw: 0.024, hl: 0.042, hd: 0.028, bk: 0.062, bkw: 0.013, lg: 0.14, c0: 0.2, c1: 0.2, c2: 0.12, fl: 0.055,
     down: 0.7, amp: 0.36
@@ -369,6 +497,10 @@ const SPECIES = {
   'Haliaeetus leucocephalus': {
     c0: 0.19, b1: 0.212, c1: 0.21, b2: 0.195, c2: 0.165, af: 0.12, hb: 0.13, hold: [0.01, 0.01], nl: 0.038, bk: 0.04,
     bkw: 0.023, tl: 0.125, tw: 0.065, tail: 'fan'
+  },
+  'Haliaeetus vociferoides': {
+    c0: 0.2, b1: 0.25, c1: 0.245, b2: 0.21, c2: 0.175, af: 0.15, hb: 0.15, hold: [0.04, 0.01], tl: 0.085, tw: 0.065,
+    tail: 'fan'
   },
   'Aquila chrysaetos': {
     c0: 0.155, b1: 0.235, c1: 0.222, b2: 0.19, c2: 0.168, af: 0.2, hb: 0.17, hold: [0.17, 0.03], nl: 0.035, hl: 0.052,
@@ -908,7 +1040,8 @@ function setLevels(size, distance) {
 /* THE PLUMAGE, from nature.js: col the back and the upper wing, under the belly and the lining of the wing below, fore
    the upper wing along its front edge (a greylag's pale forewing), flight the long feathers of the wing (above, and
    below unless flightu says), tip the tips of the long feathers of the hand, head and tailc (or pale for both: an
-   eagle's), bill, legc, carpal (a dark patch at the wrist below). A crane's long neck: head is the colour of it, stripe
+   eagle's), bill, legc, carpal (a dark patch at the wrist below), lining (the fore half of the wing below,
+   where it has not the colour of the belly). A crane's long neck: head is the colour of it, stripe
    runs from the eye down both its sides, and cap lies on the crown */
 function plumage(def) {
   if (def._fp) return def._fp;
@@ -918,7 +1051,7 @@ function plumage(def) {
     /* the feet a goose lets down are those it walks on */
     walks = frame(def).kind === 'goose' && !def.legc ? ashore(def) : null;
   return (def._fp = {
-    cov: colour, fore: def.fore || colour, und: under, fl: flight,
+    cov: colour, fore: def.fore || colour, und: under, lin: def.lining || under, fl: flight,
     flu: def.flightu || def.flight || mix3(colour, under, 0.5), hand: def.flight || colour,
     handu: def.flightu || def.flight || mix3(colour, under, 0.5), tip: def.tip || null,
     hd: def.head || def.pale || colour, tl: def.tailc || def.pale || colour,
@@ -1383,7 +1516,7 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
       upperShown = wingFacing >= 0,
       wingDim = k ? 1 : 0.86;
     /* a bat's wing is one skin (build.ears: a bat) */
-    const foreColour = shade(build.ears ? colours.fl : upperShown ? colours.fore : colours.und, wingLight, wingDim),
+    const foreColour = shade(build.ears ? colours.fl : upperShown ? colours.fore : colours.lin, wingLight, wingDim),
       flightColour = shade(upperShown ? colours.fl : colours.flu, wingLight, wingDim),
       handColour = shade(upperShown ? colours.hand : colours.handu, wingLight, wingDim),
       tipColour = colours.tip ? shade(colours.tip, wingLight, wingDim) : handColour,
@@ -1425,6 +1558,12 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
     }
     /* a broad wing in bands, side by side, each running on from the body over the wrist to where the fingers begin: the
        last of them is the back edge */
+    /* the white tips of the long feathers, a pale hem along the back of the wing (hem: its colour) */
+    if (def.hem) {
+      strokeIndex = 180 + k;
+      onWing(0.16, 0.97, 0.98, 0.95, 0.045 * size, shade(def.hem, above ? topLight : bellySideLight), shade(def.hem,
+        above ? topLight : bellySideLight), 0, 0.2, wingLift + 0.004, levelBody);
+    }
     if (edged) edgedWing(flightColour, handColour, wingLift, 140 + k * 20);
     else if (blunt) {
       const broadest = Math.max(broadBody, broadWrist),
@@ -1656,6 +1795,66 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
         kinkY + Math.sin(billAngle - 0.9) * billLength * 0.5, 0, billWidth * 1.3, billColour,
         shade(def.billtip || [0.08, 0.06, 0.06], sideLight), 1, 0.3, 0.034, levelBody
       );
+    } else if (build.bill === 'macaw') {
+      /* it curves over and down to its point; under it the lower half, short */
+      stroke(
+        billX - headLength * 0.05, billY - billWidth * 0.35, 0, billX + billLength * 0.25, billY - billWidth * 0.6, 0,
+        billX + billLength * 0.35, billY - billWidth * 0.95, 0, billWidth * 0.8, times(billColour, 0.8), billColour, 2, 0.2, 0.0335,
+        levelBody
+      );
+      stroke(
+        billX - headLength * 0.22, billY + billWidth * 0.3, 0, billX + billLength * 0.95, billY + billWidth * 0.35, 0,
+        billX + billLength * 0.75, billY - billWidth * 1.5, 0, billWidth * 1.15, billColour, times(billColour, 0.85), 1, 0.2, 0.034,
+        levelBody
+      );
+    } else if (build.bill === 'great') {
+      /* a toucan's: deep, orange, its ridge redder, a black band at its root and a black spot at its end */
+      const dark = shade([0.03, 0.03, 0.035], sideLight),
+        red = shade([0.86, 0.2, 0.03], sideLight),
+        at = (share, drop) => [billX + (tipX - billX) * share, billY + (tipY - billY) * share - drop * billWidth],
+        part = (p0, p1, p2, width, c1, shape, lift, opacity) =>
+          stroke(p0[0], p0[1], 0, p1[0], p1[1], 0, p2[0], p2[1], 0, width, c1, times(c1, 0.92), shape, 0.2, lift, opacity);
+      part(at(-0.04, 0.05), at(0.5, 0), at(0.98, 0.5), billWidth, billColour, 2, 0.034, levelBody);
+      part(at(0, -0.05), at(0.35, 0.02), at(0.75, 0.15), billWidth * 1.02, billColour, 2, 0.0342, levelBody);
+      part(at(0.05, -0.36), at(0.5, -0.38), at(0.9, 0.05), billWidth * 0.24, red, 2, 0.0346, levelFins);
+      part(at(0.8, 0.1), at(0.92, 0.3), at(1, 0.75), billWidth * 0.62, dark, 2, 0.0348, levelBody);
+      part(at(0.01, -0.45), at(-0.01, 0.05), at(0.01, 0.5), billLength * 0.09, dark, 0, 0.035, levelFins);
+    } else if (build.bill === 'casque') {
+      /* the bill, pale, bent down to its point; on its root the casque, red to yellow, that turns up at its end like a
+         horn (a rhinoceros hornbill's) or runs level to a blunt end (a pied hornbill's) */
+      const [high, turned] = build.casque,
+        tall = high * size,
+        horn = shade(def.casque || colours.bill, sideLight),
+        hornEnd = shade(def.casque2 || colours.bill, sideLight),
+        root = shade(def.casque ? mix3(def.casque, colours.bill, 0.45) : colours.bill, sideLight);
+      stroke(
+        billX - headLength * 0.25, billY - billWidth * 0.1, 0, billX + billLength * 0.5, billY + billWidth * 0.12, 0, billX + billLength,
+        billY - billWidth * 1.15, 0, billWidth * 1.3, root, billColour, 1, 0.2, 0.034, levelBody
+      );
+      stroke(
+        billX - headLength * 0.5, billY + billWidth * 0.75, 0, billX + billLength * 0.22, billY + billWidth * 0.95 + tall * 0.15, 0,
+        billX + billLength * (turned ? 0.52 : 0.58), billY + billWidth * (turned ? 1.1 : 0.7) + tall * turned, 0,
+          tall * (turned ? 0.62 : 0.8), horn,
+        hornEnd, turned ? 2 : 0, 0.2, 0.0345, levelBody
+      );
+      if (def.casqueline) {
+        const line = shade(def.casqueline, sideLight);
+        stroke(
+          billX - headLength * 0.1, billY + billWidth * 0.5, 0, billX + billLength * 0.2, billY + billWidth * 0.6, 0,
+            billX + billLength * 0.42,
+          billY + billWidth * 0.62, 0, billWidth * 0.26, line, line, 2, 0.2, 0.0352, levelFins
+        );
+      }
+    } else if (build.bill === 'skim') {
+      const dark = shade([0.04, 0.035, 0.035], sideLight),
+        blade = (length, drop, colour, end, lift) =>
+          stroke(
+            billX - headLength * 0.2, billY - drop * billWidth * 0.4, 0, billX + billLength * length * 0.5,
+            billY - drop * billWidth * 0.7, 0, billX + billLength * length, billY - drop * billWidth, 0, billWidth * 1.2, colour, end, 1,
+            0.2, lift, levelBody
+          );
+      blade(1.2, 0.6, billColour, dark, 0.034);
+      blade(0.85, -0.2, billColour, dark, 0.0345);
     } else
       stroke(
         billX - headLength * 0.15, billY, 0, (billX + tipX) * 0.5, (billY + tipY) * 0.5, 0, tipX,
@@ -1704,6 +1903,20 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
           sign * tailWidth * 0.36 * wide, t0, sign * tailWidth * 0.1, tailWidth * wide * 1.3, 1, sign ? 0.02 : 0.021
         );
       }
+    }
+    /* a black band across a white tail, near its end (band: its colour) */
+    if (def.band) {
+      const bandColour = above ? shade(def.band, topLight) : shade(def.band, bellySideLight),
+        at = lerp(t0, t1, 0.72),
+        reach = tailWidth * 1.02;
+      strokeIndex = 68;
+      layOn(
+        stroke(
+          at + tailLength * 0.05, 0, -reach, at, 0, 0, at + tailLength * 0.05, 0, reach, tailLength * 0.24, bandColour, bandColour, 0, 0.2,
+            0.024,
+          levelBody
+        ), tailUp
+      );
     }
     if (form === 'pins') {
       tailStroke(t0, 0, (t0 + t1) * 0.5, 0, t1, 0, tailWidth * 1.6, 2);
@@ -1813,6 +2026,21 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
       );
     }
     return;
+  }
+  if (build.gape) {
+    /* the bare skin of a macaw: a curve behind the lower half of its bill, and a ring round the eye */
+    const skin = shade(build.gape, sideLight),
+      out = side * headDepth * 0.42;
+    strokeIndex = 84;
+    stroke(
+      headX + headLength * 0.3, headY - headDepth * 0.02, out, headX + headLength * 0.24, headY - headDepth * 0.25, out,
+      headX + headLength * 0.36, headY - headDepth * 0.48, out, headDepth * 0.2, skin, skin, 2, 0.2, 0.0362, levelFins
+    );
+    stroke(
+      headX - headLength * 0.02, headY + headDepth * 0.24, out, headX + headLength * 0.1, headY + headDepth * 0.26, out,
+      headX + headLength * 0.22, headY + headDepth * 0.24, out, headDepth * 0.5, skin, skin, 3, 0.2, 0.0365,
+      levelFins * (1 - smooth(0.6, 0.9, upSeen))
+    );
   }
   strokeIndex = 81;
   {

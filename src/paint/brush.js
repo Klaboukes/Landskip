@@ -164,6 +164,9 @@ export const uniforms = {
   uSea: {value: 0},
   uWaterC: {value: new THREE.Vector3(0.012, 0.045, 0.065)},
   uLit: {value: new THREE.Vector3(0.1, 0.2, 0.25)},
+  /* water with a colour of its own (a lagoon red with algae): that colour under this light, and how much of it shows
+     against the sky that lies in it; under 0 the other way, a sheet so still that it is all mirror. 0: any other water */
+  uBrine: {value: new THREE.Vector4(0, 0, 0, 0)},
   uBed: {value: -30},
   uClear: {value: 1},
   uTop: {value: 1e9},
@@ -182,6 +185,7 @@ export const uniforms = {
      way the swell runs under water, uSurge: where its waves are now (wind.js; paint.js sets them) */
   uIce: {value: 0},
   uSurf: {value: 1}, /* how much surf runs up the shore */
+  uStill: {value: new THREE.Vector3(1e6, 1e6, 1)}, /* a lagoon, where none does: x, z, how far it reaches */
   uIceS: {value: new THREE.Vector3(0.8, 0.8, 0.85)},
   uIceB: {value: new THREE.Vector3(0.3, 0.36, 0.4)},
   uBank: {value: new THREE.Vector4(1, 0, 0, 0)},
@@ -197,6 +201,8 @@ export const uniforms = {
   uSwell: {value: new THREE.Vector2(1, 0)},
   uSurge: {value: new THREE.Vector3()},
   uShadow: {value: 0.7},
+  /* the colour a cloud's shadow gives what lies in it, and how wide the shadows are (more: smaller) */
+  uShade: {value: new THREE.Vector4(0.58, 0.64, 0.78, 1)},
   uPools: {value: new THREE.Vector2()},
   uBack: {value: 0},
   uMeadow: {value: 0} /* how much grass the land has, for the flat ground under the strokes (a stroke has its own) */,
@@ -255,6 +261,9 @@ vec3 bareGround(float up) {
 `;
 export const commonGLSL = (mapSize, gridSize) => /* glsl */ `
 uniform float uIce, uSurf;
+uniform vec3 uStill;
+/* how much surf there is at a place */
+float surfAt(vec2 place) { return uSurf * smoothstep(uStill.z, uStill.z * 1.2, distance(place, uStill.xy)); }
 uniform vec3 uIceS, uIceB;
 uniform float uTime, uT0, uMirror, uWash, uTone, uHaze, uSea, uCloud, uCloudS, uWind, uPuff, uShadow, uBack, uExpo;
 uniform vec2 uRes, uSwell, uPools;
@@ -262,6 +271,8 @@ uniform vec3 uPiece;
 uniform float uGrain;
 uniform vec3 uSurge, uSun, uWaterC, uLit, uTint, uPale, uGlint, uFlake, uSky[11];
 uniform float uBed, uUnder, uClear, uTop;
+uniform vec4 uShade;
+uniform vec4 uBrine;
 uniform vec4 uOut, uBank, uMist, uSnow, uGale;
 #ifdef BEAM
 /* the light that dances on the surface (beams.js): how high that lies, how broad its marks grow; and its colour */
@@ -375,6 +386,11 @@ vec3 seaCol(vec3 d, float side) {
 vec3 mistCol(vec3 v) {
   vec3 d = normalize(vec3(v.x, .035, v.z));
   float side = clamp(.5 + .5 * dot(normalize(d.xz + vec2(1e-4)), normalize(uSun.xz + vec2(1e-5))), 0., 1.);
+#ifdef BANKED
+  /* among trees at dawn it is white, a little blue: it has more of the cloud in it than of the low sun */
+  return mix(mix(uSky[0], uSky[1], pow(side, 2.4) * .7), uSky[6], .6) * vec3(.95, 1.01, 1.07)
+      + uSky[7] * pow(max(dot(d, uSun), 0.), 6.) * .14;
+#endif
   return mix(mix(uSky[0], uSky[1], pow(side, 1.6)), uSky[6], .42) * 1.04
       + uSky[7] * pow(max(dot(d, uSun), 0.), 6.) * .22;
 }
@@ -420,8 +436,8 @@ ${rainGLSL}
 /* the shadows of clouds: wide soft patches that drift over the land with the wind, the faster the harder it blows; the
    finer ones a little slower, so that a shadow changes its shape as it goes */
 float cloudSh(vec2 p) {
-  float n = textureLod(tNoise, (p - uGale.xy * (uTime * (1. + 2.2 * uWind))) * .0031, 0.).r * .66
-      + textureLod(tNoise, (p - uGale.xy * (uTime * (.6 + 1.4 * uWind))) * .0083 + .3, 0.).g * .34;
+  float n = textureLod(tNoise, (p - uGale.xy * (uTime * (1. + 2.2 * uWind))) * (.0031 * uShade.w), 0.).r * .66
+      + textureLod(tNoise, (p - uGale.xy * (uTime * (.6 + 1.4 * uWind))) * (.0083 * uShade.w) + .3, 0.).g * .34;
   return smoothstep(.5 + uCloudS, .7 + uCloudS, n) * uShadow;
 }
 /* under water the light that the waves bundle: a slow net of brighter lines over everything that is lit from above */
@@ -466,7 +482,7 @@ vec3 dapple(vec2 p) {
 #define NET vec3(1. + (caust(p) - .3) * uShadow)
 #endif
   return uUnder > .5 ? NET
-      : mix(vec3(1.), vec3(.58, .64, .78), 1. - (1. - cloudSh(p)) * (1. - bankSh(p))) UNDERCLOUD;
+      : mix(vec3(1.), uShade.rgb, 1. - (1. - cloudSh(p)) * (1. - bankSh(p))) UNDERCLOUD;
 }
 /* the bed of a reef's sea is painted once, in the light it has from the air: without its red and too blue (lightOn in
    paint.js). To an eye that is under with it (uTop: only there) it gets its own colour back: pale sand, brown rock */
@@ -548,7 +564,12 @@ vec2 iceEdge(vec2 p, float depth) {
   return vec2(smoothstep(-.75, -.1, past), smoothstep(-.3, .1, past) * smoothstep(2.6, .3, past));
 }
 vec3 waterBody(float depth) {
-  return mix(uWaterC, uLit * .55, .8 * shoal(depth));
+  return mix(mix(uWaterC, uLit * .55, .8 * shoal(depth)), uBrine.rgb, max(uBrine.a, 0.));
+}
+/* how much of the sky lies in the water (F: by how steeply the eye looks down on it): less over the shallows, less in
+   water that has a colour of its own, more on a sheet that is all mirror */
+float mirrorShare(float F, float depth) {
+  return mix(F * (1. - .45 * shoal(depth)) * (1. - .62 * max(uBrine.a, 0.)), .3 + .7 * sqrt(F), max(-uBrine.a, 0.));
 }
 /* what lies between the eye and a thing: water over what is under the surface, and air, thicker low down and the colour
    of the horizon. Of the thing's own colour the share keep is left, and added is put on: a stroke asks once for both
@@ -583,8 +604,16 @@ void hazeOf(vec3 p, out vec3 keep, out vec3 added) {
       pointY = max(p.y - uSea, 0.) / uMist.y,
       slopeY = pointY - eyeY,
       mistWay = abs(slopeY) > .02 ? (exp(-eyeY) - exp(-pointY)) / slopeY : exp(-eyeY);
-    float mistFog = 1. - exp(-dist * uMist.x * mistWay
-        * (.3 + 1.4 * textureLod(tNoise, (p.xz - uGale.xy * (uTime * (.15 + .5 * uWind))) * .0021, 0.).r));
+    float drift = textureLod(tNoise, (p.xz - uGale.xy * (uTime * (.15 + .5 * uWind))) * .0021, 0.).r;
+#ifdef BANKED
+    drift = .02 + 2.2 * smoothstep(.4, .7, drift);
+#endif
+    float through = dist;
+#ifdef BANKED
+    /* the bank one stands in is never as thick as those one looks at: what is near by keeps its colour */
+    through = max(dist - 14., 0.) * smoothstep(10., 110., dist);
+#endif
+    float mistFog = 1. - exp(-through * uMist.x * mistWay * (.3 + 1.4 * drift));
     keepAir *= 1. - mistFog;
     addAir = addAir * (1. - mistFog) + mistCol(ray) * mistFog;
   }
@@ -852,7 +881,7 @@ vec3 shAt(vec3 pl, vec3 own, float on, out float roll) {
 /* a fleck of water takes its colour from the mirror image, a little above or below where it lies: that is what ripples
    do. Where the wind ruffles the water (ruf, 0 to 1: a cat's paw) it mirrors less and shows more of its own colour:
    darker than the sky that lay in it */
-vec3 waterCol(vec3 M, float k, float depth, float ruf) {
+vec3 waterCol(vec3 M, float k, float depth, float ruf, float wide) {
   vec4 cp = projectionMatrix * viewMatrix * vec4(M, 1.);
   vec2 s = cp.xy / max(cp.w, .01) * .5 + .5;
   vec3 vd = normalize(M - cameraPosition);
@@ -860,8 +889,18 @@ vec3 waterCol(vec3 M, float k, float depth, float ruf) {
   float r1 = h11(k * 5.3),
     r2 = h11(k * 8.9 + .3) - .5;
   vec2 off = vec2((r1 - .5) * .035, r2 > 0. ? r2 * r2 * 4. * uRipple : -r2 * r2 * .5);
-  vec3 refl = textureLod(tRefl, clamp(s + off, .003, .997), 1.5).rgb;
-  return mix(waterBody(depth) * .7, refl, F * (1. - .45 * shoal(depth)) * (1. - .6 * ruf)) * (.86 + .28 * r1);
+  /* a still sheet has hardly a ripple */
+  float still = max(-uBrine.a, 0.);
+  off *= 1. - .85 * still;
+  ruf *= 1. - .7 * still;
+  vec3 refl = textureLod(tRefl, clamp(s + off, .003, .997), max(1.5 * (1. - still), wide)).rgb;
+  /* the water's own colour is not one blue either: each fleck has a tone of it, deeper or with more of the sky in it. In a lake that has
+     much colour of its own (uBrine) they were all alike, and it was a smooth wash (the owner, 2026-12-24, of a glacier lake) */
+  float tone = h11(k * 3.1 + .7),
+    painted = (.45 + .55 * max(uBrine.a, 0.)) * (1. - still);
+  vec3 body = waterBody(depth) * (.7 + .3 * max(uBrine.a, 0.));
+  body = mix(body, tone < .5 ? body * (.5 + .8 * tone) : mix(body, refl, .8 * tone - .4) * (.8 + .5 * tone), painted);
+  return mix(body, refl, mirrorShare(F, depth) * (1. - .6 * ruf)) * mix(.86 + .28 * r1, .96 + .06 * r1, still);
 }
 #endif
 void main() {
@@ -985,7 +1024,9 @@ void main() {
     float depth = uSea - groundH(place);
     deep = depth;
     icy = iceAt(place, depth);
-    float k = 1. - smoothstep(.15, 2.4, depth);
+    /* over the shallows the flecks give way to the bed that shows through. Water that hides its bed at once (uClear) keeps them: a
+       swamp is a hand deep all over, and was a bare mirror without a stroke on it (the owner, 2026-12-24) */
+    float k = 1. - smoothstep(.15, 2.4, depth * (max(uClear, 1.) + 12. * max(uBrine.a, 0.)));
     if (depth < .06) op = 0.;
     /* a cat's paw: under a gust or a puff the water is ruffled, its flecks shorter and darker, and less of the mirror
        in them (not on ice) */
@@ -995,8 +1036,13 @@ void main() {
     gust = max(gust, .9 * rainAt(place));   /* rain ruffles it as a gust does */
 #endif
     markLength *= 1. - .4 * gust;
+    /* water with a colour of its own mirrors little: there the strokes themselves are what one sees, as broad and firm as those of the sky */
+    float own = clamp(uBrine.a, 0., 1.) * (1. - icy);
+    width *= 1. + 1.3 * own;
+    markLength *= 1. + .25 * own;
+    op = min(op * (1. + .8 * own), .92);
     /* surf: where the water runs out, some of the flecks turn into pale touches laid along the shore */
-    surf = (1. - smoothstep(.12, .9, depth)) * step(1. - .8 * uSurf, fract(seed * 7.13)) * (1. - icy);
+    surf = (1. - smoothstep(.12, .9, depth)) * step(1. - .8 * surfAt(place), fract(seed * 7.13)) * (1. - icy);
     vec2 groundSlope = vec2(0.);
     if (surf > 0.) {
       groundSlope = vec2(groundH(place + vec2(1.2, 0.)) - groundH(place - vec2(1.2, 0.)),
@@ -1006,7 +1052,7 @@ void main() {
     markLength *= mix(mix(1., .4, k), 1.05, surf);
     width *= mix(1., .6, surf);
     if (surf > 0.) markLength = mix(markLength, min(markLength, 7.), surf);
-    op *= mix(mix((1. - .7 * k) * (1. - .55 * shoal(depth)), .72, surf), .8, icy);
+    op *= mix(mix((1. - .7 * k) * (1. - .55 * shoal(depth) * (1. - own)), .72, surf), .8, icy);
     if (k > 0.) shape = surf > .4 ? 0. : 2.;
     /* a fleck lies level on the picture, along the eye's own left and right, and a little askew: more so where it is
        looked down on. It lay across the line from the eye to its place, and seen from above a field of them drew rings
@@ -1902,10 +1948,19 @@ ${curtainGLSL}
   hazeOf(centre, hazeKeep, hazeAdd);
   vec2 rim = iceEdge(centre.xz, deep);
   vec3 ice = mix(iceCol(centre.xz), uIceB * .62, rim.x * .8) * (.9 + .2 * h11(seed * 4.1));
-  float paw = (1. - .5 * gust) * (1. - .55 * rim.y);
-  c1 = mix(mix(waterCol(centre, seed + cycles * .61, deep, gust) * paw, pale, surf * .62), ice, icy) * hazeKeep
+  /* a gust is painted fleck by fleck: here one goes dark and there one, more of them where it blows harder, each in its own time */
+  float when = .12 + .8 * h11(seed * 6.7 + .2);
+  gust = smoothstep(when - .16, when + .16, gust);
+  float paw = (1. - .36 * gust) * (1. - .55 * rim.y);
+  /* A stroke near the eye lies over many trunks and leaves of what is mirrored: it takes the mean of what it covers,
+     from a coarser picture of the mirror (half its length to a dot). With the colour of one point the whole of it sprang from trunk
+     to sky as soon as the eye moved (the owner, 2026-12-24) */
+  vec4 from = projectionMatrix * viewMatrix * vec4(start, 1.), to = projectionMatrix * viewMatrix * vec4(end, 1.);
+  vec2 over = (from.xy / max(from.w, .3) - to.xy / max(to.w, .3)) * .5 * vec2(textureSize(tRefl, 0));
+  float wide = clamp(log2(max(length(over), 1.)) - 1., 1.5, 6.);
+  c1 = mix(mix(waterCol(centre, seed + cycles * .61, deep, gust, wide) * paw, pale, surf * .62), ice, icy) * hazeKeep
       + hazeAdd;
-  old = mix(mix(waterCol(centre, seed + (cycles - 1.) * .61, deep, gust) * paw, pale, surf * .62), ice, icy)
+  old = mix(mix(waterCol(centre, seed + (cycles - 1.) * .61, deep, gust, wide) * paw, pale, surf * .62), ice, icy)
       * hazeKeep + hazeAdd;
   c2 = c1 * 1.12;
 #endif
@@ -2362,6 +2417,8 @@ function compile(name, on) {
     }
 }
 export const weather = mist => compile('MIST', mist);
+/* mist that lies in banks, with clear air between them (BANKED): that of a rain forest at dawn */
+export const inBanks = on => compile('BANKED', on);
 export const showery = on => compile('SHOWER', on);
 export const passing = on => compile('DAY', on);
 /* where the picture is stretched over more pixels than it has (resize in paint.js), the slope of the paint is reckoned

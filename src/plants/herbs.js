@@ -15,7 +15,8 @@
 // distance from which it comes in (RANK and HERB in brush.js), so that one way of painting runs over into the other and
 // nothing pops.
 import {TAU, lerp, times, mix3, mkRng, handOn} from '../world/world.js';
-import {W, lit, SUN, SUNH, norm, GLINT, snowAt, normalAt} from '../paint/paint.js';
+const PI = Math.PI;
+import {W, lit, SUN, SUNH, SUNK, shadowLength, norm, GLINT, snowAt, normalAt} from '../paint/paint.js';
 import {leafage} from '../paint/brush.js';
 
 /* the brush that flora.js lends: brush(rank, start, middle, end, width, colour, colour 2, shape, dry, sway of start,
@@ -70,7 +71,9 @@ const FINE = 0.935,
    head: what it carries: airy (an open cloud of tiny spikelets), plume (a soft narrow one), brush (a bristly spike),
    fingers (spikes from one point), flag (combs that stand out sideways), nod (hanging spikelets), tuft (bunches of red
    spikelets down the stem), dark (a sedge's small dark spikes); hn: how many stems of them; hc: their colour; fern,
-   sasa: fronds, broad leaves on canes */
+   sasa: fronds, broad leaves on canes; hummock: a round cushion of stiff needles on bare earth (spinifex);
+   tussock: a sheaf that stands by itself on bare ground and falls open to all sides (ichu); loose: thinner in its heart,
+   and from afar still blades, not a cushion */
 const GBASE = {
   turf: 0, n: 4, fine: 3, wide: 1, fan: 0.5, stiff: 0.4, head: 'airy', hn: 1, hc: [0.5, 0.42, 0.26], tall: 1.15, body: 1
 };
@@ -93,14 +96,29 @@ const GRASS = {
   cynodon: {turf: 1, fine: 3, wide: 0.8, fan: 0.8, head: 'fingers', fingers: 4, hc: [0.42, 0.38, 0.24], tall: 1.1},
   panicum: {fine: 4, fan: 0.4, stiff: 0.55, head: 'airy', hn: 2, hc: [0.55, 0.36, 0.28], tall: 1.25},
   schizachyrium: {fine: 5, wide: 0.7, fan: 0.35, stiff: 0.8, head: 'plume', hn: 1, hc: [0.62, 0.46, 0.34], tall: 1.05},
-  fern: {fern: 1, head: ''}, sasa: {sasa: 1, head: ''}
+  /* cogon: upright blades that turn red at the tip, and a silver-white plume like a cat's tail */
+  imperata: {fine: 4, wide: 1.1, fan: 0.4, stiff: 0.75, head: 'plume', hn: 1, hc: [0.86, 0.84, 0.78], tall: 1.15},
+  fern: {fern: 1, head: ''}, sasa: {sasa: 1, head: ''},
+  triodia: {hummock: 1, head: ''},
+  /* a snow tussock: it falls open far, and its long tips hang; hard tussock: a stiff low tuft */
+  chionochloa: {tussock: 1, fan: 1, head: 'plume'}, hardtussock: {tussock: 1, fan: 0.6, head: ''},
+  /* feather grass: fine stiff blades, and in flower a sheaf of long silver plumes that all stream the way the wind blows */
+  silk: {n: 3, fine: 4, wide: 0.5, fan: 0.4, stiff: 0.7, head: 'silk', hn: 6, tall: 1, body: 0.85},
+  ichu: {tussock: 1, fan: 0.55, head: 'plume'}, fescue: {tussock: 1, fan: 0.85, head: ''},
+  stipagrostis: {tussock: 1, loose: 1, fan: 0.62, head: 'plume'}
 };
 const GKIND = {
   Poa: 'poa', Festuca: 'festuca', Deschampsia: 'deschampsia', Holcus: 'holcus', Themeda: 'themeda',
   Andropogon: 'andropogon', Carex: 'carex', Paspalum: 'paspalum', Hilaria: 'hilaria', Chloris: 'chloris',
   Cenchrus: 'cenchrus', Avena: 'avena', Muhlenbergia: 'muhlenbergia', Bouteloua: 'bouteloua', Porteresia: 'porteresia',
   Nephrolepis: 'fern', Sasa: 'sasa', Stipa: 'avena', Hyparrhenia: 'andropogon', Cynodon: 'cynodon',
-  Panicum: 'panicum', Schizachyrium: 'schizachyrium'
+  Imperata: 'imperata', 'Axonopus compressus': 'cynodon',
+  'Stipa pennata': 'silk', 'Stipa lessingiana': 'silk',
+  'Stipa capillata': 'deschampsia',
+  Panicum: 'panicum', Schizachyrium: 'schizachyrium', Triodia: 'triodia',
+  Pappostipa: 'stipagrostis', Blechnum: 'fern', Jarava: 'ichu', Stipagrostis: 'stipagrostis', 'Festuca orthophylla': 'fescue',
+  Chionochloa: 'chionochloa', 'Festuca novae-zelandiae': 'hardtussock', 'Poa cita': 'chionochloa',
+  Parablechnum: 'fern', Lomaria: 'fern'
 };
 
 /* REEDS. leaf: ranks (blades that leave the culm in turn and arch over), straight (blades as tall as the plant), none;
@@ -109,6 +127,7 @@ const REED = {
   Phragmites: {leaf: 'ranks', head: 'plume', hc: [0.3, 0.18, 0.16], lean: 0.12},
   Typha: {leaf: 'straight', head: 'club', hc: [0.16, 0.07, 0.03], lean: 0.06},
   Cyperus: {leaf: 'none', head: 'mop', hc: 0, lean: 0.14},
+  Schoenoplectus: {leaf: 'straight', head: 'plume', hc: [0.3, 0.17, 0.09], lean: 0.07},
   Arundo: {leaf: 'ranks', head: 'plume', hc: [0.6, 0.5, 0.4], lean: 0.08, stout: 1.4}
 };
 
@@ -246,6 +265,25 @@ const FLOWER = {
   },
   /* spikes */
   Chamaenerion: {head: 'spike', len: 0.42, w: 0.15, fl: 'pea', st: 3, lf: 'stem', ll: 0.14, lw: 0.14, leaves: 7},
+  /* a garden lupin gone wild: tall dense candles over a mound of leaf */
+  'Lupinus polyphyllus': {
+    head: 'spike', len: 0.52, w: 0.12, st: 7, fl: 'pea', dense: 1, pale: 0.25, lf: 'lobed', ll: 0.3,
+      lc: [0.16, 0.29, 0.1], leaves: 6
+  },
+  Bulbinella: {head: 'spike', len: 0.3, w: 0.2, fl: 'star', dense: 1, st: 3, lf: 'strap', ll: 0.75, lw: 0.05},
+  Aciphylla: {head: 'spike', len: 0.62, w: 0.14, fl: 'brush', dense: 1, st: 1, lf: 'sword', ll: 0.62, lw: 0.05,
+    leaves: 13, lc: [0.5, 0.42, 0.12], stem: 2.2},
+  'Ranunculus lyallii': {r: 0.034, n: 8, pw: 0.75, up: 0.25, hub: [0.85, 0.75, 0.1], hr: 0.34, per: 7, st: 3, lf: 'broad',
+    ll: 0.24, lw: 0.95, lc: [0.12, 0.27, 0.08], stem: 1.3},
+  Celmisia: {head: 'rays', r: 0.036, n: 15, pw: 0.3, up: 0.08, hr: 0.32, st: 4, lf: 'sword', ll: 0.85, lw: 0.1,
+    lc: [0.4, 0.46, 0.38], leaves: 8},
+  Gentianella: {r: 0.017, n: 5, pw: 0.85, up: 0.4, hub: [0.7, 0.75, 0.5], hr: 0.25, per: 7, st: 2, lf: 'rosette',
+    ll: 0.3, lw: 0.25},
+  Libertia: {r: 0.016, n: 3, pw: 1.1, up: 0.15, hub: [0.9, 0.7, 0.2], hr: 0.25, per: 5, st: 3, lf: 'sword', ll: 0.8,
+    lw: 0.045},
+  Ficinia: {head: 'spike', len: 0.22, w: 0.12, fl: 'brush', dense: 1, st: 2, lf: 'strap', ll: 0.95, lw: 0.035,
+    lc: [0.62, 0.42, 0.08], leaves: 9},
+  Austroderia: {head: 'silver'},
   Lupinus: {
     head: 'spike', len: 0.42, w: 0.13, st: 3, fl: 'pea', pale: 0.25, lf: 'lobed', ll: 0.28, lc: [0.17, 0.28, 0.18]
   },
@@ -336,6 +374,13 @@ const FLOWER = {
   Dipterostemon: {head: 'ball', r: 0.02, n: 7, st: 3, lf: 'strap', ll: 0.6, lw: 0.03},
   Tacca: {head: 'spider', r: 0.05, n: 8, st: 1, lf: 'lobed', ll: 0.6, sc: [0.2, 0.26, 0.12]},
   /* boat-shaped red bracts, one over the other, among leaves like a banana's */
+  /* Borneo (borneo.js) */
+  Cheilocostus: {head: 'spike', len: 0.2, w: 0.36, fl: 'cup', few: 5, dense: 1, c2: [0.6, 0.07, 0.06], st: 2, lf: 'broad', ll: 0.3,
+    lw: 0.3, lc: [0.1, 0.28, 0.07], leaves: 7},
+  Arundina: {head: 'cup', r: 0.032, n: 5, per: 2, st: 5, pw: 0.6, up: 0.35, hub: [0.55, 0.1, 0.42], lf: 'sword', ll: 0.3, lw: 0.07,
+    lc: [0.16, 0.32, 0.09]},
+  Ixora: {head: 'cup', r: 0.05, n: 9, per: 3, st: 3, pw: 0.4, up: 0.5, hub: [0.8, 0.2, 0.06], lf: 'broad', ll: 0.26, lw: 0.4, lc: [0.06,
+    0.2, 0.05]},
   Heliconia: {head: 'spike', len: 0.34, w: 0.2, fl: 'pea', few: 7, dense: 1, c2: [0.95, 0.75, 0.12], st: 1, lf: 'broad', ll: 0.85, lw: 0.26, lc: [0.09, 0.26, 0.06], leaves: 6},
   Lythrum: {head: 'spike', len: 0.42, w: 0.09, fl: 'star', dense: 1, st: 4, lf: 'stem', ll: 0.12, lw: 0.2, leaves: 7},
   Dactylorhiza: {head: 'spike', len: 0.36, w: 0.2, fl: 'brush', dense: 1, pale: 0.3, st: 1, lf: 'strap', ll: 0.45, lw: 0.1},
@@ -345,6 +390,28 @@ const FLOWER = {
   Dalea: {head: 'spike', len: 0.14, w: 0.3, fl: 'brush', dense: 1, st: 5, lf: 'feather', ll: 0.18, leaves: 6},
   Sidalcea: {head: 'spike', len: 0.45, w: 0.14, open: 1, fl: 'cup', st: 3, lf: 'lobed', ll: 0.3},
   Spathoglottis: {head: 'spray', r: 0.018, per: 5, st: 2, lf: 'strap', ll: 0.9, lw: 0.08, lc: [0.13, 0.28, 0.08]},
+  /* the red centre of Australia (redcentre.js): paper daisies, a fried egg on a stalk, a fat furry spike, a blue ball */
+  Rhodanthe: {head: 'rays', r: 0.022, n: 11, pw: 0.5, up: 0.12, hub: [0.85, 0.55, 0.05], hr: 0.42, st: 6, lf: 'stem', ll: 0.22, lw: 0.14, lc: GREY},
+  Schoenia: {head: 'rays', r: 0.02, n: 10, pw: 0.55, up: 0.15, hub: [0.9, 0.66, 0.12], hr: 0.4, per: 3, st: 4, lf: 'rosette', ll: 0.3, lw: 0.2, lc: GREY},
+  Polycalymma: {head: 'rays', r: 0.026, n: 10, pw: 0.6, up: 0.04, hub: [0.96, 0.7, 0.06], hr: 0.62, st: 5, lf: 'stem', ll: 0.24, lw: 0.1, lc: GREY},
+  Ptilotus: {head: 'spike', len: 0.3, w: 0.3, fl: 'brush', dense: 1, pale: 0.35, st: 4, lf: 'rosette', ll: 0.25, lw: 0.4, lc: [0.22, 0.28, 0.16]},
+  Trichodesma: {r: 0.014, n: 5, pw: 0.75, up: 0.15, nod: 0.5, hub: [0.9, 0.86, 0.75], hr: 0.2, per: 6, st: 3, lf: 'stem', ll: 0.2, lw: 0.25, lc: GREY},
+  Brunonia: {head: 'ball', r: 0.013, n: 9, st: 4, lf: 'rosette', ll: 0.35, lw: 0.2, lc: GREY},
+  /* the steppe (steppe.js): a tulip is a goblet of six petals that stand up and come to a point, over two or three broad
+     grey-green leaves */
+  Tulipa: {r: 0.036, n: 6, pw: 0.72, up: 1.12, hub: [0.12, 0.08, 0.05], hr: 0.2, st: 4, lf: 'strap', ll: 0.62, lw: 0.17, lc: [0.25, 0.36, 0.27]},
+  'Tulipa patens': {r: 0.022, n: 6, pw: 0.5, up: 0.45, hub: [0.94, 0.74, 0.12], hr: 0.42, st: 4, lf: 'strap', ll: 0.7, lw: 0.08, lc: [0.24, 0.34, 0.24]},
+  Adonis: {r: 0.026, n: 11, pw: 0.42, up: 0.35, hub: [0.9, 0.66, 0.06], hr: 0.32, st: 5, lf: 'feather', ll: 0.45, lc: [0.17, 0.33, 0.1]},
+  Salvia: {head: 'spike', len: 0.5, w: 0.07, fl: 'pea', whorls: 1, st: 5, lf: 'rosette', ll: 0.3, lw: 0.35, lc: [0.2, 0.28, 0.16]},
+  Phlomoides: {head: 'spike', len: 0.42, w: 0.11, fl: 'cup', whorls: 1, open: 1, st: 2, lf: 'broad', ll: 0.3, lw: 0.6, lc: [0.18, 0.28, 0.14]},
+  Galium: {head: 'spike', len: 0.5, w: 0.13, fl: 'brush', dense: 1, st: 5, lf: 'stem', ll: 0.1, lw: 0.1, leaves: 8},
+  Goniolimon: {head: 'umbel', r: 0.04, per: 4, rays: 7, dome: 0.35, st: 2, lf: 'rosette', ll: 0.35, lw: 0.35, lc: [0.24, 0.34, 0.24]},
+  Galatella: {head: 'rays', r: 0.014, n: 9, pw: 0.32, up: 0.1, hub: [0.85, 0.66, 0.2], hr: 0.42, per: 8, st: 3, lf: 'stem', ll: 0.18, lw: 0.12, lc: GREY},
+  /* Patagonia (patagonia.js) */
+  Olsynium: {r: 0.02, n: 6, pw: 0.6, up: 0.75, nod: 0.6, hub: [0.8, 0.5, 0.3], hr: 0.2, st: 4, lf: 'strap', ll: 0.8, lw: 0.03},
+  Chloraea: {head: 'spike', len: 0.42, w: 0.16, fl: 'cup', few: 5, open: 1, c2: [0.45, 0.62, 0.3], st: 2, lf: 'rosette', ll: 0.4, lw: 0.25, lc: [0.2, 0.34, 0.14]},
+  Alstroemeria: {r: 0.026, n: 6, pw: 0.6, up: 0.5, hub: [0.6, 0.3, 0.05], hr: 0.2, st: 4, lf: 'rosette', ll: 0.7, lw: 0.25, lc: [0.2, 0.32, 0.18]},
+  Codonorchis: {r: 0.022, n: 5, pw: 0.55, up: 0.2, hub: [0.8, 0.6, 0.75], hr: 0.25, st: 3, lf: 'broad', ll: 0.35, lw: 0.6, lc: [0.14, 0.3, 0.1]},
   /* lilies: a turk's cap that hangs with its petals rolled back, a cup held up to the sky, a great open trumpet */
   Lilium: {r: 0.03, n: 6, pw: 0.34, up: 1, nod: 1, back: 1, hub: [0.5, 0.2, 0.1], hr: 0.14, per: 5, st: 1, lf: 'stem', ll: 0.16, lw: 0.25, leaves: 7},
   'Lilium philadelphicum': {r: 0.036, n: 6, pw: 0.45, up: 0.8, hub: [0.3, 0.07, 0.02], hr: 0.2, st: 2, lf: 'stem', ll: 0.18, lw: 0.14, leaves: 6},
@@ -355,7 +422,19 @@ const FLOWER = {
   Kallstroemia: {r: 0.026, n: 5, pw: 0.95, up: 0.2, hub: [0.85, 0.2, 0.04], hr: 0.3, per: 2, st: 4, lf: 'feather', ll: 0.35},
   Senna: {r: 0.014, n: 5, pw: 0.75, up: 0.3, hub: [0.4, 0.2, 0.05], hr: 0.25, per: 5, st: 3, lf: 'feather', ll: 0.3, lc: GREY},
   'Saxifraga hirculus': {r: 0.015, n: 5, pw: 0.65, up: 0.3, hub: [0.9, 0.6, 0.08], st: 4, lf: 'stem', ll: 0.3, lw: 0.1},
-  Sisyrinchium: {r: 0.013, n: 6, pw: 0.6, up: 0.25, hub: [0.95, 0.8, 0.1], hr: 0.35, per: 2, st: 5, lf: 'sword', ll: 0.85, lw: 0.03}
+  Sisyrinchium: {r: 0.013, n: 6, pw: 0.6, up: 0.25, hub: [0.95, 0.8, 0.1], hr: 0.35, per: 2, st: 5, lf: 'sword', ll: 0.85, lw: 0.03},
+  /* the tall herbs of Kamchatka: leaves as broad as a tray up the whole stem, and flat or foaming heads over them */
+  'Filipendula camtschatica': {
+    head: 'umbel', r: 0.12, per: 3, rays: 8, dome: 0.45, st: 3, lf: 'lobed', ll: 0.26, leaves: 8, stem: 1.6, lc: [0.11, 0.24, 0.05]
+  },
+  'Jacobaea cannabifolia': {
+    head: 'umbel', r: 0.1, per: 4, rays: 8, dome: 0.2, flat: 1, st: 3, lf: 'stem', ll: 0.2, lw: 0.3, leaves: 9, stem: 1.5, lc: [0.12, 0.23, 0.06]
+  },
+  Heracleum: {head: 'umbel', r: 0.13, per: 3, rays: 9, dome: 0.22, flat: 1, st: 2, lf: 'lobed', ll: 0.36, leaves: 6, stem: 2, lc: [0.13, 0.26, 0.06]},
+  Fritillaria: {head: 'bell', r: 0.017, per: 4, top: 1, st: 3, lf: 'stem', ll: 0.3, lw: 0.26, leaves: 6, lc: [0.12, 0.25, 0.07]},
+  'Lilium debile': {
+    r: 0.034, n: 6, pw: 0.42, up: 0.5, nod: 0.7, back: 1, hub: [0.4, 0.1, 0.02], hr: 0.16, per: 2, st: 2, lf: 'stem', ll: 0.26, lw: 0.26, leaves: 7
+  }
 };
 
 /* CUSHIONS. body: pad (a tight dome, moss campion), heath (wiry sprays that stand up), dome (a rounded bushlet), leafy
@@ -365,6 +444,8 @@ const FLOWER = {
 const CBASE = {body: 'leafy', lc: GREEN, fl: 'dots', nf: 7, fr: 0.012, stone: 0, red: 0, hub: GOLD};
 const CUSHION = {
   Calluna: {body: 'heath', lc: [0.1, 0.11, 0.05], fl: 'spikes', nf: 9},
+  'Rhododendron camtschaticum': {lc: [0.12, 0.22, 0.06], fl: 'cups', nf: 8, fr: 0.02, big: 1, red: 0.1},
+  Phyllodoce: {body: 'heath', lc: [0.07, 0.15, 0.05], fl: 'dots', nf: 13, fr: 0.011},
   Lavandula: {body: 'dome', lc: [0.26, 0.32, 0.24], fl: 'spikes', nf: 13, long: 0.75},
   Saxifraga: {body: 'pad', lc: [0.1, 0.21, 0.06], fl: 'stars', nf: 18, fr: 0.011, stone: 0.3, red: 0.04},
   Silene: {body: 'pad', lc: [0.1, 0.22, 0.05], fl: 'dots', nf: 17, fr: 0.0095, stone: 0.5, red: 0.03},
@@ -390,6 +471,26 @@ const CUSHION = {
   Empetrum: {body: 'heath', lc: [0.1, 0.2, 0.06], fl: 'berries', nf: 5, fr: 0.006},
   'Salix herbacea': {lc: [0.14, 0.3, 0.07], fl: 'none'}, Hylocomium: {body: 'pad', lc: [0.22, 0.27, 0.07], fl: 'none'},
   Fragaria: {lc: [0.1, 0.27, 0.06], fl: 'berries', nf: 4, fr: 0.008},
+  Ptilotus: {body: 'dome', lc: [0.36, 0.38, 0.31], fl: 'balls', nf: 11, fr: 0.013},
+  Rhodanthe: {body: 'dome', lc: [0.24, 0.3, 0.18], fl: 'rays', nf: 13, fr: 0.017},
+  Calandrinia: {body: 'runner', lc: [0.2, 0.3, 0.12], fl: 'cups', nf: 8, fr: 0.02, fleshy: 1},
+  /* the Altiplano (altiplano.js): cushions of a bog and of stony ground, and a cactus that grows as a cushion */
+  Distichia: {body: 'pad', lc: [0.17, 0.36, 0.06], fl: 'none'}, Oxychloe: {body: 'pad', lc: [0.26, 0.38, 0.1], fl: 'stars', nf: 5, fr: 0.012},
+  Bolax: {body: 'pad', lc: [0.24, 0.38, 0.1], fl: 'none', stone: 0.2},
+  Calceolaria: {body: 'pad', lc: [0.12, 0.26, 0.08], fl: 'cups', nf: 9, fr: 0.022, stalk: 1},
+  'Oxalis laciniata': {body: 'pad', lc: [0.28, 0.34, 0.26], fl: 'cups', nf: 7, fr: 0.022},
+  Perezia: {body: 'pad', lc: [0.2, 0.3, 0.13], fl: 'rays', nf: 9, fr: 0.017},
+  Gunnera: {lc: [0.12, 0.27, 0.07], fl: 'berries', nf: 3, fr: 0.008},
+  Pycnophyllum: {body: 'pad', lc: [0.42, 0.44, 0.13], fl: 'none', stone: 0.3},
+  Cumulopuntia: {body: 'pad', lc: [0.4, 0.39, 0.17], fl: 'cups', nf: 5, fr: 0.03},
+  Nototriche: {body: 'pad', lc: [0.32, 0.37, 0.26], fl: 'cups', nf: 9, fr: 0.017, stone: 0.2},
+  Werneria: {body: 'pad', lc: [0.16, 0.33, 0.07], fl: 'rays', nf: 10, fr: 0.014},
+  /* New Zealand (aotearoa.js) */
+  Raoulia: {body: 'pad', lc: [0.36, 0.4, 0.27], fl: 'dots', nf: 14, fr: 0.007},
+    Leucogenes: {body: 'pad', lc: [0.44, 0.48, 0.38], fl: 'stars', nf: 9, fr: 0.017, stone: 0.4},
+  Disphyma: {body: 'runner', lc: [0.24, 0.3, 0.1], fl: 'rays', nf: 10, fr: 0.012, fleshy: 1},
+  Gentiana: {body: 'pad', lc: [0.2, 0.34, 0.08], fl: 'stars', nf: 9, fr: 0.012},
+  Swainsona: {body: 'runner', lc: [0.26, 0.32, 0.24], fl: 'peas', nf: 4, fr: 0.034, big: 1},
   Sesuvium: {body: 'runner', lc: [0.2, 0.28, 0.08], fl: 'stars', nf: 4, fr: 0.01, fleshy: 1},
   /* more of the land (plenty.js) */
   'Trifolium alpinum': {lc: [0.12, 0.26, 0.08], fl: 'balls', nf: 7, fr: 0.014, stalk: 1},
@@ -403,7 +504,10 @@ const CUSHION = {
   /* the Antarctic (antarctic.js): mosses, lichens and a seaweed, that bear nothing */
   Colobanthus: {body: 'pad', lc: [0.27, 0.42, 0.11], fl: 'none'}, Sanionia: {body: 'pad', lc: [0.36, 0.42, 0.1], fl: 'none'},
   Usnea: {body: 'puffs', fl: 'none'}, Rusavskia: {body: 'pad', lc: [0.72, 0.31, 0.04], fl: 'none'},
-  Prasiola: {body: 'pad', lc: [0.09, 0.28, 0.08], fl: 'none'}
+  Prasiola: {body: 'pad', lc: [0.09, 0.28, 0.08], fl: 'none'},
+  /* the steppe: wormwood, a grey bushlet of fine wands that takes the colour of its season; glasswort, jointed stems without a leaf */
+  Artemisia: {body: 'heath', lc: [0.4, 0.45, 0.37], fl: 'spikes', nf: 6, red: 0.65, dry: 1},
+  Salicornia: {body: 'heath', lc: [0.24, 0.38, 0.13], fl: 'none', red: 0.92}
 };
 
 const frames = new Map();
@@ -415,7 +519,7 @@ export function habit(def) {
     pick = table => table[def.latin] || table[genus];
   build =
     def.kind === 'grass'
-      ? {...GBASE, ...GRASS[GKIND[genus] || 'poa']}
+      ? {...GBASE, ...GRASS[GKIND[def.latin] || GKIND[genus] || 'poa']}
       : def.kind === 'reed'
         ? {...(pick(REED) || REED.Phragmites)}
         : def.kind === 'cushion'
@@ -545,6 +649,8 @@ export function grass(
     c2 = [tuftColour[0] * 1.17 + 0.01 * GLINT[0], tuftColour[1] * 1.15 + 0.01 * GLINT[1], tuftColour[2] * 1.07];
   if (build.fern) return fern(x, groundY, z, height, albedo, normal);
   if (build.sasa) return sasa(x, groundY, z, height, albedo, normal);
+  if (build.tussock) return tussock(x, groundY, z, height, albedo, normal, floorColour, groundAt, build);
+  if (build.hummock) return hummock(x, groundY, z, height, albedo, normal, floorColour, groundAt, ripeness);
   const spread = build.turf ? 0.55 : 0.1 + 0.1 * height,
     startAngle = plantDice() * TAU;
   const blade = (rank, width, bladeColour, c2, k) => {
@@ -617,6 +723,10 @@ export function grass(
         touchDice() * 0.62, (0.035 + height * 0.055) * build.wide, k % 2 ? c2 : tuftColour,
         k % 2 ? [c2[0] * 1.06, c2[1] * 1.06, c2[2] * 1.05] : c2, k
       );
+    if (build.head === 'silk') {
+      if (def.silk) silk(build, x, z, height, def.silk, groundAt);
+      return;
+    }
     /* the heads as one touch each: a sheen of their colour over the meadow */
     if (ripeness > 0 && build.head)
       for (let i = 0; i < build.hn; i++) {
@@ -657,11 +767,69 @@ export function grass(
       [fineColour[0] * 1.2 + 0.01 * GLINT[0], fineColour[1] * 1.18 + 0.01 * GLINT[1], fineColour[2] * 1.1], k
     );
   }
+  if (build.head === 'silk') {
+    if (def.silk) silk(build, x, z, height, def.silk, groundAt);
+    return;
+  }
   if (ripeness > 0 && build.head)
     for (let i = 0; i < build.hn; i++) {
       const stem = stalk(build, x, groundY, z, height, i, groundAt);
       if (stem.d <= ripeness) ear(build, stem, height, albedo);
     }
+}
+/* THE PLUMES OF FEATHER GRASS: each seed hangs on an awn as long as a hand and an arm, with white hairs to both sides. They
+   leave the top of the stem together, go over and stream away with the wind (the world's own: W.wind), so that a slope
+   of it runs like water. They give to the wind more than anything else on the land: the end goes three times as far as
+   a blade does. From a little way off a plume is one long touch of a dry brush, near by some threads */
+function silk(build, x, z, height, colour, groundAt) {
+  const bearing = W.wind ? W.wind.az : 0;
+  for (let i = 0; i < build.hn; i++) {
+    const angle = plantDice() * TAU,
+      off = 0.55 * Math.sqrt(plantDice()),
+      footX = x + Math.cos(angle) * off,
+      footZ = z + Math.sin(angle) * off,
+      footY = groundAt(footX, footZ) - 0.03,
+      up = height * plantBetween(0.68, 1.04),
+      way = bearing + plantBetween(-0.42, 0.42),
+      dx = Math.cos(way),
+      dz = Math.sin(way),
+      long = height * plantBetween(0.62, 0.95),
+      start = [footX + dx * up * 0.16, footY + up * 0.8, footZ + dz * up * 0.16],
+      middle = [start[0] + dx * long * 0.46, start[1] + long * 0.24, start[2] + dz * long * 0.46],
+      end = [start[0] + dx * long, start[1] + long * plantBetween(-0.12, 0.12), start[2] + dz * long],
+      /* a plume that goes further than its own width in a frame glitters: it leans less than a blade would */
+      swayRoot = height * 0.2,
+      swayTip = height * 0.42;
+    const lit1 = shade(colour, UP_NORMAL(), between(0.86, 1.02));
+    /* from far off fewer and longer streaks: plumes narrower than a point of the picture glitter as the wind moves them */
+    if (!level) {
+      if (i % 3 === 2) continue;
+      const far = [end[0] + dx * long * 0.55, end[1] - long * 0.1, end[2] + dz * long * 0.55];
+      stroke(
+        0.04 + 0.09 * i + 0.05 * touchDice(), start, [lerp(start[0], far[0], 0.5), lerp(start[1], far[1], 0.5) + long * 0.2, lerp(start[2], far[2], 0.5)],
+        far, 0.03 + height * 0.085, times(lit1, 0.8), times(lit1, 0.94), 1, 0.7,
+        swayRoot * 0.7, swayTip * 0.7, 0.8, 0.1, 1.1, 0, 1.25
+      );
+      continue;
+    }
+    const stemColour = shade(mix3(colour, [0.42, 0.42, 0.2], 0.7), [0, 0.8, 0]);
+    stroke(
+      FINE, [footX, footY, footZ], [footX + dx * up * 0.05, footY + up * 0.45, footZ + dz * up * 0.05], start,
+      0.008 + height * 0.008, stemColour, stemColour, 1, 0.1, 0, swayRoot, 0.3
+    );
+    for (let k = 0; k < 2; k++) {
+      const aside = (k - 0.5) * long * 0.2 + between(-0.02, 0.02),
+        rise = between(-0.06, 0.1) * long,
+        reach = between(0.85, 1.15),
+        thread = shade(vary(colour, 0.12), UP_NORMAL(), between(0.92, 1.12));
+      stroke(
+        FINE * between(0.99, 1.005), start,
+        [lerp(start[0], middle[0], reach) - dz * aside * 0.5, middle[1] + rise * 0.5, lerp(start[2], middle[2], reach) + dx * aside * 0.5],
+        [lerp(start[0], end[0], reach) - dz * aside, end[1] + rise, lerp(start[2], end[2], reach) + dx * aside], 0.012 + height * 0.029,
+        thread, light(thread), 1, 0.55, swayRoot, swayTip * between(0.9, 1.1), 0.9, 0.15
+      );
+    }
+  }
 }
 /* where a stem of the grass stands, the same at both levels */
 function stalk(build, x, groundY, z, height, i, groundAt) {
@@ -796,6 +964,149 @@ function ear(build, stem, height, albedo) {
         twig(pointAt(t), direction, 0.05 + height * 0.07, 0.016 + height * 0.03, t, headTint());
       }
   }
+}
+/* ICHU: a sheaf of stiff straw out of one foot, upright in the heart and falling open to all sides, dark and matted below
+   and bright where the light goes through its tips. It stands by itself; between two lies bare ground */
+function tussock(x, y, z, height, albedo, normal, floorColour, groundAt, build) {
+  const startAngle = plantDice() * TAU,
+    blade = (rank, width, k, count, tone, long, bright) => {
+      const share = Math.sqrt((k + 0.5) / count),
+        angle = startAngle + k * 2.4 + between(-0.3, 0.3),
+        lean = height * build.fan * share * between(0.8, 1.2) * long,
+        dx = Math.cos(angle),
+        dz = Math.sin(angle),
+        tall = height * (1 - 0.42 * share * share) * between(0.88, 1.12) * long,
+        root = height * 0.12 * share,
+        colour = shade(vary(albedo, 0.16), norm([dx * share + SUNH[0] * 0.35, 0.55, dz * share + SUNH[2] * 0.35]), tone);
+      stroke(
+        rank, [x + dx * root, y - 0.03, z + dz * root], [x + dx * lean * 0.4, y + tall * 0.68, z + dz * lean * 0.4],
+        [x + dx * lean, y + tall * 0.93, z + dz * lean], width, colour, bright ? light(colour) : times(colour, 1.12), 1, 0.4, 0,
+        height * 0.14, 0.55, 0, 0.7
+      );
+    };
+  if (level) {
+    for (let k = 0; k < 12; k++) blade(FINE * between(0.985, 1.005), 0.01 + height * 0.02, k, 12, between(0.85, 1.25), 1.08, true);
+    if (build.head)
+      for (let k = 0; k < 3; k++) {
+        /* its plumes: soft, silver, bent over with the wind */
+        const angle = startAngle + k * 2.1,
+          reach = height * between(0.25, 0.5),
+          top = [x + Math.cos(angle) * reach, y + height * between(1.05, 1.25), z + Math.sin(angle) * reach],
+          plume = light(shade(mix3(albedo, [0.86, 0.8, 0.66], 0.5), UP_NORMAL(), 1.05));
+        stroke(
+          FINE * between(0.985, 1), [x + (top[0] - x) * 0.6, y + height * 0.82, z + (top[2] - z) * 0.6],
+          mid([x + (top[0] - x) * 0.6, y + height * 0.9, z + (top[2] - z) * 0.6], top), top, 0.02 + height * 0.05, plume,
+          times(plume, 1.1), 1, 0.6, height * 0.12, height * 0.2, 0.6, 0, 0.5
+        );
+      }
+    return;
+  }
+  if (SUNK > 0.05 && seen > 0.2) {
+    const long = height * 0.35 + Math.min(height * shadowLength * 0.45, height * 1.6),
+      endX = x - SUNH[0] * long,
+      endZ = z - SUNH[2] * long,
+      dark = lit(floorColour, normal, seen * (1 - 0.7 * SUNK), lightY, 0.92);
+    stroke(
+      TURF * touchDice(), [x + SUNH[0] * height * 0.25, y + 0.02, z + SUNH[2] * height * 0.25],
+      [(x + endX) / 2, groundAt((x + endX) / 2, (z + endZ) / 2) + 0.03, (z + endZ) / 2],
+      [endX, groundAt(endX, endZ) + 0.02, endZ], height * 0.75, dark, dark, 2, 0.35, 0, 0, 0, 0, 0.1, 0, 1, normal
+    );
+  }
+  /* the heart, dark at its foot, and the sheaves of it that fall open; the side toward the sun and the tips are gold */
+  const heart = shade(times(albedo, 0.55), norm([-SUNH[0] * 0.6, 0.4, -SUNH[2] * 0.6]), 0.95);
+  stroke(
+    TURF * touchDice(), [x, y - 0.05, z], [x, y + height * 0.3, z], [x, y + height * 0.62, z], height * (build.loose ? 0.4 : 0.62), heart,
+    times(heart, 1.25), 2, 0.4, 0, height * 0.05, 0.2, 0, 0.35
+  );
+  for (let k = 0; k < 4; k++) {
+    const angle = startAngle + k * 1.57,
+      dx = Math.cos(angle),
+      dz = Math.sin(angle),
+      reach = height * build.fan * 0.42,
+      wide = height * between(0.42, 0.56) * (build.loose ? 0.72 : 1),
+      tone = shade(vary(albedo, 0.1), norm([dx * 0.5 + SUNH[0] * 0.3, 0.6, dz * 0.5 + SUNH[2] * 0.3]), k % 2 ? 0.86 : 1.02);
+    stroke(
+      TURF * (0.5 + 1.3 * touchDice()), [x + dx * height * 0.05, y, z + dz * height * 0.05],
+      [x + dx * reach * 0.45, y + height * 0.45, z + dz * reach * 0.45], [x + dx * reach, y + height * between(0.78, 0.92), z + dz * reach],
+      wide, tone, times(tone, 1.2), leafage(2, wide, 0.02 + height * 0.05), 0.5, 0, height * 0.1, 0.5, 0, 0.4
+    );
+  }
+  for (let k = 0; k < 14; k++)
+    blade((build.loose && k > 8 ? 0.06 : 0.16) + (build.loose && k > 8 ? 0.1 : 0.5) * touchDice(), 0.012 + height * (build.loose && k > 8 ? 0.06 : 0.026), k, 14, between(0.9, 1.22), 1.08, true);
+}
+/* SPINIFEX: a round cushion of stiff needles, as wide as it is high or wider, that stands by itself on bare earth. Its
+   shadow lies on the earth beside it, its foot is dark, the side toward the sun pale gold, and needles stand out of it
+   all round and make its edge. Its colour is its own, not the ground's (col, of the kind); floorColour: the earth */
+function hummock(x, y, z, height, albedo, normal, floorColour, groundAt, ripeness) {
+  const radius = height * plantBetween(0.85, 1.4),
+    startAngle = plantDice() * TAU,
+    spine = (rank, width, tone, k, count, long) => {
+      const angle = startAngle + k * 2.4 + between(-0.25, 0.25),
+        up = (k + 0.5) / count,
+        out = Math.sqrt(1 - up * up * 0.8),
+        dx = Math.cos(angle),
+        dz = Math.sin(angle),
+        foot = [x + dx * radius * out * 0.5, y + height * (0.12 + 0.42 * up), z + dz * radius * out * 0.5],
+        tip = [
+          x + dx * radius * out * between(0.9, 1.12) * long, y + height * (0.2 + 0.88 * up) * between(0.9, 1.15) * long,
+          z + dz * radius * out * between(0.9, 1.12) * long
+        ],
+        colour = shade(vary(albedo, 0.14), norm([dx * out + SUNH[0] * 0.2, 0.25 + up * 0.8, dz * out + SUNH[2] * 0.2]), tone);
+      stroke(rank, foot, mid(foot, tip), tip, width, times(colour, 0.8), light(colour), 1, 0.4, 0, height * 0.05, 0.35, 0, 0.6);
+    };
+  if (level) {
+    for (let k = 0; k < 13; k++) spine(FINE * between(0.985, 1.005), 0.012 + height * 0.022, between(0.82, 1.2), k, 13, 1.05);
+    return;
+  }
+  /* the shadow on the earth, as long as the sun is low and as dark as it shines */
+  if (SUNK > 0.05 && seen > 0.2) {
+    const long = radius * 0.75 + Math.min(height * shadowLength * 0.4, radius),
+      endX = x - SUNH[0] * long,
+      endZ = z - SUNH[2] * long,
+      dark = lit(floorColour, normal, seen * (1 - 0.7 * SUNK), lightY, 0.95);
+    stroke(
+      TURF * touchDice(), [x + SUNH[0] * radius * 0.9, y + 0.02, z + SUNH[2] * radius * 0.9],
+      [(x + endX) / 2, groundAt((x + endX) / 2, (z + endZ) / 2) + 0.03, (z + endZ) / 2],
+      [endX, groundAt(endX, endZ) + 0.02, endZ], radius * 1.6, dark, dark, 0, 0.35, 0, 0, 0, 0, 0.1, 0, 1, normal
+    );
+  }
+  const dark = shade(times(albedo, 0.62), norm([-SUNH[0] * 0.7, 0.35, -SUNH[2] * 0.7]), 0.95),
+    body = shade(albedo, norm([SUNH[0] * 0.3, 0.8, SUNH[2] * 0.3]), between(0.92, 1.02)),
+    pale = light(shade(vary(albedo, 0.1), norm([SUN[0], SUN[1] + 0.5, SUN[2]]), between(0.98, 1.1)));
+  /* the cushion: broad marks that arch over it from edge to edge, three ways across, so that it is round from every side
+     and from above. As upright marks it was a bowl: the brush ends in a straight cut, and that was its top */
+  const arch = (rank, k, wide, up, aside, c1, c2, whole) => {
+    const angle = startAngle + (k * PI) / 3,
+      reach = radius * wide,
+      dx = Math.cos(angle) * reach,
+      dz = Math.sin(angle) * reach,
+      topX = x + SUNH[0] * radius * aside,
+      topZ = z + SUNH[2] * radius * aside,
+      width = height * 0.85 * (0.5 + 0.5 * wide);
+    stroke(
+      rank, [topX - dx, y + height * (up - 0.36), topZ - dz], [topX, y + height * up, topZ],
+      [topX + dx, y + height * (up - 0.36), topZ + dz], width, c1, c2, whole ? 0 : leafage(0, width, 0.07 + height * 0.1),
+      0.4, 0, height * 0.02, 0.2, 0, 0.35
+    );
+  };
+  for (let k = 0; k < 3; k++) arch(TURF * touchDice(), k, 1, 0.46, -0.04, k ? dark : mix3(dark, body, 0.4), mix3(dark, body, 0.7), true);
+  for (let k = 0; k < 2; k++) arch(TURF * (1 + touchDice()), k + 0.5, 0.8, 0.6, 0.14, body, pale);
+  arch(TURF * (1.4 + touchDice()), 2.2, 0.5, 0.74, 0.28, pale, times(pale, 1.08));
+  for (let k = 0; k < 9; k++) spine(0.16 + 0.5 * touchDice(), 0.02 + height * 0.04, between(0.88, 1.14), k, 9, 1);
+  /* in seed, after the rain: thin straws high over it */
+  if (ripeness > 0.5 && ripeness < 1)
+    for (let k = 0; k < 2; k++) {
+      const angle = startAngle + k * 1.9,
+        dx = Math.cos(angle),
+        dz = Math.sin(angle),
+        tall = height * between(1.3, 1.75),
+        tip = [x + dx * radius * 0.9, y + tall, z + dz * radius * 0.9],
+        foot = [x + dx * radius * 0.25, y + height * 0.6, z + dz * radius * 0.25];
+      stroke(
+        0.3 + 0.35 * touchDice(), foot, mid(foot, tip), tip, 0.012 + height * 0.014, times(pale, 0.85), pale, 1, 0.5, 0,
+        height * 0.16, 0.4, 0, 0.4
+      );
+    }
 }
 /* a sword fern: fronds that rise from one crown and arch over, leaflets on both sides */
 function fern(x, y, z, height, albedo, normal) {
@@ -1193,8 +1504,11 @@ export function flower(brush, closeUp, seed, def, x, z, height, colour, albedo, 
   meadowGreen = albedo;
   plantDice = mkRng(seed);
   touchDice = mkRng(seed + closeUp * 7919 + 1);
-  const build = habit(def),
+  const edge = def.edges && def.edges[def.tints.indexOf(colour)],
+    build = edge ? {...habit(def), c2: edge} : habit(def),
     groundY = (lightY = groundAt(x, z));
+  /* a kind of many colours: each clump has one of them (hues) */
+  if (def.hues) colour = def.hues[seed % def.hues.length];
   if (build.head === 'silver') return silver(x, groundY, z, height, colour, albedo);
   if (!closeUp) farmark(def, x, groundY, z, height, colour);
   const stemCount = Math.max(1, Math.round(build.st * plantBetween(0.7, 1.3))),
@@ -1891,10 +2205,14 @@ export function cushion(
     /* from far off one soft touch: in the colour of its flowers, or, where what it bears is berries, of its leaf (a
        crowberry's was the black of its berries: a dark oval on the meadow, which showed once the tufts stood in
        patches, step 58) */
-    {
+    if (!build.dry || !W.snow) { /* dry stalks in the snow leave no patch of colour on it (dry) */
       const halfLength = inRows ? 0.8 : moundRadius * 0.95,
+        /* blooms: how much of it is flower, on a pad that shows green between them */
         patchColour = shade(
-          build.fl === 'berries' ? leafColour : build.fl === 'none' ? mix3(leafColour, albedo, 0.55) : colour, upNormal,
+          def.blooms
+            ? mix3(leafColour, colour, def.blooms)
+            : build.fl === 'berries' ? leafColour : build.fl === 'none' ? mix3(leafColour, albedo, 0.55) : colour,
+          upNormal,
           between(0.88, 1.12)
         );
       stroke(
@@ -2275,9 +2593,119 @@ export function cushion(
           sway
         );
         break;
+      /* Sturt's desert pea: a red flame that stands up, another that hangs down, and the black boss between them; five or
+         six of them hang round one stalk */
+      case 'peas':
+        for (let k = 0; k < 5; k++) {
+          const angle = k * 1.26 + i,
+            outX = Math.cos(angle),
+            outZ = Math.sin(angle),
+            boss = [point[0] + outX * radius * 0.8, point[1] + radius * 0.75, point[2] + outZ * radius * 0.8],
+            red = shade(vary(colour, 0.2), norm([outX * 0.5, 0.6, outZ * 0.5]), between(0.9, 1.15));
+          for (const [up, out] of [[1.25, 0.1], [-1.35, 0.55]])
+            stroke(
+              FINE * between(0.985, 1), boss,
+              [boss[0] + outX * radius * out * 0.8, boss[1] + up * radius * 0.5, boss[2] + outZ * radius * out * 0.8],
+              [boss[0] + outX * radius * out, boss[1] + up * radius, boss[2] + outZ * radius * out], radius * 0.62, red,
+              times(red, 1.12), 2, 0.12, sway, sway, 0.35
+            );
+          dab(FINE * 1.002, offset(boss, [outX, 0, outZ], radius * 0.12), radius * 0.3, times(red, 0.05), times(red, 0.07), sway);
+        }
+        break;
       case 'rays':
         ring(point, axis, radius, 8, 0.08, 0.42, colour, 0, sway);
         dab(FINE, offset(point, axis, radius * 0.12), radius * 0.36, heartColour, heartColour, sway);
     }
+  }
+}
+
+/* A WATER LILY: a raft of round leaves that lie flat on the water (at y), each cut open to its stalk, green with a rim of
+   bronze and a pale shine where the sky lies on it, and among them a flower or two, held clear of the water on a stalk:
+   a cup of pointed petals round a yellow heart. What lies on the water does not sway */
+export function lily(brush, closeUp, seed, x, y, z, height, colour, seenValue) {
+  lentBrush = brush;
+  level = closeUp;
+  seen = seenValue;
+  lightY = y;
+  plantDice = mkRng(seed);
+  touchDice = mkRng(seed + closeUp * 7919 + 1);
+  const leaves = 5 + Math.floor(plantDice() * 4),
+    turn = plantDice() * TAU,
+    flat = [0, 1, 0],
+    blooming = plantDice() < 0.5 ? 1 + Math.floor(plantDice() * 1.6) : 0;
+  for (let k = 0; k < leaves; k++) {
+    const angle = turn + k * 2.4,
+      out = 0.36 * Math.sqrt(k + 0.3) * plantBetween(0.85, 1.25),
+      padX = x + Math.cos(angle) * out,
+      padZ = z + Math.sin(angle) * out,
+      radius = plantBetween(0.15, 0.27),
+      way = plantDice() * TAU,
+      bronze = plantDice(),
+      jitter = plantDice(),
+      dx = Math.cos(way) * radius,
+      dz = Math.sin(way) * radius,
+      lying = (rank, from, to, aside, width, c1, c2, shape, dry, rise) =>
+        stroke(
+          rank, [padX + dx * from - dz * aside, y + rise, padZ + dz * from + dx * aside],
+          [padX + (dx * (from + to)) / 2 - dz * aside, y + rise, padZ + (dz * (from + to)) / 2 + dx * aside],
+          [padX + dx * to - dz * aside, y + rise, padZ + dz * to + dx * aside], radius * width, c1, c2, shape, dry, 0,
+            0, 0.1, 0,
+          0.4, 0, 1.6, flat
+        ),
+      green = shade(vary(mix3([0.13, 0.27, 0.07], [0.3, 0.2, 0.09], bronze * bronze * 0.8), 0.12), [SUNH[0] * 0.2, 0.95,
+        SUNH[2] * 0.2]);
+    if (!closeUp) {
+      /* round from three flat marks laid across each other, for a dab has no edge */
+      const rank = k < 3 ? TURF * jitter * 0.5 : BODY * jitter,
+        level = y + 0.036 + k * 0.002;
+      for (let i = 0; i < 3; i++) {
+        const cross = way + (i * Math.PI) / 3,
+          outX = Math.cos(cross) * radius,
+          outZ = Math.sin(cross) * radius;
+        stroke(
+          rank, [padX - outX, level, padZ - outZ], [padX, level, padZ], [padX + outX, level, padZ + outZ],
+            radius * 1.12, green,
+          vary(green, 0.05), 0, 0.03, 0, 0, 0.1, 0, 0.4, 0, 1.6, flat
+        );
+      }
+      if (k % 2) lying(LEAF * (0.6 + 0.4 * jitter), -0.7, 0.75, 0.32, 0.5, light(green), light(light(green)), 2, 0.55,
+        0.05 + k * 0.002);
+    } else {
+      /* near by: the slit, its veins, the turned-up rim */
+      lying(LEAF, 0.05, 1.02, 0, 0.13, times(green, 0.45), times(green, 0.4), 2, 0.1, 0.055 + k * 0.002);
+      for (const side of [-0.45, 0.4])
+        lying(FINE, -0.75, 0.55, side, 0.1, light(green), green, 2, 0.4, 0.055 + k * 0.002);
+    }
+  }
+  for (let k = 0; k < blooming; k++) {
+    const angle = turn + 1.2 + k * 2.6,
+      out = plantBetween(0.1, 0.5),
+      heart = [x + Math.cos(angle) * out, y + height * plantBetween(0.8, 1.2), z + Math.sin(angle) * out],
+      radius = plantBetween(0.075, 0.1),
+      own = vary(colour, 0.12),
+      petals = closeUp ? 11 : 6;
+    if (!closeUp) {
+      const stalk = shade([0.24, 0.26, 0.1], [0, 0.4, 0]);
+      stroke(LEAF, [heart[0], y - 0.05, heart[2]], [heart[0], y + height * 0.4, heart[2]], heart, 0.018, stalk, stalk,
+        1, 0, 0, 0);
+    }
+    for (let i = 0; i < petals; i++) {
+      const way = angle + (i * TAU) / petals + between(-0.1, 0.1),
+        inner = i % 2,
+        dx = Math.cos(way),
+        dz = Math.sin(way),
+        reach = radius * (inner ? 0.75 : 1.1) * (closeUp ? 1 : 1.35),
+        rise = radius * (inner ? 1.05 : 0.55) * (closeUp ? 1 : 1.2),
+        petal = shade(own, norm([dx * 0.4 + SUNH[0] * 0.4, 0.8, dz * 0.4 + SUNH[2] * 0.4]), between(0.95, 1.12));
+      stroke(
+        closeUp ? LEAF : TURF * plantDice() * 0.4, heart, [heart[0] + dx * reach * 0.55, heart[1] + rise * 0.35,
+          heart[2] + dz * reach * 0.55],
+        [heart[0] + dx * reach, heart[1] + rise, heart[2] + dz * reach], radius * (closeUp ? 0.42 : 0.85), petal,
+          light(petal), 2, 0.15, 0, 0,
+        0.4, 0.2, 0.5, 0, 1.6
+      );
+    }
+    dab(LEAF, [heart[0], heart[1] + radius * 0.35, heart[2]], radius * 0.3, shade([0.96, 0.75, 0.1], [0, 1, 0]),
+      shade([0.98, 0.85, 0.2], [0, 1, 0]), 0);
   }
 }

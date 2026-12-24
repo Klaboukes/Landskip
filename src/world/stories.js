@@ -3,6 +3,8 @@
 // the bar is on the card of the globe; both are in the panel of the place one is in. Two short sentences each at most,
 // some 170 letters, and only what is well established, as in lore.js.
 
+import {LANDS} from './newlands.js';
+
 const STORIES = `
 boreal: The taiga is the largest forest on land: a belt of spruce, pine, larch and birch right round the north of the Earth. | Its winters are long, its summers short and light. Much of it stands on ground that the ice sheets left behind, full of lakes and bogs.
 boreal-fennoscandia: This land is still rising. An ice sheet pressed it down, and since that melted it comes up again, in places by nearly a centimetre a year. | Finland alone has more than a hundred thousand lakes, most of them in hollows that the ice scraped out.
@@ -33,7 +35,8 @@ antarctic: Most of the ice on Earth lies on this land, in places more than four 
 `;
 
 export const STORY = new Map(
-  STORIES.trim().split('\n').map(line => {
+  (STORIES.trim() + Object.entries(LANDS).map(([key, land]) => `\n${key}: ${land.PLACE.story}`).join(''))
+    .split('\n').map(line => {
     const at = line.indexOf(':');
     return [line.slice(0, at), line.slice(at + 1).split('|').map(part => part.trim())];
   })

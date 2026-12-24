@@ -10,7 +10,7 @@ A painted world: a picture to leave open and look at now and then. It paints a s
 the trees and flowers of one region of the Earth, and the animals that live there. A slow eye drifts round it, and now and then goes to a herd,
 a wader or a turtle for a closer look. Some worlds lie under water: a reef, a kelp forest.
 
-- **Real plants and animals**, some five hundred kinds of animal in fifteen regions, each at its true size, in the seasons and places where it lives. The larger ones move at their true pace.
+- **Real plants and animals**, more than seven hundred kinds of animal in twenty-nine regions, each at its true size, in the seasons and places where it lives. The larger ones move at their true pace.
 - **One wind** goes through each world: the grass, the crowns, the clouds, the water and the birds agree on it. Under water it is the swell.
 - **A sky of its own**: a low sun, noon, mist, rain far off, snow, a storm coming, a night with a moon. Or let the day go by, twenty minutes from one morning to the next.
 - **Something happens** in some of them: starlings come in to roost, geese pass over, flamingos rise from a soda lake, a shower crosses the plain.
@@ -32,12 +32,20 @@ a wader or a turtle for a closer look. Some worlds lie under water: a reef, a ke
 <td width="50%"><a href="https://klaboukes.github.io/Landskip/#185"><img src="pictures/desert-spring.jpg" alt="Saguaros and palo verdes on a desert plain in flower"></a><br>Desert plain, desert spring, rose dawn: <a href="https://klaboukes.github.io/Landskip/#185">world 185</a></td>
 <td width="50%"><a href="https://klaboukes.github.io/Landskip/#12"><img src="pictures/alpine-autumn.jpg" alt="Dark spruces and red maples in a golden evening mist"></a><br>River in the foothills, autumn: <a href="https://klaboukes.github.io/Landskip/#12">world 12</a></td>
 </tr>
+<tr>
+<td width="50%"><a href="https://klaboukes.github.io/Landskip/#232"><img src="pictures/cypress-autumn.jpg" alt="Rust-red cypresses hung with moss along black water with lily pads"></a><br>Cypress swamp, late autumn, rose dawn: <a href="https://klaboukes.github.io/Landskip/#232">world 232</a></td>
+<td width="50%"><a href="https://klaboukes.github.io/Landskip/#57"><img src="pictures/patagonia-autumn.jpg" alt="Red beeches round a turquoise lake, granite towers behind"></a><br>Lake under the towers, autumn, last light: <a href="https://klaboukes.github.io/Landskip/#57">world 57</a></td>
+</tr>
+<tr>
+<td width="50%"><a href="https://klaboukes.github.io/Landskip/#640"><img src="pictures/rain-forest.jpg" alt="Pale giants over the canopy of a rain forest, mist behind them"></a><br>Rain forest hills, the drier months, mist in the low ground: <a href="https://klaboukes.github.io/Landskip/#640">world 640</a></td>
+<td width="50%"><a href="https://klaboukes.github.io/Landskip/#120"><img src="pictures/tibet-storm.jpg" alt="A blue river through a dry steppe, white peaks in the sun under a black sky"></a><br>River of the plateau, autumn, before the storm: <a href="https://klaboukes.github.io/Landskip/#120">world 120</a></td>
+</tr>
 </table>
 
 Each picture is a link to its world.
 
 Every world comes from one number, its seed. The same seed always gives the same world: the same land, light, season, plants
-and animals in the same places. A new seed gives another world. A new seed gives another world.
+and animals in the same places. A new seed gives another world.
 
 *Landskip* is the old English spelling of landscape, from the Dutch *landschap*: a painters' word, for the picture and not the land.
 
@@ -53,7 +61,7 @@ Then open http://localhost:8765/ in a browser.
 
 ## Using it
 
-The page opens on a painted globe, with a mark where each of the fifteen regions lies. It turns by itself, or under your hand. A click on a mark or on a name says where that is, in which seasons it can be seen and who lives there; a click on
+The page opens on a painted globe, with a mark where each of the twenty-nine regions lies. It turns by itself, or under your hand. A click on a mark or on a name says where that is, in which seasons it can be seen and who lives there; a click on
 a season paints a world of it, and a second click on the mark or the name one in any season. "Anywhere" gives a world as N does, and the last world of an earlier visit is marked with a ring and has a button. If nobody touches
 anything, the globe picks a place by itself after 40 seconds. An address with a number goes straight to its world.
 

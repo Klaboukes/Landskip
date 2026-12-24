@@ -208,7 +208,7 @@ function penguin(strokes, bird, def, time, screenSize) {
     for (let k = 0; k < 12; k++) {
       const u = 1.1 + 0.31 * k + 0.2 * hash(bird.seed, 80 + k),
         round = (hash(bird.seed, 95 + k) * 2 - 1) * 1.5;
-      line(BODY, [u + 0.1, round], [u - 0.25, round * 1.02], [u - 0.6, round * 1.05], 0.014, pale, 70 + k, 0.012, fine * 0.4, 0);
+      line(BODY, [u + 0.1, round], [u - 0.25, round * 1.02], [u - 0.6, round * 1.05], 0.014, pale, 70 + k, 0.012, fine * 0.28, 0);
     }
   }
 
@@ -227,9 +227,9 @@ function penguin(strokes, bird, def, time, screenSize) {
     mark(-0.012 + headAlong * 0.3, 0.665 + headUp * 0.25, wing * shoulder, -0.03, 0.48, wing * (0.178 + held * 0.75), -0.065, tipUp,
       wing * (0.168 + held * 1.9), broad, colour, times(colour, 0.9), 2, 0.1, lift, limbs);
     /* its pale hind edge */
-    const edge = shade(mix3(dark, white, 0.55), lerp(0.8, 1.05, near));
+    const edge = shade(mix3(dark, white, 0.26), lerp(0.8, 1.05, near));
     mark(-0.05, 0.56, wing * (0.16 + held * 0.4), -0.068, 0.44, wing * (0.18 + held * 0.9), -0.08, tipUp + 0.03,
-      wing * (0.17 + held * 1.85), 0.013, edge, edge, 0, 0.15, lift + 0.004, fine * near * flat * 0.8);
+      wing * (0.17 + held * 1.85), 0.012, edge, edge, 1, 0.15, lift + 0.004, fine * near * flat * 0.8);
   }
 
   /* THE HEAD, in a frame of its own: where it turns to, and how it points up or down */

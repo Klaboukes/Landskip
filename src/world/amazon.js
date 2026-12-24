@@ -62,10 +62,10 @@ export const FLORA = {
   ),
   /* the shrubs, that go under for months */
   camucamu: shrub('Camu-camu', 'Myrciaria dubia', 2.2, 5, 0.85, evergreen(rgb(0.1, 0.21, 0.06)), {
-    bloom: {dry: rgb(0.94, 0.92, 0.86)}, solo: 2.4, e: [1, 3]
+    bloom: {dry: rgb(0.94, 0.92, 0.86)}, solo: 1.8, e: [1.8, 3.4]
   }),
   carauacu: shrub('Carauaçu', 'Symmeria paniculata', 2.4, 6, 0.95, evergreen([rgb(0.08, 0.18, 0.055), rgb(0.11, 0.21, 0.06)]), {
-    solo: 2.6, e: [1.1, 3.2]
+    solo: 1.8, e: [1.9, 3.6]
   }),
   aninga: {
     name: 'Aninga', latin: 'Montrichardia arborescens', form: 'greatleaf', small: true, h: [2.4, 4.6], w: 0.6,
@@ -186,7 +186,7 @@ export const REGION = {
     }
   },
   still: 2,
-  dark: 22,
+  dark: 7,
   hill: [0.4, 1.2],
   banks: {sand: [1.7, 2.9], grass: [2, 3.2]},
   canopy: 1,
@@ -200,7 +200,8 @@ export const REGION = {
   ground: {
     sand: rgb(0.93, 0.89, 0.8), rock: rgb(0.34, 0.27, 0.2), rock2: rgb(0.42, 0.34, 0.25), grassA: rgb(0.075, 0.13, 0.045),
     grassB: rgb(0.13, 0.17, 0.06), water: rgb(0.014, 0.0105, 0.0075), bed: rgb(0.3, 0.115, 0.03),
-    /* tea: over white sand it is amber, and a metre down black */
+    /* over white sand it is amber, and two metres down black */
+    tea: rgb(0.33, 0.13, 0.035),
     brine: rgb(0.045, 0.026, 0.013), own: 0.64, silt: 1
   },
   far: [1, 2],
@@ -241,10 +242,10 @@ export const PARTS = [
       always: ['cecropia', 'kapok', 'munguba'], alwaysShrubs: ['aninga'], dark: 9,
       ground: {
         sand: rgb(0.66, 0.55, 0.4), rock: rgb(0.34, 0.27, 0.2), rock2: rgb(0.42, 0.34, 0.25), grassA: rgb(0.11, 0.2, 0.05),
-        grassB: rgb(0.18, 0.28, 0.07), water: rgb(0.11, 0.075, 0.04), bed: rgb(0.24, 0.17, 0.09), brine: rgb(0.44, 0.31, 0.185), own: 0.9, silt: 1
+        grassB: rgb(0.18, 0.28, 0.07), water: rgb(0.11, 0.075, 0.04), bed: rgb(0.24, 0.17, 0.09), brine: rgb(0.44, 0.31, 0.185), own: 0.9, silt: 1, tea: null
       },
       /* in a lake the silt has sunk: the water is dark there, and still enough to hold the sky */
-      grounds: {lakes: {own: 0, water: rgb(0.022, 0.022, 0.011), brine: rgb(0.09, 0.075, 0.035)}}
+      grounds: {lakes: {own: 0.25, water: rgb(0.022, 0.022, 0.011), brine: rgb(0.09, 0.075, 0.035)}}
     },
     not: ['macacarecuia', 'aldina', 'carauacu', 'capitari']
   }

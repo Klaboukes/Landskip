@@ -1408,6 +1408,8 @@ export function groundAlb(x, z, height, ny, under = false) {
   colour =
     elevation > 0
       ? mix3(ground.sand, colour, smooth(...W.banks.sand, elevation + (n1 - 0.5) * (W.banks.sand[1] - W.banks.sand[0]) * 1.11))
+      : ground.tea /* black water over white sand: amber at its edge, and darker the deeper (amazon.js) */
+        ? mix3(ground.sand, ground.tea, smooth(0.05, 1.3, -elevation + (n1 - 0.5) * 0.3))
       : ground.brine && !ground.moor /* a salt lake: what colours its water lies on its bed as well */
         ? mix3(ground.sand, ground.brine, smooth(0.02, 0.3, -elevation + (n1 - 0.5) * 0.25))
         : mix3(ground.sand, mix3(ground.sand, ground.bed || BED_COLOR, 0.62), smooth(1, 20, -elevation + (n1 - 0.5) * 8));

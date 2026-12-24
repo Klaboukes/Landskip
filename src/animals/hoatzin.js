@@ -13,8 +13,8 @@ import {makeTube, begin, column, core, tint, hash} from './tubes.js';
 
 const PI = Math.PI,
   /* its body, from the root of the tail to the shoulders, and its neck: [along, up, half its height, half its breadth] */
-  BODY = [[-0.34, 0.13, 0.05, 0.06], [-0.2, 0.21, 0.13, 0.13], [-0.03, 0.31, 0.175, 0.165], [0.1, 0.44, 0.145, 0.14], [0.15, 0.58, 0.075, 0.075]],
-  NECK = [[0.12, 0.5, 0.085, 0.085], [0.18, 0.64, 0.052, 0.052], [0.17, 0.76, 0.042, 0.042], [0.2, 0.87, 0.05, 0.046]],
+  BODY = [[-0.34, 0.13, 0.05, 0.06], [-0.21, 0.21, 0.145, 0.14], [-0.03, 0.33, 0.2, 0.18], [0.1, 0.48, 0.165, 0.155], [0.14, 0.63, 0.085, 0.085]],
+  NECK = [[0.11, 0.54, 0.105, 0.1], [0.16, 0.66, 0.07, 0.068], [0.16, 0.76, 0.053, 0.052], [0.18, 0.86, 0.056, 0.052]],
   body = makeTube(BODY),
   neck = makeTube(NECK);
 
@@ -126,9 +126,10 @@ export function percher(strokes, baseOpacity, born, animal, def, time) {
 
   /* THE BODY: brown above, buff below, the neck streaked buff */
   wing(-near);
-  tint(mix3(col, bellyc, 0.45));
+  const front = smooth(-0.1, 0.55, view.ahead) /* how much one sees of its breast, and how much of its back */;
+  tint(mix3(col, bellyc, 0.2 + 0.5 * front));
   core(body, 0, 2, 4, 1, 20, 0.95);
-  tint(view.ahead > 0.35 ? bellyc : mix3(col, bellyc, 0.35));
+  tint(mix3(times(col, 1.15), bellyc, 0.12 + 0.88 * front));
   column(body, 0, 2, 4, 24, 1, 0.012, bodyDetail, 1.25, 0);
   tint(neckc);
   core(neck, 0, 1.4, 3, 1, 34, 0.95);
@@ -137,7 +138,7 @@ export function percher(strokes, baseOpacity, born, animal, def, time) {
     const up = lerp(0.36, 0.72, k / 5),
       dark = shade(times(col, 0.8), 1);
     strokeIndex = 46 + k;
-    mark([0.13, up + 0.07, near * 0.05], [0.15, up, near * 0.07], [0.13, up - 0.06, near * 0.06], 0.02, dark, dark, 1, 0.3, 0.05, fineDetail * 0.8);
+    mark([0.13, up + 0.07, near * 0.05], [0.15, up, near * 0.07], [0.13, up - 0.06, near * 0.06], 0.02, dark, dark, 1, 0.3, 0.05, fineDetail * 0.8 * smooth(0.45, 0.8, Math.abs(view.beside)));
   }
   wing(near);
   head();
@@ -162,11 +163,14 @@ export function percher(strokes, baseOpacity, born, animal, def, time) {
       pale = shade(mix3(col, tip, 0.55), tone),
       elbow = between3([-0.14, 0.31, side * 0.17], [-0.1, 0.36, side * 0.3], open),
       wrist = between3([-0.3, 0.16, side * 0.13], [-0.12, 0.24, side * 0.46], open);
-    mark([0.13, 0.5, side * 0.11], elbow, wrist, 0.22, cover, times(cover, 0.92), 2, 0.2, 0.036, 1);
+    mark([0.13, 0.5, side * 0.11], elbow, wrist, 0.27, cover, times(cover, 0.92), 2, 0.2, 0.036, 1);
     /* the pale edges of its coverts: two thin lines along the wing */
-    for (let k = 0; k < 2; k++)
-      mark(between3([0.04, 0.42, side * 0.15], elbow, 0.2 + 0.5 * k), between3(elbow, wrist, 0.35 * k + 0.1), between3(elbow, wrist, 0.75 + 0.2 * k), 0.026,
-        pale, pale, 1, 0.3, 0.05, fineDetail);
+    for (let k = 0; k < 5; k++) {
+      const at = between3([0.06, 0.45, side * 0.15], between3(elbow, wrist, 0.85), (k + 0.6) / 5),
+        drop = 0.035 * (k & 1 ? 1 : -1);
+      mark([at[0] + 0.05, at[1] + drop + 0.02, at[2]], [at[0], at[1] + drop - 0.012, at[2]], [at[0] - 0.06, at[1] + drop - 0.055, at[2]], 0.02,
+        pale, pale, 1, 0.3, 0.05, fineDetail * 0.85);
+    }
   }
   /* THE HEAD: small; the crest stands up from it in ragged spikes, whichever way it looks */
   function head() {

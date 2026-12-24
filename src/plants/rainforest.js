@@ -284,11 +284,11 @@ export function cecropia(dice, x, y, z, height, plant, sunlight) {
     const leaf = vary(oneOf(plant.leaf), 0.25),
       size = between(1, 1.35) * (0.6 + height * 0.045),
       shift = R() * TAU,
-      shade = lit(times(leaf, 0.5), [-SUNH[0] * 0.4, 0.3, -SUNH[2] * 0.4], sunlight * 0.6, tip[1]),
+      shade = lit(times(leaf, 0.72), [-SUNH[0] * 0.3, 0.5, -SUNH[2] * 0.3], sunlight * 0.7, tip[1]),
       across = R() * TAU;
     /* the shade under the parasol, that makes one of its leaves */
-    stroke(0.3, [tip[0] - Math.cos(across) * size, tip[1] - size * 0.12, tip[2] - Math.sin(across) * size], raise(tip, size * 0.1),
-      [tip[0] + Math.cos(across) * size, tip[1] - size * 0.12, tip[2] + Math.sin(across) * size], size * 0.62, vary(shade, 0.1),
+    stroke(0.3, [tip[0] - Math.cos(across) * size, tip[1] - size * 0.12, tip[2] - Math.sin(across) * size], raise(tip, size * 0.16),
+      [tip[0] + Math.cos(across) * size, tip[1] - size * 0.12, tip[2] + Math.sin(across) * size], size * 0.36, vary(shade, 0.1),
       vary(shade, 0.2), 2, 0.3);
     const count = 9;
     for (let k = 0; k < count; k++) {

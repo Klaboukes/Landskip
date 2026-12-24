@@ -2126,7 +2126,7 @@ The far south of the Andes, from the ice field to the dry steppe east of it. GBI
 | neneo | Neneo, *Mulinum spinosum* | there | sightings only (GBIF 411) | added |
 | scarletgorse | Scarlet gorse, *Anarthrophyllum desideratum* | there | sightings only (GBIF 230) | added |
 | calafate | Calafate, *Berberis microphylla* | there | sightings only (GBIF 530) | added |
-| mataBarrosa | Mata barrosa, *Mulguraea tridens* | there | sightings only (GBIF 116) | added |
+| matabarrosa | Mata barrosa, *Mulguraea tridens* | there | sightings only (GBIF 116) | added |
 | romerillo | Magellan daisy bush, *Chiliotrichum diffusum* | there | sightings only (GBIF 294) | added |
 | chaura | Chaura, *Gaultheria mucronata* | there | sightings only (GBIF 419) | added |
 | paramela | Paramela, *Adesmia boronioides* | there | sightings only (GBIF 278) | added |

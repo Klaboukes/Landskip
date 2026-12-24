@@ -44,7 +44,7 @@ export const FLORA = {
   calafate: shrub('Calafate', 'Berberis microphylla', 0.8, 2, 0.95, {
     spring: rgb(0.13, 0.21, 0.07), summer: rgb(0.09, 0.16, 0.06), autumn: rgb(0.32, 0.12, 0.06), winter: rgb(0.16, 0.13, 0.09)
   }, {bloom: {spring: rgb(0.96, 0.64, 0.06)}, fruit: {summer: rgb(0.1, 0.09, 0.22)}, solo: 3}),
-  mataBarrosa: shrub('Mata barrosa', 'Mulguraea tridens', 0.4, 1, 1.1, evergreen([rgb(0.12, 0.14, 0.09), rgb(0.15, 0.16, 0.1)]),
+  matabarrosa: shrub('Mata barrosa', 'Mulguraea tridens', 0.4, 1, 1.1, evergreen([rgb(0.12, 0.14, 0.09), rgb(0.15, 0.16, 0.1)]),
     {solo: 2.2}),
   romerillo: shrub('Magellan daisy bush', 'Chiliotrichum diffusum', 0.5, 1.3, 0.95, evergreen([rgb(0.23, 0.3, 0.2), rgb(0.27, 0.33, 0.22)]),
     {bloom: {spring: rgb(0.94, 0.94, 0.9), summer: rgb(0.95, 0.95, 0.92)}, solo: 1.8}
@@ -208,7 +208,7 @@ export const REGION = {
   trees: ['lenga', 'nirre', 'coihue', 'notro', 'canelo', 'maiten'],
   treeN: [3, 5],
   always: ['lenga'],
-  shrubs: ['neneo', 'scarletgorse', 'calafate', 'mataBarrosa', 'romerillo', 'chaura', 'paramela'],
+  shrubs: ['neneo', 'scarletgorse', 'calafate', 'matabarrosa', 'romerillo', 'chaura', 'paramela'],
   shrubN: [3, 5],
   low: [
     'coiron', 'coironamargo', 'coironblanco', 'californiabulrush', 'llareta', 'slipper', 'patagonianoxalis', 'bluepearly', 'redcrowberry',

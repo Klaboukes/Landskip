@@ -3,7 +3,8 @@
 //   node tools/checks.mjs 300      the same with seeds 1 to 300
 // 1. Every module under src/ and tools/ parses, and the page's own find each other: what one imports, another exports.
 //    And a world of every region is painted for some seconds, without a screen (headless.mjs): a name that a painter uses and nothing gives
-//    is not seen by the parser (a merge lost two of them so, 2026-12-24).
+//    is not seen by the parser (a merge lost two of them so, 2026-12-24). A painter that is seldom called is not reached so either:
+//    unknown.mjs reads every module for such names.
 // 2. A seed fixes the world: each is made twice, the second time in the opposite order, so that a world that leans on the one made
 //    before it shows as well. Math.random is taken away the whole time: a world that asks for it fails.
 //    The first time it is listened to as well (src/sound/ear.js): every voice has a level that can be played, and the world is the same as one
@@ -255,6 +256,10 @@ const modules = ['src', 'tools'].flatMap(folder => readdirSync(root + folder, {r
   .filter(file => /\.m?js$/.test(file)).map(file => folder + '/' + file.replaceAll('\\', '/')));
 const parsed = await shareOut(modules.map(file => () => node('--check', file)));
 parsed.forEach((run, i) => { if (run.status !== 0) fault(`${modules[i]} does not parse:\n${run.stderr}`); });
+if (!found.length) {
+  const run = await node('--expose-internals', 'tools/unknown.mjs');
+  if (run.status !== 0) fault(`a name that nothing gives (tools/unknown.mjs):\n${run.stdout}${run.stderr}`);
+}
 if (!found.length) {
   /* it starts, and every picture the shaders look into is there: an empty one draws black and says nothing (the mirror
      image of the water was lost so for an afternoon, 2026-12-21) */

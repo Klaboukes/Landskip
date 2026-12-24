@@ -400,7 +400,7 @@ function goes(animal, time) {
   /* deep enough it floats, with its back and head out */
   const depth = SEA - ground;
   pose.wet = smooth(0.05, 0.3, depth);
-  animal.y = Math.max(ground, SEA - 0.05 * animal.long);
+  animal.y = Math.max(ground, SEA - 0.075 * animal.long);
   if (going > 0 && going < 1) {
     pose.go = smooth(0, 1.6, animal.far) * smooth(0, 1.6, way.long - animal.far) || 0;
     pose.up = lerp(pose.up, 0.35 * (1 - pose.wet), pose.go);
@@ -852,11 +852,12 @@ function settle(group, animal, def, x, y, z, h, own, mate, i) {
       }
       if (fits || r < 2.1) animal.way = way;
     }
-  } else if (mate) {
-    animal.seed = own;
-    animal.dances = true;
-  } else if (group.g.hauled[i + 1] && group.g.hauled[i + 1][5]) {
-    animal.seed = own;
-    animal.dances = true;
+  } else {
+    /* the strokes of the ground lie a little over it, and would hide its feet */
+    if (def.folk !== 'pouch') animal.y += 0.045;
+    if (mate || (group.g.hauled[i + 1] && group.g.hauled[i + 1][5])) {
+      animal.seed = own;
+      animal.dances = true;
+    }
   }
 }

@@ -419,7 +419,7 @@ try {
   }
   for (const {biome, at: [lat, lon]} of PLACES) {
     const isle = ISLES.some((value, i) => i % 3 === 0 && Math.hypot(value - lon, ISLES[i + 1] - lat) < 4);
-    if (BIOMES[biome].under || BIOMES[biome].layouts.ocean ? isLand(lat, lon) : !isLand(lat, lon) && !isle) fault(`the mark of ${biome} (${lat}, ${lon}) lies ${isLand(lat, lon) ? 'on land' : 'in the sea'}`);
+    if (BIOMES[biome].under || BIOMES[biome].layouts?.ocean ? isLand(lat, lon) : !isLand(lat, lon) && !isle) fault(`the mark of ${biome} (${lat}, ${lon}) lies ${isLand(lat, lon) ? 'on land' : 'in the sea'}`);
   }
   for (const {biome, parts} of PLACES) for (const key of parts || []) if (!(PARTS[biome] || []).some(part => part.key === key)) fault(`places.js names "${key}" in ${biome}, which has no such part`);
   /* the numbers a later land calls its own (newlands.js) lie there: not two lands with the same, and none of the old ones that are kept */

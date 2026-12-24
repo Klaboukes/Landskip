@@ -175,6 +175,6 @@ White-chinned petrel: It is the largest petrel that nests in a burrow. It dives 
 Antarctic prion: It runs over the water with its bill under, and sieves small life out of it through a comb, much as a whale does.
 `;
 export const PLACE = {
-  name: 'The open ocean', at: [28, -48], good: [2001, 2002, 2003],
+  name: 'The open ocean', at: [28, -48], good: [2000, 2005, 2006, 2007],
   story: 'The Sargasso Sea is the only sea without a shore: four currents of the Atlantic are its bounds. Golden weed drifts on it that has never grown on any rock. | Around Antarctica the west wind blows right round the Earth and meets hardly any land. Nowhere else do the waves run so far.'
 };

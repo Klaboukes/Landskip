@@ -153,10 +153,12 @@ export function lope(group, animal, def, dt, fits, show) {
     const full = show || gait.pace * size * (0.85 + 0.3 * animal.seed);
     want = dances
       ? show || Math.min(4.6 * size, Math.sqrt(3 * Math.max(0, left - 0.1)))
-      : Math.min(full, Math.sqrt((animal.st === 2 ? 5 : 1.6) * Math.max(0, left - 0.05))) * smooth(-0.1, 0.75, Math.cos(turnNeeded));
+      : Math.min(full, Math.sqrt((animal.st === 2 ? 5 : 1.6) * Math.max(0, left - 0.05))) * smooth(-0.1, 0.75,
+        Math.cos(turnNeeded));
   }
   const quickest = going ? (animal.st === 2 ? 2.6 : 1.8) : 1.4;
-  animal.w += ((up || animal.st !== 3 ? clamp(turnNeeded * 2.4, -quickest, quickest) : 0) * (going || animal.st === 3 ? 1 : 0) - animal.w) * Math.min(1, dt * 5);
+  animal.w += ((up || animal.st !== 3 ? clamp(turnNeeded * 2.4, -quickest,
+    quickest) : 0) * (going || animal.st === 3 ? 1 : 0) - animal.w) * Math.min(1, dt * 5);
   animal.h += animal.w * dt;
   animal.v += clamp(want - animal.v, -(animal.st === 2 ? 3.4 : 1.6) * dt, (animal.st === 2 ? 2.8 : 1) * dt);
   /* the way it goes: ahead, or for a dancer straight to its mark */
@@ -436,7 +438,8 @@ export function lemur(strokes, baseOpacity, born, animal, def, time) {
     cosFace = Math.cos(faceAngle),
     sinFace = Math.sin(faceAngle),
     /* a sitting one turns its head now and then */
-    turned = (sit + dancing * 0.4) * 0.75 * smooth(0.25, 0.75, Math.abs(Math.sin(time * 0.17 + seed * 80))) * Math.sign(Math.sin(time * 0.17 + seed * 80)),
+    turned = (sit + dancing * 0.4) * 0.75 * smooth(0.25, 0.75,
+      Math.abs(Math.sin(time * 0.17 + seed * 80))) * Math.sign(Math.sin(time * 0.17 + seed * 80)),
     cosTurn = Math.cos(turned),
     sinTurn = Math.sin(turned);
   for (let k = 0; k < RUMP.length; k++) {
@@ -483,7 +486,8 @@ export function lemur(strokes, baseOpacity, born, animal, def, time) {
     tail.up[k] = upU * stands + layU * sit * (1 - dancing) + outU * dancing;
     tail.side[k] = (sway * t * t * 1.6) * stands + layS * sit * (1 - dancing);
     /* the angle over the ground, behind it: it leaves the rump up and back, stands, and bends over */
-    const rises = lerp(lerp(2.35, 1.5, smooth(0, 0.22, t)), 2.2, leaps * 0.75) + curl * smooth(0.6, 1, t) - 0.12 * leaps * Math.sin(beat + t * 2);
+    const rises = lerp(lerp(2.35, 1.5, smooth(0, 0.22, t)), 2.2, leaps * 0.75) + curl * smooth(0.6, 1,
+      t) - 0.12 * leaps * Math.sin(beat + t * 2);
     upA += length * Math.cos(rises);
     upU += length * Math.sin(rises);
     const round = PI + sideways * (0.15 + 2 * t),
@@ -506,7 +510,8 @@ export function lemur(strokes, baseOpacity, born, animal, def, time) {
     strokeIndex = 1;
     const touch = (tube, a, b, c, wide, c1, c2, push) =>
       mark(
-        tube.along[a], tube.up[a], tube.side[a], tube.along[b], tube.up[b], tube.side[b], tube.along[c], tube.up[c], tube.side[c],
+        tube.along[a], tube.up[a], tube.side[a], tube.along[b], tube.up[b], tube.side[b], tube.along[c], tube.up[c],
+          tube.side[c],
         wide, c1, c2, 2, 0.15, push, far
       );
     touch(tail, 0, 3, 6, 0.14, ringed, ringed, 0);
@@ -608,9 +613,11 @@ export function lemur(strokes, baseOpacity, born, animal, def, time) {
     }
     strokeIndex = 164;
     mark(
-      lerp(tail.along[last - 1], tail.along[last], 0.55), lerp(tail.up[last - 1], tail.up[last], 0.55), lerp(tail.side[last - 1], tail.side[last], 0.55),
+      lerp(tail.along[last - 1], tail.along[last], 0.55), lerp(tail.up[last - 1], tail.up[last], 0.55),
+        lerp(tail.side[last - 1], tail.side[last], 0.55),
       tail.along[last], tail.up[last], tail.side[last], lerp(tail.along[last - 1], tail.along[last], 1.3),
-      lerp(tail.up[last - 1], tail.up[last], 1.3), lerp(tail.side[last - 1], tail.side[last], 1.3), 0.11, black, black, 2, 0.1, 0.075, bodyDetail
+      lerp(tail.up[last - 1], tail.up[last], 1.3), lerp(tail.side[last - 1], tail.side[last], 1.3), 0.11, black, black,
+        2, 0.1, 0.075, bodyDetail
     );
   }
 
@@ -655,8 +662,10 @@ export function lemur(strokes, baseOpacity, born, animal, def, time) {
     if (far > 0) {
       const colour = shade(mix3(coat, limbs, 0.5), sunward * lerp(0.7, 0.96, near));
       strokeIndex = ink;
-      mark(hipAlong, hipUp, hipSide, kneeAlong, kneeUp, kneeSide, heelAlong, heelUp, ballSide, 0.09, colour, colour, 2, 0.15, 0.013, far);
-      mark(heelAlong, heelUp, ballSide, ballAlong, ballUp, ballSide, toeAlong, toeUp, toeSide, 0.05, colour, colour, 2, 0.15, 0.013, far);
+      mark(hipAlong, hipUp, hipSide, kneeAlong, kneeUp, kneeSide, heelAlong, heelUp, ballSide, 0.09, colour, colour, 2,
+        0.15, 0.013, far);
+      mark(heelAlong, heelUp, ballSide, ballAlong, ballUp, ballSide, toeAlong, toeUp, toeSide, 0.05, colour, colour, 2,
+        0.15, 0.013, far);
     }
     if (bodyDetail <= 0) return;
     tint(limbs);
@@ -670,14 +679,17 @@ export function lemur(strokes, baseOpacity, born, animal, def, time) {
     const round = shade(mix3(coat, limbs, 0.3), tone);
     strokeIndex = ink + 30;
     mark(
-      hipAlong - 0.03, hipUp + 0.05, own * 0.11, lerp(hipAlong, kneeAlong, 0.4), lerp(hipUp, kneeUp, 0.4), lerp(hipSide, kneeSide, 0.4) + own * 0.03,
-      lerp(hipAlong, kneeAlong, 0.95), lerp(hipUp, kneeUp, 0.95), kneeSide, 0.17, round, shade(limbs, tone * 0.95), 2, 0.25, 0.024,
+      hipAlong - 0.03, hipUp + 0.05, own * 0.11, lerp(hipAlong, kneeAlong, 0.4), lerp(hipUp, kneeUp, 0.4), lerp(hipSide,
+        kneeSide, 0.4) + own * 0.03,
+      lerp(hipAlong, kneeAlong, 0.95), lerp(hipUp, kneeUp, 0.95), kneeSide, 0.17, round, shade(limbs, tone * 0.95), 2,
+        0.25, 0.024,
       bodyDetail * smooth(0.05, 0.35, own * view.beside)
     );
     if (fineDetail > 0) {
       const dark = shade(BLACK, 1.4);
       strokeIndex = ink + 34;
-      mark(ballAlong, ballUp, ballSide, lerp(ballAlong, toeAlong, 0.6), toeUp + 0.004, toeSide, toeAlong + 0.03, toeUp, toeSide, 0.036, dark, dark, 2, 0.1, 0.02, fineDetail);
+      mark(ballAlong, ballUp, ballSide, lerp(ballAlong, toeAlong, 0.6), toeUp + 0.004, toeSide, toeAlong + 0.03, toeUp,
+        toeSide, 0.036, dark, dark, 2, 0.1, 0.02, fineDetail);
     }
   }
 
@@ -713,7 +725,8 @@ export function lemur(strokes, baseOpacity, born, animal, def, time) {
     if (far > 0) {
       const colour = shade(limbs, sunward * lerp(0.72, 0.96, near));
       strokeIndex = ink;
-      mark(rootAlong, rootUp, rootSide, elbowAlong, elbowUp, elbowSide, handAlong, handUp, handSide, 0.07, colour, colour, 2, 0.1, 0.016, far);
+      mark(rootAlong, rootUp, rootSide, elbowAlong, elbowUp, elbowSide, handAlong, handUp, handSide, 0.07, colour,
+        colour, 2, 0.1, 0.016, far);
     }
     if (bodyDetail <= 0) return;
     tint(limbs);
@@ -728,7 +741,8 @@ export function lemur(strokes, baseOpacity, born, animal, def, time) {
       strokeIndex = ink + 18;
       mark(
         handAlong - 0.01, handUp + 0.008, handSide, handAlong + 0.025, handUp + 0.004 - 0.02 * hangs, handSide,
-        handAlong + lerp(0.07, 0.045, hangs), handUp - 0.075 * hangs, handSide, 0.042, dark, dark, 2, 0.1, 0.026, fineDetail
+        handAlong + lerp(0.07, 0.045, hangs), handUp - 0.075 * hangs, handSide, 0.042, dark, dark, 2, 0.1, 0.026,
+          fineDetail
       );
     }
   }
@@ -747,9 +761,11 @@ export function lemur(strokes, baseOpacity, born, animal, def, time) {
         inner = shade(mix3(coat, BLACK, 0.4), 0.95),
         low = def.dances ? 0.7 : 1;
       strokeIndex = 370 + s * 3;
-      onHead(0, 0.12, s * 0.2, -0.04, 0.42 * low, s * 0.37, -0.1, 0.78 * low, s * 0.45, 0.36, def.dances ? shade(BLACK, 1.6) : bright, bright, 2, 0.15, 0.028, bodyDetail);
+      onHead(0, 0.12, s * 0.2, -0.04, 0.42 * low, s * 0.37, -0.1, 0.78 * low, s * 0.45, 0.36, def.dances ? shade(BLACK,
+        1.6) : bright, bright, 2, 0.15, 0.028, bodyDetail);
       if (fineDetail > 0 && faceView > -0.1)
-        onHead(0.03, 0.24, s * 0.27, 0, 0.42 * low, s * 0.36, -0.05, 0.62 * low, s * 0.41, 0.15, inner, inner, 2, 0.15, 0.032, fineDetail * smooth(-0.1, 0.3, faceView));
+        onHead(0.03, 0.24, s * 0.27, 0, 0.42 * low, s * 0.36, -0.05, 0.62 * low, s * 0.41, 0.15, inner, inner, 2, 0.15,
+          0.032, fineDetail * smooth(-0.1, 0.3, faceView));
     }
     tint(white);
     fill(headA(0.12, 0.04), headU(0.12, 0.04), 0.3 * SKULL, 0.31 * SKULL, 0.3 * SKULL, 380, 0.95);
@@ -769,7 +785,8 @@ export function lemur(strokes, baseOpacity, born, animal, def, time) {
         const from = (r - 0.5) * (TAU / 7),
           top = Math.cos(from + TAU / 14);
         tint(m ? mix3(white, crown, smooth(0.3, 0.75, top)) : mask);
-        strip(skull, u0, u1, u2, from, from + TAU / 7, 390 + m * 7 + r, 1.02, 0.026 + 0.004 * m, bodyDetail * fineDetail, 1.4);
+        strip(skull, u0, u1, u2, from, from + TAU / 7, 390 + m * 7 + r, 1.02, 0.026 + 0.004 * m,
+          bodyDetail * fineDetail, 1.4);
       }
     }
     if (faceView > 0) {
@@ -780,7 +797,8 @@ export function lemur(strokes, baseOpacity, born, animal, def, time) {
       /* the dark crown over the brow */
       const dark = shade(crown, 1);
       strokeIndex = 426;
-      onHead(0.12, 0.34, -0.26, 0.2, 0.44, 0, 0.12, 0.34, 0.26, 0.2, dark, dark, 2, 0.2, 0.05, bodyDetail * smooth(0.1, 0.5, faceView));
+      onHead(0.12, 0.34, -0.26, 0.2, 0.44, 0, 0.12, 0.34, 0.26, 0.2, dark, dark, 2, 0.2, 0.05, bodyDetail * smooth(0.1,
+        0.5, faceView));
     } else {
       tint(crown);
       cap(skull, 0.6, 420, 0.98, 0.032, bodyDetail);
@@ -794,13 +812,16 @@ export function lemur(strokes, baseOpacity, born, animal, def, time) {
         onHead(0.3, 0.24, s * 0.24, 0.44, 0.09, s * 0.2, 0.62, -0.07, s * 0.1, 0.3, black, black, 2, 0.1, 0.052, seen);
       if (fineDetail > 0) {
         const amber = shade(def.eye || [0.85, 0.4, 0.04], 1.05);
-        onHead(0.41, 0.115, s * 0.24, 0.45, 0.1, s * 0.23, 0.49, 0.085, s * 0.215, 0.105, amber, amber, 2, 0, 0.06, seen * fineDetail);
-        onHead(0.43, 0.108, s * 0.245, 0.45, 0.1, s * 0.24, 0.47, 0.092, s * 0.23, 0.05, black, black, 2, 0, 0.066, seen * fineDetail);
+        onHead(0.41, 0.115, s * 0.24, 0.45, 0.1, s * 0.23, 0.49, 0.085, s * 0.215, 0.105, amber, amber, 2, 0, 0.06,
+          seen * fineDetail);
+        onHead(0.43, 0.108, s * 0.245, 0.45, 0.1, s * 0.24, 0.47, 0.092, s * 0.23, 0.05, black, black, 2, 0, 0.066,
+          seen * fineDetail);
       }
     }
     /* the end of the muzzle */
     strokeIndex = 450;
-    onHead(0.8, -0.02, 0, 0.97, -0.08, 0, 1.02, -0.17, 0, 0.22, black, black, 2, 0.1, 0.056, bodyDetail * smooth(-0.5, -0.1, faceView));
+    onHead(0.8, -0.02, 0, 0.97, -0.08, 0, 1.02, -0.17, 0, 0.22, black, black, 2, 0.1, 0.056, bodyDetail * smooth(-0.5,
+      -0.1, faceView));
   }
 }
 const knees = [[0, 0, 0], [0, 0, 0]];

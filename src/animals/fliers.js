@@ -344,18 +344,26 @@ const GENERA = {
   /* of Madagascar. The vasa: a black parrot with a small pale bill, a long neck and a long tail, slow as a crow. A
      lovebird: a stump of a parrot, hardly any tail. The sickle-billed vanga: a white bird with black wings and a long
      thin bill bent down like a sickle. A drongo: slim, its long tail forked and turned out. A fody: a stout finch. A
-     hoopoe: broad round wings, a long thin bill. The martin: short-tailed. The harrier-hawk: broad wings, a small head */
-  Coracopsis: {nl: 0.045, hl: 0.055, hd: 0.048, bk: 0.02, bkw: 0.02, bd: 0.055, bw: 0.05, c0: 0.2, c1: 0.2, c2: 0.1, tl: 0.23, tw: 0.055, amp: 0.45},
-  Agapornis: {bd: 0.062, bw: 0.056, hl: 0.065, hd: 0.058, c0: 0.18, c1: 0.16, c2: 0.03, tl: 0.13, tw: 0.04, tail: 'fan', amp: 0.55},
-  Falculea: {bill: 'spear', bk: 0.11, bkw: 0.014, bc: 0.45, hl: 0.055, hd: 0.042, tl: 0.17, fing: 4, fl: 0.04, c1: 0.21, c2: 0.1},
-  Dicrurus: {bb: 0.13, bd: 0.05, bw: 0.045, hl: 0.055, hd: 0.044, bk: 0.03, tl: 0.27, tw: 0.055, tail: 'fork', c0: 0.2, c1: 0.18, c2: 0.05},
+     hoopoe: broad round wings, a long thin bill. The martin: short-tailed. The harrier-hawk: broad wings,
+       a small head */
+  Coracopsis: {nl: 0.045, hl: 0.055, hd: 0.048, bk: 0.02, bkw: 0.02, bd: 0.055, bw: 0.05, c0: 0.2, c1: 0.2, c2: 0.1,
+    tl: 0.23, tw: 0.055, amp: 0.45},
+  Agapornis: {bd: 0.062, bw: 0.056, hl: 0.065, hd: 0.058, c0: 0.18, c1: 0.16, c2: 0.03, tl: 0.13, tw: 0.04, tail: 'fan',
+    amp: 0.55},
+  Falculea: {bill: 'spear', bk: 0.12, bkw: 0.016, bc: 1.1, hl: 0.055, hd: 0.042, tl: 0.17, fing: 4, fl: 0.04, c1: 0.21,
+    c2: 0.1},
+  Dicrurus: {bb: 0.13, bd: 0.05, bw: 0.045, hl: 0.055, hd: 0.044, bk: 0.03, tl: 0.27, tw: 0.055, tail: 'fork', c0: 0.2,
+    c1: 0.18, c2: 0.05},
   Foudia: {
-    bb: 0.14, bf: 0.09, bd: 0.062, bw: 0.056, hl: 0.06, hd: 0.05, bk: 0.028, bkw: 0.022, bill: 'heavy', tl: 0.13, tw: 0.04, ar: 0.46,
+    bb: 0.14, bf: 0.09, bd: 0.062, bw: 0.056, hl: 0.06, hd: 0.05, bk: 0.028, bkw: 0.022, bill: 'heavy', tl: 0.13,
+      tw: 0.04, ar: 0.46,
     c0: 0.2, c1: 0.18, c2: 0.06, af: 0.06, hb: 0.2, amp: 0.6
   },
-  Upupa: {bd: 0.05, bw: 0.045, hl: 0.055, hd: 0.036, bk: 0.075, bkw: 0.009, bc: 0.2, tl: 0.17, tw: 0.05, c0: 0.25, c1: 0.27, c2: 0.13, hb: 0.12, af: 0.06, amp: 0.6},
+  Upupa: {bd: 0.05, bw: 0.045, hl: 0.055, hd: 0.036, bk: 0.075, bkw: 0.009, bc: 0.2, tl: 0.17, tw: 0.05, c0: 0.25,
+    c1: 0.27, c2: 0.13, hb: 0.12, af: 0.06, amp: 0.6},
   Phedina: {tl: 0.12, tail: 'square', pin: 0, bd: 0.05, bw: 0.05, c0: 0.18, c1: 0.16, c2: 0.035},
-  Polyboroides: {hl: 0.04, hd: 0.028, nl: 0.03, c0: 0.24, c1: 0.26, c2: 0.17, tl: 0.2, tw: 0.075, tail: 'fan', hold: [0.05, 0]},
+  Polyboroides: {hl: 0.04, hd: 0.028, nl: 0.03, c0: 0.24, c1: 0.26, c2: 0.17, tl: 0.2, tw: 0.075, tail: 'fan',
+    hold: [0.05, 0]},
   Calyptorhynchus: {tl: 0.23, tw: 0.065, c0: 0.22, c1: 0.21, c2: 0.11, amp: 0.45},
   Nymphicus: {hl: 0.055, hd: 0.046, c0: 0.17, c1: 0.15, c2: 0.035, tl: 0.26, tw: 0.03},
   Agelaius: {

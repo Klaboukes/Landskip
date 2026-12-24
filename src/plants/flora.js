@@ -1096,8 +1096,8 @@ hooks.herbs = function* (tile, level, early) {
             : def.kind === 'fungus'
               ? isLarge(def) || champignon(layOn, level, id, x, z, height, colour, lightShare, heightAt)
               : def.kind === 'lily'
-              ? lilyP(layOn, level, id, x, SEA, z, height, colour, lightShare)
-              : flowerP(layOn, level, id, def, x, z, height, colour, albedo, lightShare, heightAt);
+                ? lilyP(layOn, level, id, x, SEA, z, height, colour, lightShare)
+                : flowerP(layOn, level, id, def, x, z, height, colour, albedo, lightShare, heightAt);
   if (lineupPlants && lineupPlants.W !== W) lineupPlants = null;
   if (lineupPlants && level < 2)
     for (const lowPlant of lineupPlants.low)

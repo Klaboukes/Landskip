@@ -242,11 +242,13 @@ const GENERA = {
   },
   /* a coua: a cuckoo that walks, stout and smooth-headed, its broad tail trailed low behind it */
   Coua: {
-    bl: 0.58, bd: 0.27, bw: 0.115, tilt: 0.26, bk: 0.1, bkw: 0.036, hl: 0.13, hd: 0.1, tln: 1.25, tup: 0.22, crest: '', pace: 0.5, run: 0.4
+    bl: 0.58, bd: 0.27, bw: 0.115, tilt: 0.26, bk: 0.1, bkw: 0.036, hl: 0.13, hd: 0.1, tln: 1.25, tup: 0.22, crest: '',
+      pace: 0.5, run: 0.4
   },
   /* the crab-plover: a stilt's legs under a stout white body, and a heavy black dagger of a bill */
   Dromas: {
-    tib: 0.16, tar: 0.22, bl: 0.5, bd: 0.24, bw: 0.11, tilt: 0.24, nl: 0.15, nw: 0.12, nt: 0.09, up: [0.06, 0.14], rest: [0.04, 0.05],
+    tib: 0.16, tar: 0.22, bl: 0.5, bd: 0.24, bw: 0.11, tilt: 0.24, nl: 0.15, nw: 0.12, nt: 0.09, up: [0.06, 0.14],
+      rest: [0.04, 0.05],
     hl: 0.12, hd: 0.095, bk: 0.14, bkw: 0.042, bill: 'heavy', tw: 0.02, mode: 'run'
   },
   Balearica: {bk: 0.065, bkw: 0.025, crest: 'crown'},

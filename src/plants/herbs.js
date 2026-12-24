@@ -2392,7 +2392,7 @@ export function cushion(
 /* A WATER LILY: a raft of round leaves that lie flat on the water (at y), each cut open to its stalk, green with a rim of
    bronze and a pale shine where the sky lies on it, and among them a flower or two, held clear of the water on a stalk:
    a cup of pointed petals round a yellow heart. What lies on the water does not sway */
-export function lily(brush, closeUp, seed, def, x, y, z, height, colour, seenValue) {
+export function lily(brush, closeUp, seed, x, y, z, height, colour, seenValue) {
   lentBrush = brush;
   level = closeUp;
   seen = seenValue;
@@ -2418,13 +2418,28 @@ export function lily(brush, closeUp, seed, def, x, y, z, height, colour, seenVal
         stroke(
           rank, [padX + dx * from - dz * aside, y + rise, padZ + dz * from + dx * aside],
           [padX + (dx * (from + to)) / 2 - dz * aside, y + rise, padZ + (dz * (from + to)) / 2 + dx * aside],
-          [padX + dx * to - dz * aside, y + rise, padZ + dz * to + dx * aside], radius * width, c1, c2, shape, dry, 0, 0, 0.1, 0,
+          [padX + dx * to - dz * aside, y + rise, padZ + dz * to + dx * aside], radius * width, c1, c2, shape, dry, 0,
+            0, 0.1, 0,
           0.4, 0, 1.6, flat
         ),
-      green = shade(vary(mix3([0.13, 0.27, 0.07], [0.3, 0.2, 0.09], bronze * bronze * 0.8), 0.12), [SUNH[0] * 0.2, 0.95, SUNH[2] * 0.2]);
+      green = shade(vary(mix3([0.13, 0.27, 0.07], [0.3, 0.2, 0.09], bronze * bronze * 0.8), 0.12), [SUNH[0] * 0.2, 0.95,
+        SUNH[2] * 0.2]);
     if (!closeUp) {
-      lying(k < 3 ? TURF * jitter * 0.5 : BODY * jitter, -1, 1, 0, 1.95, green, vary(green, 0.1), 3, 0.1, 0.035 + k * 0.002);
-      if (k % 2) lying(LEAF * (0.6 + 0.4 * jitter), -0.7, 0.75, 0.32, 0.5, light(green), light(light(green)), 2, 0.55, 0.05 + k * 0.002);
+      /* round from three pointed marks laid across each other, for a dab has no edge */
+      const rank = k < 3 ? TURF * jitter * 0.5 : BODY * jitter,
+        level = y + 0.036 + k * 0.002;
+      for (let i = 0; i < 3; i++) {
+        const cross = way + (i * Math.PI) / 3,
+          outX = Math.cos(cross) * radius,
+          outZ = Math.sin(cross) * radius;
+        stroke(
+          rank, [padX - outX, level, padZ - outZ], [padX, level, padZ], [padX + outX, level, padZ + outZ],
+            radius * 1.22, green,
+          vary(green, 0.05), 2, 0.06, 0, 0, 0.1, 0, 0.4, 0, 1.6, flat
+        );
+      }
+      if (k % 2) lying(LEAF * (0.6 + 0.4 * jitter), -0.7, 0.75, 0.32, 0.5, light(green), light(light(green)), 2, 0.55,
+        0.05 + k * 0.002);
     } else {
       /* near by: the slit, its veins, the turned-up rim */
       lying(LEAF, 0.05, 1.02, 0, 0.13, times(green, 0.45), times(green, 0.4), 2, 0.1, 0.055 + k * 0.002);
@@ -2441,7 +2456,8 @@ export function lily(brush, closeUp, seed, def, x, y, z, height, colour, seenVal
       petals = closeUp ? 11 : 6;
     if (!closeUp) {
       const stalk = shade([0.24, 0.26, 0.1], [0, 0.4, 0]);
-      stroke(LEAF, [heart[0], y - 0.05, heart[2]], [heart[0], y + height * 0.4, heart[2]], heart, 0.018, stalk, stalk, 1, 0, 0, 0);
+      stroke(LEAF, [heart[0], y - 0.05, heart[2]], [heart[0], y + height * 0.4, heart[2]], heart, 0.018, stalk, stalk,
+        1, 0, 0, 0);
     }
     for (let i = 0; i < petals; i++) {
       const way = angle + (i * TAU) / petals + between(-0.1, 0.1),
@@ -2452,11 +2468,14 @@ export function lily(brush, closeUp, seed, def, x, y, z, height, colour, seenVal
         rise = radius * (inner ? 1.05 : 0.55) * (closeUp ? 1 : 1.2),
         petal = shade(own, norm([dx * 0.4 + SUNH[0] * 0.4, 0.8, dz * 0.4 + SUNH[2] * 0.4]), between(0.95, 1.12));
       stroke(
-        closeUp ? LEAF : TURF * plantDice() * 0.4, heart, [heart[0] + dx * reach * 0.55, heart[1] + rise * 0.35, heart[2] + dz * reach * 0.55],
-        [heart[0] + dx * reach, heart[1] + rise, heart[2] + dz * reach], radius * (closeUp ? 0.42 : 0.85), petal, light(petal), 2, 0.15, 0, 0,
+        closeUp ? LEAF : TURF * plantDice() * 0.4, heart, [heart[0] + dx * reach * 0.55, heart[1] + rise * 0.35,
+          heart[2] + dz * reach * 0.55],
+        [heart[0] + dx * reach, heart[1] + rise, heart[2] + dz * reach], radius * (closeUp ? 0.42 : 0.85), petal,
+          light(petal), 2, 0.15, 0, 0,
         0.4, 0.2, 0.5, 0, 1.6
       );
     }
-    dab(LEAF, [heart[0], heart[1] + radius * 0.35, heart[2]], radius * 0.3, shade([0.96, 0.75, 0.1], [0, 1, 0]), shade([0.98, 0.85, 0.2], [0, 1, 0]), 0);
+    dab(LEAF, [heart[0], heart[1] + radius * 0.35, heart[2]], radius * 0.3, shade([0.96, 0.75, 0.1], [0, 1, 0]),
+      shade([0.98, 0.85, 0.2], [0, 1, 0]), 0);
   }
 }

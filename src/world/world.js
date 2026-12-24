@@ -1510,9 +1510,11 @@ function animals(W, R) {
   };
   const kinds = some(R, region.fauna.filter(here), 999).filter(key => !passing(key)),
     want = draw(R, region.faunaN);
+  /* the animal a region is known for comes first, by dice of its own, so that it has a place (star, of its region) */
+  if (region.star && !scene && here(region.star)) settle(region.star, mkRng(W.seed * 5381 + 77), true);
   for (const key of kinds) {
     if (W.fauna.length >= want) break;
-    settle(key, R);
+    if (key !== region.star) settle(key, R);
   }
   /* THE SMALL LIFE BESIDES (the owner, 2026-12-23: the land had far less in it than the sea). After the rest and by dice of
      their own, so that the herds, the hunters and the great birds are as many as they were, and stand where they stood:

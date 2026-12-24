@@ -124,7 +124,8 @@ const BROAD = {
 /* which frame a kind is built on: by its full name where a genus holds more than one habit, else by its genus */
 const KIND = {
   Quercus: 'oak', 'Quercus ilex': 'holm', Fagus: 'beech', Carpinus: 'beech', Tilia: 'lime', 'Prunus avium': 'lime',
-  Cercidiphyllum: 'lime', Tamarindus: 'plane', Colvillea: 'poplar', Fraxinus: 'ash', Sorbus: 'ash', Alnus: 'alder', Salix: 'willow', Populus: 'poplar',
+  Cercidiphyllum: 'lime', Tamarindus: 'plane', Colvillea: 'poplar', Fraxinus: 'ash', Sorbus: 'ash', Alnus: 'alder',
+    Salix: 'willow', Populus: 'poplar',
   'Prunus jamasakura': 'cherry', 'Prunus sargentii': 'cherry', Prunus: 'fruit', Lyonothamnus: 'lime',
   Malus: 'fruit', Crataegus: 'fruit', Amelanchier: 'fruit',
   Diospyros: 'fruit', Arbutus: 'fruit', Cercis: 'fruit', Magnolia: 'dense', 'Acer palmatum': 'tiered',
@@ -1391,7 +1392,8 @@ function pillar(x, y, z, height, plant, sunlight, build) {
     leanAngle = R() * TAU,
     lean = height * between(0, column ? 0.022 : 0.05),
     at = share => [
-      x + Math.cos(leanAngle) * lean * share * share, y + trunkHeight * share, z + Math.sin(leanAngle) * lean * share * share
+      x + Math.cos(leanAngle) * lean * share * share, y + trunkHeight * share,
+        z + Math.sin(leanAngle) * lean * share * share
     ],
     /* how wide it is there, as a share of its width: the column swells a little under its middle and rounds off at the
        top; the flask has its neck */
@@ -1416,21 +1418,22 @@ function pillar(x, y, z, height, plant, sunlight, build) {
     const cuts = [-0.05, 0.14, 0.31, 0.48, 0.65, 0.82, 1.01];
     for (let i = 0; i < 6; i++) {
       const from = cuts[i],
-        to = cuts[i + 1] + (i < 5 ? 0.03 : 0),
+        to = cuts[i + 1] + (i < 5 ? 0.055 : 0),
         wide = width * girth((Math.max(0, from) + to) / 2);
       stroke(0, at(from), at((from + to) / 2), at(to), wide, vary(sky, 0.03), vary(sky, 0.04), 0, 0.12);
     }
     /* the lit side and the shaded one, each two marks that stand round the trunk: seen from the sun it is lit from edge
        to edge, seen from aside half of it is */
-    for (const [from, to] of [[-0.05, 0.33], [0.3, 0.67], [0.64, 0.995]]) {
+    for (const [from, to] of [[-0.05, 0.38], [0.27, 0.71], [0.6, 0.995]]) {
       const wide = width * girth((from + to) / 2),
         lay = (rank, side, out, breadth, c1, c2, dry) => {
           const offset = [(SUNH[0] * out - SUNH[2] * side) * wide, 0, (SUNH[2] * out + SUNH[0] * side) * wide];
-          stroke(rank, add(at(from), offset), add(at((from + to) / 2), offset), add(at(to), offset), wide * breadth, c1, c2, 0, dry);
+          stroke(rank, add(at(from), offset), add(at((from + to) / 2), offset), add(at(to), offset), wide * breadth, c1,
+            c2, 0, dry);
         };
       for (const side of [-0.23, 0.23]) {
-        lay(0.5, side, -0.2, 0.5, shaded, times(shaded, 1.07), 0.35);
-        lay(0.5, side, 0.2, 0.5, sunny, vary(sunny, 0.05), 0.3);
+        lay(0.5, side, -0.2, 0.57, shaded, times(shaded, 1.07), 0.2);
+        lay(0.5, side, 0.2, 0.57, sunny, vary(sunny, 0.05), 0.2);
       }
       lay(1, between(-0.06, 0.06), 0.34, 0.26, bright, times(bright, 0.96), 0.55);
     }
@@ -1438,7 +1441,8 @@ function pillar(x, y, z, height, plant, sunlight, build) {
     const round = (rank, offset, breadth, c1, c2, dry, low = -0.42, high = 1.12, side = 0) => {
       const beside = [-SUNH[2] * width * side, 0, SUNH[0] * width * side],
         out = add(aside(offset), beside);
-      stroke(rank, add(at(low), out), add(at((low + high) / 2), out), add(at(high), times(out, 0.4)), width * breadth, c1, c2, 2, dry);
+      stroke(rank, add(at(low), out), add(at((low + high) / 2), out), add(at(high), times(out, 0.4)), width * breadth,
+        c1, c2, 2, dry);
     };
     round(0, 0, 1.12, vary(sky, 0.05), vary(sky, 0.06), 0.15);
     stroke(0, at(0.5), at(0.78), at(1.06), width * 0.44, sky, times(sky, 1.05), 1, 0.2);
@@ -1460,12 +1464,14 @@ function pillar(x, y, z, height, plant, sunlight, build) {
       own = times(mix3(sky, sunny, clamp(facing * 1.5 + 0.1, 0, 1)), scale * 1.12),
       colour = handOn([own[0] * warm, own[1], own[2] / warm], own);
     stroke(
-      facing > -0.3 ? 2 : 3, point(angle - turn, -tall), point(angle, tall * 0.2), point(angle + turn, tall), thick, colour,
+      facing > -0.3 ? 2 : 3, point(angle - turn, -tall), point(angle, tall * 0.2), point(angle + turn, tall), thick,
+        colour,
       vary(colour, 0.08), 2, 0.55
     );
   };
   for (let i = 0; i < (column ? 9 : 5); i++)
-    mark(between(0.06, 0.9), R() * TAU, between(-0.12, 0.12), trunkHeight * between(0.05, 0.13), width * between(0.13, 0.26),
+    mark(between(0.06, 0.9), R() * TAU, between(-0.12, 0.12), trunkHeight * between(0.05, 0.13), width * between(0.13,
+      0.26),
       between(0.66, 0.98), between(0.94, 1.12));
   for (let i = 0; i < (column ? 8 : 4); i++)
     mark(between(0.04, 0.95), R() * TAU, between(0.35, 0.8), width * between(-0.02, 0.02), width * between(0.035, 0.07),
@@ -1490,7 +1496,8 @@ function pillar(x, y, z, height, plant, sunlight, build) {
       out = reach * (i % 3 === 2 ? between(0.3, 0.5) : between(0.62, 0.9)),
       dx = Math.cos(angle),
       dz = Math.sin(angle),
-      start = add(at(column ? between(0.93, 1) : between(0.92, 1.02)), [dx * width * girth(1) * 0.22, 0, dz * width * girth(1) * 0.22]),
+      start = add(at(column ? between(0.93, 1) : between(0.92, 1.02)), [dx * width * girth(1) * 0.22, 0,
+        dz * width * girth(1) * 0.22]),
       end = [start[0] + dx * out, y + trunkHeight + head * between(0.42, 0.72), start[2] + dz * out],
       middle = [
         lerp(start[0], end[0], 0.56), lerp(start[1], end[1], column ? 0.34 : 0.44), lerp(start[2], end[2], 0.56)
@@ -1505,7 +1512,8 @@ function pillar(x, y, z, height, plant, sunlight, build) {
         length = reach * between(0.24, 0.42),
         from = toward(middle, end, k === 1 ? 0.92 : between(0.45, 0.8)),
         tip = [
-          from[0] + Math.cos(way) * length, Math.min(from[1] + length * between(0.3, 0.75), y + height * between(0.97, 1.02)),
+          from[0] + Math.cos(way) * length, Math.min(from[1] + length * between(0.3, 0.75), y + height * between(0.97,
+            1.02)),
           from[2] + Math.sin(way) * length
         ],
         bend = [lerp(from[0], tip[0], 0.55), lerp(from[1], tip[1], 0.3), lerp(from[2], tip[2], 0.55)],
@@ -1516,14 +1524,17 @@ function pillar(x, y, z, height, plant, sunlight, build) {
           const side = way + (j - 1) * 0.8 + between(-0.2, 0.2),
             twig = length * between(0.45, 0.75),
             root = toward(bend, tip, between(0.3, 1));
-          stroke(2, root, [root[0] + Math.cos(side) * twig * 0.5, root[1] + twig * 0.18, root[2] + Math.sin(side) * twig * 0.5],
-            [root[0] + Math.cos(side) * twig, root[1] + twig * 0.55, root[2] + Math.sin(side) * twig], thick * 0.12, branch,
+          stroke(2, root, [root[0] + Math.cos(side) * twig * 0.5, root[1] + twig * 0.18,
+            root[2] + Math.sin(side) * twig * 0.5],
+            [root[0] + Math.cos(side) * twig, root[1] + twig * 0.55, root[2] + Math.sin(side) * twig], thick * 0.12,
+              branch,
             times(branch, 1.2), 1, 0.5);
         }
     }
     if (leaf) {
       const size = reach * (late ? between(0.2, 0.28) : between(0.4, 0.52)),
-        centre = [end[0] + dx * size * 0.2, Math.max(end[1], y + height - size * 0.75) + size * between(-0.05, 0.12), end[2] + dz * size * 0.2];
+        centre = [end[0] + dx * size * 0.2, Math.max(end[1], y + height - size * 0.75) + size * between(-0.05, 0.12),
+          end[2] + dz * size * 0.2];
       lump(
         centre, size, size * (late ? 0.4 : 0.5), norm([dx * 0.7, 0.8, dz * 0.7]), leaf, sunlight,
         {core: late ? 0 : 1, dabs: late ? 2 : 4, lights: late ? 1 : 2, droop: 0}, null, false

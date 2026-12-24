@@ -72,10 +72,12 @@ const PALM = {
     stems: 2, strap: 1, lean: 0.22, bow: 0.3, top: 0.62, fronds: 18, arch: 0.8, droop: 0.05, tw: 0.5, skirt: 1, dead: 1, len: 0.8
   },
   /* the Bismarck palm: a stout smooth stem, and a round head of great stiff fans that hardly droop */
-  bismarckia: {fan: 1, lean: 0.03, bow: 0.1, top: 0.86, fronds: 17, arch: 0.55, droop: 0.05, tw: 1.7, dead: 1, len: 1.1},
+  bismarckia: {fan: 1, lean: 0.03, bow: 0.1, top: 0.86, fronds: 17, arch: 0.55, droop: 0.05, tw: 1.7, dead: 1,
+    len: 1.1},
   /* a pachypodium: a swollen grey stem, thorny, that parts late into a few short arms, each with a tuft of narrow leaves */
   pachypodium: {
-    fork: 2, at: [0.66, 0.76], strap: 1.5, lean: 0.05, bow: 0.1, top: 0.9, fronds: 20, arch: 0.75, droop: 0.12, tw: 2.7, len: 1.35
+    fork: 2, at: [0.66, 0.76], strap: 1.5, lean: 0.05, bow: 0.1, top: 0.9, fronds: 20, arch: 0.75, droop: 0.12, tw: 2.7,
+      len: 1.35
   },
   fern: {low: 1, fronds: 11, arch: 0.85, droop: 0.6, len: 1.1}
 };
@@ -244,7 +246,8 @@ function palm(x, y, z, height, specimen, sunlight, density, frame) {
         /* a stem as thick as a barrel is round at its top, or its arms would stand loose on it */
         if (frame.at) {
           const barkColour = lit(def.trunk, [0, 0.4, 0], sunlight * 0.9, fork[1]);
-          stroke(0, raise(fork, -width * 1.6), fork, raise(fork, width * 0.9), width * 1.05, barkColour, times(barkColour, 1.1), 2, 0.15);
+          stroke(0, raise(fork, -width * 1.6), fork, raise(fork, width * 0.9), width * 1.05, barkColour,
+            times(barkColour, 1.1), 2, 0.15);
         }
         for (let k = 0; k < forkCount; k++) {
           const angle2 = forkAngle + (k * TAU) / forkCount + between(-0.4, 0.4),
@@ -305,7 +308,8 @@ function palm(x, y, z, height, specimen, sunlight, density, frame) {
       }
     }
   }
-  for (const head of heads)
+  /* a pachypodium is bare in the dry season */
+  for (const head of leaf ? heads : [])
     crown(head.c, height * def.w * frame.len * head.s * between(0.88, 1.1), leaf, headSun, frame, def, head.s);
   if (W.snow && !frame.low)
     for (const head of heads) snowOn(head.c, height * def.w * 0.25 * head.s, height * 0.02, sunlight);
@@ -378,7 +382,8 @@ function crown(centre, headRadius, leaf, sunlight, frame, def, scale) {
          (with five near by a leaf was a hand; with a round mark for its palm, a paddle) */
       const segments = 9,
         litColour = lit(
-          lighter(leaf, def.silver), norm([dx * 0.5 + SUNH[0] * 0.4, 0.8, dz * 0.5 + SUNH[2] * 0.4]), sunlight * dim, fanBase[1],
+          lighter(leaf, def.silver), norm([dx * 0.5 + SUNH[0] * 0.4, 0.8, dz * 0.5 + SUNH[2] * 0.4]), sunlight * dim,
+            fanBase[1],
           between(1, 1.08)
         );
       for (let k = 0; k < segments; k++) {
@@ -927,11 +932,13 @@ function arms(x, y, z, height, specimen, sunlight, frame) {
         z + dz * spread * (octopus ? 0.95 : 0.8) + SOUTH[1] * lean * 0.16
       ],
       side = norm([dx * 0.4 + SUNH[0] * 0.7, 0.3, dz * 0.4 + SUNH[2] * 0.7]),
-      bark = lit(def.trunk, [dx * 0.4 - SUNH[0] * 0.3, 0.3, dz * 0.4 - SUNH[2] * 0.3], sunlight, middle[1], between(0.88, 1.1)),
+      bark = lit(def.trunk, [dx * 0.4 - SUNH[0] * 0.3, 0.3, dz * 0.4 - SUNH[2] * 0.3], sunlight, middle[1],
+        between(0.88, 1.1)),
       fur = lit(vary(leaf, 0.12), side, sunlight, middle[1], between(0.92, 1.08)),
       rod = (rank, offset, width, c1, c2, shape, dry, translucent = 0) => {
         const shift = [SUNH[0] * offset * thick, 0, SUNH[2] * offset * thick];
-        stroke(rank, add(knee, shift), add(middle, shift), add(end, times(shift, 0.6)), width * thick, c1, c2, shape, dry, translucent);
+        stroke(rank, add(knee, shift), add(middle, shift), add(end, times(shift, 0.6)), width * thick, c1, c2, shape,
+          dry, translucent);
       };
     rod(i < 5 ? 0 : 0.5, 0, 1.25, bark, times(bark, 1.1), 1, 0.25);
     /* the leaf stands off it all along in small tufts, thickest toward the tip; the side the sun is on is paler */
@@ -944,7 +951,8 @@ function arms(x, y, z, height, specimen, sunlight, frame) {
         out = thick * between(0.9, 1.5),
         tip = [at[0] + Math.cos(way) * out, at[1] + out * between(0.2, 0.8), at[2] + Math.sin(way) * out],
         colour = k % 3 ? fur : lighter(bark);
-      stroke(3, at, toward(at, tip, 0.5), tip, thick * (k % 3 ? 0.42 : 0.12), colour, times(colour, 1.12), k % 3 ? 2 : 1, 0.3, 0.2);
+      stroke(3, at, toward(at, tip, 0.5), tip, thick * (k % 3 ? 0.42 : 0.12), colour, times(colour, 1.12),
+        k % 3 ? 2 : 1, 0.3, 0.2);
     }
   }
 }
@@ -960,8 +968,10 @@ function caudex(x, y, z, height, specimen, sunlight) {
     dark = lit(def.trunk, [-SUNH[0], 0.2, -SUNH[2]], sunlight, y + high * 0.5, 0.95),
     pale = lit(times(def.trunk, 1.25), norm([SUNH[0], 0.6, SUNH[2]]), sunlight, y + high * 0.5, 1),
     shift = [SUNH[0] * wide * 0.17, 0, SUNH[2] * wide * 0.17];
-  stroke(0, [x, y - high * 0.6, z], [x, y + high * 0.35, z], [x, y + high * 1.25, z], wide * 1.1, dark, times(dark, 1.1), 2, 0.2);
-  stroke(0.5, add([x, y - high * 0.4, z], shift), add([x, y + high * 0.4, z], shift), add([x, y + high * 1.12, z], shift),
+  stroke(0, [x, y - high * 0.6, z], [x, y + high * 0.35, z], [x, y + high * 1.25, z], wide * 1.1, dark, times(dark,
+    1.1), 2, 0.2);
+  stroke(0.5, add([x, y - high * 0.4, z], shift), add([x, y + high * 0.4, z], shift), add([x, y + high * 1.12, z],
+    shift),
     wide * 0.6, pale, times(pale, 1.06), 2, 0.4);
   const count = 7 + Math.floor(R() * 4);
   for (let i = 0; i < count; i++) {
@@ -970,24 +980,30 @@ function caudex(x, y, z, height, specimen, sunlight) {
       dx = Math.cos(angle),
       dz = Math.sin(angle),
       start = [x + dx * wide * 0.3 * share, y + high * (1 - 0.3 * share), z + dz * wide * 0.3 * share],
-      end = [x + dx * wide * 0.72 * share, y + height * between(0.6, 0.78) * (1 - 0.2 * share), z + dz * wide * 0.72 * share],
+      end = [x + dx * wide * 0.72 * share, y + height * between(0.6, 0.78) * (1 - 0.2 * share),
+        z + dz * wide * 0.72 * share],
       arm = lit(def.trunk, norm([dx * 0.5 + SUNH[0] * 0.3, 0.5, dz * 0.5 + SUNH[2] * 0.3]), sunlight, end[1]);
-    stroke(i < 4 ? 0.5 : 1, start, elbow(start, [end[0], start[1] + (end[1] - start[1]) * 0.3, end[2]], end), end, height * 0.11, arm,
+    stroke(i < 4 ? 0.5 : 1, start, elbow(start, [end[0], start[1] + (end[1] - start[1]) * 0.3, end[2]], end), end,
+      height * 0.11, arm,
       times(arm, 1.1), 1, 0.3);
     for (let k = 0; k < 5; k++) {
       const way = angle + (k * TAU) / 5,
         out = height * between(0.1, 0.15),
         tip = [end[0] + Math.cos(way) * out, end[1] + out * 0.45, end[2] + Math.sin(way) * out],
-        green = lit(vary(leaf, 0.12), norm([Math.cos(way) * 0.5, 0.8, Math.sin(way) * 0.5]), sunlight, end[1], between(0.92, 1.1));
-      stroke(k < 2 ? 1 : 2, end, raise(toward(end, tip, 0.5), out * 0.15), tip, out * 0.42, green, times(green, 1.15), 2, 0.3, 0.3);
+        green = lit(vary(leaf, 0.12), norm([Math.cos(way) * 0.5, 0.8, Math.sin(way) * 0.5]), sunlight, end[1],
+          between(0.92, 1.1));
+      stroke(k < 2 ? 1 : 2, end, raise(toward(end, tip, 0.5), out * 0.15), tip, out * 0.42, green, times(green, 1.15),
+        2, 0.3, 0.3);
     }
     if (bloom && R() < 0.75) {
       const top = [end[0], end[1] + height * between(0.14, 0.24), end[2]];
       stroke(2, end, toward(end, top, 0.5), top, height * 0.018, arm, arm, 1, 0.2);
       for (let k = 0; k < 4; k++) {
         const way = turn + k * 1.6 + i,
-          tip = [top[0] + Math.cos(way) * height * 0.07, top[1] + height * between(0, 0.05), top[2] + Math.sin(way) * height * 0.07],
-          yellow = lit(vary(bloom, 0.08), norm([Math.cos(way) * 0.4, 0.9, Math.sin(way) * 0.4]), sunlight, top[1], 1.04);
+          tip = [top[0] + Math.cos(way) * height * 0.07, top[1] + height * between(0, 0.05),
+            top[2] + Math.sin(way) * height * 0.07],
+          yellow = lit(vary(bloom, 0.08), norm([Math.cos(way) * 0.4, 0.9, Math.sin(way) * 0.4]), sunlight, top[1],
+            1.04);
         stroke(0.7, top, toward(top, tip, 0.5), tip, height * 0.06, yellow, times(yellow, 1.08), 2, 0.2, 0.3);
       }
     }

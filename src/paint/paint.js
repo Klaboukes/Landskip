@@ -26,6 +26,7 @@ import {paintForestRidges, paintFarWood} from './forestridges.js';
 import {paintCones} from './cones.js';
 import {lavaColour, heaved} from './lavas.js';
 import {paintVolcanoes} from './volcanoes.js';
+import {douse, paintSnowCones, smoke, smoking} from './snowcones.js';
 import {paintCrust} from './saltcrust.js';
 import {paintBareGround} from './bareground.js';
 import {driftAt, paved} from '../world/bareland.js';
@@ -2180,6 +2181,9 @@ const skyMesh = hang(
 const farMesh = hang(
   strokeMesh(farStrokes, strokeMat(COMMON, ['WORLD', 'FAR', 'RELIT 2'], {blend: true, depthTest: false, minPx: 3}), 4), 2
 );
+/* the plume of a volcano that steams (snowcones.js), laid anew in every frame it is there */
+const plumeStrokes = layer(60),
+  plumeMesh = hang(strokeMesh(plumeStrokes, strokeMat(COMMON, ['WORLD', 'FAR', 'RELIT 2'], {blend: true, depthTest: false, minPx: 3}), 4), 2.05);
 /* the canopy of a rain forest past the last of its trees (forestridges.js) */
 const farWood = layer(16),
   farWoodMesh = hang(strokeMesh(farWood, strokeMat(COMMON, ['WORLD', 'LENS 1.', 'CULL', 'RELIT 2'])), 7);
@@ -2190,8 +2194,15 @@ function paintFar() {
   const R = mkRng(W.seed * 17 + 3),
     between = (a, b) => a + (b - a) * R();
   farStrokes.n = 0;
+  douse();
   if (W.peaks) {
     paintPeaks(farStrokes, W);
+    farMesh.sync();
+    return;
+  }
+  /* the snow-striped cones of Kamchatka (snowcones.js) */
+  if (W.biomeDef.snowcones) {
+    paintSnowCones(farStrokes, W);
     farMesh.sync();
     return;
   }
@@ -3071,6 +3082,10 @@ export function render(time, dt, shown = true, again = false) {
   uniforms.uGale.value.z = WIND.v * time;
   uniforms.uSurge.value.set(...swellPhases(time));
   moveShower(time - startTime);
+  if (plumeMesh.visible = smoking()) {
+    smoke(plumeStrokes, time);
+    plumeMesh.sync();
+  }
   uniforms.uWash.value = smooth(0, 2.2, time - startTime);
   uniforms.uTone.value = 0.2 + 0.8 * smooth(1.4, 6.5, time - startTime);
   const cosView = Math.cos(

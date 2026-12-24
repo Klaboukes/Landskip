@@ -27,7 +27,7 @@ import {greatleaf, planks, hangings} from './rainforest.js';
    half-width), flat: how high (of its width); dabs, lights: touches of the brush on a mass and of the sun on it; body:
    one dark heart for the whole crown, so that it reads as one mass (none in an open crown); airy: the crown is open,
    its limbs show through it; droop: the leaf hangs in curtains; gnarl: crooked limbs; flare: the foot of the trunk
-   spreads; tw: how thick the trunk is; lean: how far it may lean; tiers: level layers of leaf (shape tiers); bark:
+   spreads; tw: how thick the trunk is; peel: its bark comes off in curls; lean: how far it may lean; tiers: level layers of leaf (shape tiers); bark:
    'birch' white with dark marks, 'gum' smooth and pale all round, its own shade on one side; leaf: how
    large the flecks of its leaf are, in metres (0.32): larger ones keep a thin crown ragged from far off; planks: how
    high the planks of root at its foot go, hung: how much hangs from it (rainforest.js) */
@@ -172,6 +172,12 @@ const BROAD = {
     clear: 0.3, lead: 1, limbs: 5, rise: 0.9, deep: 0.7, shape: 'egg', lumps: 8, lump: 0.62, dabs: 4, droop: 0.55,
     airy: 0.4, body: 0, tw: 0.55, lean: 0.07, bark: 'birch'
   },
+  /* stone birch: short and wide, two crooked cream stems that lean apart and go on through the crown, boughs that wind
+     out of them low down, the leaf in separate clouds along these; peel: its bark comes off in curls */
+  stonebirch: {
+    stems: 2, clear: 0.2, lead: 1, limbs: 6, rise: 0.5, deep: 0.76, shape: 'dome', cw: 1.08, lumps: 12, lump: 0.33, flat: 0.68, dabs: 4,
+    airy: 0.42, leaf: 0.45, body: 0, gnarl: 1.3, tw: 1.15, lean: 0.2, bark: 'gum', peel: 1
+  },
   downy: {
     clear: 0.3, lead: 1, limbs: 5, rise: 1, deep: 0.7, shape: 'egg', lumps: 8, lump: 0.62, dabs: 4, droop: 0.2,
     airy: 0.25, body: 0, tw: 0.55, lean: 0.06, bark: 'birch'
@@ -204,7 +210,7 @@ const KIND = {
   Chilopsis: 'thorn', Balanites: 'thorn', Bursera: 'thorn', Rhizophora: 'mangrove', Bruguiera: 'mangrove',
   Elaeagnus: 'fruit', Heritiera: 'sundari', Avicennia: 'avicennia', Excoecaria: 'low', Betula: 'birch', 'Betula pubescens': 'downy',
   'Bursera simaruba': 'plane', Coccoloba: 'low', Cordia: 'fruit', Tabebuia: 'fruit', Guaiacum: 'holm', Aesculus: 'low',
-  'Quercus agrifolia': 'oak', Hesperocyparis: 'cypress', 'Betula papyrifera': 'paper', 'Betula platyphylla': 'downy', Sonneratia: 'keora',
+  'Quercus agrifolia': 'oak', Hesperocyparis: 'cypress', 'Betula papyrifera': 'paper', 'Betula ermanii': 'stonebirch', 'Betula platyphylla': 'downy', Sonneratia: 'keora',
   Corymbia: 'gum', 'Eucalyptus camaldulensis': 'redgum', Eucalyptus: 'mulga', Acacia: 'mulga', 'Acacia estrophiolata': 'willow',
   Hakea: 'olive', Polylepis: 'quenoa',
   Morinda: 'fruit', 'Cordia subcordata': 'dense', Conocarpus: 'low', Swietenia: 'dense', Xylocarpus: 'fig',
@@ -399,6 +405,36 @@ function wood(rank, start, middle, end, width, bark, sunlight, lightBark, shape 
       Math.max(rank, 1), add(start, offset), add(middle, times(offset, 0.9)), add(end, times(offset, 0.5)),
       width * 0.42, bright, mix3(bright, dark, 0.3), shape, 0.6
     );
+  }
+}
+/* the bark of a stone birch, seen near by: dark dashes across the stem, and curls of it, ochre inside, that stand off.
+   Each lies on the skin of the stem, on whichever side: the stem hides those behind it */
+const DASH = [0.27, 0.21, 0.18],
+  CURL = [0.74, 0.5, 0.35];
+function peeling(foot, middle, top, width, groundY, sunlight) {
+  const on = t =>
+      foot.map((from, i) => (1 - t) * (1 - t) * from + 2 * t * (1 - t) * (2 * middle[i] - 0.5 * (from + top[i])) + t * t * top[i]);
+  for (let i = 0; i < 16; i++) {
+    const t = between(0.16, 0.6),
+      centre = on(t),
+      angle = R() * TAU,
+      out = [Math.cos(angle), 0, Math.sin(angle)],
+      along = [-out[2], 0, out[0]],
+      half = width * 0.5 * (1.12 - t),
+      skin = add(centre, times(out, half * 0.95));
+    if (skin[1] < groundY + 0.15) continue;
+    if (i % 4 < 1) {
+      const colour = lit(CURL, norm([out[0], 0.3, out[2]]), sunlight, skin[1]),
+        long = Math.min(0.3, width * between(0.35, 0.7));
+      stroke(2, add(skin, times(along, -half * 0.5)), add(skin, [out[0] * long * 0.45, long * 0.2, out[2] * long * 0.45]),
+        add(skin, [out[0] * long * 0.5 + along[0] * half, -long * between(0.1, 0.6), out[2] * long * 0.5 + along[2] * half]), long * 0.3, colour,
+        times(colour, 1.25), 2, 0.3);
+    } else {
+      const colour = lit(DASH, norm([out[0], 0.2, out[2]]), sunlight, skin[1]),
+        reach = half * between(0.35, 0.9);
+      stroke(2, add(skin, times(along, -reach)), add(skin, times(out, half * 0.16)), add(skin, times(along, reach)), width * between(0.05, 0.12),
+        colour, colour, 2, 0.4);
+    }
   }
 }
 /* where a trunk that is one tapering mark (shape 1) has to begin, foot being its place in the ground and top its end: the
@@ -717,6 +753,7 @@ function broad(x, y, z, height, plant, sunlight, density, build) {
               (place - (1 - part) * (1 - part) * foot[i] - part * part * stem.lead[i]) / (2 * part * (1 - part))
           );
         wood(0, foot, bend, stem.lead, stem.w * 1.05, def.trunk, sunlight, def.trunk2);
+        if (build.peel) peeling(foot, bend, stem.lead, stem.w, y, sunlight);
       } else wood(0, stem.b, middle, stem.f, stem.w, def.trunk, sunlight, def.trunk2, 0);
       if (build.flare) {
         const flareColour = lit(def.trunk, [-SUNH[0], 0.2, -SUNH[2]], sunlight, stem.b[1] + 0.5);

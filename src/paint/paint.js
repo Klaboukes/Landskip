@@ -2445,14 +2445,20 @@ const seaMesh = hang(
   ),
   5
 );
-const waterStrokes = layer(14000);
+const waterStrokes = layer(24000);
+/* water that hides its bed at once (dark, of a region) is seen from low and near, between the trunks of a swamp: there the flecks of every
+   water, a few to a hundred square metres, leave a bare mirror. It has two rings more, near the eye and close together, so that what lies
+   mirrored in it is painted, stroke by stroke. They stand last, and other water is drawn without them (EVERY_WATER) */
+const DARK_WATER = 4;
+let EVERY_WATER = 0;
 {
   const R = mkRng(5),
     between = (a, b) => a + (b - a) * R();
   for (const [span, near, far, count, minLen, maxLen] of [
     [100, 0.01, 48, 4000, 1.2, 3.4], [400, 36, 190, 4200, 4.5, 13], [1600, 150, 760, 3200, 17, 50],
-    [6400, 600, 3050, 2400, 70, 200]
-  ])
+    [6400, 600, 3050, 2400, 70, 200], [30, 0.01, 15, 4600, 0.9, 2.3], [90, 9, 42, 5200, 1.5, 3.6]
+  ]) {
+    if (span === 30) EVERY_WATER = waterStrokes.n;
     for (let i = 0; i < count; i++) {
       const len = between(minLen, maxLen),
         at = put(
@@ -2466,6 +2472,7 @@ const waterStrokes = layer(14000);
       waterStrokes.a[at + 9] = near;
       waterStrokes.a[at + 10] = far;
     }
+  }
 }
 const waterMesh = hang(strokeMesh(waterStrokes, strokeMat(COMMON, ['WATER'], {blend: true, minPx: 2}), 4), 6);
 
@@ -3025,6 +3032,10 @@ export function setWorld(world, time) {
   uniforms.uBed.value = world.bed;
   uniforms.uOut.value.set(world.out.dx, world.out.dz, world.out.off, world.out.base);
   seaMesh.visible = waterMesh.visible = !UNDER;
+  const dark = world.biomeDef.dark >= DARK_WATER;
+  waterMesh.geometry.instanceCount = dark ? waterStrokes.n : EVERY_WATER;
+  /* and it lies sheltered: each stroke has its colour from near where it lies, so that what is mirrored can still be read */
+  uniforms.uRipple.value = dark ? 0.28 : 0.8;
   for (const region of regions) {
     for (const key of ['l1', 'l2', 'pl']) {
       const old = region[key];

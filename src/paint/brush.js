@@ -1018,7 +1018,9 @@ void main() {
     float depth = uSea - groundH(place);
     deep = depth;
     icy = iceAt(place, depth);
-    float k = 1. - smoothstep(.15, 2.4, depth);
+    /* over the shallows the flecks give way to the bed that shows through. Water that hides its bed at once (uClear) keeps them: a
+       swamp is a hand deep all over, and was a bare mirror without a stroke on it (the owner, 2026-12-24) */
+    float k = 1. - smoothstep(.15, 2.4, depth * max(uClear, 1.));
     if (depth < .06) op = 0.;
     /* a cat's paw: under a gust or a puff the water is ruffled, its flecks shorter and darker, and less of the mirror
        in them (not on ice) */

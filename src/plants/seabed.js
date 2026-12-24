@@ -206,8 +206,9 @@ function branch(start, direction, length, width, generations, options, albedo, r
     if (options.tip) {
       const tipColour = shade(options.tip, norm([direction[0] * 0.4, 0.8, direction[2] * 0.4]), tip[1], 1.05);
       stroke(
-        rank > 1 ? 3 : 0.7, offset(tip, direction, width * 0.5), offset(tip, direction, -width * 0.3),
-        offset(tip, direction, -length * 0.3), width * 1.06, tipColour, light(tipColour), 0, 0.5, 0.2, 0.1
+        /* it narrows to its end: the flat brush cut it off as a pipe */
+        rank > 1 ? 3 : 0.7, offset(tip, direction, width * 1.1), offset(tip, direction, -width * 0.1),
+        offset(tip, direction, -length * 0.4), width * 1.25, tipColour, light(tipColour), 2, 0.4, 0.2, 0.1
       );
     }
     if (options.end) options.end(tip, direction, length, width);
@@ -430,11 +431,21 @@ function plates(x, y, z, height, def, albedo) {
   const plateCount = R() < 0.4 ? 3 : 2,
     plateRadius = height * def.w * 0.5,
     startAngle = R() * TAU,
-    stalkColour = shade(dark(mix3(albedo, def.trunk, 0.4), 0.7), [0, 0.25, 0], y + height * 0.2, 0.78);
-  stroke(
-    0, [x, y + height * 0.6, z], [x, y + height * 0.25, z], [x, y - height * 0.3, z], height * 0.36, stalkColour,
-    light(stalkColour), 0, 0
-  );
+    stalkAlbedo = dark(mix3(albedo, def.trunk, 0.4), 0.8);
+  /* the foot: its body, and on that the ridges that run down it, each in its own light. As one flat mark it was a board */
+  for (let k = 0; k < 6; k++) {
+    const turn = startAngle + k * 1.05,
+      outX = k ? Math.cos(turn) : 0,
+      outZ = k ? Math.sin(turn) : 0,
+      share = k ? 0.12 : 0,
+      ridge = shade(vary(stalkAlbedo, 0.12), k ? norm([outX, 0.3, outZ]) : [0, 0.4, 0], y + height * 0.2, 0.84);
+    stroke(
+      k ? 0.7 : 0, [x + outX * height * share * 1.3, y + height * 0.6, z + outZ * height * share * 1.3],
+      [x + outX * height * share * 0.8, y + height * 0.25, z + outZ * height * share * 0.8],
+      [x + outX * height * share * 1.3, y - height * (k ? 0.1 : 0.3), z + outZ * height * share * 1.3],
+      height * (k ? 0.13 : 0.28), ridge, light(ridge), 0, k ? 0.4 : 0.1
+    );
+  }
   for (let k = 0; k < plateCount; k++) {
     const angle = startAngle + k * 2.7,
       shift = plateRadius * (k ? between(0.38, 0.5) : 0.08),

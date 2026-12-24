@@ -472,6 +472,6 @@ if (real) {
       },
       {capture: true, passive: true}
     );
-  if (!document.documentElement.requestFullscreen)
-    document.querySelector('[data-press=f]').style.display = 'none'; /* an iPhone has none */
+  if (!document.documentElement.requestFullscreen) /* an iPhone has none */
+    for (const row of document.querySelectorAll('[data-press=f]')) row.style.display = 'none';
 }

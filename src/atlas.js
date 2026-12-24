@@ -50,9 +50,8 @@ const sizes = PLACES.map(() => 1),
   same = (a, b) => (a && a.biome) === (b && b.biome) && (a && a.place) === (b && b.place),
   holds = (choice, place) => !!choice && choice.biome === place.biome && (!choice.place || choice.place === place);
 
+/* the name over it, #brand, stands in index.html: it is there before this script */
 const PARTS = `
-<div id="brand"><img src="pictures/logo.png" width="64" height="64" alt=""><div><h1>Landskip</h1>
-<p>Stay a while. Something will come by.</p></div></div>
 <div id="ball"><span id="tag"></span></div>
 <div id="earth" class="wash none" role="region" aria-label="Choose a place on the Earth">
 <ul class="places">${REGIONS

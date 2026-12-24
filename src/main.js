@@ -239,6 +239,9 @@ function words() {
   describe(W, worldTag(W));
   lists();
   document.title = W.title + ' · Landskip';
+  paint.canvas.setAttribute?.(
+    'aria-label', `${W.title}, ${lineUnder(W.sub)}. A painted landscape; Tab shows its name and the buttons.`
+  );
 }
 /* the two lists (ui.js writes them). A name is a button: it can be clicked once it is known that the eye can be sent
    there (visit.js reckons that in the first seconds of a world), and is plain text until then, or for good */

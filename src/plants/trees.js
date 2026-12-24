@@ -972,7 +972,7 @@ function broad(x, y, z, height, plant, sunlight, density, build) {
     flushed = def.flush && !bare && R() < def.flush[1];
   for (const mass of masses) {
     if (bare) {
-      twigs(1, toward(axis, mass.c, 0.75), mass.rc * 1.1, def.trunk, sunlight, build.twigs || 5, build.twigs ? 0.5 : 1);
+      twigs(1, toward(axis, mass.c, 0.75), mass.rc * 1.1, def.twig || def.trunk, sunlight, build.twigs || 5, build.twigs ? 0.5 : 1);
       if (bloom && build.full)
         lump(
           mass.c, mass.rc, mass.ry, mass.ne, vary(bloom, 0.1), shadedSun(mass.t), {...lumpBuild, core: 1, dabs: 3, lights: 2, droop: 0}, null,

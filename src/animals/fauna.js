@@ -6,6 +6,8 @@
 // drift.
 // Nobody is in a hurry.
 import {onPads} from '../world/afloat.js';
+import {wadeable} from '../world/salmonrun.js';
+import {sockeye} from './sockeye.js';
 import {TAU, SEA, MAP, lerp, smooth, times, mix3, mkRng, grownAt, diet, guestsAt, isAbout} from '../world/world.js';
 import {doing, whenOf} from '../world/hours.js';
 import {homing} from '../world/passage.js';
@@ -13,7 +15,7 @@ import {layer, put, lie, strokeMesh, strokeMat, uniforms} from '../paint/brush.j
 import {crownFoot} from '../plants/trees.js';
 import {
   W, startTime, heightAt, normalAt, lit, shadeAt, groundAlb, snowAt, SUNH, shadowLength, UNDER, DIVED, SUNKEN, day, atHome,
-  lightReef, SURF, cam, viewAhead, hooks, hang, COMMON, LIGHT, WIND, hourNow, skyNow, isEvening
+  lightReef, SURF, cam, viewAhead, UNDER_THE_SEA, hooks, hang, COMMON, LIGHT, WIND, hourNow, skyNow, isEvening
 } from '../paint/paint.js';
 import {FAUNA, ashore} from '../world/nature.js';
 import {sitsAt, swimsFrom} from '../world/ponds.js';
@@ -48,6 +50,9 @@ const bodyLayer = layer(3000),
   blowLayer = layer(300);
 const bodyMesh = hang(strokeMesh(bodyLayer, bodyMaterial, 6), 7.2),
   shadowMesh = hang(strokeMesh(shadowLayer, softMaterial, 4), 4.6),
+  /* what stands in the water, a bear among the salmon: painted before its sheet, which lies over the legs */
+  wadingLayer = layer(40),
+  wadingMesh = hang(strokeMesh(wadingLayer, bodyMaterial, 6), UNDER_THE_SEA),
   blowMesh = hang(strokeMesh(blowLayer, softMaterial, 4), 7.3);
 /* the birds on the water, cut where they meet it (FLOAT), and what the water takes from them: a wake, rings. That lies
    on the water, after it is painted, and not in its mirror */
@@ -186,6 +191,9 @@ function fits(def, x, z) {
   return above < -5;
 }
 
+/* a bear that fishes keeps to the shallows where the salmon are */
+const wadesThere = (def, x, z) => wadeable(heightAt(x, z) - SEA);
+
 let allGroups = [];
 hooks.world = world => {
   census.wary.length = census.went.length = 0;
@@ -224,7 +232,7 @@ function settleIn(world, entries, R) {
     group.fit =
       !entry.air && diet(def) === 'grass' && grownAt(world, entry.x, entry.z) >= 0.5
         ? (def, x, z) => fits(def, x, z) && grownAt(world, x, z) >= 0.5
-        : fits;
+        : entry.wades ? wadesThere : fits;
     for (let i = 0; i < entry.n; i++) {
       const animal = {
         s: entry.n > 4 && R() < 0.18 ? 0.64 : lerp(0.88, 1.12, R()), seed: R(), r: R(), r2: R(), male: R() < 0.4,
@@ -697,9 +705,9 @@ function quads(group, def, time, dt, cosView) {
           ? Math.atan2(target.z - group.z, target.x - group.x) + (random() - 0.5) * 1.6
           : random() * TAU,
         /* one that lives in a burrow stays within a run of it */
-        reach = def.burrow ? 3 + random() * 11 : 20 + random() * 35,
-        x = (def.burrow ? group.g.x : group.x) + Math.cos(angle) * reach,
-        z = (def.burrow ? group.g.z : group.z) + Math.sin(angle) * reach;
+        reach = def.burrow || group.g.wades ? 3 + random() * 11 : 20 + random() * 35,
+        x = (def.burrow || group.g.wades ? group.g.x : group.x) + Math.cos(angle) * reach,
+        z = (def.burrow || group.g.wades ? group.g.z : group.z) + Math.sin(angle) * reach;
       /* not toward the hunters, and a hunter not in among a herd */
       if (
         (group.fit || fits)(def, x, z) &&
@@ -744,7 +752,7 @@ function quads(group, def, time, dt, cosView) {
     mark(animal.x, animal.y, animal.z, size);
     animal.sv = shadeAt(animal.x, animal.z);
     const dist = distance;
-    (def.lemur ? lemur : def.hop ? roo : beast)(bodyLayer, opacity, birth, animal, def, time);
+    (def.lemur ? lemur : def.hop ? roo : beast)(group.g.wades ? wadingLayer : bodyLayer, opacity, birth, animal, def, time);
     if (dist < 200) shadow(animal, def.len * size, size * (1 - 0.45 * (animal.lieShare || 0)));
   }
 }
@@ -1320,7 +1328,7 @@ const ownWay = ({g}) => !!(g.pass || g.crowd || g.band || g.colony || g.hauled);
 export const turnover = {turns: 0, staying: null};
 const LAYERS = [
   bodyLayer, shadowLayer, blowLayer, swimmerLayer, waterLayer, jellyLayer, glideLayer, fishLayer, wingLayer, whaleLayer,
-  crawlLayer
+  crawlLayer, wadingLayer
 ];
 /* how large the largest of a group stands on the picture, or in the mirror of the water: 0 where none is in it */
 function largest(group, time, cosView) {
@@ -1529,6 +1537,7 @@ const PAINTERS = {
 hooks.step = (dt, time, cosView) => {
   now = time;
   bodyLayer.n = 0;
+  wadingLayer.n = 0;
   shadowLayer.n = 0;
   blowLayer.n = 0;
   patchLayer.n = 0;
@@ -1555,6 +1564,7 @@ hooks.step = (dt, time, cosView) => {
     for (const group of allGroups) upkeep(group, dt, cosView); /* off: to measure what the patches cost */
   /* their own time runs from the moment the world opened, so that flocks and schools too are where the seed has them,
      whatever was looked at before */
+  sockeye(time);
   if (opacity > 0) {
     if (everyone && now > startTime + 14) comeAndGo(time - startTime, dt, cosView);
     const full = opacity;
@@ -1584,6 +1594,7 @@ hooks.step = (dt, time, cosView) => {
     }
   }
   bodyMesh.sync();
+  wadingMesh.sync();
   shadowMesh.sync();
   blowMesh.sync();
   patchMesh.sync();

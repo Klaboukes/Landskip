@@ -393,7 +393,19 @@ const FLOWER = {
   Kallstroemia: {r: 0.026, n: 5, pw: 0.95, up: 0.2, hub: [0.85, 0.2, 0.04], hr: 0.3, per: 2, st: 4, lf: 'feather', ll: 0.35},
   Senna: {r: 0.014, n: 5, pw: 0.75, up: 0.3, hub: [0.4, 0.2, 0.05], hr: 0.25, per: 5, st: 3, lf: 'feather', ll: 0.3, lc: GREY},
   'Saxifraga hirculus': {r: 0.015, n: 5, pw: 0.65, up: 0.3, hub: [0.9, 0.6, 0.08], st: 4, lf: 'stem', ll: 0.3, lw: 0.1},
-  Sisyrinchium: {r: 0.013, n: 6, pw: 0.6, up: 0.25, hub: [0.95, 0.8, 0.1], hr: 0.35, per: 2, st: 5, lf: 'sword', ll: 0.85, lw: 0.03}
+  Sisyrinchium: {r: 0.013, n: 6, pw: 0.6, up: 0.25, hub: [0.95, 0.8, 0.1], hr: 0.35, per: 2, st: 5, lf: 'sword', ll: 0.85, lw: 0.03},
+  /* the tall herbs of Kamchatka: leaves as broad as a tray up the whole stem, and flat or foaming heads over them */
+  'Filipendula camtschatica': {
+    head: 'umbel', r: 0.12, per: 3, rays: 8, dome: 0.45, st: 3, lf: 'lobed', ll: 0.26, leaves: 8, stem: 1.6, lc: [0.11, 0.24, 0.05]
+  },
+  'Jacobaea cannabifolia': {
+    head: 'umbel', r: 0.1, per: 4, rays: 8, dome: 0.2, flat: 1, st: 3, lf: 'stem', ll: 0.2, lw: 0.3, leaves: 9, stem: 1.5, lc: [0.12, 0.23, 0.06]
+  },
+  Heracleum: {head: 'umbel', r: 0.13, per: 3, rays: 9, dome: 0.22, flat: 1, st: 2, lf: 'lobed', ll: 0.36, leaves: 6, stem: 2, lc: [0.13, 0.26, 0.06]},
+  Fritillaria: {head: 'bell', r: 0.017, per: 4, top: 1, st: 3, lf: 'stem', ll: 0.3, lw: 0.26, leaves: 6, lc: [0.12, 0.25, 0.07]},
+  'Lilium debile': {
+    r: 0.034, n: 6, pw: 0.42, up: 0.5, nod: 0.7, back: 1, hub: [0.4, 0.1, 0.02], hr: 0.16, per: 2, st: 2, lf: 'stem', ll: 0.26, lw: 0.26, leaves: 7
+  }
 };
 
 /* CUSHIONS. body: pad (a tight dome, moss campion), heath (wiry sprays that stand up), dome (a rounded bushlet), leafy
@@ -403,6 +415,8 @@ const FLOWER = {
 const CBASE = {body: 'leafy', lc: GREEN, fl: 'dots', nf: 7, fr: 0.012, stone: 0, red: 0, hub: GOLD};
 const CUSHION = {
   Calluna: {body: 'heath', lc: [0.1, 0.11, 0.05], fl: 'spikes', nf: 9},
+  'Rhododendron camtschaticum': {lc: [0.12, 0.22, 0.06], fl: 'cups', nf: 8, fr: 0.02, big: 1, red: 0.1},
+  Phyllodoce: {body: 'heath', lc: [0.07, 0.15, 0.05], fl: 'dots', nf: 13, fr: 0.011},
   Lavandula: {body: 'dome', lc: [0.26, 0.32, 0.24], fl: 'spikes', nf: 13, long: 0.75},
   Saxifraga: {body: 'pad', lc: [0.1, 0.21, 0.06], fl: 'stars', nf: 18, fr: 0.011, stone: 0.3, red: 0.04},
   Silene: {body: 'pad', lc: [0.1, 0.22, 0.05], fl: 'dots', nf: 17, fr: 0.0095, stone: 0.5, red: 0.03},

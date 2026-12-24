@@ -4,6 +4,7 @@
 import {BIOMES, FLORA, LOW, FAUNA, flightPace, asThere, growsAs, ashore, roosting, asleep} from './nature.js';
 import {LANDS, laterLand} from './newlands.js';
 import {afloat} from './afloat.js';
+import {salmonRun} from './salmonrun.js';
 import {PARTS, partsFor, partOf, inPart} from './parts.js';
 import {doing, whenOf} from './hours.js';
 import {windOf, swellOf} from './wind.js';
@@ -4079,6 +4080,7 @@ export function makeWorld(seed, opt = {}) {
   W.swell = swellOf(W.wind);
   passages(W, W.passers, W.hill);
   afloat(W);
+  salmonRun(W);
   crowds(W);
   bandRises(W);
   showers(W);

@@ -283,7 +283,7 @@ const KIND = {
   /* what flies at night (hours.js) */
   Tyto: 'owl', Strix: 'owl', Caprimulgus: 'nightjar', Chordeiles: 'nightjar', Eurostopodus: 'nightjar', Pipistrellus: 'bat', Tadarida: 'bat',
   Anodorhynchus: 'macaw', Ramphastos: 'toucan', Myiopsitta: 'parakeet', Rynchops: 'tern', Phaetusa: 'tern', Nannopterum: 'cormorant',
-  Rostrhamus: 'kite',
+  Rostrhamus: 'kite', Elanoides: 'kite',
   Noctilio: 'bat', Eidolon: 'fruitbat', Pteropus: 'fruitbat',
   /* of the dry south of Africa (namib.js) */
   Torgos: 'vulture', Melierax: 'buzzard', Pterocles: 'dove',
@@ -359,6 +359,8 @@ const GENERA = {
   Streptopelia: {tl: 0.2, tw: 0.065}, Spilopelia: {tl: 0.23, tw: 0.06},
   Trichoglossus: {bd: 0.055, bw: 0.05, tl: 0.2, tw: 0.035, c0: 0.17, c1: 0.14, c2: 0.03},
   Coloeus: {hl: 0.055, bk: 0.028, bkw: 0.015, tl: 0.15, c0: 0.2, c1: 0.2, c2: 0.1, fing: 4, fl: 0.04},
+  /* a swallow-tailed kite: long thin wings, and a tail as deeply forked as a swallow's, as long as half its span */
+  Elanoides: {tail: 'deep', tl: 0.27, tw: 0.045, c0: 0.16, c1: 0.15, c2: 0.04, fing: 0, af: 0.24, hb: 0.6, gl: 0.95},
   Fregata: {hen: [0.86, 0.85, 0.82]},
   /* a barn owl: slighter, its wings longer and narrower than those of an owl of the woods, its tail short */
   Tyto: {bd: 0.06, bw: 0.06, hl: 0.065, hd: 0.075, c0: 0.22, c1: 0.23, c2: 0.13, tl: 0.09, gl: 0.45},

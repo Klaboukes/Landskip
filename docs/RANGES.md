@@ -2111,6 +2111,80 @@ One land, the steppe of northern and central Kazakhstan with its salt lakes and 
 | snowbunting | Snow bunting, *Plectrophenax nivalis* | there | sightings only (GBIF 30) | kept |
 | hornedlark | Horned lark, *Eremophila alpestris* | there | sightings only (GBIF 86) | kept |
 
+## cypress
+
+Two boxes: the swamps from Louisiana to Georgia (29.5 to 33.5 N, 92.5 to 79.5 W) and the south of Florida (25.2 to 26.9 N, 81.8 to 80.3 W).
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| baldcypress | Bald cypress, *Taxodium distichum* | the swamps | sightings only (GBIF 5483 in the swamps, 1081 in the glades) | added, new |
+| pondcypress | Pond cypress, *Taxodium ascendens* | the glades | sightings only (GBIF 913 in the swamps, 655 in the glades) | added, new |
+| watertupelo | Water tupelo, *Nyssa aquatica* | the swamps | sightings only (GBIF 385 in the swamps, 1 in the glades) | added, new |
+| redmaple | Red maple, *Acer rubrum* | both | sightings only (GBIF 4790 in the swamps, 482 in the glades) | added |
+| southernliveoak | Southern live oak, *Quercus virginiana* | both | sightings only (GBIF 3594 in the swamps, 516 in the glades) | added, new |
+| cabbagepalm | Cabbage palm, *Sabal palmetto* | both | sightings only (GBIF 4368 in the swamps, 1618 in the glades) | added, new |
+| slashpine | Slash pine, *Pinus elliottii* | the glades | sightings only (GBIF 1134 in the swamps, 1756 in the glades) | added, new |
+| royalpalm | Royal palm, *Roystonea regia* | the glades | sightings only (GBIF 0 in the swamps, 597 in the glades) | added |
+| sweetbay | Sweetbay magnolia, *Magnolia virginiana* | both | sightings only (GBIF 2544 in the swamps, 309 in the glades) | added, new |
+| gumbolimbo | Gumbo-limbo, *Bursera simaruba* | the glades | sightings only (GBIF 3 in the swamps, 1176 in the glades) | added |
+| sawpalmetto | Saw palmetto, *Serenoa repens* | the glades | sightings only (GBIF 4338 in the swamps, 1110 in the glades) | added, new |
+| dwarfpalmetto | Dwarf palmetto, *Sabal minor* | the swamps | sightings only (GBIF 3668 in the swamps, 3 in the glades) | added, new |
+| buttonbush | Buttonbush, *Cephalanthus occidentalis* | both | sightings only (GBIF 4036 in the swamps, 1035 in the glades) | added, new |
+| waxmyrtle | Wax myrtle, *Morella cerifera* | both | sightings only (GBIF 5026 in the swamps, 828 in the glades) | added, new |
+| sweetspire | Virginia sweetspire, *Itea virginica* | the swamps | sightings only (GBIF 1950 in the swamps, 150 in the glades) | added, new |
+| carolinawillow | Coastal plain willow, *Salix caroliniana* | both | sightings only (GBIF 497 in the swamps, 977 in the glades) | added, new |
+| pondapple | Pond apple, *Annona glabra* | the glades | sightings only (GBIF 4 in the swamps, 1650 in the glades) | added, new |
+| cocoplum | Coco plum, *Chrysobalanus icaco* | the glades | sightings only (GBIF 1 in the swamps, 1924 in the glades) | added |
+| sawgrass | Sawgrass, *Cladium jamaicense* | the glades | sightings only (GBIF 242 in the swamps, 436 in the glades) | added, new |
+| muhly | Gulf muhly, *Muhlenbergia capillaris* | the glades | sightings only (GBIF 341 in the swamps, 81 in the glades) | added, new |
+| maidencane | Maidencane, *Panicum hemitomon* | both | sightings only (GBIF 197 in the swamps, 45 in the glades) | added, new |
+| bulrush | Bulrush, *Typha latifolia* | the swamps | sightings only (GBIF 515 in the swamps, not asked in the glades) | added; the swamp alone |
+| taboa | Southern cattail, *Typha domingensis* | the glades | sightings only (GBIF 127 in the swamps, 235 in the glades) | added |
+| pickerelweed | Pickerelweed, *Pontederia cordata* | both | sightings only (GBIF 3897 in the swamps, 1684 in the glades) | added, new |
+| arrowhead | Bulltongue arrowhead, *Sagittaria lancifolia* | both | sightings only (GBIF 1542 in the swamps, 1725 in the glades) | added, new |
+| swamplily | Southern swamp lily, *Crinum americanum* | both | sightings only (GBIF 593 in the swamps, 1550 in the glades) | added, new |
+| prairieiris | Prairie iris, *Iris savannarum* | the glades | sightings only (GBIF 164 in the swamps, 247 in the glades) | added, new; the south alone |
+| cardinalflower | Cardinal flower, *Lobelia cardinalis* | the swamps | sightings only (GBIF 1745 in the swamps, 0 in the glades) | added, new |
+| swamphibiscus | Scarlet rosemallow, *Hibiscus coccineus* | the swamps | sightings only (GBIF 565 in the swamps, 240 in the glades) | added, new |
+| tickseed | Leavenworth's tickseed, *Coreopsis leavenworthii* | the glades | sightings only (GBIF 146 in the swamps, 661 in the glades) | added, new |
+| whitetop | Starrush whitetop, *Rhynchospora colorata* | the glades | sightings only (GBIF 1147 in the swamps, 1154 in the glades) | added, new |
+| burmarigold | Bur marigold, *Bidens laevis* | both | sightings only (GBIF 533 in the swamps, 17 in the glades) | added, new |
+| lizardtail | Lizard's tail, *Saururus cernuus* | the swamps | sightings only (GBIF 3689 in the swamps, 146 in the glades) | added, new |
+| thalia | Alligator flag, *Thalia geniculata* | the glades | sightings only (GBIF 429 in the swamps, 817 in the glades) | added |
+| fragrantwaterlily | Fragrant water lily, *Nymphaea odorata* | both | sightings only (GBIF 2749 in the swamps, 249 in the glades) | added, new |
+| waterlettuce | Water lettuce, *Pistia stratiotes* | the swamps | sightings only (GBIF 1280 in the swamps, 458 in the glades) | added |
+| alligator | American alligator, *Alligator mississippiensis* | both | sightings only (GBIF 23062 in the swamps, 12588 in the glades) | added, new |
+| anhinga | Anhinga, *Anhinga anhinga* | both | sightings only (GBIF 281749 in the swamps, 132604 in the glades) | added, new |
+| egret | Great egret, *Ardea alba* | both | sightings only (GBIF 686620 in the swamps, 158791 in the glades) | added |
+| greatblue | Great blue heron, *Ardea herodias* | both | sightings only (GBIF 600009 in the swamps, 116180 in the glades) | added |
+| roseate | Roseate spoonbill, *Platalea ajaja* | both | sightings only (GBIF 68932 in the swamps, 27202 in the glades) | added |
+| woodstork | Wood stork, *Mycteria americana* | both | sightings only (GBIF 153081 in the swamps, 64946 in the glades) | added |
+| littleblue | Little blue heron, *Egretta caerulea* | both | sightings only (GBIF 325383 in the swamps, 110172 in the glades) | added, new |
+| limpkin | Limpkin, *Aramus guarauna* | both | sightings only (GBIF 46422 in the swamps, 40955 in the glades) | added, new |
+| sandhill | Sandhill crane, *Antigone canadensis* | both | sightings only (GBIF 53677 in the swamps, 21833 in the glades) | added |
+| whitetail | White-tailed deer, *Odocoileus virginianus* | both | sightings only (GBIF 10434 in the swamps, 1196 in the glades) | added |
+| woodduck | Wood duck, *Aix sponsa* | the swamps | sightings only (GBIF 143541 in the swamps, 3964 in the glades) | added, new |
+| teal | Blue-winged teal, *Spatula discors* | both | sightings only (GBIF 101349 in the swamps, 24071 in the glades) | added; not in summer (GBIF July 731, January 51398) |
+| swallowtailedkite | Swallow-tailed kite, *Elanoides forficatus* | both | sightings only (GBIF 61140 in the swamps, 34214 in the glades) | added, new; spring and summer (GBIF April 50111, January 14) |
+| redshouldered | Red-shouldered hawk, *Buteo lineatus* | both | sightings only (GBIF 432034 in the swamps, 115068 in the glades) | added, new |
+| snailkite | Snail kite, *Rostrhamus sociabilis* | the glades | sightings only (GBIF 12859 in the swamps, 13694 in the glades) | added |
+| osprey | Osprey, *Pandion haliaetus* | both | sightings only (GBIF 390329 in the swamps, 96293 in the glades) | added |
+| baldeagle | Bald eagle, *Haliaeetus leucocephalus* | both | sightings only (GBIF 227293 in the swamps, 25476 in the glades) | added |
+| turkeyvulture | Turkey vulture, *Cathartes aura* | both | sightings only (GBIF 670867 in the swamps, 156549 in the glades) | added |
+| barredowl | Barred owl, *Strix varia* | the swamps | sightings only (GBIF 108068 in the swamps, 20652 in the glades) | added, new |
+| whiteibis | American white ibis, *Eudocimus albus* | both | sightings only (GBIF 313907 in the swamps, 156122 in the glades) | added |
+| snowyegret | Snowy egret, *Egretta thula* | both | sightings only (GBIF 401483 in the swamps, 79519 in the glades) | added |
+| tricolored | Tricolored heron, *Egretta tricolor* | both | sightings only (GBIF 223139 in the swamps, 96425 in the glades) | added |
+| yellowcrowned | Yellow-crowned night heron, *Nyctanassa violacea* | both | sightings only (GBIF 60309 in the swamps, 17923 in the glades) | added |
+| nightheron | Black-crowned night heron, *Nycticorax nycticorax* | both | sightings only (GBIF 84233 in the swamps, 34310 in the glades) | added |
+| redwing | Red-winged blackbird, *Agelaius phoeniceus* | both | sightings only (GBIF 637120 in the swamps, 80652 in the glades) | added |
+| americancoot | American coot, *Fulica americana* | both | sightings only (GBIF 147496 in the swamps, 37911 in the glades) | added; not in summer (GBIF July 3807, January 81287) |
+| blackneckedstilt | Black-necked stilt, *Himantopus mexicanus* | both | sightings only (GBIF 43958 in the swamps, 17302 in the glades) | added |
+| purplegallinule | Purple gallinule, *Porphyrio martinica* | both | sightings only (GBIF 30369 in the swamps, 22003 in the glades) | added, new; spring and summer; most leave the north for the winter |
+| treeswallow | Tree swallow, *Tachycineta bicolor* | both | sightings only (GBIF 164190 in the swamps, 37001 in the glades) | added, new; autumn and winter (GBIF January 74618, July 1362) |
+| nighthawk | Common nighthawk, *Chordeiles minor* | both | sightings only (GBIF 30872 in the swamps, 14430 in the glades) | added; not in winter (GBIF April 14471, January 33) |
+| freetail | Mexican free-tailed bat, *Tadarida brasiliensis* | both | sightings only (GBIF 2206 in the swamps, 254 in the glades) | added |
+
 ## patagonia
 
 The far south of the Andes, from the ice field to the dry steppe east of it. GBIF: the box 49 to 52.2° S, 71 to 73.8° W (2026-12-24). The puma (GBIF 860) and the South American grey fox (332) are there too; they are left out because their frames did not make them well.

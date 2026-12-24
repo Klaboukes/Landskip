@@ -34,7 +34,7 @@ const PI = Math.PI,
      eye is asked for]. They are leaves, thin at both ends, and weave into each other: one with a blunt end stood on the
      flank as a plate */
   ROWS = [
-    [4.6, 2.6, 0.5, 0.006, 0.76], [6.2, 4.2, 1.6, 0.008, 0.55], [7.8, 5.6, 3.2, 0.01, 0.38],
+    [4.6, 2.6, 0.25, 0.006, 0.76], [6.2, 4.2, 1.6, 0.008, 0.55], [7.8, 5.6, 3.2, 0.01, 0.38],
     [8.3, 6.8, 4.6, 0.012, 0.24], [8.75, 7.8, 5.9, 0.014, 0.12]
   ],
   ROUND = 9;
@@ -72,7 +72,7 @@ export function spermWhale(animal, size, hand, viewAt, detail, shade, colours) {
   /* (the hind one tapers, as the tail does) */
   look(0.72);
   line(
-    100, [0.5, -0.002, 0], [0.73, 0.004, 0], [0.955, 0.012, 0], 0.155, shade(skin, 0.95), shade(skin, 0.92), 1, 0,
+    100, [0.5, -0.002, 0], [0.73, 0.004, 0], [0.935, 0.012, 0], 0.155, shade(skin, 0.95), shade(skin, 0.92), 1, 0,
     -0.02, bodyDetail
   );
   look(0.42);
@@ -121,10 +121,10 @@ export function spermWhale(animal, size, hand, viewAt, detail, shade, colours) {
       const uneven = (hash(seed, m * 17 + r) - 0.5) * 0.4,
         first = (r - 0.5 + 0.5 * (m & 1)) * step,
         turned = Math.cos(first + step * 0.5),
-        coat = mix3(skin, belly, 0.8 * smooth(-0.2, -0.95, turned)),
+        coat = mix3(skin, belly, (m ? 0.8 : 0.2) * smooth(-0.2, -0.95, turned)),
         /* the light goes softly round so large a body: a strip is not much darker than the one beside it */
         soft = Math.pow(lightOf(0, turned, Math.sin(first + step * 0.5)), -0.25);
-      tint(wet ? mix3(coat, wet, 0.16 * smooth(0.1, 0.9, turned)) : coat);
+      tint(wet ? mix3(coat, wet, (m ? 0.16 : 0.07) * smooth(0.1, 0.9, turned)) : coat);
       strip(
         TRUNK, from + uneven * 0.5, middle, to + (m ? uneven : 0), first, first + step, 10 + m * ROUND + r, soft, over,
         share, 1.75, 0, 2
@@ -132,13 +132,58 @@ export function spermWhale(animal, size, hand, viewAt, detail, shade, colours) {
     }
   }
   tint(skin);
-  /* the tail stock, a solid stroke over the points of the strips, into the flukes */
-  look(0.88);
-  line(
-    56, [0.8, 0.006, 0], [0.88, 0.009, 0], [0.965, 0.012, 0],
-    lerp(0.056, 0.034, view.over * view.over) * (1 - 0.4 * smooth(0.8, 1, Math.abs(view.ahead))),
-    shade(skin, 0.94), shade(skin, 0.9), 1, 0, 0.011, bodyDetail
-  );
+  /* the tail stock: two solid strokes, the lit half and the shaded one, over the points of the strips; they end within
+     the flukes. Less of the sky is in it than in the broad back */
+  look(0.84);
+  const hide = wet ? mix3(skin, wet, 0.05) : skin;
+  for (let k = 0; k < 2; k++) {
+    const up = k ? 1 : -1,
+      tone = Math.pow(lightOf(0, k ? 0.55 : -0.3, view.beside < 0 ? -0.8 : 0.8), 0.75);
+    line(
+      56 + k, [0.64, up * 0.03, 0], [0.82, 0.007 + up * 0.016, 0], [0.948, 0.012, 0],
+      lerp(0.054, 0.046, view.over * view.over) * (1 - 0.4 * smooth(0.8, 1, Math.abs(view.ahead))),
+      shade(hide, tone), shade(hide, tone * 0.97), 2, 0, 0.011, bodyDetail
+    );
+  }
+  /* THE FLUKES: two broad triangles that grow out of the stock, nearly straight behind, a notch between them. They lie
+     flat, so a stroke of theirs is as broad as the eye has it from there, and from the side no more than their edge */
+  look(0.93);
+  const flat = (own, a, b, c, width, tone, shape, lift, share, begins = 1) => {
+    const run = [along(c[0]) - along(a[0]), (c[2] - a[2]) / UNIT],
+      long = Math.hypot(run[0], run[1]),
+      toEye = (run[0] * view.ahead + run[1] * view.beside) / long,
+      seen = Math.min(1, Math.abs(view.over) / Math.sqrt(Math.max(0.02, 1 - toEye * toEye))),
+      colour = shade(hide, tone);
+    line(
+      own, a, b, c, Math.max(width * seen, Math.min(width, 0.011)), times(colour, begins), times(colour, 0.95), shape,
+      0.1, lift, share
+    );
+  };
+  const above = view.over >= 0,
+    flukeTone = Math.pow(lightOf(0, above ? 0.9 : -0.35, 0), 0.75) * (above ? 1.15 : 1);
+  for (let k = 0; k < 2; k++) {
+    const s = k ? 1 : -1;
+    /* the root, as long as the flukes are deep, so that they have no waist; the mass; its two edges, the hind one
+       nearly straight; each ends at a place of its own, or their ends together were a knob on the tip */
+    flat(140 + k, [0.862, 0.012, s * 0.004], [0.92, 0.012, s * 0.026], [0.972, 0.012, s * 0.04], 0.062, flukeTone, 2,
+      0.012, bodyDetail);
+    flat(142 + k, [0.915, 0.012, s * 0.008], [0.945, 0.012, s * 0.062], [0.978, 0.01, s * 0.128], 0.082, flukeTone, 1,
+      0.013, bodyDetail);
+    flat(144 + k, [0.944, 0.012, s * 0.014], [0.965, 0.012, s * 0.06], [0.984, 0.01, s * 0.139], 0.038,
+      flukeTone * 0.97, 2, 0.014, bodyDetail);
+    flat(146 + k, [0.86, 0.012, s * 0.008], [0.925, 0.012, s * 0.068], [0.981, 0.01, s * 0.136], 0.04,
+      flukeTone * 1.05, 2, 0.015, bodyDetail);
+  }
+  /* what pulls them runs out over them from the stock, on the side of it that is seen, and covers where the skin ends;
+     for an eye beside it these would lie over the back as ropes */
+  const skinAt = u => place(u, above ? 0 : PI)[1] + (above ? 0.003 : -0.003),
+    pulling = bodyDetail * smooth(0.2, 0.5, Math.abs(view.over));
+  for (let k = 0; k < 3; k++) {
+    const s = [-1, 1, 0][k];
+    flat(148 + k, [0.76, skinAt(0.76), s * 0.014], [0.87, skinAt(0.87), s * 0.012],
+      [s ? 0.957 : 0.945, above ? 0.015 : 0.009, s * 0.045], s ? 0.034 : 0.044, flukeTone * (s ? 0.97 : 1), 2, 0.018,
+      pulling, above ? 1.22 : 1);
+  }
   /* FOR AN EYE BEFORE IT OR BEHIND IT: rounds as high and as broad as it is there, so close that no eye sees between
      them, and on the foremost a few strokes from its brow down */
   const round = (u, own, tone, lift) => {

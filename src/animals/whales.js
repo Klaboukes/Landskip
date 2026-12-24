@@ -996,7 +996,6 @@ export function cetacean(layer, op, birthTime, animal, def, time) {
   }
   if (massShown <= 0) return;
   if (build.head === 'box') {
-    tail(build, size, depth, sideColour, mix3(sideColour, flukeUnder, 0.35), massShown);
     /* a wet skin is darker than a dry one, and shines: grey takes less of the colour of a low sun, or it was wood */
     const bare = mix3(lightSide, lightTop, 0.35),
       grey = (bare[0] + bare[1] + bare[2]) / 3,

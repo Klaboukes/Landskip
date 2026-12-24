@@ -12,7 +12,7 @@ import {passers, passages} from './passage.js';
 import {crowds} from './crowds.js';
 import {spreadOut} from './ponds.js';
 import {shoreFolk} from './ashore.js';
-import {colony, floes, growlers, haulOut, hunts, iceberg, offing, openWay} from './icecoast.js';
+import {colony, floes, growlers, haulOut, hunts, iceberg, iceOver, lidOf, offing, openWay} from './icecoast.js';
 import {showers} from './shower.js';
 import {fungi} from './fungi.js';
 import {bandRises, bands} from './bands.js';
@@ -1879,23 +1879,37 @@ function shoreLife(W, groups, others = []) {
    them. MOST_ON_REEF: no more of them than can be painted with ease beside the land */
 const MOST_ON_REEF = 1500,
   NEAR_THE_SURFACE = 60;
-/* is the water at a place as deep as that, there and all round as far as the radius and a little beyond? */
-function roomAt(W, x, z, radius, depth) {
-  if (groundAt(W, x, z) > SEA - depth) return false;
+/* is the water at a place as deep as that, there and all round as far as the radius and a little beyond? Under ice
+   (icecoast.js) it is the water between the ice and the bed that counts: a seal whose round led under a floe in the
+   shallows had the ice pressing it down into the bed. floe: one that is not yet laid, to ask what it would leave */
+function roomAt(W, x, z, radius, depth, floe) {
+  const tooShallow = (atX, atZ) =>
+    groundAt(W, atX, atZ) > SEA - depth - Math.max(iceOver(W, atX, atZ), floe ? lidOf([floe], atX, atZ) : 0);
+  if (tooShallow(x, z)) return false;
   for (const ring of [0.55, 1.1])
     for (let k = 0; k < 8; k++) {
       const bearing = (k * TAU) / 8;
-      if (groundAt(W, x + Math.cos(bearing) * radius * ring, z + Math.sin(bearing) * radius * ring) > SEA - depth)
-        return false;
+      if (tooShallow(x + Math.cos(bearing) * radius * ring, z + Math.sin(bearing) * radius * ring)) return false;
     }
   return true;
+}
+/* what one of the reef asks of the water: [how far round its place, how deep]. A ray or a turtle goes far, and is asked
+   only about its middle */
+const waterFor = (def, radius) => {
+  const size = def.size || def.span || 1;
+  return def.form === 'glide' ? [6, 4.5 + size * 0.3] : [radius, 2.6 + size * 0.7];
+};
+/* would a group of the reef keep that with one more floe over it (openWay in icecoast.js)? */
+export function stillRoom(W, group, floe) {
+  const [radius, depth] = waterFor(group.species.def, group.rad);
+  if (Math.hypot(group.cx - floe.x, group.cz - floe.z) > radius * 1.1 + floe.r + 4) return true;
+  return roomAt(W, group.cx, group.cz, radius, depth, floe);
 }
 function reefLife(W, groups) {
   const R = mkRng(W.seed * 4409 + 31),
     region = W.reef.sea,
     deepest = region.depth[1] + 1.5 /* the fish keep to where the corals are: deeper down none is seen from the air */,
     lim = MAP * 0.44;
-  const room = (x, z, radius, depth) => roomAt(W, x, z, radius, depth);
   const shown = keys => keys.filter(key => !hidden(W, FAUNA[key])),
     kinds = [
       ...some(R, shown(region.fauna), draw(R, region.faunaN)), ...some(R, shown(region.shoals), draw(R, region.shoalN))
@@ -1918,7 +1932,7 @@ function reefLife(W, groups) {
         phase = R() * TAU,
         dir = R() < 0.5 ? 1 : -1,
         luck = R(),
-        depth = glides ? 4.5 + size * 0.3 : 2.6 + size * 0.7;
+        [round, depth] = waterFor(def, radius);
       let place = null;
       /* first where the eye looks from near by: inside its loop and a little outside it; then anywhere */
       for (let tries = 0; tries < 400 && !place; tries++) {
@@ -1928,7 +1942,7 @@ function reefLife(W, groups) {
           x = (tries < 260 ? W.mid[0] + (trackX - W.mid[0]) * share : 0) + (R() - 0.5) * spread,
           z = (tries < 260 ? W.mid[1] + (trackZ - W.mid[1]) * share : 0) + (R() - 0.5) * spread;
         if (Math.abs(x) > lim || Math.abs(z) > lim) continue;
-        if (!room(x, z, glides ? 6 : radius, depth)) continue;
+        if (!roomAt(W, x, z, round, depth)) continue;
         if (!glides && groundAt(W, x, z) < SEA - deepest) continue;
         if (!glides && coralAt(W, x, z, radius + 4) < 4) continue;
         if (groups.some(group => group.reef && Math.hypot(group.cx - x, group.cz - z) < (glides ? 30 : 14))) continue;
@@ -3268,9 +3282,11 @@ function gardenLife(W) {
             depth = (under ? W.surf : SEA) - groundAt(W, x, z);
           if ((!under && (depth < shallowest || depth > deepest)) || wayFrom(x, z) < clear) continue;
           /* what goes round needs water all along its round, which reaches a little past its radius: beside an island a
-             school went through the sand of the shallows, and a sea lion over the beach */
-          const travels = !def.hover && def.form !== 'glide';
-          if (!under && travels && !roomAt(W, x, z, radius * 1.12 + 1.5, 1.2 + (size || 0.3))) continue;
+             school went through the sand of the shallows, and a sea lion over the beach. Under a roof of ice those that
+             keep to a patch need it too, all over their patch */
+          const travels = !def.hover && def.form !== 'glide',
+            roofed = !!(W.floes && W.floes.length);
+          if (!under && (travels || roofed) && !roomAt(W, x, z, radius * 1.12 + 1.5, 1.2 + (size || 0.3))) continue;
           /* nor inside a berg, which goes down to the bed */
           if (W.bergs && W.bergs.some(berg => Math.hypot(berg.x - x, berg.z - z) < berg.r * 1.34 + Math.min(radius, 8))) continue;
           /* the clouds stand apart; one or two fish by themselves go about among them */

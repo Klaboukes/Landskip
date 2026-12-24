@@ -561,6 +561,12 @@ function setLight(given) {
     uniforms.uShadow.value = UNDER
       ? 0.7 * Math.exp(-Math.max(SURF - W.hill - 4, 0) * attenuation * 1.3) * (look.net === undefined ? 1 : look.net)
       : lerp(lerp(0.85, 0.35, smooth(-0.07, 0.1, worldLight.cloud)), 0.2, shut);
+    /* a high open land where the shadows of clouds make the picture (shade, of its region): more of them, wider, deeper
+       and violet, as the thin air scatters little light into them */
+    const shade = (UNDER ? 0 : W.biomeDef.shade || 0) * (1 - shut);
+    uniforms.uShadow.value = lerp(uniforms.uShadow.value, 0.95, shade);
+    uniforms.uCloudS.value = lerp(uniforms.uCloudS.value, -0.03, shade);
+    uniforms.uShade.value.set(lerp(0.58, 0.42, shade), lerp(0.64, 0.45, shade), lerp(0.78, 0.68, shade), lerp(1, 0.62, shade));
   }
   /* the weather, for the brush: the bank of a storm or of far rain, mist in the low ground, falling snow; and the glint
      of wet paint, which is the light's own */
@@ -1143,6 +1149,13 @@ export function meadowAlb(x, z) {
     colour[2] * (1 - 0.18 * dry - 0.1 * lush)
   ];
 }
+/* bare hills (fold, of its region's ground: ochre, mauve, olive): each has a colour of its own that goes over into the
+   next one's, on the ground past where the eye goes as on what stands far off (peaks.js) */
+export function foldAlb(x, z) {
+  const fold = W.ground.fold,
+    hue = valueNoise(x * 0.0024 + W.nx, z * 0.0024 + W.nz) + 0.3 * (valueNoise(x * 0.021, z * 0.021) - 0.5);
+  return mix3(mix3(fold[2], fold[0], smooth(0.26, 0.42, hue)), fold[1], smooth(0.52, 0.68, hue));
+}
 /* snow: all over the land in winter, and all year above the snowline of a mountain, save on the steepest rock.
    elevation: how high above the sea, steep: how steep, n1 to n4: the grain of the ground there, as groundAlb has it */
 function snowOf(elevation, steep, n1, n2, n3, n4) {
@@ -1193,6 +1206,8 @@ export function groundAlb(x, z, height, ny) {
     n4 = fbm(noiseX * 0.33 + 9, noiseZ * 0.33, 2);
   const rock = mix3(ground.rock, ground.rock2, smooth(0.3, 0.7, n2 + (n1 - 0.5) * 0.6));
   let colour = meadowAlb(x, z);
+  if (ground.fold)
+    colour = mix3(colour, times(foldAlb(x, z), 0.86 + 0.28 * n1), smooth(5, 15, elevation + (n1 - 0.5) * 6) * (1 - 0.5 * smooth(0.55, 0.7, n4)));
   /* bare earth with hummocks of grass on it (tufts, their colour): past where they are painted one by one a touch in
      five has it, or the far land would be all earth */
   if (ground.tufts)
@@ -1252,6 +1267,12 @@ export function groundAlb(x, z, height, ny) {
     elevation > 0
       ? mix3(ground.sand, colour, smooth(0.5, 2.3, elevation + (n1 - 0.5) * 2))
       : mix3(ground.sand, mix3(ground.sand, ground.bed || BED_COLOR, 0.62), smooth(1, 20, -elevation + (n1 - 0.5) * 8));
+  /* the old beaches of a lake that stood higher (strands, of its region): thin lines of pale shingle, one above another */
+  if (biome.strands && elevation > 1.2 && elevation < 6) {
+    const step = elevation / 0.62 + (n2 - 0.5) * 0.7,
+      line = 1 - smooth(0.1, 0.24, Math.abs(step - Math.floor(step) - 0.5));
+    colour = mix3(colour, ground.sand, 0.7 * line * smooth(0.38, 0.55, n1 + 0.25 * (n4 - 0.5)) * (1 - smooth(3, 6, elevation)));
+  }
   /* dunes: their sand, and the pale clay of the pans between them (world/dunes.js) */
   if (W.dunes && elevation > 0) {
     const pan = W.dunes.panAt(x, z);

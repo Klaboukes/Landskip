@@ -4,14 +4,16 @@
 // a height of their
 // own from the furthest to the nearest, behind everything else. The eye moves so little against how far off they are
 // that the order holds.
-import {mkRng, valueNoise, clamp, lerp, smooth, mix3, times, TAU, SEA} from '../world/world.js';
+import {mkRng, valueNoise, fbm, clamp, lerp, smooth, mix3, times, TAU, SEA} from '../world/world.js';
 import {put, more} from './brush.js';
-import {lit, glowOf, SUN, SUNAZ, SUNEL, LIGHT, CANOPY} from './paint.js';
+import {lit, glowOf, foldAlb, SUN, SUNAZ, SUNEL, LIGHT, CANOPY} from './paint.js';
 const NEAR = 950,
   FAR = 3500,
   SNOW = [0.92, 0.92, 0.97];
 export function paintPeaks(strokes, W) {
   const peaks = W.peaks,
+    folds = W.biomeDef.folds,
+    fold = W.ground.fold,
     R = mkRng(W.seed * 23 + 9),
     sky = W.sky || {},
     ground = W.ground;
@@ -46,6 +48,15 @@ export function paintPeaks(strokes, W) {
         off += 0.5 * (valueNoise((x / r) * 4 + peaks.z, (z / r) * 4 + r * 0.0011) - 0.5);
         stands = smooth(peaks.open.wide, peaks.open.wide + 0.55, off);
       }
+      /* or they stand along one side alone, as a wall (wall: which way, and how far to both sides) */
+      if (peaks.wall) {
+        let off = Math.atan2(x, -z) - peaks.wall.az;
+        off = Math.abs(off - Math.round(off / TAU) * TAU);
+        return (
+          smooth(peaks.wall.wide, peaks.wall.wide - 0.5, off) *
+          lerp(0.78, 1.12, smooth(0.25, 0.7, valueNoise((x / r) * 2.6 + peaks.x, (z / r) * 2.6 + peaks.z)))
+        );
+      }
       return (
         stands *
         lerp(0.5, 1.1, smooth(0.25, 0.7, valueNoise((x / r) * 1.7 + peaks.x, (z / r) * 1.7 + peaks.z))) *
@@ -55,6 +66,13 @@ export function paintPeaks(strokes, W) {
   const high = (x, z) => {
     const dist = Math.hypot(x, z),
       ridgeNoise = ridged(x * 0.00135 + peaks.x, z * 0.00135 + peaks.z);
+    /* before the wall, and on the sides where it does not stand, soft bare hills one behind the other */
+    if (folds)
+      return (
+        1.5 * folds * smooth(NEAR - 250, 1700, dist) * lerp(0.3, 1, smooth(0.25, 0.7, valueNoise(x * 0.0009 + peaks.z, z * 0.0009))) *
+          smooth(0.22, 0.88, fbm(x * 0.0026 + peaks.z, z * 0.0026 + peaks.x, 2)) +
+        peaks.h * smooth(1900, 2700, dist) * (0.3 + 0.9 * ridgeNoise) * side(x, z, dist)
+      );
     return (
       (75 * smooth(NEAR, 1400, dist) * (0.5 + 0.5 * valueNoise(x * 0.004 + peaks.z, z * 0.004 + peaks.x)) +
         peaks.h * smooth(1350, 2700, dist) * (0.16 + 1.1 * ridgeNoise)) *
@@ -105,6 +123,8 @@ export function paintPeaks(strokes, W) {
         altitude = height + wander;
       let colour = mix3(times(CANOPY, 0.9), ground.grassA, smooth(0.45, 0.7, valueNoise(x * 0.008 + 5, z * 0.008)));
       colour = mix3(colour, ground.grassB, smooth(peaks.tree - 25, peaks.tree + 15, altitude));
+      /* no woods on bare hills: each fold has a colour of its own, that goes over into the next one's */
+      if (fold) colour = foldAlb(x, z);
       colour = mix3(
         colour,
         times(mix3(ground.rock, ground.rock2, jitter3), 0.62),
@@ -116,7 +136,7 @@ export function paintPeaks(strokes, W) {
       const snowAmount =
         Math.max(
           smooth(peaks.snow - 30, peaks.snow + 35, altitude),
-          W.snow ? lerp(0.45, 0.95, smooth(peaks.tree - 30, peaks.tree + 20, altitude)) : 0
+          W.snow ? (folds ? 0.5 * smooth(0.4, 0.6, valueNoise(x * 0.02, z * 0.02 + 4)) : lerp(0.45, 0.95, smooth(peaks.tree - 30, peaks.tree + 20, altitude))) : 0
         ) *
         (1 - 0.85 * smooth(0.34, 0.52, steep + (jitter3 - 0.5) * 0.12));
       colour = mix3(colour, SNOW, snowAmount);

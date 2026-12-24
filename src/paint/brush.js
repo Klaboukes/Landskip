@@ -197,6 +197,8 @@ export const uniforms = {
   uSwell: {value: new THREE.Vector2(1, 0)},
   uSurge: {value: new THREE.Vector3()},
   uShadow: {value: 0.7},
+  /* the colour a cloud's shadow gives what lies in it, and how wide the shadows are (more: smaller) */
+  uShade: {value: new THREE.Vector4(0.58, 0.64, 0.78, 1)},
   uPools: {value: new THREE.Vector2()},
   uBack: {value: 0},
   uMeadow: {value: 0} /* how much grass the land has, for the flat ground under the strokes (a stroke has its own) */,
@@ -262,6 +264,7 @@ uniform vec3 uPiece;
 uniform float uGrain;
 uniform vec3 uSurge, uSun, uWaterC, uLit, uTint, uPale, uGlint, uFlake, uSky[11];
 uniform float uBed, uUnder, uClear, uTop;
+uniform vec4 uShade;
 uniform vec4 uOut, uBank, uMist, uSnow, uGale;
 #ifdef BEAM
 /* the light that dances on the surface (beams.js): how high that lies, how broad its marks grow; and its colour */
@@ -420,8 +423,8 @@ ${rainGLSL}
 /* the shadows of clouds: wide soft patches that drift over the land with the wind, the faster the harder it blows; the
    finer ones a little slower, so that a shadow changes its shape as it goes */
 float cloudSh(vec2 p) {
-  float n = textureLod(tNoise, (p - uGale.xy * (uTime * (1. + 2.2 * uWind))) * .0031, 0.).r * .66
-      + textureLod(tNoise, (p - uGale.xy * (uTime * (.6 + 1.4 * uWind))) * .0083 + .3, 0.).g * .34;
+  float n = textureLod(tNoise, (p - uGale.xy * (uTime * (1. + 2.2 * uWind))) * (.0031 * uShade.w), 0.).r * .66
+      + textureLod(tNoise, (p - uGale.xy * (uTime * (.6 + 1.4 * uWind))) * (.0083 * uShade.w) + .3, 0.).g * .34;
   return smoothstep(.5 + uCloudS, .7 + uCloudS, n) * uShadow;
 }
 /* under water the light that the waves bundle: a slow net of brighter lines over everything that is lit from above */
@@ -466,7 +469,7 @@ vec3 dapple(vec2 p) {
 #define NET vec3(1. + (caust(p) - .3) * uShadow)
 #endif
   return uUnder > .5 ? NET
-      : mix(vec3(1.), vec3(.58, .64, .78), 1. - (1. - cloudSh(p)) * (1. - bankSh(p))) UNDERCLOUD;
+      : mix(vec3(1.), uShade.rgb, 1. - (1. - cloudSh(p)) * (1. - bankSh(p))) UNDERCLOUD;
 }
 /* the bed of a reef's sea is painted once, in the light it has from the air: without its red and too blue (lightOn in
    paint.js). To an eye that is under with it (uTop: only there) it gets its own colour back: pale sand, brown rock */

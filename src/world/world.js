@@ -322,6 +322,16 @@ function land(W, R) {
                   0.5 * hillNoise(x, z) +
                   0.3 * smooth(region.woodAt - 0.06, region.woodAt + 0.2, woodAt(W, x, z)))
             : (x, z) => W.hill * hillShare * hillNoise(x, z);
+  /* bare hills that fold one behind the other past where the eye goes (folds, of its region: how high they are) */
+  if (region.folds && layout !== 'valley') {
+    const near = W.rise;
+    W.rise = (x, z) => {
+      const off = Math.hypot(x, z);
+      return off < 210
+        ? near(x, z)
+        : near(x, z) + region.folds * smooth(210, 700, off) * smooth(0.26, 0.88, fbm(x * 0.0042 + ox, z * 0.0042 + oz, 2));
+    };
+  }
   const rollShare = {delta: 0.5, wetland: 0.4, plain: 0.7, dunes: 0.5}[layout] || 1;
   for (let j = 0; j < GRID; j++)
     for (let i = 0; i < GRID; i++) {
@@ -3496,6 +3506,8 @@ function skyOf(W, {kind, askMoon, rolls}) {
     }
     if (rolls[8] < 0.6 && !valley) before();
   }
+  /* high up the air is thin, and what is far stands clear (air, of its region) */
+  if (W.biomeDef.air) sky.thick = (sky.thick || 1) * W.biomeDef.air;
   /* the sun stays low over the tundra */
   if (region.sunTop && kind !== 'night') light.top = region.sunTop;
 }
@@ -3796,6 +3808,13 @@ export function makeWorld(seed, opt = {}) {
       snow: lerp(330, 390, peakDice()) - (W.season === 'summer' ? 0 : 90)
     };
     /* mountains across the water, white to the shore (antarctic.js) */
+    if (region.peaks.wall) {
+      /* a single wall of them along one side of the land, on which the sun of the seed falls from aside (tibet.js) */
+      for (const part of ['h', 'tree', 'snow']) W.peaks[part] = lerp(...region.peaks[part], peakDice());
+      W.peaks.wall = {
+        az: W.light.az + (peakDice() < 0.5 ? -1 : 1) * lerp(1.3, 2.5, peakDice()), wide: lerp(...region.peaks.wall.wide, peakDice())
+      };
+    }
     if (strait) {
       for (const part of ['h', 'tree', 'snow']) W.peaks[part] = lerp(...strait[part], peakDice());
       W.peaks.open = {az: seaward(W), wide: lerp(...strait.open, peakDice())};

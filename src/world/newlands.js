@@ -6,6 +6,8 @@
 //   PLACE               name: what it is called on the globe; at: its mark, latitude and longitude; story: what is worth
 //                       knowing of it, in two parts (stories.js); good: numbers of worlds known to be good (GOOD in places.js):
 //                       these lie there whatever the dice say, so no two lands may name the same, nor one that is KEPT (below)
+//                       marks: if its parts lie far from each other, a mark for each instead: {name, parts, at, story}, and
+//                       a picture for each, by the key and its first part: openocean-southern.jpg
 //   PARTS               if it is more than one land: its parts (parts.js)
 //
 // Besides these it needs its picture in pictures/places, by its key, and its table in docs/RANGES.md.
@@ -24,10 +26,11 @@ import * as kamchatka from './kamchatka.js';
 import * as patagonia from './patagonia.js';
 import * as sahara from './sahara.js';
 import * as iceland from './iceland.js';
+import * as openocean from './openocean.js';
 
 export const LANDS = {
   redcentre, madagascar, namib, pantanal, altiplano, tibet, galapagos, steppe, borneo, cypress, patagonia, sahara,
-  aotearoa, kamchatka, iceland
+  aotearoa, kamchatka, iceland, openocean
 };
 
 /* WHICH NUMBERS LIE THERE. The regions that were there before them are drawn as they always were, and then some of the

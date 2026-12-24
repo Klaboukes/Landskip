@@ -22,6 +22,7 @@ import {drown} from './bayou.js';
 import {blockHeaps, nearPlants} from './bareland.js';
 import {lavaOf, blocksOf, poolOf} from './lava.js';
 import {stacksOf, rubble} from './stacks.js';
+import {rollOf, rolls} from './rolling.js';
 
 /* the map is MAP wide and has its heights on a grid; the ground that is painted (AREA, in regions of REGION) reaches
    past it on every side, for the worlds whose land goes on beyond the map */
@@ -112,13 +113,15 @@ const SHELF = {out: 4, by: 0.2, uneven: 2.6, edge: 0.6, drop: 24};
    part of the Earth that is far from one has them (inland, in parts.js; tools/checks.mjs looks). out: the land goes on
    past the edge of the map, on every side (1) or on one side with the sea on the other (.5). under: the
    eye is under water, and the land is the floor of the sea. reach: how far from the middle the eye may wander.
-   saltflat: a plain of salt, as level as water, with an island of rock in it (only a region that has one names it) */
+   saltflat: a plain of salt, as level as water, with an island of rock in it (only a region that has one names it).
+   ocean: no land at all, the sea to the horizon on every side (open); the eye looks further ahead there, and more level */
 export const LAYOUTS = {
   island: {}, bay: {}, archipelago: {}, atoll: {}, coast: {out: 0.5, reach: 112},
   delta: {out: 0.5, reach: 112}, lakes: {out: 1, reach: 112}, plain: {out: 1, reach: 112}, hills: {out: 1, reach: 112},
   river: {out: 1, reach: 112}, valley: {out: 1, reach: 90}, wetland: {out: 1, reach: 112}, saltflat: {out: 1, reach: 112},
   /* sand dunes round a floor of grass and clay pans (dunes.js) */
   dunes: {out: 1, reach: 84},
+  ocean: {open: 1, reach: 128},
   reef: {out: 1, under: 1, reach: 100}, bank: {out: 1, under: 1, reach: 100}
 };
 /* WHAT HAPPENS in a world: many small things that move as one, in a world the seed gives. A world of that region and
@@ -219,6 +222,14 @@ function land(W, R) {
     oz = R() * 900,
     layout = W.layout,
     shape = LAYOUTS[layout];
+  /* no land at all: a bed far down, level to the horizon (rolling.js has the waves) */
+  if (shape.open) {
+    W.bed = SEA - 70;
+    W.rise = () => 0;
+    W.out = {dx: 0, dz: 0, off: 1e6, base: W.bed};
+    heights.fill(W.bed);
+    return;
+  }
   /* a valley opens toward the sun, so that the light comes in through the pass */
   const sunBearing = Math.atan2(-Math.cos(W.light.az), Math.sin(W.light.az)),
     rot = layout === 'valley' ? sunBearing + (R() - 0.5) * 0.6 : R() * TAU,
@@ -1105,6 +1116,8 @@ export const swellAt = (W, angle) => [
 ];
 export function highAt(W, x, z, swell, swell2) {
   const groundOrSea = (x, z) => Math.max(groundAt(W, x, z), SEA);
+  /* over the open sea there is nothing to go round: clear of its highest crest, and lower than over land */
+  if (LAYOUTS[W.layout].open) return [SEA + W.rollHigh + 4.5 + 6.5 * swell + 4.5 * swell2, false];
   let ground = SEA;
   for (let k = 0; k < 8; k++) {
     const bearing = (k * TAU) / 8;
@@ -1153,7 +1166,7 @@ export function gazeAt(W, angle) {
   const path = W.eye,
     scene = W.scene;
   if (scene) return [scene.x + 14 * Math.sin(angle * 2 + path.p2), scene.z + 14 * Math.cos(angle * 3 + path.p4)];
-  const out = LAYOUTS[W.layout].out,
+  const out = LAYOUTS[W.layout].out || LAYOUTS[W.layout].open,
     lookAngle = angle + path.dir * ((out ? 2.2 : 0.95) + 0.3 * Math.sin(angle * 3 + path.p4)),
     lookRadius = W.ring * ((out ? 0.45 : wideRound(W) ? 0.6 : 0.3) + 0.14 * Math.sin(angle * 2 + path.p2));
   if (W.creek) {
@@ -1174,6 +1187,8 @@ function lookUpAt(W, angle) {
   const up = W.biomeDef.lookUp || 0;
   return lerp(-0.17, up, up ? smooth(0.15, 0.95, Math.sin(angle * 3 + W.eye.p3)) : 0);
 }
+/* over the open sea the skyline stands high in the picture, and the sky has the better half of it */
+const OPEN_LOOK = -0.055;
 export function eyeAt(W, angle) {
   const [x, z] = trackAt(W, angle),
     [want, deep] = highAt(W, x, z, ...swellAt(W, angle)),
@@ -1187,7 +1202,7 @@ export function eyeAt(W, angle) {
   const lookY = Math.max(
     Math.max(groundAt(W, lookX, lookZ), SEA) + 3,
     want + Math.hypot(lookX - x, lookZ - z) *
-      (W.layout === 'valley' ? 0.02 : W.dunes ? (W.layout === 'dunes' ? -0.035 : -0.07) : deep ? 0.05 : W.under ? lookUpAt(W, angle) : out ? -0.17 : -9)
+      (W.layout === 'valley' ? 0.02 : W.dunes ? (W.layout === 'dunes' ? -0.035 : -0.07) : deep ? 0.05 : W.under ? lookUpAt(W, angle) : LAYOUTS[W.layout].open ? OPEN_LOOK : out ? -0.17 : -9)
   );
   if (W.creek)
     return [x, z, want, lookX, lookZ, lerp(lookY, want - Math.hypot(lookX - x, lookZ - z) * 0.035, creekLow(W, angle))];
@@ -3326,7 +3341,7 @@ function dips(W, view) {
     loop = [],
     need = new Float64Array(seconds),
     wrap = i => ((i % seconds) + seconds) % seconds,
-    groundOrSea = (x, z) => Math.max(groundAt(W, x, z), SEA),
+    groundOrSea = (x, z) => Math.max(groundAt(W, x, z), SEA + W.rollHigh),
     tall = [];
   for (const plant of W.plants) {
     const plantSize = sizes[plant.species],
@@ -3622,6 +3637,7 @@ function skyOf(W, {kind, askMoon, rolls}) {
     first = W.eye && W.eye.first,
     firstGaze = first ? Math.atan2(first.lx - first.x, -(first.lz - first.z)) : gazeBearing(startAngle),
     turns = Math.sin(gazeBearing(startAngle + (W.eye ? W.eye.dir : 1) * 0.25) - firstGaze) < 0 ? -1 : 1;
+  if (region.rolling) sky.gaze = firstGaze; /* what stands on the skyline of the open sea stands before the eye (farberg.js) */
   /* and low enough to stand in it: the picture ends some 13 degrees over the skyline (paint.js adds el to the look's
      own height, and never goes under 7.5) */
   const before = () => {
@@ -3869,6 +3885,7 @@ function begun(seed, opt) {
   W.layout = drawn.layout;
   const shape = LAYOUTS[W.layout];
   W.hill = lerp(region.hill[0], region.hill[1], R());
+  W.rollHigh = rollOf(region);
   W.under = !!shape.under;
   W.reach = shape.reach || 165;
   /* a spectacle: which, and the kinds it brings; its marsh has more reed than another (W.reedy: from where in the noise
@@ -4117,6 +4134,7 @@ export function makeWorld(seed, opt = {}) {
      the sky has said by now */
   W.wind = windOf(mkRng(seed * 8123 + 61)(), W.light.wind, W.under);
   W.swell = swellOf(W.wind);
+  rolls(W);
   growlers(W);
   passages(W, W.passers, W.hill);
   afloat(W);

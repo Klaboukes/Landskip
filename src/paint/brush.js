@@ -4,6 +4,8 @@
 // shines while it is wet. Nothing here knows what the picture is of.
 import * as THREE from 'three';
 import {gustGLSL} from '../world/wind.js';
+import {stormlightGLSL} from './stormlight.js';
+import {rollGLSL, rollValues, rollSpeeds} from '../world/rolling.js';
 import {showerGLSL, rainGLSL, throughRain, curtainGLSL} from './rainfall.js';
 
 export const STROKE_SIZE = 32; /* numbers per stroke */
@@ -200,6 +202,15 @@ export const uniforms = {
   uPuff: {value: 0},
   uSwell: {value: new THREE.Vector2(1, 0)},
   uSurge: {value: new THREE.Vector3()},
+  /* the waves of the open sea (rolling.js) */
+  uRoll: {value: rollValues},
+  uRollW: {value: rollSpeeds},
+  uRollS: {value: new THREE.Vector4(1, 0, 0, 0)},
+  /* the light in a heavy sky over it, and the southern lights (stormlight.js) */
+  uRent: {value: new THREE.Vector4(0, 1, 0, 1)},
+  uRentC: {value: new THREE.Vector3()},
+  uAurora: {value: new THREE.Vector3(0, 1, 0)},
+  uSeen: {value: new THREE.Matrix4()}, /* from a place in the world to the picture */
   uShadow: {value: 0.7},
   /* the colour a cloud's shadow gives what lies in it, and how wide the shadows are (more: smaller) */
   uShade: {value: new THREE.Vector4(0.58, 0.64, 0.78, 1)},
@@ -279,7 +290,7 @@ uniform vec4 uOut, uBank, uMist, uSnow, uGale;
 uniform vec2 uBeam;
 uniform vec3 uBeamC;
 #endif
-uniform sampler2D tNoise, tH;
+uniform sampler2D tNoise, tH, tRefl;
 uniform float uMeadow;
 float sq(float x) {
   return x * x;
@@ -511,9 +522,13 @@ float cloudCov(vec3 d, float density, float sunCos, float bank) {
   return smoothstep(.55 + thin, .70 + thin, density) * smoothstep(-.01, .09, d.y)
       * (1. - .85 * pow(sunCos, 14.) * (1. - .6 * bank));
 }
+${stormlightGLSL}
 /* the sky with its clouds, lit from the side by a low sun */
 vec3 skyCol(vec3 d, float t) {
   vec3 color = skyBase(d);
+#ifdef ROLL
+  color += auroraAt(d);
+#endif
   /* from below, the surface: slow bands of light and dark in the window */
   vec2 uv = d.xz / (max(d.y, 0.) + .25) * .2 + vec2(t * .004, t * .0025);
   vec3 below = color * (1. + (textureLod(tNoise, uv, 0.).r * .6 + textureLod(tNoise, uv * 2.3 + .4, 0.).g * .4 - .5)
@@ -534,8 +549,13 @@ vec3 skyCol(vec3 d, float t) {
   float lift = clamp((density - densityNear) * 7. * (1. - even) + .42, 0., 1.) * (1. - .55 * bank);
   vec3 dark = mix(uSky[5], uSky[9], pow(sunCos, 2.5) * (1. - even)) * (1. - .3 * bank);
   vec3 bright = mix(uSky[6], uSky[10], pow(sunCos, 2.5) * (1. - even));
-  return uUnder > .5 ? below : mix(color, mix(dark, bright, lift * lift), cover * .94);
+  vec3 closed = mix(color, mix(dark, bright, lift * lift), cover * .94);
+#ifdef ROLL
+  closed = mix(closed, rentCol(d), rentAt(d, 0.));
+#endif
+  return uUnder > .5 ? below : closed;
 }
+${rollGLSL}
 /* uClear: how fast the water hides what is under it, against the water of most worlds (1): the lagoon of a reef is
    clear, and the eye sees its bed twice as deep (paint.js sets it) */
 /* the water's own colour seen from above: over the shallows the light that comes up again from the sand, over the deep
@@ -638,7 +658,6 @@ in vec4 a4;
 in vec4 a5;
 in vec4 a6;
 in vec4 a7;
-uniform sampler2D tRefl;
 uniform float uRipple;
 uniform vec2 uLod, uStand;
 #ifdef RANK
@@ -904,6 +923,13 @@ vec3 waterCol(vec3 M, float k, float depth, float ruf, float wide) {
 }
 #endif
 void main() {
+#ifdef ROLL
+  vec3 wave = vec3(0.),
+    rollKeep,
+    rollAdd;
+  float foam = 0.;
+#endif
+  float rolled = 0.;   /* how far the waves of the open sea lift this mark (ROLL) */
   float surf = 0.,
     deep = 99.,
     icy = 0.,
@@ -1016,6 +1042,11 @@ void main() {
     float tile = a2.x;
     vec2 place = a0.xy;
     place += floor((cameraPosition.xz - place) / tile + .5) * tile;
+#ifdef CAPS
+    /* a touch of a whitecap: its place along the crest and down the wind from the middle of it */
+    vec2 site = place;
+    place += vec2(-uSwell.y, uSwell.x) * a5.x + uSwell * a5.y;
+#endif
     vec3 waterPoint = vec3(place.x, uSea + .04, place.y);
     float eyeDist = distance(waterPoint, cameraPosition),
       markLength = a0.z * clamp(eyeDist / (a2.z * .45), .45, 1.6);
@@ -1041,6 +1072,11 @@ void main() {
     width *= 1. + 1.3 * own;
     markLength *= 1. + .25 * own;
     op = min(op * (1. + .8 * own), .92);
+#ifdef ROLL
+    /* on the open sea a fleck lies on its wave; where a crest breaks some of them turn white, and lie along the crest */
+    wave = rollAt(place, 0., markLength * .6);
+    waterPoint.y += wave.x * smoothstep(520., 330., eyeDist);
+#endif
     /* surf: where the water runs out, some of the flecks turn into pale touches laid along the shore */
     surf = (1. - smoothstep(.12, .9, depth)) * step(1. - .8 * surfAt(place), fract(seed * 7.13)) * (1. - icy);
     vec2 groundSlope = vec2(0.);
@@ -1061,6 +1097,46 @@ void main() {
     float steep = max(cameraPosition.y - uSea, 0.) / max(eyeDist, .1),
       askew = a1.y * (1. + 2. * smoothstep(.1, .6, steep));
     vec2 along = normalize(vec2(viewMatrix[0][0], viewMatrix[2][0]) + vec2(1e-5, 0.));
+#ifdef ROLL
+#ifdef CAPS
+    /* it comes and goes by its width, and never fades */
+    foam = capAt(place, site);
+    markLength = a0.z * (.6 + .4 * foam);
+    width = a0.w * foam;
+    op = smoothstep(.02, .16, foam) * smoothstep(a2.y * .72, a2.y, eyeDist) * (1. - smoothstep(a2.z * .8, a2.z, eyeDist));
+    along = vec2(-uSwell.y, uSwell.x);
+#ifdef BLOWN
+    if (a5.z < 1.5) {
+      /* FOAM STREAKS: what the crests left, drawn out by the wind into long pale lines that lie down the wind, side by side,
+         and ride up and down on the waves. Where there are some (bands along the wind) goes over slowly into elsewhere */
+      vec2 down = uGale.xy,
+        lying = vec2(dot(place, down), dot(place, vec2(-down.y, down.x)));
+      float some = textureLod(tNoise, lying * vec2(.0017, .013) + uTime * .0006, 0.).r;
+      some = .55 * some + .45 * textureLod(tNoise, lying * vec2(.011, .05) + .37 - uTime * .0009, 0.).g;
+      foam = uRollS.z * smoothstep(.46, .62, some);
+      width = a0.w * foam;
+      along = down;
+      markLength = a0.z;
+    } else {
+      /* SPINDRIFT: the wind takes the top off a breaking crest and carries it on, up a little and down again */
+      float age = fract(uTime / a0.z + seed),
+        torn = capAt(site + uSwell * .6, site);
+      foam = torn * uRollS.z;
+      width = a0.w * foam * smoothstep(0., .2, age) * smoothstep(1., .45, age);
+      place = site + vec2(-uSwell.y, uSwell.x) * a5.x + uSwell * (a5.y + 9. * age);
+      wave = rollAt(place, 0., 0.);
+      waterPoint = vec3(place.x, uSea + wave.x + .15 + 2.6 * age * (1. - .8 * age), place.y);
+      markLength = .5 + 1.3 * age;
+      along = uSwell;
+    }
+    op = smoothstep(.02, .16, foam) * smoothstep(a2.y * .72, a2.y, eyeDist) * (1. - smoothstep(a2.z * .8, a2.z, eyeDist));
+#endif
+#else
+    width *= 1.35;
+    op = min(op * 1.75, .95);
+    if (fract(seed * 5.77) < .6) shape = 0.;
+#endif
+#endif
     along = along * cos(askew) + vec2(-along.y, along.x) * sin(askew);
     /* the surf lies along the shore, wherever the eye is */
     if (surf > .25) along = normalize(vec2(-groundSlope.y, groundSlope.x));
@@ -1068,6 +1144,30 @@ void main() {
     end = waterPoint + vec3(along.x, 0., along.y) * markLength * .5;
     middle = waterPoint + vec3(-along.y, 0., along.x) * a1.x * markLength;
     surfaceNormal = vec3(0., 1., 0.);
+#ifdef ROLL
+    /* it lies as steep as the wave does under it */
+    float half0 = markLength * .5;
+    start.y -= dot(wave.yz, along) * half0;
+    end.y += dot(wave.yz, along) * half0;
+    surfaceNormal = normalize(vec3(-wave.y, 1., -wave.z));
+#ifdef BLOWN
+    if (a5.z < 1.5) {
+      /* as long as it is, it lies over more than one wave */
+      start.y = uSea + .06 + rollAt(start.xz, 0., 0.).x;
+      end.y = uSea + .06 + rollAt(end.xz, 0., 0.).x;
+      middle.y = 2. * (uSea + .06 + rollAt(waterPoint.xz, 0., 0.).x) - .5 * (start.y + end.y);
+    }
+#endif
+#ifdef CAPS
+    /* foam stands up: a tumbling crest has a front, which the eye sees from low down as well */
+    vec2 toEye = normalize(cameraPosition.xz - place + 1e-4);
+    surfaceNormal = normalize(surfaceNormal + vec3(toEye.x, 0., toEye.y) * mix(.35, 1.1, a5.z));
+    vec3 stands = vec3(0., width * .22 * a5.z, 0.);
+    start += stands;
+    middle += stands;
+    end += stands;
+#endif
+#endif
     birth = a2.w + uT0;
   }
 #endif
@@ -1944,6 +2044,28 @@ ${curtainGLSL}
   birth += cycles * period;
   hasOld = cycles > .5 ? 1. : 0.;
   vec3 pale = uPale * (.8 + .35 * h11(seed * 5.3));
+#ifdef ROLL
+  /* a gust is painted fleck by fleck, here as on other water (below), and a stroke has the mean of the mirror it covers */
+  float when = .12 + .8 * h11(seed * 6.7 + .2);
+  gust = smoothstep(when - .16, when + .16, gust);
+  vec4 from = projectionMatrix * viewMatrix * vec4(start, 1.), to = projectionMatrix * viewMatrix * vec4(end, 1.);
+  vec2 over = (from.xy / max(from.w, .3) - to.xy / max(to.w, .3)) * .5 * vec2(textureSize(tRefl, 0));
+  float wide = clamp(log2(max(length(over), 1.)) - .5, 3.4, 6.5);
+  vec3 level = vec3(centre.x, uSea + .04, centre.z);
+  hazeOf(level, rollKeep, rollAdd);
+  vec3 crestPale = pale * mix(vec3(1.), dapple(centre.xz), .8);
+#ifdef CAPS
+  /* foam is white by the light of the sky over it: under a storm it is grey, never a lamp on the water */
+  vec3 overIt = skyBase(normalize(vec3(-wave.y, .5, -wave.z))) * 1.35 + .012 * uPale + uRentC * (.12 * uRent.z + .5 * rentOn(centre.xz));
+  crestPale = min(crestPale, mix(overIt, vec3(dot(overIt, vec3(.3, .5, .2))), .4));
+  c1 = mix(rolledCol(centre, wave, vec2(.5, 0.), gust, wide), crestPale, min(a5.z, 1.) * (.55 + .45 * foam)) * rollKeep + rollAdd;
+  old = c1;
+#else
+  c1 = rolledCol(centre, wave, vec2(h11(seed * 5.3 + cycles * .61), h11(seed * 8.9 + cycles * .37) - .5), gust, wide) * rollKeep + rollAdd;
+  old = rolledCol(centre, wave, vec2(h11(seed * 5.3 + (cycles - 1.) * .61), h11(seed * 8.9 + (cycles - 1.) * .37) - .5), gust, wide) * rollKeep + rollAdd;
+#endif
+  c2 = c1 * 1.12;
+#else
   vec3 hazeKeep, hazeAdd;
   hazeOf(centre, hazeKeep, hazeAdd);
   vec2 rim = iceEdge(centre.xz, deep);
@@ -1964,7 +2086,15 @@ ${curtainGLSL}
       * hazeKeep + hazeAdd;
   c2 = c1 * 1.12;
 #endif
+#endif
 #ifndef SKY
+#if defined(ROLL) && !defined(WATER) && !defined(SNOW)
+  /* what floats, swims or skims the water goes up and down with it */
+  rolled = rollLift(start * .25 + middle * .5 + end * .25);
+  start.y += rolled;
+  middle.y += rolled;
+  end.y += rolled;
+#endif
   start.y = uSea + (start.y - uSea) * uMirror;
   middle.y = uSea + (middle.y - uSea) * uMirror;
   end.y = uSea + (end.y - uSea) * uMirror;
@@ -1992,7 +2122,11 @@ ${curtainGLSL}
 #ifdef BAND
   vec3 n = a2.x > 6.5 && a2.x < 10.5 ? surfaceNormal : toCam;
 #else
+#ifdef CAPS
+  vec3 n = surfaceNormal;
+#else
   vec3 n = dot(a5.xyz, a5.xyz) > .01 ? surfaceNormal : toCam;
+#endif
 #endif
 #ifdef CULL
   /* a mark that lies on a skin (seabed.js) and is seen from its edge turns to the eye by as much as keeps it some two
@@ -2040,7 +2174,7 @@ ${curtainGLSL}
     vGale = vec2(.3 * g2 + p2 * (.5 + .3 * g2), l2 * (.58 + .2 * g2)) * a7.x;
   }
 #endif
-  vY = uSea + (p.y - uSea) * uMirror;
+  vY = uSea + (p.y - uSea) * uMirror - rolled;
   gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
   float front = (uTime - birth) / dur;
   /* across the mark not from -1 to 1 but by how wide it is here, and that width beside it: both run straight over each
@@ -2420,6 +2554,8 @@ export const weather = mist => compile('MIST', mist);
 /* mist that lies in banks, with clear air between them (BANKED): that of a rain forest at dawn */
 export const inBanks = on => compile('BANKED', on);
 export const showery = on => compile('SHOWER', on);
+/* the open sea, that has waves of its own (rolling.js) */
+export const rolling = on => compile('ROLL', on);
 export const passing = on => compile('DAY', on);
 /* where the picture is stretched over more pixels than it has (resize in paint.js), the slope of the paint is reckoned
    for every pixel by itself (FINE in FRAGMENT) */

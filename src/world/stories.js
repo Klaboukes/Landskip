@@ -35,7 +35,9 @@ antarctic: Most of the ice on Earth lies on this land, in places more than four 
 `;
 
 export const STORY = new Map(
-  (STORIES.trim() + Object.entries(LANDS).map(([key, land]) => `\n${key}: ${land.PLACE.story}`).join(''))
+  (STORIES.trim() + Object.entries(LANDS).map(([key, {PLACE}]) => [
+    `\n${key}: ${PLACE.story}`, ...(PLACE.marks || []).map(mark => `\n${key}-${mark.parts[0]}: ${mark.story}`)
+  ].join('')).join(''))
     .split('\n').map(line => {
     const at = line.indexOf(':');
     return [line.slice(0, at), line.slice(at + 1).split('|').map(part => part.trim())];

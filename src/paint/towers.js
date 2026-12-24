@@ -13,7 +13,12 @@ import {sandLit} from './sands.js';
 const PLAIN = SEA + 3.7;
 const minus = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
   between3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)],
-  along3 = (p, n, off) => [p[0] + n[0] * off, p[1] + n[1] * off, p[2] + n[2] * off];
+  along3 = (p, n, off) => [p[0] + n[0] * off, p[1] + n[1] * off, p[2] + n[2] * off],
+  add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+  norm = a => {
+    const size = Math.hypot(...a) || 1;
+    return [a[0] / size, a[1] / size, a[2] / size];
+  };
 function faceNormal(a, b, c, d, out) {
   const p = minus(c, a),
     q = minus(d, b),
@@ -59,6 +64,14 @@ export function makeTowers(COMMON, hang, {glowOf, SUN, startTime, skin, scene}) 
       positions.push(...p);
       colours.push(colour[0], colour[1], colour[2]);
       if (day) facing.push(...normal);
+    }
+  };
+  /* the same with a normal and a colour to each corner: the skin of a tower turns to the light without an edge */
+  const turning = (corners, normals, tones) => {
+    for (const i of [0, 1, 2, 0, 2, 3]) {
+      positions.push(...corners[i]);
+      colours.push(tones[i][0], tones[i][1], tones[i][2]);
+      if (day) facing.push(...normals[i]);
     }
   };
   const mark = (from, middle, to, width, albedo, normal, birth, gain = 1, dry = 0.35, shape = 0, vary = 0.08) => {
@@ -115,7 +128,20 @@ export function makeTowers(COMMON, hang, {glowOf, SUN, startTime, skin, scene}) 
             : [middle[0] - centre[0], 0.1, middle[2] - centre[2]],
           normal = faceNormal(a, b, c, d, outward);
         normals[r].push(normal);
-        quad(a, b, c, d, normal, lightOn(rockAt(rows[r].bed, middle, rows[r].height / one.high), middle, normal, ledge ? 0.8 : 0.93));
+        if (ledge)
+          quad(a, b, c, d, normal, lightOn(rockAt(rows[r].bed, middle, rows[r].height / one.high), middle, normal, 0.8));
+      }
+      if (rows[r].i !== rows[r + 1].i) continue;
+      const round = normals[r].map((own, k) => norm(add(own, normals[r][(k + sides - 1) % sides]))),
+        tones = [r, r + 1].map(row =>
+          grid[row].map((place, k) => lightOn(rockAt(rows[r].bed, place, rows[row].height / one.high), place, round[k], 0.93))
+        );
+      for (let k = 0; k < sides; k++) {
+        const n = (k + 1) % sides;
+        turning(
+          [grid[r][k], grid[r][n], grid[r + 1][n], grid[r + 1][k]], [round[k], round[n], round[n], round[k]],
+          [tones[0][k], tones[0][n], tones[1][n], tones[1][k]]
+        );
       }
     }
     /* its top: from the last ring to the middle, a little higher */
@@ -139,7 +165,12 @@ export function makeTowers(COMMON, hang, {glowOf, SUN, startTime, skin, scene}) 
         n = (i + 1) % sides;
       return between3(between3(grid[r0][i], grid[r0][n], part), between3(grid[r1][i], grid[r1][n], part), share);
     };
-    const normalNear = (r, k) => normals[r][((Math.floor(k) % sides) + sides) % sides];
+    /* which way the skin faces k faces round: between the middles of the faces it goes over from one to the next */
+    const normalNear = (r, k) => {
+      const whole = Math.floor(k - 0.5),
+        i = ((whole % sides) + sides) % sides;
+      return norm(between3(normals[r][i], normals[r][(i + 1) % sides], k - 0.5 - whole));
+    };
     rows.forEach((row, r) => {
       if (row.share > 0.4 && !coarse) return;
       if (coarse && row.share > 0.5) return;
@@ -148,14 +179,14 @@ export function makeTowers(COMMON, hang, {glowOf, SUN, startTime, skin, scene}) 
       const thick = rows[top].height - row.height,
         lanes = coarse ? 1 : Math.max(1, Math.round(thick / 3.2));
       for (let lane = 0; lane < lanes; lane++)
-        for (let k = R(); k < sides; k += span * 0.72) {
+        for (let k = R(); k < sides; k += span * 0.6) {
           const share = (lane + 0.5) / lanes + between(-0.06, 0.06),
             at = u => across(r, top, u, 0, clamp(share + between(-0.05, 0.05), 0.05, 0.95)),
             normal = normalNear(coarse ? r : Math.min(share < 0.5 ? r : r + 1, normals.length - 1), k),
             middle = at(k),
             up = row.height / one.high,
             broad = rockAt(row.bed, middle, up),
-            lift = p => along3(p, normal, 0.12);
+            lift = p => along3(p, normal, coarse ? 0.12 : 0.24);
           mark(lift(at(k - span * 0.55)), lift(middle), lift(at(k + span * 0.55)), (thick / lanes) * between(1.02, 1.3), broad, normal,
             birth + up * 1.6 + R() * 0.6, between(0.93, 1.07));
         }
@@ -191,10 +222,19 @@ export function makeTowers(COMMON, hang, {glowOf, SUN, startTime, skin, scene}) 
     });
     /* tongues of varnish from a ledge down over the beds under it, and the joints that part the wall in pillars */
     const down = (k, r0, r1, width, albedo, gain, shape) => {
-      const mid = Math.round((r0 + r1) / 2),
-        normal = normalNear(Math.min(mid, normals.length - 1), k),
-        at = r => along3(across(r, r, k + between(-0.12, 0.12), 0, 0), normal, 0.3);
-      mark(at(r0), at(mid), at(r1), width, albedo, normal, birth + 2.4 + R(), gain, 0.55, shape, 0.14);
+      /* bed by bed: a single stroke over a ledge would hang in the air before the soft bed under it */
+      for (let top = r0; top > r1; ) {
+        let foot = top;
+        while (foot > r1 && rows[foot - 1].i === rows[top].i) foot--;
+        if (foot < top) {
+          const mid = Math.round((top + foot) / 2),
+            normal = normalNear(Math.min(mid, normals.length - 1), k),
+            at = r => along3(across(r, r, k + between(-0.12, 0.12), 0, 0), normal, 0.3);
+          mark(at(top), between3(at(top), at(foot), 0.5).map((v, i) => lerp(v, at(mid)[i], foot + 1 < top ? 1 : 0)), at(foot), width, albedo,
+            normal, birth + 2.4 + R(), gain, 0.55, shape, 0.14);
+        }
+        top = foot - 1;
+      }
     };
     const tongues = Math.round(sides * (coarse ? 0.5 : 1.3) * clamp(one.high / 40, 0.4, 1.4));
     for (let i = 0; i < tongues; i++) {
@@ -237,7 +277,8 @@ export function makeTowers(COMMON, hang, {glowOf, SUN, startTime, skin, scene}) 
           const u0 = uAt(i),
             u1 = uAt(i + 1),
             highAt = (row, u) => {
-              const raw = row === rows.length - 1 ? rows[row].height + lip(u) : rows[row].height + (rows[row].height > one.high - 5 ? lip(u) * 0.6 : 0);
+              const share = row === rows.length - 1 ? 1 : rows[row].height > one.high - 5 ? 0.6 : 0,
+                raw = rows[row].height + share * lip(u);
               return Math.max(raw, under(u));
             },
             h = [highAt(r, u0), highAt(r, u1), highAt(r + 1, u1), highAt(r + 1, u0)];

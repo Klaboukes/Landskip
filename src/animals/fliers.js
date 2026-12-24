@@ -287,6 +287,8 @@ const KIND = {
   Noctilio: 'bat', Eidolon: 'fruitbat', Pteropus: 'fruitbat',
   /* of the dry south of Africa (namib.js) */
   Torgos: 'vulture', Melierax: 'buzzard', Pterocles: 'dove',
+  /* of the steppe (steppe.js) */
+  Circus: 'buzzard', Ichthyaetus: 'gull',
   Vultur: 'vulture', Geranoaetus: 'buzzard', Orochelidon: 'swallow', Systellura: 'nightjar',
   /* of the rain forest of Borneo (borneo.js) */
   Buceros: 'hornbill', Anthracoceros: 'hornbill', Aerodramus: 'swift', Spilornis: 'buzzard'
@@ -372,6 +374,16 @@ const GENERA = {
     bb: 0.13, bf: 0.09, bd: 0.055, bw: 0.05, hl: 0.055, hd: 0.04, bk: 0.045, bkw: 0.012, tl: 0.085, tw: 0.04, ar: 0.4,
     c0: 0.21, c1: 0.17, c2: 0.02, af: 0.1, hb: 0.42, amp: 0.5
   },
+  /* a rosy starling is built as one; the larks of the steppe: broad wings, a stout bill */
+  Pastor: {
+    bb: 0.13, bf: 0.09, bd: 0.055, bw: 0.05, hl: 0.055, hd: 0.04, bk: 0.038, bkw: 0.014, tl: 0.095, tw: 0.04, ar: 0.4, c0: 0.21,
+    c1: 0.17, c2: 0.02, af: 0.1, hb: 0.42, amp: 0.5
+  },
+  Melanocorypha: {bb: 0.13, bf: 0.08, bd: 0.052, bw: 0.05, hl: 0.05, hd: 0.042, bk: 0.026, bkw: 0.018, tl: 0.13, tw: 0.05, c0: 0.23, c1: 0.21, c2: 0.045},
+  Alauda: {bb: 0.13, bf: 0.075, bd: 0.046, bw: 0.046, hl: 0.046, hd: 0.036, bk: 0.024, bkw: 0.011, tl: 0.14, tw: 0.045, c0: 0.21, c1: 0.2, c2: 0.05},
+  /* a harrier: slender, long narrow wings held up in a V as it glides, a long tail */
+  Circus: {bd: 0.04, bw: 0.036, hl: 0.042, hd: 0.034, bk: 0.018, tl: 0.21, tw: 0.045, c0: 0.16, c1: 0.17, c2: 0.06, fing: 4, hold: [0.24, 0.08], gl: 0.62,
+    fg: 0.35},
   /* a sandgrouse: a pigeon's body on long pointed wings, two thin feathers for a tail */
   Pterocles: {bd: 0.075, bw: 0.07, hl: 0.05, hd: 0.045, bk: 0.02, c0: 0.17, c1: 0.145, c2: 0.03, tl: 0.2, tw: 0.035, tail: 'diamond',
     gl: 0.05},

@@ -1187,7 +1187,7 @@ const AIR = {
   /* what flies at night: an owl that quarters the ground some 5, a nightjar 7, a small bat 5 (4 to 7 as it hunts), a
      free-tailed bat and the great fruit bats 10 */
   Tyto: 5, Strix: 6, Caprimulgus: 7, Chordeiles: 8, Pipistrellus: 5, Tadarida: 10, Eidolon: 10, Pteropus: 9, Noctilio: 6,
-  Haliastur: 10, Milvus: 9.5, Gygis: 9, Nipponoluciola: 0.5,
+  Haliastur: 10, Circus: 8, Pastor: 11, Melanocorypha: 10, Alauda: 10, Ichthyaetus: 12, Milvus: 9.5, Gygis: 9, Nipponoluciola: 0.5,
   /* pigeons and auks are fast for their size, martins and marsh terns slow */
   Columba: 16, Patagioenas: 16, Ducula: 15, Streptopelia: 14, Spilopelia: 13, Trichoglossus: 14, Uria: 18, Alle: 15, Coloeus: 12.5,
   Turdus: 12.5, Fulmarus: 13, Ardenna: 13, Delichon: 10, Progne: 10, Tachycineta: 10, Petrochelidon: 10, Ptyonoprogne: 10,
@@ -2431,7 +2431,10 @@ for (const [k, n] of Object.entries({
    no brooks, sandy washes instead (WASH in world.js). sunTop: the highest the sun stands there, in
    degrees. belts: how high up a mountain a kind stands, from and to, as a share of the way to where the trees end
    (inBelt in world.js); stands: how high up the land lies as a whole, in the shapes that are no valley. Of the dry
-   lands (namib.js): grounds: other colours of the ground in one shape; outcrops: heaps of rock, how many in which shape;
+   lands (namib.js): grounds: other colours of the ground in one shape; what is set by the way of the eye on bare land
+   (bareland.js), each by the shape: near: groups of plants, blocks: heaps of dark stone (ground.block, its colour); drifts:
+   its grass stands in drifts; inselbergs: clusters of hills far out on the plain (ranges.js); bold: how much higher its
+   hills are than others; ground.pave: the dark pebbles of a gravel plain;
    rim: the shapes with dunes on their horizon; panTree: the dead tree that stands on the clay pans of the dunes. */
 /* the hunters: they keep away from the herds, and the herds from them (hunt) */
 for (const k of [

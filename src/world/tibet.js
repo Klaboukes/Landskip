@@ -44,7 +44,7 @@ const WHITE = rgb(0.92, 0.91, 0.88),
   marmot = {len: 2.1, deep: 0.8, leg: 0.2, neck: 0.1, na: 0.3, head: 0.5, thick: 1};
 export const FAUNA = {
   wildyak: quad('Wild yak', 'Bos mutus', 1.8, [5, 14], 'meadow', rgb(0.045, 0.034, 0.03), rgb(0.095, 0.064, 0.044), {
-    len: 1.32, deep: 0.62, leg: 0.4, neck: 0.22, na: -0.1, head: 0.37, hump: 0.17, horn: 1, thick: 1, muz: rgb(0.24, 0.22, 0.2),
+    len: 1.32, deep: 0.62, leg: 0.4, neck: 0.22, na: -0.1, head: 0.37, hump: 0.17, horn: 1, thick: 1, muz: rgb(0.4, 0.37, 0.33),
     mane: rgb(0.038, 0.03, 0.027), groups: [1, 2], spread: 1.3
   }),
   kiang: quad('Kiang', 'Equus kiang', 1.38, [5, 16], 'meadow', rgb(0.42, 0.2, 0.09), rgb(0.86, 0.8, 0.7), {

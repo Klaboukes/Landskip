@@ -189,7 +189,7 @@ const KIND = {
   Numida: 'fowl', Callipepla: 'fowl', Phasianus: 'fowl', Tympanuchus: 'fowl', Gallus: 'fowl',
   Coua: 'roadrunner', Dromas: 'small',
   Jabiru: 'stork', Theristicus: 'ibis', Chauna: 'goose', Rhea: 'rhea', Jacana: 'small',
-  Neotis: 'bustard',
+  Neotis: 'bustard', Tetrax: 'bustard',
   Tetraogallus: 'fowl',
   Dromaius: 'emu', Ardeotis: 'bustard', Ocyphaps: 'fowl', Geophaps: 'fowl',
   Phoenicoparrus: 'flamingo', Chloephaga: 'goose', Tinamotis: 'fowl'
@@ -322,6 +322,12 @@ const GENERA = {
 /* and what one kind has unlike the others of its genus. A sanderling: a short straight bill, and it runs. At a full run
    its legs would be a blur as well: it goes half a metre a second, with some nine steps */
 const SPECIES = {
+  /* the smallest crane: a short bill, a slender neck */
+  /* a little bustard: for its size it steps out longer than the great ones, on a shorter neck */
+  'Tetrax tetrax': {
+    pace: 0.74, str: 1.5, nl: 0.17, nw: 0.075, nt: 0.05, up: [0.05, 0.24], hl: 0.095, hd: 0.066, bk: 0.055, ring: [0.22, 0.36]
+  },
+  'Grus virgo': {bk: 0.055, nw: 0.045, nt: 0.03},
   /* the tallest cranes go no slower for it: they step as often as the others, a little shorter for their legs */
   'Grus japonensis': {str: 1.11},
   'Grus americana': {str: 1.1},
@@ -379,7 +385,7 @@ function plumage(def, build, female) {
         : belly,
     leg, feet: def.feet || leg,
     bill: def.bill || times(leg, 0.9), face: def.face || null, crown: def.crown || null, plume: def.plume || null,
-    collar: def.collar || null,
+    collar: def.collar || null, tuft: def.tuft || null, bib: def.bib || null,
     tip: def.tip || null, stripe: def.stripe || null, streak: def.streak || null, fleck: def.fleck || null,
     spangle: def.spangle || null, patch: def.patch || null, brow: def.brow || null
   };
@@ -1614,6 +1620,24 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
         neckAlongAt(0.48) + stripeBack * 0.6, neckUpAt(0.48), sweep * 0.4 + side * neckThin * 0.2, neckThin * 0.62,
         stripeColour, stripeColour, 1, 0.3, 0.014, showMasses
       );
+    } else if (colours.bib !== null) {
+      /* the black runs from the face down the front of the neck and hangs before the breast; the back of the neck has the
+         grey of the body */
+      const long = Math.hypot(headAlong - baseAlong, headUp - baseUp),
+        grey = shade(c1, nearShade);
+      stroke(
+        baseAlong, baseUp, 0, midAlong - neckThin * 0.3, midUp, sweep * 0.4, headAlong, headUp, sweep, (neckWidth + neckThin) * 0.5,
+        grey, grey, 0, 0.15, 0.006, 1
+      );
+      stroke(
+        baseAlong + neckWidth * 0.3, baseUp - long * 0.02, 0, midAlong + neckThin * 0.2, midUp, sweep * 0.4, headAlong, headUp, sweep,
+        (neckWidth + neckThin) * 0.42, neckColour, neckHeadColour, 0, 0.15, 0.008, 1
+      );
+      strokeIndex = 17;
+      stroke(
+        midAlong * 0.4 + baseAlong * 0.6 + neckThin * 0.4, midUp * 0.4 + baseUp * 0.6, 0, baseAlong + neckWidth * 0.85, baseUp - long * 0.06,
+        0, baseAlong + neckWidth * 0.75, baseUp - long * 0.42, 0, neckWidth * 0.75, neckColour, neckColour, 1, 0.35, 0.02, showMasses
+      );
     } else if (kink < 0.07)
       stroke(
         baseAlong, baseUp, 0, midAlong, midUp, sweep * 0.4, headAlong, headUp, sweep, (neckWidth + neckThin) * 0.5,
@@ -1898,6 +1922,17 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
       headAlongAt(0.5, -0.4), headUpAt(0.5, -0.4), cheekSide, headAlongAt(0.3, -0.18), headUpAt(0.3, -0.18), cheekSide,
       headAlongAt(0.14, 0.16), headUpAt(0.14, 0.16), cheekSide, headDepth * 0.5, cheekColour, cheekColour, 2, 0.3,
       0.036, showDetail
+    );
+  }
+  /* a demoiselle: a white plume from behind the eye, that hangs over the nape, and long black feathers from the throat
+     down before the breast */
+  if (colours.tuft !== null) {
+    const tuftColour = shade(colours.tuft, nearShade),
+      tuftSide = headSide + side * headDepth * 0.36;
+    strokeIndex = 56;
+    stroke(
+      headAlongAt(0.36, 0.05), headUpAt(0.36, 0.05), tuftSide, headAlongAt(-0.1, 0.02), headUpAt(-0.1, 0.02), tuftSide,
+      headAlongAt(-0.62, -0.75), headUpAt(-0.62, -0.75), tuftSide * 0.9, headDepth * 0.5, tuftColour, tuftColour, 1, 0.35, 0.038, showDetail
     );
   }
   /* the eye */

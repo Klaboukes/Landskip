@@ -27,11 +27,12 @@ import * as patagonia from './patagonia.js';
 import * as sahara from './sahara.js';
 import * as iceland from './iceland.js';
 import * as openocean from './openocean.js';
+import * as amazon from './amazon.js';
 import * as fynbos from './fynbos.js';
 
 export const LANDS = {
   redcentre, madagascar, namib, pantanal, altiplano, tibet, galapagos, steppe, borneo, cypress, patagonia, sahara,
-  aotearoa, kamchatka, iceland, openocean, fynbos
+  aotearoa, kamchatka, iceland, openocean, amazon, fynbos
 };
 
 /* WHICH NUMBERS LIE THERE. The regions that were there before them are drawn as they always were, and then some of the

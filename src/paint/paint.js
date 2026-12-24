@@ -13,6 +13,7 @@ import * as THREE from 'three';
 import {swellPhases} from '../world/wind.js';
 import {rollNow, calmNow} from '../world/rolling.js';
 import {paintCumulus} from './cumulus.js';
+import {paintFarBanks} from './farbanks.js';
 import {paintFarberg} from './farberg.js';
 import {setStormlight} from './stormlight.js';
 import {
@@ -1408,6 +1409,9 @@ export function groundAlb(x, z, height, ny, under = false) {
   colour =
     elevation > 0
       ? mix3(ground.sand, colour, smooth(...W.banks.sand, elevation + (n1 - 0.5) * (W.banks.sand[1] - W.banks.sand[0]) * 1.11))
+      : ground.tea /* black water over white sand: amber a man's depth down (amazon.js). Not sooner: a stroke of the
+           bed is long, and its tip stands out of the water at the foot of a bank, where it was a dark lump */
+        ? mix3(ground.sand, ground.tea, smooth(0.6, 3.4, -elevation + (n1 - 0.5) * 0.3))
       : ground.brine && !ground.moor /* a salt lake: what colours its water lies on its bed as well */
         ? mix3(ground.sand, ground.brine, smooth(0.02, 0.3, -elevation + (n1 - 0.5) * 0.25))
         : mix3(ground.sand, mix3(ground.sand, ground.bed || BED_COLOR, 0.62), smooth(1, 20, -elevation + (n1 - 0.5) * 8));
@@ -2282,6 +2286,13 @@ function paintFar() {
     farMesh.sync();
     return;
   }
+  /* the far shore of a river that is kilometres wide, and the clouds that stand over it (farbanks.js) */
+  if (W.biomeDef.farbanks) {
+    if (W.biomeDef.cumulus) paintCumulus(farStrokes, W);
+    paintFarBanks(farStrokes, W);
+    farMesh.sync();
+    return;
+  }
   /* the snow-striped cones of Kamchatka (snowcones.js) */
   if (W.biomeDef.snowcones) {
     paintSnowCones(farStrokes, W);
@@ -3069,7 +3080,8 @@ function paintTile(piece, early) {
 } /* a tile that fails stays bare; the rest goes on */
 /* does anything grow in a region: on its land, or, round an island with a reef, on the bed of its sea. Until 2026-12-21
    only regions with land in them were asked, and all corals further out were never painted */
-const grows = region => region.land || (!!W.reef && W.plantsIn[region.k].length > 0);
+/* a flooded forest stands where no land shows (W.flood) */
+const grows = region => region.land || ((!!W.reef || W.flood > 0) && W.plantsIn[region.k].length > 0);
 /* and on the plants of a region, the same way */
 function paintPlants(region, early) {
   if (!region.work) region.work = hooks.plants(region, early);
@@ -3228,7 +3240,7 @@ export function setWorld(world, time) {
   paintSky();
   paintFar();
   farWood.n = 0;
-  if (W.biomeDef.ridges) paintFarWood(farWood, W);
+  if (W.biomeDef.ridges || W.biomeDef.farbanks) paintFarWood(farWood, W);
   farWoodMesh.sync();
   paintDunes();
   bergs.paint(W);

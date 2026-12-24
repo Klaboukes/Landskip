@@ -11,9 +11,9 @@ const GREEN = [0.05, 0.115, 0.05],
 /* each row: how far off (m), how high its trees are, how much air lies before it, and how long its islands are and how
    many of them (none: it goes on all round) */
 const ROWS = [
-  {far: 3100, high: 34, air: 0.66},
-  {far: 1900, high: 34, air: 0.5, islands: 7, long: 0.34},
-  {far: 1050, high: 32, air: 0.3, islands: 4, long: 0.3}
+  {far: 3000, high: 38, air: 0.5},
+  {far: 1900, high: 34, air: 0.38, islands: 7, long: 0.34},
+  {far: 1050, high: 32, air: 0.24, islands: 4, long: 0.3}
 ];
 
 export function paintFarBanks(strokes, W) {

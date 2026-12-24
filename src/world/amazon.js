@@ -84,8 +84,9 @@ export const LOW = {
   whitespiralginger: flower('White spiral ginger', 'Costus arabicus', 0.8, 1.7, rgb(0.96, 0.92, 0.9), null, 'shore'),
   /* leaves up to three metres wide on stalks that follow the water up */
   victoriaamazonica: {
-    name: 'Giant water lily', latin: 'Victoria amazonica', kind: 'float', float: 'plate', h: [0.1, 0.17], wide: 2, deep: [0.5, 7],
-    col: rgb(0.97, 0.93, 0.92), leaf: rgb(0.2, 0.35, 0.08), where: 'water', rim: rgb(0.44, 0.16, 0.13), second: rgb(0.86, 0.36, 0.52), often: 0.16
+    name: 'Giant water lily', latin: 'Victoria amazonica', kind: 'float', float: 'plate', h: [0.1, 0.17], wide: 2.3, deep: [0.5, 7],
+    col: rgb(0.97, 0.93, 0.92), leaf: rgb(0.2, 0.35, 0.08), where: 'water', rim: rgb(0.44, 0.16, 0.13), second: rgb(0.86, 0.36, 0.52), often: 0.17,
+    lies: {beds: [11, 15], r: [10, 25], near: [4, 44], most: 760}
   }
 };
 /* plume: it sits on a bough over the water as the monkeys do (hoatzin.js), low: how high that is; snub: a monkey without
@@ -164,7 +165,7 @@ export const REGION = {
   season: {
     dry: {name: 'low water', sky: {rain: 0.6, mist: 0.9}, looks: {golden: 1.6, rose: 1.4, ember: 1.2}},
     wet: {
-      name: 'high water', sky: {rain: 1.6, storm: 1.5, mist: 1.7, noon: 0.6}, flood: {river: 6, wetland: 6.4, lakes: 3},
+      name: 'high water', sky: {rain: 1.6, storm: 1.5, mist: 1.7, noon: 0.6}, flood: {river: 6, wetland: 7.4, lakes: 3},
       away: ['blackskimmer', 'largebilledtern']
     }
   },
@@ -172,8 +173,8 @@ export const REGION = {
   titles: {river: 'The great river', wetland: 'The drowned forest', lakes: 'Lake of the giant lilies'},
   greatriver: {
     river: {
-      ring: 104, open: [10, 44], beach: [7, 34], falls: 0.11, deep: 7, shore: 104, wide: 1, bars: 5,
-      lanes: [[-128, 130, 24], [-52, 88, 19], [4, 74, 23], [62, 105, 17]], eye: {ahead: 0.46, over: 3.3, swell: 4, above: [6, 7, 6]}
+      ring: 104, open: [9, 40], beach: [9, 40], falls: 0.11, deep: 7, shore: 104, wide: 1, bars: 7,
+      lanes: [[-128, 130, 24], [-52, 88, 19], [4, 74, 23], [62, 105, 17]], eye: {ahead: 0.46, over: 3.3, swell: 4, above: [3, 6, 5]}
     },
     wetland: {
       ring: 96, open: [4, 21], beach: [5, 15], falls: 0.14, deep: 5.5, bars: 0,
@@ -197,8 +198,10 @@ export const REGION = {
   looks: {golden: 1.6, rose: 1.5, silver: 1.1, azure: 1.1, ember: 0.9, jade: 0.7},
   sky: {mist: 1.7, storm: 1, rain: 1, grey: 0.6, noon: 0.8},
   ground: {
-    sand: rgb(0.86, 0.82, 0.73), rock: rgb(0.34, 0.27, 0.2), rock2: rgb(0.42, 0.34, 0.25), grassA: rgb(0.075, 0.13, 0.045),
-    grassB: rgb(0.13, 0.17, 0.06), water: rgb(0.014, 0.0105, 0.0075), bed: rgb(0.3, 0.115, 0.03)
+    sand: rgb(0.93, 0.89, 0.8), rock: rgb(0.34, 0.27, 0.2), rock2: rgb(0.42, 0.34, 0.25), grassA: rgb(0.075, 0.13, 0.045),
+    grassB: rgb(0.13, 0.17, 0.06), water: rgb(0.014, 0.0105, 0.0075), bed: rgb(0.3, 0.115, 0.03),
+    /* tea: over white sand it is amber, and a metre down black */
+    brine: rgb(0.045, 0.026, 0.013), own: 0.64, silt: 1
   },
   far: [1, 2],
   cover: 1,
@@ -237,8 +240,8 @@ export const PARTS = [
     own: {
       always: ['cecropia', 'kapok', 'munguba'], alwaysShrubs: ['aninga'], dark: 9,
       ground: {
-        sand: rgb(0.52, 0.42, 0.29), rock: rgb(0.34, 0.27, 0.2), rock2: rgb(0.42, 0.34, 0.25), grassA: rgb(0.11, 0.2, 0.05),
-        grassB: rgb(0.18, 0.28, 0.07), water: rgb(0.11, 0.075, 0.04), bed: rgb(0.24, 0.17, 0.09), brine: rgb(0.36, 0.25, 0.145), own: 0.8, silt: 1
+        sand: rgb(0.66, 0.55, 0.4), rock: rgb(0.34, 0.27, 0.2), rock2: rgb(0.42, 0.34, 0.25), grassA: rgb(0.11, 0.2, 0.05),
+        grassB: rgb(0.18, 0.28, 0.07), water: rgb(0.11, 0.075, 0.04), bed: rgb(0.24, 0.17, 0.09), brine: rgb(0.44, 0.31, 0.185), own: 0.9, silt: 1
       },
       /* in a lake the silt has sunk: the water is dark there, and still enough to hold the sky */
       grounds: {lakes: {own: 0, water: rgb(0.022, 0.022, 0.011), brine: rgb(0.09, 0.075, 0.035)}}

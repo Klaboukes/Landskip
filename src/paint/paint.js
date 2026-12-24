@@ -3070,7 +3070,8 @@ function paintTile(piece, early) {
 } /* a tile that fails stays bare; the rest goes on */
 /* does anything grow in a region: on its land, or, round an island with a reef, on the bed of its sea. Until 2026-12-21
    only regions with land in them were asked, and all corals further out were never painted */
-const grows = region => region.land || (!!W.reef && W.plantsIn[region.k].length > 0);
+/* a flooded forest stands where no land shows (W.flood) */
+const grows = region => region.land || ((!!W.reef || W.flood > 0) && W.plantsIn[region.k].length > 0);
 /* and on the plants of a region, the same way */
 function paintPlants(region, early) {
   if (!region.work) region.work = hooks.plants(region, early);

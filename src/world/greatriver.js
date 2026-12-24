@@ -56,8 +56,8 @@ export function layRiver(W) {
   const bars = [];
   for (let i = 0, tries = 0; i < (how.bars || 0) && tries < 60; tries++) {
     const angle = (i / how.bars) * TAU + between(-0.4, 0.4) + W.eye.p1,
-      long = between(34, 78),
-      wide = between(9, 17),
+      long = between(38, 88),
+      wide = between(11, 24),
       side = dice() < 0.6 ? 1 : -1,
       radius = W.ring + W.eye.R1 * Math.sin(2 * angle + W.eye.p1) + W.eye.R2 * Math.sin(3 * angle + W.eye.p2),
       /* it lies with the stream, so where the eye goes across that it must keep further off */

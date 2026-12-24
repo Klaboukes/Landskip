@@ -734,6 +734,8 @@ function plant(W, R) {
               (def.stray || 0) * 0.03;
           fits += weight;
           weight *= cover;
+          /* in loose knots with gaps between them, not evenly over its ground (knots) */
+          if (def.knots) weight *= 1.7 * smooth(0.47, 0.58, fbm(x * 0.024 + W.nx * 2.7, z * 0.024 + W.nz * 3.1, 2));
           weights.push(weight);
           total += weight;
         }
@@ -751,9 +753,16 @@ function plant(W, R) {
           }
         }
         if (best < 0) continue;
+        const {room, least, h: tall, w: wide} = flora[best].def;
+        /* nor does the crown of a wide one hang over that avenue */
+        if (!small && region.aisle && offLoop(W, x, z)[0] < 5 + tall[1] * (wide || 0.3) * 0.7) continue;
+        /* a giant keeps its fellows off, some of them farther than others (room, in metres) */
+        const near = room && room * (0.55 + rollKind);
+        if (room && plants.some(other => other.species === best && Math.hypot(other.x - x, other.z - z) < near))
+          continue;
         place(
           ...(small ? gathered(x, z, flora[best].def) : [x, z]), best,
-          lerp(0.62, 1.12, Math.pow(rollSize, 0.8)) * (0.85 + 0.3 * smooth(region.woodAt, region.woodAt + 0.25, wood))
+          lerp(least || 0.62, 1.12, Math.pow(rollSize, 0.8)) * (0.85 + 0.3 * smooth(region.woodAt, region.woodAt + 0.25, wood))
         );
       }
   }

@@ -212,7 +212,8 @@ export const FAUNA = {
     col2: WHITE, legc: rgb(0.72, 0.62, 0.48), hab: 'shore', two: 'belly', bill: BLACK, streak: BLACK, brow: WHITE
   }),
   turnstone: wader('Ruddy turnstone', 'Arenaria interpres', 0.22, [4, 14], rgb(0.6, 0.29, 0.12), {
-    col2: WHITE, legc: rgb(0.95, 0.42, 0.1), hab: 'shore', two: 'belly', bill: BLACK, streak: BLACK, fleck: BLACK, brow: WHITE
+    col2: WHITE, legc: rgb(0.95, 0.42, 0.1), hab: 'shore', two: 'belly', bill: BLACK, streak: BLACK, fleck: BLACK, brow: WHITE,
+    needs: 'sea'
   }),
   blackturnstone: wader('Black turnstone', 'Arenaria melanocephala', 0.22, [4, 14], rgb(0.1, 0.095, 0.095), {
     col2: WHITE, legc: rgb(0.42, 0.28, 0.2), hab: 'shore', two: 'belly', bill: BLACK

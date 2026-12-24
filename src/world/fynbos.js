@@ -54,7 +54,7 @@ export const FLORA = {
   }),
   pagodabush: shrub('Common pagoda', 'Mimetes cucullatus', 0.7, 1.4, 0.9, evergreen([rgb(0.17, 0.25, 0.09), rgb(0.21, 0.27, 0.11)]), {
     bloom: {spring: rgb(0.78, 0.1, 0.07), summer: rgb(0.7, 0.14, 0.09), autumn: rgb(0.66, 0.13, 0.08),
-        winter: rgb(0.76, 0.1, 0.07)}, solo: 1.5
+      winter: rgb(0.76, 0.1, 0.07)}, solo: 1.5
   }),
   hangertjie: shrub('Hangertjie heath', 'Erica plukenetii', 0.6, 1.5, 0.75, evergreen([rgb(0.13, 0.19, 0.07), rgb(0.16, 0.21, 0.08)]), {
     bloom: {all: [rgb(0.86, 0.22, 0.42), rgb(0.8, 0.12, 0.2), rgb(0.93, 0.62, 0.7)]}, solo: 1.4
@@ -80,24 +80,24 @@ export const LOW = {
   /* restios: they stand where grass would elsewhere */
   aristerestio: grass('Mountain spike-reed', 'Hypodiscus aristatus', 0.4, 0.75, {
     col: {spring: rgb(0.27, 0.31, 0.12), summer: rgb(0.42, 0.34, 0.15), autumn: rgb(0.38, 0.3, 0.14),
-        winter: rgb(0.23, 0.28, 0.11)}, crowd: 2, close: 1
+      winter: rgb(0.23, 0.28, 0.11)}, crowd: 2, close: 1
   }),
   goldenrestio: grass('Golden restio', 'Elegia filacea', 0.3, 0.6, {
     col: {spring: rgb(0.4, 0.36, 0.14), summer: rgb(0.52, 0.38, 0.15), autumn: rgb(0.5, 0.35, 0.14),
-        winter: rgb(0.34, 0.32, 0.12)}, crowd: 2, close: 1
+      winter: rgb(0.34, 0.32, 0.12)}
   }),
   dunegrass: grass('Dune ehrharta', 'Ehrharta villosa', 0.4, 0.9, {
     col: {spring: rgb(0.42, 0.45, 0.2), summer: rgb(0.62, 0.52, 0.28), autumn: rgb(0.58, 0.48, 0.26),
-        winter: rgb(0.36, 0.42, 0.18)}, sparse: 0.6
+      winter: rgb(0.36, 0.42, 0.18)}, sparse: 0.6
   }),
   pinkheath: cushion('Pink heath', 'Erica hirtiflora', 0.25, 0.5, rgb(0.82, 0.38, 0.6), null, 'field', {tint: 0.13, rare: 0.03}),
   fireheath: cushion('Fire heath', 'Erica cerinthoides', 0.25, 0.5, rgb(0.85, 0.09, 0.04), null, 'meadow', {tint: 0.1}),
   rainday: flower('Rain daisy', 'Dimorphotheca pluvialis', 0.15, 0.32, rgb(0.96, 0.95, 0.94), ['spring'], 'field',
-    {tint: 0.55, rare: -0.12, crowd: 4}),
+    {tint: 0.55, rare: -0.12, crowd: 2}),
   namaquadaisy: flower('Namaqualand daisy', 'Dimorphotheca sinuata', 0.15, 0.32, rgb(0.97, 0.46, 0.04), ['spring'], 'field',
-    {tint: 0.6, rare: -0.12, crowd: 4}),
+    {tint: 0.6, rare: -0.12, crowd: 2}),
   magriet: flower('Marigold ursinia', 'Ursinia anthemoides', 0.15, 0.35, rgb(0.98, 0.68, 0.05), ['spring'], 'field',
-      {tint: 0.4, rare: -0.06, crowd: 2}),
+      {tint: 0.4, rare: -0.06}),
   sporrie: flower('Blue flax', 'Heliophila coronopifolia', 0.25, 0.5, rgb(0.22, 0.38, 0.92), ['spring'], 'meadow'),
   goosedaisy: flower('Goose daisy', 'Cotula turbinata', 0.08, 0.2, rgb(0.95, 0.93, 0.8), ['spring', 'winter'], 'meadow'),
   arumlily: flower('Arum lily', 'Zantedeschia aethiopica', 0.5, 0.95, rgb(0.97, 0.96, 0.92), ['winter', 'spring'], 'shore'),

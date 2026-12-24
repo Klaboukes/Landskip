@@ -1499,7 +1499,7 @@ export const FAUNA = {
     col2: rgb(0.8, 0.8, 0.78), flip: rgb(0.86, 0.87, 0.86), fu: rgb(0.86, 0.86, 0.84)
   },
   graywhale: {
-    name: 'Gray whale',
+    name: 'Grey whale',
     latin: 'Eschrichtius robustus',
     form: 'whale',
     hab: 'sea',
@@ -2217,7 +2217,7 @@ Object.assign(FAUNA, {
   giantseabass: fish('Giant sea bass', 'Stereolepis gigas', 1.8, [1, 1], rgb(0.2, 0.2, 0.2), {
     col2: rgb(0.3, 0.3, 0.3), mk: [['p', 22, 0.07, 0.2, 0.85, -0.5, 0.7, rgb(0.08, 0.08, 0.08)]], deep: 0.42, alt: [3, 7], speed: 0.5
   }),
-  harborseal: fish('Harbor seal', 'Phoca vitulina', 1.6, [1, 3], rgb(0.4, 0.4, 0.4), {
+  harborseal: fish('Harbour seal', 'Phoca vitulina', 1.6, [1, 3], rgb(0.4, 0.4, 0.4), {
     col2: rgb(0.6, 0.6, 0.6), deep: 0.3, mk: [['p', 22, 0.06, 0.12, 0.85, -0.5, 0.8, rgb(0.15, 0.15, 0.15)]], alt: [6, 14], speed: 1.4
   }),
   sealion: fish('California sea lion', 'Zalophus californianus', 2.1, [2, 5], rgb(0.3, 0.2, 0.13), {deep: 0.26, alt: [8, 15], speed: 2.5}),
@@ -3027,7 +3027,7 @@ export const BIOMES = {
       spring: {name: 'spring', ground: {grassA: rgb(0.3, 0.4, 0.11), grassB: rgb(0.4, 0.42, 0.14)}},
       summer: {name: 'summer', away: ['snowgoose', 'whooping']},
       autumn: {
-        name: 'fall', ground: {grassA: rgb(0.64, 0.47, 0.18), grassB: rgb(0.56, 0.36, 0.13)},
+        name: 'autumn', ground: {grassA: rgb(0.64, 0.47, 0.18), grassB: rgb(0.56, 0.36, 0.13)},
         away: ['godwit', 'longbilled']
       },
       winter: {

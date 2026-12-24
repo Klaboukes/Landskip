@@ -206,7 +206,6 @@ Icelandic horse: It has a gait that few others have, the tölt, so smooth that a
 Atlantic puffin: It can carry a dozen small fish at a time, held crosswise in its bill. The bright plates of the bill fall off after the summer, and it winters out at sea.
 Great skua: It chases other birds, as large as gannets, until they give up their fish. Near its nest it dives at the heads of people.
 Grey seal: Its Latin name means hook-nosed pig of the sea. The bull has the long nose, and weighs far more than the cow.
-Harbour seal: No two have the same spots. Its pup can swim within hours of its birth.
 Barrow's goldeneye: In Europe it breeds in Iceland alone, most of all at Mývatn, where it nests in holes in the lava. The rest of its kind live in North America.
 Red-necked phalarope: She is the brighter one, and he sits on the eggs. It spins round on the water to draw up its food.
 Black-tailed godwit: A pair winter apart, often in different countries, and come back to the same nest within days of each other.

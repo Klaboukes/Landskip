@@ -208,9 +208,9 @@ birds are held back: a starling's wings beat three times a second, not eleven (`
 
 **Whales and dolphins.** Out at sea a whale comes up to breathe a few times and dives: its back rolls through the surface from the head to the tail, each kind
 by its own back, fin and blow: a humpback's knobbly head, small fin on a hump and bushy blow; a fin whale's long back, its fin far back
-and a tall straight blow; a minke's small faint one; a gray whale's mottled back with knuckles instead of a fin and a blow shaped like a
+and a tall straight blow; a minke's small faint one; a grey whale's mottled back with knuckles instead of a fin and a blow shaped like a
 heart; a bowhead's broad smooth back and a V; a beluga's white back and a narwhal's mottled one, with no fin, and a small puff; a sperm whale's square head, dark wrinkled skin and a blow that leans forward. A blow
-rises in a moment, hangs and drifts off on the wind. Before a deep dive the back arches, and a humpback, a gray whale and a bowhead lift
+rises in a moment, hangs and drifts off on the wind. Before a deep dive the back arches, and a humpback, a grey whale and a bowhead lift
 their flukes out of the water as they go down, a humpback's ragged along their edge. Dolphins roll through the surface with their fins, and some leap clear, a spinner turning
 over in the air, and fall back with a splash that is gone in two seconds. One that swims just under the surface shows through the water as a dark shape before it comes up; a porpoise rolls quickly with its small fin, an Irrawaddy dolphin slowly with its round head.
 

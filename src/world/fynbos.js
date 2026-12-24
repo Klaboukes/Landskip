@@ -374,6 +374,6 @@ Southern right whale: Cows come into the bays from June on to calve, and lie so 
 export const PLACE = {
   name: 'The Cape', at: [-33.6, 19.4], good: [2300, 2308, 2310, 2318, 2323],
   story:
-    'More than nine thousand kinds of plants grow at the Cape, and most of them nowhere else on Earth. Many wait for a fire before they sprout. | ' +
+    'More than nine thousand kinds of plant grow at the Cape, and most of them nowhere else on Earth. Many wait for a fire before they sprout. | ' +
     'Table Mountain is of sand that rivers and a sea laid down more than 400 million years ago. In summer the south-easter lays a cloth of cloud on it.'
 };

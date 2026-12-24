@@ -57,7 +57,7 @@ export const PARTS = {
       not: ['datepalm', 'cyclamen', 'krikri', 'goldenjackal', 'monkseal', 'camargue', 'chukar']
     },
     {
-      key: 'camargue', where: 'the Camargue, where the Rhone meets the sea', weight: 2, layouts: ['delta'],
+      key: 'camargue', where: 'the Camargue, where the Rhône meets the sea', weight: 2, layouts: ['delta'],
       not: ['datepalm', 'cyclamen', 'krikri', 'goldenjackal', 'monkseal', 'mouflon', 'chukar']
     },
     {

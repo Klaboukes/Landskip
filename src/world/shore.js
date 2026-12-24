@@ -26,7 +26,7 @@ export const FAUNA = {
     back2: rgb(0.66, 0.36, 0.44), legs: rgb(0.88, 0.62, 0.6), claw: rgb(0.95, 0.82, 0.8), at: [0.35, 0.9],
     band: [0.08, 1.7], rad: 5, apart: 1.3, groups: [2, 3]
   }),
-  stimpsonghost: crawler('Stimpson’s ghost crab', 'Ocypode stimpsoni', 0.1, [6, 12], rgb(0.6, 0.27, 0.17), {
+  stimpsonghost: crawler("Stimpson's ghost crab", 'Ocypode stimpsoni', 0.1, [6, 12], rgb(0.6, 0.27, 0.17), {
     back2: rgb(0.36, 0.16, 0.12), legs: rgb(0.66, 0.36, 0.24), claw: rgb(0.86, 0.62, 0.5), at: [0.35, 0.9],
     band: [0.08, 1.6], rad: 4.5, apart: 0.9, groups: [2, 3]
   }),
@@ -105,7 +105,7 @@ export const LORE = `
 Atlantic ghost crab: It can rasp and growl at a rival from inside its burrow. It wets its gills at the edge of the waves.
 Horned ghost crab: It has been timed at two metres a second, and then leaps rather than runs. Only the grown ones have horns above their eyes.
 Pink ghost crab: It carries the sand out of its burrow in its arms and throws it from the door. Its burrow is its shelter from sun and birds.
-Stimpson’s ghost crab: From late autumn to spring it stays deep in its burrow. It is gone from many beaches that people have built on or drive over.
+Stimpson's ghost crab: From late autumn to spring it stays deep in its burrow. It is gone from many beaches that people have built on or drive over.
 Rose fiddler crab: The male waves his one large claw at every female that passes. He can only eat with the other.
 Mexican fiddler crab: It sieves the mud for food and drops what is left in little balls. When the tide comes it shuts its door with a plug.
 Common shore crab: It hunts by the tide, and keeps that hour for days in a tank without one. It has travelled the world in ships.

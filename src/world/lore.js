@@ -92,7 +92,7 @@ Mandarin duck: It nests in holes high in trees. The ducklings, a day old, jump t
 Common eider: The mother lines her nest with down from her own breast. In Iceland people have gathered it for centuries, after she has left.
 Mallard: Most farm ducks descend from it. Only the female gives the well-known quack; the drake has a soft, hoarse call.
 Humpback whale: The males sing for hours, and all in one sea sing the same song, which slowly changes. Some catch fish in a net of bubbles.
-Gray whale: It swims from Mexico to the Arctic and back every year. It feeds on its side, sucking small creatures out of the mud.
+Grey whale: It swims from Mexico to the Arctic and back every year. It feeds on its side, sucking small creatures out of the mud.
 Bowhead whale: It can live for more than two hundred years. Old stone harpoon points have been found in living whales.
 Beluga: Sailors called it the sea canary, for its whistles and chirps. Unlike most whales it can nod and turn its head.
 Bottlenose dolphin: Each has a whistle of its own that works as a name, and others call it by that. It sleeps with half its brain at a time.
@@ -270,7 +270,7 @@ California sheephead: Every one begins as a female and may later turn male. It c
 Leopard shark: It is harmless to people. In late summer, females gather by the hundred in warm shallow water near the beach.
 Pacific sardine: Its numbers rise and fall over decades, with the sea's own rhythm. The canneries of Steinbeck's novel lived on it.
 Giant sea bass: It can live for seventy years or more, and weigh as much as a horse calf. It was nearly fished out, and is slowly coming back.
-Harbor seal: With its whiskers it can follow the trail a fish left in the water, even blindfolded. It can sleep under water.
+Harbour seal: With its whiskers it can follow the trail a fish left in the water, even blindfolded. It can sleep under water.
 California sea lion: It can be taught to keep time with music. Unlike a seal it has ear flaps, and can walk on its flippers.
 Opaleye: It is named for its blue, opal-like eyes. The young live in rock pools, and can breathe air for a while.
 Halfmoon: It is named for the shape of its tail. It eats the tips of the kelp and the small animals on it.

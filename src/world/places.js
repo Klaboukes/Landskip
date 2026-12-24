@@ -45,10 +45,10 @@ export const PLACES = [
 /* what a region is called on the globe: short, a place rather than a kind of land */
 export const NAMES = {
   boreal: 'The taiga', temperate: 'Atlantic Europe', savanna: 'East Africa', tropical: 'Trade-wind isles',
-  mediterranean: 'Mediterranean',
-  desert: 'Sonora and Baja', tundra: 'The Arctic', japan: 'Japan', prairie: 'Great Plains',
-  alpine: 'The Alps', mangrove: 'Sundarbans', reef: 'Great Barrier Reef', kelp: 'Kelp forest', kelpcoast: 'California',
-  antarctic: 'Antarctica',
+  mediterranean: 'The Mediterranean',
+  desert: 'Sonora and Baja', tundra: 'The Arctic', japan: 'Japan', prairie: 'The Great Plains',
+  alpine: 'The Alps', mangrove: 'The Sundarbans', reef: 'Great Barrier Reef', kelp: 'Kelp forest',
+  kelpcoast: 'California', antarctic: 'Antarctica',
   ...Object.fromEntries(Object.entries(LANDS).map(([biome, {PLACE}]) => [biome, PLACE.name]))
 };
 /* the names as one meets them turning the ball: from the Pacific eastward by each region's first mark, the Arctic before

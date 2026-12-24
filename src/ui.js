@@ -82,7 +82,7 @@ export function count(names, W, pick) {
     /* a fungus is no plant, though it stands in their list */
     fungi = grows.some(entry => entry.defs[0].kind === 'fungus') ? ' and fungi' : '';
   byId('lives').textContent =
-    `${said(who, 'kind of animal', 'kinds of animals')}, ${said(grows, 'kind of plant', 'kinds of plants')}${fungi}`;
+    `${said(who, 'kind of animal', 'kinds of animal')}, ${said(grows, 'kind of plant', 'kinds of plant')}${fungi}`;
   for (const [leaf, list] of [['who', who], ['grows', grows]])
     document.querySelector(`[data-leaf=${leaf}] small`).textContent = list.length;
   if (shows === looksShown) {

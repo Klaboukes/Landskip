@@ -313,7 +313,9 @@ for (const [i, run] of (await shareOut(runs.map(run => () => node('tools/checks.
     all.set(seed, one);
   }
 }
-if (new Set([...all.values()].map(one => one.h)).size < all.size) fault('two seeds gave the same land');
+/* the open sea has no land: one floor lies under all of its worlds */
+const openSea = marks({layout: 'ocean'}).layout, lands = [...all.values()].filter(one => one.layout !== openSea).map(one => one.h);
+if (new Set(lands).size < lands.length) fault('two seeds gave the same land');
 if (all.size < seeds) fault(`only ${all.size} of ${seeds} worlds were made`);
 console.log(`${seeds} worlds made twice in ${((performance.now() - began) / 1000).toFixed(0)} s, ${HANDS} at a time`);
 

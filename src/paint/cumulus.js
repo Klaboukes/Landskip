@@ -1,8 +1,8 @@
 // The clouds of the trade winds (cumulus, of its region): heaped clouds with a flat foot, all at one height, that stand over
 // the open sea in rows to the horizon, small and close together far off, and here and there a tower that has grown through
 // the others. Where there is no land they are the only thing that stands up in the picture, so they are painted one by one:
-// each is a heap of balls, and over all of it dabs in rows, lit by the ball that stands foremost there and laid round it, so
-// that it is one mass with heads on it; under them the foot in its own shade. They stand before the sky of brush.js, whose flat clouds are thinner
+// each has the form of a heap of balls, and over all of it broad strokes in rows, lit by that form, so that it is one mass with
+// heads on it; under them the foot in its own shade. They stand before the sky of brush.js, whose flat clouds are thinner
 // there (clouds, of the region).
 import {mkRng, clamp, lerp, smooth, mix3, times, TAU, SEA} from '../world/world.js';
 import {put, more} from './brush.js';
@@ -82,15 +82,17 @@ export function paintCumulus(strokes, W) {
         r = lerp(0.2, 0.09, Math.abs(x) / half) * between(0.7, 1.25);
       balls.push({x, y: FOOT + r * between(0.1, 0.5), r, front: r * between(0.2, 0.9)});
     }
-    /* THE PAINT: dabs in rows over all of it from the top down, each lit as the ball is that stands foremost there, and
-       laid round that ball. A little finer along the skyline of it, where its outline is made */
-    const cell = Math.max(0.105, 38 / scale),
+    /* THE PAINT: broad strokes in rows over all of it from the top down, few enough to be told one from another. Each has
+       the light of the ball that stands foremost there and of the whole mass, half and half, so that one side of a tower is
+       bright and the other in the shade; it goes round that ball only loosely, or the cloud looked like a pile of balls */
+    const cell = Math.max(0.17, 62 / scale),
       top = Math.max(...balls.map(ball => ball.y + ball.r)),
-      reach = Math.max(...balls.map(ball => Math.abs(ball.x) + ball.r));
-    for (let y = top; y > FOOT - cell * 0.4; y -= cell * 0.72)
-      for (let x = -reach + R() * cell; x < reach; x += cell) {
-        const px = x + between(-0.4, 0.4) * cell,
-          py = Math.max(y + between(-0.35, 0.35) * cell, FOOT + cell * 0.1);
+      reach = Math.max(...balls.map(ball => Math.abs(ball.x) + ball.r)),
+      drift = between(0.1, 0.5) * (R() < 0.5 ? -1 : 1);
+    for (let y = top; y > FOOT - cell * 0.4; y -= cell * 0.62)
+      for (let x = -reach + R() * cell; x < reach; x += cell * 0.9) {
+        const px = x + between(-0.5, 0.5) * cell,
+          py = Math.max(y + between(-0.45, 0.45) * cell, FOOT + cell * 0.2);
         let foremost = null,
           depth = -1e9;
         for (const ball of balls) {
@@ -105,20 +107,27 @@ export function paintCumulus(strokes, W) {
         if (!foremost) continue;
         const right = (px - foremost.x) / foremost.r,
           up = (py - foremost.y) / foremost.r,
-          near = Math.sqrt(Math.max(1 - right * right - up * up, 0)),
-          rim = 1 - near,
+          rim = 1 - Math.sqrt(Math.max(1 - right * right - up * up, 0)),
+          wholeRight = clamp(px / (half * 0.8), -1, 1),
+          wholeUp = lerp(-0.35, 0.8, clamp((py - FOOT) / (top - FOOT), 0, 1)),
           /* along its foot they lie level */
-          flat = smooth(1.6, 0.5, (py - FOOT) / cell),
-          turn = lerp(Math.atan2(up, right) + Math.PI / 2 + between(-0.45, 0.45), Math.PI, flat),
-          long = cell * between(0.8, 1.35) * lerp(1, 0.75, rim),
+          flat = smooth(1.5, 0.4, (py - FOOT) / cell),
+          round = Math.atan2(up, right) + Math.PI / 2,
+          turn = lerp(lerp(round > Math.PI / 2 ? round - Math.PI : round, drift, 0.5) + between(-0.6, 0.6), 0, flat),
+          long = cell * between(0.75, 1.5) * lerp(1, 0.7, rim),
           tx = Math.cos(turn) * long,
           ty = Math.sin(turn) * long * 0.8,
-          low = smooth(0.42, 0, py - FOOT),
-          bow = cell * 0.22 * rim;
+          low = smooth(0.5, 0, py - FOOT),
+          /* under each head it is in the shade of its own, also where the sun stands behind the eye and lights all of it alike */
+          fold = smooth(0.25, -0.75, up + 0.35 * right * Math.sign(drift)) * (1 - flat),
+          away = smooth(0.2, -0.9, wholeRight * Math.sign(drift)),
+          bow = cell * between(-0.1, 0.3);
+        /* first a broad one under it, or the sky peeps through between them */
+        if (rim < 0.5) lay([px - cell * 0.8, py], [px, py], [px + cell * 0.8, py], cell * 1.7, faces(wholeRight, wholeUp - 0.4 * low, 0.55), 0.86, 0, 0.1, 0.1 * low);
         lay(
-          [px - tx - right * bow, Math.max(py - ty - up * bow, FOOT)], [px + right * bow, py + up * bow], [px + tx - right * bow, Math.max(py + ty - up * bow, FOOT)],
-          cell * between(1.7, 2.2) * lerp(1, 0.8, rim), faces(right * 1.15, up + 0.12 - 0.5 * low, near * 0.8), (1 - 0.22 * low) * between(0.97, 1.04),
-          R() < 0.35 ? 0 : 2, 0.2, 0.08 * low
+          [px - tx, Math.max(py - ty - bow, FOOT)], [px, py + bow], [px + tx, Math.max(py + ty - bow, FOOT)],
+          cell * between(1.05, 1.75), faces(lerp(right, wholeRight, 0.55) * 1.3, lerp(up, wholeUp, 0.55) - 0.4 * low, 0.55),
+          (1 - 0.24 * low) * (1 - 0.36 * fold - 0.16 * away) * between(0.92, 1.05), R() < 0.25 ? 0 : 2, between(0.2, 0.5), 0.08 * low
         );
       }
     /* the foot: flat, in the shade, a little ragged at its ends */

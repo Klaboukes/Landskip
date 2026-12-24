@@ -228,6 +228,13 @@ function reach(strokeLayer) {
   }
   return [extent[0] - 4, extent[1] + 4, extent[2] - 4, extent[3] + 4, extent[4] - 1, extent[5] + 2];
 }
+const vary = (colour, amount) => {
+  const gain = 1 + (random() - 0.5) * amount,
+    shift = (random() - 0.5) * amount * 0.5;
+  return handOn([colour[0] * gain * (1 + shift), colour[1] * gain, colour[2] * gain * (1 - shift)], colour);
+};
+const oneOf = choice =>
+  choice ? (Array.isArray(choice[0]) ? choice[Math.floor(random() * choice.length)] : choice) : null;
 /* A BLOCK of dark stone (blockHeaps, in bareland.js): it broke along its joints and has worn since, so it lies in courses,
    not in the round of a boulder: three flat marks one over the other, each a little out of line, dark at the foot and light
    on top, where the desert has varnished it; the same across them, for an eye at its end; and the light on the side toward

@@ -61,7 +61,7 @@ export function makeBergs(COMMON, hang, {lit, glowOf, SUN, startTime, under, lig
       birth = startTime() + 2 + R() * 3,
       shift = R() * 100,
       spurs = 2 + Math.floor(R() * 2),
-      wall = it.blue ? OLD : ICE;
+      wall = it.blue > 0 && it.blue < 1 ? mix3(ICE, OLD, it.blue) : it.blue ? OLD : ICE;
     const places = form.rings.map(([out, up], ring) =>
       Array.from({length: sides}, (_, side) => {
         const angle = it.turn + ((side + (ring % 2) * 0.3) / sides) * TAU,

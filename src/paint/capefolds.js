@@ -31,14 +31,14 @@ export function paintCapeFolds(strokes, W) {
   for (let i = 0; i < many; i++)
     walls.push({
       kind: 'fold', bearing: first + ((i + 0.5) * TAU) / many + between(-0.4, 0.4), wide: between(1, 1.7), far: between(3000, 3500),
-      high: between(0.05, 0.075), noise: R() * 900, dip: (R() < 0.5 ? -1 : 1) * between(0.25, 0.5), teeth: 5 + Math.floor(R() * 4), back: 1
+      high: between(0.066, 0.092), noise: R() * 900, dip: (R() < 0.5 ? -1 : 1) * between(0.25, 0.5), teeth: 5 + Math.floor(R() * 4), back: 1
     });
   const table = first + between(-0.2, 0.2);
-  walls.push({kind: 'fold', bearing: table + between(1.7, 2.3), wide: between(0.9, 1.3), far: 2300, high: between(0.075, 0.1), noise: R() * 900,
+  walls.push({kind: 'fold', bearing: table + between(1.7, 2.3), wide: between(0.9, 1.3), far: 2300, high: between(0.105, 0.135), noise: R() * 900,
     dip: between(0.3, 0.6), teeth: 4 + Math.floor(R() * 2)});
-  walls.push({kind: 'fold', bearing: table - between(1.6, 2.2), wide: between(0.7, 1.1), far: 2150, high: between(0.06, 0.09), noise: R() * 900,
+  walls.push({kind: 'fold', bearing: table - between(1.6, 2.2), wide: between(0.7, 1.1), far: 2150, high: between(0.09, 0.12), noise: R() * 900,
     dip: -between(0.3, 0.6), teeth: 3 + Math.floor(R() * 2)});
-  walls.push({kind: 'table', bearing: table, wide: between(0.62, 0.78), far: 2000, high: between(0.1, 0.122), noise: R() * 900, dip: 0,
+  walls.push({kind: 'table', bearing: table, wide: between(0.86, 1.02), far: 2000, high: between(0.14, 0.165), noise: R() * 900, dip: 0,
     side: R() < 0.5 ? -1 : 1});
   walls.sort((a, b) => b.far - a.far);
   const covered = W.season === 'summer' ? R() < 0.6 : R() < 0.2;
@@ -61,10 +61,12 @@ export function paintCapeFolds(strokes, W) {
         if (wall.kind === 'table') {
           const v = wall.side > 0 ? u : 1 - u,
             /* the table, the notch and the pointed peak at its one end, the head and its saddle at the other */
-            top = smooth(0.25, 0.292, v) * smooth(0.765, 0.735, v) * (0.985 - 0.02 * Math.floor(valueNoise(v * 14 + wall.noise, 2.5) * 3)),
-            peak = 0.93 * Math.max(0, 1 - Math.abs(v - 0.845) / 0.115) ** 0.8,
-            head = 0.63 * Math.max(0, 1 - Math.abs(v - 0.13) / 0.1) ** 0.62,
-            saddle = 0.34 * smooth(0.02, 0.16, v) * smooth(0.99, 0.86, v);
+            beyond = Math.max(0.31 - v, v - 0.7),
+            top = (beyond < 0 ? 1 : beyond < 0.012 ? lerp(1, 0.6, beyond / 0.012) : 0.6 * Math.exp((0.012 - beyond) / 0.075)) *
+              (0.985 - 0.02 * Math.floor(valueNoise(v * 14 + wall.noise, 2.5) * 3)),
+            peak = 0.94 * Math.exp(-Math.pow(Math.abs(v - 0.8) / 0.062, 0.95)),
+            head = 0.6 * Math.exp(-Math.pow(Math.abs(v - 0.15) / 0.062, 1.5)),
+            saddle = 0.2 * smooth(0, 0.2, v) * smooth(1, 0.8, v);
           return high * ends * (Math.max(top, peak + rough(u) * 0.07, head, saddle) + rough(u) * 0.022);
         }
         let most = 0.3;
@@ -101,13 +103,17 @@ export function paintCapeFolds(strokes, W) {
       },
       /* where the wall begins: under it the slope */
       footOf = (u, top) => top * (wall.kind === 'table' ? 0.53 + 0.1 * (spur(u) - 0.7) : 0.4 + 0.22 * (spur(u) - 0.7));
-    /* its body, so that no sky shows through it: strokes that stand under the crest and never over it */
-    for (let i = 0; i < columns; i++) {
-      const u = (i + 0.5) / columns,
-        top = Math.min(crest(u - 0.45 / columns), crest(u), crest(u + 0.45 / columns));
-      if (top < 5) continue;
-      lay([place(u, top * 0.985), place(u, top * 0.5), place(u, -4)], step * 2.1, mix3(PALE, heath[0], 0.55), face(u, 0.4), 0.84, 0, 0.12, top * 0.5);
-    }
+    /* its body, so that no sky shows through it: broad strokes along it, bed over bed, that keep under the crest */
+    for (const level of [0.84, 0.6, 0.36, 0.12])
+      for (let i = 0; i < columns; i++) {
+        const u = (i + 0.5) / columns,
+          reach = 1.3 / columns,
+          top = Math.min(crest(u - reach), crest(u - reach / 2), crest(u), crest(u + reach / 2), crest(u + reach)),
+          own = v => Math.min(crest(v), top * 1.12) * level;
+        if (top < 5) continue;
+        lay([place(u - reach, own(u - reach)), place(u, top * level), place(u + reach, own(u + reach))], top * 0.33,
+          mix3(PALE, heath[0], smooth(0.95, 0.35, level)), face(u, 0.45), 0.9, 0, 0.12, top * level);
+      }
     /* the walls of rock, in buttresses, grey and ochre by turns, the clefts between them dark */
     for (let i = 0; i < columns; i++) {
       const u = (i + 0.5 + between(-0.25, 0.25)) / columns,
@@ -139,32 +145,51 @@ export function paintCapeFolds(strokes, W) {
         lay(at.map(([v, level]) => place(v, level, 14)), high * between(0.02, 0.036), bright ? mix3(PALE, OCHRE, 0.25) : DARK, face(u, bright ? 0.8 : 0.15),
           bright ? 1.2 : 0.95, 1, 0.5, y);
       }
-    /* the heath that climbs to the foot of the walls: tongues that run down and out along the spurs */
-    for (let i = 0; i < columns * (wall.back ? 1.3 : 2.8); i++) {
+    /* the heath that climbs to the foot of the walls: tongues that run down and out along the spurs, short ones, each turned
+       its own way; and under them the lower slopes, laid along the hill */
+    for (let i = 0; i < columns * (wall.back ? 1.2 : 3.4); i++) {
       const u = R(),
         top = crest(u);
       if (top < 8) continue;
-      const start = footOf(u, top) * between(0.86, 1.16),
-        aside = between(-1.5, 1.5) / columns,
+      const start = footOf(u, top) * between(0.5, 1.14),
+        lean = (spur(u + 0.006) > spur(u - 0.006) ? -1 : 1) * between(0.4, 2.6) / columns,
+        down = start * between(0.35, 0.6),
         fresh = valueNoise(u * 30 + wall.noise, 4.5);
-      lay([place(u, start, 22), place(u + aside * 0.5, start * 0.45, 60), place(u + aside, -4, 130)], step * between(0.75, 1.5),
-        mix3(mix3(heath[0], heath[1], fresh), PALE, between(0, 0.14)), face(u, 0.7), between(0.94, 1.08), 0, 0.32, start * 0.5);
+      lay([place(u, start, 22), place(u + lean * 0.45, (start + down) / 2, 40), place(u + lean, down, 60)], step * between(0.8, 1.5),
+        mix3(mix3(heath[0], heath[1], fresh), PALE, between(0, 0.12)), face(u, 0.7), between(0.95, 1.06), 0, 0.32, start * 0.6);
+    }
+    for (let i = 0; i < columns * (wall.back ? 0.8 : 2); i++) {
+      const u = R(),
+        top = crest(u),
+        level = R() * 0.3,
+        reach = between(1.4, 3) / columns;
+      if (top < 5) continue;
+      const own = v => Math.min(crest(v), top * 1.3) * level - 3;
+      lay([place(u - reach, own(u - reach), 90), place(u, own(u) + 2, 90), place(u + reach, own(u + reach), 90)], top * between(0.07, 0.13) + 4,
+        mix3(heath[0], heath[1], valueNoise(u * 40 + wall.noise, level * 30)), face(u, 0.85), between(0.95, 1.06), 0, 0.35, top * level);
     }
     /* THE CLOTH: cloud that lies along the edge and hangs over it in tongues, thinner as they fall */
     if (wall.kind === 'table' && covered && !sky.mist)
-      for (let i = 0; i < columns * 2.6; i++) {
-        const v = between(0.27, 0.75),
+      for (let i = 0; i < columns * 2.4; i++) {
+        const v = between(0.3, 0.715),
           u = wall.side > 0 ? v : 1 - v,
           top = crest(u),
-          fall = i % 3 ? 0 : high * between(0.06, 0.24),
-          reach = between(1.4, 3) / columns,
-          normal = norm([between(-0.4, 0.4), 0.9, between(-0.4, 0.4)]);
-        if (fall)
-          lay([place(u - reach * 0.2, top * 1.01, 26), place(u, top - fall * 0.45, 34), place(u + reach * 0.35, top - fall, 40)], high * between(0.05, 0.09),
-            [0.86, 0.87, 0.9], normal, between(0.86, 1), 1, 0.55, top, 0.05);
-        else
-          lay([place(u - reach, top * between(0.99, 1.03), 26), place(u, top * between(1, 1.05), 26), place(u + reach, top * between(0.99, 1.03), 26)],
-            high * between(0.05, 0.1), [0.9, 0.91, 0.93], normal, between(0.92, 1.04), 0, 0.4, top, 0.05);
+          pours = smooth(0.42, 0.7, valueNoise(v * 24 + wall.noise, 6.5)),
+          falls = i % 2 === 0 && R() < pours,
+          reach = between(1.6, 3.4) / columns,
+          shaded = R(),
+          albedo = mix3([0.9, 0.9, 0.92], [0.66, 0.7, 0.8], shaded * 0.7),
+          normal = norm([between(-0.4, 0.4), 0.8, between(-0.4, 0.4)]);
+        if (falls) {
+          /* a tongue, slantwise with the wind, thin at its end */
+          const fall = high * between(0.05, 0.17) * pours,
+            aside = (wall.side * between(0.6, 1.8)) / columns;
+          lay([place(u - aside * 0.4, top * 1.008, 26), place(u + aside * 0.3, top - fall * 0.35, 34), place(u + aside, top - fall, 40)],
+            high * between(0.035, 0.06), albedo, normal, between(0.88, 1), 2, 0.45, top, 0.05);
+        } else
+          lay([place(u - reach, crest(u - reach) * between(0.975, 1.005), 26), place(u, top * between(0.99, 1.025), 26),
+            place(u + reach, crest(u + reach) * between(0.975, 1.005), 26)], high * between(0.03, 0.06), albedo, normal, between(0.92, 1.03), 2, 0.4,
+          top, 0.05);
       }
   }
 }

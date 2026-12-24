@@ -11,8 +11,7 @@
 // And the SILVER TREE, whose leaves are felted with silk: a bristling grey cone of upright shoots that shines on the side of the sun.
 import {TAU, lerp, times, mix3, clamp, handOn, mkRng} from '../world/world.js';
 import {lit, SUN, SUNH, norm, faces, HEART, GLINT} from '../paint/paint.js';
-import {leafage} from '../paint/brush.js';
-import {stroke, wood, rooted} from './trees.js';
+import {stroke, wood, rooted, lump} from './trees.js';
 
 let R = mkRng(1);
 const between = (a, b) => a + (b - a) * R();
@@ -31,35 +30,35 @@ const from = (point, way, far) => [point[0] + way[0] * far, point[1] + way[1] * 
    tips of its bracts; heart: that of its middle */
 const SORTS = {
   'Protea cynaroides': {
-    shoots: 9, open: 0.75, round: 0.5, leaf: [0.17, 0.62], head: 'rosette', r: 0.17, share: 0.6, rim: [0.86, 0.36, 0.42],
+    shoots: 7, open: 0.75, round: 0.5, leaf: [0.17, 0.62], head: 'rosette', r: 0.17, share: 0.6, rim: [0.86, 0.36, 0.42],
     heart: [0.9, 0.8, 0.76]
   },
   'Protea repens': {
-    shoots: 24, open: 0.8, round: 0.45, leaf: [0.17, 0.26], head: 'cup', r: 0.085, share: 0.5, rim: [0.78, 0.2, 0.28],
+    shoots: 14, open: 0.8, round: 0.45, leaf: [0.17, 0.26], head: 'cup', r: 0.085, share: 0.5, rim: [0.78, 0.2, 0.28],
     heart: [0.93, 0.88, 0.74]
   },
   'Protea compacta': {
-    shoots: 15, open: 0.6, round: 0.3, leaf: [0.14, 0.44], head: 'cup', r: 0.09, share: 0.65, rim: [0.95, 0.68, 0.72],
+    shoots: 11, open: 0.6, round: 0.3, leaf: [0.14, 0.44], head: 'cup', r: 0.09, share: 0.65, rim: [0.95, 0.68, 0.72],
     heart: [0.9, 0.45, 0.55]
   },
   'Leucospermum cordifolium': {
-    shoots: 24, open: 1, round: 0.6, leaf: [0.1, 0.45], head: 'pins', r: 0.095, share: 0.75, rim: [0.98, 0.62, 0.08],
+    shoots: 14, open: 1, round: 0.6, leaf: [0.1, 0.45], head: 'pins', r: 0.095, share: 0.75, rim: [0.98, 0.62, 0.08],
     heart: [0.72, 0.12, 0.03]
   },
   'Leucospermum conocarpodendron': {
-    shoots: 30, open: 0.95, round: 0.6, leaf: [0.13, 0.42], head: 'pins', r: 0.09, share: 0.5, rim: [0.98, 0.86, 0.3],
+    shoots: 17, open: 0.95, round: 0.6, leaf: [0.13, 0.42], head: 'pins', r: 0.09, share: 0.5, rim: [0.98, 0.86, 0.3],
     heart: [0.8, 0.56, 0.06], trunk: 1
   },
   'Leucadendron laureolum': {
-    shoots: 26, open: 0.75, round: 0.5, leaf: [0.13, 0.3], head: 'cone', r: 0.12, share: 0.9, rim: [0.96, 0.9, 0.36],
+    shoots: 15, open: 0.75, round: 0.5, leaf: [0.13, 0.3], head: 'cone', r: 0.12, share: 0.9, rim: [0.96, 0.9, 0.36],
     heart: [0.36, 0.42, 0.14]
   },
   'Leucadendron salignum': {
-    shoots: 20, open: 0.85, round: 0.55, leaf: [0.08, 0.24], head: 'cone', r: 0.07, share: 0.9, heart: [0.5, 0.42, 0.12]
+    shoots: 12, open: 0.85, round: 0.55, leaf: [0.08, 0.24], head: 'cone', r: 0.07, share: 0.9, heart: [0.5, 0.42, 0.12]
   },
-  'Mimetes cucullatus': {shoots: 17, open: 0.75, round: 0.45, leaf: [0.075, 0.5], head: 'tuft', r: 0.05, share: 0.85, rim: [0.93, 0.86, 0.8]},
-  'Eriocephalus africanus': {shoots: 22, open: 1, round: 0.6, leaf: [0.07, 0.16], head: 'balls', r: 0.055, share: 0.9},
-  'Metalasia muricata': {shoots: 24, open: 0.95, round: 0.55, leaf: [0.075, 0.18], head: 'balls', r: 0.08, share: 0.9}
+  'Mimetes cucullatus': {shoots: 12, open: 0.75, round: 0.45, leaf: [0.075, 0.5], head: 'tuft', r: 0.05, share: 0.85, rim: [0.93, 0.86, 0.8]},
+  'Eriocephalus africanus': {shoots: 13, open: 1, round: 0.6, leaf: [0.07, 0.16], head: 'balls', r: 0.055, share: 0.9},
+  'Metalasia muricata': {shoots: 14, open: 0.95, round: 0.55, leaf: [0.075, 0.18], head: 'balls', r: 0.08, share: 0.9}
 };
 
 /* a ring of pointed strokes round the end of a shoot: count of them, long, standing up by elevation (radians over the plane
@@ -86,36 +85,40 @@ function ring(rank, point, way, count, long, elevation, broad, colour, tip, sunl
 const HEADS = {
   rosette(point, way, r, bloom, sort, sunlight) {
     const heart = lit(sort.heart, norm([way[0] * 0.5, 0.8, way[2] * 0.5]), sunlight, point[1], 1.04);
-    ring(0.7, point, way, 9, r, 0.42, 0.4, mix3(bloom, sort.rim, 0.35), sort.rim, sunlight);
-    ring(1, from(point, way, r * 0.1), way, 7, r * 0.8, 0.85, 0.36, bloom, times(bloom, 1.1), sunlight, 0.35);
-    stroke(0.7, from(point, way, r * 0.02), from(point, way, r * 0.24), from(point, way, r * 0.52), r * 0.72, times(heart, 0.84), heart, 2,
+    ring(0.7, point, way, 7, r, 0.42, 0.4, mix3(bloom, sort.rim, 0.35), sort.rim, sunlight);
+    ring(1, from(point, way, r * 0.1), way, 5, r * 0.8, 0.85, 0.36, bloom, times(bloom, 1.1), sunlight, 0.35);
+    stroke(0.7, from(point, way, r * 0.02), from(point, way, r * 0.3), from(point, way, r * 0.66), r * 0.82, times(heart, 0.84), heart, 2,
       0.25, 0.2, 0.1);
   },
   cup(point, way, r, bloom, sort, sunlight) {
-    ring(0.7, point, way, 6, r * 1.6, 1.12, 0.42, bloom, sort.rim, sunlight, R() * TAU);
+    ring(0.7, point, way, 5, r * 1.6, 1.12, 0.42, bloom, sort.rim, sunlight, R() * TAU);
     const within = lit(sort.heart, [0, 1, 0], sunlight * 0.8, point[1], 0.92);
     stroke(1, from(point, way, r * 0.5), from(point, way, r * 0.95), from(point, way, r * 1.35), r * 0.75, within, times(within, 1.1), 2, 0.3, 0.3,
       0.1);
   },
   pins(point, way, r, bloom, sort, sunlight) {
-    const middle = from(point, way, r * 0.55),
-      heart = lit(mix3(sort.heart, bloom, 0.45), [way[0] * 0.3, 0.8, way[2] * 0.3], sunlight, point[1], 0.95);
-    stroke(0.7, from(middle, way, -r * 0.55), middle, from(middle, way, r * 0.6), r * 1.25, heart, times(heart, 1.2), 2, 0.3, 0.2, 0.15);
-    ring(0.7, middle, way, 7, r, 0.25, 0.2, bloom, sort.rim, sunlight);
-    ring(1, middle, way, 6, r * 1.02, 0.85, 0.2, times(bloom, 1.08), sort.rim, sunlight, 0.4);
+    /* a ball, deep in the middle and lighter toward the sun, and the pins that stand out all round it, fine and close */
+    const middle = from(point, way, r * 0.6),
+      heart = lit(mix3(sort.heart, bloom, 0.6), [way[0] * 0.3, 0.8, way[2] * 0.3], sunlight, point[1], 0.98),
+      sunny = lit(mix3(bloom, sort.rim, 0.45), norm([SUNH[0] * 0.5, 0.8, SUNH[2] * 0.5]), sunlight, point[1], 1.08),
+      side = [middle[0] + SUNH[0] * r * 0.25, middle[1] + r * 0.22, middle[2] + SUNH[2] * r * 0.25];
+    stroke(0.55, from(middle, way, -r * 0.62), middle, from(middle, way, r * 0.7), r * 1.55, heart, times(heart, 1.2), 2, 0.2, 0.2, 0.12);
+    stroke(1, from(side, way, -r * 0.35), side, from(side, way, r * 0.4), r * 0.85, sunny, times(sunny, 1.1), 2, 0.45, 0.2, 0.12);
+    ring(1, middle, way, 9, r * 1.08, 0.1, 0.085, sort.rim, sort.rim, sunlight);
+    ring(2, middle, way, 8, r * 1.1, 0.7, 0.085, bloom, sort.rim, sunlight, 0.4);
   },
   cone(point, way, r, bloom, sort, sunlight) {
     const cone = lit(sort.heart, [0, 1, 0], sunlight, point[1]);
-    ring(0.7, point, way, 6, r, 0.62, 0.36, bloom, sort.rim || times(bloom, 1.15), sunlight, R() * TAU);
+    ring(0.7, point, way, 5, r, 0.62, 0.36, bloom, sort.rim || times(bloom, 1.15), sunlight, R() * TAU);
     stroke(1, point, from(point, way, r * 0.22), from(point, way, r * 0.45), r * 0.34, cone, times(cone, 1.3), 2, 0.3, 0.1, 0);
   },
   tuft(point, way, r, bloom, sort, sunlight) {
     for (let k = 0; k < 3; k++)
-      ring(k ? 1 : 0.7, from(point, way, (k - 1.6) * r * 1.1), way, 4, r * 1.35, 0.85, 0.52, k === 0 ? sort.rim : bloom, times(bloom, k ? 1.15 : 1),
+      ring(k ? 1 : 0.7, from(point, way, (k - 1.6) * r * 1.1), way, 3, r * 1.35, 0.85, 0.52, k === 0 ? sort.rim : bloom, times(bloom, k ? 1.15 : 1),
         sunlight, k * 0.7);
   },
   balls(point, way, r, bloom, sort, sunlight) {
-    for (let k = 0; k < 4; k++) {
+    for (let k = 0; k < 3; k++) {
       const angle = k * 2.4 + between(-0.4, 0.4),
         out = r * (k ? 0.75 : 0.1),
         at = [point[0] + Math.cos(angle) * out, point[1] + between(-0.2, 0.25) * r, point[2] + Math.sin(angle) * out],
@@ -126,6 +129,7 @@ const HEADS = {
   }
 };
 
+const MASS = {core: 1, dabs: 3, fine: 0, lights: 1, droop: 0};
 function bush(x, y, z, height, plant, sunlight, density) {
   const {def} = plant,
     sort = SORTS[def.latin],
@@ -135,7 +139,6 @@ function bush(x, y, z, height, plant, sunlight, density) {
     light = sunlight * (1 - 0.25 * density),
     turn = R() * TAU,
     clear = sort.trunk ? height * 0.24 : 0,
-    spray = sort.leaf[0] * 0.62,
     red = [0.2, 0.13, 0.1];
   if (sort.trunk)
     for (let i = 0; i < 3; i++) {
@@ -144,19 +147,15 @@ function bush(x, y, z, height, plant, sunlight, density) {
       wood(i ? 1 : 0, [x, y - 0.15, z], [x + Math.cos(angle) * reach * 0.35, y + clear * 0.8, z + Math.sin(angle) * reach * 0.35],
         [x + Math.cos(angle) * reach, y + clear * 1.9, z + Math.sin(angle) * reach], 0.08 + height * 0.035, def.trunk, light, null, 0);
     }
-  /* the dark the shoots rise from: a low round of broken leaf, open to the ground between the stems */
-  const deep = lit(leaf, [-SUNH[0] * 0.5, 0.35, -SUNH[2] * 0.5], light * 0.6, y + height * 0.4, 0.86);
+  /* the round of leaf the shoots stand on: a mass in the middle and four about it, down to the ground */
   for (let i = 0; i < 5; i++) {
-    const angle = turn + (i * TAU) / 4,
+    const angle = turn + i * 1.571,
       out = i === 4 ? 0 : radius * 0.5,
-      cx = x + Math.cos(angle) * out,
-      cz = z + Math.sin(angle) * out,
-      top = clear + (height - clear) * (i === 4 ? 0.86 : 0.72),
-      wide = radius * (i === 4 ? 1.15 : 0.95),
-      sunny = (Math.cos(angle) * SUNH[0] + Math.sin(angle) * SUNH[2]) * (i === 4 ? 0 : 1),
-      own = times(deep, 1 + 0.2 * sunny);
-    stroke(i === 4 ? 0.4 : 0.5, [cx * 0.94 + x * 0.06, y + clear * 0.9 - height * 0.05, cz * 0.94 + z * 0.06],
-      [cx, y + lerp(clear, top, 0.55), cz], [cx, y + top, cz], wide, own, vary(times(own, 1.2), 0.12), leafage(2, wide, spray), 0.25, 0.25);
+      wide = radius * (i === 4 ? 0.62 : 0.54) * between(0.92, 1.08),
+      tall = Math.min((height - clear) * (i === 4 ? 0.4 : 0.36), wide * 1.5),
+      level = i === 4 ? height * 0.92 - tall : clear * 1.1 + tall * 0.82;
+    lump([x + Math.cos(angle) * out, y + level, z + Math.sin(angle) * out], wide, tall,
+      i === 4 ? [0, 1, 0] : norm([Math.cos(angle), 0.35, Math.sin(angle)]), vary(leaf, 0.1), light * (i === 4 ? 1 : 0.88), MASS, null, false);
   }
   for (let i = 0; i < sort.shoots; i++) {
     /* the first stands in the middle, highest, and always flowers: on it a sugarbird sits (ashore.js) */
@@ -182,18 +181,18 @@ function bush(x, y, z, height, plant, sunlight, density) {
         0.02 + height * 0.009, bark, times(bark, 1.3), 1, 0.4);
     }
     /* the shoot in leaf: one candle, broken by its leaves */
-    stroke(rank, foot, from(foot, way, long * 0.55), from(point, way, sort.leaf[0] * 0.3), sort.leaf[0] * 1.5, own, vary(times(own, 1.18), 0.1),
-      leafage(2, sort.leaf[0] * 1.5, spray), 0.3, 0.35);
+    stroke(rank, foot, from(foot, way, long * 0.55), from(point, way, sort.leaf[0] * 0.3), sort.leaf[0] * 1.15, own, vary(times(own, 1.18), 0.1), 2,
+      0.45, 0.35);
     /* and single leaves that stand off from it, pointing up */
-    for (let k = 0; k < 4; k++) {
+    for (let k = 0; k < 2; k++) {
       const turnBy = angle + k * 1.9 + 0.6,
         lx = Math.cos(turnBy),
         lz = Math.sin(turnBy),
-        root = from(foot, way, long * lerp(0.45, 0.95, k / 3)),
+        root = from(foot, way, long * lerp(0.55, 0.95, k)),
         reach = sort.leaf[0] * between(0.85, 1.15),
         end = [root[0] + lx * reach * 0.62 + way[0] * reach * 0.6, root[1] + reach * 0.72, root[2] + lz * reach * 0.62 + way[2] * reach * 0.6],
         tone = lit(vary(leaf, 0.14), norm([lx * 0.5 + SUNH[0] * 0.3, 0.7, lz * 0.5 + SUNH[2] * 0.3]), light, root[1], gain * between(1, 1.2));
-      stroke(k < 2 ? 1 : 2, root, [(root[0] + end[0]) / 2 + lx * reach * 0.09, (root[1] + end[1]) / 2, (root[2] + end[2]) / 2 + lz * reach * 0.09], end,
+      stroke(k + 1, root, [(root[0] + end[0]) / 2 + lx * reach * 0.09, (root[1] + end[1]) / 2, (root[2] + end[2]) / 2 + lz * reach * 0.09], end,
         reach * sort.leaf[1], tone, times(tone, 1.14), 2, 0.3, 0.35);
     }
     if (bloom && (R() < sort.share || !i))
@@ -204,27 +203,25 @@ function bush(x, y, z, height, plant, sunlight, density) {
 /* THE SILVER TREE: a stout grey trunk, straight up; from it stiff boughs in a spiral, each a brush of upright leaves. The silk on
    the leaf throws the light back: on the side of the sun it is nearly white, in its own shade blue-grey (the light's own white,
    GLINT, and never a white of its own). A young one is a cone, an old one a broad round head on a bare trunk */
+const SILVER = {core: 1, dabs: 3, fine: 1, lights: 1, droop: 0},
+  BOUGH = {core: 1, dabs: 1, fine: 0, lights: 1, droop: 0};
 function silvertree(x, y, z, height, plant, sunlight, density) {
   const {def} = plant,
     leaf = oneOf(plant.leaf),
     light = sunlight * (1 - 0.25 * density),
     old = R(),
     turn = R() * TAU,
-    foot = height * lerp(0.16, 0.36, old),
+    foot = height * lerp(0.12, 0.3, old),
     radius = height * def.w * 0.5 * lerp(0.85, 1.15, old),
     lean = [between(-0.05, 0.05) * height, 0, between(-0.05, 0.05) * height],
     axis = t => [x + lean[0] * t * t, y + height * t, z + lean[2] * t * t],
-    width = 0.1 + height * 0.03,
-    spray = 0.16;
+    width = 0.1 + height * 0.03;
   wood(0, rooted([x, y - 0.2, z], axis(1)), axis(0.4), axis(0.86), width, def.trunk, light, null, 0);
   /* how far out the crown stands at a share of its height */
   const edge = t => radius * Math.pow(Math.sin(Math.PI * clamp(lerp(lerp(0.3, 0.2, old), 0.97, t), 0, 1)), 0.75) * lerp(1.05, 0.85, t);
-  const heart = lit(times(leaf, 0.62), [-SUNH[0] * 0.5, 0.2, -SUNH[2] * 0.5], light * 0.6, y + height * 0.6, 0.9),
-    core = (from_, to, wide) => stroke(0.4, axis(from_), axis((from_ + to) / 2), axis(to), wide, heart, times(heart, 1.25), leafage(2, wide, spray),
-      0.25, 0.2);
-  core(foot / height - 0.03, 0.72, radius * 1.25);
-  core(0.45, 0.95, radius * 0.95);
-  const boughs = 19;
+  lump(axis(lerp(foot / height, 0.9, 0.36)), radius * 0.62, height * 0.2, [0, 0.4, 0], leaf, light * 0.8, SILVER, null, true);
+  lump(axis(lerp(foot / height, 0.94, 0.7)), radius * 0.5, height * 0.17, [0, 0.8, 0], leaf, light, SILVER, null, true);
+  const boughs = 17;
   for (let i = 0; i < boughs; i++) {
     const t = (i + 0.4) / boughs,
       angle = turn + i * 2.4 + between(-0.2, 0.2),
@@ -234,19 +231,16 @@ function silvertree(x, y, z, height, plant, sunlight, density) {
       out = edge(t),
       base = axis(level),
       end = [base[0] + dx * out, base[1] + out * lerp(0.35, 0.9, t) + height * 0.03, base[2] + dz * out],
-      size = height * lerp(0.17, 0.115, t),
+      size = height * lerp(0.155, 0.1, t),
       sunny = clamp((dx * SUN[0] + dz * SUN[2]) * 0.8 + SUN[1] * 0.35, 0, 1),
       normal = norm([dx * 0.8 + SUNH[0] * 0.2, 0.55, dz * 0.8 + SUNH[2] * 0.2]);
     if (i % 2 === 0) {
       const bark = lit(def.trunk, normal, light * 0.7, base[1]);
       stroke(1, base, [base[0] + dx * out * 0.55, base[1] + out * 0.12, base[2] + dz * out * 0.55], end, width * 0.32, bark, times(bark, 1.25), 1, 0.35);
     }
-    const shaded = lit(times(leaf, 0.8), normal, light * 0.85, end[1], 0.95);
-    stroke(0.5, [end[0] - dx * size * 0.55, end[1] - size * 0.75, end[2] - dz * size * 0.55], end,
-      [end[0] + dx * size * 0.25, end[1] + size * 0.6, end[2] + dz * size * 0.25], size * 1.3, shaded, vary(times(shaded, 1.22), 0.08),
-      leafage(2, size * 1.3, spray), 0.3, 0.3);
+    lump(end, size * 0.62, size * 0.72, norm([dx, 0.35, dz]), vary(leaf, 0.08), light, BOUGH, null, true);
     /* its leaves: they all point up along the bough, and shine */
-    for (let k = 0; k < 7; k++) {
+    for (let k = 0; k < 5; k++) {
       const aside = angle + between(-1.5, 1.5),
         lx = Math.cos(aside),
         lz = Math.sin(aside),
@@ -257,7 +251,7 @@ function silvertree(x, y, z, height, plant, sunlight, density) {
         shine = 0.16 * sunny * light * (k % 2 ? 1 : 0.4),
         bright = faces([tone[0] + GLINT[0] * shine, tone[1] + GLINT[1] * shine, tone[2] + GLINT[2] * shine], HEART, light);
       stroke(k < 2 ? 0.6 : k < 5 ? 1 : 2, start, [(start[0] + tip[0]) / 2 + lx * reach * 0.08, (start[1] + tip[1]) / 2, (start[2] + tip[2]) / 2 + lz * reach * 0.08],
-        tip, reach * 0.34, tone, bright, 2, 0.3, 0.2);
+        tip, reach * 0.22, tone, bright, 2, 0.3, 0.2);
     }
   }
 }
@@ -266,8 +260,11 @@ function silvertree(x, y, z, height, plant, sunlight, density) {
 export function ownFynbos(def) {
   const paint = def.latin === 'Leucadendron argenteum' ? silvertree : SORTS[def.latin] && bush;
   if (!paint) return null;
-  return (dice, ...rest) => {
+  const own = (dice, ...rest) => {
     R = dice;
     paint(...rest);
   };
+  /* how large the flecks of its masses are (hand in trees.js) */
+  own.spray = paint === silvertree ? 0.2 : SORTS[def.latin].leaf[0] * 0.7;
+  return own;
 }

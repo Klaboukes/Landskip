@@ -15,8 +15,8 @@ const GREY = rgb(0.36, 0.34, 0.32),
   BLACK = rgb(0.04, 0.04, 0.045);
 /* perch: a sugarbird or a sunbird may sit on it (ashore.js) */
 export const FLORA = {
-  silvertree: tree('Silver tree', 'Leucadendron argenteum', 'palm', 4.5, 8.5, 0.52, evergreen([rgb(0.44, 0.5, 0.44), rgb(0.5, 0.55, 0.48)]),
-    GREY, {solo: 1.6}),
+  silvertree: tree('Silver tree', 'Leucadendron argenteum', 'palm', 4.5, 8.5, 0.46, evergreen([rgb(0.3, 0.37, 0.32), rgb(0.35, 0.41, 0.35)]),
+    GREY, {solo: 0.9}),
   milkwood: tree('White milkwood', 'Sideroxylon inerme', 'round', 3.5, 7, 0.95, evergreen([rgb(0.06, 0.13, 0.045), rgb(0.08, 0.15, 0.05)]),
     rgb(0.2, 0.17, 0.15), {e: [0.8, 9], blown: 0.5}),
   capeolive: tree('Wild olive', 'Olea europaea', 'round', 4, 7.5, 0.75, evergreen([rgb(0.15, 0.2, 0.12), rgb(0.18, 0.23, 0.14)]),
@@ -83,10 +83,10 @@ export const LOW = {
   pinkheath: cushion('Pink heath', 'Erica hirtiflora', 0.25, 0.5, rgb(0.82, 0.38, 0.6), null, 'field', {tint: 0.2, rare: 0.03}),
   fireheath: cushion('Fire heath', 'Erica cerinthoides', 0.25, 0.5, rgb(0.85, 0.09, 0.04), null, 'meadow', {tint: 0.1}),
   rainday: flower('Rain daisy', 'Dimorphotheca pluvialis', 0.15, 0.32, rgb(0.96, 0.95, 0.94), ['spring'], 'field',
-    {tint: 0.4, rare: -0.05, crowd: 4, touches: 1}),
+    {tint: 0.75, rare: -0.12, crowd: 4}),
   namaquadaisy: flower('Namaqualand daisy', 'Dimorphotheca sinuata', 0.15, 0.32, rgb(0.97, 0.46, 0.04), ['spring'], 'field',
-    {tint: 0.5, rare: -0.04, crowd: 4, touches: 1}),
-  magriet: flower('Marigold ursinia', 'Ursinia anthemoides', 0.15, 0.35, rgb(0.98, 0.68, 0.05), ['spring'], 'field', {tint: 0.3, rare: 0, crowd: 2}),
+    {tint: 0.85, rare: -0.12, crowd: 4}),
+  magriet: flower('Marigold ursinia', 'Ursinia anthemoides', 0.15, 0.35, rgb(0.98, 0.68, 0.05), ['spring'], 'field', {tint: 0.5, rare: -0.06, crowd: 2}),
   sporrie: flower('Blue flax', 'Heliophila coronopifolia', 0.25, 0.5, rgb(0.22, 0.38, 0.92), ['spring'], 'meadow'),
   goosedaisy: flower('Goose daisy', 'Cotula turbinata', 0.08, 0.2, rgb(0.95, 0.93, 0.8), ['spring', 'winter'], 'meadow'),
   arumlily: flower('Arum lily', 'Zantedeschia aethiopica', 0.5, 0.95, rgb(0.97, 0.96, 0.92), ['winter', 'spring'], 'shore'),
@@ -120,6 +120,11 @@ export const FAUNA = {
   orangesunbird: crawler('Orange-breasted sunbird', 'Anthobaphes violacea', 0.1, [1, 3], rgb(0.2, 0.24, 0.1), {
     ...ON_FLOWERS, groups: [1, 2], col2: rgb(0.27, 0.32, 0.12), head: rgb(0.04, 0.3, 0.2), under: rgb(0.95, 0.5, 0.06), band: rgb(0.34, 0.12, 0.55),
     wing: rgb(0.12, 0.12, 0.08), tailc: rgb(0.1, 0.1, 0.06), tail: 0.85, ribbons: 2, ribbon: 0.07, beak: 0.44, gloss: 0.3
+  }),
+  /* one broad band and a white cheek as broad: the two marks that tell it from its cousins (penguins.js) */
+  africanpenguin: crawler('African penguin', 'Spheniscus demersus', 0.62, [3, 8], rgb(0.055, 0.055, 0.065), {
+    laid: 'ashore', folk: 'penguin', on: 'sand', lands: ['coast', 'bay'], groups: [2, 3], tall: 0.95, col2: rgb(0.93, 0.92, 0.89), band: 1.35, cheek: 2,
+    bill: BLACK, bare: rgb(0.88, 0.5, 0.5), feet: BLACK
   }),
   capefurseal: crawler('Cape fur seal', 'Arctocephalus pusillus', 1.8, [4, 9], rgb(0.17, 0.115, 0.075), {
     laid: 'ashore', on: 'rocks', lands: ['coast', 'bay'], groups: [1, 1], often: 0.6, col2: rgb(0.3, 0.215, 0.14), blotch: rgb(0.11, 0.075, 0.05),
@@ -182,13 +187,13 @@ const OF_THE_MOUNTAIN = [
   'silvertree', 'kingprotea', 'sugarbush', 'botriverprotea', 'pincushion', 'kreupelhout', 'yellowbush', 'tolbos', 'pagodabush', 'hangertjie', 'aristerestio',
   'pinkheath', 'fireheath', 'watsonia', 'bloukwas', 'capeagapanthus', 'paintedlady', 'capesugarbird', 'orangesunbird', 'verreauxseagle'
 ];
-/* capefolds: the mountains on its horizon (paint/capefolds.js); folk: who sits and lies on its shore and its flowers (ashore.js); perch:
-   see above. The penguins of Boulders Beach would lie on the ground `sand` of ashore.js */
+/* heath: how thick its shrubs stand, all over the land and not in thickets alone (world.js); capefolds: the mountains on its horizon (paint/capefolds.js); folk: who sits and lies on its shore and its flowers (ashore.js); perch:
+   see above */
 export const REGION = {
   title: 'The Cape',
   where: 'the south-western tip of Africa',
   weight: 1.3,
-  lean: 0.45, apart: 1, capefolds: 1, folk: 1, air: 0.6,
+  lean: 0.45, heath: 3, capefolds: 1, folk: 1, air: 0.6,
   seasons: {spring: 3.4, summer: 1.8, autumn: 1.3, winter: 1.6},
   season: {
     spring: {name: 'flower time', ground: {grassA: rgb(0.22, 0.28, 0.12), grassB: rgb(0.32, 0.32, 0.16)}, looks: {golden: 1.8, azure: 1.8}},
@@ -209,6 +214,7 @@ export const REGION = {
   cover: 0.7,
   woodAt: 0.6,
   boulders: 60,
+  banks: {sand: [0.3, 1.3], grass: [0.6, 1.4]},
   wind: 1.4,
   trees: ['silvertree', 'milkwood', 'capeolive'],
   treeN: [2, 3],
@@ -228,7 +234,7 @@ export const REGION = {
     spring: ['aristerestio', 'pinkheath'], summer: ['aristerestio', 'pinkheath'], autumn: ['aristerestio', 'pinkheath'], winter: ['aristerestio', 'pinkheath']
   },
   fauna: [
-    'capesugarbird', 'malachitesunbird', 'orangesunbird', 'capezebra', 'eland', 'ostrich', 'bluecrane', 'southernrightwhale', 'capefurseal',
+    'capesugarbird', 'malachitesunbird', 'orangesunbird', 'capezebra', 'eland', 'ostrich', 'bluecrane', 'southernrightwhale', 'africanpenguin', 'capefurseal',
     'capecormorant', 'capegannet', 'verreauxseagle', 'jackalbuzzard', 'africanoystercatcher', 'flamingo', 'angulatetortoise'
   ],
   faunaN: [6, 8],
@@ -242,7 +248,7 @@ export const PARTS = [
   {
     key: 'westcoast', where: 'the West Coast', layouts: ['coast', 'bay', 'plain', 'wetland'], not: OF_THE_MOUNTAIN,
     own: {
-      hill: [4, 9], woodAt: 0.8, always: [], treeN: [1, 1], shrubN: [4, 5], alwaysShrubs: ['bietou', 'capethatch'],
+      hill: [4, 9], woodAt: 0.8, heath: 1.1, always: [], treeN: [1, 1], shrubN: [4, 5], alwaysShrubs: ['bietou', 'capethatch'],
       trees: ['milkwood', 'capeolive'], boulders: 40,
       alwaysLow: {
         spring: ['goldenrestio', 'rainday', 'namaquadaisy', 'magriet'], summer: ['goldenrestio', 'sourfig'], autumn: ['goldenrestio', 'aprilfool'],
@@ -294,6 +300,7 @@ Pale dewplant: Its leaves glitter with tiny cells full of water. The flowers ope
 Cape sugarbird: It lives on the nectar of proteas, and grips them with sharp claws in the wind. His tail is longer than all the rest of him.
 Malachite sunbird: In the breeding season he is green metal from head to tail. After it he turns a dull brown for some months.
 Orange-breasted sunbird: It lives only in the fynbos, and follows the flowering of the heaths up and down the mountains. It nests in winter, when most are in flower.
+African penguin: It brays like a donkey, and was long called the jackass penguin. The pink skin over its eye grows brighter as it sheds heat.
 Cape fur seal: It is the largest of the fur seals, and breeds in colonies of tens of thousands. In the water it is fast enough to leap clear after fish.
 Angulate tortoise: Males joust with a spur under the chin, and try to turn each other over. It drinks through its nose when rain lies in hollows.
 Cape mountain zebra: Around 1950 fewer than a hundred were left. All that live today, some thousands, descend from three small herds.

@@ -1809,6 +1809,7 @@ export function plant(brush, dice, x, y, z, height, specimen, sunlight, density)
   let spray = 0;
   if (kind === 'column') spray = columnSpray(frame, height);
   else if (kind === 'shrub' && !frame.cact) spray = sprayOf(frame, height);
+  else if (frame.own && frame.own.spray) spray = frame.own.spray;
   hand(brush, dice, x, y, z, height, swayAmount, 0, spray);
   if (kind === 'welwitschia') welwitschia(dice, x, y, z, height, specimen, sunlight);
   else if (frame.own) frame.own(dice, x, y, z, height, specimen, sunlight, density);

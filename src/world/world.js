@@ -811,7 +811,8 @@ function plant(W, R) {
         /* how likely a tree stands here: the cover of the kinds that fit, less where hardly any does */
         /* shrubs stand in thickets with bare ground between them, not sprinkled evenly over it (step 58): thick where
            this noise is high, hardly any elsewhere (alone on a bright meadow, seen from high up, one is a dot), about as many in all */
-        const clump = small ? 0.035 + 2.4 * smooth(0.44, 0.6, fbm(x * 0.036 + W.nz * 2.3, z * 0.036 + W.nx * 1.9, 2)) : 1;
+        const clump = small && region.heath ? region.heath * (0.45 + 1.1 * smooth(0.36, 0.6, fbm(x * 0.03 + W.nz * 2.3, z * 0.03 + W.nx * 1.9, 2)))
+          : small ? 0.035 + 2.4 * smooth(0.44, 0.6, fbm(x * 0.036 + W.nz * 2.3, z * 0.036 + W.nx * 1.9, 2)) : 1;
         if (total <= 0 || roll > (total / fits) * clamp(fits / 0.6, 0, 1) * thin * clump) continue;
         let left = rollKind * total;
         for (let kind = 0; kind < kinds; kind++) {

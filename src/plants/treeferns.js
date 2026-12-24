@@ -326,11 +326,14 @@ function flax(x, y, z, height, plant, sunlight, density) {
 }
 
 const PAINTERS = {treefern, nikau, cabbagetree, flax};
-/* which of these a kind is, or null */
+/* which of these a kind is; ownPalm: its painter, or null */
 const SORT = {Cyathea: 'treefern', Dicksonia: 'treefern', Rhopalostylis: 'nikau', 'Cordyline australis': 'cabbagetree',
   Phormium: 'flax'};
-export const ownPalm = def => SORT[def.latin] || SORT[def.latin.split(' ')[0]] || null;
-export function paintOwn(kind, dice, x, y, z, height, plant, sunlight, density) {
-  R = dice;
-  PAINTERS[kind](x, y, z, height, plant, sunlight, density);
+export function ownPalm(def) {
+  const paint = PAINTERS[SORT[def.latin] || SORT[def.latin.split(' ')[0]]];
+  if (!paint) return null;
+  return (dice, ...rest) => {
+    R = dice;
+    paint(...rest);
+  };
 }

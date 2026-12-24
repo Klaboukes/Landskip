@@ -1187,7 +1187,7 @@ const AIR = {
   /* what flies at night: an owl that quarters the ground some 5, a nightjar 7, a small bat 5 (4 to 7 as it hunts), a
      free-tailed bat and the great fruit bats 10 */
   Tyto: 5, Strix: 6, Caprimulgus: 7, Chordeiles: 8, Pipistrellus: 5, Tadarida: 10, Eidolon: 10, Pteropus: 9, Noctilio: 6,
-  Haliastur: 10, Milvus: 9.5, Gygis: 9, Nipponoluciola: 0.5,
+  Haliastur: 10, Circus: 8, Pastor: 11, Melanocorypha: 10, Alauda: 10, Ichthyaetus: 12, Milvus: 9.5, Gygis: 9, Nipponoluciola: 0.5,
   /* pigeons and auks are fast for their size, martins and marsh terns slow */
   Columba: 16, Patagioenas: 16, Ducula: 15, Streptopelia: 14, Spilopelia: 13, Trichoglossus: 14, Uria: 18, Alle: 15, Coloeus: 12.5,
   Turdus: 12.5, Fulmarus: 13, Ardenna: 13, Delichon: 10, Progne: 10, Tachycineta: 10, Petrochelidon: 10, Ptyonoprogne: 10,
@@ -1196,8 +1196,11 @@ const AIR = {
   Anodorhynchus: 15, Ramphastos: 11, Myiopsitta: 14, Rynchops: 10, Phaetusa: 10.5, Nannopterum: 15, Rostrhamus: 9,
   Pterocles: 17, Torgos: 11, Melierax: 10, Philetairus: 10, Onychognathus: 11,
   Melopsittacus: 13, Eolophus: 13, Cacatua: 13, Calyptorhynchus: 11, Nymphicus: 15, Taeniopygia: 11, Eurostopodus: 7,
+  Enicognathus: 14, Leistes: 11, Caracara: 11,
   Vultur: 14, Geranoaetus: 11, Orochelidon: 10, Systellura: 7, Spinus: 11,
-  Nestor: 12, Hemiphaga: 15, Prosthemadera: 11, Anthornis: 10, Rhipidura: 6, Circus: 8.5
+  Elanoides: 9.5,
+  Buceros: 11, Anthracoceros: 11, Aerodramus: 11, Spilornis: 10,
+  Nestor: 12, Hemiphaga: 15, Prosthemadera: 11, Anthornis: 10, Rhipidura: 6
 };
 export const flightPace = def => AIR[def.latin.split(' ')[0]] || 12;
 export const FAUNA = {
@@ -1650,7 +1653,7 @@ Object.assign(FAUNA, {
   ),
   whitetail: quad(
     'White-tailed deer', 'Odocoileus virginianus', 1.0, [2, 7], 'meadow', rgb(0.5, 0.32, 0.17), rgb(0.6, 0.42, 0.26),
-    {antler: 'branch', groups: [1, 2], eats: 'browse'}
+    {antler: 'branch', groups: [1, 2], eats: 'browse', shift: {cypress: {hab: 'shore'}}}
   ),
   swiftfox: quad('Swift fox', 'Vulpes velox', 0.3, [1, 2], 'meadow', rgb(0.6, 0.46, 0.3), rgb(0.72, 0.62, 0.46), {
     ...dog, len: 1.5, leg: 0.5, groups: [1, 2]
@@ -2431,7 +2434,10 @@ for (const [k, n] of Object.entries({
    no brooks, sandy washes instead (WASH in world.js). sunTop: the highest the sun stands there, in
    degrees. belts: how high up a mountain a kind stands, from and to, as a share of the way to where the trees end
    (inBelt in world.js); stands: how high up the land lies as a whole, in the shapes that are no valley. Of the dry
-   lands (namib.js): grounds: other colours of the ground in one shape; outcrops: heaps of rock, how many in which shape;
+   lands (namib.js): grounds: other colours of the ground in one shape; what is set by the way of the eye on bare land
+   (bareland.js), each by the shape: near: groups of plants, blocks: heaps of dark stone (ground.block, its colour); drifts:
+   its grass stands in drifts; inselbergs: clusters of hills far out on the plain (ranges.js); bold: how much higher its
+   hills are than others; ground.pave: the dark pebbles of a gravel plain;
    rim: the shapes with dunes on their horizon; panTree: the dead tree that stands on the clay pans of the dunes. */
 /* the hunters: they keep away from the herds, and the herds from them (hunt) */
 for (const k of [

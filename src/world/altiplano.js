@@ -73,7 +73,8 @@ export const FAUNA = {
     col2: rgb(0.88, 0.4, 0.5), legc: rgb(0.86, 0.68, 0.2), two: 'wing neck', prim: rgb(0.04, 0.035, 0.04), bill: rgb(0.93, 0.78, 0.4)
   }),
   chileanflamingo: wader('Chilean flamingo', 'Phoenicopterus chilensis', 1.1, [10, 26], rgb(0.95, 0.62, 0.56), {
-    col2: rgb(0.93, 0.36, 0.3), legc: rgb(0.56, 0.52, 0.52), two: 'wing', prim: rgb(0.04, 0.035, 0.04), bill: rgb(0.92, 0.84, 0.78)
+    col2: rgb(0.93, 0.36, 0.3), legc: rgb(0.56, 0.52, 0.52), two: 'wing', prim: rgb(0.04, 0.035, 0.04), bill: rgb(0.92, 0.84, 0.78),
+    shift: {patagonia: {n: [6, 18], groups: [1, 2]}}
   }),
   punarhea: wader('Puna rhea', 'Rhea tarapacensis', 1.15, [2, 6], rgb(0.4, 0.33, 0.26), {
     col2: rgb(0.46, 0.41, 0.35), legc: rgb(0.5, 0.45, 0.38), hab: 'meadow', groups: [1, 2], two: 'neck', bill: rgb(0.42, 0.37, 0.3),
@@ -278,6 +279,6 @@ Variable hawk: Hardly two of them look the same: it may be white below, grey, or
 Band-winged nightjar: It sits on bare ground and warm roads at dusk, and flies up after moths. The male has a white band in each wing.
 `;
 export const PLACE = {
-  name: 'The Altiplano', at: [-21.5, -67.5], good: [244, 277, 140, 242, 258],
+  name: 'The Altiplano', at: [-21.5, -67.5], good: [244, 277, 140, 242],
   story: 'Next to Tibet it is the widest high plain on Earth, some 3,800 metres up. Its rivers never reach the sea, and end in lakes that dry to salt. | Red lakes have their colour from algae, and the flamingos theirs from eating them. When the rains stand on the salt flat of Uyuni, it is the largest mirror in the world.'
 };

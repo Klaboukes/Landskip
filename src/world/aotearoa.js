@@ -269,7 +269,7 @@ export const REGION = {
       'mountcooklily', 'speargrass',
     'maorionion', 'mountaindaisy', 'snowgentian', 'matdaisy', 'southedelweiss', 'pingao', 'horokaka', 'mikoikoi'
   ],
-  alwaysLow: ['toetoe'],
+  alwaysLow: {spring: ['toetoe'], summer: ['toetoe'], autumn: ['toetoe']},
   flowerN: [4, 6],
   fauna: [
     'kea', 'takahe', 'swampharrier', 'paradiseshelduck', 'grebe', 'blackswan', 'southoystercatcher', 'blackstilt',
@@ -327,7 +327,8 @@ export const PARTS = [
       grounds: {river: {sand: rgb(0.52, 0.515, 0.5), water: rgb(0.2, 0.32, 0.35)}},
       cover: 0.5, woodAt: 0.66, boulders: 30, wind: 1.2,
       always: ['mountainbeech'], treeN: [1, 2], alwaysShrubs: ['matagouri'], shrubN: [2, 3],
-        alwaysLow: ['russelllupin', 'speargrass']
+        
+      alwaysLow: {spring: ['russelllupin', 'speargrass'], summer: ['russelllupin', 'speargrass']}
     },
     titles: {lakes: 'Glacier lake', river: 'Braided river', plain: 'The tussock country', hills: 'Tussock hills'},
     not: OF_THE_WEST

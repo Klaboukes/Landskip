@@ -6,6 +6,7 @@
 // own; nothing here draws anything.
 import {TAU, clamp, smooth, lerp, mkRng, fbm} from './world.js';
 import {windOf} from './wind.js';
+import {lakesOf} from './oasis.js';
 
 /* FLOOR: how far from the middle the floor goes that the eye travels over; LEE, WINDWARD: how steep the two sides of a
    dune are just under the crest, as its slope: sand slides at 0.67, and is gentler where the wind packs it. No crest climbs as
@@ -117,10 +118,50 @@ export function dunesOf(W, rim = false) {
       );
     }
   };
-  const streets = !rim && R() < 0.4,
+  /* a long low dune of pale sand (oasis, of a region): a crest that goes round part of the floor in one slow curve, from
+     summit to summit, and sinks to nothing at both ends; from its summits spurs come down in an S. No pyramids */
+  const swell = (bearing, off, height, length, step, spurs) => {
+    const bend = between(0.5, 1.1),
+      way = bearing + Math.PI / 2 - bend / 2 + between(-0.25, 0.25),
+      half = length / 2,
+      waves = between(1.6, 3.1),
+      phase = R() * TAU,
+      from = [Math.cos(bearing) * off - Math.cos(way) * half, Math.sin(bearing) * off - Math.sin(way) * half],
+      tall = along =>
+        height * Math.pow(Math.sin(Math.PI * clamp(along, 0, 1)),
+          0.62) * (0.72 + 0.28 * Math.abs(Math.sin(along * waves * Math.PI + phase))),
+      line = crest(from, way, length, step, along => bend * along + 0.24 * Math.sin(along * 7 + phase), tall);
+    crests.push(line);
+    for (let i = 0; i < spurs; i++) {
+      const [x, z, top] = line[Math.floor(line.length * clamp((i + between(0.25, 0.75)) / spurs, 0.15, 0.85))],
+        side = R() < 0.5 ? 1 : -1,
+        inward = Math.atan2(-z, -x),
+        swing = between(0.5, 0.9),
+        room = Math.hypot(x, z) - FLOOR[0] - 14;
+      if (room > 24)
+        crests.push(crest([x, z], inward + side * between(0.3, 0.7), Math.min(room, top * between(3, 4.4)), step,
+          along => -side * swing * Math.sin(along * 4.2),
+          along => top * 0.96 * Math.pow(1 - along, 1.06)));
+    }
+  };
+  const soft = !rim && W.biomeDef.oasis;
+  let greatest = null; /* which way the great dune stands, or the ridge beside a street */
+  const streets = !rim && !soft && R() < 0.4,
     /* the way out: where the floor goes on between the dunes and only far ones close it */
     open = R() * TAU;
-  if (rim) {
+  if (soft) {
+    greatest = open + Math.PI + between(-0.5, 0.5);
+    const height = between(72, 96) * scale;
+    star(greatest, 150 + height * 2.2, height, 8, 150 + height * 2.2 - between(FLOOR[0], FLOOR[0] + 16));
+    const count = 4 + Math.floor(R() * 2);
+    for (let i = 0; i < count; i++)
+      swell(open + 0.6 + ((TAU - 1.2) * (i + between(0.3, 0.7))) / count, between(214, 270), between(36, 64) * scale,
+        between(240, 360), 8, 2);
+    for (let i = 0; i < 7; i++)
+      swell(open + (TAU * (i + between(-0.3, 0.3))) / 7, between(440, 620), between(64, 108) * scale, between(480, 760), 17, 2);
+    for (let i = 0; i < 8; i++)
+      swell(open + (TAU * (i + between(-0.3, 0.3))) / 8, between(800, 1020), between(96, 156) * scale, between(760, 1150), 34, 1);
+  } else if (rim) {
     for (const [n, near, far, low, high, step] of [[5, 640, 740, 60, 92, 17], [8, 940, 1100, 100, 160, 34]])
       for (let i = 0; i < n; i++) {
         const height = between(low, high) * scale;
@@ -129,6 +170,7 @@ export function dunesOf(W, rim = false) {
       }
   } else if (streets) {
     const way = open;
+    greatest = way + Math.PI / 2;
     for (const side of [1, -1]) {
       long(side * between(272, 312), way, between(54, 78) * scale, 9, true);
       long(side * between(560, 640), way + between(-0.03, 0.03), between(74, 104) * scale, 18, false);
@@ -143,6 +185,7 @@ export function dunesOf(W, rim = false) {
         /* one of them is the great dune of the place */
         height = (i === great ? between(88, 112) : between(42, 80)) * scale,
         off = 138 + height * between(2.3, 2.6);
+      if (i === great) greatest = bearing;
       star(bearing, off, height, 8, off - between(FLOOR[0] + 16, FLOOR[1] - 8));
     }
     const behind = 8 + Math.floor(R() * 3);
@@ -278,7 +321,8 @@ export function dunesOf(W, rim = false) {
   /* THE PANS: flat floors of pale clay, white in the sun, where a river that seldom runs ends against the dunes. Each is
      a few rounds run together; panAt: how much of one there is at a place, with an edge that wanders */
   const pans = [],
-    panCount = rim ? 0 : 2 + Math.floor(R() * 2);
+    lake = W.biomeDef.oasis && !rim ? lakesOf(W, greatest) : null, /* water there instead (oasis.js) */
+    panCount = rim || lake ? 0 : 2 + Math.floor(R() * 2);
   for (let i = 0; i < panCount; i++) {
     const bearing = open + Math.PI + (TAU * (i + between(-0.2, 0.2))) / panCount,
       off = between(38, 92),
@@ -302,7 +346,7 @@ export function dunesOf(W, rim = false) {
     const uneven = (fbm(x * 0.05 + W.nz, z * 0.05 + W.nx, 2) - 0.5) * 6;
     return Math.max(panAt(x, z), smooth(1.2, 8, at(x, z) + uneven));
   };
-  W.dunes = {crests, pans, near, at, panAt, bareAt, wind, streets, foot: FOOT};
+  W.dunes = {open, crests, pans, near, at, panAt, bareAt, wind, streets, foot: FOOT, lake};
 }
 
 /* THE DEAD TREES OF A PAN: a few to a dozen, far apart and uneven, with room round each, as they stood when water still

@@ -14,7 +14,8 @@ import {W, lit, shady, SUN, SUNH, add, norm, faces, HEART, heightAt} from '../pa
 import {leafage} from '../paint/brush.js';
 import {hand, stroke, wood, rooted, snowOn, lump, lighter} from './trees.js';
 import {welwitschia, fingers} from './dryland.js';
-import {ownPalm, paintOwn} from './treeferns.js';
+import {ownPalm} from './treeferns.js';
+import {datepalm, doum} from './oasispalms.js';
 
 let R = Math.random;
 const between = (a, b) => a + (b - a) * R();
@@ -69,6 +70,8 @@ const PALM = {
   copernicia: {fan: 1, lean: 0.03, bow: 0.1, top: 0.92, fronds: 22, arch: 0.33, droop: 0.05, tw: 0.62, dead: 1},
   /* an acuri: long feathers that rise steeply from a short stout trunk set with stubs, and arch over */
   attalea: {lean: 0.04, bow: 0.1, top: 0.5, fronds: 16, arch: 0.95, droop: 0.55, tw: 1.7, dead: 1, boots: 1},
+  /* the two palms of an oasis stand on a build of their own (oasispalms.js) */
+  dactylifera: {own: datepalm, tw: 1.1}, thebaica: {own: doum, tw: 1},
   nypa: {low: 1, fronds: 9, arch: 0.55, droop: 0.5, len: 1.5},
   cordyline: {
     stems: 3, strap: 2.2, lean: 0.12, bow: 0.3, top: 0.68, fronds: 11, arch: 0.75, droop: 0.4, tw: 0.35, len: 1
@@ -77,6 +80,12 @@ const PALM = {
   yucca: {
     stems: 2, strap: 1, lean: 0.22, bow: 0.3, top: 0.62, fronds: 18, arch: 0.8, droop: 0.05, tw: 0.5, skirt: 1, dead: 1, len: 0.8
   },
+  /* a tree fern: a slim dark stem and a wide level wheel of fronds that arch over at their ends, a few dead ones under it */
+  treefern: {lean: 0.05, bow: 0.3, top: 0.84, fronds: 13, arch: 0.62, droop: 0.62, tw: 0.75, dead: 1, len: 1},
+  /* a nibong: many thin straight stems from one foot, each with a small head of hanging feathers */
+  oncosperma: {stems: 6, lean: 0.09, bow: 0.25, top: 0.88, fronds: 11, arch: 0.42, droop: 0.95, tw: 0.42},
+  /* a fishtail palm: a clump of short stems, the leaf in ragged fishtails */
+  caryota: {stems: 4, lean: 0.12, bow: 0.35, top: 0.72, fronds: 9, arch: 0.7, droop: 0.7, tw: 0.5},
   /* the Bismarck palm: a stout smooth stem, and a round head of great stiff fans that hardly droop */
   bismarckia: {fan: 1, lean: 0.03, bow: 0.1, top: 0.86, fronds: 17, arch: 0.55, droop: 0.05, tw: 1.7, dead: 1,
     len: 1.1},
@@ -85,13 +94,19 @@ const PALM = {
     fork: 2, at: [0.66, 0.76], strap: 1.5, lean: 0.05, bow: 0.1, top: 0.9, fronds: 20, arch: 0.75, droop: 0.12, tw: 2.7,
       len: 1.35
   },
+  /* a cabbage palm: a round head of fans whose midribs bend down, a grey stem that keeps the crossed stubs of its leaves */
+  sabal: {fan: 1, lean: 0.05, bow: 0.2, top: 0.86, fronds: 20, arch: 0.35, droop: 0.4, tw: 1.15, dead: 1, boots: 1},
+  /* the palmettos: stiff fans on stalks that come straight out of the ground */
+  palmetto: {low: 1, fan: 1, fronds: 12, arch: 0.8, droop: 0.1, len: 1},
   fern: {low: 1, fronds: 11, arch: 0.85, droop: 0.6, len: 1.1}
 };
 const PKIND = {
   Cocos: 'cocos', Roystonea: 'royal', Thrinax: 'thrinax', 'Phoenix theophrasti': 'phoenix', 'Phoenix reclinata': 'reclinata', 'Phoenix paludosa': 'paludosa',
+  'Phoenix dactylifera': 'dactylifera', 'Hyphaene thebaica': 'thebaica',
   Phoenix: 'phoenix', Hyphaene: 'hyphaene', Washingtonia: 'washingtonia', Pandanus: 'pandanus', Nypa: 'nypa',
+  Alsophila: 'treefern', Oncosperma: 'oncosperma', Caryota: 'caryota',
   Bismarckia: 'bismarckia', Pachypodium: 'pachypodium',
-  Cordyline: 'cordyline', Acrostichum: 'fern', Yucca: 'yucca', Copernicia: 'copernicia', Attalea: 'attalea'
+  Cordyline: 'cordyline', Acrostichum: 'fern', Yucca: 'yucca', Copernicia: 'copernicia', Sabal: 'sabal', 'Sabal minor': 'palmetto', Serenoa: 'palmetto', Attalea: 'attalea'
 };
 
 /* the cacti that stand as columns: w how thick a stem is (of h); arms: a saguaro's arms that leave the stem and turn
@@ -178,6 +193,8 @@ const BKIND = {
   Rhus: 'vase', Alnus: 'vase', Acanthus: 'spikes', Plumeria: 'vase', Chrysobalanus: 'drape', Heteromeles: 'egg',
   Ceanothus: 'broad', Baccharis: 'mound', Arctostaphylos: 'vase', Diplacus: 'thicket', Leptosyne: 'elder',
   Eriogonum: 'mound', Lupinus: 'spikes', Chamaedaphne: 'heath', Corylus: 'vase', Pemphis: 'broad', Vitex: 'drape', Sophora: 'vase',
+  Spiraea: 'spray', Caragana: 'thicket', Lonicera: 'thicket',
+  Mulinum: 'mound', Anarthrophyllum: 'mound', Berberis: 'thorn', Mulguraea: 'needle', Chiliotrichum: 'mound', Gaultheria: 'mound',
   Azorella: 'yareta', Parastrephia: 'needle', 'Baccharis tola': 'thicket', Adesmia: 'spiny', Chuquiraga: 'needle',
   Triodia: 'hummock', Senna: 'airy', Eremophila: 'thicket', Acacia: 'vase', Maireana: 'dome', Ptilotus: 'mound',
   Suriana: 'egg', Heliotropium: 'mound', Lantana: 'thicket', Ambrosia: 'sage', Aegiceras: 'egg', Volkameria: 'drape',
@@ -1784,8 +1801,8 @@ export function plant(brush, dice, x, y, z, height, specimen, sunlight, density)
   if (kind === 'column') spray = columnSpray(frame, height);
   else if (kind === 'shrub' && !frame.cact) spray = sprayOf(frame, height);
   hand(brush, dice, x, y, z, height, swayAmount, 0, spray);
-  if (kind === 'own') paintOwn(frame.own, dice, x, y, z, height, specimen, sunlight, density);
-  else if (kind === 'welwitschia') welwitschia(dice, x, y, z, height, specimen, sunlight);
+  if (kind === 'welwitschia') welwitschia(dice, x, y, z, height, specimen, sunlight);
+  else if (frame.own) frame.own(dice, x, y, z, height, specimen, sunlight, density);
   else if (kind === 'palm') palm(x, y, z, height, specimen, sunlight, density, frame);
   else if (kind === 'bamboo') bamboo(x, y, z, height, specimen, sunlight, density);
   else if (kind === 'cactus') cactus(x, y, z, height, specimen, sunlight, frame);

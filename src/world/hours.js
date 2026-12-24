@@ -31,10 +31,11 @@ export const FAMILY = {
 export const KEEPS = {
   both: [
     /* that graze or browse by day and by night, most at dusk and at dawn; hunters that go when they are hungry */
-    'moose', 'reindeer', 'caribou', 'reddeer', 'fallow', 'sika', 'roe', 'elk', 'muledeer', 'whitetail', 'chital', 'serow',
+    'moose', 'reindeer', 'caribou', 'reddeer', 'fallow', 'sika', 'roe', 'elk', 'saiga', 'takhi',
+    'muledeer', 'whitetail', 'chital', 'serow',
     'capybara', 'marshdeer', 'krikri', 'mouflon', 'pronghorn', 'pony', 'camargue', 'elephant', 'buffalo', 'eland', 'wildebeest', 'zebra', 'muskox',
     'boar', 'javelina', 'polarbear', 'brownbear', 'blackbear', 'wolf', 'arcticwolf', 'coyote', 'jackal', 'goldenjackal',
-    'redfox', 'arcticfox', 'islandfox', 'arctichare', 'lynx', 'bobcat', 'tiger',
+    'redfox', 'arcticfox', 'corsac', 'islandfox', 'arctichare', 'lynx', 'bobcat', 'tiger',
     'redkangaroo', 'euro', 'dingo', 'culpeo', 'humblotheron', 'crabplover',
     /* birds that feed by the tide, or by touch, whatever the hour; ducks, that feed at night as much as by day; and
        two that stay on the wing over the sea */
@@ -45,7 +46,8 @@ export const KEEPS = {
     'purplesandpiper', 'piedavocet', 'blackneckedstilt', 'europeangoldenplover', 'americangoldenplover', 'ringedplover', 'killdeer',
     'americanoystercatcher', 'yellowcrowned', 'smithlapwing', 'redwattled', 'whiteheadedstilt', 'greyteal', 'blackduck', 'whitefacedheron',
     'southoystercatcher', 'blackstilt', 'wrybill', 'doublebanded', 'royalspoonbill', 'paradiseshelduck', 'blackswan',
-      'nzscaup', 'blueduck',
+    'nzscaup', 'blueduck',
+    'whiteheadedduck', 'sociablelapwing',
     'andeanflamingo', 'jamesflamingo', 'chileanflamingo', 'andeanavocet', 'bairds', 'punateal', 'crestedduck', 'wilsonsphalarope',
     /* a colony of penguins is never still: in its summer the night is hardly dark, and one of each pair is always at sea */
     'gentoo', 'adelie', 'chinstrap',
@@ -61,7 +63,7 @@ export const KEEPS = {
   day: ['hawksbill', 'greenturtle', 'loggerhead', 'youngloggerhead'],
   dayhid: [
     /* to a burrow, a tree or a cliff for the night */
-    'warthog', 'marmot', 'himalayanmarmot', 'plateaupika', 'viscacha', 'baboon', 'macaque', 'rhesus', 'prairiedog',
+    'warthog', 'marmot', 'bobak', 'himalayanmarmot', 'plateaupika', 'viscacha', 'baboon', 'macaque', 'rhesus', 'prairiedog',
     'ringtail', 'sifaka',
     /* game birds that go up into a tree, or under a bush */
     'guineafowl', 'junglefowl', 'greenpheasant', 'gambelquail', 'californiaquail', 'blackgrouse',
@@ -85,7 +87,7 @@ export const KEEPS = {
     'atlanticghost', 'hornedghost', 'pinkghost', 'stimpsonghost', 'caribbeanhermit'
   ],
   nighthid: [
-    'kitfox', 'swiftfox', 'tanuki', 'nightheron', 'barnowl', 'ambarnowl', 'tawnyowl', 'uralowl', 'soldierfish', 'sabresquirrel',
+    'kitfox', 'swiftfox', 'tanuki', 'nightheron', 'barnowl', 'ambarnowl', 'tawnyowl', 'barredowl', 'uralowl', 'soldierfish', 'sabresquirrel',
     'blackbarsoldier', 'longspinesquirrel'
   ],
   dark: [
@@ -103,6 +105,11 @@ KEEPS.day.push(
   'whitenapedflight'
 );
 
+/* those of the rain forest of Borneo (borneo.js) */
+KEEPS.both.push('pygmyelephant', 'beardedpig', 'sambar');
+KEEPS.dayhid.push('longtailedmacaque', 'stormsstork');
+KEEPS.dark.push('largeflyingfox');
+
 /* THE WEATHER, for the birds of the air alone. sun: it sails on air the sun has warmed, or hunts the insects that air
    lifts; there is none under a closed sky, in rain or snow, or before a storm. low: a hunter of insects that comes down
    low with them under a grey sky, but not in rain. A kind that no list names flies in any weather */
@@ -112,9 +119,11 @@ export const SKY = {
   sun: ['swift', 'alpineswift', 'beeeater', 'littleswift', 'whitethroated', 'whitefrontedbeeeater', 'greenbeeeater', 'olivebeeeater'],
   low: [
     'swallow', 'housemartin', 'asianmartin', 'cragmartin', 'cliffswallow', 'violetgreen', 'pacificswallow', 'caribbeanmartin', 'snowyowl', 'mascarenemartin',
-    ...KEEPS.dark, 'barnowl', 'ambarnowl', 'tawnyowl', 'uralowl'
+    ...KEEPS.dark, 'barnowl', 'ambarnowl', 'tawnyowl', 'uralowl', 'barredowl'
   ]
 };
+SKY.sun.push('bluethroatedbeeeater');
+SKY.low.push('ediblenestswiftlet');
 const FAMILY_SKY = {soar: 'sun'};
 
 /* the kinds as nature.js has them get their habit, and what weather they want */

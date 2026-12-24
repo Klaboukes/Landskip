@@ -187,9 +187,9 @@ const KIND = {
   Ardeola: 'heron', Nyctanassa: 'heron', Mycteria: 'stork', Eudocimus: 'ibis', Tringa: 'small', Arenaria: 'small', Charadrius: 'small',
   Limosa: 'small', Vanellus: 'small', Porphyrio: 'small', Lagopus: 'fowl', Lyrurus: 'fowl', Perdix: 'fowl', Alectoris: 'fowl',
   Numida: 'fowl', Callipepla: 'fowl', Phasianus: 'fowl', Tympanuchus: 'fowl', Gallus: 'fowl',
-  Coua: 'roadrunner', Dromas: 'small',
+  Coua: 'roadrunner', Dromas: 'small', Anhinga: 'heron', Aramus: 'ibis',
   Jabiru: 'stork', Theristicus: 'ibis', Chauna: 'goose', Rhea: 'rhea', Jacana: 'small',
-  Neotis: 'bustard',
+  Neotis: 'bustard', Tetrax: 'bustard',
   Tetraogallus: 'fowl',
   Dromaius: 'emu', Ardeotis: 'bustard', Ocyphaps: 'fowl', Geophaps: 'fowl',
   Phoenicoparrus: 'flamingo', Chloephaga: 'goose', Tinamotis: 'fowl',
@@ -212,6 +212,16 @@ const GENERA = {
     tib: 0.19, tar: 0.21, bl: 0.52, bd: 0.24, bw: 0.105, tilt: 0.12, nl: 0.19, nw: 0.11, nt: 0.075, up: [0.07, 0.17], rest: [0.05, 0.05],
     hl: 0.1, hd: 0.08, bk: 0.115, bkw: 0.034, bill: 'heavy', tw: 0.02, toe: 0.22, pace: 0.45, mode: 'peck'
   },
+  /* an anhinga on its stump: upright, short in the leg, a snake of a neck with a dagger at its end, a long broad tail that
+     hangs down. It stands there with its wings held open to dry (openWings) */
+  Anhinga: {
+    tib: 0.07, tar: 0.08, bl: 0.48, bd: 0.17, bw: 0.075, tilt: 0.78, nl: 0.42, nw: 0.062, nt: 0.042, up: [0.06, 0.33],
+      rest: [0.03, 0.14],
+    hl: 0.075, hd: 0.045, bk: 0.12, bkw: 0.016, tail: 'long', tln: 0.8, tup: -0.95, tw: 0.024, thw: 2.6, toe: 0.08
+  },
+  /* a limpkin: a brown wader between a crane and a rail, its long bill a little bent */
+  Aramus: {tib: 0.17, tar: 0.19, bl: 0.46, bd: 0.21, nl: 0.3, nw: 0.07, nt: 0.048, bk: 0.17, bkw: 0.026, bc: 0.3,
+    tw: 0.022, mode: 'probe'},
   Egretta: {bd: 0.15, bw: 0.06, nw: 0.042, nt: 0.028, bk: 0.12, bkw: 0.016, pace: 0.5, str: 1.55},
   /* a night heron: stocky, on short legs, its thick neck drawn in so that the large head sits on the shoulders */
   Nycticorax: {
@@ -344,6 +354,12 @@ const GENERA = {
 /* and what one kind has unlike the others of its genus. A sanderling: a short straight bill, and it runs. At a full run
    its legs would be a blur as well: it goes half a metre a second, with some nine steps */
 const SPECIES = {
+  /* the smallest crane: a short bill, a slender neck */
+  /* a little bustard: for its size it steps out longer than the great ones, on a shorter neck */
+  'Tetrax tetrax': {
+    pace: 0.74, str: 1.5, nl: 0.17, nw: 0.075, nt: 0.05, up: [0.05, 0.24], hl: 0.095, hd: 0.066, bk: 0.055, ring: [0.22, 0.36]
+  },
+  'Grus virgo': {bk: 0.055, nw: 0.045, nt: 0.03},
   /* the tallest cranes go no slower for it: they step as often as the others, a little shorter for their legs */
   'Grus japonensis': {str: 1.11},
   'Grus americana': {str: 1.1},
@@ -364,6 +380,7 @@ function makeBuild(def) {
     kind = KIND[genus] || 'heron',
     build = {...BASE, ...BUILD[kind], ...(GENERA[genus] || {}), ...(SPECIES[def.latin] || {}), kind, genus: genus};
   build.treads = def.treads || 0;
+  build.perch = def.perch || 0;
   build.pl = plumage(def, build, false);
   build.plf = def.fem ? plumage(def, build, true) : null;
   /* where the bill comes down when it feeds on level ground, and how far that is from where it stands */
@@ -407,7 +424,7 @@ function plumage(def, build, female) {
         : belly,
     leg, feet: def.feet || leg,
     bill: def.bill || times(leg, 0.9), face: def.face || null, crown: def.crown || null, plume: def.plume || null,
-    collar: def.collar || null,
+    collar: def.collar || null, tuft: def.tuft || null, bib: def.bib || null,
     tip: def.tip || null, stripe: def.stripe || null, streak: def.streak || null, fleck: def.fleck || null,
     spangle: def.spangle || null, patch: def.patch || null, brow: def.brow || null
   };
@@ -797,6 +814,11 @@ export function wade(group, animal, def, dt, fits, food, time) {
     land = def.hab !== 'shallows',
     snow = !!(food && food.on && land);
   let wantSpeed = 0;
+  /* one that sits on its stump stays there */
+  if (build.perch) {
+    animal.t = 9;
+    animal.st = animal.grazes = 0;
+  }
   if (run) animal.t = 1;
   animal.t -= dt;
   if (build.mode === 'surf' && !group.show) runWithWaves(group, animal, def, size, time, fits);
@@ -915,7 +937,8 @@ export function wade(group, animal, def, dt, fits, food, time) {
      asleep on one leg, nor one that holds still to be looked at */
   if (!animal.st) {
     let windTurn = 0;
-    if (!animal.grazes && !animal.one && animal.ol < 0.03 && WIND.k > 0.4 && !WIND.under && !group.show) {
+    if (!animal.grazes && !animal.one && animal.ol < 0.03 && WIND.k > 0.4 && !WIND.under && !group.show &&
+      !build.perch) {
       const turnToWind = Math.atan2(Math.sin(WIND.az + Math.PI - animal.h), Math.cos(WIND.az + Math.PI - animal.h));
       windTurn = clamp(turnToWind * 0.5, -0.3, 0.3) * Math.min(build.turn, 1) * smooth(0.1, 0.3, Math.abs(turnToWind));
     }
@@ -1078,11 +1101,81 @@ const legKnee = new Float64Array(6),
   TOES_TWO = [0, 0.3],
   TOES_THREE = [-0.5, 0, 0.5];
 
-/* where a foot of it comes down: on the ground, or, of one that walks on lily pads (treads), on what lies on the water */
-const footing = (build, x, z) => (build.treads ? Math.max(heightAt(x, z), SEA + 0.06) : heightAt(x, z));
+/* where a foot of it comes down: on the ground, on the stump it sits on (perch: how high that is), or, of one that walks on lily pads (treads), on what lies on the water */
+const footing = (build, x, z) => build.perch ? Math.max(heightAt(x, z),
+  SEA) + build.perch : (build.treads ? Math.max(heightAt(x, z), SEA + 0.06) : heightAt(x, z));
 
 /* how many feathers cover the folded wing of one that stands large: two rows of them */
 const WING_FEATHERS = 12;
+
+/* THE STUMP it sits on: what is left of a cypress, standing in the water, broken off, wider at its foot */
+const STUMP = [0.24, 0.215, 0.18];
+function stump(build, def, unit, shade, tone, masses, fine) {
+  const top = -0.005 * unit,
+    foot = -build.perch - 0.25,
+    wide = 0.19;
+  strokeIndex = 260;
+  stroke(0, foot, 0, 0, (top + foot) * 0.5, 0, 0.02, top + 0.02, 0, wide, shade(times(STUMP, 0.62), tone),
+    shade(STUMP, tone * 0.85), 0, 0.2, -0.05, 1);
+  stroke(0, foot, 0, 0, foot + 0.3, 0, 0, foot + 0.62, 0, wide * 1.75, shade(times(STUMP, 0.5), tone),
+    shade(times(STUMP, 0.7), tone), 1, 0.2, -0.04, 1);
+  for (let k = 0; k < 4; k++) {
+    const angle = k * 1.57 + 0.5,
+      out = wide * 0.42,
+      colour = shade(times(STUMP, k & 1 ? 0.55 : 1.15), tone);
+    stroke(
+      Math.cos(angle) * out * 1.6, foot, Math.sin(angle) * out * 1.6, Math.cos(angle) * out, (top + foot) * 0.5,
+        Math.sin(angle) * out,
+      Math.cos(angle) * out * 0.7, top + 0.05 + 0.05 * (k % 3), Math.sin(angle) * out * 0.7, wide * 0.3, colour, colour,
+        1, 0.4, -0.02, k < 2 ? masses : fine
+    );
+  }
+}
+/* THE WINGS HELD OPEN to dry: from the shoulder up to the wrist, out along the hand, and all the long feathers hanging
+   from that line side by side; over them a band of silver, the coverts. The wind stirs them a little */
+const LONG_FEATHERS = 9;
+function openWings(animal, colours, unit, alongAt, upAt, ratio, shade, side, time, masses, fine) {
+  const shoulderAlong = alongAt(0.3, ratio * 0.2),
+    shoulderUp = upAt(0.3, ratio * 0.2),
+    silver = shade(colours.spangle || colours.c1, 1);
+  for (let sign = -1; sign <= 1; sign += 2) {
+    const tone = sign === side ? 1 : 0.82,
+      arm = share => [
+        shoulderAlong - unit * (0.03 + 0.05 * share),
+          shoulderUp + unit * (0.13 * Math.sin(Math.min(1, share * 1.9) * 1.7) - 0.05 * share * share),
+        sign * unit * (0.06 + 0.56 * share)
+      ];
+    for (let k = 0; k < LONG_FEATHERS; k++) {
+      const share = (k + 0.4) / LONG_FEATHERS,
+        [along, up, out] = arm(share),
+        long = unit * (0.36 + 0.06 * Math.sin(share * 3) - 0.06 * share),
+        fan = unit * lerp(-0.05, 0.2, share * share),
+        stir = Math.sin(time * 1.7 + k * 0.7 + animal.seed * 9) * unit * 0.006,
+        dark = shade(colours.prim, tone * (k & 1 ? 0.9 : 1.15));
+      strokeIndex = 280 + k + (sign + 1) * 12;
+      stroke(
+        along, up, sign * (Math.abs(out)), along - unit * 0.02 + stir, up - long * 0.5, out + sign * fan * 0.5,
+          along - unit * 0.05 + stir * 2, up - long,
+        out + sign * fan, unit * 0.092, dark, dark, k > 5 ? 1 : 0, 0.3, -0.012, masses
+      );
+    }
+    for (let k = 0; k < 5; k++) {
+      const [along, up, out] = arm((k + 0.5) / 5.6);
+      strokeIndex = 330 + k + (sign + 1) * 6;
+      stroke(
+        along, up - unit * 0.015, out - sign * unit * 0.05, along, up - unit * 0.05, out, along, up - unit * 0.1,
+          out + sign * unit * 0.045, unit * 0.055,
+        times(silver, tone * (k & 1 ? 0.85 : 1)), times(silver, tone * 0.7), 2, 0.5, -0.004, masses
+      );
+    }
+    const [a0, u0, s0] = arm(0),
+      [a1, u1, s1] = arm(0.45),
+      [a2, u2, s2] = arm(1),
+      edge = shade(times(colours.c1, 1.2), tone);
+    strokeIndex = 350 + sign;
+    stroke(a0, u0, s0, a1, u1 + unit * 0.012, s1, a2, u2, s2, unit * 0.05, edge, edge, 1, 0.2, 0.004, masses);
+  }
+}
 
 export function wader(layer, opacity, birthSecond, animal, def, time) {
   const size = def.size * animal.s,
@@ -1312,6 +1405,8 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
       }
     }
   }
+  if (build.perch) stump(build, def, unit, shade, nearShade, showMasses, showFine);
+  if (def.dries) openWings(animal, colours, unit, alongAt, upAt, ratio, shade, side, time, showMasses, showDetail);
   /* THE BODY: an egg from the tail to the breast, and the breast across it, so that it has a front as well as a side */
   strokeIndex = 0;
   stroke(
@@ -1642,6 +1737,24 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
         neckAlongAt(0.48) + stripeBack * 0.6, neckUpAt(0.48), sweep * 0.4 + side * neckThin * 0.2, neckThin * 0.62,
         stripeColour, stripeColour, 1, 0.3, 0.014, showMasses
       );
+    } else if (colours.bib !== null) {
+      /* the black runs from the face down the front of the neck and hangs before the breast; the back of the neck has the
+         grey of the body */
+      const long = Math.hypot(headAlong - baseAlong, headUp - baseUp),
+        grey = shade(c1, nearShade);
+      stroke(
+        baseAlong, baseUp, 0, midAlong - neckThin * 0.3, midUp, sweep * 0.4, headAlong, headUp, sweep, (neckWidth + neckThin) * 0.5,
+        grey, grey, 0, 0.15, 0.006, 1
+      );
+      stroke(
+        baseAlong + neckWidth * 0.3, baseUp - long * 0.02, 0, midAlong + neckThin * 0.2, midUp, sweep * 0.4, headAlong, headUp, sweep,
+        (neckWidth + neckThin) * 0.42, neckColour, neckHeadColour, 0, 0.15, 0.008, 1
+      );
+      strokeIndex = 17;
+      stroke(
+        midAlong * 0.4 + baseAlong * 0.6 + neckThin * 0.4, midUp * 0.4 + baseUp * 0.6, 0, baseAlong + neckWidth * 0.85, baseUp - long * 0.06,
+        0, baseAlong + neckWidth * 0.75, baseUp - long * 0.42, 0, neckWidth * 0.75, neckColour, neckColour, 1, 0.35, 0.02, showMasses
+      );
     } else if (kink < 0.07)
       stroke(
         baseAlong, baseUp, 0, midAlong, midUp, sweep * 0.4, headAlong, headUp, sweep, (neckWidth + neckThin) * 0.5,
@@ -1926,6 +2039,17 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
       headAlongAt(0.5, -0.4), headUpAt(0.5, -0.4), cheekSide, headAlongAt(0.3, -0.18), headUpAt(0.3, -0.18), cheekSide,
       headAlongAt(0.14, 0.16), headUpAt(0.14, 0.16), cheekSide, headDepth * 0.5, cheekColour, cheekColour, 2, 0.3,
       0.036, showDetail
+    );
+  }
+  /* a demoiselle: a white plume from behind the eye, that hangs over the nape, and long black feathers from the throat
+     down before the breast */
+  if (colours.tuft !== null) {
+    const tuftColour = shade(colours.tuft, nearShade),
+      tuftSide = headSide + side * headDepth * 0.36;
+    strokeIndex = 56;
+    stroke(
+      headAlongAt(0.36, 0.05), headUpAt(0.36, 0.05), tuftSide, headAlongAt(-0.1, 0.02), headUpAt(-0.1, 0.02), tuftSide,
+      headAlongAt(-0.62, -0.75), headUpAt(-0.62, -0.75), tuftSide * 0.9, headDepth * 0.5, tuftColour, tuftColour, 1, 0.35, 0.038, showDetail
     );
   }
   /* the eye */

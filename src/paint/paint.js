@@ -16,19 +16,26 @@ import {
   valueNoise, fbm, groundAt, woodAt, fieldAt, reefAt, gardenAt, LAYOUTS, inBelt
 } from '../world/world.js';
 import {
-  STROKE_SIZE, layer, put, lie, more, uniforms, commonGLSL, strokeMesh, strokeMat, plainMat, weather, passing, FINE, fine,
+  STROKE_SIZE, layer, put, lie, more, uniforms, commonGLSL, strokeMesh, strokeMat, plainMat, weather, inBanks, passing,
+    FINE, fine,
   GROUND, uGround
 } from './brush.js';
 import {paintPeaks} from './peaks.js';
-import {paintRanges} from './ranges.js';
+import {paintInselbergs, paintRanges} from './ranges.js';
+import {paintForestRidges, paintFarWood} from './forestridges.js';
 import {paintCones} from './cones.js';
 import {lavaColour, heaved} from './lavas.js';
 import {paintVolcanoes} from './volcanoes.js';
+import {paintTowers} from './towers.js';
 import {paintCrust} from './saltcrust.js';
+import {paintBareGround} from './bareground.js';
+import {driftAt, paved} from '../world/bareland.js';
 import {openShower, moveShower} from './curtain.js';
 import {makeBeams} from './beams.js';
 import {makeBergs} from './bergs.js';
-import {sandShare, sandColour, sandLit, bakeOpen, openAt, faceOf, brushWay, clearOf, duneSkin, duneStrokes} from './sands.js';
+import {makeTowers} from './sandstone.js';
+import {sandShare, sandColour, sandLit, bakeOpen, openAt, rippled, rippleAt, faceOf, brushWay, clearOf, duneSkin,
+  duneStrokes} from './sands.js';
 import {makeAfloat} from '../plants/afloat.js';
 import {bergFoot, guanoAt} from '../world/icecoast.js';
 import {dayOf, dayAt, wayTo, underWater, hourOf, wordsAt, weatherOf} from '../world/day.js';
@@ -595,6 +602,8 @@ function setLight(given) {
   {
     const bank = sky.bank,
       mist = sky.mist || 0,
+      /* a forest that breathes (breath, of its region): its mist reaches up among the crowns and lies in banks */
+      breath = W.biomeDef.breath,
       R = mkRng(W.seed * 29 + 3),
       snowDrift =
         (0.18 + 0.3 * R()) * Math.min(WIND.k, 1.2); /* snowDrift: how fast the falling snow drifts with the wind */
@@ -607,8 +616,12 @@ function setLight(given) {
        world 12) mist of a few units lay under everything the eye looks at. And a low sun is drawn out into a path on
        the water as the moon is */
     uniforms.uMist.value.set(
-      UNDER ? 0 : mist * 0.042,
-      (mist > 0 || given) && !UNDER ? Math.max(sky.mistH, (given ? given.high : landHigh()) + 0.4 * sky.mistH) : 4,
+      UNDER ? 0 : mist * 0.042 * (breath ? breath.thick : 1),
+      (mist > 0 || given) && !UNDER
+        ? breath
+          ? breath.high + 0.3 * (given ? given.high : landHigh())
+          : Math.max(sky.mistH, (given ? given.high : landHigh()) + 0.4 * sky.mistH)
+        : 4,
       UNDER ? 0 : Math.min(1, mist * 0.95),
       UNDER
         ? 0
@@ -616,7 +629,10 @@ function setLight(given) {
           ? 0.8 * (given ? given.moonlit : 1)
           : -0.8 * smooth(17, 9, SUNEL) * SUNK
     );
-    if (!given) weather(!UNDER && mist > 0);
+    if (!given) {
+      weather(!UNDER && mist > 0);
+      inBanks(!UNDER && mist > 0 && !!breath);
+    }
     uniforms.uSnow.value.set(WIND.x * snowDrift, WIND.z * snowDrift, UNDER ? 0 : sky.snow || 0, 1);
     snowFalls = !UNDER && sky.snow > 0;
     const light = luma(look.sun) + luma(look.amb),
@@ -654,7 +670,7 @@ function setLight(given) {
       snowLit = lit(SNOW, upNormal, 1, SEA + 0.1, 0.97),
       iceLit = lit([0.36, 0.44, 0.5], upNormal, 1, SEA);
     uniforms.uIce.value = UNDER ? 0 : W.ice || 0;
-    uniforms.uSurf.value = W.lagoon ? (W.ground.own < 0 ? 0 : 0.1) : W.biomeDef.creeks ? 0.12 : W.biomeDef.still ? 0.03 : 1; /* no surf runs up a
+    uniforms.uSurf.value = W.lagoon ? (W.ground.own < 0 || W.biomeDef.oasis ? 0 : 0.1) : W.biomeDef.still ? (W.biomeDef.still > 1 ? 0 : 0.03) : W.biomeDef.creeks ? 0.12 : 1; /* no surf runs up a
       creek, nor over a salt lake, nor on still water (still) */
     if (W.pool) uniforms.uStill.value.set(W.pool.x, W.pool.z, W.pool.r * W.pool.long * 1.3);
     else uniforms.uStill.value.set(1e6, 1e6, 1);
@@ -669,7 +685,8 @@ function setLight(given) {
     const brine = W.ground.brine ? lit(W.ground.brine, [0, 1, 0], 1, SEA, 1) : ZERO;
     uniforms.uBrine.value.set(...brine, UNDER ? 0 : W.ground.own || 0);
   }
-  uniforms.uLit.value.set(...lightIn.map(v => Math.max(0.004, level + (v - level) * contrast)));
+  if (W.ground.shoal && !UNDER) uniforms.uLit.value.set(...lit(W.ground.shoal, [0, 1, 0], 1, SEA, 1)); /* the shallows of a coloured lake */
+  else uniforms.uLit.value.set(...lightIn.map(v => Math.max(0.004, level + (v - level) * contrast)));
 }
 /* the light of a world; and of a reef with land on it both lights: the water's first (the clear water of a lagoon,
    under this world's sky and sun), kept as what it gives the brush, then the land's, which stays: everything is
@@ -991,7 +1008,7 @@ export function sunVis(x, y, z, way = SUN) {
     visible = Math.min(visible, clamp((rayY - ground) / (reach * 0.045) + 0.55, 0, 1));
     if (visible <= 0) return 0;
   }
-  return visible;
+  return W.stacks ? visible * W.stacks.sun(x, y, z, way) : visible; /* and past the towers of rock */
 }
 function bakeShade() {
   const cell = MAP / (GRID - 1),
@@ -1061,6 +1078,10 @@ function lightOn(nx, ny, nz, vis, y) {
     lightValue[0] = SUNC[0] * direct * 0.55 + AMBIENT[0] * 0.5 * soft;
     lightValue[1] = SUNC[1] * direct * 1.05 + AMBIENT[1] * soft;
     lightValue[2] = SUNC[2] * direct * 1.5 + AMBIENT[2] * 0.95 * soft;
+    /* water brown with silt lets no blue through: there the edge of a river was a hem of turquoise (silt) */
+    if (W.ground.silt)
+      for (let i = 0; i < 3; i++) lightValue[i] = (SUNC[i] * direct * 0.8 + AMBIENT[i] * 0.6 * soft) * [1, 0.86,
+        0.66][i];
     if (reefLight > 0) {
       const down = Math.exp(-(SEA - y) * 0.02);
       for (let i = 0; i < 3; i++)
@@ -1146,6 +1167,30 @@ export let CANOPY = [
   0.06, 0.12, 0.05
 ]; /* the woods seen from far off, as one tone: what this world's trees have for leaves */
 export const colOf = def => (def.col && !Array.isArray(def.col) ? def.col[W.season] || def.col.all : def.col);
+/* FEATHER GRASS IN FLOWER (silk, in steppe.js): the land it stands on has the sheen of its plumes, far past where they
+   are painted one by one. A world has two grasses, each with its own stretches (grasses, in flora.js: the same sum).
+   silkAt: how much of the ground there it covers, 0 to 1, and in SILK_COL its colour */
+let SILKS = [];
+const SILK_COL = [0, 0, 0];
+function silkAt(x, z) {
+  if (!SILKS.length) return 0;
+  const second = smooth(0.45, 0.55, fieldAt(W, x, z, 7));
+  let all = 0;
+  SILK_COL[0] = SILK_COL[1] = SILK_COL[2] = 0;
+  for (const {col, only, first} of SILKS) {
+    const share = only ? 1 : first ? 1 - second : second;
+    all += share;
+    for (let i = 0; i < 3; i++) SILK_COL[i] += col[i] * share;
+  }
+  if (all > 0) for (let i = 0; i < 3; i++) SILK_COL[i] /= all;
+  return all;
+}
+/* A RIM ROUND THE WATER (where: 'rim'): glasswort stands in a band along the edge of a salt lake, from where its foot is
+   wet to where the ground is dry: how thick, at a height above the water */
+let RIMS = [];
+export const rimAt = (entry, x, z, above) =>
+  smooth(0.04, 0.16, above) * (1 - smooth(0.7, 1.45, above + (valueNoise(x * 0.3 + W.nx, z * 0.3 + W.nz) - 0.5) * 0.7)) *
+  smooth(0.3, 0.46, fieldAt(W, x, z, entry.k + 5));
 export function fieldMask(field, x, z, elevation) {
   const from = W.banks.grass[0] + 0.2;
   if (elevation < from) return 0;
@@ -1245,7 +1290,19 @@ export function groundAlb(x, z, height, ny) {
   /* bare earth with hummocks of grass on it (tufts, their colour): past where they are painted one by one a touch in
      five has it, or the far land would be all earth */
   if (ground.tufts)
-    colour = mix3(colour, ground.tufts, 0.75 * smooth(0.55, 0.7, n3) * smooth(0.34, 0.52, n1) * smooth(1.4, 2.6, elevation));
+    colour = mix3(
+      colour, ground.tufts,
+      biome.drifts
+        ? 0.9 * driftAt(W, x, z) * (0.45 + 0.55 * smooth(0.4, 0.62, n3)) * (W.dunes ? 1 - W.dunes.panAt(x, z) : 1)
+        : 0.75 * smooth(0.55, 0.7, n3) * smooth(0.34, 0.52, n1) * smooth(1.4, 2.6, elevation)
+    );
+  /* a pavement of dark pebbles on a gravel plain (pave, its colour), with pale gravel beside it (bareland.js) */
+  if (ground.pave) {
+    const stony = paved(W, x, z);
+    if (stony > 0) colour = mix3(colour, times(ground.pave, 0.8 + 0.4 * n3), stony * 0.88);
+  }
+  const silk = silkAt(x, z);
+  if (silk > 0) colour = mix3(colour, SILK_COL, silk * (0.36 + 0.3 * smooth(0.3, 0.7, n1) + 0.24 * smooth(0.45, 0.8, n3)));
   /* a bog in dry country (moor, its colour): green as far as the water reaches, and the dry ground begins where it ends */
   if (ground.moor) colour = mix3(times(ground.moor, 0.75 + 0.5 * n1), colour, smooth(1.5, 3, elevation + (n1 - 0.5) * 1.6));
   if (elevation > W.banks.grass[0] + 0.2)
@@ -1258,6 +1315,7 @@ export function groundAlb(x, z, height, ny) {
         ? 0.45 + 1.1 * smooth(0.4, 0.66, n3) /* a kind of many colours is seen from far as a field of all of them */
         : ground.tufts
         ? 0.1 + 1.3 * smooth(0.58, 0.8, n3) /* on bare earth hardly a veil, and more in the touches */
+        : field.touches ? 0.25 + 1.7 * smooth(0.5, 0.68, n3)
         : field.tint < 0.2 ? 0.6 + 1.7 * smooth(0.52, 0.78, n3) : 0.75 + 0.5 * n4;
       if (amount > 0) colour = mix3(colour, hues ? hues[Math.floor(n1 * 61) % hues.length] : field.col,
         Math.min(1, amount * field.tint * touches));
@@ -1315,6 +1373,9 @@ export function groundAlb(x, z, height, ny) {
       line = 1 - smooth(0.1, 0.24, Math.abs(step - Math.floor(step) - 0.5));
     colour = mix3(colour, ground.sand, 0.7 * line * smooth(0.38, 0.55, n1 + 0.25 * (n4 - 0.5)) * (1 - smooth(3, 6, elevation)));
   }
+  if (RIMS.length && elevation > 0 && elevation < 1.9)
+    for (const rim of RIMS)
+      colour = mix3(colour, rim.col, rimAt(rim.low, x, z, elevation) * rim.tint * (0.55 + 0.45 * smooth(0.25, 0.6, n3)));
   /* dunes: their sand, and the pale clay of the pans between them (world/dunes.js) */
   if (W.dunes && elevation > 0) {
     const pan = W.dunes.panAt(x, z);
@@ -1640,8 +1701,22 @@ function buildGround(k, lv, strokes, base, early, time) {
     /* on bare lava the brush follows its folds, in shorter strokes that each catch the light their own way (lavas.js) */
     const rocky = W.lava && W.lava.at(x, z) > 0.5;
     if (rocky) len *= 0.72;
+    /* bare sand has the wind's ripples: each stroke lies along one, on the side in the light or the other (sands.js) */
+    let ripple = null;
+    if (lv && !sand && W.biomeDef.ripples && R() < rippled(W, heightAt(x, z) - SEA, 1 - normalAt(x, z)[1])) {
+      const wide = lv > 1 ? 1.9 : 4.6,
+        side = R() < 0.5 ? 1 : -1;
+      ripple = rippleAt(W, x, z, wide);
+      x -= ripple.nx * (ripple.off - side * wide * 0.2);
+      z -= ripple.nz * (ripple.off - side * wide * 0.2);
+      ripple.side = side;
+      len *= 1.2;
+      widthRatio = (wide * between(0.26, 0.4)) / len;
+    }
     const height = heightAt(x, z),
-      normal = sand && sand.close ? faceOf(W.dunes.near(x, z)) : normalAt(x, z),
+      flatNormal = sand && sand.close ? faceOf(W.dunes.near(x, z)) : normalAt(x, z),
+      normal = ripple ? norm([flatNormal[0] + ripple.nx * ripple.side * 0.36, flatNormal[1],
+        flatNormal[2] + ripple.nz * ripple.side * 0.36]) : flatNormal,
       elevation = height - SEA,
       steep = 1 - normal[1];
     /* rock runs down the fall line, sand runs along the water. The rest is swept as the sky is: along the lie of
@@ -1673,10 +1748,11 @@ function buildGround(k, lv, strokes, base, early, time) {
           : Math.abs(elevation) < 3
             ? fallAngle + Math.PI / 2 + (R() - 0.5) * 0.3
             : meadow + (R() - 0.5) * (lv ? 0.8 : 0.55);
-    const way = sand ? sand.at[2] : rocky && !bed ? W.lava.folds(x, z) + (R() - 0.5) * 0.9 : angle;
+    const way = ripple ? ripple.way + (R() - 0.5) * 0.12 : sand ? sand.at[2] : rocky && !bed ? W.lava.folds(x,
+      z) + (R() - 0.5) * 0.9 : angle;
     dx = Math.cos(way);
     dz = Math.sin(way);
-    if (!sand && !rocky && !bed && steep <= 0.2 && Math.abs(elevation) >= 3 && R() < 0.25) {
+    if (!sand && !rocky && !ripple && !bed && steep <= 0.2 && Math.abs(elevation) >= 3 && R() < 0.25) {
       len *= between(1.5, 2.3);
       widthRatio *= 0.62;
     }
@@ -1693,7 +1769,8 @@ function buildGround(k, lv, strokes, base, early, time) {
       colour = sand
         ? sandLit(albedo, normal, openAt(x, z), height, gain)
         : lit(
-            albedo, rocky && elevation > -0.5 ? heaved(normal, x, z) : normal, W.dunes ? openAt(x, z) : shadeAt(x, z), height, gain
+            albedo, rocky && elevation > -0.5 ? heaved(normal, x, z) : normal, W.dunes || W.stacks ? openAt(x,
+              z) : shadeAt(x, z), height, gain
           );
     const startX = x - dx * halfLen,
       startZ = z - dz * halfLen,
@@ -1728,6 +1805,7 @@ function buildGround(k, lv, strokes, base, early, time) {
     if (grassy && elevation > W.banks.grass[0] && steep < 0.4)
       strokes.a[at + 28] =
         grassy *
+        (1 + 0.8 * silkAt(x, z)) /* nothing shows the wind as its plumes do */ *
         (W.dunes ? 1 - W.dunes.bareAt(x, z) : rocky ? 0 : 1) *
         smooth(W.banks.grass[0], W.banks.sand[1], elevation) *
         (1 - smooth(0.16, 0.4, steep)) *
@@ -2130,6 +2208,9 @@ const skyMesh = hang(
 const farMesh = hang(
   strokeMesh(farStrokes, strokeMat(COMMON, ['WORLD', 'FAR', 'RELIT 2'], {blend: true, depthTest: false, minPx: 3}), 4), 2
 );
+/* the canopy of a rain forest past the last of its trees (forestridges.js) */
+const farWood = layer(16),
+  farWoodMesh = hang(strokeMesh(farWood, strokeMat(COMMON, ['WORLD', 'LENS 1.', 'CULL', 'RELIT 2'])), 7);
 /* far ranges: rows of broad strokes that run along the skyline, the crest first and the foot in the haze last, hardly
    more than a breath of colour. Each world has its own, some none at all. Where a world has real mountains round it
    (W.peaks) those stand there instead. */
@@ -2154,9 +2235,28 @@ function paintFar() {
     farMesh.sync();
     return;
   }
+  /* granite towers over a field of ice (towers.js) */
+  if (W.biomeDef.towers) {
+    paintTowers(farStrokes, W);
+    farMesh.sync();
+    return;
+  }
+  /* forested ridges, one behind the other (forestridges.js) */
+  if (W.biomeDef.ridges) {
+    paintForestRidges(farStrokes, W);
+    farMesh.sync();
+    return;
+  }
   /* low ranges of bare rock, in the colour of that rock (ranges.js) */
   if (W.biomeDef.ranges) {
     paintRanges(farStrokes, W);
+    farMesh.sync();
+    return;
+  }
+  /* single hills of granite out on the plain (ranges.js) */
+  const inselbergs = W.biomeDef.inselbergs && W.biomeDef.inselbergs[W.layout];
+  if (inselbergs) {
+    paintInselbergs(farStrokes, W, inselbergs);
     farMesh.sync();
     return;
   }
@@ -2422,6 +2522,7 @@ const lightWater = makeBeams(COMMON, hang);
 const bergs = makeBergs(COMMON, hang, {
   lit, glowOf, SUN, startTime: () => startTime, under: UNDER_THE_SEA, lightReef, heightAt
 });
+const towers = makeTowers(COMMON, hang, {glowOf, SUN, startTime: () => startTime, skin: () => terrainMesh.material, scene});
 const afloat = makeAfloat(COMMON, hang, {lit, glowOf, startTime: () => startTime});
 
 /* =====================================================================
@@ -2895,11 +2996,21 @@ export function setWorld(world, time) {
     : world.low
         .filter(entry => entry.def.kind === 'flower' && entry.def.where !== 'field')
         .map(entry => ({k: entry.k, col: colOf(entry.def), amount: entry.amount, where: entry.def.where}));
+  {
+    const grasses = world.low.filter(entry => entry.def.kind === 'grass');
+    SILKS = grasses
+      .map((entry, i) => ({col: entry.def.silk, only: grasses.length < 2, first: !i}))
+      .filter(silk => silk.col);
+    RIMS = world.low
+      .filter(entry => entry.def.where === 'rim')
+      .map(entry => ({low: entry, col: colOf(entry.def), tint: entry.def.tint}));
+  }
   FIELDS = world.low
     .filter(entry => entry.def.where === 'field' || (entry.def.kind === 'cushion' && entry.def.where === 'meadow'))
     .map(entry => ({
       k: entry.k, col: colOf(entry.def), th: lerp(0.6, 0.5, entry.amount) + (entry.def.rare || 0),
-      tint: entry.def.tint ? entry.def.tint : entry.def.kind === 'grass' ? 0.55 : entry.def.kind === 'cushion' ? 0.22 : 0.1, low: entry
+      tint: entry.def.tint ? entry.def.tint : entry.def.kind === 'grass' ? 0.55 : entry.def.kind === 'cushion' ? 0.22 : 0.1, low: entry,
+      touches: entry.def.touches
     }));
   {
     let sum = [0, 0, 0],
@@ -2919,7 +3030,7 @@ export function setWorld(world, time) {
   openShower(world);
   setLights();
   bakeShade();
-  if (W.dunes) bakeOpen();
+  if (W.dunes || W.stacks) bakeOpen();
   beginDay();
   uploadHeights();
   paintTerrain();
@@ -2938,13 +3049,18 @@ export function setWorld(world, time) {
   broadMesh.sync();
   paintSky();
   paintFar();
+  farWood.n = 0;
+  if (W.biomeDef.ridges) paintFarWood(farWood, W);
+  farWoodMesh.sync();
   paintDunes();
   bergs.paint(W);
+  towers.paint(W, day);
   afloat.paint(W);
   paintCracks();
   crackMesh.sync();
   crustStrokes.n = 0;
   if (W.lagoon && W.lagoon.crust) paintCrust(crustStrokes, W, startTime);
+  if (W.biomeDef.drifts) paintBareGround(crustStrokes, W, startTime);
   crustMesh.sync();
   if (hooks.world) hooks.world(world, time);
   beginShades();
@@ -3095,7 +3211,8 @@ let view = null;
 function ranksFrom() {
   /* a plant far off is a few pixels: half the pieces to a stroke will do, then a quarter, and fewer strokes (ranked). A
      narrow lens brings it nearer. Of a quarter a pointed stroke is a bare diamond: on a stretched picture (FINE) that
-     is large enough to see, and it stays at half */
+     is large enough to see, and it stays at half; so does it on a giant that stands twice as high as other trees, against
+     the sky (canopy, of its region) */
   if (W.reef) reefRanks(DIVED ? -1 : Math.max(cam.y - SEA, 0.01));
   for (const region of regions) if (region.pl) for (const part of region.pl.parts) ranked(part, view.lensZoom);
 }
@@ -3182,7 +3299,7 @@ function paintPicture(air, water, piece = null) {
               : part.cut
                 ? part.d * lensZoom < 75
                   ? 0
-                  : part.d * lensZoom < 180 || FINE
+                  : part.d * lensZoom < (W.biomeDef.canopy ? 420 : 180) || FINE
                     ? 1
                     : 2
                 : region.d * lensZoom < 85

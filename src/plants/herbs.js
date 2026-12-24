@@ -72,7 +72,8 @@ const FINE = 0.935,
    fingers (spikes from one point), flag (combs that stand out sideways), nod (hanging spikelets), tuft (bunches of red
    spikelets down the stem), dark (a sedge's small dark spikes); hn: how many stems of them; hc: their colour; fern,
    sasa: fronds, broad leaves on canes; hummock: a round cushion of stiff needles on bare earth (spinifex);
-   tussock: a sheaf that stands by itself on bare ground and falls open to all sides (ichu) */
+   tussock: a sheaf that stands by itself on bare ground and falls open to all sides (ichu); loose: thinner in its heart,
+   and from afar still blades, not a cushion */
 const GBASE = {
   turf: 0, n: 4, fine: 3, wide: 1, fan: 0.5, stiff: 0.4, head: 'airy', hn: 1, hc: [0.5, 0.42, 0.26], tall: 1.15, body: 1
 };
@@ -95,20 +96,29 @@ const GRASS = {
   cynodon: {turf: 1, fine: 3, wide: 0.8, fan: 0.8, head: 'fingers', fingers: 4, hc: [0.42, 0.38, 0.24], tall: 1.1},
   panicum: {fine: 4, fan: 0.4, stiff: 0.55, head: 'airy', hn: 2, hc: [0.55, 0.36, 0.28], tall: 1.25},
   schizachyrium: {fine: 5, wide: 0.7, fan: 0.35, stiff: 0.8, head: 'plume', hn: 1, hc: [0.62, 0.46, 0.34], tall: 1.05},
+  /* cogon: upright blades that turn red at the tip, and a silver-white plume like a cat's tail */
+  imperata: {fine: 4, wide: 1.1, fan: 0.4, stiff: 0.75, head: 'plume', hn: 1, hc: [0.86, 0.84, 0.78], tall: 1.15},
   fern: {fern: 1, head: ''}, sasa: {sasa: 1, head: ''},
   triodia: {hummock: 1, head: ''},
-  ichu: {tussock: 1, fan: 0.55, head: 'plume'}, fescue: {tussock: 1, fan: 0.85, head: ''},
   /* a snow tussock: it falls open far, and its long tips hang; hard tussock: a stiff low tuft */
-  chionochloa: {tussock: 1, fan: 1, head: 'plume'}, hardtussock: {tussock: 1, fan: 0.6, head: ''}
+  chionochloa: {tussock: 1, fan: 1, head: 'plume'}, hardtussock: {tussock: 1, fan: 0.6, head: ''},
+  /* feather grass: fine stiff blades, and in flower a sheaf of long silver plumes that all stream the way the wind blows */
+  silk: {n: 3, fine: 4, wide: 0.5, fan: 0.4, stiff: 0.7, head: 'silk', hn: 6, tall: 1, body: 0.85},
+  ichu: {tussock: 1, fan: 0.55, head: 'plume'}, fescue: {tussock: 1, fan: 0.85, head: ''},
+  stipagrostis: {tussock: 1, loose: 1, fan: 0.62, head: 'plume'}
 };
 const GKIND = {
   Poa: 'poa', Festuca: 'festuca', Deschampsia: 'deschampsia', Holcus: 'holcus', Themeda: 'themeda',
   Andropogon: 'andropogon', Carex: 'carex', Paspalum: 'paspalum', Hilaria: 'hilaria', Chloris: 'chloris',
   Cenchrus: 'cenchrus', Avena: 'avena', Muhlenbergia: 'muhlenbergia', Bouteloua: 'bouteloua', Porteresia: 'porteresia',
   Nephrolepis: 'fern', Sasa: 'sasa', Stipa: 'avena', Hyparrhenia: 'andropogon', Cynodon: 'cynodon',
+  Imperata: 'imperata', 'Axonopus compressus': 'cynodon',
+  'Stipa pennata': 'silk', 'Stipa lessingiana': 'silk',
+  'Stipa capillata': 'deschampsia',
   Panicum: 'panicum', Schizachyrium: 'schizachyrium', Triodia: 'triodia',
-  Jarava: 'ichu', 'Festuca orthophylla': 'fescue', Chionochloa: 'chionochloa', 'Festuca novae-zelandiae': 'hardtussock',
-  'Poa cita': 'chionochloa', Parablechnum: 'fern', Lomaria: 'fern'
+  Pappostipa: 'stipagrostis', Blechnum: 'fern', Jarava: 'ichu', Stipagrostis: 'stipagrostis', 'Festuca orthophylla': 'fescue',
+  Chionochloa: 'chionochloa', 'Festuca novae-zelandiae': 'hardtussock', 'Poa cita': 'chionochloa',
+  Parablechnum: 'fern', Lomaria: 'fern'
 };
 
 /* REEDS. leaf: ranks (blades that leave the culm in turn and arch over), straight (blades as tall as the plant), none;
@@ -117,6 +127,7 @@ const REED = {
   Phragmites: {leaf: 'ranks', head: 'plume', hc: [0.3, 0.18, 0.16], lean: 0.12},
   Typha: {leaf: 'straight', head: 'club', hc: [0.16, 0.07, 0.03], lean: 0.06},
   Cyperus: {leaf: 'none', head: 'mop', hc: 0, lean: 0.14},
+  Schoenoplectus: {leaf: 'straight', head: 'plume', hc: [0.3, 0.17, 0.09], lean: 0.07},
   Arundo: {leaf: 'ranks', head: 'plume', hc: [0.6, 0.5, 0.4], lean: 0.08, stout: 1.4}
 };
 
@@ -262,7 +273,7 @@ const FLOWER = {
   Bulbinella: {head: 'spike', len: 0.3, w: 0.2, fl: 'star', dense: 1, st: 3, lf: 'strap', ll: 0.75, lw: 0.05},
   Aciphylla: {head: 'spike', len: 0.62, w: 0.14, fl: 'brush', dense: 1, st: 1, lf: 'sword', ll: 0.62, lw: 0.05,
     leaves: 13, lc: [0.5, 0.42, 0.12], stem: 2.2},
-  Ranunculus: {r: 0.034, n: 8, pw: 0.75, up: 0.25, hub: [0.85, 0.75, 0.1], hr: 0.34, per: 7, st: 3, lf: 'broad',
+  'Ranunculus lyallii': {r: 0.034, n: 8, pw: 0.75, up: 0.25, hub: [0.85, 0.75, 0.1], hr: 0.34, per: 7, st: 3, lf: 'broad',
     ll: 0.24, lw: 0.95, lc: [0.12, 0.27, 0.08], stem: 1.3},
   Celmisia: {head: 'rays', r: 0.036, n: 15, pw: 0.3, up: 0.08, hr: 0.32, st: 4, lf: 'sword', ll: 0.85, lw: 0.1,
     lc: [0.4, 0.46, 0.38], leaves: 8},
@@ -363,6 +374,13 @@ const FLOWER = {
   Dipterostemon: {head: 'ball', r: 0.02, n: 7, st: 3, lf: 'strap', ll: 0.6, lw: 0.03},
   Tacca: {head: 'spider', r: 0.05, n: 8, st: 1, lf: 'lobed', ll: 0.6, sc: [0.2, 0.26, 0.12]},
   /* boat-shaped red bracts, one over the other, among leaves like a banana's */
+  /* Borneo (borneo.js) */
+  Cheilocostus: {head: 'spike', len: 0.2, w: 0.36, fl: 'cup', few: 5, dense: 1, c2: [0.6, 0.07, 0.06], st: 2, lf: 'broad', ll: 0.3,
+    lw: 0.3, lc: [0.1, 0.28, 0.07], leaves: 7},
+  Arundina: {head: 'cup', r: 0.032, n: 5, per: 2, st: 5, pw: 0.6, up: 0.35, hub: [0.55, 0.1, 0.42], lf: 'sword', ll: 0.3, lw: 0.07,
+    lc: [0.16, 0.32, 0.09]},
+  Ixora: {head: 'cup', r: 0.05, n: 9, per: 3, st: 3, pw: 0.4, up: 0.5, hub: [0.8, 0.2, 0.06], lf: 'broad', ll: 0.26, lw: 0.4, lc: [0.06,
+    0.2, 0.05]},
   Heliconia: {head: 'spike', len: 0.34, w: 0.2, fl: 'pea', few: 7, dense: 1, c2: [0.95, 0.75, 0.12], st: 1, lf: 'broad', ll: 0.85, lw: 0.26, lc: [0.09, 0.26, 0.06], leaves: 6},
   Lythrum: {head: 'spike', len: 0.42, w: 0.09, fl: 'star', dense: 1, st: 4, lf: 'stem', ll: 0.12, lw: 0.2, leaves: 7},
   Dactylorhiza: {head: 'spike', len: 0.36, w: 0.2, fl: 'brush', dense: 1, pale: 0.3, st: 1, lf: 'strap', ll: 0.45, lw: 0.1},
@@ -379,6 +397,21 @@ const FLOWER = {
   Ptilotus: {head: 'spike', len: 0.3, w: 0.3, fl: 'brush', dense: 1, pale: 0.35, st: 4, lf: 'rosette', ll: 0.25, lw: 0.4, lc: [0.22, 0.28, 0.16]},
   Trichodesma: {r: 0.014, n: 5, pw: 0.75, up: 0.15, nod: 0.5, hub: [0.9, 0.86, 0.75], hr: 0.2, per: 6, st: 3, lf: 'stem', ll: 0.2, lw: 0.25, lc: GREY},
   Brunonia: {head: 'ball', r: 0.013, n: 9, st: 4, lf: 'rosette', ll: 0.35, lw: 0.2, lc: GREY},
+  /* the steppe (steppe.js): a tulip is a goblet of six petals that stand up and come to a point, over two or three broad
+     grey-green leaves */
+  Tulipa: {r: 0.036, n: 6, pw: 0.72, up: 1.12, hub: [0.12, 0.08, 0.05], hr: 0.2, st: 4, lf: 'strap', ll: 0.62, lw: 0.17, lc: [0.25, 0.36, 0.27]},
+  'Tulipa patens': {r: 0.022, n: 6, pw: 0.5, up: 0.45, hub: [0.94, 0.74, 0.12], hr: 0.42, st: 4, lf: 'strap', ll: 0.7, lw: 0.08, lc: [0.24, 0.34, 0.24]},
+  Adonis: {r: 0.026, n: 11, pw: 0.42, up: 0.35, hub: [0.9, 0.66, 0.06], hr: 0.32, st: 5, lf: 'feather', ll: 0.45, lc: [0.17, 0.33, 0.1]},
+  Salvia: {head: 'spike', len: 0.5, w: 0.07, fl: 'pea', whorls: 1, st: 5, lf: 'rosette', ll: 0.3, lw: 0.35, lc: [0.2, 0.28, 0.16]},
+  Phlomoides: {head: 'spike', len: 0.42, w: 0.11, fl: 'cup', whorls: 1, open: 1, st: 2, lf: 'broad', ll: 0.3, lw: 0.6, lc: [0.18, 0.28, 0.14]},
+  Galium: {head: 'spike', len: 0.5, w: 0.13, fl: 'brush', dense: 1, st: 5, lf: 'stem', ll: 0.1, lw: 0.1, leaves: 8},
+  Goniolimon: {head: 'umbel', r: 0.04, per: 4, rays: 7, dome: 0.35, st: 2, lf: 'rosette', ll: 0.35, lw: 0.35, lc: [0.24, 0.34, 0.24]},
+  Galatella: {head: 'rays', r: 0.014, n: 9, pw: 0.32, up: 0.1, hub: [0.85, 0.66, 0.2], hr: 0.42, per: 8, st: 3, lf: 'stem', ll: 0.18, lw: 0.12, lc: GREY},
+  /* Patagonia (patagonia.js) */
+  Olsynium: {r: 0.02, n: 6, pw: 0.6, up: 0.75, nod: 0.6, hub: [0.8, 0.5, 0.3], hr: 0.2, st: 4, lf: 'strap', ll: 0.8, lw: 0.03},
+  Chloraea: {head: 'spike', len: 0.42, w: 0.16, fl: 'cup', few: 5, open: 1, c2: [0.45, 0.62, 0.3], st: 2, lf: 'rosette', ll: 0.4, lw: 0.25, lc: [0.2, 0.34, 0.14]},
+  Alstroemeria: {r: 0.026, n: 6, pw: 0.6, up: 0.5, hub: [0.6, 0.3, 0.05], hr: 0.2, st: 4, lf: 'rosette', ll: 0.7, lw: 0.25, lc: [0.2, 0.32, 0.18]},
+  Codonorchis: {r: 0.022, n: 5, pw: 0.55, up: 0.2, hub: [0.8, 0.6, 0.75], hr: 0.25, st: 3, lf: 'broad', ll: 0.35, lw: 0.6, lc: [0.14, 0.3, 0.1]},
   /* lilies: a turk's cap that hangs with its petals rolled back, a cup held up to the sky, a great open trumpet */
   Lilium: {r: 0.03, n: 6, pw: 0.34, up: 1, nod: 1, back: 1, hub: [0.5, 0.2, 0.1], hr: 0.14, per: 5, st: 1, lf: 'stem', ll: 0.16, lw: 0.25, leaves: 7},
   'Lilium philadelphicum': {r: 0.036, n: 6, pw: 0.45, up: 0.8, hub: [0.3, 0.07, 0.02], hr: 0.2, st: 2, lf: 'stem', ll: 0.18, lw: 0.14, leaves: 6},
@@ -429,6 +462,11 @@ const CUSHION = {
   Calandrinia: {body: 'runner', lc: [0.2, 0.3, 0.12], fl: 'cups', nf: 8, fr: 0.02, fleshy: 1},
   /* the Altiplano (altiplano.js): cushions of a bog and of stony ground, and a cactus that grows as a cushion */
   Distichia: {body: 'pad', lc: [0.17, 0.36, 0.06], fl: 'none'}, Oxychloe: {body: 'pad', lc: [0.26, 0.38, 0.1], fl: 'stars', nf: 5, fr: 0.012},
+  Bolax: {body: 'pad', lc: [0.24, 0.38, 0.1], fl: 'none', stone: 0.2},
+  Calceolaria: {body: 'pad', lc: [0.12, 0.26, 0.08], fl: 'cups', nf: 9, fr: 0.022, stalk: 1},
+  'Oxalis laciniata': {body: 'pad', lc: [0.28, 0.34, 0.26], fl: 'cups', nf: 7, fr: 0.022},
+  Perezia: {body: 'pad', lc: [0.2, 0.3, 0.13], fl: 'rays', nf: 9, fr: 0.017},
+  Gunnera: {lc: [0.12, 0.27, 0.07], fl: 'berries', nf: 3, fr: 0.008},
   Pycnophyllum: {body: 'pad', lc: [0.42, 0.44, 0.13], fl: 'none', stone: 0.3},
   Cumulopuntia: {body: 'pad', lc: [0.4, 0.39, 0.17], fl: 'cups', nf: 5, fr: 0.03},
   Nototriche: {body: 'pad', lc: [0.32, 0.37, 0.26], fl: 'cups', nf: 9, fr: 0.017, stone: 0.2},
@@ -452,7 +490,10 @@ const CUSHION = {
   /* the Antarctic (antarctic.js): mosses, lichens and a seaweed, that bear nothing */
   Colobanthus: {body: 'pad', lc: [0.27, 0.42, 0.11], fl: 'none'}, Sanionia: {body: 'pad', lc: [0.36, 0.42, 0.1], fl: 'none'},
   Usnea: {body: 'puffs', fl: 'none'}, Rusavskia: {body: 'pad', lc: [0.72, 0.31, 0.04], fl: 'none'},
-  Prasiola: {body: 'pad', lc: [0.09, 0.28, 0.08], fl: 'none'}
+  Prasiola: {body: 'pad', lc: [0.09, 0.28, 0.08], fl: 'none'},
+  /* the steppe: wormwood, a grey bushlet of fine wands that takes the colour of its season; glasswort, jointed stems without a leaf */
+  Artemisia: {body: 'heath', lc: [0.4, 0.45, 0.37], fl: 'spikes', nf: 6, red: 0.65, dry: 1},
+  Salicornia: {body: 'heath', lc: [0.24, 0.38, 0.13], fl: 'none', red: 0.92}
 };
 
 const frames = new Map();
@@ -668,6 +709,10 @@ export function grass(
         touchDice() * 0.62, (0.035 + height * 0.055) * build.wide, k % 2 ? c2 : tuftColour,
         k % 2 ? [c2[0] * 1.06, c2[1] * 1.06, c2[2] * 1.05] : c2, k
       );
+    if (build.head === 'silk') {
+      if (def.silk) silk(build, x, z, height, def.silk, groundAt);
+      return;
+    }
     /* the heads as one touch each: a sheen of their colour over the meadow */
     if (ripeness > 0 && build.head)
       for (let i = 0; i < build.hn; i++) {
@@ -708,11 +753,69 @@ export function grass(
       [fineColour[0] * 1.2 + 0.01 * GLINT[0], fineColour[1] * 1.18 + 0.01 * GLINT[1], fineColour[2] * 1.1], k
     );
   }
+  if (build.head === 'silk') {
+    if (def.silk) silk(build, x, z, height, def.silk, groundAt);
+    return;
+  }
   if (ripeness > 0 && build.head)
     for (let i = 0; i < build.hn; i++) {
       const stem = stalk(build, x, groundY, z, height, i, groundAt);
       if (stem.d <= ripeness) ear(build, stem, height, albedo);
     }
+}
+/* THE PLUMES OF FEATHER GRASS: each seed hangs on an awn as long as a hand and an arm, with white hairs to both sides. They
+   leave the top of the stem together, go over and stream away with the wind (the world's own: W.wind), so that a slope
+   of it runs like water. They give to the wind more than anything else on the land: the end goes three times as far as
+   a blade does. From a little way off a plume is one long touch of a dry brush, near by some threads */
+function silk(build, x, z, height, colour, groundAt) {
+  const bearing = W.wind ? W.wind.az : 0;
+  for (let i = 0; i < build.hn; i++) {
+    const angle = plantDice() * TAU,
+      off = 0.55 * Math.sqrt(plantDice()),
+      footX = x + Math.cos(angle) * off,
+      footZ = z + Math.sin(angle) * off,
+      footY = groundAt(footX, footZ) - 0.03,
+      up = height * plantBetween(0.68, 1.04),
+      way = bearing + plantBetween(-0.42, 0.42),
+      dx = Math.cos(way),
+      dz = Math.sin(way),
+      long = height * plantBetween(0.62, 0.95),
+      start = [footX + dx * up * 0.16, footY + up * 0.8, footZ + dz * up * 0.16],
+      middle = [start[0] + dx * long * 0.46, start[1] + long * 0.24, start[2] + dz * long * 0.46],
+      end = [start[0] + dx * long, start[1] + long * plantBetween(-0.12, 0.12), start[2] + dz * long],
+      /* a plume that goes further than its own width in a frame glitters: it leans less than a blade would */
+      swayRoot = height * 0.2,
+      swayTip = height * 0.42;
+    const lit1 = shade(colour, UP_NORMAL(), between(0.86, 1.02));
+    /* from far off fewer and longer streaks: plumes narrower than a point of the picture glitter as the wind moves them */
+    if (!level) {
+      if (i % 3 === 2) continue;
+      const far = [end[0] + dx * long * 0.55, end[1] - long * 0.1, end[2] + dz * long * 0.55];
+      stroke(
+        0.04 + 0.09 * i + 0.05 * touchDice(), start, [lerp(start[0], far[0], 0.5), lerp(start[1], far[1], 0.5) + long * 0.2, lerp(start[2], far[2], 0.5)],
+        far, 0.03 + height * 0.085, times(lit1, 0.8), times(lit1, 0.94), 1, 0.7,
+        swayRoot * 0.7, swayTip * 0.7, 0.8, 0.1, 1.1, 0, 1.25
+      );
+      continue;
+    }
+    const stemColour = shade(mix3(colour, [0.42, 0.42, 0.2], 0.7), [0, 0.8, 0]);
+    stroke(
+      FINE, [footX, footY, footZ], [footX + dx * up * 0.05, footY + up * 0.45, footZ + dz * up * 0.05], start,
+      0.008 + height * 0.008, stemColour, stemColour, 1, 0.1, 0, swayRoot, 0.3
+    );
+    for (let k = 0; k < 2; k++) {
+      const aside = (k - 0.5) * long * 0.2 + between(-0.02, 0.02),
+        rise = between(-0.06, 0.1) * long,
+        reach = between(0.85, 1.15),
+        thread = shade(vary(colour, 0.12), UP_NORMAL(), between(0.92, 1.12));
+      stroke(
+        FINE * between(0.99, 1.005), start,
+        [lerp(start[0], middle[0], reach) - dz * aside * 0.5, middle[1] + rise * 0.5, lerp(start[2], middle[2], reach) + dx * aside * 0.5],
+        [lerp(start[0], end[0], reach) - dz * aside, end[1] + rise, lerp(start[2], end[2], reach) + dx * aside], 0.012 + height * 0.029,
+        thread, light(thread), 1, 0.55, swayRoot, swayTip * between(0.9, 1.1), 0.9, 0.15
+      );
+    }
+  }
 }
 /* where a stem of the grass stands, the same at both levels */
 function stalk(build, x, groundY, z, height, i, groundAt) {
@@ -898,7 +1001,7 @@ function tussock(x, y, z, height, albedo, normal, floorColour, groundAt, build) 
   /* the heart, dark at its foot, and the sheaves of it that fall open; the side toward the sun and the tips are gold */
   const heart = shade(times(albedo, 0.55), norm([-SUNH[0] * 0.6, 0.4, -SUNH[2] * 0.6]), 0.95);
   stroke(
-    TURF * touchDice(), [x, y - 0.05, z], [x, y + height * 0.3, z], [x, y + height * 0.62, z], height * 0.62, heart,
+    TURF * touchDice(), [x, y - 0.05, z], [x, y + height * 0.3, z], [x, y + height * 0.62, z], height * (build.loose ? 0.4 : 0.62), heart,
     times(heart, 1.25), 2, 0.4, 0, height * 0.05, 0.2, 0, 0.35
   );
   for (let k = 0; k < 4; k++) {
@@ -906,7 +1009,7 @@ function tussock(x, y, z, height, albedo, normal, floorColour, groundAt, build) 
       dx = Math.cos(angle),
       dz = Math.sin(angle),
       reach = height * build.fan * 0.42,
-      wide = height * between(0.42, 0.56),
+      wide = height * between(0.42, 0.56) * (build.loose ? 0.72 : 1),
       tone = shade(vary(albedo, 0.1), norm([dx * 0.5 + SUNH[0] * 0.3, 0.6, dz * 0.5 + SUNH[2] * 0.3]), k % 2 ? 0.86 : 1.02);
     stroke(
       TURF * (0.5 + 1.3 * touchDice()), [x + dx * height * 0.05, y, z + dz * height * 0.05],
@@ -914,7 +1017,8 @@ function tussock(x, y, z, height, albedo, normal, floorColour, groundAt, build) 
       wide, tone, times(tone, 1.2), leafage(2, wide, 0.02 + height * 0.05), 0.5, 0, height * 0.1, 0.5, 0, 0.4
     );
   }
-  for (let k = 0; k < 14; k++) blade(0.16 + 0.5 * touchDice(), 0.012 + height * 0.026, k, 14, between(0.9, 1.22), 1.08, true);
+  for (let k = 0; k < 14; k++)
+    blade((build.loose && k > 8 ? 0.06 : 0.16) + (build.loose && k > 8 ? 0.1 : 0.5) * touchDice(), 0.012 + height * (build.loose && k > 8 ? 0.06 : 0.026), k, 14, between(0.9, 1.22), 1.08, true);
 }
 /* SPINIFEX: a round cushion of stiff needles, as wide as it is high or wider, that stands by itself on bare earth. Its
    shadow lies on the earth beside it, its foot is dark, the side toward the sun pale gold, and needles stand out of it
@@ -1386,7 +1490,8 @@ export function flower(brush, closeUp, seed, def, x, z, height, colour, albedo, 
   meadowGreen = albedo;
   plantDice = mkRng(seed);
   touchDice = mkRng(seed + closeUp * 7919 + 1);
-  const build = habit(def),
+  const edge = def.edges && def.edges[def.tints.indexOf(colour)],
+    build = edge ? {...habit(def), c2: edge} : habit(def),
     groundY = (lightY = groundAt(x, z));
   /* a kind of many colours: each clump has one of them (hues) */
   if (def.hues) colour = def.hues[seed % def.hues.length];
@@ -2086,7 +2191,7 @@ export function cushion(
     /* from far off one soft touch: in the colour of its flowers, or, where what it bears is berries, of its leaf (a
        crowberry's was the black of its berries: a dark oval on the meadow, which showed once the tufts stood in
        patches, step 58) */
-    {
+    if (!build.dry || !W.snow) { /* dry stalks in the snow leave no patch of colour on it (dry) */
       const halfLength = inRows ? 0.8 : moundRadius * 0.95,
         /* blooms: how much of it is flower, on a pad that shows green between them */
         patchColour = shade(

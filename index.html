@@ -28,6 +28,8 @@
 @font-face{font-family:Brush;src:url(fonts/LandskipBrush-Regular.woff2) format('woff2');font-display:swap}
 html,body{margin:0;height:100%;overflow:hidden;background:#1f2b35;transition:background-color .9s ease;color:#f3e9d6;font:15px/1.35 Brush,system-ui,sans-serif}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+/* the pointer is on the picture too: it goes when the mouse rests, as all else does */
+html:not(.earth) body:not(.awake) #gl:not(.steer,.drag){cursor:none}
 #gl.steer{cursor:crosshair}
 #gl.drag{cursor:grabbing}
 /* everything over the picture shows only while the mouse moves, and comes and goes slowly */

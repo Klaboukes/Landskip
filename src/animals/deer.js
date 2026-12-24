@@ -65,6 +65,11 @@ const ANTLERS = {
     [-0.06, 0.72, 0.74, -0.04, 0.98, 0.77, 0.02, 1.26, 0.7, 0.065, 1],
     [0.18, 0.82, 0.72, 0.2, 0.98, 0.71, 0.23, 1.14, 0.64, 0.055, 1]
   ],
+  /* a huemul's: one short fork, the front point over the brow */
+  fork: [
+    [0.02, 0.12, 0.07, -0.14, 0.42, 0.22, -0.2, 0.78, 0.3, 0.1, 1],
+    [0, 0.24, 0.12, 0.12, 0.42, 0.2, 0.2, 0.62, 0.22, 0.08, 1]
+  ],
   /* a fork, and each arm of it a fork again */
   mule: [
     [0, 0.13, 0.08, -0.26, 0.46, 0.38, -0.3, 0.84, 0.6, 0.1, 0],
@@ -150,6 +155,11 @@ export const DEER = {
   'Blastocerus dichotomus': {
     antlers: ANTLERS.mule, hers: 0, ear: 1.6, neck: NONE, mane: 0, manes: 0, belly: [0.62, 0.42, 0.24], throat: [0.8, 0.7, 0.56],
     rump: NONE, wide: 0.8, edge: NONE, tail: [0.16, 0.07], top: [0.6, 0.28, 0.1], under: [0.1, 0.08, 0.07], raised: 0.1, tip: NONE,
+    back: NONE, low: NONE
+  },
+  'Hippocamelus bisulcus': {
+    antlers: ANTLERS.fork, hers: 0, ear: 1.5, neck: NONE, mane: 0, manes: 0, belly: [0.42, 0.34, 0.25], throat: NONE,
+    rump: [0.62, 0.54, 0.43], wide: 0.8, edge: NONE, tail: [0.1, 0.05], top: [0.27, 0.2, 0.13], under: WHITE, raised: 0.1, tip: NONE,
     back: NONE, low: NONE
   },
   'Capreolus capreolus': {

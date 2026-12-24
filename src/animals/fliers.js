@@ -289,6 +289,7 @@ const KIND = {
   Torgos: 'vulture', Melierax: 'buzzard', Pterocles: 'dove',
   /* of the steppe (steppe.js) */
   Circus: 'buzzard', Ichthyaetus: 'gull',
+  Caracara: 'buzzard', Enicognathus: 'parakeet',
   Vultur: 'vulture', Geranoaetus: 'buzzard', Orochelidon: 'swallow', Systellura: 'nightjar',
   /* of the rain forest of Borneo (borneo.js) */
   Buceros: 'hornbill', Anthracoceros: 'hornbill', Aerodramus: 'swift', Spilornis: 'buzzard'

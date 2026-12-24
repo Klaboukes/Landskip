@@ -2111,6 +2111,61 @@ One land, the steppe of northern and central Kazakhstan with its salt lakes and 
 | snowbunting | Snow bunting, *Plectrophenax nivalis* | there | sightings only (GBIF 30) | kept |
 | hornedlark | Horned lark, *Eremophila alpestris* | there | sightings only (GBIF 86) | kept |
 
+## sahara
+
+Two lands: the lakes of Ounianga (Chad) and Ubari (Libya), and the sandstone of the Tassili n'Ajjer (Algeria) and the Ennedi (Chad). GBIF, sightings in the boxes below (2026-12-24): Borkou 17.5 to 20.5° N, 17 to 22.5° E; Fezzan 24.5 to 28.5° N, 10 to 16° E; Ennedi 16 to 18° N, 20.5 to 24° E; Tassili 22 to 27° N, 3 to 11.5° E; the Sahara 17 to 30° N, 12° W to 30° E. The desert is little visited: a low number says little.
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| datepalmtrue | Date palm, *Phoenix dactylifera* | there | sightings only (GBIF Borkou 4, Fezzan 4, Ennedi 0, Tassili 25, Sahara 164) | added |
+| thebaicdoum | Doum palm, *Hyphaene thebaica* | there | sightings only (GBIF Borkou 5, Fezzan 0, Ennedi 1, Tassili 0, Sahara 48) | added |
+| raddiana | Saharan acacia, *Vachellia tortilis raddiana* | there | sightings only (GBIF Borkou 17, Fezzan 29, Ennedi 2, Tassili 139, Sahara 737) | added |
+| saharancypress | Saharan cypress, *Cupressus dupreziana* | there | sightings only (GBIF Borkou 0, Fezzan 0, Ennedi 0, Tassili 30, Sahara 32) | added; the Tassili only |
+| athel | Athel tamarisk, *Tamarix aphylla* | there | sightings only (GBIF Borkou 2, Fezzan 1, Ennedi 0, Tassili 38, Sahara 83) | added |
+| oleander | Oleander, *Nerium oleander* | there | sightings only (GBIF Borkou 0, Fezzan 3, Ennedi 0, Tassili 22, Sahara 78) | kept |
+| saharanmyrtle | Saharan myrtle, *Myrtus nivellei* | there | sightings only (GBIF Borkou 0, Fezzan 0, Ennedi 0, Tassili 13, Sahara 14) | added; the Tassili only |
+| zilla | Zilla, *Zilla spinosa* | there | sightings only (GBIF Borkou 0, Fezzan 33, Ennedi 0, Tassili 137, Sahara 196) | added |
+| sodomapple | Sodom apple, *Calotropis procera* | there | sightings only (GBIF Borkou 6, Fezzan 13, Ennedi 3, Tassili 112, Sahara 486) | kept |
+| toothbrush | Toothbrush tree, *Salvadora persica* | there | sightings only (GBIF Borkou 5, Fezzan 0, Ennedi 0, Tassili 27, Sahara 144) | kept |
+| drinn | Drinn, *Stipagrostis pungens* | there | sightings only (GBIF Borkou 0, Fezzan 0, Ennedi 0, Tassili 4, Sahara 12) | added |
+| turgidum | Desert millet, *Panicum turgidum* | there | sightings only (GBIF Borkou 39, Fezzan 3, Ennedi 0, Tassili 109, Sahara 800) | added |
+| halfa | Halfa grass, *Desmostachya bipinnata* | there | sightings only (GBIF Borkou 6, Fezzan 6, Ennedi 0, Tassili 11, Sahara 45) | added |
+| reed | Common reed, *Phragmites australis* | there | sightings only (GBIF Borkou 25, Fezzan 14, Ennedi 0, Tassili 11, Sahara 92) | kept |
+| arabianrush | Arabian rush, *Juncus rigidus* | there | sightings only (GBIF Borkou 30, Fezzan 6, Ennedi 0, Tassili 3, Sahara 91) | added |
+| schouwia | Schouwia, *Schouwia purpurea* | there | sightings only (GBIF Borkou 6, Fezzan 8, Ennedi 1, Tassili 14, Sahara 225) | added |
+| moricandia | Violet cabbage, *Moricandia arvensis* | there | sightings only (GBIF Borkou 0, Fezzan 0, Ennedi 0, Tassili 14, Sahara 37) | added |
+| yellowgroundsel | Desert groundsel, *Senecio flavus* | there | sightings only (GBIF Borkou 0, Fezzan 1, Ennedi 0, Tassili 5, Sahara 44) | added |
+| onionweed | Onion weed, *Asphodelus tenuifolius* | there | sightings only (GBIF Borkou 0, Fezzan 7, Ennedi 0, Tassili 15, Sahara 79) | added |
+| tribulus | Desert caltrop, *Tribulus terrestris* | there | sightings only (GBIF Borkou 3, Fezzan 3, Ennedi 0, Tassili 7, Sahara 198) | added |
+| colocynth | Colocynth, *Citrullus colocynthis* | there | sightings only (GBIF Borkou 0, Fezzan 0, Ennedi 4, Tassili 21, Sahara 132) | added |
+| cistanche | Desert broomrape, *Cistanche phelypaea* | there | sightings only (GBIF Borkou 0, Fezzan 0, Ennedi 0, Tassili 2, Sahara 46) | added |
+| dromedary | Dromedary, *Camelus dromedarius* | there | sightings only (GBIF Borkou 0, Fezzan 0, Ennedi 0, Tassili 25, Sahara 142) | added; all of them owned (from general knowledge) |
+| dorcas | Dorcas gazelle, *Gazella dorcas* | there | sightings only (GBIF Borkou 3, Fezzan 0, Ennedi 10, Tassili 30, Sahara 92) | added |
+| scimitaroryx | Scimitar-horned oryx, *Oryx dammah* | there | sightings only (GBIF Borkou 0, Fezzan 0, Ennedi 0, Tassili 0, Sahara 3) | added; set free in the Ouadi Rimé reserve in Chad since 2016, west of the Ennedi (from general knowledge) |
+| ostrich | Common ostrich, *Struthio camelus* | there | sightings only (GBIF Borkou 0, Fezzan 0, Ennedi 7, Tassili 0, Sahara 48) | kept; the Ennedi only |
+| aoudad | Barbary sheep, *Ammotragus lervia* | there | sightings only (GBIF Borkou 1, Fezzan 0, Ennedi 8, Tassili 22, Sahara 59) | added |
+| fennec | Fennec fox, *Vulpes zerda* | there | sightings only (GBIF Borkou 1, Fezzan 0, Ennedi 6, Tassili 0, Sahara 57) | added |
+| goldenwolf | African golden wolf, *Canis lupaster* | there | sightings only (GBIF Borkou 0, Fezzan 1, Ennedi 1, Tassili 11, Sahara 73) | added |
+| flamingo | Greater flamingo, *Phoenicopterus roseus* | there | sightings only (GBIF Borkou 0, Fezzan 0, Ennedi 0, Tassili 0, Sahara 251) | kept; on passage |
+| whitestork | White stork, *Ciconia ciconia* | there | sightings only (GBIF Borkou 1, Fezzan 0, Ennedi 21, Tassili 17, Sahara 234) | kept; on passage |
+| littleegret | Little egret, *Egretta garzetta* | there | sightings only (GBIF Borkou 0, Fezzan 0, Ennedi 1, Tassili 10, Sahara 519) | kept |
+| coot | Eurasian coot, *Fulica atra* | there | sightings only (GBIF Borkou 1, Fezzan 0, Ennedi 1, Tassili 2, Sahara 209) | kept |
+| greenwinged | Eurasian teal, *Anas crecca* | there | sightings only (GBIF Borkou 0, Fezzan 0, Ennedi 0, Tassili 1, Sahara 51) | kept |
+| garganey | Garganey, *Spatula querquedula* | there | sightings only (GBIF Borkou 0, Fezzan 0, Ennedi 1, Tassili 1, Sahara 11) | added; on passage |
+| lappetvulture | Lappet-faced vulture, *Torgos tracheliotos* | there | sightings only (GBIF Borkou 0, Fezzan 0, Ennedi 0, Tassili 0, Sahara 18) | kept |
+| egyptianvulture | Egyptian vulture, *Neophron percnopterus* | there | sightings only (GBIF Borkou 2, Fezzan 1, Ennedi 4, Tassili 74, Sahara 133) | added |
+| brownraven | Brown-necked raven, *Corvus ruficollis* | there | sightings only (GBIF Borkou 3, Fezzan 6, Ennedi 24, Tassili 258, Sahara 971) | added |
+| spinytail | Spiny-tailed lizard, *Uromastyx acanthinura* | there | sightings only (GBIF Borkou 1, Fezzan 0, Ennedi 0, Tassili 1, Sahara 25) | added; the Tassili only |
+| stilt | Black-winged stilt, *Himantopus himantopus* | there | sightings only (GBIF Borkou 2, Fezzan 0, Ennedi 3, Tassili 0, Sahara 243) | kept |
+| crownedsandgrouse | Crowned sandgrouse, *Pterocles coronatus* | there | sightings only (GBIF Borkou 1, Fezzan 4, Ennedi 7, Tassili 38, Sahara 188) | added |
+| laughingdove | Laughing dove, *Spilopelia senegalensis* | there | sightings only (GBIF Borkou 6, Fezzan 1, Ennedi 21, Tassili 235, Sahara 1533) | added |
+| desertsparrow | Desert sparrow, *Passer simplex* | there | sightings only (GBIF Borkou 0, Fezzan 14, Ennedi 11, Tassili 63, Sahara 565) | added |
+| wheatear | White-crowned wheatear, *Oenanthe leucopyga* | there | sightings only (GBIF Borkou 3, Fezzan 11, Ennedi 43, Tassili 430, Sahara 2418) | added |
+| eurasianhoopoe | Eurasian hoopoe, *Upupa epops* | there | sightings only (GBIF Borkou 0, Fezzan 1, Ennedi 19, Tassili 87, Sahara 572) | added |
+| palemartin | Pale crag martin, *Ptyonoprogne obsoleta* | there | sightings only (GBIF Borkou 1, Fezzan 1, Ennedi 27, Tassili 130, Sahara 286) | added |
+| swallow | Barn swallow, *Hirundo rustica* | there | sightings only (GBIF Borkou 1, Fezzan 1, Ennedi 8, Tassili 33, Sahara 1199) | kept; on passage |
+| beeeater | European bee-eater, *Merops apiaster* | there | sightings only (GBIF Borkou 1, Fezzan 0, Ennedi 0, Tassili 24, Sahara 365) | kept; on passage |
+
 ## cypress
 
 Two boxes: the swamps from Louisiana to Georgia (29.5 to 33.5 N, 92.5 to 79.5 W) and the south of Florida (25.2 to 26.9 N, 81.8 to 80.3 W).
@@ -2255,3 +2310,60 @@ One box: the peninsula (51 to 60 N, 155.5 to 163 E). The sockeye of the rivers (
 | osprey | Osprey, *Pandion haliaetus* | the whole of it | sightings only (GBIF 60) | added; not in winter (GBIF May to August 60) |
 | brambling | Brambling, *Fringilla montifringilla* | the whole of it | sightings only (GBIF 174) | added; autumn; not in winter |
 | whimbrel | Whimbrel, *Numenius phaeopus* | the whole of it | sightings only (GBIF 82) | added; on passage in July and August |
+
+## patagonia
+
+The far south of the Andes, from the ice field to the dry steppe east of it. GBIF: the box 49 to 52.2° S, 71 to 73.8° W (2026-12-24). The puma (GBIF 860) and the South American grey fox (332) are there too; they are left out because their frames did not make them well.
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| lenga | Lenga beech, *Nothofagus pumilio* | there | sightings only (GBIF 466) | added |
+| nirre | Ñirre, *Nothofagus antarctica* | there | sightings only (GBIF 287) | added |
+| coihue | Magellan beech, *Nothofagus betuloides* | there | sightings only (GBIF 158) | added |
+| notro | Chilean firebush, *Embothrium coccineum* | there | sightings only (GBIF 770) | added |
+| canelo | Winter's bark, *Drimys winteri* | there | sightings only (GBIF 47) | added |
+| maiten | Magellan mayten, *Maytenus magellanica* | there | sightings only (GBIF 82) | added |
+| neneo | Neneo, *Mulinum spinosum* | there | sightings only (GBIF 411) | added |
+| scarletgorse | Scarlet gorse, *Anarthrophyllum desideratum* | there | sightings only (GBIF 230) | added |
+| calafate | Calafate, *Berberis microphylla* | there | sightings only (GBIF 530) | added |
+| matabarrosa | Mata barrosa, *Mulguraea tridens* | there | sightings only (GBIF 116) | added |
+| romerillo | Magellan daisy bush, *Chiliotrichum diffusum* | there | sightings only (GBIF 294) | added |
+| chaura | Chaura, *Gaultheria mucronata* | there | sightings only (GBIF 419) | added |
+| paramela | Paramela, *Adesmia boronioides* | there | sightings only (GBIF 278) | added |
+| coiron | Coirón, *Festuca gracillima* | there | sightings only (GBIF 36) | added |
+| coironamargo | Coirón amargo, *Pappostipa speciosa* | there | sightings only (GBIF 18) | added |
+| coironblanco | White coirón, *Festuca pallescens* | there | sightings only (GBIF 19) | added |
+| californiabulrush | California bulrush, *Schoenoplectus californicus* | there | sightings only (GBIF 11) | added |
+| llareta | Balsam bog, *Bolax gummifera* | there | sightings only (GBIF 33) | added |
+| slipper | Darwin's slipper, *Calceolaria uniflora* | there | sightings only (GBIF 417) | added |
+| patagonianoxalis | Patagonian oxalis, *Oxalis laciniata* | there | sightings only (GBIF 81) | added |
+| bluepearly | Blue perezia, *Perezia recurvata* | there | sightings only (GBIF 113) | added |
+| redcrowberry | Red crowberry, *Empetrum rubrum* | there | sightings only (GBIF 323) | added |
+| devilsstrawberry | Magellan gunnera, *Gunnera magellanica* | there | sightings only (GBIF 154) | added |
+| campanilla | Grass-of-the-snow, *Olsynium biflorum* | there | sightings only (GBIF 167) | added |
+| yellowviolet | Patagonian violet, *Viola maculata* | there | sightings only (GBIF 48) | added |
+| patagoniananemone | Cut-leaved anemone, *Anemone multifida* | there | sightings only (GBIF 337) | added |
+| porcelainorchid | Porcelain orchid, *Chloraea magellanica* | there | sightings only (GBIF 362) | added |
+| patagonianlily | Patagonian lily of the Incas, *Alstroemeria patagonica* | there | sightings only (GBIF 88) | added |
+| patagoniansenecio | Patagonian groundsel, *Senecio patagonicus* | there | sightings only (GBIF 61) | added |
+| palomita | Dove orchid, *Codonorchis lessonii* | there | sightings only (GBIF 305) | added |
+| guanaco | Guanaco, *Lama guanicoe* | there | sightings only (GBIF 7468) | added |
+| huemul | Huemul, *Hippocamelus bisulcus* | there | sightings only (GBIF 119) | added |
+| culpeo | Culpeo, *Lycalopex culpaeus* | there | sightings only (GBIF 289) | kept (of altiplano) |
+| lesserrhea | Darwin's rhea, *Rhea pennata* | there | sightings only (GBIF 3802) | added |
+| uplandgoose | Upland goose, *Chloephaga picta* | there | sightings only (GBIF 14584) | added |
+| blackneckedswan | Black-necked swan, *Cygnus melancoryphus* | there | sightings only (GBIF 7337) | added |
+| chileanflamingo | Chilean flamingo, *Phoenicopterus chilensis* | there | sightings only (GBIF 5602) | kept (of altiplano) |
+| andeancondor | Andean condor, *Vultur gryphus* | there | sightings only (GBIF 9464) | kept (of altiplano) |
+| blackchestedbuzzard | Black-chested buzzard-eagle, *Geranoaetus melanoleucus* | there | sightings only (GBIF 4793) | added |
+| blackfacedibis | Black-faced ibis, *Theristicus melanopis* | there | sightings only (GBIF 6876) | added |
+| ashyheadedgoose | Ashy-headed goose, *Chloephaga poliocephala* | there | sightings only (GBIF 2441) | added |
+| southernlapwing | Southern lapwing, *Vanellus chilensis* | there | sightings only (GBIF 9845) | added |
+| steamerduck | Flying steamer duck, *Tachyeres patachonicus* | there | sightings only (GBIF 2054) | added |
+| crestedduck | Crested duck, *Lophonetta specularioides* | there | sightings only (GBIF 6836) | kept (of altiplano) |
+| chiloewigeon | Chiloé wigeon, *Mareca sibilatrix* | there | sightings only (GBIF 6364) | added |
+| crestedcaracara | Crested caracara, *Caracara plancus* | there | sightings only (GBIF 10060) | added |
+| australparakeet | Austral parakeet, *Enicognathus ferrugineus* | there | sightings only (GBIF 4058) | added |
+| chileanswallow | Chilean swallow, *Tachycineta leucopyga* | there | sightings only (GBIF 7148) | added |
+| longtailedmeadowlark | Long-tailed meadowlark, *Leistes loyca* | there | sightings only (GBIF 7636) | added |
+| brownhoodedgull | Brown-hooded gull, *Chroicocephalus maculipennis* | there | sightings only (GBIF 4571) | added |

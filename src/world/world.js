@@ -12,7 +12,7 @@ import {passers, passages} from './passage.js';
 import {crowds} from './crowds.js';
 import {spreadOut} from './ponds.js';
 import {shoreFolk} from './ashore.js';
-import {colony, floes, haulOut, hunts, iceberg, offing, openWay} from './icecoast.js';
+import {colony, floes, growlers, haulOut, hunts, iceberg, offing, openWay} from './icecoast.js';
 import {showers} from './shower.js';
 import {fungi} from './fungi.js';
 import {bandRises, bands} from './bands.js';
@@ -21,6 +21,7 @@ import {dunesOf, panTrees} from './dunes.js';
 import {drown} from './swamp.js';
 import {blockHeaps, nearPlants} from './bareland.js';
 import {lavaOf, blocksOf, poolOf} from './lava.js';
+import {stacksOf, rubble} from './stacks.js';
 
 /* the map is MAP wide and has its heights on a grid; the ground that is painted (AREA, in regions of REGION) reaches
    past it on every side, for the worlds whose land goes on beyond the map */
@@ -167,6 +168,11 @@ export function groundAt(W, x, z) {
     const floor = lerp(out.base, hAt(W, cx, cz) - W.dunes.at(cx, cz), Math.exp(-past / 45));
     return floor + W.rise(x, z) * smooth(0, 70, past) + W.dunes.at(x, z);
   }
+  /* so is the sand about the foot of a rock (stacks.js) */
+  if (W.stacks) {
+    const floor = lerp(out.base, hAt(W, cx, cz) - W.stacks.lift(cx, cz), Math.exp(-past / 45));
+    return floor + W.rise(x, z) * smooth(0, 70, past) + W.stacks.lift(x, z);
+  }
   const height = lerp(lerp(W.bed, out.base, side), hAt(W, cx, cz), Math.exp(-past / 45)) - past * 0.1 * (1 - side);
   /* between the two, round the water's edge, the ground is that sum alone: there the sea sheet must find the very
      ground the land has */
@@ -300,6 +306,7 @@ function land(W, R) {
   if (layout === 'dunes') dunesOf(W);
   else if (W.biomeDef.rim && W.biomeDef.rim.includes(layout)) dunesOf(W, true);
   if (W.biomeDef.lava) lavaOf(W);
+  if (W.biomeDef.stacks && W.biomeDef.stacks.includes(layout)) stacksOf(W);
   const hillShare = {plain: 0.3, delta: 0.3, wetland: 0.1, river: 0.8, dunes: 0.12}[layout] || 1,
     region = W.biomeDef,
     /* bold (of its region): how much higher its hills are than others */
@@ -500,8 +507,10 @@ function land(W, R) {
       if (W.dunes) {
         const pan = W.dunes.panAt(x, z);
         if (pan > 0) height = lerp(height, 3.4, pan);
-        height += W.dunes.at(x, z);
+        if (W.dunes.lake) height = W.dunes.lake.shape(x, z, height) + W.dunes.at(x, z) * W.dunes.lake.reachOf(x, z);
+        else height += W.dunes.at(x, z);
       }
+      if (W.stacks) height += W.stacks.lift(x, z);
       if (W.lava) height = W.lava.shape(x, z, inland, height);
       heights[j * GRID + i] = SEA + height;
     }
@@ -704,6 +713,7 @@ function plant(W, R) {
         const normal = normalAt(W, x, z);
         if (normal[1] < 0.9) continue;
         if (W.dunes && W.dunes.bareAt(x, z) > 0.55) continue;
+        if (W.stacks && W.stacks.at(x, z, 1.5)) continue;
         /* on bare lava stand the few that can (rock: how well, 0 to 1); those that stand nowhere else say rockOnly */
         const onLava = W.lava ? W.lava.at(x, z) > 0.5 : false;
         const thin =
@@ -842,6 +852,7 @@ function plant(W, R) {
   }
   if (region.blocks && region.blocks[W.layout]) W.boulders.push(...blockHeaps(W, region.blocks[W.layout], helpers));
   if (W.lava) blocksOf(W);
+  if (W.stacks) rubble(W);
 }
 
 /* THE CORALS OF A REEF ROUND THE LAND (W.reef: an island of the South Seas), seen from above through the water. They
@@ -4078,6 +4089,7 @@ export function makeWorld(seed, opt = {}) {
      the sky has said by now */
   W.wind = windOf(mkRng(seed * 8123 + 61)(), W.light.wind, W.under);
   W.swell = swellOf(W.wind);
+  growlers(W);
   passages(W, W.passers, W.hill);
   afloat(W);
   salmonRun(W);

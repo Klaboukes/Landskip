@@ -1,0 +1,102 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>same: starting</title></head><body>
+<!-- Whether a seed gives the same world in every browser. A world is made of sums of sines, powers and roots, and two browsers need
+     not round those alike: this page makes worlds and puts a mark for them in the title, to be set beside the mark another browser
+     gives (the check skill, "Same seed, same world").
+       tools/same.html?seeds=1-60          a mark over the worlds 1 to 60, and one for each
+       tools/same.html?seeds=29&parts=1    a mark for each part of world 29 (its land, its plants ...), to find where two differ
+       tools/same.html?seeds=1-60&round=9  every number to nine digits: are two browsers a rounding apart, or do they differ?
+     A window's title holds some 250 letters: &skip=20 leaves the first twenty marks out of it.
+     The title ends with what was found; window.SAME has it for a console. -->
+<pre id="out"></pre>
+<script type="module">
+import {makeWorld} from '../src/world/world.js';
+
+const asked = new URLSearchParams(location.search),
+  seeds = (asked.get('seeds') || '1-40').split(',').flatMap(run => {
+    const [from, to = from] = run.split('-').map(Number);
+    return Array.from({length: to - from + 1}, (_, i) => from + i);
+  }),
+  byPart = asked.get('parts') === '1',
+  digits = Number(asked.get('round')) || 0;
+
+/* FNV-1a over bytes, twice with another start: eight hex digits each. Not a secret, only a mark */
+function marker() {
+  let one = 0x811c9dc5,
+    two = 0x01000193;
+  const byte = value => {
+    one = Math.imul(one ^ value, 0x01000193);
+    two = Math.imul(two ^ value, 0x85ebca6b) ^ (two >>> 13);
+  };
+  return {
+    text(words) {
+      for (let i = 0; i < words.length; i++) {
+        const code = words.charCodeAt(i);
+        byte(code & 255);
+        if (code > 255) byte(code >>> 8);
+      }
+    },
+    bytes(list) {
+      for (let i = 0; i < list.length; i++) byte(list[i]);
+    },
+    hex: () => (one >>> 0).toString(16).padStart(8, '0') + (two >>> 0).toString(16).padStart(8, '0'),
+  };
+}
+
+/* the same walk as marks in checks.mjs: every number of the world as it is written, every table byte by byte; what begins with _
+   is a note a kind keeps of itself, not the world */
+function walk(mark, root) {
+  const met = new Map();
+  const add = value => {
+    if (digits && (value instanceof Float32Array || value instanceof Float64Array)) value.forEach(add);
+    else if (ArrayBuffer.isView(value)) mark.bytes(new Uint8Array(value.buffer, value.byteOffset, value.byteLength));
+    else if (digits && typeof value === 'number') mark.text(value.toPrecision(digits) + ';');
+    else if (value && typeof value === 'object') {
+      if (met.has(value)) return mark.text('again' + met.get(value) + ';');
+      met.set(value, met.size);
+      if (value instanceof Map || value instanceof Set) {
+        mark.text('entries' + value.size + ';');
+        return [...value].forEach(add);
+      }
+      const keys = Object.keys(value).filter(key => key[0] !== '_');
+      mark.text((Array.isArray(value) ? 'list' : 'object') + keys.length + ';');
+      for (const key of keys) {
+        mark.text(key + ':');
+        add(value[key]);
+      }
+    } else mark.text(typeof value + String(value) + ';');
+  };
+  add(root);
+}
+
+const all = marker(),
+  each = {},
+  out = document.getElementById('out');
+for (const seed of seeds) {
+  const world = makeWorld(seed);
+  if (byPart)
+    for (const part of Object.keys(world)) {
+      const mark = marker();
+      walk(mark, world[part]);
+      each[seed + '.' + part] = mark.hex();
+    }
+  const mark = marker();
+  walk(mark, world);
+  each[seed] = mark.hex();
+  all.text(each[seed]);
+  document.title = `same: ${seed} of ${seeds.at(-1)}`;
+  /* a breath between worlds, so the title is seen to go on */
+  await new Promise(done => setTimeout(done, 0));
+}
+window.SAME = {all: all.hex(), each};
+out.textContent = Object.entries(each)
+  .map(([name, hex]) => name + ' ' + hex)
+  .join('\n');
+/* the first four digits of each mark go into the title as well: enough to see which world, or which part of one, differs */
+const short = Object.entries(each)
+  .filter(([name]) => !byPart || name.includes('.'))
+  .map(([name, hex]) => name.replace(/^\d+\./, '') + ':' + hex.slice(0, 4))
+  .slice(Number(asked.get('skip')) || 0);
+document.title = `same: done ${seeds.length} worlds ${all.hex()} | ${short.join(' ')}`;
+</script>
+</body></html>

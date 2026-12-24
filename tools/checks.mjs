@@ -5,6 +5,7 @@
 //    And a world of every region is painted for some seconds, without a screen (headless.mjs): a name that a painter uses and nothing gives
 //    is not seen by the parser (a merge lost two of them so, 2026-12-24). A painter that is seldom called is not reached so either:
 //    unknown.mjs reads every module for such names.
+//    And index.html lists, for the browser to fetch at once, the modules that main.js imports and no other (preload.mjs).
 //    And the portrait of every kind is drawn (sketch.js): one that fails leaves the panel of its world without its pictures
 //    (three penguins and the puffin ashore did, 2026-12-24).
 // 2. A seed fixes the world: each is made twice, the second time in the opposite order, so that a world that leans on the one made
@@ -263,6 +264,12 @@ parsed.forEach((run, i) => { if (run.status !== 0) fault(`${modules[i]} does not
 if (!found.length) {
   const run = await node('--expose-internals', 'tools/unknown.mjs');
   if (run.status !== 0) fault(`a name that nothing gives (tools/unknown.mjs):\n${run.stdout}${run.stderr}`);
+}
+if (!found.length) {
+  /* the list in index.html that has the browser fetch them at once: a module that is not on it comes a round late, one that is on it
+     and is no longer imported is fetched for nothing, or is not there */
+  const run = await node('--expose-internals', 'tools/preload.mjs', '--check');
+  if (run.status !== 0) fault(`index.html does not list the page's modules as they are (tools/preload.mjs):\n${run.stdout}${run.stderr}`);
 }
 if (!found.length) {
   /* it starts, and every picture the shaders look into is there: an empty one draws black and says nothing (the mirror

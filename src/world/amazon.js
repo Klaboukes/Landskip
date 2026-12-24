@@ -86,7 +86,7 @@ export const LOW = {
   victoriaamazonica: {
     name: 'Giant water lily', latin: 'Victoria amazonica', kind: 'float', float: 'plate', h: [0.1, 0.17], wide: 2.3, deep: [0.5, 7],
     col: rgb(0.97, 0.93, 0.92), leaf: rgb(0.2, 0.35, 0.08), where: 'water', rim: rgb(0.44, 0.16, 0.13), second: rgb(0.86, 0.36, 0.52), often: 0.17,
-    lies: {beds: [11, 15], r: [10, 25], near: [4, 44], most: 760}
+    lies: {beds: [16, 21], r: [9, 22], near: [2, 26], most: 980}
   }
 };
 /* plume: it sits on a bough over the water as the monkeys do (hoatzin.js), low: how high that is; snub: a monkey without
@@ -296,7 +296,7 @@ Pied lapwing: It runs on the river beaches, and lays its eggs in bare sand once 
 Muscovy duck: The people of South America tamed it long before Columbus. The wild one is black and shy, and sleeps in trees.
 `;
 export const PLACE = {
-  name: 'The Amazon', at: [-2.7, -61.5], good: [2218, 2209, 2220, 2223, 2252],
+  name: 'The Amazon', at: [-2.7, -61.5], good: [2253, 2258, 2209, 2218, 2231],
   story:
     'About a fifth of all the river water on Earth runs to the sea here. Between the lowest and the highest water lie some ten metres, and for half of the year the forest beside it stands flooded. | ' +
     'The Rio Negro is as dark as tea, the Solimões pale with silt. Where they meet, below Manaus, they flow side by side for kilometres before they mix.'

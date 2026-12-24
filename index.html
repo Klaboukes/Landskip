@@ -78,8 +78,8 @@ body:has(#more.open) #bar button::after{display:none}
 .wash::after{inset:-2px -8px;border-radius:30px;background:rgba(var(--paper),.74);filter:blur(9px)}
 /* WHAT CAN BE CHOSEN lies on a stroke of the same brush, no box: one of three (--lay), that they do not all look the same. --much: how
    thick the paint is, 0 none; --dab: its colour. What is higher than a line, a portrait or its button, has a patch of three strokes */
-:is(.tabs button,button.row,.cols li button,.fold,#err button,#earth .places button,#earth .seasons button,#earth .ways button,.looks button,.pic,kbd){position:relative;isolation:isolate}
-:is(.tabs button,button.row,.cols li button,.fold,#err button,#earth .places button,#earth .seasons button,#earth .ways button,.looks button,.pic,kbd)::before{content:'';position:absolute;z-index:-1;pointer-events:none;inset:-3px -11% -3px -5%;opacity:var(--much,0);transition:opacity .3s ease;
+:is(.tabs button,button.row,.cols li button,.fold,#err button,#earth .places button,#earth .near button,#earth .seasons button,#earth .ways button,.looks button,.pic,kbd){position:relative;isolation:isolate}
+:is(.tabs button,button.row,.cols li button,.fold,#err button,#earth .places button,#earth .near button,#earth .seasons button,#earth .ways button,.looks button,.pic,kbd)::before{content:'';position:absolute;z-index:-1;pointer-events:none;inset:-3px -11% -3px -5%;opacity:var(--much,0);transition:opacity .3s ease;
  background:url(pictures/ui/strokes.webp) 0 var(--lay,0%)/100% 300%,var(--dab,#3d6b8c);background-blend-mode:multiply;
  -webkit-mask:url(pictures/ui/strokes.webp) 0 var(--lay,0%)/100% 300%;mask:url(pictures/ui/strokes.webp) 0 var(--lay,0%)/100% 300%}
 :is(.looks button,.pic,kbd)::before{inset:-2px;background:url(pictures/ui/patch.webp) 0 0/100% 100%,var(--dab,#3d6b8c);background-blend-mode:multiply;

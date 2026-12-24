@@ -1,8 +1,8 @@
-// THE BIRDS THAT SIT ON THE PROTEAS (folk 'sugarbird', laid on the flowering bushes by world/ashore.js): the Cape sugarbird, brown and
-// streaked, with a tail far longer than itself, and the sunbirds, small and of polished metal. Each holds on to the topmost
-// flower, leaning into the wind, its tail blown out behind it like a ribbon; it looks round, bows deep and drinks. Where it
-// is and what it does follow from the time alone, as with those of islanders.js. Sizes in shares of the body, bill and tail
-// left out.
+// THE BIRDS THAT SIT ON THE PROTEAS (folk 'sugarbird', laid on the flowering bushes by world/ashore.js): the Cape
+// sugarbird, brown and streaked, with a tail far longer than itself, and the sunbirds, small and of polished metal.
+// Each holds on to the topmost flower, leaning into the wind, its tail blown out behind it like a ribbon; it looks
+// round, bows deep and drinks. Where it is and what it does follow from the time alone, as with those of islanders.js.
+// Sizes in shares of the body, bill and tail left out.
 import {TAU, clamp, lerp, mix3, smooth, times} from '../world/world.js';
 import {put} from '../paint/brush.js';
 import {cam, lit, GLINT, SUN, WIND} from '../paint/paint.js';
@@ -63,7 +63,8 @@ export function sugarbird(strokes, animal, def, time, share, sunlight, how) {
   let index = 0;
   const mark = (p0, p1, p2, width, c1, c2, shape, dry, seen = 1) => {
     index++;
-    if (seen > 0.01) put(strokes, ...p0, ...p1, ...p2, width * size, c1, c2, shape, how.birth, dry, seen * how.opacity, (own + index * 0.137) % 1);
+    if (seen > 0.01) put(strokes, ...p0, ...p1, ...p2, width * size, c1, c2, shape, how.birth, dry,
+        seen * how.opacity, (own + index * 0.137) % 1);
   };
   const shade = (albedo, gain = 1, up = 0.6) => lit(albedo, [eye[0] * 0.5, up, eye[2] * 0.5], sunlight, animal.y, gain),
     /* polished feathers throw back the light of the sun where they face it */
@@ -94,15 +95,19 @@ export function sugarbird(strokes, animal, def, time, share, sunlight, how) {
         root[1] + (-0.62 + 0.5 * blown + swing * 0.7 - 0.12 * Math.abs(spread)) * reach * size,
         root[2] + (WIND.z * blown - az * 0.25 + ax * (spread * 0.32 + swing)) * reach * size
       ],
-      middle = [lerp(root[0], end[0], 0.5), lerp(root[1], end[1], 0.5) + reach * size * 0.1, lerp(root[2], end[2], 0.5)];
-    mark(root, middle, end, def.ribbon || 0.11, tail, times(tail, 1.3 - 0.2 * (k % 2)), 1, 0.25, k < 2 ? 1 : 0.35 + 0.65 * mid);
+      middle = [lerp(root[0], end[0], 0.5), lerp(root[1], end[1], 0.5) + reach * size * 0.1, lerp(root[2], end[2],
+          0.5)];
+    mark(root, middle, end, def.ribbon || 0.11, tail, times(tail, 1.3 - 0.2 * (k % 2)), 1, 0.25,
+        k < 2 ? 1 : 0.35 + 0.65 * mid);
   }
   /* the legs, that hold on */
   for (const leg of [-1, 1])
-    mark(place(0.02, 0.26, leg * 0.08, 0), place(0.05, 0.1, leg * 0.08, 0), place(0.02, -0.04, leg * 0.07, 0), 0.035, dark, dark, 1, 0.2, mid);
+    mark(place(0.02, 0.26, leg * 0.08, 0), place(0.05, 0.1, leg * 0.08, 0), place(0.02, -0.04, leg * 0.07, 0), 0.035,
+        dark, dark, 1, 0.2, mid);
   /* the body, from the root of the tail to the shoulder, and the breast before it */
   mark(place(-0.3, 0.14, 0, 0), place(-0.02, 0.4, 0, 0), place(0.2, 0.72, 0, 0), 0.42, back, backLight, 2, 0.15);
-  mark(place(-0.16, 0.14, 0, 0.05), place(0.1, 0.36, 0, 0.05 + 0.1 * smooth(-0.2, 0.6, before)), place(0.22, 0.68, 0, 0.05), 0.3, times(breast, 0.82),
+  mark(place(-0.16, 0.14, 0, 0.05), place(0.1, 0.36, 0, 0.05 + 0.1 * smooth(-0.2, 0.6, before)), place(0.22, 0.68, 0,
+      0.05), 0.3, times(breast, 0.82),
     breast, 2, 0.15);
   if (def.vent) {
     const vent = shade(def.vent, 1.1);
@@ -110,7 +115,8 @@ export function sugarbird(strokes, animal, def, time, share, sunlight, how) {
   }
   if (def.band) {
     const band = shade(def.band, 1.1);
-    mark(place(0.13, 0.5, -0.12 * side, 0.12), place(0.2, 0.52, 0, 0.15), place(0.13, 0.5, 0.12 * side, 0.12), 0.13, band, band, 0, 0.2, 0.3 + 0.7 * mid);
+    mark(place(0.13, 0.5, -0.12 * side, 0.12), place(0.2, 0.52, 0, 0.15), place(0.13, 0.5, 0.12 * side, 0.12), 0.13,
+        band, band, 0, 0.2, 0.3 + 0.7 * mid);
   }
   /* the streaks on its breast */
   if (def.streak && fine > 0)
@@ -119,17 +125,20 @@ export function sugarbird(strokes, animal, def, time, share, sunlight, how) {
         s = (hash(own, 40 + k) - 0.5) * 0.18,
         a = 0.02 + u * 0.22,
         streak = shade(def.streak);
-      mark(place(a - 0.02, u - 0.05, s, 0.17), place(a, u, s, 0.18), place(a + 0.02, u + 0.05, s, 0.17), 0.035, streak, streak, 1, 0.3, fine * 0.85);
+      mark(place(a - 0.02, u - 0.05, s, 0.17), place(a, u, s, 0.18), place(a + 0.02, u + 0.05, s, 0.17), 0.035,
+          streak, streak, 1, 0.3, fine * 0.85);
     }
   /* the wing on the side of the eye, folded, its long feathers darker */
   for (const wing of [-side, side]) {
     const near = wing === side ? 1 : 0,
       show = near ? smooth(0.1, 0.4, Math.abs(beside)) * 0.5 + 0.5 : 0.6,
       quill = shade(def.wing || times(def.col, 0.7), 0.95 + 0.1 * near);
-    mark(place(0.16, 0.66, wing * 0.15, 0.06 * near), place(-0.06, 0.42, wing * 0.19, 0.08 * near), place(-0.42, 0.13, wing * 0.07, 0.05 * near), 0.2,
+    mark(place(0.16, 0.66, wing * 0.15, 0.06 * near), place(-0.06, 0.42, wing * 0.19, 0.08 * near), place(-0.42,
+        0.13, wing * 0.07, 0.05 * near), 0.2,
       near ? backLight : back, quill, 2, 0.2, show);
     if (near)
-      mark(place(-0.02, 0.4, wing * 0.19, 0.12), place(-0.2, 0.27, wing * 0.16, 0.12), place(-0.46, 0.1, wing * 0.07, 0.1), 0.08, quill,
+      mark(place(-0.02, 0.4, wing * 0.19, 0.12), place(-0.2, 0.27, wing * 0.16, 0.12), place(-0.46, 0.1, wing * 0.07,
+          0.1), 0.08, quill,
         times(quill, 1.4), 1, 0.4, mid * show);
   }
   /* the head, turned as it looks, and the long bent bill */
@@ -137,16 +146,21 @@ export function sugarbird(strokes, animal, def, time, share, sunlight, how) {
     sin = Math.sin(act.look),
     at = (a, u, s, lift) => place(0.25 + a * cos - s * sin, 0.82 + u, a * sin + s * cos, lift);
   mark(place(0.13, 0.6, 0, 0.03), place(0.2, 0.72, 0, 0.04), at(0.02, 0, 0, 0.05), 0.24, crown, crown, 2, 0.15);
-  mark(at(-0.13, -0.01, 0, 0.08), at(0, 0.02, 0, 0.09), at(0.13, -0.01, 0, 0.08), 0.24, crown, times(crown, 1.12), 2, 0.12);
+  mark(at(-0.13, -0.01, 0, 0.08), at(0, 0.02, 0, 0.09), at(0.13, -0.01, 0, 0.08), 0.24, crown, times(crown, 1.12), 2,
+      0.12);
   const billLong = def.beak || 0.42;
-  mark(at(0.08, 0, 0, 0.07), at(0.1 + billLong * 0.55, 0.015, 0, 0.07), at(0.1 + billLong, -0.13, 0, 0.07), 0.06, dark, dark, 1, 0.15);
+  mark(at(0.08, 0, 0, 0.07), at(0.1 + billLong * 0.55, 0.015, 0, 0.07), at(0.1 + billLong, -0.13, 0, 0.07), 0.06,
+      dark, dark, 1, 0.15);
   const look = side * cos * Math.sign(beside * side || 1);
   if (def.cheek) {
     const pale = shade(def.cheek, 1.05);
-    mark(at(0.09, -0.07, look * 0.07, 0.15), at(0, -0.09, look * 0.09, 0.16), at(-0.1, -0.12, look * 0.07, 0.15), 0.05, pale, pale, 1, 0.2, mid);
-    mark(at(0.07, -0.12, look * 0.07, 0.15), at(-0.01, -0.15, look * 0.09, 0.16), at(-0.1, -0.19, look * 0.07, 0.15), 0.035, dark, dark, 1, 0.2, fine);
+    mark(at(0.09, -0.07, look * 0.07, 0.15), at(0, -0.09, look * 0.09, 0.16), at(-0.1, -0.12, look * 0.07, 0.15),
+        0.05, pale, pale, 1, 0.2, mid);
+    mark(at(0.07, -0.12, look * 0.07, 0.15), at(-0.01, -0.15, look * 0.09, 0.16), at(-0.1, -0.19, look * 0.07, 0.15),
+        0.035, dark, dark, 1, 0.2, fine);
   }
   if (fine > 0) {
-    mark(at(0.015, 0.025, look * 0.09, 0.18), at(0.035, 0.03, look * 0.09, 0.18), at(0.055, 0.025, look * 0.09, 0.18), 0.045, dark, dark, 2, 0.1, fine);
+    mark(at(0.015, 0.025, look * 0.09, 0.18), at(0.035, 0.03, look * 0.09, 0.18), at(0.055, 0.025, look * 0.09,
+        0.18), 0.045, dark, dark, 2, 0.1, fine);
   }
 }

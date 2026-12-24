@@ -63,7 +63,7 @@ const FISH={fusilier:1.2,bluetang:.7,moorishidol:.5,bannerfish:.45,trevally:1.2,
  creolewrasse:.9,yellowtailsnapper:.8,atlanticbluetang:.7,stoplight:.7,midnightparrot:.8,greatbarracuda:.8,horseeye:1.2,caribreefshark:.9,nurseshark:.5,bogue:.7,salema:.7,saddled:.7,gilthead:.7,dentex:.9,seabass:.8,
  monkseal:1.5,antarcticfurseal:2.2,yellowtailsurgeon:.6,bumpparrot:.7,topsmelt:.6,hornshark:.3};
 const GLD={Chelonia:[.6,.35],Caretta:[.5,.35],Aetobatus:[.9,.5],Myliobatis:[.7,.6],Rhinoptera:[.8,.9],Hypanus:[.5,.6],Dasyatis:[.4,.8],Urobatis:[.3,1.2]},GLK={manta:[1,.25],devilray:[1.1,.3],oceanicmanta:[1,.18],munkray:[1,.8]},JEL={Aurelia:.4,Chrysaora:.35,Pelagia:.9};
-const CET={Physeter:1.4,Delphinus:3,Cephalorhynchus:1.8,Megaptera:1.8,Eschrichtius:2,Balaena:1.3,Delphinapterus:1.5,Monodon:1.4,Tursiops:2.5,Phocoena:1.6,Stenella:2.8,Lagenorhynchus:3,Orcaella:1.3,Orcinus:2.5},CETK={minke:2.2,finwhale:3};
+const CET={Physeter:1.4,Delphinus:3,Cephalorhynchus:1.8,Megaptera:1.8,Eschrichtius:2,Balaena:1.3,Eubalaena:1.2,Delphinapterus:1.5,Monodon:1.4,Tursiops:2.5,Phocoena:1.6,Stenella:2.8,Lagenorhynchus:3,Orcaella:1.3,Orcinus:2.5},CETK={minke:2.2,finwhale:3};
 const AWASHED={flying:16,turtle:.4,sunfish:.15,sail:.15};
 function real(k,d,o){const g=genus(d),f=d.form,S=d.size||d.span;
  if(d.awash)return{pace:AWASHED[d.awash]};

@@ -2569,3 +2569,75 @@ Two seas without a shore. GBIF (2026-12-24): the trade part is the box 15 to 35�
 | mauvestinger | Mauve stinger, *Pelagia noctiluca* | the trade winds, under water | sightings only (GBIF 46) | kept (of the catalogue) |
 | krill | Antarctic krill, *Euphausia superba* | the Southern Ocean, under water | sightings only (GBIF 10378) | kept (of antarctic) |
 | antarcticfurseal | Antarctic fur seal, *Arctocephalus gazella* | the Southern Ocean, under water | sightings only (GBIF 110297) | added |
+
+## fynbos
+
+The Cape. GBIF (2026-12-24): the box 32.5 to 34.9° S, 17.7 to 20.9° E, by season of the south: spring, summer, autumn, winter. The orange Namaqualand daisy is commoner north of the box. The bontebok, the baboon and the hyrax live here too and are not painted.
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| silvertree | Silver tree, *Leucadendron argenteum* | the mountains | sightings only (GBIF 1992; by season 529, 376, 670, 396) | added |
+| milkwood | White milkwood, *Sideroxylon inerme* | both | sightings only (GBIF 1179; by season 293, 218, 540, 125) | added |
+| capeolive | Wild olive, *Olea europaea* | both | sightings only (GBIF 1831; by season 338, 205, 928, 350) | added |
+| kingprotea | King protea, *Protea cynaroides* | the mountains | sightings only (GBIF 6825; by season 1895, 1254, 2653, 1011) | added |
+| sugarbush | Common sugarbush, *Protea repens* | the mountains | sightings only (GBIF 7972; by season 1757, 783, 3579, 1833) | added |
+| botriverprotea | Bot River protea, *Protea compacta* | the mountains | sightings only (GBIF 1410; by season 482, 107, 443, 372) | added |
+| pincushion | Pincushion, *Leucospermum cordifolium* | the mountains | sightings only (GBIF 1592; by season 961, 314, 133, 172) | added |
+| kreupelhout | Tree pincushion, *Leucospermum conocarpodendron* | the mountains | sightings only (GBIF 4643; by season 2006, 717, 1051, 846) | added |
+| yellowbush | Golden conebush, *Leucadendron laureolum* | the mountains | sightings only (GBIF 3750; by season 929, 426, 1333, 1052) | added |
+| tolbos | Common sunshine conebush, *Leucadendron salignum* | the mountains | sightings only (GBIF 7829; by season 2134, 884, 2547, 2220) | added |
+| pagodabush | Common pagoda, *Mimetes cucullatus* | the mountains | sightings only (GBIF 4658; by season 2092, 762, 1086, 678) | added |
+| hangertjie | Hangertjie heath, *Erica plukenetii* | the mountains | sightings only (GBIF 5800; by season 1772, 809, 1755, 1426) | added |
+| capethatch | Thatching reed, *Thamnochortus insignis* | both | sightings only (GBIF 272; by season 44, 48, 107, 71) | added |
+| bietou | Bietou, *Osteospermum moniliferum* | both | sightings only (GBIF 6781; by season 1932, 452, 3113, 1277) | added |
+| kapokbos | Wild rosemary, *Eriocephalus africanus* | both | sightings only (GBIF 2095; by season 401, 47, 858, 770) | added |
+| blombos | Blombos, *Metalasia muricata* | both | sightings only (GBIF 1290; by season 254, 100, 709, 220) | added |
+| melkbos | Yellow milk bush, *Euphorbia mauritanica* | the West Coast | sightings only (GBIF 1147; by season 428, 76, 163, 477) | added |
+| aristerestio | Mountain spike-reed, *Hypodiscus aristatus* | the mountains | sightings only (GBIF 740; by season 159, 58, 240, 262) | added |
+| goldenrestio | Golden restio, *Elegia filacea* | both | sightings only (GBIF 494; by season 167, 147, 125, 40) | added |
+| dunegrass | Dune ehrharta, *Ehrharta villosa* | the West Coast | sightings only (GBIF 201; by season 101, 35, 40, 19) | added |
+| pinkheath | Pink heath, *Erica hirtiflora* | the mountains | sightings only (GBIF 1231; by season 317, 278, 271, 351) | added |
+| fireheath | Fire heath, *Erica cerinthoides* | the mountains | sightings only (GBIF 3975; by season 1106, 980, 1203, 665) | added |
+| rainday | Rain daisy, *Dimorphotheca pluvialis* | the West Coast | sightings only (GBIF 1139; by season 634, 10, 27, 455) | added |
+| namaquadaisy | Namaqualand daisy, *Dimorphotheca sinuata* | the West Coast | sightings only (GBIF 66; by season 36, 1, 1, 27) | added |
+| magriet | Marigold ursinia, *Ursinia anthemoides* | the West Coast | sightings only (GBIF 739; by season 663, 5, 7, 51) | added |
+| sporrie | Blue flax, *Heliophila coronopifolia* | both | sightings only (GBIF 606; by season 368, 8, 0, 219) | added |
+| goosedaisy | Goose daisy, *Cotula turbinata* | both | sightings only (GBIF 2327; by season 889, 17, 204, 1199) | added |
+| arumlily | Arum lily, *Zantedeschia aethiopica* | both | sightings only (GBIF 4785; by season 2018, 184, 1171, 1409) | added |
+| watsonia | Pink watsonia, *Watsonia borbonica* | the mountains | sightings only (GBIF 1555; by season 1069, 384, 29, 63) | added |
+| sparaxis | Harlequin flower, *Sparaxis bulbifera* | both | sightings only (GBIF 1052; by season 997, 3, 2, 37) | added |
+| wildcineraria | Wild cineraria, *Senecio elegans* | both | sightings only (GBIF 815; by season 547, 93, 103, 60) | added |
+| bloukwas | Blue sceptre, *Aristea capitata* | the mountains | sightings only (GBIF 1446; by season 1016, 181, 194, 44) | added |
+| capeagapanthus | Cape agapanthus, *Agapanthus africanus* | the mountains | sightings only (GBIF 596; by season 86, 420, 67, 20) | added |
+| paintedlady | Painted lady, *Gladiolus carneus* | the mountains | sightings only (GBIF 2476; by season 2054, 378, 1, 12) | added |
+| aprilfool | April fool, *Haemanthus coccineus* | both | sightings only (GBIF 2408; by season 248, 193, 1533, 421) | added |
+| sorrel | Bermuda buttercup, *Oxalis pes-caprae* | both | sightings only (GBIF 4347; by season 976, 5, 1032, 2323) | added |
+| sourfig | Sour fig, *Carpobrotus acinaciformis* | both | sightings only (GBIF 660; by season 411, 46, 137, 61) | added |
+| dewflower | Pale dewplant, *Drosanthemum floribundum* | both | sightings only (GBIF 92; by season 59, 9, 7, 11) | added |
+| capesugarbird | Cape sugarbird, *Promerops cafer* | the mountains | sightings only (GBIF 37913; by season 10037, 10403, 8441, 9025) | added |
+| malachitesunbird | Malachite sunbird, *Nectarinia famosa* | both | sightings only (GBIF 49051; by season 16678, 10293, 9392, 12672) | added |
+| orangesunbird | Orange-breasted sunbird, *Anthobaphes violacea* | the mountains | sightings only (GBIF 27313; by season 6884, 6090, 7551, 6776) | added |
+| capezebra | Cape mountain zebra, *Equus zebra zebra* | both | sightings only (GBIF 693; by season 251, 126, 145, 170) | added |
+| eland | Common eland, *Taurotragus oryx* | both | sightings only (GBIF 1585; by season 461, 254, 487, 369) | kept (of another land) |
+| ostrich | Common ostrich, *Struthio camelus* | both | sightings only (GBIF 18908; by season 6468, 4436, 3982, 4018) | kept (of another land) |
+| bluecrane | Blue crane, *Grus paradisea* | both | sightings only (GBIF 26744; by season 9601, 7595, 4523, 5025) | added |
+| southernrightwhale | Southern right whale, *Eubalaena australis* | both | sightings only (GBIF 977; by season 600, 23, 36, 315) | added |
+| africanpenguin | African penguin, *Spheniscus demersus* | both | sightings only (GBIF 14086; by season 4407, 3407, 3016, 3242) | added |
+| capefurseal | Cape fur seal, *Arctocephalus pusillus* | both | sightings only (GBIF 4528; by season 1747, 1116, 973, 663) | added |
+| capecormorant | Cape cormorant, *Phalacrocorax capensis* | both | sightings only (GBIF 37941; by season 12894, 9380, 7227, 8429) | added |
+| capegannet | Cape gannet, *Morus capensis* | both | sightings only (GBIF 37044; by season 12217, 20494, 2052, 2279) | added |
+| verreauxseagle | Verreaux's eagle, *Aquila verreauxii* | the mountains | sightings only (GBIF 6086; by season 1778, 1226, 1558, 1521) | added |
+| jackalbuzzard | Jackal buzzard, *Buteo rufofuscus* | both | sightings only (GBIF 38801; by season 11341, 9711, 8503, 9231) | added |
+| africanoystercatcher | African oystercatcher, *Haematopus moquini* | both | sightings only (GBIF 36394; by season 10250, 11483, 7449, 7210) | added |
+| flamingo | Greater flamingo, *Phoenicopterus roseus* | the West Coast | sightings only (GBIF 13904; by season 4942, 4036, 2249, 2676) | kept (of another land) |
+| angulatetortoise | Angulate tortoise, *Chersina angulata* | both | sightings only (GBIF 6572; by season 2776, 1390, 1234, 1164) | added |
+| kelpgull | Kelp gull, *Larus dominicanus* | both | sightings only (GBIF 77425; by season 22921, 21497, 15356, 17641) | kept (of another land) |
+| hartlaubsgull | Hartlaub's gull, *Chroicocephalus hartlaubii* | both | sightings only (GBIF 72736; by season 22453, 20553, 14009, 15714) | added |
+| swifttern | Greater crested tern, *Thalasseus bergii* | both | sightings only (GBIF 46179; by season 12911, 18934, 7586, 6744) | added |
+| capeweaver | Cape weaver, *Ploceus capensis* | both | sightings only (GBIF 110095; by season 32820, 23910, 22723, 30635) | added |
+| redbishop | Southern red bishop, *Euplectes orix* | both | sightings only (GBIF 52152; by season 15917, 10433, 13478, 12302) | added |
+| stripedswallow | Greater striped swallow, *Cecropis cucullata* | both | sightings only (GBIF 33956; by season 15268, 12034, 5161, 1493) | added |
+| blackharrier | Black harrier, *Circus maurus* | both | sightings only (GBIF 10590; by season 4085, 2308, 1561, 2365) | added |
+| egyptiangoose | Egyptian goose, *Alopochen aegyptiaca* | both | sightings only (GBIF 98829; by season 31133, 23086, 19978, 24629) | kept (of another land) |
+| sacredibis | African sacred ibis, *Threskiornis aethiopicus* | both | sightings only (GBIF 75184; by season 22202, 21087, 15254, 16638) | kept (of another land) |
+| smithlapwing | Blacksmith lapwing, *Vanellus armatus* | both | sightings only (GBIF 67842; by season 19679, 16816, 14630, 16714) | kept (of another land) |

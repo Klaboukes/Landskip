@@ -3722,7 +3722,7 @@ export function makeWorld(seed, opt = {}) {
       : null;
   /* always: the trees without which it would not be that place, first of all */
   const trees = [
-      ...(region.always || []),
+      ...(region.always || []).filter(key => atHeight(region, layout, key)),
       ...some(R, region.trees.filter(key => atHeight(region, layout, key) && !(region.always || []).includes(key)), draw(R, region.treeN))
     ],
     alwaysShrubs = region.alwaysShrubs || [],
@@ -3823,7 +3823,7 @@ export function makeWorld(seed, opt = {}) {
   animals(W, R);
   colony(W);
   haulOut(W);
-  if (region.ashore) shoreFolk(W);
+  if (W.lava) shoreFolk(W);
   offing(W);
   if (region.gardens) {
     W.garden = {ways: stretches(W)};

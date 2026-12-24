@@ -16,16 +16,19 @@ export const FLORA = {
     {solo: 0.4, rock: 0.35}
   ),
   palosanto: tree(
-    'Palo santo', 'Bursera graveolens', 'round', 4, 8.5, 0.95, {dry: 0, wet: rgb(0.24, 0.36, 0.09)}, rgb(0.46, 0.43, 0.4), {cover: 1.2, rock: 0.06}
+    'Palo santo', 'Bursera graveolens', 'round', 4, 8.5, 0.95, {dry: 0, wet: rgb(0.24, 0.36, 0.09)}, rgb(0.46, 0.43, 0.4), {cover: 1.2,
+      rock: 0.06}
   ),
   treescalesia: tree(
     'Tree scalesia', 'Scalesia pedunculata', 'round', 6, 11, 0.62, evergreen(rgb(0.1, 0.23, 0.06)), rgb(0.36, 0.31, 0.25), {cover: 1.5}
   ),
   /* by the water: the poison apple of the beaches, and mangroves in the coves */
   manzanillo: tree(
-    'Manchineel', 'Hippomane mancinella', 'round', 4, 8, 0.85, evergreen(rgb(0.13, 0.27, 0.07)), rgb(0.36, 0.32, 0.27), {e: [0.5, 5], cover: 1.1}
+    'Manchineel', 'Hippomane mancinella', 'round', 4, 8, 0.85, evergreen(rgb(0.13, 0.27, 0.07)), rgb(0.36, 0.32, 0.27), {e: [0.5, 5],
+      cover: 1.1}
   ),
-  lavacactus: shrub('Lava cactus', 'Brachycereus nesioticus', 0.3, 0.62, 1.7, evergreen(rgb(0.52, 0.46, 0.15)), {solo: 9, rock: 1, rockOnly: 1}),
+  lavacactus: shrub('Lava cactus', 'Brachycereus nesioticus', 0.3, 0.62, 1.7, evergreen(rgb(0.52, 0.46, 0.15)), {solo: 9, rock: 1,
+    rockOnly: 1}),
   yellowcordia: shrub('Muyuyo', 'Cordia lutea', 1.2, 2.6, 1.05, {dry: rgb(0.2, 0.25, 0.11), wet: rgb(0.17, 0.33, 0.08)}, {
     bloom: {wet: rgb(0.98, 0.85, 0.12)}, rock: 0.05, perch: 1
   }),
@@ -34,19 +37,25 @@ export const FLORA = {
   }),
   saltbush: shrub('Galápagos saltbush', 'Cryptocarpus pyriformis', 0.7, 1.5, 1.5, evergreen(rgb(0.2, 0.36, 0.1)), {rock: 0.04, perch: 1}),
   galapagosnolana: shrub('Galápagos nolana', 'Nolana galapagensis', 0.5, 1.1, 1.3, evergreen(rgb(0.34, 0.4, 0.25)), {rock: 0.05}),
-  galapagosmiconia: shrub('Galápagos miconia', 'Miconia robinsoniana', 1.4, 3, 0.8, {dry: rgb(0.32, 0.2, 0.08), wet: rgb(0.2, 0.32, 0.08)}, {
+  galapagosmiconia: shrub('Galápagos miconia', 'Miconia robinsoniana', 1.4, 3, 0.8, {dry: rgb(0.32, 0.2, 0.08), wet: rgb(0.2, 0.32, 0.08)},
+    {
     bloom: {wet: rgb(0.72, 0.38, 0.72)}
   }),
   galapagosguava: shrub('Galápagos guava', 'Psidium galapageium', 1.8, 3.6, 0.95, evergreen(rgb(0.15, 0.26, 0.08)))
 };
 export const LOW = {
   galapagospurslane: cushion(
-    'Galápagos carpetweed', 'Sesuvium edmonstonei', 0.08, 0.2, {dry: rgb(0.44, 0.05, 0.04), wet: rgb(0.24, 0.31, 0.1)}, null, 'field', {tint: 0.78, rare: 0.035}
+    'Galápagos carpetweed', 'Sesuvium edmonstonei', 0.08, 0.2, {dry: rgb(0.44, 0.05, 0.04), wet: rgb(0.24, 0.31, 0.1)}, null, 'field',
+      {tint: 0.78, rare: 0.035}
   ),
-  thinawn: grass('Galápagos grama', 'Bouteloua disticha', 0.12, 0.35, {sparse: 0.6, col: {dry: rgb(0.62, 0.53, 0.32), wet: rgb(0.3, 0.42, 0.12)}}),
-  beachdropseed: grass('Seashore dropseed', 'Sporobolus virginicus', 0.15, 0.4, {sparse: 0.6, col: {dry: rgb(0.52, 0.52, 0.27), wet: rgb(0.34, 0.45, 0.16)}}),
-  galapagospaspalum: grass('Galápagos paspalum', 'Paspalum galapageium', 0.35, 0.8, {sparse: 0.8, col: {dry: rgb(0.33, 0.42, 0.14), wet: rgb(0.22, 0.44, 0.09)}}),
-  anderssonsedge: grass('Andersson’s sedge', 'Cyperus anderssonii', 0.2, 0.5, {sparse: 0.7, col: {dry: rgb(0.42, 0.4, 0.17), wet: rgb(0.25, 0.42, 0.1)}}),
+  thinawn: grass('Galápagos grama', 'Bouteloua disticha', 0.12, 0.35, {sparse: 0.6, col: {dry: rgb(0.62, 0.53, 0.32), wet: rgb(0.3, 0.42,
+    0.12)}}),
+  beachdropseed: grass('Seashore dropseed', 'Sporobolus virginicus', 0.15, 0.4, {sparse: 0.6, col: {dry: rgb(0.52, 0.52, 0.27),
+    wet: rgb(0.34, 0.45, 0.16)}}),
+  galapagospaspalum: grass('Galápagos paspalum', 'Paspalum galapageium', 0.35, 0.8, {sparse: 0.8, col: {dry: rgb(0.33, 0.42, 0.14),
+    wet: rgb(0.22, 0.44, 0.09)}}),
+  anderssonsedge: grass('Andersson’s sedge', 'Cyperus anderssonii', 0.2, 0.5, {sparse: 0.7, col: {dry: rgb(0.42, 0.4, 0.17), wet: rgb(0.25,
+    0.42, 0.1)}}),
   /* grey mats on ash and cinders, where nothing else holds */
   tiquilia: cushion('Galápagos tiquilia', 'Tiquilia nesiotica', 0.08, 0.2, rgb(0.46, 0.45, 0.41), null, 'field', {tint: 0.3, rare: 0.05}),
   howellpurslane: cushion('Howell’s portulaca', 'Portulaca howellii', 0.1, 0.25, rgb(0.97, 0.84, 0.12), WET, 'field'),
@@ -54,30 +63,35 @@ export const LOW = {
   habeliana: cushion('Lava morning glory', 'Ipomoea habeliana', 0.12, 0.26, rgb(0.97, 0.96, 0.93), WET, 'shore'),
   needleleafdaisy: flower('Pinnate lecocarpus', 'Lecocarpus pinnatifidus', 0.5, 1.1, rgb(0.97, 0.82, 0.14), null, 'field'),
   galapagoslantana: flower('Galápagos lantana', 'Lantana peduncularis', 0.6, 1.2, rgb(0.95, 0.92, 0.86), null, 'meadow'),
-  arachnoidbracken: grass('Southern bracken', 'Pteridium arachnoideum', 0.6, 1.3, {sparse: 0.6, col: {dry: rgb(0.36, 0.34, 0.12), wet: rgb(0.2, 0.36, 0.08)}}),
+  arachnoidbracken: grass('Southern bracken', 'Pteridium arachnoideum', 0.6, 1.3, {sparse: 0.6, col: {dry: rgb(0.36, 0.34, 0.12),
+    wet: rgb(0.2, 0.36, 0.08)}}),
   whitebeggarticks: flower('White beggarticks', 'Bidens pilosa', 0.3, 0.8, rgb(0.96, 0.95, 0.9), null, 'meadow')
 };
-const LAVA = rgb(0.066, 0.064, 0.066),
+const LAVA = rgb(0.085, 0.084, 0.088),
   BLACK = rgb(0.05, 0.045, 0.045),
   WHITE = rgb(0.95, 0.94, 0.91);
 export const FAUNA = {
   /* THAT LIE AND STAND ON THE SHORE (laid: ashore.js; folk: how islanders.js paints them; on: which ground) */
   marineiguana: crawler('Marine iguana', 'Amblyrhynchus cristatus', 1.05, [12, 26], LAVA, {
-    laid: 'ashore', folk: 'iguana', on: 'ledge', groups: [2, 3], back2: rgb(0.115, 0.09, 0.075), blotch: rgb(0.2, 0.085, 0.06), crest: rgb(0.15, 0.135, 0.115),
+    laid: 'ashore', folk: 'iguana', on: 'ledge', groups: [2, 3], back2: rgb(0.115, 0.09, 0.075), blotch: rgb(0.2, 0.085, 0.06),
+      crest: rgb(0.15, 0.135, 0.115),
     head: rgb(0.1, 0.095, 0.092)
   }),
   landiguana: crawler('Galápagos land iguana', 'Conolophus subcristatus', 1.15, [2, 4], rgb(0.55, 0.36, 0.1), {
-    laid: 'ashore', folk: 'landiguana', on: 'dry', groups: [1, 2], often: 0.75, back2: rgb(0.42, 0.2, 0.08), blotch: rgb(0.4, 0.17, 0.07), crest: rgb(0.62, 0.42, 0.14),
+    laid: 'ashore', folk: 'landiguana', on: 'dry', groups: [1, 2], often: 0.75, back2: rgb(0.42, 0.2, 0.08), blotch: rgb(0.4, 0.17, 0.07),
+      crest: rgb(0.62, 0.42, 0.14),
     head: rgb(0.7, 0.47, 0.13)
   }),
   gianttortoise: crawler('Galápagos giant tortoise', 'Chelonoidis niger', 1.15, [4, 7], rgb(0.085, 0.078, 0.066), {
-    laid: 'ashore', folk: 'tortoise', on: 'meadow', groups: [2, 3], lands: ['hills'], col2: rgb(0.17, 0.145, 0.105), legc: rgb(0.2, 0.18, 0.15)
+    laid: 'ashore', folk: 'tortoise', on: 'meadow', groups: [2, 3], lands: ['hills'], col2: rgb(0.17, 0.145, 0.105), legc: rgb(0.2, 0.18,
+      0.15)
   }),
   galapagossealion: crawler('Galápagos sea lion', 'Zalophus wollebaeki', 1.75, [4, 9], rgb(0.3, 0.2, 0.12), {
     laid: 'ashore', on: 'sand', groups: [1, 2], col2: rgb(0.46, 0.33, 0.2), blotch: rgb(0.22, 0.14, 0.085), stout: 0.85, tall: 0.24
   }),
   bluefootedstanding: crawler('Blue-footed booby', 'Sula nebouxii', 0.72, [5, 10], rgb(0.22, 0.155, 0.11), {
-    laid: 'ashore', folk: 'stands', on: 'flow', groups: [1, 2], pairs: 0.5, under: WHITE, head: rgb(0.52, 0.42, 0.32), streak: rgb(0.9, 0.86, 0.78),
+    laid: 'ashore', folk: 'stands', on: 'flow', groups: [1, 2], pairs: 0.5, under: WHITE, head: rgb(0.52, 0.42, 0.32), streak: rgb(0.9,
+      0.86, 0.78),
     bill: rgb(0.3, 0.36, 0.42), feet: rgb(0.06, 0.42, 0.72), eye: rgb(0.9, 0.8, 0.35), beak: 0.25
   }),
   nazcastanding: crawler('Nazca booby', 'Sula granti', 0.78, [4, 9], rgb(0.93, 0.92, 0.89), {
@@ -85,15 +99,18 @@ export const FAUNA = {
     bill: rgb(0.93, 0.52, 0.24), feet: rgb(0.34, 0.33, 0.3), eye: rgb(0.95, 0.8, 0.2), beak: 0.24
   }),
   flightlesscormorant: crawler('Flightless cormorant', 'Nannopterum harrisi', 0.85, [2, 5], rgb(0.085, 0.07, 0.06), {
-    laid: 'ashore', folk: 'stub', on: 'rock', groups: [1, 2], often: 0.6, under: rgb(0.17, 0.125, 0.095), bill: rgb(0.3, 0.27, 0.24), hook: 1, beak: 0.2,
+    laid: 'ashore', folk: 'stub', on: 'rock', groups: [1, 2], often: 0.6, under: rgb(0.17, 0.125, 0.095), bill: rgb(0.3, 0.27, 0.24),
+      hook: 1, beak: 0.2,
     feet: rgb(0.06, 0.055, 0.055), eye: rgb(0.1, 0.55, 0.55)
   }),
   frigatedisplay: crawler('Magnificent frigatebird', 'Fregata magnificens', 0.8, [4, 9], BLACK, {
-    laid: 'ashore', folk: 'pouch', on: 'scrub', groups: [1, 2], often: 0.8, under: BLACK, col2: rgb(0.1, 0.09, 0.12), pouch: rgb(0.8, 0.035, 0.03),
+    laid: 'ashore', folk: 'pouch', on: 'scrub', groups: [1, 2], often: 0.8, under: BLACK, col2: rgb(0.1, 0.09, 0.12), pouch: rgb(0.8, 0.035,
+      0.03),
     bill: rgb(0.45, 0.42, 0.4), hook: 1, beak: 0.3, feet: BLACK, eye: rgb(0.08, 0.06, 0.05)
   }),
   sallylightfoot: crawler('Sally Lightfoot crab', 'Grapsus grapsus', 0.2, [9, 20], rgb(0.72, 0.1, 0.03), {
-    rock: 1, back2: rgb(0.95, 0.42, 0.14), legs: rgb(0.86, 0.17, 0.05), claw: rgb(0.74, 0.1, 0.12), tip: rgb(0.95, 0.62, 0.5), at: [0.15, 0.9],
+    rock: 1, back2: rgb(0.95, 0.42, 0.14), legs: rgb(0.86, 0.17, 0.05), claw: rgb(0.74, 0.1, 0.12), tip: rgb(0.95, 0.62, 0.5), at: [0.15,
+      0.9],
     band: [-0.02, 1.8], rad: 4, apart: 0.4, groups: [3, 4]
   }),
   /* THAT WADE */
@@ -105,7 +122,8 @@ export const FAUNA = {
     tip: BLACK, flight: BLACK, bill: rgb(0.93, 0.52, 0.24), glide: 0.6, alt: [8, 24], needs: 'sea'
   }),
   lavagull: flock('Lava gull', 'Leucophaeus fuliginosus', 1.15, [1, 3], rgb(0.24, 0.24, 0.255), {
-    under: rgb(0.42, 0.42, 0.43), head: rgb(0.08, 0.075, 0.08), bill: BLACK, tailc: rgb(0.5, 0.5, 0.5), glide: 0.5, alt: [5, 14], groups: [1, 2], needs: 'sea'
+    under: rgb(0.42, 0.42, 0.43), head: rgb(0.08, 0.075, 0.08), bill: BLACK, tailc: rgb(0.5, 0.5, 0.5), glide: 0.5, alt: [5, 14],
+      groups: [1, 2], needs: 'sea'
   }),
   /* the only gull that feeds at night, on squid far out: it leaves the cliffs at dusk */
   swallowtailedgull: flock('Swallow-tailed gull', 'Creagrus furcatus', 1.3, [4, 12], rgb(0.62, 0.62, 0.63), {
@@ -145,10 +163,10 @@ export const REGION = {
   weight: 0.6,
   seasons: {dry: 2.4, wet: 1.6},
   season: {
-    dry: {name: 'garúa season', looks: {silver: 3, jade: 1.6, azure: 0.4}, sky: {mist: 2.4, grey: 1.6, noon: 0.4}},
+    dry: {name: 'garúa season', looks: {silver: 5, jade: 0.8, azure: 0.8, golden: 0.6}, sky: {mist: 2.4, grey: 1.6, noon: 0.4}},
     wet: {
       name: 'warm season', away: ['humpback'], sky: {noon: 1.6, mist: 0.4, rain: 1.4},
-      ground: {grassA: rgb(0.3, 0.36, 0.12), grassB: rgb(0.42, 0.36, 0.17)}
+      ground: {grassA: rgb(0.24, 0.36, 0.1), grassB: rgb(0.35, 0.36, 0.14)}
     }
   },
   layouts: {coast: 1.5, bay: 1.6, island: 1.2, archipelago: 1.2, hills: 0.8},
@@ -178,37 +196,48 @@ export const REGION = {
   wind: 0.8,
   stands: {coast: 0.1, bay: 0.1, island: 0.1, archipelago: 0.1, hills: 0.9},
   belts: Object.fromEntries([
-    ...['treeopuntia', 'candelabracactus', 'palosanto', 'manzanillo', 'buttonwood', 'redmangrove', 'lavacactus', 'yellowcordia', 'galapagoscotton', 'saltbush',
-      'galapagosnolana', 'galapagospurslane', 'thinawn', 'beachdropseed', 'tiquilia', 'howellpurslane', 'burrnut', 'habeliana', 'needleleafdaisy', 'galapagoslantana',
-      'seapurslane', 'railroadvine', 'bluefooted', 'nazcabooby', 'pelican', 'noddy', 'lavagull', 'swallowtailedgull', 'redbilledtropicbird', 'wavedalbatross', 'wedgerumped',
-      'amflamingo', 'blackneckedstilt', 'americanoystercatcher', 'lavaheron', 'turnstone', 'tattler', 'bahamapintail', 'greatblue'].map(key => [key, [0, 0.2]]),
-    ...['treescalesia', 'galapagosmiconia', 'galapagosguava', 'galapagospaspalum', 'arachnoidbracken', 'whitebeggarticks', 'cattleegret'].map(key => [key, [0.8, 1]])
+    ...['treeopuntia', 'candelabracactus', 'palosanto', 'manzanillo', 'buttonwood', 'redmangrove', 'lavacactus', 'yellowcordia',
+      'galapagoscotton', 'saltbush',
+      'galapagosnolana', 'galapagospurslane', 'thinawn', 'beachdropseed', 'tiquilia', 'howellpurslane', 'burrnut', 'habeliana',
+        'needleleafdaisy', 'galapagoslantana',
+      'seapurslane', 'railroadvine', 'bluefooted', 'nazcabooby', 'pelican', 'noddy', 'lavagull', 'swallowtailedgull', 'redbilledtropicbird',
+        'wavedalbatross', 'wedgerumped',
+      'amflamingo', 'blackneckedstilt', 'americanoystercatcher', 'lavaheron', 'turnstone', 'tattler', 'bahamapintail',
+        'greatblue'].map(key => [key, [0, 0.2]]),
+    ...['treescalesia', 'galapagosmiconia', 'galapagosguava', 'galapagospaspalum', 'arachnoidbracken', 'whitebeggarticks',
+      'cattleegret'].map(key => [key, [0.8, 1]])
   ]),
   trees: ['treeopuntia', 'palosanto', 'candelabracactus', 'manzanillo', 'buttonwood', 'treescalesia'],
-  treeN: [3, 5],
+  always: ['treeopuntia', 'palosanto'],
+  treeN: [1, 2],
   shrubs: [
     'lavacactus', 'yellowcordia', 'galapagoscotton', 'saltbush', 'galapagosnolana', 'redmangrove', 'galapagosmiconia', 'galapagosguava'
   ],
   shrubN: [4, 5],
   low: [
-    'galapagospurslane', 'seapurslane', 'railroadvine', 'habeliana', 'thinawn', 'beachdropseed', 'galapagospaspalum', 'anderssonsedge', 'tiquilia', 'howellpurslane',
+    'galapagospurslane', 'seapurslane', 'railroadvine', 'habeliana', 'thinawn', 'beachdropseed', 'galapagospaspalum', 'anderssonsedge',
+      'tiquilia', 'howellpurslane',
     'burrnut', 'needleleafdaisy', 'galapagoslantana', 'arachnoidbracken', 'whitebeggarticks'
   ],
   flowerN: [6, 9],
   fauna: [
-    'bluefooted', 'nazcabooby', 'greatfrigate', 'pelican', 'noddy', 'redbilledtropicbird', 'wavedalbatross', 'swallowtailedgull', 'galapagoshawk', 'amflamingo',
-    'blackneckedstilt', 'americanoystercatcher', 'brydeswhale', 'humpback', 'dolphin', 'cattleegret', 'bahamapintail'
+    'bluefooted', 'nazcabooby', 'greatfrigate', 'pelican', 'noddy', 'redbilledtropicbird', 'wavedalbatross', 'swallowtailedgull',
+      'galapagoshawk', 'amflamingo',
+    'blackneckedstilt', 'americanoystercatcher', 'brydeswhale', 'humpback', 'dolphin', 'cattleegret', 'bahamapintail',
+    /* that lie and stand on the shore (ashore.js), in the order in which they choose their places */
+    'marineiguana', 'galapagossealion', 'bluefootedstanding', 'flightlesscormorant', 'frigatedisplay', 'nazcastanding', 'landiguana',
+    'gianttortoise'
   ],
   faunaN: [5, 8],
   smallLife: ['turnstone', 'tattler', 'lavaheron', 'lavagull', 'wedgerumped', 'galapagosdove', 'groundfinch', 'yellowwarbler'],
   smallN: [3, 5],
-  /* ashore.js: who lies and stands on the shore, and who keeps to the lagoon, if there is one */
-  ashore: ['marineiguana', 'galapagossealion', 'bluefootedstanding', 'flightlesscormorant', 'frigatedisplay', 'nazcastanding', 'landiguana', 'gianttortoise'],
+  /* who keeps to the lagoon, if there is one (ashore.js) */
   brackish: ['amflamingo', 'blackneckedstilt', 'bahamapintail'],
   shore: [['sallylightfoot']]
 };
 export const LORE = `
-Giant prickly pear: Where tortoises browse it has grown into a tree, out of their reach. Finches nest in it and drink from its yellow flowers.
+Giant prickly pear: Where tortoises browse it has grown into a tree,
+  out of their reach. Finches nest in it and drink from its yellow flowers.
 Candelabra cactus: It grows on the bare lava and nowhere else on Earth. Its flowers open before the sun is up and are gone by the middle of the morning.
 Palo santo: It stands bare and silver for most of the year and is green within days of rain. Its wood smells of incense when it burns.
 Tree scalesia: It is a daisy that became a tree. Whole woods of it grow up together and fall together.
@@ -233,9 +262,11 @@ Pinnate lecocarpus: It grows wild on the island of Floreana and nowhere else.
 Galápagos lantana: It grows only here. Its small white heads feed butterflies and the carpenter bee.
 Southern bracken: It covers open slopes in the mist, where fire or grazing took the wood.
 White beggarticks: Its seeds have two barbs and travel on feathers, wool and socks.
-Marine iguana: It is the only lizard that feeds in the sea. It grazes on seaweed under water, sneezes out the salt, and lies on the black rock to grow warm again.
+Marine iguana: It is the only lizard that feeds in the sea. It grazes on seaweed under water, sneezes out the salt,
+  and lies on the black rock to grow warm again.
 Galápagos land iguana: It eats the pads and fruit of the prickly pear, spines and all, and gets most of its water from them.
-Galápagos giant tortoise: It can live for well over a hundred years, and for months without food or water. Its slow walks between coast and highland follow paths that are generations old.
+Galápagos giant tortoise: It can live for well over a hundred years,
+  and for months without food or water. Its slow walks between coast and highland follow paths that are generations old.
 Galápagos sea lion: It sleeps on the beach in heaps and hunts far out. A mother knows her pup by its voice.
 Blue-footed booby: He lifts one bright foot and then the other, and points his bill to the sky. The bluer the feet, the better he has eaten.
 Nazca booby: It lays two eggs, but only one of the chicks grows up. It fishes further from land than the blue-footed one.

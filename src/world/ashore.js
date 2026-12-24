@@ -16,7 +16,7 @@ const ON = {
   ledge: {lava: [0.8, 1], high: [0.5, 3], level: 0.88, sea: 11, r: 2.7, apart: 0.42, near: 6, far: 60},
   rock: {lava: [0.8, 1], high: [0.35, 2.6], level: 0.86, sea: 8, r: 3, apart: 1.1, near: 6, far: 55},
   flow: {lava: [0.3, 1], high: [1, 9], level: 0.93, sea: 45, r: 7, apart: 2.6, near: 7, far: 60},
-  sand: {lava: [0, 0.1], high: [0.3, 1.7], level: 0.96, sea: 13, r: 4.6, apart: 0.62, near: 7, far: 80},
+  sand: {lava: [0, 0.1], high: [0.25, 1.2], level: 0.96, sea: 13, r: 4.6, apart: 0.62, near: 7, far: 80},
   scrub: {lava: [0, 1], high: [1, 12], level: 0.9, sea: 90, r: 12, apart: 2, near: 7, far: 60, bush: true},
   dry: {lava: [0, 0.35], high: [1.4, 14], level: 0.95, sea: 0, r: 7, apart: 2.4, near: 6, far: 50},
   meadow: {lava: [0, 0.05], high: [1, 20], level: 0.95, sea: 0, r: 15, apart: 4, near: 8, far: 70}
@@ -55,7 +55,7 @@ export function shoreFolk(W) {
   /* the bushes a bird can sit on: low enough, and with their top flat */
   const bushes = W.plants.filter(plant => W.flora[plant.species].def.perch);
   const gone = (region.season[W.season] || {}).away || [];
-  for (const key of region.ashore || []) {
+  for (const key of region.fauna.filter(name => FAUNA[name].laid === 'ashore')) {
     const def = FAUNA[key],
       where = ON[def.on];
     if (gone.includes(key) || (def.when && !def.when.includes(W.season)) || !(def.lands || ['coast', 'bay', 'island',

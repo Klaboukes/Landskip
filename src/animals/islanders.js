@@ -8,8 +8,8 @@
 // A TORTOISE is a dome on four pillars. It takes a step, and another, puts its head down and tears at the grass, or lifts it and looks.
 import {SEA, TAU, clamp, lerp, mix3, smooth, times} from '../world/world.js';
 import {put} from '../paint/brush.js';
-import {cam, heightAt, lit, SUNH, DIVED} from '../paint/paint.js';
-import {begin, cap, column, core, makeTube, mark, onTube, spot, strip, tint, hash, through} from './tubes.js';
+import {cam, heightAt, lit, SUNH, DIVED, W} from '../paint/paint.js';
+import {begin, cap, column, core, fill, makeTube, mark, onTube, spot, strip, tint, hash, through} from './tubes.js';
 
 const PI = Math.PI,
   turnTo = (from, to) => {
@@ -312,6 +312,7 @@ function iguana(layer, animal, def, time, share, sunlight) {
       }
   });
 }
+const dark = () => W.when && W.when.hour === 'night';
 /* WHAT AN IGUANA DOES: spells of its own, in which it props itself up, nods or turns its head */
 function basks(animal, time) {
   const own = animal.seed,
@@ -328,6 +329,8 @@ function basks(animal, time) {
   /* it nods in threes and fours */
   const nods = luck(24) < 0.2 ? smooth(0.5, 0.52, at) * (1 - smooth(0.5 + 3 / long, 0.53 + 3 / long, at)) : 0;
   pose.nod = nods * Math.sin(time * 8.5) * 0.9;
+  /* it sleeps when it is dark */
+  if (dark()) pose.up = pose.nod = pose.turn = 0;
   pose.go = pose.wet = 0;
 }
 /* THE WAY DOWN TO THE WATER, round in it and back: straight down the ground from where it lies. null: no water near enough */
@@ -575,8 +578,13 @@ function tortoise(layer, animal, def, time, share, sunlight) {
      between them stays as their edges */
   tint(times(horn, 0.62));
   core(shell, 0.6, 3.5, 6.4, 1.02, 90, 0.8);
-  for (let k = -5; k <= 5; k++) strip(shell, 0.15, 3.5, 6.85, k * 0.42 - 0.25, k * 0.42 + 0.25, 100 + k, 1, 0.02, 1,
-    1.1);
+  /* what fills it, for an eye that looks along it and has the strips as slivers */
+  fill(-0.05, 0.43, 0.4, 0.25, 0.33, 89, 0.85);
+  for (let k = -5; k <= 5; k++)
+    for (const [from, to] of [[0.15, 3.7], [3.3, 6.85]])
+      strip(shell, from, (from + to) / 2, to, k * 0.42 - 0.25, k * 0.42 + 0.25, 100 + k + (from > 1 ? 20 : 0), 1, 0.02, 1, 1.1);
+  cap(shell, 4.2, 122, 1, 0.012, 1);
+  cap(shell, 3, 126, 0.95, 0.012, 1);
   cap(shell, 6.2, 114, 1, 0.02, 1);
   cap(shell, 0.8, 118, 0.95, 0.02, 1);
   if (midDetail > 0)
@@ -758,7 +766,7 @@ function idles(animal, def, time) {
   stand.preen = luck(23) < 0.18 ? acts * (luck(24) < 0.5 ? -1 : 1) : 0;
   stand.step = stand.sky = 0;
   stand.flap = luck(25) < 0.45 ? acts : 0;
-  if (animal.dances) {
+  if (animal.dances && !dark()) {
     /* the two of a pair share their dice: she answers when he has done */
     const round = 26,
       since = ((time + own * 97 + (animal.mate ? 13 : 0)) % round),
@@ -783,7 +791,7 @@ export function paintIslanders(group, def, time, tools) {
     if (!animal) return;
     if (animal.lain !== group.g) settle(group, animal, def, x, y, z, h, own, mate, i);
     const long = def.size * animal.s;
-    if (animal.way) {
+    if (animal.way && (def.folk === 'tortoise' || !dark())) {
       if (def.folk === 'tortoise') roams(animal, time);
       else {
         basks(animal, time);

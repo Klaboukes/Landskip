@@ -1744,3 +1744,71 @@ One land, the Namib of Namibia between the Kuiseb and the Orange with the foot o
 | whitewingedswallow | White-winged swallow, *Tachycineta albiventer* | there | sightings only (GBIF 7553) | added |
 | largebilledtern | Large-billed tern, *Phaetusa simplex* | there | sightings only (GBIF 7938) | added |
 | cattleegret | Western cattle egret, *Bubulcus ibis* | there | sightings only (GBIF 7016) | added |
+
+## galapagos
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| treeopuntia | Giant prickly pear, *Opuntia echios* | there | sightings only (GBIF 130) | added |
+| palosanto | Palo santo, *Bursera graveolens* | there | sightings only (GBIF 741) | added |
+| candelabracactus | Candelabra cactus, *Jasminocereus thouarsii* | there | sightings only (GBIF 2620) | added |
+| manzanillo | Manchineel, *Hippomane mancinella* | there | sightings only (GBIF 559) | added |
+| buttonwood | Buttonwood, *Conocarpus erectus* | there | sightings only (GBIF 672) | added |
+| treescalesia | Tree scalesia, *Scalesia pedunculata* | there | sightings only (GBIF 403) | added |
+| lavacactus | Lava cactus, *Brachycereus nesioticus* | there | sightings only (GBIF 965) | added |
+| yellowcordia | Muyuyo, *Cordia lutea* | there | sightings only (GBIF 1329) | added |
+| galapagoscotton | Galápagos cotton, *Gossypium darwinii* | there | sightings only (GBIF 1344) | added |
+| saltbush | Galápagos saltbush, *Cryptocarpus pyriformis* | there | sightings only (GBIF 785) | added |
+| galapagosnolana | Galápagos nolana, *Nolana galapagensis* | there | sightings only (GBIF 244) | added |
+| redmangrove | Red mangrove, *Rhizophora mangle* | there | sightings only (GBIF 632) | added |
+| galapagosmiconia | Galápagos miconia, *Miconia robinsoniana* | there | sightings only (GBIF 390) | added |
+| galapagosguava | Galápagos guava, *Psidium galapageium* | there | sightings only (GBIF 40) | added |
+| galapagospurslane | Galápagos carpetweed, *Sesuvium edmonstonei* | there | sightings only (GBIF 280) | added |
+| seapurslane | Sea purslane, *Sesuvium portulacastrum* | there | sightings only (GBIF 334) | added |
+| railroadvine | Railroad vine, *Ipomoea pes-caprae* | there | sightings only (GBIF 487) | added |
+| habeliana | Lava morning glory, *Ipomoea habeliana* | there | sightings only (GBIF 90) | added |
+| thinawn | Galápagos grama, *Bouteloua disticha* | there | sightings only (GBIF 88) | added |
+| beachdropseed | Seashore dropseed, *Sporobolus virginicus* | there | sightings only (GBIF 90) | added |
+| galapagospaspalum | Galápagos paspalum, *Paspalum galapageium* | there | sightings only (GBIF 96) | added |
+| anderssonsedge | Andersson’s sedge, *Cyperus anderssonii* | there | sightings only (GBIF 170) | added |
+| tiquilia | Galápagos tiquilia, *Tiquilia nesiotica* | there | sightings only (GBIF 39) | added |
+| howellpurslane | Howell’s portulaca, *Portulaca howellii* | there | sightings only (GBIF 77) | added |
+| burrnut | Jamaican feverplant, *Tribulus cistoides* | there | sightings only (GBIF 158) | added |
+| needleleafdaisy | Pinnate lecocarpus, *Lecocarpus pinnatifidus* | there | sightings only (GBIF 144) | added |
+| galapagoslantana | Galápagos lantana, *Lantana peduncularis* | there | sightings only (GBIF 334) | added |
+| arachnoidbracken | Southern bracken, *Pteridium arachnoideum* | there | sightings only (GBIF 175) | added |
+| whitebeggarticks | White beggarticks, *Bidens pilosa* | there | sightings only (GBIF 132) | added |
+| bluefooted | Blue-footed booby, *Sula nebouxii* | there | sightings only (GBIF 32485) | added |
+| nazcabooby | Nazca booby, *Sula granti* | there | sightings only (GBIF 16836) | added |
+| greatfrigate | Great frigatebird, *Fregata minor* | there | sightings only (GBIF 11942) | added |
+| pelican | Brown pelican, *Pelecanus occidentalis* | there | sightings only (GBIF 30251) | added |
+| noddy | Brown noddy, *Anous stolidus* | there | sightings only (GBIF 17864) | added |
+| redbilledtropicbird | Red-billed tropicbird, *Phaethon aethereus* | there | sightings only (GBIF 9216) | added |
+| wavedalbatross | Waved albatross, *Phoebastria irrorata* | there | sightings only (GBIF 4652) | added |
+| swallowtailedgull | Swallow-tailed gull, *Creagrus furcatus* | there | sightings only (GBIF 13557) | added |
+| galapagoshawk | Galápagos hawk, *Buteo galapagoensis* | there | sightings only (GBIF 8781) | added |
+| amflamingo | American flamingo, *Phoenicopterus ruber* | there | sightings only (GBIF 8089) | added |
+| blackneckedstilt | Black-necked stilt, *Himantopus mexicanus* | there | sightings only (GBIF 5790) | added |
+| americanoystercatcher | American oystercatcher, *Haematopus palliatus* | there | sightings only (GBIF 7826) | added |
+| brydeswhale | Bryde’s whale, *Balaenoptera edeni* | there | sightings only (GBIF 93) | added |
+| humpback | Humpback whale, *Megaptera novaeangliae* | there | sightings only (GBIF 65) | added |
+| dolphin | Bottlenose dolphin, *Tursiops truncatus* | there | sightings only (GBIF 443) | added |
+| cattleegret | Western cattle egret, *Bubulcus ibis* | there | sightings only (GBIF 8617) | added |
+| bahamapintail | White-cheeked pintail, *Anas bahamensis* | there | sightings only (GBIF 10013) | added |
+| turnstone | Ruddy turnstone, *Arenaria interpres* | there | sightings only (GBIF 10264) | added |
+| tattler | Wandering tattler, *Tringa incana* | there | sightings only (GBIF 7548) | added |
+| lavaheron | Lava heron, *Butorides sundevalli* | there | sightings only (GBIF 16199) | added |
+| lavagull | Lava gull, *Leucophaeus fuliginosus* | there | sightings only (GBIF 12586) | added |
+| wedgerumped | Wedge-rumped storm petrel, *Hydrobates tethys* | there | sightings only (GBIF 5295) | added |
+| galapagosdove | Galápagos dove, *Zenaida galapagoensis* | there | sightings only (GBIF 12853) | added |
+| groundfinch | Small ground finch, *Geospiza fuliginosa* | there | sightings only (GBIF 24314) | added |
+| yellowwarbler | Yellow warbler, *Setophaga petechia* | there | sightings only (GBIF 28734) | added |
+| marineiguana | Marine iguana, *Amblyrhynchus cristatus* | there | sightings only (GBIF 9375) | added |
+| galapagossealion | Galápagos sea lion, *Zalophus wollebaeki* | there | sightings only (GBIF 8452) | added |
+| bluefootedstanding | Blue-footed booby, *Sula nebouxii* | there | sightings only (GBIF 32485) | added |
+| flightlesscormorant | Flightless cormorant, *Nannopterum harrisi* | there | sightings only (GBIF 4988) | added |
+| frigatedisplay | Magnificent frigatebird, *Fregata magnificens* | there | sightings only (GBIF 26307) | added |
+| nazcastanding | Nazca booby, *Sula granti* | there | sightings only (GBIF 16836) | added |
+| landiguana | Galápagos land iguana, *Conolophus subcristatus* | there | sightings only (GBIF 3119) | added |
+| gianttortoise | Galápagos giant tortoise, *Chelonoidis niger* | there | sightings only (GBIF 1925) | added |
+| sallylightfoot | Sally Lightfoot crab, *Grapsus grapsus* | there | sightings only (GBIF 4048) | added |

@@ -241,8 +241,7 @@ export const REGION = {
   shore: [['sallylightfoot']]
 };
 export const LORE = `
-Giant prickly pear: Where tortoises browse it has grown into a tree,
-  out of their reach. Finches nest in it and drink from its yellow flowers.
+Giant prickly pear: Where tortoises browse it has grown into a tree, out of their reach. Finches nest in it and drink from its yellow flowers.
 Candelabra cactus: It grows on the bare lava and nowhere else on Earth. Its flowers open before the sun is up and are gone by the middle of the morning.
 Palo santo: It stands bare and silver for most of the year and is green within days of rain. Its wood smells of incense when it burns.
 Tree scalesia: It is a daisy that became a tree. Whole woods of it grow up together and fall together.
@@ -267,11 +266,9 @@ Pinnate lecocarpus: It grows wild on the island of Floreana and nowhere else.
 Galápagos lantana: It grows only here. Its small white heads feed butterflies and the carpenter bee.
 Southern bracken: It covers open slopes in the mist, where fire or grazing took the wood.
 White beggarticks: Its seeds have two barbs and travel on feathers, wool and socks.
-Marine iguana: It is the only lizard that feeds in the sea. It grazes on seaweed under water, sneezes out the salt,
-  and lies on the black rock to grow warm again.
+Marine iguana: It is the only lizard that feeds in the sea. It grazes on seaweed under water, sneezes out the salt, and lies on the black rock to grow warm again.
 Galápagos land iguana: It eats the pads and fruit of the prickly pear, spines and all, and gets most of its water from them.
-Galápagos giant tortoise: It can live for well over a hundred years,
-  and for months without food or water. Its slow walks between coast and highland follow paths that are generations old.
+Galápagos giant tortoise: It can live for well over a hundred years, and for months without food or water. Its slow walks between coast and highland follow paths that are generations old.
 Galápagos sea lion: It sleeps on the beach in heaps and hunts far out. A mother knows her pup by its voice.
 Blue-footed booby: He lifts one bright foot and then the other, and points his bill to the sky. The bluer the feet, the better he has eaten.
 Nazca booby: It lays two eggs, but only one of the chicks grows up. It fishes further from land than the blue-footed one.

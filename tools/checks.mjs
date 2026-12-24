@@ -15,6 +15,8 @@
 //    (hours.js; --about), and no kind of PLAIN, a short list kept here apart from hours.js so that a slip there shows.
 //    The seeds are shared out over several processes that run side by side (--worlds, --about, --scenes: this file calls itself).
 // 3. Every kind in nature.js has its name, its scientific name and its line in lore.js, and every kind a region names exists.
+//    Every line of the lore belongs to a kind and ends as a sentence does: one that is broken over two lines in its file is cut
+//    off on the label at the break (three of Galápagos were, 2026-12-24).
 // 4. The globe (places.js): every region has a name, a story (stories.js) and a mark on it, every part of a region one mark, on land or in the sea as it
 //    should be; and 50 numbers it finds for a mark and a season give worlds of that place and season.
 // Every fault is printed, and one fault is enough to fail.
@@ -416,6 +418,12 @@ try {
       const swum = [...sea.fauna, ...sea.shoals, ...sea.garden.flatMap(([keys]) => keys), ...(sea.passing || []).flatMap(([keys]) => keys), sea.guest];
       named(region, 'reef (animals)', swum.filter(Boolean), FAUNA);
     }
+  }
+  /* the lore is read a line a kind: the second half of a line that was wrapped comes out as a kind of its own */
+  const known = new Set(Object.values(tables).flatMap(list => Object.values(list).map(kind => kind.name)));
+  for (const [name, told] of LORE) {
+    if (!known.has(name)) fault(`lore.js has a line for "${name.trim().slice(0, 60)}", which is no kind (a line broken in two?)`);
+    else if (!/[.?!][’”)]?$/.test(told)) fault(`the lore of "${name}" breaks off: "…${told.slice(-40)}"`);
   }
   console.log(`${kinds} kinds in ${Object.keys(BIOMES).length} regions read`);
 } catch (error) { fault(`the lists of kinds cannot be read: ${error.stack}`); }

@@ -2,7 +2,7 @@
 // side in the sun and the side in the shade. paint.js asks here for its ground strokes near a dune; what it does not
 // reach, past the ground that is painted stroke by stroke, stands here as a skin of its own with strokes on it.
 import * as THREE from 'three';
-import {TAU, AREA_HALF, clamp, smooth, lerp, mix3, times, handOn, mkRng, fbm} from '../world/world.js';
+import {TAU, AREA_HALF, clamp, smooth, lerp, mix3, times, handOn, mkRng, fbm, valueNoise} from '../world/world.js';
 import {put, lie} from './brush.js';
 import {SUN, lit, shadeAt, sunVis, heightAt, groundAlb} from './paint.js';
 
@@ -20,6 +20,24 @@ export function sandColour(W, x, z, place) {
     crest = place.h > 3 ? 1 - smooth(0, 7, place.off) : 0;
   return times(mix3(colour, ground.dune, 0.5 * crest), 0.92 + 0.16 * fine);
 }
+
+/* THE WIND'S RIPPLES on level sand (ripples, of a region): long low waves across the wind, that wander and run into each
+   other. Gives how far a place lies from the nearest crest, down the wind (off), which way that is (nx, nz), and the way
+   the crest runs (way). wide: from one crest to the next, in metres */
+export function rippleAt(W, x, z, wide) {
+  const wind = W.wind,
+    u = (px, pz) =>
+      px * wind.x + pz * wind.z + wide * (3.4 * valueNoise(px * 0.055 + W.nx,
+        pz * 0.055 + W.nz) + 1.1 * valueNoise(px * 0.19 + W.nz, pz * 0.19 + W.nx)),
+    here = u(x, z),
+    step = 0.4,
+    dx = (u(x + step, z) - here) / step,
+    dz = (u(x, z + step) - here) / step,
+    size = Math.hypot(dx, dz) || 1;
+  return {off: (here - Math.round(here / wide) * wide) / size, nx: dx / size, nz: dz / size, way: Math.atan2(dx, -dz)};
+}
+/* whether the sand at a place is rippled: not by the water, nor where a hill of it is steep */
+export const rippled = (W, elevation, steep) => (W.biomeDef.ripples ? smooth(0.5, 1.1, elevation) * (1 - smooth(0.06, 0.16, steep)) : 0);
 
 /* the way a face of the dune looks, reckoned from the crest and not from the ground round the place: at the crest the
    two sides must not run into one. place: what dunes.near gives */

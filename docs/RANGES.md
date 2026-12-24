@@ -2111,6 +2111,61 @@ One land, the steppe of northern and central Kazakhstan with its salt lakes and 
 | snowbunting | Snow bunting, *Plectrophenax nivalis* | there | sightings only (GBIF 30) | kept |
 | hornedlark | Horned lark, *Eremophila alpestris* | there | sightings only (GBIF 86) | kept |
 
+## sahara
+
+Two lands: the lakes of Ounianga (Chad) and Ubari (Libya), and the sandstone of the Tassili n'Ajjer (Algeria) and the Ennedi (Chad). GBIF, sightings in the boxes below (2026-12-24): Borkou 17.5 to 20.5° N, 17 to 22.5° E; Fezzan 24.5 to 28.5° N, 10 to 16° E; Ennedi 16 to 18° N, 20.5 to 24° E; Tassili 22 to 27° N, 3 to 11.5° E; the Sahara 17 to 30° N, 12° W to 30° E. The desert is little visited: a low number says little.
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| datepalmtrue | Date palm, *Phoenix dactylifera* | there | sightings only (GBIF Borkou 4, Fezzan 4, Ennedi 0, Tassili 25, Sahara 164) | added |
+| thebaicdoum | Doum palm, *Hyphaene thebaica* | there | sightings only (GBIF Borkou 5, Fezzan 0, Ennedi 1, Tassili 0, Sahara 48) | added |
+| raddiana | Saharan acacia, *Vachellia tortilis raddiana* | there | sightings only (GBIF Borkou 17, Fezzan 29, Ennedi 2, Tassili 139, Sahara 737) | added |
+| saharancypress | Saharan cypress, *Cupressus dupreziana* | there | sightings only (GBIF Borkou 0, Fezzan 0, Ennedi 0, Tassili 30, Sahara 32) | added; the Tassili only |
+| athel | Athel tamarisk, *Tamarix aphylla* | there | sightings only (GBIF Borkou 2, Fezzan 1, Ennedi 0, Tassili 38, Sahara 83) | added |
+| oleander | Oleander, *Nerium oleander* | there | sightings only (GBIF Borkou 0, Fezzan 3, Ennedi 0, Tassili 22, Sahara 78) | kept |
+| saharanmyrtle | Saharan myrtle, *Myrtus nivellei* | there | sightings only (GBIF Borkou 0, Fezzan 0, Ennedi 0, Tassili 13, Sahara 14) | added; the Tassili only |
+| zilla | Zilla, *Zilla spinosa* | there | sightings only (GBIF Borkou 0, Fezzan 33, Ennedi 0, Tassili 137, Sahara 196) | added |
+| sodomapple | Sodom apple, *Calotropis procera* | there | sightings only (GBIF Borkou 6, Fezzan 13, Ennedi 3, Tassili 112, Sahara 486) | kept |
+| toothbrush | Toothbrush tree, *Salvadora persica* | there | sightings only (GBIF Borkou 5, Fezzan 0, Ennedi 0, Tassili 27, Sahara 144) | kept |
+| drinn | Drinn, *Stipagrostis pungens* | there | sightings only (GBIF Borkou 0, Fezzan 0, Ennedi 0, Tassili 4, Sahara 12) | added |
+| turgidum | Desert millet, *Panicum turgidum* | there | sightings only (GBIF Borkou 39, Fezzan 3, Ennedi 0, Tassili 109, Sahara 800) | added |
+| halfa | Halfa grass, *Desmostachya bipinnata* | there | sightings only (GBIF Borkou 6, Fezzan 6, Ennedi 0, Tassili 11, Sahara 45) | added |
+| reed | Common reed, *Phragmites australis* | there | sightings only (GBIF Borkou 25, Fezzan 14, Ennedi 0, Tassili 11, Sahara 92) | kept |
+| arabianrush | Arabian rush, *Juncus rigidus* | there | sightings only (GBIF Borkou 30, Fezzan 6, Ennedi 0, Tassili 3, Sahara 91) | added |
+| schouwia | Schouwia, *Schouwia purpurea* | there | sightings only (GBIF Borkou 6, Fezzan 8, Ennedi 1, Tassili 14, Sahara 225) | added |
+| moricandia | Violet cabbage, *Moricandia arvensis* | there | sightings only (GBIF Borkou 0, Fezzan 0, Ennedi 0, Tassili 14, Sahara 37) | added |
+| yellowgroundsel | Desert groundsel, *Senecio flavus* | there | sightings only (GBIF Borkou 0, Fezzan 1, Ennedi 0, Tassili 5, Sahara 44) | added |
+| onionweed | Onion weed, *Asphodelus tenuifolius* | there | sightings only (GBIF Borkou 0, Fezzan 7, Ennedi 0, Tassili 15, Sahara 79) | added |
+| tribulus | Desert caltrop, *Tribulus terrestris* | there | sightings only (GBIF Borkou 3, Fezzan 3, Ennedi 0, Tassili 7, Sahara 198) | added |
+| colocynth | Colocynth, *Citrullus colocynthis* | there | sightings only (GBIF Borkou 0, Fezzan 0, Ennedi 4, Tassili 21, Sahara 132) | added |
+| cistanche | Desert broomrape, *Cistanche phelypaea* | there | sightings only (GBIF Borkou 0, Fezzan 0, Ennedi 0, Tassili 2, Sahara 46) | added |
+| dromedary | Dromedary, *Camelus dromedarius* | there | sightings only (GBIF Borkou 0, Fezzan 0, Ennedi 0, Tassili 25, Sahara 142) | added; all of them owned (from general knowledge) |
+| dorcas | Dorcas gazelle, *Gazella dorcas* | there | sightings only (GBIF Borkou 3, Fezzan 0, Ennedi 10, Tassili 30, Sahara 92) | added |
+| scimitaroryx | Scimitar-horned oryx, *Oryx dammah* | there | sightings only (GBIF Borkou 0, Fezzan 0, Ennedi 0, Tassili 0, Sahara 3) | added; set free in the Ouadi Rimé reserve in Chad since 2016, west of the Ennedi (from general knowledge) |
+| ostrich | Common ostrich, *Struthio camelus* | there | sightings only (GBIF Borkou 0, Fezzan 0, Ennedi 7, Tassili 0, Sahara 48) | kept; the Ennedi only |
+| aoudad | Barbary sheep, *Ammotragus lervia* | there | sightings only (GBIF Borkou 1, Fezzan 0, Ennedi 8, Tassili 22, Sahara 59) | added |
+| fennec | Fennec fox, *Vulpes zerda* | there | sightings only (GBIF Borkou 1, Fezzan 0, Ennedi 6, Tassili 0, Sahara 57) | added |
+| goldenwolf | African golden wolf, *Canis lupaster* | there | sightings only (GBIF Borkou 0, Fezzan 1, Ennedi 1, Tassili 11, Sahara 73) | added |
+| flamingo | Greater flamingo, *Phoenicopterus roseus* | there | sightings only (GBIF Borkou 0, Fezzan 0, Ennedi 0, Tassili 0, Sahara 251) | kept; on passage |
+| whitestork | White stork, *Ciconia ciconia* | there | sightings only (GBIF Borkou 1, Fezzan 0, Ennedi 21, Tassili 17, Sahara 234) | kept; on passage |
+| littleegret | Little egret, *Egretta garzetta* | there | sightings only (GBIF Borkou 0, Fezzan 0, Ennedi 1, Tassili 10, Sahara 519) | kept |
+| coot | Eurasian coot, *Fulica atra* | there | sightings only (GBIF Borkou 1, Fezzan 0, Ennedi 1, Tassili 2, Sahara 209) | kept |
+| greenwinged | Eurasian teal, *Anas crecca* | there | sightings only (GBIF Borkou 0, Fezzan 0, Ennedi 0, Tassili 1, Sahara 51) | kept |
+| garganey | Garganey, *Spatula querquedula* | there | sightings only (GBIF Borkou 0, Fezzan 0, Ennedi 1, Tassili 1, Sahara 11) | added; on passage |
+| lappetvulture | Lappet-faced vulture, *Torgos tracheliotos* | there | sightings only (GBIF Borkou 0, Fezzan 0, Ennedi 0, Tassili 0, Sahara 18) | kept |
+| egyptianvulture | Egyptian vulture, *Neophron percnopterus* | there | sightings only (GBIF Borkou 2, Fezzan 1, Ennedi 4, Tassili 74, Sahara 133) | added |
+| brownraven | Brown-necked raven, *Corvus ruficollis* | there | sightings only (GBIF Borkou 3, Fezzan 6, Ennedi 24, Tassili 258, Sahara 971) | added |
+| spinytail | Spiny-tailed lizard, *Uromastyx acanthinura* | there | sightings only (GBIF Borkou 1, Fezzan 0, Ennedi 0, Tassili 1, Sahara 25) | added; the Tassili only |
+| stilt | Black-winged stilt, *Himantopus himantopus* | there | sightings only (GBIF Borkou 2, Fezzan 0, Ennedi 3, Tassili 0, Sahara 243) | kept |
+| crownedsandgrouse | Crowned sandgrouse, *Pterocles coronatus* | there | sightings only (GBIF Borkou 1, Fezzan 4, Ennedi 7, Tassili 38, Sahara 188) | added |
+| laughingdove | Laughing dove, *Spilopelia senegalensis* | there | sightings only (GBIF Borkou 6, Fezzan 1, Ennedi 21, Tassili 235, Sahara 1533) | added |
+| desertsparrow | Desert sparrow, *Passer simplex* | there | sightings only (GBIF Borkou 0, Fezzan 14, Ennedi 11, Tassili 63, Sahara 565) | added |
+| wheatear | White-crowned wheatear, *Oenanthe leucopyga* | there | sightings only (GBIF Borkou 3, Fezzan 11, Ennedi 43, Tassili 430, Sahara 2418) | added |
+| eurasianhoopoe | Eurasian hoopoe, *Upupa epops* | there | sightings only (GBIF Borkou 0, Fezzan 1, Ennedi 19, Tassili 87, Sahara 572) | added |
+| palemartin | Pale crag martin, *Ptyonoprogne obsoleta* | there | sightings only (GBIF Borkou 1, Fezzan 1, Ennedi 27, Tassili 130, Sahara 286) | added |
+| swallow | Barn swallow, *Hirundo rustica* | there | sightings only (GBIF Borkou 1, Fezzan 1, Ennedi 8, Tassili 33, Sahara 1199) | kept; on passage |
+| beeeater | European bee-eater, *Merops apiaster* | there | sightings only (GBIF Borkou 1, Fezzan 0, Ennedi 0, Tassili 24, Sahara 365) | kept; on passage |
+
 ## cypress
 
 Two boxes: the swamps from Louisiana to Georgia (29.5 to 33.5 N, 92.5 to 79.5 W) and the south of Florida (25.2 to 26.9 N, 81.8 to 80.3 W).

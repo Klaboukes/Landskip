@@ -837,7 +837,8 @@ const UP_NORMAL = [0, 1, 0];
    along the shore or in stretches of the open */
 /* how much of what grows there finds hold: nothing on a dune's sand or on a clay pan (dunes.js), nor on
    bare lava (lava.js) */
-const openAt = (x, z) => (W.dunes ? 1 - W.dunes.bareAt(x, z) : W.lava ? 1 - W.lava.at(x, z) : 1);
+const openAt = (x, z) =>
+  W.dunes ? 1 - W.dunes.bareAt(x, z) : W.lava ? 1 - W.lava.at(x, z) : W.stacks && W.stacks.at(x, z, 0.6) ? 0 : 1;
 const stand = (lowKind, x, z, above, wood) => {
   /* on land that is mostly bare the flowers stand where the grass does, and hardly any between: else they are a pattern */
   const thickness =
@@ -1055,7 +1056,8 @@ export function* plots(r) {
    the trade winds, the brown ribbons of sea grass by the Mediterranean, wrack in cold water */
 const DOWN = [12, 25, 45, 70, 100],
   WRACK = {
-    tropical: [0.3, 0.2, 0.06], mangrove: [0.3, 0.2, 0.06], desert: [0.3, 0.2, 0.06], mediterranean: [0.24, 0.18, 0.09]
+    tropical: [0.3, 0.2, 0.06], mangrove: [0.3, 0.2, 0.06], desert: [0.3, 0.2, 0.06], mediterranean: [0.24, 0.18, 0.09],
+    sahara: [0.86, 0.79, 0.69] /* no weed there: the crust of salt a lake leaves as it dries */
   };
 /* how long a fallen leaf is, in metres: the blade, or the leaflet where a leaf falls apart; by the species, else its genus */
 const LEAF_LENGTH = {

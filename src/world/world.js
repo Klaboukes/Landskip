@@ -1879,21 +1879,23 @@ function shoreLife(W, groups, others = []) {
    them. MOST_ON_REEF: no more of them than can be painted with ease beside the land */
 const MOST_ON_REEF = 1500,
   NEAR_THE_SURFACE = 60;
+/* is the water at a place as deep as that, there and all round as far as the radius and a little beyond? */
+function roomAt(W, x, z, radius, depth) {
+  if (groundAt(W, x, z) > SEA - depth) return false;
+  for (const ring of [0.55, 1.1])
+    for (let k = 0; k < 8; k++) {
+      const bearing = (k * TAU) / 8;
+      if (groundAt(W, x + Math.cos(bearing) * radius * ring, z + Math.sin(bearing) * radius * ring) > SEA - depth)
+        return false;
+    }
+  return true;
+}
 function reefLife(W, groups) {
   const R = mkRng(W.seed * 4409 + 31),
     region = W.reef.sea,
     deepest = region.depth[1] + 1.5 /* the fish keep to where the corals are: deeper down none is seen from the air */,
     lim = MAP * 0.44;
-  const room = (x, z, radius, depth) => {
-    if (groundAt(W, x, z) > SEA - depth) return false;
-    for (const ring of [0.55, 1.1])
-      for (let k = 0; k < 8; k++) {
-        const bearing = (k * TAU) / 8;
-        if (groundAt(W, x + Math.cos(bearing) * radius * ring, z + Math.sin(bearing) * radius * ring) > SEA - depth)
-          return false;
-      }
-    return true;
-  };
+  const room = (x, z, radius, depth) => roomAt(W, x, z, radius, depth);
   const shown = keys => keys.filter(key => !hidden(W, FAUNA[key])),
     kinds = [
       ...some(R, shown(region.fauna), draw(R, region.faunaN)), ...some(R, shown(region.shoals), draw(R, region.shoalN))
@@ -3265,6 +3267,10 @@ function gardenLife(W) {
             z = z0 + lookZ * far + lookX * aside,
             depth = (under ? W.surf : SEA) - groundAt(W, x, z);
           if ((!under && (depth < shallowest || depth > deepest)) || wayFrom(x, z) < clear) continue;
+          /* what goes round needs water all along its round, which reaches a little past its radius: beside an island a
+             school went through the sand of the shallows, and a sea lion over the beach */
+          const travels = !def.hover && def.form !== 'glide';
+          if (!under && travels && !roomAt(W, x, z, radius * 1.12 + 1.5, 1.2 + (size || 0.3))) continue;
           /* nor inside a berg, which goes down to the bed */
           if (W.bergs && W.bergs.some(berg => Math.hypot(berg.x - x, berg.z - z) < berg.r * 1.34 + Math.min(radius, 8))) continue;
           /* the clouds stand apart; one or two fish by themselves go about among them */

@@ -94,7 +94,7 @@ export function setUp(main) {
 /* the names, there or not */
 function list(on) {
   root.classList.toggle('listed', on);
-  byId('all').ariaExpanded = String(on);
+  byId('all').setAttribute('aria-expanded', String(on));
 }
 /* where there is no room for them beside the card (atlas.css) they go as soon as one is chosen */
 const narrow = () => getComputedStyle(earth.querySelector('.place')).position !== 'fixed';
@@ -262,7 +262,7 @@ function tell() {
     );
   for (const button of earth.querySelectorAll('[data-biome]')) {
     button.classList.toggle('on', !!choice && button.dataset.biome === choice.biome);
-    button.ariaPressed = String(!!picked && button.dataset.biome === picked.biome);
+    button.setAttribute('aria-pressed', String(!!picked && button.dataset.biome === picked.biome));
   }
   if (told && same(told.choice, choice)) return;
   told = {choice};
@@ -291,6 +291,9 @@ function tell() {
     return button;
   });
   near.replaceChildren(...(others.length ? ['Close by:', ...others] : []));
+  /* four seasons may need two rows, and places close by have one of their own: a low phone has no room then for who
+     lives there (atlas.css) */
+  card.classList.toggle('crowded', text.seasons.length > 3 || others.length > 0);
 }
 
 /* the keys that do something here; the others are of a world one looks at, and their rows in the panel are pale */

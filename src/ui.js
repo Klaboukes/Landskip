@@ -37,7 +37,7 @@ export function turnTo(leaf) {
     before = leaves.offsetHeight;
   for (const tab of tabsOf(panel)) {
     const on = tab.dataset.leaf === leaf;
-    tab.ariaSelected = String(on);
+    tab.setAttribute('aria-selected', String(on));
     byId(tab.dataset.leaf).classList.toggle('on', on);
   }
   const after = leaves.offsetHeight;
@@ -316,7 +316,7 @@ function unfold(strip, openGroup) {
   if (strip.all) return;
   strip.secs.forEach((section, i) => {
     section.classList.toggle('folded', i !== openGroup);
-    section.querySelector('.fold').ariaExpanded = String(i === openGroup);
+    section.querySelector('.fold').setAttribute('aria-expanded', String(i === openGroup));
   });
 }
 /* A STRIP KEEPS ITS SIZE in a world, whichever kind is on its label and whichever group is open, so that no name moves
@@ -355,6 +355,9 @@ function size(strip) {
 const LESS = ['nopic', 'nolore', 'wide', 'tight'],
   LESS_WIDE = ['wide', 'nopic', 'nolore', 'tight'] /* where the panel can become wider */,
   EDGE = 24;
+/* a panel with a list in two columns is wider (index.html). It is told so here, each time a list changes: the styles
+   could ask with :has(), but a Firefox older than 121 does not know that */
+const widen = panel => panel.classList.toggle('wider', !!panel.querySelector('.wide'));
 function fit(strip) {
   const leaf = strip.lab.parentNode,
     panel = leaf.closest('.panel');
@@ -365,10 +368,12 @@ function fit(strip) {
     return leaf.offsetHeight > bottom - head - parseFloat(getComputedStyle(panel).paddingBottom) - EDGE;
   };
   leaf.classList.remove(...LESS);
+  widen(panel);
   size(strip);
   for (const less of innerWidth > 680 ? LESS_WIDE : LESS) {
     if (!over()) break;
     leaf.classList.add(less);
+    widen(panel);
     size(strip);
   }
   /* what was taken away first may have room again after the last step */

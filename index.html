@@ -20,6 +20,8 @@
 <!-- the colour a phone gives its own bars round the page: that of the page behind the picture -->
 <meta name="theme-color" content="#1f2b35">
 <link rel="icon" type="image/png" href="pictures/favicon.png">
+<!-- what an iPhone puts on its home screen: the logo on the ground of the page, for iOS makes black of what is left open (tools/touchicon.py) -->
+<link rel="apple-touch-icon" href="pictures/touch-icon.png">
 <link rel="preload" href="fonts/LandskipBrush-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
 <style>
@@ -52,14 +54,16 @@ button:focus-visible,a:focus-visible{outline:2px solid #3d6b8c;outline-offset:1p
 #name button:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px;text-decoration-color:rgba(242,245,247,.6)}
 #name button:focus-visible{outline-color:var(--light)}
 #name p{margin:0;font-size:15.5px}
-body:has(#about.open) #name{opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s}
+/* an open panel puts away what it lies over. Which one is open the body says (with-about, with-more: togglePanel in main.js), and a panel
+   itself whether a list in it is wide (wider: ui.js): :has() would ask it without a script, but a Firefox older than 121 does not know it */
+body.with-about #name{opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s}
 #cap,#say{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);width:max-content;max-width:min(34vw,560px);text-align:center;pointer-events:none;
  color:var(--light);text-shadow:var(--shade);font-size:15.5px;line-height:26px;opacity:0;transition:opacity 1.4s ease}
 #cap.on{opacity:1;transition:opacity 2.4s ease}
 #cap small{font-size:inherit;transition:opacity 2s ease}#cap.there small{opacity:.5}
 #cap b{font:400 22px/26px Brush,cursive;margin-left:7px}
 #say.on{opacity:1;transition:opacity .5s ease}
-body.awake:has(.panel.open) #cap,body.awake:has(#about.open) #say,#say.on~#cap{opacity:0;transition:opacity .3s ease}
+body.awake:is(.with-about,.with-more) #cap,body.awake.with-about #say,#say.on~#cap{opacity:0;transition:opacity .3s ease}
 #bar{right:26px;bottom:16px;display:flex;gap:6px;color:var(--light)}
 #bar button{position:relative;width:48px;height:48px;display:grid;place-items:center;opacity:.92;transition:opacity .4s ease,transform .6s ease}
 #bar button:hover,#bar button[aria-expanded=true]{opacity:1;transform:translateY(-3px)}
@@ -72,7 +76,7 @@ body.awake:has(.panel.open) #cap,body.awake:has(#about.open) #say,#say.on~#cap{o
 #bar button::after{content:attr(aria-label);position:absolute;bottom:50px;left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:var(--shade);opacity:0;transition:opacity .4s ease;pointer-events:none}
 #bar button:last-child::after{left:auto;right:4px;transform:none}
 body:not(.touch) #bar button:hover::after,#bar button:focus-visible::after{opacity:1}
-body:has(#more.open) #bar button::after{display:none}
+body.with-more #bar button::after{display:none}
 
 /* THE PANELS stand on a wash of pale paint: broad strokes with ragged ends (tools/icons.html), and under the words a
    ground without a grain, so that they read well */
@@ -157,11 +161,11 @@ kbd{font:inherit;font-size:12.5px;line-height:1;display:inline-block;min-width:1
 .label p{margin:6px 6px 0;font-size:14.5px;line-height:1.38}
 .label small{display:block;margin:7px 6px 0;font-size:13px}
 .nopic .pic,.nolore .label p{display:none}
-.wide .cols ul{columns:2;column-gap:4px}.wide .cols li{break-inside:avoid}#about:has(.wide){width:min(440px,calc(100vw - 80px))}
+.wide .cols ul{columns:2;column-gap:4px}.wide .cols li{break-inside:avoid}#about.wider{width:min(440px,calc(100vw - 80px))}
 .tight .cols{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:dense;align-content:start;column-gap:6px}.tight section:not(.folded){grid-column:1/-1}
 .tight .cols li button,.tight .fold{padding-top:2px;padding-bottom:2px;line-height:1.15}
 /* a screen too low for that: the names at the left, the label beside them */
-@media (max-height:719px) and (min-width:681px){#about{width:min(600px,calc(100vw - 80px))}#about:has(.wide){width:min(760px,calc(100vw - 80px))}
+@media (max-height:719px) and (min-width:681px){#about{width:min(600px,calc(100vw - 80px))}#about.wider{width:min(760px,calc(100vw - 80px))}
  .strip{display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:0 14px;align-items:start}
  .label{order:2;border-bottom:0;margin:0;padding:0}}
 
@@ -172,7 +176,7 @@ body.touch .cols li button,body.touch .fold{padding:7px 8px}
 body.touch .shut{width:44px;height:44px;right:2px;top:4px}
 body.touch .row{min-height:42px}body.touch .tabs button{padding:9px 14px}
 /* the panel of the place would lie half over the icons */
-@media (max-width:1120px){body:has(#about.open) #bar{opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s}}
+@media (max-width:1120px){body.with-about #bar{opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s}}
 /* no room in the middle between the name and the icons: what it says stands over them */
 @media (max-width:1000px){#cap,#say{bottom:104px;max-width:calc(100vw - 60px)}#name{max-width:calc(100vw - 350px)}}
 @media (max-height:640px) and (min-width:681px){.panel h2{font-size:23px}#about .tabs{margin-top:4px;margin-bottom:6px}.cols li button,.fold,body.touch .cols li button,body.touch .fold{font-size:13px;line-height:1.15;padding:2px 8px}
@@ -180,17 +184,17 @@ body.touch .row{min-height:42px}body.touch .tabs button{padding:9px 14px}
 /* a phone held upright: an open panel lies over the icons */
 @media (max-width:680px){#name{left:22px;bottom:70px;max-width:calc(100vw - 44px)}#name h1{font-size:31px}#bar{right:10px;bottom:10px;gap:4px}
  #cap,#say{bottom:164px}
- #about,#about:has(.wide),#more{left:20px;right:20px;width:auto;bottom:22px;padding:10px 6px 4px}
+ #about,#about.wider,#more{left:20px;right:20px;width:auto;bottom:22px;padding:10px 6px 4px}
  .wash::before{inset:-14px -20px}
- body:has(#more.open) #name{opacity:0}
+ body.with-more #name{opacity:0}
  .panel h2{font-size:25px}.tabs button,body.touch .tabs button{padding:7px 10px}}
 @media (max-width:680px) and (max-height:700px){#place p{margin-bottom:6px;line-height:1.3}#place dl{margin:7px 0;padding:6px 0}.looks{margin-bottom:7px}.looks .pic{height:58px}
  #about .tabs{margin-top:3px;margin-bottom:5px}body.touch .cols li button,body.touch .fold{padding-top:5px;padding-bottom:5px}body.touch .row{min-height:37px}}
 @media (max-width:350px){#lies,.tight .dab{display:none}.tight .cols li button,.tight .fold,body.touch .tight .cols li button,body.touch .tight .fold{font-size:13px;padding:4px 5px}}
 /* and on its side */
 @media (max-height:480px) and (min-width:481px){#name{bottom:16px}#name h1{font-size:28px}#cap,#say{bottom:84px}
- #about,#about:has(.wide){left:26px;width:calc(100vw - 52px);bottom:20px;padding:4px 6px 0}#more{bottom:18px;right:30px;width:min(620px,calc(100vw - 60px))}
- .wash::before{inset:-12px -20px}#about h2{font-size:21px;margin-bottom:0}#lies,.look p{display:none}.looks .pic{height:44px}.looks button{font-size:13px;gap:3px;padding-bottom:4px}body:has(#more.open) #name{opacity:0}#about .tabs{margin:0 34px 4px -8px}.tabs button,body.touch .tabs button{padding:3px 11px}
+ #about,#about.wider{left:26px;width:calc(100vw - 52px);bottom:20px;padding:4px 6px 0}#more{bottom:18px;right:30px;width:min(620px,calc(100vw - 60px))}
+ .wash::before{inset:-12px -20px}#about h2{font-size:21px;margin-bottom:0}#lies,.look p{display:none}.looks .pic{height:44px}.looks button{font-size:13px;gap:3px;padding-bottom:4px}body.with-more #name{opacity:0}#about .tabs{margin:0 34px 4px -8px}.tabs button,body.touch .tabs button{padding:3px 11px}
  #settings.on,#keys.on{columns:2;column-gap:14px}.row{break-inside:avoid}#more hr{display:none}
  #place{font-size:14px;display:grid;grid-template-columns:1fr 1fr;gap:0 18px}#place dl{margin-top:0}
  .strip{grid-template-columns:minmax(0,1fr) 190px}.strip.tight .cols{grid-template-columns:repeat(3,1fr)}.strip.tight .cols ul{columns:3}
@@ -282,6 +286,160 @@ function sayWhy(lost) {
 /* until main.js has been read to its end (PW), every fault is one that leaves no picture */
 addEventListener('error', function (event) { if (!window.PW && (event.target === window || event.target.nodeName === 'SCRIPT')) sayWhy(); }, true);
 </script>
+<!-- EVERY MODULE OF THE PAGE, for the browser to ask for at once: left to itself it finds them in five rounds, each only when the one
+     that imports it has come. Here at the end and of low priority, behind what the first screen shows (the font, the logo, the strokes
+     of the wait), and after the import map, which a browser must have read first. Not written by hand: node tools/preload.mjs
+     writes the list between the two marks, and tools/checks.mjs fails when it is not the modules that main.js imports -->
+<!-- modules -->
+<link rel="modulepreload" href="src/world/world.js" fetchpriority="low">
+<link rel="modulepreload" href="src/eye/eye.js" fetchpriority="low">
+<link rel="modulepreload" href="src/paint/paint.js" fetchpriority="low">
+<link rel="modulepreload" href="src/paint/photo.js" fetchpriority="low">
+<link rel="modulepreload" href="src/paint/pace.js" fetchpriority="low">
+<link rel="modulepreload" href="src/plants/flora.js" fetchpriority="low">
+<link rel="modulepreload" href="src/plants/seabed.js" fetchpriority="low">
+<link rel="modulepreload" href="src/eye/sight.js" fetchpriority="low">
+<link rel="modulepreload" href="src/animals/fauna.js" fetchpriority="low">
+<link rel="modulepreload" href="src/animals/shoal.js" fetchpriority="low">
+<link rel="modulepreload" href="src/animals/rising.js" fetchpriority="low">
+<link rel="modulepreload" href="src/animals/skeins.js" fetchpriority="low">
+<link rel="modulepreload" href="src/eye/visit.js" fetchpriority="low">
+<link rel="modulepreload" href="src/ui.js" fetchpriority="low">
+<link rel="modulepreload" href="src/atlas.js" fetchpriority="low">
+<link rel="modulepreload" href="src/wait.js" fetchpriority="low">
+<link rel="modulepreload" href="src/paint/coming.js" fetchpriority="low">
+<link rel="modulepreload" href="src/paint/brush.js" fetchpriority="low">
+<link rel="modulepreload" href="src/paint/curtain.js" fetchpriority="low">
+<link rel="modulepreload" href="src/sound/sound.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/nature.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/newlands.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/rafts.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/salmonrun.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/parts.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/hours.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/wind.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/passage.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/crowds.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/ponds.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/ashore.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/icecoast.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/shower.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/fungi.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/bands.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/school.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/dunes.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/bayou.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/greatriver.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/bareland.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/lava.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/stacks.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/rolling.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/openwater.js" fetchpriority="low">
+<link rel="modulepreload" href="vendor/three/three.module.js" fetchpriority="low">
+<link rel="modulepreload" href="src/paint/cumulus.js" fetchpriority="low">
+<link rel="modulepreload" href="src/paint/farbanks.js" fetchpriority="low">
+<link rel="modulepreload" href="src/paint/farberg.js" fetchpriority="low">
+<link rel="modulepreload" href="src/paint/stormlight.js" fetchpriority="low">
+<link rel="modulepreload" href="src/paint/peaks.js" fetchpriority="low">
+<link rel="modulepreload" href="src/paint/ranges.js" fetchpriority="low">
+<link rel="modulepreload" href="src/paint/forestridges.js" fetchpriority="low">
+<link rel="modulepreload" href="src/paint/cones.js" fetchpriority="low">
+<link rel="modulepreload" href="src/paint/lavas.js" fetchpriority="low">
+<link rel="modulepreload" href="src/paint/mosslava.js" fetchpriority="low">
+<link rel="modulepreload" href="src/paint/volcanoes.js" fetchpriority="low">
+<link rel="modulepreload" href="src/paint/snowcones.js" fetchpriority="low">
+<link rel="modulepreload" href="src/paint/icecaps.js" fetchpriority="low">
+<link rel="modulepreload" href="src/paint/capefolds.js" fetchpriority="low">
+<link rel="modulepreload" href="src/paint/towers.js" fetchpriority="low">
+<link rel="modulepreload" href="src/paint/saltcrust.js" fetchpriority="low">
+<link rel="modulepreload" href="src/paint/drifts.js" fetchpriority="low">
+<link rel="modulepreload" href="src/paint/heathland.js" fetchpriority="low">
+<link rel="modulepreload" href="src/paint/bareground.js" fetchpriority="low">
+<link rel="modulepreload" href="src/paint/beams.js" fetchpriority="low">
+<link rel="modulepreload" href="src/paint/bergs.js" fetchpriority="low">
+<link rel="modulepreload" href="src/paint/sandstone.js" fetchpriority="low">
+<link rel="modulepreload" href="src/paint/sands.js" fetchpriority="low">
+<link rel="modulepreload" href="src/plants/afloat.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/day.js" fetchpriority="low">
+<link rel="modulepreload" href="src/paint/daylight.js" fetchpriority="low">
+<link rel="modulepreload" href="src/plants/trees.js" fetchpriority="low">
+<link rel="modulepreload" href="src/plants/shrubs.js" fetchpriority="low">
+<link rel="modulepreload" href="src/plants/sward.js" fetchpriority="low">
+<link rel="modulepreload" href="src/plants/fungi.js" fetchpriority="low">
+<link rel="modulepreload" href="src/plants/herbs.js" fetchpriority="low">
+<link rel="modulepreload" href="src/animals/beasts.js" fetchpriority="low">
+<link rel="modulepreload" href="src/animals/sockeye.js" fetchpriority="low">
+<link rel="modulepreload" href="src/animals/kangaroos.js" fetchpriority="low">
+<link rel="modulepreload" href="src/animals/proboscis.js" fetchpriority="low">
+<link rel="modulepreload" href="src/animals/hoatzin.js" fetchpriority="low">
+<link rel="modulepreload" href="src/animals/lemurs.js" fetchpriority="low">
+<link rel="modulepreload" href="src/animals/waders.js" fetchpriority="low">
+<link rel="modulepreload" href="src/animals/swimmers.js" fetchpriority="low">
+<link rel="modulepreload" href="src/animals/surfacers.js" fetchpriority="low">
+<link rel="modulepreload" href="src/animals/crawlers.js" fetchpriority="low">
+<link rel="modulepreload" href="src/animals/gators.js" fetchpriority="low">
+<link rel="modulepreload" href="src/animals/gliders.js" fetchpriority="low">
+<link rel="modulepreload" href="src/animals/fishes.js" fetchpriority="low">
+<link rel="modulepreload" href="src/animals/fliers.js" fetchpriority="low">
+<link rel="modulepreload" href="src/animals/whales.js" fetchpriority="low">
+<link rel="modulepreload" href="src/animals/swarm.js" fetchpriority="low">
+<link rel="modulepreload" href="src/animals/icefolk.js" fetchpriority="low">
+<link rel="modulepreload" href="src/animals/penguins.js" fetchpriority="low">
+<link rel="modulepreload" href="src/animals/islanders.js" fetchpriority="low">
+<link rel="modulepreload" href="src/animals/flamingos.js" fetchpriority="low">
+<link rel="modulepreload" href="src/animals/resting.js" fetchpriority="low">
+<link rel="modulepreload" href="src/animals/timely.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/lore.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/places.js" fetchpriority="low">
+<link rel="modulepreload" href="src/sketch.js" fetchpriority="low">
+<link rel="modulepreload" href="src/paint/globe.js" fetchpriority="low">
+<link rel="modulepreload" href="src/paint/rainfall.js" fetchpriority="low">
+<link rel="modulepreload" href="src/sound/ear.js" fetchpriority="low">
+<link rel="modulepreload" href="src/sound/voices.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/kinds.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/caribbean.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/midsea.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/cortez.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/kelpcoast.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/antarctic.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/shore.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/plenty.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/redcentre.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/madagascar.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/namib.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/tibet.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/pantanal.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/galapagos.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/altiplano.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/aotearoa.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/cypress.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/borneo.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/steppe.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/kamchatka.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/patagonia.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/sahara.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/iceland.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/openocean.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/amazon.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/fynbos.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/oasis.js" fetchpriority="low">
+<link rel="modulepreload" href="vendor/three/three.core.js" fetchpriority="low">
+<link rel="modulepreload" href="src/plants/swamp.js" fetchpriority="low">
+<link rel="modulepreload" href="src/plants/dryland.js" fetchpriority="low">
+<link rel="modulepreload" href="src/plants/rainforest.js" fetchpriority="low">
+<link rel="modulepreload" href="src/plants/treeferns.js" fetchpriority="low">
+<link rel="modulepreload" href="src/plants/oasispalms.js" fetchpriority="low">
+<link rel="modulepreload" href="src/plants/fynbosbush.js" fetchpriority="low">
+<link rel="modulepreload" href="src/animals/hides.js" fetchpriority="low">
+<link rel="modulepreload" href="src/animals/elephants.js" fetchpriority="low">
+<link rel="modulepreload" href="src/animals/heavies.js" fetchpriority="low">
+<link rel="modulepreload" href="src/animals/tubes.js" fetchpriority="low">
+<link rel="modulepreload" href="src/animals/spermwhale.js" fetchpriority="low">
+<link rel="modulepreload" href="src/animals/sugarbirds.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/stories.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/coasts.js" fetchpriority="low">
+<link rel="modulepreload" href="src/animals/deer.js" fetchpriority="low">
+<!-- /modules -->
 <script nomodule>sayWhy();</script>
 <script type="module" src="src/main.js"></script>
 </body>

@@ -130,13 +130,14 @@ shortens, and birds take turns at the point. The first comes some minutes after 
 
 **A flock that rises.** On the lakes and marshes of the prairie some hundreds of snow geese rest in spring and autumn, and lapwings on temperate ground by the water from autumn to spring, all with their heads to the wind. Now and then something
 startles them: they go up, a wave that runs through the crowd, wheel for a minute as one sheet that is light when it turns one way and dark when it turns the other, and come down into the wind, each on the spot it left. Then they
-rest for minutes ([`#2`](https://klaboukes.github.io/Landskip/#2) and [`#1205`](https://klaboukes.github.io/Landskip/#1205) after four minutes, geese; [`#124`](https://klaboukes.github.io/Landskip/#124) after two, lapwings).
+rest for minutes ([`#2`](https://klaboukes.github.io/Landskip/#2) and [`#1205`](https://klaboukes.github.io/Landskip/#1205) after four minutes, geese; [`#1176`](https://klaboukes.github.io/Landskip/#1176) after three and a half, lapwings).
 
 **Flamingos.** Along the soda lakes of the Rift Valley, three in four of them, two to four thousand lesser flamingos stand in the shallows: from afar a pink ribbon along the shore, from near by birds, heads down, that wade slowly all the same way and then all back.
-Now and then a few hundred at one end run over the water, go up, wheel and come down again, while the others feed on ([`#314`](https://klaboukes.github.io/Landskip/#314) after two minutes, [`#470`](https://klaboukes.github.io/Landskip/#470) after four). In the Camargue
-some hundreds of greater flamingos do the same ([`#590`](https://klaboukes.github.io/Landskip/#590)).
+Now and then a few hundred at one end run over the water, go up, wheel and come down again, while the others feed on ([`#314`](https://klaboukes.github.io/Landskip/#314) after three and a half minutes, [`#470`](https://klaboukes.github.io/Landskip/#470) after six). In the Camargue
+some hundreds of greater flamingos do the same ([`#590`](https://klaboukes.github.io/Landskip/#590)). So do those on the salt lakes of the Kazakh steppe ([`#616`](https://klaboukes.github.io/Landskip/#616) after two and a half minutes),
+and James's flamingos stand along the red lagoons of the Altiplano ([`#140`](https://klaboukes.github.io/Landskip/#140)).
 
-**A shower.** Over some open land, the prairie from spring to autumn, the savanna in its wet season and the tundra in summer and autumn, a shower crosses: a broad cloud with a dark foot and grey curtains of rain under it, that comes up on
+**A shower.** Over some open land, the prairie and the Kazakh steppe from spring to autumn, the savanna in its wet season, the tundra in summer and autumn and the Amazon all year, a shower crosses: a broad cloud with a dark foot and grey curtains of rain under it, that comes up on
 the wind from far off, at the wind's own pace. The land under it darkens and what stands behind it is veiled; before it runs a gust, and behind it the light comes back on ground that is wet and shines here and there until it has dried.
 It goes by beside the eye and not over it, and comes again every thirteen minutes
 ([`#748`](https://klaboukes.github.io/Landskip/#748) after two minutes, [`#717`](https://klaboukes.github.io/Landskip/#717) after four and a half, [`#42`](https://klaboukes.github.io/Landskip/#42) after three and a half).
@@ -145,7 +146,7 @@ It goes by beside the eye and not over it, and comes again every thirteen minute
 it is a shade in the water that keeps its shape, lies longer or rounder, and turns as one; a wave of leaning goes over it now and then, and where
 the fish lean their sides mirror the light from above and the school is silver. Near by every one is a fish, with its tail, its eye and its row of spots. A
 California sea lion goes about it, up for air and through its middle, and the school opens before it and closes behind it.
-[`#609`](https://klaboukes.github.io/Landskip/#609) is one; so are 89 and 291.
+[`#465`](https://klaboukes.github.io/Landskip/#465) is one; so are 904 and 974.
 
 **The ice coast.** On the shore of the Antarctic Peninsula five to eighteen hundred gentoo, Adélie or chinstrap penguins nest in ragged groups, on rock their droppings have stained pink. They call in waves, preen, mend their
 nests, stand up and turn round; others stand about in knots or stroll between the groups. Parties go down the path to the sea, wade in, lie down on the water, dive and leap out further off, and come home again.
@@ -153,7 +154,7 @@ Icebergs lie aground where the eye looks longest, blue on the side away from the
 humpbacks and minkes go round where the water is free of ice (`#48`, `#133`, and `#284` under snow). Mountains of ice stand round it, but to one side lies the open sea, with great flat bergs on the horizon.
 
 In nine of ten of those worlds the eye goes under the ice too. The icebergs go on down as blue walls to the bed they stand on, the floes, slabs broken and pushed up into ridges, hang down as deep as three metres and let the light through, and the penguins that waddle on land
-fly past in small parties, under the ice and round the bergs, each with a thread of bubbles behind it. Below them lie giant strap weed, sponges, sea stars and urchins; Weddell seals, a leopard seal now and then, krill, icefish and jellyfish pass (`#48` after a minute and a half; `#407` and `#153` later on their way).
+fly past in small parties, under the ice and round the bergs, each with a thread of bubbles behind it. Below them lie giant strap weed, sponges, sea stars and urchins; Weddell seals, a leopard seal now and then, krill, icefish and jellyfish pass (`#48` after two minutes; `#407` and `#153` later on their way).
 
 **Salmon.** In summer and autumn sockeye salmon come up the lakes and rivers of Kamchatka in some worlds: red shoals that hold against the water, a back or a fin through the surface here and there, and a bear or two that wade in among them
 and look down ([`#724`](https://klaboukes.github.io/Landskip/#724), [`#718`](https://klaboukes.github.io/Landskip/#718) by night).
@@ -247,7 +248,7 @@ fans, sponges, anemones and crusts between them, sea grass on the patches of san
 ones and twos an emperor angelfish, a clown triggerfish, a lionfish, a cuttlefish or a hawksbill turtle. Humpback whales keep to the
 deep water off the edge of the shelf; the dolphins come into the lagoon.
 
-**Seas with a life of their own.** Not the South Seas alone: four more shores and the open ocean are one world above and below the water, and the eye goes under there as it does round
+**Seas with a life of their own.** Not the South Seas alone: four more shores, the ice coast and the open ocean are one world above and below the water, and the eye goes under there as it does round
 a coral island. Each has its own bed, its own fish, and its own colour of water:
 
 | Sea | Where | What grows on the bed | Who swims there |

@@ -41,7 +41,7 @@ export const LANDS = {
 const KEPT = new Set([
   1, 2, 3, 4, 5, 6, 8, 10, 11, 12, 13, 14, 15, 17, 20, 21, 22, 23, 26, 27, 28, 29, 30, 34, 36, 38, 39, 40, 42,
   45, 48, 53, 60, 62, 63, 70, 73, 79, 89, 102, 111, 113, 118, 119, 124, 125, 133, 143, 153, 185, 216, 223, 275,
-  284, 291, 314, 389, 407, 451, 470, 478, 590, 595, 609, 715, 717, 748, 1205
+  284, 291, 314, 389, 407, 451, 465, 470, 478, 590, 595, 609, 715, 717, 748, 904, 974, 1176, 1205
 ]);
 /* the numbers a land names as good are its own, however many lands are added after it */
 const GOOD_OF = new Map(Object.entries(LANDS).flatMap(([key, {PLACE}]) => (PLACE.good || []).map(seed => [seed, key])));

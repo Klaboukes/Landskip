@@ -131,7 +131,7 @@ Each has a way to be taken out, to compare the same view with it and without it.
 | A shower | 717, 748, 42, 715, 451 | `PW.W.shower` (`at`: the second it is nearest, again every 780) | `const C=await import('/src/paint/curtain.js');C.shower.off=true`, and paint once | `pwsh tools/bench.ps1 '717&shower=1'`: the frame with / without it at four moments, and the page's own pace |
 | Starlings (`swarm.js`) | 389, `#murmuration-7` | `PW.census.swarm.state()`, `.pace(300)`, `.middle()` | `geometry.instanceCount=0` on the mesh of render order 7.3 | the middle bird 10.5 to 12.4 m/s for a starling's 11; flicker, eye still, 505 of 786 thousand pixels |
 | Flamingos (`flamingos.js`, `BAND` in `brush.js`) | 470, 314, 590 | `PW.census.flamingos`: `band` (`rises`: when a sheet goes up), `bandAt(i, t)` | `mesh.geometry.instanceCount=0` | flicker, only while no sheet is up: seed 470 from 120 m, 69, 60 without the band |
-| The great school (`shoal.js`, `school.js`) | 89, 291, 609 | `PW.census.shoal.state()`, `.pace(n)`, `.fish(i, t)` | `.afar` (the mesh of all), `.near` (a mesh for each box) | see below |
+| The great school (`shoal.js`, `school.js`) | 465, 904, 974 | `PW.census.shoal.state()`, `.pace(n)`, `.fish(i, t)` | `.afar` (the mesh of all), `.near` (a mesh for each box) | see below |
 
 `PW.live(seconds)` runs the time on where the pane is hidden and the world is slow. Of the school only the boxes that may hold a fish of 25 px or more are shown near by (`gather`): after a change to that, take many views and ask of every
 fish of 26 px or more in the picture whether it is there. Put the eye beside the school by its `state()`: 40 m off, 22, 13 and 7 are the four looks of it.

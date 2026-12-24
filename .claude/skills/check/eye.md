@@ -7,6 +7,12 @@ The drifting eye is measured, not judged by eye. Figures here are the latest and
 One whole loop takes 780 seconds. `PW.drift(seconds, fps)` moves the eye without painting, so a loop takes a second. `tools/scan.js` steps it at 0.1 s and gives speed, acceleration, pan, tilt and least height of each world (`eye` in its
 rows, with the picture scan; how to call it stands at its head). By hand: `PW.free();PW.eye.pause=false`, then `PW.drift(.1,10)` and log `PW.cam` (`x y z yaw pitch`); `PW.near.off=true` keeps closer looks out of it.
 
+In node, with no browser: a whole loop of each world, the second each worst was at, and the steps the eye was inside a tree (`in a post`: a post of `sight.js`, its crown as wide all the way up as at its widest). 15 seconds a world:
+
+```bash
+node --import ./tools/headless.mjs tools/loop.mjs 44 6 23 1-20
+```
+
 Measure more than one shape of world: an island, one whose land goes on past the map (a wetland has the most water's edges), a valley, one under water. The worst of ten shapes on 2026-12-14:
 
 | | Measured | At most |

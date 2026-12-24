@@ -284,8 +284,8 @@ function land(W, R) {
     braidAt = (along, off) => {
       let height =
         0.5 + 0.55 * smooth(0.35, 0.7, fbm(along * 0.028 + ox, off * 0.075 + oz, 2)) + 0.35 * (valueNoise(along * 0.11 + oz, off * 0.16 + ox) - 0.5);
-      for (let k = 0; k < 4; k++) {
-        const middle = braids * 1.5 * (fbm(along * 0.0125 + ox + k * 41, k * 17 + oz, 2) - 0.5) * (k ? 1.25 : 0.8) + (k ? (k - 2) * braids * 0.3 : 0),
+      for (let k = 0; k < 6; k++) {
+        const middle = braids * 1.5 * (fbm(along * 0.0125 + ox + k * 41, k * 17 + oz, 2) - 0.5) * (k ? 1.25 : 0.8) + (k ? (k - 3) * braids * 0.27 : 0),
           half = (k ? 1 : 3) + (k ? 3 : 2.6) * valueNoise(along * 0.021 + k * 23, oz + k * 7),
           aside = Math.abs(off - middle);
         height = Math.min(height, lerp(k ? -0.7 : -1.4, height, smooth(half * 0.4, half + 3, aside)));
@@ -1460,7 +1460,7 @@ function animals(W, R) {
   const here = key => {
       const def = FAUNA[key];
       return (
-        !def.laid && (!def.when || def.when.includes(W.season)) && !gone.includes(key) && !hidden(W, def) &&
+        !def.laid && (!def.lands || def.lands.includes(W.layout)) && (!def.when || def.when.includes(W.season)) && !gone.includes(key) && !hidden(W, def) &&
         atHeight(region, W.layout, key) && !(scene && scene.cast.includes(key))
       );
     },

@@ -256,7 +256,7 @@ const FLOWER = {
   Chamaenerion: {head: 'spike', len: 0.42, w: 0.15, fl: 'pea', st: 3, lf: 'stem', ll: 0.14, lw: 0.14, leaves: 7},
   /* a garden lupin gone wild: tall dense candles over a mound of leaf */
   'Lupinus polyphyllus': {
-    head: 'spike', len: 0.52, w: 0.12, st: 4, fl: 'pea', dense: 1, pale: 0.25, lf: 'lobed', ll: 0.3, lc: [0.16, 0.29, 0.1], leaves: 6
+    head: 'spike', len: 0.52, w: 0.12, st: 7, fl: 'pea', dense: 1, pale: 0.25, lf: 'lobed', ll: 0.3, lc: [0.16, 0.29, 0.1], leaves: 6
   },
   Bulbinella: {head: 'spike', len: 0.3, w: 0.2, fl: 'star', dense: 1, st: 3, lf: 'strap', ll: 0.75, lw: 0.05},
   Aciphylla: {head: 'spike', len: 0.62, w: 0.14, fl: 'brush', dense: 1, st: 1, lf: 'sword', ll: 0.62, lw: 0.05, leaves: 13, lc: [0.5, 0.42, 0.12], stem: 2.2},

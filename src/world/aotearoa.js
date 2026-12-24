@@ -49,7 +49,8 @@ export const FLORA = {
   snowtotara: shrub('Snow tōtara', 'Podocarpus nivalis', 0.4, 1, 1.6, evergreen([rgb(0.13, 0.19, 0.06), rgb(0.17, 0.2, 0.07)]), {solo: 1.4}),
   mingimingi: shrub('Mingimingi', 'Coprosma propinqua', 1.2, 3, 0.95, evergreen([rgb(0.17, 0.2, 0.1), rgb(0.2, 0.2, 0.11)]), {solo: 1.6})
 };
-/* hues: each clump takes one of these colours, and col is what they are from far off */
+/* hues: each clump takes one of these colours; along: it stands thickest by the water, up to about so high above it, in
+   metres (fieldMask, in paint.js) */
 export const LOW = {
   snowtussock: grass('Snow tussock', 'Chionochloa rigida', 0.7, 1.25, {
     col: {spring: rgb(0.52, 0.42, 0.17), summer: rgb(0.62, 0.46, 0.2), autumn: rgb(0.64, 0.44, 0.19), winter: rgb(0.58, 0.44, 0.24)}, sparse: 0.95
@@ -66,7 +67,7 @@ export const LOW = {
   },
   toetoe: {name: 'Toetoe', latin: 'Austroderia richardii', kind: 'plume', h: [1.4, 2.4], col: rgb(0.88, 0.82, 0.66), where: 'shore', when: ['spring', 'summer', 'autumn']},
   russelllupin: flower('Russell lupin', 'Lupinus polyphyllus', 0.6, 1.15, rgb(0.5, 0.24, 0.66), WARM, 'field', {
-    spike: 1, tint: 0.45, rare: -0.11,
+    spike: 1, tint: 0.36, rare: -0.06, along: 6,
     hues: [rgb(0.3, 0.18, 0.78), rgb(0.5, 0.2, 0.74), rgb(0.86, 0.3, 0.55), rgb(0.9, 0.55, 0.7), rgb(0.24, 0.24, 0.82), rgb(0.62, 0.3, 0.8)]
   }),
   mountcooklily: flower('Mount Cook lily', 'Ranunculus lyallii', 0.45, 0.95, rgb(0.97, 0.97, 0.95), WARM, 'meadow'),
@@ -80,7 +81,7 @@ export const LOW = {
   horokaka: cushion('Horokaka', 'Disphyma australe', 0.1, 0.18, rgb(0.93, 0.5, 0.72), WARM, 'shore'),
   mikoikoi: flower('Mīkoikoi', 'Libertia ixioides', 0.35, 0.65, rgb(0.96, 0.96, 0.95), WARM, 'wood')
 };
-/* lands: in which shapes a seal comes ashore; folk and laid: ashore.js */
+/* lands: in which shapes of land a kind is at all; laid, on: ashore.js */
 export const FAUNA = {
   /* on the ground and by the water */
   takahe: wader('South Island takahē', 'Porphyrio hochstetteri', 0.63, [2, 4], rgb(0.1, 0.22, 0.12), {
@@ -101,7 +102,7 @@ export const FAUNA = {
   blackstilt: wader('Black stilt', 'Himantopus novaezelandiae', 0.42, [1, 3], BLACK, {
     col2: BLACK, legc: rgb(0.86, 0.3, 0.32), two: 'wing', bill: BLACK, groups: [1, 2]
   }),
-  wrybill: wader('Wrybill', 'Anarhynchus frontalis', 0.2, [3, 9], rgb(0.52, 0.52, 0.52), {
+  wrybill: wader('Wrybill', 'Anarhynchus frontalis', 0.2, [3, 9], rgb(0.33, 0.33, 0.33), {
     col2: WHITE, legc: rgb(0.2, 0.22, 0.2), hab: 'shore', two: 'belly', bill: BLACK, streak: BLACK, brow: WHITE, when: WARM
   }),
   doublebanded: wader('Double-banded plover', 'Charadrius bicinctus', 0.19, [3, 9], rgb(0.44, 0.36, 0.28), {
@@ -124,7 +125,7 @@ export const FAUNA = {
   }),
   blueduck: swimmer('Blue duck', 'Hymenolaimus malacorhynchos', 0.53, [2, 3], rgb(0.32, 0.38, 0.45), {
     col2: rgb(0.34, 0.4, 0.47), back: rgb(0.29, 0.35, 0.42), breast: rgb(0.36, 0.26, 0.24), stern: rgb(0.26, 0.31, 0.37), bill: rgb(0.86, 0.8, 0.78),
-    hab: 'channel', groups: [1, 1]
+    lands: ['river', 'lakes', 'hills'], groups: [1, 1]
   }),
   newzealandfurseal: crawler('New Zealand fur seal', 'Arctocephalus forsteri', 1.6, [3, 7], rgb(0.13, 0.1, 0.075), {
     laid: 'ashore', on: 'rocks', lands: ['coast', 'bay'], groups: [1, 2], col2: rgb(0.24, 0.18, 0.12), blotch: rgb(0.09, 0.065, 0.05), stout: 0.9, tall: 0.24
@@ -135,11 +136,11 @@ export const FAUNA = {
   },
   /* the birds of the air */
   kea: flock('Kea', 'Nestor notabilis', 0.95, [3, 7], rgb(0.2, 0.26, 0.08), {
-    under: rgb(0.27, 0.29, 0.12), flight: rgb(0.1, 0.17, 0.13), flightu: rgb(0.78, 0.27, 0.05), tailc: rgb(0.12, 0.22, 0.14), bill: rgb(0.12, 0.12, 0.12),
+    under: rgb(0.27, 0.29, 0.12), flight: rgb(0.1, 0.17, 0.13), flightu: rgb(0.52, 0.27, 0.11), tailc: rgb(0.12, 0.22, 0.14), bill: rgb(0.12, 0.12, 0.12),
     groups: [1, 2], glide: 0.45, alt: [8, 26]
   }),
   kaka: flock('Kākā', 'Nestor meridionalis', 0.8, [2, 6], rgb(0.24, 0.19, 0.11), {
-    under: rgb(0.45, 0.13, 0.07), flight: rgb(0.17, 0.15, 0.1), flightu: rgb(0.7, 0.24, 0.08), head: rgb(0.44, 0.43, 0.4), bill: rgb(0.2, 0.2, 0.2),
+    under: rgb(0.45, 0.13, 0.07), flight: rgb(0.17, 0.15, 0.1), flightu: rgb(0.44, 0.22, 0.13), head: rgb(0.44, 0.43, 0.4), bill: rgb(0.2, 0.2, 0.2),
     groups: [1, 1], glide: 0.3, alt: [12, 28]
   }),
   kereru: flock('Kererū', 'Hemiphaga novaeseelandiae', 0.8, [2, 6], rgb(0.14, 0.3, 0.27), {
@@ -217,7 +218,7 @@ export const REGION = {
     'snowtussock', 'hardtussock', 'silvertussock', 'kiokio', 'crownfern', 'raupo', 'toetoe', 'russelllupin', 'mountcooklily', 'speargrass',
     'maorionion', 'mountaindaisy', 'snowgentian', 'matdaisy', 'southedelweiss', 'pingao', 'horokaka', 'mikoikoi'
   ],
-  alwaysLow: ['russelllupin', 'toetoe'],
+  alwaysLow: ['toetoe'],
   flowerN: [4, 6],
   fauna: [
     'kea', 'takahe', 'swampharrier', 'paradiseshelduck', 'grebe', 'blackswan', 'southoystercatcher', 'blackstilt', 'egret', 'royalspoonbill',
@@ -266,8 +267,8 @@ export const PARTS = [
         tufts: rgb(0.68, 0.53, 0.26), water: rgb(0.13, 0.36, 0.4), bed: rgb(0.4, 0.66, 0.66)
       },
       grounds: {river: {sand: rgb(0.52, 0.515, 0.5), water: rgb(0.2, 0.32, 0.35)}},
-      cover: 0.55, woodAt: 0.62, boulders: 30, wind: 1.2,
-      always: ['mountainbeech'], treeN: [1, 2], alwaysShrubs: ['matagouri'], shrubN: [2, 3]
+      cover: 0.5, woodAt: 0.66, boulders: 30, wind: 1.2,
+      always: ['mountainbeech'], treeN: [1, 2], alwaysShrubs: ['matagouri'], shrubN: [2, 3], alwaysLow: ['russelllupin', 'speargrass']
     },
     titles: {lakes: 'Glacier lake', river: 'Braided river', plain: 'The tussock country', hills: 'Tussock hills'},
     not: OF_THE_WEST

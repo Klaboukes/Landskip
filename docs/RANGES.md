@@ -1981,3 +1981,78 @@ One land, the Tibetan plateau with the Changtang and its lakes, 4,300 to 5,000 m
 | landiguana | Galápagos land iguana, *Conolophus subcristatus* | there | sightings only (GBIF 3119) | added |
 | gianttortoise | Galápagos giant tortoise, *Chelonoidis niger* | there | sightings only (GBIF 1925) | added |
 | sallylightfoot | Sally Lightfoot crab, *Grapsus grapsus* | there | sightings only (GBIF 4048) | added |
+
+## aotearoa
+
+The west coast: 40.8 to 43.6 south, 169.6 to 172.4 east. The high country: 43.3 to 45.3 south, 168.8 to 171.4 east.
+
+| key | kind | where in it | checked against | verdict |
+| --- | --- | --- | --- | --- |
+| mamaku | Mamaku, *Cyathea medullaris* | west coast | sightings only (GBIF 374) | added |
+| silverfern | Silver fern, *Cyathea dealbata* | west coast | sightings only (GBIF 73) | added |
+| wheki | Whekī, *Dicksonia squarrosa* | west coast | sightings only (GBIF 5634) | added |
+| nikau | Nīkau palm, *Rhopalostylis sapida* | west coast | sightings only (GBIF 760) | added |
+| rimu | Rimu, *Dacrydium cupressinum* | west coast | sightings only (GBIF 668) | added |
+| kahikatea | Kahikatea, *Dacrycarpus dacrydioides* | west coast | sightings only (GBIF 2808) | added |
+| kamahi | Kāmahi, *Pterophylla racemosa* | west coast | sightings only (GBIF 14266) | added |
+| southernrata | Southern rātā, *Metrosideros umbellata* | west coast | sightings only (GBIF 8456) | added |
+| cabbagetree | Cabbage tree, *Cordyline australis* | west coast | sightings only (GBIF 646) | added |
+| mountainbeech | Mountain beech, *Fuscospora cliffortioides* | high country | sightings only (GBIF 825) | added |
+| kowhai | Kōwhai, *Sophora microphylla* | west coast, high country | sightings only (GBIF 567, 429) | added |
+| flax | New Zealand flax, *Phormium tenax* | west coast, high country | sightings only (GBIF 1005, 558) | added |
+| matagouri | Matagouri, *Discaria toumatou* | high country | sightings only (GBIF 2381) | added |
+| manuka | Mānuka, *Leptospermum scoparium* | west coast, high country | sightings only (GBIF 1963, 1049) | added |
+| koromiko | Koromiko, *Veronica salicifolia* | west coast | sightings only (GBIF 2290) | added |
+| snowtotara | Snow tōtara, *Podocarpus nivalis* | high country | sightings only (GBIF 796) | added |
+| mingimingi | Mingimingi, *Coprosma propinqua* | west coast, high country | sightings only (GBIF 3075, 2000) | added |
+| snowtussock | Snow tussock, *Chionochloa rigida* | high country | sightings only (GBIF 1869) | added |
+| hardtussock | Hard tussock, *Festuca novae-zelandiae* | high country | sightings only (GBIF 2384) | added |
+| silvertussock | Silver tussock, *Poa cita* | high country | sightings only (GBIF 965) | added |
+| kiokio | Kiokio, *Parablechnum novae-zelandiae* | west coast | sightings only (GBIF 6219) | added |
+| crownfern | Crown fern, *Lomaria discolor* | west coast | sightings only (GBIF 8102) | added |
+| raupo | Raupō, *Typha orientalis* | west coast | sightings only (GBIF 104) | added |
+| toetoe | Toetoe, *Austroderia richardii* | west coast, high country | sightings only (GBIF 503, 267) | added |
+| russelllupin | Russell lupin, *Lupinus polyphyllus* | high country | sightings only (GBIF 812); a garden plant from North America, run wild there | added |
+| mountcooklily | Mount Cook lily, *Ranunculus lyallii* | high country | sightings only (GBIF 654) | added |
+| speargrass | Golden speargrass, *Aciphylla aurea* | high country | sightings only (GBIF 2292) | added |
+| maorionion | Māori onion, *Bulbinella angustifolia* | high country | sightings only (GBIF 822) | added |
+| mountaindaisy | Mountain daisy, *Celmisia semicordata* | high country | sightings only (GBIF 515) | added |
+| snowgentian | Snow gentian, *Gentianella corymbifera* | high country | sightings only (GBIF 681) | added |
+| matdaisy | Mat daisy, *Raoulia australis* | high country | sightings only (GBIF 1556) | added |
+| southedelweiss | South Island edelweiss, *Leucogenes grandiceps* | high country | sightings only (GBIF 406) | added |
+| pingao | Pīngao, *Ficinia spiralis* | west coast | sightings only (GBIF 208) | added |
+| horokaka | Horokaka, *Disphyma australe* | west coast | sightings only (GBIF 138) | added |
+| mikoikoi | Mīkoikoi, *Libertia ixioides* | west coast | sightings only (GBIF 253) | added |
+| kea | Kea, *Nestor notabilis* | west coast, high country | sightings only (GBIF 5900, 2861) | added |
+| takahe | South Island takahē, *Porphyrio hochstetteri* | high country | sightings only (GBIF 1); its own home is the tussock of the Murchison Mountains, just west of the box; released birds in it | added |
+| swampharrier | Swamp harrier, *Circus approximans* | west coast, high country | sightings only (GBIF 4976, 9608) | added |
+| paradiseshelduck | Paradise shelduck, *Tadorna variegata* | west coast, high country | sightings only (GBIF 7640, 12007) | added |
+| grebe | Great crested grebe, *Podiceps cristatus* | high country | sightings only (GBIF 3991) | taken over |
+| blackswan | Black swan, *Cygnus atratus* | west coast, high country | sightings only (GBIF 2147, 3741) | added |
+| southoystercatcher | South Island oystercatcher, *Haematopus finschi* | west coast, high country | sightings only (GBIF 2694, 4621) | added |
+| blackstilt | Black stilt, *Himantopus novaezelandiae* | high country | sightings only (GBIF 2054) | added |
+| egret | Great egret, *Ardea alba* | west coast | sightings only (GBIF 1617) | taken over |
+| royalspoonbill | Royal spoonbill, *Platalea regia* | west coast | sightings only (GBIF 696) | added |
+| kereru | Kererū, *Hemiphaga novaeseelandiae* | west coast | sightings only (GBIF 5620) | added |
+| kaka | Kākā, *Nestor meridionalis* | west coast | sightings only (GBIF 1950) | added |
+| kelpgull | Kelp gull, *Larus dominicanus* | west coast, high country | sightings only (GBIF 8345, 10116) | taken over |
+| blueduck | Blue duck, *Hymenolaimus malacorhynchos* | west coast | sightings only (GBIF 706) | added |
+| spottedkiwi | Great spotted kiwi, *Apteryx haastii* | west coast | sightings only (GBIF 20) | added |
+| spottedshag | Spotted shag, *Phalacrocorax punctatus* | west coast | sightings only (GBIF 786) | added |
+| hectorsdolphin | Hector's dolphin, *Cephalorhynchus hectori* | west coast | sightings only (GBIF 64) | added |
+| newzealandfurseal | New Zealand fur seal, *Arctocephalus forsteri* | west coast | sightings only (GBIF 755) | added |
+| wrybill | Wrybill, *Anarhynchus frontalis* | high country | sightings only (GBIF 753) | added |
+| doublebanded | Double-banded plover, *Charadrius bicinctus* | west coast, high country | sightings only (GBIF 15, 30) | added |
+| nzscaup | New Zealand scaup, *Aythya novaeseelandiae* | west coast, high country | sightings only (GBIF 2188, 6221) | added |
+| pacificduck | Pacific black duck, *Anas superciliosa* | west coast, high country | sightings only (GBIF 1264, 1049) | taken over |
+| blackbilledgull | Black-billed gull, *Chroicocephalus bulleri* | west coast, high country | sightings only (GBIF 1304, 4514) | added |
+| blackfrontedtern | Black-fronted tern, *Chlidonias albostriatus* | high country | sightings only (GBIF 3898) | added |
+| whitefrontedtern | White-fronted tern, *Sterna striata* | west coast | sightings only (GBIF 2246) | added |
+| whiteheadedstilt | Pied stilt, *Himantopus leucocephalus* | west coast, high country | sightings only (GBIF 1605, 3234) | taken over |
+| whitefacedheron | White-faced heron, *Egretta novaehollandiae* | west coast, high country | sightings only (GBIF 2286, 3665) | taken over |
+| swamphen | Australasian swamphen, *Porphyrio melanotus* | west coast | sightings only (GBIF 4169) | taken over |
+| weka | Weka, *Gallirallus australis* | west coast | sightings only (GBIF 9124) | added |
+| tui | Tūī, *Prosthemadera novaeseelandiae* | west coast | sightings only (GBIF 8152) | added |
+| bellbird | Bellbird, *Anthornis melanura* | west coast, high country | sightings only (GBIF 18391, 10592) | added |
+| fantail | New Zealand fantail, *Rhipidura fuliginosa* | west coast, high country | sightings only (GBIF 14417, 10612) | added |
+| welcomeswallow | Welcome swallow, *Hirundo neoxena* | west coast, high country | sightings only (GBIF 6487, 8225) | added |

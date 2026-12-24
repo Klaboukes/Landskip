@@ -2848,8 +2848,8 @@ const HEAD = {
     strokeIndex = 260;
     for (let s = -1; s <= 1; s += 2)
       headStroke(
-        out - 0.12, -hang * 1.06, s * 0.17, out + 0.02, -hang * 1.08, s * 0.19, out + 0.14, -hang * 0.86, s * 0.17,
-        0.21 * male, blackColour, blackColour, 2, 0.2, 0.05, midDetail * notBehind
+        out - 0.12, -hang * 0.96, s * 0.17, out + 0.02, -hang * 0.98, s * 0.19, out + 0.14, -hang * 0.77, s * 0.17,
+        0.19 * male, blackColour, blackColour, 2, 0.2, 0.05, midDetail * notBehind
       );
     if (fineDetail <= 0) return;
     /* the folds across it */

@@ -50,17 +50,18 @@ export function paintDrifts(strokes, W, from, {fields, rims}) {
       }
     }
     if (!albedo) continue;
-    /* a brush that is loaded once puts down several, side by side */
-    const far = smooth(25, 260, Math.abs(Math.hypot(x - midX, z - midZ) - W.ring)),
-      spread = lerp(1.5, 7, far),
-      count = 3 + Math.floor(R() * 5);
+    /* a brush that is loaded once puts down several, side by side. Close under the way of the eye they are as small as a few
+       flowers together, for there the flowers themselves stand among them */
+    const far = smooth(8, 230, Math.abs(Math.hypot(x - midX, z - midZ) - W.ring)),
+      spread = lerp(1.6, 8, far),
+      count = 5 + Math.floor(R() * 7);
     for (let k = 0; k < count; k++) touch(x + between(-spread, spread), z + between(-spread, spread), albedo, size, far);
   }
   function touch(x, z, albedo, size, far) {
     const height = heightAt(x, z);
     if (height - SEA < 0.05) return;
     const normal = normalAt(x, z),
-      long = between(0.5, 1.15) * size * lerp(1, 4, far),
+      long = between(0.5, 1.15) * size * lerp(0.4, 4, Math.sqrt(far)),
       way = W.snow ? Math.atan2(W.wind.z, W.wind.x) + between(-0.35, 0.35) : between(-0.5, 0.5) + fieldAt(W, x, z, 11) * 6,
       dx = Math.cos(way) * long * 0.5,
       dz = Math.sin(way) * long * 0.5,

@@ -59,6 +59,24 @@ On 2026-12-15, after far trees kept a third of their strokes (step 24), back to 
 savanna 5.1, the reef 4.3. To see a far tree as it was before, in the pane: the tree material's `uRank` (`RANKD` in `paint.js`)
 with `x` and `y` set to 1e5 keeps every stroke.
 
+## All lands at once: the sweep
+
+`node tools/sweep.mjs <land> ...` measures one world of each land named, at four places along its loop, and prints the dearest place of each, what is left of the 21 ms a world may use (25, less the 4 that stay spare), and
+what the plants, the low growth, the ground and the mirror take of it. `all` measures the 33 lands. **It is no part of a normal check, and `all` runs only when the owner asks for it**: it takes the graphics card for most of an hour. A
+session may propose it before the budget is shared out anew, and does not start it by itself. After work on one land, that land alone. The last figures stand in `docs/ROADMAP.md` ("The budget"): look there first.
+
+What it cannot see: one seed stands for a whole land (another shape or season of it may be dearer), four places are not the whole loop, and the closer looks through the lens are not in it.
+
+What was learned from the first one, 2026-12-25:
+
+- **On the battery a frame takes about three times as long** (Kamchatka 723: 50.6 ms, and 16.7 on mains). `bench.ps1` looks at the mains each second and marks such a run `ON BATTERY`: throw it away and run it again yourself.
+- **Never paint a world on by `PW.run` before a timing**: let it come by itself, some 35 seconds. World 602 painted on in a hurry read 31 to 32.5 ms, and 16 left to itself. It came from how the strokes lay in the card's memory
+  (`DynamicDrawUsage`) and is mended in `strokeMesh` (14.6 both ways); pages of before that day still have it.
+- **Firefox asks whether to open in its troubleshooting mode** when it is started while Shift is held. The run then ends without a figure: close that window and run that world again.
+- **What a frame costs is mostly strokes, not pixels**: with a sixteenth of the pixels it still cost half to nine tenths. Fewer or simpler strokes help, a smaller picture hardly.
+
+## In the pane
+
 **In the pane, to compare two versions.** Render frames back to back and wait once at the end. Never wait after each frame:
 that adds idle time the page never has and gave 13 to 15 ms for a frame that costs 6 to 10.
 

@@ -8,7 +8,13 @@ const half = v => {
     f = v & 1023;
   return e === 0 ? 2 ** -14 * (f / 1024) : e === 31 ? 1e9 : 2 ** (e - 15) * (1 + f / 1024);
 };
-const rest = () => new Promise(done => setTimeout(done, 0));
+/* a page that is hidden has its timers held back; a message is not */
+const rest = () =>
+  new Promise(done => {
+    const {port1, port2} = new MessageChannel();
+    port1.onmessage = () => done();
+    port2.postMessage(0);
+  });
 const buffers = {};
 function read(target, out, view) {
   const {width, height} = target,
@@ -97,9 +103,13 @@ export async function scan(list, stops = 8) {
         far: [none, none], tint: none, water: [1e-4, 1e-4, 1e-4], haze: 0.0017, pale: none
       };
       light.a = light.b = 'black';
+      /* the moon and the stars are lights themselves, with a colour of their own (paintStars in paint.js): out as well */
+      const disc = LOOKS.moon.disc;
+      LOOKS.moon.disc = [none, none];
       PW.paint.setWorld(PW.W, PW.now - 30);
       PW.run(9, 10);
       const black = await views(PW.W, stops);
+      LOOKS.moon.disc = disc;
       state.rows.push({seed, biome: PW.W.biome, layout: PW.W.layout, eye, seen, black: black.max, blackBad: black.over + black.neg});
       state.done++;
     }

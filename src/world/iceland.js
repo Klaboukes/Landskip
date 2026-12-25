@@ -148,6 +148,29 @@ export const REGION = {
   shrubs: ['mountainbirch', 'dwarfbirch', 'woollywillow', 'tealeafwillow', 'arcticwillow', 'crowberry', 'bogbilberry'],
   alwaysShrubs: ['dwarfbirch', 'woollywillow'],
   shrubN: [4, 6],
+  /* groups of its own shrubs by the way of the eye, and heaps of stones (bareland.js) */
+  near: {
+    plain: [
+      {key: 'dwarfbirch', groups: [12, 15], n: [5, 11], wide: 13, room: 1.4, from: 8, to: 36},
+      {key: 'woollywillow', groups: [9, 12], n: [4, 8], wide: 12, room: 1.7, from: 8, to: 38},
+      {key: 'crowberry', groups: [9, 12], n: [5, 11], wide: 12, room: 1.2, from: 8, to: 30}
+    ],
+    hills: [
+      {key: 'dwarfbirch', groups: [12, 15], n: [5, 11], wide: 13, room: 1.4, from: 8, to: 36},
+      {key: 'woollywillow', groups: [9, 12], n: [4, 8], wide: 12, room: 1.7, from: 8, to: 38},
+      {key: 'crowberry', groups: [9, 12], n: [5, 11], wide: 12, room: 1.2, from: 8, to: 30}
+    ],
+    lakes: [
+      {key: 'woollywillow', groups: [12, 15], n: [4, 8], wide: 12, room: 1.7, from: 8, to: 38},
+      {key: 'tealeafwillow', groups: [6, 9], n: [3, 7], wide: 12, room: 2, from: 9, to: 40},
+      {key: 'dwarfbirch', groups: [8, 10], n: [5, 11], wide: 13, room: 1.4, from: 8, to: 36}
+    ],
+    river: [
+      {key: 'woollywillow', groups: [12, 15], n: [4, 8], wide: 12, room: 1.7, from: 8, to: 38},
+      {key: 'tealeafwillow', groups: [6, 9], n: [3, 7], wide: 12, room: 2, from: 9, to: 40}
+    ]
+  },
+  blocks: {plain: 13, hills: 36, lakes: 18, river: 21},
   low: [
     'redfescue', 'sedge', 'lymegrass', 'nootkalupin', 'gardenangelica', 'cottongrass', 'scheuchzer', 'arcticthyme', 'avens', 'mosscampion', 'riverbeauty',
     'cranesbill', 'marshmarigold', 'buttercup', 'thrift', 'bistort', 'grassofparnassus', 'heather', 'fringemoss', 'saxifrage'

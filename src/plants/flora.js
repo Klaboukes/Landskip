@@ -991,6 +991,17 @@ function sow(ci, cj, {B, grasses, reed, lily, flowers, rc, rs}, begin, out) {
       grass.def, newId(), x, z,
       stepBetween(grass.def.h[0], grass.def.h[1]) * (0.8 + 0.5 * fbm(x * 0.03 + W.nz, z * 0.03 + W.nx, 2))
     );
+  /* full, of a region: how many tufts more to a step where its patches are thick: low turf before the eye, bare ground
+     between */
+  for (let k = 0; grass && clumps > 0.3 && k < (B.full || 0); k++)
+    if (
+      stepDice() <
+      (grass.def.sparse || 1) * clumps * (1 - 0.6 * wood) * (W.snow ? 0.3 : 1) * smooth(...W.banks.grass, above) * open
+    )
+      out(
+        grass.def, newId(), x + stepBetween(-0.85, 0.85), z + stepBetween(-0.85, 0.85),
+        stepBetween(grass.def.h[0], grass.def.h[1]) * (0.7 + 0.5 * fbm(x * 0.03 + W.nz, z * 0.03 + W.nx, 2))
+      );
   /* a grass that covers the land (dense: how many tufts more to a step): a sea of it, not a meadow */
   for (let k = 0; grass && k < (grass.def.dense || 0); k++)
     if (stepDice() < smooth(...W.banks.grass, above) * (1 - 0.8 * wood) * open)
@@ -1354,5 +1365,7 @@ export function grassAt(x, z) {
     wood = smooth(biome.woodAt, biome.woodAt + 0.13, woodAt(W, x, z)) * Math.min(1, biome.cover);
   const share = (def.sparse || 1) * (1 - 0.6 * wood) * (W.snow ? 0.3 : 1) * smooth(...W.banks.grass, above) * openAt(x, z),
     tall = 0.8 + 0.5 * fbm(x * 0.03 + W.nz, z * 0.03 + W.nx, 2);
-  return share > 0 ? [def.h[0] * tall, def.h[1] * tall, share] : null;
+  /* with the tufts that a region has more to a step (full), taken as if its patches were everywhere */
+  const stands = 1 - Math.pow(1 - Math.min(share, 1), 1 + (biome.full || 0));
+  return share > 0 ? [def.h[0] * tall, def.h[1] * tall, stands] : null;
 }

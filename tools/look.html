@@ -1,0 +1,52 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>look: starting</title>
+<style>html,body{margin:0;height:100%;background:#1f2b35}iframe{border:0;width:100%;height:100%;display:block}</style></head><body>
+<!-- Pictures of worlds without a hand on the page: for a before and an after when the pane cannot be used (it holds still while
+     the app's window is covered or the screen is off). Each world is opened in a frame, left to run, and its picture sent to the
+     server (PW.shot in main.js; tools/serve.py writes it into the folder SHOTS, outside the repo).
+       tools/look.html?seeds=358,66&at=25&name=before     worlds 358 and 66, 25 seconds in: before-358.jpg, before-66.jpg
+       ...&send=Sika deer                                 the eye sent to that name first (a part will do), then `at` seconds on
+       ...&words=scale=1                                  what else the page's address has (the standard richness)
+     pwsh tools/same.ps1 'seeds=358,66&at=25&name=before' look   opens it in a Firefox of its own and waits for "look: done". -->
+<iframe id="world"></iframe>
+<script type="module">
+const asked = new URLSearchParams(location.search),
+  seeds = (asked.get('seeds') || '29').split(','),
+  at = Number(asked.get('at')) || 25,
+  name = asked.get('name') || 'look',
+  send = asked.get('send'),
+  words = asked.get('words') || 'scale=1';
+const sleep = ms => new Promise(done => setTimeout(done, ms));
+let frame = document.getElementById('world');
+const made = [];
+for (const seed of seeds) {
+  document.title = `look: world ${seed}`;
+  /* a new frame for each world: a page sent to another address keeps the one before whole, with its buffers */
+  const next = document.createElement('iframe');
+  frame.replaceWith(next);
+  frame = next;
+  frame.src = `../index.html?${words}#${seed}`;
+  let page = null;
+  for (let waited = 0; waited < 120 && !(page && page.W && String(page.W.seed) === seed.split(':')[0]); waited++) {
+    await sleep(500);
+    page = frame.contentWindow.PW;
+  }
+  if (!page || !page.W) {
+    made.push(seed + ' did not open');
+    continue;
+  }
+  if (send) {
+    /* a name's link is known only after the world has run a while */
+    await page.run(30, 15);
+    const all = page.names(),
+      one = [...all.who, ...all.grows].find(entry => entry.name.toLowerCase().includes(send.toLowerCase()));
+    if (one) page.send(one.name);
+    else made.push(seed + ' has no ' + send);
+  }
+  await page.run(at, 15);
+  const where = await page.shot(`${name}-${seed.replace(/\W+/g, '-')}`);
+  made.push(where.split(/[\\/]/).pop());
+}
+document.title = `look: done ${made.join(' ')}`;
+</script>
+</body></html>

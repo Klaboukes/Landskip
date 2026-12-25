@@ -6,6 +6,9 @@
 # It makes worlds and paints nothing: it needs no turn (turns.mjs), but beside heavy work it takes longer.
 $port = if ($env:PORT) { $env:PORT } else { 8765 }
 $seeds = if ($args.Count) { $args[0] } else { '1-60' }
+# another page of tools/ that ends its title with "<its name>: done" goes the same way: pwsh tools/same.ps1 'seeds=358&at=25&name=before' look
+$page = if ($args.Count -gt 1) { $args[1] } else { 'same' }
+$query = if ($page -eq 'same') { "seeds=$seeds" } else { $seeds }
 
 Add-Type @"
 using System;using System.Runtime.InteropServices;
@@ -23,7 +26,7 @@ if (-not $firefox) { $firefox = 'C:\Program Files\Mozilla Firefox\firefox.exe' }
 
 $had = @(Get-Process firefox -ErrorAction SilentlyContinue | ForEach-Object Id)
 $front = [SameWin]::GetForegroundWindow()
-Start-Process $firefox "-no-remote -profile `"$profile`" -new-instance `"http://localhost:$port/tools/same.html?seeds=$seeds`"" -WindowStyle Minimized
+Start-Process $firefox "-no-remote -profile `"$profile`" -new-instance `"http://localhost:$port/tools/$page.html?$query`"" -WindowStyle Minimized
 $title = ''; $sent = $false; $mine = $null
 for ($i = 0; $i -lt 600; $i++) {
   Start-Sleep 1
@@ -40,7 +43,7 @@ for ($i = 0; $i -lt 600; $i++) {
     $sent = $true
   }
   $title = ($mine | Select-Object -First 1).MainWindowTitle
-  if ($title -like 'same: done*') { break }
+  if ($title -like "${page}: done*") { break }
 }
-if ($title -like 'same: done*') { $title -replace ' . Mozilla Firefox.*$', '' } else { Write-Error "no mark after ten minutes; the title was: $title" }
+if ($title -like "${page}: done*") { $title -replace ' . Mozilla Firefox.*$', '' } else { Write-Error "no mark after ten minutes; the title was: $title" }
 $mine | ForEach-Object { $_.CloseMainWindow() | Out-Null }

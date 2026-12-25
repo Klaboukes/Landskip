@@ -140,7 +140,9 @@ export async function world(seed,o){const is=()=>PW.W&&PW.W.seed===seed&&Object.
   /* a page that is hidden has its timers held back, to one a minute: it waits by asking the server instead */
   nap=async ms=>{for(const t=performance.now();performance.now()-t<ms;)await(await fetch('/index.html')).text()};
  for(let i=0;i<60&&!PW.W;i++)await nap(500);
- for(let k=0;k<5&&!is();k++){PW.another(seed,o);PW.run(3);await nap(1200);PW.run(5,10)}return PW.W}
+ for(let k=0;k<5&&!is();k++){PW.another(seed,o);PW.run(3);await nap(1200);PW.run(5,10)}
+ /* the animals fade in last, 9.5 to 13.5 seconds after a world begins (fauna.js): the first kinds of a sheet would be pale */
+ while(PW.now<PW.paint.startTime+14)PW.run(1,10);return PW.W}
 /* PLANTS (since step 30): trees and shrubs (keys of FLORA), each standing alone in the line-up (PW.lineup in flora.js), as the eye has them through its own lens (50 degrees) on a screen o.scr
    (768) high: the crown from 15 m, from the sunny side and against the light, then the whole plant from 60 m and from 120 (that one twice enlarged), both ways. What a plant keeps of its strokes
    goes by how far off it stands (RANK), so a far tree cannot be judged from a near one made small. A small kind (a shrub) is taken from 5, 20 and 45 m. o: season (the world's own), s (how tall, 0 to

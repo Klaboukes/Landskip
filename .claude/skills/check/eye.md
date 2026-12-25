@@ -121,6 +121,13 @@ for three seconds at the least). Two worlds of every region and season (70), on 
 Of 1677 names 1654 could be clicked; of the 23 others all but two are birds in the air. Of the 1654, three failed, and seven (birds, whales) reached 60 px for two to three and a half seconds only. A name may stand for two kinds (white
 stork: on the ground and in the air). A second click on the name it looks at takes it on to another of that kind, within the same limits.
 
+A small bird that flies fast is waited for further off, from all but its own height (`LEVEL`), and looked at through a longer lens than the rest: as long as its span and its pace ask for, 24 at the most (`AIRMAX`, `airLens`). From where the lens of
+the others shows a parakeet large it has passed in two seconds. On 2026-12-25 in 44 worlds (every region but the tropical islands, every shape but the atoll), the animals alone, with the scratch measure of that day (as `tools/visits.mjs`, with the
+layers of the fish, the jellyfish and the skeins counted as well): of 709 names 13 had no link (before: 77 of 712), 4 clicks found nothing (8), and 36 never stood at 60 px for three seconds (39; most of these are fish, krill, whales and flamingos
+in a band, whose strokes the measure does not find, and birds on the water that come to 45 to 58 px). Pale after 300 s in 70 worlds of eight regions: 19 of 955 animals (116 of 965). On four visits through a lens of 20 to 22 (white-winged parakeets, a redwing)
+the turn times the lens was 7.3 at the most, the speed 7.4, the acceleration 2.1. A place is found 0.4 s after the click (nine of ten within 2.3 s, the longest 28). Still without a place: the smallest that wheel (New Zealand fantail, southern red
+bishop now and then), the desert sparrow and the white-crowned wheatear, a flock that is about to come down or has just gone up (geese), and 6 of 795 plants (of four of them every one stands further out than the eye may go).
+
 Whatever is changed here: look for a value that is not a number after hundreds of visits with keys pressed in between; the eye never finds its way back from one.
 
 In the pane, `PW.send('Moose')` is a click on that name; `PW.visit` its state (`ph`: go, look, out, stay; `p`: the plan; `f`: how high the thing stands, as a share of the picture; `zoom`; `why` it ended); `PW.names()` the two lists, each

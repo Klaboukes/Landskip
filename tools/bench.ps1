@@ -124,7 +124,9 @@ for ($n = 0; $n -lt $runs.Count; $n++) {
   $from = Read-Load
   Start-Process $firefox "-no-remote -profile `"$profile63`" -new-instance `"http://localhost:$port/$($run.folder)tools/bench.html?seeds=$($run.world)&still=1&mp=2.07`"" -WindowStyle Minimized
   $title = ''; $sent = $false; $mine = $null; $clocks = @(); $battery = $false
-  for ($i = 0; $i -lt 240; $i++) {
+  # Four minutes are ample for one world; each more in the same window (seeds=30,29,168) gets two more
+  $limit = 120 + 120 * ($run.world -split '&')[0].Split(',').Count
+  for ($i = 0; $i -lt $limit; $i++) {
     Start-Sleep 1
     # Only the window opened with the bench's own profile is ours: one the owner opens meanwhile must not be moved, read or closed.
     $mine = Get-Process firefox -ErrorAction SilentlyContinue |

@@ -6,13 +6,16 @@
      server (PW.shot in main.js; tools/serve.py writes it into the folder SHOTS, outside the repo).
        tools/look.html?seeds=358,66&at=25&name=before     worlds 358 and 66, 25 seconds in: before-358.jpg, before-66.jpg
        ...&send=Sika deer                                 the eye sent to that name first (a part will do), then `at` seconds on
+       ...&at=40,55,70                                    a picture at each of those seconds: before-358-40.jpg ...
+       ...&send=Redwing&at=look                           four pictures from the moment the eye is there and looks
        ...&words=scale=1                                  what else the page's address has (the standard richness)
      pwsh tools/same.ps1 'seeds=358,66&at=25&name=before' look   opens it in a Firefox of its own and waits for "look: done". -->
 <iframe id="world"></iframe>
 <script type="module">
 const asked = new URLSearchParams(location.search),
   seeds = (asked.get('seeds') || '29').split(','),
-  at = Number(asked.get('at')) || 25,
+  looking = asked.get('at') === 'look',
+  at = looking ? [1.5, 3, 4.5, 6] : (asked.get('at') || '25').split(',').map(Number),
   name = asked.get('name') || 'look',
   send = asked.get('send'),
   words = asked.get('words') || 'scale=1';
@@ -42,10 +45,20 @@ for (const seed of seeds) {
       one = [...all.who, ...all.grows].find(entry => entry.name.toLowerCase().includes(send.toLowerCase()));
     if (one) page.send(one.name);
     else made.push(seed + ' has no ' + send);
+    /* at=look: until the eye is there and looks (visit.js), four minutes at the most; a place is looked for in real time */
+    for (let waited = 0; looking && page.visit.ph !== 'look' && waited < 240; waited += 2) {
+      await page.run(2, 15);
+      await sleep(150);
+    }
+    if (looking) made.push(page.visit.ph === 'look' ? 'lens ' + (50 / page.cam.fov).toFixed(1) : seed + ' never looked');
   }
-  await page.run(at, 15);
-  const where = await page.shot(`${name}-${seed.replace(/\W+/g, '-')}`);
-  made.push(where.split(/[\\/]/).pop());
+  let ran = 0;
+  for (const second of at) {
+    await page.run(second - ran, 15);
+    ran = second;
+    const where = await page.shot(`${name}-${seed.replace(/\W+/g, '-')}${at.length > 1 ? '-' + second : ''}`);
+    made.push(where.split(/[\\/]/).pop());
+  }
 }
 document.title = `look: done ${made.join(' ')}`;
 </script>

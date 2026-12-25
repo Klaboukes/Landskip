@@ -2522,7 +2522,10 @@ export function strokeMesh(strokes, mat, seg = 8) {
   };
   const bind = () => {
     const buffer = new THREE.InstancedInterleavedBuffer(strokes.a, STROKE_SIZE, 1);
-    buffer.setUsage(THREE.DynamicDrawUsage);
+    /* not DynamicDrawUsage, for the animals' strokes neither, though those change in every frame: with it a frame of
+       world 602 took 32 ms for 15 after it was painted on in a hurry, and 1 to 2 ms more in a calm world (2026-12-25).
+       Most likely the browser then sends the strokes of the still land to the card anew, too */
+    buffer.setUsage(THREE.StaticDrawUsage);
     for (let k = 0; k < 8; k++) geometry.setAttribute('a' + k, new THREE.InterleavedBufferAttribute(buffer, 4, k * 4));
     mesh.userData.ib = buffer;
     mesh.userData.arr = strokes.a;

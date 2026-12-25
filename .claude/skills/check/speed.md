@@ -15,7 +15,10 @@ the console says so), also in the pane: that is no fault. The mouse or a key wak
 
 What takes no turn cannot be held back: the owner's own Firefox, a pane that paints, a branch from before 2026-12-23. `bench.ps1` looks what others use of the card and the processors before each run (it waits three minutes a call at the most) and during it, and
 marks the line `NOT QUIET`, with who it was. Such a figure is a guide, no more. The line also has the card's clock, which the card sets itself: on 2026-12-23 it stayed at 855 MHz for an hour with nothing beside it, and the mangrove read 24 ms, the palm shore 27 to 33 for its 9.8.
-Figures at different clocks cannot be set side by side, and one at 855 says nothing about the 25 ms. Do not close what is someone else's.
+Figures at different clocks cannot be set side by side, and one at 855 says nothing about the 25 ms. What was seen on 2026-12-24 and 25: with the owner at the laptop the card ran at 1575 to 1950 MHz under a bench (the mangrove 14.2 ms, the newest worlds 15 to 22), in the Lenovo's quiet
+mode (Fn+Q, blue) as in its fast one (red): that key makes no difference. An hour after the owner had left it was at 855 again (the mangrove 24.4), on mains, with no screen active
+(`Get-CimInstance -Namespace root\wmi WmiMonitorBasicDisplayParams` lists none, and the bench's first figure after `fps` reads 67 where it reads 120 with the screen on): so it is most likely the closed lid or
+the dark screen that holds the clock down, which was not tried by hand. A figure for the 25 ms is taken with the owner there; old against new at one clock can be set side by side at any time. Do not close what is someone else's.
 
 **In Firefox, the figure that counts.** With the server running, open `tools/bench.html?seeds=29,30,14` in Firefox
 (`Start-Process firefox ...` on the server's port) and leave the window uncovered: each world paints on for 40 seconds, at

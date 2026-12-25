@@ -1065,7 +1065,7 @@ function track(W) {
     swing2 = lerp(0.05, 0.12, R()) * W.ring;
   W.eye = {
     R1: swing1, R2: swing2, p1: R() * TAU, p2: R() * TAU, p3: R() * TAU, p4: R() * TAU, dir: R() < 0.5 ? 1 : -1,
-    start: 0, first: null, turn: null, high: null
+    start: 0, first: null, turn: null, high: null, lift: null
   };
 }
 export function trackAt(W, angle) {
@@ -1304,7 +1304,9 @@ const OPEN_LOOK = -0.055;
 export function eyeAt(W, angle) {
   const [x, z] = trackAt(W, angle),
     even = W.eye.high,
-    [want, deep] = even ? [onLoop(even, angle), false] : highAt(W, x, z, ...swellAt(W, angle)),
+    [high, deep] = even ? [onLoop(even, angle), false] : highAt(W, x, z, ...swellAt(W, angle)),
+    lift = W.eye.lift ? onLoop(W.eye.lift, angle) : 0,
+    want = high + lift,
     [lookX, lookZ] = gazeAt(W, angle),
     out = LAYOUTS[W.layout].out,
     dip = dipAt(W, angle);
@@ -1322,7 +1324,7 @@ export function eyeAt(W, angle) {
   if (!dip) return [x, z, want, lookX, lookZ, lookY];
   /* low over open land (dips): it looks a little down, so that the skyline stays in the upper part of the picture and
      the ground before it fills the lower */
-  const y = lerp(want, DIP_HEIGHT, dip),
+  const y = lerp(want, DIP_HEIGHT + lift, dip),
     /* under a sea with something over the eye to see (ice) it looks less steeply down there (look, in its dive) */
     level = W.reef && W.reef.sea.dive && W.reef.sea.dive.look,
     steep = level === undefined || level === null ? DIP.look : lerp(level, DIP.look, smooth(SEA - 3, SEA + 7, y));
@@ -3618,6 +3620,67 @@ function dips(W, view) {
   }
   path.dip = {w: depths, y: loopHeights, at: got.map(stretch => stretch.i), dive: !!dive};
 }
+/* OVER THE CROWNS BY ITS WAY. The loop is laid before anything grows. It goes high enough over a wood (highAt), but a
+   tree that stands alone in the open is no wood: where one rose as high as the eye went, the eye passed through the rim
+   of its crown (a sycamore fig and a marula of the savanna, seeds 23 and 25, 2026-12-24). So where a tree stands by its
+   way and the eye is not well over its top, it rises over it and sinks again behind it, as gently as it comes down to a
+   low stretch. OVER: how far past the rim of a crown its way still counts as by it (aside), how far over its top it
+   goes (top), for how many seconds of the loop before and behind it is all the way up (hold), and how many more it
+   takes to rise or to sink (ramp). W.eye.lift: how much higher than its loop that puts it at each second (by the
+   angle, as W.eye.turn), null where nothing stands by its way. Reckoned when the loop has its low stretches, no dice.
+   A plant is here the post that sight.js makes of it (tall, post: how high, and half the width of its crown): change
+   one and the other must follow. Not under water, where what stands in its way is kelp (known: ROADMAP-LATER.md),
+   nor along a creek, where the trees keep off its way themselves (aisle) */
+const OVER = {aside: 4, top: 3, hold: 6, ramp: 30};
+function overCrowns(W) {
+  const path = W.eye,
+    seconds = 780,
+    wrap = i => ((i % seconds) + seconds) % seconds,
+    way = [],
+    needs = new Float64Array(seconds);
+  path.lift = null;
+  if (W.under || W.creek) return;
+  /* on its way down to a dive, in it and on its way up it does not rise for a tree: it would come up out of the water
+     (dives counts the seconds the way the eye goes) */
+  const dives = path.dives || [],
+    diving = i => dives.some(([middle, wide]) => Math.min(wrap(i - middle), wrap(middle - i)) < wide);
+  for (let i = 0; i < seconds; i++) way.push(diving(wrap(path.dir * i)) ? null : eyeAt(W, (i / seconds) * TAU));
+  let found = false;
+  for (const plant of W.plants) {
+    if (plant.reef) continue;
+    const def = W.flora[plant.species].def,
+      grown = plant.s > 0.5 ? Math.min(1, (plant.s - 0.5) * 1.6) : 0,
+      height = Math.min(lerp(def.h[0], def.h[1], grown), plant.room || 1e9),
+      reach = Math.max(0.4, height * (def.w || 0.3) * 0.6) + OVER.aside,
+      top = plant.y + height + OVER.top;
+    /* (offLoop measures along the line from the middle: never twice as far as the plant truly is from the loop) */
+    if (offLoop(W, plant.x, plant.z)[0] > 2 * reach + 4) continue;
+    for (let i = 0; i < seconds; i++) {
+      if (!way[i]) continue;
+      const [x, z, y] = way[i];
+      if (y > top || (plant.x - x) ** 2 + (plant.z - z) ** 2 > reach * reach) continue;
+      needs[i] = Math.max(needs[i], top - y);
+      found = true;
+    }
+  }
+  if (!found) return;
+  const lifts = new Float64Array(seconds),
+    slope = OVER.hold + OVER.ramp;
+  for (let i = 0; i < seconds; i++) {
+    if (!needs[i]) continue;
+    for (let k = -slope; k <= slope; k++) {
+      const at = wrap(i + k);
+      lifts[at] = Math.max(lifts[at], needs[i] * (1 - smooth(OVER.hold, slope, Math.abs(k))));
+    }
+  }
+  /* and where the rise over one runs into the rise over the next, no kink; what is left of it where a dive begins goes
+     as the eye goes down */
+  path.lift = lifts.map((_, i) => {
+    let sum = 0;
+    for (let k = -2; k <= 2; k++) sum += lifts[wrap(i + k)];
+    return (sum / 5) * (diving(wrap(path.dir * i)) ? 1 - path.dip.w[i] : 1);
+  });
+}
 /* A WORLD THAT BEGINS OFF THE LOOP. Where the best place on the loop shows no group on the ground or the water (a coral
    island: its waders stand on the shore, and the loop looks across the middle), the eye begins at such a group instead:
    at a place near it, as near its own loop as may be, from which the picture holds what a beginning should (holdsAt:
@@ -4280,6 +4343,7 @@ export function makeWorld(seed, opt = {}) {
   /* low over the land or high; but a night whose beginning was laid where somebody is about keeps that (begin) */
   const low = mkRng(seed * 4271 + 23)() < DIP.low && !(W.when.hour === 'night' && W.eye.sought);
   dips(W, opt.view === 'low' || opt.view === 'high' ? opt.view : low ? 'low' : 'high');
+  overCrowns(W);
   standsByDips(W);
   if (W.reef && !bedded(W)) openLife(W, {hidden, asNow, resting}, FAUNA);
   if (bedded(W)) {

@@ -57,7 +57,8 @@ Do it in three kinds of world, with 20 stops (its standard is 8): a bad pixel is
 - **`seen`, the scan for runaway values**: `neg` and `over` both 0. The glow turns one over-bright pixel into a pale blob, a negative one into a dark box, and the water spreads a bad pixel of the mirror into boxes. Nothing may be above 4 or
   below zero. No stroke puts out more than 3.7 (the brush stops it there), so the sun reads 3.70; a night 1.8, a grey day 1.8. `bad` holds the first of them: the pixel (from the bottom left), its value, and the view to give to `PW.look`.
 - **`black`, the black light**: 0 from every view. Every colour must come from the world's light; one that does not shows at night as a thing that shines (flower heads, the lip of a fish, a bird's eye). The world gets a light that is black,
-  and whatever is left in the picture is such a colour. `PW.paint.debug.U.uExpo.value=30` makes it visible.
+  and whatever is left in the picture is such a colour. `PW.paint.debug.U.uExpo.value=30` makes it visible. The moon and the stars are lights with a colour of their own (`LOOKS.moon.disc`): `tools/scan.js` puts them out too; by hand a night
+  reads some 1.2 from its stars, which is no fault.
 
 **Which layer a bad pixel comes from.** For a layer of strokes, set its mesh's `geometry.instanceCount` to 0 and scan again (`mesh.visible` is set again every frame and proves nothing; a layer filled again every frame, like the animals, gets
 its count back). The flat ground, the sea sheet and the sky dome are not strokes: paint one mesh alone, after a whole frame has set the light, and read `d.picture`:

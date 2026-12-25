@@ -21,16 +21,16 @@ a wader or a turtle for a closer look. Some worlds lie under water: a reef, a ke
 
 <table>
 <tr>
-<td width="50%"><a href="https://klaboukes.github.io/Landskip/#26"><img src="pictures/prairie-winter.jpg" alt="Bison in the snow beside a winding water under a pink sky"></a><br>Prairie potholes, winter, last light: <a href="https://klaboukes.github.io/Landskip/#26">world 26</a></td>
-<td width="50%"><a href="https://klaboukes.github.io/Landskip/#102"><img src="pictures/tundra-summer.jpg" alt="Reindeer grazing among flowers on the tundra"></a><br>Open tundra, brief summer: <a href="https://klaboukes.github.io/Landskip/#102">world 102</a></td>
+<td width="50%"><a href="https://klaboukes.github.io/Landskip/#26"><img src="pictures/prairie-winter.jpg" alt="Dark spruces and bare trees on pink snow under a violet sky"></a><br>Prairie potholes, winter, last light: <a href="https://klaboukes.github.io/Landskip/#26">world 26</a></td>
+<td width="50%"><a href="https://klaboukes.github.io/Landskip/#102"><img src="pictures/tundra-summer.jpg" alt="A herd of reindeer on the tundra by a river, the sun low"></a><br>Open tundra, brief summer: <a href="https://klaboukes.github.io/Landskip/#102">world 102</a></td>
 </tr>
 <tr>
-<td width="50%"><a href="https://klaboukes.github.io/Landskip/#30"><img src="pictures/savanna-night.jpg" alt="Umbrella thorns and elephants by a river under a half moon"></a><br>Delta in a great lake, a half moon: <a href="https://klaboukes.github.io/Landskip/#30">world 30</a></td>
-<td width="50%"><a href="https://klaboukes.github.io/Landskip/#38"><img src="pictures/coral-reef.jpg" alt="A school of batfish over corals and barrel sponges"></a><br>Coral reef, bright shallows: <a href="https://klaboukes.github.io/Landskip/#38">world 38</a></td>
+<td width="50%"><a href="https://klaboukes.github.io/Landskip/#30"><img src="pictures/savanna-night.jpg" alt="Umbrella thorns, zebras and buffaloes by a river under a half moon"></a><br>Delta in a great lake, a half moon: <a href="https://klaboukes.github.io/Landskip/#30">world 30</a></td>
+<td width="50%"><a href="https://klaboukes.github.io/Landskip/#38"><img src="pictures/coral-reef.jpg" alt="Schools of fish over corals of many colours and barrel sponges"></a><br>Coral reef, bright shallows: <a href="https://klaboukes.github.io/Landskip/#38">world 38</a></td>
 </tr>
 <tr>
 <td width="50%"><a href="https://klaboukes.github.io/Landskip/#185"><img src="pictures/desert-spring.jpg" alt="Saguaros and palo verdes on a desert plain in flower"></a><br>Desert plain, desert spring, rose dawn: <a href="https://klaboukes.github.io/Landskip/#185">world 185</a></td>
-<td width="50%"><a href="https://klaboukes.github.io/Landskip/#12"><img src="pictures/alpine-autumn.jpg" alt="Dark spruces and red maples in a golden evening mist"></a><br>River in the foothills, autumn: <a href="https://klaboukes.github.io/Landskip/#12">world 12</a></td>
+<td width="50%"><a href="https://klaboukes.github.io/Landskip/#12"><img src="pictures/alpine-autumn.jpg" alt="Yellow and red trees along a river in the mist, snowy peaks behind"></a><br>River in the foothills, autumn: <a href="https://klaboukes.github.io/Landskip/#12">world 12</a></td>
 </tr>
 <tr>
 <td width="50%"><a href="https://klaboukes.github.io/Landskip/#232"><img src="pictures/cypress-autumn.jpg" alt="Rust-red cypresses hung with moss along black water with lily pads"></a><br>Cypress swamp, late autumn, rose dawn: <a href="https://klaboukes.github.io/Landskip/#232">world 232</a></td>

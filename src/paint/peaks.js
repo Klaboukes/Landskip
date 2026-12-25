@@ -112,6 +112,10 @@ export function paintPeaks(strokes, W) {
   };
   const marks = [],
     skyline = new Float32Array(720).fill(-1),
+    /* of the mass that makes the skyline there: how far off it stands; and what is painted before it: the sum of its
+       colours and of the air before them, and of how many strokes */
+    crestAt = new Float32Array(720),
+    paint = Array.from({length: 720}, () => [0, 0, 0, 0, 0]),
     haze = LIGHT.haze * (sky.thick || 1);
   const airBefore = (radius, height) =>
     Math.min(
@@ -220,6 +224,7 @@ export function paintPeaks(strokes, W) {
         tone2 = 0.9 + 0.2 * jitter2;
       /* the air before it: thicker low down, and where mist lies */
       const air = airBefore(radius, height);
+      [...shaded, air, 1].forEach((share, k) => (paint[bucket][k] += share));
       const birth = 1.2 + (1 - (radius - NEAR) / (FAR - NEAR)) * 2.2 + born;
       /* the list is laid down from its end: over the broad stroke one down the slope from there, a little aside */
       if (slope > 0.25 && jitter3 < 0.75 && summit < 0.6) {
@@ -247,10 +252,30 @@ export function paintPeaks(strokes, W) {
         ]);
       }
     }
-    for (let band = 0; band < 720; band++)
-      skyline[band] = Math.max(
-        skyline[band], Math.min(crest[band], Math.max(crest[(band + 1) % 720], crest[(band + 719) % 720]))
-      );
+    for (let band = 0; band < 720; band++) {
+      const stands = Math.min(crest[band], Math.max(crest[(band + 1) % 720], crest[(band + 719) % 720]));
+      if (stands <= skyline[band]) continue;
+      skyline[band] = stands;
+      crestAt[band] = ring;
+    }
+  }
+  /* A GROUND COAT, last in the list and so the first to be laid: on the steepest faces the strokes do not meet, and the sky
+     stood in the gaps as blue holes. Broad strokes down from well under the skyline, as far off as the mass they belong to
+     (or they would come out beside it as the eye moves), in the colour of what is painted over them, a little in shadow */
+  const dice = mkRng(W.seed * 29 + 3);
+  for (let band = 0; band < 720; band++) {
+    const round = [-3, -2, -1, 0, 1, 2, 3].map(k => (band + k + 720) % 720),
+      top = 0.9 * Math.min(...round.slice(2, 5).map(k => skyline[k])),
+      sum = round.reduce((all, k) => all.map((value, i) => value + paint[k][i]), [0, 0, 0, 0, 0]);
+    if (top < 0.045 || !sum[4]) continue;
+    const bearing = ((band + dice()) / 720) * TAU,
+      radius = crestAt[band],
+      at = elevation => [Math.sin(bearing) * radius, elevation * radius, -Math.cos(bearing) * radius],
+      colour = [0, 1, 2].map(i => (sum[i] / sum[4]) * lerp(0.84, 0.94, dice()));
+    marks.push([
+      at(0.02), at(0.02 + top * 0.45), at(top), radius * 0.022, 0, colour, times(colour, 1.05), 1.2 + 0.6 * dice(), 0.1,
+      dice(), sum[3] / sum[4]
+    ]);
   }
   marks.reverse();
   /* each lies lower by the half of its own width (drop), or it would lift the skyline */

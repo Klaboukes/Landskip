@@ -52,14 +52,18 @@ class Handler(http.server.BaseHTTPRequestHandler):
             name = re.sub(r'[^a-z0-9_-]', '', self.path.split('name=', 1)[1].lower())[:60] or 'clip'
             os.makedirs(FOLDER, exist_ok=True)
             cls.path_out, cls.frames = os.path.join(FOLDER, name + '.mp4'), 0
+            # -g: one whole picture at the beginning and none after it: each new one shows as a faint pulse in a still sky
             cls.film = subprocess.Popen(
                 [ffmpeg(), '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', '1920x1080', '-framerate', '30', '-i', '-',
                  '-vf', 'vflip,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow',
-                 '-crf', '18', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
+                 '-crf', '18', '-g', '9000', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
                  '-movflags', '+faststart', '-an', cls.path_out],
                 stdin=subprocess.PIPE)
             return self.answer(200, 'begun')
-        if self.path == '/frame' and cls.film and body:
+        if self.path.startswith('/frame?n=') and cls.film and len(body) == 1920 * 1080 * 4:
+            # a frame whose answer got lost is sent again: it goes into the film once
+            if int(self.path[9:]) < cls.frames:
+                return self.answer(200, 'had it')
             cls.film.stdin.write(body)
             cls.frames += 1
             return self.answer(200, str(cls.frames))

@@ -2859,6 +2859,8 @@ Done when: the owner finds each good enough to post; none drops a frame; each is
   beside it, and nothing of the page is on it. A clip takes one to three minutes. `toBlob` was tried first: in a page that is not seen it waits for a moment without work, and gave a frame every few seconds.
 - **Chosen:** the starlings and the flamingos in place of dolphins: many small things that move as one, seen from far, are what the brush is best at.
 - **To make another:** `python tools/clip.py`, and in the page what the head of `tools/clip.js` says.
+- **Made again on 2026-12-26** from the worlds as they had become, the same six; the first ones stand in `clips/old-2026-12-22`. The bison film too now opens from the herd to the land. Three faults of the tool came to light and are mended: a faint pulse at every 250th frame,
+  a lost frame that ended the film, and a page that changed its size halfway and spoiled it unseen.
 
 ## 64. The Earth to choose a world from
 

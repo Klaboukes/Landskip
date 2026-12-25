@@ -46,7 +46,7 @@ import {TAN25, shown, around, tall, through} from './sight.js';
    in seconds. AIRMAX: how far it draws in for a small bird in the air, which cannot be come nearer to: it flies on,
    and from as near as ZMAX asks for it has passed in two or three seconds (airLens) */
 export const ZMAX = 10,
-  AIRMAX = 24,
+  AIRMAX = 16,
   ZRATE = 0.2,
   LEAST = 0.084,
   LOOK = 14;
@@ -79,8 +79,9 @@ const share = (size, distance, lens) => (size * lens) / (distance * 2 * TAN25),
    least that passes asks) from as far off as it flies in SPAN seconds and a little, and from nine metres more; never
    shorter than ZMAX nor longer than AIRMAX. A gull is large from far enough off through ZMAX. A parakeet is not: it
    comes on at 14 m/s, and from where ZMAX shows it large it has passed in two seconds. With ZMAX for all, 86 of the
-   299 kinds in the air could never be shown for SPAN seconds, however they flew by; with AIRMAX one, the desert
-   sparrow (2026-12-25) */
+   299 kinds in the air could never be shown for SPAN seconds, however they flew by; with a lens of 16, 13; of 24, one.
+   AIRMAX is 16 all the same: looked at on 2026-12-25, a redwing through 15 is three birds one knows before cliffs,
+   a parakeet through 21 a few thin strokes on leaves enlarged to blurs. Such a name stays without a place */
 const AIR_SHARE = LEAST * 1.33 * 2 * TAN25,
   airLens = (size, speed) => clamp(((speed * (SPAN + 1.5) + 9) * AIR_SHARE) / size, ZMAX, AIRMAX);
 const wrapAngle = angle => Math.atan2(Math.sin(angle), Math.cos(angle)),

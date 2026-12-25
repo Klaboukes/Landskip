@@ -1292,7 +1292,8 @@ a bit overdone, my request was mainly aimed at larger animals." So: the true pac
 dolphins, seals, large fish, rays, turtles). The small birds keep the beat they had (three times a second at the most), and no blurred wing is built; how fast they travel is still made true.
 
 Done when (reworded on 2026-12-16 after the owner's word above): a table here gives for every kind that moves its pace and its beat beside the true one, none of the larger animals under three quarters
-of it without a reason, the small birds' beat left as it was with the owner's word as the reason; the flicker by the `check` skill is no more than before; the eye keeps to its limits when it follows them.
+of it without a reason, the small birds' beat left as it was with the owner's word as the reason; the flicker by the `check` skill is, for each metre a second and each beat a second, no more than before, and views without
+animals are unchanged (reworded 2026-12-25: "no more than before" could not be met by animals that move faster); the eye keeps to its limits when it follows them.
 
 ### Built on 2026-12-16 and 17: `busy`
 
@@ -1854,7 +1855,7 @@ from six sides (`poses`). `PW.census.parade` takes `sit`. `tools/paces.mjs` read
 - A hare from before is ears over a muddle; its fore legs are thin.
 - The cheetah's spots are painted at 20 px too, where they cannot be seen (67 strokes): few cheetahs, so it does not show in a frame.
 - The tiger from before has a black spike on its head (the stripes of its neck seen end-on); it had that before.
-- Fox, jackal, wolf, boar, bear and the hoofed kinds keep the old head (a flick and a soft dab): the fox's and the boar's snouts are the next tubes to go (see the rows below).
+- Fox, jackal, wolf, hyena, boar and bear kept the old head (a flick and a soft dab) in this step; they got their own on 2026-12-17, right after it. The hoofed kinds got one skull with the face of each genus on 2026-12-23.
 - One Firefox run of the four on the final code gave the crossing 9.4 and 9.6 ms (1.2 over); the two runs after it and the old code between them gave 8.0 to 8.5. What made that run slow was not found.
 - The pictures of the kinds in their worlds were set by hand, closer and lower than the eye goes by itself; the eye's own look at them was measured (`tools/closer.mjs`) but not looked at.
 
@@ -2026,8 +2027,8 @@ water. The `kind` and `check` skills say how.
 - A band on a reef fish is a spindle; on the moorish idol and the bannerfish it should run on into the fins. The batfish is pale and soft at its edge.
 - Harbor seal: fair. It has no fore flipper worth the name from the side, and no whiskers.
 - The bodies of the dolphins are still bands of flat strokes along them; only the head, the tail stock and the depth were reworked. The humpback's body from the side was not touched.
-- **The smooth patches a pod leaves** where its tails went down (`water` in `whales.js`, from step 15) add up: eight dolphins that dive in one place leave a grey blot some 4 m wide, and through the long lens it is the
-  largest thing in the picture (sheet 1, the bottlenose). Found here, not mended.
+- **The blot a pod leaves**: eight dolphins that dive in one place leave a grey blot some 4 m wide, and through the long lens it is the largest thing in the picture (sheet 1, the bottlenose). Taken here for the smooth patches
+  where their tails went down, it was the foam of their splashes, one on the other; mended on 2026-12-17 (`share` in `whales.js`).
 - Under the water a dolphin's shape is a few dark blue-green dashes: it says that something is there, not what. A humpback's is a dark shape as long as the whale with a pale flipper: that reads.
 - Through the long lens in dusk light (worlds 80, 11, 117) a dolphin's back is a small dark or peach thing: the pictures of sheet 1 are what a look gives there.
 - Not measured: a frame with a splash in it, and one with a pod's shapes near by (the humpback's alone, above); the strokes a pod adds (a splash is at most 15 strokes for two seconds, a shape 4 to 7 for each animal within 330 m and 6 m of the surface). The flicker

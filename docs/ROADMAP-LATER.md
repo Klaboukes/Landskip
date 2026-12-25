@@ -94,14 +94,12 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
 - **The bench reads what else the card does** (found in step 59, 2026-12-22): in the mangrove 29 the same frame reads some 12.5 ms on a quiet machine and 21 to 22.5 for minutes on end when the graphics card has set its own clock to 855 MHz in place of 1350 and more; with other work on the card it read 30 at a full clock. Two figures
   can only be set side by side if both were quiet: run them in turn, more than once.
   Since 2026-12-23 `tools/bench.ps1` says the card's clock, what else loaded the machine and whether two runs of the same code agree, and benches and checks of all sessions take turns (`tools/turns.mjs`).
-  Still owed: a run of five worlds with `&day=` outlasts its 240 seconds.
-- `tools/bench.html` with several worlds, each in a page of its own in one window: the later ones come out 2 to 4 ms dearer in some runs (step 28; step 23 saw it too). `same=1` and one world to a window
-  do not have it. Find what the pages before leave behind, or make `same=1` the only way. Since 2026-12-17 the page before is taken down first (`gone` in `tools/bench.html`); one clean run since, three more are owed (`ROADMAP-SWEEP.md`).
 - A frame makes some 2.5 to 3.3 MB of garbage (step 28, in node, by the heap's growth; not checked in a browser): if that holds there, it is what the collector's pauses come from.
-- The true paces and beats in `tools/paces.mjs` are mostly from memory or reckoned from size: look them up kind by kind, and correct the code where one is off.
+- The true paces and beats in `tools/paces.mjs` are mostly from memory or reckoned from size. The great whales were held against tag studies on 2026-12-25 (baleen whales cruise at some 2 m/s whatever their length, sperm whales dive at 1.8 ± 0.4; J. exp. Biol. 222, jeb204172, and IEEE 4231084): ours,
+  1.2 to 2.6, 2.6 for the fin whale and 1.4 to 1.6 for the sperm whale, are as near as a quarter or better but for the slow bowhead and right whale. For the hoofed animals the table to look in is Pennycuick 1975 (J. exp. Biol. 63, 775), which was not at hand.
 - The flicker count of the `check` skill takes paint that moves for flicker (step 25): a count that leaves out what moves with an animal would say more.
 - `tools/sheet.js`: a view from above for a fish (the wrasse's hump from above was not looked at in step 29), and a pod near by in `tools/bench.html` (the frame with a splash and shapes in it was not measured).
-- `tools/bench.html` waits on the frames of the page: a window that another one covers gets none, and it never ends, unless Firefox runs in a profile with occlusion tracking off (the `check` skill; step 36 left the bench as it is). A minimised window still stops.
+- `tools/bench.html` waits on the frames of the page: a window that another one covers gets none, and it never ends, unless Firefox runs in a profile with occlusion tracking off (the `check` skill; step 36 left the bench as it is). `tools/bench.ps1` shows a minimised window again (2026-12-25).
 - Keys of one or two letters on the records (step 66 gave the variables names, and seventeen keys): `h` is a heading on an animal, heights on a world and a plant; `g` is a share of grazing and a group's entry. Each record would need
   its own, and the tools and the skills speak of some of them (`PW.near.G.d`).
 - `fauna.js` still asks for a herd that crosses a river (`group.g.cross`) and would call `herd`, which went with that scene on 2026-12-17: it is never asked for, and can go (found in step 66).
@@ -116,5 +114,4 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
 - Painters no kind uses since step 68: `Viminella`, `Dentomuricea`, `Callogorgia`, `Errina`, `Pheronema` and `Enhalus` in `seabed.js`, `Kniphofia` in `herbs.js`, `Ginkgo` in `trees.js`.
 - The scale (step 65) on a card that is really weak: another machine, or the owner choosing the built-in card in Windows. `?slow=1` only imitates one; `PW.pace.state()` says what was found.
 - The kelp forest 609 waits for the processor, not the card: fewer strokes hardly help it. What there is reckoned for each fish and leaf every frame could be spread or made less (step 65).
-- Something shines in the black light in the night of altiplano 200 (1.22, where all must be 0): not looked for which stroke it is (2026-12-25, `tools/scan.js`).
 - At the photograph's size the flat ends of some water strokes show as straight edges, which the live picture is too small to show (104, step 65).

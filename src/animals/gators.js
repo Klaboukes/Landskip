@@ -20,12 +20,16 @@ const random = Math.random,
   FULL_LIGHT = [1, 1, 1];
 
 /* PACE: how fast it swims when it goes somewhere (m/s), BEAT: how much of its length it gains on one wave of its tail;
-   DEEP: how much of it lies under water when it floats; SHALLOW: over how much water it still goes (m) */
+   DEEP: how much of it lies under water when it floats; SHALLOW: over how much water it still goes (m); HOME: how far
+   from where its group lives it cruises (m). A pool keeps it by its banks; in a flooded forest all is water, and there
+   it swam straight on and out of the land: three black caimans were 100 m from their place after four minutes, and
+   soon past where the eye can go (seed 2209, 2026-12-25) */
 export const PACE = 0.6,
   BEAT = 0.42;
 const DEEP = 0.068,
   SHALLOW = 0.2,
-  TURN = 0.22;
+  TURN = 0.22,
+  HOME = 45;
 export const isGator = def => !!def.gator;
 export const gatorTall = 0.1;
 
@@ -115,9 +119,13 @@ export function idle(group, animal, def, dt) {
       let clear = true;
       for (let k = 1; k <= steps && clear; k++) clear = canFloat(animal.x + (Math.cos(angle) * way * k) / steps,
         animal.z + (Math.sin(angle) * way * k) / steps);
-      if (!clear) continue;
-      animal.targetX = animal.x + Math.cos(angle) * way;
-      animal.targetZ = animal.z + Math.sin(angle) * way;
+      const targetX = animal.x + Math.cos(angle) * way,
+        targetZ = animal.z + Math.sin(angle) * way;
+      /* nor out of its home water: one that is out there already (the line-up puts it anywhere) may come nearer */
+      if (!clear || (!group.show && Math.hypot(targetX - group.x, targetZ - group.z) >
+        Math.max(HOME, Math.hypot(animal.x - group.x, animal.z - group.z)))) continue;
+      animal.targetX = targetX;
+      animal.targetZ = targetZ;
       animal.brisk = between(0.7, 1.3);
       animal.st = 1;
       animal.t = 0;

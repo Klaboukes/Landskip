@@ -16,7 +16,8 @@
 // for its breaths.
 // AIR birds in the air go faster than the head may turn after them. But where they go is known beforehand (birdAt in
 // fliers.js): the eye waits beside their way, where they come
-//             toward it at a slant, so that for some seconds they move slowly across the picture and grow.
+//             toward it at a slant, so that for some seconds they move slowly across the picture and grow. A small
+//             one that flies fast is waited for further off, through a longer lens (as far as AIRMAX).
 // BY ITSELF now and then the eye looks closer with nobody asking (OWN, fancy): it picks a kind that is near, finds a
 // place for it in the same way, and goes there, but only a little way from its loop,
 // as calmly as the loop itself (CALM in eye.js), and only where every animal in the picture stands clear. Not to
@@ -42,8 +43,10 @@ import {TAN25, shown, around, tall, through} from './sight.js';
 
 /* how far the lens draws in at most, and how fast (of its length, a second); how high a thing stands on the
    picture at the least, as a share of it (60 px of 768, and a little); and how long the eye looks once the lens is in,
-   in seconds */
+   in seconds. AIRMAX: how far it draws in for a small bird in the air, which cannot be come nearer to: it flies on,
+   and from as near as ZMAX asks for it has passed in two or three seconds (airLens) */
 export const ZMAX = 10,
+  AIRMAX = 24,
   ZRATE = 0.2,
   LEAST = 0.084,
   LOOK = 14;
@@ -72,6 +75,14 @@ export const OWN = {
 const share = (size, distance, lens) => (size * lens) / (distance * 2 * TAN25),
   lensFor = (size, distance, portion) =>
     clamp((portion * distance * 2 * TAN25) / size, 1, own || state.own ? OWN.zmax : ZMAX);
+/* the longest lens for a bird of that span in the air, at that pace: the one through which it is large enough (the
+   least that passes asks) from as far off as it flies in SPAN seconds and a little, and from nine metres more; never
+   shorter than ZMAX nor longer than AIRMAX. A gull is large from far enough off through ZMAX. A parakeet is not: it
+   comes on at 14 m/s, and from where ZMAX shows it large it has passed in two seconds. With ZMAX for all, 86 of the
+   299 kinds in the air could never be shown for SPAN seconds, however they flew by; with AIRMAX one, the desert
+   sparrow (2026-12-25) */
+const AIR_SHARE = LEAST * 1.33 * 2 * TAN25,
+  airLens = (size, speed) => clamp(((speed * (SPAN + 1.5) + 9) * AIR_SHARE) / size, ZMAX, AIRMAX);
 const wrapAngle = angle => Math.atan2(Math.sin(angle), Math.cos(angle)),
   timeSlice = () => {
     let last = performance.now();
@@ -288,7 +299,8 @@ export function quit(why = '') {
    and up (eye.roll, four seconds of that a length of the lens), and turned the other way it first comes down as far as
    it went so */
 export function wheel(amount) {
-  const maxLens = Math.log(ZMAX);
+  /* (a small bird in the air is looked at through a longer lens than ZMAX: the wheel does not take that from it) */
+  const maxLens = Math.log(Math.max(ZMAX, state.p ? state.p.Z : 0));
   state.quick = 1.5;
   if (state.ph === 'go' || state.ph === 'look') {
     state.by = clamp(state.w + state.by + amount, 0, maxLens) - state.w;
@@ -946,7 +958,9 @@ function* still(groups) {
                 0.19, 0.25, smooth(0.3, 1, size)
               ); /* a bird on the water is measured from bill to tail, and shows little more than half of that */
     const stand = yield* standPlaces(target, size, {
-      ds: [1, ...(crawls ? [1.2, 1.4, 0.8] : [1.4, 0.75, 2, 3, 5, 8])].map(times => distance * times),
+      /* (a crab is seen from near by or not at all; a caiman or a seal, which is as long as a deer, also from far off
+         where trees or rocks leave no place near it) */
+      ds: [1, ...(crawls && size < 1 ? [1.2, 1.4, 0.8] : [1.4, 0.75, 2, 3, 5, 8])].map(times => distance * times),
       f: portion,
       least: LEAST * (swim ? 2.6 : sea ? 1 : def.form === 'wader' ? 1.8 : 1.3),
       bias: candidate.k,
@@ -1192,7 +1206,17 @@ function* whales(groups) {
    allows, and large enough. The longest, soonest one is taken. SPAN: how many seconds of it are enough */
 const SPAN = 4,
   SAMPLE_SECONDS = 0.5,
-  SAMPLE_COUNT = 260;
+  SAMPLE_COUNT = 260,
+  /* how far from its way the eye waits: for a bird, for one that needs the long lens (nearer, and as far as that lens
+     reaches), for a fish; and how high on the picture the thing is to stand from there, as a share of it */
+  FAR_OFF = [28, 40, 56, 76, 100, 130, 165],
+  NEAR_BY = [20, 28, 40, 56, 76, 100],
+  FISH_OFF = [22, 28, 36],
+  PORTIONS = [LEAST * 1.45, LEAST * 1.9, LEAST * 2.7],
+  FISH_PORTIONS = [LEAST * 1.15, LEAST * 1.5, LEAST * 2],
+  /* how far under its way the eye waits at the least, as a share of how far off: for a bird, and for a fish */
+  LEVEL = 0.012,
+  FISH_LEVEL = [0.06];
 function* birds(groups) {
   let best = null;
   const tick = timeSlice(),
@@ -1225,34 +1249,46 @@ function* birds(groups) {
           vx = track[at + 3] - track[at - 3],
           vz = track[at + 5] - track[at - 1],
           length = Math.hypot(vx, vz) || 1,
-          speed = length / SAMPLE_SECONDS / 2;
+          speed = length / SAMPLE_SECONDS / 2,
+          /* a bird that needs the long lens is looked for also from as far off as that lens reaches */
+          longest = fish ? ZMAX : airLens(size, speed),
+          furthest = (longest * size) / (PORTIONS[0] * 2 * TAN25),
+          distances = fish
+            ? FISH_OFF
+            : longest > ZMAX
+              ? [...NEAR_BY.filter(near => near < furthest * 0.9), furthest]
+              : FAR_OFF,
+          /* from below it, as a slow bird is best seen. One that needs the long lens also from all but its own height:
+             it can be met only as it comes on, and through that lens it climbs out of a picture that looks up at it
+             in two or three seconds (a parakeet from five metres under its way: after 2.8 s). The others keep the
+             view from below alone: tried with both, a bearded vulture came to 58 px where it had 119 (2026-12-25) */
+          below = Math.max(0.05, 0.22 * Math.min(1, (11 / speed) ** 3)),
+          views = [];
+        for (const under of fish ? FISH_LEVEL : longest > ZMAX ? [below, LEVEL] : [below])
+          for (const portion of fish ? FISH_PORTIONS : PORTIONS) views.push([under, portion]);
         if (tick()) yield;
         for (const bearing of fish ? FISH_BEARINGS : BIRD_BEARINGS) {
           const cosine = Math.cos(bearing),
             sine = Math.sin(bearing),
             ux = (vx * cosine - vz * sine) / length,
             uz = (vz * cosine + vx * sine) / length;
-          for (const distance of fish ? [22, 28, 36] : [28, 40, 56, 76, 100, 130, 165]) {
+          for (const distance of distances) {
             const x = track[at] + ux * distance,
               z = track[at + 2] + uz * distance;
             if (!inReach(x, z)) continue;
-            const travel = Math.hypot(x - eye.x, z - eye.z) / (pace() * 0.93) + 4.5,
-              y = fish
-                ? clamp(track[at + 1] - distance * 0.06, lowest(W, x, z), SURF - 2.2)
-                : Math.max(
-                  groundHeight(x, z) + 5,
-                  track[at + 1] - distance * Math.max(0.05, 0.22 * Math.min(1, (11 / speed) ** 3))
-                );
+            const travel = Math.hypot(x - eye.x, z - eye.z) / (pace() * 0.93) + 4.5;
             if (k * SAMPLE_SECONDS < travel) continue;
-            for (const portion of fish
-              ? [LEAST * 1.15, LEAST * 1.5, LEAST * 2]
-              : [LEAST * 1.45, LEAST * 1.9, LEAST * 2.7]) {
-              const lens = Math.max(1, (portion * 2 * TAN25 * distance) / size);
-              if (lens > ZMAX) continue;
+            for (const [under, portion] of views) {
+              const lens = Math.max(1, (portion * 2 * TAN25 * distance) / size),
+                y = fish
+                  ? clamp(track[at + 1] - distance * under, lowest(W, x, z), SURF - 2.2)
+                  : Math.max(groundHeight(x, z) + 5, track[at + 1] - distance * under);
+              if (lens > longest * 1.001) continue;
               /* not if it goes by faster than the head may turn and the picture is wide, and nothing that could not be
                  better than what there is */
               const halfFraction = TAN25 / lens,
-                weight0 = k * SAMPLE_SECONDS * 0.02 - 1.9 - Math.abs(sine) * 1.3 + lens * 0.07;
+                weight0 =
+                  k * SAMPLE_SECONDS * 0.02 - 1.9 - Math.abs(sine) * 1.3 + lens * 0.07 + (under < below ? 0.2 : 0);
               if (
                 (speed * Math.abs(sine)) / distance > (5.5 * TAU) / 360 / lens + (halfFraction * 1.9) / SPAN ||
                 (best && weight0 >= best.w)
@@ -1533,7 +1569,8 @@ export function tend(dt, time) {
       wet = !!plan.wet;
       want = state.w = attend(plan, paused ? 0 : dt);
       wet = false;
-      if (state.ph === 'go' || state.ph === 'look') want = clamp(want + state.by, 0, Math.log(ZMAX));
+      if (state.ph === 'go' || state.ph === 'look')
+        want = clamp(want + state.by, 0, Math.log(Math.max(ZMAX, plan.Z)));
       if (paused) eye.gaze.off = true;
     }
   }

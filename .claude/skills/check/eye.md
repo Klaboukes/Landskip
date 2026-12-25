@@ -7,6 +7,12 @@ The drifting eye is measured, not judged by eye. Figures here are the latest and
 One whole loop takes 780 seconds. `PW.drift(seconds, fps)` moves the eye without painting, so a loop takes a second. `tools/scan.js` steps it at 0.1 s and gives speed, acceleration, pan, tilt and least height of each world (`eye` in its
 rows, with the picture scan; how to call it stands at its head). By hand: `PW.free();PW.eye.pause=false`, then `PW.drift(.1,10)` and log `PW.cam` (`x y z yaw pitch`); `PW.near.off=true` keeps closer looks out of it.
 
+In node, with no browser: a whole loop of each world, the second each worst was at, and the steps the eye was inside a tree (`in a post`: a post of `sight.js`, its crown as wide all the way up as at its widest). 15 seconds a world:
+
+```bash
+node --import ./tools/headless.mjs tools/loop.mjs 44 6 23 1-20
+```
+
 Measure more than one shape of world: an island, one whose land goes on past the map (a wetland has the most water's edges), a valley, one under water. The worst of ten shapes on 2026-12-14:
 
 | | Measured | At most |
@@ -17,14 +23,24 @@ Measure more than one shape of world: an island, one whose land goes on past the
 | Tilt | 1.0 °/s | 2 |
 | Least height over the ground | 9 units | not under 6 |
 
-- Lower on purpose: a low view (`dips`) comes to 5, and along the creeks of a mangrove (`W.creek`) the eye goes 3 to 5 over the water the whole way (pan 1.5 °/s there). Over a reef round the land it dives, so its least height is below
+On 2026-12-25, with `tools/loop.mjs`: 227 worlds of every region that are not along a creek (seeds 1 to 200 and more islands and savannas) come to speed 2.15, acceleration 0.30, pan 0.96 and tilt 1.76 (a dive off the coral island 27); the eye
+is in no tree (in a kelp for 3 s on a dive off the kelp coast 190, as before). 38 worlds along a creek: speed 4.22 and acceleration 1.66 (the rivers of the Amazon and the cypress swamp), pan 1.6, tilt 1.09.
+
+- Lower on purpose: a low view (`dips`) comes to 5, and along the creeks of a mangrove (`W.creek`) the eye goes 3 to 5 over the water the whole way (pan 1.6 °/s there at the most). Over a reef round the land it dives, so its least height is below
   zero: look at the places over land alone.
 - Under water it keeps close over the floor (3 units at the least) and stays 3.5 or more under the surface.
 - **A jump in acceleration is a fault even when the speed is low**: it is a sudden start. Height that followed the ground by a plain ease gave 34 units/s² (the damped spring in `ride`, `eye.js`, cured it); a wood that began at once at the
   water's edge gave 4.
+- **The height of the loop is `W.eye.high`** (`evenLoop` in `world.js`): `highAt` along it, kept four seconds to both sides, no steeper than 1.2 units/s, smoothed, never lower than `highAt`. `highAt` has steps: off a shore where the wood
+  stands to the water's edge it fell 20 units in 4 seconds (the coral island 6: 3.2 units/s, tilt 2.3 °/s; now 1.5 and 1.0). Not under water, nor along a creek. What is left: a dive that has little water goes down and comes up in
+  less time (`quick` in `dives`), from 50 units over a wooded shore at 2 units/s (the island 27: tilt 1.76 °/s).
+- **A tree by its way: the loop goes over it** (`overCrowns`, `W.eye.lift`: 3 units over its top, up and down in half a minute each). A tree alone in the open is no wood to `highAt`, and the eye went through the rim of its crown in 6
+  of 20 savannas (23, 25, 73, 138, 387, 436). Not on the way down to a dive or up from it.
 - The loop still goes through a kelp now and then: known, in `ROADMAP-LATER.md`.
-- **Known, not cured (2026-12-24):** in the cypress glades of seeds 44 and 47 the loop pans 3.05 and 2.24 °/s for some 24 s. `gazeAt` in a creek world moves the place it looks at from 50 units ahead to 130 across the land as
-  the creek's low stretch ends; a cure changes every creek loop.
+- **The gaze of the loop turns no faster than `PAN`** (`world.js`: 1.6 °/s), in any world. Where the low stretch of a creek begins or ends the gaze goes from across the land to the creek ahead, with the loop's own turn or against
+  it: that was 3.05 °/s in the cypress glades 44 and 3.08 in the mangrove 171, and over 2 in 12 of 24 cypress and mangrove worlds (2026-12-24). Now it goes from the one to the other by its bearing, not by the place it looks at
+  (`plainGaze`), and where it would still turn too fast its bearing is smoothed along the loop until it does not (`calmGaze`, `W.eye.turn`): the head begins to turn sooner and is done later, by 15° at the most. 38 creek worlds on
+  2026-12-25 (cypress, mangrove, Amazon, Borneo): 1.6 at the most, the turn 1.68. A gaze that was calm is left as it was.
 
 ## Its own closer looks
 

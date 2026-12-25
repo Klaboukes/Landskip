@@ -265,7 +265,7 @@ export function dunesOf(W, rim = false) {
      under the crest, by how far it faces away from the wind; top, how high the crest is there; which crest */
   const HOLLOW = 2.6,
     found = {h: 0, off: 1e9, nx: 1, nz: 0, tx: 0, tz: 1, slope: 0.5, top: 0, which: -1};
-  function near(x, z, out = found) {
+  function seek(x, z, out) {
     out.h = 0;
     out.off = 1e9;
     out.which = -1;
@@ -313,6 +313,36 @@ export function dunesOf(W, rim = false) {
       height = Math.max(height, own) + (height > 0 ? close * close * HOLLOW * 0.25 : 0);
     }
     out.h = height * smooth(FLOOR[0] - 14, FLOOR[0] + 22, Math.hypot(x, z));
+    return out;
+  }
+  /* THE SAME PLACE AGAIN. Who paints a place asks for it time and again (its height, its colour, its light), and the
+     ground past the map asks at every place for the place on the map's edge beside it as well (groundAt in world.js).
+     The search is the dear part of a world of dunes, so the last two places are kept with what was found there.
+     latest: which of the two was asked for last; the other gives way to a new place */
+  const kept = [{...found, x: NaN, z: NaN}, {...found, x: NaN, z: NaN}];
+  let latest = 0;
+  function near(x, z, out = found) {
+    let was = kept[latest];
+    if (was.x !== x || was.z !== z) {
+      latest = 1 - latest;
+      was = kept[latest];
+      if (was.x !== x || was.z !== z) {
+        seek(x, z, was);
+        was.x = x;
+        was.z = z;
+      }
+    }
+    out.h = was.h;
+    out.off = was.off;
+    out.which = was.which;
+    /* where no crest sends sand, the search writes no more than that: the rest of out stays what it was */
+    if (was.which < 0) return out;
+    out.nx = was.nx;
+    out.nz = was.nz;
+    out.tx = was.tx;
+    out.tz = was.tz;
+    out.slope = was.slope;
+    out.top = was.top;
     return out;
   }
   const own = {...found},

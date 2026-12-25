@@ -1012,13 +1012,78 @@ function shadeNow(since) {
   }
 }
 
+/* THE GROUND PAST THE MAP, AS THE SHADE READS IT. On the map the height of a place is read from a grid (W.h). Past it,
+   among dunes, it is looked for under every crest that reaches the place (dunes.near), and sunVis asks for it at up to
+   26 places for each place it is asked at: two million times for one world, most of the eight seconds it took to make.
+   So there sunVis reads a grid as well. A corner of it is asked of the ground the first time it is read, so that only
+   what lies toward the sun of a place that was asked for is ever filled. cell, half: how wide a cell of it is, and
+   how far from the middle it reaches; past that, and on the map, the ground itself answers as before */
+const groundGrid = (cell, half) => {
+  const across = Math.round((2 * half) / cell) + 1;
+  let heights = null;
+  const corner = k => {
+    let height = heights[k];
+    /* not read before: what is no number is not equal to itself */
+    if (height !== height)
+      height = heights[k] = groundAt(W, (k % across) * cell - half, Math.floor(k / across) * cell - half);
+    return height;
+  };
+  return {
+    empty() {
+      heights = heights || new Float32Array(across * across);
+      heights.fill(NaN);
+    },
+    at(x, z) {
+      const off = Math.max(Math.abs(x), Math.abs(z));
+      if (off <= HALF || off >= half) return groundAt(W, x, z);
+      const fx = (x + half) / cell,
+        fz = (z + half) / cell,
+        i = fx | 0,
+        j = fz | 0,
+        u = fx - i,
+        v = fz - j,
+        k = j * across + i;
+      return (
+        (corner(k) * (1 - u) + corner(k + 1) * u) * (1 - v) +
+        (corner(k + across) * (1 - u) + corner(k + across + 1) * u) * v
+      );
+    }
+  };
+};
+/* Two of them, by where the place lies that asks. Round the map the shade is laid place beside place (the tone under
+   the strokes, the net of sands.js), and the places share their corners: a fine grid, of cells half as wide as the
+   net of the tone, so that each place of that net is a corner of it. The far dunes are asked for at a place here and
+   a place there, for strokes of tens of metres: a coarse grid.
+   The first steps of sunVis are shorter than a cell, and tell the side under a crest from the crest itself: they ask
+   the ground as before (TRUE_STEPS: how many, for a place by the fine grid and for one by the coarse).
+   Measured 2026-12-25 on worlds 358, 66 and 167, against the ground itself: of the places a stroke takes its light
+   from, one or two in a hundred get more than a twentieth more or less of the sun, nearly all of them at the edge of
+   a shadow; a world is made in half the time.
+   SHADE_NEAR: as far from the middle as a place reads the fine grid; sunVis looks 407 m past a place */
+const SHADE_NEAR = 456,
+  nearGround = groundGrid(3, SHADE_NEAR + 408),
+  farGround = groundGrid(8, 1920),
+  TRUE_STEPS = [2, 3];
+let shadeGrids = false; /* whether this world reads them: one whose ground past the map is dear to ask for */
+function beginShadeGrids() {
+  shadeGrids = !!W.dunes;
+  if (!shadeGrids) return;
+  nearGround.empty();
+  farGround.empty();
+}
+
 /* how much of the sun a place gets past the hills between */
 const sunShade = new Float32Array(GRID * GRID);
 export function sunVis(x, y, z, way = SUN) {
+  const far = Math.max(Math.abs(x), Math.abs(z)) > SHADE_NEAR,
+    grid = far ? farGround : nearGround,
+    trueSteps = shadeGrids ? TRUE_STEPS[far ? 1 : 0] : 26;
   let visible = 1;
   for (let k = 1; k <= 26; k++) {
     const reach = k * k * 0.6 + 1.5,
-      ground = heightAt(x + way[0] * reach, z + way[2] * reach),
+      px = x + way[0] * reach,
+      pz = z + way[2] * reach,
+      ground = k <= trueSteps ? heightAt(px, pz) : grid.at(px, pz),
       rayY = y + way[1] * reach;
     visible = Math.min(visible, clamp((rayY - ground) / (reach * 0.045) + 0.55, 0, 1));
     if (visible <= 0) return 0;
@@ -3150,6 +3215,7 @@ function showTile(piece, visible, lensZoom, whole = false, order = 7.5 + 0.3 * M
    follow */
 export function setWorld(world, time) {
   W = world;
+  beginShadeGrids();
   startTime = time;
   NOW = time;
   uniforms.uT0.value = time;

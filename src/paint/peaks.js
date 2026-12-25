@@ -112,9 +112,10 @@ export function paintPeaks(strokes, W) {
   };
   const marks = [],
     skyline = new Float32Array(720).fill(-1),
-    /* of the mass that makes the skyline there: how far off it stands; and what is painted before it: the sum of its
-       colours and of the air before them, and of how many strokes */
-    crestAt = new Float32Array(720),
+    /* the highest that was met at each bearing, and how far off (the skyline leaves out what one stroke alone reached);
+       and what is painted there: the sum of its colours and of the air before them, and of how many strokes */
+    highest = new Float32Array(720).fill(-1),
+    highestAt = new Float32Array(720),
     paint = Array.from({length: 720}, () => [0, 0, 0, 0, 0]),
     haze = LIGHT.haze * (sky.thick || 1);
   const airBefore = (radius, height) =>
@@ -161,6 +162,10 @@ export function paintPeaks(strokes, W) {
         bucket = Math.floor((bearing / TAU) * 720) % 720,
         elevation = height / radius;
       crest[bucket] = Math.max(crest[bucket], elevation);
+      if (elevation > highest[bucket]) {
+        highest[bucket] = elevation;
+        highestAt[bucket] = radius;
+      }
       const jitter1 = R(),
         jitter2 = R(),
         jitter3 = R(),
@@ -252,24 +257,23 @@ export function paintPeaks(strokes, W) {
         ]);
       }
     }
-    for (let band = 0; band < 720; band++) {
-      const stands = Math.min(crest[band], Math.max(crest[(band + 1) % 720], crest[(band + 719) % 720]));
-      if (stands <= skyline[band]) continue;
-      skyline[band] = stands;
-      crestAt[band] = ring;
-    }
+    for (let band = 0; band < 720; band++)
+      skyline[band] = Math.max(
+        skyline[band], Math.min(crest[band], Math.max(crest[(band + 1) % 720], crest[(band + 719) % 720]))
+      );
   }
-  /* A GROUND COAT, last in the list and so the first to be laid: on the steepest faces the strokes do not meet, and the sky
-     stood in the gaps as blue holes. Broad strokes down from well under the skyline, as far off as the mass they belong to
-     (or they would come out beside it as the eye moves), in the colour of what is painted over them, a little in shadow */
+  /* A GROUND COAT, last in the list and so the first to be laid: on the steepest faces the strokes do not meet, and the
+     sky stood in the gaps as blue holes. Broad strokes down from a little under the highest point at each bearing, as far
+     off as that point (or they would come out beside it as the eye moves), in the colour of what is painted over them, a
+     little in shadow */
   const dice = mkRng(W.seed * 29 + 3);
   for (let band = 0; band < 720; band++) {
     const round = [-3, -2, -1, 0, 1, 2, 3].map(k => (band + k + 720) % 720),
-      top = 0.9 * Math.min(...round.slice(2, 5).map(k => skyline[k])),
+      top = 0.97 * Math.min(...round.slice(2, 5).map(k => highest[k])),
       sum = round.reduce((all, k) => all.map((value, i) => value + paint[k][i]), [0, 0, 0, 0, 0]);
     if (top < 0.045 || !sum[4]) continue;
     const bearing = ((band + dice()) / 720) * TAU,
-      radius = crestAt[band],
+      radius = highestAt[band],
       at = elevation => [Math.sin(bearing) * radius, elevation * radius, -Math.cos(bearing) * radius],
       colour = [0, 1, 2].map(i => (sum[i] / sum[4]) * lerp(0.84, 0.94, dice()));
     marks.push([

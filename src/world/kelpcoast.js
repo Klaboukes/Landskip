@@ -123,7 +123,7 @@ export const FAUNA = {
     mk: [['s', 0.1, 0.8, 0.6, 0.05], ['s', 0.1, 0.82, 0.36, 0.05], ['s', 0.1, 0.82, 0.12, 0.05], ['s', 0.12, 0.8, -0.12, 0.05], ['s', 0.16, 0.76, -0.36, 0.05]],
     deep: 0.44, alt: [1.5, 4], speed: 0.5, hover: 1, rad: [4, 8], groups: [1, 3]
   }),
-  pileperch: fish('Pile perch', 'Rhacochilus vacca', 0.33, [6, 18], rgb(0.62, 0.66, 0.68), {
+  pileperch: fish('Pile perch', 'Phanerodon vacca', 0.33, [6, 18], rgb(0.62, 0.66, 0.68), {
     col2: rgb(0.2, 0.22, 0.24), belly: rgb(0.86, 0.88, 0.88), finc: rgb(0.4, 0.42, 0.44), mk: [['b', 0.46, 0.54, 0]], deep: 0.44, alt: [2, 6], speed: 0.5,
     hover: 1, rad: [5, 9], groups: [1, 2]
   }),

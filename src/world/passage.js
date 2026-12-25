@@ -136,7 +136,7 @@ export function passages(W, keys, hill) {
    middle of the world such a place may lie;
    leastPace: against the wind they still come on so fast over the ground, in metres a second, or take another way */
 const TO_WATER = ['Larus', 'Leucophaeus', 'Chroicocephalus', 'Phalacrocorax', 'Microcarbo', 'Urile', 'Pelecanus'],
-  TO_WOOD = ['Bubulcus', 'Corvus', 'Sturnus', 'Agelaius', 'Zenaida', 'Psittacula'],
+  TO_WOOD = ['Ardea', 'Corvus', 'Sturnus', 'Agelaius', 'Zenaida', 'Psittacula'],
   HOMING = {
     evening: [8, 4.5, 1], morning: [2, 7], stray: 1.2, high: [18, 34], aside: 26, least: 7, most: 34,
     places: 6, ways: 12, enough: 5, reach: 150, leastPace: 7

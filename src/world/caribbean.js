@@ -101,7 +101,7 @@ export const FAUNA = {
     col2: ink, belly: rgb(0.2, 0.5, 0.98), finc: rgb(0.08, 0.2, 0.7), tail: rgb(0.06, 0.1, 0.4), mk: [['s', 0.1, 0.82, 0.86, 0.14]], deep: 0.42,
     alt: [2, 6], speed: 0.6, hover: 1, rad: [4, 9], groups: [1, 3]
   }),
-  creolewrasse: fish('Creole wrasse', 'Clepticus parrae', 0.22, [90, 200], rgb(0.3, 0.2, 0.72), {
+  creolewrasse: fish('Creole wrasse', 'Bodianus parrae', 0.22, [90, 200], rgb(0.3, 0.2, 0.72), {
     col2: rgb(0.86, 0.6, 0.5), belly: rgb(0.56, 0.4, 0.86), finc: rgb(0.34, 0.24, 0.72), tail: rgb(0.5, 0.36, 0.72),
     mk: [['h', 0.09, rgb(0.12, 0.06, 0.34)], ['s', 0.6, 0.84, -0.4, 0.26]], deep: 0.33, alt: [3, 8], speed: 0.9
   }),
@@ -199,7 +199,7 @@ export const FAUNA = {
     col2: rgb(0.95, 0.88, 0.84), belly: rgb(0.92, 0.86, 0.84), finc: rgb(0.86, 0.78, 0.8), mk: [['p', 16, 0.08, 0.3, 0.9, -0.2, 0.8]], deep: 0.3,
     alt: [2, 5], speed: 0.3, hover: 1, rad: [3, 6], groups: [1, 1]
   }),
-  caribreefshark: fish('Caribbean reef shark', 'Carcharhinus perezi', 2.1, [1, 2], rgb(0.42, 0.43, 0.42), {
+  caribreefshark: fish('Caribbean reef shark', 'Carcharhinus perezii', 2.1, [1, 2], rgb(0.42, 0.43, 0.42), {
     col2: rgb(0.86, 0.85, 0.8), deep: 0.19, alt: [2, 6], speed: 0.8, groups: [1, 1]
   }),
   nurseshark: fish('Nurse shark', 'Ginglymostoma cirratum', 2.3, [1, 1], rgb(0.56, 0.4, 0.26), {

@@ -200,6 +200,7 @@ const KIND = {
   Lutjanus: 'chub',
   Forcipiger: 'butterfly',
   Sepia: 'cuttle',
+  Ascarosepion: 'cuttle',
   Heniochus: 'banner',
   Chaetodon: 'butterfly',
   Caranx: 'jack',
@@ -210,7 +211,7 @@ const KIND = {
   Cetoscarus: 'wrasse',
   Cheilinus: 'wrasse',
   Bodianus: 'wrasse',
-  Oxyjulis: 'wrasse',
+  Halichoeres: 'wrasse',
   Platax: 'batfish',
   Paralabrax: 'bass',
   Stereolepis: 'bass',
@@ -247,7 +248,6 @@ const KIND = {
   Orcaella: 'dolphin', Inia: 'dolphin', Sotalia: 'dolphin',
   /* the Caribbean */
   Azurina: 'damsel',
-  Clepticus: 'wrasse',
   Thalassoma: 'wrasse',
   Haemulon: 'chub',
   Ocyurus: 'fusilier',
@@ -291,7 +291,7 @@ const KIND = {
   Sebastes: 'bass',
   Atherinops: 'herring',
   Embiotoca: 'chub',
-  Rhacochilus: 'chub',
+  Phanerodon: 'chub',
   Heterodontus: 'shark',
   Ophiodon: 'bass',
   /* out at night (hours.js) */
@@ -319,7 +319,7 @@ const GENERA = {
   Cetoscarus: {hd: 'beak', tail: 'lunate', tsp: 0.55, tw: 0.28, tl: 0.19},
   Cheilinus: {hd: 'hump', hu: 0.18, tl: 0.2, dor: [[0.26, 0.86, 0.2, 0.04]], anal: [[0.56, 0.86, 0.2, 0.04]]},
   Bodianus: {hd: 'big', tail: 'trunc', hu: 0.06},
-  Oxyjulis: {wd: 0.55, mx: 0.4},
+  Halichoeres: {wd: 0.55, mx: 0.4},
   Medialuna: {tail: 'lunate', tsp: 0.8, tw: 0.22},
   Epinephelus: {
     hu: 0.04, jowl: 1, dor: [[0.27, 0.58, 0.18, 0], [0.58, 0.82, 0.28, 0.02]], anal: [[0.62, 0.8, 0.28, 0.02]]
@@ -349,7 +349,6 @@ const GENERA = {
   Physeter: {hd: 'blunt', mx: 0.25, dor: [[0.62, 0.72, 0.1, 0]], pec: [0.24, 0.07, 0, 'flip']},
   Balaenoptera: {dor: [[0.7, 0.74, 0.16, 0.02]], pec: [0.22, 0.1, 0, 'flip']},
   /* those of the four seas that have files of their own (caribbean.js, midsea.js, cortez.js, kelpcoast.js) */
-  Clepticus: {tail: 'lunate', tsp: 0.6, tw: 0.26, wd: 0.5},
   Thalassoma: {tail: 'lunate', tsp: 0.4, tw: 0.34, mx: 0.4},
   Haemulon: {mx: 0.33, hu: 0.05, hd: 'mouth', tsp: 0.5, dor: [[0.27, 0.8, 0.22, 0]], anal: [[0.62, 0.77, 0.26, 0.02]]},
   Ocyurus: {tl: 0.28, tsp: 0.55, tw: 0.24, dor: [[0.28, 0.76, 0.17, 0]]},
@@ -376,7 +375,7 @@ const GENERA = {
   Anisotremus: {hu: 0.14, mx: 0.32, dor: [[0.25, 0.8, 0.22, 0]]},
   Sebastes: {tail: 'trunc', jowl: 0.6, dor: [[0.25, 0.56, 0.3, 0.02], [0.57, 0.78, 0.28, 0.02]], anal: [[0.62, 0.76, 0.28, 0.02]]},
   Embiotoca: {mx: 0.4, tsp: 0.5, dor: [[0.28, 0.82, 0.18, 0]], anal: [[0.56, 0.82, 0.14, 0]]},
-  Rhacochilus: {mx: 0.4, tsp: 0.5, dor: [[0.28, 0.82, 0.18, 0]], anal: [[0.56, 0.82, 0.14, 0]]},
+  Phanerodon: {mx: 0.4, tsp: 0.5, dor: [[0.28, 0.82, 0.18, 0]], anal: [[0.56, 0.82, 0.14, 0]]},
   Heterodontus: {
     hd: 'horn', eye: 0.02, dp: 1.2, hu: 0.1, wd: 0.95, mx: 0.23, tp: 0.3, dor: [[0.27, 0.41, 0.62, 0.05], [0.56, 0.67, 0.5, 0.05]],
     anal: [[0.71, 0.76, 0.2, 0.03]], tl: 0.21, ped: 0.14, amp: 0.1, bp: 1.2, pec: [0.25, 0.2, 0, 'wing'], rnd: 1, spk: 1,
@@ -408,6 +407,9 @@ const LATIN = {
   'Epinephelus costae': {dp: 0.9, hu: 0, mx: 0.36, tail: 'trunc', jowl: 0.7},
   'Epinephelus tukula': {dp: 1.05, hu: 0.08, mx: 0.35, wd: 0.62, tp: 0.46},
   'Mycteroperca rosacea': {dp: 0.94, mx: 0.35, jowl: 0.8, tl: 0.2},
+  /* the creole wrasse is a hogfish by its name (it was Clepticus) and none by its build: slender, small-headed,
+     with a sickle of a tail, a fish of the open water over the reef */
+  'Bodianus parrae': {hd: FISH.hd, hu: FISH.hu, tail: 'lunate', tsp: 0.6, tw: 0.26, wd: 0.5},
   'Mycteroperca jordani': {dp: 0.94, mx: 0.38, tp: 0.46, dor: [[0.28, 0.58, 0.09, 0], [0.59, 0.8, 0.24, 0.03]], tl: 0.17}
 };
 function makeFrame(def) {
@@ -517,6 +519,22 @@ export function school(group, def, time, dt, out) {
   out[2] = group.len + (def.hover ? entry.rad : 0);
 }
 
+/* THE BED GOES BEFORE THE ICE. belly: how far over the bed the middle of a fish stays at the least, half as deep as its
+   body is; it makes for no height lower than that, though a floe hold it down from above: under one in the shallows a
+   leopard seal swam metres deep in the bed. And where the bed rises before it faster than it climbs, it rides up over
+   it (keepOff): its height does not jump, it only stops sinking. Its own rise is then what it climbs by, so that it
+   points its nose up the slope. Only the surface goes before the bed (topOf): over a shoal it comes up until its back
+   is all but at the surface, higher than it swims in open water; where there is no water for it even so, it is hidden
+   in the sand, not out in the air */
+const bellyOf = (def, size) => size * (def.deep || 0.3) * 0.5 + 0.05,
+  topOf = (size, belly) => SURF - Math.min(1.2 + size * 0.3, 2 * belly + 0.15);
+function keepOff(animal, size, belly, heightBefore, step) {
+  const lowest = Math.min(heightAt(animal.x, animal.z) + belly, topOf(size, belly));
+  if (animal.y >= lowest) return;
+  animal.y = lowest;
+  /* no faster than a slope as steep as it is long would lift it at its pace, or it shot up out of a hollow */
+  if (step > 0) animal.vy = Math.max(animal.vy, Math.min((lowest - heightBefore) / step, animal.v || 0));
+}
 /* WHAT ONE FISH DOES. In a school that travels it keeps its place: so far behind the front, so far to the
    side and up, each changing slowly, on the way the school goes. Its heading and how sharply it turns are those of
    the way at its place. Low over the floor it keeps clear of it on a damped spring. fresh: the school was out of sight,
@@ -559,21 +577,24 @@ export function swim(group, animal, def, dt, time, fresh) {
     (animal.seed - 0.5) * Math.min(group.wid * 1.2, 4) +
     Math.sin(clock * 0.06 + animal.ph * 3) * Math.min(size * 0.6, 1);
   let targetY = group.y + rise;
-  /* low over the floor: clear of it here and a little ahead; the height it makes for moves no faster than .3 m/s */
-  if (entry.alt < 8) {
-    if ((animal.ft -= dt) <= 0 || animal.fy === undefined) {
-      animal.ft = 0.5 + animal.r * 0.4;
-      const lookAhead = 2 + speed * 1.5;
-      animal.fy = Math.max(
-        heightAt(animal.x, animal.z), heightAt(animal.x + headingX * lookAhead, animal.z + headingZ * lookAhead)
-      );
-    }
-    animal.fs =
-      animal.fs === undefined || fresh ? animal.fy : animal.fs + (animal.fy - animal.fs) * Math.min(1, dt * 1.2);
-    targetY = Math.max(targetY, animal.fs + size * 0.8);
+  /* the floor here and a little ahead */
+  if ((animal.ft -= dt) <= 0 || animal.fy === undefined) {
+    animal.ft = 0.5 + animal.r * 0.4;
+    const lookAhead = 2 + speed * 1.5;
+    animal.fy = Math.max(
+      heightAt(animal.x, animal.z), heightAt(animal.x + headingX * lookAhead, animal.z + headingZ * lookAhead)
+    );
   }
-  /* under the ice, where there is any over it */
-  targetY = Math.min(targetY, SURF - Math.max(1.2, iceOver(W, animal.x, animal.z) + 0.5) - size * 0.3);
+  animal.fs =
+    animal.fs === undefined || fresh ? animal.fy : animal.fs + (animal.fy - animal.fs) * Math.min(1, dt * 1.2);
+  /* low over the floor: well clear of it; the height it makes for moves no faster than .3 m/s */
+  if (entry.alt < 8) targetY = Math.max(targetY, animal.fs + size * 0.8);
+  /* under the ice, where there is any over it; but never so low that its belly would be in the bed */
+  const belly = bellyOf(def, size);
+  targetY = Math.max(
+    Math.min(targetY, SURF - Math.max(1.2, iceOver(W, animal.x, animal.z) + 0.5) - size * 0.3),
+    Math.min(animal.fs + belly, topOf(size, belly))
+  );
   if (fresh) {
     animal.y = animal.targetY = targetY;
     animal.vy = 0;
@@ -584,10 +605,12 @@ export function swim(group, animal, def, dt, time, fresh) {
     }
   }
   const omega = 1.1,
-    step = Math.min(dt, 0.1);
+    step = Math.min(dt, 0.1),
+    heightBefore = animal.y;
   animal.targetY += clamp((targetY - animal.targetY) * 0.6, -0.3, 0.3) * step;
   animal.vy += (omega * omega * (animal.targetY - animal.y) - 2 * omega * animal.vy) * step;
   animal.y += animal.vy * step;
+  keepOff(animal, size, belly, heightBefore, step);
   gait(animal, build, size, animal.v, speed, dt);
 }
 /* the clock of the beat runs with the water covered, and the fins go on slowly when it hangs; it points its nose where
@@ -706,18 +729,23 @@ function hover(group, animal, def, build, size, dt, time, fresh) {
     const lowest = animal.fy + size * build.low;
     targetY = def.asleep ? lowest : Math.max(targetY, lowest);
   }
-  /* under the ice, where there is any over it */
+  /* under the ice, where there is any over it; but never so low that its belly would be in the bed (one that lies on
+     the bed, or hangs right over it, comes as near as it does) */
+  const belly = Math.min(bellyOf(def, size), size * build.low);
   targetY = Math.min(targetY, SURF - Math.max(1.2, iceOver(W, animal.x, animal.z) + 0.5) - size * 0.3);
+  if (animal.fy !== undefined) targetY = Math.max(targetY, Math.min(animal.fy + belly, topOf(size, belly)));
   if (animal.y === null || animal.y === undefined) {
     animal.y = animal.targetY = targetY;
     animal.vy = 0;
   }
   const step = Math.min(dt, 0.1),
     climbLimit = 0.25 * cruise + 0.01,
-    omega = 0.8;
+    omega = 0.8,
+    heightBefore = animal.y;
   animal.targetY += clamp((targetY - animal.targetY) * 0.5, -climbLimit, climbLimit) * step;
   animal.vy += (omega * omega * (animal.targetY - animal.y) - 2 * omega * animal.vy) * step;
   animal.y += animal.vy * step;
+  keepOff(animal, size, belly, heightBefore, step);
   gait(animal, build, size, animal.v, cruise, dt);
   /* asleep it lies as the bed does, stretched out, its tail still but for a slow stir */
   if (def.asleep) {

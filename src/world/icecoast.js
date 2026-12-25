@@ -7,7 +7,8 @@
 // flat on top with steep walls; one that has turned over is smooth, or worn to points; the ice that shows is about a
 // tenth of it, and those near the shore stand on the bottom.
 import {
-  GRID, HALF, MAP, SEA, TAU, clamp, draw, eyeAt, fbm, gazeAt, groundAt, lerp, mkRng, normalAt, pick, smooth, trackAt
+  GRID, HALF, MAP, SEA, TAU, clamp, draw, eyeAt, fbm, gazeAt, groundAt, lerp, mkRng, normalAt, pick, smooth, stillRoom,
+  trackAt
 } from './world.js';
 import {FAUNA} from './nature.js';
 import {viewsOf} from './crowds.js';
@@ -233,7 +234,7 @@ function iceAt(floe, x, z, room) {
 /* HOW DEEP THE ICE GOES over a place in the sea, in metres under the surface: 0 where the water is open, and rising
    gently toward a floe from a few metres off, so that what swims after it goes down in good time (LID.near) */
 const LID = {near: 3.4, half: 240};
-const lidOf = (floes, x, z) => {
+export const lidOf = (floes, x, z) => {
   let deep = 0;
   for (const floe of floes) {
     const off = Math.hypot(floe.x - x, floe.z - z) - floe.r;
@@ -241,7 +242,9 @@ const lidOf = (floes, x, z) => {
   }
   return deep;
 };
-/* the same for the whole sea, a value to a metre: for the many that ask each frame (iceOver) */
+/* the same for the whole sea, a value to a metre: for the many that ask each frame (iceOver). Laid as soon as there are
+   floes, and again when some have come or gone: who is given a place in the sea after that asks it too (roomAt in
+   world.js) */
 function layLid(W) {
   const n = LID.half * 2;
   W.lid = new Float32Array(n * n);
@@ -298,6 +301,7 @@ export function floes(W) {
     W.floes.push(floe);
     cells.set(key(x, z), [...(cells.get(key(x, z)) || []), floe]);
   }
+  layLid(W);
 }
 
 export const thinned = W => viewsOf(W).filter((_, i) => i % 3 === 0);
@@ -729,10 +733,15 @@ export function openWay(W) {
       if (W.floes.some(other => Math.hypot(other.x - floe.x, other.z - floe.z) < (other.r + r) * 1.05)) continue;
       /* not over the water where those of the colony come and go */
       if (W.colony && W.colony.swim.some(([swimX, swimZ]) => Math.hypot(swimX - floe.x, swimZ - floe.z) < r + LANE)) continue;
-      W.floes.push(floeAt(W, floe.x, floe.z, r, Math.floor(R() * 1e9)));
+      const laid = floeAt(W, floe.x, floe.z, r, Math.floor(R() * 1e9));
+      /* nor where it would leave one that swims there too little water between the ice and the bed: the seals and
+         the swarms off the shore were there first (reefLife in world.js) */
+      if (W.groups.some(group => group.reef && !stillRoom(W, group, laid))) continue;
+      W.floes.push(laid);
       left--;
     }
   }
+  layLid(W);
 }
 
 /* PENGUINS AT THEIR HUNTING, where the eye swims (W.reef.ways): small parties that go round and round in a long loop

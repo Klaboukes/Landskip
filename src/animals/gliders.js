@@ -368,6 +368,12 @@ function setAxes(animal) {
   acrossQ[1] = bellAxis[2] * acrossP[0] - bellAxis[0] * acrossP[2];
   acrossQ[2] = bellAxis[0] * acrossP[1] - bellAxis[1] * acrossP[0];
 }
+/* THE BED GOES BEFORE THE ICE, for a jellyfish as for a fish (fishes.js). One with long threads keeps deep, and under a
+   floe deeper still; where the water is too shallow for that it hangs with its bell and its arms clear of the bed, the
+   bed under itself and under the place it makes for, and its threads trail over it: the giant jellyfish of the
+   Antarctic hung in the bed. Nor does its bell ever sink into it (rests). Only the surface goes before the bed (top:
+   so far under it the bell stays, and half its width) */
+const HANGS = {clear: 0.5, rests: 0.3, top: 1.5};
 export function pulse(group, animal, def, dt, time, show, near) {
   const build = frame(def),
     size = def.size * animal.s,
@@ -378,7 +384,9 @@ export function pulse(group, animal, def, dt, time, show, near) {
   animal.jp += stepTime / beatPeriod;
   const phase = animal.jp % 1;
   animal.c = squeeze(phase);
-  let homeX, homeZ, homeY;
+  let homeX, homeZ, homeY,
+    bed = -1e9,
+    top = 0;
   if (show) {
     homeX = animal.hx;
     homeZ = animal.hz;
@@ -393,9 +401,16 @@ export function pulse(group, animal, def, dt, time, show, near) {
       animal.gyT = heightAt(homeX, homeZ);
     }
     animal.gy += (animal.gyT - animal.gy) * Math.min(1, dt * 0.3);
-    homeY = Math.min(
-      animal.gy + entry.alt * (0.5 + animal.r) + Math.sin(time * 0.06 + animal.ph) * 1.2,
-      SURF - Math.max(1.5, iceOver(W, homeX, homeZ) + 0.6) - size * (1 + build.tl)
+    /* the ice over the place it makes for, and over itself: it drifts some metres from that place */
+    const ice = Math.max(iceOver(W, homeX, homeZ), iceOver(W, animal.x, animal.z));
+    bed = heightAt(animal.x, animal.z);
+    top = SURF - HANGS.top - size * 0.5;
+    homeY = Math.max(
+      Math.min(
+        animal.gy + entry.alt * (0.5 + animal.r) + Math.sin(time * 0.06 + animal.ph) * 1.2,
+        SURF - Math.max(1.5, ice + 0.6) - size * (1 + build.tl)
+      ),
+      Math.min(Math.max(animal.gy, bed) + size * (HANGS.clear + build.al), top)
     );
   }
   if (animal.y === null) animal.y = homeY;
@@ -414,7 +429,9 @@ export function pulse(group, animal, def, dt, time, show, near) {
     strength = clamp(0.55 + (0.4 * (homeY - animal.y)) / (size * 3 + 1), 0.1, 1.5);
   animal.jv += (pushRate * 0.6 * size * strength - 1.2 * animal.jv) * stepTime;
   animal.x += bellAxis[0] * animal.jv * stepTime;
-  animal.y += (bellAxis[1] * animal.jv - 0.08 * size) * stepTime;
+  animal.y = Math.max(
+    animal.y + (bellAxis[1] * animal.jv - 0.08 * size) * stepTime, Math.min(bed + size * HANGS.rests, top)
+  );
   animal.z += bellAxis[2] * animal.jv * stepTime;
   if (near) {
     if (!animal.arm || time - animal.seenT > 2) arms(animal, build, size, time, 0);

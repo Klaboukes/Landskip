@@ -1759,59 +1759,91 @@ function barrel(x, y, z, height, specimen, sunlight) {
     }
 }
 
-/* paint a plant without a crown on a trunk at (x, y, z), height high, with the hand of trees.js. Gives false where
-   this file does not paint that kind (what grows under water) */
 /* YARETA: a cushion as hard as wood, that has swollen over the stones for a thousand years: domes that press against each
-   other, smooth, of the brightest green there is up there, with dark seams between them and here and there a dead brown
-   patch. Each dome is three broad strokes that arch over it, its shaded side, its body and its light */
+   other, moss-green to olive, no two quite alike, with a shaded seam between them and now and then one that died
+   back. Each dome is a closed skin of bands that lie round it, each lit by the way it faces: crossed over the top they
+   were loose leaves from above. The first strokes are the whole cushion, for where few are painted */
+const YARETA_OLIVE = [0.35, 0.31, 0.11],
+  YARETA_DEAD = [0.31, 0.23, 0.11];
 function yareta(x, y, z, height, specimen, sunlight) {
   const radius = height * specimen.def.w * between(0.85, 1.2),
     leaf = oneOf(specimen.leaf) || oneOf(specimen.def.leaf.all),
     startAngle = R() * TAU,
     stretch = between(0.65, 1),
-    domes = [[0, 0, 0.62, 1]];
+    domes = [[0, 0, 0.6, 0.92]];
   for (let k = 0, count = 6 + Math.floor(R() * 4); k < count; k++) {
     const angle = startAngle + (k * TAU) / count + between(-0.25, 0.25),
       off = between(0.5, 0.78);
-    domes.push([Math.cos(angle) * off, Math.sin(angle) * off * stretch, between(0.32, 0.5), between(0.45, 0.78)]);
+    domes.push([Math.cos(angle) * off, Math.sin(angle) * off * stretch, between(0.36, 0.52), between(0.58, 0.88)]);
   }
+  const died = R() < 0.4 ? 1 + Math.floor(R() * (domes.length - 1)) : 0;
+  /* a band on a dome (wideOf from its middle to its edge, highOf high, on the ground at foot): round it at angle, up it
+     by rise (0 at the foot, a quarter turn at the top), as far to either side as span. A stroke faces the eye, so its
+     middle lies in the dome by a part of its width: on the skin, half of it stood out, and the top was a hat */
+  const band = (rank, cx, foot, cz, wideOf, highOf, angle, rise, span, width, colour, gain, shape, dry) => {
+    const half = wideOf - width * 0.22,
+      top = highOf - width * 0.36,
+      level = Math.cos(rise),
+      at = turn => [
+        cx + Math.cos(turn) * level * half, foot + Math.sin(rise) * top, cz + Math.sin(turn) * level * half
+      ],
+      facing = norm([
+        (Math.cos(angle) * level) / half, Math.sin(rise) / top, (Math.sin(angle) * level) / half
+      ]),
+      tone = lit(colour, facing, sunlight, foot + top * Math.sin(rise), gain);
+    stroke(rank, at(angle - span), at(angle), at(angle + span), width, tone, times(tone, 1.06), shape, dry);
+  };
+  const ground = heightAt(x, z),
+    whole = mix3(leaf, YARETA_OLIVE, 0.3);
+  for (let k = 0; k < 3; k++)
+    band(
+      0.02 * k, x, ground, z, radius * 0.8, height * 0.8, startAngle + (k * TAU) / 3, 0.55, 1.2, height * 0.75, whole,
+      0.66, 0, 0.16
+    );
   for (const [index, [offX, offZ, wide, high]] of domes.entries()) {
     const cx = x + offX * radius,
       cz = z + offZ * radius,
-      foot = heightAt(cx, cz),
+      foot = heightAt(cx, cz) - height * 0.04,
       half = wide * radius,
       top = height * high,
-      dead = index && R() < 0.1,
-      green = vary(dead ? [0.26, 0.19, 0.1] : leaf, 0.12),
-      arch = (rank, angle, share, up, aside, facing, gain, dry) => {
-        const dx = Math.cos(angle) * half * share,
-          dz = Math.sin(angle) * half * share,
-          mx = cx + SUNH[0] * half * aside,
-          mz = cz + SUNH[2] * half * aside,
-          tone = lit(green, norm(facing), sunlight, foot + top, gain),
-          wideOf = Math.min(half * share * 1.35, top * (0.7 + 0.5 * share));
-        stroke(
-          rank, [mx - dx, foot + top * (up - 0.42), mz - dz], [mx, foot + top * up, mz], [mx + dx, foot + top * (up - 0.42), mz + dz],
-          wideOf, tone, times(tone, 1.08), 0, 0.16
-        );
-      };
-    for (let k = 0; k < 2; k++)
-      arch(index ? 0.3 : 0, startAngle + index + k * 1.57, 1, 0.42, -0.06, [-SUNH[0] * 0.75, 0.3, -SUNH[2] * 0.75], 0.62, 0.1);
-    for (let k = 0; k < 2; k++) arch(0.6, startAngle + index * 1.7 + k * 1.57, 0.84, 0.6, 0.05, [SUNH[0] * 0.25, 0.85, SUNH[2] * 0.25], 0.98, 0.15);
-    arch(1, startAngle + index * 2.3, 0.52, 0.8, 0.24, [SUN[0], SUN[1] + 0.35, SUN[2]], 1.14, 0.3);
-    /* the grain of it: small rosettes */
-    for (let k = 0; k < 4; k++) {
-      const angle = R() * TAU,
-        out = between(0.15, 0.7),
-        px = cx + Math.cos(angle) * half * out,
-        pz = cz + Math.sin(angle) * half * out,
-        py = foot + top * (0.96 - 0.55 * out * out),
-        tone = lit(times(green, between(0.8, 1.25)), norm([Math.cos(angle) * out, 0.8, Math.sin(angle) * out]), sunlight, py, 1),
-        size = half * between(0.1, 0.18);
-      stroke(3, [px - size, py, pz], [px, py + size * 0.5, pz], [px + size, py, pz], size * 1.1, tone, times(tone, 1.1), 2, 0.3);
-    }
+      size = (half + top) / 2,
+      turn = startAngle + index * 1.9,
+      green = vary(
+        index && index === died ? mix3(leaf, YARETA_DEAD, 0.65) : mix3(leaf, YARETA_OLIVE, between(0, 0.8)), 0.16
+      );
+    /* its foot, in the shade of its neighbours; its shoulders */
+    for (let k = 0; k < 4; k++)
+      band(
+        index ? 0.2 : 0.1, cx, foot, cz, half * 1.04, top, turn + (k * TAU) / 4, 0.3, 0.95, size * 0.72,
+        vary(green, 0.1), 0.6, 0, 0.12
+      );
+    for (let k = 0; k < 3; k++)
+      band(
+        0.4, cx, foot, cz, half * 0.94, top, turn + 0.5 + (k * TAU) / 3, 0.85, 1.2, size * 0.62, vary(green, 0.14),
+        0.84, 0, 0.18
+      );
+    /* the top goes straight over: laid round, as the others are, it left a hole that one looks into from above */
+    const crownWidth = size * 0.8,
+      peak = foot + top - crownWidth * 0.36,
+      reachX = Math.cos(turn) * half * 0.55,
+      reachZ = Math.sin(turn) * half * 0.55,
+      crown = lit(green, [0, 1, 0], sunlight, peak, 0.95);
+    stroke(
+      0.6, [cx - reachX, peak - top * 0.16, cz - reachZ], [cx, peak, cz], [cx + reachX, peak - top * 0.16, cz + reachZ],
+      crownWidth, crown, times(crown, 1.06), 0, 0.2
+    );
+    /* its grain, where the light catches it: rosettes as small as a fingernail, close together */
+    const sunny = Math.atan2(SUNH[2], SUNH[0]);
+    for (let k = 0; k < 3; k++)
+      band(
+        1 + k * 0.3, cx, foot, cz, half * 1.03, top * 1.03, sunny + (k - 1) * 1.3, between(0.6, 1), 0.8, size * 0.5,
+        vary(green, 0.2), between(0.86, 1.08), leafage(0, size * 0.5, 0.035), 0.5
+      );
   }
 }
+
+/* paint a plant without a crown on a trunk at (x, y, z), height high, with the hand of trees.js. Gives false where
+   this file does not paint that kind (what grows under water) */
 export function plant(brush, dice, x, y, z, height, specimen, sunlight, density) {
   if (W.under) return false;
   const frame = build(specimen.def);

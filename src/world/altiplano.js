@@ -16,7 +16,7 @@ export const FLORA = {
     rgb(0.25, 0.29, 0.13), {
     solo: 6
   }),
-  yareta: shrub('Yareta', 'Azorella compacta', 0.4, 1.2, 1.5, evergreen([rgb(0.27, 0.45, 0.07), rgb(0.33, 0.5, 0.09)]), {solo: 1}),
+  yareta: shrub('Yareta', 'Azorella compacta', 0.4, 1.2, 1.5, evergreen([rgb(0.21, 0.29, 0.07), rgb(0.26, 0.32, 0.08)]), {solo: 1}),
   tola: shrub('Tola', 'Parastrephia quadrangularis', 0.5, 1.2, 1,
     evergreen([rgb(0.31, 0.35, 0.13), rgb(0.36, 0.37, 0.14)]), {bloom: {rains: rgb(0.85, 0.66, 0.16)}, solo: 3}
   ),

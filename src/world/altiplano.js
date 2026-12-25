@@ -221,6 +221,25 @@ export const REGION = {
   treeN: [1, 2],
   shrubs: ['yareta', 'tola', 'leatola', 'anaguaya', 'chuquiraga'],
   shrubN: [3, 4],
+  /* more tufts to a step where its grass is thick (sow in flora.js) */
+  full: 1,
+  /* groups of its own shrubs by the way of the eye, and heaps of stones (bareland.js) */
+  near: {
+    plain: [
+      {key: 'tola', groups: [26, 34], n: [5, 11], wide: 15, room: 1.9, from: 8, to: 42},
+      {key: 'leatola', groups: [12, 17], n: [3, 7], wide: 13, room: 1.9, from: 8, to: 38},
+      {key: 'yareta', groups: [10, 12], n: [3, 7], wide: 11, room: 2.2, from: 8, to: 36}
+    ],
+    hills: [
+      {key: 'yareta', groups: [26, 34], n: [3, 7], wide: 11, room: 2.2, from: 8, to: 36},
+      {key: 'tola', groups: [17, 22], n: [5, 11], wide: 15, room: 1.9, from: 8, to: 42}
+    ],
+    lakes: [
+      {key: 'tola', groups: [22, 29], n: [5, 11], wide: 15, room: 1.9, from: 8, to: 42},
+      {key: 'yareta', groups: [12, 17], n: [3, 7], wide: 11, room: 2.2, from: 8, to: 36}
+    ]
+  },
+  blocks: {plain: 25, hills: 61, lakes: 32},
   low: [
     'ichu', 'pajabrava', 'distichia', 'oxychloe', 'werneria', 'andeangentian', 'pycnophyllum', 'puskayo', 'nototriche', 'calandrinia'
   ],

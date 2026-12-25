@@ -8,6 +8,7 @@
 # Behind other windows a frame never reads under some 8.6 ms (found in step 63): for a world cheaper than that, let the window stand in front.
 # The whole of one call is one turn alone on this machine (turns.mjs): it may have to wait for other sessions, so start it in the background.
 # What takes no turn (a browser, a game) is looked for before each run and during it, and a run it may have spoiled says NOT QUIET.
+# On battery a frame takes some three times as long (kamchatka 723 50.6 ms for its 16.7, 2026-12-25): a run that was off mains, if only for a moment, says ON BATTERY.
 $port = if ($env:PORT) { $env:PORT } else { 8765 }
 if (-not $env:LANDSKIP_TURN) {
   try { Invoke-WebRequest "http://localhost:$port/tools/bench.html" -TimeoutSec 10 | Out-Null }
@@ -22,6 +23,9 @@ public class BenchWin{[DllImport("user32.dll")]public static extern bool SetWind
 [DllImport("user32.dll")]public static extern bool ShowWindow(IntPtr h,int n);[DllImport("user32.dll")]public static extern IntPtr GetForegroundWindow();[DllImport("user32.dll")]public static extern bool SetForegroundWindow(IntPtr h);
 [DllImport("kernel32.dll")]static extern bool GetSystemTimes(out long idle,out long kernel,out long user);
 // seconds all processors together have worked since the machine started (the kernel's time has the idle time in it)
+[DllImport("kernel32.dll")]static extern bool GetSystemPowerStatus(byte[] status);
+// the first byte: 0 off mains, 1 on mains, 255 not known (a machine without a battery)
+public static bool OnBattery(){var s=new byte[12];return GetSystemPowerStatus(s)&&s[0]==0;}
 public static double Busy(){long i,k,u;GetSystemTimes(out i,out k,out u);return (k+u-i)/1e7;}
 [DllImport("kernel32.dll")]static extern IntPtr CreateJobObject(IntPtr a,string name);
 [DllImport("kernel32.dll")]static extern bool SetInformationJobObject(IntPtr job,int kind,byte[] info,int size);
@@ -119,7 +123,7 @@ for ($n = 0; $n -lt $runs.Count; $n++) {
   $front = [BenchWin]::GetForegroundWindow()
   $from = Read-Load
   Start-Process $firefox "-no-remote -profile `"$profile63`" -new-instance `"http://localhost:$port/$($run.folder)tools/bench.html?seeds=$($run.world)&still=1&mp=2.07`"" -WindowStyle Minimized
-  $title = ''; $sent = $false; $mine = $null; $clocks = @()
+  $title = ''; $sent = $false; $mine = $null; $clocks = @(); $battery = $false
   for ($i = 0; $i -lt 240; $i++) {
     Start-Sleep 1
     # Only the window opened with the bench's own profile is ours: one the owner opens meanwhile must not be moved, read or closed.
@@ -135,6 +139,7 @@ for ($n = 0; $n -lt $runs.Count; $n++) {
       $sent = $true
     }
     $title = ($mine | Select-Object -First 1).MainWindowTitle
+    $battery = $battery -or [BenchWin]::OnBattery()
     if ($title -like '*done*') { break }
     # The card sets its own clock, and the same frame costs twice as much at 855 MHz as at 1900: read once the world is painted on (40 s)
     if ($i -gt 40 -and $i % 4 -eq 0 -and $smi) { $clocks += [int](& $smi --query-gpu=clocks.gr --format=csv,noheader,nounits) }
@@ -143,12 +148,12 @@ for ($n = 0; $n -lt $runs.Count; $n++) {
   $own += @(Get-CimInstance Win32_Process -Filter "Name='firefox.exe'" | Where-Object ParentProcessId -in $own | ForEach-Object { [int]$_.ProcessId })
   $during = Compare-Load $from (Read-Load) $own
   $disturbed = (Test-Path $used) -and (Get-Item $used).LastWriteTimeUtc -gt $from.at
-  $quiet = $before.quiet -and $during.quiet -and -not $disturbed
+  $quiet = $before.quiet -and $during.quiet -and -not $disturbed -and -not $battery
   $name = if ($run.folder) { $run.folder } else { 'here' }
   $clock = $clocks | Measure-Object -Minimum -Maximum
-  "$name $title | card at $($clock.Minimum) to $($clock.Maximum) MHz | $(if ($quiet) { 'quiet' } else { 'NOT QUIET' }), used by others before it: $($before.text); during it: $($during.text)$(if ($disturbed) { '. A page of Landskip was in use' })"
+  "$name $title | card at $($clock.Minimum) to $($clock.Maximum) MHz | $(if ($battery) { 'ON BATTERY' } elseif ($quiet) { 'quiet' } else { 'NOT QUIET' }), used by others before it: $($before.text); during it: $($during.text)$(if ($disturbed) { '. A page of Landskip was in use' })"
   # one figure to a run, or there is nothing to set side by side
-  $figures = [regex]::Matches("$title", '([\d.]+)ms fps')
+  $figures = [regex]::Matches("$title", '([\d.]+)ms (?:fps|dearest)')
   $results += [pscustomobject]@{ name = $name; world = $run.world; quiet = $quiet; ms = if ($figures.Count -eq 1) { [double]$figures[0].Groups[1].Value } }
   $mine | ForEach-Object { $_.CloseMainWindow() | Out-Null }
   Start-Sleep 5

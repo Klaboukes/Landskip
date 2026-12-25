@@ -2439,7 +2439,8 @@ for (const [k, n] of Object.entries({
    degrees. belts: how high up a mountain a kind stands, from and to, as a share of the way to where the trees end
    (inBelt in world.js); stands: how high up the land lies as a whole, in the shapes that are no valley. Of the dry
    lands (namib.js): grounds: other colours of the ground in one shape; what is set by the way of the eye on bare land
-   (bareland.js), each by the shape: near: groups of plants, blocks: heaps of dark stone (ground.block, its colour); drifts:
+   (bareland.js), each by the shape: near: groups of plants, blocks: heaps of dark stone (ground.block, its
+   colour; without it worn stones); full: so many tufts more to a step where the grass is thick (flora.js); drifts:
    its grass stands in drifts; inselbergs: clusters of hills far out on the plain (ranges.js); bold: how much higher its
    hills are than others; ground.pave: the dark pebbles of a gravel plain;
    rim: the shapes with dunes on their horizon; panTree: the dead tree that stands on the clay pans of the dunes. */

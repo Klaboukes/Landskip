@@ -16,11 +16,13 @@
    &sound=1: with the sound on (src/sound/), which goes nowhere: the title says whether it runs (a browser that waits for a click has it 'suspended', and the figure says nothing; bench.ps1 lets it).
    What it costs is the figure after it: 24 times 60 frames with it and 60 with its engine stopped, in turn on the one picture, the middle of the 24 differences and half the width between its quarters. From one window to the next a frame
    differs by far more than that.
+   &places=4 (with still=1; sweep.mjs asks for it): the frame at so many places along the eye's loop, 210 s apart, and at the dearest of them what each layer takes, by leaving it out (plants; the low growth; the fine
+   strokes of the ground; the mirror image). The world is left to paint itself on: one that was painted on in a hurry (PW.run) stayed slow afterwards, 31 ms for the 16 of world 602 (2026-12-25).
    &day=20,300,600: with the day that passes (step 59), at so many seconds of it: for each the ms a frame, and after the / the four slowest of 300 frames that were each waited for, a thirtieth of a second of the day apart.
    &day=no: the same two figures with a standing sky, to set beside it.
    A page is taken down before the next is opened (gone, below): until 2026-12-17 the frame was only sent to the next address, and the page before stayed in the frame's history, where a browser may keep it
    whole (to go back to), with its WebGL context and all its buffers at the measured size: two such pages behind the third is what step 28 saw (not with two pages, not with same=1) */
-const Q=new URLSearchParams(location.search),seeds=(Q.get('seeds')||'29,30').split(','),mp=parseFloat(Q.get('mp'))||0,look=Q.get('look')==='1',steer=Q.get('steer')==='1',visit=Q.get('visit')==='1',still=Q.get('still')==='1',rise=Q.get('rise')==='1',rain=Q.get('shower')==='1',sound=Q.get('sound')==='1',globeAsked=Q.get('globe')==='1',firstAsked=Q.get('first')==='1',page=Q.get('page')||'../index.html',at=parseFloat(Q.get('at'))||0,same=Q.get('same')==='1',view=Q.get('view')||'',hours=Q.get('day'),names=(Q.get('names')||'').toLowerCase().split(',').filter(Boolean);
+const Q=new URLSearchParams(location.search),seeds=(Q.get('seeds')||'29,30').split(','),mp=parseFloat(Q.get('mp'))||0,look=Q.get('look')==='1',steer=Q.get('steer')==='1',visit=Q.get('visit')==='1',still=Q.get('still')==='1',rise=Q.get('rise')==='1',rain=Q.get('shower')==='1',sound=Q.get('sound')==='1',globeAsked=Q.get('globe')==='1',firstAsked=Q.get('first')==='1',page=Q.get('page')||'../index.html',at=parseFloat(Q.get('at'))||0,same=Q.get('same')==='1',view=Q.get('view')||'',hours=Q.get('day'),places=+Q.get('places')||0,names=(Q.get('names')||'').toLowerCase().split(',').filter(Boolean);
 let f=document.getElementById('f');const out=[],sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* the page in the frame is truly gone: its eye held, its WebGL context given up and its canvas emptied, and the frame itself taken out of the document, which ends its page and its history
    (nothing of it is kept to go back to); a new, empty frame stands in its place */
@@ -58,6 +60,15 @@ async function showering(w){const P=w.PW,c=P.W.shower;if(!c)return 'no shower';c
  for(const o of [-60,-15,0,40]){P.eye.pause=false;P.drift(own+o-been);been=own+o;P.eye.pause=true;const on=[],off=[];for(let i=0;i<5;i++){c.at=since()-o;shower.off=false;on.push(thr(w,40));shower.off=true;off.push(thr(w,40));shower.off=false;await sleep(100)}
   c.at=since()-o;r+=' '+o+'s '+mid(on).toFixed(1)+'/'+mid(off).toFixed(1)+' '+worst(w)}
  c.at=since()-c.from+3;const a=await keep(w,30);shower.off=true;const b=await keep(w,30);return r+' keep begins '+a+' without '+b}
+/* along the loop (&places=4): the frame at each place, and at the dearest what each layer takes: the frame without it, against the frame with it before and after */
+async function along(w,n){const P=w.PW,d=P.paint.debug,R=d.renderer,own=R.render,mid=a=>a.sort((x,y)=>x-y)[a.length>>1],at=[],spots=[];let leave='';
+ R.render=function(scene,camera){if(!leave||scene!==d.scene)return own.call(R,scene,camera);if(leave==='mirror'&&R.getRenderTarget()===d.mirror)return;
+  const hid=[],hide=m=>{if(m&&m.visible){m.visible=false;hid.push(m)}};for(const r of d.reg){if(leave==='ground'){hide(r.l1&&r.l1.M);hide(r.l2&&r.l2.M)}if(leave==='plants'&&r.pl){r.pl.parts.forEach(p=>hide(p.M));hide(r.pl.sm)}
+   if(leave==='low')for(const t of r.tiles){hide(t.o&&t.o.M);for(const u of t.sub)hide(u.o&&u.o.M)}}own.call(R,scene,camera);hid.forEach(m=>m.visible=true)};
+ for(let i=0;i<n;i++){if(i){P.eye.pause=false;P.drift(210);P.eye.pause=true;await sleep(7000)}at.push(mid([thr(w,30),thr(w,30),thr(w,30)]));const c=P.cam;spots.push([c.x,c.y,c.z,c.yaw,c.pitch,c.fov])}
+ const k=at.indexOf(Math.max(...at)),whole=[],without={};P.look(...spots[k]);await sleep(5000);whole.push(thr(w,60));
+ for(const layer of ['plants','low','ground','mirror']){leave=layer;without[layer]=thr(w,40);leave='';whole.push(thr(w,40))}delete R.render;if(R.render!==own)R.render=own;const m=mid(whole);
+ return m.toFixed(1)+'ms dearest at '+k*210+'s of '+at.map(v=>v.toFixed(1)).join(' ')+', '+Object.entries(without).map(([l,v])=>l+' '+(m-v).toFixed(1)).join(' ')}
 /* how a page begins (&first=1): from its first line (load) to the third frame of its world, in ms, and the longest time between two frames of the second after. &page=/index.html: another copy of the page than the
    one beside this file, so that two are measured by one ruler */
 async function first(w){const ts=[];await new Promise(res=>{let n=-1;const tick=()=>{const P=w.PW;if(P&&P.W&&P.now!==n){n=P.now;ts.push(w.performance.now())}if(ts.length>30)res();else w.requestAnimationFrame(tick)};tick()});
@@ -85,6 +96,7 @@ async function globe(w){const P=w.PW,d=w.document,gl=P.paint.debug.renderer.getC
      had on such a screen before 2026-12-15 */
   const px=w.innerWidth*w.innerHeight*Math.min(w.devicePixelRatio,1.5)**2;
   w.PW.paint.setQuality(1);const p0=d.picture.width*d.picture.height;w.PW.paint.setQuality(Math.sqrt((mp?mp*1e6:px)/p0)+.0005);await sleep(1000);
+  if(places){out.push(s+' '+d.picture.width+'x'+d.picture.height+' '+await along(w,places));continue}
   if(steer){w.PW.near.off=true;say('world '+s+' drifting');const a=await keep(w,42);say('world '+s+' steered');const b=await keep(w,42,hold(w));
    out.push(s+' '+d.picture.width+'x'+d.picture.height+' drift '+a+' steer '+b);continue}
   if(visit){const P=w.PW,v=P.visit,L=P.names(),free=()=>!P.eye.free&&!P.eye.over,can=L.who.filter(e=>e.go),low=L.grows.filter(e=>e.go&&e.kind==='low'),tree=L.grows.filter(e=>e.go&&e.kind==='plant'),r=[],drift=thr(w,60);P.near.off=true;

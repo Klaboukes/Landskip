@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import {swellPhases} from '../world/wind.js';
 import {rollNow, calmNow} from '../world/rolling.js';
+import {insight, layWater, waterInSight} from './insight.js';
 import {paintCumulus} from './cumulus.js';
 import {paintFarBanks} from './farbanks.js';
 import {paintFarberg} from './farberg.js';
@@ -3001,11 +3002,11 @@ function ranked(part, lensZoom) {
   }
   part.M.geometry.instanceCount = lo;
 }
-/* is any of it in the picture (a piece of a region under water; on land a region goes by its ball, seen) */
-const pieceSeen = part => {
+/* is any of it in the picture, or of its image in the water (a piece of a region; a whole one goes by its ball, seen) */
+const pieceSeen = (part, mirrored) => {
   const box = part.box;
-  scratchBox.min.set(box[0], box[4], box[2]);
-  scratchBox.max.set(box[1], box[5], box[3]);
+  scratchBox.min.set(box[0], mirrored ? 2 * SEA - box[5] : box[4], box[2]);
+  scratchBox.max.set(box[1], mirrored ? 2 * SEA - box[4] : box[5], box[3]);
   return frustum.intersectsBox(scratchBox);
 };
 const LOWREACH = 86,
@@ -3215,6 +3216,7 @@ function showTile(piece, visible, lensZoom, whole = false, order = 7.5 + 0.3 * M
    follow */
 export function setWorld(world, time) {
   W = world;
+  layWater(W);
   beginShadeGrids();
   startTime = time;
   NOW = time;
@@ -3501,14 +3503,18 @@ function ranksFrom() {
   for (const region of regions) if (region.pl) for (const part of region.pl.parts) ranked(part, view.lensZoom);
 }
 function paintMirror() {
-  /* the mirror image: the same world upside down, seen with the same eye */
+  /* the mirror image: the same world upside down, seen with the same eye; none while no water is in sight */
   snowMesh.visible = crackMesh.visible = crustMesh.visible = false;
-  if (!UNDER && !DIVED) {
+  if (!UNDER && !DIVED && waterInSight(camera, projView)) {
     uniforms.uMirror.value = -1;
     seaMesh.visible = waterMesh.visible = capMesh.visible = blownMesh.visible = false;
     uniforms.uRes.value.set(mirror.width, mirror.height);
     uniforms.uPiece.value.set(0, 0, 1);
     broadMesh.coarse(1);
+    /* its trees with fewer strokes (thin), and back again below */
+    RANKD.x *= insight.thin;
+    RANKD.y *= insight.thin;
+    ranksFrom();
     if (hooks.mirror) hooks.mirror(true);
     for (const region of regions) {
       if (region.off) continue;
@@ -3524,9 +3530,10 @@ function paintMirror() {
         for (const sub of piece.sub) if (sub.o && sub.o.M) sub.o.M.visible = false;
       }
       if (region.pl) {
-        for (const {M: mesh, reef} of region.pl.parts) {
+        for (const part of region.pl.parts) {
           /* what stands under the sea has no image in it */
-          mesh.visible = !reef && visible && region.d < 300;
+          const mesh = part.M;
+          mesh.visible = !part.reef && visible && region.d < 300 && (insight.off || !part.cut || pieceSeen(part, true));
           mesh.coarse(2);
         }
         if (region.pl.sm) region.pl.sm.visible = false;
@@ -3539,6 +3546,8 @@ function paintMirror() {
     capMesh.visible = !!W.rolling && W.rolling.caps > 0;
     blownMesh.visible = !!W.rolling && W.rolling.streaks > 0.05;
     broadMesh.coarse(0);
+    rankIn(UNDER);
+    ranksFrom();
     if (hooks.mirror) hooks.mirror(false);
   }
 }

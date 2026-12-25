@@ -227,6 +227,7 @@ export const uniforms = {
   uMeadow: {value: 0} /* how much grass the land has, for the flat ground under the strokes (a stroke has its own) */,
   uRipple: {value: 0.8},
   uRelief: {value: 1.7},
+  uRich: {value: 1}, /* how far a large mark shows its unmixed paint (BROKEN COLOUR in the shader) */
   uExpo: {value: 0.8},
   uGlow: {value: 0.6},
   uLod: {value: new THREE.Vector2(1e6, 1e6)},
@@ -2209,7 +2210,7 @@ ${curtainGLSL}
 
 const FRAGMENT = /* glsl */ `
 layout(location = 0) out highp vec4 oCol;
-uniform float uRelief;
+uniform float uRelief, uRich;
 uniform vec4 uLeaf;
 #ifdef GRASS
 in vec2 vGale;
@@ -2434,7 +2435,15 @@ void main() {
 #else
   float slope = dot(vec2(dFdx(body), dFdy(body)), vec2(.6, -.8)) * uPiece.z;
 #endif
-  float relief = clamp(slope * uRelief, -.3, .34) * smoothstep(5., 22., pixels);
+  /* BROKEN COLOUR: a mark that stands large on the picture was one or two flat colours, however near. There the brush
+     has not mixed its paint: hair by hair some of its other pigment comes through, a little warmer or a little cooler
+     (cooler by less: pale sand went turquoise), and the paint lies thicker. Not in leafage, whose flecks are its colours
+     already, nor in what is thin */
+  float large = fraction > .004 || shape > 2.5 ? 0. : smoothstep(9., 40., pixels) * uRich;
+  vec3 other = mix(vC2, vC1, smoothstep(.34, .66, broad.a)) * (.9 + .2 * bristle.r);
+  color = mix(color, other, large * reveal * .8 * smoothstep(.47, .6, bristle.a));
+  color *= 1. + large * clamp(bristle.g - .5, -.12, .3) * vec3(.42, .08, -.36);
+  float relief = clamp(slope * uRelief * (1. + .7 * large), -.3, .34) * smoothstep(5., 22., pixels);
   if (fraction > .004) relief *= 1. - flecked;   /* a fleck has no body: its rim would be a line of one pixel */
   color *= 1. + relief;
   color += wet * smoothstep(.1, .3, relief) * .22 * (color + uGlint);
@@ -2522,7 +2531,10 @@ export function strokeMesh(strokes, mat, seg = 8) {
   };
   const bind = () => {
     const buffer = new THREE.InstancedInterleavedBuffer(strokes.a, STROKE_SIZE, 1);
-    buffer.setUsage(THREE.DynamicDrawUsage);
+    /* not DynamicDrawUsage, for the animals' strokes neither, though those change in every frame: with it a frame of
+       world 602 took 32 ms for 15 after it was painted on in a hurry, and 1 to 2 ms more in a calm world (2026-12-25).
+       Most likely the browser then sends the strokes of the still land to the card anew, too */
+    buffer.setUsage(THREE.StaticDrawUsage);
     for (let k = 0; k < 8; k++) geometry.setAttribute('a' + k, new THREE.InterleavedBufferAttribute(buffer, 4, k * 4));
     mesh.userData.ib = buffer;
     mesh.userData.arr = strokes.a;

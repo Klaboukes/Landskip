@@ -116,4 +116,5 @@ What turned up on the way and is no step, by subject. `(→ 34)` says which step
 - Painters no kind uses since step 68: `Viminella`, `Dentomuricea`, `Callogorgia`, `Errina`, `Pheronema` and `Enhalus` in `seabed.js`, `Kniphofia` in `herbs.js`, `Ginkgo` in `trees.js`.
 - The scale (step 65) on a card that is really weak: another machine, or the owner choosing the built-in card in Windows. `?slow=1` only imitates one; `PW.pace.state()` says what was found.
 - The kelp forest 609 waits for the processor, not the card: fewer strokes hardly help it. What there is reckoned for each fish and leaf every frame could be spread or made less (step 65).
+- Something shines in the black light in the night of altiplano 200 (1.22, where all must be 0): not looked for which stroke it is (2026-12-25, `tools/scan.js`).
 - At the photograph's size the flat ends of some water strokes show as straight edges, which the live picture is too small to show (104, step 65).

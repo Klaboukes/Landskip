@@ -154,6 +154,29 @@ export const REGION = {
   treeN: [0, 0],
   shrubs: ['tibetcaragana', 'shrubbycinquefoil', 'tibetseabuckthorn', 'creepingtamarisk', 'pingiijuniper'],
   shrubN: [3, 4],
+  /* more tufts to a step where its turf is thick (sow in flora.js) */
+  full: 2,
+  /* groups of its own shrubs by the way of the eye, and heaps of stones (bareland.js) */
+  near: {
+    plain: [
+      {key: 'tibetcaragana', groups: [31, 39], n: [5, 12], wide: 13, room: 1.6, from: 8, to: 38},
+      {key: 'shrubbycinquefoil', groups: [10, 16], n: [4, 9], wide: 11, room: 1.5, from: 8, to: 36}
+    ],
+    hills: [
+      {key: 'tibetcaragana', groups: [21, 26], n: [5, 12], wide: 13, room: 1.6, from: 8, to: 38},
+      {key: 'pingiijuniper', groups: [18, 23], n: [2, 5], wide: 11, room: 2.4, from: 9, to: 40},
+      {key: 'shrubbycinquefoil', groups: [10, 16], n: [4, 9], wide: 11, room: 1.5, from: 8, to: 36}
+    ],
+    lakes: [
+      {key: 'tibetcaragana', groups: [21, 29], n: [5, 12], wide: 13, room: 1.6, from: 8, to: 38},
+      {key: 'creepingtamarisk', groups: [10, 16], n: [4, 9], wide: 14, room: 2, from: 8, to: 34}
+    ],
+    river: [
+      {key: 'creepingtamarisk', groups: [23, 31], n: [4, 9], wide: 14, room: 2, from: 8, to: 34},
+      {key: 'shrubbycinquefoil', groups: [13, 18], n: [4, 9], wide: 11, room: 1.5, from: 8, to: 36}
+    ]
+  },
+  blocks: {plain: 31, hills: 75, lakes: 44, river: 48},
   low: [
     'kobresia', 'featherstipa', 'moorcroftsedge', 'cushionjasmine', 'mosssandwort', 'bluepoppy', 'veitchgentian',
     'tibetedelweiss', 'yellowlousewort', 'incarvillea', 'flaccidaster', 'tibetdelphinium', 'smalllocoweed', 'silverweed'

@@ -278,7 +278,7 @@ let dayPasses = (() => {
     }
   })();
 /* a setting that is on or off, on its row */
-const showSwitch = (id, on) => ($(id).ariaChecked = String(on)),
+const showSwitch = (id, on) => $(id).setAttribute('aria-checked', String(on)),
   showDay = () => showSwitch('passing', dayPasses);
 function setDay(on) {
   dayPasses = on;
@@ -376,7 +376,7 @@ function setOnward(v) {
   } catch (e) {}
 }
 /* THE SOUND (src/sound/): off until it is turned on (M, or its icon), which is kept */
-const showSound = () => ($('bsound').ariaPressed = String(sound.isOn()));
+const showSound = () => $('bsound').setAttribute('aria-pressed', String(sound.isOn()));
 function toggleSound() {
   sound.toggle();
   showSound();
@@ -483,7 +483,9 @@ document.documentElement.addEventListener?.('mouseleave', () => {
   cursor.steers = false;
 });
 /* one panel at a time; what opens it puts it away as well, unless it asks for another leaf of it, and shows one that was
-   open and had gone. No id: the open one is put away */
+   open and had gone. No id: the open one is put away. The body says which one is open (with-about, with-more), for the
+   styles that put away what it lies over: they could ask with :has(), but a Firefox older than 121 does not know that.
+   And what is said of a button is set as an attribute: the same Firefox, older than 119, has no ariaExpanded to set */
 function togglePanel(id, leaf) {
   const seen = !!id && isOpen(id) && (isAwake() || atlas.isOn()),
     opening = !!id && !(seen && (!leaf || isOnTop(leaf)));
@@ -491,7 +493,8 @@ function togglePanel(id, leaf) {
   for (const [panel, opener] of Object.entries(PANELS)) {
     const isShown = opening && panel === id;
     $(panel).classList.toggle('open', isShown);
-    $(opener).ariaExpanded = String(isShown);
+    document.body.classList.toggle('with-' + panel, isShown);
+    $(opener).setAttribute('aria-expanded', String(isShown));
   }
   awake();
 }
@@ -568,8 +571,8 @@ let holdShown = null;
 const showHold = () => {
   if (holdShown === eye.pause) return;
   holdShown = eye.pause;
-  $('bhold').ariaPressed = String(holdShown);
-  $('bhold').ariaLabel = holdShown ? 'Drift on' : 'Hold still';
+  $('bhold').setAttribute('aria-pressed', String(holdShown));
+  $('bhold').setAttribute('aria-label', holdShown ? 'Drift on' : 'Hold still');
 };
 const letAllGo = () => {
   keysDown.clear();

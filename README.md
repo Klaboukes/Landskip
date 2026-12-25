@@ -4,7 +4,7 @@
 
 **[Look at it in your browser](https://klaboukes.github.io/Landskip/)**: nothing to install. It needs WebGL 2, and is happiest on a computer with a graphics card.
 
-[![A maple wood in autumn colours by a lake with swans, painted in rough strokes](pictures/maple-season.jpg)](https://klaboukes.github.io/Landskip/#21)
+[![A maple wood in autumn colours along a shore with reeds, under an evening sky of violet and orange, painted in rough strokes](pictures/maple-season.jpg)](https://klaboukes.github.io/Landskip/#21)
 
 A painted world: a picture to leave open and look at now and then. It paints a small world in rough brush strokes: a sky, a sea, gentle land,
 the trees and flowers of one region of the Earth, and the animals that live there. A slow eye drifts round it, and now and then goes to a herd,

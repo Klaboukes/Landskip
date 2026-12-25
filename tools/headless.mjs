@@ -10,7 +10,7 @@ registerHooks({resolve:(s,c,next)=>s==='three'?{url:'stub:three',shortCircuit:tr
   export class WebGLRenderer{constructor(){this.w=1366;this.h=768;this.domElement={}}setPixelRatio(){}setSize(w,h){this.w=w;this.h=h}getDrawingBufferSize(v){v.x=this.w;v.y=this.h;return v}setRenderTarget(){}clear(){}render(){}getContext(){return{}}}`};
   return u.startsWith(ROOT)&&u.endsWith('.js')?{...next(u,{...c,format:'module'}),format:'module',shortCircuit:true}:next(u,c)}});
 const G=globalThis,els={},on={},names=()=>{const s=new Set();return{add:x=>s.add(x),remove:x=>s.delete(x),contains:x=>s.has(x),toggle:(x,f)=>{const v=f===undefined?!s.has(x):f;v?s.add(x):s.delete(x);return v}}};
-const el=id=>els[id]||(els[id]={id,style:{},classList:names(),heard:{},addEventListener(t,f){(this.heard[t]=this.heard[t]||[]).push(f)},setPointerCapture(){},querySelectorAll:()=>[],textContent:'',innerHTML:''});
+const el=id=>els[id]||(els[id]={id,style:{},classList:names(),heard:{},addEventListener(t,f){(this.heard[t]=this.heard[t]||[]).push(f)},setPointerCapture(){},setAttribute(){},querySelectorAll:()=>[],textContent:'',innerHTML:''});
 Object.assign(G,{window:G,self:G,document:{getElementById:el,body:el('body'),documentElement:el('html'),addEventListener(){},title:'',hidden:false},localStorage:{getItem:()=>null,setItem(){}},
  location:{hash:'#1',search:''},history:{replaceState(){}},innerWidth:1366,innerHeight:768,devicePixelRatio:1,requestAnimationFrame(){},
  addEventListener:(t,f)=>{(on[t]=on[t]||[]).push(f)},fire:(t,e)=>{for(const f of on[t]||[])f({preventDefault(){},...e})}});   /* fire('keydown',{code:'KeyW',key:'w'}): a key, as the page hears it */

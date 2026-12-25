@@ -121,7 +121,7 @@ export const FAUNA = {
       fleck: BLACK, streak: BLACK,
     brow: rgb(0.6, 0.56, 0.5), groups: [1, 2]
   }),
-  spottedkiwi: wader('Great spotted kiwi', 'Apteryx haastii', 0.48, [1, 2], rgb(0.33, 0.29, 0.24), {
+  spottedkiwi: wader('Great spotted kiwi', 'Apteryx maxima', 0.48, [1, 2], rgb(0.33, 0.29, 0.24), {
     col2: rgb(0.4, 0.35, 0.29), legc: rgb(0.5, 0.4, 0.34), hab: 'meadow', two: 'belly', bill: rgb(0.72, 0.62, 0.5),
       fleck: rgb(0.62, 0.57, 0.49),
     streak: rgb(0.2, 0.17, 0.14), groups: [1, 2]
@@ -136,7 +136,7 @@ export const FAUNA = {
     col2: WHITE, legc: rgb(0.2, 0.22, 0.2), hab: 'shore', two: 'belly', bill: BLACK, streak: BLACK, brow: WHITE,
       when: WARM
   }),
-  doublebanded: wader('Double-banded plover', 'Charadrius bicinctus', 0.19, [3, 9], rgb(0.44, 0.36, 0.28), {
+  doublebanded: wader('Double-banded plover', 'Anarhynchus bicinctus', 0.19, [3, 9], rgb(0.44, 0.36, 0.28), {
     col2: WHITE, legc: rgb(0.45, 0.45, 0.35), hab: 'shore', two: 'belly', bill: BLACK, streak: rgb(0.42, 0.18, 0.08),
       brow: WHITE
   }),

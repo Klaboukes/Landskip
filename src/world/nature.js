@@ -784,7 +784,7 @@ Object.assign(FLORA, {
     'Sea whip', 'Junceella fragilis', 'wands', 1.2, 2.6, 0.3, evergreen(rgb(0.85, 0.8, 0.7)), rgb(0.86, 0.8, 0.7), {twigs: 5, thick: 1.2}
   ),
   anemone: shrub(
-    'Magnificent sea anemone', 'Heteractis magnifica', 0.4, 0.8, 1.6, evergreen([rgb(0.75, 0.6, 0.78), rgb(0.5, 0.7, 0.5)]),
+    'Magnificent sea anemone', 'Radianthus magnifica', 0.4, 0.8, 1.6, evergreen([rgb(0.75, 0.6, 0.78), rgb(0.5, 0.7, 0.5)]),
     {trunk: rgb(0.7, 0.3, 0.5), solo: 0, cover: 0.3, lush: 1}
   ),
   bubbletip: shrub(
@@ -796,7 +796,7 @@ Object.assign(FLORA, {
     'Lyre gorgonian', 'Ctenocella pectinata', 'fan', 0.9, 1.9, 1, evergreen([rgb(0.86, 0.34, 0.16), rgb(0.72, 0.2, 0.12)]), rgb(0.5, 0.18, 0.1)
   ),
   fingerleather: shrub(
-    'Flexible leather coral', 'Sinularia flexibilis', 0.45, 1, 1.5, evergreen([rgb(0.72, 0.68, 0.42), rgb(0.56, 0.62, 0.4), rgb(0.76, 0.66, 0.54)]),
+    'Flexible leather coral', 'Sclerophytum flexibile', 0.45, 1, 1.5, evergreen([rgb(0.72, 0.68, 0.42), rgb(0.56, 0.62, 0.4), rgb(0.76, 0.66, 0.54)]),
     {trunk: rgb(0.6, 0.54, 0.38), solo: 0, cover: 0.3, lush: 1}
   ),
   flowerpot: shrub(
@@ -1181,7 +1181,7 @@ const AIR = {
   Tachymarptis: 12, Vanellus: 11, Quelea: 12, Phaethon: 12, Calonectris: 12, Plectrophenax: 12, Agelaius: 12,
   Macronectes: 15, Pagodroma: 12, Daption: 12, Oceanites: 10, Leucocarbo: 15, Chionis: 13,
   Haliaeetus: 12, Pandion: 12, Gypaetus: 12, Icthyophaga: 12, Corvus: 11.5, Leucophaeus: 11, Chroicocephalus: 11,
-  Apus: 11, Sturnus: 11, Bubulcus: 11, Merops: 11, Pyrrhocorax: 11, Gyps: 11, Ciconia: 11, Sterna: 10.5,
+  Apus: 11, Sturnus: 11, Ardea: 11, Merops: 11, Pyrrhocorax: 11, Gyps: 11, Ciconia: 11, Sterna: 10.5,
   Onychoprion: 10.5, Buteo: 10.5, Anous: 10, Hirundo: 10, Thalasseus: 10.5, Gymnogyps: 13, Urile: 15,
   Cathartes: 10, Fregata: 10, Parabuteo: 10, Bubo: 10,
   /* what flies at night: an owl that quarters the ground some 5, a nightjar 7, a small bat 5 (4 to 7 as it hunts), a
@@ -1709,7 +1709,7 @@ Object.assign(FAUNA, {
   quelea: flock('Red-billed quelea', 'Quelea quelea', 0.3, [40, 90], rgb(0.5, 0.38, 0.24), {
     under: rgb(0.72, 0.62, 0.46), bill: rgb(0.8, 0.2, 0.14), glide: 0.1, swirl: 1, alt: [8, 22]
   }),
-  cattleegret: flock('Western cattle egret', 'Bubulcus ibis', 0.9, [8, 20], rgb(0.95, 0.95, 0.93), {glide: 0.3, alt: [8, 20]}),
+  cattleegret: flock('Western cattle egret', 'Ardea ibis', 0.9, [8, 20], rgb(0.95, 0.95, 0.93), {glide: 0.3, alt: [8, 20]}),
   booby: flock('Red-footed booby', 'Sula sula', 1.5, [5, 12], rgb(0.92, 0.92, 0.9), {
     tip: rgb(0.08, 0.07, 0.07), glide: 0.6, alt: [8, 22], needs: 'sea'
   }),
@@ -1795,7 +1795,7 @@ Object.assign(FAUNA, {
     head: rgb(0.76, 0.72, 0.68), under: rgb(0.55, 0.28, 0.14), flightu: rgb(0.76, 0.73, 0.7), tip: rgb(0.08, 0.07, 0.07), n: [1, 3]
   }),
   bateleur: soarer('Bateleur', 'Terathopius ecaudatus', 1.75, rgb(0.06, 0.05, 0.05), {bill: rgb(0.78, 0.26, 0.1), n: [1, 2]}),
-  fisheagle: soarer('African fish eagle', 'Haliaeetus vocifer', 2.0, rgb(0.2, 0.1, 0.06), {
+  fisheagle: soarer('African fish eagle', 'Icthyophaga vocifer', 2.0, rgb(0.2, 0.1, 0.06), {
     under: rgb(0.45, 0.22, 0.12), n: [1, 2], pale: rgb(0.93, 0.93, 0.9), needs: 'water'
   }),
   griffon: soarer('Griffon vulture', 'Gyps fulvus', 2.6, rgb(0.42, 0.32, 0.2), {
@@ -2168,7 +2168,7 @@ Object.assign(FAUNA, {
     mk: [['s', 0, 0.24, 0.6, 0.26], ['s', 0, 0.2, -0.35, 0.1, rgb(0.93, 0.94, 0.94)]], deep: 0.5, alt: [2, 5], speed: 0.5,
     hover: 1, rad: [5, 10], groups: [1, 3]
   }),
-  cuttlefish: fish('Broadclub cuttlefish', 'Sepia latimanus', 0.45, [1, 2], rgb(0.6, 0.42, 0.28), {
+  cuttlefish: fish('Broadclub cuttlefish', 'Ascarosepion latimanus', 0.45, [1, 2], rgb(0.6, 0.42, 0.28), {
     col2: rgb(0.9, 0.84, 0.72), belly: rgb(0.86, 0.8, 0.72), finc: rgb(0.78, 0.66, 0.54),
     mk: [['v', 9, 0.4, 0.92], ['p', 12, 0.12, 0.42, 0.9, 0.05, 0.8]], deep: 0.3, alt: [1.5, 3], speed: 0.3, hover: 1, rad: [4, 8],
     groups: [1, 2]
@@ -2196,7 +2196,7 @@ Object.assign(FAUNA, {
     col2: rgb(0.15, 0.2, 0.3), mk: [['p', 9, 0.12, 0.55, 0.8, -0.2, 0.8]], deep: 0.4, alt: [4, 11], speed: 0.6, hover: 1, rad: [8, 15],
     groups: [1, 2]
   }),
-  senorita: fish('Señorita', 'Oxyjulis californica', 0.2, [14, 34], rgb(0.9, 0.6, 0.25), {
+  senorita: fish('Señorita', 'Halichoeres californicus', 0.2, [14, 34], rgb(0.9, 0.6, 0.25), {
     belly: rgb(0.92, 0.85, 0.7), mk: [['p', 1, 0.5, 0.84, 0.84, 0, 0, rgb(0.05, 0.05, 0.05)]], deep: 0.2, alt: [3, 9], speed: 0.5
   }),
   kelpbass: fish('Kelp bass', 'Paralabrax clathratus', 0.5, [3, 9], rgb(0.36, 0.34, 0.2), {

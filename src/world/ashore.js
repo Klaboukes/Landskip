@@ -28,14 +28,18 @@ const ON = {
   dry: {lava: [0, 0.35], high: [1.4, 14], level: 0.95, sea: 0, r: 7, apart: 2.4, near: 6, far: 50},
   meadow: {lava: [0, 0.05], high: [1, 20], level: 0.95, sea: 0, r: 15, apart: 4, near: 8, far: 70}
 };
-/* no two groups lie nearer to each other than this */
-const CLEAR = 9;
+/* no two groups lie nearer to each other than this; none lies further out than the eye can go, less EDGE (visit.js:
+   the eye stands off some metres to look at one). Of 514 groups in 160 worlds 48 lay beyond that, a third of the
+   Galápagos penguins among them: named in the list, and never to be seen (2026-12-25) */
+const CLEAR = 9,
+  EDGE = 8;
 
 export function shoreFolk(W) {
   const region = W.biomeDef,
     R = mkRng(W.seed * 7879 + 23),
     views = thinned(W),
-    taken = W.pool ? [[W.pool.x, W.pool.z, W.pool.r]] : [];
+    taken = W.pool ? [[W.pool.x, W.pool.z, W.pool.r]] : [],
+    reach = Math.max(W.reach, W.ring * 1.36) - EDGE;
   const wetNear = (x, z, reach) => {
     for (let k = 0; k < 8; k++)
       if (groundAt(W, x + Math.cos((k * TAU) / 8) * reach,
@@ -43,16 +47,38 @@ export function shoreFolk(W) {
     return false;
   };
   /* THE LAGOON (poolOf in lava.js): flamingos, stilts and ducks of brackish water stand in it, or there are none */
-  const waded = {};
+  const waded = {},
+    /* can a wader stand there: in water no deeper than its legs carry it clear, a small one also on the wet shore
+       (fits in fauna.js) */
+    wades = (def, x, z) => {
+      const above = groundAt(W, x, z) - SEA;
+      return above < (def.size < 0.5 ? 0.25 : -0.03) && above > -Math.min(0.7, 0.36 * def.size);
+    },
+    shelf = mkRng(W.seed * 7879 + 29);
   for (const group of W.groups.filter(({species}) => (region.brackish || []).includes(species.key))) {
     /* one party of each kind: there is only the one lagoon */
     if (W.pool && !waded[group.species.key]) {
       waded[group.species.key] = true;
       const angle = R() * TAU,
-        off = W.pool.r * 0.3 * R();
+        off = W.pool.r * 0.3 * R(),
+        def = group.species.def;
       group.x = W.pool.x + Math.cos(angle) * off;
       group.z = W.pool.z + Math.sin(angle) * off;
       group.rad = Math.min(group.rad, W.pool.r * 0.5);
+      /* the middle of it is too deep for the short-legged: stilts stood there up to their necks, and never moved (seed
+         170). Those are put on its shelf, by dice of their own, where they can stand, and keep closer together */
+      if (def.form === 'wader' && def.hab === 'shallows' && !wades(def, group.x, group.z))
+        for (let tries = 0; tries < 400; tries++) {
+          const round = shelf() * TAU,
+            out = W.pool.r * lerp(0.3, 1.15, shelf()),
+            x = W.pool.x + Math.cos(round) * out,
+            z = W.pool.z + Math.sin(round) * out;
+          if (!wades(def, x, z)) continue;
+          group.x = x;
+          group.z = z;
+          group.rad = Math.min(group.rad, W.pool.r * 0.25);
+          break;
+        }
     } else W.groups.splice(W.groups.indexOf(group), 1);
   }
   W.fauna = W.fauna.filter(({key}) => W.pool || !(region.brackish || []).includes(key));
@@ -91,6 +117,7 @@ export function shoreFolk(W) {
     const kind = {key, def};
     for (const place of places) {
       if (!left) break;
+      if (Math.hypot(place.x - W.mid[0], place.z - W.mid[1]) > reach) continue;
       if (taken.some(([x, z, r]) => Math.hypot(x - place.x, z - place.z) < r + where.r + CLEAR)) continue;
       const hauled = [],
         many = draw(R, def.n),

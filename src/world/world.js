@@ -12,7 +12,7 @@ import {passers, passages} from './passage.js';
 import {crowds} from './crowds.js';
 import {spreadOut} from './ponds.js';
 import {shoreFolk} from './ashore.js';
-import {colony, floes, growlers, haulOut, hunts, iceberg, offing, openWay} from './icecoast.js';
+import {colony, floes, growlers, haulOut, hunts, iceberg, iceOver, lidOf, offing, openWay} from './icecoast.js';
 import {showers} from './shower.js';
 import {fungi} from './fungi.js';
 import {bandRises, bands} from './bands.js';
@@ -754,9 +754,11 @@ function plant(W, R) {
         /* a flooded forest stands where it stood before the water came (flood: greatriver.js) */
         const height = groundAt(W, x, z) - SEA + W.flood;
         if (height < -0.6 || height > treeline + 6) continue;
+        /* among dunes the sand is asked first: most of that land is bare, and how bare is found at the place itself,
+           the way the ground faces at four places round it, each of them dear there (dunes.js) */
+        if (W.dunes && W.dunes.bareAt(x, z) > 0.55) continue;
         const normal = normalAt(W, x, z);
         if (normal[1] < 0.9) continue;
-        if (W.dunes && W.dunes.bareAt(x, z) > 0.55) continue;
         if (W.stacks && W.stacks.at(x, z, 1.5)) continue;
         /* on bare lava stand the few that can (rock: how well, 0 to 1); those that stand nowhere else say rockOnly */
         const onLava = W.lava ? W.lava.at(x, z) > 0.5 : false;
@@ -1065,7 +1067,7 @@ function track(W) {
     swing2 = lerp(0.05, 0.12, R()) * W.ring;
   W.eye = {
     R1: swing1, R2: swing2, p1: R() * TAU, p2: R() * TAU, p3: R() * TAU, p4: R() * TAU, dir: R() < 0.5 ? 1 : -1,
-    start: 0, first: null
+    start: 0, first: null, turn: null, high: null, lift: null
   };
 }
 export function trackAt(W, angle) {
@@ -1168,24 +1170,128 @@ export function highAt(W, x, z, swell, swell2) {
     deep
   ];
 } /* at a spectacle it stays low: the sky is the picture */
+/* THE LOOP'S OWN HEIGHT, second by second. highAt is the least height over a place, and it has steps: where the loop
+   leaves a wood that stands to the water's edge, it falls by the height of the trees within a few units of its way.
+   Off the palm shore of a coral island that was twenty units in four seconds: the eye sank three units a second, and
+   the picture tilted 2.3 degrees a second (seed 6, 2026-12-24; two is the most it may). So the loop does not take
+   highAt as it comes: it keeps what highAt asks for some seconds to both sides (hold), rises to it and comes down from
+   it no steeper than STEEP.slope units a second, and is smoothed, by as much as it was held, so that it is never
+   lower than highAt. W.eye.high: that height at each second of the loop (by its angle, as W.eye.turn). Reckoned when
+   the land lies and its plants stand, no dice. Not under water, where the surface is over it and the floor under it,
+   nor along a creek, where it goes down between the trees on purpose (highAt does both as before) */
+const STEEP = {hold: 4, slope: 1.2};
+function evenLoop(W) {
+  const path = W.eye,
+    seconds = 780,
+    wrap = i => ((i % seconds) + seconds) % seconds,
+    least = new Float64Array(seconds);
+  path.high = null;
+  if (W.under || W.creek) return;
+  let lowest = 1e9,
+    highest = -1e9;
+  for (let i = 0; i < seconds; i++) {
+    const angle = (i / seconds) * TAU,
+      [x, z] = trackAt(W, angle);
+    least[i] = highAt(W, x, z, ...swellAt(W, angle))[0];
+    lowest = Math.min(lowest, least[i]);
+    highest = Math.max(highest, least[i]);
+  }
+  /* (further off than this, nothing on the loop is high enough to be risen to) */
+  const reach = Math.min(seconds / 2, STEEP.hold + Math.ceil((highest - lowest) / STEEP.slope));
+  let heights = least.map((_, i) => {
+    let height = -1e9;
+    for (let k = -reach; k <= reach; k++)
+      height = Math.max(height, least[wrap(i + k)] - Math.max(0, Math.abs(k) - STEEP.hold) * STEEP.slope);
+    return height;
+  });
+  const half = Math.floor(STEEP.hold / 2);
+  for (let pass = 0; pass < 2; pass++)
+    heights = heights.map((_, i) => {
+      let sum = 0;
+      for (let k = -half; k <= half; k++) sum += heights[wrap(i + k)];
+      return sum / (2 * half + 1);
+    });
+  path.high = heights;
+}
+const wrapAngle = angle => Math.atan2(Math.sin(angle), Math.cos(angle));
 /* where it looks at angle of its loop: across the land, to a place that goes ahead of it on a smaller loop; at a
    spectacle, to where that plays, and a little about it */
-export function gazeAt(W, angle) {
+function plainGaze(W, angle) {
   const path = W.eye,
     scene = W.scene;
   if (scene) return [scene.x + 14 * Math.sin(angle * 2 + path.p2), scene.z + 14 * Math.cos(angle * 3 + path.p4)];
   const out = LAYOUTS[W.layout].out || LAYOUTS[W.layout].open,
     lookAngle = angle + path.dir * ((out ? 2.2 : 0.95) + 0.3 * Math.sin(angle * 3 + path.p4)),
-    lookRadius = W.ring * ((out ? 0.45 : wideRound(W) ? 0.6 : 0.3) + 0.14 * Math.sin(angle * 2 + path.p2));
-  if (W.creek) {
-    const low = creekLow(W, angle),
-      [aheadX, aheadZ] = trackAt(W, angle + path.dir * W.creek.ahead);
-    return [
-      lerp(W.mid[0] + Math.cos(lookAngle) * lookRadius, aheadX, low),
-      lerp(W.mid[1] + Math.sin(lookAngle) * lookRadius, aheadZ, low)
-    ];
+    lookRadius = W.ring * ((out ? 0.45 : wideRound(W) ? 0.6 : 0.3) + 0.14 * Math.sin(angle * 2 + path.p2)),
+    acrossX = W.mid[0] + Math.cos(lookAngle) * lookRadius,
+    acrossZ = W.mid[1] + Math.sin(lookAngle) * lookRadius;
+  if (!W.creek) return [acrossX, acrossZ];
+  /* down in a creek it looks along it, to a place on its own way. Between the two the head turns evenly from the one
+     bearing to the other, and the place it looks at comes evenly nearer. A place that slid in a straight line from
+     across the land to the creek ahead turned the head fastest where that place was nearest: over three degrees a
+     second as the eye rose from a slough of the cypress glades (seed 44, 2026-12-24) */
+  const [x, z] = trackAt(W, angle),
+    [aheadX, aheadZ] = trackAt(W, angle + path.dir * W.creek.ahead),
+    low = creekLow(W, angle),
+    across = Math.atan2(acrossZ - z, acrossX - x),
+    bearing = across + wrapAngle(Math.atan2(aheadZ - z, aheadX - x) - across) * low,
+    far = lerp(Math.hypot(acrossX - x, acrossZ - z), Math.hypot(aheadX - x, aheadZ - z), low);
+  return [x + Math.cos(bearing) * far, z + Math.sin(bearing) * far];
+}
+/* THE HEAD TURNS CALMLY all round the loop. PAN: how fast the gaze of the loop may turn at the most, radians a second
+   (the picture may pan two degrees a second: the check skill has the limits). Where it would turn faster, its bearing
+   is smoothed along the loop, a little more at every pass, until it does not: the head begins to turn sooner and is
+   done later, and nowhere does its turn start with a jolt. W.eye.turn: how far that turns the gaze aside at each second
+   of the loop (by its angle, not by the way the eye goes round), null where the gaze is calm as it is. onLoop: what
+   such a list of the seconds of the loop gives at any angle, by a curve through the four seconds about it, so that
+   it has no kink from one second to the next */
+const PAN = (1.6 * TAU) / 360;
+function calmGaze(W) {
+  const path = W.eye,
+    seconds = 780,
+    wrap = i => (i + seconds) % seconds,
+    bearings = [];
+  path.turn = null;
+  for (let i = 0; i < seconds; i++) {
+    const angle = (i / seconds) * TAU,
+      [x, z] = trackAt(W, angle),
+      [lookX, lookZ] = plainGaze(W, angle);
+    bearings.push(Math.atan2(lookZ - z, lookX - x));
   }
-  return [W.mid[0] + Math.cos(lookAngle) * lookRadius, W.mid[1] + Math.sin(lookAngle) * lookRadius];
+  /* how far the head turns in each second, and what one pass of smoothing does to the plain gaze */
+  const turns = bearings.map((bearing, i) => wrapAngle(bearings[wrap(i + 1)] - bearing)),
+    bends = turns.map((turn, i) => (turn - turns[wrap(i - 1)]) / 4);
+  let aside = new Float64Array(seconds);
+  /* (the mean turn is a full circle in a whole loop, far under PAN: it always gets there, long before the last pass) */
+  for (let pass = 0; pass < 20000; pass++) {
+    let fastest = 0;
+    for (let i = 0; i < seconds; i++) fastest = Math.max(fastest, Math.abs(turns[i] + aside[wrap(i + 1)] - aside[i]));
+    if (fastest <= PAN) break;
+    aside = aside.map((_, i) => (aside[wrap(i - 1)] + 2 * aside[i] + aside[wrap(i + 1)]) / 4 + bends[i]);
+    path.turn = aside;
+  }
+}
+function onLoop(seconds, angle) {
+  const n = seconds.length,
+    at = ((((angle / TAU) % 1) + 1) % 1) * n,
+    i = Math.floor(at) % n,
+    part = at - Math.floor(at),
+    before = seconds[(i + n - 1) % n],
+    from = seconds[i],
+    to = seconds[(i + 1) % n],
+    after = seconds[(i + 2) % n],
+    square = 2 * before - 5 * from + 4 * to - after,
+    cube = 3 * (from - to) + after - before;
+  return from + 0.5 * part * (to - before + part * (square + part * cube));
+}
+export function gazeAt(W, angle) {
+  const [lookX, lookZ] = plainGaze(W, angle);
+  if (!W.eye.turn) return [lookX, lookZ];
+  const [x, z] = trackAt(W, angle),
+    turn = onLoop(W.eye.turn, angle),
+    cos = Math.cos(turn),
+    sin = Math.sin(turn);
+  return [x + (lookX - x) * cos - (lookZ - z) * sin, z + (lookX - x) * sin + (lookZ - z) * cos];
 }
 /* where the eye is at angle of its loop, how high it would be, and the place it looks at: [x, z, height, look x, look
    z, look height] */
@@ -1199,7 +1305,10 @@ function lookUpAt(W, angle) {
 const OPEN_LOOK = -0.055;
 export function eyeAt(W, angle) {
   const [x, z] = trackAt(W, angle),
-    [want, deep] = highAt(W, x, z, ...swellAt(W, angle)),
+    even = W.eye.high,
+    [high, deep] = even ? [onLoop(even, angle), false] : highAt(W, x, z, ...swellAt(W, angle)),
+    lift = W.eye.lift ? onLoop(W.eye.lift, angle) : 0,
+    want = high + lift,
     [lookX, lookZ] = gazeAt(W, angle),
     out = LAYOUTS[W.layout].out,
     dip = dipAt(W, angle);
@@ -1217,7 +1326,7 @@ export function eyeAt(W, angle) {
   if (!dip) return [x, z, want, lookX, lookZ, lookY];
   /* low over open land (dips): it looks a little down, so that the skyline stays in the upper part of the picture and
      the ground before it fills the lower */
-  const y = lerp(want, DIP_HEIGHT, dip),
+  const y = lerp(want, DIP_HEIGHT + lift, dip),
     /* under a sea with something over the eye to see (ice) it looks less steeply down there (look, in its dive) */
     level = W.reef && W.reef.sea.dive && W.reef.sea.dive.look,
     steep = level === undefined || level === null ? DIP.look : lerp(level, DIP.look, smooth(SEA - 3, SEA + 7, y));
@@ -1879,23 +1988,37 @@ function shoreLife(W, groups, others = []) {
    them. MOST_ON_REEF: no more of them than can be painted with ease beside the land */
 const MOST_ON_REEF = 1500,
   NEAR_THE_SURFACE = 60;
-/* is the water at a place as deep as that, there and all round as far as the radius and a little beyond? */
-function roomAt(W, x, z, radius, depth) {
-  if (groundAt(W, x, z) > SEA - depth) return false;
+/* is the water at a place as deep as that, there and all round as far as the radius and a little beyond? Under ice
+   (icecoast.js) it is the water between the ice and the bed that counts: a seal whose round led under a floe in the
+   shallows had the ice pressing it down into the bed. floe: one that is not yet laid, to ask what it would leave */
+function roomAt(W, x, z, radius, depth, floe) {
+  const tooShallow = (atX, atZ) =>
+    groundAt(W, atX, atZ) > SEA - depth - Math.max(iceOver(W, atX, atZ), floe ? lidOf([floe], atX, atZ) : 0);
+  if (tooShallow(x, z)) return false;
   for (const ring of [0.55, 1.1])
     for (let k = 0; k < 8; k++) {
       const bearing = (k * TAU) / 8;
-      if (groundAt(W, x + Math.cos(bearing) * radius * ring, z + Math.sin(bearing) * radius * ring) > SEA - depth)
-        return false;
+      if (tooShallow(x + Math.cos(bearing) * radius * ring, z + Math.sin(bearing) * radius * ring)) return false;
     }
   return true;
+}
+/* what one of the reef asks of the water: [how far round its place, how deep]. A ray or a turtle goes far, and is asked
+   only about its middle */
+const waterFor = (def, radius) => {
+  const size = def.size || def.span || 1;
+  return def.form === 'glide' ? [6, 4.5 + size * 0.3] : [radius, 2.6 + size * 0.7];
+};
+/* would a group of the reef keep that with one more floe over it (openWay in icecoast.js)? */
+export function stillRoom(W, group, floe) {
+  const [radius, depth] = waterFor(group.species.def, group.rad);
+  if (Math.hypot(group.cx - floe.x, group.cz - floe.z) > radius * 1.1 + floe.r + 4) return true;
+  return roomAt(W, group.cx, group.cz, radius, depth, floe);
 }
 function reefLife(W, groups) {
   const R = mkRng(W.seed * 4409 + 31),
     region = W.reef.sea,
     deepest = region.depth[1] + 1.5 /* the fish keep to where the corals are: deeper down none is seen from the air */,
     lim = MAP * 0.44;
-  const room = (x, z, radius, depth) => roomAt(W, x, z, radius, depth);
   const shown = keys => keys.filter(key => !hidden(W, FAUNA[key])),
     kinds = [
       ...some(R, shown(region.fauna), draw(R, region.faunaN)), ...some(R, shown(region.shoals), draw(R, region.shoalN))
@@ -1918,7 +2041,7 @@ function reefLife(W, groups) {
         phase = R() * TAU,
         dir = R() < 0.5 ? 1 : -1,
         luck = R(),
-        depth = glides ? 4.5 + size * 0.3 : 2.6 + size * 0.7;
+        [round, depth] = waterFor(def, radius);
       let place = null;
       /* first where the eye looks from near by: inside its loop and a little outside it; then anywhere */
       for (let tries = 0; tries < 400 && !place; tries++) {
@@ -1928,7 +2051,7 @@ function reefLife(W, groups) {
           x = (tries < 260 ? W.mid[0] + (trackX - W.mid[0]) * share : 0) + (R() - 0.5) * spread,
           z = (tries < 260 ? W.mid[1] + (trackZ - W.mid[1]) * share : 0) + (R() - 0.5) * spread;
         if (Math.abs(x) > lim || Math.abs(z) > lim) continue;
-        if (!room(x, z, glides ? 6 : radius, depth)) continue;
+        if (!roomAt(W, x, z, round, depth)) continue;
         if (!glides && groundAt(W, x, z) < SEA - deepest) continue;
         if (!glides && coralAt(W, x, z, radius + 4) < 4) continue;
         if (groups.some(group => group.reef && Math.hypot(group.cx - x, group.cz - z) < (glides ? 30 : 14))) continue;
@@ -3268,9 +3391,11 @@ function gardenLife(W) {
             depth = (under ? W.surf : SEA) - groundAt(W, x, z);
           if ((!under && (depth < shallowest || depth > deepest)) || wayFrom(x, z) < clear) continue;
           /* what goes round needs water all along its round, which reaches a little past its radius: beside an island a
-             school went through the sand of the shallows, and a sea lion over the beach */
-          const travels = !def.hover && def.form !== 'glide';
-          if (!under && travels && !roomAt(W, x, z, radius * 1.12 + 1.5, 1.2 + (size || 0.3))) continue;
+             school went through the sand of the shallows, and a sea lion over the beach. Under a roof of ice those that
+             keep to a patch need it too, all over their patch */
+          const travels = !def.hover && def.form !== 'glide',
+            roofed = !!(W.floes && W.floes.length);
+          if (!under && (travels || roofed) && !roomAt(W, x, z, radius * 1.12 + 1.5, 1.2 + (size || 0.3))) continue;
           /* nor inside a berg, which goes down to the bed */
           if (W.bergs && W.bergs.some(berg => Math.hypot(berg.x - x, berg.z - z) < berg.r * 1.34 + Math.min(radius, 8))) continue;
           /* the clouds stand apart; one or two fish by themselves go about among them */
@@ -3512,6 +3637,67 @@ function dips(W, view) {
     loopHeights[at] = dives ? dive.y[at] : heights[i];
   }
   path.dip = {w: depths, y: loopHeights, at: got.map(stretch => stretch.i), dive: !!dive};
+}
+/* OVER THE CROWNS BY ITS WAY. The loop is laid before anything grows. It goes high enough over a wood (highAt), but a
+   tree that stands alone in the open is no wood: where one rose as high as the eye went, the eye passed through the rim
+   of its crown (a sycamore fig and a marula of the savanna, seeds 23 and 25, 2026-12-24). So where a tree stands by its
+   way and the eye is not well over its top, it rises over it and sinks again behind it, as gently as it comes down to a
+   low stretch. OVER: how far past the rim of a crown its way still counts as by it (aside), how far over its top it
+   goes (top), for how many seconds of the loop before and behind it is all the way up (hold), and how many more it
+   takes to rise or to sink (ramp). W.eye.lift: how much higher than its loop that puts it at each second (by the
+   angle, as W.eye.turn), null where nothing stands by its way. Reckoned when the loop has its low stretches, no dice.
+   A plant is here the post that sight.js makes of it (tall, post: how high, and half the width of its crown): change
+   one and the other must follow. Not under water, where what stands in its way is kelp (known: ROADMAP-LATER.md),
+   nor along a creek, where the trees keep off its way themselves (aisle) */
+const OVER = {aside: 4, top: 3, hold: 6, ramp: 30};
+function overCrowns(W) {
+  const path = W.eye,
+    seconds = 780,
+    wrap = i => ((i % seconds) + seconds) % seconds,
+    way = [],
+    needs = new Float64Array(seconds);
+  path.lift = null;
+  if (W.under || W.creek) return;
+  /* on its way down to a dive, in it and on its way up it does not rise for a tree: it would come up out of the water
+     (dives counts the seconds the way the eye goes) */
+  const dives = path.dives || [],
+    diving = i => dives.some(([middle, wide]) => Math.min(wrap(i - middle), wrap(middle - i)) < wide);
+  for (let i = 0; i < seconds; i++) way.push(diving(wrap(path.dir * i)) ? null : eyeAt(W, (i / seconds) * TAU));
+  let found = false;
+  for (const plant of W.plants) {
+    if (plant.reef) continue;
+    const def = W.flora[plant.species].def,
+      grown = plant.s > 0.5 ? Math.min(1, (plant.s - 0.5) * 1.6) : 0,
+      height = Math.min(lerp(def.h[0], def.h[1], grown), plant.room || 1e9),
+      reach = Math.max(0.4, height * (def.w || 0.3) * 0.6) + OVER.aside,
+      top = plant.y + height + OVER.top;
+    /* (offLoop measures along the line from the middle: never twice as far as the plant truly is from the loop) */
+    if (offLoop(W, plant.x, plant.z)[0] > 2 * reach + 4) continue;
+    for (let i = 0; i < seconds; i++) {
+      if (!way[i]) continue;
+      const [x, z, y] = way[i];
+      if (y > top || (plant.x - x) ** 2 + (plant.z - z) ** 2 > reach * reach) continue;
+      needs[i] = Math.max(needs[i], top - y);
+      found = true;
+    }
+  }
+  if (!found) return;
+  const lifts = new Float64Array(seconds),
+    slope = OVER.hold + OVER.ramp;
+  for (let i = 0; i < seconds; i++) {
+    if (!needs[i]) continue;
+    for (let k = -slope; k <= slope; k++) {
+      const at = wrap(i + k);
+      lifts[at] = Math.max(lifts[at], needs[i] * (1 - smooth(OVER.hold, slope, Math.abs(k))));
+    }
+  }
+  /* and where the rise over one runs into the rise over the next, no kink; what is left of it where a dive begins goes
+     as the eye goes down */
+  path.lift = lifts.map((_, i) => {
+    let sum = 0;
+    for (let k = -2; k <= 2; k++) sum += lifts[wrap(i + k)];
+    return (sum / 5) * (diving(wrap(path.dir * i)) ? 1 - path.dip.w[i] : 1);
+  });
 }
 /* A WORLD THAT BEGINS OFF THE LOOP. Where the best place on the loop shows no group on the ground or the water (a coral
    island: its waders stand on the shore, and the loop looks across the middle), the eye begins at such a group instead:
@@ -4012,6 +4198,7 @@ export function makeWorld(seed, opt = {}) {
   W.glades = (typeof region.glades === 'object' ? region.glades[layout] : region.glades) || 0;
   drown(W);
   carveCreek(W);
+  calmGaze(W);
   if (W.lava) poolOf(W, offLoop);
   /* the ice off the shore of the Antarctic, and later who lies and stands there (icecoast.js) */
   iceberg(W);
@@ -4126,7 +4313,9 @@ export function makeWorld(seed, opt = {}) {
   if (W.scene) {
     roost(W);
     track(W);
+    calmGaze(W);
   } /* where it plays is found once the land lies, and the eye's loop is laid where it is seen from */
+  evenLoop(W);
   /* mountains far off round land that is gentle itself (peaks.js paints them): how high they go, and from where there
      are no trees and the snow stays. Dice of their own */
   W.peaks = null;
@@ -4172,6 +4361,7 @@ export function makeWorld(seed, opt = {}) {
   /* low over the land or high; but a night whose beginning was laid where somebody is about keeps that (begin) */
   const low = mkRng(seed * 4271 + 23)() < DIP.low && !(W.when.hour === 'night' && W.eye.sought);
   dips(W, opt.view === 'low' || opt.view === 'high' ? opt.view : low ? 'low' : 'high');
+  overCrowns(W);
   standsByDips(W);
   if (W.reef && !bedded(W)) openLife(W, {hidden, asNow, resting}, FAUNA);
   if (bedded(W)) {

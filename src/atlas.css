@@ -76,7 +76,7 @@ html.earth:not(.leaving) #bar,html.earth:not(.leaving) #more.open{opacity:1;visi
 .earth:not(.opening) #earth #again{position:fixed;right:var(--edge);top:24px}
 /* the card, painted like the panels */
 #earth .place{position:fixed;box-sizing:border-box;right:calc(var(--edge) + 12px);top:max(88px,calc(50vh - 310px));width:var(--card);padding:6px 4px 12px;color:var(--ink);transition:opacity .45s ease,visibility 0s}
-#earth.none .place,html:has(#more.open) #earth .place{opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s .45s}
+#earth.none .place,.with-more #earth .place{opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s .45s}
 #earth .view{aspect-ratio:16/9;background:#b3cbd9;margin-bottom:12px}
 #earth .place h2{font-size:calc(20px + var(--card)*.042);line-height:1.15;margin:0 10px 5px}
 #earth .place p{font-size:calc(11px + var(--card)*.0145);line-height:1.4;margin:0 10px}
@@ -137,8 +137,8 @@ html.earth:not(.leaving) #bar,html.earth:not(.leaving) #more.open{opacity:1;visi
 @media (max-width:680px) and (max-height:760px){
 #earth .story{display:none}#earth .place,#earth .ask{height:176px}#earth .places button{font-size:12.5px;padding:3px 5px}.listed #earth .places{min-height:176px}
 #earth .where{-webkit-line-clamp:1}
-/* four seasons may need two rows, and places close by have one of their own */
-#earth .place:has(.seasons button:nth-child(4)) .who,#earth .place:has(.near button) .who{display:none}
+/* four seasons may need two rows, and places close by have one of their own: the card is crowded then (tell in atlas.js) */
+#earth .place.crowded .who{display:none}
 #brand img{width:42px;height:42px}#brand h1{font-size:25px}.earth #brand{top:8px}.earth #bar{top:4px;right:8px}.earth #ball{top:56px}}
 @media (max-width:680px) and (max-height:600px){
 #earth .place,#earth .ask{height:160px}#earth h2{font-size:20px}

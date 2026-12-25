@@ -1,5 +1,5 @@
 # The speed bench in Firefox, one world to a window, each window opened without taking the keyboard and put behind all others
-# (the check skill, "Speed"). A minimised window would stop painting; one that is covered goes on, in this profile.
+# (the check skill, "Speed"). A minimised window stops painting and is shown again; one that is covered goes on, in this profile.
 #   pwsh tools/bench.ps1 29 168            the worlds 29 and 168, this checkout
 #   pwsh tools/bench.ps1 '29&sound=1'       world 29 with the sound on, unheard (any other word of bench.html goes the same way)
 #   pwsh tools/bench.ps1 .old/:29 29       world 29 from a copy of older code in the folder .old/ and from this checkout: old, new, new, old,
@@ -20,7 +20,7 @@ if (-not $env:LANDSKIP_TURN) {
 Add-Type @"
 using System;using System.Runtime.InteropServices;
 public class BenchWin{[DllImport("user32.dll")]public static extern bool SetWindowPos(IntPtr h,IntPtr after,int x,int y,int cx,int cy,uint f);
-[DllImport("user32.dll")]public static extern bool ShowWindow(IntPtr h,int n);[DllImport("user32.dll")]public static extern IntPtr GetForegroundWindow();[DllImport("user32.dll")]public static extern bool SetForegroundWindow(IntPtr h);
+[DllImport("user32.dll")]public static extern bool ShowWindow(IntPtr h,int n);[DllImport("user32.dll")]public static extern bool IsIconic(IntPtr h);[DllImport("user32.dll")]public static extern IntPtr GetForegroundWindow();[DllImport("user32.dll")]public static extern bool SetForegroundWindow(IntPtr h);
 [DllImport("kernel32.dll")]static extern bool GetSystemTimes(out long idle,out long kernel,out long user);
 // seconds all processors together have worked since the machine started (the kernel's time has the idle time in it)
 [DllImport("kernel32.dll")]static extern bool GetSystemPowerStatus(byte[] status);
@@ -137,6 +137,10 @@ for ($n = 0; $n -lt $runs.Count; $n++) {
       }
       if ([BenchWin]::GetForegroundWindow() -ne $front) { [BenchWin]::SetForegroundWindow($front) | Out-Null }
       $sent = $true
+    }
+    # A minimised window stops painting and its bench would never end: shown again behind the others, as at the start
+    foreach ($p in $mine | Where-Object { [BenchWin]::IsIconic($_.MainWindowHandle) }) {
+      [BenchWin]::ShowWindow($p.MainWindowHandle, 4) | Out-Null; [BenchWin]::SetWindowPos($p.MainWindowHandle, [IntPtr]1, 0, 0, 0, 0, 0x13) | Out-Null
     }
     $title = ($mine | Select-Object -First 1).MainWindowTitle
     $battery = $battery -or [BenchWin]::OnBattery()

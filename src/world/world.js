@@ -754,9 +754,11 @@ function plant(W, R) {
         /* a flooded forest stands where it stood before the water came (flood: greatriver.js) */
         const height = groundAt(W, x, z) - SEA + W.flood;
         if (height < -0.6 || height > treeline + 6) continue;
+        /* among dunes the sand is asked first: most of that land is bare, and how bare is found at the place itself,
+           the way the ground faces at four places round it, each of them dear there (dunes.js) */
+        if (W.dunes && W.dunes.bareAt(x, z) > 0.55) continue;
         const normal = normalAt(W, x, z);
         if (normal[1] < 0.9) continue;
-        if (W.dunes && W.dunes.bareAt(x, z) > 0.55) continue;
         if (W.stacks && W.stacks.at(x, z, 1.5)) continue;
         /* on bare lava stand the few that can (rock: how well, 0 to 1); those that stand nowhere else say rockOnly */
         const onLava = W.lava ? W.lava.at(x, z) > 0.5 : false;

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Landskip: the mouse cursors</title>
+<!-- Paints the mouse cursors of the page with the project's own brush: an open hand over the picture, a fist while it is
+     drawn along, a ring while the eye is steered, a pointing hand on what can be pressed, an arrow over all else. To
+     change one, change its strokes here and open this page with ?save=1 on tools/serve.py: it writes them beside
+     the pictures of PW.shot (as .jpg, whatever they are). Put them in pictures/ui under their own names, as .webp.
+     Where each points is in index.html (THE MOUSE CURSORS). Browsers take none larger than 32 pixels near the edge
+     of the window; those of 64 (-2x) are the same size on a finer screen. -->
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js"}}</script>
+<style>body{margin:12px;background:#5b7d92}canvas{margin:0 12px 12px 0}</style>
+</head>
+<body>
+<script type="module">
+import {line, round, paintFlat} from './flat.js';
+
+const PALE = ['#fffaf0', '#e9ebe6'],
+  DARK = ['#1f2b35', '#26343f'],
+  EDGE = 8.5;
+/* Every stroke is laid twice, dark and wider by EDGE under pale, so that it shows on snow and at night: [dark, pale].
+   On 100 x 100, y up; a pixel of 32 is 3.1. A stroke begins round and ends ragged: a finger begins at its tip and ends
+   in the palm, the palm begins at the wrist */
+const stroke = (x0, y0, xm, ym, x1, y1, width, seed) => {
+  const wide = x1 - x0,
+    high = y1 - y0;
+  return [
+    line(x0 - wide * 0.04, y0 - high * 0.04, xm, ym, x1 + wide * 0.06, y1 + high * 0.06, width + EDGE, DARK, 0, seed),
+    line(x0, y0, xm, ym, x1, y1, width, PALE, 0, seed)
+  ];
+};
+const ring = (radius, from, to, width, seed) => [
+  round(50, 50, radius, from - 0.12, to + 0.12, width + EDGE, DARK, seed),
+  round(50, 50, radius, from, to, width, PALE, seed)
+];
+const palm = top => [
+  stroke(56, 7, 57, 28, 57, top, 46, 0.55), stroke(42, 12, 40, 28, 40, top, 24, 0.3), stroke(71, 12, 73, 28, 74, top, 22, 0.7)
+];
+
+/* groups of strokes, each with its dark edge over the group before it */
+const CURSORS = {
+  open: [[
+    ...palm(52), stroke(29, 76, 33, 60, 38, 36, 14, 0.3), stroke(47, 87, 49, 66, 51, 36, 14.5, 0.6),
+    stroke(66, 84, 66, 64, 64, 36, 14, 0.2), stroke(84, 72, 81, 54, 76, 34, 13, 0.8), stroke(11, 49, 24, 38, 44, 20, 15, 0.45)
+  ]],
+  fist: [
+    [
+      ...palm(42), stroke(33, 53, 34, 42, 37, 28, 14, 0.3), stroke(49, 59, 49, 46, 51, 30, 14.5, 0.6),
+      stroke(65, 58, 65, 45, 64, 30, 14, 0.2), stroke(80, 51, 80, 40, 76, 28, 13, 0.8)
+    ],
+    [stroke(20, 37, 28, 30, 46, 20, 15, 0.45)]
+  ],
+  /* the dot in it: two touches that meet, so that it is round at both sides */
+  ring: [
+    [ring(33, 0.9, 6.75, 9, 0.55)],
+    [stroke(44.2, 50, 47.8, 50, 52.5, 50, 11.5, 0.3), stroke(55.8, 50, 52.2, 50, 47.5, 50, 11.5, 0.3)]
+  ],
+  point: [[
+    ...palm(48), stroke(34, 91, 35, 62, 38, 34, 15, 0.3), stroke(51, 64, 51, 48, 51, 32, 14, 0.6),
+    stroke(67, 62, 67, 46, 65, 32, 14, 0.2), stroke(82, 56, 81, 42, 76, 30, 13, 0.8), stroke(12, 44, 25, 34, 44, 18, 15, 0.45)
+  ]],
+  arrow: [[
+    stroke(46, 46, 54, 32, 62, 12, 15, 0.7), stroke(15, 89, 18, 60, 20, 26, 13, 0.3), stroke(15, 89, 44, 68, 74, 46, 13, 0.6),
+    stroke(20, 80, 28, 58, 36, 34, 17, 0.45), stroke(24, 76, 40, 58, 58, 42, 17, 0.2)
+  ]]
+};
+
+/* painted large and halved until it is small, so that no bristle is skipped */
+const smaller = (picture, size) => {
+  while (picture.width > size) {
+    const half = document.createElement('canvas');
+    half.width = half.height = picture.width / 2;
+    const pen = half.getContext('2d');
+    pen.imageSmoothingQuality = 'high';
+    pen.drawImage(picture, 0, 0, half.width, half.height);
+    picture = half;
+  }
+  return picture;
+};
+const save = new URLSearchParams(location.search).has('save');
+for (const [name, groups] of Object.entries(CURSORS)) {
+  const strokes = groups.flatMap(group => [...group.map(([dark]) => dark), ...group.map(([, pale]) => pale)]),
+    whole = paintFlat(strokes, 1024);
+  document.body.append(smaller(whole, 128));
+  for (const [size, end] of [[64, '-2x'], [32, '']]) {
+    const sheet = smaller(whole, size);
+    document.body.append(sheet);
+    if (!save) continue;
+    const body = await new Promise(resolve => sheet.toBlob(resolve, 'image/webp', 1));
+    await fetch(`/shot?name=cursor-${name}${end}`, {method: 'POST', body});
+  }
+}
+window.done = true;
+</script>
+</body>
+</html>

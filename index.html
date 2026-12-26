@@ -29,11 +29,31 @@
    one letter in a word each a painting of its own */
 @font-face{font-family:Brush;src:url(fonts/LandskipBrush-Regular.woff2) format('woff2');font-display:block}
 html,body{margin:0;height:100%;overflow:hidden;background:#1f2b35;transition:background-color .9s ease;color:#f3e9d6;font:15px/1.35 Brush,system-ui,sans-serif}
-#gl{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+/* THE MOUSE CURSORS, painted with the brush of the picture (tools/cursors.html): the picture, and where in its 32 pixels it points. The
+   page names them all, though it shows but the first: so the browser has fetched each before it is wanted, and none comes in late */
+:root{
+ --open:url(pictures/ui/cursor-open.webp) 16 16;
+ --fist:url(pictures/ui/cursor-fist.webp) 16 16;
+ --ring:url(pictures/ui/cursor-ring.webp) 16 16;
+ --point:url(pictures/ui/cursor-point.webp) 11 2;
+ --arrow:url(pictures/ui/cursor-arrow.webp) 4 3;
+}
+@supports (cursor:image-set(url(a) 1x) 0 0,auto){:root{
+ --open:image-set(url(pictures/ui/cursor-open.webp) 1x,url(pictures/ui/cursor-open-2x.webp) 2x) 16 16;
+ --fist:image-set(url(pictures/ui/cursor-fist.webp) 1x,url(pictures/ui/cursor-fist-2x.webp) 2x) 16 16;
+ --ring:image-set(url(pictures/ui/cursor-ring.webp) 1x,url(pictures/ui/cursor-ring-2x.webp) 2x) 16 16;
+ --point:image-set(url(pictures/ui/cursor-point.webp) 1x,url(pictures/ui/cursor-point-2x.webp) 2x) 11 2;
+ --arrow:image-set(url(pictures/ui/cursor-arrow.webp) 1x,url(pictures/ui/cursor-arrow-2x.webp) 2x) 4 3;
+}}
+html{cursor:var(--arrow),var(--open),var(--fist),var(--ring),var(--point),default}
+:is(#gl,#ball){cursor:var(--open),grab}
+:is(a,button,#ball.mark){cursor:var(--point),pointer}
+#ball:active{cursor:var(--fist),grabbing}
 /* the pointer is on the picture too: it goes when the mouse rests, as all else does */
 html:not(.earth) body:not(.awake) #gl:not(.steer,.drag){cursor:none}
-#gl.steer{cursor:crosshair}
-#gl.drag{cursor:grabbing}
+#gl.steer{cursor:var(--ring),crosshair}
+#gl.drag{cursor:var(--fist),grabbing}
 /* everything over the picture shows only while the mouse moves, and comes and goes slowly */
 .ui{position:fixed;opacity:0;visibility:hidden;transition:opacity 1.6s ease,visibility 0s 1.6s;pointer-events:none}
 body.awake .ui{opacity:1;visibility:visible;transition:opacity .7s ease,visibility 0s}
@@ -41,7 +61,7 @@ body.awake .ui.live{pointer-events:auto}
 /* --paper: the colour of the panels, the air of the world on the easel, dimmer at night (tone in ui.js) */
 :root{--paper:247,249,251;--ink:#1f2b35;--soft:#46545f;--light:#f2f5f7;
  --shade:0 1px 2px rgba(12,17,22,.75),0 0 6px rgba(12,17,22,.55),0 0 16px rgba(12,17,22,.6),0 0 36px rgba(12,17,22,.45)}
-button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;font:inherit;color:inherit;background:none;border:0;padding:0;margin:0}
 button:focus{outline:none}
 button:focus-visible,a:focus-visible{outline:2px solid #3d6b8c;outline-offset:1px;border-radius:8px}
 

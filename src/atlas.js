@@ -60,7 +60,7 @@ const PARTS = `
 <div class="ask"><h2>Where shall it be?</h2><p>Every mark is a real place, with the plants and animals that live there.
 Choose one, and a season.</p></div>
 <div class="place wash"><div class="view"></div><h2></h2><p class="story"></p><p class="where"></p><p class="who"></p>
-<div class="seasons"></div><p class="near"></p></div>
+<p class="worlds"></p><div class="seasons"></div><p class="near"></p></div>
 <div class="ways"><button type="button" id="again"></button><button type="button" id="anywhere">Anywhere</button><button type="button" id="all" aria-expanded="false">All places</button></div></div>`;
 const capital = text => text[0].toUpperCase() + text.slice(1);
 let earth, ball, tag;
@@ -252,14 +252,20 @@ function closeBy(choice) {
     .sort((a, b) => far(a) - far(b))
     .slice(0, 2);
 }
+/* what one may get: it is not for the visitor to choose, and the card says so. Nothing where all worlds are called
+   alike */
+function chanceOf({titles, more}) {
+  const names = more ? [...titles, 'another'] : titles;
+  return names.length < 2 ? '' : `By chance one of these: ${names.slice(0, -1).join(', ')} or ${names.at(-1)}.`;
+}
 let told = null;
 function tell() {
   const choice = pointed || picked,
     text = choice ? about(choice.biome, choice.place) : null,
     card = earth.querySelector('.place'),
-    [head, story, where, who, seasons, near] = ['h2', '.story', '.where', '.who', '.seasons', '.near'].map(name =>
-      card.querySelector(name)
-    );
+    [head, story, where, who, worlds, seasons, near] = [
+      'h2', '.story', '.where', '.who', '.worlds', '.seasons', '.near'
+    ].map(name => card.querySelector(name));
   for (const button of earth.querySelectorAll('[data-biome]')) {
     button.classList.toggle('on', !!choice && button.dataset.biome === choice.biome);
     button.setAttribute('aria-pressed', String(!!picked && button.dataset.biome === picked.biome));
@@ -274,6 +280,7 @@ function tell() {
   story.textContent = text.story[0] || '';
   where.textContent = text.where.map(capital).join(' · ');
   who.textContent = text.animals.join(', ');
+  worlds.textContent = chanceOf(text.worlds);
   seasons.replaceChildren(
     ...text.seasons.map(({key, name}) => {
       const button = document.createElement('button');

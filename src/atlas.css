@@ -31,6 +31,7 @@ html.earth:not(.leaving) #bar,html.earth:not(.leaving) #more.open{opacity:1;visi
 #earth h2{font:400 25px/1.2 Brush,cursive;margin:0 0 2px}
 #earth .place p,#earth .ask p{margin:0;font-size:14px;line-height:1.35}
 #earth .ask p,#earth .where{color:var(--soft)}
+#earth .worlds:empty{display:none}
 #earth .where{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 /* the names of all regions: until they are asked for (html.listed) only the keyboard and who listens to a page have them (atlas.js) */
 .earth:not(.listed) #earth .places{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -82,6 +83,7 @@ html.earth:not(.leaving) #bar,html.earth:not(.leaving) #more.open{opacity:1;visi
 #earth .place p{font-size:calc(11px + var(--card)*.0145);line-height:1.4;margin:0 10px}
 #earth .place .story{margin-bottom:9px}
 #earth .place .who{margin-top:6px}
+#earth .place .worlds{margin-top:9px}
 #earth .seasons{margin:14px 6px 0;gap:6px}#earth .seasons button{padding:8px 14px;font-size:calc(11px + var(--card)*.0125)}
 #earth .place .near{margin-top:11px}}
 /* narrower */
@@ -96,7 +98,7 @@ html.earth:not(.leaving) #bar,html.earth:not(.leaving) #more.open{opacity:1;visi
 @media (min-width:900px) and (min-height:521px) and (max-height:719px){
 .opening #brand{top:18px}#brand img{width:64px;height:64px}#brand h1{font-size:40px}
 #earth .place{top:76px}#earth .view{aspect-ratio:auto;height:calc(100vh - 510px);min-height:76px;margin-bottom:8px}
-#earth .place p{font-size:14.5px;line-height:1.35}#earth .place .story{margin-bottom:5px}#earth .place .who{margin-top:3px}#earth .where{-webkit-line-clamp:2}
+#earth .place p{font-size:14.5px;line-height:1.35}#earth .place .story{margin-bottom:5px}#earth .place .who{margin-top:3px}#earth .place .worlds{margin-top:5px}#earth .where{-webkit-line-clamp:2}
 #earth .seasons{margin-top:9px}#earth .seasons button{padding:6px 12px}#earth .place .near{margin-top:7px}}
 @media (min-width:900px) and (min-height:521px) and (max-height:599px){#earth .view{display:none}.listed #earth .ask{display:none}}
 
@@ -111,7 +113,7 @@ html.earth:not(.leaving) #bar,html.earth:not(.leaving) #more.open{opacity:1;visi
 .earth #earth{right:36px;bottom:32px;width:340px;padding:6px 6px 4px}
 .earth #ball{left:20px;right:410px;top:20px;bottom:20px}.opening #ball{top:90px}
 #earth .place,#earth .ask{padding:4px 10px 0;box-sizing:border-box}
-#earth .story{margin-bottom:5px!important}#earth .who{margin-top:3px!important}
+#earth .story{margin-bottom:5px!important}#earth .who,#earth .worlds{margin-top:3px!important}
 #earth .seasons{margin-top:11px}#earth .near{margin-top:7px!important}
 /* the names take the place of the card, until one is chosen */
 .listed #earth .place,.listed #earth .ask,.earth.listed #earth:not(.none) .place{display:none}
@@ -123,25 +125,25 @@ html.earth:not(.leaving) #bar,html.earth:not(.leaving) #more.open{opacity:1;visi
 .earth #earth{left:22px;right:22px;width:auto;bottom:18px;padding:2px 2px 0}
 .earth #brand{left:16px;top:10px;gap:9px}
 #brand img{width:50px;height:50px}#brand h1{font-size:30px}#brand p{font-size:13px;line-height:1.2;margin:0;white-space:nowrap}
-/* as high with a card as without one, or the globe above it would jump */
-#earth .place,#earth .ask{height:240px}
-.listed #earth .places{columns:3;column-gap:0;min-height:240px;box-sizing:border-box}#earth .places button{font-size:13px;padding:5px 6px;overflow:hidden;text-overflow:ellipsis}
-#earth h2{font-size:21px;margin:0}#earth .place p,#earth .ask p{font-size:13px}#earth .where{-webkit-line-clamp:2}
+/* as high with a card as without one, or the globe above it would jump. What worlds one may get comes before where it lies: the globe shows that */
+#earth .place .where{display:none}
+#earth .place,#earth .ask{height:270px}
+.listed #earth .places{columns:3;column-gap:0;min-height:270px;box-sizing:border-box}#earth .places button{font-size:13px;padding:5px 6px;overflow:hidden;text-overflow:ellipsis}
+#earth h2{font-size:21px;margin:0}#earth .place p,#earth .ask p{font-size:13px}
 #earth .seasons button{padding:10px 12px;font-size:14px}
 #earth .ways{margin-top:9px;padding-top:8px;padding-left:4px}#earth .ways button{padding:10px 12px;font-size:13px}}
 /* a tablet held upright has room for the picture too */
-@media (min-width:681px) and (max-width:1090.98px) and (min-height:899.02px){.listed #earth .places{min-height:264px}#earth .places button{font-size:15.5px;padding:3px 10px}
-#earth .place,#earth .ask{height:264px}#brand p{font-size:14.5px}
+@media (min-width:681px) and (max-width:1090.98px) and (min-height:899.02px){.listed #earth .places{min-height:282px}#earth .places button{font-size:15.5px;padding:3px 10px}
+#earth .place,#earth .ask{height:282px}#brand p{font-size:14.5px}
 #earth .place{padding-left:372px}#earth .view{display:block;position:absolute;left:4px;top:8px;width:350px;height:230px}#earth .place{position:relative}
 #earth h2{font-size:27px}#earth .place p,#earth .ask p{font-size:15px}}
 @media (max-width:680px) and (max-height:760px){
-#earth .story{display:none}#earth .place,#earth .ask{height:176px}#earth .places button{font-size:12.5px;padding:3px 5px}.listed #earth .places{min-height:176px}
-#earth .where{-webkit-line-clamp:1}
+#earth .story{display:none}#earth .place,#earth .ask{height:196px}#earth .places button{font-size:12.5px;padding:3px 5px}.listed #earth .places{min-height:196px}
 /* four seasons may need two rows, and places close by have one of their own: the card is crowded then (tell in atlas.js) */
 #earth .place.crowded .who{display:none}
 #brand img{width:42px;height:42px}#brand h1{font-size:25px}.earth #brand{top:8px}.earth #bar{top:4px;right:8px}.earth #ball{top:56px}}
 @media (max-width:680px) and (max-height:600px){
-#earth .place,#earth .ask{height:160px}#earth h2{font-size:20px}
+#earth .place,#earth .ask{height:188px}#earth h2{font-size:20px}
 #earth .seasons button{padding:8px 10px;font-size:13px}#earth .seasons{gap:4px}
 #earth .ways{margin-top:7px;padding-top:7px}#earth .ways button{padding:8px 11px}
 }

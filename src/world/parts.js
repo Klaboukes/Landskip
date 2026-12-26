@@ -4,7 +4,7 @@
 // lives where was looked up kind by kind: docs/RANGES.md.
 //
 //   key      its name in the code
-//   where    its name under the title of the world; bySea: the same where its sea is painted (reef, in nature.js)
+//   where    its name in the panel of the place; bySea: the same where its sea is painted (reef, in nature.js)
 //   weight   how often it is drawn against the others (1)
 //   layouts  the shapes its worlds have, seasons: the seasons, if not all of the region's. For every shape a region
 //            has, in each season, there is a part (tools/checks.mjs looks)

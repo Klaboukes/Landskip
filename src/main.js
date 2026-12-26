@@ -14,6 +14,7 @@ import {goesUp} from './animals/rising.js';
 import {comesOver} from './animals/skeins.js';
 import {visit, visitOf, meet, names, send, tend, space, OWN, ponder, pondering, drop, wheel} from './eye/visit.js';
 import {fill, mark, tone, caption, describe, count, say, turnTo, isOnTop} from './ui.js';
+import {placeNameOf} from './world/places.js';
 import * as atlas from './atlas.js';
 import * as wait from './wait.js';
 import {coloursOf} from './paint/coming.js';
@@ -228,7 +229,7 @@ const ownLook = {G: null, first: null, on: 0, wait: 25, why: '', off: false};
 const $ = id => document.getElementById(id);
 /* where one is, and the season, the hour and the weather there */
 const hereNow = () => (paint.day && paint.hourWords) || W.sub,
-  lineUnder = said => W.where[0].toUpperCase() + W.where.slice(1) + ' · ' + said;
+  lineUnder = said => placeNameOf(W) + ' · ' + said;
 function sayNow(said) {
   $('sub').textContent = lineUnder(said);
   $('now').textContent = said[0].toUpperCase() + said.slice(1);

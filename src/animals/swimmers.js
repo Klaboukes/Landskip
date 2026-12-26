@@ -14,6 +14,7 @@
 import {TAU, SEA, lerp, smooth, times, mix3} from '../world/world.js';
 import {put, lie} from '../paint/brush.js';
 import {lit, SUNH, cam, LIGHT, WIND} from '../paint/paint.js';
+import {drift} from './supple.js';
 
 const random = Math.random,
   PI = Math.PI,
@@ -169,12 +170,13 @@ export const swimFrame = frame;
    the nod of its head. Out in pose, along the bird and up from the water, in shares of its size: 0 the body's tilt
    (less than 0: breast down); 1 how far it has gone down; 2,3 the base of the neck; 4,5 the middle of the neck; 6,7 the
    back of the head; 8 which way the head points */
-function solve(pose, build, feedMode, reach, alert, dive, nod, sleep) {
+/* rock: how far the water tips it, its breast up */
+function solve(pose, build, feedMode, reach, alert, dive, nod, sleep, rock) {
   const reachEase = ease(reach),
     diveEase = ease(dive),
     headEase = ease(Math.min(1, dive * 2.5));
-  let tilt = 0;
-  if (feedMode === 'upend') tilt = -1.3 * reachEase;
+  let tilt = rock;
+  if (feedMode === 'upend') tilt -= 1.3 * reachEase;
   tilt -= 0.3 * diveEase;
   const lift = -diveEase * (build.up[1] + build.hd * 1.6 + build.bh + 0.05) * 1.1,
     cosTilt = Math.cos(tilt),
@@ -300,7 +302,7 @@ function sit(animal, build, dt, rest) {
   animal.alertShown += (animal.al1 - animal.alertShown) * rate;
   animal.sl1 += (animal.tucked - animal.sl1) * rate;
   animal.sl += (animal.sl1 - animal.sl) * rate;
-  solve(animal.ps, build, null, 0, animal.alertShown, 0, 0, animal.sl);
+  solve(animal.ps, build, null, 0, animal.alertShown, 0, 0, animal.sl, 0);
 }
 export function paddle(group, animal, def, dt, fits, time) {
   const size = def.size * animal.s,
@@ -376,7 +378,7 @@ export function paddle(group, animal, def, dt, fits, time) {
       }
       wantReach = animal.gt;
     } else if (mode === 'dabble') {
-      wantReach = 1;
+      wantReach = 1 - 0.16 * (0.5 + 0.5 * drift(time, animal.seed, 3, 2.4));
       wantSpeed = cruise * 0.22;
       wantCurve = Math.sin(time * 0.23 + animal.ph * 5) * 0.6 * maxCurve;
     } else if (mode === 'scoop') {
@@ -491,10 +493,9 @@ export function paddle(group, animal, def, dt, fits, time) {
   const alertRate = Math.min(1, dt * 0.6);
   animal.al1 += ((animal.al || animal.st || animal.feedMode ? 1 : 0) - animal.al1) * alertRate;
   animal.alertShown += (animal.al1 - animal.alertShown) * alertRate;
-  /* the head of a coot goes to and fro with each stroke of its feet */
-  animal.nod = build.nod
-    ? build.nod * 0.06 * Math.sin(animal.cycle * TAU) * Math.min(1, animal.v / cruise) * (1 - animal.g)
-    : 0;
+  /* the head of a coot goes to and fro with each stroke of its feet; of any other a little */
+  animal.nod =
+    (build.nod || 0.22) * 0.06 * Math.sin(animal.cycle * TAU) * Math.min(1, animal.v / cruise) * (1 - animal.g);
   /* the trail of the wake */
   animal.tt += dt;
   if (animal.tt >= TREC || !animal.trailCount) {
@@ -509,7 +510,10 @@ export function paddle(group, animal, def, dt, fits, time) {
   animal.sl1 += ((animal.tucked && !animal.st ? 1 : 0) - animal.sl1) * alertRate;
   animal.sl += (animal.sl1 - animal.sl) * alertRate;
   if (animal.sl < 0.002 && !animal.tucked) animal.sl = 0;
-  solve(animal.ps, build, animal.pm, animal.g, animal.alertShown, animal.dv, animal.nod, animal.sl);
+  /* the small waves tip it, and its neck sinks a little and is drawn up again */
+  const rock = 0.035 * drift(time, animal.seed, 2, 1.5) * (1 - animal.g),
+    awake = animal.alertShown * (1 - 0.16 * (0.5 + 0.5 * drift(time, animal.seed, 4, 0.45)));
+  solve(animal.ps, build, animal.pm, animal.g, awake, animal.dv, animal.nod, animal.sl, rock);
 }
 /* come to a rest at the place it has reached: it feeds there, or rests */
 function arrive(animal, def, build, rest) {
@@ -835,9 +839,14 @@ export function swimmer(layer, waterStrokes, opacity, birthSecond, animal, def, 
   strokeSeed = animal.seed;
   aheadX = Math.cos(animal.h);
   aheadZ = Math.sin(animal.h);
-  originX = animal.x;
-  originY = animal.sits ? animal.y : SEA + Math.sin(time * 1.1 + animal.ph * 3) * 0.006 * size;
-  originZ = animal.z;
+  /* it rides on the small waves, never twice alike; and each push of its feet takes it on a little, now from the one
+     side and now from the other */
+  const paddles = animal.sits ? 0 : Math.min(1, (animal.v || 0) / (0.4 * Math.sqrt(size))),
+    surges = 0.008 * size * paddles * Math.sin(animal.cycle * TAU + 1),
+    sways = 0.007 * size * paddles * Math.sin(animal.cycle * PI);
+  originX = animal.x + aheadX * surges - aheadZ * sways;
+  originY = animal.sits ? animal.y : SEA + drift(time, animal.seed, 1, 1.5) * 0.013 * size;
+  originZ = animal.z + aheadZ * surges + aheadX * sways;
   const vx = cam.x - animal.x,
     vy = cam.y - originY,
     vz = cam.z - animal.z,

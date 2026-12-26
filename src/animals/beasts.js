@@ -17,6 +17,7 @@ import {elephant} from './elephants.js';
 import {heavy} from './heavies.js';
 import {rooTall} from './kangaroos.js';
 import {lemurTall} from './lemurs.js';
+import {liftOf, drift, easeOf, carried, carriedSide, carriedDrop, swishOf} from './supple.js';
 
 const random = Math.random,
   PI = Math.PI,
@@ -848,6 +849,7 @@ function stand(animal, def, size, build, rest) {
     animal.t = 40 + random() * 260;
     lieDown(animal, def);
   } else if (animal.lies === undefined) animal.lies = 0;
+  animal.still = 0;
   animal.napping = animal.napping || 0;
   animal.lieShare = animal.li1 = animal.lies;
   animal.napShare = animal.na1 = animal.napping;
@@ -901,6 +903,11 @@ function step(animal, def, size, build, dt, walkPace, walkStride) {
       ? (stride / animal.v) * lerp(build.sw, 0.7, smooth(1, 4.7, speedRatio))
       : (build.sw * walkStride) / walkPace,
     overstep = (stride - animal.v * swingTime) * 0.5 * smooth(0, 0.3, walkShare);
+  /* one that has come to a stand with its legs as the last step left them sets them under it after a moment, one by
+     one */
+  const rests = speedRatio < 0.03 && !animal.lies && !animal.up && !animal.pw && !(animal.pounceClock > 0);
+  animal.still = rests ? animal.still + dt : 0;
+  let gathers = animal.still > 1 + 3 * animal.r && !build.hop && animal.lieShare < 0.01 && animal.sitShare < 0.01;
   let sumY = 0,
     sumPitch = 0;
   floorHeight = animal.fl === undefined ? -1e9 : animal.fl;
@@ -924,7 +931,12 @@ function step(animal, def, size, build, dt, walkPace, walkStride) {
     if (swing >= 1) {
       const due = Math.floor(animal.cycle - (gallop > 0 ? lerp(order[i], GALLOP_ORDER[i], gallop) : order[i]));
       /* its turn has come, or the body has gone too far from it */
-      if (due > feet[offset + 7] || Math.hypot(feet[offset] - homeX, feet[offset + 1] - homeZ) > 0.6 * size) {
+      if (
+        due > feet[offset + 7] ||
+        Math.hypot(feet[offset] - homeX, feet[offset + 1] - homeZ) > (gathers ? 0.15 : 0.6) * size
+      ) {
+        if (gathers) animal.still = 0;
+        gathers = false;
         feet[offset + 7] = Math.max(due, feet[offset + 7]);
         feet[offset + 3] = feet[offset];
         feet[offset + 4] = feet[offset + 1];
@@ -1616,7 +1628,6 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
   strokeSeed = animal.seed;
   aheadX = Math.cos(animal.h);
   aheadZ = Math.sin(animal.h);
-  originX = animal.x;
   /* one that lies is lower by as much as its belly is off the ground; groundUp: where the ground is, from there */
   /* how far its fore legs and its hind legs have folded: a cow goes down on its knees first and gets up rump first, so in
      between its rump is the higher end; one with paws, or a horse, has its forehand the higher */
@@ -1628,8 +1639,29 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
     /* up: how the body leans then; down: where the ground is from there, under its middle */
     lieLean = (build.lied * (lieHind - lieFore)) / (build.hf[1] - build.hf[0]),
     lieGround = build.lied * lieHind + lieLean * build.hf[0];
-  originY = animal.by + (animal.gy || 0) - lieGround * size;
-  originZ = animal.z;
+  /* THE TRUNK IS NOT ON RAILS (supple.js): at a walk the shoulders and the croup each rise over the leg that carries
+     them and sink between two steps, a quarter of a stride apart, so that the back rocks, and they lean over the feet
+     that are down; as it stands its weight goes slowly from side to side, and it breathes. The feet stay where they
+     are. At a gallop the body has its own way of going (step), and one that lies, sits up or swims does none of this
+     */
+  const loose =
+      (1 - (animal.gal || 0)) * (1 - lieShare) * (1 - (animal.sitShare || 0)) * (1 - (animal.hu || 0)) *
+      (build.hop || animal.pounceClock > 0 ? 0 : 1),
+    goes = Math.min(1, animal.v / (0.3 * size)),
+    rides = loose * easeOf((build.pace * 1.15) / (build.str * Math.sqrt(size)), 1.8);
+  carried(animal.ft, 1, 3, animal.x, animal.z, aheadX, aheadZ, build.hf[1] * size, build.fore.ru * size);
+  const foreSide = carriedSide,
+    foreDrop = carriedDrop;
+  carried(animal.ft, 0, 2, animal.x, animal.z, aheadX, aheadZ, build.hf[0] * size, build.hind.ru * size);
+  const swayPitch = (rides * 0.6 * (carriedDrop - foreDrop)) / ((build.hf[1] - build.hf[0]) * size),
+    swayUp =
+      -rides * 0.6 * foreDrop - swayPitch * build.hf[1] * size +
+      loose * 0.002 * size * Math.sin((time * 1.6) / Math.sqrt(size) + animal.ph),
+    swaySide =
+      rides * 0.13 * (carriedSide + foreSide) + loose * ((1 - goes) * 0.012 * size * drift(time, animal.seed, 1, 0.4));
+  originX = animal.x - aheadZ * swaySide;
+  originY = animal.by + (animal.gy || 0) - lieGround * size + swayUp;
+  originZ = animal.z + aheadX * swaySide;
   const viewX = cam.x - animal.x,
     viewY = cam.y - animal.by - size * 0.6,
     viewZ = cam.z - animal.z,
@@ -1702,7 +1734,7 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
     farCapeColour = mix3(shade(capeAlbedo, farShade), capeColour1, faceOn * 0.75),
     darkColour = shade(times(headAlbedo, 0.32), nearShade),
     paleColour = def.pale ? shade(def.coat2, nearShade) : null;
-  pitch = animal.pitch + (animal.gp || 0) + (animal.hu || 0) * (build.swt || 0.1) + lieLean;
+  pitch = animal.pitch + (animal.gp || 0) + (animal.hu || 0) * (build.swt || 0.1) + lieLean + swayPitch;
   const gallop = animal.gal || 0; /* one that swims lies in the water with its forehand high */
   /* THE LEGS: fold each from its root on the body to where its foot is */
   const feet = animal.ft,
@@ -1722,10 +1754,10 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
     const offset = i * 9,
       isFore = i & 1,
       chain = isFore ? build.fore : build.hind,
-      footDx = feet[offset] - animal.x,
-      footDz = feet[offset + 1] - animal.z,
+      footDx = feet[offset] - originX,
+      footDz = feet[offset + 1] - originZ,
       swing = feet[offset + 6],
-      swingLift = swing < 1 ? Math.sin(PI * swing) : 0;
+      swingLift = liftOf(swing);
     let along = (footDx * aheadX + footDz * aheadZ) / size,
       up = (feet[offset + 2] - originY) / size + build.lift * swingLift * (1 + 2.2 * gallop) - along * pitch;
     let footOut = -footDx * aheadZ + footDz * aheadX;
@@ -1885,7 +1917,7 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
      high (headRaise: one that swims) */
   const headRaise = animal.hu || 0,
     nod =
-      Math.sin(animal.cycle * 2 * TAU + 1) * 0.03 * Math.min(1, (animal.v * 3) / size) * (1 - gallop) -
+      Math.sin(animal.cycle * 2 * TAU + 1) * 0.04 * Math.min(1, (animal.v * 3) / size) * (1 - gallop) -
       Math.cos(animal.cycle * TAU - 0.05 * TAU) * 0.09 * gallop * (1 - headRaise),
     sitTurn = isSitting ? build.sita * sitShare : 0,
     browse = animal.b || 0,
@@ -1899,6 +1931,7 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
     neckAngleBrowse = browsing ? lerp(neckAngleUp, reachNeck, browse) : neckAngleUp,
     faceAngleBrowse = browsing ? lerp(build.face, reachFace, browse) : build.face,
     napShare = animal.napShare || 0,
+    stirs = (1 - napShare) * (1 - gallop) * (1 - browse) * (1 - headRaise),
     /* a bison, an ox, a muskox: the head hangs below the back; lying down it has to be held up, or it is in the ground */
     hangsHead = build.foot === 'hoof' && build.up < 0.3,
     neckAngleNap = napShare
@@ -1907,6 +1940,9 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
     neckAngle =
       lerp(lerp(neckAngleBrowse, neckAngleGraze, grazeShare), neckAngleNap, napShare) +
       nod * (1 - browse) +
+      /* the neck gives as the shoulders rock; awake it is carried now a little higher, now lower */
+      -0.8 * swayPitch +
+      stirs * 0.055 * drift(time, animal.seed, 4, 0.45) * (1 - grazeShare) +
       headRaise * (Math.max(neckAngleUp, build.swn || 0.92) - neckAngleUp) +
       /* one that lies awake looks about over its paws */
       (build.foot !== 'hoof' ? 0.45 : hangsHead ? 0.5 : 0.1) * lieShare * (1 - napShare) * (1 - grazeShare) -
@@ -1914,6 +1950,8 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
     faceAngle =
       lerp(lerp(faceAngleBrowse, build.graze, grazeShare), -0.1, napShare) +
       (hangsHead ? 0.45 : 0) * lieShare * (1 - napShare) * (1 - grazeShare) +
+      stirs * (0.05 * drift(time, animal.seed, 5, 0.6) * (1 - grazeShare) +
+        0.06 * drift(time, animal.seed, 6, 2.6) * grazeShare) +
       headRaise * ((build.swf || -0.12) - build.face) -
       sitTurn,
     faceCos = Math.cos(faceAngle),
@@ -2269,7 +2307,8 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
   {
     const tailRootAlong = -0.47 * bodyLength,
       tailRootUp = (topLine(-0.47) - 0.03) * size,
-      tailSwing = Math.sin(time * 1.3 + animal.ph) * size * 0.04,
+      tailSwing = swishOf(time, animal) * size * 0.04,
+      tipSwing = swishOf(time, animal, 0.25) * size * 0.04,
       tailKind = build.tail,
       tailColour = shade(def.mane || times(def.coat, 0.6), nearShade),
       /* of one that lies the tail is on the ground: no lower than that */
@@ -2279,7 +2318,7 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
     if (tailKind === 'tuft')
       stroke(
         tailRootAlong, tailRootUp, 0, tailRootAlong - 0.05 * size, onFloor(tailRootUp - 0.26 * size), tailSwing,
-        tailRootAlong - lerp(0.035, 0.2, lieHind) * size, onFloor(tailRootUp - 0.5 * size), tailSwing * 2, size * 0.035,
+        tailRootAlong - lerp(0.035, 0.2, lieHind) * size, onFloor(tailRootUp - 0.5 * size), tipSwing * 2, size * 0.035,
         tailColour, tailColour, 1, 0.4, 0, bodyDetail
       );
     else if (tailKind === 'switch') {
@@ -2291,22 +2330,22 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
       );
       stroke(
         tailRootAlong - 0.055 * size - stream * 0.14, tailRootUp - 0.22 * size + stream * 0.11, tailSwing * 0.8,
-        tailRootAlong - 0.075 * size - stream * 0.34, tailRootUp - 0.43 * size + stream * 0.24, tailSwing * 1.5,
-        tailRootAlong - 0.06 * size - stream * 0.52, tailRootUp - 0.64 * size + stream * 0.3, tailSwing * 2,
+        tailRootAlong - 0.075 * size - stream * 0.34, tailRootUp - 0.43 * size + stream * 0.24, tipSwing * 1.5,
+        tailRootAlong - 0.06 * size - stream * 0.52, tailRootUp - 0.64 * size + stream * 0.3, tipSwing * 2,
         size * 0.075, tailColour, tailColour, 2, 0.45, 0, bodyDetail
       );
     }
     else if (tailKind === 'brush')
       stroke(
         tailRootAlong + 0.03 * size, tailRootUp - 0.03 * size, 0, tailRootAlong - 0.2 * size, tailRootUp - 0.14 * size,
-        tailSwing, tailRootAlong - 0.44 * size, tailRootUp - 0.3 * size, tailSwing * 2, bodyDepth * 0.5, bodyColour1,
+        tailSwing, tailRootAlong - 0.44 * size, tailRootUp - 0.3 * size, tipSwing * 2, bodyDepth * 0.5, bodyColour1,
         times(bodyColour1, 1.2), 2, 0.3, 0, bodyDetail
       );
     else if (tailKind === 'long')
       stroke(
         tailRootAlong, tailRootUp, 0, tailRootAlong - 0.24 * size, onFloor(tailRootUp - 0.4 * size), tailSwing,
         tailRootAlong - lerp(0.46, 0.62, lieHind) * size, onFloor(tailRootUp - lerp(0.3, 0.42, lieHind) * size),
-        tailSwing * lerp(2, 3, lieHind), size * 0.06, bodyColour1, bodyColour1, 0,
+        tipSwing * lerp(2, 3, lieHind), size * 0.06, bodyColour1, bodyColour1, 0,
         0.3, 0, bodyDetail
       );
     else if (tailKind === 'bob')
@@ -2369,15 +2408,16 @@ export function beast(layer, baseOpacity, born, animal, def, time) {
   if (build.tail === 'tuft') {
     const tailRootAlong = -0.47 * bodyLength,
       tailRootUp = (topLine(-0.47) - 0.03) * size,
-      tailSwing = Math.sin(time * 1.3 + animal.ph) * size * 0.04,
+      tailSwing = swishOf(time, animal) * size * 0.04,
+      tipSwing = swishOf(time, animal, 0.25) * size * 0.04,
       out = lieHind * 0.18 * size,
       floor = lieHind > 0 ? (lieGround + lieLean * 0.55 * lengthShare + 0.035) * size : -1e9,
       onFloor = up => (up < floor ? lerp(up, floor, lieHind) : up);
     strokeIndex = 67;
     stroke(
-      tailRootAlong - 0.04 * size - out * 0.7, onFloor(tailRootUp - 0.42 * size), tailSwing * 1.7,
-      tailRootAlong - 0.035 * size - out, onFloor(tailRootUp - 0.5 * size), tailSwing * 2,
-      tailRootAlong - 0.03 * size - out * 1.4, onFloor(tailRootUp - 0.6 * size), tailSwing * 2.3,
+      tailRootAlong - 0.04 * size - out * 0.7, onFloor(tailRootUp - 0.42 * size), tipSwing * 1.7,
+      tailRootAlong - 0.035 * size - out, onFloor(tailRootUp - 0.5 * size), tipSwing * 2,
+      tailRootAlong - 0.03 * size - out * 1.4, onFloor(tailRootUp - 0.6 * size), tipSwing * 2.3,
       size * 0.075, darkColour, darkColour, 2, 0.4, 0, midDetail
     );
   }
@@ -3339,7 +3379,8 @@ function lynxCoat(
     seed = animal.seed,
     tailRootAlong = -0.47 * bodyLength,
     tailRootUp = (topLine(-0.47) - 0.03) * size,
-    tailSwing = Math.sin(time * 1.3 + animal.ph) * size * 0.04;
+    tailSwing = swishOf(time, animal) * size * 0.04,
+    tipSwing = swishOf(time, animal, 0.25) * size * 0.04;
   strokeIndex = 170;
   stroke(
     tailRootAlong - 0.052 * size, tailRootUp - 0.18 * size, tailSwing * 0.6, tailRootAlong - 0.066 * size,
@@ -3496,15 +3537,16 @@ function islandfoxCoat(
   /* the tail: its line runs as the brush's does in beast */
   const rootAlong = -0.47 * bodyLength,
     rootUp = (topLine(-0.47) - 0.03) * size,
-    tailSwing = Math.sin(time * 1.3 + animal.ph) * size * 0.04;
+    tailSwing = swishOf(time, animal) * size * 0.04,
+    tipSwing = swishOf(time, animal, 0.25) * size * 0.04;
   stroke(
     rootAlong - 0.06 * size, rootUp - 0.13 * size, 0, rootAlong - 0.18 * size, rootUp - 0.21 * size, tailSwing,
-    rootAlong - 0.38 * size, rootUp - 0.31 * size, tailSwing * 1.8, bodyDepth * 0.17, rusty(0.7, 1), rusty(0.9, 0.95),
+    rootAlong - 0.38 * size, rootUp - 0.31 * size, tipSwing * 1.8, bodyDepth * 0.17, rusty(0.7, 1), rusty(0.9, 0.95),
     2, 0.5, 0.012, midDetail * 0.8
   );
   stroke(
     rootAlong + 0.02 * size, rootUp + 0.005 * size, 0, rootAlong - 0.22 * size, rootUp - 0.03 * size, tailSwing,
-    rootAlong - 0.45 * size, rootUp - 0.29 * size, tailSwing * 2, bodyDepth * 0.13, blackColour, blackColour, 2, 0.4,
+    rootAlong - 0.45 * size, rootUp - 0.29 * size, tipSwing * 2, bodyDepth * 0.13, blackColour, blackColour, 2, 0.4,
     0.02, midDetail
   );
   /* the grizzle: hairs with pale and with dark tips */
@@ -3561,7 +3603,8 @@ function hareCoat(animal, def, build, size, bodyLength, midDetail, nearShade, sh
 function apeCoat(animal, def, build, size, bodyLength, bodyDepth, time, midDetail, nearShade, shade, bodyColour1) {
   const isBaboon = build.kind === 'baboon',
     sitShare = animal.sitShare || 0,
-    tailSwing = Math.sin(time * 1.1 + animal.ph) * size * 0.03 * (1 - sitShare),
+    tailSwing = swishOf(time, animal) * size * 0.03 * (1 - sitShare),
+    tipSwing = swishOf(time, animal, 0.25) * size * 0.03 * (1 - sitShare),
     tailLength = def.tail === 0 ? 0.14 : isBaboon ? 1 : 0.62,
     groundUp = animal.by - originY + 0.03 * size;
   strokeIndex = 170;
@@ -3582,7 +3625,7 @@ function apeCoat(animal, def, build, size, bodyLength, bodyDepth, time, midDetai
     );
     stroke(
       midAlong + 0.01 * size, midUp + 0.01 * size, tailSwing * 0.5, (midAlong + tipAlong) * 0.5 - 0.05 * size,
-      (midUp + tipUp) * 0.5 + 0.04 * size, tailSwing, tipAlong, tipUp, tailSwing * 1.6, size * 0.05, bodyColour1,
+      (midUp + tipUp) * 0.5 + 0.04 * size, tailSwing, tipAlong, tipUp, tipSwing * 1.6, size * 0.05, bodyColour1,
       bodyColour1, 1, 0.3, 0, 1
     );
   } else {
@@ -3591,7 +3634,7 @@ function apeCoat(animal, def, build, size, bodyLength, bodyDepth, time, midDetai
     stroke(
       rootAlong + 0.03 * size, rootUp, 0, rootAlong - 0.14 * size * tailLength,
       lerp(rootUp - 0.12 * size * tailLength, (rootUp + tipUp) * 0.5 - 0.02 * size, sitShare), tailSwing * 0.5,
-      tipAlong, tipUp, tailSwing * 1.5, size * (tailLength < 0.3 ? 0.07 : 0.05), bodyColour1, bodyColour1,
+      tipAlong, tipUp, tipSwing * 1.5, size * (tailLength < 0.3 ? 0.07 : 0.05), bodyColour1, bodyColour1,
       tailLength < 0.3 ? 0 : 1, 0.3, 0, 1
     );
   }
@@ -3610,7 +3653,8 @@ function apeCoat(animal, def, build, size, bodyLength, bodyDepth, time, midDetai
  */
 function bushTail(animal, def, build, size, bodyLength, bodyDepth, time, midDetail, nearShade, shade, bodyColour1) {
   const sitShare = build.sit ? animal.sitShare || 0 : 0,
-    tailSwing = Math.sin(time * 1.2 + animal.ph) * size * 0.03 * (1 - sitShare),
+    tailSwing = swishOf(time, animal) * size * 0.03 * (1 - sitShare),
+    tipSwing = swishOf(time, animal, 0.25) * size * 0.03 * (1 - sitShare),
     isTanuki = build.kind === 'tanuki',
     tailLength = (isTanuki ? 0.62 : 0.75) * size,
     groundUp = animal.by - originY + 0.04 * size,
@@ -3627,13 +3671,13 @@ function bushTail(animal, def, build, size, bodyLength, bodyDepth, time, midDeta
     midUp = (rootUp + tipUp) * 0.5 + tailLength * (isTanuki ? 0 : 0.08) * (1 - sitShare);
   stroke(
     rootAlong + 0.06 * size, rootUp + 0.02 * size, 0, midAlong, midUp, tailSwing * 0.5, tipAlong, tipUp,
-    tailSwing * 1.4, bodyDepth * (isTanuki ? 0.5 : 0.42), bodyColour1, times(bodyColour1, 0.8), 2, 0.3, 0, 1
+    tipSwing * 1.4, bodyDepth * (isTanuki ? 0.5 : 0.42), bodyColour1, times(bodyColour1, 0.8), 2, 0.3, 0, 1
   );
   if (midDetail > 0)
     stroke(
       lerp(midAlong, tipAlong, 0.35), lerp(midUp, tipUp, 0.35), tailSwing, lerp(midAlong, tipAlong, 0.72),
-      lerp(midUp, tipUp, 0.72), tailSwing * 1.2, lerp(midAlong, tipAlong, 1.08), lerp(midUp, tipUp, 1.08),
-      tailSwing * 1.4, bodyDepth * (isTanuki ? 0.27 : 0.22),
+      lerp(midUp, tipUp, 0.72), tipSwing * 1.2, lerp(midAlong, tipAlong, 1.08), lerp(midUp, tipUp, 1.08),
+      tipSwing * 1.4, bodyDepth * (isTanuki ? 0.27 : 0.22),
       tipColour, tipColour, 2, 0.35, 0.012, midDetail
     );
   sitting = was;

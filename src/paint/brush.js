@@ -1415,7 +1415,20 @@ ${curtainGLSL}
       stepPhase += since * 4.;
       float held = 1. - .7 * smoothstep(9., 6., left) * smoothstep(1.5, 3., left);
       beat = uBnK.w + uBnC.w * held * cos((since * uBnC.z + phase) * 6.2832);
+      /* and its body goes up as the wings push down */
+      y -= .014 * size * held * open * cos((since * uBnC.z + phase - .07) * 6.2832);
     }
+    /* AS IT WADES IT IS NOT ON RAILS (supple.js has the same for the birds painted one by one): twice in a round of
+       its feet the body rises over the leg that carries it (rides), once it leans over to that side (leans), both in
+       its own sizes; and it rocks a little, and stirs as it stands (tilts). The feet stay where they are */
+    float wades = abs(clamp(stand.w, -1., 1.)) * (1. - aloft),
+      round1 = (stepPhase * (stand.w < 0. ? -1. : 1.) - .34) * 6.2832,
+      stirs = .6 * sin(t * .53 + phase * 3.) + .4 * sin(t * .87 + own.y * 40.),
+      rides = .014 * wades * cos(2. * round1),
+      leans = .016 * wades * cos(round1) + .008 * stirs * (1. - aloft),
+      tilts = .045 * wades * sin(2. * round1 + .6)
+          + .035 * (1. - aloft) * sin(t * .41 + own.z * 30.) * (.6 + .4 * sin(t * .23 + phase));
+    y += rides * size;
     vec3 ahead = vec3(cos(h) * cos(pitch), sin(pitch), sin(h) * cos(pitch)),
       side = vec3(-sin(h), 0., cos(h)),
       up = cross(side, ahead);
@@ -1424,32 +1437,48 @@ ${curtainGLSL}
     side = flat0 * cos(roll) - up * sin(roll);
     up = up * cos(roll) + flat0 * sin(roll);
     /* it is laid out from its hip: ahead, up and to its side, in its own sizes */
-    vec3 hipAt = vec3(at.x, y, at.y);
+    vec3 hipAt = vec3(at.x, y, at.y) + flat0 * leans * size;
 #define BN(a, b, c) (hipAt + (ahead * (a) + up * (b) + side * (c)) * size)
     float dist = max(distance(hipAt, cameraPosition), .1),
       tall = uRes.y * .5 * projectionMatrix[1][1] * size / dist,
       shown = 1.,
       far = 1. - smoothstep(7., 26., tall),
       fly = aloft * (1. - runs),
-      sweep = .035 * sin(t * 2.3 + phase) * feeds,
+      /* it sweeps its bill to and fro, now wide and now short */
+      sweep = (.6 * sin(t * (1.6 + .7 * own.y) + phase)
+          + .4 * sin(t * (2.7 + .6 * own.z) + phase * 2.3)) * .045 * feeds,
       waterY = (max(uSea, floorY) - y) / size;   /* where its bill goes, from the hip */
     /* the neck: from the breast, over the bend, to the head; down when it feeds, in an S when it looks up, stretched
        out as it flies */
     vec3 breast = vec3(.15, .03, 0.),
-      bend = mix(mix(vec3(.235, .24, 0.), vec3(.33, .035, sweep * .4), feeds), vec3(.38, .05, 0.), aloft),
-      head = mix(mix(vec3(.2, .46, 0.), vec3(.31, waterY + .075, sweep), feeds), vec3(.6, .015, 0.), aloft);
+      bend = mix(mix(vec3(.24, .25, 0.), vec3(.33, .035, sweep * .4), feeds), vec3(.38, .05, 0.), aloft),
+      head = mix(mix(vec3(.215, .47, 0.), vec3(.31, waterY + .075, sweep), feeds), vec3(.6, .015, 0.), aloft);
+    /* THE NECK GIVES: the head stays behind for the first part of a step and is brought on in the rest, it does not
+       rise and lean with the body, and it is carried now a little higher, now lower, now further to one side */
+    {
+      float step0 = fract(round1 / 3.1416 + .2),
+        push = smoothstep(.4, 1., step0),
+        grounded = 1. - aloft,
+        free = grounded * (1. - feeds);
+      head.x += .055 * wades * (push - step0 + .3) * (1. - .6 * feeds) + free * .02 * sin(t * .37 + own.x * 30.)
+          + grounded * feeds * .018 * sin(t * 1.1 + own.x * 30.);
+      head.y -= .7 * rides * free - free * .035 * (.6 - sin(t * .29 + own.y * 50.));
+      head.z += -leans * grounded + free * .05 * stirs;
+      breast.y += .15 * tilts;
+      bend += vec3((head.x - .2) * .3, .4 * tilts * .3, -.5 * leans + .02 * stirs) * free;
+    }
     op = uBnT.y;
     birth = -1e3;
     if (part < .5) {
-      start = BN(-.23, -.035 + .03 * aloft, 0.);
+      start = BN(-.23, -.035 + .03 * aloft - .23 * tilts, 0.);
       middle = BN(-.03, .045, 0.);
-      end = BN(.19, .035, 0.);
+      end = BN(.19, .035 + .19 * tilts, 0.);
       width = (.225 + .02 * far) * size;
     } else if (part < 1.5) {
       /* the folded wing: deeper pink over its back */
-      start = BN(-.25, -.01, 0.);
-      middle = BN(-.08, .055, 0.);
-      end = BN(.08, .05, 0.);
+      start = BN(-.25, -.01 - .25 * tilts, 0.);
+      middle = BN(-.08, .055 - .08 * tilts, 0.);
+      end = BN(.08, .05 + .08 * tilts, 0.);
       width = .085 * size;
       shown = (1. - aloft) * smoothstep(8., 18., tall);
       start -= (hipAt - cameraPosition) / dist * .1 * size;
@@ -1460,7 +1489,7 @@ ${curtainGLSL}
       end = BN(bend.x, bend.y, bend.z);
       vec3 m = (breast + bend) * .5 + mix(vec3(.05, -.05, 0.), vec3(.035, .06, 0.), feeds) * (1. - aloft);
       middle = BN(m.x, m.y, m.z);
-      width = (.062 + .02 * far) * size;
+      width = (.054 + .028 * far) * size;
     } else if (part < 3.5) {
       vec3 from = mix(bend, breast, .1);
       start = BN(from.x, from.y, from.z);
@@ -1469,7 +1498,7 @@ ${curtainGLSL}
           vec3(bend.x + .045, mix(bend.y, head.y, .35), sweep * .7), feeds);
       m = mix(m, (bend + head) * .5, aloft);
       middle = BN(m.x, m.y, m.z);
-      width = (.045 + .02 * far) * size;
+      width = (.047 + .018 * far) * size;
     } else if (part < 4.5) {
       /* the head and the bent bill: bill back and down in the water, ahead and down as it stands */
       head = mix(head, bend, .08);
@@ -1486,14 +1515,17 @@ ${curtainGLSL}
         cycle = fract(stepPhase * (stand.w < 0. ? -1. : 1.) + leg),
         reach = (cycle < .68 ? mix(.5, -.5, cycle / .68) : mix(-.5, .5, smoothstep(.68, 1., cycle)))
             * BNSTRIDE * .68 * mix(abs(clamp(stand.w, -1., 1.)), 2.2, runs),
-        lift = runs * .16 * max(sin(cycle * 6.2832 - 4.27), 0.),
+        /* wading it is drawn up soon and set down softly (liftOf), the heel folding back */
+        rise0 = cycle < .68 ? 0. : sin(3.1416 * pow((cycle - .68) / .32, .8)),
+        wadeLift = .1 * rise0 * rise0 * wades * (1. - runs),
+        lift = runs * .16 * max(sin(cycle * 6.2832 - 4.27), 0.) + wadeLift,
         down = (floorY - y) / size * (1. - aloft) - uBnK.y * runs,
         off = part < 5.5 ? .035 : -.035;
       vec3 root = vec3(mix(-.02, -.18, fly), -.05, off),
-        foot = mix(vec3(reach, min(down, -.1) + lift, off), vec3(-.72, -.06, off * .5), fly);
+        foot = mix(vec3(reach, min(down, -.1) + lift, off - leans), vec3(-.64, -.06, off * .5), fly);
       start = BN(root.x, root.y, root.z);
       end = BN(foot.x, foot.y, foot.z);
-      vec3 m = (root + foot) * .5 + vec3(-.02, 0., 0.);
+      vec3 m = (root + foot) * .5 + vec3(-.02 - .9 * wadeLift, 0., 0.);
       middle = BN(m.x, m.y, m.z);
       width = .021 * size;
       shown = smoothstep(9., 20., tall);

@@ -25,6 +25,7 @@ import {TAU, lerp, smooth, times, mix3, WAY_AT, way, wideOf, weave} from '../wor
 import {iceOver} from '../world/icecoast.js';
 import {put, lie} from '../paint/brush.js';
 import {heightAt, lit, cam, SURF, W, GLINT} from '../paint/paint.js';
+import {drift, driftSpeed} from './supple.js';
 
 const random = Math.random,
   PI = Math.PI,
@@ -566,16 +567,26 @@ export function swim(group, animal, def, dt, time, fresh) {
       def.size >= 6 && count > 1 ? direction * (group.list.indexOf(animal) + 0.2) * def.size * 0.55
         : (animal.r2 - 0.5) * group.wid * 2;
   }
-  const lateral = animal.beside + Math.sin(clock * 0.047 + animal.ph) * Math.min(size * 1.2, 1.5),
+  /* nor does it keep that place as if it were tied to the others: it comes on a little and falls back, and strays to
+     one side and back, a small one quicker than a great one; and it points where it goes, not where the school goes
+     */
+  const quick = Math.min(1.2, 0.55 / Math.sqrt(size)),
+    strays = Math.min(size * 0.28, 0.5),
+    surge = strays * drift(clock, animal.seed, 3, quick * 0.8),
+    lateral =
+      animal.beside + Math.sin(clock * 0.047 + animal.ph) * Math.min(size * 1.2, 1.5) +
+      strays * drift(clock, animal.seed, 2, quick),
+    aside = strays * driftSpeed(clock, animal.seed, 2, quick),
     curveScale = 1 - curvature * lateral;
-  animal.x = WAY_AT[0] - headingZ * lateral;
-  animal.z = WAY_AT[1] + headingX * lateral;
-  animal.h = Math.atan2(headingZ, headingX);
+  animal.x = WAY_AT[0] - headingZ * lateral + headingX * surge;
+  animal.z = WAY_AT[1] + headingX * lateral + headingZ * surge;
+  animal.h = Math.atan2(headingZ, headingX) + Math.atan2(aside, speed);
   animal.k = curvature / Math.max(curveScale, 0.2);
   animal.v = ((speed * group.pace * pathSpeed) / group.vm) * curveScale;
   const rise =
     (animal.seed - 0.5) * Math.min(group.wid * 1.2, 4) +
-    Math.sin(clock * 0.06 + animal.ph * 3) * Math.min(size * 0.6, 1);
+    Math.sin(clock * 0.06 + animal.ph * 3) * Math.min(size * 0.6, 1) +
+    strays * 0.6 * drift(clock, animal.seed, 4, quick * 0.7);
   let targetY = group.y + rise;
   /* the floor here and a little ahead */
   if ((animal.ft -= dt) <= 0 || animal.fy === undefined) {
@@ -613,13 +624,15 @@ export function swim(group, animal, def, dt, time, fresh) {
   keepOff(animal, size, belly, heightBefore, step);
   gait(animal, build, size, animal.v, speed, dt);
 }
-/* the clock of the beat runs with the water covered, and the fins go on slowly when it hangs; it points its nose where
-   it climbs or sinks */
+/* the clock of the beat runs with the water covered, and the fins go on slowly when it hangs; it does not beat as
+   hard all the time, but some beats long, and then lets itself glide (told by its own beats, so that a small fish
+   does so oftener); it points its nose where it climbs or sinks */
 function gait(animal, build, size, speed, cruise, dt) {
   animal.cycle += (Math.max(speed, cruise * build.idle) * dt) / (build.stride * size);
-  const targetAmount = 0.45 + 0.55 * clamp(speed / cruise, 0, 1),
+  const targetAmount =
+      (0.45 + 0.55 * clamp(speed / cruise, 0, 1)) * (0.92 + 0.55 * drift(animal.cycle, animal.seed, 1, 0.75)),
     ease = Math.min(1, dt * 0.8);
-  animal.am += (targetAmount - animal.am) * ease;
+  animal.am += (targetAmount - animal.am) * Math.min(1, dt * 1.6);
   const pitch = clamp(Math.atan2(animal.vy || 0, Math.max(speed, 0.05)) * 0.7, -0.4, 0.4);
   animal.pitch += (pitch - animal.pitch) * ease;
 }
@@ -840,20 +853,25 @@ const ahead = [1, 0, 0],
   normal = [0, 0, 0],
   tiltedNormal = [0, 0, 0],
   lightNormal = [0, 0, 0];
-function basis(heading, pitch) {
+/* roll: how far it leans to its right */
+function basis(heading, pitch, roll) {
   const cosHeading = Math.cos(heading),
     sinHeading = Math.sin(heading),
     cosPitch = Math.cos(pitch),
-    sinPitch = Math.sin(pitch);
+    sinPitch = Math.sin(pitch),
+    cosRoll = Math.cos(roll),
+    sinRoll = Math.sin(roll),
+    u0 = -cosHeading * sinPitch,
+    u2 = -sinHeading * sinPitch;
   ahead[0] = cosHeading * cosPitch;
   ahead[1] = sinPitch;
   ahead[2] = sinHeading * cosPitch;
-  upward[0] = -cosHeading * sinPitch;
-  upward[1] = cosPitch;
-  upward[2] = -sinHeading * sinPitch;
-  rightward[0] = -sinHeading;
-  rightward[1] = 0;
-  rightward[2] = cosHeading;
+  upward[0] = u0 * cosRoll - sinHeading * sinRoll;
+  upward[1] = cosPitch * cosRoll;
+  upward[2] = u2 * cosRoll + cosHeading * sinRoll;
+  rightward[0] = -sinHeading * cosRoll - u0 * sinRoll;
+  rightward[1] = -cosPitch * sinRoll;
+  rightward[2] = cosHeading * cosRoll - u2 * sinRoll;
 }
 /* the wave of the beat, and the body curled into its turn */
 const wave = u =>
@@ -1010,7 +1028,11 @@ export function fish(layer, opacity, birth, animal, def, time, quality = 1, melt
   beatPhase = TAU * animal.cycle;
   beatAmount = animal.am;
   bendCurl = clamp((animal.k || 0) * 1.3, -0.5 / size, 0.5 / size);
-  basis(animal.h, animal.pitch || 0);
+  /* it leans into its turn, and is never quite upright for long; one asleep on the bed lies as it lies */
+  basis(
+    animal.h, animal.pitch || 0,
+    animal.lies ? 0 : clamp((animal.k || 0) * size * 1.4, -0.3, 0.3) + 0.09 * drift(time, animal.seed, 5, 0.8)
+  );
   const vx = cam.x - animal.x,
     vy = cam.y - animal.y,
     vz = cam.z - animal.z,

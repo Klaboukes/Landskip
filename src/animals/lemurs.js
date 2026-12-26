@@ -8,6 +8,7 @@
 import {TAU, clamp, lerp, smooth, mix3} from '../world/world.js';
 import {put} from '../paint/brush.js';
 import {heightAt, lit, SUNH, SUNK, cam} from '../paint/paint.js';
+import {drift, liftOf} from './supple.js';
 import {makeTube, begin, strip, column, fill, core, cap, mark, tint, hash} from './tubes.js';
 
 const PI = Math.PI,
@@ -382,9 +383,12 @@ export function lemur(strokes, baseOpacity, born, animal, def, time) {
   strokeSeed = seed;
   aheadX = Math.cos(animal.h);
   aheadZ = Math.sin(animal.h);
-  originX = animal.x;
+  /* it leans from side to side over the feet that are down as it walks */
+  const goesAlong = smooth(0.1, 0.8, animal.v / size) * (1 - animal.leaps) * (1 - animal.dance),
+    swaySide = 0.022 * size * goesAlong * Math.sin((animal.beat || 0) + 0.4);
+  originX = animal.x - aheadZ * swaySide;
   originY = animal.by;
-  originZ = animal.z;
+  originZ = animal.z + aheadX * swaySide;
   const viewX = cam.x - animal.x,
     viewY = cam.y - animal.by - size * 0.5,
     viewZ = cam.z - animal.z,
@@ -424,7 +428,7 @@ export function lemur(strokes, baseOpacity, born, animal, def, time) {
     rock = leaps * Math.sin(beat + 0.6),
     at = posture('at'),
     up0 = posture('hip') + animal.gy / size,
-    lean = posture('lean') + 0.2 * rock + 0.02 * moving * Math.sin(beat * 2) * (1 - leaps),
+    lean = posture('lean') + 0.2 * rock + 0.035 * moving * Math.sin(beat * 2) * (1 - leaps),
     bow = posture('bow') + breath + 0.075 * leaps * Math.cos(beat + 0.4),
     cosLean = Math.cos(lean),
     sinLean = Math.sin(lean),
@@ -468,7 +472,7 @@ export function lemur(strokes, baseOpacity, born, animal, def, time) {
   /* THE TAIL. As it goes: up from the rump, straight, and its last third bent over backward, a question mark that sways
      with its steps. Sitting it lies on the ground behind it and round to one side. In a bound, and in the dance, it
      streams out behind */
-  const sway = 0.1 * moving * Math.sin(beat) + 0.05 * Math.sin(time * 0.8 + seed * 40),
+  const sway = 0.1 * moving * Math.sin(beat) + 0.12 * drift(time, seed, 7, 0.8),
     curl = 1.5 + 0.5 * hash(seed, 3),
     sideways = hash(seed, 5) < 0.5 ? -1 : 1,
     stands = (1 - sit) * (1 - dancing);
@@ -625,10 +629,10 @@ export function lemur(strokes, baseOpacity, born, animal, def, time) {
   function hindLeg(i) {
     const base = i * FEET,
       own = i ? 1 : -1,
-      dx = feet[base] - animal.x,
-      dz = feet[base + 1] - animal.z,
+      dx = feet[base] - originX,
+      dz = feet[base + 1] - originZ,
       share = feet[base + 6],
-      carried = share < 1 ? Math.sin(PI * share) : 0,
+      carried = liftOf(share),
       near = smooth(-0.35, 0.35, own * view.beside),
       tone = lerp(lerp(0.74, 1, near), 1, sit * smooth(0, 0.5, view.ahead)),
       ballAlong = (dx * aheadX + dz * aheadZ) / size,
@@ -698,10 +702,10 @@ export function lemur(strokes, baseOpacity, born, animal, def, time) {
   function foreLeg(i) {
     const base = i * FEET,
       own = i & 1 ? 1 : -1,
-      dx = feet[base] - animal.x,
-      dz = feet[base + 1] - animal.z,
+      dx = feet[base] - originX,
+      dz = feet[base + 1] - originZ,
       share = feet[base + 6],
-      carried = share < 1 ? Math.sin(PI * share) : 0,
+      carried = liftOf(share),
       near = smooth(-0.35, 0.35, own * view.beside),
       tone = lerp(lerp(0.74, 1, near), 1, Math.max(sit, dancing) * smooth(0, 0.5, view.ahead)),
       rootAlong = at + (TRUNK - 0.05) * cosLean + 0.04 * sinLean,

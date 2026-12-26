@@ -7,6 +7,7 @@
 // line for each side's legs, and what only shows from near by comes in softly as it stands larger on the picture.
 // And the sand or the mud round them, for the lens that is near enough to see a crab (THE GROUND THEY LIVE ON).
 import {TAU, SEA, lerp, mkRng, smooth, times, mix3} from '../world/world.js';
+import {liftOf} from './supple.js';
 import {put, lie, uniforms} from '../paint/brush.js';
 import {heightAt, normalAt, groundAlb, shadeAt, lit, LIGHT, SUNH, cam, day} from '../paint/paint.js';
 
@@ -778,7 +779,7 @@ function crab(animal, def, build, size, near, onPicture, time) {
         footDx = feet[at] - animal.x,
         footDz = feet[at + 2] - animal.z,
         swing = feet[at + 6],
-        raised = swing < 1 ? Math.sin(PI * swing) * 0.075 * size : 0,
+        raised = liftOf(swing) * 0.085 * size,
         hipAlong = (build.fore * 0.5 - row * build.cl * 0.62) * size,
         hipSide = side * build.cw * 0.72 * size,
         footAlong = lerp(footDx * aheadX + footDz * aheadZ, hipAlong + 0.03 * size, tuck),
@@ -1097,7 +1098,7 @@ function skipper(animal, def, size, near, onPicture, time) {
       footDx = feet[at] - animal.x,
       footDz = feet[at + 2] - animal.z,
       swing = feet[at + 6],
-      raised = swing < 1 ? Math.sin(PI * swing) * 0.05 * size : 0,
+      raised = liftOf(swing) * 0.055 * size,
       footAlong = footDx * aheadX + footDz * aheadZ,
       footSide = -footDx * aheadZ + footDz * aheadX,
       footUp = feet[at + 1] - animal.by + raised + 0.003,

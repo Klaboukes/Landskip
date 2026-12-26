@@ -114,6 +114,11 @@ The walk is believed when the feet stay where they are put. For the others, find
 a wing that pushes down slower than it comes up; a fish that bends where its family bends; a duck's wake.
 
 - The clock of the gait runs with the ground covered, not with time, so a slow animal steps slowly.
+- **Nothing is on rails** (the owner, 2026-12-26: the motion of many kinds was "a bit artificial"). A body stiff over moving legs is what gives a painted animal away.
+  `supple.js` holds what every family shares, so do not write it again: `carried` (the trunk rises and leans over the feet that bear it, reckoned from where the feet really are),
+  `liftOf` (a foot drawn up soon and set down softly), `heaveOf` (a body that goes up as the wings push down), `swishOf` (a tail whose tip comes after its root), `drift` and `spells`
+  (in place of a sine, which is seen to repeat). The head holds stiller than the body: what the trunk does, the neck takes back. All of it is added as it is painted: the feet stay where they
+  were put, and where the animal is said to be does not change, or the eye that follows it shakes. A quick small walker sways less (`easeOf`).
 - Speed and turn are eased in two stages, so that not even the acceleration jumps; an animal turns no faster than it walks.
 - It looks ahead, and stops in good time where it may not go; members of a herd do not choose the same spot.
 - As fast as the real one (the owner, 2026-12-15: reality goes before calm): its pace, how often it steps or beats, how fast
@@ -142,7 +147,7 @@ Always: `node --check`, and that the same seed gives the same world (`/check`, W
 | --- | --- |
 | How it is painted | The picture scan and the black light of `/check`, once, on the final code, with the kinds large in the picture |
 | More strokes, or a new layer | The frame in Firefox before and after (`/check`, Speed: `still=1`, one world to a window), in the heaviest world that has the kind |
-| A gait | Contact: over 100 seconds a planted foot moves 0 (log `a.ft` each frame, stepping with `PW.run(1/30,30)` in one call). Calm: acceleration 1.0 m/s² and turn 0.8 rad/s at the most for the four-legged ones, the change of acceleration under 0.2 m/s² a frame |
+| A gait | On rails or not: `node tools/supple.mjs <kinds>` (its head says what the figures are), before and after. Contact: over 100 seconds a planted foot moves 0 (log `a.ft` each frame, stepping with `PW.run(1/30,30)` in one call). Calm: acceleration 1.0 m/s² and turn 0.8 rad/s at the most for the four-legged ones, the change of acceleration under 0.2 m/s² a frame |
 | A pace or a beat | `tools/paces.mjs`: no line marked. If the animal got faster, the eye too: `tools/closer.mjs` and `tools/visits.mjs` on a world with the kind |
 | Something that moves on the water or in the air and is new (a splash, a wake) | The flicker of `/check`, the same view before and after |
 

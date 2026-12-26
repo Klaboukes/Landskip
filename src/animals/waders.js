@@ -15,6 +15,7 @@
 import {TAU, SEA, lerp, smooth, times, mix3} from '../world/world.js';
 import {put, lie} from '../paint/brush.js';
 import {heightAt, normalAt, lit, SUNH, LIGHT, cam, WIND} from '../paint/paint.js';
+import {liftOf, drift, easeOf, carried, carriedSide, carriedDrop} from './supple.js';
 
 const random = Math.random,
   PI = Math.PI,
@@ -86,10 +87,12 @@ const BUILD = {
     bill: 'heavy', face: -0.5, feed: -1.35, fth: 0.25, tw: 0.024, toe: 0.07, pace: 0.55, bob: 0.7, mode: 'peck',
     str: 1.25
   },
+  /* from the heel to the foot a greater flamingo has 28 (a hen) to 34 cm, and its thigh is feathered a good way down:
+     at .28 of its height, and bare to the body, all of them stood on stilts (the owner, 2026-12-26) */
   flamingo: {
-    tib: 0.3, tar: 0.28, bl: 0.36, bd: 0.18, bw: 0.085, tilt: 0.05, lean: 0.2, drop: 0.03, nbf: 0.44, nbu: 0.3, nl: 0.6,
-    nw: 0.036, nt: 0.03, up: [0.07, 0.3], rest: [-0.04, 0.12], bow: 0.9, kink: 0.2, hl: 0.055, hd: 0.042, bk: 0.085,
-    bkw: 0.034, bc: 0.5, bill: 'bent', face: -0.55, feed: -2.3, fth: 0.12, tw: 0.014, toe: 0.05, pace: 0.4, bob: 0,
+    tib: 0.25, tar: 0.24, bl: 0.36, bd: 0.18, bw: 0.085, tilt: 0.05, lean: 0.2, drop: 0.03, nbf: 0.44, nbu: 0.3,
+    nl: 0.6, nw: 0.036, nt: 0.03, up: [0.07, 0.38], rest: [-0.02, 0.2], bow: 0.9, kink: 0.2, hl: 0.055, hd: 0.042, bk: 0.085,
+    bkw: 0.034, bc: 0.5, bill: 'bent', face: -0.55, feed: -2.3, fth: 0.26, tw: 0.014, toe: 0.05, pace: 0.4, bob: 0.35,
     mode: 'sweep'
   },
   ibis: {
@@ -440,7 +443,7 @@ function plumage(def, build, female) {
       : hasTwo('belly') && (build.kind === 'small' || build.kind === 'roadrunner' || build.kind === 'fowl')
         ? mix3(c1, c2, build.genus === 'Haematopus' ? 0 : 0.45)
         : belly,
-    leg, feet: def.feet || leg,
+    leg, feet: def.feet || leg, joint: def.joint || null,
     bill: def.bill || times(leg, 0.9), face: def.face || null, crown: def.crown || null, plume: def.plume || null,
     collar: def.collar || null, tuft: def.tuft || null, bib: def.bib || null,
     tip: def.tip || null, stripe: def.stripe || null, streak: def.streak || null, fleck: def.fleck || null,
@@ -508,7 +511,7 @@ function solve(pose, build, size, reach, alert, billHeight, bob, feedOk, walking
     neckLength = Math.hypot(neckDx, neckDy) || 1e-6,
     bendOut =
       Math.sqrt(Math.max(0, build.nl * build.nl * 0.25 - neckLength * neckLength * 0.25)) *
-      lerp(build.bow, -0.62, oneLeg);
+      lerp(build.bow, build.kind === 'flamingo' ? -0.4 : -0.62, oneLeg);
   pose[0] = kneeAlong;
   pose[1] = kneeUp;
   pose[2] = centerAlong;
@@ -526,6 +529,40 @@ function solve(pose, build, size, reach, alert, billHeight, bob, feedOk, walking
   pose[15] = headUp + Math.sin(headAngle) * tipLength;
 }
 
+/* A LINE THROUGH THE NECK without a corner: from its base by way of its middle to the head, along and up at t (0 the
+   base, 1 the middle, 2 the head). It leaves the breast forward, goes through the middle the way the neck goes as a
+   whole, and comes into the head the way that points */
+const hose = new Float64Array(12);
+function hoseThrough(baseAlong, baseUp, midAlong, midUp, headAlong, headUp, headAngle) {
+  const first = Math.hypot(midAlong - baseAlong, midUp - baseUp),
+    second = Math.hypot(headAlong - midAlong, headUp - midUp),
+    whole = Math.hypot(headAlong - baseAlong, headUp - baseUp) || 1e-6,
+    through = (first + second) * 0.5;
+  hose[0] = baseAlong;
+  hose[1] = baseUp;
+  hose[2] = midAlong;
+  hose[3] = midUp;
+  hose[4] = headAlong;
+  hose[5] = headUp;
+  hose[6] = first * 0.8;
+  hose[7] = first * 0.5;
+  hose[8] = ((headAlong - baseAlong) / whole) * through;
+  hose[9] = ((headUp - baseUp) / whole) * through;
+  hose[10] = Math.cos(headAngle) * second * 0.9;
+  hose[11] = Math.sin(headAngle) * second * 0.9;
+}
+function hoseAt(t, which) {
+  const half = t < 1 ? 0 : 2,
+    s = half ? t - 1 : t,
+    s2 = s * s,
+    s3 = s2 * s;
+  return (
+    (2 * s3 - 3 * s2 + 1) * hose[half + which] + (s3 - 2 * s2 + s) * hose[6 + half + which] +
+    (3 * s2 - 2 * s3) * hose[half + 2 + which] + (s3 - s2) * hose[8 + half + which]
+  );
+}
+const hoseAlong = t => hoseAt(t, 0),
+  hoseUp = t => hoseAt(t, 1);
 /* fold a leg from the knee (kf, ku) to the foot (ff, fu), the heel bending backward: the heel comes out in heelAlong,
    heelUp */
 let heelAlong = 0,
@@ -575,6 +612,7 @@ function stand(animal, def, size, build) {
   animal.tu = 0;
   animal.ol = animal.ol1 = 0;
   animal.one = 0;
+  animal.still = 0;
   let sumY = 0;
   /* of a flock of flamingos some are asleep already; of any flock that rests (hours.js) nearly all */
   if ((groupHidden || groupRests) && hash(animal.seed, 77) < (groupRests ? 0.85 : build.kind === 'flamingo' ? 0.4 : 0)) {
@@ -608,6 +646,9 @@ function step(animal, size, build, dt, cruise, stride) {
     swingTime = (0.42 * stride) / cruise,
     speedShare = Math.min(1, animal.v / cruise),
     halfStride = (stride * (0.55 + 0.45 * speedShare) - animal.v * swingTime) * 0.5 * smooth(0, 0.3, speedShare);
+  /* one that has come to a stand with its legs apart draws them together after a moment, one and then the other */
+  animal.still = speedShare < 0.04 ? animal.still + dt : 0;
+  const gathers = animal.still > 0.8 + 2.5 * animal.r && !build.perch && !animal.one && animal.ol < 0.03;
   let sumY = 0;
   for (let i = 0; i < 2; i++) {
     const offset = i * 9;
@@ -617,10 +658,12 @@ function step(animal, size, build, dt, cruise, stride) {
       const due = Math.floor(animal.cycle - PHASE_OFFSET[i]);
       /* its turn has come, or the body has gone too far from it; never both feet off the ground at once */
       if (
-        (due > feet[offset + 7] || Math.hypot(feet[offset] - homeX, feet[offset + 1] - homeZ) > 0.5 * stride) &&
+        (due > feet[offset + 7] ||
+          Math.hypot(feet[offset] - homeX, feet[offset + 1] - homeZ) > (gathers ? 0.19 : 0.5) * stride) &&
         feet[(1 - i) * 9 + 6] >= 1
       ) {
         feet[offset + 7] = due;
+        if (gathers) animal.still = 0;
         feet[offset + 3] = feet[offset];
         feet[offset + 4] = feet[offset + 1];
         feet[offset + 5] = feet[offset + 2];
@@ -1065,7 +1108,9 @@ export function wade(group, animal, def, dt, fits, food, time) {
     (heightAt(animal.mx, animal.mz) < SEA ? 0.012 * size : 0);
   animal.tu += (billGap / size - animal.tu) * Math.min(1, dt * 2);
   animal.go = smooth(0.15, 0.8, animal.v / cruise);
-  solve(animal.ps, build, 1, animal.g, animal.alertShown, animal.tu, bob, 1, animal.go, animal.ol);
+  /* the neck of one that is awake is never quite still: it sinks a little and is drawn up again */
+  const awake = animal.alertShown * (1 - 0.2 * (0.5 + 0.5 * drift(time, animal.seed, 4, 0.4)) * (1 - 0.6 * animal.go));
+  solve(animal.ps, build, 1, animal.g, awake, animal.tu, bob, 1, animal.go, animal.ol);
   const billAlong = animal.ps[14] * size;
   animal.mx = animal.x + Math.cos(animal.h) * billAlong;
   animal.mz = animal.z + Math.sin(animal.h) * billAlong;
@@ -1087,10 +1132,36 @@ let strokes = null,
   toEyeX = 0,
   toEyeY = 0,
   toEyeZ = 0;
+/* THE HEAD TURNED ASIDE: while the head is painted (turning) all of it is turned about the top of the neck (turnAlong,
+   turnSide) by a little */
+let turning = false,
+  turnAlong = 0,
+  turnSide = 0,
+  turnCos = 1,
+  turnSin = 0,
+  turnedAlong = 0,
+  turnedSide = 0;
+function turnHead(along, side) {
+  const x = along - turnAlong,
+    z = side - turnSide;
+  turnedAlong = turnAlong + x * turnCos - z * turnSin;
+  turnedSide = turnSide + x * turnSin + z * turnCos;
+}
 function stroke(along0, up0, side0, along1, up1, side1, along2, up2, side2, width, c1, c2, shape, dry, lift, opacity) {
   const liftX = toEyeX * lift,
     liftY = toEyeY * lift,
     liftZ = toEyeZ * lift;
+  if (turning) {
+    turnHead(along0, side0);
+    along0 = turnedAlong;
+    side0 = turnedSide;
+    turnHead(along1, side1);
+    along1 = turnedAlong;
+    side1 = turnedSide;
+    turnHead(along2, side2);
+    along2 = turnedAlong;
+    side2 = turnedSide;
+  }
   return put(
     strokes, originX + aheadX * along0 - aheadZ * side0 + liftX, originY + up0 + liftY,
     originZ + aheadZ * along0 + aheadX * side0 + liftZ, originX + aheadX * along1 - aheadZ * side1 + liftX,
@@ -1209,9 +1280,23 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
   strokeSeed = animal.seed;
   aheadX = Math.cos(animal.h);
   aheadZ = Math.sin(animal.h);
-  originX = animal.x;
-  originY = animal.by;
-  originZ = animal.z;
+  turning = false;
+  /* THE BODY IS NOT ON RAILS (supple.js): as it walks it rises over the leg that carries it, sinks between two steps
+     and leans over the foot that is down; as it stands its weight goes slowly from the one leg to the other, and it
+     breathes. The feet stay where they are, and the head is kept steadier than the body: the neck gives */
+  const loose = build.perch ? 0 : 1,
+    idle = loose * (1 - walking) * size,
+    rides = loose * easeOf((2 * cruiseOf(build, size)) / ((build.tib + build.tar) * size * build.str), 2.4);
+  carried(
+    animal.ft, 0, 1, animal.x, animal.z, aheadX, aheadZ, build.kx * build.bl * size * 0.5,
+    (build.tib + build.tar) * size
+  );
+  const swaySide = rides * carriedSide * 0.5 + idle * 0.016 * drift(time, animal.seed, 1, 0.5),
+    swayAlong = idle * 0.012 * drift(time, animal.seed, 2, 0.4),
+    swayUp = -rides * carriedDrop * 0.85 + idle * 0.0025 * Math.sin((time * 1.5) / Math.sqrt(size) + animal.ph);
+  originX = animal.x + aheadX * swayAlong - aheadZ * swaySide;
+  originY = animal.by + swayUp;
+  originZ = animal.z + aheadZ * swayAlong + aheadX * swaySide;
   const vx = cam.x - animal.x,
     vy = cam.y - animal.by - size * 0.6,
     vz = cam.z - animal.z,
@@ -1277,11 +1362,13 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
     sinTilt = Math.sin(tilt),
     baseAlong = pose[5] * unit,
     baseUp = pose[6] * unit,
-    headAlong = pose[7] * unit,
-    headUp = pose[8] * unit,
-    headAngle = pose[9],
-    midAlong = pose[10] * unit,
-    midUp = pose[11] * unit;
+    /* what the head does not follow of what the body does: all of it with the bill at its food, none asleep */
+    steady = lerp(0.65, 1, animal.g) * (1 - (animal.ol || 0)),
+    headAlong = pose[7] * unit - swayAlong * steady,
+    headUp = pose[8] * unit - swayUp * steady,
+    headAngle = pose[9] + 0.05 * drift(time, animal.seed, 5, 0.6) * (1 - (animal.ol || 0)),
+    midAlong = pose[10] * unit - swayAlong * steady * 0.5,
+    midUp = pose[11] * unit - swayUp * steady * 0.5;
   const bodyLength = build.bl * unit,
     bodyDepth = build.bd * unit,
     halfWidth = build.bw * unit,
@@ -1296,22 +1383,27 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
     headDepth = build.hd * unit,
     oneLeg = animal.ol || 0,
     billLength = build.bk * unit * (1 - 0.75 * oneLeg);
-  /* sweeping, the head goes from side to side */
-  const sweep = build.mode === 'sweep' ? Math.sin(time * 0.7 + animal.ph * 3) * 0.06 * unit * animal.g : 0;
+  /* sweeping, the head goes from side to side, now wider and now less; and it is held where it is while the body
+     sways */
+  const sweep =
+    (build.mode === 'sweep' ? drift(time, animal.seed, 3, 0.95) * 0.085 * unit * animal.g : 0) - swaySide * steady;
+  /* it looks aside, holds that a while, and looks another way */
+  const glance = 2.6 * drift(time, animal.seed, 6, 0.42),
+    looks = (0.5 * glance / Math.sqrt(1 + glance * glance)) * (1 - animal.g) * (1 - oneLeg) * (1 - 0.6 * walking);
   /* THE LEGS: from the knee down to the heel and the foot. The knee goes a little way with the foot, forward and back:
      the thigh that swings it is hidden in the feathers */
   const feet = animal.ft,
     kneeSway = (build.tib + build.tar) * unit * 0.12;
   for (let i = 0; i < 2; i++) {
     const offset = i * 9,
-      footDx = feet[offset] - animal.x,
-      footDz = feet[offset + 1] - animal.z,
+      footDx = feet[offset] - originX,
+      footDz = feet[offset + 1] - originZ,
       swing = feet[offset + 6],
-      lifted = swing < 1 ? Math.sin(PI * swing) : i === (animal.seed < 0.5 ? 0 : 1) ? oneLeg : 0,
+      lifted = swing < 1 ? liftOf(swing) : i === (animal.seed < 0.5 ? 0 : 1) ? oneLeg : 0,
       tucked = swing < 1 ? 0 : oneLeg * (i === (animal.seed < 0.5 ? 0 : 1) ? 1 : 0),
       footAlong = lerp(footDx * aheadX + footDz * aheadZ, kneeAlong + 0.02 * unit, tucked),
       footUp = lerp(
-        feet[offset + 2] - animal.by + build.lift * unit * lifted * (1 - tucked), kneeUp - 0.15 * unit, tucked
+        feet[offset + 2] - originY + build.lift * unit * lifted * (1 - tucked), kneeUp - 0.15 * unit, tucked
       ),
       footSide = -footDx * aheadZ + footDz * aheadX,
       kneeHere = kneeAlong + clamp((footAlong - kneeAlong) * 0.25, -kneeSway, kneeSway);
@@ -1383,12 +1475,27 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
       (legHeel[base + 1] + legFoot[base + 1]) * 0.5, (legHeel[base + 2] + legFoot[base + 2]) * 0.5, legFoot[base],
       legFoot[base + 1], legFoot[base + 2], build.tw * unit * 0.9, colour, colour, 0, 0.3, 0, 1
     );
+    /* a Chilean flamingo's heels are red on legs of grey, and that is seen from as far as the legs are */
+    if (colours.joint !== null) {
+      const red = shade(colours.joint, nearSide ? nearShade : farShade),
+        up = 0.16,
+        low = 0.13;
+      strokeIndex = 46 + i * 8;
+      stroke(
+        legHeel[base] - heelDx * up, legHeel[base + 1] - heelDy * up,
+        lerp(legHeel[base + 2], legKnee[base + 2], up), legHeel[base], legHeel[base + 1], legHeel[base + 2],
+        lerp(legHeel[base], legFoot[base], low), lerp(legHeel[base + 1], legFoot[base + 1], low),
+        lerp(legHeel[base + 2], legFoot[base + 2], low), build.tw * unit * 1.75, red, red, 2, 0.2, 0.004, 1
+      );
+      strokeIndex = 42 + i * 8;
+    }
     /* near by: the heel, and the toes, spread on the ground, or hanging as the foot is carried */
     if (showDetail > 0) {
+      const jointColour = colours.joint !== null ? shade(colours.joint, nearSide ? nearShade : farShade) : colour;
       stroke(
         legHeel[base] - build.tw * unit * 0.4, legHeel[base + 1], legHeel[base + 2], legHeel[base],
         legHeel[base + 1] - build.tw * unit * 0.2, legHeel[base + 2], legHeel[base] + build.tw * unit * 0.4,
-        legHeel[base + 1], legHeel[base + 2], build.tw * unit * 1.6, colour, colour, 3, 0.3, 0.01, showDetail
+        legHeel[base + 1], legHeel[base + 2], build.tw * unit * 1.6, jointColour, jointColour, 3, 0.3, 0.01, showDetail
       );
       if (feet[i * 9 + 2] > SEA - 0.03) {
         const liftNow = legLift[i],
@@ -1743,7 +1850,27 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
       neckTopColour = build.bald ? shade(colours.face || c1, nearShade) : headColour,
       baseColour = colours.stripe !== null ? shade(c1, nearShade) : neckColour;
     strokeIndex = 10;
-    stroke(
+    const smoothNeck = build.kind === 'flamingo';
+    if (smoothNeck) {
+      /* a flamingo's is a hose: one line without a corner, forward out of the breast, back, and over into the head */
+      hoseThrough(baseAlong, baseUp, midAlong, midUp, headAlong, headUp, headAngle);
+      const [a0, u0, a1, u1] = [hoseAlong(0.22), hoseUp(0.22), hoseAlong(0.6), hoseUp(0.6)];
+      stroke(
+        alongAt(0.3, ratio * 0.05), upAt(0.3, ratio * 0.05), 0, a0, u0, 0, a1, u1, sweep * 0.1, neckWidth * 1.35,
+        baseColour, baseColour, 2, 0.25, 0.004, 1
+      );
+      for (let k = 0; k < 4; k++) {
+        const from = Math.max(0, k / 2 - 0.06),
+          to = Math.min(2, k / 2 + 0.56),
+          middle = (from + to) / 2,
+          aside = at => sweep * (at / 2) ** 1.4;
+        stroke(
+          hoseAlong(from), hoseUp(from), aside(from), hoseAlong(middle), hoseUp(middle), aside(middle), hoseAlong(to),
+          hoseUp(to), aside(to), lerp(neckWidth * 0.94, neckThin, (k + 0.5) / 4), k < 3 ? neckColour : neckEndColour,
+          k < 3 ? neckEndColour : neckTopColour, 0, 0.15, 0.006 + k * 0.0006, 1
+        );
+      }
+    } else stroke(
       alongAt(0.3, ratio * 0.05), upAt(0.3, ratio * 0.05), 0, baseAlong + (midAlong - baseAlong) * 0.15,
       baseUp + (midUp - baseUp) * 0.15, 0, baseAlong + (midAlong - baseAlong) * 0.45, baseUp + (midUp - baseUp) * 0.45,
       sweep * 0.1, neckWidth * 1.35, build.bald ? shade(c1, nearShade) : baseColour, baseColour, 2, 0.25, 0.004, 1
@@ -1790,6 +1917,8 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
         midAlong * 0.4 + baseAlong * 0.6 + neckThin * 0.4, midUp * 0.4 + baseUp * 0.6, 0, baseAlong + neckWidth * 0.85, baseUp - long * 0.06,
         0, baseAlong + neckWidth * 0.75, baseUp - long * 0.42, 0, neckWidth * 0.75, neckColour, neckColour, 1, 0.35, 0.02, showMasses
       );
+    } else if (smoothNeck) {
+      /* painted above */
     } else if (kink < 0.07)
       stroke(
         baseAlong, baseUp, 0, midAlong, midUp, sweep * 0.4, headAlong, headUp, sweep, (neckWidth + neckThin) * 0.5,
@@ -1830,6 +1959,11 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
     shownHeadColour = build.bald ? shade(colours.face || c1, nearShade) : headColour,
     raptor =
       build.head === 'raptor'; /* a place on the head: forward from the back of the skull, and up, in head lengths */
+  turning = true;
+  turnAlong = headAlong;
+  turnSide = headSide;
+  turnCos = Math.cos(looks);
+  turnSin = Math.sin(looks);
   /* THE HEAD: a skull, an eagle's deeper and rounder; from before or behind it is painted across */
   strokeIndex = 12;
   if (raptor)
@@ -2049,11 +2183,13 @@ export function wader(layer, opacity, birthSecond, animal, def, time) {
   if (build.genus === 'Leptoptilos') {
     const pouchColour = shade(colours.face || [0.75, 0.55, 0.5], nearShade);
     strokeIndex = 33;
+    turning = false;
     stroke(
       baseAlong + unit * 0.02, baseUp - unit * 0.02, 0, baseAlong + unit * 0.06, baseUp - unit * 0.08, 0,
       baseAlong + unit * 0.04, baseUp - unit * 0.13, 0, build.nw * unit * 1.1, pouchColour, times(pouchColour, 0.9), 3,
       0.3, 0.02, showDetail
     );
+    turning = true;
   }
   /* a pale stripe over the eye (a golden plover's) */
   if (colours.brow !== null) {

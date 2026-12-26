@@ -9,6 +9,7 @@
 // giraffe's, is not for this brush: it was painted and taken out (tag giraffe-2026-12-21).
 // beasts.js folds the legs, finds the neck and the head and paints the head; the rest of them is painted here.
 import {lerp, smooth, times, mix3} from '../world/world.js';
+import {swishOf} from './supple.js';
 
 const KNOTS = 12,
   backAlong = new Float64Array(KNOTS),
@@ -750,7 +751,8 @@ export function hide(animal, def, build, size, bodyLength, time, hand, view, det
   if (!isZebra) {
     const rootAlong = -0.475 * bodyLength,
       rootUp = (build.croup - 0.09) * size,
-      swing = Math.sin(time * 1.3 + animal.ph) * size * 0.04,
+      swing = swishOf(time, animal) * size * 0.04,
+      tipSwing = swishOf(time, animal, 0.25) * size * 0.04,
       thick = size * (isTiger ? 0.075 : 0.055),
       colour = shade(ground, nearShade * 0.92),
       dark = shade(def.coat2, nearShade),
@@ -759,12 +761,13 @@ export function hide(animal, def, build, size, bodyLength, time, hand, view, det
       at = t => {
         place[0] = bowed(rootAlong, rootAlong - 0.2 * size, rootAlong - 0.46 * size, t);
         place[1] = bowed(rootUp, onFloor(rootUp - 0.4 * size), onFloor(rootUp - 0.42 * size), t);
-        place[2] = bowed(0, swing, swing * 2, t);
+        place[2] = bowed(0, swing, tipSwing * 2, t);
       };
     ink(1410);
     stroke(
       rootAlong + 0.03 * size, rootUp, 0, rootAlong - 0.2 * size, onFloor(rootUp - 0.4 * size), swing,
-      rootAlong - 0.46 * size, onFloor(rootUp - 0.42 * size), swing * 2, thick, colour, colour, 0, 0.2, 0.004, bodyDetail
+      rootAlong - 0.46 * size, onFloor(rootUp - 0.42 * size), tipSwing * 2, thick, colour, colour, 0, 0.2, 0.004,
+      bodyDetail
     );
     for (let k = 0; k < 5; k++) {
       const t = k < 4 ? 0.34 + k * 0.17 : 0.99;
@@ -791,7 +794,8 @@ export function hide(animal, def, build, size, bodyLength, time, hand, view, det
     /* a zebra's: a thin dock and a dark tuft at the hock */
     const rootAlong = -0.475 * bodyLength,
       rootUp = (build.croup - 0.09) * size,
-      swing = Math.sin(time * 1.3 + animal.ph) * size * 0.04,
+      swing = swishOf(time, animal) * size * 0.04,
+      tipSwing = swishOf(time, animal, 0.25) * size * 0.04,
       dock = shade(ground, nearShade * 0.86),
       tuft = shade(def.coat2, nearShade);
     ink(1410);
@@ -801,7 +805,7 @@ export function hide(animal, def, build, size, bodyLength, time, hand, view, det
     );
     stroke(
       rootAlong - 0.052 * size, rootUp - 0.28 * size, swing * 0.9, rootAlong - 0.055 * size,
-      rootUp - 0.42 * size, swing * 1.4, rootAlong - 0.03 * size, rootUp - 0.6 * size, swing * 2,
+      rootUp - 0.42 * size, tipSwing * 1.4, rootAlong - 0.03 * size, rootUp - 0.6 * size, tipSwing * 2,
       size * 0.062, tuft, tuft, 2, 0.4, 0.008, bodyDetail
     );
   }

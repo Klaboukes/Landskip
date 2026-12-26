@@ -21,7 +21,7 @@ import {lastRise, sinceAlarm, waysOf} from './rising.js';
    aside for it at most, or they would fly faster than a flamingo does; ALARM: metres a second at which the alarm runs
    through it (rising.js has the same for geese) */
 const FLAMINGO = {
-  WAVE: 0.16, SHARP: 0.985, STRIDE: 0.5, HIP: 0.56, AFLOAT: 0.1, RUN: 2.6, CLIMB: 11, SINK: 15, WIDER: 1.5, LEAN: 0.34,
+  WAVE: 0.16, SHARP: 0.985, STRIDE: 0.5, HIP: 0.48, AFLOAT: 0.1, RUN: 2.6, CLIMB: 11, SINK: 15, WIDER: 1.5, LEAN: 0.34,
   SPREAD: 21, FURTHEST: 11, ALARM: 21
 };
 const MOST_BIRDS = 4400,

@@ -1,6 +1,7 @@
 // WHAT LIES ON THE WATER (world/rafts.js says where): painted once as a world opens, as the ice of the sea is (bergs.js).
-//   plate   the leaf of a giant water lily: a round floor laid in rows, with a rim that stands up all round it, red-brown
-//           outside and pale green within; ribs from its middle; here and there a flower, white, or pink on its second day
+//   plate   the leaf of a giant water lily: a round floor, its strokes laid round it, with a rim that stands up,
+//           red-brown outside and pale green within; ribs from its middle; here and there a flower, white, or pink on its
+//           second day
 //   raft    water hyacinth and its like: a dark mat, on it a cushion of leaves that stand up and lean out, and spikes of
 //           flowers over them
 //   pads    small round leaves, flat, one stroke each, with flowers a hand above the water
@@ -38,49 +39,61 @@ export function makeAfloat(COMMON, hang, {lit, glowOf, startTime}) {
       detail = near(off, 16, 46),
       young = r < def.wide * 0.33,
       green = vary(young ? mix3(def.leaf, def.rim, 0.35) : def.leaf, 0.13),
-      y = SEA + 0.03 + R() * 0.02,
+      /* a bird that walks on it has its feet at 0.06 (footing in waders.js): the floor stays under that */
+      y = SEA + 0.024 + R() * 0.012,
       along = R() * TAU,
-      cosA = Math.cos(along),
-      sinA = Math.sin(along),
-      rows = detail > 0.6 ? 5 : detail > 0.1 ? 4 : 3,
-      at = (u, v, up = 0) => [x + u * cosA - v * sinA, y + up, z + u * sinA + v * cosA];
-    for (let row = 0; row < rows; row++) {
-      const v = ((row + 0.5) / rows) * 2 - 1,
-        half = Math.sqrt(1 - v * v * 0.94) * r * 0.98;
-      mark(at(-half, v * r), at(0, v * r + between(-0.02, 0.02)), at(half, v * r), ((2 * r) / rows) * 1.35, vary(green, 0.07), UP, birth + row * 0.03, {
-        dry: 0.12, flat: UP, tone: 0.13
-      });
+      parts = detail > 0.6 ? 7 : detail > 0.1 ? 6 : 5,
+      on = (angle, radius, up = 0) => [x + Math.cos(angle) * radius, y + up, z + Math.sin(angle) * radius],
+      /* a stroke that goes round the leaf from one bearing to another, its middle at radius */
+      round = (from, to, radius, up) => [on(from, radius, up), on((from + to) / 2, radius, up), on(to, radius, up)];
+    /* the floor goes round as the leaf does: its middle, and strokes round that, each begun over the torn end of the one
+       before. Laid in straight rows every row ran dry at the rim: water showed within it, and green lay outside.
+       Each lies a little higher than the last: two in one plane flicker through each other as the eye turns */
+    mark(on(along, -r * 0.62), on(along, 0), on(along, r * 0.62), r * 1.24, vary(green, 0.03), UP, birth, {
+      dry: 0, shape: 3, flat: UP, tone: 0.05
+    });
+    for (let i = 0; i < parts; i++) {
+      const from = along + ((i - 0.3) / parts) * TAU,
+        to = from + (2.1 / parts) * TAU;
+      mark(
+        ...round(from, to, r * 0.665, 0.003 * (i + 1)), r * 0.79, vary(green, 0.045), UP, birth + 0.06 + i * 0.03,
+        {dry: 0, flat: UP, tone: 0.07}
+      );
     }
-    /* its ribs, paler, from the middle to the rim */
+    /* its ribs, a little paler, from the middle to the rim */
     if (detail > 0.35)
-      for (let i = 0; i < 7; i++) {
-        const angle = (i / 7) * TAU + between(-0.12, 0.12),
-          reach = r * between(0.72, 0.9);
+      for (let i = 0; i < 9; i++) {
+        const angle = along + (i / 9) * TAU + between(-0.08, 0.08);
         mark(
-          [x, y + 0.006, z], [x + Math.cos(angle) * reach * 0.5, y + 0.008, z + Math.sin(angle) * reach * 0.5],
-          [x + Math.cos(angle) * reach, y + 0.008, z + Math.sin(angle) * reach], r * 0.055, times(green, 1.3), UP, birth + 0.2,
-          {shape: 1, flat: UP, dry: 0.4}
+          on(angle, r * 0.04, 0.026), on(angle, r * 0.45, 0.028), on(angle, r * between(0.8, 0.92), 0.028), r * 0.04,
+          times(green, 1.17), UP, birth + 0.35, {shape: 1, flat: UP, dry: 0.15, tone: 0.05}
         );
       }
-    /* the rim: from outside red-brown, from within the green of the leaf with the light through it */
+    /* the rim: from outside red-brown, from within the green of the leaf with the light through it. It is thin and the
+       light comes through, so its dark side is not black, and no piece stands off sharply from the next */
     if (young && detail < 0.5) return;
-    const arcs = detail > 0.45 ? 8 : 6,
+    const arcs = detail > 0.45 ? 10 : 6,
       high = lerp(def.h[0], def.h[1], R()) * smooth(def.wide * 0.2, def.wide * 0.5, r);
     for (let i = 0; i < arcs; i++) {
-      const a0 = ((i - 0.08) / arcs) * TAU,
+      const a0 = ((i - 0.2) / arcs) * TAU,
         a1 = ((i + 0.5) / arcs) * TAU,
-        a2 = ((i + 1.08) / arcs) * TAU,
-        out = [Math.cos(a1), 0.12, Math.sin(a1)],
-        inward = [-out[0] * 0.8, 0.6, -out[2] * 0.8],
-        ring = (angle, radius, up) => [x + Math.cos(angle) * radius, y + up, z + Math.sin(angle) * radius],
+        a2 = ((i + 1.2) / arcs) * TAU,
+        out = [Math.cos(a1) * 0.8, 0.5, Math.sin(a1) * 0.8],
+        inward = [-out[0] * 0.75, 0.8, -out[2] * 0.75],
+        /* every other piece stands a finger further out, so that two that overlap are not in one plane (as above) */
+        apart = (i % 2) * 0.012,
+        outer = r + apart,
+        inner = r - 0.02 - apart,
         bulge = 1 / Math.cos((a2 - a0) / 4) ** 0.1,
-        uneven = between(0.85, 1.15);
-      mark(ring(a0, r, high * 0.45), ring(a1, r * bulge, high * 0.5 * uneven), ring(a2, r, high * 0.45), high * 1.25, vary(mix3(def.rim, def.leaf, 0.15 + 0.3 * R()), 0.1), out, birth + 0.25, {
-        dry: 0.15, flat: [out[0], 0, out[2]]
-      });
-      mark(ring(a0, r - 0.02, high * 0.5), ring(a1, (r - 0.02) * bulge, high * 0.55 * uneven), ring(a2, r - 0.02, high * 0.5), high * 1.15, vary(times(def.leaf, 1.25), 0.1), inward, birth + 0.3, {
-        dry: 0.15, flat: [-out[0], 0, -out[2]]
-      });
+        uneven = between(0.92, 1.08);
+      mark(
+        on(a0, outer, high * 0.45), on(a1, outer * bulge, high * 0.5 * uneven), on(a2, outer, high * 0.45), high * 1.25,
+        vary(mix3(def.rim, def.leaf, 0.2 + 0.14 * R()), 0.05), out, birth + 0.25, {dry: 0.04, flat: [out[0], 0, out[2]]}
+      );
+      mark(
+        on(a0, inner, high * 0.5), on(a1, inner * bulge, high * 0.55 * uneven), on(a2, inner, high * 0.5), high * 1.15,
+        vary(times(green, 1.2), 0.05), inward, birth + 0.3, {dry: 0.04, flat: [-out[0], 0, -out[2]]}
+      );
     }
   }
   /* its flower: petals in two rounds, the inner ones upright */

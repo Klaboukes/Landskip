@@ -449,7 +449,7 @@ try {
 try {
   const {PLACES, NAMES, GOOD, about, pictureOf, storyOf, placeOf, placesOf, seedFor} = await import('../src/world/places.js');
   const {BIOMES} = await import('../src/world/nature.js'), {PARTS} = await import('../src/world/parts.js');
-  const {ISLES, isLand} = await import('../src/world/coasts.js'), {makeWorld, kindOf, mkRng} = await import('../src/world/world.js');
+  const {ISLES, isLand} = await import('../src/world/coasts.js'), {makeWorld, kindOf, mkRng, titlesIn} = await import('../src/world/world.js');
   const pictures = new Set(readdirSync(new URL('../pictures/places/', import.meta.url)));
   for (const region of Object.keys(BIOMES)) {
     if (!NAMES[region] || !placesOf(region).length) fault(`the globe has no name or no mark for ${region} (places.js)`);
@@ -477,9 +477,11 @@ try {
   const TIMES = 50;
   for (let i = 0; i < TIMES; i++) {
     const ask = asked[i % asked.length], seed = seedFor(ask, {given: i % 2 ? GOOD : [], random});
-    const {biome, season, part} = seed ? makeWorld(seed) : {}, kind = kindOf(seed || 1);
+    const {biome, season, part, title} = seed ? makeWorld(seed) : {}, kind = kindOf(seed || 1);
     if (biome === ask.biome && season === ask.season && (part ? part.key : null) === kind.part && placeOf(kind) === ask.place) right++;
     else fault(`the globe asked for ${ask.biome} (${ask.place.at}) in ${ask.season} and number ${seed} gives ${biome} in ${season}`);
+    /* and the card knows what it may be called */
+    if (biome && !titlesIn(biome, season).some(one => one.title === title && one.part === (part ? part.key : null))) fault(`world ${seed} is called "${title}", which titlesIn does not say of ${biome} in ${season}`);
   }
   console.log(`${PLACES.length} marks on the globe, ${asked.length} places and seasons; ${right} of ${TIMES} worlds were the one asked for`);
 } catch (error) { fault(`the globe's places cannot be read: ${error.stack}`); }

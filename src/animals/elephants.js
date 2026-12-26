@@ -6,6 +6,7 @@
 // An ear is a sheet: it hangs from a hinge down the side of the skull and lies back over the neck and the shoulder.
 // All sizes are in shares of the height at the shoulder. beasts.js folds the legs and says where the skull is.
 import {lerp, smooth, times, mix3} from '../world/world.js';
+import {drift, spells, swishOf} from './supple.js';
 import {
   begin, column, core, fill, hash, lightOf, makeTube, mark, onTube, spot, strip, through, tint
 } from './tubes.js';
@@ -221,18 +222,20 @@ export function elephant(animal, def, build, size, time, hand, view, detail, sha
 
   /* THE TAIL: from under the hips down to the hocks, a thin rope with a brush of bristles */
   {
-    const swing = Math.sin(time * 1.3 + animal.ph) * 0.045,
+    const swing = swishOf(time, animal) * 0.045,
+      tipSwing = swishOf(time, animal, 0.25) * 0.045,
       floor = up => Math.max(up, lerp(-1, ground + 0.03, lying)),
       back = -0.575 - 0.12 * lying,
       colour = shade(skin, 0.8),
       dark = shade(times(skin, 0.4), 0.9);
     ink(190);
     mark(
-      -0.52, 0.8, 0, back - 0.02, floor(0.63), swing * 0.5, back, floor(0.38), swing * 1.6, 0.036, colour, colour, 0,
+      -0.52, 0.8, 0, back - 0.02, floor(0.63), swing * 0.5, back, floor(0.38), tipSwing * 1.6, 0.036, colour, colour, 0,
       0.2, 0.012, bodyDetail
     );
     mark(
-      back, floor(0.45), swing * 1.25, back, floor(0.38), swing * 1.6, back + 0.006, floor(0.28), swing * 1.9, 0.042,
+      back, floor(0.45), tipSwing * 1.25, back, floor(0.38), tipSwing * 1.6, back + 0.006, floor(0.28),
+      tipSwing * 1.9, 0.042,
       dark, dark, 1, 0.4, 0.014, bodyDetail
     );
   }
@@ -278,7 +281,8 @@ export function elephant(animal, def, build, size, time, hand, view, detail, sha
   /* THE TRUNK: down from the face to near the ground (trunkWay). While it feeds the end gathers on the ground and goes
      up to the mouth and back, again and again; at a tree the same, from the leaves; else it sways */
   {
-    const calm = Math.sin(time * 0.5 + animal.ph),
+    const calm = 1.4 * drift(time, animal.seed, 1, 0.55) +
+        0.5 * Math.min(1, animal.v || 0) * Math.sin(animal.cycle * Math.PI * 2),
       cycle = (time / 9 + animal.ph) % 1,
       toMouth = Math.max(graze, browse) * (1 - lying) * smooth(0.45, 0.62, cycle) * (1 - smooth(0.74, 0.92, cycle)),
       rootAlong = headA(0.245, -0.215),
@@ -368,7 +372,7 @@ export function elephant(animal, def, build, size, time, hand, view, detail, sha
      out from the neck and back, slowly, as an elephant cools itself. When the head is lifted it hangs on, and turns
      about the top of its hinge by a third as much */
   function ear(s, near) {
-    const beat = Math.sin(time * 0.9 + animal.ph * 2 + 0.25 * s),
+    const beat = Math.sin(spells(time, animal.seed, 0.95) + 0.25 * s),
       swing = 0.5 + 0.16 * beat * (0.6 + 0.4 * Math.sin(time * 0.23 + animal.ph)),
       out = Math.sin(swing),
       rimCount = EAR_RIM.length,

@@ -73,7 +73,8 @@ export const FAUNA = {
     col2: rgb(0.88, 0.4, 0.5), legc: rgb(0.86, 0.68, 0.2), two: 'wing neck', prim: rgb(0.04, 0.035, 0.04), bill: rgb(0.93, 0.78, 0.4)
   }),
   chileanflamingo: wader('Chilean flamingo', 'Phoenicopterus chilensis', 1.1, [10, 26], rgb(0.95, 0.62, 0.56), {
-    col2: rgb(0.93, 0.36, 0.3), legc: rgb(0.56, 0.52, 0.52), two: 'wing', prim: rgb(0.04, 0.035, 0.04), bill: rgb(0.92, 0.84, 0.78),
+    col2: rgb(0.93, 0.36, 0.3), legc: rgb(0.4, 0.41, 0.44), joint: rgb(0.8, 0.16, 0.2), feet: rgb(0.78, 0.2, 0.24),
+    two: 'wing', prim: rgb(0.04, 0.035, 0.04), bill: rgb(0.92, 0.84, 0.78),
     shift: {patagonia: {n: [6, 18], groups: [1, 2]}}
   }),
   punarhea: wader('Puna rhea', 'Rhea tarapacensis', 1.15, [2, 6], rgb(0.4, 0.33, 0.26), {

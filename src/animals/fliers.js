@@ -31,6 +31,7 @@ import {TAU, SEA, lerp, smooth, times, mix3} from '../world/world.js';
 import {put, lie} from '../paint/brush.js';
 import {heightAt, lit, cam, WIND} from '../paint/paint.js';
 import {ashore, flightPace} from '../world/nature.js';
+import {drift, heaveOf, spells} from './supple.js';
 
 const PI = Math.PI,
   clamp = (x, a, b) => (x < a ? a : x > b ? b : x),
@@ -913,15 +914,19 @@ export function fly(group, def, time) {
     animal.ro =
       clamp(Math.atan((flatSpeed * animal.w) / 9.8), def.arcs ? -0.85 : -0.6, def.arcs ? 0.85 : 0.6) +
       build.rock * (Math.sin(time * 0.5 + animal.ph * 3) + 0.5 * Math.sin(time * 1.3 + animal.ph * 5));
-    /* the beat. In a line each bird beats and glides when the one before it did */
+    /* the beat, a little quicker and a little slower by turns. In a line each bird beats and glides when the one
+       before it did */
     const beatTime = build.form === 'line' ? time - (i * 1.3 * def.span) / Math.max(group.v, 1) : time;
-    animal.cycle = beatTime * build.hz + animal.ph;
+    animal.cycle = beatTime * build.hz + animal.ph + 0.3 * drift(beatTime, animal.seed, 1, 0.8);
     animal.am =
       build.mode === 'row' || build.gl <= 0
         ? 1
         : build.gl >= 1
           ? 0
-          : smooth(-0.15, 0.15, Math.sin(beatTime * build.fg + animal.ph * 5) - (2 * build.gl - 1));
+          : smooth(-0.15, 0.15, Math.sin(spells(beatTime, animal.ph, build.fg)) - (2 * build.gl - 1));
+    /* it does not beat as deep every time; and what sails sets its wings anew all the time */
+    animal.am *= 0.93 + 0.12 * drift(beatTime, animal.seed, 2, 0.9);
+    animal.ro += 0.045 * (1 - animal.am) * drift(time, animal.seed, 3, 0.9);
     animal.sit = 0;
     if (hunting) {
       hunterAt(entry, group.v, animal, i, time);
@@ -1435,8 +1440,11 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
   strokeSeed = animal.seed;
   strokeIndex = 0;
   dim = animal.dim || 1;
+  /* THE WINGS CARRY IT: as they push down the body goes up, and it sinks as they come up again. The head on its neck is
+     kept steadier than that */
+  const heaves = heaveOf(beatAt(animal.cycle - 0.07, build.down), build.hz, size, animal.am * (1 - (animal.sit || 0)));
   originX = animal.x;
-  originY = animal.y;
+  originY = animal.y + heaves;
   originZ = animal.z;
   basis(animal.h, animal.pitch || 0, animal.ro || 0);
   const vx = cam.x - animal.x,
@@ -1495,11 +1503,11 @@ export function flier(layer, flatLayer, opacity, birth, animal, def, time) {
     neckX = frontLength + build.nl * size * 0.25;
     neckY = halfDepth * 0.9;
     headX = neckX + build.hl * size * 0.3;
-    headY = neckY;
+    headY = neckY - heaves * 0.35;
     headAngle = -0.05;
   } else {
     neckX = frontLength * 0.85 + Math.cos(build.na) * build.nl * size;
-    neckY = halfDepth * 0.15 + Math.sin(build.na) * build.nl * size;
+    neckY = halfDepth * 0.15 + Math.sin(build.na) * build.nl * size - heaves * 0.6;
     /* (one that sits on the ground draws its head in) */
     headX = neckX + build.hl * size * (owl ? 0.2 : 0.55 - 0.45 * folded);
     headY = neckY + Math.sin(build.na) * build.hl * size * 0.4;

@@ -6,6 +6,7 @@
 import {TAU, clamp, lerp, smooth, times, mix3} from '../world/world.js';
 import {put} from '../paint/brush.js';
 import {heightAt, lit, SUNH, cam} from '../paint/paint.js';
+import {liftOf} from './supple.js';
 import {makeTube, begin, onTube, spot, strip, column, fill, core, cap, mark, tint, hash} from './tubes.js';
 
 const PI = Math.PI,
@@ -443,8 +444,12 @@ export function roo(strokes, baseOpacity, born, animal, def, time) {
     duty = dutyOf(animal.v),
     swingBack = Math.cos((phase - duty) * TAU) * hops * (animal.phase >= 0 ? 1 : 0),
     breath = 0.004 * Math.sin(time * 1.6 + seed * 30),
-    up0 = posture('hip') + animal.gy / size,
-    lean = posture('lean') + 0.07 * swingBack,
+    /* ON FIVE LEGS the tail and the hands heave the hips up while the hind feet are carried forward; then the chest
+       comes up as the hands go on */
+    onTail = (1 - hops) * 0.5 * (liftOf(feet[6]) + liftOf(feet[FEET + 6])),
+    onFeet = (1 - hops) * 0.5 * (liftOf(feet[2 * FEET + 6]) + liftOf(feet[3 * FEET + 6])),
+    up0 = posture('hip') + animal.gy / size + 0.035 * onTail - 0.008 * onFeet,
+    lean = posture('lean') + 0.07 * swingBack - 0.055 * onTail + 0.05 * onFeet,
     bow = posture('bow') + breath,
     cosLean = Math.cos(lean),
     sinLean = Math.sin(lean),
@@ -586,7 +591,7 @@ export function roo(strokes, baseOpacity, born, animal, def, time) {
       dx = feet[at] - animal.x,
       dz = feet[at + 1] - animal.z,
       share = feet[at + 6],
-      carried = share < 1 ? Math.sin(PI * share) : 0,
+      carried = liftOf(share),
       near = smooth(-0.35, 0.35, own * view.beside),
       tone = lerp(0.74, 1, near),
       hipSide = own * 0.07;
@@ -682,7 +687,7 @@ export function roo(strokes, baseOpacity, born, animal, def, time) {
       dx = feet[at] - animal.x,
       dz = feet[at + 1] - animal.z,
       share = feet[at + 6],
-      carried = share < 1 ? Math.sin(PI * share) : 0,
+      carried = liftOf(share),
       near = smooth(-0.35, 0.35, own * view.beside),
       tone = lerp(0.74, 1, near),
       rootAlong = HIP + (TRUNK - 0.05) * cosLean + 0.035 * sinLean,

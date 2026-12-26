@@ -19,6 +19,7 @@ import {TAU, MAP, lerp, smooth, times, mix3} from '../world/world.js';
 import {iceOver} from '../world/icecoast.js';
 import {put, lie} from '../paint/brush.js';
 import {heightAt, normalAt, lit, cam, SURF, W, GLINT} from '../paint/paint.js';
+import {drift} from './supple.js';
 
 const random = Math.random,
   PI = Math.PI,
@@ -624,10 +625,22 @@ export function glider(layer, op, birthTime, animal, def, time) {
   birth = birthTime;
   strokeSeed = animal.seed;
   strokeIndex = 0;
-  originX = animal.x;
-  originY = animal.y;
-  originZ = animal.z;
-  basis(animal.h, animal.pitch, animal.ro);
+  /* THE STROKE CARRIES IT: as the flippers or the wings push down the body goes up and a little ahead with its nose
+     lifted, and it sinks back as they come up; and it is never quite level for long. One that rests lies still */
+  const turtleKind = build.type === 'turtle',
+    angle = TAU * animal.cycle - (turtleKind ? 0.3 : 0.9),
+    wingPlace = turtleKind ? Math.cos(angle) : Math.sin(angle),
+    pushes = turtleKind ? Math.sin(angle) : -Math.cos(angle),
+    afloat = animal.st === 1 ? 1 - animal.fo : 1,
+    heaves = -wingPlace * animal.am * size * (turtleKind ? 0.016 : 0.13 * build.amp),
+    surges = pushes * animal.am * size * (turtleKind ? 0.02 : 0.008);
+  originX = animal.x + Math.cos(animal.h) * surges;
+  originY = animal.y + heaves;
+  originZ = animal.z + Math.sin(animal.h) * surges;
+  basis(
+    animal.h, animal.pitch + (turtleKind ? 0.045 : 0.03) * animal.am * pushes,
+    animal.ro + 0.06 * afloat * drift(time, animal.seed, 1, 0.5)
+  );
   const dist = lookAt(animal.x, animal.y, animal.z, size);
   setShown(bodyLength(build, size), dist);
   if (build.type === 'turtle') turtle(animal, def, build, size, time);

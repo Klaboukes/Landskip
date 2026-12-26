@@ -494,6 +494,14 @@ function tortoise(layer, animal, def, time, share, sunlight) {
   const size = def.size * animal.s,
     shell = animal.shell || (animal.shell = makeTube(SHELL));
   take(animal, size, size * 0.4, share, sunlight, layer, [0.014, 0.026, 0.045, 0.08]);
+  /* the shell leans over the legs that carry it, slowly from side to side, as the two of the other side go on */
+  const beat = (animal.far / (size * 0.52)) * TAU,
+    goes = 1 - Math.max(head.graze, head.high),
+    sways = -0.03 * goes * Math.cos(beat),
+    rises = 0.007 * goes * Math.cos(beat * 2);
+  originX -= aheadZ * sways * size;
+  originY += rises * size;
+  originZ += aheadX * sways * size;
   const {midDetail, fineDetail} = detail,
     own = animal.seed,
     horn = mix3(def.col, def.col2, 0.25 + 0.4 * hash(own, 50)),
@@ -504,8 +512,8 @@ function tortoise(layer, animal, def, time, share, sunlight) {
     const near = Math.sign(aside) * view.beside > -0.15,
       fore = k < 2,
       toeA = foot[0] / size,
-      toeU = foot[1] / size,
-      toeS = foot[2] / size,
+      toeU = foot[1] / size - rises,
+      toeS = foot[2] / size - sways,
       leg = animal['leg' + k] || (animal['leg' + k] = makeTube([[0, 0, 0.1, 0.1], [0, 0, 0.1, 0.1], [0, 0, 0.09, 0.09],
         [0, 0, 0.1, 0.1]]));
     /* from under the shell by way of the knee to the ground */

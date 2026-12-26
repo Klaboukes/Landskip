@@ -12,6 +12,7 @@ import {
   unfolded
 } from './tubes.js';
 import {DEER, antlers, coatMarks, neckHair, rump} from './deer.js';
+import {swishOf} from './supple.js';
 
 const PI = Math.PI,
   BLACK = [0.045, 0.04, 0.036];
@@ -572,7 +573,8 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
     if (form.tail === 'stub') return stub();
     if (form.tail === 'rump') return rump(deer, def, build, time, animal, view, parts, ink, shade, detail);
     const long = form.tailLong,
-      swing = Math.sin(time * 1.3 + animal.ph) * 0.06 * long,
+      swing = swishOf(time, animal) * 0.06 * long,
+      tipSwing = swishOf(time, animal, 0.25) * 0.06 * long,
       rootAlong = -0.47 * def.len,
       rootUp = build.top(-0.47) - (form.tail === 'thin' ? 0.12 : 0.07),
       floor = up => (lying > 0 ? Math.max(up, lerp(-1, ground + 0.03, lying)) : up),
@@ -586,13 +588,14 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
       tuft = shade(def.ruff ? times(def.ruff, 0.7) : times(coat, kind === 'hippo' ? 0.6 : 0.3), 0.95);
     ink(214);
     mark(
-      rootAlong + 0.03, rootUp + 0.02, 0, back, middleUp, swing * 0.6, tipAlong, tipUp, swing * 1.7, thick, rope,
+      rootAlong + 0.03, rootUp + 0.02, 0, back, middleUp, swing * 0.6, tipAlong, tipUp, tipSwing * 1.7, thick, rope,
       rope, 0, 0.15, 0.012, bodyDetail
     );
     const brush = form.tail === 'thin' ? 0.055 : 0.1;
     mark(
-      lerp(back, tipAlong, 0.86), lerp(middleUp, tipUp, 0.8), swing * 1.5, tipAlong, tipUp, swing * 1.7,
-      tipAlong - (isLong ? 0.09 : -0.008), floor(tipUp - brush * (isLong ? 0.4 : 1.4)), swing * 2, brush * 0.75, tuft,
+      lerp(back, tipAlong, 0.86), lerp(middleUp, tipUp, 0.8), tipSwing * 1.5, tipAlong, tipUp, tipSwing * 1.7,
+      tipAlong - (isLong ? 0.09 : -0.008), floor(tipUp - brush * (isLong ? 0.4 : 1.4)), tipSwing * 2, brush * 0.75,
+      tuft,
       tuft, 2, 0.35, 0.016, bodyDetail
     );
   }
@@ -616,7 +619,8 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
       rootUp = build.top(-0.47) - 0.06,
       floor = up => (lying > 0 ? Math.max(up, lerp(-1, ground + 0.035, lying)) : up),
       flies = parts.gallop,
-      sway = Math.sin(time * 1.3 + animal.ph) * 0.035;
+      sway = swishOf(time, animal) * 0.035,
+      tipSway = swishOf(time, animal, 0.25) * 0.035;
     for (let k = 0; k < 7; k++) {
       const own = hash(seed, 900 + k),
         /* from the dock's end the hair spreads; the middle ones hang lowest and lie on top */
@@ -631,7 +635,8 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
         rootAlong + 0.03, rootUp + 0.01, out * 0.4, rootAlong - back - 0.2 * flies,
         floor(rootUp - long * lerp(0.4, 0.12, flies)), out + sway * 0.5,
         rootAlong - back * lerp(0.75, 1, own) - 0.42 * flies - 0.24 * lying,
-        floor(rootUp - long * lerp(1, 0.52, flies)), out * 1.3 + sway * 1.6, isYak ? 0.15 : 0.1, colour, colour, 1, isYak ? 0.2 : 0.35,
+        floor(rootUp - long * lerp(1, 0.52, flies)), out * 1.3 + tipSway * 1.6,
+        isYak ? 0.15 : 0.1, colour, colour, 1, isYak ? 0.2 : 0.35,
         0.03 - 0.002 * k, bodyDetail
       );
     }
@@ -896,10 +901,11 @@ export function heavy(animal, def, build, size, time, hand, view, detail, shade,
       long = grown ? 0.24 : 0.15,
       along = headA(0.2, -0.14),
       up = headU(0.2, -0.14),
-      swing = Math.sin(time * 1.1 + animal.ph) * 0.008;
+      swing = swishOf(time, animal) * 0.008,
+      tipSwing = swishOf(time, animal, 0.25) * 0.008;
     ink(224);
     mark(
-      along, up, 0, along - 0.012, up - long * 0.5, swing, along + 0.006, up - long, swing * 2, 0.1, colour, colour,
+      along, up, 0, along - 0.012, up - long * 0.5, swing, along + 0.006, up - long, tipSwing * 2, 0.1, colour, colour,
       1, 0.2, 0.03, midDetail
     );
   }

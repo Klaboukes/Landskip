@@ -90,7 +90,7 @@ the picture is) and the keys; a row there with one key can be clicked instead, f
 | M | Hear the world, or silence. Off until you turn it on, and remembered; a browser gives no sound before your first click or key |
 | Drag | Look round; the eye finds its own way back after a few seconds |
 
-On a phone or a tablet a tap shows the name and the icons, and dragging looks round. The first tap on a name in a list puts it on the label, the second sends the eye.
+On a phone or a tablet a tap shows the name and the icons, dragging looks round, and two fingers draw the lens in as they part and open it as they close. The first tap on a name in a list puts it on the label, the second sends the eye.
 
 The settings are remembered:
 

@@ -642,31 +642,41 @@ addEventListener('hashchange', () => {
 });
 {
   const canvas = paint.canvas;
-  /* one finger, or the left button, drags: a second finger would be taken for a leap of the first, and a button that
-     opens a menu is never heard to come up again */
-  let startX = 0,
-    startY = 0,
-    finger = null;
+  /* one finger, or the left button, drags; a button that opens a menu is never heard to come up again. Two fingers draw
+     the lens in as they part, as many times as they part, and open it as they close; meanwhile they do not drag. The one
+     that stays drags on from where it lies. fingers: where each of them is, by its number, or the mouse */
+  const fingers = new Map(),
+    LEAST = 60 /* pixels: two that lie nearer count as so far apart, or a hair between them would be a leap of the lens */,
+    apart = () => {
+      const [one, other] = fingers.values();
+      return Math.max(LEAST, Math.hypot(one.x - other.x, one.y - other.y));
+    };
   canvas.addEventListener('pointerdown', e => {
-    if (atlas.isOn() || finger !== null || (e.pointerType === 'mouse' && e.button !== 0)) return;
-    finger = e.pointerId;
+    if (atlas.isOn() || fingers.size === 2 || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    fingers.set(e.pointerId, {x: e.clientX, y: e.clientY});
     eye.held = true;
-    startX = e.clientX;
-    startY = e.clientY;
     canvas.setPointerCapture(e.pointerId);
     canvas.classList.add('drag');
   });
   canvas.addEventListener('pointermove', e => {
-    if (!eye.held || e.pointerId !== finger) return;
+    const finger = fingers.get(e.pointerId);
+    if (!finger) return;
     if (e.pointerType === 'mouse' && !(e.buttons & 1)) return release(e);
+    const before = fingers.size === 2 ? apart() : 0,
+      moveX = e.clientX - finger.x,
+      moveY = e.clientY - finger.y;
+    finger.x = e.clientX;
+    finger.y = e.clientY;
+    if (before) {
+      const drawn = Math.log(apart() / before);
+      if (drawn) wheel(drawn);
+      return;
+    }
     const radiansPerPixel = (cam.fov * Math.PI) / 180 / innerHeight;
-    drag(-(e.clientX - startX) * radiansPerPixel, (e.clientY - startY) * radiansPerPixel);
-    startX = e.clientX;
-    startY = e.clientY;
+    drag(-moveX * radiansPerPixel, moveY * radiansPerPixel);
   });
   const release = e => {
-    if (e.pointerId !== finger) return;
-    finger = null;
+    if (!fingers.delete(e.pointerId) || fingers.size) return;
     eye.held = false;
     canvas.classList.remove('drag');
   };

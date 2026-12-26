@@ -89,6 +89,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 50 | Bats leaving a cave at dusk | dropped (the owner, 2026-12-20, when the spectacles were closed; not begun) | |
 | 60 | A bait ball of sardines | dropped (the owner, 2026-12-20, when the spectacles were closed; back as 73, in a world the seed gives) | |
 | 61 | A herd far off, under its dust | dropped (the owner, 2026-12-20, when the spectacles were closed; not begun) | |
+| 37 | It runs on a real phone | done (2026-12-26) | 65 |
 
 ## 1. Animals at their true size
 
@@ -3541,3 +3542,21 @@ Offered on 2026-12-18 and taken for later. Blue wildebeest (*Connochaetes taurin
 them, and over them the dust they raise, lit by a low sun. Seen from far and from a rise: no animal stands large, the lines and the dust are the picture. It is what was good in the crossing (the dust, the herd as a mass) without the river and
 the strike. The world: a wide open plain in the dry season, a few kopjes, the sun low. Its own: `mote` in `fauna.js` for one of the crowd; dust as a mass that drifts with the wind and takes the world's light; lines that follow the land and keep
 moving on while their shape stays; whether so many can eat there ("a world that could be": they pass through and do not stay).
+
+## 37. It runs on a real phone
+
+Many who follow a link hold a phone. On 2026-12-15 only a window of a phone's size was tried, on the laptop's own graphics card: the page fits, and that says nothing of the speed, the heat or the touch. The owner opens the site on a real
+one; what is wrong there is mended. If a phone cannot carry it, it gets fewer strokes (the low end of the scale of step 65, which is built before it), or the page says kindly that it is at its best on a computer.
+
+Done when: on the owner's phone worlds 21, 38 and 29 paint themselves on and drift without a jolt for two minutes, the buttons and the lists can be used by finger, and a phone without WebGL 2 gets words it can understand
+(now it is told to start a web server).
+
+**What needs no phone is done (2026-12-22).** A browser without WebGL 2 now gets words and a picture of one of the worlds (`sayWhy` in `index.html`); until then it got nothing at all, since the page stopped before the old words were shown.
+A phone that takes the graphics card away from the page, as one does when it is short of memory, says so and has a button to paint again. Tried by taking WebGL and the card away in the browser of a laptop, not on a phone.
+
+**Tried on a real phone (2026-12-26).** The owner opened the live page on a Samsung Galaxy S26, in Chrome: the globe and worlds 21, 38 and 29 fine, the buttons and the lists fine by finger, no heat, no blank page, no reload. Two things were wrong, and are mended:
+
+- *No zoom.* Only the wheel drew the lens. Now two fingers do (`fingers` in `main.js`), through the same `wheel` of `visit.js`: as they part to three times the distance the picture comes three times closer (the lens from 50 to 17.4 degrees, the wheel turned as far gives the same), and while two are down the head does not turn. The finger that stays drags on without a leap.
+- *"Going to see" hung 164 pixels over the foot of an upright phone*, also with nothing under it. It now stands at the foot (28 pixels) and rises over the name and the icons only while those are there (`--lift` in `index.html`). On its side and on a tablet it met the name of the world by 10 and 14 pixels where a name was long; now there are 6 or more between them.
+
+**Not checked:** the pinch by real fingers (it was tried with events made by a script); Safari, an iPhone, a weaker phone.

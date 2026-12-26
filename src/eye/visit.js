@@ -295,7 +295,7 @@ export function quit(why = '') {
   state.want = null;
   pastPlans = [];
 }
-/* THE WHEEL draws the lens in (amount above 0, of its length) or opens it. While the eye is at something, or on its way
+/* THE WHEEL, or two fingers, draws the lens in (amount above 0, of its length) or opens it. While the eye is at something, or on its way
    there, it goes on with that; else it is taken over, and stays where it is. Past the widest lens it draws the eye back
    and up (eye.roll, four seconds of that a length of the lens), and turned the other way it first comes down as far as
    it went so */

@@ -5,6 +5,8 @@
 //    And a world of every region is painted for some seconds, without a screen (headless.mjs): a name that a painter uses and nothing gives
 //    is not seen by the parser (a merge lost two of them so, 2026-12-24). A painter that is seldom called is not reached so either:
 //    unknown.mjs reads every module for such names.
+//    And three worlds with water of its own colour are opened in a day that passes (a setting): what the brush is told there are numbers it can
+//    use. Every such lake was a red blaze for two days, for nothing here opened a world so (2026-12-26).
 //    And index.html lists, for the browser to fetch at once, the modules that main.js imports and no other (preload.mjs).
 //    And the page's styles and scripts keep to what a Firefox 115 knows: no :has(), no ARIA set as a property of an element.
 //    And the portrait of every kind is drawn (sketch.js): one that fails leaves the panel of its world without its pictures
@@ -38,8 +40,10 @@ const seeds = part === 'about' ? Number(process.argv[4]) : part ? Number(process
 if (!(seeds >= 1)) throw new Error('how many seeds? node tools/checks.mjs 50');
 const found = [];
 const fault = text => { found.push(text); if (!part) console.log('FAULT  ' + text); };
+/* node with these words; an object as the last one: what is added to its environment */
 const node = (...args) => new Promise(done => {
-  const run = spawn(process.execPath, args, {cwd: root}), out = {stdout: '', stderr: ''};
+  const env = typeof args.at(-1) === 'object' ? {...process.env, ...args.pop()} : process.env;
+  const run = spawn(process.execPath, args, {cwd: root, env}), out = {stdout: '', stderr: ''};
   for (const pipe of ['stdout', 'stderr']) run[pipe].setEncoding('utf8').on('data', text => { out[pipe] += text; });
   run.on('error', error => done({...out, status: -1, stderr: String(error)}));
   run.on('close', status => done({...out, status}));
@@ -304,6 +308,31 @@ if (!found.length) {
   const run = await node('--import', './tools/headless.mjs', '--input-type=module', '--eval', portraits);
   if (run.status !== 0 || run.stderr) fault(`the portraits cannot be drawn (src/sketch.js):\n${(run.stderr || String(run.error)).slice(0, 1500)}`);
   for (const line of run.stdout.split('\n').map(line => line.trim()).filter(Boolean)) fault(`no portrait of ${line} (src/sketch.js)`);
+}
+if (!found.length) {
+  /* the share of its own colour is what the world says, and nothing the brush is told is no number */
+  const passing = `const until = async there => {
+      for (let i = 0; !there() && i < 600; i++) { PW.run(0.2, 5); await new Promise(rest => setTimeout(rest, 0)); }
+    };
+    const {U} = PW.paint.debug;
+    await until(() => PW.W);
+    for (const [seed, options] of [[450262], [599534], [7, {biome: 'altiplano'}]]) {
+      PW.another(seed, options);
+      await until(() => PW.W.seed === seed);
+      PW.run(2, 5);
+      const share = PW.W.ground.own || 0;
+      if (!PW.paint.day) console.log(seed + ': its day does not pass');
+      if (!share) console.log(seed + ': its water has no colour of its own any more: another seed is needed here');
+      if (U.uBrine.value.w !== share) console.log(seed + ': uBrine takes ' + U.uBrine.value.w + ' for the share ' + share);
+      for (const key in U) {
+        const value = U[key].value, numbers = typeof value === 'number' ? [value] : value && value.toArray && !value.isTexture ? value.toArray() : [];
+        if (!numbers.every(Number.isFinite)) console.log(seed + ': ' + key + ' is ' + numbers);
+      }
+    }
+    process.exit(0)`;
+  const run = await node('--import', './tools/headless.mjs', '--input-type=module', '--eval', passing, {PWSEARCH: '?day=1'});
+  if (run.status !== 0 || run.stderr) fault(`a world in a day that passes is not painted:\n${(run.stderr || String(run.error)).slice(0, 1500)}`);
+  for (const line of run.stdout.split('\n').map(line => line.trim()).filter(Boolean)) fault(`in a day that passes, world ${line} (paint.js)`);
 }
 console.log(`${modules.length} modules read`);
 if (!found.length) {

@@ -699,7 +699,8 @@ function setLight(given) {
   uniforms.uWaterC.value.set(waterColour[0], waterColour[1], waterColour[2]);
   {
     const brine = W.ground.brine ? lit(W.ground.brine, [0, 1, 0], 1, SEA, 1) : ZERO;
-    uniforms.uBrine.value.set(...brine, UNDER ? 0 : W.ground.own || 0);
+    /* number by number: in a day that passes a lit colour has a fourth (tagOf), and that is not for the share here */
+    uniforms.uBrine.value.set(brine[0], brine[1], brine[2], UNDER ? 0 : W.ground.own || 0);
   }
   if (W.ground.shoal && !UNDER) uniforms.uLit.value.set(...lit(W.ground.shoal, [0, 1, 0], 1, SEA, 1)); /* the shallows of a coloured lake */
   else uniforms.uLit.value.set(...lightIn.map(v => Math.max(0.004, level + (v - level) * contrast)));

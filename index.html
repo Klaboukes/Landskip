@@ -57,13 +57,17 @@ button:focus-visible,a:focus-visible{outline:2px solid #3d6b8c;outline-offset:1p
 /* an open panel puts away what it lies over. Which one is open the body says (with-about, with-more: togglePanel in main.js), and a panel
    itself whether a list in it is wide (wider: ui.js): :has() would ask it without a script, but a Firefox older than 121 does not know it */
 body.with-about #name{opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s}
-#cap,#say{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);width:max-content;max-width:min(34vw,560px);text-align:center;pointer-events:none;
- color:var(--light);text-shadow:var(--shade);font-size:15.5px;line-height:26px;opacity:0;transition:opacity 1.4s ease}
-#cap.on{opacity:1;transition:opacity 2.4s ease}
+/* they stand at the foot of the picture. Where there is no room there beside the name and the icons (--lift, below) they
+   rise over them as those come, and sink back once those are gone */
+#cap,#say{position:fixed;left:50%;bottom:32px;transform:translate(-50%,0);width:max-content;max-width:min(34vw,560px);text-align:center;pointer-events:none;
+ color:var(--light);text-shadow:var(--shade);font-size:15.5px;line-height:26px;opacity:0;transition:opacity 1.4s ease,transform var(--glide)}
+#cap.on{opacity:1;transition:opacity 2.4s ease,transform var(--glide)}
 #cap small{font-size:inherit;transition:opacity 2s ease}#cap.there small{opacity:.5}
 #cap b{font:400 22px/26px Brush,cursive;margin-left:7px}
-#say.on{opacity:1;transition:opacity .5s ease}
-body.awake:is(.with-about,.with-more) #cap,body.awake.with-about #say,#say.on~#cap{opacity:0;transition:opacity .3s ease}
+#say.on{opacity:1;transition:opacity .5s ease,transform var(--glide)}
+body{--lift:0px;--glide:1.8s ease 1.2s}body.awake{--glide:.7s ease}
+body.awake :is(#cap,#say){transform:translate(-50%,calc(-1*var(--lift)))}
+body.awake:is(.with-about,.with-more) #cap,body.awake.with-about #say,#say.on~#cap{opacity:0;transition:opacity .3s ease,transform var(--glide)}
 #bar{right:26px;bottom:16px;display:flex;gap:6px;color:var(--light)}
 #bar button{position:relative;width:48px;height:48px;display:grid;place-items:center;opacity:.92;transition:opacity .4s ease,transform .6s ease}
 #bar button:hover,#bar button[aria-expanded=true]{opacity:1;transform:translateY(-3px)}
@@ -177,13 +181,13 @@ body.touch .shut{width:44px;height:44px;right:2px;top:4px}
 body.touch .row{min-height:42px}body.touch .tabs button{padding:9px 14px}
 /* the panel of the place would lie half over the icons */
 @media (max-width:1120px){body.with-about #bar{opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s}}
-/* no room in the middle between the name and the icons: what it says stands over them */
-@media (max-width:1000px){#cap,#say{bottom:104px;max-width:calc(100vw - 60px)}#name{max-width:calc(100vw - 350px)}}
+/* no room in the middle between the name and the icons: what it says stands over them while they are there */
+@media (max-width:1000px){body{--lift:92px}#cap,#say{max-width:calc(100vw - 60px)}#name{max-width:calc(100vw - 350px)}}
 @media (max-height:640px) and (min-width:681px){.panel h2{font-size:23px}#about .tabs{margin-top:4px;margin-bottom:6px}.cols li button,.fold,body.touch .cols li button,body.touch .fold{font-size:13px;line-height:1.15;padding:2px 8px}
  #more{bottom:84px;padding:8px 12px 4px}.row,body.touch .row{min-height:30px;padding:2px 8px}}
 /* a phone held upright: an open panel lies over the icons */
 @media (max-width:680px){#name{left:22px;bottom:70px;max-width:calc(100vw - 44px)}#name h1{font-size:31px}#bar{right:10px;bottom:10px;gap:4px}
- #cap,#say{bottom:164px}
+ body{--lift:136px}#cap,#say{bottom:28px}
  #about,#about.wider,#more{left:20px;right:20px;width:auto;bottom:22px;padding:10px 6px 4px}
  .wash::before{inset:-14px -20px}
  body.with-more #name{opacity:0}
@@ -192,7 +196,7 @@ body.touch .row{min-height:42px}body.touch .tabs button{padding:9px 14px}
  #about .tabs{margin-top:3px;margin-bottom:5px}body.touch .cols li button,body.touch .fold{padding-top:5px;padding-bottom:5px}body.touch .row{min-height:37px}}
 @media (max-width:350px){#lies,.tight .dab{display:none}.tight .cols li button,.tight .fold,body.touch .tight .cols li button,body.touch .tight .fold{font-size:13px;padding:4px 5px}}
 /* and on its side */
-@media (max-height:480px) and (min-width:481px){#name{bottom:16px}#name h1{font-size:28px}#cap,#say{bottom:84px}
+@media (max-height:480px) and (min-width:481px){#name{bottom:16px}#name h1{font-size:28px}body{--lift:82px}#cap,#say{bottom:20px}
  #about,#about.wider{left:26px;width:calc(100vw - 52px);bottom:20px;padding:4px 6px 0}#more{bottom:18px;right:30px;width:min(620px,calc(100vw - 60px))}
  .wash::before{inset:-12px -20px}#about h2{font-size:21px;margin-bottom:0}#lies,.look p{display:none}.looks .pic{height:44px}.looks button{font-size:13px;gap:3px;padding-bottom:4px}body.with-more #name{opacity:0}#about .tabs{margin:0 34px 4px -8px}.tabs button,body.touch .tabs button{padding:3px 11px}
  #settings.on,#keys.on{columns:2;column-gap:14px}.row{break-inside:avoid}#more hr{display:none}
@@ -240,7 +244,7 @@ body.touch .row{min-height:42px}body.touch .tabs button{padding:9px 14px}
 <button type="button" class="row" id="passing" role="switch"><span>Let the day go by <small>from the next world on</small></span></button>
 <button type="button" class="row" id="pace" role="switch"><span>60 frames a second <small></small></span></button>
 <button type="button" class="row" id="strokes">How rich a picture <span class="soft"></span></button>
-<div class="row t">Drag the picture to look round</div>
+<div class="row t">Drag to look round, two fingers to look closer</div>
 <p class="foot"><a href="https://github.com/Klaboukes/Landskip" target="_blank" rel="noopener">Source on GitHub</a> <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GPL-3.0 licence</a></p></div>
 <div id="keys" class="leaf" role="tabpanel">
 <div class="row">Fly where you look<span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span></div>
@@ -305,6 +309,7 @@ addEventListener('error', function (event) { if (!window.PW && (event.target ===
 <link rel="modulepreload" href="src/animals/skeins.js" fetchpriority="low">
 <link rel="modulepreload" href="src/eye/visit.js" fetchpriority="low">
 <link rel="modulepreload" href="src/ui.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/places.js" fetchpriority="low">
 <link rel="modulepreload" href="src/atlas.js" fetchpriority="low">
 <link rel="modulepreload" href="src/wait.js" fetchpriority="low">
 <link rel="modulepreload" href="src/paint/coming.js" fetchpriority="low">
@@ -391,8 +396,8 @@ addEventListener('error', function (event) { if (!window.PW && (event.target ===
 <link rel="modulepreload" href="src/animals/resting.js" fetchpriority="low">
 <link rel="modulepreload" href="src/animals/timely.js" fetchpriority="low">
 <link rel="modulepreload" href="src/world/lore.js" fetchpriority="low">
-<link rel="modulepreload" href="src/world/places.js" fetchpriority="low">
 <link rel="modulepreload" href="src/sketch.js" fetchpriority="low">
+<link rel="modulepreload" href="src/world/stories.js" fetchpriority="low">
 <link rel="modulepreload" href="src/paint/globe.js" fetchpriority="low">
 <link rel="modulepreload" href="src/paint/rainfall.js" fetchpriority="low">
 <link rel="modulepreload" href="src/sound/ear.js" fetchpriority="low">
@@ -438,7 +443,6 @@ addEventListener('error', function (event) { if (!window.PW && (event.target ===
 <link rel="modulepreload" href="src/animals/tubes.js" fetchpriority="low">
 <link rel="modulepreload" href="src/animals/spermwhale.js" fetchpriority="low">
 <link rel="modulepreload" href="src/animals/sugarbirds.js" fetchpriority="low">
-<link rel="modulepreload" href="src/world/stories.js" fetchpriority="low">
 <link rel="modulepreload" href="src/world/coasts.js" fetchpriority="low">
 <link rel="modulepreload" href="src/animals/deer.js" fetchpriority="low">
 <!-- /modules -->

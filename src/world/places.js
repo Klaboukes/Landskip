@@ -5,7 +5,7 @@ import {BIOMES, FAUNA} from './nature.js';
 import {PARTS, inPart} from './parts.js';
 import {STORY} from './stories.js';
 import {LANDS} from './newlands.js';
-import {kindOf} from './world.js';
+import {kindOf, titlesIn} from './world.js';
 
 /* A MARK ON THE GLOBE. biome: the region; parts: which of its parts (parts.js) lie there, by their keys; none: the
    region is one land. at: latitude and longitude. A region whose parts lie far from each other has a mark for each,
@@ -77,6 +77,12 @@ export const placeOf = kind =>
 
 /* what a choice on the globe is called: the mark by its own name, if it has one; else the region */
 export const nameOf = (biome, place) => (place && place.name) || NAMES[biome];
+/* THE LINE UNDER THE TITLE OF A WORLD begins with the name its place has on the globe, so that who chose the Altiplano
+   reads that the red lagoon lies there. A world that is called as its place is says where that lies instead */
+export function placeNameOf(W) {
+  const name = nameOf(W.biome, placeOf({biome: W.biome, part: W.part ? W.part.key : null}));
+  return bare(name) === bare(W.title) ? W.where[0].toUpperCase() + W.where.slice(1) : name;
+}
 /* and its picture in pictures/places: a mark with a name of its own has one of its own, tundra-svalbard */
 export const pictureOf = (biome, place) => (place && place.name ? `${biome}-${place.parts[0]}` : biome) + '.jpg';
 
@@ -117,8 +123,28 @@ export function rareFirst(entries) {
   return [...entries].sort((a, b) => marks(a) - marks(b));
 }
 
+/* WHAT A CLICK MAY GIVE: the titles of the worlds of a choice, for its card, or its picture would be taken for the one
+   world there. Those first that come often in every one of its seasons: a card may not name what the season that is then
+   chosen never has. More: are there others besides */
+const NAMED = 3;
+function worldsOf(places, biome, seasons) {
+  const keys = places.flatMap(place => place.parts || []),
+    chances = new Map();
+  seasons.forEach((season, i) => {
+    for (const {title, part, chance} of titlesIn(biome, season)) {
+      if (part && !keys.includes(part)) continue;
+      if (!chances.has(title)) chances.set(title, seasons.map(() => 0));
+      chances.get(title)[i] += chance;
+    }
+  });
+  const least = title => Math.min(...chances.get(title)),
+    titles = [...chances.keys()].sort((a, b) => least(b) - least(a)),
+    always = titles.filter(title => least(title) > 0).slice(0, NAMED);
+  return {titles: always, more: titles.length > always.length};
+}
+
 /* what the globe tells of a region, at one of its marks or, without a place, at all of them: where it lies, its story,
-   the seasons it can be seen in (key and name) and some of the animals that live there */
+   what its worlds are called, the seasons it can be seen in (key and name) and some of the animals that live there */
 export function about(biome, place) {
   const places = place ? [place] : placesOf(biome),
     region = BIOMES[biome],
@@ -133,6 +159,7 @@ export function about(biome, place) {
     name: nameOf(biome, place),
     where: named ? whereOf(place) : parts.length ? [...new Set(parts.map(part => part.where))] : [region.where],
     story: storyOf(biome, place),
+    worlds: worldsOf(places, biome, seasons),
     seasons: seasons.map(key => ({key, name: region.season[key].name})),
     animals: [...new Set(animals.map(key => FAUNA[key].name))].slice(0, 3)
   };

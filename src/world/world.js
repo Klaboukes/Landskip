@@ -4150,10 +4150,12 @@ function begun(seed, opt) {
 /* A LAGOON OF ONE COLOUR (lagoons, of a region): which of them this world has, by dice of its own. Each gives its ground
    what it has of its own (ground), and may name its world (title). own: how much of its colour the water shows against
    the sky that lies in it, 0 to 1; under 0: so still and thin a sheet that it is all mirror (paint.js, uBrine) */
-function lagoon(W, lagoons) {
-  const open = Object.entries(lagoons).filter(
-    ([, one]) => (!one.layouts || one.layouts.includes(W.layout)) && (!one.season || one.season === W.season)
+const lagoonsFor = (lagoons, layout, season) =>
+  Object.entries(lagoons || {}).filter(
+    ([, one]) => (!one.layouts || one.layouts.includes(layout)) && (!one.season || one.season === season)
   );
+function lagoon(W, lagoons) {
+  const open = lagoonsFor(lagoons, W.layout, W.season);
   if (!open.length) return;
   const key = pick(mkRng(W.seed * 7451 + 31), Object.fromEntries(open.map(([name, one]) => [name, one.weight || 1])));
   W.lagoon = {key, ...lagoons[key]};
@@ -4165,6 +4167,38 @@ function lagoon(W, lagoons) {
     W.biomeDef = {...region, fauna: lives(region.fauna), smallLife: lives(region.smallLife || [])};
   }
   if (W.lagoon.still) W.light.wind *= 1 - W.lagoon.still;
+}
+/* what a world is called: by its lagoon, else by its shape, else by its region */
+const titleOf = (region, layout, water) =>
+  (water && water.title) || (region.titles && region.titles[layout]) || region.title;
+/* WHAT THE WORLDS OF A REGION ARE CALLED in one season, without making any: for each part and shape the title, and how
+   often the dice give it (chance; all of them together are 1). part: its key, or null where the region is one land */
+export function titlesIn(biome, season) {
+  const region = BIOMES[biome],
+    total = list => list.reduce((sum, weight) => sum + weight, 0),
+    shapes = Object.entries(region.layouts),
+    every = total(shapes.map(([, weight]) => weight)),
+    found = [];
+  for (const [layout, weight] of shapes) {
+    const parts = partsFor(biome, layout, season),
+      all = total(parts.map(part => part.weight || 1)),
+      happens = Object.values(SCENES).find(
+        scene => scene.biome === biome && scene.layout === layout && season in scene.seasons
+      );
+    for (const part of parts.length ? parts : [null]) {
+      const here = inPart(region, part),
+        waters = lagoonsFor(here.lagoons, layout, season).map(([, one]) => one),
+        chance = (weight / every) * (part ? (part.weight || 1) / all : 1),
+        share = total(waters.map(one => one.weight || 1));
+      for (const water of waters.length ? waters : [null])
+        found.push({
+          title: happens ? happens.title : titleOf(here, layout, water),
+          part: part && part.key,
+          chance: water ? (chance * (water.weight || 1)) / share : chance
+        });
+    }
+  }
+  return found;
 }
 /* WHAT LIGHT A WORLD WILL HAVE, and what ground, found without making it, by the same dice: what is laid on the screen
    while it is made has its colours (coming.js). There is no eye yet, so which way the sun stands is not known */
@@ -4385,7 +4419,7 @@ export function makeWorld(seed, opt = {}) {
   bandRises(W);
   showers(W);
   fungi(W);
-  W.title = (W.lagoon && W.lagoon.title) || (region.titles && region.titles[layout]) || region.title;
+  W.title = titleOf(region, layout, W.lagoon);
   W.sub = [season.name || W.season, hour(W)].join(', ');
   W.where = (W.reef && W.part && W.part.bySea) || region.where;
   if (W.scene) {

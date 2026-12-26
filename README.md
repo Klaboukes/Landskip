@@ -61,11 +61,11 @@ Then open http://localhost:8765/ in a browser.
 
 ## Using it
 
-The page opens on a painted globe, with a mark where each of the thirty-three regions lies. It turns by itself, or under your hand. A click on a mark says where that is, in which seasons it can be seen and who lives there; "All places" lists the regions by name, to click instead. A click on
+The page opens on a painted globe, with a mark where each of the thirty-three regions lies. It turns by itself, or under your hand. A click on a mark says where that is, in which seasons it can be seen, who lives there and what some of its worlds are called: which of them it will be is left to chance; "All places" lists the regions by name, to click instead. A click on
 a season paints a world of it, and a second click on the mark or the name one in any season. "Anywhere" gives a world as N does, and the last world of an earlier visit is marked with a ring and has a button. If nobody touches
 anything, the globe picks a place by itself after 40 seconds. An address with a number goes straight to its world.
 
-Inside a world, move the mouse: at the left stands what is told, its name, and at the right what is done, five painted icons (a new world, the Earth, hold still, sound, more). They go away again when the mouse rests. As a world opens they show by themselves for some seconds.
+Inside a world, move the mouse: at the left stands what is told, its name with the place on the globe under it, and at the right what is done, five painted icons (a new world, the Earth, hold still, sound, more). They go away again when the mouse rests. As a world opens they show by themselves for some seconds.
 In the middle, at the foot, it says what the eye is on its way to see.
 
 A click on the name opens the panel of the place: what is worth knowing of that part of the Earth, three animals to go and see, and the lists of all that live and grow there. Each list has the label of one kind on top:
@@ -90,7 +90,7 @@ the picture is) and the keys; a row there with one key can be clicked instead, f
 | M | Hear the world, or silence. Off until you turn it on, and remembered; a browser gives no sound before your first click or key |
 | Drag | Look round; the eye finds its own way back after a few seconds |
 
-On a phone or a tablet a tap shows the name and the icons, and dragging looks round. The first tap on a name in a list puts it on the label, the second sends the eye.
+On a phone or a tablet a tap shows the name and the icons, dragging looks round, and two fingers draw the lens in as they part and open it as they close. The first tap on a name in a list puts it on the label, the second sends the eye.
 
 The settings are remembered:
 

@@ -102,18 +102,25 @@ export function count(names, W, pick) {
     })
   );
 }
-/* its link: the address of the page, which has the number of the world */
+/* the page as a guest on another site (tools/guest.mjs) runs in a window of that site, which hides its address: GUEST is
+   the address of its home then, and nothing otherwise */
+export const GUEST = document.documentElement?.dataset?.guest || '';
+/* its link: the address of the page, which has the number of the world; a guest's leads home */
 if (real)
   byId('link').onclick = async event => {
-    const button = event.currentTarget;
-    let words = 'copied';
+    const button = event.currentTarget,
+      link = GUEST ? GUEST + location.hash : location.href;
+    let words = 'copied',
+      seconds = 2.5;
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(link);
     } catch (e) {
-      words = 'it is in the address bar';
+      /* a guest has no address bar to look at: there the link itself is shown, long enough to write it down */
+      words = GUEST ? link.replace('https://', '') : 'it is in the address bar';
+      if (GUEST) seconds = 20;
     }
     button.textContent = words;
-    setTimeout(() => (button.textContent = 'copy its link'), 2500);
+    setTimeout(() => (button.textContent = 'copy its link'), seconds * 1000);
   };
 
 /* THE LISTS, under the headings a walker would give them. A kind has a dab of its own colours before its name */

@@ -13,7 +13,7 @@ import {shoalBy} from './animals/shoal.js';
 import {goesUp} from './animals/rising.js';
 import {comesOver} from './animals/skeins.js';
 import {visit, visitOf, meet, names, send, tend, space, OWN, ponder, pondering, drop, wheel} from './eye/visit.js';
-import {fill, mark, tone, caption, describe, count, say, turnTo, isOnTop} from './ui.js';
+import {fill, mark, tone, caption, describe, count, say, turnTo, isOnTop, GUEST} from './ui.js';
 import {placeNameOf} from './world/places.js';
 import * as atlas from './atlas.js';
 import * as wait from './wait.js';
@@ -603,6 +603,8 @@ const KEYS = {
     else none();
   }
 };
+/* where the page is a guest it may save no file, and the full screen is its host's */
+if (GUEST) for (const key of ['p', 'f']) delete KEYS[key];
 addEventListener('keydown', e => {
   stirredAt = performance.now();
   if (e.key === 'Tab') awake();
@@ -811,7 +813,7 @@ const showStrokes = () => {
 /* on the machine it is made on, a page that stands open holds still while a speed bench runs (tools/aside.js), and goes on
    from the same moment. Not a page inside another: that is the bench's own */
 let held = false;
-if (['localhost', '127.0.0.1'].includes(location.hostname) && top === self)
+if (['localhost', '127.0.0.1'].includes(location.hostname) && top === self && !GUEST)
   import('../tools/aside.js').then(({stepAside}) =>
     stepAside(wanted => {
       held = wanted;

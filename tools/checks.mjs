@@ -8,6 +8,7 @@
 //    And three worlds with water of its own colour are opened in a day that passes (a setting): what the brush is told there are numbers it can
 //    use. Every such lake was a red blaze for two days, for nothing here opened a world so (2026-12-26).
 //    And index.html lists, for the browser to fetch at once, the modules that main.js imports and no other (preload.mjs).
+//    And the copy of the page for another site can be made of index.html as it is now (guest.mjs).
 //    And the page's styles and scripts keep to what a Firefox 115 knows: no :has(), no ARIA set as a property of an element.
 //    And the portrait of every kind is drawn (sketch.js): one that fails leaves the panel of its world without its pictures
 //    (three penguins and the puffin ashore did, 2026-12-24).
@@ -26,8 +27,9 @@
 // Every fault is printed, and one fault is enough to fail.
 import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {readdirSync, readFileSync} from 'node:fs';
-import {availableParallelism} from 'node:os';
+import {mkdtempSync, readdirSync, readFileSync, rmSync} from 'node:fs';
+import {availableParallelism, tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {takeTurn} from './turns.mjs';
 
@@ -275,6 +277,9 @@ if (!found.length) {
      and is no longer imported is fetched for nothing, or is not there */
   const run = await node('--expose-internals', 'tools/preload.mjs', '--check');
   if (run.status !== 0) fault(`index.html does not list the page's modules as they are (tools/preload.mjs):\n${run.stdout}${run.stderr}`);
+  const folder = mkdtempSync(join(tmpdir(), 'landskip-guest-')), guest = await node('tools/guest.mjs', folder);
+  if (guest.status !== 0) fault(`the page as a guest cannot be made (tools/guest.mjs):\n${guest.stdout}${guest.stderr}`);
+  rmSync(folder, {recursive: true, force: true});
 }
 /* what a Firefox before 121 does not know, and the long-kept 115 is still about: :has() in the styles, and before 119 ARIA as a property of an
    element, which is then set and changes nothing on the page. A class that the script sets and setAttribute do the same everywhere */

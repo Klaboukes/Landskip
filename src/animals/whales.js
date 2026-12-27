@@ -1150,19 +1150,25 @@ export function cetacean(layer, op, birthTime, animal, def, time) {
           : build.head === 'melon' || build.head === 'round'
             ? (build.coat ? 0.005 : -0.045)
             : -0.08,
+      eyeW = sideSign * halfWidth(build, eyeU, depth) * SKIN,
       r = size * (build.head === 'melon' || build.head === 'round' ? 0.012 : 0.006);
     strokeIndex = 45;
     side(
       stroke(
-        eyeU - r / size, eyeV, sideSign * halfWidth(build, eyeU, depth) * 0.95, eyeU, eyeV,
-        sideSign * halfWidth(build, eyeU, depth) * 1.02, eyeU + r / size, eyeV,
-        sideSign * halfWidth(build, eyeU, depth) * 0.95, r * 1.4, times(sideColour, 0.25), times(sideColour, 0.2), 3,
-        0.3, build.coat ? 0.0102 : 0.008, fineShown * smooth(0.25, 0.55, Math.abs(eyeSide))
+        eyeU - r / size, eyeV, eyeW, eyeU, eyeV, eyeW, eyeU + r / size, eyeV, eyeW, r * 1.4,
+        times(sideColour, 0.25), times(sideColour, 0.2), 3, 0.3, build.coat ? 0.0102 : 0.008,
+        fineShown * smooth(0.25, 0.55, Math.abs(eyeSide))
       ),
       eyeU
     );
   }
 }
+
+/* The body is two flat masses through its middle, one upright and one level. Seen from a slant (an eye above it, a
+   dolphin that turns over in its leap) both are foreshortened, and it is painted narrower than its true round: what
+   were put out on the true skin would hang loose beside it. So the marks of the flank lie this far out (of half the
+   breadth), and a flipper begins deeper still */
+const SKIN = 0.45;
 
 /* THE HEAD, by its kind */
 function head(animal, def, build, size, depth, sideColour, topColour, bellyColour, midColour, sideSign, lightSide) {
@@ -1192,8 +1198,8 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
     strokeIndex = 52;
     side(
       stroke(
-        0.0, -0.02, sideSign * w0 * 0.4, 0.12, -0.12, sideSign * w0 * 0.9, 0.25, -0.16,
-        sideSign * halfWidth(build, 0.25, depth), depth * 0.035, dark, dark, 1, 0.4, 0.007, detailShown * sideOn
+        0.0, -0.02, sideSign * w0 * 0.4 * SKIN, 0.12, -0.12, sideSign * w0 * 0.9 * SKIN, 0.25, -0.16,
+        sideSign * halfWidth(build, 0.25, depth) * SKIN, depth * 0.035, dark, dark, 1, 0.4, 0.007, detailShown * sideOn
       ),
       0.12
     );
@@ -1231,8 +1237,8 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
     strokeIndex = 51;
     side(
       stroke(
-        0.01, 0.02, sideSign * w0 * 0.5, 0.16, -0.26, sideSign * w0 * 0.95, 0.31, -0.02,
-        sideSign * halfWidth(build, 0.31, depth), depth * 0.05, dark, dark, 1, 0.4, 0.007, detailShown * sideOn
+        0.01, 0.02, sideSign * w0 * 0.5 * SKIN, 0.16, -0.26, sideSign * w0 * 0.95 * SKIN, 0.31, -0.02,
+        sideSign * halfWidth(build, 0.31, depth) * SKIN, depth * 0.05, dark, dark, 1, 0.4, 0.007, detailShown * sideOn
       ),
       0.16
     );
@@ -1307,9 +1313,9 @@ function head(animal, def, build, size, depth, sideColour, topColour, bellyColou
       strokeIndex = 53;
       side(
         stroke(
-          beakLength > 0 ? 0.006 : bodyStart + 0.002, beakY - 0.05, sideSign * w0 * 0.5, bodyStart + 0.03,
-          beakY - 0.058, sideSign * w0 * 0.8, bodyStart + 0.062, beakY - 0.02, sideSign * w0 * 0.95, depth * 0.028,
-          dark, dark, 1, 0.35, 0.007, mouthFade
+          beakLength > 0 ? 0.006 : bodyStart + 0.002, beakY - 0.05, sideSign * w0 * 0.5 * SKIN, bodyStart + 0.03,
+          beakY - 0.058, sideSign * w0 * 0.8 * SKIN, bodyStart + 0.062, beakY - 0.02, sideSign * w0 * 0.95 * SKIN,
+          depth * 0.028, dark, dark, 1, 0.35, 0.007, mouthFade
         ),
         bodyStart + 0.03
       );
@@ -1373,7 +1379,7 @@ function roundHead(def, build, size, depth, lightSide, sideColour, bellyColour, 
     lips = times(dark, 0.7),
     pale = mix3(bellyColour, sideColour, 0.12),
     shown = massShown * (1 - 0.96 * headOn),
-    cheek = halfWidth(build, start + 0.08, depth) * sideSign,
+    cheek = halfWidth(build, start + 0.08, depth) * SKIN * sideSign,
     topAt = u => halfDepth(build, u);
   strokeIndex = 50;
   side(
@@ -1483,10 +1489,11 @@ function flippers(def, build, size, depth, sideColour, bellyColour, sideSign, li
     colour = pale && def.flip ? inLight(def.flip, lightSide) : mix3(sideColour, bellyColour, 0.2);
   for (let k = 0; k < 2; k++) {
     const flipSign = k ? sideSign : -sideSign,
-      w0 = flipSign * halfWidth(build, u0, depth) * 0.8;
+      half = flipSign * halfWidth(build, u0, depth),
+      w0 = half * 0.8;
     strokeIndex = 75 + k;
     const index = stroke(
-      u0, -0.3, w0, u0 + len * 0.35, -0.45, w0 + flipSign * flipperLength * 0.45, u0 + len * 0.75, -0.55,
+      u0, -0.15, half * 0.2, u0 + len * 0.35, -0.45, w0 + flipSign * flipperLength * 0.45, u0 + len * 0.75, -0.55,
       w0 + flipSign * flipperLength * 0.75, flipperLength * (pale ? 0.2 : 0.4), k ? colour : times(colour, 0.85),
       colour, 2, 0.3, k ? 0.006 : -0.002, detailShown
     );
@@ -1538,7 +1545,9 @@ function coat(def, build, depth, lightSide, sideColour, bellyColour, capeColour,
    jaw (a fin whale's pale right jaw); flip (a minke's band) */
 function marks(animal, def, build, size, depth, lightSide, sideColour, sideSign) {
   const list = def.mk || [],
-    visible = smooth(0.12, 0.4, Math.abs(setNormal(0.4, 0, 0, 1)));
+    visible = smooth(0.12, 0.4, Math.abs(setNormal(0.4, 0, 0, 1))),
+    /* what lies on its back is not seen from below */
+    fromAbove = smooth(-0.1, 0.25, setNormal(0.4, 0, 1, 0));
   for (let j = 0; j < list.length; j++) {
     const mark = list[j],
       last = mark[mark.length - 1],
@@ -1572,15 +1581,15 @@ function marks(animal, def, build, size, depth, lightSide, sideColour, sideSign)
               u - half, halfDepth(build, u) * 0.97, ((k % 3) - 1) * halfWidth(build, u, depth) * 0.5, u,
               halfDepth(build, u) * 1.0, ((k % 3) - 1) * halfWidth(build, u, depth) * 0.5, u + half,
               halfDepth(build, u) * 0.97, ((k % 3) - 1) * halfWidth(build, u, depth) * 0.5, r * 0.9, colour,
-              times(colour, 1.06), 3, 0.3, 0.008, detailShown
+              times(colour, 1.06), 3, 0.3, 0.008, detailShown * fromAbove
             ),
             u
           );
         } else
           side(
             stroke(
-              u - half, v, sideSign * halfWidth(build, u, depth) * 0.4, u, v,
-              sideSign * halfWidth(build, u, depth) * 0.4, u + half, v, sideSign * halfWidth(build, u, depth) * 0.4,
+              u - half, v, sideSign * halfWidth(build, u, depth) * 0.1, u, v,
+              sideSign * halfWidth(build, u, depth) * 0.1, u + half, v, sideSign * halfWidth(build, u, depth) * 0.1,
               r * 0.9, colour, times(colour, 1.06), 3, 0.3, 0.007, detailShown * visible
             ),
             u
